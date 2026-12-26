@@ -52,11 +52,11 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   assert.deepStrictEqual([await dias(em('2026-12-22T20:59:00Z'), '2026-12-22T23:00:00Z'), await dias(em('2026-12-22T21:00:00Z'), '2026-12-22T23:00:00Z'), await dias(em('2026-12-23T01:00:00Z'), '2026-12-23T14:00:00Z')], [['2026-12-22'], [], ['2026-12-23']]);
   /* o último dia em ordem não esconde o anterior com pacote sem saída */
   r = await medir(Object.assign({}, ontem, conf('2026-12-21', 100, 5), conf('2026-12-18', 200, 5)), (i) => (i >= 200 ? 'lote_aberto' : i >= 100 ? 'desconhecido' : 'expedido'));
-  assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Saída de ontem (22/12) registrada na Expedição: 10 de 10 pedidos em lote fechado. Nos últimos 7 dias, 2 dias com pacote sem saída.']);
+  assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Saída de ontem (22/12) registrada na Expedição: 10 de 10 pedidos em lote fechado. Ficou pacote sem saída em 21/12 e 18/12.']);
   /* (Codex #2029) do último dia não se sabe nada, e um anterior tem pacote parado confirmado: os dois são ditos */
   const doisDias = Object.assign({}, ontem, conf('2026-12-21', 100, 5));
-  r = await medir(doisDias, (i) => (i >= 100 ? 'nao_expedido' : 'nao_sei')); assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Não consegui confirmar com a Expedição se a saída de ontem (22/12) foi registrada (10 pedidos). Tento de novo sozinho. Nos últimos 7 dias, 1 dia com pacote sem saída.']);
-  r = await medir(doisDias, 'nao_expedido'); assert.ok(r.nivel === 'grave' && r.texto.endsWith('nenhum bipado. Nos últimos 7 dias, mais 1 dia com pacote sem saída.'), r.texto);
+  r = await medir(doisDias, (i) => (i >= 100 ? 'nao_expedido' : 'nao_sei')); assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Não consegui confirmar com a Expedição se a saída de ontem (22/12) foi registrada (10 pedidos). Tento de novo sozinho. Ficou pacote sem saída em 21/12.']);
+  r = await medir(doisDias, 'nao_expedido'); assert.ok(r.nivel === 'grave' && r.texto.endsWith('nenhum bipado. Também ficou pacote sem saída em 21/12.'), r.texto);
   r = await medir(doisDias, (i) => (i >= 100 ? 'nao_sei' : 'expedido')); assert.deepStrictEqual([r.nivel, r.texto], ['ok', 'Saída de ontem (22/12) registrada na Expedição: 10 de 10 pedidos em lote fechado. De 1 outro dia ela não soube dizer tudo.'], 'o dia antigo sem resposta não some calado');
   r = await medir(doisDias, 'nao_sei'); assert.deepStrictEqual([r.nivel, r.texto.endsWith('sozinho. De 1 outro dia ela não soube dizer tudo.')], ['nao_sei', true], r.texto);
   r = await medir(conf('2026-12-21', 100, 5), 'desconhecido'); assert.ok(r.texto.startsWith('A saída do dia 21/12 NÃO foi registrada'), r.texto);
@@ -77,7 +77,35 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   r = await medir(Object.assign({}, SEX, sab('ml', 1)), (i) => (i < 100 ? 'desconhecido' : 'expedido'), { agora: Date.parse(SEG10) }); assert.deepStrictEqual([r.nivel, r.texto], ['grave', 'A saída de sábado (19/12) NÃO foi registrada na Expedição: 3 pedidos conferidos no checkout, nenhum bipado.'], 'a coleta do ML que falhou no sábado aparece');
   for (const e of ['expedido', 'nao_sei', 'retido']) assert.strictEqual((await medir(sab('shopee', 1), e, { agora: Date.parse(DOM10) })).nivel, 'vazio', 'sábado sem pacote parado: nada a dizer (' + e + ')');
   assert.strictEqual((await medir(sab('ml', 1), 'nao_expedido', { agora: Date.parse('2026-12-19T19:00:00Z') })).nivel, 'vazio', 'o sábado em andamento também não');
-  r = await medir(Object.assign({}, conf('2026-12-21', 300, 4), sab('ml', 1)), (i) => (i < 100 ? 'nao_expedido' : 'expedido'), { agora: Date.parse(SEG19) }); assert.deepStrictEqual([r.nivel, / 1 dia com pacote sem saída\.$/.test(r.texto)], ['alerta', true], 'e não some quando a segunda fecha em ordem');
+  r = await medir(Object.assign({}, conf('2026-12-21', 300, 4), sab('ml', 1)), (i) => (i < 100 ? 'nao_expedido' : 'expedido'), { agora: Date.parse(SEG19) }); assert.deepStrictEqual([r.nivel, / Ficou pacote sem saída em 19\/12\.$/.test(r.texto)], ['alerta', true], 'e não some quando a segunda fecha em ordem');
+
+  /* o dono (26/12): "E se eu so ver na quarta mas eles nao tiverem bipado nem segunda nem terça?" (28/12 segunda, 29 terça, 30 quarta) */
+  const SEGTER = Object.assign({}, conf('2026-12-28', 100, 5), conf('2026-12-29', 1, 8)), QUA9 = Date.parse('2026-12-30T12:00:00Z');
+  r = await medir(SEGTER, 'desconhecido', { agora: QUA9 }); assert.deepStrictEqual([r.nivel, r.texto, r.dias.map((d) => [d.dia, d.pendentes.length])], ['grave', 'A saída de ontem (29/12) NÃO foi registrada na Expedição: 8 pedidos conferidos no checkout, nenhum bipado. Também ficou pacote sem saída em 28/12.', [['2026-12-29', 8], ['2026-12-28', 5]]], 'os dois dias são ditos');
+
+  /* ═══ 2c) O OK ═══ — por pedido: o que já teve o OK sai do aviso; o resto fica */
+  const COLHE = await S.colher({ conferidos: SEGTER, consultar: diz('desconhecido').consultar, agora: QUA9 }), ids = (de, n) => Array.from({ length: n }, (_, i) => String(de + i));
+  assert.deepStrictEqual(S.montar(COLHE).a_ver.slice().sort(), ids(1, 8).concat(ids(100, 5)).sort(), 'o OK leva os pedidos dos dois dias');
+  r = S.montar(COLHE, new Set(S.montar(COLHE).a_ver)); assert.deepStrictEqual([r.nivel, r.texto, r.a_ver, r.dias.map((d) => d.vistos)], ['vazio', '', [], [8, 5]]);
+  r = S.montar(COLHE, new Set(ids(1, 8))); assert.deepStrictEqual([r.nivel, r.texto], ['grave', 'A saída do dia 28/12 NÃO foi registrada na Expedição: 5 pedidos conferidos no checkout, nenhum bipado.'], 'só a terça teve o OK: a segunda vira a mensagem');
+  r = S.montar(COLHE, new Set(ids(100, 5))); assert.ok(r.texto.endsWith('nenhum bipado.'), 'só a segunda teve o OK: ' + r.texto);
+  r = S.montar(COLHE, new Set(ids(1, 6).concat(ids(100, 5)))); assert.deepStrictEqual([r.nivel, r.texto, r.a_ver], ['alerta', 'Saída de ontem (29/12): 0 de 8 pedidos saíram em lote fechado na Expedição. 2 sem bipe. De 6 você já deu OK.', ['7', '8']], 'pacote novo sem sair no mesmo dia avisa de novo');
+  r = await medir(conf('2026-12-22', 1, 2), (i) => (i === 1 ? 'nao_expedido' : 'retido'), { vistos: new Set(['1']) }); assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Saída de ontem (22/12): 0 de 2 pedidos saíram em lote fechado na Expedição. 1 ficou no galpão com problema. De 1 você já deu OK.'], 'o com problema que apareceu depois do OK não some');
+  /* (Codex #2061) a terça teve o OK, e da segunda ainda falta saber, ou o pacote ficou com problema: a segunda continua sendo dita (o sábado, não) */
+  for (const [e, nivel, texto, a_ver] of [['nao_sei', 'nao_sei', 'Não consegui confirmar com a Expedição se a saída do dia 28/12 foi registrada (5 pedidos). Tento de novo sozinho.', 0], ['retido', 'alerta', 'Saída do dia 28/12: 0 de 5 pedidos saíram em lote fechado na Expedição. 5 ficaram no galpão com problema.', 5]]) {
+    r = await medir(SEGTER, (i) => (i >= 100 ? e : 'desconhecido'), { agora: QUA9, vistos: new Set(ids(1, 8)) }); assert.deepStrictEqual([r.nivel, r.texto, r.a_ver.length], [nivel, texto, a_ver]);
+    r = await medir(Object.assign({}, conf('2026-12-28', 1, 8), conf('2026-12-26', 100, 5, { marketplace: 'ml' })), (i) => (i >= 100 ? e : 'desconhecido'), { agora: QUA9, vistos: new Set(ids(1, 8)) }); assert.deepStrictEqual([r.dias[1].dia, r.nivel, r.a_ver], ['2026-12-26', 'vazio', []], 'sábado, ' + e);
+  }
+  /* o com problema de outro dia é dito na linha (o OK leva ele junto) */
+  r = await medir(SEGTER, (i) => (i === 100 ? 'retido' : 'expedido'), { agora: QUA9 }); assert.deepStrictEqual([r.nivel, r.texto, r.a_ver], ['alerta', 'Saída de ontem (29/12) registrada na Expedição: 8 de 8 pedidos em lote fechado. Ficou pacote sem saída em 28/12.', ['100']]);
+  /* saiu depois do OK: conta como saído; a Expedição fora do ar não traz de volta o que teve o OK; o dia novo avisa */
+  const tudo = new Set(ids(1, 8).concat(ids(100, 5)));
+  r = await medir(SEGTER, 'expedido', { agora: QUA9, vistos: tudo }); assert.deepStrictEqual([r.nivel, r.dias[0].sairam, r.dias[0].vistos], ['ok', 8, 0]);
+  r = await medir(SEGTER, 'nao_sei', { agora: QUA9, vistos: tudo }); assert.strictEqual(r.nivel, 'vazio');
+  r = await medir(Object.assign({}, SEGTER, conf('2026-12-30', 700, 2)), 'nao_expedido', { agora: Date.parse('2026-12-30T22:00:00Z'), vistos: tudo }); assert.deepStrictEqual([r.nivel, r.texto, r.a_ver], ['grave', 'A saída de hoje NÃO foi registrada na Expedição: 2 pedidos conferidos no checkout, nenhum bipado.', ['700', '701']]);
+  /* o dia em andamento não entra no OK; o que ficou com problema entra */
+  r = await medir(conf('2026-12-23', 500, 2), 'nao_expedido', { agora: MANHA }); assert.deepStrictEqual(r.a_ver, []);
+  r = await medir(conf('2026-12-22', 1, 2), 'retido'); assert.deepStrictEqual([r.nivel, r.a_ver], ['alerta', ['1', '2']]);
 
   /* ═══ 3) quem fica de fora ═══ */
   r = await medir(Object.assign(conf('2026-12-22', 1, 2), conf('2026-12-22', 10, 3, { full_ml: true }), { abc: { conferido_em: '2026-12-22T18:00:00Z' }, 77: null, 78: { conferido_em: 'x' } }), 'expedido', { tratados: new Set(['2']) });
@@ -95,17 +123,20 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
 
   /* ═══ 5) a rota, com a consulta de verdade no contrato da Expedição ═══ */
   process.env.ADMIN_KEY = 'chave-do-teste';
-  const mundo = (o) => { const m = { t: NOITE, idas: 0, fora: false, pedidos: {}, conf: conf('2026-12-22', 1, 3), admin: true };
+  const raiz = fs.mkdtempSync(path.join(require('os').tmpdir(), 'exp-ok-')); process.on('exit', () => fs.rmSync(raiz, { recursive: true, force: true })); let pasta = 0;
+  const mundo = (o) => { const m = { t: NOITE, dir: path.join(raiz, String(++pasta)), idas: 0, fora: false, pedidos: {}, conf: conf('2026-12-22', 1, 3), admin: true };
     const exp = CONS.criar({ url: 'https://exp.test', chave: 'segredo-da-expedicao', agora: () => m.t, fetch: async (u) => { m.idas++; await null; if (m.fora) throw new Error('fora ' + u);
       return { status: 200, json: async () => ({ ok: true, pedidos: Object.fromEntries(new URL(u).searchParams.get('ids').split(',').map((id) => [id, m.pedidos[id] || { conhecido: false, status: null, coletado: false, bipado: false, lote_fechado: null }])) }) }; } });
     const rota = ROTA.criar(Object.assign({ EMPRESA: 'girassol', PREFIXO: '/g', json: (res, st, corpo) => { res.st = st; res.corpo = corpo; }, lerChaveAdmin: (q2) => q2.headers['x-admin-key'] || null, validarSessao: (c) => c || null, expedicao: exp, temExpedicao: () => true, agora: () => m.t, env: {},
-      deps: () => ({ ehAdmin: (s) => s === 'diego', lerConferidos: () => { if (m.estoura) throw new Error('disco'); return m.conf; }, lerTratados: () => new Set() }) }, o));
-    m.ir = async (cab, metodo, p) => { const res = {}; res.tratou = await rota({ headers: cab || { cookie: 'diego' } }, res, p || '/g/expedicao-saida', metodo || 'GET', new URL('http://x/')); return res; };
+      deps: () => ({ ehAdmin: (s) => s === 'diego' || s === 'outra', CACHE_DIR: m.dir, readBody: async (q2) => q2.corpo, lerConferidos: () => { if (m.estoura) throw new Error('disco'); return m.conf; }, lerTratados: () => new Set() }) }, o));
+    m.ok = (ids, cab) => m.ir(cab, 'POST', null, { ids });
+    m.ir = async (cab, metodo, p, corpo) => { const res = {}; res.tratou = await rota({ headers: cab || { cookie: 'diego' }, corpo }, res, p || '/g/expedicao-saida', metodo || 'GET', new URL('http://x/')); return res; };
     return m; };
   let m = mundo();
   assert.strictEqual((await m.ir(null, 'GET', '/g/outra')).tratou, false);
   for (const cab of [{}, { cookie: 'estoquista' }, { 'x-admin-key': 'errada' }]) assert.deepStrictEqual([(await m.ir(cab)).st, m.idas], [404, 0], 'só o admin: ' + JSON.stringify(cab));
-  assert.strictEqual((await m.ir(null, 'POST')).st, 405);
+  assert.strictEqual((await m.ir(null, 'PUT')).st, 405);
+  for (const cab of [{}, { cookie: 'estoquista' }]) assert.deepStrictEqual([(await m.ok(['1'], cab)).st, fs.existsSync(m.dir)], [404, false], 'o OK é só do admin');
   const [a, b] = await Promise.all([m.ir(), m.ir({ 'x-admin-key': 'chave-do-teste' })]);
   assert.deepStrictEqual([a.st, a.corpo.usa, a.corpo.ligada, a.corpo.nivel, b.corpo.texto, m.idas], [200, true, true, 'grave', a.corpo.texto, 1], 'dois ao mesmo tempo dividem a conta');
   assert.ok(!/segredo|CLIENTE/.test(JSON.stringify(a.corpo)));
@@ -120,6 +151,21 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   m = mundo(); m.pedidos = { 1: { conhecido: true, status: 'pendente', coletado: false, bipado: true } }; assert.strictEqual((await m.ir()).corpo.nivel, 'alerta'); m.pedidos = {}; m.t += 125000; assert.strictEqual((await m.ir()).corpo.nivel, 'grave', 'a resposta pela metade também vale só 1 min');
   m = mundo(); m.conf = conf('2026-12-22', 1, 200); m.fora = true; await m.ir(); assert.strictEqual(m.idas, 2, 'fora do ar: a consulta de verdade avisa, e ninguém espera dez prazos');
   m = mundo(); m.conf = conf('2026-12-22', 1, 200); m.pedidos = Object.fromEntries(Object.keys(m.conf).map((id) => [id, { conhecido: true, vinculo_incerto: true, ciclo: null }])); await m.ir(); assert.strictEqual(m.idas, 10, 'respondeu que não sabe: segue perguntando');
+  /* o OK: some pra quem deu, nas duas telas (é a mesma rota); não esconde do outro admin; fica no disco; e não pergunta de novo à Expedição */
+  m = mundo(); r = (await m.ir()).corpo; assert.deepStrictEqual([r.nivel, r.a_ver], ['grave', ['1', '2', '3']]);
+  let k = await m.ok(r.a_ver); assert.deepStrictEqual([k.st, k.corpo.ok, k.corpo.nivel, k.corpo.texto, m.idas], [200, true, 'vazio', '', 1]);
+  assert.deepStrictEqual([(await m.ir()).corpo.nivel, (await m.ir({ cookie: 'outra' })).corpo.nivel, (await m.ir({ 'x-admin-key': 'chave-do-teste' })).corpo.nivel], ['vazio', 'grave', 'grave'], 'o OK de um não esconde do outro');
+  await m.ok(['1'], { cookie: 'outra' }); assert.deepStrictEqual([(await m.ir()).corpo.nivel, (await m.ir({ cookie: 'outra' })).corpo.a_ver], ['vazio', ['2', '3']], 'cada um tem o seu');
+  assert.deepStrictEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(m.dir, 'expedicao-saida-ok.json'), 'utf8'))).sort(), ['diego', 'outra']); assert.deepStrictEqual(fs.readdirSync(m.dir), ['expedicao-saida-ok.json'], 'sem sobra de gravação');
+  /* só entra pedido que o checkout conferiu; corpo torto não grava */
+  m = mundo(); for (const ruim of [undefined, {}, { ids: 'x' }, { ids: [] }, { ids: ['999', '__proto__', 'a1', null, '1'.repeat(30)] }, 'nada']) assert.strictEqual((await m.ir(null, 'POST', null, ruim)).st, 400, JSON.stringify(ruim)); assert.strictEqual(fs.existsSync(m.dir), false);
+  assert.strictEqual((await m.ir(null, 'POST', null, JSON.stringify({ ids: [1] }))).corpo.a_ver.length, 2, 'o corpo em texto e o número também servem');
+  assert.strictEqual((await m.ok(['2'], { cookie: 'diego', origin: 'https://outro.site', host: 'nosso' })).st, 403, 'de outro site não grava');
+  /* 35 dias depois o OK velho sai do arquivo; estragado, começa outro; sem conseguir gravar, diz que não gravou */
+  const guardado = () => JSON.parse(fs.readFileSync(path.join(m.dir, 'expedicao-saida-ok.json'), 'utf8'));
+  await m.ok(['2'], { cookie: 'outra' }); m.t += 34 * 86400000; await m.ok(['3']); assert.deepStrictEqual([Object.keys(guardado().diego), Object.keys(guardado().outra)], [['1', '3'], ['2']]); m.t += 2 * 86400000; await m.ok(['3']); assert.deepStrictEqual([Object.keys(guardado().diego), guardado().outra], [['3'], undefined]);
+  m = mundo(); fs.mkdirSync(m.dir); for (const lixo of ['{"diego":', '[]', 'null', '{"diego":7}']) { fs.writeFileSync(path.join(m.dir, 'expedicao-saida-ok.json'), lixo); assert.strictEqual((await m.ir()).corpo.nivel, 'grave', lixo); assert.strictEqual((await m.ok(['1', '2', '3'])).corpo.nivel, 'vazio', lixo); }
+  m = mundo(); fs.mkdirSync(path.join(m.dir, 'expedicao-saida-ok.json'), { recursive: true }); assert.strictEqual((await m.ir()).corpo.nivel, 'grave', 'não leu os OK: o aviso aparece inteiro'); k = await m.ok(['1']); assert.deepStrictEqual([k.st, k.corpo.erro], [500, 'não consegui gravar o OK']);
   m = mundo(); m.estoura = true; assert.deepStrictEqual([(await m.ir()).st, (await m.ir()).corpo.ok], [500, false]); m.estoura = false; assert.strictEqual((await m.ir()).st, 200, 'e a falha não fica presa');
   /* sem a Expedição ligada */
   assert.deepStrictEqual((await mundo({ expedicao: null, temExpedicao: () => false }).ir()).corpo, { ok: true, empresa: 'girassol', usa: false }, 'a empresa sem o app: nada na tela');
@@ -130,7 +176,7 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   /* ═══ 6) a ficha e a fábrica: ligado de verdade nas três ═══ */
   const CE = require('../lib/checkout/config-empresa'); assert.deepStrictEqual(['girassol', 'good', 'ambtotal'].map((e) => CE.configCheckout(e).expedicao), [true, false, false]);
   const fab = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'fabrica-rotas-painel.js'), 'utf8');
-  assert.ok(/require\('\.\/rotas-expedicao-saida'\)\.criar\(\{ EMPRESA, PREFIXO, json, lerChaveAdmin, validarSessao, expedicao: _expedicaoCanc,/.test(fab) && fab.includes('if (await _rotaExpedicaoSaida(req, res, p, method, urlObj)) return true;'));
+  assert.ok(/require\('\.\/rotas-expedicao-saida'\)\.criar\(\{ EMPRESA, PREFIXO, json, lerChaveAdmin, validarSessao, expedicao: _expedicaoCanc,/.test(fab) && fab.includes('deps: () => ({ ehAdmin, CACHE_DIR, readBody, lerConferidos: () => readJson(CONFERIDOS_FILE, {}), lerTratados:') && fab.includes('if (await _rotaExpedicaoSaida(req, res, p, method, urlObj)) return true;'));
 
   /* ═══ 7) a peça DENTRO das duas telas montadas ═══ */
   const T = require('./_tela-empresa'), P = require('../lib/checkout/painel/painel-galpao');
@@ -145,14 +191,27 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   /* a peça rodando */
   const tela = (o) => { const el = { style: {}, innerHTML: '' }, x = { t: 1e6, idas: [], admin: true, resp: { status: 200, ok: true, json: async () => ({ ok: true, nivel: 'grave', texto: 'NÃO <b>bipou</b>', dias: [{ dia: '2026-12-22', fechado: true, conferidos: 102, sairam: 0, lote_aberto: 0, retidos: 0, faltam: 102, incertos: 0, por_canal: { magalu: 40, ml: 61, '<x>': 1 }, pendentes: [] },
       { dia: '2026-12-21', fechado: true, conferidos: 9, sairam: 7, lote_aberto: 1, retidos: 0, faltam: 1, incertos: 0, por_canal: { magalu: 1, ml: 1 }, pendentes: [{ numero: '125<381', canal: 'magalu', lote_aberto: false }, { numero: '7', canal: 'ml', lote_aberto: true }] }] }) } };
-    const g = { console, document: { getElementById: (i) => (i === 'saidaExpedicao' ? el : null) }, Date: { now: () => x.t }, esc: (s) => String(s).replace(/</g, '&lt;'), souAdmin: () => x.admin, fetch: (u) => { x.idas.push(u); return x.resp === 'REDE' ? Promise.reject(new Error('rede')) : Promise.resolve(x.resp); } };
-    Object.assign(g, o); vm.createContext(g); vm.runInContext(peca.split('{{PREFIXO}}').join('/g'), g); x.el = el; x.ler = async () => { vm.runInContext('saidaExpedicaoLer()', g); for (let i = 0; i < 12; i++) await null; }; x.tocar = () => vm.runInContext('_saidaExpAberta=!_saidaExpAberta;saidaExpedicaoPintar()', g); return x; };
+    const g = { console, JSON, document: { visibilityState: 'visible', addEventListener: (n, f) => { x.volta = n === 'visibilitychange' ? f : null; }, getElementById: (i) => (i === 'saidaExpedicao' ? el : null) }, Date: { now: () => x.t }, esc: (s) => String(s).replace(/</g, '&lt;'), souAdmin: () => x.admin, fetch: (u, opc) => { x.idas.push(u); if (opc && opc.method === 'POST') x.mandou = opc.body; if (x.segura) return new Promise((s) => { x.solta = s; }); return x.resp === 'REDE' ? Promise.reject(new Error('rede')) : Promise.resolve(x.resp); } };
+    Object.assign(g, o); vm.createContext(g); vm.runInContext(peca.split('{{PREFIXO}}').join('/g'), g); x.el = el; x.ler = async () => { vm.runInContext('saidaExpedicaoLer()', g); for (let i = 0; i < 12; i++) await null; }; x.ok = () => vm.runInContext('saidaExpedicaoOk()', g); x.tocar = () => vm.runInContext('_saidaExpAberta=!_saidaExpAberta;saidaExpedicaoPintar()', g); return x; };
   let x = tela(); await x.ler();
   assert.deepStrictEqual(x.idas, ['/g/expedicao-saida']); assert.ok(x.el.innerHTML.startsWith('🚨 NÃO &lt;b>bipou') && x.el.innerHTML.includes('>ver<') && !x.el.innerHTML.includes('Sem saída'), x.el.innerHTML);
   x.tocar(); for (const y of ['<b>22/12</b>: conferidos 102 · saíram em lote fechado 0 · sem bipe 102', 'Sem saída: Mercado Livre 61, Magalu 40, &lt;x> 1', 'saíram em lote fechado 7 · bipados com o lote aberto 1 · sem bipe 1', 'Sem saída: 125&lt;381 (Magalu), 7 (Mercado Livre, lote aberto)</div>']) assert.ok(x.el.innerHTML.includes(y), y + ' em ' + x.el.innerHTML);
   await x.ler(); assert.strictEqual(x.idas.length, 1, 'a tela se atualiza sem perguntar de novo'); x.t += 10 * 60000; await x.ler(); assert.strictEqual(x.idas.length, 2);
   x.admin = false; await x.ler(); assert.deepStrictEqual([x.el.innerHTML, x.el.style.display, x.idas.length], ['', 'none', 2], 'deixou de ser admin: some, e não pergunta');
   x.admin = true; await x.ler(); assert.strictEqual(x.idas.length, 3, 'voltou: pergunta na hora');
+  /* o botão do OK */
+  const comOk = (nivel, a_ver, texto) => ({ status: 200, ok: true, json: async () => ({ ok: true, nivel, texto: texto == null ? 'faltou' : texto, a_ver, dias: [] }) }), anda = async () => { for (let i = 0; i < 12; i++) await null; };
+  for (const [n, a_ver, tem] of [['grave', ['1'], true], ['alerta', ['1'], true], ['alerta', [], false], ['ok', ['1'], false], ['nao_sei', [], false]]) { x = tela(); x.resp = comOk(n, a_ver); await x.ler(); assert.strictEqual(x.el.innerHTML.includes('onclick="saidaExpedicaoOk()">OK, já vi<'), tem, n + ' ' + a_ver.length); }
+  x = tela(); x.resp = comOk('grave', ['11', '12']); await x.ler(); x.resp = comOk('vazio', [], ''); x.ok(); assert.ok(x.el.innerHTML.includes(' disabled onclick="saidaExpedicaoOk()"')); x.ok(); await anda();
+  assert.deepStrictEqual([x.mandou, x.idas.length, x.el.innerHTML, x.el.style.display], ['{"ids":["11","12"]}', 2, '', 'none'], 'manda o que a tela mostrou, uma vez, e some');
+  for (const ruim of ['REDE', { status: 500, ok: false, json: async () => ({ ok: false }) }, { status: 404, ok: false, json: async () => ({ error: 'not found' }) }]) { x = tela(); x.resp = comOk('grave', ['1']); await x.ler(); x.resp = ruim; x.ok(); await anda(); assert.ok(/faltou.*O OK não foi gravado/.test(x.el.innerHTML) && !x.el.innerHTML.includes('disabled'), 'não gravou: o aviso fica e diz'); }
+  /* o OK no meio de uma leitura: a resposta velha não traz o aviso de volta */
+  x = tela(); x.resp = comOk('grave', ['1']); await x.ler(); x.t += 11 * 60000; x.segura = true; await x.ler(); const velha = x.solta; x.segura = false; x.resp = comOk('vazio', [], ''); x.ok(); await anda(); velha(comOk('grave', ['1'])); await anda(); assert.strictEqual(x.el.innerHTML, '');
+  /* voltou pra tela (o OK foi dado na outra): lê na hora */
+  x = tela(); x.volta(); assert.strictEqual(x.idas.length, 0, 'antes da 1ª leitura, não'); x.resp = comOk('grave', ['1']); await x.ler(); x.resp = comOk('vazio', [], ''); x.volta(); await anda(); assert.deepStrictEqual([x.idas.length, x.el.innerHTML], [2, ''], 'mesmo que tenha acabado de ler (Codex #2061)');
+  /* voltou com a 1ª leitura ainda vindo: vale a nova, não a velha; e durante o OK não se lê */
+  x = tela(); x.segura = true; await x.ler(); const antiga = x.solta; x.segura = false; x.resp = comOk('vazio', [], ''); x.volta(); await anda(); antiga(comOk('grave', ['1'])); await anda(); assert.deepStrictEqual([x.idas.length, x.el.innerHTML], [2, '']);
+  x = tela(); x.resp = comOk('grave', ['1']); await x.ler(); x.segura = true; x.ok(); x.volta(); assert.strictEqual(x.idas.length, 2); x.solta(comOk('vazio', [], '')); await anda(); assert.strictEqual(x.el.innerHTML, '');
   for (const resp of [{ status: 404 }, { status: 401 }, { status: 200, ok: true, json: async () => ({ ok: true, usa: false }) }]) { x = tela(); x.resp = resp; await x.ler(); assert.deepStrictEqual([x.el.innerHTML, x.el.style.display], ['', 'none']); }
   for (const resp of ['REDE', { status: 500, ok: false, json: async () => ({ ok: false }) }, { status: 502, ok: false, json: async () => { throw new Error('html'); } }]) { x = tela(); x.resp = resp; await x.ler(); assert.ok(x.el.innerHTML.startsWith('❔ Não consegui conferir'), x.el.innerHTML); }
   x = tela({ souAdmin: undefined }); await x.ler(); assert.ok(x.el.innerHTML.startsWith('🚨'), 'o dashboard (que não tem o souAdmin) mostra o que o servidor deixar');
