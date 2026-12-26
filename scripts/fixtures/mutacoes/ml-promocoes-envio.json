@@ -238,6 +238,24 @@
    "arquivo": "lib/ml-promocoes-envio.js",
    "de": "x.ficou === 'candidate' ? 'pode' : 'saiu', livre: true",
    "para": "'saiu', livre: false"
+  },
+  {
+   "nome": "w34 a linha é trocada no meio do clique (Codex #2025)",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (apertado) pendente.set(chave, fn); return apertado;",
+   "para": "return false;"
+  },
+  {
+   "nome": "w35 o que esperava o clique não roda",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "for (const fn of l) fn();",
+   "para": ""
+  },
+  {
+   "nome": "w36 o lucro velho do lado do preço novo (Codex #2025)",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(preco && preco !== x.preco ? null : x.conta)",
+   "para": "x.conta"
   }
  ]
 }

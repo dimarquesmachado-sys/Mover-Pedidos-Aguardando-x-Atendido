@@ -206,10 +206,17 @@ function vFiltros(){
   return '<div class="barra filtros"><input id="fBusca" type="search" autocomplete="off" placeholder="Buscar SKU ou título" aria-label="buscar SKU ou título" value="' + esc(filtro.busca) + '">' + c('fMin', filtro.min, 'Lucro mínimo', '%') + c('fEst', filtro.est, 'Estoque mínimo') + '<select id="fOrdem" aria-label="ordenar">' + ORDENS.map((o) => '<option value="' + o[0] + '"' + (o[0] === ordem ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +
     (promo.dados.itens.length && promo.dados.itens.every((x) => x.estoque == null) ? '<p class="nota">O estoque aparece depois da próxima leitura dos anúncios (aba Margem, Ler agora).</p>' : '');
 }
+/* com o botão do mouse (ou o dedo) apertado num botão, nada em volta é redesenhado: trocado no meio do clique, o clique se perde. Mudar o preço e clicar direto em ATIVAR
+   é isso (Codex #2025): o campo muda ao perder o cursor, antes de o clique terminar. O que ficou esperando roda logo depois do clique */
+let apertado = false; const pendente = new Map();
+const aoSoltar = (chave, fn) => { if (apertado) pendente.set(chave, fn); return apertado; };
+function soltou(){ if (!apertado) return; apertado = false; const l = [...pendente.values()]; pendente.clear(); for (const fn of l) fn(); }
+document.addEventListener('pointerdown', (ev) => { if (ev.target.closest && ev.target.closest('button')) { apertado = true; setTimeout(soltou, 1500); } });   /* (o prazo: soltou fora da janela) */
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => setTimeout(soltou, 0));
 /* só a lista e os botões: quem está digitando no filtro não perde o campo */
-function filtrar(){ promo.refazer = false; $('listaPromo').innerHTML = vLista(); pintarBarra(); }
+function filtrar(){ if (aoSoltar('lista', filtrar)) return; if (!promo || !promo.dados || !$('listaPromo')) return; promo.refazer = false; $('listaPromo').innerHTML = vLista(); pintarBarra(); }
 /* só troca os botões se mudaram: trocados no meio do clique, o clique se perde */
-function pintarBarra(){ const e = $('barraPromo'); if (!e) return; const h = barraPromo(); if (promo.barra !== h) { e.innerHTML = h; promo.barra = h; } const c = $('chipsPromo'), k = chipsPromo(); if (c && promo.chips !== k) { c.innerHTML = k; promo.chips = k; } }
+function pintarBarra(){ if (aoSoltar('barra', pintarBarra)) return; if (!promo || !promo.dados) return; const e = $('barraPromo'); if (!e) return; const h = barraPromo(); if (promo.barra !== h) { e.innerHTML = h; promo.barra = h; } const c = $('chipsPromo'), k = chipsPromo(); if (c && promo.chips !== k) { c.innerHTML = k; promo.chips = k; } }
 /* a conta do preço novo chegou: a linha muda de lugar ou sai do filtro (Codex #1976). Com o cursor no preço de OUTRO anúncio, a lista espera ele sair do campo */
 const emOutroPreco = (id) => { const d = (document.activeElement || {}).dataset || {}; return !!d.preco && d.preco !== id; };
 function reordenar(id){ if (emOutroPreco(id)) { repintarLinha(id); promo.refazer = true; } else filtrar(); }
@@ -269,7 +276,9 @@ async function tocarFila(){
 }
 /* como o anúncio ficou no Mercado Livre: a linha muda aqui mesmo */
 function ficouAssim(eu, x, status, preco, conta){
-  if (['started', 'pending'].includes(status)) Object.assign(x, { situacao: status === 'pending' ? 'vai' : 'dentro', livre: false, preco: preco || x.preco, conta: conta || x.conta }); else Object.assign(x, { situacao: status === 'candidate' ? 'pode' : 'saiu', livre: true }); eu.precos.delete(x.anuncio);
+  if (['started', 'pending'].includes(status)) Object.assign(x, { situacao: status === 'pending' ? 'vai' : 'dentro', livre: false, preco: preco || x.preco, conta: conta || (preco && preco !== x.preco ? null : x.conta) }); else Object.assign(x, { situacao: status === 'candidate' ? 'pode' : 'saiu', livre: true }); eu.precos.delete(x.anuncio);
+  /* outro preço, outro lucro: o de antes não fica do lado do preço novo (Codex #2025) */
+  if (!x.conta) pedir('/agentes-promo-conta?anuncio=' + encodeURIComponent(x.anuncio) + '&preco=' + x.preco).then((j) => j.conta, (e) => ({ ok: false, falta: ['a conta (' + e.message + ')'] })).then((c) => { x.conta = c; if (promo === eu && aba === 'promocoes') repintarLinha(x.anuncio); });
 }
 async function mandarLote(eu, quer, lote){
   const id = (q) => q.x.anuncio, sair = quer === 'sair', frase = (t) => t.charAt(0).toUpperCase() + t.slice(1) + '.'; for (const q of lote) por(eu, id(q), 'indo');
@@ -311,6 +320,7 @@ async function abrirPromo(id){
   try { const j = await pedir('/agentes-promo?id=' + encodeURIComponent(id)); eu.dados = j; } catch (e) { eu.erro = 'Não carregou: ' + e.message; } if (promo === eu && aba === 'promocoes') pintar();
 }
 function repintarLinha(id){
+  if (aoSoltar('linha ' + id, () => repintarLinha(id)) || !promo || !promo.dados) return;
   const e = document.querySelector('[data-linha="' + id + '"]'), x = promo.dados.itens.find((y) => y.anuncio === id), g = promo.grupos.find((l) => l.includes(x)) || []; if (e && x) e.innerHTML = linhaPromo(x, g.length > 1);
   const t = g.length > 1 && document.querySelector('[data-grupo="' + g[0].anuncio + '"]'); if (t) t.innerHTML = tituloDoSku(g); pintarBarra();
 }
