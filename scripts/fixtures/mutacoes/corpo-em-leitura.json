@@ -1,0 +1,32 @@
+{
+ "origem": "26/12/2026 - envio gigante sem login nao enche a memoria do Mover",
+ "testes": [
+  "scripts/teste-corpo-em-leitura.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "volta a valer so o limite por envio",
+   "arquivo": "lib/http.js",
+   "de": "if (tam > MAX_BODY || (contado && emLeitura > TETO_EM_LEITURA)) {",
+   "para": "if (tam > MAX_BODY) {"
+  },
+  {
+   "nome": "quem desiste no meio nao devolve o espaco",
+   "arquivo": "lib/http.js",
+   "de": "    req.on('close', soltar);   // quem mandava foi embora no meio\n",
+   "para": ""
+  },
+  {
+   "nome": "o cortado nao devolve o espaco",
+   "arquivo": "lib/http.js",
+   "de": "    const soltar = () => { emLeitura -= contado; contado = 0; };",
+   "para": "    const soltar = () => { contado = 0; };"
+  },
+  {
+   "nome": "o corpo pequeno entra na conta dos grandes",
+   "arquivo": "lib/http.js",
+   "de": "TETO_EM_LEITURA = 64 * 1024 * 1024",
+   "para": "TETO_EM_LEITURA = 64 * 1024"
+  }
+ ]
+}
