@@ -114,9 +114,9 @@
    "para": "if (false) return"
   },
   {
-   "nome": "v19 a tela revisa sem preço",
+   "nome": "v19 ativar sem preço",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (!sair && l.some((x) => !oPreco(x)))",
+   "de": "if (quer === 'entrar' && !preco)",
    "para": "if (false)"
   },
   {
@@ -148,6 +148,12 @@
    "arquivo": "lib/ml-promocoes-margem.js",
    "de": "if (velha) impede",
    "para": "if (false) impede"
+  },
+  {
+   "nome": "v30 botão num tipo que não é enviado por aqui",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!promo.dados.envia || (!ATIVO(x) && !FORA(x)))",
+   "para": "if (!ATIVO(x) && !FORA(x))"
   }
  ]
 }
