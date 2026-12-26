@@ -70,6 +70,15 @@ const res = (a) => a.itens.map((x) => x.resultado), linhas = (d) => fs.readFileS
   c = await caso(() => ({ status: 503 })); assert.deepStrictEqual([res(c.y), /respondeu 503, e na promoção ele aparece só como convidado/.test(c.y.itens[0].motivo), c.g2.escritas.length], [['nao_confirmado', 'nao_enviado'], true, 1]);
   c = await caso(() => ({ status: 429 }), { lista: (n) => (n ? 500 : null) }); assert.ok(res(c.y)[0] === 'nao_confirmado' && /não deu pra conferir/.test(c.y.itens[0].motivo));
   c = await caso((m, id, est) => { Object.assign(est.get(id), { status: 'started', price: 150 }); return { status: 200 }; }); assert.ok(res(c.y)[0] === 'nao_confirmado' && /dentro a R\$ 150,00/.test(c.y.itens[0].motivo), 'entrou noutro preço: não é "feito"');
+  /* o que não foi fica no registro, com o motivo (Codex #1955) */
+  { const h = E.historico(c.e).filter((x) => x.promo === 'P-MLB1'); assert.ok(h.length === 2 && h.every((x) => x.motivo)); }
+  c = await caso(() => ({ status: 503 })); { const h = E.historico(c.e).find((x) => x.anuncio === 'MLB10002'); assert.deepStrictEqual([h.resultado, /parei antes dele/.test(h.motivo), h.quem, h.para], ['nao_enviado', true, 'diego', 180]); }
+  { const e = pasta(), g2 = ml(), w = await revisa(e, g2, ['MLB10001']); g2.est.get('MLB10001').status = 'started'; await manda(e, g2, w.g.revisao); assert.ok(E.historico(e).length === 1 && /mudou desde a revisão/.test(E.historico(e)[0].motivo)); }
+  { const e = pasta(), w = await revisa(e, ml(), ['MLB10001']); await manda(e, ml({ lista: () => 500 }), w.g.revisao); assert.ok(E.historico(e).length === 1 && /respondeu 500/.test(E.historico(e)[0].motivo)); }
+  /* a renovação do acesso que emudece: não anota "enviando", não manda (nem quando ela volta, tarde) e solta a vez */
+  { const e = pasta({ certo: true }), g2 = ml(), w = await revisa(e, g2, ['MLB10001', 'MLB10002']); let n = 0, solta = null; const trava = async () => (++n === 1 ? 'tk-secreto' : new Promise((y) => { solta = y; }));
+    a = await manda(e, g2, w.g.revisao, { garantirTokenML: trava, prazoMs: 60 }); assert.deepStrictEqual([res(a), a.rodando, /não liberou o acesso/.test(a.itens[0].motivo)], [['nao_enviado', 'nao_enviado'], false, true]); solta('tk-secreto'); await new Promise((y) => setTimeout(y, 30)); assert.ok(g2.escritas.length === 0 && !linhas(e).some((x) => x.resultado === 'enviando'));
+    const w2 = await revisa(e, g2, ['MLB10001']); let k = 0; a = await manda(e, g2, w2.g.revisao, { garantirTokenML: async () => { if (++k > 1) throw new Error('x'); return 'tk-secreto'; } }); assert.deepStrictEqual([res(a), a.erro], [['nao_enviado'], null]); }
   /* o serviço caiu no meio do envio */
   { const e = pasta(); poe(e, path.join(E.PASTA, '2026-12.jsonl'), { em: '2026-12-26T12:00:00Z', envio: 'morto', acao: 'entrar', promo: 'P-MLB1', anuncio: 'MLB10001', para: 180, resultado: 'enviando' }); const h = E.historico(e)[0]; assert.deepStrictEqual([h.resultado, /reiniciou no meio/.test(h.motivo), E.jaDeuCerto(e)], ['nao_confirmado', true, false]); assert.strictEqual(E.comEnvios(M.listar(base(e, f, { promo: 'P-MLB1' })), e).itens[0].situacao, 'pode'); }
 
@@ -77,6 +86,9 @@ const res = (a) => a.itens.map((x) => x.resultado), linhas = (d) => fs.readFileS
   { const R = await M.revisarSaida(base(d, f, { promo: 'P-MLB1', itens: ['MLB10001', 'MLB19999'] })); assert.deepStrictEqual([R.itens[0].impede, R.itens[0].preco_hoje, R.itens[0].preco, R.itens[1].impede.length], [[], 180, 220, 1]);
     const w = E.guardar({ empresa: 'ambtotal', CACHE_DIR: d, acao: 'sair', r: R, agora }); assert.strictEqual(w.quantos, 1); const n = f.escritas.length; a = await manda(d, f, w.revisao); assert.deepStrictEqual([res(a), a.itens[0].motivo, f.escritas.slice(n)], [['confirmado'], 'saiu da promoção', [['DELETE', '/seller-promotions/items/MLB10001?app_version=v2&promotion_type=DEAL&promotion_id=P-MLB1', null]]]);
     assert.strictEqual(E.comEnvios(M.listar(base(d, f, { promo: 'P-MLB1' })), d).itens.find((x) => x.anuncio === 'MLB10001').situacao, 'saiu'); }
+
+  /* tirar sem resposta e sem conseguir ler a promoção: não se sabe, e não libera o envio de vários (Codex #1955) */
+  { const e2 = pasta(), g3 = ml({ escreve: () => ({ status: 503 }), lista: (n) => (n ? 500 : null) }); g3.est.get('MLB10001').status = 'started'; const R = await M.revisarSaida(base(e2, g3, { promo: 'P-MLB1', itens: ['MLB10001'] })), w = E.guardar({ empresa: 'ambtotal', CACHE_DIR: e2, acao: 'sair', r: R, agora }); a = await manda(e2, g3, w.revisao); assert.deepStrictEqual([res(a), /não deu pra conferir/.test(a.itens[0].motivo), E.jaDeuCerto(e2)], [['nao_confirmado'], true, false]); }
 
   /* ═══ E ═══ */
   process.env.ADMIN_KEY = 'adm-ev'; const e = pasta(), g2 = ml(), N = require('../lib/checkout/noturna-empresa'), cria = (o) => N.criarNoturna(Object.assign({ empresa: 'amb', prefixo: '/x', cacheDir: e, fetch: g2, garantirTokenML: async () => 'tk-secreto', VERSAO: 'v', validarSessao: (k) => (k ? { nome: k } : null), ehAdmin: (s) => s.nome === 'diego', json: (z, s, o2) => { z.s = s; z.o = o2; } }, o)), nn = cria();
@@ -102,6 +114,6 @@ const res = (a) => a.itens.map((x) => x.resultado), linhas = (d) => fs.readFileS
     naHora = 'esta revisão venceu ou já foi enviada: revise de novo'; await clica({ id: 'pedirEnvio' }); h = await clica({ id: 'enviarPromo' }); assert.ok(/Nada foi enviado ao Mercado Livre: esta revisão venceu/.test(h));
     await clica({ id: 'voltarPromo' }); await clica({ id: 'revisar' }); RV.envio = w.g; naHora = 'cai'; h = await clica({ id: 'voltarPromo' }); await clica({ id: 'revisar' }); await clica({ id: 'pedirEnvio' }); const k = posts().length; h = await clica({ id: 'enviarPromo' }); assert.ok(posts().length === k + 1 && /Resultado do envio/.test(h), 'a conexão que caiu não manda de novo: pergunta como ficou'); }
   console.log('ok — colocar e tirar de promoção do ML: só o que foi revisado e clicado, só na empresa liberada, o 1º é de um anúncio, confere de novo antes, anota antes de mandar, nunca repete sozinho, e só diz "feito" depois de ver no ML');
-  process.exit(0);
+  acabou = true; process.exit(0);
 })().catch((x) => { console.error('FALHOU:', (x && x.stack) || x); process.exit(1); });
-process.on('exit', () => { for (const x of dirs) fs.rmSync(x, { recursive: true, force: true }); });
+let acabou = false; process.on('exit', () => { if (!acabou && !process.exitCode) { console.error('FALHOU: parou no meio (algo ficou esperando pra sempre)'); process.exitCode = 1; } for (const x of dirs) fs.rmSync(x, { recursive: true, force: true }); });

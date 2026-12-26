@@ -92,8 +92,8 @@
   {
    "nome": "w15 aceito vira feito sem ver",
    "arquivo": "lib/ml-promocoes-envio.js",
-   "de": "const x = ve && ve.get(t.linha.anuncio), foi = certo(x, sair, t.linha.para);",
-   "para": "const x = ve && ve.get(t.linha.anuncio), foi = t.s.resultado === 'enviado' || certo(x, sair, t.linha.para);"
+   "de": "const x = ve && ve.get(t.linha.anuncio), foi = certo(ve, x, sair, t.linha.para);",
+   "para": "const x = ve && ve.get(t.linha.anuncio), foi = t.s.resultado === 'enviado' || certo(ve, x, sair, t.linha.para);"
   },
   {
    "nome": "w16 outro preço vira feito",
@@ -136,6 +136,30 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "' · ' + esc(x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem",
    "para": "' · ' + (x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem"
+  },
+  {
+   "nome": "w23 sem ler a promoção, a saída vira feita",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "if (!ve) return false; ",
+   "para": ""
+  },
+  {
+   "nome": "w24 a espera do acesso sem prazo",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "await comPrazo(o.prazoMs || PRAZO_MS, () => o.garantirTokenML(), () => null)",
+   "para": "await o.garantirTokenML()"
+  },
+  {
+   "nome": "w25 o que não foi some do registro",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "try { anotar(o.CACHE_DIR, agora(), Object.assign({ resultado: 'nao_enviado', motivo }, linhaDe(o, v, envio, q))); }",
+   "para": "try { }"
+  },
+  {
+   "nome": "w26 a quebra não chega no registro",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "naoFoi(o, v, envio, st, agora, st.erro); })",
+   "para": "})"
   }
  ]
 }
