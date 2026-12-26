@@ -1,0 +1,134 @@
+{
+ "origem": "26/12 — auditoria do Codex, A189: editar a escala de hoje refazia os meses que já passaram",
+ "testes": [
+  "scripts/teste-ponto-escala-versao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 editar muda no lugar (o defeito)",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (op.corrigir_passado === true || !CONTA.some(",
+   "para": "if (true || !CONTA.some("
+  },
+  {
+   "nome": "a2 corrigir o passado não corrige",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (op.corrigir_passado === true || !CONTA.some(",
+   "para": "if (!CONTA.some("
+  },
+  {
+   "nome": "a4 aceita data futura",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (desde > hoje()) return nao(400",
+   "para": "if (false) return nao(400"
+  },
+  {
+   "nome": "a5 aceita dia que não existe",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (!ehDia(desde)) return nao(400",
+   "para": "if (false) return nao(400"
+  },
+  {
+   "nome": "a6 empilha versão sem precisar",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (!antes.length) return noLugar();",
+   "para": ""
+  },
+  {
+   "nome": "a7 quem já saiu da escala volta pra ela",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "return v && String(v.escala_id) === String(id) && String(v.vigencia_inicio) < desde; });",
+   "para": "return !!v; });"
+  },
+  {
+   "nome": "a8 quem começa depois fica na antiga",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (depois.length) await b.patch('escala_funcionario', 'escala_id=eq.' + enc(id) + '&vigencia_inicio=gte.' + desde, { escala_id: nova.id });",
+   "para": ""
+  },
+  {
+   "nome": "a9 a falha no meio não desfaz",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "await b.del('escala_funcionario', 'escala_id=eq.' + enc(nova.id)); await b.del('escalas', 'id=eq.' + enc(nova.id));",
+   "para": ""
+  },
+  {
+   "nome": "a10 desfazer apaga quem começa depois",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (depois.length) await b.patch('escala_funcionario', 'id=in.(' + depois.map((a) => enc(a.id)).join(',') + ')', { escala_id: atual.id });",
+   "para": ""
+  },
+  {
+   "nome": "a11 a antiga continua editável",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (guardadas()[String(id)]) return nao(409",
+   "para": "if (false) return nao(409"
+  },
+  {
+   "nome": "a12 o clique duplo cria duas",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "const eu = fila.then(() => f(...a));",
+   "para": "const eu = f(...a);"
+  },
+  {
+   "nome": "a13 o que não veio some",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "turnos: novo.turnos === undefined ? atual.turnos : novo.turnos",
+   "para": "turnos: novo.turnos"
+  },
+  {
+   "nome": "b1 excluir apaga os meses passados",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (!usadas.length) { await b.del(",
+   "para": "if (true) { await b.del("
+  },
+  {
+   "nome": "b2 exclui com gente nela",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (presos.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "b3 não vê quem está marcado pra começar",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": " || dela.some((a) => a.funcionario_id === f && String(a.vigencia_inicio) > dia); });",
+   "para": "; });"
+  },
+  {
+   "nome": "b4 excluir não guarda",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "try { guardar(id, vespera(dia)); }",
+   "para": "try { }"
+  },
+  {
+   "nome": "c1 tira a atribuição que já valeu sem avisar",
+   "arquivo": "ponto/ponto-escalas.js",
+   "de": "if (a && String(a.vigencia_inicio) < hoje() && passado !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "d1 a rota não passa a data",
+   "arquivo": "ponto/index.js",
+   "de": "{ vale_desde:b.vale_desde, corrigir_passado:b.corrigir_passado===true }",
+   "para": "{ corrigir_passado:b.corrigir_passado===true }"
+  },
+  {
+   "nome": "d2 a rota não passa a correção",
+   "arquivo": "ponto/index.js",
+   "de": "{ vale_desde:b.vale_desde, corrigir_passado:b.corrigir_passado===true }",
+   "para": "{ vale_desde:b.vale_desde }"
+  },
+  {
+   "nome": "d3 a rota não passa a confirmação",
+   "arquivo": "ponto/index.js",
+   "de": "urlObj.searchParams.get('passado')==='1'",
+   "para": "false"
+  },
+  {
+   "nome": "d4 a lista não diz qual é a antiga",
+   "arquivo": "ponto/index.js",
+   "de": "const l=await escalasFixas.listar(); json(res,l.status,l.corpo); return true;",
+   "para": "json(res,200,await sbGet('escalas?select=*&order=nome.asc')); return true;"
+  }
+ ]
+}
