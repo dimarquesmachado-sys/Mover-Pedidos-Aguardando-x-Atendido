@@ -64,7 +64,7 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 |---|---|---|---|---|---|
 | 1 | Retirar `destrava-pr.yml` e `claude.yml` | Mover | 13,18 | — | ✅ #1872 |
 | 2 | Desligar o robô `auto-merge-codex.yml` | Mover | 59,53 | — | ✅ #1878 |
-| 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | 🔄 parte 1 ✅ #1939 (tenta de novo no 503); a credencial espera o Codex avaliar o desenho, e depois 👤 |
+| 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | 🔄 parte 1 ✅ #1939 (tenta de novo no 503); parte 2, a credencial: Codex aprovou com ajustes em 26/12, workflow em PR; falta 👤 configurar no GitHub antes do merge |
 | 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | ✅ #1884 (portas), #1895 (relógio), #1898 (processo filho) |
 | 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1929 |
 | 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1933 |
