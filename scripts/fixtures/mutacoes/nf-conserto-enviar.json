@@ -266,26 +266,26 @@
   {
    "nome": "v44 valor diferente não barra",
    "arquivo": "lib/checkout/rota-nf-conserto.js",
-   "de": "['itens_iguais_aos_da_antiga', 'valor_igual_ao_da_antiga', 'natureza_igual', 'loja_igual'].filter(",
-   "para": "['itens_iguais_aos_da_antiga', 'natureza_igual', 'loja_igual'].filter("
+   "de": "        const NOMES = { itens_iguais_aos_da_antiga: 'itens', valor_igual_ao_da_antiga: 'valor total', natureza_igual: 'natureza de operação', loja_igual: 'loja' };",
+   "para": "        const NOMES = { itens_iguais_aos_da_antiga: 'itens', natureza_igual: 'natureza de operação', loja_igual: 'loja' };"
   },
   {
    "nome": "v45 itens diferentes não barram",
    "arquivo": "lib/checkout/rota-nf-conserto.js",
-   "de": "['itens_iguais_aos_da_antiga', 'valor_igual_ao_da_antiga', 'natureza_igual', 'loja_igual'].filter(",
-   "para": "['valor_igual_ao_da_antiga', 'natureza_igual', 'loja_igual'].filter("
+   "de": "        const NOMES = { itens_iguais_aos_da_antiga: 'itens', valor_igual_ao_da_antiga: 'valor total', natureza_igual: 'natureza de operação', loja_igual: 'loja' };",
+   "para": "        const NOMES = { valor_igual_ao_da_antiga: 'valor total', natureza_igual: 'natureza de operação', loja_igual: 'loja' };"
   },
   {
    "nome": "v46 natureza diferente não barra",
    "arquivo": "lib/checkout/rota-nf-conserto.js",
-   "de": "'valor_igual_ao_da_antiga', 'natureza_igual', 'loja_igual'].filter(",
-   "para": "'valor_igual_ao_da_antiga', 'loja_igual'].filter("
+   "de": "        const NOMES = { itens_iguais_aos_da_antiga: 'itens', valor_igual_ao_da_antiga: 'valor total', natureza_igual: 'natureza de operação', loja_igual: 'loja' };",
+   "para": "        const NOMES = { itens_iguais_aos_da_antiga: 'itens', valor_igual_ao_da_antiga: 'valor total', loja_igual: 'loja' };"
   },
   {
    "nome": "v47 loja diferente não barra",
    "arquivo": "lib/checkout/rota-nf-conserto.js",
-   "de": "'natureza_igual', 'loja_igual'].filter(",
-   "para": "'natureza_igual'].filter("
+   "de": "        const NOMES = { itens_iguais_aos_da_antiga: 'itens', valor_igual_ao_da_antiga: 'valor total', natureza_igual: 'natureza de operação', loja_igual: 'loja' };",
+   "para": "        const NOMES = { itens_iguais_aos_da_antiga: 'itens', valor_igual_ao_da_antiga: 'valor total', natureza_igual: 'natureza de operação' };"
   },
   {
    "nome": "v48 \"não sei\" dos itens barra a emissão",
@@ -298,6 +298,42 @@
    "arquivo": "lib/checkout/rota-nf-conserto.js",
    "de": "const cfA = C.conferirNotaCriada(N.nf, antiga, null);",
    "para": "const cfA = C.conferirNotaCriada(N.nf, N.nf, null);"
+  },
+  {
+   "nome": "w1 — \"não sei\" volta a emitir (A062)",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "        if (naoSei.length) return falha('nao_deu_pra_conferir'",
+   "para": "        if (false) return falha('nao_deu_pra_conferir'"
+  },
+  {
+   "nome": "w2 — dois lados sem id parecem iguais (A062)",
+   "arquivo": "lib/fiscal/nf-conserto-endereco.js",
+   "de": "idDe(a) === idDe(b) : null);",
+   "para": "idDe(a) === idDe(b) : true);"
+  },
+  {
+   "nome": "w3 — id zero vale como id (A062)",
+   "arquivo": "lib/fiscal/nf-conserto-endereco.js",
+   "de": "/^[1-9]\\d*$/.test(t) ? t : null; };",
+   "para": "/^\\d+$/.test(t) ? t : null; };"
+  },
+  {
+   "nome": "w4 — registro com a venda de outro emite (A063)",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "          if (m !== true) return falha('outra_venda'",
+   "para": "          if (false) return falha('outra_venda'"
+  },
+  {
+   "nome": "w5 — só confere a venda da antiga (A063)",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "for (const n of [antiga, N.nf]) {",
+   "para": "for (const n of [antiga]) {"
+  },
+  {
+   "nome": "w6 — só confere a venda da nova (A063)",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "for (const n of [antiga, N.nf]) {",
+   "para": "for (const n of [N.nf]) {"
   }
  ]
 }

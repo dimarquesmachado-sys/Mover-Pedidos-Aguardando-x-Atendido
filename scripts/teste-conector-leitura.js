@@ -320,7 +320,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       const cat = K.catalogo();
       const nomes = cat.map((f) => f.name);
       assert.ok(!nomes.includes('estoque_atual'), 'a consulta que vai ao Bling entrou no catálogo — a cota do Bling é da conta');
-      assert.deepStrictEqual(nomes, ['empresas'].concat(C.FERRAMENTAS.concat(OLHOS.FERRAMENTAS).map((f) => f.name).filter((n) => n !== 'estoque_atual'), ['notas_travadas', 'pedidos_do_periodo', 'margem_por_anuncio', 'vendas_recriadas', 'saude_do_sistema']));
+      assert.deepStrictEqual(nomes, ['empresas'].concat(C.FERRAMENTAS.concat(OLHOS.FERRAMENTAS).map((f) => f.name).filter((n) => n !== 'estoque_atual'), ['notas_travadas', 'pedidos_do_periodo', 'margem_por_anuncio', 'vendas_recriadas', 'vendas_magalu', 'saude_do_sistema']));
       assert.ok(OLHOS.FERRAMENTAS.some((f) => f.name === 'estoque_atual'), 'o teste perdeu o sentido: o chat não tem mais `estoque_atual`');
       for (const f of cat) {
         assert.ok(f.description && f.inputSchema && f.inputSchema.type === 'object', f.name);
