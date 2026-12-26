@@ -89,22 +89,34 @@
    "para": "r.state === uf && r.enabled !== false"
   },
   {
-   "nome": "c15 — o Sintegra de outra UF vale",
-   "arquivo": "lib/fiscal/nf-bling-api.js",
-   "de": "uf: data.inscricao_estadual ? data.uf : null, situacao_ie",
-   "para": "uf: null, situacao_ie"
-  },
-  {
    "nome": "c16 — a baixada no Sintegra vale",
    "arquivo": "lib/fiscal/nf-bling-api.js",
    "de": "!/inativ|inapt",
    "para": "!/zzz|inapt"
   },
   {
+   "nome": "c15 — o Sintegra de outra UF vale",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "(!data.uf || mesmaUF(data)) && ativa(data)",
+   "para": "ativa(data)"
+  },
+  {
    "nome": "c17 — a da lista, inativa, vale",
    "arquivo": "lib/fiscal/nf-bling-api.js",
-   "de": "i.uf === uf && serve(i)",
-   "para": "i.uf === uf"
+   "de": "doEstado.find(ativa)",
+   "para": "doEstado[0]"
+  },
+  {
+   "nome": "c18 — a do topo inativa vale",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "(!data.uf || mesmaUF(data)) && ativa(data)",
+   "para": "(!data.uf || mesmaUF(data))"
+  },
+  {
+   "nome": "c19 — a lista diz inativa e a do topo passa",
+   "arquivo": "lib/fiscal/nf-bling-api.js",
+   "de": "fora de atividade — não usar`);\n      return null;\n    }\n    if (data.inscricao_estadual)",
+   "para": "fora de atividade — não usar`);\n    }\n    if (data.inscricao_estadual)"
   }
  ]
 }

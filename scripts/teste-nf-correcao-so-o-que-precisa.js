@@ -76,10 +76,14 @@ const SP_RJ = [{ state: 'SP', number: '111', enabled: true }, { state: 'RJ', num
   assert.deepStrictEqual([r.puts[0].contato.ie, r.puts[0].contato.contribuinte, r.cadastro[0].ie], ['333', 1, '333'], 'a 2ª fonte tem a ativa: vale ela');
   r = await rodar(Object.assign({ regs: [{ state: 'RJ', number: '222', enabled: false }, { state: 'RJ', number: '444', enabled: true }] }, semNada));
   assert.deepStrictEqual([r.puts[0].contato.ie, r.fontes], ['444', ['cnpja']], 'a habilitada do estado vale, sem gastar a consulta paga');
-  for (const sint of [{ inscricao_estadual: '333', uf: 'SP' }, { inscricao_estadual: '333', uf: 'RJ', situacao_ie: 'Não Habilitado' }, { inscricao_estadual: '333', situacao_ie: 'BAIXADA' }, { inscricoes_estaduais: [{ uf: 'RJ', inscricao_estadual: '333', situacao_ie: 'Inativo' }] }]) {
+  for (const sint of [{ inscricao_estadual: '333', uf: 'SP' }, { inscricao_estadual: '333', uf: 'RJ', situacao_ie: 'Não Habilitado' }, { inscricao_estadual: '333', situacao_ie: 'BAIXADA' }, { inscricoes_estaduais: [{ uf: 'RJ', inscricao_estadual: '333', situacao_ie: 'Inativo' }] },
+    { inscricao_estadual: '333', inscricoes_estaduais: [{ uf: 'RJ', inscricao_estadual: '333', situacao_ie: 'Inativo' }] }, { inscricao_estadual: '333', uf: 'SP', inscricoes_estaduais: [{ uf: 'SP', inscricao_estadual: '333' }] }]) {
     r = await rodar(Object.assign({ sint }, semNada)); assert.strictEqual(r.puts.length, 0, JSON.stringify(sint) + ': não serve');
   }
-  for (const sint of [{ inscricao_estadual: '333' }, { inscricao_estadual: '333', uf: 'RJ', situacao_ie: 'Habilitado' }, { inscricao_estadual: '333', uf: 'rj', situacao_ie: 'Ativo' }]) {
+  for (const sint of [{ inscricao_estadual: '333' }, { inscricao_estadual: '333', uf: 'RJ', situacao_ie: 'Habilitado' }, { inscricao_estadual: '333', uf: 'rj', situacao_ie: 'Ativo' },
+    /* Codex #1931: a do topo é de outro estado, ou está inativa, mas a lista traz a do RJ */
+    { inscricao_estadual: '111', uf: 'SP', inscricoes_estaduais: [{ uf: 'RJ', inscricao_estadual: '333' }] }, { inscricao_estadual: '111', situacao_ie: 'Inativo', inscricoes_estaduais: [{ uf: 'RJ', inscricao_estadual: '333', situacao_ie: 'Ativo' }] },
+    { inscricoes_estaduais: [{ uf: 'RJ', inscricao_estadual: '222', situacao_ie: 'Baixada' }, { uf: 'RJ', inscricao_estadual: '333' }] }]) {
     r = await rodar(Object.assign({ sint }, semNada)); assert.strictEqual(r.puts[0].contato.ie, '333', JSON.stringify(sint) + ': serve');
   }
   diz('ok — corrigir uma nota não estraga outra coisa dela: inscrição do estado certo e só a ativa, cadastro de outro estado intocado, intermediador e parcelas os da própria nota');
