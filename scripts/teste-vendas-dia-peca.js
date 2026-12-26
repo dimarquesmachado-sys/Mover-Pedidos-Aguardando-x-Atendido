@@ -171,6 +171,13 @@ const semFonte = (d) => JSON.parse(JSON.stringify(d), (k, v) => { if (k === 'can
     assert.ok(!('credito_ml' in a602), 'crédito que a própria pesca pôs (fonte costs) e o ML não confirma tinha que sair');
     assert.ok(!('frete_ml' in a601), 'leitura completa sem frete do vendedor e o frete velho ficou na margem');
     assert.strictEqual(a601.ml_real, 2, 'a linha não avançou pra versão 2'); }
+  /* 26/12: o carrinho do ML com uma das vendas sem resposta (`parcial`): a tarifa não entra, o frete entra, e o pedido VOLTA pra fila
+     (ml_real 1); com o carrinho inteiro, grava e sai dela */
+  for (const [reg, tarifa, versao] of [[{ fee: null, parcial: true }, undefined, 1], [{ fee: 34 }, 34, 2]]) {
+    const r = await rodar('peca', { disco: { '/c/_vendas_dia.json': { '603': { id: 603, numero: 9603, numero_loja: '2000019000000603', data: new Date().toISOString().slice(0, 10), marketplace: 'ml', ml_real: 1 } } },
+      pesca: () => Object.assign({ costs_ok: true, ship_ok: true, frete: 12.5 }, reg) });
+    const v = Object.values(r.disco['/c/_vendas_dia.json'] || {}).find((x) => String(x.numero) === '9603');
+    assert.ok(v && v.tarifa_ml === tarifa && v.frete_ml === 12.5 && v.ml_real === versao, 'carrinho ' + JSON.stringify(reg) + ': ' + JSON.stringify(v)); }
   /* 19/10 — a GOOD também (ela não tinha venda do dia): a peça com a configuração dela roda o dia com pedidos de ML,
      Shopee e Magalu, grava o _vendas_dia.json e chama o serviço da Shopee pela loja DELA */
   { const amb = ambiente(CENARIOS['dia com ML, Shopee e Magalu']);
