@@ -32,8 +32,8 @@
   {
    "nome": "m5 o cofre não entra",
    "arquivo": "lib/checkout/cancelados-empresa.js",
-   "de": ".cancelados(c.loja)) codigos.add(x);",
-   "para": ".cancelados(c.loja)) void x;"
+   "de": "for (const x of cofre.cancelados(loja)) poe(",
+   "para": "for (const x of cofre.cancelados(loja)) void ("
   },
   {
    "nome": "m6 a coleta que não leu fica muda",
@@ -62,8 +62,8 @@
   {
    "nome": "m10 apaga em qualquer canal",
    "arquivo": "lib/imposto-cancelados.js",
-   "de": "[doMagalu, '&canal=eq.magalu']",
-   "para": "[doMagalu, '&canal=neq.x']"
+   "de": "[doMagalu.filter(soDigitos), '&canal=eq.magalu', true]",
+   "para": "[doMagalu.filter(soDigitos), '&canal=neq.x', true]"
   },
   {
    "nome": "m11 não apaga",
@@ -74,7 +74,7 @@
   {
    "nome": "m12 marca a venda de outro canal",
    "arquivo": "lib/imposto-cancelados.js",
-   "de": "if (v.marketplace && v.marketplace !== 'magalu') continue;",
+   "de": "if (require('./magalu-cancelados').deOutroCanal(v)) continue;",
    "para": ""
   },
   {
@@ -140,13 +140,13 @@
   {
    "nome": "m23 a venda gravada com o LU- fica",
    "arquivo": "lib/checkout/cancelados-empresa.js",
-   "de": "const numeros = [...codigos].concat(",
-   "para": "const numeros = [...codigos]; void [].concat("
+   "de": ", /^\\d+$/.test(cod) ? 'LU-' + cod : []",
+   "para": ""
   },
   {
    "nome": "m24 cancela o finalizado de outro canal",
    "arquivo": "lib/checkout/cancelados-empresa.js",
-   "de": " && !(canal && cf.marketplace && cf.marketplace !== canal)",
+   "de": " && !(canal === 'magalu' && require('../magalu-cancelados').deOutroCanal(cf))",
    "para": ""
   },
   {
@@ -166,6 +166,18 @@
    "arquivo": "lib/checkout/cancelados-empresa.js",
    "de": "const k = (canal === 'magalu' ? PREFIXO_MAGALU : '') + sn;",
    "para": "const k = sn;"
+  },
+  {
+   "nome": "o canal adivinhado segura o cancelamento",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "v.canal_fonte === 'loja' && ",
+   "para": ""
+  },
+  {
+   "nome": "a venda do UUID com o canal adivinhado fica no histórico",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "[doMagalu.filter((x) => !soDigitos(x)), '', true]",
+   "para": "[doMagalu.filter((x) => !soDigitos(x)), '&canal=eq.magalu', true]"
   }
  ]
 }
