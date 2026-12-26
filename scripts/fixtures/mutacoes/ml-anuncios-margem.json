@@ -382,6 +382,54 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "urlObj.searchParams.get('rs') ? _n('rs') : 0;",
    "para": "_n('rs');"
+  },
+  {
+   "nome": "fr1 sem o free_shipping (a sonda de 23/12)",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "'&free_shipping=' + (a.frete_gratis === true || a.preco >= PISO_FRETE_GRATIS) + ",
+   "para": ""
+  },
+  {
+   "nome": "fr2 aceita o que não bate com a tabela",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "return cabe.length !== 1 ? nada :",
+   "para": "return false ? nada :"
+  },
+  {
+   "nome": "fr3 ignora o peso que o ML disse",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "typeof x.billable_weight === 'number' && x.billable_weight > 0 ? x.billable_weight : null",
+   "para": "null"
+  },
+  {
+   "nome": "fr4 o frete que falha derruba a leitura",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "} catch (e) { frete_erro =",
+   "para": "} catch (e) { throw e; frete_erro ="
+  },
+  {
+   "nome": "fr5 a coluna do frete grátis pra quem não oferece",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (a.preco < PISO_FRETE_GRATIS && a.frete_gratis === true) cols",
+   "para": "if (a.preco < PISO_FRETE_GRATIS) cols"
+  },
+  {
+   "nome": "fr6 sem a ordem dos sem venda",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": ".sort((x, y) => semVenda(y) - semVenda(x))",
+   "para": ""
+  },
+  {
+   "nome": "fr7 o frete do anúncio em cada variação",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "a.skus.length === 1 && !a.sem_sku ? (o.foto.fretes",
+   "para": "true ? (o.foto.fretes"
+  },
+  {
+   "nome": "fr8 a venda em dúvida vence o ML",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "v && v.de_acordo === v.vendas && (v.tabela || !ml) ? v",
+   "para": "v ? v"
   }
  ]
 }
