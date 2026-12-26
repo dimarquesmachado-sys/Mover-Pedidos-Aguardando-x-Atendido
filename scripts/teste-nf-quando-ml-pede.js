@@ -1,7 +1,7 @@
 'use strict';
 /* 17/10 — "a nota quando o ML pede". Com a emissão automática do Bling desligada (Girassol, out/2026), o pedido do ML em
    invoice_pending ("Pronta para emitir NF-e" — o dono clicou "Já tenho os produtos" ou chegou o dia da coleta) e SEM nota
-   ganha a nota gerada pelo sistema. Prova, com as funções DE PRODUÇÃO (recortadas da lib e da Girassol):
+   ganha a nota gerada pelo sistema. Prova, com as funções DE PRODUÇÃO (lib/fiscal/nf-quando-ml-pede):
    espera a emissão automática; não gera com nota, nem lixas A-COMBINAR, nem desligado; não repete em 6 h; erro tenta de
    novo; o F2 só chama no invoice_pending sem etiqueta; e o POST do Bling não é repetido em erro de rede. */
 const assert = require('assert');
@@ -14,13 +14,12 @@ process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste ter
 (async () => {
   for (const [onde, arq, rot] of [['lib (AMB/GOOD)', 'lib/fiscal/fluxos-pedidos.js', 'AMB'], ['Girassol', 'girassol/fluxos.js', 'GIRASSOL']]) {
     const src = fs.readFileSync(path.join(raiz, arq), 'utf8');
-    const i = src.indexOf('const _mlPediuNF = new Map();');
-    const iF = src.indexOf('async function _emitirNFQuandoMLPede(', i);
-    const fim = src.indexOf(onde === 'Girassol' ? '\n}\n' : '\n  }\n', iF) + (onde === 'Girassol' ? 3 : 5);
-    const bloco = src.slice(i, fim);
+    /* 25/12 (Codex A058/A059): a regra é peça única — os dois fluxos a montam com o nome da empresa, e aqui roda a de produção */
+    assert.ok(/const _emitirNFQuandoMLPede = require\('(?:\.|\.\.\/lib\/fiscal)\/nf-quando-ml-pede'\)\.criarNFQuandoMLPede\(\{/.test(src), onde + ': não usa a peça única da nota');
     const montar = (nfTM) => { const chamadas = [];
-      const fn = new Function('gerarNFeDoPedido', 'rotulo', 'console', 'nfTokenManager', 'cfg', 'require', bloco + '\nreturn _emitirNFQuandoMLPede;')(
-        async (tk, id) => { chamadas.push(String(id) + (tk === 'tkNF' ? '@NF' : '')); const r = montar.resposta; return (typeof r === 'function' ? r(tk) : r) || { ok: true, nfId: 9 }; }, rot, { log() {}, warn() {} }, nfTM, { envEmitirNfMl: rot + '_EMITIR_NF_QUANDO_ML_PEDIR' }, (m) => require(m.startsWith('.') ? path.join(raiz, arq, '..', m) : m));
+      process.env.CACHE_DIR = fs.mkdtempSync(path.join(require('os').tmpdir(), 'nfp-'));   /* registro novo a cada caso */
+      const fn = require('../lib/fiscal/nf-quando-ml-pede').criarNFQuandoMLPede({ rotulo: rot, envLigada: rot + '_EMITIR_NF_QUANDO_ML_PEDIR', nfTokenManager: nfTM,
+        gerarNFeDoPedido: async (tk, id) => { chamadas.push(String(id) + (tk === 'tkNF' ? '@NF' : '')); const r = montar.resposta; return (typeof r === 'function' ? r(tk) : r) || { ok: true, nfId: 9 }; } });
       return { fn, chamadas }; };
     const ped = (id, extra) => [{ id }, Object.assign({ id, itens: [{ codigo: 'SKU1' }], notaFiscal: null }, extra)];
     // a) sem nota: 1ª vez espera; passada a espera gera UMA vez; depois não repete
@@ -99,7 +98,7 @@ process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste ter
       /* 15/12 (Codex A056): os pendentes em rodízio, só os do Mercado Envios (o teste-fluxos-etiqueta roda o lote) */
       assert.ok(/const batch = _etq\.loteRodizio\(_pendF1, MAX_F1, _cursorF1\)\.concat\(_feitosF1\)\.slice\(0, MAX_F1\);/.test(src) && /_elegF1\.filter\(p => !jaProcessado\('F1', p\.id\) \|\| _movidosPorNos\.has\(String\(p\.id\)\)\)/.test(src), onde + ': o lote do F1 ainda deixa os já resolvidos ocuparem as vagas');
       /* e o marcador "o ML pediu a nota" dura mais que uma volta inteira do rodízio do F2 */
-      assert.ok(/agora - v\.visto > 12 \* 3600000/.test(src), onde + ': o marcador da espera da nota expira antes de uma volta do rodízio');
+      assert.ok(/const ESQUECE_MS = 12 \* 3600000;/.test(fs.readFileSync(path.join(raiz, 'lib', 'fiscal', 'nf-quando-ml-pede.js'), 'utf8')), onde + ': o marcador da espera da nota expira antes de uma volta do rodízio');
       assert.ok(/_lista2\.slice\(_ini2, _ini2 \+ MAX_F2\)/.test(src) && /_cursorF2 \+= MAX_F2;/.test(src), onde + ': o lote do F2 não roda (pedidos além de MAX_F2 ficariam sempre de fora)');
     }
     /* Codex #712: lixas pelo CATÁLOGO (marcador fora do prefixo, SKU sem marcador, SKU aninhado) */
@@ -109,7 +108,7 @@ process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste ter
     assert.strictEqual(lx.temLixaACombinar([{ codigo: 'KP28' }]), false);
     /* o nome da variável de desligar vem da empresa (prefixo registrado) */
     const lsrc = fs.readFileSync(path.join(raiz, 'lib', 'fiscal', 'fluxos-pedidos.js'), 'utf8');
-    assert.ok(/process\.env\[cfg\.envEmitirNfMl \|\| \(rotulo \+ '_EMITIR_NF_QUANDO_ML_PEDIR'\)\]/.test(lsrc), 'a lib não lê o nome da variável pela configuração da empresa');
+    assert.ok(/envLigada: cfg\.envEmitirNfMl \|\| \(rotulo \+ '_EMITIR_NF_QUANDO_ML_PEDIR'\)/.test(lsrc), 'a lib não lê o nome da variável pela configuração da empresa');
     for (const [fac, nome] of [['ambtotal/fluxos.js', 'AMB_EMITIR_NF_QUANDO_ML_PEDIR'], ['good/fluxos.js', 'GOOD_EMITIR_NF_QUANDO_ML_PEDIR']]) assert.ok(fs.readFileSync(path.join(raiz, fac), 'utf8').includes("envEmitirNfMl: '" + nome + "'"), fac + ' não passa o nome da variável');
     assert.ok(/envEmitirNfMl: env\('EMITIR_NF_QUANDO_ML_PEDIR'\)/.test(fs.readFileSync(path.join(raiz, 'lib', 'fiscal', 'montar-empresa.js'), 'utf8')), 'empresa nova não recebe o nome da variável'); }
   // g) o POST do Bling: URL certa, uma tentativa só em erro de rede (ambíguo), 429 adia, 200 devolve o id

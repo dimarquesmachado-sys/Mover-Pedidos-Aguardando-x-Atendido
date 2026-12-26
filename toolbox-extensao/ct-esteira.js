@@ -19,7 +19,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 (function () {
   'use strict';
 
-  var VERSAO = 'esteira v0.26.0';   /* Toolbox 2.1.35: acorda nas tres empresas + 📖 Ajuda (ct-esteira-ajuda.js) */
+  var VERSAO = 'esteira v0.27.0';   /* Toolbox 2.1.35: acorda nas tres empresas + 📖 Ajuda (ct-esteira-ajuda.js) */
   var TIMEOUT_RESULTADO_MS = 240000;
   var TIMEOUT_MODAL_MS = 20000;
   var PAUSA_ENTRE_MS = 1500;
@@ -585,7 +585,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   function lerCategoriasSalvas() {
     return new Promise(function (res) {
       chrome.storage.local.get(['esteira_categorias'], function (r) {
-        res(r.esteira_categorias || {});
+        res((r && r.esteira_categorias) || {});
       });
     });
   }
@@ -1892,7 +1892,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   function renderizarLista() {
     if (!listaEl) return;
     chrome.storage.local.get(['esteira_marketplaces'], function (r) {
-      var marcadosAntes = r.esteira_marketplaces || [];
+      var marcadosAntes = (r && r.esteira_marketplaces) || [];
       listaEl.innerHTML = '';
       var lojasVisiveis = cacheLojas || [];
       if (!lojasVisiveis.length) {
@@ -2190,6 +2190,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
   function restaurarPosicoes() {
     chrome.storage.local.get(['esteira_pos', 'esteira_pos_pill', 'esteira_tam'], function (r) {
+      if (!r) return;
       if (r.esteira_tam && typeof r.esteira_tam.w === 'number') {
         /* 2.1.36: o tamanho guardado num monitor grande nao pode abrir maior que a janela de hoje */
         var _tam = (typeof window.esteiraCaberNaJanela === 'function') ? window.esteiraCaberNaJanela(r.esteira_tam.w, r.esteira_tam.h, window.innerWidth, window.innerHeight) : r.esteira_tam;
@@ -2364,7 +2365,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   // ---- cache de custo no storage (por idProduto) ----
   function lerCacheCusto() {
     return new Promise(function (res) {
-      chrome.storage.local.get(['esteira_custo_cache'], function (r) { res(r.esteira_custo_cache || {}); });
+      chrome.storage.local.get(['esteira_custo_cache'], function (r) { void chrome.runtime.lastError; res((r && r.esteira_custo_cache) || {}); });
     });
   }
   function salvarCacheCusto(mapa) {
@@ -2397,7 +2398,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     ids.forEach(function (id) { try { fotos[String(id)] = (typeof window.esteiraFotoDaLinha === 'function') ? window.esteiraFotoDaLinha(document, id) : ''; } catch (e) { fotos[String(id)] = ''; } });
     if (aba()) {
       var token = aba().novoToken();
-      aba().guardar(token, ids, fotos).catch(function (e) { log('Nao consegui passar os produtos pra aba da grade: ' + (e && e.message || e), 'erro'); });
+      aba().guardar(token, ids, fotos, cacheLojas).catch(function (e) { log('Nao consegui passar os produtos pra aba da grade (' + (e && e.message || e) + '). Feche o navegador, abra de novo e repita.', 'erro'); });
       var nova = null;
       try { nova = window.open(esteiraUrlDaGrade(location.origin, token), '_blank'); } catch (e) { nova = null; }
       if (nova) {
@@ -2424,6 +2425,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     window.addEventListener('beforeunload', function (e) { if (gradeTemAlteracao) { e.preventDefault(); e.returnValue = ''; } });
     var d = null;
     try { d = await aba().ler(_tokenDaAba); } catch (e) { d = null; }
+    if (d && d.lojas.length && !(cacheLojas || []).length) cacheLojas = d.lojas;   /* 2.1.44: as lojas vem junto da lista, sem depender do disco do navegador */
     if ((!d || !d.ids.length || !(cacheLojas || []).length) && typeof abrirPainel === 'function') abrirPainel();   /* o motivo aparece no quadro */
     if (!d || !d.ids.length) { log('Esta aba da grade venceu. Volte na lista de produtos, marque os SKUs e abra a grade de novo.', 'erro'); return; }
     if (!(cacheLojas || []).length) { log('Clique em "Ler marketplaces do Bling" na aba da lista e abra a grade de novo.', 'aviso'); return; }
@@ -2730,9 +2732,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       '<div style="' + estiloBloco + '">' +
         '<div style="' + estiloTitBloco + '">1 \u00b7 Reajustar pre\u00e7o dos marcados</div>' +
         '<div style="' + estiloLinBloco + '">' +
-          '<input id="gAcVal" type="number" step="0.5" value="" placeholder="0" style="' + inpStyle + ';width:62px">' +
+          '<input id="gAcVal" type="number" step="0.5" value="" title="Quanto subir ou descer" style="' + inpStyle + ';width:62px">' +
           '<select id="gAcTipo" style="' + inpStyle + '"><option value="rs-up">\u25b2 R$</option><option value="rs-dn">\u25bc R$</option><option value="pct-up">\u25b2 %</option><option value="pct-dn">\u25bc %</option></select>' +
-          '<select id="gAcAlvoPreco" style="' + inpStyle + '"><option value="ambos">Pre\u00e7o+Promo</option><option value="preco">S\u00f3 Pre\u00e7o</option><option value="promo">S\u00f3 Promo</option></select>' +
+          '<select id="gAcAlvoPreco" style="' + inpStyle + '"><option value="ambos">DE + POR</option><option value="preco">S\u00f3 o DE</option><option value="promo">S\u00f3 o POR</option></select>' +
           '<button id="gAcAplicar" style="cursor:pointer;border:1px solid #1f6feb;border-radius:5px;background:#1f6feb;color:#fff;font-weight:600;padding:5px 12px;font-size:12px">aplicar</button>' +
         '</div>' +
       '</div>' +
@@ -2875,9 +2877,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       '.g-preco-inp{width:74px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;background:#0d1117;border:1px solid #363c4a;border-radius:5px;padding:3px 5px;color:#e7e9ee;font-size:12px}' +
       '.g-preco-inp:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.25)}' +
       '.g-preco-linha{display:flex;align-items:center;gap:4px;justify-content:center}' +
-      '.g-preco-lbl{font-size:8px;color:#6b7280;width:14px;text-align:right}' +
-      '.g-promo-lbl{color:#f0b429}' +
-      '.g-promo-inp{border-color:#4a3d17}' +
+      '.g-preco-lbl{font-size:11px;font-weight:700;color:#e7e9ee;width:32px;text-align:right}' +
+      '.g-promo-lbl{color:#ffd21f}' +
+      '.g-promo-inp{border:2px solid #ffd21f}' +
       '.g-cell.below .g-promo-inp{border-color:#ef4444;background:#2a1414;color:#ffb4b4}' +
       '.g-catsel{width:120px;background:#0d1117;border:1px solid #363c4a;border-radius:5px;padding:3px 5px;font-size:10px;color:#c9cdd6}' +
       '.g-catsel:focus{outline:none;border-color:#3b82f6}' +
@@ -2951,8 +2953,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
           var valPromo = (c.promo != null) ? fmtNum(c.promo) : '';
           rows += '<td class="mk"><div class="g-cell ' + cl + (novo ? ' g-novo' : '') + mexido + '" data-cellr="' + ri + '" data-cellmk="' + escId(mk) + '">' +
             badgeNovo +
-            '<div class="g-preco-linha"><span class="g-preco-lbl">P</span><input class="g-preco-inp" data-r="' + ri + '" data-mk="' + escId(mk) + '" data-campo="preco" value="' + valPreco + '" placeholder="pre\u00e7o" inputmode="decimal"></div>' +
-            '<div class="g-preco-linha"><span class="g-preco-lbl g-promo-lbl">Pr</span><input class="g-preco-inp g-promo-inp" data-r="' + ri + '" data-mk="' + escId(mk) + '" data-campo="promo" value="' + valPromo + '" placeholder="promo" inputmode="decimal"></div>' +
+            '<div class="g-preco-linha"><span class="g-preco-lbl">DE:</span><input class="g-preco-inp" data-r="' + ri + '" data-mk="' + escId(mk) + '" data-campo="preco" value="' + valPreco + '" title="DE: o pre\u00e7o cheio, que aparece riscado" inputmode="decimal"></div>' +
+            '<div class="g-preco-linha"><span class="g-preco-lbl g-promo-lbl">POR:</span><input class="g-preco-inp g-promo-inp" data-r="' + ri + '" data-mk="' + escId(mk) + '" data-campo="promo" value="' + valPromo + '" title="POR: o pre\u00e7o que o cliente paga" inputmode="decimal"></div>' +
             '<span class="g-marg" title="' + MARGEM_SEM_TAXAS + '">' + textoMargem(row.custo, precoVenda) + '</span>' +
             selHtml +
             '</div></td>';
@@ -3051,15 +3053,16 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       if (!row.sku) { tr.firstChild.textContent = 'Este produto esta sem SKU no Bling: a conta precisa dele.'; return; }
       _detalhes[ri] = esteiraMontarDetalhe(tr.firstChild, { precoNum: precoNum, semTaxas: GRADE_MK.filter(function (mk) { return !esteiraCanalDoMarketplace(mk); }),
         precos: function () {
-          var o = { ml: row.ml && row.ml.preco };
+          var o = { ml_c: row.ml && row.ml.precoC, ml_p: row.ml && row.ml.precoP };
           GRADE_MK.forEach(function (mk) { var c = row.p[mk] || {}, k = esteiraCanalDoMarketplace(mk) || mk, v = (c.promo != null) ? c.promo : c.preco; if (!(o[k] > 0)) o[k] = v; });
           return o;
         },
         consultar: function (precos) {
-          return Promise.all(Object.keys(precos).map(function (canal) { return new Promise(function (ok) {
+          return Promise.all(Object.keys(precos).map(function (chave) { return new Promise(function (fim) {
+            var canal = /^ml_/.test(chave) ? 'ml' : chave, ok = function (x) { fim({ canal: chave, r: x.r }); };   /* o Classico e o Premium: cada um no preco dele */
             if (canal === 'ml' && row.ml && row.ml.semCodigo) { ok({ canal: canal, r: { ok: false, motivo: esteiraFaltaDaCategoria(row.ml) } }); return; }
             if (canal === 'ml' && row.ml && row.ml.cat && !row.ml.catML) { ok({ canal: canal, r: { ok: false, motivo: 'buscando no Bling o codigo do ML da categoria' } }); return; }   /* quando chegar, a coluna manda refazer */
-            if (!filaDaMargem().pedir(row.sku, canal, precos[canal], function (r) { ok({ canal: canal, r: r }); }, (row.ml && row.ml.catML) || '')) ok({ canal: canal, r: { ok: false, motivo: 'preco invalido' } });
+            if (!filaDaMargem().pedir(row.sku, canal, precos[chave], function (r) { ok({ canal: canal, r: r }); }, (row.ml && row.ml.catML) || '')) ok({ canal: canal, r: { ok: false, motivo: 'preco invalido' } });
           }); })).then(esteiraJuntarRespostas);
         },
         depois: function (f, ms) { return setTimeout(f, ms); }, cancelar: function (t) { clearTimeout(t); } });
@@ -3108,6 +3111,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         destacarBaseIgualar(ri, this.dataset.mk);
       });
       inp.addEventListener('input', function () { onEditPreco(this); });
+      inp.addEventListener('change', function () { conferirDePorDaCelula(this); });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') this.blur(); });
     });
     // categoria
@@ -3211,6 +3215,16 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     atualizarBtnSalvarGrade();
   }
 
+  /* 2.1.44 — terminou de digitar: o POR maior que o DE nao existe em marketplace nenhum (o dono testou R$ 120 com o DE em 49,90). O DE sobe junto */
+  function conferirDePorDaCelula(inp) {
+    var row = gradeDados[parseInt(inp.dataset.r, 10)], c = row && row.p[inp.dataset.mk], campo = inp.dataset.campo || 'preco', r = esteiraConferirDePor(c, campo);
+    if (r === 'menor') { gradeAviso('O DE (' + fmtBRL(c.preco) + ') ficou menor que o POR (' + fmtBRL(c.promo) + ') em ' + inp.dataset.mk + '. Aumente o DE ou diminua o POR.'); return; }
+    if (r !== 'subiu') return;
+    if (c.vinc) c.alterado = true;
+    var de = inp.closest('.g-cell').querySelector('[data-campo="preco"]'); if (de) de.value = fmtNum(c.preco);
+    gradeAviso('O POR passou do DE em ' + inp.dataset.mk + ': o DE subiu pra ' + fmtBRL(c.preco) + ' (30% acima). Se quiser outro, \u00e9 s\u00f3 digitar.');
+  }
+
   function onEditCat(sel) {
     var ri = parseInt(sel.dataset.r, 10);
     var mk = sel.dataset.mk;
@@ -3269,7 +3283,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         }
       }
     });
-    if (row.ml) row.ml.preco = (basePromo != null) ? basePromo : basePreco;   /* 2.1.40: a simulacao do ML acompanha (nada dela e salvo) */
+    if (row.ml) row.ml.precoC = row.ml.precoP = (basePromo != null) ? basePromo : basePreco;   /* 2.1.40: a simulacao do ML acompanha (nada dela e salvo) */
     marcarAlteracaoGrade();
     renderGrade();
     atualizarBtnSalvarGrade();
@@ -3406,9 +3420,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   /* 2.1.43 — o card "3 · Preco pelo lucro": a conta e do servidor, a escolha de produtos e lojas e do ct-esteira-preco.js. A grade fica travada
      enquanto calcula (senao o preco digitado no meio seria trocado sem aviso). */
   async function preencherPeloLucro() {
-    var alvo = esteiraAlvoDoLucro(document.getElementById('gAcLucro').value);
+    var campo = document.getElementById('gAcLucro'), alvo = esteiraAlvoDoLucro(campo.value);
+    if (campo.style) campo.style.borderColor = (alvo == null) ? '#ef4444' : '#363c4a';
     var linhas = Object.keys(gradeMarcados).filter(function (k) { return gradeMarcados[k]; }).map(function (k) { return gradeDados[Number(k)]; }).filter(Boolean);
-    if (alvo == null) { gradeAviso('Digite o lucro minimo, de 1 a 90 (por exemplo, 30).'); return; }
+    if (alvo == null) { gradeAviso(String(campo.value || '').trim() ? 'O lucro vai de 1 a 99.' : 'Digite o lucro que voc\u00ea quer no campo antes de calcular.'); if (campo.focus) campo.focus(); return; }
     if (!linhas.length) { gradeAviso('Marque os produtos (checkbox) para calcular o preco.'); return; }
     var ger = _gradeGen, vale = function () { return ger === _gradeGen && !!gradeOverlay; };
     gradeTravar(true); gradeAviso('Calculando o preco de ' + linhas.length + ' produto(s)...');
@@ -3808,7 +3823,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     (cacheLojas || []).forEach(function (l) { idLojaPorMk[l.texto] = String(l.valor || '').split(';')[0]; });
 
     var porProduto = {}; var ordem = [];
-    var below = 0; var novoSemPreco = 0;
+    var below = 0; var novoSemPreco = 0; var dePorTrocado = [];
     gradeDados.forEach(function (row) {
       GRADE_MK.forEach(function (mk) {
         var c = row.p[mk];
@@ -3818,6 +3833,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         if (!ehNovo && !ehEdicao) return;
         if (ehNovo && (c.preco == null)) { novoSemPreco++; return; }
         if (c.preco == null) return;
+        if (c.promo != null && c.promo > c.preco && (ehNovo || c.alterado)) { dePorTrocado.push((row.sku || row.nome) + ' em ' + mk); return; }
         var precoVenda = (c.promo != null) ? c.promo : c.preco;
         if (classeMargem(row.custo, precoVenda) === 'below') { below++; return; }
         if (!porProduto[row.idp]) { porProduto[row.idp] = { idp: row.idp, sku: row.sku, nome: row.nome, itens: [] }; ordem.push(row.idp); }
@@ -3837,6 +3853,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     });
 
     if (novoSemPreco > 0) { gradeAviso(novoSemPreco + ' v\u00ednculo(s) novo(s) sem pre\u00e7o - preencha o pre\u00e7o para ativar.'); return; }
+    if (dePorTrocado.length) { gradeAviso('O POR est\u00e1 maior que o DE em ' + dePorTrocado.slice(0, 4).join(', ') + (dePorTrocado.length > 4 ? ' e mais ' + (dePorTrocado.length - 4) : '') + ' - corrija antes de salvar.'); return; }
     if (below > 0) { gradeAviso(below + ' altera\u00e7\u00e3o(oes) abaixo do piso custo+10% - corrija antes de salvar.'); return; }
     var plano = ordem.map(function (id) { return porProduto[id]; });
     var totalItens = 0; plano.forEach(function (p) { totalItens += p.itens.length; });
@@ -3899,7 +3916,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   function iniciar() {
     montarInterface();
     chrome.storage.local.get(['esteira_lojas_cache'], function (r) {
-      cacheLojas = r.esteira_lojas_cache || [];
+      cacheLojas = (r && r.esteira_lojas_cache) || [];
       renderizarLista();
       if (!cacheLojas.length) {
         log('Primeira vez: selecione 1 SKU e clique em "Ler marketplaces do Bling".', 'aviso');

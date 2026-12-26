@@ -248,7 +248,7 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     const r = await chamar('?sku=MARTELO&ml=100&shopee=100&tiktok=100&magalu=100');
     assert.deepStrictEqual([r.st, r.corpo.ok, r.corpo.empresa, r.corpo.sku, r.corpo.custo, r.corpo.peso_g.valor, r.corpo.aliquota], [200, true, empresa, 'MARTELO', { valor: 30, fonte: 'o custo do dashboard, hoje' }, 800, { valor: 8, fonte: 'painel', mes: '2026-12' }],
       empresa + ': o custo do dashboard, o peso da planilha do Bling (0,800 kg → 800 g) e a alíquota do mês');
-    assert.deepStrictEqual([r.corpo.canais.ml.classico.mc, r.corpo.canais.ml.premium.mc, r.corpo.canais.shopee.mc, r.corpo.canais.tiktok.mc, r.corpo.canais.magalu.mc], [33.65, 28.65, 28, 44, 21.75], empresa + ': o martelo a R$ 100 nos quatro canais (Magalu: 100 − 30 − 19,80 − 20,45 − 8)');
+    assert.deepStrictEqual([r.corpo.canais.ml.classico.mc, r.corpo.canais.ml.premium.mc, r.corpo.canais.shopee.mc, r.corpo.canais.tiktok.mc, r.corpo.canais.magalu.mc], [33.65, 28.65, empresa === 'ambtotal' ? 27.51 : 28, 44, 21.75], empresa + (empresa === 'ambtotal' ? ' (com o seguro de envio de R$ 0,49 da Shopee dela)' : '') + ': o martelo a R$ 100 nos quatro canais (Magalu: 100 − 30 − 19,80 − 20,45 − 8)');
     assert.strictEqual(lidoDe, empresa, 'as condições são as desta empresa');
     assert.strictEqual((await chamar('?sku=MARTELO&magalu=100&cm3=52416')).corpo.canais.magalu.componentes.frete, 38.95, 'o volume da embalagem conta: 8,75 kg cubados');
     quebrado = true; assert.match((await chamar('?sku=MARTELO&magalu=100')).corpo.canais.magalu.falta[0], /percentual do contrato/, 'cofre ilegível: não presume'); quebrado = false;
@@ -270,7 +270,7 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     fs.writeFileSync(path.join(dir, '_custos.json'), JSON.stringify({ 'NOVO-220V': { custo: 44.4, id: 9 } }));
     fs.writeFileSync(path.join(dir, '_sku-depara.json'), JSON.stringify({ VELHO: { para: 'NOVO-220V' } }));
     const man = await chamar('?sku=MANUAL1&shopee=100');
-    assert.deepStrictEqual([man.corpo.custo, man.corpo.canais.shopee.mc], [{ valor: 30, fonte: 'o custo lançado à mão no dashboard' }, 28], empresa + ': o custo manual do dashboard entra (antes dava falta de custo)');
+    assert.deepStrictEqual([man.corpo.custo, man.corpo.canais.shopee.mc], [{ valor: 30, fonte: 'o custo lançado à mão no dashboard' }, empresa === 'ambtotal' ? 27.51 : 28], empresa + ': o custo manual do dashboard entra (antes dava falta de custo)');
     const dp = await chamar('?sku=velho&shopee=100');
     assert.deepStrictEqual([dp.corpo.custo.valor, /de-para/.test(dp.corpo.custo.fonte)], [44.4, true], empresa + ': o SKU antigo herda o custo do destino pelo de-para (e a caixa do código não importa): ' + JSON.stringify(dp.corpo.custo));
     fs.writeFileSync(path.join(dir, '_custos.json'), '{}'); fs.unlinkSync(path.join(dir, '_custos-manuais.json')); fs.unlinkSync(path.join(dir, '_sku-depara.json'));
@@ -282,7 +282,7 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
         deps: () => ({ CACHE_DIR: d2, readJson: lerDisco }) });
       const ch2 = async (qs) => { const u = new URL('http://x' + prefixo + '/margem-do-produto' + qs); const res = {}; await r2({ headers: { 'x-admin-key': 'chave-do-teste' } }, res, u.pathname, 'GET', u); return res.corpo; };
       const n = await ch2('?sku=123&shopee=100');
-      assert.deepStrictEqual([n.custo.valor, n.peso_g.valor, n.canais.shopee.mc], [30, 500, 28], empresa + ': o SKU "123" é o produto de CÓDIGO 123 (custo 30, 500 g), não o de ID 123 (custo 80): MC R$ 28, não −R$ 22');
+      assert.deepStrictEqual([n.custo.valor, n.peso_g.valor, n.canais.shopee.mc], [30, 500, empresa === 'ambtotal' ? 27.51 : 28], empresa + ': o SKU "123" é o produto de CÓDIGO 123 (custo 30, 500 g), não o de ID 123 (custo 80): MC R$ 28, não −R$ 22');
       const semCodigo = await ch2('?sku=456&shopee=100');
       assert.deepStrictEqual([semCodigo.custo.valor, semCodigo.peso_g.valor, semCodigo.canais.shopee.falta], [null, null, ['custo']], empresa + ': "456" é um ID, não um código: não há produto com esse SKU (nada do produto de ID 456)');
       const dup = await ch2('?sku=dup&shopee=100');
@@ -295,7 +295,7 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
       const u3 = new URL('http://x' + prefixo + '/margem-do-produto?sku=MARTELO&ml=100&shopee=100'); const res3 = {}; const t0 = Date.now();
       await r3({ headers: { 'x-admin-key': 'chave-do-teste' } }, res3, u3.pathname, 'GET', u3);
       assert.ok(Date.now() - t0 < 2000, empresa + ': a rota respondeu sem esperar a renovação');
-      assert.deepStrictEqual([/a renovação do token não respondeu no prazo/.test(res3.corpo.canais.ml.falta[0]), res3.corpo.canais.shopee.mc], [true, 28], empresa + ': o ML diz que o token não veio no prazo, e a Shopee sai: ' + JSON.stringify(res3.corpo.canais.ml.falta));
+      assert.deepStrictEqual([/a renovação do token não respondeu no prazo/.test(res3.corpo.canais.ml.falta[0]), res3.corpo.canais.shopee.mc], [true, empresa === 'ambtotal' ? 27.51 : 28], empresa + ': o ML diz que o token não veio no prazo, e a Shopee sai: ' + JSON.stringify(res3.corpo.canais.ml.falta));
       soltar('token-atrasado'); }
     /* o token que LANÇA também é dito */
     { const r4 = ROTA.criar({ EMPRESA: empresa, PREFIXO: prefixo, json: (res, st, corpo) => { res.st = st; res.corpo = corpo; }, lerChaveAdmin: (req) => req.headers['x-admin-key'] || null, validarSessao: () => null,
@@ -308,7 +308,7 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     /* 25/12/2026 (o dono: "dá pra usar o do último mês salvo"): sem a de dezembro, vale a do mês mais recente lançado — e fica DITO */
     { fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-09': 20, '2026-11': 10, '2026-12': 0, '2027-01': 50 } }));
       const u = await chamar('?sku=MARTELO&shopee=100');
-      assert.deepStrictEqual([u.corpo.aliquota, u.corpo.canais.shopee.componentes.imposto, u.corpo.canais.shopee.mc], [{ valor: 10, fonte: 'painel', mes: '2026-12', usada_de: '2026-11', aviso: 'a alíquota de 2026-12 não foi lançada: usei a de 2026-11' }, 10, 26],
+      assert.deepStrictEqual([u.corpo.aliquota, u.corpo.canais.shopee.componentes.imposto, u.corpo.canais.shopee.mc], [{ valor: 10, fonte: 'painel', mes: '2026-12', usada_de: '2026-11', aviso: 'a alíquota de 2026-12 não foi lançada: usei a de 2026-11' }, 10, empresa === 'ambtotal' ? 25.51 : 26],
         empresa + ': sem a alíquota de dezembro (o zero é campo em branco), vale a de NOVEMBRO (a mais recente pra trás — não a de setembro, nem a de janeiro que ainda não chegou)');
       fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2025-12': 9 } }));
       assert.deepStrictEqual([(await chamar('?sku=MARTELO&shopee=100')).corpo.aliquota.usada_de, (await chamar('?sku=MARTELO&shopee=100')).corpo.canais.shopee.componentes.imposto], ['2025-12', 9], empresa + ': até 12 meses pra trás');
