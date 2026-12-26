@@ -117,6 +117,18 @@
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
    "de": "o.galpao ? DO_GALPAO() : []",
    "para": "DO_GALPAO()"
+  },
+  {
+   "nome": "registro novo fica de fora calado",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "RE_REGISTRO.test(x) && !RE_SEM_GENTE.test(x)",
+   "para": "/^(_contagem|galpao-|conferidos|localizacao-log)/.test(x)"
+  },
+  {
+   "nome": "a medida do palete vira gente",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "(?!limitado_)[a-z]+_por",
+   "para": "[a-z]+_por"
   }
  ]
 }

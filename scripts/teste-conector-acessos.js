@@ -25,6 +25,9 @@ const T = (s) => new Date(s).toISOString();
   fs.writeFileSync(path.join(g, 'galpao-estoque-historico.jsonl'), JSON.stringify({ em: T('2026-12-22T10:00:00Z'), quem: 'Lucas', sku: 'A' }) + '\n' + JSON.stringify({ em: T('2026-12-23T03:00:00Z'), quem: 'Estranho', sku: 'B' }) + '\n{cortado');
   fs.writeFileSync(path.join(g, 'galpao-tarefas.json'), '{"meio');
   fs.writeFileSync(path.join(g, 'localizacao-log.json'), JSON.stringify([{ op: 'DaLocalizacao', sku: 'A', de: '', para: 'B', em: T('2026-12-19T10:00:00Z') }]));   /* rotas-separacao */
+  fs.writeFileSync(path.join(g, '_liberados-sem-nf.json'), JSON.stringify({ 9: { por: 'DoSemNota', em: T('2026-12-17T10:00:00Z'), motivo: 'x' } }));   /* pedido-sem-nf */
+  fs.writeFileSync(path.join(g, 'produto-volumes.json'), JSON.stringify({ GH1T: { volumes: 2, por: 'DosVolumes', em: T('2026-12-16T10:00:00Z') } }));   /* lib/produto-volumes */
+  fs.writeFileSync(path.join(g, 'registro-novo.json'), JSON.stringify([{ quem: 'DoNovo', em: T('2026-12-15T10:00:00Z'), limitado_por: 'largura' }]));   /* um que ainda não existe */
   fs.writeFileSync(process.env.GALPAO_LPN_FILE, JSON.stringify({ caixas: { 'CXM-000001': { por: 'DaCaixa', em: T('2026-12-18T10:00:00Z') } } }));   /* o cadastro do galpão, fora da pasta da empresa */
   fs.writeFileSync(path.join(g, '_vendas_dia.json'), JSON.stringify([{ por: 'nao-e-registro-de-gente' }])); }
 
@@ -53,7 +56,7 @@ const T = (s) => new Date(s).toISOString();
   const r = await K.executar('quem_entrou', { empresa: 'girassol' });
   assert.ok(r.ok, JSON.stringify(r)); assert.deepStrictEqual(r.operadores, ['Diego', 'Lucas']);
   const fora = Object.fromEntries(r.nomes_fora_da_lista.map((n) => [n.nome, n]));
-  assert.deepStrictEqual(Object.keys(fora).sort(), ['DaCaixa', 'DaLocalizacao', 'Estranho', 'ExFuncionario', 'SemHora', 'toString'], 'quem não está na lista, à parte');
+  assert.deepStrictEqual(Object.keys(fora).sort(), ['DaCaixa', 'DaLocalizacao', 'DoNovo', 'DoSemNota', 'DosVolumes', 'Estranho', 'ExFuncionario', 'SemHora', 'toString'], 'quem não está na lista, à parte');
   assert.deepStrictEqual([fora.Estranho.vezes, fora.Estranho.ultima, fora.Estranho.onde], [1, T('2026-12-23T03:00:00Z'), ['galpao-estoque-historico.jsonl']]);
   const l = r.nomes_da_lista.find((n) => n.nome === 'Lucas'); assert.deepStrictEqual([l.vezes, l.primeira, l.ultima], [4, T('2026-12-10T10:00:00Z'), T('2026-12-22T10:00:00Z')]);
   assert.deepStrictEqual([fora.ExFuncionario.primeira, fora.SemHora.ultima, fora.toString.ultima], [T('2026-12-24T10:00:00Z'), null, T('2026-12-21T10:00:00Z')], 'a hora é a da ação de cada um; sem a dela, sem hora');
