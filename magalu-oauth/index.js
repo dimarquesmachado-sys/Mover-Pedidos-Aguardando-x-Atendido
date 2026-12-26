@@ -1599,24 +1599,9 @@ ${andamento}
     const emp = String(q.get('empresa') || '').toLowerCase().trim();
     if (!EMPRESAS_VALIDAS.includes(emp)) { json(res, 400, { ok: false, erro: 'empresa inválida' }); return true; }
     if (!process.env.ADMIN_KEY || lerChaveAdmin(req, urlObj) !== process.env.ADMIN_KEY) { json(res, 404, { error: 'not found' }); return true; }
-    const dias = Math.min(120, Math.max(1, Math.round(Number(q.get('dias'))) || 40)), PAGINAS = 6, POR_PAGINA = 50;
-    let tok = '';
-    try { tok = await getAccessToken(emp); }
-    catch (e) { json(res, 502, { ok: false, erro: 'o acesso ao Magalu desta empresa não está disponível' }); return true; }
-    const desde = new Date(Date.now() - dias * 86400000).toISOString(), lista = []; let parou = null;
-    for (let i = 0; i < PAGINAS; i++) {
-      let r = null, d = null;
-      try { r = await fetch('https://api.magalu.com/seller/v1/orders?_limit=' + POR_PAGINA + '&_offset=' + (i * POR_PAGINA) + '&purchased_at__gte=' + encodeURIComponent(desde), { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/json' }, signal: AbortSignal.timeout(20000) }); d = r.ok ? await r.json() : null; }
-      catch (e) { parou = 'o Magalu não respondeu na página ' + (i + 1); break; }
-      if (!r.ok) { parou = 'o Magalu respondeu HTTP ' + r.status + ' na página ' + (i + 1); break; }
-      /* (Codex #1947) HTTP 200 sem a lista não é "nenhum pedido" */
-      const pg = Array.isArray(d) ? d : [d && d.results, d && d.data, d && d.orders].find(Array.isArray);
-      if (!pg) { parou = 'o Magalu respondeu sem a lista de pedidos na página ' + (i + 1); break; }
-      lista.push(...pg); if (pg.length < POR_PAGINA) break;
-      if (i === PAGINAS - 1) parou = 'parei em ' + lista.length + ' pedidos (pode haver mais no período)';
-    }
-    const s = require('../lib/magalu-modalidade').resumir(lista);
-    json(res, 200, Object.assign({ ok: s.pedidos > 0 || !parou, empresa: emp, dias, aviso: parou }, s, { exemplos: s.exemplos.slice(0, 25),
+    const s = await require('../lib/magalu-modalidade').ler({ empresa: emp, dias: q.get('dias'), token: getAccessToken, fetch: (...x) => fetch(...x) });
+    if (s.sem_acesso) { json(res, 502, { ok: false, erro: s.erro }); return true; }
+    json(res, 200, Object.assign({ ok: s.ok, empresa: emp }, s, { exemplos: s.exemplos.slice(0, 25),
       leia: '`valores` conta o que apareceu em cada campo de transporte. Nenhum dado de comprador: `campos` mostra só o NOME dos campos.' }));
     return true;
   }

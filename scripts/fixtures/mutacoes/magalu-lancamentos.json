@@ -127,14 +127,14 @@
   {
    "nome": "o true escrito e recusado",
    "arquivo": "lib/conector-leitura-magalu.js",
-   "de": "a.lancamentos === 'true' ? true : a.lancamentos;",
-   "para": "a.lancamentos;"
+   "de": "v === true || v === 'true' ? true : null",
+   "para": "v === true ? true : null"
   },
   {
    "nome": "o false escrito e recusado",
    "arquivo": "lib/conector-leitura-magalu.js",
-   "de": "!tem(a.lancamentos) || a.lancamentos === 'false' ? false",
-   "para": "!tem(a.lancamentos) ? false"
+   "de": "v === false || v === 'false' ? false",
+   "para": "v === false ? false"
   },
   {
    "nome": "o codigo do pedido de fora se perde",

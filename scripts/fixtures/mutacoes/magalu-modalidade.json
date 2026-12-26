@@ -43,36 +43,36 @@
   {
    "nome": "o código do pedido torto sai",
    "arquivo": "lib/magalu-modalidade.js",
-   "de": "/^\\d{6,20}$/.test(String(p.code || '')) ? String(p.code) : null",
-   "para": "String(p.code || '')"
+   "de": "/^\\d{6,20}$/.test(codigo) ? codigo : null",
+   "para": "codigo"
   },
   {
    "nome": "a rota abre sem a chave",
    "arquivo": "magalu-oauth/index.js",
-   "de": "    if (!process.env.ADMIN_KEY || lerChaveAdmin(req, urlObj) !== process.env.ADMIN_KEY) { json(res, 404, { error: 'not found' }); return true; }\n    const dias = ",
-   "para": "    const dias = "
+   "de": "    if (!process.env.ADMIN_KEY || lerChaveAdmin(req, urlObj) !== process.env.ADMIN_KEY) { json(res, 404, { error: 'not found' }); return true; }\n    const s = await require('../lib/magalu-modalidade').ler(",
+   "para": "    const s = await require('../lib/magalu-modalidade').ler("
   },
   {
    "nome": "a falha do Magalu vira nenhum pedido",
-   "arquivo": "magalu-oauth/index.js",
+   "arquivo": "lib/magalu-modalidade.js",
    "de": "Object.assign({ ok: s.pedidos > 0 || !parou,",
    "para": "Object.assign({ ok: true,"
   },
   {
    "nome": "sem o teto de páginas",
-   "arquivo": "magalu-oauth/index.js",
+   "arquivo": "lib/magalu-modalidade.js",
    "de": "PAGINAS = 6, POR_PAGINA = 50",
    "para": "PAGINAS = 60, POR_PAGINA = 50"
   },
   {
    "nome": "a página repetida",
-   "arquivo": "magalu-oauth/index.js",
+   "arquivo": "lib/magalu-modalidade.js",
    "de": "'&_offset=' + (i * POR_PAGINA) + '&purchased_at__gte='",
    "para": "'&_offset=0&purchased_at__gte='"
   },
   {
    "nome": "o teto calado",
-   "arquivo": "magalu-oauth/index.js",
+   "arquivo": "lib/magalu-modalidade.js",
    "de": "if (i === PAGINAS - 1) parou = 'parei em '",
    "para": "if (false) parou = 'parei em '"
   },
@@ -90,7 +90,7 @@
   },
   {
    "nome": "200 sem a lista vira nenhum pedido",
-   "arquivo": "magalu-oauth/index.js",
+   "arquivo": "lib/magalu-modalidade.js",
    "de": "if (!pg) { parou = 'o Magalu respondeu sem a lista de pedidos na página ' + (i + 1); break; }",
    "para": "if (!pg) break;"
   },
@@ -105,6 +105,66 @@
    "arquivo": "lib/magalu-modalidade.js",
    "de": "if (!l.includes(x)) l.push(x);",
    "para": "l.push(x);"
+  },
+  {
+   "nome": "o LU- na frente vira pedido sem número",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": ".replace(/^LU-/i, '')",
+   "para": ""
+  },
+  {
+   "nome": "o login que falhou mostra o erro cru",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "catch (e) { return { ok: false, sem_acesso: true, erro: 'o acesso ao Magalu desta empresa não está disponível' }; }",
+   "para": "catch (e) { return { ok: false, sem_acesso: true, erro: e.message }; }"
+  },
+  {
+   "nome": "os dias não valem",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "Math.round(Number(dias)) || DIAS_PADRAO",
+   "para": "DIAS_PADRAO"
+  },
+  {
+   "nome": "conector: sem valor vira zero",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "coparticipacao: p ? ou(p.coparticipacao) : null",
+   "para": "coparticipacao: p ? p.coparticipacao || 0 : 0"
+  },
+  {
+   "nome": "conector: o cofre ilegível derruba",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "catch (e) { guardado = null; }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "conector: o cofre ilegível é calado",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "valores_do_cofre: guardado ? 'lidos'",
+   "para": "valores_do_cofre: true ? 'lidos'"
+  },
+  {
+   "nome": "conector: a falha do Magalu vira resposta",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "  if (!r.ok) return { ok: false, empresa: id, erro: r.erro || r.aviso };\n",
+   "para": "  if (r.sem_acesso) return { ok: false, empresa: id, erro: r.erro };\n"
+  },
+  {
+   "nome": "conector: palavra solta vale como não",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "v === true || v === 'true' ? true : null);",
+   "para": "v === true || v === 'true' ? true : false);"
+  },
+  {
+   "nome": "conector: dias fora do limite passam",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "|| dias < 1 || dias > 120) return",
+   "para": "|| dias < 1) return"
+  },
+  {
+   "nome": "conector: aceita as datas e as ignora",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "if (['de', 'ate', 'pagina'].some((k) => tem(a[k])) || simNao(a.lancamentos) !== false) return",
+   "para": "if (false) return"
   }
  ]
 }
