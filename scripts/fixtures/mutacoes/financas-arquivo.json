@@ -274,6 +274,54 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "/\\bt=\"(?!n\")/.test(m[1])) continue;",
    "para": "/\\bt=\"/.test(m[1])) continue;"
+  },
+  {
+   "nome": "m45 a letra propria volta a ser ignorada",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|| 'cega'; }",
+   "para": "&& null || 'cega'; }"
+  },
+  {
+   "nome": "m46 a tabela em lista nao e lida",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (x[3] !== undefined) [...x[3]",
+   "para": "if (x[3] !== undefined) [...''"
+  },
+  {
+   "nome": "m47 a tabela letra por letra nao e lida",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "m.set(cod(x[1]), deHexa(x[2]));",
+   "para": ";"
+  },
+  {
+   "nome": "m48 a faixa corrida repete a 1a letra",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "String.fromCharCode(fim + k)",
+   "para": "String.fromCharCode(fim)"
+  },
+  {
+   "nome": "m49 a letra sem tabela vira lixo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (letra === 'cega') continue;",
+   "para": "if (letra === 'cega') letra = null;"
+  },
+  {
+   "nome": "m50 o recuo nao separa as palavras",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "recuo < -200 ? ' ' : ''",
+   "para": "''"
+  },
+  {
+   "nome": "m51 qualquer recuo separa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "recuo < -200 ? ' ' : ''",
+   "para": "' '"
+  },
+  {
+   "nome": "m52 os espacos dobrados ficam",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return t.replace(/\\s+/g, ' ');",
+   "para": "return t;"
   }
  ]
 }

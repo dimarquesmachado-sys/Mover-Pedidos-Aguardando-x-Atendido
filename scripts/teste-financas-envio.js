@@ -4,13 +4,13 @@
 const assert = require('assert');
 const h = require('../lib/checkout/painel/financas').renderizar({ LOGO: 'x', PREFIXO: '/g', NOME: 'L' }), js = h.slice(h.indexOf('<script>') + 8, h.lastIndexOf('</script>'));
 const d = (nome, situacao, x) => Object.assign({ nome, situacao, avisos: [], tipo: 'relatorio', origem: 'magalu', de: '2026-12', ate: '2026-12' }, x);
-async function envia(respostas, arquivos) {
+async function envia(respostas, arquivos, docs) {
   const els = {}, el = (id) => els[id] || (els[id] = { id, innerHTML: '', textContent: '', className: '', click() {} }), fila = respostas.slice();
   const { enviar } = new Function('document', 'location', 'history', 'fetch', 'addEventListener', 'matchMedia', js + '\nreturn { enviar };')({ getElementById: el, addEventListener() {}, body: { classList: { add() {}, remove() {} } } }, { search: '', pathname: '/g/financas' }, { replaceState() {} },
-    async (u) => { const x = u.startsWith('/g/financas-ler') ? { ok: true, ano: '2026', anos: ['2026'], hoje: '2026-12', origens: {}, tipos: {}, docs: [], quadro: [], tirados: [], magalu: null } : fila.shift(); return { status: x.ok ? 200 : 400, json: async () => x }; }, () => {}, () => ({ matches: false }));
+    async (u) => { const x = u.startsWith('/g/financas-ler') ? { ok: true, ano: '2026', anos: ['2026'], hoje: '2026-12', origens: {}, tipos: {}, docs: docs || [], quadro: [], tirados: [], magalu: null } : fila.shift(); return { status: x.ok ? 200 : 400, json: async () => x }; }, () => {}, () => ({ matches: false }));
   await new Promise((k) => setTimeout(k, 15)); await enviar(arquivos.map((name) => ({ name, size: name === 'gigante.pdf' ? 41 * 1024 * 1024 : name === 'nada.pdf' ? 0 : 9 })));
   const limpo = (s) => s.replace(/<\/?(span|b|ul|summary)[^>]*>/g, '').replace(/<\/li>/g, '').split('<li>').map((x) => x.trim()).filter(Boolean).slice(1), msg = Object.values(els).find((e) => /guardado|repetido|problema|servidor/.test(e.textContent)) || {};
-  return { linhas: limpo(els.resultado.innerHTML), msg: msg.textContent, classe: msg.className, html: els.resultado.innerHTML, aberto: els.resultado.open };
+  return { linhas: limpo(els.resultado.innerHTML), msg: msg.textContent, classe: msg.className, html: els.resultado.innerHTML, lista: els.lista.innerHTML, aberto: els.resultado.open };
 }
 (async () => {
   const par = (s, x) => [d('pedidos.csv', s, x), d('pacotes.csv', s, x)];
@@ -36,5 +36,9 @@ async function envia(respostas, arquivos) {
   { const nomes = Array.from({ length: 230 }, (_, i) => 'n' + i + '.csv'); r = await envia(nomes.map((x, i) => (i === 229 ? { ok: false, erro: 'tipo não aceito' } : { ok: true, arquivos: [d(x, 'guardado')], vendas: null })), nomes); assert.deepStrictEqual([r.linhas.length, r.linhas[0], r.linhas[1]], [230, 'n229.csv: não entrou: tipo não aceito', 'n0.csv: guardado (dez/2026)']); }
   /* o servidor caiu no meio: para, e diz o que já tinha entrado */
   r = await envia([{ ok: true, arquivos: [d('a.pdf', 'guardado')], vendas: null }, { ok: false, erro: 'o servidor não respondeu' }], ['a.pdf', 'b.pdf']); assert.deepStrictEqual([r.msg, r.linhas.length], ['o servidor não respondeu. Antes disso: 1 arquivo guardado', 1]);
+  /* a lista: o aviso velho do nome some no relatório do Magalu (a data do nome é a de quando foi baixado) e fica nos outros; os botões vão juntos */
+  { const doc = (id, origem, tipo, avisos) => ({ id, rev: 1, nome: id + '.csv', de: '2026-11', ate: '2026-11', origem, tipo, bytes: 1, avisos, obs: '', geral: false }), velho = 'o nome diz 12/2026, mas as datas de dentro são de 11/2026: guardei pelas datas';
+    const { lista } = await envia([{ ok: true, arquivos: [d('a.pdf', 'guardado')], vendas: null }], ['a.pdf'], [doc('F1', 'magalu', 'relatorio', [velho, 'outro aviso']), doc('F2', 'magalu-pay', 'extrato', [velho])]); const [, um, dois] = lista.split('<div class="it">');
+    assert.deepStrictEqual([um.includes('o nome diz'), um.includes('outro aviso'), dois.includes('o nome diz')], [false, true, true]); assert.ok(/<span class="bt"><a [^>]*>⬇<\/a><button[^>]*data-ed="F1"[^>]*>✏️<\/button><button[^>]*data-tirar="F1"[^>]*>✕<\/button><\/span>/.test(um), um); }
   console.log('✓ teste-financas-envio: a mensagem do envio fala do arquivo que a pessoa subiu, pelo nome');
 })().catch((e) => { console.error(e); process.exit(1); });
