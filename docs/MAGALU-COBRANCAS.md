@@ -63,16 +63,29 @@ pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/20
 
 O dono, vendo prejuízo no FLEX do Magalu: "mto estranho o flex da magalu dá prejuízo. qdo o produto é desses de valor baixo, o frete não é por conta do cliente?"
 
-- **A página oficial** (https://magaluentregas.com.br/servicos/entrega-vapt) tem três jeitos de Vapt: **Magalu Entregas** (ele coleta e entrega: sem custo e sem reembolso),
-  **Transportadora parceira** e **Envio próprio** (nas duas a loja paga a entrega e o Magalu **reembolsa parte do frete**). O valor está na "política de reembolso", que
-  só abre clicando na página. Antes isto dizia que ele não pagava nada: estava errado.
+- **Quem paga o motoboy do Vapt é a loja** (o dono, 26/12: "A loja obviamente"), R$ 12 por entrega. E o Magalu **devolve parte**: "Vocês pagam: dá os −R$ 0,55 da tela, mais o que
+  o Magalu reembolsar". Antes esta página dizia que ele não pagava nada: estava errado.
+- **A política de reembolso** (a página oficial, trazida pelo dono em 26/12/2026: https://magaluentregas.com.br/servicos/entrega-vapt › "Ver política de reembolso"), por pacote:
+
+  | Pacote | Distância da entrega | O Magalu devolve | O motoboy de R$ 12 sai por |
+  |---|---|---|---|
+  | com pelo menos um produto de até R$ 79 (reembolso cheio) | até 5 km | R$ 9,90 | R$ 2,10 |
+  | | de 5 a 10 km | R$ 14,90 | sobra R$ 2,90 |
+  | | mais de 10 km | R$ 16,90 | sobra R$ 4,90 |
+  | só com produtos acima de R$ 79 (reduzido) | qualquer uma | R$ 4,90 | R$ 7,10 |
+
+  Vale pra **entrega no prazo e confirmada**; pedido cancelado não tem reembolso. Cai sozinho na **Carteira Magalu 10 dias depois** da entrega confirmada, fora do pedido. O Magalu
+  avisa que os valores podem mudar com promoção.
+- **Os três jeitos de Vapt**: **Transportadora parceira** (a loja paga a transportadora, que coleta e dá a baixa) e **Envio próprio** (a frota é da loja, e a loja dá a **baixa à mão no
+  painel de pedidos: sem ela não há reembolso**) têm o reembolso; **Magalu Entregas** (ele coleta e entrega) não tem custo nem reembolso.
+- No código: `lib/magalu-cobrancas.js` › `VAPT_REEMBOLSO`, `reembolsoVapt`; a conta, em `lib/margem-no-flex.js` ("de … a …", porque a distância só se sabe depois da venda).
 - **No pedido não aparece reembolso.** Nas 48 vendas Vapt da Girassol de 2026 (27 "VAPT Envio Próprio", até o começo de junho, e 21 "VAPT", de junho em diante), o líquido é o que
-  o comprador pagou − a comissão − a tarifa. O reembolso, se veio, veio por fora (Magalu Entregas ou Relatório financeiro).
+  o comprador pagou − a comissão − a tarifa. O reembolso cai por fora, na Carteira Magalu.
 - **O comprador quase nunca paga o frete no Vapt**: 3 das 48, R$ 4,90 cada. E o frete que ele paga **fica com o Magalu**, em qualquer entrega: 84 de 84 vendas
   em que deu pra conferir (82 por Agência).
 - **A coparticipação no "VAPT" é zero em qualquer preço** (21 de 21, duas delas acima de R$ 199). No "VAPT Envio Próprio" antigo, de R$ 79 pra cima, vinha a coparticipação pela tabela (7 de 8; a outra foi cancelada).
-- **Falta saber**: qual dos três jeitos está ativo em cada loja, se o motoboy é pago por ela, e quanto o Magalu reembolsa. Se quem paga o motoboy é o Magalu, basta zerar o motoboy
-  do Magalu na ⚙️ do dashboard.
+- **Falta**: conferir na Carteira Magalu que o reembolso está caindo (nenhum crédito foi visto ainda), saber se cada loja usa transportadora parceira ou envio próprio, e o dashboard
+  descontar o motoboy e somar o reembolso nas vendas Vapt (depende de a API dizer a modalidade: `/magalu/sonda-modalidade`).
 
 ### Coparticipação de frete — por LINHA do pedido
 - **Item com preço unitário abaixo de R$ 79**
@@ -99,8 +112,8 @@ O dono, vendo prejuízo no FLEX do Magalu: "mto estranho o flex da magalu dá pr
 ### Na calculadora da Esteira (25/12/2026)
 `lib/magalu-margem.js`: o percentual é o do contrato (`magaluPct`); a tarifa por item e o nível do mês são **medidos nas vendas de cada loja** (o cofre), como o Jodda
 faz; o que não é certo aparece com ≈ e o porquê. O percentual também era medido, e a AMBTotal saía sem conta: com metade das vendas em desconto, nenhum
-percentual passava da metade. **No Vapt** a conta sai à parte (`lib/margem-no-flex.js`): sem a coparticipação, com o motoboy de R$ 12 e **sem o reembolso do Magalu, que não se
-sabe** (veja "O Vapt: quem paga a entrega") — por isso o ≈. **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
+percentual passava da metade. **No Vapt** a conta sai à parte (`lib/margem-no-flex.js`): sem a coparticipação, com o motoboy de R$ 12 menos o reembolso do Magalu
+(veja "O Vapt: quem paga a entrega"). **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
 venda nossa mostra).
 
 ### O Fulfillment (Full): o que é cobrado além da comissão e do frete (a página do portal, 25/12/2026)
@@ -121,6 +134,8 @@ venda nossa mostra).
 ### As entregas e o nível, pelas páginas do portal (25/12/2026)
 - **Vapt é o nosso Flex** (o dono, 25/12): "entrega VAPT é o motoboy da Magalu. É o mesmo motoqueiro que faz nossos MercadoLivre que cobra R$12,00."
 - **Agência**: lado de 1 a 100 cm, soma dos três lados até 200 cm, de 0,1 a 30 kg.
+- **De onde vem o nível do mês, nas contas**: 1º o que o Magalu cobrou nas vendas do mês; 2º a apuração lida na página https://seller.magalu.com/reputacao pela Toolbox (do dia 21 em diante o
+  dashboard avisa, com o botão que abre a página); 3º o mês anterior, com ≈. Se o cobrado e o lido não batem, o dashboard diz. `lib/magalu-apuracao.js`.
 - **Nível de despacho**: apurado no dia 21, com os pedidos do dia 21 do mês anterior ao dia 20; vale pro mês seguinte. O Full não conta. A AMBTotal, na apuração vigente em 25/12, estava em
   88%: sem o desconto de 50%.
 - A tabela de coparticipação dessa página é a mesma do código, célula a célula.
@@ -163,9 +178,12 @@ exatamente o erro que faz precificar errado.
   relatório lido, e em 96 dos 98 que não fechavam. Então o total cobrado de serviços diz quanto do desconto foi da loja, mesmo quando nenhuma coluna diz.
 - **De dezembro/2026 em diante** (e em alguns de agosto e setembro) o "Valor total dos itens" do relatório já vem COM a promoção, e ela aparece de novo dentro dos descontos.
   O cofre guarda como `promocao`: o preço cheio é `venda + promocao`.
-- **O dashboard usa o preço já com a promoção** e nada do resto do desconto. A receita certa da loja é o cheio menos `desconto_loja` se o Magalu devolve a parte
-  dele, ou o que o comprador pagou se não devolve. **Continua em aberto qual das duas**: falta a composição de um dia de repasse no portal (que vendas somam o depósito).
-  Num depósito de abril, feito só de vendas sem desconto do Magalu, a soma líquido − coparticipação bateu no centavo.
+- **O Magalu NÃO devolve a parte dele do desconto (provado em 26/12/2026, AMBTotal).** Duas provas: (1) o relatório de pagamentos de agosto credita cada venda pelo líquido do
+  relatório de vendas, com os DOIS descontos já fora: o valor de uma venda que se repete dezenas de vezes aparece sozinho em três dias, e o valor que teria com a parte do
+  Magalu devolvida não aparece em venda nenhuma; (2) tudo o que caiu no Magalu Pay de abril a 23/12 bate com a soma das vendas entregues sem devolução (diferença de menos de 1%);
+  com devolução, faltariam mais de 5%. Então **a receita da loja é o que o comprador pagou pelos produtos** (cheio − os dois descontos), igual ao valor da nota sem o frete dele.
+- **O dashboard ainda usa o preço antes desses descontos** (só a promoção já saiu): venda e margem ficam uns 4% a 5% altas no Magalu. Falta o dono decidir se o faturamento também
+  muda ou se o desconto entra como custo.
 - **O `repasse` que sai da API parece tirar o desconto da loja duas vezes** (visto em vendas de setembro e dezembro): não usar em margem até ver as linhas cruas.
 
 ### O frete que a API ainda não disse não é zero (25/12/2026)

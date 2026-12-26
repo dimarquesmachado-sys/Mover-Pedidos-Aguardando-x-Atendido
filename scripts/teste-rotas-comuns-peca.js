@@ -310,16 +310,16 @@ for (const [emp, pasta, tag, arq] of EMP) {
        (lib/checkout/sessao-operador.validadeDoCookie), no máximo as 14 h de antes — a troca de propósito, nas três */
     /* 04/12 (o dono: "O login, ta 100% seguro anti ataque haver?"): o limite de senhas erradas (lib/checkout/login-tentativas),
        a senha conferida em tempo constante e o cookie Secure por https — a troca de propósito, nas três */
-    if (k === 'POST /login') r = _trocar(r, [[
-      ['const _ip = _loginLim.ipDe(req), _existe = ops[nome] !== undefined;',
+    /* 26/12 (revisão geral do WMS): a lista e a senha são da peça única (lib/checkout/operadores) — a troca de propósito, nas três */
+    if (k === 'POST /login') r = _trocar(r, [[["const ops = lerOperadores(), Operadores = require('./operadores');"], ['const ops = lerOperadores();']], [
+      ['const _ip = _loginLim.ipDe(req), _existe = Operadores.cadastrado(ops, nome);',
         'const _vez = _tentativas.pode(PREFIXO, _ip, nome);',
         'if (!_vez.ok) {',
         "console.log('[LOGIN] ' + nome + ' bloqueado (' + _ip + '): muitas senhas erradas — ' + _vez.espera_s + ' s');",
         "json(res, 200, { ok: false, bloqueado: true, espera_s: _vez.espera_s, erro: 'muitas senhas erradas seguidas — ' + _loginLim.textoEspera(_vez.espera_s) + ' e tente de novo' });",
         'return true;',
         '}',
-        "const _hash = (x) => crypto.createHash('sha256').update(String(x)).digest();",
-        'if (_existe && crypto.timingSafeEqual(_hash(ops[nome]), _hash(senha))) {',
+        'if (Operadores.senhaConfere(ops, nome, senha)) {',
         '_tentativas.acertou(PREFIXO, _ip, nome);',
         "const _https = String((req.headers && req.headers['x-forwarded-proto']) || '').split(',')[0].trim() === 'https';",
         /* 06/12 (o dono: "nao pode sao 2 logins d mm usuario em celular. Pois cada um tem o seu"): o login único no celular

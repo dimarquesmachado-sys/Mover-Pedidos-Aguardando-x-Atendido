@@ -232,6 +232,24 @@
    "arquivo": "lib/checkout/config-empresa.js",
    "de": "magaluPct: h.magaluPct > 0 ? h.magaluPct : null,",
    "para": "magaluPct: h.magaluPct > 0 ? h.magaluPct : 14.8,"
+  },
+  {
+   "nome": "a promocao nao volta pra base",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "r.venda + (r.promocao || 0) -",
+   "para": "r.venda -"
+  },
+  {
+   "nome": "o desconto da loja fica na base",
+   "arquivo": "lib/magalu-margem.js",
+   "de": " - (r.desconto_loja || 0);",
+   "para": ";"
+  },
+  {
+   "nome": "base zero entra na conta",
+   "arquivo": "lib/magalu-margem.js",
+   "de": " && base(r) > 0).map",
+   "para": ").map"
   }
  ]
 }

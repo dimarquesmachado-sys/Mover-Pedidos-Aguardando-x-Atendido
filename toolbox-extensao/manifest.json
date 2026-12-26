@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Toolbox — Girassol · GOOD · AMB",
-  "version": "2.1.46",
+  "version": "2.1.48",
   "description": "Todas as ferramentas de todas as empresas numa extensão só. Instale num navegador por empresa e escolha a empresa da instância na primeira configuração.",
   "permissions": [
     "storage",
@@ -23,6 +23,15 @@
     "https://vendedores.mercadolivre.com.br/*"
   ],
   "content_scripts": [
+    {
+      "matches": [
+        "https://seller.magalu.com/*"
+      ],
+      "js": [
+        "ct-magalu-apuracao.js"
+      ],
+      "run_at": "document_idle"
+    },
     {
       "matches": [
         "https://vendedores.mercadolivre.com.br/vendas/*"
@@ -148,7 +157,8 @@
       "bg-coleta.js",
       "bg-situacao.js",
       "bg-margem.js",
-      "bg-esteira-aba.js"
+      "bg-esteira-aba.js",
+      "bg-magalu-apuracao.js"
     ]
   },
   "options_page": "options.html",

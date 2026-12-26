@@ -22,7 +22,7 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 133 fichas
+## Sem PR ainda — 131 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -117,8 +117,6 @@
 | A152 | P2 | Mover | Falha ao salvar uma pausa fica invisível até o reinício |  |
 | A155 | P2 | Mover | Parte das agendas pode disparar durante a parada |  |
 | A159 | P2 | Mover | A conferência pode perder a cópia destinada a reimpressão |  |
-| A160 | P2 | Mover | A poda anuncia espaço liberado mesmo quando a remoção inteira falha |  |
-| A161 | P2 | Mover | A madrugada pode concluir todas as etapas apesar das falhas informadas |  |
 | A162 | P2 | Mover | O histórico da última noite pode desaparecer no reinício |  |
 | A173 | P2 | Mover | Linhas repetidas reutilizam o mesmo saldo de lixas |  |
 | A175 | P2 | Mover | O ajuste de parcelas aceita valor negativo |  |
@@ -160,7 +158,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 221 fichas
+## Tratadas — 223 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -259,6 +257,8 @@
 | A105 | P2 | Mover | O limite de páginas da Shopee vira confirmação de cobertura | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
 | A114 | P1 | Mover | Resposta vazia do ML pode apagar a retenção e interromper a revisão | [Mover #1501](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1501) (23/12) |
 | A158 | P1 | Mover | A purga apaga uma etiqueta sem conseguir determinar a idade | [Mover #1829](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1829) (25/12) |
+| A160 | P2 | Mover | A poda anuncia espaço liberado mesmo quando a remoção inteira falha | [Mover #1954](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1954) (26/12) |
+| A161 | P2 | Mover | A madrugada pode concluir todas as etapas apesar das falhas informadas | [Mover #1954](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1954) (26/12) |
 | A181 | P1 | Mover | Uma entrada repetida pode registrar a saída para almoço | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A182 | P2 | Mover | O servidor repete inserções de ponto após resposta perdida | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A183 | P1 | Mover | Sinalização incompleta oculta a batida sem criar solicitação | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |

@@ -28,6 +28,16 @@ const TROCAS = [
   ['c2[cid].ml_costs_v3 = VERSAO_CUSTOS;', 'c2[cid].ml_costs_v3 = ML_COSTS_V;'],
   ['  try { tokenML = await G.garantirTokenML(); }', "  try { const { garantirTokenML } = require('../girassol/mlTokenManager'); tokenML = await garantirTokenML(); }"],
   ['amostras: [] }; G._mls = _mls;', 'amostras: [] };'],
+  /* 26/12 (Codex #1954): o motivo da venda que não veio (o 404 só com a ordem E o carrinho dizendo que não existe) */
+  ["      /* 26/12 (Codex #1954) por que esta venda não veio: '404' SÓ com a ordem E o carrinho dizendo que não existe; o carrinho que não respondeu\n         (429, 5xx, sem conexão) ou veio ilegível é \"não sei\" — antes tudo saía com o 404 da ordem, e a madrugada dizia que a venda não existe */\n      let motivo = r.ok ? 'ilegivel' : String(r.status);\n", ""],
+  ["          motivo = rp.ok ? 'ilegivel' : String(rp.status);\n", ""],
+  [" else motivo = ro.ok || ro.status === 404 ? 'ilegivel' : String(ro.status);   /* o carrinho existe: 404 da ordem dele não é \"não existe\" */", ""],
+  ["catch (e3) { motivo = 'exc'; }", "catch (e3) {}"],
+  ["catch (e2) { motivo = 'exc'; }", "catch (e2) {}"],
+  ["const stc = motivo, em =", "const stc = String(r.status), em ="],
+  ["(stc === '404' ? ' [nem order nem pack]' : r.status === 404 ? ' [a ordem deu 404; o carrinho: ' + stc + ']' : '')", "(r.status === 404 ? ' [nem order nem pack]' : '')"],
+  ["status: stc, msg: em });", "status: r.status, msg: em });"],
+  ["'[ML-FEES] falha ' + stc + ' no pedido '", "'[ML-FEES] falha ' + r.status + ' no pedido '"],
 ];
 let comoGirassol = corpo;
 for (const [nova, velha] of TROCAS) { assert.strictEqual(comoGirassol.split(nova).length, 2, 'troca registrada não está na peça (uma vez): ' + nova); comoGirassol = comoGirassol.replace(nova, velha); }
@@ -47,7 +57,7 @@ assert.ok(!/girassol|ambtotal|GIRABKP|AMBBKP|ML_COSTS_V/.test(corpo), 'o corpo n
 /* 2) as duas empresas */
 const { criar, PECAS } = (() => {
   /* o node-fetch de mentira entra ANTES de carregar a peça */
-  require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'node-fetch', loaded: true, exports: async (u) => { global.__mlFetch.push(String(u)); return { ok: false, status: 404, json: async () => ({}), text: async () => '' }; } };
+  require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'node-fetch', loaded: true, exports: async (u) => { global.__mlFetch.push(String(u)); if (global.__mlResp) return global.__mlResp(String(u)); return { ok: false, status: 404, json: async () => ({}), text: async () => '' }; } };
   global.__mlFetch = [];
   return require('../lib/checkout/ml-sync-fees');
 })();
@@ -110,6 +120,20 @@ for (const [arq, emp, pasta, versao] of [['girassol-backup-offline/gbo-app.js', 
   /* já rodando: sai na primeira linha, sem tocar em nada */
   e = ambiente(2); const st0 = e.estado(); st0.rodando = true; r = await e.rodar(14);
   assert.ok(r === st0 && e.postos.length === 0, 'com uma pesca em curso, a segunda não começa');
-  console.log('ok — pesca de tarifas do ML em peça única: o corpo é o de antes (byte a byte) nas duas, cada empresa monta com o token, a versão do marcador e o estado dela');
+  /* 26/12 (Codex #1954): o motivo de cada venda que não veio — a ordem × o carrinho */
+  { const resp = (st, j) => ({ ok: st < 300, status: st, json: async () => { if (j === undefined) throw new Error('ilegível'); return j; } });
+    const caso = async (nome, ordem, carrinho, dentro, esperado) => {
+      e = ambiente(1); global.__mlResp = (u) => { const f = /\/packs\//.test(u) ? carrinho : /\/orders\/77$/.test(u) ? dentro : ordem; if (f === 'cai') throw new Error('caiu'); return resp(f[0], f[1]); };
+      try { r = await e.rodar(14); } finally { global.__mlResp = null; }
+      assert.deepStrictEqual([r.ok, r.falhas, r.erros], [esperado ? 0 : 1, esperado ? 1 : 0, esperado ? { [esperado]: 1 } : {}], nome + ': ' + JSON.stringify(r)); if (esperado) assert.strictEqual(r.amostras[0].status, esperado, nome);
+    };
+    const N404 = [404, { message: 'Order do not exists' }], PK = [200, { orders: [{ id: 77 }] }], ORD = [200, { id: 77, order_items: [] }];
+    await caso('nem ordem nem carrinho', N404, [404, {}], null, '404');
+    await caso('o carrinho no limite', N404, [429, {}], null, '429'); await caso('o carrinho fora', N404, [500], null, '500'); await caso('o carrinho sem conexão', N404, 'cai', null, 'exc');
+    await caso('o carrinho ilegível', N404, [200], null, 'ilegivel'); await caso('o carrinho sem ordens', N404, [200, { orders: [] }], null, 'ilegivel');
+    await caso('a ordem do carrinho no limite', N404, PK, [429, {}], '429'); await caso('a ordem do carrinho 404', N404, PK, N404, 'ilegivel'); await caso('a ordem do carrinho sem conexão', N404, PK, 'cai', 'exc');
+    await caso('a ordem no limite', [429, {}], [404, {}], null, '429'); await caso('a ordem ilegível', [200], [404, {}], null, 'ilegivel'); await caso('a ordem sem conexão', 'cai', [404, {}], null, 'exc');
+    await caso('o carrinho lido', N404, PK, ORD, null); }
+  console.log('ok — pesca de tarifas do ML em peça única: o corpo é o de antes (byte a byte) nas duas, cada empresa monta com o token, a versão do marcador e o estado dela; e a venda que não veio diz por quê (404 só quando nem a ordem nem o carrinho existem)');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });

@@ -66,16 +66,16 @@
    "para": "{ ml: 12, shopee: 9, magalu: 9, outros: 9 }"
   },
   {
-   "nome": "o reembolso do Vapt que falta fica calado",
+   "nome": "o reembolso do Vapt não entra",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "e.motoboy > 0 ? SEM_O_REEMBOLSO : null]",
-   "para": "null]"
+   "de": "e.motoboy > 0 ? reembolsoVapt(e.preco) || [0] : [0]",
+   "para": "[0]"
   },
   {
-   "nome": "avisa do reembolso mesmo com o Magalu pagando o motoboy",
+   "nome": "reembolsa mesmo com o Magalu pagando o motoboy",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "e.motoboy > 0 ? SEM_O_REEMBOLSO : null]",
-   "para": "SEM_O_REEMBOLSO]"
+   "de": "e.motoboy > 0 ? reembolsoVapt(e.preco) || [0] : [0]",
+   "para": "reembolsoVapt(e.preco) || [0]"
   },
   {
    "nome": "sem o motoboy, a conta sai",
@@ -164,8 +164,8 @@
   {
    "nome": "a tarifa incerta do Magalu não chega no envio próprio",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "const incerto = [tarifaIncerta || null,",
-   "para": "const incerto = [null,"
+   "de": "duvida = tarifaIncerta ? { aproximado: tarifaIncerta } : {};",
+   "para": "duvida = {};"
   },
   {
    "nome": "o Magalu sem o peso não tem o envio próprio",
@@ -188,8 +188,44 @@
   {
    "nome": "motoboy zerado continua dizendo que a loja paga",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "explica: e.motoboy > 0 ? 'o motoboy;",
-   "para": "explica: true ? 'o motoboy;"
+   "de": "!(e.motoboy > 0) ? 'no Vapt",
+   "para": "false ? 'no Vapt"
+  },
+  {
+   "nome": "o Vapt só mostra o menor reembolso",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "!a.ok || contas.length === 1 ? a :",
+   "para": "!a.ok || contas.length ? a :"
+  },
+  {
+   "nome": "o lucro do Vapt do maior pro menor",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "[k]: [a[k][0], b[k][0]]",
+   "para": "[k]: [b[k][0], a[k][0]]"
+  },
+  {
+   "nome": "o produto de R$ 79 cai no reduzido",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "preco > VAPT_REEMBOLSO.ate",
+   "para": "preco >= VAPT_REEMBOLSO.ate"
+  },
+  {
+   "nome": "o reembolso de perto errado",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "{ ate_km: 5, valor: 9.9 }",
+   "para": "{ ate_km: 5, valor: 4.9 }"
+  },
+  {
+   "nome": "o reembolso reduzido errado",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "acima: 4.9",
+   "para": "acima: 9.9"
+  },
+  {
+   "nome": "reembolso sem preço",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "if (typeof preco !== 'number' || !(preco > 0)) return null;",
+   "para": ""
   }
  ]
 }

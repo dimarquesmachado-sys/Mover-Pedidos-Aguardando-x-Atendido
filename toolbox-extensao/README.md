@@ -60,6 +60,10 @@ máximo de cada marketplace.
 Salvar barra POR maior que o DE. Em 🧮 margens, "e comparar com" mostra dois preços lado a lado (taxas, frete, lucro e a diferença); a conta diz a faixa que
 valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
 
+**A apuração do Magalu (2.1.47, 25/12/2026)**: todo dia 21 o Magalu apura o despacho no prazo, que decide se a loja paga metade do frete no mês seguinte. Do dia 21 em diante o
+dashboard mostra um botão que abre a página de reputação do Magalu; a Toolbox lê a apuração e a manda pro servidor, e um recado no canto da página diz o que foi guardado e de qual
+empresa. Ela só lê: não clica nem abre nada. A calculadora e o frete previsto do dashboard usam o que foi lido.
+
 **Amazon na calculadora (2.1.46, 25/12/2026)**: a célula da Amazon mostra o lucro pelo DBA (a gente embala, a Amazon entrega), pela tabela oficial. A comissão é da categoria
 do produto, tirada da categoria do Mercado Livre, por isso o ≈. O preço pelo lucro preenche a Amazon também. Em 🧮 margens, a linha de baixo é o lucro no FULL (FBA).
 

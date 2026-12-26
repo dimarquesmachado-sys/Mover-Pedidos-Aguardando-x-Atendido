@@ -91,9 +91,9 @@
   },
   {
    "nome": "r6 a senha conferida com === (o tempo diz quantas letras acertou)",
-   "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": "if (_existe && crypto.timingSafeEqual(_hash(ops[nome]), _hash(senha))) {",
-   "para": "if (_existe && String(ops[nome]) === senha) {"
+   "arquivo": "lib/checkout/operadores.js",
+   "de": "return crypto.timingSafeEqual(hash(lista[nome]), hash(senha));",
+   "para": "return lista[nome] === senha;"
   },
   {
    "nome": "r7 o limite conta o aparelho de quem pede pelo X-Forwarded-For de qualquer jeito (sem a peça)",
