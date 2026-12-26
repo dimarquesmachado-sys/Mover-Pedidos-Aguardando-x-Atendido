@@ -1,0 +1,15 @@
+{
+ "origem": "26/12/2026 - stats e preview do auto-mensagens so com ADMIN_KEY",
+ "testes": ["scripts/teste-auto-mensagens-so-admin.js"],
+ "mutacoes": [
+  { "nome": "stats abre sem a chave", "arquivo": "auto-mensagens/index.js",
+    "de": "    if (method === 'GET' && p === '/auto-mensagens/stats') {\n      if (semChaveAdmin(req, res, urlObj)) return true;\n",
+    "para": "    if (method === 'GET' && p === '/auto-mensagens/stats') {\n" },
+  { "nome": "preview abre sem a chave", "arquivo": "auto-mensagens/index.js",
+    "de": "    if (method === 'GET' && p.startsWith('/auto-mensagens/preview/')) {\n      if (semChaveAdmin(req, res, urlObj)) return true;\n",
+    "para": "    if (method === 'GET' && p.startsWith('/auto-mensagens/preview/')) {\n" },
+  { "nome": "a trava aceita qualquer um", "arquivo": "auto-mensagens/index.js",
+    "de": "  if (K && lerChaveAdmin(req, urlObj) === K) return false;",
+    "para": "  if (true) return false;" }
+ ]
+}
