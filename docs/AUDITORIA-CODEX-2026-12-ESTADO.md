@@ -22,7 +22,7 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 127 fichas
+## Sem PR ainda — 117 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -32,16 +32,6 @@
 | A083 | P1 | Mover | A marca de cancelada ainda válida no Bling pode se perder na gravação |  |
 | A087 | P1 | Mover | A Magalu pode marcar como boa uma rodada com ZIP quebrado |  |
 | A088 | P1 | Mover | O recibo de importação da Magalu pode confirmar um lote diferente do enviado |  |
-| A102 | P1 | Mover | A Shopee pode gravar o consumo de anúncios de uma loja no histórico de outra |  |
-| A103 | P1 | Mover | Débito noturno da Shopee muda de mês e de ano no painel |  |
-| A117 | P1 | Mover | O Plano de Compra pode enviar o produto errado ao Bling |  |
-| A118 | P1 | Mover | Reinício esquece que o pedido de compra já foi criado |  |
-| A119 | P1 | Mover | Trinta dias de vendas viram 31 no Plano de Compra |  |
-| A120 | P1 | Mover | Risco de ruptura e margem unitária aparecem zerados sem margem conhecida |  |
-| A127 | P1 | Mover | A compra pode ser criada por valor diferente do conferido |  |
-| A154 | P1 | Mover | O deploy pode sair com uma operação HTTP ainda aberta |  |
-| A156 | P1 | Mover | A retomada automática do Full pula a AMB ativa |  |
-| A157 | P1 | Mover | Cancelar a retomada pode devolver sucesso e deixar a série pronta para recomeçar |  |
 | A163 | P1 | Mover | A entrega de um pacote pode virar contestação pelo estorno de outro |  |
 | A168 | P1 | Mover | Uma falha de leitura do saldo pode trocar o grão do cliente |  |
 | A169 | P1 | Mover | Uma busca parcial pode fornecer produtos de outra família |  |
@@ -154,7 +144,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 227 fichas
+## Tratadas — 237 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -249,9 +239,19 @@
 | A096 | P2 | Mover | Repasse conhecido sem comissão destacada fica fora do topo | [Mover #1345](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1345) (16/12) |
 | A097 | P1 | Mover | TikTok mostra duas margens para a mesma venda | [Mover #1346](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1346) (16/12) |
 | A101 | P1 | Mover e Shopee | O coletor de devoluções pede um formato e o serviço envia outro | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
+| A102 | P1 | Mover | A Shopee pode gravar o consumo de anúncios de uma loja no histórico de outra | [Mover #@@](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/@@) (26/12) |
+| A103 | P1 | Mover | Débito noturno da Shopee muda de mês e de ano no painel | [Mover #1464](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1464) (22/12) |
 | A104 | P2 | Mover e Shopee | A coleta deixa 59 segundos sem consulta entre janelas | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
 | A105 | P2 | Mover | O limite de páginas da Shopee vira confirmação de cobertura | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
 | A114 | P1 | Mover | Resposta vazia do ML pode apagar a retenção e interromper a revisão | [Mover #1501](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1501) (23/12) |
+| A117 | P1 | Mover | O Plano de Compra pode enviar o produto errado ao Bling | [Mover #2097](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2097) (26/12) |
+| A118 | P1 | Mover | Reinício esquece que o pedido de compra já foi criado | [Mover #2097](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2097) (26/12) |
+| A119 | P1 | Mover | Trinta dias de vendas viram 31 no Plano de Compra | [Mover #2100](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2100) (26/12) |
+| A120 | P1 | Mover | Risco de ruptura e margem unitária aparecem zerados sem margem conhecida | [Mover #2100](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2100) (26/12) |
+| A127 | P1 | Mover | A compra pode ser criada por valor diferente do conferido | [Mover #2097](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2097) (26/12) |
+| A154 | P1 | Mover | O deploy pode sair com uma operação HTTP ainda aberta | [Mover #2101](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2101) (26/12) |
+| A156 | P1 | Mover | A retomada automática do Full pula a AMB ativa | [Mover #1404](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1404) (19/12) |
+| A157 | P1 | Mover | Cancelar a retomada pode devolver sucesso e deixar a série pronta para recomeçar | [Mover #2101](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2101) (26/12) |
 | A158 | P1 | Mover | A purga apaga uma etiqueta sem conseguir determinar a idade | [Mover #1829](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1829) (25/12) |
 | A160 | P2 | Mover | A poda anuncia espaço liberado mesmo quando a remoção inteira falha | [Mover #1954](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1954) (26/12) |
 | A161 | P2 | Mover | A madrugada pode concluir todas as etapas apesar das falhas informadas | [Mover #1954](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1954) (26/12) |
