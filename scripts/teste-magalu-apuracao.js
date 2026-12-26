@@ -55,7 +55,7 @@ const venda = (dia, copart) => ({ dia, fonte: 'api', liquidado: true, cancelado:
   for (const [empresa, prefixo] of Object.entries(CONF)) {
     const d = disco(pasta()); let agora = Date.parse('2026-12-25T15:00:00Z'), regs = [venda('2026-12-10', 40.9)], admin = false, quebra = false;
     const rota = ROTA.criar({ EMPRESA: empresa, PREFIXO: prefixo, json: (res, st, corpo) => { res.st = st; res.corpo = corpo; }, lerChaveAdmin: (q) => q.headers['x-admin-key'] || null, validarSessao: (c) => (c ? { nome: c } : null), agora: () => agora,
-      deps: () => Object.assign({ ehAdmin: () => admin, readBody: async (q) => q.corpo, cofreMagalu: { registros: () => { if (!regs) throw new Error('ilegível'); return regs; } } }, d, quebra ? { writeJson: () => { throw new Error('disco cheio'); } } : {}) });
+      deps: () => Object.assign({ ehAdmin: () => admin, readBody: async (q) => q.corpo, cofreMagalu: { registros: () => { if (!regs) throw new Error('ilegível'); return regs; } } }, d, quebra ? { writeJson: () => { if (quebra === 'false') return false; throw new Error('disco cheio'); } } : {}) });
     const chamar = async (metodo, corpo, cab, p) => { const res = {}; res.tratou = await rota({ headers: cab || { 'x-admin-key': 'chave-do-teste' }, corpo }, res, p || prefixo + '/magalu-apuracao', metodo, new URL('http://x' + prefixo)); return res; };
     assert.strictEqual((await chamar('GET', null, null, prefixo + '/outra')).tratou, false);
     for (const cab of [{}, { 'x-admin-key': 'errada' }, { cookie: 'estoquista' }]) for (const m of ['GET', 'POST']) assert.strictEqual((await chamar(m, {}, cab)).st, 404, 'só o admin'); admin = true; assert.strictEqual((await chamar('GET', null, { cookie: 'Diego' })).st, 200); admin = false;
@@ -73,7 +73,19 @@ const venda = (dia, copart) => ({ dia, fonte: 'api', liquidado: true, cancelado:
     agora = Date.parse('2027-01-08T15:00:00Z'); regs = [venda('2027-01-05', 40.9)]; g = (await chamar('GET')).corpo; assert.deepStrictEqual([g.falta, g.atual.confere, g.atual.cobrado, g.atual.lida.desconto], [null, false, 'sem', '50']);
     regs = [venda('2026-12-10', 40.9)]; assert.deepStrictEqual([(await chamar('GET')).corpo.atual.cobrado, (await chamar('GET')).corpo.atual.confere], [null, null], 'a venda de dezembro não diz nada de janeiro');
     regs = []; assert.strictEqual((await chamar('GET')).corpo.usa, false, 'empresa que não vende no Magalu não recebe aviso'); regs = null; g = (await chamar('GET')).corpo; assert.deepStrictEqual([g.ok, g.usa, g.atual.cobrado], [true, null, null], 'cofre ilegível: não se sabe');
-    quebra = true; assert.deepStrictEqual([(await chamar('POST', { apurada_em: '2027-01-07', desconto: '50' })).st, (await chamar('POST', 'isto não é JSON')).st, (await chamar('POST', null)).st], [500, 400, 400]);
+    /* (Codex #1950) o writeJson do checkout não estoura: engole o erro do disco e devolve false */
+    for (quebra of ['estoura', 'false']) { assert.strictEqual((await chamar('POST', { apurada_em: '2027-01-07', desconto: '50' })).st, 500, quebra); const q = await BG.enviar({ apurada_em: '2027-01-07', desconto: '50', pct: null }, amb(CFG)); assert.deepStrictEqual(q, { ok: false, texto: 'Toolbox: não consegui gravar a apuração' }); }
+    assert.deepStrictEqual([(await chamar('POST', { apurada_em: '2027-01-07', desconto: '50' })).st, (await chamar('POST', 'isto não é JSON')).st, (await chamar('POST', null)).st], [500, 400, 400]);
+  }
+  /* o aviso do dashboard, com o código da tela: o que falta ler e o que não bate são independentes (Codex #1950) */
+  {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8'), ini = html.indexOf('const MAG_NIVEL_TXT'), fim = html.indexOf("document.addEventListener('visibilitychange', () => { if (!document.hidden && MAG_AP", ini); assert.ok(ini > 0 && fim > ini, 'o trecho do aviso está na tela');
+    const tela = async (d, st) => { const box = { innerHTML: 'velho' }, f = new Function('$', 'MOD', 'fetch', 'rotuloMes', 'esc', html.slice(ini, fim) + '\nreturn renderAvisoMagalu;')((id) => (id === 'avisoMagalu' ? box : null), '/x', async () => { if (d instanceof Error) throw d; return { ok: (st || 200) === 200, json: async () => d }; }, (m) => '[' + m + ']', (x) => String(x)); await f(); return box.innerHTML; };
+    const bate = { mes: '2027-01', lida: { desconto: '50' }, cobrado: '50', confere: true }, naoBate = { mes: '2027-01', lida: { desconto: '50' }, cobrado: 'sem', confere: false }, D = (x) => Object.assign({ ok: true, usa: true, falta: null, proxima: null, atual: bate, url: 'https://seller.magalu.com/reputacao' }, x);
+    const FALTA = /falta saber o desconto de frete de \[2027-02\]/, NAO = /\[2027-01\]:<\/b> a página de reputação diz 50% de desconto no frete, mas nas vendas deste mês ele está cobrando sem desconto/, P = { falta: '2027-01', proxima: { mes: '2027-02', lida: null } };
+    const t = [await tela(D()), await tela(D(P)), await tela(D({ atual: naoBate })), await tela(D(Object.assign({ atual: naoBate }, P)))]; assert.deepStrictEqual(t.map((x) => [FALTA.test(x), NAO.test(x), /href="https:\/\/seller\.magalu\.com\/reputacao"/.test(x)]), [[false, false, false], [true, false, true], [false, true, true], [true, true, true]], t.join('\n'));
+    assert.ok(/desconto de frete de \[2027-01\]/.test(await tela(D({ falta: '2026-12' }))), 'antes do dia 21, o que falta é o deste mês');
+    for (const [d, st] of [[D(Object.assign({ usa: false, atual: naoBate }, P))], [D(Object.assign({ usa: null, atual: naoBate }, P))], [{ error: 'not found' }, 404], [new Error('sem rede')]]) assert.strictEqual(await tela(d, st), '', 'sem venda no Magalu, sem resposta: sem aviso');
   }
   /* a Toolbox carrega as duas peças, e a da página só na do Magalu */
   const m = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'manifest.json'), 'utf8')), cs = m.content_scripts.filter((c) => c.js.includes('ct-magalu-apuracao.js'));

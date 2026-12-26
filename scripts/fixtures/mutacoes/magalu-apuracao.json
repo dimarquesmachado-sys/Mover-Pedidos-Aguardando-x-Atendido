@@ -178,6 +178,30 @@
    "arquivo": "lib/checkout/rotas-margem-produto.js",
    "de": "c.nivel && c.nivel.mes === mes ? null : doMes(D, mes)",
    "para": "doMes(D, mes)"
+  },
+  {
+   "nome": "o disco que recusou vira guardei",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "if (o.writeJson(caminho(o.CACHE_DIR), d) === false) throw new Error('o disco recusou a gravação');",
+   "para": "o.writeJson(caminho(o.CACHE_DIR), d);"
+  },
+  {
+   "nome": "o que não bate some quando falta ler",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if (d && d.usa && d.atual.confere === false) l.push",
+   "para": "if (d && d.usa && !d.falta && d.atual.confere === false) l.push"
+  },
+  {
+   "nome": "o aviso diz o mês da apuração, não o do desconto",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "rotuloMes((d.proxima||d.atual).mes)",
+   "para": "rotuloMes(d.falta)"
+  },
+  {
+   "nome": "avisa a empresa que não vende no Magalu",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if (d && d.usa && d.falta) l.push",
+   "para": "if (d && d.falta) l.push"
   }
  ]
 }
