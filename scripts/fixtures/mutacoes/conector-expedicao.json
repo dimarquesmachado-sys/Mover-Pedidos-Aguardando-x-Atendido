@@ -1,0 +1,98 @@
+{
+ "origem": "26/12/2026 — a consulta saida_na_expedicao do conector: o pacote saiu do galpão? (o dono: \"tem q conferir no Expedição nosso, se realmente foi bipado e postado\")",
+ "testes": [
+  "scripts/teste-conector-expedicao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "pedido torto vira caminho",
+   "arquivo": "lib/conector-leitura-expedicao.js",
+   "de": "return /^\\d{1,20}$/.test(v) ? { consulta: { pedido: v } } : { erro: '`pedido` é o número do pedido no Bling, só números' };",
+   "para": "return { consulta: { pedido: v } };"
+  },
+  {
+   "nome": "pedido que o checkout não tem vira resposta",
+   "arquivo": "lib/conector-leitura-expedicao.js",
+   "de": "if (p.achado !== true) return Object.assign(base, { achado: false,",
+   "para": "if (false) return Object.assign(base, { achado: false,"
+  },
+  {
+   "nome": "o Full recebe a situação da Expedição",
+   "arquivo": "lib/conector-leitura-expedicao.js",
+   "de": "if (p.full === true) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "estado novo vira texto vazio",
+   "arquivo": "lib/conector-leitura-expedicao.js",
+   "de": "? p.estado : 'nao_sei';",
+   "para": "? p.estado : p.estado;"
+  },
+  {
+   "nome": "Expedição fora do ar dita como respondeu",
+   "arquivo": "lib/conector-leitura-expedicao.js",
+   "de": "p.respondeu === true ?",
+   "para": "true ?"
+  },
+  {
+   "nome": "loja sem o app parece loja sem saída",
+   "arquivo": "lib/conector-leitura-expedicao.js",
+   "de": "if (d.usa === false) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "sem a ligação parece resposta",
+   "arquivo": "lib/conector-leitura-expedicao.js",
+   "de": "if (d.ligada === false) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "dias que não vieram viram lista vazia",
+   "arquivo": "lib/conector-leitura-expedicao.js",
+   "de": "if (!Array.isArray(d.dias)) return nao('os dias da saída não vieram');",
+   "para": "d.dias = d.dias || [];"
+  },
+  {
+   "nome": "acha por pedaço do número",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "String(conf[k].numero) === numero",
+   "para": "String(conf[k].numero).startsWith(numero)"
+  },
+  {
+   "nome": "pergunta o Full à Expedição",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (!p.full) { p.respondeu",
+   "para": "if (true) { p.respondeu"
+  },
+  {
+   "nome": "bipe sem dizer do lote vira saída",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "await expedicao.consultar([id], { loteFechado: true, semResposta: ()",
+   "para": "await expedicao.consultar([id], { semResposta: ()"
+  },
+  {
+   "nome": "a falha da pergunta não é dita",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "semResposta: () => { p.respondeu = false; }",
+   "para": "semResposta: () => {}"
+  },
+  {
+   "nome": "a rota aceita pedido torto",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (um != null && !/^\\d{1,20}$/.test(um)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "o dia da coleta ignora o sábado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "return Number.isFinite(t) ? diaDaColeta(",
+   "para": "return Number.isFinite(t) ? ((x) => x)("
+  },
+  {
+   "nome": "o conector manda o texto do Claude pra rota",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "porDentro('GET', loja, 'expedicao-saida', null, q.consulta)",
+   "para": "porDentro('GET', loja, 'expedicao-saida', null, args.pedido ? { pedido: args.pedido, empresa: args.empresa } : null)"
+  }
+ ]
+}
