@@ -70,6 +70,30 @@
    "arquivo": "lib/magalu-relatorio-portal.js",
    "de": "PISTAS.map(liso).filter((k) => cab.has(k))",
    "para": "PISTAS.map(liso)"
+  },
+  {
+   "nome": "o detalhe sem teto",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "if (cabe < 0) break;",
+   "para": ""
+  },
+  {
+   "nome": "nao diz quantos nao couberam",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "if (vao.length < l.length) r",
+   "para": "if (false) r"
+  },
+  {
+   "nome": "o detalhe de fora do periodo",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "(rel.quais || []).filter((x) => !periodo || (x.dia && x.dia >= periodo.de && x.dia <= periodo.ate))",
+   "para": "(rel.quais || [])"
+  },
+  {
+   "nome": "nao diz que ja esta no cofre",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "no_cofre: guardados.has(x.codigo)",
+   "para": "no_cofre: false"
   }
  ]
 }
