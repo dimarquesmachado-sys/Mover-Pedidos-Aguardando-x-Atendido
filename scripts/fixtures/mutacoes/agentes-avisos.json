@@ -1,0 +1,116 @@
+{
+ "origem": "O aviso dos agentes leva ao ponto (26/12/2026)",
+ "testes": [
+  "scripts/teste-agentes-avisos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a moderação velha vence",
+   "arquivo": "lib/ml-anuncios-problema.js",
+   "de": "String(b.date_created || '').localeCompare(String(a.date_created || ''))",
+   "para": "String(a.date_created || '').localeCompare(String(b.date_created || ''))"
+  },
+  {
+   "nome": "insiste com o ML no limite",
+   "arquivo": "lib/ml-anuncios-problema.js",
+   "de": "r.st === 429 || ",
+   "para": ""
+  },
+  {
+   "nome": "o anúncio que não abriu some",
+   "arquivo": "lib/ml-anuncios-problema.js",
+   "de": "por.get(id) || { id }",
+   "para": "por.get(id) || { id: 'MLB0' }"
+  },
+  {
+   "nome": "sem teto na lista",
+   "arquivo": "lib/ml-anuncios-problema.js",
+   "de": "off < MAX_LISTA",
+   "para": "off < 99999"
+  },
+  {
+   "nome": "o mesmo clique pergunta de novo",
+   "arquivo": "lib/ml-anuncios-problema.js",
+   "de": "if (_lendo.has(k)) return _lendo.get(k);",
+   "para": ""
+  },
+  {
+   "nome": "a leitura guardada nunca vence",
+   "arquivo": "lib/ml-anuncios-problema.js",
+   "de": "< VALE_MS) return",
+   "para": "< Infinity) return"
+  },
+  {
+   "nome": "a lista guardada é de outra empresa",
+   "arquivo": "lib/ml-anuncios-problema.js",
+   "de": "path.resolve(o.CACHE_DIR) + '|' + o.qual",
+   "para": "o.qual"
+  },
+  {
+   "nome": "a leitura só do admin",
+   "arquivo": "lib/checkout/rotas-anuncios-problema.js",
+   "de": "if (!adm) return nao(404, 'não encontrado');",
+   "para": ""
+  },
+  {
+   "nome": "de outro site",
+   "arquivo": "lib/checkout/rotas-anuncios-problema.js",
+   "de": "if (csrf) return nao(403, csrf);",
+   "para": ""
+  },
+  {
+   "nome": "aviso sem destino",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "' exposição na busca', { problema: 'perdendo' });",
+   "para": "' exposição na busca');"
+  },
+  {
+   "nome": "o clique cai na faixa errada",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "so = v.so; fMargem.busca = fMargem.tipo = '';",
+   "para": "fMargem.busca = fMargem.tipo = '';"
+  },
+  {
+   "nome": "a busca velha esconde os do aviso",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "so = v.so; fMargem.busca = fMargem.tipo = '';",
+   "para": "so = v.so;"
+  },
+  {
+   "nome": "cai no meio da página",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "else if (globalThis.scrollTo) globalThis.scrollTo(0, 0);",
+   "para": ""
+  },
+  {
+   "nome": "o clique não vira passo do voltar",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "guardarLugar(!!v.problema); const e",
+   "para": "const e"
+  },
+  {
+   "nome": "o ← cria outro passo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "return voltarOu(() => mudarAba('geral'));",
+   "para": "return mudarAba('geral');"
+  },
+  {
+   "nome": "convites cai na promoção de antes",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (v.aba === 'promocoes') promo = null; if (v.so)",
+   "para": "if (v.so)"
+  },
+  {
+   "nome": "recarregar perde a lista",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "else abrirProblema(s.problema); return; }",
+   "para": "return; }"
+  },
+  {
+   "nome": "o motivo sem escapar",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.motivo ? esc(x.motivo) : '')",
+   "para": "(x.motivo || '')"
+  }
+ ]
+}
