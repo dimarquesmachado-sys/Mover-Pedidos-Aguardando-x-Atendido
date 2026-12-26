@@ -86,6 +86,10 @@ O dono, vendo prejuízo no FLEX do Magalu: "mto estranho o flex da magalu dá pr
 - **A coparticipação no "VAPT" é zero em qualquer preço** (21 de 21, duas delas acima de R$ 199). No "VAPT Envio Próprio" antigo, de R$ 79 pra cima, vinha a coparticipação pela tabela (7 de 8; a outra foi cancelada).
 - **O reembolso do Vapt no extrato (AMBTotal, 26/12/2026): não dá pra saber.** Todo crédito do extrato do Magalu Pay vem do mesmo pagador, somado e sem descrição. Nenhum é do valor de um
   reembolso, nem de até quatro somados; se ele vem dentro do depósito das vendas, o extrato não mostra. Em novembro e dezembro, venda entregue com coparticipação zero foi sempre Vapt.
+- **Nos lançamentos da API também não aparece (Girassol, lançados de 01/10 a 26/12/2026, lidos em 26/12 pelo conector `vendas_magalu` com `lancamentos`).** São 254 lançamentos e só dois
+  tipos de crédito: a venda e o "Reembolso ref.: …" de campanha (desconto). Nenhum de entrega, embora 7 entregas Vapt (de 21/09 a 03/11) já tivessem passado dos 10 dias: pela tabela, de
+  R$ 64,30 a R$ 106,30. **Isso não prova que não foi pago:** a política diz que cai na Carteira Magalu, fora do pedido, e esta consulta pode não trazer o que cai lá. A pergunta ao suporte do
+  Magalu, com os 7 pedidos, está com o dono.
 - **Falta**: ver no "Relatório financeiro" do portal, com os lançamentos abertos, se o reembolso está caindo, saber se cada loja usa transportadora parceira ou envio próprio, e o dashboard
   descontar o motoboy e somar o reembolso nas vendas Vapt (depende de a API dizer a modalidade: `/magalu/sonda-modalidade`).
 
@@ -189,6 +193,11 @@ exatamente o erro que faz precificar errado.
     **O relatório de vendas NÃO mostra** a devolução: o líquido de lá sai menor.
   - **Falta:** ver o crédito em DINHEIRO, no Relatório financeiro (https://seller.magalu.com/pedidos/relatorio) ou nos lançamentos da API (`vendas_magalu` do conector, com `lancamentos`). O extrato só traz o
     depósito somado. **O histórico não é regravado antes disso.**
+  - **Os lançamentos da API (Girassol, 01/10 a 26/12/2026, lidos em 26/12):**
+    - **Novembro:** os créditos "Reembolso ref.: …" existem, com o valor exato do desconto (R$ 19,03, R$ 119,99 e 3 de R$ 74,99); o do pedido cancelado (R$ 23,83) entrou e foi estornado. A
+      situação deles vem fora das três que a documentação lista (`desconhecida` no conector), então a API diz que o crédito foi **registrado**, não que foi pago.
+    - **Outubro:** 3 vendas entregues com desconto que o relatório diz ser do Magalu (R$ 119,99, R$ 103,99 e R$ 3,89: R$ 227,87) têm o débito "Desconto do Item" e **nenhum** crédito de volta.
+      Se voltou, foi como abatimento nas notas de serviço de outubro, que ainda não foram vistas. Não estender a outubro o que as notas de novembro provaram.
 - **A conta que sai daqui** (depois da prova do dinheiro): a venda é o que o cliente paga (o dono, 26/12: "Tem q ser o q o cliente paga de verdade"); a parte da LOJA (`desconto_loja`) nunca volta e
   hoje fica fora da conta, então a margem sai alta; a parte do Magalu entra como abatimento da comissão, e não some da margem.
 - **As outras notas de serviço:** a coparticipação é o frete da loja nas entregas do mês, ao centavo. As duas de entrega (custo + comissão) somam o frete que o COMPRADOR pagou e fica com o Magalu: não é
