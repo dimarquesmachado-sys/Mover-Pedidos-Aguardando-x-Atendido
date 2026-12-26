@@ -529,8 +529,8 @@ function routes(readBody){
         if(!f.senha_definida || !f.senha_hash){ json(res,200,{precisa_criar_senha:true,nome:f.nome}); return true; }
         if(!b.senha){ json(res,400,{erro:'Informe a senha.'}); return true; }
         const _espera=FREIO_LOGIN.espera(req,f.id); if(_espera){ json(res,429,{erro:_espera}); return true; }   /* 26/12: o limite de senhas erradas (lib/http/freio-login) */
-        if(!conferirSenha(b.senha,f.senha_hash)){ FREIO_LOGIN.errou(req,f.id); json(res,401,{erro:'Senha incorreta.'}); return true; }
-        FREIO_LOGIN.acertou(req,f.id);
+        if(!conferirSenha(b.senha,f.senha_hash)){ FREIO_LOGIN.errou(req,f.id,f.nome); json(res,401,{erro:'Senha incorreta.'}); return true; }
+        FREIO_LOGIN.acertou(req,f.id,f.nome);
         json(res,200,{ok:true,token:gerarToken(f.id,f.senha_hash),nome:f.nome,cargo:f.cargo,setor:f.setor}); return true;
       }
 

@@ -13,8 +13,8 @@
   {
    "nome": "o erro nao conta",
    "arquivo": "lib/http/freio-login.js",
-   "de": "=== id(usuario))) errou(req, usuario);",
-   "para": "=== id(usuario))) {}"
+   "de": "if (quem) errou(req, usuario, quem.usuario);",
+   "para": ""
   },
   {
    "nome": "conta por texto digitado (maiuscula e espaco escapam)",
@@ -37,7 +37,7 @@
   {
    "nome": "o ponto nao conta o erro",
    "arquivo": "ponto/index.js",
-   "de": "FREIO_LOGIN.errou(req,f.id);",
+   "de": "FREIO_LOGIN.errou(req,f.id,f.nome);",
    "para": ""
   },
   {

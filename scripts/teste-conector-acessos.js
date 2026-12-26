@@ -18,7 +18,10 @@ for (const [t] of Object.values(TAGS)) { process.env[t + '_OPERADORES'] = 'Diego
 const T = (s) => new Date(s).toISOString();
 /* a Girassol com registros de verdade no formato deles; a AMB sem nada */
 { const g = path.join(TMP, 'GIRABKP');
-  fs.writeFileSync(path.join(g, 'conferidos.json'), JSON.stringify({ 1: { em: T('2026-12-20T10:00:00Z'), por: 'Lucas', itens: [{ sku: 'X' }] }, 2: { em: T('2026-12-21T10:00:00Z'), por: 'toString' } }));
+  fs.writeFileSync(path.join(g, 'conferidos.json'), JSON.stringify({ 1: { user: 'Lucas', conferido_em: T('2026-12-20T10:00:00Z'), sincronizado_em: T('2026-12-25T10:00:00Z'), itens: [{ sku: 'X' }] }, 2: { user: 'toString', conferido_em: T('2026-12-21T10:00:00Z') } }));
+  /* a lista criada por um e fechada por outro: cada um com a hora dele (Codex #2008) */
+  fs.writeFileSync(path.join(g, 'galpao-separacao.json'), JSON.stringify({ listas: [{ criada_em: T('2026-12-10T10:00:00Z'), quem: 'Lucas', fechada_em: T('2026-12-24T10:00:00Z'), fechada_por: 'ExFuncionario', linhas: [{ pegas: [{ quem: 'Diego' }] }] },
+    { criada_em: T('2026-12-11T10:00:00Z'), quem: 'Lucas', mudou_por: 'SemHora' }] }));
   fs.writeFileSync(path.join(g, 'galpao-estoque-historico.jsonl'), JSON.stringify({ em: T('2026-12-22T10:00:00Z'), quem: 'Lucas', sku: 'A' }) + '\n' + JSON.stringify({ em: T('2026-12-23T03:00:00Z'), quem: 'Estranho', sku: 'B' }) + '\n{cortado');
   fs.writeFileSync(path.join(g, 'galpao-tarefas.json'), '{"meio');
   fs.writeFileSync(path.join(g, '_vendas_dia.json'), JSON.stringify([{ por: 'nao-e-registro-de-gente' }])); }
@@ -48,29 +51,41 @@ const T = (s) => new Date(s).toISOString();
   const r = await K.executar('quem_entrou', { empresa: 'girassol' });
   assert.ok(r.ok, JSON.stringify(r)); assert.deepStrictEqual(r.operadores, ['Diego', 'Lucas']);
   const fora = Object.fromEntries(r.nomes_fora_da_lista.map((n) => [n.nome, n]));
-  assert.deepStrictEqual(Object.keys(fora).sort(), ['Estranho', 'toString'], 'quem não está na lista, à parte');
+  assert.deepStrictEqual(Object.keys(fora).sort(), ['Estranho', 'ExFuncionario', 'SemHora', 'toString'], 'quem não está na lista, à parte');
   assert.deepStrictEqual([fora.Estranho.vezes, fora.Estranho.ultima, fora.Estranho.onde], [1, T('2026-12-23T03:00:00Z'), ['galpao-estoque-historico.jsonl']]);
-  const l = r.nomes_da_lista.find((n) => n.nome === 'Lucas'); assert.deepStrictEqual([l.vezes, l.primeira, l.ultima], [2, T('2026-12-20T10:00:00Z'), T('2026-12-22T10:00:00Z')]);
+  const l = r.nomes_da_lista.find((n) => n.nome === 'Lucas'); assert.deepStrictEqual([l.vezes, l.primeira, l.ultima], [4, T('2026-12-10T10:00:00Z'), T('2026-12-22T10:00:00Z')]);
+  assert.deepStrictEqual([fora.ExFuncionario.primeira, fora.SemHora.ultima, fora.toString.ultima], [T('2026-12-24T10:00:00Z'), null, T('2026-12-21T10:00:00Z')], 'a hora é a da ação de cada um; sem a dela, sem hora');
+  assert.strictEqual(r.nomes_da_lista.find((n) => n.nome === 'Diego').ultima, null, 'a peça sem hora não ganha a de outra ação');
   assert.deepStrictEqual(r.registros_que_nao_deu_pra_ler, ['galpao-estoque-historico.jsonl (1 linha(s))', 'galpao-tarefas.json'], 'o que não deu pra ler é dito');
   const lg = Object.fromEntries(r.logins.map((x) => [x.nome, x]));
-  assert.deepStrictEqual([r.logins.length, lg.Lucas.entrou, lg.Lucas.errou_a_senha, lg.Diego.entrou, lg.Lucas.sistema], [2, 1, 1, 1, 'girassol-backup-offline'], 'os logins desta empresa, por nome');
+  assert.deepStrictEqual([r.logins.length, lg.Lucas.acertou_a_senha, lg.Lucas.errou_a_senha, lg.Diego.acertou_a_senha, lg.Lucas.sistema], [2, 1, 1, 1, 'girassol-backup-offline'], 'os logins desta empresa, por nome');
   assert.deepStrictEqual(r.celulares_abertos_agora.map((c) => c.nome.toLowerCase()), ['lucas']);
   assert.ok(!JSON.stringify(r).includes('senha-errada-digitada') && !/s1|"s2"|9\.9\.9/.test(JSON.stringify(r)), 'nem a senha nem o IP');
   const g = await K.executar('quem_entrou', { empresa: 'good' }); assert.deepStrictEqual([g.logins.length, g.celulares_abertos_agora.length, g.nomes_fora_da_lista.length], [1, 0, 0]);
   const a = await K.executar('quem_entrou', { empresa: 'ambtotal' }); assert.ok(a.ok && a.logins.length === 0);
   assert.strictEqual((await K.executar('quem_entrou', {})).ok, false, 'precisa da empresa');
 
+  /* os outros sistemas (Codex #2008): o login do estoque, pela rota dele */
+  { process.env.ESTOQUE_USUARIOS = 'Rui:s9'; const h = require('../estoque').routes(async (req) => req._corpo), ir = (usuario, senha) => h({ method: 'POST', url: '/estoque/api/login', headers: { 'cf-connecting-ip': '7.7.7.7' }, _corpo: { usuario, senha }, socket: {} }, { writeHead() {}, setHeader() {}, end() {} }, new URL('http://x/estoque/api/login'));
+    await ir('rui', 'nao'); await ir('RUI', 's9'); await ir('texto-digitado', 'x');
+    for (const id of ['girassol', 'ambtotal']) { const x = await K.executar('quem_entrou', { empresa: id }), e = x.logins.filter((z) => z.sistema === 'estoque'); assert.deepStrictEqual(e.map((z) => [z.nome, z.acertou_a_senha, z.errou_a_senha]), [['Rui', 1, 1]], 'o estoque aparece, com o nome da lista'); } }
+  /* mais logins do que cabem numa página: nada some calado */
+  { const dias = {}; for (let i = 1; i <= 90; i++) { const d = new Date(Date.UTC(2026, 8, i)).toISOString().slice(0, 10); dias[d] = {}; for (const n of ['A', 'B', 'C', 'D', 'E']) dias[d]['girassol-backup-offline|' + n] = { certa: 1, errada: 0, primeira: d, ultima: d }; }
+    const M = require('../lib/conector-leitura-acessos').montar, pg = (pagina) => M({ id: 'girassol', prefixo: '/girassol-backup-offline', mexeu: { operadores: [], nomes: [], arquivos: [] }, registro: { desde: 'x', dias }, celulares: [], pagina });
+    assert.deepStrictEqual([pg().total_de_logins, pg().total_paginas_de_logins, pg().logins.length, pg(3).logins.length], [450, 3, 200, 50]);
+    assert.strictEqual(new Set([1, 2, 3].flatMap((p) => pg(p).logins.map((x) => x.dia + x.nome))).size, 450); assert.ok(pg(4).ok === false && pg('x').ok === false && pg(0).ok === false); }
+
   /* ═══ o registro ═══ */
   const disco = JSON.parse(fs.readFileSync(process.env.ACESSOS_ARQUIVO, 'utf8')), hoje = Object.keys(disco.dias)[0];
-  assert.ok(disco.dias[hoje]['girassol-backup-offline|Lucas'].entrou === 1, 'está no disco'); assert.ok(!JSON.stringify(disco).includes('errada-digitada'));
+  assert.ok(disco.dias[hoje]['girassol-backup-offline|Lucas'].certa === 1, 'está no disco'); assert.ok(!JSON.stringify(disco).includes('errada-digitada'));
   const Reg = () => { delete require.cache[require.resolve('../lib/acessos-registro')]; return require('../lib/acessos-registro'); };
   process.env.ACESSOS_ARQUIVO = path.join(TMP, 'outro.json');
-  let G = Reg(); G.anotar('/x', 'Ana', 'entrou', Date.parse('2026-01-01T12:00:00Z')); G.anotar('/x', 'Ana', 'entrou', Date.parse('2026-06-01T12:00:00Z')); G.anotar('/x', '__proto__', 'errou', Date.parse('2026-06-01T12:00:00Z')); G.anotar('/x', 'Ana', 'outra-coisa');
+  let G = Reg(); G.anotar('/x', 'Ana', 'certa', Date.parse('2026-01-01T12:00:00Z')); G.anotar('/x', 'Ana', 'certa', Date.parse('2026-06-01T12:00:00Z')); G.anotar('/x', '__proto__', 'errada', Date.parse('2026-06-01T12:00:00Z')); G.anotar('/x', 'Ana', 'outra-coisa');
   assert.deepStrictEqual(Object.keys(G.ler().dias), ['2026-06-01'], 'passou de 90 dias, sai');
-  fs.writeFileSync(process.env.ACESSOS_ARQUIVO, '{"dias":'); G = Reg(); G.anotar('/x', 'Bia', 'entrou');
+  fs.writeFileSync(process.env.ACESSOS_ARQUIVO, '{"dias":'); G = Reg(); G.anotar('/x', 'Bia', 'certa');
   assert.ok(fs.readdirSync(TMP).some((f) => /^outro\.json\.ilegivel-/.test(f)), 'o registro ilegível fica guardado ao lado');
   assert.ok(Object.values(G.ler().dias).some((d) => d['x|Bia']));
-  process.env.ACESSOS_ARQUIVO = path.join(TMP, 'outro.json', 'impossivel', 'x.json'); G = Reg(); G.anotar('/x', 'Cid', 'entrou');   /* o disco falhou: o login não pode cair por isso */
+  process.env.ACESSOS_ARQUIVO = path.join(TMP, 'outro.json', 'impossivel', 'x.json'); G = Reg(); G.anotar('/x', 'Cid', 'certa');   /* o disco falhou: o login não pode cair por isso */
   _fim = true;
   console.log('ok — quem entrou e quem mexeu, pelo conector: os nomes fora da lista à parte, o que não deu pra ler é dito, só admin, sem senha nem IP');
   process.exit(0);

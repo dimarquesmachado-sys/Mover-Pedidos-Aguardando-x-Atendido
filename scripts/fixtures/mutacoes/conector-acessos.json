@@ -29,27 +29,27 @@
    "para": ""
   },
   {
-   "nome": "a hora do autor vem de outro registro",
+   "nome": "a hora de outra acao vai pro autor",
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
-   "de": "if (Number.isFinite(t)) { q = t; break; }",
-   "para": ""
+   "de": "[par[1] + '_em'].concat(par[1] === 'contado' ? ['contagem_em'] : [], PROPRIA)",
+   "para": "NASCEU"
   },
   {
    "nome": "o login certo nao fica registrado",
    "arquivo": "lib/checkout/login-tentativas.js",
-   "de": "registrar(empresa, nome, 'entrou'); ",
+   "de": "registrar(empresa, nome, 'certa'); ",
    "para": ""
   },
   {
    "nome": "a senha errada nao fica registrada",
    "arquivo": "lib/checkout/login-tentativas.js",
-   "de": "registrar(empresa, nome, 'errou');",
+   "de": "registrar(empresa, nome, 'errada');",
    "para": ""
   },
   {
    "nome": "o registro nao vai pro disco",
    "arquivo": "lib/acessos-registro.js",
-   "de": "if (o === 'entrou' || Date.now() - gravadoEm > ESPERA_ERRO_MS) gravar();",
+   "de": "if (o === 'certa' || Date.now() - gravadoEm > ESPERA_ERRO_MS) gravar();",
    "para": "if (false) gravar();"
   },
   {
@@ -81,6 +81,24 @@
    "arquivo": "lib/conector-leitura-acessos.js",
    "de": "(mexeu.ilegiveis || []).concat(",
    "para": "[].concat("
+  },
+  {
+   "nome": "nao conhece quem finalizou",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "quem|por|user|",
+   "para": "quem|por|"
+  },
+  {
+   "nome": "os outros sistemas nao ficam registrados",
+   "arquivo": "lib/http/freio-login.js",
+   "de": "const anotar = o && o.agora ? () => {} : require('../acessos-registro').anotar;",
+   "para": "const anotar = () => {};"
+  },
+  {
+   "nome": "os logins alem da 1a pagina somem",
+   "arquivo": "lib/conector-leitura-acessos.js",
+   "de": "logins.slice((pag - 1) * POR_PAGINA, pag * POR_PAGINA)",
+   "para": "logins.slice(0, POR_PAGINA)"
   }
  ]
 }
