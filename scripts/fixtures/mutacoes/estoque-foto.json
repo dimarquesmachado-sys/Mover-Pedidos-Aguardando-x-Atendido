@@ -2,7 +2,8 @@
  "origem": "A foto do estoque de cada dia (24/12/2026)",
  "_nota": "lib/estoque-foto.js, lib/planilha-xlsx.js e lib/checkout/rotas-estoque-foto.js",
  "testes": [
-  "scripts/teste-estoque-foto.js"
+  "scripts/teste-estoque-foto.js",
+  "scripts/teste-estoque-foto-textos.js"
  ],
  "mutacoes": [
   {
@@ -334,6 +335,36 @@
    "arquivo": "lib/estoque-foto-cadastro.js",
    "de": "kg: pesoDe(p.pesoBruto) ||",
    "para": "kg: Math.round(pesoDe(p.pesoBruto) * 1000) / 1000 ||"
+  },
+  {
+   "nome": "texto: lido depois da meia-noite fica calado",
+   "arquivo": "lib/checkout/painel/estoque-foto.html",
+   "de": "if (r.atrasada) return 'O",
+   "para": "if (false) return 'O"
+  },
+  {
+   "nome": "texto: o lido cedo passa por fim do dia",
+   "arquivo": "lib/checkout/painel/estoque-foto.html",
+   "de": "if (Date.parse(r.em) >= Date.parse(r.dia",
+   "para": "if (true || Date.parse(r.em) >= Date.parse(r.dia"
+  },
+  {
+   "nome": "texto: o dia que passou promete trocar",
+   "arquivo": "lib/checkout/painel/estoque-foto.html",
+   "de": "return r.dia === hoje ? 'Este",
+   "para": "return true ? 'Este"
+  },
+  {
+   "nome": "texto: o botao nao diz o que faz",
+   "arquivo": "lib/checkout/painel/estoque-foto.html",
+   "de": ">Guardar o estoque de agora</button>",
+   "para": ">agora</button>"
+  },
+  {
+   "nome": "texto: nao diz a hora da leitura automatica",
+   "arquivo": "lib/checkout/painel/estoque-foto.html",
+   "de": "$('hora').textContent = ', às ' + hora;",
+   "para": ""
   }
  ]
 }

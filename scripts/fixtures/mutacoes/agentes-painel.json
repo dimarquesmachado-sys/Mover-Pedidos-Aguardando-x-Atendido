@@ -218,7 +218,7 @@
   {
    "nome": "q9 a tela não acompanha a leitura",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (r && r.ads.lendo) relAds =",
+   "de": "if (lendoAds()) relAds =",
    "para": "if (false) relAds ="
   },
   {
@@ -230,14 +230,14 @@
   {
    "nome": "q11 a conexão que cai para o acompanhamento",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (v === vez && e.passa && f <= TENTAR && r",
-   "para": "if (false && r"
+   "de": "if (v === vez && e.passa && f <= TENTAR && lendoAds())",
+   "para": "if (false && lendoAds())"
   },
   {
    "nome": "q12 acompanha sem fim",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (v === vez && e.passa && f <= TENTAR && r",
-   "para": "if (v === vez && e.passa && r"
+   "de": "if (v === vez && e.passa && f <= TENTAR && lendoAds())",
+   "para": "if (v === vez && e.passa && lendoAds())"
   }
  ]
 }
