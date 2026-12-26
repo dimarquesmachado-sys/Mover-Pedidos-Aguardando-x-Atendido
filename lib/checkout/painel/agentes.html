@@ -35,7 +35,8 @@
   .lin.c{grid-template-columns:minmax(0,1fr) 92px 96px 74px 74px 82px 190px} 
   .lin.m{grid-template-columns:40px minmax(0,1fr) 84px 84px 80px 74px 74px 210px;align-items:center} .lin.m .nums{display:contents} .foto{width:40px;height:40px;border-radius:6px;object-fit:contain;background:#fff;display:block} .lin s{color:var(--calmo);font-size:12px;display:block} .falta{grid-column:4/-1;color:var(--calmo);font-size:13px}
   .lin.a{grid-template-columns:40px minmax(0,1fr) 92px 110px 165px 175px;align-items:center} .lin.a .falta{grid-column:2/-1} .lin.a .n{white-space:normal}
-  .lin.o{grid-template-columns:20px 40px minmax(0,1fr) 84px 170px 170px;align-items:center} .lin.r{grid-template-columns:40px minmax(0,1fr) 84px 92px 170px;align-items:center} .lin.o .n,.lin.r .n{white-space:normal} .lin small.bom{color:var(--bom)} .lin small.atencao{color:var(--pedido)} .marca{width:18px;height:18px;accent-color:var(--girassol);margin:0} .preco{width:92px;font:inherit;text-align:right;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:4px 6px;min-height:32px}
+  .lin.o{grid-template-columns:20px 40px minmax(0,1fr) 84px 160px 165px 160px;align-items:center} .lin.o .n{white-space:normal} .liga{text-align:right} .liga button{min-width:112px} .desliga{border-color:var(--difere);color:var(--difere)} .gruda{gap:6px;margin:0 0 6px} .gruda:has(.vale){position:sticky;top:0;z-index:5;background:var(--noite);padding:6px 0}
+  .sku{border:1px solid var(--linha);border-radius:9px;padding:0 10px;margin:8px -4px} .skut{display:flex;flex-wrap:wrap;gap:2px 14px;padding:7px 0 5px;font-size:13px} .sku+.lin.o{border-top:0} .lin small.bom{color:var(--bom)} .lin small.atencao{color:var(--pedido)} .marca{width:18px;height:18px;accent-color:var(--girassol);margin:0} .preco{width:92px;font:inherit;text-align:right;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:4px 6px;min-height:32px}
   .abre{border:0;background:none;color:var(--girassol);padding:0;min-height:0;text-align:left;white-space:normal} .abre:hover{text-decoration:underline} .forte:not(:disabled){background:var(--girassol);color:#1b1300;border-color:var(--girassol)} button:disabled{opacity:.5;cursor:default}
   .lin.p{grid-template-columns:minmax(0,1fr) 190px 70px 70px 80px 90px} .lin.v{grid-template-columns:130px minmax(0,1fr) 96px 96px 100px} .lin.d{grid-template-columns:112px 120px minmax(0,1fr) 150px}
   .lin .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .lin .nome{overflow-wrap:anywhere} .lin small{color:var(--calmo);font-size:12px;display:block} .nums{display:contents} .lin i{display:none;font-style:normal;color:var(--calmo);font-size:12px}
@@ -54,7 +55,7 @@
     #dias select{flex:1 1 100%;min-height:38px} .datas{width:100%} .datas input{flex:1 1 0;min-height:38px;padding:4px 5px;font-size:13px} .datas button{flex:0 0 auto}
     .carta{padding:8px 10px} .duas,.agentes{grid-template-columns:minmax(0,1fr);gap:8px} .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cartao b{font-size:15px} .cartao:last-child:nth-child(odd){grid-column:1/-1}
     .titulos{display:none!important} .lin.c,.lin.p,.lin.v,.lin.d{grid-template-columns:minmax(0,1fr);gap:1px} .nums{display:flex;flex-wrap:wrap;gap:0 12px} .lin .n{font-size:13px;text-align:left} .lin i{display:inline;margin-right:4px} .lin .n i:empty{display:none} .lin.m .n:last-child{flex:1 1 100%}
-    .lin.o{grid-template-columns:20px 40px minmax(0,1fr);gap:2px 8px;align-items:start} .lin.r{grid-template-columns:40px minmax(0,1fr);gap:2px 8px;align-items:start} .lin.o .marca{grid-row:1/3;margin-top:11px} .lin.o .foto,.lin.r .foto{grid-row:1/3} .lin.o .nums{grid-column:3;align-items:baseline} .lin.r .nums{grid-column:2} .lin.o .n:nth-child(2){flex:1 1 100%} .lin.o .n small,.lin.r .n small{display:inline-block;margin:0 6px 0 0} .abre{min-height:0}
+    .lin.o{grid-template-columns:20px 40px minmax(0,1fr);gap:2px 8px;align-items:start} .lin.o .marca{grid-row:1/3;margin-top:11px} .lin.o .foto{grid-row:1/3} .liga{grid-column:3;text-align:left} .liga button{min-height:38px;min-width:130px} .lin.o .nums{grid-column:3;align-items:baseline} .lin.o .n:nth-child(2){flex:1 1 100%} .lin.o .n small{display:inline-block;margin:0 6px 0 0} .abre{min-height:0}
     .sinal{min-width:0} .lin.m,.lin.a{grid-template-columns:40px minmax(0,1fr);gap:2px 8px;align-items:start} .lin.m .foto,.lin.a .foto{grid-row:1/3} .lin.m .nums,.lin.a .nums{display:flex;grid-column:2} .lin.m .falta,.lin.a .falta{grid-column:2} .lin.a .n small{display:inline} .lin.m .nome small{display:block} .lin s{display:inline;margin-right:4px}
   }
   @media (max-width:350px){ #abas{gap:3px} #abas button{padding:4px 2px;font-size:12px} }
@@ -173,32 +174,49 @@ function vAds(){
   if (S) h += '<section class="carta"><h2>Shopee<small>' + deAte(S) + '</small></h2>' + (S.total ? '<div class="item">Gasto <b>' + reais(S.total.gasto) + '</b>, vendas pelo Ads <b>' + reais(S.total.vendas) + '</b>, volta <b>' + vezes(S.total.retorno) + '</b>, custo sobre a venda <b>' + pct(S.total.custo_pct) + '</b></div>' : '<div class="item nd">Sem dado nestes dias.</div>') + (S.total && S.dias_lidos < S.dias ? '<div class="item atencao">Só ' + S.dias_lidos + ' de ' + S.dias + ' dias foram lidos.</div>' : '') + '</section>';
   return h + '<p class="nota">A volta é sobre a venda, não sobre o lucro. O lucro por anúncio: unidades que ele vendeu pelo Ads vezes o lucro de 1 unidade no preço de hoje, menos o gasto. Quando é "de … a …", muda com a entrega (coleta ou Full × Flex) ou entre os anúncios do grupo. Venda cancelada depois não é descontada. O Mercado Livre continua somando vendas a um clique por alguns dias, então os dias mais novos ainda podem subir.</p>';
 }
-/* ── promoções: a lista, os anúncios de uma com o que sobra no preço da oferta, e a revisão (lib/ml-promocoes-margem), e o envio com o clique do dono (lib/ml-promocoes-envio) ── */
-let avisoPromo = '', promo = null;   /* { id, dados | erro, ver, marcados: Set, precos: Map, revisao, confirmar, envio } */
+/* ── promoções: a lista, os anúncios de uma com o que sobra no preço da oferta, (lib/ml-promocoes-margem), e o ATIVAR / DESATIVAR num clique (lib/ml-promocoes-envio) ── */
+let avisoPromo = '', promo = null;   /* { id, dados | erro, ver, marcados: Set, precos: Map, fase: Map anúncio → { f, texto } } */
 /* 26/12, o dono: "de A a Z, pra clicar e ver os q dão mais e menos lucro … margem mínima 20% e ele só mostre tais anúncios … buscar por SKU ou título (ou parte) … ou mostrando o estoque" */
 const semFiltro = () => ({ busca: '', min: '', est: '' }); let filtro = semFiltro(), ordem = 'pct-';
-const ORDENS = [['pct-', 'Maior sobra em %'], ['pct+', 'Menor sobra em %'], ['rs-', 'Maior sobra em R$'], ['rs+', 'Menor sobra em R$'], ['nome+', 'Título de A a Z'], ['nome-', 'Título de Z a A'], ['sku+', 'SKU de A a Z'], ['sku-', 'SKU de Z a A'], ['est-', 'Mais estoque'], ['est+', 'Menos estoque']];
+const ORDENS = [['pct-', 'Maior lucro em %'], ['pct+', 'Menor lucro em %'], ['rs-', 'Maior lucro em R$'], ['rs+', 'Menor lucro em R$'], ['nome+', 'Título de A a Z'], ['nome-', 'Título de Z a A'], ['sku+', 'SKU de A a Z'], ['sku-', 'SKU de Z a A'], ['est-', 'Mais estoque'], ['est+', 'Menos estoque']];
 const simples = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), numero = (t) => { const x = String(t).trim().replace(/\s*%$/, '').replace(',', '.'); return /^-?\d{1,6}(\.\d{1,2})?$/.test(x) ? +x : null; };
+const ATIVO = (x) => ['dentro', 'vai'].includes(x.situacao), FORA = (x) => ['pode', 'saiu'].includes(x.situacao), VER = { '': () => true, fora: FORA, ativos: ATIVO, outra: (x) => !ATIVO(x) && !FORA(x) };
+/* quem ele acabou de ativar ou desativar não some da vista: fica até ele trocar de aba ("me tirar da onde eu tava") */
+const naAba = (x) => VER[promo.ver](x) || promo.fase.has(x.anuncio);
 /* os da situação escolhida que passam no filtro, na ordem escolhida. O que não tem o dado do filtro não passa; o que não tem o da ordem vai pro fim */
 function visiveis(){
   const f = filtro, min = numero(f.min), est = numero(f.est), ok = (x) => { const c = aConta(x); return c && c.ok ? c : null; };
-  return emOrdem(promo.dados.itens.filter((x) => x.situacao === promo.ver && acha(f.busca, [x.titulo, x.anuncio].concat(x.skus)) && (min == null || (ok(x) && ok(x).sobra_pct >= min)) && (est == null || (x.estoque != null && x.estoque >= est))), ordem,
+  return emOrdem(promo.dados.itens.filter((x) => naAba(x) && acha(f.busca, [x.titulo, x.anuncio].concat(x.skus)) && (min == null || (ok(x) && ok(x).sobra_pct >= min)) && (est == null || (x.estoque != null && x.estoque >= est))), ordem,
     { pct: (x) => (ok(x) ? ok(x).sobra_pct : null), rs: (x) => (ok(x) ? ok(x).sobra : null), est: (x) => x.estoque, nome: (x) => simples(x.titulo) || null, sku: (x) => simples(x.skus[0]) || null }, (x) => x.anuncio);
 }
+/* 26/12, o dono: "quando for o mesmo SKU, vc consegue agrupar … eles todos num card? senão fica meia dúzia de SKU iguais … noção do q já habilitou de promoção ou não … mostrar também 1 estoque só".
+   O card fica no lugar do melhor anúncio dele na ordem escolhida. O estoque é o de cada anúncio no ML: quando eles discordam, diz de quanto a quanto */
+function porSku(l){ const m = new Map(); for (const x of l) { const k = x.skus.map((s) => s.trim().toUpperCase()).sort().join(' + ') || x.anuncio; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return [...m.values()]; }
+function tituloDoSku(g){
+  const e = g.map((x) => x.estoque).filter((v) => v != null), a = Math.min(...e), b = Math.max(...e), n1 = g.filter(ATIVO).length;
+  return '<b>' + esc(g[0].skus.join(', ')) + '</b>' + (e.length ? '<span class="junto">estoque ' + (a === b ? inteiro(a) : inteiro(a) + ' a ' + inteiro(b) + ', conforme o anúncio') + '</span>' : '') + '<span class="junto ' + (n1 ? 'bom' : 'nd') + '">' + n1 + ' de ' + g.length + ' ' + (g.length === 1 ? 'ativo' : 'ativos') + '</span>';
+}
 function vLista(){
-  const l = visiveis(), t = promo.dados.itens.filter((x) => x.situacao === promo.ver);
+  const l = visiveis(), t = promo.dados.itens.filter(naAba); promo.grupos = porSku(l);
   return (l.length < t.length ? '<div class="item nd">Mostrando ' + l.length + ' de ' + nLinhas(t.length, 'anúncio', 'anúncios') + '. <button type="button" class="abre" id="limparFiltro">Mostrar todos</button></div>' : '') +
-    '<div class="lin o titulos"><span></span><span></span><span>Anúncio</span><span class="n">Hoje</span><span class="n">Na oferta</span><span class="n">Sobra</span></div>' + (l.length ? l.map((x) => '<div class="lin o" data-linha="' + esc(x.anuncio) + '">' + linhaPromo(x) + '</div>').join('') : t.length ? '' : '<div class="item nd">Nenhum.</div>');
+    '<div class="lin o titulos"><span></span><span></span><span>Anúncio</span><span class="n">Hoje</span><span class="n">Na oferta</span><span class="n">Lucro</span><span></span></div>' + (l.length ? promo.grupos.map((g) => { const h = g.map((x) => '<div class="lin o" data-linha="' + esc(x.anuncio) + '">' + linhaPromo(x, g.length > 1) + '</div>').join(''); return g.length === 1 ? h : '<div class="sku"><div class="skut" data-grupo="' + esc(g[0].anuncio) + '">' + tituloDoSku(g) + '</div>' + h + '</div>'; }).join('') : t.length ? '' : '<div class="item nd">Nenhum.</div>');
 }
 function vFiltros(){
   const c = (id, v, rot, dep) => '<label>' + rot + ' <input id="' + id + '" inputmode="decimal" autocomplete="off" value="' + esc(v) + '">' + (dep || '') + '</label>';
-  return '<div class="barra filtros"><input id="fBusca" type="search" autocomplete="off" placeholder="Buscar SKU ou título" aria-label="buscar SKU ou título" value="' + esc(filtro.busca) + '">' + c('fMin', filtro.min, 'Sobra mínima', '%') + c('fEst', filtro.est, 'Estoque mínimo') + '<select id="fOrdem" aria-label="ordenar">' + ORDENS.map((o) => '<option value="' + o[0] + '"' + (o[0] === ordem ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +
+  return '<div class="barra filtros"><input id="fBusca" type="search" autocomplete="off" placeholder="Buscar SKU ou título" aria-label="buscar SKU ou título" value="' + esc(filtro.busca) + '">' + c('fMin', filtro.min, 'Lucro mínimo', '%') + c('fEst', filtro.est, 'Estoque mínimo') + '<select id="fOrdem" aria-label="ordenar">' + ORDENS.map((o) => '<option value="' + o[0] + '"' + (o[0] === ordem ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +
     (promo.dados.itens.length && promo.dados.itens.every((x) => x.estoque == null) ? '<p class="nota">O estoque aparece depois da próxima leitura dos anúncios (aba Margem, Ler agora).</p>' : '');
 }
+/* com o botão do mouse (ou o dedo) apertado num botão, nada em volta é redesenhado: trocado no meio do clique, o clique se perde. Mudar o preço e clicar direto em ATIVAR
+   é isso (Codex #2025): o campo muda ao perder o cursor, antes de o clique terminar. O que ficou esperando roda logo depois do clique */
+let apertado = false; const pendente = new Map();
+const aoSoltar = (chave, fn) => { if (apertado) pendente.set(chave, fn); return apertado; };
+function soltou(){ if (!apertado) return; apertado = false; const l = [...pendente.values()]; pendente.clear(); for (const fn of l) fn(); }
+document.addEventListener('pointerdown', (ev) => { if (ev.target.closest && ev.target.closest('button')) { apertado = true; setTimeout(soltou, 1500); } });   /* (o prazo: soltou fora da janela) */
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => setTimeout(soltou, 0));
 /* só a lista e os botões: quem está digitando no filtro não perde o campo */
-function filtrar(){ promo.refazer = false; $('listaPromo').innerHTML = vLista(); pintarBarra(); }
+function filtrar(){ if (aoSoltar('lista', filtrar)) return; if (!promo || !promo.dados || !$('listaPromo')) return; promo.refazer = false; $('listaPromo').innerHTML = vLista(); pintarBarra(); }
 /* só troca os botões se mudaram: trocados no meio do clique, o clique se perde */
-function pintarBarra(){ const e = $('barraPromo'); if (!e) return; const h = barraPromo(); if (promo.barra !== h) { e.innerHTML = h; promo.barra = h; } }
+function pintarBarra(){ if (aoSoltar('barra', pintarBarra)) return; if (!promo || !promo.dados) return; const e = $('barraPromo'); if (!e) return; const h = barraPromo(); if (promo.barra !== h) { e.innerHTML = h; promo.barra = h; } const c = $('chipsPromo'), k = chipsPromo(); if (c && promo.chips !== k) { c.innerHTML = k; promo.chips = k; } }
 /* a conta do preço novo chegou: a linha muda de lugar ou sai do filtro (Codex #1976). Com o cursor no preço de OUTRO anúncio, a lista espera ele sair do campo */
 const emOutroPreco = (id) => { const d = (document.activeElement || {}).dataset || {}; return !!d.preco && d.preco !== id; };
 function reordenar(id){ if (emOutroPreco(id)) { repintarLinha(id); promo.refazer = true; } else filtrar(); }
@@ -206,80 +224,120 @@ async function lerPromo(){ avisoPromo = ''; try { await pedir('/agentes-promo-le
 const linkML = (id) => '<a href="https://produto.mercadolivre.com.br/MLB-' + esc(id.slice(3)) + '-_JM" target="_blank" rel="noopener">' + esc(id) + '</a>';
 const emTexto = (v) => (v == null ? '' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }));
 const lerPreco = (t) => { const x = String(t).trim().replace(/^R\$\s*/, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); return /^\d{1,6}(\.\d{1,2})?$/.test(x) && +x > 0 ? +x : null; };
+/* 26/12, o dono, duas vezes sobre "o ML aceita de R$ 33,58 a R$ 162,86": "o q é isso?" — é o limite pro preço que ELE digita; fora dele, em vermelho, já antes da revisão */
+function limiteDoML(x, preco){
+  if (!x.min && !x.max) return ''; const fora = preco != null && ((x.min && preco < x.min) || (x.max && preco > x.max));
+  return '<small' + (fora ? ' class="ruim"' : '') + '>' + (fora ? 'o ML recusa este preço: ' : 'limite do ML: ') + [x.min ? '<span class="junto">mínimo ' + reais(x.min) + '</span>' : '', x.max ? '<span class="junto">máximo ' + reais(x.max) + '</span>' : ''].filter(Boolean).join(', ') + '</small>';
+}
 function sobraNaOferta(c, preco){
   if (!c) return '<span class="nd">calculando…</span>'; if (!c.ok) return '<small>Falta ' + c.falta.map(esc).join(', ') + '</small>';
   return '<span class="junto"><b>' + reais(c.sobra) + '</b> ' + pct(c.sobra_pct) + '</span> ' + (c.situacao === 'prejuizo' ? '<small class="ruim">dá prejuízo</small>' : c.situacao === 'abaixo' ? '<small class="atencao">abaixo da mínima</small>' : '') + (c.flex ? '<small class="junto ' + (c.flex.de < 0 ? 'ruim' : '') + '">no Flex: ' + reais(c.flex.de) + (c.flex.ate == null ? '' : ' a ' + reais(c.flex.ate)) + '</small>' : '');
 }
 const corDaConta = (c) => (c && c.ok ? { prejuizo: 'ruim', abaixo: 'atencao' }[c.situacao] || 'bom' : 'nd');
-function linhaPromo(x){
-  const p = promo.precos.get(x.anuncio) || { preco: x.preco, conta: x.conta, texto: emTexto(x.preco) }, pode = x.situacao === 'pode', marca = pode || (promo.dados.envia && ['dentro', 'vai'].includes(x.situacao));
-  return (marca ? '<input type="checkbox" class="marca" data-marca="' + esc(x.anuncio) + '"' + (promo.marcados.has(x.anuncio) ? ' checked' : '') + ' aria-label="marcar ' + esc(x.titulo || x.anuncio) + '">' : '<span></span>') + (x.foto ? '<img class="foto" loading="lazy" alt="" src="' + esc(x.foto) + '">' : '<span class="foto"></span>') +
-    '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + [x.skus.join(', '), x.tipo].filter(Boolean).map(esc).join(' · ') + (x.skus.length || x.tipo ? ' · ' : '') + linkML(x.anuncio) + (x.estoque == null ? '' : ' · <span class="junto">estoque ' + inteiro(x.estoque) + '</span>') + (x.ml_paga_pct ? ' · <span class="junto">o ML paga ' + pct(x.ml_paga_pct) + '</span>' : '') + '</small></span>' +
-    '<span class="nums">' + n('hoje', reais(x.preco_hoje)) + '<span class="n"><i>na oferta</i>' + (x.livre ? '<input class="preco" inputmode="decimal" autocomplete="off" data-preco="' + esc(x.anuncio) + '" value="' + esc(p.texto) + '" aria-label="preço na oferta">' + (x.min || x.max ? '<small>o ML aceita <span class="junto">' + (x.min ? (x.max ? 'de ' : 'a partir de ') + reais(x.min) : '') + (x.max ? (x.min ? ' a ' : 'até ') + reais(x.max) : '') + '</span></small>' : '') : reais(p.preco)) + '</span>' +
-    '<span class="n ' + corDaConta(p.conta) + '"><i>sobra</i>' + sobraNaOferta(p.conta, p.preco) + '</span></span>';
+/* o botão de cada anúncio: um clique ativa, outro desativa; a resposta sai embaixo dele */
+const INDO = { fila: 'Na fila…', indo: '' }, indo = (x) => (promo.fase.get(x.anuncio) || {}).f in INDO;
+function botaoPromo(x){
+  if (!promo.dados.envia || (!ATIVO(x) && !FORA(x))) return '<span class="liga"></span>';
+  const f = promo.fase.get(x.anuncio) || {}, a = ATIVO(x), t = x.titulo || x.anuncio;
+  return '<span class="liga">' + (a ? '<small class="bom"><b>✓ Ativo</b>' + (x.situacao === 'vai' ? ', entra quando a promoção começar' : '') + '</small>' : '') +
+    (f.f in INDO ? '<button type="button" disabled>' + (f.f === 'fila' ? INDO.fila : a ? 'Desativando…' : 'Ativando…') + '</button>' : '<button type="button" class="' + (a ? 'desliga' : 'forte') + '" data-liga="' + esc(x.anuncio) + '" aria-label="' + (a ? 'desativar ' : 'ativar ') + esc(t) + '">' + (a ? 'DESATIVAR' : 'ATIVAR') + '</button>') +
+    (f.texto ? '<small class="' + (f.f === 'nao' ? 'ruim' : f.f === 'duvida' ? 'atencao' : 'bom') + '" role="status">' + esc(f.texto) + '</small>' : '') + '</span>';
+}
+function linhaPromo(x, junto){
+  const p = promo.precos.get(x.anuncio) || { preco: x.preco, conta: x.conta, texto: emTexto(x.preco) }, marca = promo.dados.envia && (ATIVO(x) || FORA(x));
+  return (marca ? '<input type="checkbox" class="marca" data-marca="' + esc(x.anuncio) + '"' + (promo.marcados.has(x.anuncio) ? ' checked' : '') + (indo(x) ? ' disabled' : '') + ' aria-label="marcar ' + esc(x.titulo || x.anuncio) + '">' : '<span class="marca"></span>') + (x.foto ? '<img class="foto" loading="lazy" alt="" src="' + esc(x.foto) + '">' : '<span class="foto"></span>') +
+    '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + [junto ? '' : x.skus.join(', '), x.tipo].filter(Boolean).map(esc).join(' · ') + ((x.skus.length && !junto) || x.tipo ? ' · ' : '') + linkML(x.anuncio) + (x.estoque == null || junto ? '' : ' · <span class="junto">estoque ' + inteiro(x.estoque) + '</span>') + (x.ml_paga_pct ? ' · <span class="junto">o ML paga ' + pct(x.ml_paga_pct) + '</span>' : '') + '</small></span>' +
+    '<span class="nums">' + n('hoje', reais(x.preco_hoje)) + '<span class="n"><i>na oferta</i>' + (x.livre && !indo(x) ? '<input class="preco" inputmode="decimal" autocomplete="off" data-preco="' + esc(x.anuncio) + '" value="' + esc(p.texto) + '" aria-label="preço na oferta">' + limiteDoML(x, p.preco) : reais(p.preco)) + '</span>' +
+    '<span class="n ' + corDaConta(p.conta) + '"><i>lucro</i>' + sobraNaOferta(p.conta, p.preco) + '</span></span>' + botaoPromo(x);
 }
 const oPreco = (x) => { const p = promo.precos.get(x.anuncio); return p ? p.preco : x.preco; }, aConta = (x) => { const p = promo.precos.get(x.anuncio); return p ? p.conta : x.conta; };
+const marcados = (quem) => promo.dados.itens.filter((x) => promo.marcados.has(x.anuncio) && quem(x));
 function barraPromo(){
-  const D = promo.dados, q = promo.marcados.size, max = 30, sair = promo.ver !== 'pode', vistos = new Set(visiveis().map((x) => x.anuncio)), fora = [...promo.marcados].filter((x) => !vistos.has(x)).length;
-  return (sair ? '' : '<button type="button" id="marcarBons">Marcar os que ' + (D.piso_pct == null ? 'não dão prejuízo' : 'passam da mínima') + '</button>') + '<button type="button" id="desmarcar"' + (q ? '' : ' disabled') + '>Desmarcar</button><button type="button" id="revisar" class="forte"' + (q && q <= max && !promo.revisando ? '' : ' disabled') + '>' + (promo.revisando ? 'Conferindo no Mercado Livre…' : (sair ? 'Tirar da promoção: revisar ' : 'Revisar ') + nLinhas(q, 'anúncio', 'anúncios')) + '</button>' + (q > max ? '<span class="atencao">no máximo ' + max + ' por vez</span>' : '') + (fora ? '<span class="atencao">' + (fora === 1 ? '1 marcado está' : fora + ' marcados estão') + ' fora do filtro</span>' : '');
+  const D = promo.dados, q = promo.marcados.size, vistos = new Set(visiveis().map((x) => x.anuncio)), fora = [...promo.marcados].filter((x) => !vistos.has(x)).length, on = marcados(FORA).length, off = marcados(ATIVO).length, faltam = D.itens.filter(indo).length;
+  if (!D.envia) return '<span class="atencao">Este tipo de promoção ainda não é ativado por aqui: entre por ela no Mercado Livre.</span>';
+  return '<button type="button" id="marcarBons">Marcar os que ' + (D.piso_pct == null ? 'não dão prejuízo' : 'passam da mínima') + '</button>' + (on ? '<button type="button" id="ativarMarcados" class="forte">Ativar ' + nLinhas(on, 'marcado', 'marcados') + '</button>' : '') + (off ? '<button type="button" id="desativarMarcados" class="desliga">Desativar ' + nLinhas(off, 'marcado', 'marcados') + '</button>' : '') + (q ? '<button type="button" id="desmarcar" class="vale">Desmarcar</button>' : '') +
+    (fora ? '<span class="atencao">' + (fora === 1 ? '1 marcado está' : fora + ' marcados estão') + ' fora do filtro</span>' : '') + (faltam ? '<span class="atencao vale">Enviando ao Mercado Livre: ' + (faltam === 1 ? 'falta 1' : 'faltam ' + faltam) + '. Deixe esta página aberta.</span>' : '');
 }
-function vRevisao(){
-  if (promo.envio) return vEnvio();
-  const R = promo.revisao, ok = R.itens.filter((x) => !x.impede.length).length, sair = R.sair, E = R.envio || {}, faz = (sair ? 'tirar ' : 'colocar ') + nLinhas(E.quantos || 0, 'anúncio', 'anúncios') + (sair ? ' da' : ' na') + ' promoção';
-  return '<div class="barra"><button type="button" id="voltarPromo">← Voltar e ajustar</button><span class="nd">conferido no Mercado Livre em ' + hora(R.conferido_em) + '</span></div><section class="carta"><h2>Revisão: ' + esc(R.promocao.nome || R.promocao.id) + '<small>' + ok + ' de ' + nLinhas(R.itens.length, sair ? 'anúncio pode sair' : 'anúncio pode entrar', sair ? 'anúncios podem sair' : 'anúncios podem entrar') + '</small></h2>' +
-    '<div class="lin r titulos"><span></span><span>Anúncio</span><span class="n">' + (sair ? 'Na oferta' : 'Hoje') + '</span><span class="n">' + (sair ? 'Volta pra' : 'Na oferta') + '</span><span class="n">' + (sair ? '' : 'Sobra') + '</span></div>' + R.itens.map((x) => '<div class="lin r">' + (x.foto ? '<img class="foto" loading="lazy" alt="" src="' + esc(x.foto) + '">' : '<span class="foto"></span>') + '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + linkML(x.anuncio) + '</small>' +
-      (x.impede.length ? x.impede.map((t) => '<small class="ruim">▲ Não ' + (sair ? 'sai' : 'entra') + ': ' + esc(t) + '</small>').join('') : '<small class="bom">✓ pode ' + (sair ? 'sair' : 'entrar') + '</small>') + x.avisos.map((t) => '<small class="atencao">! ' + esc(t) + '</small>').join('') + '</span><span class="nums">' + n(sair ? 'na oferta' : 'hoje', reais(x.preco_hoje)) + n(sair ? 'volta pra' : 'na oferta', '<b>' + reais(x.preco) + '</b>') + (sair ? '<span></span>' : '<span class="n ' + corDaConta(x.conta) + '"><i>sobra</i>' + (x.conta.ok ? sobraNaOferta(x.conta, x.preco) : '<span class="nd">sem conta</span>') + '</span>') + '</span></div>').join('') + '</section>' +
-    (!E.pode ? '<p class="nota alerta">Nada foi enviado ao Mercado Livre' + (E.motivo ? ': ' + esc(E.motivo) : '') + '.</p>' : !promo.confirmar ? '<div class="barra"><button type="button" class="forte" id="pedirEnvio">' + faz.charAt(0).toUpperCase() + faz.slice(1) + '</button><span class="nd">Nada foi enviado ainda. Esta revisão vale 10 minutos.</span></div>' :
-    '<section class="carta"><h2>Confirma?</h2><div class="item">O sistema vai <b>' + faz + ' "' + esc(R.promocao.nome || R.promocao.id) + '"</b> no Mercado Livre, ' + (sair ? 'e cada um volta pro preço cheio.' : 'com os preços acima. Vale pros compradores assim que a promoção estiver no ar.') + '</div><div class="item"><button type="button" class="forte" id="enviarPromo">Sim, ' + (sair ? 'tirar' : 'colocar') + '</button> <button type="button" id="naoEnviar">Não</button></div></section>');
+/* a fila do ATIVAR / DESATIVAR: um lote por vez (o servidor só aceita um envio de cada vez), com os cliques seguidos do mesmo tipo juntos. Cada item leva o preço que estava na tela no clique */
+const fila = []; let tocando = null;
+const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+function por(eu, id, f, texto){ if (f) eu.fase.set(id, { f, texto: texto || '' }); else eu.fase.delete(id); if (promo !== eu || aba !== 'promocoes') return; repintarLinha(id); }
+function ligar(l){
+  const eu = promo; for (const x of l) { if (indo(x)) continue; const quer = ATIVO(x) ? 'sair' : 'entrar', preco = oPreco(x); eu.marcados.delete(x.anuncio);
+    if (quer === 'entrar' && !preco) { por(eu, x.anuncio, 'nao', 'Escreva um preço válido, por exemplo 129,90.'); continue; }
+    fila.push({ eu, x, quer, preco }); por(eu, x.anuncio, 'fila'); }
+  tocarFila();
+}
+async function tocarFila(){
+  if (tocando) return;
+  while (fila.length) { const { eu, quer } = fila[0], lote = [], max = eu.dados.varios ? 30 : 1; tocando = eu; while (fila.length && lote.length < max && fila[0].eu === eu && fila[0].quer === quer) lote.push(fila.shift());
+    try { await mandarLote(eu, quer, lote); } catch (e) { for (const q of lote) if ((eu.fase.get(q.x.anuncio) || {}).f in INDO) por(eu, q.x.anuncio, 'duvida', 'Não deu pra acompanhar até o fim. Abra a promoção de novo pra ver como ficou.'); } }
+  tocando = null;
+}
+/* como o anúncio ficou no Mercado Livre: a linha muda aqui mesmo */
+function ficouAssim(eu, x, status, preco, conta){
+  if (['started', 'pending'].includes(status)) Object.assign(x, { situacao: status === 'pending' ? 'vai' : 'dentro', livre: false, preco: preco || x.preco, conta: conta || (preco && preco !== x.preco ? null : x.conta) }); else Object.assign(x, { situacao: status === 'candidate' ? 'pode' : 'saiu', livre: eu.dados.preco_livre !== false }); eu.precos.delete(x.anuncio); recalcular(eu, x);
+}
+function recalcular(eu, x){
+  /* outro preço, outro lucro: o de antes não fica do lado do preço novo (Codex #2025) */
+  if (!x.conta) pedir('/agentes-promo-conta?anuncio=' + encodeURIComponent(x.anuncio) + '&preco=' + x.preco).then((j) => j.conta, (e) => ({ ok: false, falta: ['a conta (' + e.message + ')'] })).then((c) => { x.conta = c; if (promo === eu && aba === 'promocoes') repintarLinha(x.anuncio); });
+}
+async function mandarLote(eu, quer, lote){
+  const id = (q) => q.x.anuncio, sair = quer === 'sair', frase = (t) => t.charAt(0).toUpperCase() + t.slice(1) + '.'; for (const q of lote) por(eu, id(q), 'indo');
+  let R; try { R = await pedir('/agentes-promo-revisar?promo=' + encodeURIComponent(eu.id) + (sair ? '&sair=' + lote.map(id).join(',') : '&itens=' + lote.map((q) => id(q) + ':' + q.preco).join(',')), 'POST'); } catch (e) { for (const q of lote) por(eu, id(q), 'nao', 'Nada foi enviado: ' + e.message + '.'); return; }
+  const vao = [];
+  for (const q of lote) { const v = R.itens.find((y) => y.anuncio === id(q)) || { impede: ['o Mercado Livre não respondeu'] }, la = ['started', 'pending'].includes(v.esta); q.conta = v.conta;
+    if (!sair && v.conta) eu.precos.set(id(q), { preco: q.preco, texto: emTexto(q.preco), conta: v.conta });   /* a conta de agora é a que vale na linha, na ordem e no filtro, vá ou não vá (Codex #2025) */
+    if (!v.impede.length) vao.push(q);
+    else if ('esta' in v && la !== sair) { ficouAssim(eu, q.x, v.esta, v.preco_la, v.preco_la === q.preco ? v.conta : null); por(eu, id(q), 'ok', sair ? 'Já estava fora.' : 'Já estava na promoção.'); }   /* mudou por outro lado: a tela se acerta e nada é enviado */
+    /* onde o preço é do ML, ele pode ter mudado desde a leitura: mostra o de agora, com o lucro dele, e quem decide é o dono */
+    else if (!sair && eu.dados.preco_livre === false && v.esta === 'candidate' && v.preco_la && v.preco_la !== q.preco) { q.x.preco = v.preco_la; q.x.conta = null; eu.precos.delete(id(q)); por(eu, id(q), 'duvida', 'O Mercado Livre mudou o preço desta oferta. Veja o lucro novo e, se quiser, clique de novo.'); recalcular(eu, q.x); }
+    else por(eu, id(q), 'nao', 'Não ' + (sair ? 'desativou: ' : 'ativou: ') + v.impede.join('; ') + '.'); }
+  if (!vao.length) return; const E = R.envio || {}; if (!E.pode) { for (const q of vao) por(eu, id(q), 'nao', 'Nada foi enviado: ' + (E.motivo || 'o servidor não liberou') + '.'); return; }
+  try { await pedir('/agentes-promo-enviar?revisao=' + E.revisao, 'POST'); } catch (e) { if (!e.passa) { for (const q of vao) por(eu, id(q), 'nao', 'Nada foi enviado: ' + e.message + '.'); return; } }   /* caiu a conexão: o servidor pode ter recebido; o andamento diz */
+  for (let falhas = 0; ;) {
+    let a; try { a = await pedir('/agentes-promo-envio?revisao=' + E.revisao); falhas = 0; } catch (e) { if (!e.passa || ++falhas > TENTAR) throw e; await esperar(2000); continue; }
+    for (const q of vao) { const v = a.itens.find((y) => y.anuncio === id(q)); if (!v || q.fim) continue;
+      if (v.resultado === 'confirmado') { q.fim = true; eu.dados.varios = true; ficouAssim(eu, q.x, sair && ['started', 'pending'].includes(v.ficou) ? null : v.ficou, v.preco || q.preco, v.preco && v.preco !== q.preco ? null : q.conta); por(eu, id(q), 'ok', sair ? 'Fora da promoção.' : v.preco && v.preco !== q.preco ? 'O Mercado Livre mudou o preço da oferta.' : ''); }
+      else if (['recusado', 'nao_enviado'].includes(v.resultado)) { q.fim = true; por(eu, id(q), 'nao', frase(v.motivo || 'não foi')); }
+      else if (v.resultado === 'nao_confirmado') { q.fim = true; por(eu, id(q), 'duvida', frase(v.motivo || 'sem confirmação: confira no Mercado Livre')); } }
+    if (!a.rodando) { if (vao.some((q) => !q.fim)) throw new Error('parou no meio'); return; }
+    await esperar(2000);
+  }
 }
 /* o andamento do envio e como cada anúncio ficou */
 const FICOU = { esperando: ['nd', '… na fila'], enviando: ['atencao', '… enviando'], enviado: ['atencao', '… conferindo como ficou'], confirmado: ['bom', '✓ Feito'], recusado: ['ruim', '▲ Não foi'], nao_enviado: ['nd', '— Não enviado'], nao_confirmado: ['atencao', '! Sem confirmação'] };
 const ficou = (x) => { const f = FICOU[x.resultado] || ['nd', x.resultado]; return '<span class="' + f[0] + '"><b>' + esc(f[1]) + '</b></span>' + (x.motivo ? ': ' + esc(x.motivo) : ''); };
-function vEnvio(){
-  const E = promo.envio;
-  return '<section class="carta"><h2>' + (E.rodando ? 'Enviando ao Mercado Livre…' : 'Resultado do envio') + '<small>' + esc(E.promocao.nome || E.promocao.id) + '</small></h2>' + (E.erro ? '<div class="item ruim">Não enviou: ' + esc(E.erro) + '</div>' : '') + E.itens.map((x) => '<div class="item">' + esc(x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + ' · <b>' + reais(x.preco) + '</b><br>' + ficou(x) + '</div>').join('') + '</section>' + (promo.aviso ? '<p class="nota alerta">' + esc(promo.aviso) + '</p>' : '') +
-    (E.rodando ? '<p class="nota">Pode fechar a página: o envio continua, e o resultado fica guardado nesta promoção.</p>' : '<div class="barra"><button type="button" id="fimEnvio">Voltar pra promoção</button></div>');
-}
-async function enviarPromo(){
-  const eu = promo, rev = eu.revisao.envio.revisao; eu.confirmar = false; eu.envio = { rodando: true, promocao: eu.revisao.promocao, itens: eu.revisao.itens.filter((x) => !x.impede.length).map((x) => ({ anuncio: x.anuncio, titulo: x.titulo, preco: x.preco, resultado: 'esperando' })) }; pintar();
-  try { await pedir('/agentes-promo-enviar?revisao=' + rev, 'POST'); } catch (e) { if (!e.passa) { eu.envio = null; eu.revisao.envio = { pode: false, motivo: e.message }; if (promo === eu) pintar(); return; } }   /* caiu a conexão: o servidor pode ter recebido; o andamento diz */
-  verEnvio(eu, rev, 0);
-}
-async function verEnvio(eu, rev, falhas){
-  let f = 0; try { eu.envio = await pedir('/agentes-promo-envio?revisao=' + rev); eu.aviso = ''; } catch (e) { f = falhas + 1; if (!e.passa || f > TENTAR) { eu.envio.rodando = false; eu.envio.erro = null; eu.aviso = 'Não deu pra acompanhar até o fim. Abra a promoção de novo: o resultado está em "Últimos envios".'; f = 0; } }
-  if (promo === eu && aba === 'promocoes') pintar(); if (eu.envio.rodando) setTimeout(() => verEnvio(eu, rev, f), 2000);
-}
+const chipsPromo = () => { const conta = (k) => promo.dados.itens.filter(VER[k]).length; return [['', 'Todos'], ['ativos', 'Ativos'], ['fora', 'Fora'], ['outra', 'Não podem agora']].filter((c) => c[0] !== 'outra' || conta('outra')).map((c) => '<button type="button" data-ver="' + c[0] + '" aria-pressed="' + (promo.ver === c[0]) + '">' + c[1] + ' ' + conta(c[0]) + '</button>').join(''); };
 function vUmaPromo(){
   const D = promo.dados, voltar = '<button type="button" id="fecharPromo">← Promoções</button>'; if (promo.erro) return '<div class="barra">' + voltar + '</div><p class="msg erro">' + esc(promo.erro) + '</p>'; if (!D) return '<div class="barra">' + voltar + '</div><p class="msg">carregando…</p>';
-  if (promo.revisao) return vRevisao();
-  const conta = (s) => D.itens.filter((x) => x.situacao === s).length, chips = [['pode', 'Podem entrar'], ['dentro', 'Estão dentro'], ['vai', 'Vão entrar'], ['saiu', 'Tirados'], ['outra', 'Não podem agora']].filter((c) => c[0] === 'pode' || conta(c[0])), l = D.itens.filter((x) => x.situacao === promo.ver);
   return '<div class="barra">' + voltar + '<b>' + esc(D.promocao.nome || D.promocao.id) + '</b><span class="nd">' + (D.promocao.ate ? 'até ' + dia(D.promocao.ate) + ' · ' : '') + 'como estava em ' + dia(D.dia) + '</span></div>' + (promo.aviso ? '<p class="nota alerta">' + esc(promo.aviso) + '</p>' : '') +
-    '<div class="barra"><div class="grupo quebra">' + chips.map((c) => '<button type="button" data-ver="' + c[0] + '" aria-pressed="' + (promo.ver === c[0]) + '">' + c[1] + ' ' + conta(c[0]) + '</button>').join('') + '</div>' + ((promo.ver === 'pode' || (D.envia && ['dentro', 'vai'].includes(promo.ver))) && l.length ? '<div class="grupo quebra fim" id="barraPromo">' + (promo.barra = barraPromo()) + '</div>' : '') + '</div>' + vFiltros() +
+    '<div class="barra"><div class="grupo quebra" id="chipsPromo">' + (promo.chips = chipsPromo()) + '</div></div>' + vFiltros() + '<div class="barra gruda" id="barraPromo">' + (promo.barra = barraPromo()) + '</div>' +
     '<section class="carta" id="listaPromo">' + vLista() + '</section>' +
     ((D.envios || []).length ? '<section class="carta"><h2>Últimos envios</h2>' + D.envios.map((x) => '<div class="item"><span class="nd">' + hora(x.em) + '</span> · ' + (x.acao === 'sair' ? 'tirar' : 'colocar a ' + reais(x.para)) + ' · ' + esc(x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem ? ' · por ' + esc(x.quem) : '') + '<br>' + ficou(x) + '</div>').join('') + '</section>' : '') +
-    '<p class="nota">O que sobra de 1 unidade no preço da oferta: preço menos custo, tarifa do ML, frete e imposto. O frete e a tarifa são os daquele preço. Embaixo do preço está a faixa que o ML aceita nesta promoção: o maior valor é o menor desconto. O estoque é o que está à venda no ML. Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. A parte do desconto que o ML paga fica de fora, porque ainda não está provado no extrato como ela volta. A revisão confere tudo de novo no Mercado Livre, na hora.</p>';
+    '<p class="nota">O lucro é de 1 unidade no preço da oferta: preço menos custo, tarifa do ML, frete e imposto. O frete e a tarifa são os daquele preço. ' + (D.preco_livre === false ? 'Nesta promoção o preço é o que o Mercado Livre propõe: ou você aceita, ou fica de fora.' : 'O preço da oferta é você quem escolhe. O limite embaixo dele é do Mercado Livre: abaixo do mínimo ou acima do máximo ele recusa o anúncio nesta promoção.') + ' O estoque é o que está à venda no ML. Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. A parte do desconto que o ML paga fica de fora, porque ainda não está provado no extrato como ela volta. Quando você clica em ATIVAR, o sistema confere tudo de novo no Mercado Livre e já envia: só não vai o que dá prejuízo, fica abaixo da sua mínima ou o ML não aceita. DESATIVAR tira da promoção, e o anúncio volta pro preço cheio.</p>';
 }
 async function abrirPromo(id){
   if (!promo || promo.id !== id) filtro = semFiltro();
-  const eu = promo = { id, dados: null, ver: 'pode', marcados: new Set(), precos: new Map(), revisao: null }; pintar();
+  /* ainda enviando nela: volta pra mesma, com a fila à vista */
+  const viva = [tocando, ...fila.map((q) => q.eu)].find((e) => e && e.id === id); if (viva) { promo = viva; pintar(); return; }
+  const eu = promo = { id, dados: null, ver: '', marcados: new Set(), precos: new Map(), fase: new Map(), grupos: [] }; pintar();
   try { const j = await pedir('/agentes-promo?id=' + encodeURIComponent(id)); eu.dados = j; } catch (e) { eu.erro = 'Não carregou: ' + e.message; } if (promo === eu && aba === 'promocoes') pintar();
 }
-const repintarLinha = (id) => { const e = document.querySelector('[data-linha="' + id + '"]'), x = promo.dados.itens.find((y) => y.anuncio === id); if (e && x) e.innerHTML = linhaPromo(x); pintarBarra(); };
+function repintarLinha(id){
+  if (aoSoltar('linha ' + id, () => repintarLinha(id)) || !promo || !promo.dados) return;
+  const e = document.querySelector('[data-linha="' + id + '"]'), x = promo.dados.itens.find((y) => y.anuncio === id), g = promo.grupos.find((l) => l.includes(x)) || []; if (e && x) e.innerHTML = linhaPromo(x, g.length > 1);
+  const t = g.length > 1 && document.querySelector('[data-grupo="' + g[0].anuncio + '"]'); if (t) t.innerHTML = tituloDoSku(g); pintarBarra();
+}
 async function mudarPreco(id, texto){
   const eu = promo, preco = lerPreco(texto), p = { preco, texto, conta: preco ? null : { ok: false, falta: ['um preço válido, por exemplo 129,90'] } }; eu.precos.set(id, p); repintarLinha(id); if (!preco) return;
-  try { p.conta = (await pedir('/agentes-promo-conta?anuncio=' + encodeURIComponent(id) + '&preco=' + preco)).conta; p.texto = emTexto(preco); } catch (e) { p.conta = { ok: false, falta: ['a conta (' + e.message + ')'] }; } if (promo === eu && !eu.revisao && eu.precos.get(id) === p) { if (p.conta.ok) reordenar(id); else repintarLinha(id); }   /* sem conta, a linha fica à vista pra ser corrigida */
-}
-async function revisarPromo(){
-  const eu = promo, sair = eu.ver !== 'pode', l = eu.dados.itens.filter((x) => eu.marcados.has(x.anuncio)); if (!sair && l.some((x) => !oPreco(x))) { eu.aviso = 'Tem anúncio marcado sem um preço válido.'; pintar(); return; }
-  eu.aviso = ''; eu.revisando = true; pintar();
-  try { eu.revisao = await pedir('/agentes-promo-revisar?promo=' + encodeURIComponent(eu.id) + (sair ? '&sair=' + l.map((x) => x.anuncio).join(',') : '&itens=' + l.map((x) => x.anuncio + ':' + oPreco(x)).join(',')), 'POST'); } catch (e) { eu.aviso = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; }
-  eu.revisando = false; if (promo === eu && aba === 'promocoes') pintar();
+  try { p.conta = (await pedir('/agentes-promo-conta?anuncio=' + encodeURIComponent(id) + '&preco=' + preco)).conta; p.texto = emTexto(preco); } catch (e) { p.conta = { ok: false, falta: ['a conta (' + e.message + ')'] }; } if (promo === eu && aba === 'promocoes' && eu.precos.get(id) === p) { if (p.conta.ok) reordenar(id); else repintarLinha(id); }   /* sem conta, a linha fica à vista pra ser corrigida */
 }
 function vPromo(){
   if (promo) return vUmaPromo();
   const P = r.promocoes, ler = P.ligada ? '<div class="barra"><span class="nd">' + (P.lendo ? 'lendo as promoções… leva uns minutos' : P.lido_em ? 'lido no Mercado Livre em ' + hora(P.lido_em) : P.dia ? 'como estava em ' + dia(P.dia) : 'ainda não foi lido') + '</span><button type="button" id="lerPromo"' + (P.lendo ? ' disabled' : '') + '>Ler agora</button></div>' + (avisoPromo ? '<p class="nota alerta">' + esc(avisoPromo) + '</p>' : '') + (P.parou ? '<p class="nota alerta">A última leitura (' + hora(P.parou.em) + ') falhou: ' + porque(P.parou.erro) + '.</p>' : '') : ''; if (!P.dia) return ler + '<p class="nota alerta">' + (P.ligada ? 'Ainda não há leitura de promoções guardada.' : 'A leitura de promoções está desligada no servidor.') + '</p>';
   const fim = (p) => (p.ate ? 'até ' + dia(p.ate) : '');
-  return ler + '<p class="nota">Abra uma promoção pra ver quanto sobra de cada anúncio no preço da oferta.</p><section class="carta"><h2>Promoções abertas</h2>' + (P.lista.length ? '<div class="lin p titulos"><span>Promoção</span><span>Tipo</span><span class="n">Dentro</span><span class="n">Vai entrar</span><span class="n">Pode entrar</span><span class="n">Acaba</span></div>' : '<div class="item nd">Nenhuma promoção aberta.</div>') + P.lista.map((p) =>
+  return ler + '<p class="nota">Abra uma promoção pra ver o lucro de cada anúncio no preço da oferta e ativar os que você quiser.</p><section class="carta"><h2>Promoções abertas</h2>' + (P.lista.length ? '<div class="lin p titulos"><span>Promoção</span><span>Tipo</span><span class="n">Dentro</span><span class="n">Vai entrar</span><span class="n">Pode entrar</span><span class="n">Acaba</span></div>' : '<div class="item nd">Nenhuma promoção aberta.</div>') + P.lista.map((p) =>
     '<div class="lin p"><span class="nome"><button type="button" class="abre" data-promo="' + esc(p.id) + '">' + esc(p.nome) + ' ›</button></span><span class="nd">' + esc(p.tipo) + '</span><span class="nums">' + n('dentro', inteiro(p.dentro)) + n('vai entrar', inteiro(p.vai_entrar)) + n('pode entrar', inteiro(p.pode_entrar)) + n('', fim(p)) + '</span></div>').join('') + '</section>' +
     '<section class="carta"><h2>Convites em que o ML paga parte do desconto' + (P.convites_total > P.convites.length ? '<small>os ' + P.convites.length + ' maiores de ' + P.convites_total + '</small>' : '') + '</h2>' + (P.convites.length ? '<div class="lin v titulos"><span>Anúncio</span><span>Promoção</span><span class="n">Preço</span><span class="n">Na oferta</span><span class="n">O ML paga</span></div>' : '<div class="item nd">Nenhum convite assim nesta leitura.</div>') + P.convites.map((c) =>
     '<div class="lin v"><span>' + linkML(c.anuncio) + '</span><span class="nome">' + esc(c.promocao) + '</span><span class="nums">' + n('preço', reais(c.preco_hoje)) + n('na oferta', c.preco_oferta > 0 ? reais(c.preco_oferta) : '—') + n('o ML paga', pct(c.ml_paga_pct)) + '</span></div>').join('') + '</section>';
@@ -417,8 +475,9 @@ document.addEventListener('click', (ev) => { const b = ev.target.closest ? ev.ta
   if (b.dataset.aba) { aba = b.dataset.aba; pintar(); if ((aba === 'ads' || aba === 'geral') && r && !fatura) buscarFatura(vez); if (aba === 'margem') buscarMargem(); } else if (b.id === 'lerMargem') { b.disabled = true; lerMargem(); } else if (b.id === 'salvarMinima') { b.disabled = true; salvarMinima(); } else if (b.dataset.so !== undefined) { so = b.dataset.so; pintar(); } else if (b.id === 'limparMargem') { so = ''; fMargem.busca = fMargem.tipo = ''; pintar(); } else if (b.id === 'limparAds') { fAds.busca = ''; pintar(); } else if (b.id === 'lerFaltam') { b.disabled = true; lerFaltam(); } else if (b.id === 'verDatas') verDatas(); else if (b.id === 'lerPromo') { b.disabled = true; lerPromo(); } else cliquePromo(b); });
 function cliquePromo(b){
   if (b.dataset.promo) return abrirPromo(b.dataset.promo); if (!promo) return;
-  if (b.id === 'fecharPromo') { promo = null; pintar(); } else if (b.id === 'voltarPromo') { promo.revisao = null; promo.confirmar = false; pintar(); } else if (b.id === 'pedirEnvio' || b.id === 'naoEnviar') { promo.confirmar = b.id === 'pedirEnvio'; pintar(); } else if (b.id === 'enviarPromo') { b.disabled = true; enviarPromo(); } else if (b.id === 'fimEnvio') abrirPromo(promo.id); else if (b.dataset.ver) { promo.ver = b.dataset.ver; promo.marcados.clear(); pintar(); } else if (b.id === 'desmarcar') { promo.marcados.clear(); pintar(); } else if (b.id === 'revisar') revisarPromo();
-  else if (b.id === 'marcarBons') { for (const x of visiveis()) if (x.situacao === 'pode' && oPreco(x) && aConta(x) && aConta(x).ok && aConta(x).situacao === 'ok') promo.marcados.add(x.anuncio); pintar(); }
+  if (b.dataset.liga) { const x = promo.dados.itens.find((y) => y.anuncio === b.dataset.liga); if (x) ligar([x]); return; }
+  if (b.id === 'fecharPromo') { promo = null; pintar(); } else if (b.id === 'ativarMarcados') ligar(marcados(FORA)); else if (b.id === 'desativarMarcados') ligar(marcados(ATIVO)); else if (b.dataset.ver !== undefined) { promo.ver = b.dataset.ver; for (const [k, f] of promo.fase) if (!(f.f in INDO)) promo.fase.delete(k); pintar(); } else if (b.id === 'desmarcar') { promo.marcados.clear(); pintar(); }
+  else if (b.id === 'marcarBons') { for (const x of visiveis()) if (FORA(x) && !indo(x) && oPreco(x) && aConta(x) && aConta(x).ok && aConta(x).situacao === 'ok') promo.marcados.add(x.anuncio); pintar(); }
   else if (b.id === 'limparFiltro') { filtro = semFiltro(); pintar(); }
 }
 /* o que está sendo digitado vale já: a conta do preço de antes, quando chega, não passa por cima (Codex #1946) */
@@ -426,7 +485,7 @@ document.addEventListener('input', (ev) => { if (ev.target.id === 'mBusca') { fM
   const f = { fBusca: 'busca', fMin: 'min', fEst: 'est' }[ev.target.id]; if (promo && f) { filtro[f] = ev.target.value; filtrar(); return; }
   const id = (ev.target.dataset || {}).preco; if (promo && id) promo.precos.set(id, { preco: lerPreco(ev.target.value), texto: ev.target.value, conta: null }); });
 /* saiu do campo: aplica o que esperava, depois de o clique que o tirou dali terminar */
-document.addEventListener('focusout', (ev) => { if ((ev.target.dataset || {}).preco) setTimeout(() => { if (promo && promo.refazer && !promo.revisao && $('listaPromo') && !emOutroPreco()) filtrar(); }, 300); });
+document.addEventListener('focusout', (ev) => { if ((ev.target.dataset || {}).preco) setTimeout(() => { if (promo && promo.refazer && $('listaPromo') && !emOutroPreco()) filtrar(); }, 300); });
 document.addEventListener('change', (ev) => { const d = ev.target.dataset || {}, q = ev.target.id, v = ev.target.value; if (q === 'mOrdem' || q === 'mTipo') { fMargem[q === 'mTipo' ? 'tipo' : 'ordem'] = v; return filtrarMargem(); } if (q === 'aOrdem') { fAds.ordem = v; $('listaAds').innerHTML = vListaAds(); return; }
   if (!promo) return; if (ev.target.id === 'fOrdem') { ordem = ev.target.value; filtrar(); } else if (d.marca) { if (ev.target.checked) promo.marcados.add(d.marca); else promo.marcados.delete(d.marca); pintarBarra(); } else if (d.preco) mudarPreco(d.preco, ev.target.value); });
 $('per').addEventListener('change', trocarPeriodo);
