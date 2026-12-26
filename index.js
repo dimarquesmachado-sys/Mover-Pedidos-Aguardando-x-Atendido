@@ -152,7 +152,7 @@ const handlers = empresas.map(e => ({
   handle: e.routes(readBody)
 }));
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer(require('./lib/http/resposta-sempre').sempreResponde(async (req, res) => {   /* 26/12: endereço inválido e erro solto também têm resposta */
   saidaSemSegredo.protegerResposta(res, req);   /* 17/12: corpo e cabeçalho de TODA resposta passam pela rede dos segredos */
   const { method, url } = req;
   const urlObj = new URL(url, 'http://localhost');
@@ -627,7 +627,7 @@ const server = http.createServer(async (req, res) => {
 
   // Nenhum handler tratou
   return json(res, 404, { error: 'not found', path });
-});
+}));
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
