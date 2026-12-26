@@ -112,7 +112,7 @@ minutos. As mesmas rotas, só GET, só nas empresas acima. Se uma leitura falhou
 
 **25/12/2026 — o anúncio de cada grupo:** a foto diária traz o gasto por Ad Group, sem dizer o anúncio. `lib/ads-por-anuncio.js` pergunta
 o grupo de cada anúncio ativo (`adGroupsPorItens`, rota já autorizada acima), um por chamada: uma vez por anúncio novo e uma vez
-por semana pros outros (na AMBTotal, cerca de 55 chamadas na 1ª vez), até 150 por rodada, com a mesma pausa e parada no 1º erro.
+por semana pros outros (na AMBTotal, cerca de 55 chamadas na 1ª vez), até 150 chamadas por rodada, contando todas, com a mesma pausa e parada no 1º erro.
 
 **A condição do dono, que vale pra todo PR daqui pra frente: não ferir as normas do Mercado Livre.** Por isso a leitura:
 - usa só a API oficial, com o app e o token da própria empresa (o mesmo do envio de NF), nas rotas da documentação vigente;

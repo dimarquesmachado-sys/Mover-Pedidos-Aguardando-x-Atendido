@@ -32,8 +32,8 @@
   {
    "nome": "a5 a recusa não é anotada",
    "arquivo": "lib/ads-por-anuncio.js",
-   "de": "COLETA.anotarRecusa(o.CACHE_DIR,",
-   "para": "(() => {})(o.CACHE_DIR,"
+   "de": "if (!estourou) COLETA.anotarRecusa(",
+   "para": "if (false) COLETA.anotarRecusa("
   },
   {
    "nome": "a6 grupo de outro anúncio entra no mapa",
@@ -62,8 +62,8 @@
   {
    "nome": "a10 anúncio sem conta vira zero",
    "arquivo": "lib/ads-por-anuncio.js",
-   "de": "if (!x.ok) return { falta: (x.falta || []).join(', ') || 'a margem dele' };",
-   "para": "if (!x.ok) { v.push(0); continue; }"
+   "de": "{ if (!x.ok) return { falta: (x.falta || []).join(', ') || 'a margem dele' }; v.push(x.sobra); }",
+   "para": "{ v.push(x.ok ? x.sobra : 0); }"
   },
   {
    "nome": "a11 métrica ausente vira zero",
@@ -80,8 +80,8 @@
   {
    "nome": "a13 o gasto não é descontado",
    "arquivo": "lib/ads-por-anuncio.js",
-   "de": "cent(x.unidades * x.sobra_ate - x.gasto)",
-   "para": "cent(x.unidades * x.sobra_ate)"
+   "de": "x.depois_ate = cent(x.antes_ate - x.gasto)",
+   "para": "x.depois_ate = x.antes_ate"
   },
   {
    "nome": "a14 dia fora do período entra",
@@ -112,6 +112,30 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "x.outras > 0 ? 'Também",
    "para": "false ? 'Também"
+  },
+  {
+   "nome": "a19 o teto não conta",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "chamadas++; return real(p);",
+   "para": "return real(p);"
+  },
+  {
+   "nome": "a20 o só Flex fica sem conta",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "if (x.logistica !== 'Flex' || !x.flex) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "a21 a conta some sem o gasto",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "if (x.unidades != null) { x.antes_de",
+   "para": "if (x.unidades != null && x.gasto != null) { x.antes_de"
+  },
+  {
+   "nome": "a22 o teto vira recusa do ML",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "      if (chamadas >= TETO_CHAMADAS) break;",
+   "para": "      "
   }
  ]
 }

@@ -3,6 +3,7 @@
    A: o mapa (um anúncio por chamada, só os novos, o que não casa para a rodada, a recusa é uma só) · B: a conta · C: o painel e a tela */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm');
 const A = require('../lib/ads-por-anuncio'), C = require('../lib/ads-coleta'), P = require('../lib/agentes-painel'), LA = require('../lib/ml-anuncios-leitura');
+let semGasto = null;
 const dirs = [], pasta = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ads-anuncio-')); dirs.push(d); return d; };
 const poe = (d, a, o) => { a = path.join(d, a); fs.mkdirSync(path.dirname(a), { recursive: true }); fs.writeFileSync(a, JSON.stringify(o)); };
 const readJson = (a, p) => { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch (e) { return p; } };
@@ -44,9 +45,17 @@ const item = (id, g) => [{ id: g, ad_group_type: 'ITEM', ad_group_external_id: i
   { const v = pasta(); f = ml(regra); assert.deepStrictEqual([(await A.mapear(base(v, f))).perguntados, f.vistos.length], [0, 0], 'sem a leitura dos anúncios não há o que perguntar'); }
   { const v = pasta(); anuncios(v, ['MLB1', 'MLB4']); f = ml(regra); const p = A.mapear(base(v, f)); assert.deepStrictEqual([A.rodando(v), (await A.mapear(base(v, f))).rodando], [true, true]); await p; assert.deepStrictEqual([A.rodando(v), f.vistos.length], [false, 2]); }
 
+  /* o teto conta todas as chamadas: a do anunciante e as páginas */
+  { const v = pasta(), ids = Array.from({ length: 160 }, (_, i) => 'MLB' + (1000 + i)); anuncios(v, ids); let n = 0; const fe = ml(() => []), conta = async (u, op) => { n++; return fe(u, op); };
+    r = await A.mapear(base(v, conta)); assert.deepStrictEqual([n, r.perguntados, r.faltam, r.falhou, C.recusaRecente(v, agora)], [150, 149, 11, null, null]);
+    r = await A.mapear(base(v, conta)); assert.deepStrictEqual([n, r.perguntados, r.faltam], [162, 11, 0]);
+    const w = pasta(); anuncios(w, ['MLB1']); n = 0; const semFim = async (u, op) => { n++; const q = new URL(u).searchParams; return q.get('filters[item_ids]') ? { status: 200, json: async () => ({ paging: { total: 9999 }, results: familia(20) }) } : fe(u, op); };
+    r = await A.mapear(base(w, semFim)); assert.ok(n <= 150 && r.falhou && r.perguntados === 0, n + ' ' + r.falhou); }
+
   /* ═══ B ═══ */
   assert.deepStrictEqual(A.sobraDe([{ ok: true, sobra: 10 }]), { de: 10, ate: 10 });
   assert.deepStrictEqual(A.sobraDe([{ ok: true, sobra: 10, flex: { ok: true, de: -1, ate: 2 } }, { ok: true, sobra: 12, flex: { ok: true, de: 15, ate: null } }]), { de: -1, ate: 15 });
+  assert.deepStrictEqual([A.sobraDe([{ ok: false, falta: ['outra entrega além do Flex'], logistica: 'Flex', flex: { ok: true, de: 3, ate: 6 } }]), /Flex/.test(A.sobraDe([{ ok: false, falta: ['y'], logistica: 'Flex', flex: { ok: false, falta: ['x'] } }]).falta)], [{ de: 3, ate: 6 }, true], 'só Flex: vale a conta do Flex');
   assert.deepStrictEqual([A.sobraDe([{ ok: true, sobra: 10 }, { ok: false, falta: ['o custo'] }]).falta, /Flex/.test(A.sobraDe([{ ok: true, sobra: 10, flex: { ok: false, falta: ['x'] } }]).falta), /não está ativo/.test(A.sobraDe([]).falta)], ['o custo', true, true]);
   const s = (o) => A.situacao(Object.assign({ gasto: 30, unidades: 2, outras: 0, depois_de: 1, depois_ate: 2 }, o)).nivel;
   assert.deepStrictEqual([s({}), s({ depois_de: -1 }), s({ depois_de: -2, depois_ate: -1 }), s({ depois_de: -2, depois_ate: -1, outras: 50 }), s({ unidades: 0 }), s({ unidades: 0, gasto: 19 }), s({ unidades: 0, outras: 9 }), s({ gasto: 0 }), s({ unidades: null }), s({ falta: 'x' })],
@@ -63,6 +72,8 @@ const item = (id, g) => [{ id: g, ad_group_type: 'ITEM', ad_group_external_id: i
   assert.deepStrictEqual([m.dias, m.ultimo, m.fora, m.perguntar, m.lista.map((x) => x.anuncios.map((y) => y.anuncio).join('+'))], [2, '2026-12-21', { grupos: 1, gasto: 5, vendas: 55 }, 4, ['MLB2+MLB3+MLB9', 'MLB4', 'MLB1', 'MLB9']]);
   assert.deepStrictEqual([q('MLB1').gasto, q('MLB1').unidades, q('MLB1').depois_de, q('MLB1').depois_ate, q('MLB1').situacao.nivel], [15.3, 2, -5.3, 24.7, 'atencao'], 'mudou de grupo no meio: uma linha só');
   assert.deepStrictEqual([q('MLB2').gasto, q('MLB2').outras, q('MLB2').depois_de, q('MLB2').depois_ate, q('MLB2').anuncios[2].titulo], [60, 40, -15, 15, 'saiu'], 'o do grupo que saiu do ar não trava a conta');
+  { const w = pasta(); poe(w, A.ARQ, { itens: { MLB1: { em: 'x', grupos: ['11'] } } }); poe(w, path.join(C.PASTA, '2026-12-20.json'), { dia: '2026-12-20', campanhas: [], grupos: [g('11', null, 2, 100, 0)] }); const y = A.montar({ CACHE_DIR: w, de: '2026-12-20', ate: '2026-12-20', linhas, agora }).lista[0]; semGasto = y;
+    assert.deepStrictEqual([y.gasto, y.antes_de, y.antes_ate, y.depois_de, y.situacao.nivel], [null, 10, 40, undefined, 'nd'], 'sem o gasto, o antes ainda sai'); }
   assert.deepStrictEqual([q('MLB4').unidades, q('MLB4').depois_de, q('MLB4').situacao.nivel], [null, undefined, 'nd'], 'o que o ML não mandou não vira zero');
   assert.deepStrictEqual([/não está ativo/.test(m.lista[3].falta), m.lista[3].depois_de], [true, undefined]);
   assert.deepStrictEqual(A.montar({ CACHE_DIR: pasta(), de: '2026-12-17', ate: '2026-12-23', linhas: [], agora }), { dias: 0, ultimo: null, lista: [], fora: null, perguntar: 0, tem_anuncios: false, lendo: false });
@@ -79,6 +90,7 @@ const item = (id, g) => [{ id: g, ad_group_type: 'ITEM', ad_group_external_id: i
     let h = tela({ perguntar: 3 }); assert.ok(/R\$\u00a0-5,30 a R\$\u00a024,70/.test(h) && /3 anúncios no mesmo grupo/.test(h) && /R\$\u00a040,00 de outros produtos/.test(h) && /Sem anúncio identificado: R\$\u00a05,00/.test(h) && /id="lerFaltam">Identificar 3 anúncios/.test(h) && !/NaN|undefined|null/.test(h), h);
     assert.ok(!/lerFaltam/.test(tela({ perguntar: 0 })) && /não está ativo\.<\/div>/.test(tela({ perguntar: 0 })) && /aba Margem/.test(tela({ tem_anuncios: false }))); assert.strictEqual(tela({ dias: 0 }), '');
     h = tela({ lendo: true }); assert.ok(/Identificando/.test(h) && !/lerFaltam/.test(h)); api.acompanhar(); assert.strictEqual(espera.length, 1, 'acompanha até acabar'); tela({}); api.acompanhar(); assert.strictEqual(espera.length, 1); 
+    h = tela({ lista: [semGasto, q('MLB4')] }); assert.ok(/R\$\u00a010,00 a R\$\u00a040,00/.test(h) && !/NaN|undefined/.test(h), h);
     assert.ok(!/<img src=x/.test(tela({ lista: [Object.assign({}, m.lista[0], { anuncios: [{ anuncio: 'MLB1', titulo: '<img src=x onerror=1>' }] })] }))); }
   { const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'noturna-empresa.js'), 'utf8'), i = src.indexOf("leituraRealAutorizada(EMP)) {\n      await etapa('Product Ads"), j = src.indexOf("etapa('Product Ads do Mercado Livre (o grupo de cada anúncio)'"); assert.ok(i > 0 && j > i && j - i < 2500, 'a etapa fica dentro da guarda da autorização'); }
   console.log('ok — o Ads de cada anúncio: o grupo é perguntado um anúncio por vez e só os novos, a conta usa a sobra de cada anúncio (nunca média), e o gasto sem dono aparece à parte');
