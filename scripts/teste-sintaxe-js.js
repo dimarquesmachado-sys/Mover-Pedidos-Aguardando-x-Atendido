@@ -11,14 +11,17 @@ const { spawn } = require('child_process');
 const S = require('./_sintaxe-js');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sintaxe-'));
 process.on('exit', () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } });
-const nodeCheck = (f) => new Promise((ok) => { const c = spawn(process.execPath, ['--check', f], { stdio: ['ignore', 'ignore', 'pipe'] }); let e = ''; c.stderr.on('data', (d) => { e += d; }); c.on('close', (k) => ok({ aprova: k === 0, erro: e })); });
+/* 26/12 (#2105): com a linha gigante (chart.js, 175 mil letras) o próprio `node --check` às vezes corta o fim do erro quando ele sai por um cano; num arquivo, sai
+   inteiro (40 de 40). Aqui o do Node vai pra um arquivo, e o da peça (que usa o cano) vale se for o mesmo texto, ou o começo dele quando passa de um cano cheio */
+const nodeCheck = (f) => new Promise((ok) => { const a = f + '.erro', fd = fs.openSync(a, 'w'), c = spawn(process.execPath, ['--check', f], { stdio: ['ignore', 'ignore', fd] }); fs.closeSync(fd); c.on('close', (k) => ok({ aprova: k === 0, erro: fs.readFileSync(a, 'utf8') })); });
+const CANO = 65536, mesmoErro = (nosso, doNode) => nosso === doNode || (nosso.length >= CANO && doNode.startsWith(nosso.replace(/\uFFFD+$/, '')));
 const semPid = (t) => String(t).replace(/\(node:\d+\)/g, '(node)');   /* o aviso do Node leva o número do processo */
 /* compara os dois vereditos (o `node --check` de seis em seis, pra não levar o dia) */
 async function comparar(arquivos) {
   const nosso = S.conferir(arquivos), ruins = new Map(nosso.ruins.map((r) => [r.arquivo, r.erro])), difere = [], do_node = new Map();
   let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < arquivos.length) { const f = arquivos[i++]; do_node.set(f, await nodeCheck(f)); } }));
-  for (const f of arquivos) { const n = do_node.get(f); if (n.aprova === ruins.has(f)) difere.push(path.relative(tmp, f) + ': node --check ' + (n.aprova ? 'aprova' : 'reprova') + ', aqui o contrário'); else if (!n.aprova && semPid(ruins.get(f)) !== semPid(n.erro)) difere.push(path.relative(tmp, f) + ': o erro dito não é o do node --check'); }
+  for (const f of arquivos) { const n = do_node.get(f); if (n.aprova === ruins.has(f)) difere.push(path.relative(tmp, f) + ': node --check ' + (n.aprova ? 'aprova' : 'reprova') + ', aqui o contrário'); else if (!n.aprova && !mesmoErro(semPid(ruins.get(f)), semPid(n.erro))) difere.push(path.relative(tmp, f) + ': o erro dito não é o do node --check'); }
   assert.strictEqual(nosso.aprovadosAqui + nosso.peloNode, arquivos.length, 'arquivo que não foi conferido');
   return { nosso, difere, reprovados: arquivos.filter((f) => !do_node.get(f).aprova) };
 }
