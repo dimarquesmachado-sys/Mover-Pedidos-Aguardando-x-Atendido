@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 04/12 — CAÇA DA MAGALU: IMPOSTO DESCONHECIDO NÃO VIRA ZERO (auditoria do Codex, achado F04 — era o PR #790, de 01/11, que
    ficou pra trás da main; refeito em cima dela). Mês sem alíquota no painel NEM na tabela de fábrica caía em ZERO: a venda
    da Magalu entrava com imposto R$ 0 e a margem inflada — na caça E no backfill, que monta as vendas da Magalu pela mesma

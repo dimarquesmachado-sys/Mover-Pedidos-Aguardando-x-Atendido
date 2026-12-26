@@ -13,12 +13,14 @@ const ITENS = { MLB10001: item('MLB10001'), MLB10002: item('MLB10002', { listing
   MLB10004: item('MLB10004', { shipping: { logistic_type: 'self_service', free_shipping: false } }), MLB10005: item('MLB10005', { attributes: [] }) };
 const PRECOS = { MLB10001: { amount: 100, regular_amount: 130, currency_id: 'BRL' }, MLB10002: { amount: 50, regular_amount: null, currency_id: 'BRL' }, MLB10003: { amount: 100, currency_id: 'BRL' }, MLB10004: { amount: 80, currency_id: 'BRL' }, MLB10005: { amount: 90, currency_id: 'BRL' } };
 /* troca(caminho) → [status, corpo] | undefined */
+let FRETES = null;
 const ml = (troca) => { const vistos = []; return { vistos, fetch: async (url, op) => { assert.strictEqual(op.method, 'GET'); const c = url.replace('https://api.mercadolibre.com', ''); vistos.push(c); let r = troca && troca(c);
   if (!r) { const m = /^\/items\/(MLB\d+)\/sale_price\?context=channel_marketplace$/.exec(c), q = new URL(url).searchParams;
     if (c === '/users/me') r = [200, { id: 7, site_id: 'MLB', nickname: 'LOJA', email: 'x@y', seller_reputation: { level_id: '5_green' } }];
     else if (c.startsWith('/users/7/items/search?')) { const t = Object.keys(ITENS), o = +q.get('offset'); assert.strictEqual(q.get('status'), 'active'); r = [200, { results: t.slice(o), paging: { total: t.length } }]; }
     else if (c.startsWith('/items/bulk?')) r = [200, q.get('ids').split(',').map((i) => ({ body: ITENS[i] }))];
     else if (m) r = [200, PRECOS[m[1]]];
+    else if (c.startsWith('/users/7/shipping_options/free?')) r = FRETES && FRETES(q);
     else if (c.startsWith('/sites/MLB/listing_prices?')) { const p = +q.get('price'), pc = q.get('listing_type_id') === 'gold_pro' ? 17 : 12; r = [200, { listing_type_id: q.get('listing_type_id'), sale_fee_amount: p * pc / 100, sale_fee_details: { percentage_fee: pc, fixed_fee: 0 }, currency_id: 'BRL' }]; } }
   return { status: r ? r[0] : 404, json: async () => (r ? r[1] : {}) }; } }; };
 const v = (n, s, valor, frete, o) => Object.assign({ numero_pedido: n, sku: s, quantidade: 1, valor_produto: valor, frete_vendedor: frete, frete_fonte: 'real', canal: 'ml', data_venda: '2026-12-0' + (n % 9 + 1) }, o);
@@ -28,6 +30,28 @@ const ler = (m, o) => L.ler(Object.assign({ empresa: 'ambtotal', garantirTokenML
 const lista = (ids) => (c) => (c.startsWith('/users/7/items/search?') ? [200, { results: ids, paging: { total: ids.length } }] : undefined);
 const TODOS = lista(Object.keys(ITENS));
 
+/* 26/12 — O FRETE QUE O ML DIZ ANTES DE VENDER (o dono: "no MLivre sabe-se de antemão … tanto clássico, qto premium, frete R$69,35") */
+async function fretes() {
+  const R = (list_cost, billable_weight, o) => ({ coverage: { all_country: Object.assign({ list_cost, currency_id: 'BRL', billable_weight }, o) } }), a = { preco: 417.9, frete_gratis: true }, F = (r, x, n) => L.freteDoML(r, Object.assign({}, a, x), n || '5_green'), nada = (valor) => ({ valor, peso_g: null, tabela: null });
+  /* o CM6 da tela do ML: R$ 69,35 */
+  assert.deepStrictEqual([F(R(69.35, 10500)), F(R(69.35))], [{ valor: 69.35, peso_g: 10500, tabela: 'comum' }, { valor: 69.35, peso_g: 11000, tabela: 'comum' }], 'com e sem o peso na resposta');
+  /* a resposta da sonda de 23/12 (R$ 7,75 pra quem paga R$ 26,35) não vira número */
+  assert.deepStrictEqual([F(R(7.75, 3040), { preco: 177.9 }), F(R(26.35, 3040), { preco: 177.9 }).peso_g, F(R(69.35, 3000)), F(R(69.35, 10500), {}, 'inventado')], [nada(7.75), 3040, nada(69.35), nada(69.35)]);
+  for (const r of [null, {}, R(0, 1), R('69.35', 1), R(69.35, 10500, { currency_id: 'USD' })]) assert.strictEqual(F(r), null);
+  const f1 = T.comum.verde.find((x) => x[0] === 1); assert.deepStrictEqual([F(R(f1[3], 1000), { preco: 50, frete_gratis: false }), F(R(f1[4], 1000), { preco: 50 }).peso_g, F(R(f1[4], 1000), { preco: 50, frete_gratis: false }), F(R(5, 300), { preco: 10, frete_gratis: false }), F(R(f1[4], 1000), { preco: 10 }).peso_g, F(R(f1[3], 1000), { preco: 50 })], [{ valor: f1[3], peso_g: 1000, tabela: null }, 1000, nada(f1[4]), nada(5), 1000, nada(f1[3])], 'abaixo de R$ 79: a coluna do frete grátis só vale pra quem oferece; metade do preço não diz o peso');
+  /* na leitura: um por anúncio com preço, com o preço de hoje e o free_shipping, e nunca o que só entrega pelo Flex */
+  const pediu = []; FRETES = (q) => { pediu.push([q.get('item_id'), q.get('item_price'), q.get('free_shipping')]); return [200, R(frete(4, 4), 4000)]; };
+  let m = ml(TODOS), f = await ler(m); assert.deepStrictEqual([pediu.slice().sort(), f.fretes.MLB10001, f.fretes.MLB10002, f.frete_erro], [[['MLB10001', '100', 'true'], ['MLB10002', '50', 'true'], ['MLB10003', '100', 'true'], ['MLB10005', '90', 'true']], { valor: frete(4, 4), peso_g: 4000, tabela: 'comum' }, nada(frete(4, 4)), null]);
+  pediu.length = 0; await ler(ml(TODOS), { vendas: async () => ({ ok: true, linhas: VENDAS.filter((x) => x.sku !== 'B') }) }); assert.strictEqual(pediu[0][0], 'MLB10002', 'primeiro o que nenhuma venda explica');
+  /* o frete parou: a foto continua, e diz */
+  FRETES = () => [429, {}]; f = await ler(ml(TODOS)); assert.ok(f.anuncios.length === 5 && f.pesos.A && /429/.test(f.frete_erro) && !Object.keys(f.fretes).length);
+  /* a conta: sem venda, o frete do ML; com venda que concorda, o das vendas; em dúvida, o do ML; anúncio de vários produtos, só vendas */
+  FRETES = () => [200, R(frete(5, 4), 5000)]; f = await ler(ml(TODOS)); const custo = () => 30, al = { valor: 10, fonte: 'painel' }, uma = (o, id) => M.linhas({ foto: Object.assign({}, f, o), custo, aliquota: al }).find((x) => x.anuncio === (id || 'MLB10001') && x.sku === 'A');
+  assert.deepStrictEqual([uma({ pesos: {} }).partes.frete, uma({}).partes.frete, uma({ pesos: { A: { peso_g: 4000, vendas: 3, de_acordo: 2, tabela: 'comum' } } }).partes.frete, uma({ pesos: { A: { peso_g: 4000, vendas: 1, de_acordo: 1, tabela: null } } }).partes.frete], [frete(5, 4), frete(4, 4), frete(5, 4), frete(5, 4)]);
+  assert.deepStrictEqual([uma({ pesos: {} }).peso_duvida, uma({ pesos: {} }, 'MLB10003').falta, uma({ pesos: {}, fretes: undefined }).falta, uma({ pesos: {}, fretes: { MLB10001: nada(7.75) } }).falta], [false, ['o frete desta variação (não há venda dela pra saber)'], ['o frete (entra na próxima leitura)'], ['o frete (o Mercado Livre respondeu R$ 7,75, que não bate com a tabela dele)']]);
+  FRETES = null;
+}
+
 (async () => {
   /* ═══ A ═══ */
   let m = ml(TODOS), f = await ler(m);
@@ -36,6 +60,7 @@ const TODOS = lista(Object.keys(ITENS));
   assert.strictEqual(m.vistos.filter((c) => /listing_prices.*price=100&.*logistic_type=self_service/.test(c)).length, 1); assert.strictEqual(m.vistos.filter((c) => /listing_prices.*price=80&/.test(c)).length, 1, 'o que só entrega pelo Flex não pergunta duas vezes');
   { const x = ml((c) => (c.startsWith('/items/bulk?') ? [200, [{ body: item('MLB10001', { shipping: { logistic_type: 'cross_docking', tags: [] } }) }]] : lista(['MLB10001'])(c))); await ler(x); assert.strictEqual(x.vistos.filter((c) => /listing_prices/.test(c)).length, 1, 'sem o Flex no anúncio, a tarifa dele não é pedida'); }
   assert.ok(m.vistos.find((c) => /listing_prices/.test(c) && /price=100&/.test(c)), 'a tarifa é a do preço COM a promoção'); assert.ok(m.vistos.find((c) => c.startsWith('/items/bulk?')).includes('attributes=body.id,body.title'));
+  assert.deepStrictEqual((await ler(ml((c) => (c.startsWith('/items/bulk?') ? [200, [{ body: item('MLB10001', { available_quantity: 68 }) }, { body: item('MLB10002', { available_quantity: 0 }) }, { body: item('MLB10003', { available_quantity: '9' }) }]] : lista(['MLB10001', 'MLB10002', 'MLB10003'])(c))))).anuncios.map((a) => a.estoque), [68, 0, null], 'zero é zero, e o que não veio é sem dado');
   assert.ok(!JSON.stringify(f).includes('x@y') && !JSON.stringify(f).includes('LOJA') && !JSON.stringify(f).includes('tok'), 'nada da conta vai pra foto');
   /* a lista em páginas; a que para no meio não vira foto */
   { const muitos = Array.from({ length: 150 }, (_, i) => 'MLB2' + String(10000 + i)), pag = (c) => { const q = new URL('http://x' + c).searchParams; if (c.startsWith('/users/7/items/search?')) { const o = +q.get('offset'); return [200, { results: muitos.slice(o, o + 100), paging: { total: 150 } }]; } if (c.startsWith('/items/bulk?')) return [200, q.get('ids').split(',').map((i) => ({ body: item(i) }))]; if (/sale_price/.test(c)) return [200, { amount: 100, currency_id: 'BRL' }]; };
@@ -83,9 +108,10 @@ const TODOS = lista(Object.keys(ITENS));
   assert.ok(l.filter((x) => !x.ok).every((x) => x.sobra === undefined), 'sem conta não tem número');
   assert.deepStrictEqual([q(M.linhas({ foto: f, custo, aliquota: al, piso_pct: 60 }), 'MLB10001', 'A').situacao, q(l, 'MLB10001', 'A').situacao], ['abaixo', 'ok']);
   { const com = (tabela, preco) => M.linhas({ foto: Object.assign({}, f, { anuncios: [Object.assign({}, f.anuncios[0], { preco: preco || 100, frete_gratis: false })], tarifas: Object.assign({}, f.tarifas, { '50|gold_special|MLB1|cross_docking': { sale_fee_amount: 6 } }), pesos: { A: { peso_g: 1000, vendas: 1, de_acordo: 1, tabela } } }), custo, aliquota: al })[0];
-    assert.deepStrictEqual([com('comum').partes.frete, com('especial').partes.frete, com(null).falta, com(null).sobra, com(null, 50).partes.frete], [frete(1, 4), fe(1, 4), ['saber qual tabela de frete vale (só há venda dele abaixo de R$ 79)'], undefined, frete(1, 2)], 'sem prova da tabela, só há número onde as duas são iguais'); }
+    assert.deepStrictEqual([com('comum').partes.frete, com('especial').partes.frete, com(null).falta, com(null).sobra, com(null, 50).partes.frete], [frete(1, 4), fe(1, 4), ['saber qual tabela de frete vale (o que se sabe dele é abaixo de R$ 79)'], undefined, frete(1, 2)], 'sem prova da tabela, só há número onde as duas são iguais'); }
   assert.deepStrictEqual(q(M.linhas({ foto: f, custo, aliquota: { valor: null, fonte: 'padrao' } }), 'MLB10001', 'A').falta, ['a alíquota do imposto']);
-  assert.deepStrictEqual(q(M.linhas({ foto: Object.assign({}, f, { pesos: {} }), custo, aliquota: al }), 'MLB10001', 'A').falta, ['o peso cobrado (nenhuma venda dele com 1 unidade pra saber)']);
+  assert.deepStrictEqual(q(M.linhas({ foto: Object.assign({}, f, { pesos: {} }), custo, aliquota: al }), 'MLB10001', 'A').falta, ['o frete (o Mercado Livre não respondeu, e não há venda dele pra saber)']);
+  await fretes();
 
   /* o Flex: "de … a …" pelo que o ML paga (nunca média), o motoboy da empresa, a tarifa do self_service e o imposto sobre o frete que o comprador paga.
      Os casos são vendas reais da AMBTotal conferidas no extrato do Mercado Pago (12/2026): −0,70 e −0,83 com o ML pagando 7,99 */
@@ -145,7 +171,8 @@ const TODOS = lista(Object.keys(ITENS));
     await n.rotinaNoturna('teste'); assert.deepStrictEqual([!!L.estado(c).foto, rede.vistos.some((y) => /sale_price/.test(y))], [tem, tem], emp);
     { const pc = pasta(), nn = require('../lib/checkout/noturna-empresa').criarNoturna({ empresa: emp, prefixo: '/x', cacheDir: pc, VERSAO: 'v', validarSessao: (k) => (k ? { nome: k } : null), ehAdmin: (s) => s.nome === 'diego', json: (r, s, o) => { r.s = s; r.o = o; } });
       const min = async (qs, h) => { const r = {}; await nn.rotas({ method: 'POST', headers: Object.assign({ host: 'h', 'sec-fetch-site': 'same-origin', origin: 'http://h', cookie: 'diego' }, h) }, r, new URL('http://h/x/agentes-margem-minima?' + qs)); return r.s; }, tem1 = () => fs.existsSync(path.join(pc, '_agentes-preco.json'));
-      assert.deepStrictEqual([await min('pct=10&rs=5', { cookie: 'lucas' }), await min('pct=10&rs=5', { 'sec-fetch-site': 'cross-site' }), await min('pct=10'), await min('pct=&rs=5'), await min('pct=95&rs=5'), await min('pct=1e1&rs=5'), tem1()], [404, 403, 400, 400, 400, 400, false], emp);
+      assert.deepStrictEqual([await min('pct=10&rs=5', { cookie: 'lucas' }), await min('pct=10&rs=5', { 'sec-fetch-site': 'cross-site' }), await min('pct=10&rs=x'), await min('pct=&rs=5'), await min('pct=95&rs=5'), await min('pct=1e1&rs=5'), tem1()], [404, 403, 400, 400, 400, 400, false], emp);
+      { const mg = () => { const q = P.margemDosAnuncios({ empresa: emp, CACHE_DIR: pc, readJson, agora }); return [q.piso_pct, q.piso_rs]; }; assert.deepStrictEqual([await min('pct=20&rs=5'), mg(), await min('pct=20'), mg(), await min('pct=15&rs='), mg()], [200, [20, 5], 200, [20, 0], 200, [15, 0]], emp + ': só a porcentagem basta, e tira o mínimo em reais'); }
       assert.deepStrictEqual([await min('pct=7.5&rs=0'), tem1(), P.margemDosAnuncios({ empresa: emp, CACHE_DIR: pc, readJson, agora }).piso_pct], [200, true, 7.5], emp + ': a mínima é de todas as empresas'); }
     const posta = async (h) => { const r = {}; await n.rotas({ method: 'POST', headers: Object.assign({ host: 'h', 'sec-fetch-site': 'same-origin', origin: 'http://h' }, h) }, r, new URL('http://h/x/agentes-margem-ler')); return r; };
     assert.strictEqual((await posta({ cookie: 'lucas' })).s, 404); assert.strictEqual((await posta({ cookie: 'diego', 'sec-fetch-site': 'cross-site', origin: 'http://mau' })).s, 403);
@@ -169,9 +196,9 @@ const TODOS = lista(Object.keys(ITENS));
     u.resp = () => ({ s: 404, j: { ok: false } }); await u.api.buscarMargem(); assert.deepStrictEqual([u.espera.length, /entre de novo como admin/.test(u.el.vista.innerHTML)], [0, true], 'sem login não se repete');
     /* a mínima (Codex #1876): o campo aparece em toda empresa, e salvar relê a aba Geral (os avisos dependem dela) */
     { const pedidos = [], z = abre((q) => { pedidos.push(q.replace(/^.*(?=\/agentes)/, '')); return { j: /margem-minima/.test(q) ? { ok: true } : /margem/.test(q) ? { ok: true, autorizada: false, rodando: false, dia: null, tentativa: null, piso_pct: 7.5, piso_rs: 0, resumo: null, linhas: [] } : Object.assign({ n: pedidos.length }, geral) }; }); z.api.ir('margem'); await z.folga(); await z.api.buscarMargem();
-      assert.ok(/id="minPct"[^>]*value="7,5"/.test(z.el.vista.innerHTML) && /id="salvarMinima"/.test(z.el.vista.innerHTML) && !/id="lerMargem"/.test(z.el.vista.innerHTML), 'Girassol e GOOD: o campo aparece, a leitura não');
-      z.el.minPct = { value: ' 12,5 ' }; z.el.minRs = { value: 'R$ 3' }; pedidos.length = 0; const antes = z.api.geral().n; await z.api.salvarMinima(); await z.folga();
-      assert.deepStrictEqual([pedidos.slice().sort(), z.api.geral().n !== antes, /Margem mínima salva/.test(z.el.vista.innerHTML)], [['/agentes-ler?dias=30', '/agentes-margem', '/agentes-margem-minima?pct=12.5&rs=3'], true, true]); }
+      assert.ok(/id="minPct"[^>]*value="7,5"/.test(z.el.vista.innerHTML) && /id="salvarMinima"/.test(z.el.vista.innerHTML) && !/id="lerMargem"|minRs|e R\$/.test(z.el.vista.innerHTML), 'Girassol e GOOD: o campo aparece, a leitura não');
+      z.el.minPct = { value: ' 12,5 ' }; pedidos.length = 0; const antes = z.api.geral().n; await z.api.salvarMinima(); await z.folga();
+      assert.deepStrictEqual([pedidos.slice().sort(), z.api.geral().n !== antes, /Margem mínima salva/.test(z.el.vista.innerHTML)], [['/agentes-ler?dias=30', '/agentes-margem', '/agentes-margem-minima?pct=12.5'], true, true]); }
     u.resp = cai; await u.api.buscarMargem(); let n = 1; while (u.espera.length && n < 99) { await u.espera[0][0](); await u.folga(); n++; } assert.strictEqual(n, 31, 'tem fim'); assert.ok(!/Tentando/.test(u.el.vista.innerHTML)); }
   { const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'agentes.html'), 'utf8'), js = /<script>\n'use strict';([\s\S]*?)<\/script>/.exec(html)[1], el = {}, espera = []; let cair = true;
     const doc = { getElementById: (i) => el[i] || (el[i] = { addEventListener() {} }), querySelectorAll: () => [], addEventListener: () => {} }, folga = () => new Promise((y) => setImmediate(y));

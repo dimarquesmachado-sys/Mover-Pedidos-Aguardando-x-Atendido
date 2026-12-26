@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 16/11 — PARIDADE DAS PEÇAS DA FÁBRICA DO PAINEL (docs/NORTE-2026-11.md, item C — `montarCheckout`, passo 3).
 
    A fábrica (lib/checkout/fabrica-rotas-painel) serve as rotas do painel pras três empresas com as peças que cada uma

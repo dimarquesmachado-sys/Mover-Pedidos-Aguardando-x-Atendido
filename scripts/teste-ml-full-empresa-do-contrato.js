@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 22/12 (Codex A086) — O ML FULL ATENDE A EMPRESA NOVA SEM CÓDIGO.
    O ml-full.js tinha dois mapas fixos (o token do ML e o do Bling das três com pasta): a quarta empresa, mesmo com o fiscal
    montado pelo contrato e a capacidade `ml-full` declarada, era "empresa desconhecida" pra vigia. Aqui, com uma empresa

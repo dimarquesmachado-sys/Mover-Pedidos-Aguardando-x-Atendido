@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 22/12 (Codex A077) — O PRAZO DA CORREÇÃO DE NF COBRE O CORPO DE ERRO, AS ESCRITAS E A CONSULTA DE INSCRIÇÃO.
    O caso da ficha: o Bling devolve 500 com o cabeçalho e o corpo nunca termina — o relógio só cobria o corpo do 2xx, e a rodada
    ficava presa com a trava ligada. Salvar/enviar a nota e as fontes de inscrição nem prazo tinham. Executa o código de produção:

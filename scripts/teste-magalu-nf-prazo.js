@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 23/12/2026 (Codex A090) — UMA EMPRESA LENTA NÃO PARA A ROTINA DAS NOTAS DA MAGALU DAS OUTRAS.
    A rodada vai empresa por empresa, com uma trava só. O "teto" que existia somava apenas as esperas ENTRE as tentativas:
    um pacote cujo corpo nunca terminava prendia a rodada na 1ª empresa pra sempre — a 2ª não era atendida e nem a

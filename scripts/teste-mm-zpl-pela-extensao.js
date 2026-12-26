@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 07/11 — A ETIQUETA DO MADEIRA VEM PELA EXTENSÃO. Caso real (GOOD, 02-04/11): 6 pedidos do Madeira com o lote no mapa e o
    card "achei o lote, mas a etiqueta não baixou (nem o ZPL nem o PDF)". O endereço "público" do ZPL responde 403 conforme
    de onde vem o pedido (o dono, na China, só baixou com VPN) e o servidor também não baixava mais. A extensão roda no

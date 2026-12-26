@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 15/12/2026 — A FILA DO F3 NÃO PERDE NEM REPETE NOTA (parecer do Codex de 13/12, A072–A076 — o N1 da fila).
 
    A072: a lista do Bling vem por "autorizada", mas a nota pode ter sido cancelada antes do detalhe — o F3 mandava assim

@@ -59,6 +59,21 @@ pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/20
 - **Na prática: a tarifa fixa de um produto é a do último pedido real dele.** Produto que nunca vendeu: não se sabe
   (R$ 5,00 ou R$ 5,50) — a peça devolve "falta", não um padrão.
 
+### O Vapt: quem paga a entrega (26/12/2026)
+
+O dono, vendo prejuízo no FLEX do Magalu: "mto estranho o flex da magalu dá prejuízo. qdo o produto é desses de valor baixo, o frete não é por conta do cliente?"
+
+- **A página oficial** (https://magaluentregas.com.br/servicos/entrega-vapt) tem três jeitos de Vapt: **Magalu Entregas** (ele coleta e entrega: sem custo e sem reembolso),
+  **Transportadora parceira** e **Envio próprio** (nas duas a loja paga a entrega e o Magalu **reembolsa parte do frete**). O valor está na "política de reembolso", que
+  só abre clicando na página. Antes isto dizia que ele não pagava nada: estava errado.
+- **No pedido não aparece reembolso.** Nas 48 vendas Vapt da Girassol de 2026 (27 "VAPT Envio Próprio", até o começo de junho, e 21 "VAPT", de junho em diante), o líquido é o que
+  o comprador pagou − a comissão − a tarifa. O reembolso, se veio, veio por fora (Magalu Entregas ou Relatório financeiro).
+- **O comprador quase nunca paga o frete no Vapt**: 3 das 48, R$ 4,90 cada. E o frete que ele paga **fica com o Magalu**, em qualquer entrega: 84 de 84 vendas
+  em que deu pra conferir (82 por Agência).
+- **A coparticipação no "VAPT" é zero em qualquer preço** (21 de 21, duas delas acima de R$ 199). No "VAPT Envio Próprio" antigo, de R$ 79 pra cima, vinha a coparticipação pela tabela (7 de 8; a outra foi cancelada).
+- **Falta saber**: qual dos três jeitos está ativo em cada loja, se o motoboy é pago por ela, e quanto o Magalu reembolsa. Se quem paga o motoboy é o Magalu, basta zerar o motoboy
+  do Magalu na ⚙️ do dashboard.
+
 ### Coparticipação de frete — por LINHA do pedido
 - **Item com preço unitário abaixo de R$ 79**
   - até 30/06/2026: **zero** (155 de 155);
@@ -84,10 +99,31 @@ pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/20
 ### Na calculadora da Esteira (25/12/2026)
 `lib/magalu-margem.js`: o percentual é o do contrato (`magaluPct`); a tarifa por item e o nível do mês são **medidos nas vendas de cada loja** (o cofre), como o Jodda
 faz; o que não é certo aparece com ≈ e o porquê. O percentual também era medido, e a AMBTotal saía sem conta: com metade das vendas em desconto, nenhum
-percentual passava da metade. **No envio próprio (VAPT)** a conta sai à parte (`lib/margem-no-flex.js`): sem a coparticipação, com o motoboy de R$ 12. Abaixo
-de R$ 79 isso está conferido (13 de 13); de R$ 79 pra cima, não: até maio/2026 o relatório da Girassol cobrava a tabela cheia no envio próprio, e desde junho só há
-uma venda (01/11, coparticipação zero) — por isso o ≈. **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
+percentual passava da metade. **No Vapt** a conta sai à parte (`lib/margem-no-flex.js`): sem a coparticipação, com o motoboy de R$ 12 e **sem o reembolso do Magalu, que não se
+sabe** (veja "O Vapt: quem paga a entrega") — por isso o ≈. **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
 venda nossa mostra).
+
+### O Fulfillment (Full): o que é cobrado além da comissão e do frete (a página do portal, 25/12/2026)
+**Quase tudo está "grátis até dezembro de 2026"**: em janeiro de 2027 confira na página do Fulfillment do portal o que passou a valer. Por peça, pelo volume da caixa:
+
+| Volume | Armazenagem por dia | Manuseio até 30 kg | Manuseio acima de 30 kg | Parada: 10º mês | 11º e 12º | 13º em diante |
+|---|---|---|---|---|---|---|
+| até 3.375 cm³ | R$ 0,003 (grátis) | R$ 0,05 (grátis) | R$ 9,90 | grátis | grátis | R$ 6,00 |
+| 3.375 a 27.000 cm³ | R$ 0,006 (grátis) | R$ 0,15 (grátis) | R$ 12,90 | grátis | grátis | R$ 9,00 |
+| 27.000 a 125.000 cm³ | R$ 0,060 (grátis) | R$ 0,45 (grátis) | R$ 19,90 | R$ 1,00 | R$ 6,00 | R$ 18,00 |
+| 125.000 a 512.000 cm³ | R$ 0,070 (grátis) | R$ 3,90 | R$ 32,90 | R$ 5,00 | R$ 15,00 | R$ 25,00 |
+| acima de 512.000 cm³ | R$ 1,90 | R$ 17,90 (a página mostra um valor só) | | R$ 8,00 | R$ 30,00 | R$ 95,00 |
+
+- **Parada** é por mês, por peça; até o 9º mês é grátis.
+- **Coleta** até 50 km do armazém (por solicitação, pelo volume): de R$ 335,00 por m³ (até 0,1 m³, no máximo R$ 33,50) a R$ 35,00 por m³ (acima de 35 m³). O maior volume entre o programado e o coletado.
+- **Tirar a peça de lá**: devolver custa de R$ 4.900,00 por m³ (até 0,01 m³) a R$ 350,00 por m³ (acima de 20 m³); descartar, de R$ 300,00 a R$ 25,00 por m³.
+
+### As entregas e o nível, pelas páginas do portal (25/12/2026)
+- **Vapt é o nosso Flex** (o dono, 25/12): "entrega VAPT é o motoboy da Magalu. É o mesmo motoqueiro que faz nossos MercadoLivre que cobra R$12,00."
+- **Agência**: lado de 1 a 100 cm, soma dos três lados até 200 cm, de 0,1 a 30 kg.
+- **Nível de despacho**: apurado no dia 21, com os pedidos do dia 21 do mês anterior ao dia 20; vale pro mês seguinte. O Full não conta. A AMBTotal, na apuração vigente em 25/12, estava em
+  88%: sem o desconto de 50%.
+- A tabela de coparticipação dessa página é a mesma do código, célula a célula.
 
 ## 3. O que o dashboard fazia de errado (o confronto de 24/12/2026)
 

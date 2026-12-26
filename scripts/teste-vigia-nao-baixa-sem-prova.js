@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 22/12 (Codex A078) — A VIGIA DAS NOTAS EM "CONSULTAR SITUAÇÃO" NÃO BAIXA AVISO SEM PROVA DE SAÍDA.
    Dois furos da ficha, com o código de produção:
    1. o Bling responde 200 com um objeto SEM a coleção: virava "página vazia" → a conferência individual dizia "a nota saiu";
