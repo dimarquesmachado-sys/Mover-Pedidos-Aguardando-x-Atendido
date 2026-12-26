@@ -271,8 +271,8 @@
   {
    "nome": "g8 a vigia do Full lida pelo id do contrato",
    "arquivo": "lib/conector-leitura-consultas.js",
-   "de": "M._lerVigia((typeof M._empresaCanonica === 'function' && M._empresaCanonica(id)) || id)",
-   "para": "M._lerVigia(id)"
+   "de": "const e = (typeof M._empresaCanonica === 'function' && M._empresaCanonica(id)) || id, v =",
+   "para": "const e = id, v ="
   },
   {
    "nome": "g9 a rodada interrompida não é dita",
