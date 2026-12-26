@@ -147,6 +147,12 @@
    "arquivo": "magalu-oauth/index.js",
    "de": "if (!g) { json(res, 200, { ok: false, empresa: emp, erro: 'os cancelados",
    "para": "if (!g) { json(res, 200, { ok: true, empresa: emp, erro: 'os cancelados"
+  },
+  {
+   "nome": "a coleta do dia não diz os de outra loja",
+   "arquivo": "lib/coletas-diarias.js",
+   "de": "(x.de_outra_loja ? ",
+   "para": "(false ? "
   }
  ]
 }
