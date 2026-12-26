@@ -281,8 +281,6 @@
   .covResumo{display:none}
   #coverTopo .covResumo{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font:inherit;font-size:11px;padding:4px 9px}
   /* botão de volta pro checkout — pedido do Diego 11/08: "não só o escrito" */
-  .btnCheckout{display:inline-flex;align-items:center;gap:6px;background:#1e3a8a;border:1px solid #3b82f6;color:#dbeafe;padding:5px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap}
-  .btnCheckout:hover{background:#1d4ed8;color:#fff}
   /* 19/12 (o dono: "os botões de atualizar / checkout, eles precisam de uma leve separação, tão encostando embaixo. ao lado
      deles, faz 1 botão atalho rápido pra admin, Movimentação de Estoque (Gestão de Estoque (WMS)) E outro pra Devoluções"):
      o respiro entre a linha dos botões e a dos atalhos "ir para" (no celular a regra de lá já dava 8px), e os dois atalhos
@@ -1842,6 +1840,7 @@ function despesasSHPper(){ return despesasDoPeriodo().shp.valor || 0; }
 // d193 — a tabela dos SKUs que venderam sem custo. Só aparece quando existe algum.
 const BASE = '/amb-checkout-offline';
 const ADMIN_K = new URLSearchParams(location.search).get('k') || '';
+globalThis.__chaveNav = ADMIN_K;   /* a barra dos sistemas leva a chave de quem abriu por ela */
 /* Codex #669 (P2): depois de salvar custos a peça chama este gancho. O card antigo recarregava a
    página (SKUINFO e MC ficam velhos até isso); mantém o mesmo efeito. */
 /* 20/10 (tela única): a tela da Girassol refazia o cálculo SEM recarregar a página (Codex #670 -- mais barato e
@@ -1933,14 +1932,16 @@ function espelharPeriodoNaAnalise(){
 function atalhosDeFora(){
   const c = window.__CAPAC || {}, l = [];
   if(c.dre === true) l.push({ rotulo: '📑 DRE', nome: 'DRE desta empresa', url: MOD+'/dre'+(typeof ADMIN_K === 'string' && ADMIN_K ? '?k='+encodeURIComponent(ADMIN_K) : ''), fora: false });   /* 23/12; quem abriu pela chave, sem sessão, chega lá com ela (Codex #1627) */
-  if(c.estoqueFoto === true) l.push({ rotulo: '📸 Estoque do dia', nome: 'Foto do estoque de cada dia', url: MOD+'/estoque-foto'+(typeof ADMIN_K === 'string' && ADMIN_K ? '?k='+encodeURIComponent(ADMIN_K) : ''), fora: false });   /* 24/12 */
+  if(c.estoqueFoto === true) l.push({ rotulo: '📸 Estoque do dia', nome: 'Foto do estoque de cada dia', url: MOD+'/estoque-foto'+(typeof ADMIN_K === 'string' && ADMIN_K ? '?k='+encodeURIComponent(ADMIN_K) : ''), fora: false, dentro: true });   /* 24/12 */
   if(c.agentes === true) l.push({ rotulo: '🤖 Agentes', nome: 'Agentes vendedores', url: MOD+'/agentes'+(typeof ADMIN_K === 'string' && ADMIN_K ? '?k='+encodeURIComponent(ADMIN_K) : ''), fora: false });   /* 25/12 */
   if(c.galpao === true) l.push({ rotulo: '🏭 Estoque (WMS)', nome: 'Gestão de Estoque (WMS)', url: MOD+'/localizacao?aba=planta', fora: false });
   if(c.devolucoes) l.push({ rotulo: '📥 Devoluções', nome: 'Devoluções desta empresa', url: String(c.devolucoes), fora: true });
   return l;
 }
+/* 26/12 — os outros sistemas estão na BARRA DOS SISTEMAS, em cima (public/comum/nav.js, a mesma de todas as telas): aqui fica só o que é de dentro do Dashboard.
+   No "ir para" do celular continuam todos: com a página rolada, a barra não está à vista */
 function atalhosDoTopo(){
-  return atalhosDeFora().map(a => '<a class="btnAtalho" href="'+esc(a.url)+'"'+(a.fora ? ' target="_blank" rel="noopener"' : '')+' title="'+a.nome+(a.fora ? ' (abre em outra aba)' : '')+'">'+a.rotulo+'</a>').join('');
+  return atalhosDeFora().filter(a => a.dentro === true).map(a => '<a class="btnAtalho" href="'+esc(a.url)+'"'+(a.fora ? ' target="_blank" rel="noopener"' : '')+' title="'+a.nome+(a.fora ? ' (abre em outra aba)' : '')+'">'+a.rotulo+'</a>').join('');
 }
 function atalhosDoTopoCel(){
   return atalhosDeFora().map(a => '<option value="abrir:'+esc(a.url)+'">abrir '+a.rotulo+'</option>').join('');
@@ -1959,7 +1960,6 @@ function montar(){
     '<div class="hlinks" style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">'+
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">'+
         '<button id="btnVivoTopo" class="btnVivo" onclick="sincVendas(this)" title="atualizar as vendas agora">\ud83d\udd04</button>'+
-        '<a class="btnCheckout" href="'+MOD+'/painel">\ud83e\uddfe Checkout</a>'+
         atalhosDoTopo()+
         '<span id="coverTopo"></span>'+
       '</div>'+
