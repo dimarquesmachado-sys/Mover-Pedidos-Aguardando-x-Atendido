@@ -164,8 +164,8 @@
   {
    "nome": "l27 SKU sem cadastro é pulado calado",
    "arquivo": "lib/checkout/compras-lancar.js",
-   "de": "if (!c || !idValido(c.id)) { erros.push('o SKU ' + rot + ' não tem o cadastro do Bling guardado — recalcule o plano e tente de novo'); continue; }",
-   "para": "if (!c || !idValido(c.id)) { continue; }"
+   "de": "if (!c || !idValido(c.id) || !mesmoCodigo(c.cod, sku)) { erros.push(",
+   "para": "if (!c || !idValido(c.id) || !mesmoCodigo(c.cod, sku)) { continue; erros.push("
   },
   {
    "nome": "l29 um item ruim não recusa o pedido",
@@ -490,6 +490,126 @@
    "arquivo": "lib/checkout/compras-lancar.js",
    "de": "caraAntes = (rec && rec.chave !== chave && (agora() - rec.ts) < CHAVES_MS) ? rec : null;",
    "para": "caraAntes = null;"
+  },
+  {
+   "nome": "A117: o id sem a prova do código vai pro Bling",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": " || !mesmoCodigo(c.cod, sku)) {",
+   "para": ") {"
+  },
+  {
+   "nome": "A117: o motivo do cadastro não é dito",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "if (c && c.id == null && c.motivo) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "A127: o preço mudado passa",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "if (!(pedido && pedido.marca === m.marca)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "A127: sem a marca, passa",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "if (!(pedido && pedido.marca === m.marca)) {",
+   "para": "if (pedido && pedido.marca && pedido.marca !== m.marca) {"
+  },
+  {
+   "nome": "A127: a marca não olha o preço",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "[i.produto.id, i.quantidade, i.valor]",
+   "para": "[i.produto.id, i.quantidade]"
+  },
+  {
+   "nome": "A127: a marca não olha a data",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "[corpo.fornecedor.id, dataPrevista, itens",
+   "para": "[corpo.fornecedor.id, itens"
+  },
+  {
+   "nome": "A127: a marca não olha o fornecedor",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "[corpo.fornecedor.id, dataPrevista, itens",
+   "para": "[dataPrevista, itens"
+  },
+  {
+   "nome": "A127: a chave fica presa quando o preço mudou",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "        _chaves.delete(chave);\n        return { ok: false, mudou: true,",
+   "para": "        return { ok: false, mudou: true,"
+  },
+  {
+   "nome": "A118: o disco não é lido",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "if (_lido) return null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "A118: o erro de leitura é tratado como arquivo novo",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "if (e && e.code === 'ENOENT') { _lido",
+   "para": "if (e) { _lido"
+  },
+  {
+   "nome": "A118: o registro estragado é ignorado calado",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "      _lido = true;\n      return 'o registro dos pedidos já enviados estava estragado",
+   "para": "      _lido = true; return null;\n      return 'o registro dos pedidos já enviados estava estragado"
+  },
+  {
+   "nome": "A118: o envio que caiu no meio trava como indo",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "v.estado === 'indo' ? Object.assign({}, v, { estado: 'nao_sei' }) : v)",
+   "para": "v)"
+  },
+  {
+   "nome": "A118: a chave que caiu no meio fica indo",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "v.estado === 'indo' || !objeto(v.resultado) ?",
+   "para": "!objeto(v.resultado) && v.estado !== 'indo' ?"
+  },
+  {
+   "nome": "A118: não grava antes de sair",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "      if (!gravarRegistro()) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "A118: não gravou e sai mesmo assim",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "slice(0, 80)); return false; }",
+   "para": "slice(0, 80)); return true; }"
+  },
+  {
+   "nome": "A118: a guarda do anterior se perde quando o disco falha",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "_chaves.delete(chave); if (caraAntes) lembrarRecente(cara, caraAntes); else _recentes.delete(cara);",
+   "para": "_chaves.delete(chave); _recentes.delete(cara);"
+  },
+  {
+   "nome": "A118: o desfecho não vai pro disco",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "    gravarRegistro();   /* falhou aqui",
+   "para": "    /* falhou aqui"
+  },
+  {
+   "nome": "A118: a fábrica não passa o arquivo",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "arquivo: pathx.join(CACHE_DIR, '_compras_enviadas.json'),",
+   "para": ""
+  },
+  {
+   "nome": "A127: a rota não devolve a marca",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "resumo: m.resumo, marca: m.marca }",
+   "para": "resumo: m.resumo }"
+  },
+  {
+   "nome": "A127: a rota não repassa a marca",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "if (typeof corpo.marca === 'string') pedido.marca = corpo.marca;",
+   "para": ""
   }
  ]
 }

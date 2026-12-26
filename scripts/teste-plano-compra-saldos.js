@@ -31,7 +31,7 @@ const MIN = 60000, H = 3600000;
     const BL = { saldos: { 11: 5, 22: 0, 33: -4 }, falhaLote: false, falhaCad: false, det: { 22: { id: 22, img: 'b-det.jpg', estoque: { saldoFisicoTotal: 8 } } } };
     const bg = async (c) => {
       idas.push(c);
-      if (c.startsWith('/produtos?codigo=')) { if (BL.falhaCad) return { ok: false, status: 429, data: { data: [] } }; const p = PROD[decodeURIComponent(/codigo=([^&]*)/.exec(c)[1])]; return { ok: true, status: 200, data: { data: p ? [p] : [] } }; }
+      if (c.startsWith('/produtos?codigo=')) { if (BL.falhaCad) return { ok: false, status: 429, data: { data: [] } }; const k = decodeURIComponent(/codigo=([^&]*)/.exec(c)[1]), p = PROD[k]; return { ok: true, status: 200, data: { data: Array.isArray(p) ? p : p ? [Object.assign({ codigo: k }, p)] : [] } }; }
       if (c.startsWith('/produtos/')) { const d = BL.det[c.split('/').pop()]; return d ? { ok: true, data: { data: d } } : { ok: false }; }
       if (c.startsWith('/estoques/saldos?')) { if (BL.falhaLote === 'throw') throw new Error('rede'); if (BL.falhaLote) return { ok: false, status: 429 };
         const ids = [...c.matchAll(/idsProdutos\[\]=(\d+)/g)].map((m) => m[1]); return { ok: true, data: { data: ids.filter((i) => BL.saldos[i] !== undefined).map((i) => ({ produto: { id: Number(i) }, saldoVirtualTotal: BL.saldos[i] })) } }; }
@@ -41,10 +41,10 @@ const MIN = 60000, H = 3600000;
     const cache = {};
     /* a 1ª vez: o cadastro de cada SKU (o detalhe só de quem veio sem imagem) e UM lote de saldo */
     let x = await rodar(['A1', 'B2', 'C3', 'Z9'], cache);
-    assert.deepStrictEqual(x.idas, ['/produtos?codigo=A1&criterio=5&limite=1', '/produtos?codigo=B2&criterio=5&limite=1', '/produtos/22', '/produtos?codigo=C3&criterio=5&limite=1', '/produtos?codigo=Z9&criterio=5&limite=1', '/estoques/saldos?idsProdutos[]=11&idsProdutos[]=22&idsProdutos[]=33'],
+    assert.deepStrictEqual(x.idas, ['/produtos?codigo=A1&criterio=5&limite=10', '/produtos?codigo=B2&criterio=5&limite=10', '/produtos/22', '/produtos?codigo=C3&criterio=5&limite=10', '/produtos?codigo=Z9&criterio=5&limite=10', '/estoques/saldos?idsProdutos[]=11&idsProdutos[]=22&idsProdutos[]=33'],
       'todo mundo com id vai no lote (o saldo da lista é só reserva); Z9 não existe');
     assert.deepStrictEqual(x.alvo.map((i) => [i.sku, i.saldo, i.img, i.nome]), [['A1', 5, 'a.jpg', 'Abajur'], ['B2', 0, 'b-det.jpg', 'Bola'], ['C3', -4, 'c.jpg', 'Cubo'], ['Z9', null, null, 'desc Z9']], 'o lote manda no saldo (A1: 5 do lote, não o 3 da lista; B2: 0, não o 8 do detalhe)');
-    assert.deepStrictEqual([x.r, cache.A1, cache.Z9], [{ cadastros: 4, lotes: 1, falhas: 0, saldo_lido_em: new Date(t).toISOString() }, { id: 11, img: 'a.jpg', nome: 'Abajur', ts_cad: t, saldo: 5, ts: t }, { id: null, img: null, nome: null, ts_cad: t, saldo: null, ts: t }]);
+    assert.deepStrictEqual([x.r, cache.A1, cache.Z9], [{ cadastros: 4, lotes: 1, falhas: 0, saldo_lido_em: new Date(t).toISOString() }, { id: 11, img: 'a.jpg', nome: 'Abajur', ts_cad: t, saldo: 5, ts: t, cod: 'A1' }, { id: null, img: null, nome: null, ts_cad: t, saldo: null, ts: t }]);
     /* dentro de 5 minutos: NENHUMA chamada */
     t += 5 * MIN - 1; x = await rodar(['A1', 'B2', 'C3', 'Z9'], cache);
     assert.deepStrictEqual([x.idas, x.r.cadastros, x.r.lotes, x.alvo.map((i) => i.saldo)], [[], 0, 0, [5, 0, -4, null]]);
@@ -85,7 +85,7 @@ const MIN = 60000, H = 3600000;
     { const c6 = {}; const d22 = BL.det[22]; delete BL.det[22]; x = await rodar(['B2'], c6);
       assert.deepStrictEqual([c6.B2.img, c6.B2.ts_cad], [null, t - 30 * 24 * H + 12 * H]);
       t += 12 * H - 1; x = await rodar(['B2'], c6); assert.ok(!x.idas.some((c) => c.startsWith('/produtos?')), 'antes das 12 h não repete');
-      t += 1; BL.det[22] = d22; x = await rodar(['B2'], c6); assert.deepStrictEqual([x.idas.slice(0, 2), c6.B2.img], [['/produtos?codigo=B2&criterio=5&limite=1', '/produtos/22'], 'b-det.jpg']);
+      t += 1; BL.det[22] = d22; x = await rodar(['B2'], c6); assert.deepStrictEqual([x.idas.slice(0, 2), c6.B2.img], [['/produtos?codigo=B2&criterio=5&limite=10', '/produtos/22'], 'b-det.jpg']);
       t += 12 * H; x = await rodar(['B2'], c6); assert.ok(!x.idas.some((c) => c.startsWith('/produtos?')), 'imagem achada: cadastro de 30 dias'); }
     /* o cadastro vence em 30 dias (nome/imagem podem ter mudado) */
     const c4 = {}; await rodar(['C3'], c4); t += 30 * 24 * H - 1; x = await rodar(['C3'], c4); assert.ok(!x.idas.some((c) => c.startsWith('/produtos?')));
@@ -93,7 +93,7 @@ const MIN = 60000, H = 3600000;
     /* a entrada ANTIGA do cache (sem id) vale pelas 12 h dela, sem chamada; depois ganha id e entra no lote */
     const c5 = { A1: { saldo: 77, img: 'velha.jpg', nome: 'Velho', ts: t } };
     x = await rodar(['A1'], c5); assert.deepStrictEqual([x.idas, x.alvo[0].saldo, x.alvo[0].img, x.alvo[0].nome], [[], 77, 'velha.jpg', 'Velho']);
-    t += 12 * H; x = await rodar(['A1'], c5); assert.deepStrictEqual([x.idas, x.alvo[0].saldo, c5.A1.id], [['/produtos?codigo=A1&criterio=5&limite=1', '/estoques/saldos?idsProdutos[]=11'], 10, 11]);
+    t += 12 * H; x = await rodar(['A1'], c5); assert.deepStrictEqual([x.idas, x.alvo[0].saldo, c5.A1.id], [['/produtos?codigo=A1&criterio=5&limite=10', '/estoques/saldos?idsProdutos[]=11'], 10, 11]);
     /* o lote devolve número torto pra um e não devolve o outro: os dois ficam com o saldo que tinham (ainda dentro das 12 h) */
     { const c9 = {}; BL.saldos[11] = 1; BL.saldos[33] = 2; await rodar(['A1', 'C3'], c9); t += 6 * MIN; BL.saldos[11] = 'x'; delete BL.saldos[33];
       x = await rodar(['A1', 'C3'], c9); assert.deepStrictEqual([x.alvo.map((i) => i.saldo), x.r.falhas], [[1, 2], 2], 'saldo torto ou ausente no lote que respondeu conta como leitura que falhou'); BL.saldos[11] = 10; BL.saldos[33] = -4; }
@@ -116,9 +116,33 @@ const MIN = 60000, H = 3600000;
     const c7 = {}; x = await rodar(Array.from({ length: 300 }, (_, n) => 'P' + n), c7); assert.deepStrictEqual([x.r.cadastros, x.alvo[259].saldo, x.alvo[260].saldo], [260, 259, undefined]);
     /* SKU com caracteres especiais vai codificado; exceção no cadastro não derruba os outros */
     PROD['PT 06/Ç'] = { id: 5, nome: 'x', img: 'i', estoque: { saldoVirtualTotal: 1 } };
-    x = await rodar(['PT 06/Ç'], {}); assert.strictEqual(x.idas[0], '/produtos?codigo=PT%2006%2F%C3%87&criterio=5&limite=1');
+    x = await rodar(['PT 06/Ç'], {}); assert.strictEqual(x.idas[0], '/produtos?codigo=PT%2006%2F%C3%87&criterio=5&limite=10');
     const r8 = await S.saldosDoPlano({ alvo: [{ sku: 'A1', desc: 'd' }, { sku: 'C3', desc: 'd' }], cache: {}, blingGet: async (c) => { if (c.includes('codigo=A1')) throw new Error('x'); return bg(c); }, primeiraImagem: (p) => p.img, agora: () => t, dormir: async () => {} });
     assert.deepStrictEqual([r8.cadastros, r8.falhas], [1, 1]);
+  }
+
+  /* ═══ A2. o produto é conferido pelo CÓDIGO (Codex A117) ═══ */
+  {
+    const p = (id, codigo, situacao, o) => Object.assign({ id, codigo, situacao, nome: 'n' + id, img: 'i' }, o);
+    const OUTRO = 'o Bling devolveu outro produto para este código', EXCL = 'o cadastro deste código está excluído no Bling';
+    for (const [nome, lista, id, motivo] of [
+      ['o próprio', [p(1, 'AB1', 'A')], 1, null], ['nenhum', [], null, null], ['a lista torta', [null, 'x', 7], null, null], ['caixa e espaço diferentes', [p(1, ' ab1 ', 'A')], 1, null],
+      ['outro código', [p(9, 'AB12', 'A')], null, OUTRO], ['sem código', [p(9, null, 'A')], null, OUTRO], ['sem id', [p(null, 'AB1', 'A')], null, OUTRO], ['outro na frente do certo', [p(9, 'AB12', 'A'), p(1, 'AB1', 'A')], 1, null],
+      ['o excluído na frente do ativo (o caso do dono)', [p(9, 'AB1', 'E'), p(1, 'AB1', 'A')], 1, null], ['só o excluído', [p(9, 'AB1', 'Excluído')], null, EXCL], ['o inativo e o ativo', [p(9, 'AB1', 'I'), p(1, 'AB1', 'A')], 1, null], ['só o inativo', [p(9, 'AB1', 'I')], 9, null],
+      ['dois ativos', [p(9, 'AB1', 'A'), p(1, 'AB1', 'A')], null, 'há 2 cadastros com este código no Bling'], ['o mesmo repetido', [p(1, 'AB1', 'A'), p(1, 'AB1', 'A')], 1, null], ['dois que só mudam a caixa', [p(9, 'ab1', 'A'), p(1, 'AB1', 'A')], 1, null],
+      ['a página cheia', Array.from({ length: 10 }, (_, n) => p(n + 1, n ? 'X' + n : 'AB1', 'A')), null, 'há cadastros demais com este código no Bling']]) {
+      const e = S.cadastroDoSku(lista, 'AB1'); assert.deepStrictEqual([e.produto && e.produto.id, e.motivo], [id, motivo], nome);
+    }
+    assert.deepStrictEqual([S.mesmoCodigo('a', 'A '), S.mesmoCodigo('', ''), S.mesmoCodigo(null, undefined), S.mesmoCodigo('A', 'B')], [true, false, false, false]);
+    /* na peça: o produto errado não dá saldo a ninguém, o motivo sai no item, e a pergunta não se repete por 12 h */
+    let t = 2e12, idas = []; const BANCO = { AB1: [p(77, 'AB1-B', 'A', { estoque: { saldoVirtualTotal: 42 } })] };
+    const bg = async (c) => { idas.push(c); if (c.startsWith('/produtos?')) return { ok: true, data: { data: BANCO[/codigo=([^&]*)/.exec(c)[1]] || [] } }; if (c.startsWith('/estoques')) return { ok: true, data: { data: [...c.matchAll(/idsProdutos\[\]=(\d+)/g)].map((m) => ({ produto: { id: +m[1] }, saldoVirtualTotal: +m[1] })) } }; return { ok: false }; };
+    const rodar = async (cache) => { idas = []; const alvo = [{ sku: 'AB1', desc: 'd' }]; await S.saldosDoPlano({ alvo, cache, blingGet: bg, primeiraImagem: (x) => x.img, agora: () => t, dormir: async () => {} }); return alvo[0]; };
+    const cache = {}; let i = await rodar(cache); assert.deepStrictEqual([i.saldo, i.cad_motivo, i.img, i.nome, cache.AB1.id, cache.AB1.motivo], [null, OUTRO, null, 'd', null, OUTRO], 'o saldo 42 do outro produto não aparece');
+    t += 12 * H - 1; i = await rodar(cache); assert.deepStrictEqual([idas, i.cad_motivo], [[], OUTRO]);
+    t += 1; BANCO.AB1 = [p(5, 'AB1', 'A')]; i = await rodar(cache); assert.deepStrictEqual([i.saldo, i.cad_motivo, cache.AB1.id, cache.AB1.cod, 'motivo' in cache.AB1], [5, undefined, 5, 'AB1', false], 'acertaram no Bling: o motivo sai');
+    /* a entrada de ANTES (com id, sem a prova do código, ou com a de outro) é buscada de novo */
+    for (const velho of [{}, { cod: 'OUTRO' }]) { const c = { AB1: Object.assign({ id: 77, img: 'x', nome: 'x', ts_cad: t, saldo: 42, ts: t }, velho) }; i = await rodar(c); assert.deepStrictEqual([idas[0], i.saldo, c.AB1.id], ['/produtos?codigo=AB1&criterio=5&limite=10', 5, 5], JSON.stringify(velho)); }
   }
 
   /* ═══ B. a rota ═══ */
@@ -135,7 +159,7 @@ const MIN = 60000, H = 3600000;
         CACHE_DIR: '/tmp/_plano_saldos_' + empresa, fsx: fs, pathx: path, ehAdmin: () => true, readBody: async () => ({}), estadoRotinas: { custo: {}, vendas: {} }, travaPesada: { quemEsta: () => null }, _urlStatus: () => '', _inferCanal: () => 'outro',
         LOJA_MKT: {}, CONFERIDOS_FILE: '/tmp/_c.json', primeiraImagem: (p) => p.img || null, supaCfg: (emp) => ({ url: 'https://supa.' + emp + '/', key: 'chave-' + emp }),
         blingGet: async (c) => { if (c.startsWith('/pedidos/compras')) return { ok: true, status: 200, data: { data: [] } }; bling.push(c.replace(/\?.*/, '?') + (c.includes('codigo=') ? /codigo=([^&]*)/.exec(c)[1] : ''));
-          if (c.startsWith('/produtos?codigo=')) { const k = /codigo=([^&]*)/.exec(c)[1]; const id = { A1: 11, B2: 22, C3: 33 }[k]; return { ok: true, status: 200, data: { data: id ? [{ id, nome: 'N ' + k, img: k + '.jpg' }] : [] } }; }
+          if (c.startsWith('/produtos?codigo=')) { const k = /codigo=([^&]*)/.exec(c)[1]; const id = { A1: 11, B2: 22, C3: 33 }[k]; return { ok: true, status: 200, data: { data: id ? [{ id, codigo: k, nome: 'N ' + k, img: k + '.jpg' }] : [] } }; }
           if (c.startsWith('/estoques/saldos?')) return SAL.falha ? { ok: false, status: 429 } : { ok: true, data: { data: [...c.matchAll(/idsProdutos\[\]=(\d+)/g)].map((m) => ({ produto: { id: Number(m[1]) }, saldoVirtualTotal: SAL[m[1]] })) } };
           return { ok: false }; } };
       const rot = criarRotasPainel({ empresa, prefixo, nomeEmpresa: empresa.toUpperCase(), pecas });
@@ -156,6 +180,9 @@ const MIN = 60000, H = 3600000;
       const r4 = await pedir();
       assert.deepStrictEqual([sal(r4)[0][1], r4.saldos_com_falha, Date.parse(r4.saldo_lido_em)], [500, 1, tLido], empresa + ': ' + JSON.stringify([r4.saldos_com_falha, r4.saldo_lido_em]));
       SAL.falha = false; Date.now = agoraDeVerdade;
+      /* Codex A117: o produto que o Bling não resolveu sai sem saldo, com o porquê */
+      cacheProd.A1 = { id: null, img: null, nome: null, ts_cad: Date.now(), saldo: null, ts: Date.now(), motivo: 'há 2 cadastros com este código no Bling' };
+      const r5 = (await pedir()).itens, a5 = r5.find((i) => i.sku === 'A1'); assert.deepStrictEqual([a5.saldo, a5.sem_saldo, a5.comprar, a5.sem_saldo_porque, r5.filter((i) => i.sem_saldo_porque).length], [null, true, null, 'há 2 cadastros com este código no Bling', 1], empresa);
     }
   } finally { global.fetch = fetchDeVerdade; Date.now = agoraDeVerdade; delete process.env.ADMIN_KEY; }
 
@@ -170,7 +197,7 @@ const MIN = 60000, H = 3600000;
         { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }, function () {}, (f) => setImmediate(f));
       els.pcCalc.click(); for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
       const durante = els.pcInfo.textContent; els._solta(); for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r));
-      return { info: els.pcInfo.textContent, durante };
+      return { info: els.pcInfo.textContent, durante, tab: els.pcTab.innerHTML };
     };
     const hojeMeioDia = new Date(new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }) + 'T15:07:00Z').toISOString();   /* 12:07 em São Paulo */
     const c1 = await cena({ saldo_lido_em: hojeMeioDia, saldos_com_falha: 0 });
@@ -178,6 +205,9 @@ const MIN = 60000, H = 3600000;
     assert.strictEqual(c1.durante, '⏳ calculando… lendo os saldos no Bling (produto novo no plano leva um pouco mais na primeira vez)');
     const c2 = await cena({ saldo_lido_em: '2026-01-05T15:07:00Z', saldos_com_falha: 2 });
     assert.ok(/ · saldos do Bling lidos às 12:07 de 05\/01\/2026 · ⚠️ 2 leitura\(s\) de saldo falharam \(calcule de novo daqui a pouco\)/.test(c2.info), 'leitura de outro dia leva a data: ' + c2.info);
+    { const it = { sku: 'A1', nome: 'Abajur', curva: 'A', un: 1, md: 1, saldo: null, sem_saldo: true, comprar: null, precisa: 1, mc_un: 1, risco: 0 };   /* Codex A117: o porquê do "sem saldo" é dito na linha */
+      const cM = await cena({ itens: [Object.assign({}, it, { sem_saldo_porque: 'há 2 "cadastros"' })] }), cS = await cena({ itens: [it] });
+      assert.ok(cM.tab.includes('<span style="color:#fbbf24" title="há 2 &quot;cadastros&quot;">⚠️ cadastro</span>') && !cM.tab.includes('>sem saldo<') && cS.tab.includes('>sem saldo<') && !cS.tab.includes('⚠️ cadastro')); }
     for (const v of [null, undefined, '', 'torto']) { const c = await cena({ saldo_lido_em: v }); assert.ok(!/saldos do Bling lidos/.test(c.info), JSON.stringify(v) + ' → ' + c.info); }
   }
 

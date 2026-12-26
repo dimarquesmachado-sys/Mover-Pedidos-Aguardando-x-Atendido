@@ -283,7 +283,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/compras-a-caminho.js` — o que está a caminho: os Pedidos de Compra em aberto no Bling, somados por SKU.
 - `lib/checkout/compras-bling-sonda.js` — sonda se o app da empresa no Bling tem permissão de Pedido de Compra.
 - `lib/checkout/compras-fornecedores-sonda.js` — sonda como achar o fornecedor no cadastro de contatos do Bling.
-- `lib/checkout/compras-lancar.js` — lança o Pedido de Compra no Bling a partir dos itens marcados no Plano de Compra.
+- `lib/checkout/compras-lancar.js` — lança o Pedido de Compra no Bling a partir dos itens marcados no Plano de Compra: só o que foi conferido (com o mesmo preço), e o reinício não esquece o que já foi criado.
 - `lib/checkout/comum.js` — utilidades comuns do checkout (serviço do pedido e afins).
 - `lib/checkout/conferidos-atualizar.js` — atualiza um conferido sobre o estado ATUAL (sem apagar o que outro pedido gravou durante a espera) e manda a mudança de situação dele pro Bling UMA vez por finalização (`moverConferido`: o mesmo envio pra quem finaliza, o ciclo e o /sincronizar; reabriram, a repetição não sai); e `antesDeReabrir`: o pendente que já foi pro Bling volta pra ATENDIDO antes de sair da fila.
 - `lib/checkout/conferir-expedicao.js` — confere que a capacidade `expedicao` e a env de VERIFICADO concordam.
@@ -367,7 +367,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/pedido-sem-nf.js` — (24/12) pedido sem nota fiscal não entra na fila, na separação nem finaliza, nas três; a liberação do admin com o motivo.
 - `lib/checkout/pick-pedido.js` — o que o estoquista pega, com a quantidade (kit vira os componentes).
 - `lib/checkout/plano-compra-periodo.js` — o período em que o Plano de Compra mede o ritmo, e a última venda.
-- `lib/checkout/plano-compra-saldos.js` — o saldo de cada produto do Plano de Compra, lido em lote no Bling.
+- `lib/checkout/plano-compra-saldos.js` — o saldo de cada produto do Plano de Compra, lido em lote no Bling, com o produto conferido pelo código.
 - `lib/checkout/portao-sessao.js` — o portão de sessão do checkout e a lista das rotas públicas.
 - `lib/checkout/produto-ativo.js` — SKU → o produto certo no Bling (nunca o cadastro excluído). O `resolverProdutoPorSku` também sai do módulo (16/12), pra madrugada do WMS usar a mesma regra (`lib/galpao-kits`).
 - `lib/checkout/produtos.js` — leitura e cache de produtos do checkout.

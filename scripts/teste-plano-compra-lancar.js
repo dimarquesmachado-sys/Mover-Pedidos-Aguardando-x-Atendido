@@ -411,6 +411,22 @@ const cena = async (op) => {
   /* com a caixa aberta, desmarcar tudo desliga conferir (mas o botão segue ligado pra fechar) */
   c.marca('S3', false); assert.deepStrictEqual(c.estado(), [false, true, true]);
 
+  /* ── 26/12 (Codex A127): o que se cria é o que foi conferido — a marca da conferência vai no envio; mudou o custo no meio, a tela mostra a conta nova e só um clique novo cria ── */
+  {
+    const pronta = async () => { const cx = await cena(); cx.ensaio = () => ({ ok: true, ensaio: true, resumo: RESUMO, marca: 'm1' }); cx.marca('S3', true); await cx.els.pcLancar.click(); await cx.fim(); cx.escolhe('501'); await cx.els.pcConferir.click(); await cx.fim(); return cx; };
+    const MUDOU = () => ({ ok: false, mudou: true, marca: 'm2', erros: ['clique em conferir de novo'], resumo: Object.assign({}, RESUMO, { total: 2000 }) }), ult = (cx) => cx.obs.pedidos[cx.obs.pedidos.length - 1].corpo;
+    c = await pronta(); c.criar = MUDOU; await c.els.pcCriar.click(); await c.fim(); assert.strictEqual(ult(c).marca, 'm1');
+    assert.ok(/^<div style="color:#fbbf24"><b>⚠️ o custo ou o cadastro mudou depois da conferência — nada foi criado\.<\/b> O total era R\$\s1\.256,50\.<\/div>agora: <b>Álfa &lt;Import&gt;<\/b>.*total <b>R\$\s2\.000,00<\/b>.*se está certo, clique em criar/.test(c.info()), c.info());
+    assert.deepStrictEqual([c.estado(), c.obs.plano, c.els.pcSel.textContent !== 'nenhum item marcado'], [[false, false, false], 1, true], 'nada travou, nada foi desmarcado');
+    c.criar = () => ({ ok: true, id: '1', numero: 9, resumo: RESUMO }); const n = c.obs.pedidos.length; await c.fim(); assert.strictEqual(c.obs.pedidos.length, n, 'não cria sozinha'); await c.els.pcCriar.click(); await c.fim(); assert.deepStrictEqual([ult(c).marca, /criado no Bling/.test(c.info())], ['m2', true]);
+    /* mudou de novo: o "era" é o último mostrado; e o pedido mexido DURANTE o envio não fica conferido */
+    c = await pronta(); c.criar = MUDOU; await c.els.pcCriar.click(); await c.fim(); c.criar = () => Object.assign(MUDOU(), { marca: 'm3' }); await c.els.pcCriar.click(); await c.fim(); assert.ok(/O total era R\$\s2\.000,00/.test(c.info()));
+    c.segura = true; const env = c.els.pcCriar.click(); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r)); c.els.pcForn.value = '502'; c.solta(); await env; await c.fim(); assert.ok(c.estado()[2] === true && /o pedido mudou — clique em conferir de novo/.test(c.info()), c.info());
+    c.escolhe('501'); assert.strictEqual(c.estado()[2], true, 'voltar ao que era não revalida sozinho');
+    /* o "criar outro igual" leva a mesma marca */
+    c = await pronta(); c.criar = () => ({ ok: false, igual_recente: true, estado: 'criado', numero: 4, ha_minutos: 2 }); await c.els.pcCriar.click(); await c.fim(); c.criar = () => ({ ok: true, id: '1', numero: 5, resumo: RESUMO }); await c.els.pcLancarInfo._ev.click({ target: { id: 'pcLancarRepetir' } }); await c.fim(); assert.deepStrictEqual([ult(c).marca, ult(c).repetir], ['m1', true]);
+  }
+
   terminou = true; process.exitCode = 0;
   console.log('ok — Plano de Compra, lançar no Bling: a caixa abre com os fornecedores; conferir manda o ensaio do que está na tela; só o que foi conferido pode ser criado (qualquer mexida pede conferir de novo); criar vai com a chave e sem clique em dobro; criado desmarca e recalcula; recusado mostra o que o Bling disse; "não sei" trava até o dono liberar, com chave nova');
 })().catch((e) => { console.log('FALHOU:', e && e.stack || e); process.exitCode = 1; });

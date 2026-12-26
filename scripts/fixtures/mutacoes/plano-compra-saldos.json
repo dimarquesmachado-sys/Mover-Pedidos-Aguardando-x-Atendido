@@ -80,14 +80,14 @@
   {
    "nome": "s13 o cadastro é refeito a cada cálculo",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "const cadastroVale = c && c.id != null && idade(c.ts_cad) < CADASTRO_MS;",
+   "de": "const cadastroVale = c && c.id != null && mesmoCodigo(c.cod, x.sku) && idade(c.ts_cad) < CADASTRO_MS;",
    "para": "const cadastroVale = false;"
   },
   {
    "nome": "s14 o cadastro nunca vence",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "const cadastroVale = c && c.id != null && idade(c.ts_cad) < CADASTRO_MS;",
-   "para": "const cadastroVale = c && c.id != null;"
+   "de": "const cadastroVale = c && c.id != null && mesmoCodigo(c.cod, x.sku) && idade(c.ts_cad) < CADASTRO_MS;",
+   "para": "const cadastroVale = c && c.id != null && mesmoCodigo(c.cod, x.sku);"
   },
   {
    "nome": "s15 a entrada antiga do cache é descartada",
@@ -122,8 +122,8 @@
   {
    "nome": "s20 o SKU vai sem codificar",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "'/produtos?codigo=' + encodeURIComponent(x.sku) + '&criterio=5&limite=1'",
-   "para": "'/produtos?codigo=' + x.sku + '&criterio=5&limite=1'"
+   "de": "encodeURIComponent(x.sku) + '&criterio=5&limite=' + CADASTROS_POR_CODIGO",
+   "para": "x.sku + '&criterio=5&limite=' + CADASTROS_POR_CODIGO"
   },
   {
    "nome": "s21 a hora da leitura é a mais nova",
@@ -250,6 +250,78 @@
    "arquivo": "lib/checkout/plano-compra-saldos.js",
    "de": "for (const c of cs) { c.saldo = s; c.ts = agora(); } lidos.add(k); }",
    "para": "{ const c = cs[cs.length - 1]; c.saldo = s; c.ts = agora(); } lidos.add(k); }"
+  },
+  {
+   "nome": "A117: vale o 1º da lista",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "doSku = achados.filter((p) => p.id != null && mesmoCodigo(p.codigo, sku));",
+   "para": "doSku = achados;"
+  },
+  {
+   "nome": "A117: o excluído vale",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "const vivos = doSku.filter((p) => !_prodExcluido(p));",
+   "para": "const vivos = doSku;"
+  },
+  {
+   "nome": "A117: o inativo empata com o ativo",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "let sobra = vivos.filter(_prodAtivo); if (!sobra.length) sobra = vivos;",
+   "para": "let sobra = vivos;"
+  },
+  {
+   "nome": "A117: dois cadastros, fica o 1º",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "if (new Set(sobra.map((p) => String(p.id))).size > 1)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "A117: o mesmo cadastro repetido vira dúvida",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "if (new Set(sobra.map((p) => String(p.id))).size > 1)",
+   "para": "if (sobra.length > 1)"
+  },
+  {
+   "nome": "A117: a caixa diferente empata com o igual",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "if (iguais.length) sobra = iguais;",
+   "para": ""
+  },
+  {
+   "nome": "A117: a página cheia passa",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "if (achados.length >= CADASTROS_POR_CODIGO) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "A117: o cadastro de antes, sem a prova, segue valendo",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "c.id != null && mesmoCodigo(c.cod, x.sku) && idade",
+   "para": "c.id != null && idade"
+  },
+  {
+   "nome": "A117: o código que voltou não é guardado",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "if (id != null) cache[x.sku].cod = cod(it0.codigo); else if",
+   "para": "if"
+  },
+  {
+   "nome": "A117: o motivo não sai no item",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "if (c && c.id == null && c.motivo) x.cad_motivo = c.motivo;",
+   "para": ""
+  },
+  {
+   "nome": "A117: a tela não mostra o motivo",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "i.sem_saldo_porque ? '<span style=\"color:#fbbf24\"",
+   "para": "false ? '<span style=\"color:#fbbf24\""
+  },
+  {
+   "nome": "A117: a rota não manda o motivo",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "sem_saldo_porque: (!saldoSabido && x.cad_motivo) || undefined,",
+   "para": ""
   }
  ]
 }

@@ -17,6 +17,8 @@ const path = require('path');
 const CL = require('../lib/checkout/compras-lancar');
 const { criarRotasPainel } = require('../lib/checkout/fabrica-rotas-painel');
 
+const PASTA = fs.mkdtempSync(path.join(require('os').tmpdir(), 'compras-'));
+process.on('exit', () => fs.rmSync(PASTA, { recursive: true, force: true }));
 process.exitCode = 1;
 let terminou = false;
 process.on('exit', () => { if (!terminou) { console.log('FALHOU: o teste não chegou ao fim (promessa presa)'); process.exitCode = 1; } });
@@ -24,7 +26,9 @@ process.on('exit', () => { if (!terminou) { console.log('FALHOU: o teste não ch
 const ok = (lista) => ({ ok: true, status: 200, data: { data: lista } });
 const TIPOS = [{ id: 11, descricao: 'Cliente' }, { id: 77, descricao: 'FORNECEDÓR' }, { id: 78, descricao: 'Fornecedor 2' }];
 const FORN = [{ id: 502, nome: '  Zeta   Comércio ' }, { id: 501, nome: 'Álfa Import' }, { id: 'x', nome: 'torto' }, null, { id: 503, nome: '' }, { id: 504, nome: 'beta ltda', numeroDocumento: '12345678000199', telefone: '11999990000' }];
-const CAD = () => ({ A1: { id: 9001, nome: 'Abajur  de mesa' }, B2: { id: '9002', nome: '' }, C3: { id: 9003, nome: 'Cubo' }, SEMID: { nome: 'x' }, TORTO: { id: 'abc' } });
+const CAD = () => ({ A1: { id: 9001, cod: 'A1', nome: 'Abajur  de mesa' }, B2: { id: '9002', cod: 'b2 ', nome: '' }, C3: { id: 9003, cod: 'C3', nome: 'Cubo' }, SEMID: { cod: 'SEMID', nome: 'x' }, TORTO: { id: 'abc', cod: 'TORTO' } });
+/* a tela manda junto a `marca` que a conferência devolveu (Codex A127); a seção E prova o que acontece sem ela ou com outra */
+const comMarca = (peca) => { const lancar = peca.lancar; peca.lancar = async (p, ch) => { if (p && !('marca' in p)) { const m = await peca.montar(p); if (m.ok) p = Object.assign({}, p, { marca: m.marca }); } return lancar(p, ch); }; return peca; };
 const CUS = () => ({ A1: { custo: 12.345 }, B2: { custo: '7' }, C3: { custo: null }, D4: { custo: 5 } });
 
 function mundo(op) {
@@ -32,10 +36,10 @@ function mundo(op) {
   const m = { gets: [], posts: [], agora: Date.parse('2026-11-26T12:00:00Z'), criados: [], emVoo: 0, pico: 0 };
   m.respGet = op.respGet || ((c) => (c === '/contatos/tipos' ? ok(TIPOS) : ok(FORN)));
   m.respPost = op.respPost || (() => ({ ok: true, status: 201, data: { data: { id: 16300001234, numero: 7 } } }));
-  m.peca = CL.criar({ agora: () => m.agora, hojeSP: () => '2026-11-26', prazoMs: op.prazoMs,
+  m.peca = comMarca(CL.criar({ arquivo: op.arquivo, agora: () => m.agora, hojeSP: () => '2026-11-26', prazoMs: op.prazoMs,
     blingGet: async (c, n, sinal) => { m.gets.push(c); m.argsGet = [n, !!(sinal && typeof sinal.addEventListener === 'function')]; m.emVoo++; m.pico = Math.max(m.pico, m.emVoo); await new Promise((r) => setImmediate(r)); m.emVoo--; const r = m.respGet(c, sinal); if (r instanceof Error) throw r; return r; },
     blingWrite: async (metodo, c, corpo, opc) => { m.posts.push({ metodo, c, corpo: JSON.parse(JSON.stringify(corpo)), opc: { semRetryDeRede: opc && opc.semRetryDeRede, sinal: !!(opc && opc.signal) } }); const r = m.respPost(corpo, opc); if (r instanceof Error) throw r; return r; },
-    cadastro: op.cadastro || CAD, custos: op.custos || CUS, aoCriar: (r) => { m.criados.push(r); if (op.aoCriarEstoura) throw new Error('x'); } });
+    cadastro: op.cadastro || CAD, custos: op.custos || CUS, aoCriar: (r) => { m.criados.push(r); if (op.aoCriarEstoura) throw new Error('x'); } }));
   return m;
 }
 const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28', itens: [{ sku: 'A1', quantidade: 100 }, { sku: 'B2', quantidade: 3 }] }, o || {});
@@ -92,6 +96,11 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
   {
     const m = mundo();
     let r = await m.peca.montar(PED());
+    assert.ok(/^[0-9a-f]{24}$/.test(r.marca)); const marca = r.marca; delete r.marca;
+    /* a marca é do que vai ser criado: muda com o preço, a quantidade, o produto, o fornecedor e a data; o dia em que se confere não muda */
+    { const de = async (p, op) => (await mundo(op).peca.montar(PED(p))).marca, outras = await Promise.all([de({ fornecedor: '502' }), de({ data_prevista: '2027-02-27' }), de({ data_prevista: '' }), de({ itens: PED().itens.slice(0, 1) }), de({ itens: [{ sku: 'A1', quantidade: 101 }, { sku: 'B2', quantidade: 3 }] }),
+        de({}, { custos: () => ({ A1: { custo: 12.36 }, B2: { custo: 7 } }) }), de({}, { custos: () => ({ A1: { custo: 12.345 } }) }), de({}, { cadastro: () => Object.assign(CAD(), { A1: { id: 9009, cod: 'A1' } }) })]);
+      assert.strictEqual(new Set(outras.concat(marca)).size, 9); assert.strictEqual(await de({}), marca); assert.strictEqual(await de({}, { cadastro: () => Object.assign(CAD(), { A1: { id: 9001, cod: 'A1', nome: 'outro nome' } }) }), marca, 'o nome do produto não conta'); }
     assert.deepStrictEqual(r, { ok: true,
       corpo: { data: '2026-11-26', fornecedor: { id: 501 }, itens: [{ produto: { id: 9001 }, descricao: 'Abajur de mesa', quantidade: 100, valor: 12.35 }, { produto: { id: 9002 }, descricao: 'B2', quantidade: 3, valor: 7 }], dataPrevista: '2027-02-28' },
       resumo: { fornecedor: 'Álfa Import', data_prevista: '2027-02-28', itens: 2, unidades: 103, total: 1256, sem_custo: [] } }, JSON.stringify(r));
@@ -123,13 +132,16 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
     assert.strictEqual((await m.peca.montar(PED({ itens: [{ sku: 'A1', quantidade: 1000000 }] }))).ok, true, 'o teto de quantidade vale');
     assert.deepStrictEqual(await erros(PED({ itens: [{ sku: 'A1', quantidade: 1 }, { sku: 'A1', quantidade: 2 }] })), ['o SKU "A1" aparece mais de uma vez']);
     for (const sk of ['NAOEXISTE', 'SEMID', 'TORTO', 'constructor', '__proto__']) assert.deepStrictEqual(await erros(PED({ itens: [{ sku: sk, quantidade: 1 }] })), ['o SKU "' + sk + '" não tem o cadastro do Bling guardado — recalcule o plano e tente de novo']);
+    /* Codex A117: o id só vale com a prova do código — cadastro de antes (sem ela), de outro código, ou que o Bling não resolveu */
+    for (const [cad, diz] of [[{ id: 9001, nome: 'x' }, 'não tem o cadastro do Bling guardado — recalcule o plano e tente de novo'], [{ id: 9001, cod: 'A10' }, 'não tem o cadastro do Bling guardado — recalcule o plano e tente de novo'], [{ id: null, motivo: 'há 2 cadastros com este código no Bling' }, null], [{ id: null }, 'não tem o cadastro do Bling guardado — recalcule o plano e tente de novo']]) {
+      const x = await mundo({ cadastro: () => ({ A1: cad }) }).peca.montar(PED({ itens: [{ sku: 'A1', quantidade: 1 }] })); assert.deepStrictEqual(x, { ok: false, erros: [diz ? 'o SKU "A1" ' + diz : 'o SKU "A1": há 2 cadastros com este código no Bling — acerte lá e recalcule o plano'] }); }
     assert.deepStrictEqual(await erros(PED({ itens: [{ quantidade: 1 }, null, { sku: '', quantidade: 2 }] })), ['há um item sem SKU', 'há um item sem SKU', 'há um item sem SKU']);
     /* vários problemas saem juntos; um item ruim recusa o pedido INTEIRO */
     assert.deepStrictEqual(await erros({ fornecedor: '', data_prevista: 'x', itens: [{ sku: 'A1', quantidade: 5 }, { sku: 'ZZ', quantidade: 1 }] }),
       ['escolha o fornecedor', 'a data prevista não é uma data válida', 'o SKU "ZZ" não tem o cadastro do Bling guardado — recalcule o plano e tente de novo']);
     for (const torto of [null, undefined, 'x', 7]) assert.deepStrictEqual(await erros(torto), ['escolha o fornecedor', 'nenhum item no pedido']);
     /* mais de 300 itens */
-    const mG = mundo({ cadastro: () => { const c = {}; for (let n = 0; n < 301; n++) c['S' + n] = { id: 1 + n }; return c; } });
+    const mG = mundo({ cadastro: () => { const c = {}; for (let n = 0; n < 301; n++) c['S' + n] = { id: 1 + n, cod: 'S' + n }; return c; } });
     const muitos = Array.from({ length: 301 }, (_, n) => ({ sku: 'S' + n, quantidade: 1 }));
     assert.deepStrictEqual((await mG.peca.montar(PED({ itens: muitos }))).erros, ['o pedido tem 301 itens — o máximo é 300 por pedido']);
     assert.strictEqual((await mG.peca.montar(PED({ itens: muitos.slice(0, 300) }))).resumo.itens, 300);
@@ -181,8 +193,8 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
     /* clique duplo: o segundo, com o primeiro ainda indo, não envia */
     let soltar = null;
     m = mundo({ respPost: () => new Error('nunca') });
-    m.peca = CL.criar({ agora: () => m.agora, hojeSP: () => '2026-11-26', blingGet: async (c) => m.respGet(c), cadastro: CAD, custos: CUS,
-      blingWrite: (a, b, corpo) => { m.posts.push(corpo); return new Promise((okk) => { soltar = () => okk({ ok: true, status: 201, data: { data: { id: 8, numero: 2 } } }); }); } });
+    m.peca = comMarca(CL.criar({ agora: () => m.agora, hojeSP: () => '2026-11-26', blingGet: async (c) => m.respGet(c), cadastro: CAD, custos: CUS,
+      blingWrite: (a, b, corpo) => { m.posts.push(corpo); return new Promise((okk) => { soltar = () => okk({ ok: true, status: 201, data: { data: { id: 8, numero: 2 } } }); }); } }));
     const p1 = m.peca.lancar(PED(), 'chave-0020');
     for (let i = 0; i < 20; i++) await new Promise((x) => setImmediate(x));
     assert.deepStrictEqual(await m.peca.lancar(PED(), 'chave-0020'), { ok: false, em_andamento: true });
@@ -251,8 +263,8 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
     m = mundo(); await m.peca.lancar(PED({ fornecedor: '999' }), 'chave-cf-1'); assert.strictEqual((await m.peca.lancar(PED(), 'chave-cf-2')).ok, true);
     /* com o primeiro AINDA INDO, outra chave com o mesmo pedido não envia — nem com `repetir` */
     { let soltar2 = null; const mm = mundo();
-      mm.peca = CL.criar({ agora: () => mm.agora, hojeSP: () => '2026-11-26', blingGet: async (c) => mm.respGet(c), cadastro: CAD, custos: CUS,
-        blingWrite: (a, b, corpo) => { mm.posts.push(corpo); return new Promise((okk) => { soltar2 = () => okk({ ok: true, status: 201, data: { data: { id: 8, numero: 2 } } }); }); } });
+      mm.peca = comMarca(CL.criar({ agora: () => mm.agora, hojeSP: () => '2026-11-26', blingGet: async (c) => mm.respGet(c), cadastro: CAD, custos: CUS,
+        blingWrite: (a, b, corpo) => { mm.posts.push(corpo); return new Promise((okk) => { soltar2 = () => okk({ ok: true, status: 201, data: { data: { id: 8, numero: 2 } } }); }); } }));
       const p1 = mm.peca.lancar(PED(), 'chave-ind-1');
       for (let i = 0; i < 20; i++) await new Promise((x) => setImmediate(x));
       assert.deepStrictEqual(await mm.peca.lancar(PED(), 'chave-ind-2'), { ok: false, em_andamento: true });
@@ -262,7 +274,7 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
     /* prazo: o envio pendurado é cancelado e vira "não sei" */
     let sinalP = null;
     m = mundo({ prazoMs: 60 });
-    m.peca = CL.criar({ prazoMs: 60, agora: () => m.agora, hojeSP: () => '2026-11-26', blingGet: async (c) => m.respGet(c), cadastro: CAD, custos: CUS, blingWrite: (a, b, c, o) => { sinalP = o.signal; return new Promise(() => {}); } });
+    m.peca = comMarca(CL.criar({ prazoMs: 60, agora: () => m.agora, hojeSP: () => '2026-11-26', blingGet: async (c) => m.respGet(c), cadastro: CAD, custos: CUS, blingWrite: (a, b, c, o) => { sinalP = o.signal; return new Promise(() => {}); } }));
     r = await m.peca.lancar(PED(), 'chave-0200');
     assert.deepStrictEqual([r, sinalP.aborted], [{ ok: false, ambiguo: true, motivo: 'o Bling não respondeu em 0 s' + FIM }, true]);
     /* muitas chaves: as antigas são esquecidas, a memória não cresce sem fim */
@@ -274,6 +286,41 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
     assert.strictEqual((await m.peca.lancar(pedN(203), 'chave-outra-203')).igual_recente, true, 'e a lembrança recente do pedido igual segue valendo');
   }
 
+  /* ═══ E. o conferido é o criado (A127) e o reinício não esquece (A118) ═══ */
+  {
+    let cus = { A1: { custo: 10 }, B2: { custo: 1 } }; const op = (nome) => ({ custos: () => cus, arquivo: path.join(PASTA, nome + '.json') }), P4 = (o) => PED(Object.assign({ itens: [{ sku: 'A1', quantidade: 4 }] }, o));
+    let m = mundo(op('e1')), c = await m.peca.montar(P4()), r; assert.strictEqual(c.resumo.total, 40); cus = { A1: { custo: 20 } };
+    r = await m.peca.lancar(P4({ marca: c.marca }), 'chave-mudou-1'); assert.deepStrictEqual([r.ok, r.mudou, r.resumo.total, r.erros.length, m.posts.length, m.criados.length], [false, true, 80, 1, 0, 0], 'conferiu R$ 40 e ia sair R$ 80: não sai');
+    cus = {}; r = await m.peca.lancar(P4({ marca: r.marca }), 'chave-mudou-1'); assert.deepStrictEqual([r.mudou, r.resumo.total, r.resumo.sem_custo, m.posts.length], [true, 0, ['A1'], 0], 'o custo que sumiu também');
+    r = await m.peca.lancar(P4({ marca: r.marca }), 'chave-mudou-1'); assert.deepStrictEqual([r.ok, m.posts.length, m.posts[0].corpo.itens[0].valor], [true, 1, 0], 'conferida a conta nova, a mesma chave cria');
+    for (const mk of [undefined, null, '', 7, {}]) { r = await m.peca.lancar(P4({ marca: mk, repetir: true }), 'chave-mudou-2'); assert.deepStrictEqual([r.mudou, m.posts.length], [true, 1], 'sem a marca boa não sai, nem com o "repetir": ' + JSON.stringify(mk)); }
+
+    /* reinício: a peça nova lê o disco. A outra chave com o mesmo pedido é barrada; a mesma chave devolve o que houve; `repetir` cria */
+    cus = { A1: { custo: 10 }, B2: { custo: 1 } }; m = mundo(op('e2')); r = await m.peca.lancar(P4(), 'chave-antes-1'); assert.strictEqual(r.numero, 7); const t0 = m.agora;
+    const renasce = (nome, o) => { const x = mundo(Object.assign(op(nome), o)); x.agora = t0 + 5 * 60000; return x; };
+    let n = renasce('e2'); r = await n.peca.lancar(P4(), 'chave-nova-1'); assert.deepStrictEqual([r, n.posts.length], [{ ok: false, igual_recente: true, estado: 'criado', numero: 7, ha_minutos: 5 }, 0]);
+    r = await n.peca.lancar(P4(), 'chave-antes-1'); assert.deepStrictEqual([r.repetido, r.anterior.ok, r.anterior.numero, n.posts.length], [true, true, 7, 0]);
+    n = renasce('e2'); r = await n.peca.lancar(P4({ repetir: true }), 'chave-nova-2'); assert.deepStrictEqual([r.ok, n.posts.length], [true, 1], 'a decisão explícita ainda cria outro igual');
+    n = renasce('e2'); n.agora = t0 + 7 * 3600000; r = await n.peca.lancar(P4(), 'chave-nova-3'); assert.strictEqual(r.ok, true, 'passadas as 6 h, não segura mais');
+    /* recusa clara: não segura nem depois do reinício */
+    m = mundo(Object.assign(op('e3'), { respPost: () => ({ ok: false, status: 400, data: null }) })); await m.peca.lancar(P4(), 'chave-rec-1'); n = renasce('e3'); assert.strictEqual((await n.peca.lancar(P4(), 'chave-rec-2')).ok, true);
+    /* caiu NO MEIO do envio: no disco está "indo" — quem renasce não sabe se criou, e diz */
+    { let noDisco = null; m = mundo(Object.assign(op('e4'), { respPost: () => { noDisco = fs.readFileSync(path.join(PASTA, 'e4.json'), 'utf8'); return { ok: true, status: 201, data: { data: { id: 1, numero: 3 } } }; } })); await m.peca.lancar(P4(), 'chave-meio-1'); assert.ok(noDisco && /"estado":"indo"/.test(noDisco), 'gravado antes de sair');
+      fs.writeFileSync(path.join(PASTA, 'e4.json'), noDisco); n = renasce('e4'); r = await n.peca.lancar(P4(), 'chave-meio-2'); assert.deepStrictEqual([r.igual_recente, r.estado, r.numero, n.posts.length], [true, 'nao_sei', null, 0]);
+      r = await n.peca.lancar(P4(), 'chave-meio-1'); assert.ok(r.repetido && r.anterior.ambiguo && /o serviço reiniciou no meio do envio — NÃO SEI/.test(r.anterior.motivo) && n.posts.length === 0, JSON.stringify(r)); }
+    /* o disco que não grava: nada sai, e a chave e a guarda do pedido anterior ficam como estavam */
+    { const at = require('../lib/escrita-atomica'), de = at.gravarAtomico, ce = console.error; m = mundo(op('e5')); await m.peca.lancar(P4(), 'chave-disco-0'); at.gravarAtomico = () => { throw new Error('ENOSPC'); }; console.error = () => {};
+      try { r = await m.peca.lancar(P4({ itens: [{ sku: 'B2', quantidade: 1 }] }), 'chave-disco-1'); assert.deepStrictEqual([r, m.posts.length], [{ ok: false, erros: ['não consegui guardar o registro do envio no disco do servidor — nada foi enviado, tente de novo'] }, 1]); r = await m.peca.lancar(P4({ repetir: true }), 'chave-disco-2'); assert.ok(r.erros && m.posts.length === 1); } finally { at.gravarAtomico = de; console.error = ce; }
+      r = await m.peca.lancar(P4(), 'chave-disco-3'); assert.strictEqual(r.igual_recente, true, 'a guarda do pedido anterior voltou'); r = await m.peca.lancar(P4({ itens: [{ sku: 'B2', quantidade: 1 }] }), 'chave-disco-1'); assert.strictEqual(r.ok, true, 'o disco voltou: a mesma chave envia'); }
+    /* o registro que não dá pra ler: nada sai; estragado: é separado, avisa uma vez, e o clique seguinte passa */
+    { const de = fs.readFileSync, arq = path.join(PASTA, 'e6.json'); fs.writeFileSync(arq, '{}'); n = renasce('e6'); fs.readFileSync = (p, ...x) => { if (p === arq) { const e = new Error('EIO'); e.code = 'EIO'; throw e; } return de(p, ...x); };
+      try { r = await n.peca.lancar(P4(), 'chave-ler-1'); } finally { fs.readFileSync = de; } assert.ok(r.erros && /não consegui ler o registro dos pedidos já enviados \(EIO\) — nada foi enviado/.test(r.erros[0]) && n.posts.length === 0);
+      for (const [i, lixo] of ['{"rec', '[]', 'null', '{"recentes":{}}', '{"recentes":[],"chaves":{}}'].entries()) { fs.writeFileSync(arq, lixo); n = renasce('e6'); r = await n.peca.lancar(P4(), 'chave-lixo-1'); assert.ok(r.erros && /estava estragado — nada foi enviado\. Confira/.test(r.erros[0]) && n.posts.length === 0, lixo); const lado = fs.readdirSync(PASTA).filter((f) => f.startsWith('e6.json.ilegivel-')); assert.strictEqual(lado.length, 1); assert.strictEqual(fs.readFileSync(path.join(PASTA, lado[0]), 'utf8'), lixo); fs.unlinkSync(path.join(PASTA, lado[0]));
+        r = await n.peca.lancar(P4(), 'chave-lixo-1'); assert.deepStrictEqual([r.ok, n.posts.length], [true, 1], 'vez ' + i); } }
+    /* linha torta no registro não derruba as boas */
+    fs.writeFileSync(path.join(PASTA, 'e7.json'), JSON.stringify({ recentes: { x: null, y: { ts: 'z' }, z: 5 }, chaves: { 'chave-torta-1': { ts: t0, estado: 'feito' }, 'chave-torta-2': 7 } })); n = renasce('e7'); r = await n.peca.lancar(P4(), 'chave-torta-1'); assert.ok(r.repetido && r.anterior.ambiguo); assert.strictEqual((await n.peca.lancar(P4(), 'chave-torta-2')).ok, true);
+  }
+
   /* ═══ D. as rotas, na fábrica de verdade ═══ */
   process.env.ADMIN_KEY = 'k';
   for (const [empresa, prefixo] of [['girassol', '/girassol-backup-offline'], ['amb', '/amb-checkout-offline'], ['good', '/good-checkout-offline']]) {
@@ -281,7 +328,7 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
     const gets = [], posts = [];
     const arquivos = { '_prod_compra.json': CAD(), '_custos.json': CUS() };
     const pecas = { json: (res, code, body) => { resp = { code, body }; }, lerChaveAdmin: () => chave, validarSessao: () => (admin ? { usuario: 'diego' } : null), readJson: (a, pad) => { const n = path.basename(a); return n in arquivos ? arquivos[n] : pad; }, writeJson: () => {},
-      CACHE_DIR: '/tmp/_compras_lancar_' + empresa, fsx: fs, pathx: path, ehAdmin: () => admin, readBody: async () => corpoReq, estadoRotinas: { custo: {}, vendas: {} }, travaPesada: { quemEsta: () => null }, _urlStatus: () => '', _inferCanal: () => 'outro',
+      CACHE_DIR: path.join(PASTA, 'rota-' + empresa), fsx: fs, pathx: path, ehAdmin: () => admin, readBody: async () => corpoReq, estadoRotinas: { custo: {}, vendas: {} }, travaPesada: { quemEsta: () => null }, _urlStatus: () => '', _inferCanal: () => 'outro',
       LOJA_MKT: {}, CONFERIDOS_FILE: '/tmp/_c.json', primeiraImagem: () => null, supaCfg: () => null,
       blingGet: async (c) => { gets.push(c); return c === '/contatos/tipos' ? ok(TIPOS) : ok(FORN); },
       blingWrite: async (metodo, c, corpo) => { posts.push([metodo, c, corpo]); return { ok: true, status: 201, data: { data: { id: 4242, numero: 12 } } }; } };
@@ -295,6 +342,7 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
     /* o ensaio: confere e resume, sem escrever */
     corpoReq = Object.assign(PED(), { ensaio: true, chave: 'chave-rota-1' });
     [t, r] = await pedir('POST', '/compras-pedido');
+    const MARCA = r.body.marca; assert.ok(/^[0-9a-f]{24}$/.test(MARCA)); delete r.body.marca;
     assert.deepStrictEqual([r.code, r.body, posts.length], [200, { ok: true, ensaio: true, empresa, resumo: { fornecedor: 'Álfa Import', data_prevista: '2027-02-28', itens: 2, unidades: 103, total: 1256, sem_custo: [] } }, 0], empresa + ': ensaio');
     corpoReq = Object.assign(PED({ fornecedor: '999' }), { ensaio: true });
     [t, r] = await pedir('POST', '/compras-pedido');
@@ -304,20 +352,25 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
     [t, r] = await pedir('POST', '/compras-pedido');
     assert.deepStrictEqual([r.body.ok, r.body.erros, posts.length], [false, ['pedido sem a chave de envio — recarregue a tela e tente de novo'], 0]);
     /* o envio de verdade */
-    corpoReq = Object.assign(PED(), { chave: 'chave-rota-1', campo_a_mais: { x: 1 } });
+    /* sem a marca da conferência (tela antiga), ou com o custo mudado no meio: nada vai, e volta a conta nova (Codex A127) */
+    corpoReq = Object.assign(PED(), { chave: 'chave-rota-1' }); [t, r] = await pedir('POST', '/compras-pedido'); assert.deepStrictEqual([r.body.ok, r.body.mudou, r.body.marca, r.body.erros.length, posts.length], [false, true, MARCA, 1, 0], empresa);
+    arquivos['_custos.json'] = { A1: { custo: 20 }, B2: { custo: 7 } }; corpoReq = Object.assign(PED(), { chave: 'chave-rota-1', marca: MARCA }); [t, r] = await pedir('POST', '/compras-pedido'); assert.deepStrictEqual([r.body.mudou, r.body.resumo.total, r.body.marca !== MARCA, posts.length], [true, 2021, true, 0], empresa); arquivos['_custos.json'] = CUS();
+    corpoReq = Object.assign(PED(), { chave: 'chave-rota-1', marca: MARCA, campo_a_mais: { x: 1 } });
     [t, r] = await pedir('POST', '/compras-pedido');
     assert.deepStrictEqual([r.code, r.body.ok, r.body.empresa, r.body.id, r.body.numero, posts.length, posts[0][0], posts[0][1], Object.keys(posts[0][2]).sort()], [200, true, empresa, '4242', 12, 1, 'POST', '/pedidos/compras', ['data', 'dataPrevista', 'fornecedor', 'itens']], empresa + ': ' + JSON.stringify(r));
     [t, r] = await pedir('POST', '/compras-pedido');
     assert.deepStrictEqual([r.body.repetido, posts.length], [true, 1], empresa + ': a mesma chave não cria outro');
     /* outra chave com o MESMO pedido: recusado com o aviso; `repetir` só vale como true de verdade */
-    corpoReq = Object.assign(PED(), { chave: 'chave-rota-2' });
+    corpoReq = Object.assign(PED(), { marca: MARCA, chave: 'chave-rota-2' });
     [t, r] = await pedir('POST', '/compras-pedido');
     assert.deepStrictEqual([r.body.ok, r.body.igual_recente, r.body.estado, r.body.numero, r.body.empresa, posts.length], [false, true, 'criado', 12, empresa, 1], empresa + ': ' + JSON.stringify(r.body));
-    corpoReq = Object.assign(PED(), { chave: 'chave-rota-2', repetir: 'true' });
+    corpoReq = Object.assign(PED(), { marca: MARCA, chave: 'chave-rota-2', repetir: 'true' });
     [t, r] = await pedir('POST', '/compras-pedido'); assert.deepStrictEqual([r.body.igual_recente, posts.length], [true, 1]);
-    corpoReq = Object.assign(PED(), { chave: 'chave-rota-2', repetir: true });
+    corpoReq = Object.assign(PED(), { marca: MARCA, chave: 'chave-rota-2', repetir: true });
     [t, r] = await pedir('POST', '/compras-pedido'); assert.deepStrictEqual([r.body.ok, posts.length], [true, 2], empresa + ': com a confirmação, cria');
-    corpoReq = Object.assign(PED(), { chave: 'chave-rota-1', campo_a_mais: { x: 1 } });
+    /* o serviço REINICIOU (fábrica nova, o mesmo disco): a outra chave com o mesmo pedido ainda é barrada (Codex A118) */
+    { const nova = criarRotasPainel({ empresa, prefixo, nomeEmpresa: empresa.toUpperCase(), pecas }); corpoReq = Object.assign(PED(), { marca: MARCA, chave: 'chave-rota-3' }); resp = null; await nova({ method: 'POST', headers: {} }, {}, prefixo + '/compras-pedido', 'POST', new URL('http://h' + prefixo + '/compras-pedido'));
+      assert.deepStrictEqual([resp.body.igual_recente, resp.body.estado, resp.body.numero, posts.length], [true, 'criado', 12, 2], empresa + ': ' + JSON.stringify(resp.body)); }
     /* corpo torto não estoura */
     for (const torto of [null, 'x{', '[]', 7]) { corpoReq = torto; [t, r] = await pedir('POST', '/compras-pedido'); assert.deepStrictEqual([r.code, r.body.ok, posts.length], [200, false, 2], empresa + ': corpo ' + JSON.stringify(torto)); }
     /* só admin: 404, e o Bling nem é chamado */
@@ -344,10 +397,10 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
     try {
       for (const [empresa, prefixo] of [['girassol', '/girassol-backup-offline'], ['amb', '/amb-checkout-offline'], ['good', '/good-checkout-offline']]) {
         let resp = null, corpoReq = {}, listas = 0, portao = null, pedidoNoBling = false;
-        const cacheProd = { A1: { id: 9001, saldo: 0, img: null, nome: 'Abajur', ts: Date.now(), ts_cad: Date.now() }, B2: { id: 9002, saldo: 5, img: null, nome: 'Bola', ts: Date.now(), ts_cad: Date.now() } };
+        const cacheProd = { A1: { id: 9001, cod: 'A1', saldo: 0, img: null, nome: 'Abajur', ts: Date.now(), ts_cad: Date.now() }, B2: { id: 9002, cod: 'B2', saldo: 5, img: null, nome: 'Bola', ts: Date.now(), ts_cad: Date.now() } };
         const lista = () => (pedidoNoBling ? ok([{ id: 1, numero: 1, data: '2026-11-26', dataPrevista: '2027-02-28', situacao: { id: 1, valor: 0 }, fornecedor: { id: 501 } }]) : ok([]));
         const pecas = { json: (res, code, body) => { resp = { code, body }; res.r = resp; }, lerChaveAdmin: () => 'k', validarSessao: () => ({ usuario: 'diego' }), readJson: (arq, pad) => (/_prod_compra\.json$/.test(arq) ? cacheProd : /_custos\.json$/.test(arq) ? CUS() : pad), writeJson: () => {},
-          CACHE_DIR: '/tmp/_lancar_caminho_' + empresa, fsx: fs, pathx: path, ehAdmin: () => true, readBody: async () => corpoReq, estadoRotinas: { custo: {}, vendas: {} }, travaPesada: { quemEsta: () => null }, _urlStatus: () => '', _inferCanal: () => 'outro',
+          CACHE_DIR: path.join(PASTA, 'caminho-' + empresa), fsx: fs, pathx: path, ehAdmin: () => true, readBody: async () => corpoReq, estadoRotinas: { custo: {}, vendas: {} }, travaPesada: { quemEsta: () => null }, _urlStatus: () => '', _inferCanal: () => 'outro',
           LOJA_MKT: {}, CONFERIDOS_FILE: '/tmp/_c.json', primeiraImagem: () => null, supaCfg: (emp) => ({ url: 'https://supa.' + emp + '/', key: 'chave-' + emp }),
           blingGet: async (c) => {
             if (c.startsWith('/pedidos/compras?')) { listas++; const foto = lista(); if (portao) await portao; return foto; }   /* a foto é tirada ANTES da espera: leitura antiga não vê o pedido novo */
@@ -358,7 +411,7 @@ const PED = (o) => Object.assign({ fornecedor: '501', data_prevista: '2027-02-28
           blingWrite: async () => { pedidoNoBling = true; return { ok: true, status: 201, data: { data: { id: 1, numero: 1 } } }; } };
         const rot = criarRotasPainel({ empresa, prefixo, nomeEmpresa: empresa.toUpperCase(), pecas });
         const plano = async () => { const u = new URL('http://h' + prefixo + '/plano-compra?k=k&curva=TODAS'); const res = {}; await rot({ method: 'GET', headers: {} }, res, prefixo + '/plano-compra', 'GET', u); const meu = res.r; assert.ok(meu && meu.code === 200 && meu.body.ok, empresa + ': ' + JSON.stringify(meu).slice(0, 300)); return meu.body; };
-        let nPed = 0; const criarPedido = async (ch) => { corpoReq = Object.assign(PED({ itens: [{ sku: 'A1', quantidade: 40 + (nPed++) }] }), { chave: ch }); resp = null; await rot({ method: 'POST', headers: {} }, {}, prefixo + '/compras-pedido', 'POST', new URL('http://h' + prefixo + '/compras-pedido')); assert.ok(resp && resp.body.ok, empresa + ': ' + JSON.stringify(resp)); };
+        let nPed = 0; const criarPedido = async (ch) => { corpoReq = Object.assign(PED({ itens: [{ sku: 'A1', quantidade: 40 + (nPed++) }] }), { ensaio: true }); const manda = async () => { resp = null; await rot({ method: 'POST', headers: {} }, {}, prefixo + '/compras-pedido', 'POST', new URL('http://h' + prefixo + '/compras-pedido')); }; await manda(); corpoReq = Object.assign({}, corpoReq, { ensaio: undefined, marca: resp.body.marca, chave: ch }); await manda(); assert.ok(resp && resp.body.ok, empresa + ': ' + JSON.stringify(resp)); };
         const aCaminho = (r) => (r.itens.find((i) => i.sku === 'A1') || {}).a_caminho;
         /* 1) o caso simples: leitura guardada (sem pedido) → cria o pedido → o plano seguinte relê e já desconta */
         assert.deepStrictEqual([aCaminho(await plano()), listas], [0, 1], empresa + ': antes do pedido, nada a caminho');
