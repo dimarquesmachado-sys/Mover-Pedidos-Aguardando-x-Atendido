@@ -69,8 +69,8 @@ dobrado aqui: "Só nao podemos ferir as normas do mlivre e de repente eles nos b
 
 **Estado (25/12):** a 1ª tela, `/agentes`, só leitura (quem são os agentes, Ads, promoções, propostas) — `lib/agentes-painel.js`.
 A aba Margem (passos 1 e 2, na AMBTotal): `lib/ml-anuncios-leitura.js` e `lib/ml-anuncios-margem.js`.  Ela mostra à parte a venda pelo Flex e tem o campo da margem mínima (`_agentes-preco.json`, sem ligar agente). O Ads por anúncio com o que sobra depois dele
-(parte do passo 4): `lib/ads-por-anuncio.js`. Faltam a margem no preço da
-oferta (passo 6), produto do cadastro sem anúncio, e as propostas de verdade (a simulação).
+(parte do passo 4): `lib/ads-por-anuncio.js`. A margem no preço da oferta e a revisão antes de entrar
+(passo 6): `lib/ml-promocoes-margem.js`. Faltam o envio das promoções, produto do cadastro sem anúncio, e as propostas de verdade (a simulação).
 
 **O painel** é o passo 11 crescido: uma tela por empresa, no padrão do checkout e do WMS (peças em `lib/`, empresa como
 parâmetro, mesmo menu no celular e no notebook), com os blocos dos passos 1–16. Lê só do que as peças já guardam — abrir a
@@ -91,8 +91,14 @@ por vez e por dia). Ordem — do que menos arrisca ao que mais arrisca:
 | C1 | pausar / reativar campanha de Ads | Product Ads (campanha) | passos 4–5 lendo de verdade |
 | C2 | mudar orçamento diário / ACOS alvo da campanha | Product Ads (campanha) | C1 + o teto do dono |
 | C3 | tirar / pôr anúncio na campanha | Product Ads (Ad Group) | C1 |
-| C4 | aceitar / sair de convite de promoção | Promoções do vendedor | passos 6–7 (margem na oferta) |
+| C4 | aceitar / sair de convite de promoção | Promoções do vendedor | passos 6–7 (margem na oferta). **AUTORIZADO pelo dono em 25/12/2026, só na AMBTotal**, sempre com a revisão e o clique dele antes de cada envio (abaixo) |
 | C5 | preço do anúncio | Itens | passo 2 + a gaiola dos agentes de preço |
+
+**A autorização do C4 (25/12/2026, no chat).** O dono: "no jodda dá pra fazer esses ajustes, entrar em campanha, selecionar vários anúncios, clicar em
+participar … nosso painel vai ser assim interativo, a gente mexe e altera lá no MLivre?". A pergunta: "Você autoriza o painel a colocar e tirar anúncios da
+AMBTotal em promoções do Mercado Livre, sempre com a sua revisão e o seu clique antes de cada envio?" — "ok". O combinado: só admin; preço de → para e
+quanto sobra antes de enviar; abaixo da margem mínima não envia; tudo registrado; o 1º envio é de 1 anúncio, escolhido por ele. Em dois PRs: a revisão, que
+só lê (`lib/ml-promocoes-margem.js`), e depois o envio.
 
 **Regra que não muda:** nada roda sozinho. Sugestão automática (do Vendedor Piloto ou de uma IA) só vira comando depois da
 confirmação; executar sem confirmação, em lote ou num horário marcado, é outra autorização, à parte, e só depois de semanas
