@@ -1,0 +1,141 @@
+{
+ "origem": "Colocar e tirar anúncio de promoção do ML (26/12/2026) — a 1ª escrita dos agentes no Mercado Livre",
+ "_nota": "lib/ml-promocoes-envio.js",
+ "testes": [
+  "scripts/teste-ml-promocoes-envio.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "w1 empresa não liberada envia",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "return !!c && AUTORIZADAS.includes(c) &&",
+   "para": "return !!c &&"
+  },
+  {
+   "nome": "w2 a chave do Render não desliga",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": " && process.env.ML_PROMOCOES_ENVIO !== 'desligada'; }",
+   "para": "; }"
+  },
+  {
+   "nome": "w3 tipo sem conferência envia",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "if (!TIPOS.includes(o.r.promocao.tipo)) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "w4 o 1º envio pode ser de vários",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "if (bons.length > 1 && !jaDeuCerto(o.CACHE_DIR)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "w5 a revisão não vence",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": " || v.ate <= agora()) return nao(410",
+   "para": ") return nao(410"
+  },
+  {
+   "nome": "w6 a revisão de outra pasta vale",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": " || v.pasta !== pasta || ",
+   "para": " || "
+  },
+  {
+   "nome": "w7 a mesma revisão vai duas vezes",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "_revisoes.delete(o.revisao); _enviando.add(pasta);",
+   "para": "_enviando.add(pasta);"
+  },
+  {
+   "nome": "w8 dois envios juntos",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "if (_enviando.has(pasta)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "w9 não confere de novo",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "if (!x || x.impede.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "w10 sobrou menos e vai",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "if (!sair && x.conta.sobra < q.conta.sobra - 0.01) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "w11 envia sem anotar",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "parou = 'não consegui anotar no registro'; diz('nao_enviado', parou); continue; }",
+   "para": "}"
+  },
+  {
+   "nome": "w12 segue depois da dúvida",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "parou = 'o anterior ficou sem resposta'; }",
+   "para": "}"
+  },
+  {
+   "nome": "w13 429 vira recusa",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "![408, 429].includes(r.status)",
+   "para": "true"
+  },
+  {
+   "nome": "w14 sem acesso e segue",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "if ([401, 403].includes(r.status)) parou =",
+   "para": "if (false) parou ="
+  },
+  {
+   "nome": "w15 aceito vira feito sem ver",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "const x = ve && ve.get(t.linha.anuncio), foi = certo(x, sair, t.linha.para);",
+   "para": "const x = ve && ve.get(t.linha.anuncio), foi = t.s.resultado === 'enviado' || certo(x, sair, t.linha.para);"
+  },
+  {
+   "nome": "w16 outro preço vira feito",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "dentro && Math.abs(Number(x.price) - preco) < 0.01",
+   "para": "dentro"
+  },
+  {
+   "nome": "w17 o que caiu no meio parece enviando",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "['enviando', 'enviado'].includes(x.resultado) && ",
+   "para": "false && "
+  },
+  {
+   "nome": "w18 o registro velho vence a foto nova",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": " && x.em > String(L.lido_em || '')",
+   "para": ""
+  },
+  {
+   "nome": "w19 qualquer um envia",
+   "arquivo": "lib/checkout/rotas-promocoes-envio.js",
+   "de": "if (!quem.adm) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "w20 outro site manda enviar",
+   "arquivo": "lib/checkout/rotas-promocoes-envio.js",
+   "de": "if (csrf) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "w21 a tela envia sem o sim",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "{ promo.confirmar = b.id === 'pedirEnvio'; pintar(); }",
+   "para": "{ if (b.id === 'pedirEnvio') enviarPromo(); }"
+  },
+  {
+   "nome": "w22 o título do registro não é escapado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "' · ' + esc(x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem",
+   "para": "' · ' + (x.titulo || x.anuncio) + ' · ' + linkML(x.anuncio) + (x.quem"
+  }
+ ]
+}
