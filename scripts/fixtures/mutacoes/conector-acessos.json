@@ -153,6 +153,24 @@
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
    "de": "|| (nome.length >= 55 && ops.some((x) => x.startsWith(nome)))",
    "para": ""
+  },
+  {
+   "nome": "o lancamento trocado do DRE vira nome de gente",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "(?:limitado|trocado|",
+   "para": "(?:limitado|"
+  },
+  {
+   "nome": "quem subiu a planilha de produtos some",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "|galpao-(giro|kits)|",
+   "para": "|galpao-(catalogo|giro|kits|pesos)|"
+  },
+  {
+   "nome": "a tabela de produtos inteira entra na conta",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "RE_SO_PLANILHA.test(f) ? { planilha: d && d.planilha } : d",
+   "para": "d"
   }
  ]
 }
