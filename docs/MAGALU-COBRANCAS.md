@@ -59,6 +59,21 @@ pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/20
 - **Na prática: a tarifa fixa de um produto é a do último pedido real dele.** Produto que nunca vendeu: não se sabe
   (R$ 5,00 ou R$ 5,50) — a peça devolve "falta", não um padrão.
 
+### O Vapt: quem paga a entrega (26/12/2026)
+
+O dono, vendo prejuízo no FLEX do Magalu: "mto estranho o flex da magalu dá prejuízo. qdo o produto é desses de valor baixo, o frete não é por conta do cliente?"
+
+- **A página oficial** (https://magaluentregas.com.br/servicos/entrega-vapt) tem três jeitos de Vapt: **Magalu Entregas** (ele coleta e entrega: sem custo e sem reembolso),
+  **Transportadora parceira** e **Envio próprio** (nas duas a loja paga a entrega e o Magalu **reembolsa parte do frete**). O valor está na "política de reembolso", que
+  só abre clicando na página. Antes isto dizia que ele não pagava nada: estava errado.
+- **No pedido não aparece reembolso.** Nas 48 vendas Vapt da Girassol de 2026 (27 "VAPT Envio Próprio", até o começo de junho, e 21 "VAPT", de junho em diante), o líquido é o que
+  o comprador pagou − a comissão − a tarifa. O reembolso, se veio, veio por fora (Magalu Entregas ou Relatório financeiro).
+- **O comprador quase nunca paga o frete no Vapt**: 3 das 48, R$ 4,90 cada. E o frete que ele paga **fica com o Magalu**, em qualquer entrega: 84 de 84 vendas
+  em que deu pra conferir (82 por Agência).
+- **A coparticipação no "VAPT" é zero em qualquer preço** (21 de 21, duas delas acima de R$ 199). No "VAPT Envio Próprio" antigo, de R$ 79 pra cima, vinha a coparticipação pela tabela (7 de 8; a outra foi cancelada).
+- **Falta saber**: qual dos três jeitos está ativo em cada loja, se o motoboy é pago por ela, e quanto o Magalu reembolsa. Se quem paga o motoboy é o Magalu, basta zerar o motoboy
+  do Magalu na ⚙️ do dashboard.
+
 ### Coparticipação de frete — por LINHA do pedido
 - **Item com preço unitário abaixo de R$ 79**
   - até 30/06/2026: **zero** (155 de 155);
@@ -84,9 +99,8 @@ pedidos do Relatório de vendas do portal do Magalu da Girassol, de jan a nov/20
 ### Na calculadora da Esteira (25/12/2026)
 `lib/magalu-margem.js`: o percentual é o do contrato (`magaluPct`); a tarifa por item e o nível do mês são **medidos nas vendas de cada loja** (o cofre), como o Jodda
 faz; o que não é certo aparece com ≈ e o porquê. O percentual também era medido, e a AMBTotal saía sem conta: com metade das vendas em desconto, nenhum
-percentual passava da metade. **No envio próprio (VAPT)** a conta sai à parte (`lib/margem-no-flex.js`): sem a coparticipação, com o motoboy de R$ 12. Abaixo
-de R$ 79 isso está conferido (13 de 13); de R$ 79 pra cima, não: até maio/2026 o relatório da Girassol cobrava a tabela cheia no envio próprio, e desde junho só há
-uma venda (01/11, coparticipação zero) — por isso o ≈. **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
+percentual passava da metade. **No Vapt** a conta sai à parte (`lib/margem-no-flex.js`): sem a coparticipação, com o motoboy de R$ 12 e **sem o reembolso do Magalu, que não se
+sabe** (veja "O Vapt: quem paga a entrega") — por isso o ≈. **Não confirmado:** a isenção da tarifa pra item de até R$ 10 (um texto da internet diz; nenhuma
 venda nossa mostra).
 
 ### O Fulfillment (Full): o que é cobrado além da comissão e do frete (a página do portal, 25/12/2026)
