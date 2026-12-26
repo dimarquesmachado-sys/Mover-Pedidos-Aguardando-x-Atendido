@@ -43,6 +43,11 @@ const esperaMs = (ms) => new Promise((r) => setTimeout(r, ms));
     const E = require('../lib/encerramento');
     const fundoFake = (lista) => { let enc = false; return { lista, emCurso: () => lista.slice(), marcarEncerrando: () => { enc = true; }, encerrando: () => enc }; };
     const montar = (fundo, extra) => { const saidas = []; const fechou = []; const enc = E.criar(Object.assign({ fundo, server: { close: () => fechou.push(1) }, sair: (c) => saidas.push(c), log: (m) => logs.push(m), prazoMs: 300, passoMs: 10 }, extra || {})); return { enc, saidas, fechou }; };
+    /* 25/12: a espera (b e c) corre num relógio SIMULADO — o `criar` já recebe `agora` e `esperar`. Com o de verdade, um engasgo da máquina
+       fazia "~80 ms" virar 465 e o teste ficava vermelho sem defeito. O tempo é conferido exato, pelo registro. (O `esperar` de verdade
+       segue rodando em d e d2.) */
+    const relogio = (aoAndar) => { let t = Date.parse('2026-11-15T10:00:00Z'), passos = 0; const ini = t;
+      return { agora: () => t, esperar: async (ms) => { if (++passos > 1000) throw new Error('a espera não acaba'); t += ms; if (aoAndar) aoAndar(t - ini); } }; };
     /* a) nada em curso: para as agendas, fecha o server, registra e sai 0 */
     { const f = fundoFake([]); const { enc, saidas, fechou } = montar(f); let parou = 0; enc.registrarParada('crons', () => { parou++; });
       const reg = await enc.encerrar('SIGTERM');
@@ -50,15 +55,15 @@ const esperaMs = (ms) => new Promise((r) => setTimeout(r, ms));
       assert.deepStrictEqual([reg.sinal, reg.cortadas, reg.terminaram_a_tempo, reg.agendas_paradas], ['SIGTERM', [], [], ['crons']]);
       assert.deepStrictEqual(JSON.parse(fs.readFileSync(ARQ, 'utf8')).sinal, 'SIGTERM', 'o encerramento tem que estar registrado no arquivo'); }
     /* b) rotina em curso que termina dentro do prazo: espera, sai 0, registra "terminou a tempo" */
-    { const lista = [{ servico: 'amb.ciclo', desde: new Date().toISOString(), segundos: 3 }]; const f = fundoFake(lista); const { enc, saidas } = montar(f);
-      setTimeout(() => lista.length = 0, 80);
-      const ini = Date.now(); const reg = await enc.encerrar('SIGTERM');
-      assert.ok(Date.now() - ini >= 70 && Date.now() - ini < 290, 'tinha que ESPERAR a rotina terminar (~80 ms), levou ' + (Date.now() - ini));
+    { const lista = [{ servico: 'amb.ciclo', desde: new Date().toISOString(), segundos: 3 }]; const f = fundoFake(lista);
+      const { enc, saidas } = montar(f, relogio((passou) => { if (passou >= 80) lista.length = 0; }));
+      const reg = await enc.encerrar('SIGTERM');
+      assert.strictEqual(reg.esperou_ms, 80, 'tinha que ESPERAR a rotina terminar (80 ms) e sair logo, levou ' + reg.esperou_ms);
       assert.deepStrictEqual([saidas, reg.terminaram_a_tempo, reg.cortadas], [[0], ['amb.ciclo'], []], JSON.stringify(reg)); }
     /* c) rotina que NÃO termina: sai no prazo, registra como cortada (nome e há quanto tempo rodava) */
-    { const f = fundoFake([{ servico: 'girassol.backfill', desde: new Date(Date.now() - 65000).toISOString(), segundos: 65 }]); const { enc, saidas } = montar(f);
-      const ini = Date.now(); const reg = await enc.encerrar('SIGTERM');
-      assert.ok(Date.now() - ini >= 290 && Date.now() - ini < 1500, 'tinha que esperar até o prazo (300 ms), levou ' + (Date.now() - ini));
+    { const f = fundoFake([{ servico: 'girassol.backfill', desde: new Date(Date.now() - 65000).toISOString(), segundos: 65 }]); const { enc, saidas } = montar(f, relogio());
+      const reg = await enc.encerrar('SIGTERM');
+      assert.strictEqual(reg.esperou_ms, 300, 'tinha que esperar até o prazo (300 ms), levou ' + reg.esperou_ms);
       assert.deepStrictEqual(saidas, [0]); assert.deepStrictEqual(reg.cortadas, [{ servico: 'girassol.backfill', rodava_ha_s: 65 }]);
       const arq = JSON.parse(fs.readFileSync(ARQ, 'utf8')); assert.deepStrictEqual(arq.cortadas, reg.cortadas, 'a rotina cortada tem que estar no arquivo (é o que o próximo boot mostra)');
       assert.ok(logs.some((l) => /CORTANDO girassol\.backfill \(há 65 s\)/.test(l)), 'o log tem que dizer o que foi cortado'); }

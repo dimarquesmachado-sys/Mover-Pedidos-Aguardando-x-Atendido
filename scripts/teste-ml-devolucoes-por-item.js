@@ -451,8 +451,12 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
     await ML.coletarDevolucoesML(q.ctx, 60);
     q.arquivo.v.devolucoes.R6.detalhe_em = '2026-12-02T10:00:00.000Z';   /* (o R7 foi relido há mais tempo que o R6) */
     q.arquivo.v.devolucoes.R7.detalhe_em = '2026-12-01T10:00:00.000Z';
+    /* a hora de cada coleta é diferente: o rodízio é pela hora. 25/12: a 1ª volta não esperava — na máquina rápida duas coletas caíam no
+       mesmo milissegundo, empatavam, e o CI ficou vermelho quatro vezes sem defeito nenhum. Espera o relógio ANDAR, não um tempo fixo */
+    const pausa = async () => { const de = Date.now(); do { await new Promise((ok) => _st(ok, 3)); } while (Date.now() <= de); };
     const relidas = [];
     for (let k = 0; k < 3; k++) {
+      await pausa();
       const nq = q.idas.length;
       const rq = await ML.coletarDevolucoesML(q.ctx, 60, { lote: 1 });
       assert.strictEqual(rq.ok, true, 'coleta ' + (k + 1) + ' no teto de 1');
@@ -463,7 +467,6 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
     /* (Codex #1308, 3ª revisão) a que FALHA não segura as outras: ela entra no rodízio pela hora da falha. Antes, a relida que falhava
        ficava marcada pra reler e passava na frente das em aberto a cada coleta (com o lote de 1: só ela, pra sempre); e a nova que
        falha (sem detalhe) passava na frente de todas as relidas */
-    const pausa = () => new Promise((ok) => _st(ok, 3));   /* (a hora de cada coleta diferente: o rodízio é pela hora) */
     const lerLote1 = async (w) => { await pausa(); const n = w.idas.length; await ML.coletarDevolucoesML(w.ctx, 60, { lote: 1 });
       return w.idas.slice(n).filter((u) => /returns$/.test(u)).map((u) => u.split('/')[4]).join(','); };
     const ML5 = { reclamacoes: [reclamacao('R8', 'OR8'), reclamacao('R9', 'OR9')],
