@@ -1,0 +1,68 @@
+{
+ "origem": "25/12/2026 — a sintaxe dos .js num processo só, com o veredito do node --check (docs/OTIMIZACAO-ACTIONS.md, etapa 6)",
+ "testes": [
+  "scripts/teste-sintaxe-js.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 não compilou e ninguém confere",
+   "arquivo": "scripts/_sintaxe-js.js",
+   "de": "if (erro !== null) ruins.push({ arquivo: a, erro });",
+   "para": ""
+  },
+  {
+   "nome": "n2 a pasta de módulo aprovada como CommonJS",
+   "arquivo": "scripts/_sintaxe-js.js",
+   "de": "r = t === undefined || t === 'commonjs';",
+   "para": "r = true;"
+  },
+  {
+   "nome": "n3 o package.json ilegível passa",
+   "arquivo": "scripts/_sintaxe-js.js",
+   "de": "} catch (e) { r = false; } }",
+   "para": "} catch (e) { r = true; } }"
+  },
+  {
+   "nome": "n4 só olha a pasta do arquivo",
+   "arquivo": "scripts/_sintaxe-js.js",
+   "de": "r = pai === dir ? true : pastaCommonJS(pai, visto);",
+   "para": "r = true;"
+  },
+  {
+   "nome": "n5 sem os parâmetros do Node",
+   "arquivo": "scripts/_sintaxe-js.js",
+   "de": "const PARAMETROS = ['exports', 'require', 'module', '__filename', '__dirname'];",
+   "para": "const PARAMETROS = [];"
+  },
+  {
+   "nome": "n6 reprova sem perguntar ao node --check",
+   "arquivo": "scripts/_sintaxe-js.js",
+   "de": "const erro = peloNodeCheck(arquivo);",
+   "para": "const erro = 'não compilou';"
+  },
+  {
+   "nome": "n7 o arquivo que não abre é aprovado",
+   "arquivo": "scripts/_sintaxe-js.js",
+   "de": "return true; } catch (e) { return false; }",
+   "para": "return true; } catch (e) { return e.code === 'ENOENT'; }"
+  },
+  {
+   "nome": "n8 tudo vai pro node --check",
+   "arquivo": "scripts/_sintaxe-js.js",
+   "de": "&& compilaCommonJS(arquivo))",
+   "para": "&& false)"
+  },
+  {
+   "nome": "n9 o verifica não reprova",
+   "arquivo": "scripts/verifica.js",
+   "de": "for (const r of sint.ruins) falha(",
+   "para": "for (const r of []) falha("
+  },
+  {
+   "nome": "n10 embrulho em vez de função",
+   "arquivo": "scripts/_sintaxe-js.js",
+   "de": "vm.compileFunction(fs.readFileSync(arquivo, 'utf8'), PARAMETROS, { filename: arquivo });",
+   "para": "new vm.Script('(function(' + PARAMETROS + '){' + fs.readFileSync(arquivo, 'utf8') + '\\n})');"
+  }
+ ]
+}
