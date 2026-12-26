@@ -1,0 +1,362 @@
+{
+ "origem": "26/12/2026 — a saída do galpão foi bipada na Expedição? (o dono: \"no meu checkout de admin ou no dashboard, uma mensagem dizendo se teve checkout expedição ou não\"): a conta por dia, a rota só do admin e a linha das duas telas",
+ "testes": [
+  "scripts/teste-expedicao-saida.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "hoje cobrado o dia todo",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "d.dia < hoje || horaSP(agora) >= FIM_DO_GALPAO",
+   "para": "true"
+  },
+  {
+   "nome": "hoje nunca cobrado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "d.dia < hoje || horaSP(agora) >= FIM_DO_GALPAO",
+   "para": "d.dia < hoje"
+  },
+  {
+   "nome": "venda Full entra",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "|| c.full_ml ||",
+   "para": "||"
+  },
+  {
+   "nome": "cancelado tratado entra",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(tratados && tratados.has(String(id)))",
+   "para": "false"
+  },
+  {
+   "nome": "dia em UTC",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "const diaSP = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: TZ });",
+   "para": "const diaSP = (t) => new Date(t).toISOString().slice(0, 10);"
+  },
+  {
+   "nome": "janela maior",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "maisDias(hoje, -(DIAS - 1))",
+   "para": "maisDias(hoje, -DIAS)"
+  },
+  {
+   "nome": "Expedicao fora segura a tela",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "i < ids.length && mudas < 2",
+   "para": "i < ids.length"
+  },
+  {
+   "nome": "para na primeira fatia muda",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "mudas < 2",
+   "para": "mudas < 1"
+  },
+  {
+   "nome": "dia mais velho primeiro",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": ".sort().reverse()",
+   "para": ".sort()"
+  },
+  {
+   "nome": "dias anteriores com falta somem",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (nivel !== 'grave') nivel = 'alerta'; }",
+   "para": "}"
+  },
+  {
+   "nome": "consulta que estoura derruba",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "try { r = await consultar(fatia, () => { falhou = true; }); } catch (e) { r = null; }",
+   "para": "r = await consultar(fatia, () => { falhou = true; });"
+  },
+  {
+   "nome": "estoquista ve",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "(s && typeof D.ehAdmin === 'function' && D.ehAdmin(s))",
+   "para": "s"
+  },
+  {
+   "nome": "dois pedidos, duas contas",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (!emVoo) emVoo =",
+   "para": "emVoo ="
+  },
+  {
+   "nome": "falha vale 5 min",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "(guardado.val.dias.some((d) => d.incertos) ? FALHA_MS : VALE_MS)",
+   "para": "VALE_MS"
+  },
+  {
+   "nome": "sempre pergunta",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (guardado && agora() - guardado.ts",
+   "para": "if (false && guardado && agora() - guardado.ts"
+  },
+  {
+   "nome": "falha presa pra sempre",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "(e) => { emVoo = null; throw e; }",
+   "para": "(e) => { throw e; }"
+  },
+  {
+   "nome": "texto sem escapar",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "let h = cor[3] + ' ' + esc(d.texto);",
+   "para": "let h = cor[3] + ' ' + d.texto;"
+  },
+  {
+   "nome": "canal sem escapar",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "esc(canal(c)) + ' ' + x.por_canal[c]",
+   "para": "canal(c) + ' ' + x.por_canal[c]"
+  },
+  {
+   "nome": "pergunta a cada atualizacao",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "_saidaExpVoo || Date.now() - _saidaExpLidaEm < 10 * 60000",
+   "para": "_saidaExpVoo"
+  },
+  {
+   "nome": "fica na tela de quem deixou de ser admin",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "{ _saidaExp = null; _saidaExpLidaEm = 0; saidaExpedicaoPintar(); return; }",
+   "para": "{ return; }"
+  },
+  {
+   "nome": "404 vira aviso",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "r.status === 404 || r.status === 401 ? null",
+   "para": "false ? null"
+  },
+  {
+   "nome": "rota fora da fabrica",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "    if (await _rotaExpedicaoSaida(req, res, p, method, urlObj)) return true;\n",
+   "para": ""
+  },
+  {
+   "nome": "ficha da Girassol sem a Expedicao",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "    expedicao: h.expedicao === true,\n",
+   "para": ""
+  },
+  {
+   "nome": "nao sei vira nao saiu",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "{ r.incertos++; continue; }",
+   "para": "{ }"
+  },
+  {
+   "nome": "o que a Expedicao nunca viu nao conta",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": " && e !== 'desconhecido'",
+   "para": ""
+  },
+  {
+   "nome": "bipe sem lote fechado conta como saida",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (e === 'expedido') {",
+   "para": "if (e === 'expedido' || e === 'lote_aberto') {"
+  },
+  {
+   "nome": "lote aberto nao e pacote parado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "const naoSaiu = (d) => d.faltam + d.lote_aberto > 0;",
+   "para": "const naoSaiu = (d) => d.faltam > 0;"
+  },
+  {
+   "nome": "lista enorme de numeros",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (r.pendentes.length > MAX_LISTA) r.pendentes = [];",
+   "para": ""
+  },
+  {
+   "nome": "retido vira tudo em ordem",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "else if (alvo.sairam === n)",
+   "para": "else if (true)"
+  },
+  {
+   "nome": "domingo tem coleta",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "s === 0 ? maisDias(dia, 1) : ",
+   "para": ""
+  },
+  {
+   "nome": "sabado tem coleta de todos os canais",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": " && !COLETA_SABADO.includes(canal)",
+   "para": " && false"
+  },
+  {
+   "nome": "sabado sem coleta nenhuma",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "const COLETA_SABADO = ['ml', 'shopee'];",
+   "para": "const COLETA_SABADO = [];"
+  },
+  {
+   "nome": "Shopee nao coleta no sabado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "['ml', 'shopee']",
+   "para": "['ml']"
+  },
+  {
+   "nome": "sabado em ordem vira a mensagem",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(semana(d.dia) !== 6 || naoSaiu(d))",
+   "para": "true"
+  },
+  {
+   "nome": "sabado com pacote parado some",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(semana(d.dia) !== 6 || naoSaiu(d))",
+   "para": "semana(d.dia) !== 6"
+  },
+  {
+   "nome": "sabado em andamento aparece",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "dias.find((d) => !d.fechado && semana(d.dia) !== 6)",
+   "para": "dias.find((d) => !d.fechado)"
+  },
+  {
+   "nome": "conferido de noite cobrado no mesmo dia",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "horaSP(t) >= FIM_DO_GALPAO ? maisDias(diaSP(t), 1) : diaSP(t)",
+   "para": "diaSP(t)"
+  },
+  {
+   "nome": "cala a variavel que falta",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (!o.temExpedicao || o.temExpedicao() !== true)",
+   "para": "if (true)"
+  },
+  {
+   "nome": "empresa sem o app mostra aviso",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (!o.temExpedicao || o.temExpedicao() !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "c1 incerto não impede o \"NÃO foi registrada\"",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "!alvo.sairam && !alvo.incertos && naoSaiu(alvo)",
+   "para": "!alvo.sairam && naoSaiu(alvo)"
+  },
+  {
+   "nome": "c2 com incerto volta o \"N de M saíram\"",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(alvo.incertos ? pedidos(n) + ', '",
+   "para": "(false ? pedidos(n) + ', '"
+  },
+  {
+   "nome": "c3 hoje sem nenhuma resposta vira \"0 bipados\"",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "    if (alvo.incertos === n) return { nivel: 'nao_sei', texto: 'Saída de hoje",
+   "para": "    if (false) return { nivel: 'nao_sei', texto: 'Saída de hoje"
+  },
+  {
+   "nome": "c4 hoje esconde os sem resposta",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "' na Expedição.' + semSaber };",
+   "para": "' na Expedição.' };"
+  },
+  {
+   "nome": "c5 com retido diz \"nenhum bipado\"",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(alvo.retidos ? 'nenhum em lote fechado.' : 'nenhum bipado.')",
+   "para": "'nenhum bipado.'"
+  },
+  {
+   "nome": "c6 a rota não pede a prova do lote",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "expedicao.consultar(ids, { loteFechado: true, semResposta })",
+   "para": "expedicao.consultar(ids, { semResposta })"
+  },
+  {
+   "nome": "c7 a prova do lote não olha a guarda",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "out[id] = dito(g.estado, g.fechado);",
+   "para": "out[id] = g.estado;"
+  },
+  {
+   "nome": "c8 a prova do lote não olha a resposta nova",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "out[id] = dito(e, fechado);",
+   "para": "out[id] = e;"
+  },
+  {
+   "nome": "c9 lote sem dizer conta como fechado",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "ped[id].lote_fechado === true;\n",
+   "para": "ped[id].lote_fechado !== false;\n"
+  },
+  {
+   "nome": "c10 a prova do lote vale pra todos",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "opc && opc.loteFechado && e === 'expedido'",
+   "para": "e === 'expedido'"
+  },
+  {
+   "nome": "c11 o último dia sem resposta cala os outros",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "Tento de novo sozinho.'; }\n  else if (!alvo.sairam",
+   "para": "Tento de novo sozinho.'; return { nivel, texto }; }\n  else if (!alvo.sairam"
+  },
+  {
+   "nome": "c12 o grave vira alerta com outro dia parado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (nivel !== 'grave') nivel = 'alerta';",
+   "para": "nivel = 'alerta';"
+  },
+  {
+   "nome": "c13 o dia antigo sem resposta some calado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (mudos) texto +=",
+   "para": "if (false) texto +="
+  },
+  {
+   "nome": "c14 diz \"mais\" quando o último dia está em ordem",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(naoSaiu(alvo) ? 'mais ' : '')",
+   "para": "'mais '"
+  },
+  {
+   "nome": "c15 repete o \"não soube dizer\" no dia todo sem resposta",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (nivel !== 'nao_sei') texto += semSaber;",
+   "para": "texto += semSaber;"
+  },
+  {
+   "nome": "c16 a resposta pela metade vale 5 min",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "guardado.val.dias.some((d) => d.incertos)",
+   "para": "guardado.val.nivel === 'nao_sei'"
+  },
+  {
+   "nome": "c17 a rota não repassa a falha da pergunta",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "{ loteFechado: true, semResposta }",
+   "para": "{ loteFechado: true }"
+  },
+  {
+   "nome": "c18 a consulta não avisa a falha",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (!ped && opc && typeof opc.semResposta === 'function') opc.semResposta();\n",
+   "para": "\n"
+  },
+  {
+   "nome": "c19 a consulta avisa falha mesmo respondendo",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (!ped && opc && typeof",
+   "para": "if (opc && typeof"
+  },
+  {
+   "nome": "c20 a pergunta que estoura não conta como falha",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "mudas = falhou || !r ? mudas + 1 : 0;",
+   "para": "mudas = falhou ? mudas + 1 : 0;"
+  }
+ ]
+}
