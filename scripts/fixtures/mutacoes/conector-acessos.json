@@ -13,7 +13,7 @@
   {
    "nome": "o nome de fora passa como da lista",
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
-   "de": "na_lista: lista.has(n.nome)",
+   "de": "na_lista: daLista(n.nome)",
    "para": "na_lista: true"
   },
   {
@@ -129,6 +129,30 @@
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
    "de": "(?!limitado_)[a-z]+_por",
    "para": "[a-z]+_por"
+  },
+  {
+   "nome": "a tarefa mandada vira acao de quem recebeu",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "if (k === 'pegou' && mandada) continue; ",
+   "para": ""
+  },
+  {
+   "nome": "a tarefa que a pessoa pegou some",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "&& v.pegou.quem === v.para;",
+   "para": ";"
+  },
+  {
+   "nome": "o nome comprido e cortado antes de comparar",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "x.trim().slice(0, 200)",
+   "para": "x.trim().slice(0, 40)"
+  },
+  {
+   "nome": "o nome que o registro cortou vira de fora",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "|| (nome.length >= 60 && ops.some((x) => x.startsWith(nome)))",
+   "para": ""
   }
  ]
 }

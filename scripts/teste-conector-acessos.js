@@ -80,6 +80,14 @@ const T = (s) => new Date(s).toISOString();
     assert.deepStrictEqual([pg().total_de_logins, pg().total_paginas_de_logins, pg().logins.length, pg(3).logins.length], [450, 3, 200, 50]);
     assert.strictEqual(new Set([1, 2, 3].flatMap((p) => pg(p).logins.map((x) => x.dia + x.nome))).size, 450); assert.ok(pg(4).ok === false && pg('x').ok === false && pg(0).ok === false); }
 
+  /* a tarefa mandada, a tarefa pega, e o nome comprido (Codex #2008) */
+  { const V = require('../lib/checkout/rotas-quem-mexeu').varrer, p = path.join(TMP, 'varrer'), longo = 'Maria Aparecida de Oliveira dos Santos Silva', maior = 'Joaquim Pereira da Conceição Albuquerque Cavalcanti de Melo Neto Junior'; fs.mkdirSync(p);
+    fs.writeFileSync(path.join(p, 'galpao-tarefas.json'), JSON.stringify({ tarefas: [{ quem: 'Diego', em: T('2026-12-01T10:00:00Z'), para: 'Ausente', pegou: { quem: 'Ausente', em: T('2026-12-01T10:00:00Z') } }, { quem: 'Diego', em: T('2026-12-01T10:00:00Z'), pegou: { quem: 'Pegou', em: T('2026-12-02T10:00:00Z') } },
+      { quem: 'Diego', em: T('2026-12-01T10:00:00Z'), para: 'Ausente', pegou: { quem: 'Trocou', em: T('2026-12-03T10:00:00Z') } }] }));
+    fs.writeFileSync(path.join(p, 'produto-volumes.json'), JSON.stringify({ a: { por: longo }, b: { por: maior.slice(0, 60) } }));
+    const v = V(p, { Diego: 1, [longo]: 1, [maior]: 1 }).nomes, nl = (sim) => v.filter((n) => n.na_lista === sim).map((n) => n.nome).sort();
+    assert.deepStrictEqual(nl(false), ['Pegou', 'Trocou'], 'mandar uma tarefa não é ação de quem recebeu'); assert.deepStrictEqual(nl(true), ['Diego', maior.slice(0, 60), longo].sort()); }
+
   /* ═══ o registro ═══ */
   const disco = JSON.parse(fs.readFileSync(process.env.ACESSOS_ARQUIVO, 'utf8')), hoje = Object.keys(disco.dias)[0];
   assert.ok(disco.dias[hoje]['girassol-backup-offline|Lucas'].certa === 1, 'está no disco'); assert.ok(!JSON.stringify(disco).includes('errada-digitada'));
