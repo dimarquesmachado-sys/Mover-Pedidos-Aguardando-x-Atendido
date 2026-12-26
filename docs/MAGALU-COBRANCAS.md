@@ -143,9 +143,7 @@ sempre baixar e armazenar".
 - **Sem o arquivo da carga o cofre sobe normal:** o que já entrou fica no disco (que está no backup diário, cifrado); num disco
   vazio, a API devolve de 05/05/2026 em diante, e o que é de antes volta pelo backup ou subindo o relatório de novo.
 - **Relatório novo** (GOOD, AMBTotal, ou um mês que a API não tem): o dono sobe no **Financeiro** da empresa (`<prefixo>/financas`).
-  O cofre ainda não lê de lá — é o item 9 da fila; até lá, o arquivo só entra pela pasta da carga no disco, no formato
-  `relatorio-<empresa>-<nome>.json` (código do pedido, dia, venda, serviços, tarifa fixa, coparticipação, repasse, cancelado,
-  liquidado). NUNCA pelo repositório.
+  O cofre lê de lá sozinho: o zip do portal, inteiro. NUNCA pelo repositório.
 
 ## 5. O que falta (a fila do conserto)
 
@@ -170,7 +168,8 @@ sempre baixar e armazenar".
    (`lib/checkout/magalu-frete-pacote.js`, 25/12/2026). O nível salvo no ⚙️ só vale na loja sem venda que o mostre; sem nenhum dos dois, sem
    desconto. A faixa de peso é a do último frete real de uma unidade do produto e, sem ele, a do cadastro do Bling. O previsto que já foi GRAVADO
    no histórico pela regra velha fica até os itens 4 e 5. Falta a tela do ⚙️ dizer o nível medido (a rota `config-frete-magalu` já o devolve em `medido`).
-9. O cofre ler o relatório do Magalu direto do Financeiro (só as colunas de valor), quando a tela existir — depende do #1796.
+9. ✅ O cofre lê o relatório do Magalu direto do Financeiro (`lib/magalu-relatorio-portal.js`, 25/12/2026), e qualquer conversa consulta (`vendas_magalu`, no conector de
+   leitura). Falta achar por que parte dos pedidos da AMBTotal não fecha a conta do relatório.
 
 ## 6. Como conferir de novo
 

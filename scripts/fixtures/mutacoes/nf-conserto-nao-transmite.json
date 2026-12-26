@@ -1,0 +1,80 @@
+{
+ "origem": "25/12/2026 — Codex A060: o Corrigir-NFs não transmite a nota de teste do conserto, a substituta sem conferência nem a de criação em dúvida",
+ "testes": [
+  "scripts/teste-nf-conserto-nao-transmite.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 — o robô transmite a nota do conserto",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "          if (mc) { console.warn(",
+   "para": "          if (false) { console.warn("
+  },
+  {
+   "nome": "n2 — o reenvio à mão transmite",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (mc) return { ok: false, erro: `NF ${idNF} segurada",
+   "para": "if (false) return { ok: false, erro: `NF ${idNF} segurada"
+  },
+  {
+   "nome": "n3 — a de teste passa",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "      if (r.teste) return",
+   "para": "      if (false) return"
+  },
+  {
+   "nome": "n4 — a de teste já anotada passa",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "      if (r.teste) return",
+   "para": "      if (r.teste && !r.sefaz_pedida_em) return"
+  },
+  {
+   "nome": "n5 — a substituta sem conferência passa",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "      if (!r.sefaz_pedida_em) return",
+   "para": "      if (false) return"
+  },
+  {
+   "nome": "n6 — a conferida fica presa",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "      if (!r.sefaz_pedida_em) return",
+   "para": "      if (true) return"
+  },
+  {
+   "nome": "n7 — criação em dúvida passa",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "    } else if (venda && String(r.pedido_ml || '').trim() === venda) {",
+   "para": "    } else if (false) {"
+  },
+  {
+   "nome": "n8 — dúvida de uma venda segura todas",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "    } else if (venda && String(r.pedido_ml || '').trim() === venda) {",
+   "para": "    } else if (venda) {"
+  },
+  {
+   "nome": "n9 — segura outra nota da empresa",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "      if (String(r.nova_id) !== id) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "n10 — registro ilegível vira \"pode mandar\"",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "  try { todas = ler(dir); } catch (e) { return ",
+   "para": "  try { todas = ler(dir); } catch (e) { return null && "
+  },
+  {
+   "nome": "n11 — a AMB sem a pasta do checkout dela",
+   "arquivo": "ambtotal/nfFluxos.js",
+   "de": "process.env.AMBBKP_CACHE_DIR || '/data/cache-offline/ambtotal'",
+   "para": "'/data'"
+  },
+  {
+   "nome": "n12 — a que saiu do Bling fica no estado",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "for (const m of [_fullBloqueadas, _consertoSeguradas])",
+   "para": "for (const m of [_fullBloqueadas])"
+  }
+ ]
+}

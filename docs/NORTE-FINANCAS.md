@@ -78,6 +78,8 @@ O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar
 - **A prova:** itens − serviços − tarifa − descontos = líquido do relatório, pedido a pedido. O que não fecha fica de fora e a tela diz quantos.
 - **O desconto da vitrine** entra separado: o que a LOJA paga e o que o MAGALU paga (`desconto_loja`, `desconto_magalu`). Nenhuma margem usa isso ainda: falta o extrato do
   Magalu Pay dizer se a parte do Magalu volta pra loja.
+- **Qualquer conversa lê:** `vendas_magalu`, no conector de leitura (`docs/CONECTOR-LEITURA.md`), com o que não fechou e os valores de cada um. Quando a leitura melhora
+  (`VERSAO`), o que já está guardado é lido de novo sozinho depois do deploy.
 - **O relatório não diz de que loja é.** Se algum pedido já está no cofre de outra empresa, o arquivo é recusado inteiro e a tela diz de quem é.
 
 ## O que já se sabe (medido em 25/12/2026 com os arquivos da AMBTotal, sem os valores)

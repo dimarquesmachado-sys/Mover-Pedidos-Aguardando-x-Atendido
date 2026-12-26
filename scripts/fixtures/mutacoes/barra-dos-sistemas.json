@@ -81,6 +81,36 @@
    "arquivo": "lib/checkout/barra-dos-sistemas.js",
    "de": "h.indexOf('</head>')",
    "para": "h.lastIndexOf('</head>')"
+  },
+  {
+   "nome": "o WMS sem a barra",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "(admin === true ? require('../barra-dos-sistemas').script() : '')",
+   "para": "''"
+  },
+  {
+   "nome": "o estoquista recebe a barra do admin no WMS",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "(admin === true ? require('../barra-dos-sistemas').script() : '')",
+   "para": "require('../barra-dos-sistemas').script()"
+  },
+  {
+   "nome": "o Checkout repetido pro admin no WMS",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": " && !(admin === true && t[0] === 'painel')",
+   "para": ""
+  },
+  {
+   "nome": "as Devolucoes somem pro estoquista",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "dev && admin !== true ? ",
+   "para": "false ? "
+  },
+  {
+   "nome": "os Agentes sem a barra",
+   "arquivo": "lib/checkout/rotas-agentes.js",
+   "de": "require('./barra-dos-sistemas').comBarra(require('./painel/agentes').renderizar(marca))",
+   "para": "require('./painel/agentes').renderizar(marca)"
   }
  ]
 }

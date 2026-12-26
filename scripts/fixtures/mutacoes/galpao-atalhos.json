@@ -9,8 +9,8 @@
   {
    "nome": "t1 o Aprovar pra todo mundo",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "TELAS.filter((t) => !t[3] || admin === true)",
-   "para": "TELAS.filter(() => true)"
+   "de": "const telas = TELAS.filter((t) => (!t[3] || admin === true) && !(admin === true && t[0] === 'painel'));",
+   "para": "const telas = TELAS.filter((t) => !(admin === true && t[0] === 'painel'));"
   },
   {
    "nome": "t2 admin com qualquer valor",
@@ -117,8 +117,8 @@
   {
    "nome": "u6 o botão sem a lista das telas",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "    '<div>' + lista + '<small>WMS ' + VERSAO_TEXTO + '</small></div></details>';",
-   "para": "    '<div><small>WMS ' + VERSAO_TEXTO + '</small></div></details>';"
+   "de": "    '<div>' + lista + '<small>WMS ' + VERSAO_TEXTO + '</small></div></details>' +",
+   "para": "    '<div><small>WMS ' + VERSAO_TEXTO + '</small></div></details>' +"
   },
   {
    "nome": "u7 o botão nasce aberto",
