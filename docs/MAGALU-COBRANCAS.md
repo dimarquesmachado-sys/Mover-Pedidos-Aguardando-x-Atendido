@@ -180,17 +180,19 @@ exatamente o erro que faz precificar errado.
   relatório lido, e em 96 dos 98 que não fechavam. Então o total cobrado de serviços diz quanto do desconto foi da loja, mesmo quando nenhuma coluna diz.
 - **De dezembro/2026 em diante** (e em alguns de agosto e setembro) o "Valor total dos itens" do relatório já vem COM a promoção, e ela aparece de novo dentro dos descontos.
   O cofre guarda como `promocao`: o preço cheio é `venda + promocao`.
-- **A parte do Magalu no desconto: AINDA NÃO SE SABE se volta pra loja (26/12/2026).** Esta página chegou a dizer "provado que não devolve": estava errado, a prova não chegava lá.
-  O dono, no mesmo dia: "Apenas confere se realmente ta certo … pra nao ser um tiro no pé e ter q desfazer tudo depois". O que se tem:
-  - **Diz que volta:** a tela do pedido no portal ("Valor líquido estimado a receber") só tira a parte da LOJA — conferido ao centavo em duas telas de julho. E a API traz o crédito
-    de reembolso na campanha.
-  - **Diz que não volta:** o relatório de vendas tira as duas partes. A mesma venda aparece com um líquido na tela e outro, menor, no relatório: a diferença é a parte do Magalu.
-  - **O dinheiro:** a parcela paga (na tela do pedido e no relatório diário de pagamentos) vem com as DUAS partes já fora. O reembolso, se existe, cai separado, e nenhum crédito
-    assim foi visto no extrato da AMBTotal, que só mostra o depósito somado. A soma do ano fica bem mais perto da conta sem devolução, mas o Magalu também adianta venda,
-    cobra frete depois e pode descontar outras tarifas no mesmo depósito: a soma sozinha não prova.
-  - **O que decide:** o "Relatório financeiro" do portal com os lançamentos abertos, um por um, de um mês com desconto.
-- **O que é certo nas duas hipóteses:** a parte da LOJA (`desconto_loja`) nunca volta e hoje fica fora da conta, então a margem do Magalu sai alta. E o dono decidiu (26/12) que a venda é
-  "o q o cliente paga de verdade". O histórico só é regravado depois de decidido o item de cima, uma vez só.
+- **A parte do Magalu no desconto volta pra loja como ABATIMENTO da comissão (26/12/2026, notas de serviço de novembro da Girassol).** Esta página chegou a dizer "provado que não devolve":
+  estava errado. O dono: "Apenas confere se realmente ta certo … pra nao ser um tiro no pé e ter q desfazer tudo depois".
+  - **Onde se vê:** portal › Financeiro › Notas fiscais de serviço. Nas 4 vendas entregues com desconto do Magalu, o valor exato do desconto abate a comissão, na entrega ou no dia seguinte:
+    75% em Serviços de Tecnologia e 25% em Serviços de Marketplace. Cancelou: o abatimento é desfeito. Ainda não entregue: sem abatimento.
+  - **Conferido por outro caminho:** somando todas as vendas do mês pelo relatório, as duas notas só fecham COM o abatimento (diferença de menos de R$ 2 no mês; sem ele, falta o desconto inteiro).
+  - **Batem com isso:** a tela do pedido ("Valor líquido estimado a receber" só tira a parte da LOJA) e o crédito `PROMOTION` da API, que a documentação do Magalu descreve como subsídio dele.
+    **O relatório de vendas NÃO mostra** a devolução: o líquido de lá sai menor.
+  - **Falta:** ver o crédito em DINHEIRO, no Relatório financeiro (https://seller.magalu.com/pedidos/relatorio) ou nos lançamentos da API (`vendas_magalu` do conector, com `lancamentos`). O extrato só traz o
+    depósito somado. **O histórico não é regravado antes disso.**
+- **A conta que sai daqui** (depois da prova do dinheiro): a venda é o que o cliente paga (o dono, 26/12: "Tem q ser o q o cliente paga de verdade"); a parte da LOJA (`desconto_loja`) nunca volta e
+  hoje fica fora da conta, então a margem sai alta; a parte do Magalu entra como abatimento da comissão, e não some da margem.
+- **As outras notas de serviço:** a coparticipação é o frete da loja nas entregas do mês, ao centavo. As duas de entrega (custo + comissão) somam o frete que o COMPRADOR pagou e fica com o Magalu: não é
+  custo da loja. O MDR não está em nenhuma delas.
 - **O `repasse` que sai da API parece tirar o desconto da loja duas vezes** (visto em vendas de setembro e dezembro): não usar em margem até ver as linhas cruas.
 
 ### O frete que a API ainda não disse não é zero (25/12/2026)
