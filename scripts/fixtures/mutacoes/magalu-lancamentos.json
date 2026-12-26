@@ -135,6 +135,36 @@
    "arquivo": "lib/conector-leitura-magalu.js",
    "de": "!tem(a.lancamentos) || a.lancamentos === 'false' ? false",
    "para": "!tem(a.lancamentos) ? false"
+  },
+  {
+   "nome": "o que nao veio vira a mesma venda",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "if (v == null || v === '') return null; const k",
+   "para": "const k"
+  },
+  {
+   "nome": "cada lancamento vira uma venda",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "if (!m.has(k)) m.set(k, m.size + 1);",
+   "para": "m.set(k, m.size + 1);"
+  },
+  {
+   "nome": "a situacao leva texto livre",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "SITUACAO.test(String(t.status || '')) ? t.status : null",
+   "para": "t.status || null"
+  },
+  {
+   "nome": "o codigo do pedido de fora se perde",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "t.order_id == null ? p.order_id : t.order_id",
+   "para": "t.order_id"
+  },
+  {
+   "nome": "o codigo comprido sai",
+   "arquivo": "lib/magalu-lancamentos.js",
+   "de": "return m.get(k); }; };",
+   "para": "return k; }; };"
   }
  ]
 }
