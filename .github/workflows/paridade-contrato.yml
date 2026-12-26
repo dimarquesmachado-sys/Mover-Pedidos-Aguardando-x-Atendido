@@ -1,0 +1,45 @@
+# A paridade do contrato das empresas com o Devoluções, com credencial (docs/OTIMIZACAO-ACTIONS.md, etapa 3).
+# pull_request_target: o GitHub usa ESTE arquivo e o código da MAIN, nunca os do PR. Por isso o segredo pode existir aqui, e por
+# isso é PROIBIDO neste arquivo: checkout do PR (ref:), npm, cache, artefato ou qualquer script que venha do PR. O contrato do PR
+# é lido pela API, como dado, no commit exato dele.
+# O segredo mora no environment `paridade-contrato`, liberado só pra branch main, e só o passo que lê o recebe.
+# scripts/teste-paridade-contrato-ci.js confere tudo isto.
+name: paridade-contrato
+on:
+  pull_request_target:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  # o Devoluções pode mudar o contrato sozinho: todo dia a main é conferida de novo
+  schedule:
+    - cron: '23 9 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paridade-${{ github.event_name == 'pull_request_target' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
+
+jobs:
+  paridade-contrato:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    environment:
+      name: paridade-contrato
+      deployment: false
+    steps:
+      - name: Codigo da main (nunca o do PR)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/paridade-contrato-ci.js
+          sparse-checkout-cone-mode: false
+      - name: Contrato igual nos dois sistemas
+        env:
+          EVENTO: ${{ github.event_name }}
+          SHA_DO_PR: ${{ github.event.pull_request.head.sha }}
+          SHA_DA_MAIN: ${{ github.sha }}
+          TOKEN_MOVER: ${{ github.token }}
+          TOKEN_DEVOLUCOES: ${{ secrets.PARIDADE_DEVOLUCOES_TOKEN }}
+        run: node scripts/paridade-contrato-ci.js

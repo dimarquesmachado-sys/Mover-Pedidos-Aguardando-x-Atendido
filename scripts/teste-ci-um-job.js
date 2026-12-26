@@ -11,7 +11,7 @@ const semComentario = y.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
 
 /* quem mais dispara a cada PR ou push? (um segundo workflow aqui é outro job cobrado: só entra dito nesta lista) */
 const automaticos = fs.readdirSync(pasta).filter((f) => /\.ya?ml$/.test(f)).filter((f) => /^\s+(pull_request|pull_request_target|push):/m.test(fs.readFileSync(path.join(pasta, f), 'utf8')) || /^on:\s*\S*.*\b(push|pull_request)/m.test(fs.readFileSync(path.join(pasta, f), 'utf8')));
-assert.deepStrictEqual(automaticos, ['verifica.yml'], 'só o verifica.yml roda a cada PR ou push: ' + automaticos.join(', '));
+assert.deepStrictEqual(automaticos.sort(), ['paridade-contrato.yml', 'verifica.yml'], 'só o verifica.yml e o paridade-contrato.yml (que tem a credencial, e por isso é separado) rodam a cada PR ou push: ' + automaticos.join(', '));
 const aposJobs = semComentario.slice(semComentario.indexOf('\njobs:'));
 assert.deepStrictEqual(aposJobs.match(/^  [\w-]+:/gm), ['  verifica:'], 'um job só, com o nome `verifica`');
 assert.ok(/^  pull_request:\n    branches: \[ main \]\n  push:\n    branches: \[ main \]$/m.test(semComentario), 'roda no PR e depois do merge');

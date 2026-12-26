@@ -81,6 +81,12 @@
    "arquivo": "scripts/verifica.js",
    "de": "if (r.status !== 0) falha(m + '/painel.html — JS QUEBRADO: '",
    "para": "if (false) falha(m + '/painel.html — JS QUEBRADO: '"
+  },
+  {
+   "nome": "o verifica deixa de rodar a cada PR ou push",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "on:\n  pull_request:\n    branches: [ main ]\n  push:\n    branches: [ main ]\n",
+   "para": "on:\n  workflow_dispatch:\n"
   }
  ]
 }
