@@ -50,7 +50,7 @@
   {
    "nome": "leitura estragada é aceita",
    "arquivo": "lib/checkout/cancelamentos-aviso.js",
-   "de": "&& isFinite(Date.parse(l.em)) && Number.isInteger(l.vendas) ? l : null",
+   "de": "&& isFinite(Date.parse(l.em)) && Number.isInteger(l.vendas) && DIA.test(l.de) && DIA.test(l.ate) ? l : null",
    "para": "? l : null"
   },
   {
@@ -62,13 +62,13 @@
   {
    "nome": "dia sem venda volta a avisar",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "semVenda = AVISO.semVendaDeVerdade(leitura, Date.now());",
+   "de": "semVenda = vazia && AVISO.cobre(leitura, deS, ateS);",
    "para": "semVenda = false;"
   },
   {
    "nome": "lista vazia nunca avisa",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "semVenda = AVISO.semVendaDeVerdade(leitura, Date.now());",
+   "de": "semVenda = vazia && AVISO.cobre(leitura, deS, ateS);",
    "para": "semVenda = true;"
   },
   {
@@ -100,6 +100,42 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "'<div class=\"aviso\">⚠️ '+esc(avisos.join(' '))+'</div>'",
    "para": "'<div class=\"aviso\">⚠️ '+avisos.join(' ')+'</div>'"
+  },
+  {
+   "nome": "a leitura de hoje vale pra mês antigo",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "semVenda = vazia && AVISO.cobre(leitura, deS, ateS);",
+   "para": "semVenda = vazia;"
+  },
+  {
+   "nome": "período que começa antes da leitura conta como lido",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": "l.de <= de && ate <= l.ate",
+   "para": "ate <= l.ate"
+  },
+  {
+   "nome": "período que passa da leitura conta como lido",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": "l.de <= de && ate <= l.ate",
+   "para": "l.de <= de"
+  },
+  {
+   "nome": "período antigo diz que o Bling falhou",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "aviso_base: vazia ? AVISO.FRASE_ANTIGO : AVISO.fraseSemLista(leitura)",
+   "para": "aviso_base: AVISO.fraseSemLista(leitura)"
+  },
+  {
+   "nome": "leitura sem os dias é aceita",
+   "arquivo": "lib/checkout/cancelamentos-aviso.js",
+   "de": "&& DIA.test(l.de) && DIA.test(l.ate) ? l",
+   "para": "? l"
+  },
+  {
+   "nome": "marca dias que não pediu",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "de: isoD(ini), ate: isoD(fim) }, Date.now());",
+   "para": "de: '2000-01-01', ate: isoD(fim) }, Date.now());"
   }
  ]
 }

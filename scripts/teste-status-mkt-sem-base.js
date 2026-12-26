@@ -35,11 +35,18 @@ const { criarRotasPainel } = require('../lib/checkout/fabrica-rotas-painel');
   r = await chama(); assert.strictEqual(r.o.sem_base, true); assert.deepStrictEqual(r.o.canais_checados, []);
   /* 26/12: vazio COM a leitura inteira do Bling (menos de 30 min, zero venda) = não houve venda: sem aviso. Leitura velha, que contou venda (o arquivo
      sumiu depois), do futuro ou estragada = não sei, e a frase diz quando foi a última boa */
+  const JAN = { de: '2026-10-01', ate: '2026-10-13' };
   const lida = path.join(tmp, '_vendas_dia_lida.json'), min = (n) => new Date(Date.now() - n * 60000).toISOString();
-  for (const [l, sem] of [[{ em: min(4), vendas: 0 }, true], [{ em: min(29), vendas: 0 }, true], [{ em: min(31), vendas: 0 }, false], [{ em: min(4), vendas: 7 }, false], [{ em: 'x', vendas: 0 }, false], [{ em: min(4) }, false], [[], false], ['oi', false]]) {
+  for (const [l, sem] of [[{ em: min(4), vendas: 0, ...JAN }, true], [{ em: min(29), vendas: 0, ...JAN }, true], [{ em: min(31), vendas: 0, ...JAN }, false], [{ em: min(4), vendas: 7, ...JAN }, false], [{ em: 'x', vendas: 0, ...JAN }, false], [{ em: min(4), ...JAN }, false], [{ em: min(4), vendas: 0 }, false], [{ em: min(4), vendas: 0, de: 'x', ate: '2026-10-13' }, false], [[], false], ['oi', false]]) {
     fs.writeFileSync(lida, JSON.stringify(l)); r = await chama(); const rot = JSON.stringify(l);
     assert.deepStrictEqual([!!r.o.sem_vendas, !!r.o.sem_base, !!r.o.aviso_base, r.o.checados, r.o.canais_checados.length, r.o.sem_cobertura.length], sem ? [true, false, false, 0, 3, 0] : [false, true, true, 0, 0, 6], rot);
-    if (!sem) assert.strictEqual(/a última leitura boa foi em \d\d\/\d\d às \d\d:\d\d\)/.test(r.o.aviso_base), Number.isInteger(l.vendas) && l.em !== 'x', rot + ': ' + r.o.aviso_base);
+    if (!sem) assert.ok(r.o.aviso_base.startsWith('Cancelamentos não conferidos: não consegui ler as vendas no Bling'), rot + ': ' + r.o.aviso_base);
+    if (!sem) assert.strictEqual(/a última leitura boa foi em \d\d\/\d\d às \d\d:\d\d\)/.test(r.o.aviso_base), Number.isInteger(l.vendas) && l.em !== 'x' && l.de === JAN.de, rot + ': ' + r.o.aviso_base);
+  }
+  /* (Codex #2078) a leitura boa só vale pros dias que ela pediu: período mais antigo (ou que passa dela) não foi conferido, e a frase é a dele */
+  for (const [de, ate] of [['2026-10-02', '2026-10-13'], ['2026-10-01', '2026-10-12'], ['2026-12-23', '2026-12-27']]) {
+    fs.writeFileSync(lida, JSON.stringify({ em: min(4), vendas: 0, de, ate })); r = await chama();
+    assert.deepStrictEqual([!!r.o.sem_vendas, r.o.sem_base, r.o.canais_checados, r.o.aviso_base], [false, true, [], 'Cancelamentos: esta conferência só olha as vendas dos últimos 3 dias. As de antes, quem confere é a varredura da noite.'], de + ' a ' + ate);
   }
   assert.strictEqual(fs.readFileSync(path.join(tmp, '_vendas_dia.json'), 'utf8'), '{}', 'a conferência do dia vazio não regrava a lista');
   fs.rmSync(lida);

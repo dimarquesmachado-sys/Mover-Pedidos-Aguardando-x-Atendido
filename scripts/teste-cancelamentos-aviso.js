@@ -21,11 +21,12 @@ const ok = (l) => ({ ok: true, data: { data: l } }), cem = (de) => Array.from({ 
 (async () => {
   /* a coleta: só marca o que leu até o fim */
   let l = await coletar(() => ok([])); assert.ok(l && l.vendas === 0 && Date.now() - Date.parse(l.em) < 60000, 'dia sem venda: ' + JSON.stringify(l));
+  { const dia = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); assert.deepStrictEqual([l.de, l.ate], [dia(-3), dia(1)], 'os dias que pediu ao Bling'); assert.deepStrictEqual([[dia(0), dia(0)], [dia(-3), dia(1)], [dia(-4), dia(0)], [dia(0), dia(2)]].map((p) => A.cobre(l, p[0], p[1])), [true, true, false, false]); }
   assert.strictEqual((await coletar(() => ok([linha(1), linha(2)]))).vendas, 2);
   assert.strictEqual((await coletar((p) => ok(p === 1 ? cem(1) : [linha(500)]))).vendas, 101); assert.strictEqual((await coletar((p) => ok(p === 1 ? cem(1) : []))).vendas, 100);
   assert.strictEqual(await coletar((p) => ok(cem(p * 100))), null, 'parou no teto de 20 páginas: não leu até o fim');
   for (const [rot, b] of [['o Bling recusou', () => ({ ok: false, status: 429 })], ['sem resposta', () => null], ['corpo sem a lista', () => ({ ok: true, data: {} })], ['corpo torto', () => ({ ok: true, data: { data: null } })], ['a 2ª página falhou', (p) => (p === 1 ? ok(cem(1)) : { ok: false })], ['estourou', () => { throw new Error('caiu'); }]]) assert.strictEqual(await coletar(b), null, rot);
-  const velha = { em: '2026-12-26T12:44:20.998Z', vendas: 0 }; assert.deepStrictEqual(await coletar(() => ({ ok: false }), { '/c/_vendas_dia_lida.json': velha }), velha, 'a leitura que falhou não apaga a última boa');
+  const velha = { em: '2026-12-26T12:44:20.998Z', vendas: 0, de: '2026-12-23', ate: '2026-12-27' }; assert.deepStrictEqual(await coletar(() => ({ ok: false }), { '/c/_vendas_dia_lida.json': velha }), velha, 'a leitura que falhou não apaga a última boa');
   assert.strictEqual((await coletar(() => ok([]), { '/c/_vendas_dia.json': { 9: { id: 9, numero: 9, data: '2026-12-20' } } })).vendas > 0, true, 'a venda que já estava na lista conta');
 
   /* as frases */
