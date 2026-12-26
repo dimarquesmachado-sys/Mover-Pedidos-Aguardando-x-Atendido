@@ -472,12 +472,25 @@ async function buscar(falhas){
   catch (e) { if (v !== vez) return; const f = e.passa ? (falhas || 0) + 1 : 0, denovo = f > 0 && f <= TENTAR;
     $('msg').textContent = 'Não carregou: ' + e.message + (denovo ? '. Tentando de novo…' : ''); $('msg').className = 'msg erro'; if (denovo) setTimeout(() => { if (v === vez) buscar(f); }, 8000); }
 }
+function mudarAba(a){ aba = a; pintar(); if ((aba === 'ads' || aba === 'geral') && r && !fatura) buscarFatura(vez); if (aba === 'margem') buscarMargem(); }
+/* 26/12, o dono: "eu cliquei no botão voltar no meu Android e saiu ate da pagina. Ele nao volta pelo site da última q visitei?" — cada aba e cada promoção aberta é um
+   passo do histórico do navegador: o voltar vai da promoção pra lista, da lista pra aba de antes, e só depois sai. `dentro` = o passo anterior é a lista de onde ela foi
+   aberta (o ← Promoções volta por ele, senão o voltar do celular reabriria a promoção fechada). Recarregar a página fica no mesmo lugar */
+const ABAS = ['geral', 'margem', 'ads', 'promocoes', 'propostas'], lugar = () => ({ aba, promo: aba === 'promocoes' && promo ? promo.id : null });
+function guardarLugar(dentro){ if (history.pushState) history.pushState(Object.assign(lugar(), dentro ? { dentro: true } : {}), ''); }
+function irPraLugar(s){
+  if (!s || !ABAS.includes(s.aba)) return;
+  if (s.aba === 'promocoes' && s.promo && (!promo || promo.id !== s.promo)) { mudarAba(s.aba); abrirPromo(s.promo); return; }
+  if (s.aba === 'promocoes' && !s.promo) promo = null; mudarAba(s.aba);
+}
+function fecharPromo(){ if (history.state && history.state.dentro && history.back) return history.back(); promo = null; pintar(); if (history.replaceState) history.replaceState(lugar(), ''); }
+if (globalThis.addEventListener) globalThis.addEventListener('popstate', (ev) => irPraLugar(ev.state));
 document.addEventListener('click', (ev) => { const b = ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
-  if (b.dataset.aba) { aba = b.dataset.aba; pintar(); if ((aba === 'ads' || aba === 'geral') && r && !fatura) buscarFatura(vez); if (aba === 'margem') buscarMargem(); } else if (b.id === 'lerMargem') { b.disabled = true; lerMargem(); } else if (b.id === 'salvarMinima') { b.disabled = true; salvarMinima(); } else if (b.dataset.so !== undefined) { so = b.dataset.so; pintar(); } else if (b.id === 'limparMargem') { so = ''; fMargem.busca = fMargem.tipo = ''; pintar(); } else if (b.id === 'limparAds') { fAds.busca = ''; pintar(); } else if (b.id === 'lerFaltam') { b.disabled = true; lerFaltam(); } else if (b.id === 'verDatas') verDatas(); else if (b.id === 'lerPromo') { b.disabled = true; lerPromo(); } else cliquePromo(b); });
+  if (b.dataset.aba) { const outra = aba !== b.dataset.aba; mudarAba(b.dataset.aba); if (outra) guardarLugar(); } else if (b.id === 'lerMargem') { b.disabled = true; lerMargem(); } else if (b.id === 'salvarMinima') { b.disabled = true; salvarMinima(); } else if (b.dataset.so !== undefined) { so = b.dataset.so; pintar(); } else if (b.id === 'limparMargem') { so = ''; fMargem.busca = fMargem.tipo = ''; pintar(); } else if (b.id === 'limparAds') { fAds.busca = ''; pintar(); } else if (b.id === 'lerFaltam') { b.disabled = true; lerFaltam(); } else if (b.id === 'verDatas') verDatas(); else if (b.id === 'lerPromo') { b.disabled = true; lerPromo(); } else cliquePromo(b); });
 function cliquePromo(b){
-  if (b.dataset.promo) return abrirPromo(b.dataset.promo); if (!promo) return;
+  if (b.dataset.promo) { abrirPromo(b.dataset.promo); return guardarLugar(true); } if (!promo) return;
   if (b.dataset.liga) { const x = promo.dados.itens.find((y) => y.anuncio === b.dataset.liga); if (x) ligar([x]); return; }
-  if (b.id === 'fecharPromo') { promo = null; pintar(); } else if (b.id === 'ativarMarcados') ligar(marcados(FORA)); else if (b.id === 'desativarMarcados') ligar(marcados(ATIVO)); else if (b.dataset.ver !== undefined) { promo.ver = b.dataset.ver; for (const [k, f] of promo.fase) if (!(f.f in INDO)) promo.fase.delete(k); pintar(); } else if (b.id === 'desmarcar') { promo.marcados.clear(); pintar(); }
+  if (b.id === 'fecharPromo') fecharPromo(); else if (b.id === 'ativarMarcados') ligar(marcados(FORA)); else if (b.id === 'desativarMarcados') ligar(marcados(ATIVO)); else if (b.dataset.ver !== undefined) { promo.ver = b.dataset.ver; for (const [k, f] of promo.fase) if (!(f.f in INDO)) promo.fase.delete(k); pintar(); } else if (b.id === 'desmarcar') { promo.marcados.clear(); pintar(); }
   else if (b.id === 'marcarBons') { for (const x of visiveis()) if (FORA(x) && !indo(x) && oPreco(x) && aConta(x) && aConta(x).ok && aConta(x).situacao === 'ok') promo.marcados.add(x.anuncio); pintar(); }
   else if (b.id === 'limparFiltro') { filtro = semFiltro(); pintar(); }
 }
@@ -495,6 +508,7 @@ const dica = (ev) => { const a = ev.target.closest ? ev.target.closest('rect.a')
   const g = a.closest('.graf'), d = g.querySelector('.dica'), q = g.getBoundingClientRect(), z = a.getBoundingClientRect(); d.textContent = a.dataset.dica; d.hidden = false; d.style.left = Math.max(4, Math.min(q.width - d.offsetWidth - 4, z.left - q.left + z.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = '28px'; };
 document.addEventListener('pointermove', dica); document.addEventListener('pointerdown', dica);
 globalThis.__chaveNav = CHAVE || '';
+if (history.state && ABAS.includes(history.state.aba)) irPraLugar(history.state); else if (history.replaceState) history.replaceState(lugar(), '');
 buscar();
 </script>
 </body>
