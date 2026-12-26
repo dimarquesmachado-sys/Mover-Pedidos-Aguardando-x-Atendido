@@ -126,10 +126,10 @@
    "para": "if (false) return"
   },
   {
-   "nome": "w21 a tela envia sem o sim",
+   "nome": "w21 (26/12: um clique) o que a conferência barra vai assim mesmo",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "{ promo.confirmar = b.id === 'pedirEnvio'; pintar(); }",
-   "para": "{ if (b.id === 'pedirEnvio') enviarPromo(); }"
+   "de": "if (!v.impede.length) vao.push(q);",
+   "para": "vao.push(q); if (!v.impede.length) continue;"
   },
   {
    "nome": "w22 o título do registro não é escapado",
@@ -172,6 +172,96 @@
    "arquivo": "lib/ml-promocoes-envio.js",
    "de": "(n && b[0] !== 10 ? '\\n' : '') + ",
    "para": ""
+  },
+  {
+   "nome": "w23 o mesmo anúncio entra duas vezes na fila",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (indo(x)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "w24 dois lotes ao mesmo tempo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "  if (tocando) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "w25 ativar e desativar no mesmo lote",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": " && fila[0].quer === quer",
+   "para": ""
+  },
+  {
+   "nome": "w26 antes do 1º que deu certo vão vários",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "eu.dados.varios ? 30 : 1",
+   "para": "30"
+  },
+  {
+   "nome": "w27 sem liberação do servidor vai",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!E.pode) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "w28 a recusa vira ativo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "else if (['recusado', 'nao_enviado'].includes(v.resultado))",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "w29 a conexão que caiu diz que nada foi",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!e.passa) { for (const q of vao)",
+   "para": "if (true) { for (const q of vao)"
+  },
+  {
+   "nome": "w30 o que já estava dentro é tratado como recusa",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "else if ('esta' in v && la !== sair)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "w31 voltar pra promoção perde a fila",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (viva) { promo = viva; pintar(); return; }",
+   "para": ""
+  },
+  {
+   "nome": "w32 quem entrou na promoção que ainda não começou aparece sem dizer",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "status === 'pending' ? 'vai' : 'dentro', livre: false, preco: preco",
+   "para": "'dentro', livre: false, preco: preco"
+  },
+  {
+   "nome": "w33 quem saiu não pode voltar",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "x.ficou === 'candidate' ? 'pode' : 'saiu', livre: true",
+   "para": "'saiu', livre: false"
+  },
+  {
+   "nome": "w34 a linha é trocada no meio do clique (Codex #2025)",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (apertado) pendente.set(chave, fn); return apertado;",
+   "para": "return false;"
+  },
+  {
+   "nome": "w35 o que esperava o clique não roda",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "for (const fn of l) fn();",
+   "para": ""
+  },
+  {
+   "nome": "w36 o lucro velho do lado do preço novo (Codex #2025)",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(preco && preco !== x.preco ? null : x.conta)",
+   "para": "x.conta"
+  },
+  {
+   "nome": "w37 barrado, a linha fica com o lucro velho (Codex #2025)",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!sair && v.conta) eu.precos.set(id(q),",
+   "para": "if (false) eu.precos.set(id(q),"
   }
  ]
 }

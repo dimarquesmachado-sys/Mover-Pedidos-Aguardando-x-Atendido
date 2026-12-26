@@ -100,6 +100,54 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (p.conta.ok) reordenar(id);",
    "para": "if (true) reordenar(id);"
+  },
+  {
+   "nome": "x17 o preço acima do máximo passa calado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.max && preco > x.max)",
+   "para": "false"
+  },
+  {
+   "nome": "x18 o preço abaixo do mínimo passa calado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.min && preco < x.min)",
+   "para": "false"
+  },
+  {
+   "nome": "x19 o próprio limite vira recusa",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "preco > x.max",
+   "para": "preco >= x.max"
+  },
+  {
+   "nome": "x20 o SKU com espaço ou minúscula vira outro card",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "s.trim().toUpperCase()).sort()",
+   "para": "s).sort()"
+  },
+  {
+   "nome": "x21 sem SKU, tudo num card só",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": ".join(' + ') || x.anuncio",
+   "para": ".join(' + ')"
+  },
+  {
+   "nome": "x22 estoques diferentes viram um número só",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(a === b ? inteiro(a) : inteiro(a) + ' a ' + inteiro(b) + ', conforme o anúncio')",
+   "para": "inteiro(a)"
+  },
+  {
+   "nome": "x23 o que acabou de mudar some da vista",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "VER[promo.ver](x) || promo.fase.has(x.anuncio)",
+   "para": "VER[promo.ver](x)"
+  },
+  {
+   "nome": "x24 trocar de aba não limpa o que ficou",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "for (const [k, f] of promo.fase) if (!(f.f in INDO)) promo.fase.delete(k);",
+   "para": ""
   }
  ]
 }
