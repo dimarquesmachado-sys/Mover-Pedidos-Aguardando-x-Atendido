@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 15/11 — OS LEITORES DA CONTA: os anúncios da conta no Mercado Livre (lib/checkout/anuncios-ml.js) e a saúde da conta
    na Shopee (lib/checkout/saude-shopee.js), ligados ao chat de análise (lib/checkout/chat-olhos.js).
 

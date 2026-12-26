@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 14/11 — OS "OLHOS" DO CHAT DE ANÁLISE: anúncios pagos, reputação do Mercado Livre, estoque e expedição
    (lib/checkout/chat-olhos.js, lib/checkout/reputacao-ml.js).
 

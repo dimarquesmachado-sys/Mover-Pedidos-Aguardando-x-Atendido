@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 15/11 — SONDAS DE MARKETPLACE (lib/checkout/sondas-marketplace.js): o que o Mercado Livre e a Shopee devolvem pra a
    conta sobre anúncios, estoque do Full, promoções, Ads e saúde da conta — o passo de ANTES de ligar isso ao chat.
 

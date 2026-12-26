@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 15/11 — A TRAVA DO CICLO TEM DONO (auditoria geral do Codex de 15/11/2026, P2 nº 5).
 
    O ciclo tem um watchdog: execução pendurada há mais de 15 min (Bling mudo) solta a trava e a próxima roda. Mas a antiga

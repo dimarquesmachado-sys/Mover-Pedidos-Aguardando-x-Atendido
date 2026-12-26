@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 30/11 — LOCALIZAÇÃO (a contagem do galpão que começa em 01/12). Prova, com as peças de produção:
    A. o que tem em cada endereço (lib/galpao-estoque): lança, troca (não soma), tira, o mesmo produto em vários lugares
       soma no total, SKU sem diferença de caixa, De → Para parcial e total, as recusas, o histórico, o resumo por produto,

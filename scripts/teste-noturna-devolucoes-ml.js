@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 13/12 — AS DEVOLUÇÕES DO MERCADO LIVRE ENTRARAM NA MADRUGADA (lib/checkout/noturna-empresa.js; Codex, revisão de 13/12, 6.1).
 
    A Shopee e o TikTok já tinham a etapa; a coleta do ML (/ml-devolucoes-coletar) só rodava quando alguém abria a URL — o

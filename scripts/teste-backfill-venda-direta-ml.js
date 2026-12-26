@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 14/11 — A VENDA QUE SÓ EXISTE NO MERCADO LIVRE NÃO GANHA MAIS MARGEM CHEIA (lib/checkout/venda-direta-ml.js, no motor).
 
    O CASO (AMB, sexta 13/11): as vendas diretas do ML do dia — o Full, que nunca vira pedido no Bling — estavam na base com

@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* Cenários do MOTOR (b3) em PROCESSO PRÓPRIO — o teste principal tem IIFE assíncrona
    com esperas; trocar o fetch no mesmo processo atropelaria a tabela dela no meio.
    Exercita varrerLote de produção com ZIP fixture REAL (adm-zip) e Bling falso.

@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* scripts/teste-produto-peso-medida.js — 24/12/2026 — ⚖️📏 O PRODUTO SEM PESO OU SEM MEDIDA NO BLING: O ESTOQUISTA INFORMA
    O dono: "obrigatório, se tiver sem peso e sem medidas, pede pro estoquista fazer isso … ATENÇÃO, favor informar os dados reais do
    produto" — "senão eles informam qqer besteira". Com o código de PRODUÇÃO:

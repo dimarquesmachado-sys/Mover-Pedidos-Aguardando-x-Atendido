@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 15/12 — A COLETA DE DEVOLUÇÕES E DA CARTEIRA DA SHOPEE (auditoria do Codex A101, A104, A105 — o 1º PR da fila do dono).
    Roda as funções de PRODUÇÃO (lib/shopee-devolucoes) contra um serviço da Shopee simulado igual ao de verdade (Shopee
    server.js: /interno/devolucoes só devolve a resposta crua com `cru=1`; sem ele, outra rota, outro formato) e prova:

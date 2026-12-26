@@ -68,8 +68,8 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 | 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | ✅ #1884 (portas), #1895 (relógio), #1898 (processo filho) |
 | 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1929 |
 | 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1933 |
-| 7 | Um job por PR | Mover | 17 | — | 🔄 |
-| 8 | Esperas reais viram relógio simulado | Mover | medir | — | ⬜ |
+| 7 | Um job por PR | Mover | 17 | — | ✅ #1948 |
+| 8 | Esperas reais viram relógio simulado | Mover | medir | — | 🔄 |
 | 9 | Piloto do `ubuntu-slim` | Mover | medir no piloto | — | ⬜ |
 | 10 | Bateria em paralelo | Devoluções | 11 | — | ⬜ |
 | 11 | Retirar o `destrava-pr`; bateria em paralelo | Expedição | 2,50 | — | ⬜ |
@@ -154,9 +154,20 @@ teste vermelho, identificador órfão, regra dos órfãos afrouxada, servidor qu
 chave) e dependência fora do lock — todos reprovam, cada um no seu passo. `scripts/teste-ci-um-job.js` trava o conteúdo do job (13 mutações).
 Medido em 17 rodadas de PR de 26/12, antes: 6 minutos cobrados em 16 delas e 10 numa, em que o `verifica` levou 7min40. O job único deve ficar
 perto de 4 minutos, com parte das rodadas em 5: a economia é de 1 a 2 minutos por rodada, a confirmar no CI.
+Primeira no CI (o próprio #1948): 3min16, 4 minutos cobrados, 728 de 728 testes.
 
 **8. Relógio simulado.** Dos 858 s somados da bateria, 213 s eram processamento; o resto, espera. Aceite: a mutação de cada teste
 mexido ainda pega.
+Como ficou: medidos um a um, os testes somavam 888 s, dos quais 211 s de processamento. Quase toda a espera era a pausa do ritmo do Bling, a
+nova tentativa ou o prazo, contra respostas simuladas que chegam na hora. O `scripts/_relogio-que-adianta.js`, no primeiro `require` de 59
+testes, pula a espera quando não há nada de verdade em andamento (arquivo, rede, outro processo, passo imediato); com algo em andamento vale
+o relógio de verdade. O teste continua vendo o tempo passar no `Date`, e prazo que some ou muda de ordem continua reprovando. O código de
+produção não mudou. `RELOGIO_DE_VERDADE=1` roda o mesmo teste esperando de verdade.
+Provas: (1) os 59 dão a mesma saída nos dois relógios, com 573 s a menos de espera somada; (2) 3.760 estragos no código, um de cada vez (3.342
+das fixtures e 418 sorteados nas linhas que cada teste executa, com peso nas de prazo): nenhum que o relógio de verdade pega passou no que
+adianta. Em 2 dos sorteados, que multiplicam a espera por 50, o relógio de verdade não terminou em 150 s e não deu veredito; (3) a peça tem
+teste próprio e 15 mutações.
+Ficaram como estavam os testes que sobem servidor ou outro processo de verdade: ali a espera não é do relógio.
 
 **9. Piloto do `ubuntu-slim`.** Tem 1 núcleo, 5 GB e corte em 15 min. Roda ao lado do padrão em 20 PRs. Aceite: o mesmo veredito nos 20 e
 P95 abaixo de 10 min; senão, fica no padrão.

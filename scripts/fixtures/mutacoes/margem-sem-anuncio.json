@@ -19,8 +19,8 @@
   {
    "nome": "a categoria marcada de outro site vale",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "new RegExp('^' + l.site + '\\\\d+$').test(e.categoriaML) ? e.categoriaML : null;",
-   "para": "/^[A-Z]{3}\\d+$/.test(e.categoriaML) ? e.categoriaML : null;"
+   "de": "new RegExp('^' + l.site + '\\\\d+$').test(e.categoriaML) ? e.categoriaML : null);",
+   "para": "/^[A-Z]{3}\\d+$/.test(e.categoriaML) ? e.categoriaML : null);"
   },
   {
    "nome": "o anúncio que não veio no detalhe é tratado como sem anúncio",

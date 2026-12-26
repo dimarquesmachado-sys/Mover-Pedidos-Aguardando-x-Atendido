@@ -19,7 +19,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 (function () {
   'use strict';
 
-  var VERSAO = 'esteira v0.28.0';   /* Toolbox 2.1.35: acorda nas tres empresas + 📖 Ajuda (ct-esteira-ajuda.js) */
+  var VERSAO = 'esteira v0.29.0';   /* Toolbox 2.1.35: acorda nas tres empresas + 📖 Ajuda (ct-esteira-ajuda.js) */
   var TIMEOUT_RESULTADO_MS = 240000;
   var TIMEOUT_MODAL_MS = 20000;
   var PAUSA_ENTRE_MS = 1500;
@@ -2973,7 +2973,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     wrap.innerHTML = estilo + '<table id="gradeTbl"><thead>' + thead + '</thead><tbody>' + rows + '</tbody></table>';
     ligarEdicaoGrade();
     if (comML) esteiraLigarColunaML(wrap, { linhas: function () { return gradeDados; }, fila: filaDaMargem, precoNum: precoNum, textoDaMargem: esteiraTextoDaMargem,
-      mudou: function (ri) { if (_detalhes[ri]) _detalhes[ri].atualizar(700); },
+      mudou: function (ri) { if (_detalhes[ri]) _detalhes[ri].atualizar(700); }, mudouCategoria: amazonDaLinha,
       codigoDaCategoria: codigoMLDaCategoria, motivoDaCategoria: function () { return _categorias ? _categorias.motivo() : ''; }, depois: function (f, ms) { return setTimeout(f, ms); }, cancelar: function (t) { clearTimeout(t); } });
     montarDetalhes(wrap);
     margemDeVerdadeNaGrade(wrap);   /* 2.1.38: a MC em R$ e % de cada célula, vinda do servidor */
@@ -2997,9 +2997,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
      categoria do produto): produto novo nao esta na planilha guardada no servidor. Sem o cadastro, vai como antes. */
   function mandarMargem(msg) {
     var row = gradeDados.filter(function (r) { return r.sku === msg.sku; })[0];
-    return (row ? cadastroDaLinha(row, !!(msg.precos && msg.precos.ml && !msg.categoria_ml)) : Promise.resolve({})).then(function (c) {
+    return (row ? cadastroDaLinha(row, !!(msg.precos && (msg.precos.ml || msg.precos.amazon) && !msg.categoria_ml)) : Promise.resolve({})).then(function (c) {
       msg.cadastro = { custo: (c.custo != null) ? c.custo : (row && row.custo), peso_g: c.peso_g, cm3: c.cm3, nome: c.nome || (row && row.nome) };
-      if (c.catML) msg.categoria_ml = c.catML;   /* só vem quando foi pedida, ali em cima: conta do ML sem categoria escolhida */
+      if (c.catML) msg.categoria_ml = c.catML;   /* só vem quando foi pedida, ali em cima: conta do ML ou da Amazon sem categoria escolhida */
       return new Promise(function (ok) { try { chrome.runtime.sendMessage(msg, function (r) { void chrome.runtime.lastError; ok(r || null); }); } catch (e) { ok(null); } });
     });
   }
@@ -3032,7 +3032,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     return categoriaMLDoCadastro(x && x.id, nome);
   }
   /* 2.1.43 (Codex): o produto e a categoria do ML esperam SEPARADOS — a lista de categorias demorando jogava fora o custo e o peso ja lidos, ate
-     nas contas da Shopee e do Magalu, que nem usam a categoria. `comML`: so quem vai fazer a conta do Mercado Livre espera por ela */
+     nas contas da Shopee e do Magalu, que nem usam a categoria. `comML`: so quem vai fazer a conta do Mercado Livre (ou a da Amazon, que usa a mesma categoria) espera por ela */
   function cadastroDaLinha(row, comML) {
     var ate = function (p, ms, senao) { return Promise.race([p.catch(function () { return senao; }), new Promise(function (ok) { setTimeout(function () { ok(senao); }, ms); })]); };
     return ate(lerProdutoV3(row.idp).then(function (d) {
@@ -3088,10 +3088,15 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     if (!cel || typeof esteiraMargemNaCelula !== 'function' || typeof criarEsteiraMargem !== 'function') return;
     var el = cel.querySelector('.g-marg'), row = gradeDados[parseInt(cel.dataset.cellr, 10)], mk = cel.dataset.cellmk;
     if (!el || !row || !row.p[mk] || typeof esteiraCanalDoMarketplace !== 'function' || !esteiraCanalDoMarketplace(mk)) return;
-    var ir = function () { var c = row.p[mk] || {}; esteiraMargemNaCelula(filaDaMargem(), el, row.sku, mk, (c.promo != null) ? c.promo : c.preco, c.catML || ''); };
+    var ir = function () { var c = row.p[mk] || {}; esteiraMargemNaCelula(filaDaMargem(), el, row.sku, mk, (c.promo != null) ? c.promo : c.preco, c.catML || (row.ml && row.ml.catML) || ''); };
     if (cel._mcRelogio) { clearTimeout(cel._mcRelogio); cel._mcRelogio = null; }
     if (esperaMs > 0) { if (typeof esteiraMargemEspera === 'function') esteiraMargemEspera(el); cel._mcRelogio = setTimeout(ir, esperaMs); }   /* a resposta do preço velho morre já */
     else ir();
+  }
+  /* 2.1.46 — trocou a categoria do ML na linha: a Amazon refaz a conta (a comissao dela sai dessa categoria) */
+  function amazonDaLinha(ri) {
+    var wrap = document.getElementById('gradeWrap'); if (!wrap) return;
+    wrap.querySelectorAll('.g-cell').forEach(function (cel) { if (parseInt(cel.dataset.cellr, 10) === ri && esteiraCanalDoMarketplace(cel.dataset.cellmk) === 'amazon') margemDeVerdadeNaCelula(cel, 0); });
   }
   function margemDeVerdadeNaGrade(wrap) {
     if (!wrap) return;
@@ -3433,7 +3438,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         comML: !!gradeLojaML && !gradeMkOcultos[gradeLojaML.texto] && !Object.keys(gradeMkAlvo).some(function (k) { return gradeMkAlvo[k]; }),
         andou: function (i, n) { if (vale()) gradeAviso('Calculando o preco: ' + i + ' de ' + n + '...'); },
         pedir: function (row, a, canais) {
-          return cadastroDaLinha(row, canais.indexOf('ml') >= 0 && !(row.ml && row.ml.catML)).then(function (c) {
+          return cadastroDaLinha(row, (canais.indexOf('ml') >= 0 || canais.indexOf('amazon') >= 0) && !(row.ml && row.ml.catML)).then(function (c) {
             var msg = { tipo: 'TB_PRECO_PELA_MARGEM', sku: row.sku, alvo: a, em: em, canais: canais, categoria_ml: (row.ml && row.ml.catML) || c.catML || '',
               cadastro: { custo: (c.custo != null) ? c.custo : row.custo, peso_g: c.peso_g, cm3: c.cm3, nome: c.nome || row.nome } };
             return new Promise(function (ok) { try { chrome.runtime.sendMessage(msg, function (x) { void chrome.runtime.lastError; ok(x || null); }); } catch (e) { ok(null); } });

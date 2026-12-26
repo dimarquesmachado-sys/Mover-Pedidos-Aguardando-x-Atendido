@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* Teste da SONDA ml-full — exercita as funções de produção (exporta e importa),
    nunca cópia da lógica. Um cenário por saída da matriz declarada no topo do módulo.
    Rodar: node scripts/teste-ml-full.js  →  sai "OK: N cenários" ou explode com o motivo. */
