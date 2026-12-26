@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 29/10 — passo 3b-2 do backfill único: a AMB passa a rodar o backfill COMPARTILHADO (o motor lib/checkout/backfill-motor;
    15/11, norte C: montado por lib/checkout/backfill-rodar, sem passar pela pasta da Girassol) com as fontes DELA no
    contexto; sai a cópia de 690 linhas. Prova de equivalência: o backfill de ANTES da AMB (fixture com

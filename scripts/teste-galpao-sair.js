@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* scripts/teste-galpao-sair.js — O 🚪 SAIR DO 📍 MAPEAMENTO (04/12/2026)
 
    O dono: "adiciona um botãozinho de Sair, do mapeamento. assim se eu atualizo algo, os funcionários conseguem deslogar se

@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 23/10 — o módulo das etiquetas do Madeira (mapa dos lotes, sync da Toolbox, download) virou PEÇA ÚNICA
    (lib/checkout/mm-etiquetas). Eram duas cópias de 341 linhas (GOOD e Girassol) e a rota de impressão da AMB carregava o
    módulo da GIRASSOL. Prova, com a peça de produção e um mapa em pasta temporária por empresa:

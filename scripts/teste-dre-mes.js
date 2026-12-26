@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 23/12/2026 — O DRE DO MÊS, DA RECEITA À MARGEM (lib/dre-mes, D4 de docs/NORTE-DRE.md), com o código de produção.
      A  a margem é a do dashboard, ao centavo, e a cascata fecha linha a linha; as despesas do ML são as que a tela soma;
      B  um dinheiro, uma linha: consumo de Ads, recarga no repasse e crédito do ML ficam fora da soma; débito novo da Shopee não some;

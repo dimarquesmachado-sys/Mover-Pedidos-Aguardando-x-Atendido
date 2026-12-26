@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 29/11 — TOOLBOX 2.1.24: OCORRÊNCIA NO HISTÓRICO DO PEDIDO DE VENDA DO BLING ("OK - … - via Checkout Offline").
    A chamada é a que a janela "Ocorrências" do Bling faz (capturada pelo dono em 29/11): adicionarOcorrenciaVenda.
    Aqui o bg-devolucoes.js e o ct-devolucoes.js REAIS rodam num `chrome` simulado. Prova:

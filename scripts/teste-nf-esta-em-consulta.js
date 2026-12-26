@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 12/11 (Codex #854) — "ESTA nota está em Consultar situação?" pela data de emissão DELA (lib/fiscal/nf-bling-api,
    nfEstaEmConsulta). A lista "da janela" só cobre os últimos dias e tem teto de páginas; a ausência nela não prova nada
    sobre nota mais antiga. A função de PRODUÇÃO, com o Bling de mentira:

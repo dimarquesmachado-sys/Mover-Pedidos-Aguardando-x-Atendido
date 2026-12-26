@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 23/11 — O "↻ ATUALIZAR" DO CHECKOUT ESPERA A CONSULTA AO BLING (o dono: "é meio lerdo o checkout. eu clico em atualizar tb, e
    nem sempre reflete o bling"; o pedido 125147 já estava no ATENDIDO no Bling e não aparecia).
 

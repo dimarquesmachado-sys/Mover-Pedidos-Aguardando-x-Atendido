@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 14/10 — resgate do histórico: pedido que nasce hoje com data de venda antiga. Exercita a
    função DE PRODUÇÃO (lib/checkout/backfill-resgate.js) com Bling/Supabase/backfill de mentira,
    e confere que as duas empresas ligaram a peça na noturna. */

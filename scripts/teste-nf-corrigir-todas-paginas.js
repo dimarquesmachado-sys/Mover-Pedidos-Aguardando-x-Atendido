@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 05/11 — A CORREÇÃO FISCAL OLHA TODAS AS PÁGINAS (auditoria do Codex no SHA 208fdb7d, achado F08). As buscas das NFs a
    corrigir (situações 1, 4 e 9) e das NFs em "Consultar situação" (10) pediam SÓ a 1ª página (100 NFs) e filtravam a
    data na mão: com mais de 100 NFs numa situação, as da página 2 em diante — as recentes, se a lista vem da mais antiga —
