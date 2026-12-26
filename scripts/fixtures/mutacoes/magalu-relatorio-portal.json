@@ -115,7 +115,7 @@
   {
    "nome": "desconto some com a API",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "for (const c of ['dia', 'desconto_loja', 'desconto_magalu']) if (outro",
+   "de": "for (const c of ['dia', 'desconto_loja', 'desconto_magalu', 'promocao']) if (outro",
    "para": "for (const c of ['dia']) if (outro"
   },
   {
@@ -213,6 +213,60 @@
    "arquivo": "lib/magalu-relatorio-portal.js",
    "de": "falta: falta === null ? null : falta / 100",
    "para": "falta: null"
+  },
+  {
+   "nome": "promocao aceita sem prova",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (f < 0) return -f > loja + magalu ? null : pelaComissao",
+   "para": "if (f < 0) return -f > loja + magalu ? null : true || pelaComissao"
+  },
+  {
+   "nome": "promocao maior que os descontos",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "-f > loja + magalu ? null :",
+   "para": ""
+  },
+  {
+   "nome": "desconto sem coluna aceito sem prova",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "return pelaComissao ? { promocao: 0, da_loja: f } : null;",
+   "para": "return { promocao: 0, da_loja: f };"
+  },
+  {
+   "nome": "diferenca pequena passa por prova",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "Math.abs(f) * pct > 2 * FOLGA && ",
+   "para": ""
+  },
+  {
+   "nome": "comissao de duas formas serve de prova",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "const so1 = [k.servicos[1], k.tarifa[1]].every((c) => !centavos(a[c], 0)),",
+   "para": "const so1 = true,"
+  },
+  {
+   "nome": "promocao nao e guardada",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (x.promocao) reg.promocao = x.promocao / 100;",
+   "para": ""
+  },
+  {
+   "nome": "o desconto sem coluna some",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "reg.desconto_loja = (loja + x.da_loja) / 100;",
+   "para": ""
+  },
+  {
+   "nome": "o cofre perde a promocao",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "for (const c of ['desconto_loja', 'desconto_magalu', 'promocao']) { const v",
+   "para": "for (const c of ['desconto_loja', 'desconto_magalu']) { const v"
+  },
+  {
+   "nome": "o pedido da API nao ganha a promocao",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "for (const c of ['dia', 'desconto_loja', 'desconto_magalu', 'promocao']) if",
+   "para": "for (const c of ['dia', 'desconto_loja', 'desconto_magalu']) if"
   }
  ]
 }

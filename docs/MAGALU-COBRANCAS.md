@@ -115,6 +115,17 @@ exatamente o erro que faz precificar errado.
   **Em aberto:** num pedido com campanha, o repasse da API é maior que o líquido do Relatório de vendas exatamente no valor do
   reembolso. Qual dos dois cai na conta não foi conferido — falta a tela de repasse desse pedido no portal.
 
+### Quem paga o desconto, provado pela comissão (25/12/2026, o relatório da AMBTotal)
+
+- **A comissão é o % do contrato sobre o preço CHEIO menos o que a LOJA deu de desconto.** O que o Magalu paga não reduz a base. Bate em 186 de 192 pedidos com o
+  relatório lido, e em 96 dos 98 que não fechavam. Então o total cobrado de serviços diz quanto do desconto foi da loja, mesmo quando nenhuma coluna diz.
+- **De dezembro/2026 em diante** (e em alguns de agosto e setembro) o "Valor total dos itens" do relatório já vem COM a promoção, e ela aparece de novo dentro dos descontos.
+  O cofre guarda como `promocao`: o preço cheio é `venda + promocao`.
+- **O dashboard usa o preço já com a promoção** e nada do resto do desconto. A receita certa da loja é o cheio menos `desconto_loja` se o Magalu devolve a parte
+  dele, ou o que o comprador pagou se não devolve. **Continua em aberto qual das duas**: falta a composição de um dia de repasse no portal (que vendas somam o depósito).
+  Num depósito de abril, feito só de vendas sem desconto do Magalu, a soma líquido − coparticipação bateu no centavo.
+- **O `repasse` que sai da API parece tirar o desconto da loja duas vezes** (visto em vendas de setembro e dezembro): não usar em margem até ver as linhas cruas.
+
 ## 4. O cofre — onde o financeiro de cada pedido fica guardado (25/12/2026)
 
 O dono: "nao tem como baixar esses dados e salvar tb em algum lugar? senao fica fazendo backfill baixando infinito.
