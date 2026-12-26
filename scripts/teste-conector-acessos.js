@@ -86,7 +86,7 @@ const T = (s) => new Date(s).toISOString();
       { quem: 'Diego', em: T('2026-12-01T10:00:00Z'), para: 'Ausente', pegou: { quem: 'Trocou', em: T('2026-12-03T10:00:00Z') } }] }));
     fs.writeFileSync(path.join(p, 'produto-volumes.json'), JSON.stringify({ a: { por: longo }, b: { por: maior.slice(0, 60) } }));
     const v = V(p, { Diego: 1, [longo]: 1, [maior]: 1 }).nomes, nl = (sim) => v.filter((n) => n.na_lista === sim).map((n) => n.nome).sort();
-    assert.deepStrictEqual(nl(false), ['Pegou', 'Trocou'], 'mandar uma tarefa não é ação de quem recebeu'); assert.deepStrictEqual(nl(true), ['Diego', maior.slice(0, 60), longo].sort()); }
+    assert.deepStrictEqual(nl(false), ['Pegou', 'Trocou'], 'mandar uma tarefa não é ação de quem recebeu'); assert.deepStrictEqual(nl(true), ['Diego', maior.slice(0, 60).trim(), longo].sort()); }
 
   /* ═══ o registro ═══ */
   const disco = JSON.parse(fs.readFileSync(process.env.ACESSOS_ARQUIVO, 'utf8')), hoje = Object.keys(disco.dias)[0];

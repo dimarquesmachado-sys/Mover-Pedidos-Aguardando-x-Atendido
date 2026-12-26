@@ -151,7 +151,7 @@
   {
    "nome": "o nome que o registro cortou vira de fora",
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
-   "de": "|| (nome.length >= 60 && ops.some((x) => x.startsWith(nome)))",
+   "de": "|| (nome.length >= 55 && ops.some((x) => x.startsWith(nome)))",
    "para": ""
   }
  ]
