@@ -61,9 +61,17 @@ const reg = (d) => { try { return JSON.parse(fs.readFileSync(path.join(d, '_nf_s
   { const d = pasta(), arq = path.join(d, '_nf_seguradas.json'); fs.writeFileSync(arq, '{quebrado');
     ml = 'fora'; const s = subir(d, [nota(1)]); await s.f.corrigirNFsPendentes(); await s.f.corrigirNFsPendentes(); const r = await s.f.retryNFManual(1);
     assert.ok(!s.enviadas.length && /não sei se é venda FULL/.test(r.erro) && !/exclua/.test(r.erro), r.erro);
-    fs.rmSync(arq); await s.f.corrigirNFsPendentes(); assert.deepStrictEqual(s.enviadas, ['1'], 'o registro voltou (sem nada desta nota): 1ª vez, segue');
+    /* Codex #1963: negar só um dos dois motivos não basta */
+    for (const meia of [[200, { status: 'pending', substatus: null, logistic: { type: 'drop_off' } }], [200, { status: 'ready_to_ship', substatus: 'invoice_pending' }], [200, {}]]) {
+      ml = meia; await s.f.corrigirNFsPendentes(); await s.f.retryNFManual(1); assert.deepStrictEqual(s.enviadas, [], 'registro ilegível e ' + JSON.stringify(meia[1]) + ': espera');
+    }
+    ml = 'fora'; fs.rmSync(arq); await s.f.corrigirNFsPendentes(); assert.deepStrictEqual(s.enviadas, ['1'], 'o registro voltou (sem nada desta nota): 1ª vez, segue');
     fs.writeFileSync(arq, '{quebrado'); ml = LIVRE; const s2 = subir(d, [nota(1)]); await s2.f.corrigirNFsPendentes(); assert.deepStrictEqual(s2.enviadas, ['1']);
     ml = FULL; const s3 = subir(d, [nota(1)]); await s3.f.corrigirNFsPendentes(); assert.deepStrictEqual([s3.enviadas, fs.readFileSync(arq, 'utf8')], [[], '{quebrado']); }
+  /* empresa que só tem o "é Full?" (sem o envio inteiro): o "não" basta */
+  { const d = pasta(); fs.writeFileSync(path.join(d, '_nf_seguradas.json'), '['); const env = [], so = (resp) => criarFluxoNF({ envCooldown: 'T_CD', dirConserto: d, nfTokenManager: { garantirTokenNF: async () => 't', renovarTokenNF: async () => 't' }, lojasML: [LOJA], ehVendaFullML: async () => resp,
+      nfBlingApi: { sleepNF: async () => {}, getNFsParaCorrigir: async () => [], getNFDetalhe: async () => nota(1), enviarNF: async () => { env.push(1); } } });
+    assert.strictEqual((await so(null).retryNFManual(1)).ok, false); assert.strictEqual((await so(false).retryNFManual(1)).ok, true); assert.strictEqual(env.length, 1); }
   /* loja que não é do ML nem pergunta, com registro ruim ou não */
   { const d = pasta(); fs.writeFileSync(path.join(d, '_nf_seguradas.json'), '['); ml = 'fora'; const s = subir(d, [nota(1, { loja: { id: 5 } })]); await s.f.corrigirNFsPendentes(); assert.deepStrictEqual(s.enviadas, ['1']); }
   /* empresa sem a pasta: como antes, na memória */

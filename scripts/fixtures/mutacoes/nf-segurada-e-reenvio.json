@@ -135,6 +135,24 @@
    "arquivo": "lib/fiscal/nf-seguradas.js",
    "de": "if (Date.parse(v && v.em) < corte) delete m[x];",
    "para": ""
+  },
+  {
+   "nome": "s23 — ilegível: negar só o Full basta",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "const negouTudo = naoEhFull && (liberada || typeof (deps.ehVendaFullML || {}).info !== 'function');",
+   "para": "const negouTudo = naoEhFull;"
+  },
+  {
+   "nome": "s24 — ilegível: negar só a disponibilidade basta",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "const negouTudo = naoEhFull && (liberada || typeof (deps.ehVendaFullML || {}).info !== 'function');",
+   "para": "const negouTudo = naoEhFull || liberada;"
+  },
+  {
+   "nome": "s25 — ilegível: quem só tem o é-Full fica preso",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "const negouTudo = naoEhFull && (liberada || typeof (deps.ehVendaFullML || {}).info !== 'function');",
+   "para": "const negouTudo = naoEhFull && liberada;"
   }
  ]
 }
