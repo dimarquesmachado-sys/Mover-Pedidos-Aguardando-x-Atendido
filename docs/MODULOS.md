@@ -23,6 +23,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/magalu-modalidade.js` — (25/12) a modalidade da entrega (Agência, Full, Vapt) nos pedidos da API do Magalu: conta os valores dos campos de transporte, sem nada do comprador. Sonda, só leitura.
 - `lib/amazon-cobrancas.js` — (25/12) o que a Amazon cobra de uma venda, das páginas oficiais: a comissão por categoria, o Amazon Vantagens, o frete do DBA (a gente embala, ela entrega) e o do FBA (o Full dela), pelo peso, pelo preço e pela origem. Conta pura.
 - `lib/amazon-margem.js` — (25/12) a Amazon na calculadora da Esteira: a margem num preço pelo DBA e, em `full`, pelo FBA; a categoria dela sai do caminho da categoria do Mercado Livre (com ≈).
+- `lib/magalu-apuracao.js` — (25/12) a apuração mensal do Despacho no Prazo do Magalu (o desconto do frete do mês seguinte), que a Toolbox lê na página da reputação: valida, guarda, diz o que falta ler e se bate com o cobrado nas vendas.
+- `lib/checkout/rotas-magalu-apuracao.js` — (25/12) a rota `magalu-apuracao` (só o admin): a Toolbox grava, o dashboard pergunta o que falta.
 - `lib/magalu-margem.js` — (25/12) o Magalu na calculadora da Esteira: a margem num preço pela tabela oficial de coparticipação (`lib/magalu-cobrancas`), com o percentual do contrato da empresa (`config-empresa` › `magaluPct`; sem ele, o medido) e a tarifa por item e o nível de Despacho no Prazo MEDIDOS nas vendas da própria loja (o cofre do financeiro).
 - `lib/margem-no-flex.js` — (25/12) o lucro de uma venda quando quem entrega é o motoboy da loja (Flex do ML, Entrega Direta da Shopee, envio próprio do Magalu): o motoboy da ⚙️ da empresa menos o que o marketplace paga pela entrega; no ML abaixo de R$ 79 são dois números ("de … a …", conforme a distância), nunca a média. Entra como `flex` em cada canal de `lib/margem-do-produto`.
 - `lib/preco-pela-margem.js` — (25/12) do lucro que se quer (em % ou em R$ por unidade) pro preço de venda: o menor preço final ,90 que dá pelo menos aquela margem, e o preço De (30% acima, terminando em 4,90 ou 9,90); no Mercado Livre, um preço pro Clássico e outro pro Premium, sempre confirmados por ele; lucro que não existe devolve o `maximo`. Rota `GET <prefixo>/preco-pela-margem` (só admin), em `rotas-margem-produto`; o card "3 · Preço pelo lucro" da grade da Esteira.
@@ -200,6 +202,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/http/admin-da-sessao.js` — quem é admin nesta requisição, pela identidade autenticada (nunca pelo nome que vem na URL).
 - `lib/http/chave-admin.js` — lê a chave de admin do header primeiro (a da URL fica só por compatibilidade).
 - `lib/http/chave-no-navegador.js` — os scripts que põem a chave de admin nos links da tela NO NAVEGADOR (o servidor não escreve a chave na página nem no redirecionamento).
+- `lib/http/resposta-sempre.js` — (26/12) todo pedido tem resposta: endereço inválido vira 400 e o erro que escapa das rotas vira 500 (nunca fica pendurado).
 - `lib/http/rotas-protegidas.js` — a regra única de que caminho é rota central de admin, callback de OAuth ou rota da Toolbox.
 - `lib/http/saida-sem-segredo.js` — a rede da saída: nenhum segredo (valor de variável, token do disco, campo de token, a chave que a própria requisição trouxe) sai em resposta, e nenhum desses nem senha de usuário sai em log — vira asterisco; na resposta nada depende de o palpite ser segredo (sem oráculo), e a mensagem de erro de rede do node-fetch já nasce sem a chave.
 - `lib/http/sem-segredos.js` — tira pedaço de credencial de mensagem de erro antes de mostrar.
@@ -341,6 +344,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel-chat-analise.js` — o botão e a conversa do chat de análise no dashboard.
 - `lib/checkout/painel-devolucoes-ml.js` — seção de devoluções do ML no painel (13/12: diz as devoluções com item sem valor e as que ainda estão pela conta antiga; a tabela por SKU fecha com o total).
 - `lib/checkout/painel-ferramentas-custo.js` — ferramentas de custo do painel (de-para de SKU, custo manual).
+- `lib/checkout/operadores.js` — (26/12) quem é operador da empresa: a lista da variável, a senha conferida e a sessão de quem saiu da lista cai na hora.
 - `lib/checkout/painel-ficha-produto.js` — ficha do produto no painel: o histórico de custo de um SKU.
 - `lib/checkout/painel-manutencao.js` — seção de manutenção do histórico (custo, imposto, detalhes).
 - `lib/checkout/painel-ml-financeiro.js` — financeiro do ML no painel (despesas por categoria e fatura no cartão).

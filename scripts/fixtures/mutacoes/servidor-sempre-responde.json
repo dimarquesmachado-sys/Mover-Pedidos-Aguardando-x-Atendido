@@ -1,0 +1,62 @@
+{
+ "origem": "26/12/2026 - revisao geral do WMS: todo pedido tem resposta e o corpo lido inteiro",
+ "testes": [
+  "scripts/teste-servidor-sempre-responde.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "endereco invalido volta a ficar pendurado",
+   "arquivo": "lib/http/resposta-sempre.js",
+   "de": "if (!enderecoValido(req.url)) return responder(res, 400, 'endereço inválido');",
+   "para": ""
+  },
+  {
+   "nome": "o erro que escapa nao tem resposta",
+   "arquivo": "lib/http/resposta-sempre.js",
+   "de": "return responder(res, 500, 'erro no servidor — tente de novo');",
+   "para": "return;"
+  },
+  {
+   "nome": "o motivo do erro vai na resposta",
+   "arquivo": "lib/http/resposta-sempre.js",
+   "de": "'erro no servidor — tente de novo'",
+   "para": "String(e && e.message)"
+  },
+  {
+   "nome": "resposta pela metade fica aberta",
+   "arquivo": "lib/http/resposta-sempre.js",
+   "de": "res.destroy(); return;",
+   "para": "return;"
+  },
+  {
+   "nome": "a consulta do endereco vai pro log",
+   "arquivo": "lib/http/resposta-sempre.js",
+   "de": "String(req.url).split('?')[0]",
+   "para": "String(req.url)"
+  },
+  {
+   "nome": "o servidor sem a peca",
+   "arquivo": "index.js",
+   "de": "http.createServer(require('./lib/http/resposta-sempre').sempreResponde(async (req, res) => {",
+   "para": "http.createServer(((f) => f)(async (req, res) => {"
+  },
+  {
+   "nome": "o acento partido estraga",
+   "arquivo": "lib/http.js",
+   "de": "Buffer.concat(pedacos).toString('utf8')",
+   "para": "pedacos.map((x) => x.toString('utf8')).join('')"
+  },
+  {
+   "nome": "o corpo null passa",
+   "arquivo": "lib/http.js",
+   "de": "resolve(v && typeof v === 'object' ? v : {});",
+   "para": "resolve(v);"
+  },
+  {
+   "nome": "o pedaco que ja e texto derruba a leitura",
+   "arquivo": "lib/http.js",
+   "de": "Buffer.isBuffer(c) ? c : Buffer.from(String(c))",
+   "para": "c"
+  }
+ ]
+}

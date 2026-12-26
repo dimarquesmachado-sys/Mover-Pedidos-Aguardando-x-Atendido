@@ -65,6 +65,8 @@ const X = (o, loja) => G.margemNoMagalu(Object.assign({ preco: 100, custo: 30, p
 
 /* 3b) O CONTRATO DA FICHA (25/12, a AMBTotal com "MC ?"): metade das vendas paga 14,80% e metade menos, por causa do desconto no preço */
 {
+  /* (Codex #1941) com o relatório lido, a base é o preço cheio menos o desconto da loja: a venda em promoção (cheio 100, 7 já fora do preço, 4 da loja) e a com desconto dizem 14,8% */
+  const lidas = G.condicoesDaLoja(n(4, { venda: 93, promocao: 7, desconto_loja: 4, servicos: 14.21 }).concat(n(2, { desconto_loja: 15, servicos: 12.58 }), n(1, { venda: 5, desconto_loja: 5 })), HOJE); assert.deepStrictEqual(lidas.pct, { valor: 14.8, n: 6, de: 6 });
   const mistas = G.condicoesDaLoja(n(4).concat(n(4, { servicos: 12.58 }), n(3, { servicos: 10.46 })), HOJE); assert.strictEqual(mistas.pct, null);
   assert.strictEqual(X({}, mistas).ok, false); const r = X({}, Object.assign({ contrato: 14.8 }, mistas)); assert.deepStrictEqual([r.ok, r.partes[0].nome, r.partes[0].valor], [true, 'comissão 14,8%', 14.8]);
   assert.strictEqual(X({}, { contrato: 14.8, pct: { valor: 12.6 } }).partes[0].valor, 14.8, 'o contrato é o teto: a maioria com desconto não o abaixa'); assert.strictEqual(X({}, { contrato: 14.8, pct: { valor: 18 } }).partes[0].valor, 18, 'pagando mais, o contrato mudou');

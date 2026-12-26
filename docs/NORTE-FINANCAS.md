@@ -65,7 +65,8 @@ Quatro peças que se ligam, e que o mercado chama assim:
   contábil) entra no quadro e pode "faltar"; boleto, comprovante, nota e documento da empresa são guardados sem cobrança de mês.
 - "Falta" vai do 1º mês guardado daquela linha até o último mês que já terminou. O mês de agora nunca falta.
 - A guia e a apuração contábil são do mês do NOME (a competência): as datas de dentro são de vencimento. O documento da empresa não tem mês.
-- PDF com letra própria ou cifrado (o extrato e a carta de saldo do Mercado Pago) não se lê por dentro com o que o projeto tem: vale o nome.
+- PDF cifrado (o extrato e a carta de saldo do Mercado Pago) não se lê por dentro com o que o projeto tem: vale o nome. O de letra própria (o extrato do Magalu Pay) é lido
+  desde 26/12/2026, pela tabela que o PDF traz (`lib/financas-arquivo` › `leitorDaLetra`).
 
 ## O relatório de vendas do Magalu vira número (25/12/2026)
 
