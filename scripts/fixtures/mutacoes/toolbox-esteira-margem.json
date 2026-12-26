@@ -338,7 +338,7 @@
   {
    "nome": "2.1.39 a categoria do ML vai na consulta de outro canal",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "var cat = canal === 'ml' && typeof categoriaML === 'string' &&",
+   "de": "var cat = (canal === 'ml' || canal === 'amazon') && typeof categoriaML === 'string' &&",
    "para": "var cat = typeof categoriaML === 'string' &&"
   },
   {
@@ -392,7 +392,7 @@
   {
    "nome": "2.1.39 a cola não manda a categoria da célula",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "(c.promo != null) ? c.promo : c.preco, c.catML || ''); };",
+   "de": "(c.promo != null) ? c.promo : c.preco, c.catML || (row.ml && row.ml.catML) || ''); };",
    "para": "(c.promo != null) ? c.promo : c.preco, ''); };"
   },
   {

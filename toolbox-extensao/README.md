@@ -25,7 +25,7 @@ MC de UMA unidade em R$ e % — preço − custo − tarifa do canal − frete d
 "(preço − custo) ÷ preço". A conta é do servidor (`GET <checkout>/margem-do-produto`); quem pergunta é o fundo da extensão
 (`bg-margem.js`), com a ADMIN_KEY da Central — a chave não passa pela página do Bling. No Mercado Livre a célula mostra o tipo
 do anúncio (`C` Clássico, `P` Premium) e, passando o mouse, a conta dos dois. `MC ?` = faltou algum dado (o motivo aparece
-passando o mouse); `MC …` = calculando. Magalu fica `MC ?` até ter a tabela de frete. Marketplace que a calculadora não
+passando o mouse); `MC …` = calculando. Marketplace que a calculadora não
 conhece continua com o texto de antes.
 
 **A margem do produto que ainda NÃO tem anúncio no Mercado Livre (2.1.39, 25/12/2026)**: a comissão é da categoria, e sem
@@ -59,6 +59,9 @@ máximo de cada marketplace.
 **DE, POR e dois preços lado a lado (2.1.44, 25/12/2026)**: os campos se chamam DE: e POR: (o POR com contorno amarelo). Digitou um POR maior que o DE, o DE sobe junto; o
 Salvar barra POR maior que o DE. Em 🧮 margens, "e comparar com" mostra dois preços lado a lado (taxas, frete, lucro e a diferença); a conta diz a faixa que
 valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
+
+**Amazon na calculadora (2.1.46, 25/12/2026)**: a célula da Amazon mostra o lucro pelo DBA (a gente embala, a Amazon entrega), pela tabela oficial. A comissão é da categoria
+do produto, tirada da categoria do Mercado Livre, por isso o ≈. O preço pelo lucro preenche a Amazon também. Em 🧮 margens, a linha de baixo é o lucro no FULL (FBA).
 
 **Lucro em R$, MKTP × FLEX e "e se eu vender por outro preço?" (2.1.45, 25/12/2026)**: no card 3 o lucro pode ser em % (primeiro da lista) ou em R$ por unidade. No Mercado
 Livre, na Shopee e no Magalu cada célula mostra dois lucros: **MKTP** (o marketplace entrega) e **FLEX** (o nosso motoboy entrega, com o valor da ⚙️ do dashboard). No Mercado

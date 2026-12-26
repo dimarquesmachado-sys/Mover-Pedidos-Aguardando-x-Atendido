@@ -5,12 +5,12 @@
    com o servidor (`GET <checkout>/margem-do-produto`), com a ADMIN_KEY que a Central já guarda na extensão.
    A chave NUNCA vai pra página do Bling: nem no pedido, nem na resposta (regra de 24/12 — "Não expor as chaves
    administrativas no HTML das páginas do Bling"). Só leitura.
-   Mensagem: { tipo: 'TB_MARGEM_PRODUTO', sku, precos: { ml?, shopee?, tiktok?, magalu? } }
+   Mensagem: { tipo: 'TB_MARGEM_PRODUTO', sku, precos: { ml?, shopee?, tiktok?, magalu?, amazon? } }
    Resposta: { ok: true, dados: <o JSON da rota> } | { ok: false, motivo: 'texto pra pessoa' } */
 (function (raiz) {
   'use strict';
   var HOST_PADRAO = 'https://mover-pedidos-aguardando-x-atendido.onrender.com';
-  var CANAIS = ['ml', 'shopee', 'tiktok', 'magalu'];
+  var CANAIS = ['ml', 'shopee', 'tiktok', 'magalu', 'amazon'];
   var PRAZO_MS = 45000;
 
   /* 2.1.40 — o que a grade leu AGORA no cadastro do Bling (produto novo não está na planilha guardada no servidor): custo do

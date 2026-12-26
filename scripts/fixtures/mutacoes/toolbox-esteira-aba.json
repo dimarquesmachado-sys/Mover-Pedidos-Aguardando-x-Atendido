@@ -260,13 +260,13 @@
   {
    "nome": "a categoria do cadastro passa por cima da escolhida",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "cadastroDaLinha(row, !!(msg.precos && msg.precos.ml && !msg.categoria_ml))",
-   "para": "cadastroDaLinha(row, !!(msg.precos && msg.precos.ml))"
+   "de": "cadastroDaLinha(row, !!(msg.precos && (msg.precos.ml || msg.precos.amazon) && !msg.categoria_ml))",
+   "para": "cadastroDaLinha(row, !!(msg.precos && (msg.precos.ml || msg.precos.amazon)))"
   },
   {
    "nome": "a categoria do ML vai pra outro canal",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "cadastroDaLinha(row, !!(msg.precos && msg.precos.ml && !msg.categoria_ml))",
+   "de": "cadastroDaLinha(row, !!(msg.precos && (msg.precos.ml || msg.precos.amazon) && !msg.categoria_ml))",
    "para": "cadastroDaLinha(row, !msg.categoria_ml)"
   },
   {
@@ -482,7 +482,7 @@
   {
    "nome": "s2 o Flex sem dado some calado",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "if (!f.ok) { out.push({ nome: nome + ' · FLEX', flex: true, falta: (f.falta || ['dado']).join('; ') }); return; }",
+   "de": "if (!f.ok) { out.push({ nome: nome + ' · ' + qual, flex: qual, falta: (f.falta || ['dado']).join('; ') }); return; }",
    "para": "if (!f.ok) return;"
   },
   {
@@ -578,7 +578,7 @@
   {
    "nome": "s1f o Flex da categoria prevista sem o aviso",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": ": (aviso || '') });\n    };",
+   "de": ": (x.flex && aviso) || '' });\n    };",
    "para": ": '' });\n    };"
   },
   {
