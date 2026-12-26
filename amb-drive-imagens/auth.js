@@ -72,8 +72,12 @@ function autenticar(usuario, senha) {
   return { ok: true, usuario: u.usuario, perfil: u.perfil };
 }
 
+/* 26/12: só os nomes (sem a senha) — o limite de senhas erradas conta quem existe (lib/http/freio-login) */
+function listarUsuarios() { return USUARIOS.map((u) => ({ usuario: u.usuario, perfil: u.perfil })); }
+
 module.exports = {
   autenticar,
+  listarUsuarios,
   criarSessao, validarSessao, removerSessao,
   SESSAO_HORAS,
   totalUsuarios: USUARIOS.length
