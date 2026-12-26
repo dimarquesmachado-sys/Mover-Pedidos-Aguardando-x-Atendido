@@ -515,7 +515,8 @@ for (const [pasta, emp] of [['amb-checkout-offline', 'amb'], ['good-checkout-off
   }
   /* 25/12 (o dono: "Tem 2 dashboard votoes repetindo. Tira esse mais debaixo"): o Dashboard da empresa fica só na barra de cima (nav.js), que o mesmo admin vê */
   assert.ok(!/\/dashboard'/.test(h) && !/btnDashboard/.test(h), pasta + ': o Dashboard repetido voltou pra fileira dos botões');
-  assert.ok(new RegExp("'" + mk.PREFIXO + "/dashboard'").test(fs.readFileSync(path.join(__dirname, '..', 'public', 'comum', 'nav.js'), 'utf8')) && /comum\/nav\.js[^>]*data-so-admin/.test(h), pasta + ': o Dashboard tem que continuar na barra de cima');
+  { const n = fs.readFileSync(path.join(__dirname, '..', 'public', 'comum', 'nav.js'), 'utf8'); assert.ok(n.includes("prefixo: '" + mk.PREFIXO + "'") && n.includes("e.prefixo + '/dashboard'"), pasta + ': o Dashboard tem que continuar na barra de cima'); }
+  assert.ok( /comum\/nav\.js[^>]*data-so-admin/.test(h), pasta + ': o Dashboard tem que continuar na barra de cima');
   assert.strictEqual(h.split(galpaoBotTarefas(mk.PREFIXO)).length, 2, pasta + ': o botão 🏭 Gestão de Estoque (WMS) não leva pra tela DELA (uma vez)');
   assert.ok(h.includes("fetch('/" + pasta + "/canario-estado'") && h.includes('/magalu/ir/' + emp + '?n=') && h.includes('/fragil/api/skus?empresa=' + emp), pasta + ': rota de outra empresa no painel');
   for (const outra of ['girassol-backup-offline', 'amb-checkout-offline', 'good-checkout-offline'].filter((x) => x !== pasta)) assert.ok(!h.includes('/' + outra + '/'), pasta + ': o painel tem rota da ' + outra);

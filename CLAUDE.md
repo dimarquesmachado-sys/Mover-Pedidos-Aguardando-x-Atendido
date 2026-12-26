@@ -120,6 +120,13 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
 - Botão é do tamanho do texto dele. Ação secundária é botão pequeno; o quadro só abre quando a pessoa pede.
 - Lista de produto tem foto pequena e divisão que se vê entre um item e outro.
 - No notebook, o detalhe abre AO LADO do que a pessoa tocou (não embaixo, obrigando a rolar). No celular, embaixo.
+- **Toda tela do admin tem a barra dos sistemas** (o dono, 25/12/2026: "Vcs precisam criar uma regra … tem q ter botões de atalho rápido …
+  no WMS, no dashboard, no checkout offline, no Devoluções, no DRE, enfim, esses sites todos compartilhassem os mesmos botões de levar pra
+  um e outro lugar. Todos levando pra todos lugares … só 1 que levasse pra página inicial do WMS. e só 1 q levasse pra tela inicial do DRE").
+  A barra é UMA: `public/comum/nav.js`. Um botão por sistema da empresa da tela, um menu por outra empresa, e a mesma lista no celular. Tela
+  nova só do admin passa por `lib/checkout/barra-dos-sistemas.js` (`comBarra`); a que o galpão também abre carrega com `data-so-admin`.
+  Sistema novo = uma linha no `nav.js`, nunca um botão solto numa tela. As telas de DENTRO de um sistema (Lançamentos, Notas…) ficam no menu
+  dele, não na barra. `scripts/teste-barra-dos-sistemas.js` cobra.
 - Tudo alinhado no mesmo esquema: ou à esquerda, ou no meio — nunca título de um lado e conteúdo solto do outro.
 
 **Versão das telas: AUTOMÁTICA — ninguém sobe número (o dono — 11/12/2026)**

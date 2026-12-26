@@ -22,13 +22,10 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 146 fichas
+## Sem PR ainda — 143 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
-| A054 | P1 | Mover | Uma resposta perdida pode repetir o PATCH sobre um pedido já alterado |  |
-| A058 | P1 | Mover | A geração de NF aceita pedido com itens desconhecidos |  |
-| A059 | P1 | Mover | Reiniciar o processo apaga a espera de seis horas de uma geração ambígua |  |
 | A060 | P1 | Mover | O cron transmite até o rascunho de teste que a tela bloqueia |  |
 | A061 | P1 | Mover | O F3 pode apagar o aviso da recusada sem criar a tarefa para cancelar a nota original |  |
 | A062 | P1 | Mover | A conferência antes de emitir deixa passar itens e total desconhecidos |  |
@@ -173,7 +170,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 208 fichas
+## Tratadas — 211 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -229,9 +226,12 @@
 | A051 | P1 | Mover | O F2 trata envio cancelado ou vazio como etiqueta confirmada | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
 | A052 | P1 | Mover | Sem resposta sobre o envio, o F1 pode retirar do galpão um pedido pronto | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
 | A053 | P1 | Mover | O resumo antigo do Bling pode substituir a confirmação de situação | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
+| A054 | P1 | Mover | Uma resposta perdida pode repetir o PATCH sobre um pedido já alterado | [Mover #1912](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1912) (25/12) |
 | A055 | P1 | Mover | O F2 dá o movimento por concluído antes de conferir se foi aplicado | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
 | A056 | P1 | Mover | Quarenta pedidos de outros canais podem ocupar todo o F1 repetidamente | [Mover #1336](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1336) (15/12) |
 | A057 | P2 | Mover | O teto de páginas corta pedidos antes do rodízio | [Mover #1460](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1460) (22/12) |
+| A058 | P1 | Mover | A geração de NF aceita pedido com itens desconhecidos | [Mover #1912](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1912) (25/12) |
+| A059 | P1 | Mover | Reiniciar o processo apaga a espera de seis horas de uma geração ambígua | [Mover #1912](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1912) (25/12) |
 | A067 | P2 | Mover | Pane na consulta de inscrição vira ausência em cache por um dia | [Mover #1467](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1467) (22/12) |
 | A072 | P1 | Mover | O F3 tenta entregar XML de nota cancelada | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |
 | A073 | P1 | Mover | O F3 lê as mesmas sessenta notas e deixa a próxima sem envio | [Mover #1348](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1348) (16/12) |

@@ -62,6 +62,7 @@ assert.strictEqual(t('tiktok', 49.99, 1).partes[1].valor, 4);
   assert.strictEqual(dois.pct_do_valor, 56.8);                   /* 14,65 de 25,80 */
   assert.strictEqual(um.pct_do_valor, 58.7);
   assert.strictEqual(um.preco_ref, 12.9);
+  { const f = (canal, preco) => T.tarifaPelaRegra({ canal, preco, dia: '2026-12-25' }).faixa; assert.deepStrictEqual([79.99, 80, 99.99, 100, 199.99, 200].map((p) => f('shopee', p)), ['até R$ 79,99', 'R$ 80,00 a R$ 99,99', 'R$ 80,00 a R$ 99,99', 'R$ 100,00 a R$ 199,99', 'R$ 100,00 a R$ 199,99', 'de R$ 200,00 pra cima']); assert.deepStrictEqual([f('tiktok', 49.99), f('tiktok', 50)], ['até R$ 49,99', 'de R$ 50,00 pra cima']); }
   assert.ok(!t('tiktok', 12.9, 1).partes.some((x) => /seguro/.test(x.nome)), 'o TikTok não tem seguro por pedido');
 }
 

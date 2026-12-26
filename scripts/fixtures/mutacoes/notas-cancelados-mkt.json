@@ -166,6 +166,78 @@
    "arquivo": "lib/checkout/notas-cancelados-mkt.js",
    "de": "ac.abort(); k(",
    "para": "k("
+  },
+  {
+   "nome": "triagem: a estornada sem retorno conta como passou",
+   "arquivo": "lib/devolucoes-triagem-pedido.js",
+   "de": "cards.filter((c) => !c.sem_chegada); if",
+   "para": "cards.filter(() => true); if"
+  },
+  {
+   "nome": "triagem: caminhos diferentes viram o primeiro",
+   "arquivo": "lib/devolucoes-triagem-pedido.js",
+   "de": "c.size === 1 && ",
+   "para": ""
+  },
+  {
+   "nome": "triagem: o erro vira nao passou",
+   "arquivo": "lib/devolucoes-triagem-pedido.js",
+   "de": "if (r.erro) return { ok: false, erro: 'não consegui perguntar ao Devoluções sobre a triagem (' + r.erro + ')' };",
+   "para": "if (r.erro) r.cards = [];"
+  },
+  {
+   "nome": "triagem: nao procura pelo numero do Bling",
+   "arquivo": "lib/devolucoes-triagem-pedido.js",
+   "de": " || p.pedidos_bling.includes(c.pedido_bling)",
+   "para": ""
+  },
+  {
+   "nome": "triagem: resposta torta passa",
+   "arquivo": "lib/devolucoes-triagem-pedido.js",
+   "de": "c && typeof c === 'object' && typeof c.sem_chegada === 'boolean' && (c.caminho === null || CAMINHOS.includes(c.caminho))",
+   "para": "!!c"
+  },
+  {
+   "nome": "triagem: lote grande demais",
+   "arquivo": "lib/devolucoes-triagem-pedido.js",
+   "de": "POR_VEZ = 40",
+   "para": "POR_VEZ = 400"
+  },
+  {
+   "nome": "triagem: a falha apaga o que se sabia",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "Object.assign({}, reg.triagem, { erro: t.erro })",
+   "para": "{ erro: t.erro }"
+  },
+  {
+   "nome": "triagem: a excecao derruba a conferencia",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "catch (e) { t = { ok: false, erro: 'não consegui perguntar ao Devoluções sobre a triagem' }; }",
+   "para": "finally { /* */ }"
+  },
+  {
+   "nome": "triagem: a devolvida conta nas valendo",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "valendo_triadas: certas.filter",
+   "para": "valendo_triadas: linhas.filter"
+  },
+  {
+   "nome": "triagem: sem o numero do Bling na pergunta",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "pedidos_bling: bling[codigo] || []",
+   "para": "pedidos_bling: []"
+  },
+  {
+   "nome": "triagem: empresa com o nome da loja",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "criar({ empresa: c.id, url",
+   "para": "criar({ empresa: c.loja, url"
+  },
+  {
+   "nome": "triagem: a tela cala o erro",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "av.concat(c.triagem_erro || []).map",
+   "para": "av.map"
   }
  ]
 }
