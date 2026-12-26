@@ -83,7 +83,7 @@ assert.ok(/if \(gradeOverlay\) \{ gradeOverlay\.remove\(\); gradeOverlay = null;
 
 /* ═══ 6. reajuste: começa em R$ e vazio; vazio não aplica ═══ */
 const acoes = trecho("acoesBar.innerHTML =", "var wrap = document.createElement('div');");
-assert.ok(/<input id="gAcVal" type="number" step="0\.5" value="" placeholder="0"/.test(acoes), 'o valor do reajuste nasce vazio (era 5)');
+assert.ok(/<input id="gAcVal" type="number" step="0\.5" value="" title="Quanto subir ou descer"/.test(acoes) && !/id="gAcVal"[^>]*placeholder/.test(acoes), 'o valor do reajuste nasce vazio, sem número apagado fingindo que está escrito (25/12)');
 assert.ok(/<select id="gAcTipo"[^>]*>'?[^<]*<option value="rs-up">/.test(acoes.replace(/' \+ inpStyle \+ '/g, '')), 'o reajuste começa em R$ (a 1ª opção), não em %');
 assert.ok(acoes.indexOf('value="rs-dn"') < acoes.indexOf('value="pct-up"') && acoes.indexOf('value="pct-up"') < acoes.indexOf('value="pct-dn"'));
 assert.ok(src.includes("if (!(val > 0)) { gradeAviso('Digite o valor do reajuste (maior que zero) antes de aplicar.'); return; }"), 'valor vazio, zero ou negativo não reajusta');
