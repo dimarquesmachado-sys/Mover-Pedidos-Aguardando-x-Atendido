@@ -253,8 +253,8 @@
   {
    "nome": "ML: repete a pergunta",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "if (vistas.has(n)) return melhor; }",
-   "para": "}"
+   "de": "if (vistas.has(n)) { if (!faltaOFimDaFaixa()) return melhor; n = FIM; }",
+   "para": ""
   },
   {
    "nome": "ML: esquece a parte fixa",
@@ -265,8 +265,8 @@
   {
    "nome": "ML: a parte fixa de baixo vale pra cima",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "if (v.metade || (n < PISO) !== (p < PISO)) continue;",
-   "para": "if (v.metade) continue;"
+   "de": "if ((n < PISO) !== (p < PISO)) continue;",
+   "para": ""
   },
   {
    "nome": "ML: a tarifa fixa conta como percentual",
@@ -305,10 +305,10 @@
    "para": "    aprender(n, c); if (melhor) return melhor;\n  }\n  return melhor"
   },
   {
-   "nome": "q2 o fixo que é metade do preço vale pros outros",
+   "nome": "q2 de R$ 79 pra cima, conclui sem ver o fim da faixa de baixo",
    "arquivo": "lib/preco-pela-margem.js",
-   "de": "if (v.metade || ",
-   "para": "if ("
+   "de": "if (!faltaOFimDaFaixa()) return melhor; n = FIM;",
+   "para": "return melhor;"
   },
   {
    "nome": "q3 a parte fixa é a maior das vizinhas",
@@ -411,6 +411,12 @@
    "arquivo": "lib/checkout/config-empresa.js",
    "de": "seguroShopee: h.seguroShopee === true,",
    "para": "seguroShopee: true,"
+  },
+  {
+   "nome": "q20 pergunta o fim da faixa mesmo sem poder servir",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "return !!r.ok && r.mc_pct >= o.alvo; };",
+   "para": "return true; };"
   }
  ]
 }
