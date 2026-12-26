@@ -25,7 +25,7 @@ function servidor(resposta) {
 /* assíncrono: o servidor de mentira mora NESTE processo — um spawnSync travaria o laço e ele nunca responderia */
 function rodar(url, timeoutMs) {
   return new Promise((ok) => {
-    execFile(process.execPath, [path.join(raiz, 'scripts', 'teste-contrato-paridade-remota.js')], { encoding: 'utf8', timeout: 20000, env: Object.assign({}, process.env, { CONTRATO_REMOTO_URL: url, CONTRATO_REMOTO_TIMEOUT_MS: String(timeoutMs || 10000) }) },
+    execFile(process.execPath, [path.join(raiz, 'scripts', 'teste-contrato-paridade-remota.js')], { encoding: 'utf8', timeout: 20000, env: Object.assign({}, process.env, { CONTRATO_REMOTO_URL: url, CONTRATO_REMOTO_TIMEOUT_MS: String(timeoutMs || 10000), CONTRATO_REMOTO_ESPERAS_MS: '1,1' }) },
       (err, stdout, stderr) => { const saida = (String(stdout || '') + String(stderr || '')).trim(); ok({ codigo: err ? err.code : 0, ultima: saida.split('\n').pop() || '', saida }); });
   });
 }
@@ -55,6 +55,19 @@ function rodar(url, timeoutMs) {
   { const s = await servidor(() => {}); try { const ini = Date.now(); const r = await rodar(s.url, 300); assert.ok(r.codigo === 2 && /^INCONCLUSIVO: sem rede\/timeout/.test(r.ultima), 'timeout: ' + r.codigo + ' ' + r.ultima); assert.ok(Date.now() - ini < 5000, 'o timeout tinha que valer'); } finally { s.fechar(); } }
   /* porta fechada: INCONCLUSIVO (sem rede) */
   { const s = await servidor(() => {}); const url = s.url; s.fechar(); await new Promise((r) => setTimeout(r, 50)); const r = await rodar(url); assert.ok(r.codigo === 2 && /^INCONCLUSIVO: sem rede/.test(r.ultima), 'porta fechada: ' + r.codigo + ' ' + r.ultima); }
+  /* 25/12/2026: só o INCONCLUSIVO tenta de novo (aqui, 3 tentativas) — e o que não se conferiu em nenhuma continua não conferido */
+  { const pedidos = async (respostas) => { let n = 0; const s = await servidor((q, res) => { const r = respostas[Math.min(n++, respostas.length - 1)]; res.writeHead(r); res.end(r === 200 ? local : r === 299 ? '' : 'x'); });
+      try { const r = await rodar(s.url); return [r.codigo, n, (/^[A-Z]+/.exec(r.ultima) || [''])[0], (r.saida.match(/^tentativa \d de 3: INCONCLUSIVO/gm) || []).length]; } finally { s.fechar(); } };
+    assert.deepStrictEqual(await pedidos([503, 200]), [0, 2, 'VERIFICADO', 1], '503 e depois igual: confere na 2ª, e diz que tentou');
+    assert.deepStrictEqual(await pedidos([503, 429, 200]), [0, 3, 'VERIFICADO', 2], 'confere na 3ª');
+    assert.deepStrictEqual(await pedidos([503]), [2, 3, 'INCONCLUSIVO', 2], '503 nas três: continua INCONCLUSIVO (no CI, vermelho)');
+    assert.deepStrictEqual(await pedidos([401]), [2, 3, 'INCONCLUSIVO', 2], 'sem autorização nunca vira verde');
+    assert.deepStrictEqual(await pedidos([200, 503]), [0, 1, 'VERIFICADO', 0], 'conferido na 1ª: não pergunta de novo');
+    assert.deepStrictEqual(await pedidos([404, 200]), [1, 1, 'AUSENTE', 0], 'AUSENTE vale na hora: não tenta até dar certo');
+    let n = 0; const s = await servidor((q, res) => { n++; res.writeHead(200); res.end(n === 1 ? local.replace('{', '{ "x": 1,') : local); });
+    try { const r = await rodar(s.url); assert.deepStrictEqual([r.codigo, n, /^DIVERGENTE/.test(r.ultima)], [1, 1, true], 'DIVERGENTE vale na hora: não tenta até dar certo'); } finally { s.fechar(); }
+    const fonte = fs.readFileSync(path.join(raiz, 'scripts', 'teste-contrato-paridade-remota.js'), 'utf8');
+    assert.ok(/=== undefined \? '3000,10000,20000' :/.test(fonte) && !/CONTRATO_(TENTATIVA|REMOTO_ESPERAS_MS)/.test(fs.readFileSync(path.join(raiz, '.github', 'workflows', 'verifica.yml'), 'utf8')), 'no CI valem as esperas de verdade'); }
   /* nunca "AVISO"/"OK"/"FALHOU" — as palavras antigas que o verifica somava como ✓ */
   const src = fs.readFileSync(path.join(raiz, 'scripts', 'teste-contrato-paridade-remota.js'), 'utf8');
   assert.ok(!/'AVISO|'OK:|'FALHOU/.test(src), 'o script voltou às palavras antigas (AVISO/OK/FALHOU) — o verifica não as distingue');
@@ -66,5 +79,5 @@ function rodar(url, timeoutMs) {
   assert.ok(/const inconclusivo = m => \{ if \(process\.env\.VERIFICA_EXIGE_CONCLUSIVO === '1'\) \{ falha\(/.test(v), 'VERIFICA_EXIGE_CONCLUSIVO=1 tem que virar falha');
   assert.ok(/inconclusivas\.length \? '✓ sem falhas, mas ' \+ inconclusivas\.length \+ ' verificação\(ões\) INCONCLUSIVA\(S\)/.test(v), 'o agregado tem que dizer que há inconclusivas em vez de "TUDO CERTO"');
   assert.ok(/VERIFICA_EXIGE_CONCLUSIVO: '1'/.test(fs.readFileSync(path.join(raiz, '.github', 'workflows', 'verifica.yml'), 'utf8')), 'o CI (que tem rede) tem que exigir veredito conclusivo');
-  console.log('ok — paridade remota: VERIFICADO (0) só com contrato igual; DIVERGENTE/AUSENTE (1); INCONCLUSIVO (2) em 5xx/429, timeout, porta fechada e corpo cortado; o verifica separa os três e o CI exige conclusivo');
+  console.log('ok — paridade remota: VERIFICADO (0) só com contrato igual; DIVERGENTE/AUSENTE (1); INCONCLUSIVO (2), depois de tentar de novo, em 5xx/429, timeout, porta fechada e corpo cortado; o verifica separa os três e o CI exige conclusivo');
 })().catch((e) => { console.error('FALHOU:', e.stack || e.message); process.exit(1); });

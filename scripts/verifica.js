@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ═══ VERIFICADOR DE INTEGRIDADE — Mover-Pedidos ═══════════════════════════════
 // Roda a cada push (GitHub Action). Pega os erros clássicos do deploy via colar:
-//  1. Sintaxe quebrada em qualquer .js (arquivo colado pela metade)
+//  1. Sintaxe quebrada em qualquer .js (arquivo colado pela metade) — scripts/_sintaxe-js.js
 //  2. Sintaxe quebrada no <script> dos painéis
 //  3. Módulo espelhado divergindo dos irmãos (colou o arquivo da empresa errada / versão velha)
 //  4. Feature sumindo de uma cópia (assinaturas — colou um painel/index desatualizado)
@@ -45,12 +45,11 @@ function anda(dir, saida) {
   }
 }
 const js = []; anda(RAIZ, js);
-let ruins = 0;
-for (const f of js) {
-  const r = cp.spawnSync('node', ['--check', f], { encoding: 'utf8' });
-  if (r.status !== 0) { falha(path.relative(RAIZ, f) + ' — SINTAXE QUEBRADA:\n      ' + String(r.stderr).split('\n')[0]); ruins++; }
-}
-if (!ruins) ok(js.length + ' arquivos .js com sintaxe válida');
+/* 25/12/2026: num processo só (scripts/_sintaxe-js.js) — quem reprova continua sendo o `node --check` */
+const sint = require('./_sintaxe-js').conferir(js);
+for (const r of sint.ruins) falha(path.relative(RAIZ, r.arquivo) + ' — SINTAXE QUEBRADA:\n      ' + r.erro.split('\n')[0]);
+if (sint.aprovadosAqui + sint.peloNode !== js.length) falha('a sintaxe conferiu ' + (sint.aprovadosAqui + sint.peloNode) + ' de ' + js.length + ' arquivos');
+else if (!sint.ruins.length) ok(js.length + ' arquivos .js com sintaxe válida' + (sint.peloNode ? ' (' + sint.peloNode + ' pelo node --check)' : ''));
 
 /* 27/10: o painel do galpão é a PEÇA ÚNICA (lib/checkout/painel + a painel-marca.js da empresa) — pra empresa que já
    migrou não existe mais painel.html na pasta: confere o painel RENDERIZADO (o que o servidor entrega). */

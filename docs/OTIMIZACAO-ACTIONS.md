@@ -66,8 +66,8 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 | 2 | Desligar o robô `auto-merge-codex.yml` | Mover | 59,53 | — | ✅ #1878 |
 | 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | ⬜ desenho abaixo; falta 👤 a credencial |
 | 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | ✅ #1884 (portas), #1895 (relógio), #1898 (processo filho) |
-| 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | 🔄 |
-| 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ⬜ |
+| 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1929 (falta contar as dez no CI) |
+| 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | 🔄 |
 | 7 | Um job por PR | Mover | 17 | — | ⬜ |
 | 8 | Esperas reais viram relógio simulado | Mover | medir | — | ⬜ |
 | 9 | Piloto do `ubuntu-slim` | Mover | medir no piloto | — | ⬜ |
@@ -125,9 +125,15 @@ núcleos (701 testes): 430 s com 2, 246 s com 4, 196 a 200 s com 6, 179 s com 8.
 número acompanha a versão, não é fixo), dez rodadas seguidas verdes no CI e nenhum processo filho sobrando.
 Antes de abrir o PR: dez rodadas seguidas com 6, em máquina local de 2 núcleos, todas verdes, 719 de 719 testes, 175 a 190 s cada. O
 `verifica.js` agora diz "executados: N de N" e falha se não rodar tudo o que achou. As dez do CI se contam depois do merge.
+Primeira no CI (o próprio #1929): o job levou 3min20, 721 de 721 testes; antes a mediana era 7min17.
 
 **6. Sintaxe num processo só.** Separada da 5. Aceite: o mesmo veredito do `node --check` em CommonJS, módulos ES, hashbang e arquivos
 inválidos, provado por teste.
+Como ficou: `scripts/_sintaxe-js.js` compila cada arquivo como o Node compila um CommonJS, e isso só **aprova**. O que não compila, o que está
+em pasta `"type": "module"` e qualquer dúvida vão pro `node --check` de verdade: quem reprova continua sendo ele, com o erro dele. Medido:
+1.449 arquivos em 0,7 s (eram 26 s no CI). O `scripts/teste-sintaxe-js.js` compara os dois em 123 casos e em 80 arquivos estragados.
+*Visto no caminho, sem mudar nada:* num `.js` sem `type`, o próprio `node --check` aprova um arquivo quebrado se ele tiver `import` ou
+`export` (`import fs from 'fs'; const a=;`). Não há arquivo assim no repositório hoje: os 1.449 compilam como CommonJS.
 
 **7. Um job por PR.** Aceite: seguem todas as verificações de hoje — dependências, sintaxe, JavaScript dos painéis, órfãos e a prova
 deles, boot real, rotas de status, controles negativos de autenticação, bateria e `VERIFICA_EXIGE_CONCLUSIVO=1`; um erro plantado de cada

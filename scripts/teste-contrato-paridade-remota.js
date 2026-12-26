@@ -6,7 +6,27 @@
    Roda na bateria e no CI que tiver saída pra internet.
    15/11 (auditoria do Codex, P2 nº 14): TRÊS vereditos, cada um com a sua palavra na saída e o seu código de saída —
    VERIFICADO (0), INCONCLUSIVO (2: sem rede, timeout, 5xx/429, corpo cortado — a paridade NÃO foi conferida) e
-   DIVERGENTE/AUSENTE (1). Antes o inconclusivo saía 0 como aviso e o verifica somava como ✓: a guarda cega ficava verde. */
+   DIVERGENTE/AUSENTE (1). Antes o inconclusivo saía 0 como aviso e o verifica somava como ✓: a guarda cega ficava verde.
+   25/12/2026 (docs/OTIMIZACAO-ACTIONS.md, etapa 3): o INCONCLUSIVO tenta de novo antes de valer — 3, 10 e 20 s depois. Em 30 dias, nove rodadas
+   do CI ficaram vermelhas por um HTTP 503 do GitHub, sem defeito nenhum. Só o inconclusivo repete: VERIFICADO, DIVERGENTE e AUSENTE valem
+   na hora. E se nenhuma tentativa conferir, continua INCONCLUSIVO (2) — no CI, vermelho. */
+if (!process.env.CONTRATO_TENTATIVA) {
+  /* cada tentativa é este mesmo arquivo num processo à parte: o que está abaixo é UMA tentativa, com os vereditos de sempre */
+  const { spawnSync } = require('child_process');
+  /* (CONTRATO_REMOTO_ESPERAS_MS: só pro teste não esperar de verdade) */
+  const esperas = (process.env.CONTRATO_REMOTO_ESPERAS_MS === undefined ? '3000,10000,20000' : process.env.CONTRATO_REMOTO_ESPERAS_MS).split(',').filter((x) => /^\d+$/.test(x)).map(Number);
+  let codigo = 2, saida = '';
+  for (let i = 0; ; i++) {
+    const r = spawnSync(process.execPath, [__filename], { encoding: 'utf8', env: Object.assign({}, process.env, { CONTRATO_TENTATIVA: String(i + 1) }) });
+    codigo = r.status === null ? 2 : r.status;   /* a tentativa que nem terminou não conferiu nada */
+    saida = (String(r.stdout || '') + String(r.stderr || '')).trim() || 'INCONCLUSIVO: a tentativa terminou sem dizer nada — paridade NÃO conferida';
+    if (codigo !== 2 || i >= esperas.length) break;
+    console.log('tentativa ' + (i + 1) + ' de ' + (esperas.length + 1) + ': ' + saida.split('\n').pop());
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, esperas[i]);
+  }
+  (codigo === 1 ? console.error : console.log)(saida);
+  process.exit(codigo);
+}
 const fs = require('fs');
 const path = require('path');
 const URL_LA = process.env.CONTRATO_REMOTO_URL || 'https://raw.githubusercontent.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/main/contrato-empresas.json';

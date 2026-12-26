@@ -1,0 +1,38 @@
+{
+ "origem": "25/12/2026 — a paridade do contrato tenta de novo no inconclusivo (docs/OTIMIZACAO-ACTIONS.md, etapa 3)",
+ "testes": [
+  "scripts/teste-paridade-vereditos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 não tenta de novo",
+   "arquivo": "scripts/teste-contrato-paridade-remota.js",
+   "de": "if (codigo !== 2 || i >= esperas.length) break;",
+   "para": "break;"
+  },
+  {
+   "nome": "r2 tenta de novo até o divergente dar certo",
+   "arquivo": "scripts/teste-contrato-paridade-remota.js",
+   "de": "if (codigo !== 2 || i >= esperas.length) break;",
+   "para": "if (codigo === 0 || i >= esperas.length) break;"
+  },
+  {
+   "nome": "r3 pergunta de novo o que já conferiu",
+   "arquivo": "scripts/teste-contrato-paridade-remota.js",
+   "de": "if (codigo !== 2 || i >= esperas.length) break;",
+   "para": "if (codigo === 1 || i >= esperas.length) break;"
+  },
+  {
+   "nome": "r4 cansou de tentar, passa",
+   "arquivo": "scripts/teste-contrato-paridade-remota.js",
+   "de": "  process.exit(codigo);\n}",
+   "para": "  process.exit(codigo === 2 ? 0 : codigo);\n}"
+  },
+  {
+   "nome": "r5 calado sobre as tentativas",
+   "arquivo": "scripts/teste-contrato-paridade-remota.js",
+   "de": "console.log('tentativa ' + (i + 1)",
+   "para": "void ('tentativa ' + (i + 1)"
+  }
+ ]
+}
