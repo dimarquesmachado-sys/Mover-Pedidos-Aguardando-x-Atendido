@@ -26,26 +26,26 @@
   {
    "nome": "motoboy zero vira o padrão",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "Number.isFinite(n) && n >= 0) return n;",
-   "para": "Number.isFinite(n) && n > 0) return n;"
+   "de": "Number.isFinite(n) && n >= 0 ? n :",
+   "para": "Number.isFinite(n) && n > 0 ? n :"
   },
   {
    "nome": "motoboy negativo vale",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "Number.isFinite(n) && n >= 0) return n;",
-   "para": "Number.isFinite(n)) return n;"
+   "de": "Number.isFinite(n) && n >= 0 ? n :",
+   "para": "Number.isFinite(n) ? n :"
   },
   {
    "nome": "o geral antigo vale pro ML",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "canal === 'shopee' ? f.geral : null",
-   "para": "f.geral"
+   "de": "const v = f[canal], n",
+   "para": "const v = f[canal] == null && canal === 'ml' ? f.geral : f[canal], n"
   },
   {
-   "nome": "o geral antigo não vale pra Shopee",
+   "nome": "o geral antigo vale pra Shopee",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "canal === 'shopee' ? f.geral : null",
-   "para": "null"
+   "de": "const v = f[canal], n",
+   "para": "const v = f[canal] == null && canal === 'shopee' ? f.geral : f[canal], n"
   },
   {
    "nome": "Magalu com o motoboy da Shopee",
@@ -160,6 +160,30 @@
    "arquivo": "lib/checkout/rotas-comuns.js",
    "de": "['ml', 'shopee', 'magalu', 'outros', 'geral']",
    "para": "['ml', 'shopee', 'outros', 'geral']"
+  },
+  {
+   "nome": "a tarifa incerta do Magalu não chega no envio próprio",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "const incerto = [tarifaIncerta || null,",
+   "para": "const incerto = [null,"
+  },
+  {
+   "nome": "o Magalu sem o peso não tem o envio próprio",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "if (falta.length) return Object.assign({ ok: false, falta }, flex);",
+   "para": "if (falta.length) return { ok: false, falta };"
+  },
+  {
+   "nome": "o envio próprio do Magalu sem a dúvida da tarifa",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "}, tarifa, duvida) };",
+   "para": "}, tarifa) };"
+  },
+  {
+   "nome": "a resposta do Flex sem o preço e o custo",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "ok: true, preco: m.preco, custo: m.componentes.custo, mc",
+   "para": "ok: true, mc"
   }
  ]
 }

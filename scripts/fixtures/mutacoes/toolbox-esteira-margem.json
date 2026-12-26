@@ -494,8 +494,8 @@
   {
    "nome": "t4 o Premium mostra o Flex do Clássico",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "doFlex(meu && meu.ok ? meu.flex : null)",
-   "para": "doFlex(c.classico && c.classico.flex)"
+   "de": "doFlex(meu ? meu.flex : null,",
+   "para": "doFlex(c.classico && c.classico.flex,"
   },
   {
    "nome": "t5 a conta do Flex some do mouse (canal)",
@@ -512,8 +512,38 @@
   {
    "nome": "t7 o Flex incerto sem o ≈",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "texto: (f.aproximado ? '\\u2248' : '') + de",
+   "de": "texto: (f.aproximado || previsto ? '\\u2248' : '') + de",
    "para": "texto: de"
+  },
+  {
+   "nome": "t7b a categoria prevista não chega no Flex",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "f.aproximado || previsto ?",
+   "para": "f.aproximado ?"
+  },
+  {
+   "nome": "t7c só do Flex, no ML, some",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(semMktp && !f.ok)",
+   "para": "semMktp"
+  },
+  {
+   "nome": "t7d a falta dos dois vira duas linhas",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(semMktp && !f.ok)",
+   "para": "false"
+  },
+  {
+   "nome": "t7e a célula do ML sem a conta não leva o Flex",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "[fx.linha] : [], avisos, rodape).join('\\n'), classe: 'mc-falta', flex: fx };",
+   "para": "[fx.linha] : [], avisos, rodape).join('\\n'), classe: 'mc-falta' };"
+  },
+  {
+   "nome": "t7f a célula dos outros sem a conta não leva o Flex",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "rodape).join('\\n'), classe: 'mc-falta', flex: fl };",
+   "para": "rodape).join('\\n'), classe: 'mc-falta' };"
   }
  ]
 }

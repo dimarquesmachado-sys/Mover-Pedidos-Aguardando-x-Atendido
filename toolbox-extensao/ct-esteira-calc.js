@@ -27,12 +27,12 @@
     var c = (dados && dados.canais) || {}, out = [];
     var linha = function (nome, x, detalhe, aviso) {
       if (!x) return;
-      if (!x.ok) { out.push({ nome: nome, falta: (x.falta || ['dado']).join('; ') }); return; }
-      var k = x.componentes || {};
-      out.push({ nome: nome, preco: n2(x.preco), taxas: n2(k.tarifa), detalhe: detalhe || '', frete: n2(k.frete), freteNaTaxa: x.frete_na_taxa === true, freteTexto: x.frete_texto || '', imposto: n2(k.imposto), custo: n2(k.custo), sobra: n2(x.mc), pct: n2(x.mc_pct), aviso: aviso || '' });
-      var f = x.flex; if (!f) return;
+      var k = x.componentes || {}, f = x.flex;
+      if (!x.ok) out.push({ nome: nome, falta: (x.falta || ['dado']).join('; ') });
+      else out.push({ nome: nome, preco: n2(x.preco), taxas: n2(k.tarifa), detalhe: detalhe || '', frete: n2(k.frete), freteNaTaxa: x.frete_na_taxa === true, freteTexto: x.frete_texto || '', imposto: n2(k.imposto), custo: n2(k.custo), sobra: n2(x.mc), pct: n2(x.mc_pct), aviso: aviso || '' });
+      if (!f || (!x.ok && !f.ok)) return;   /* (Codex #1940) o anúncio só do Flex não tem a conta do marketplace, e tem a dele; faltando nos dois, a falta aparece uma vez */
       if (!f.ok) { out.push({ nome: nome + ' · FLEX', flex: true, falta: (f.falta || ['dado']).join('; ') }); return; }
-      out.push({ nome: nome + ' · FLEX', flex: true, preco: n2(x.preco), taxas: n2(f.tarifa), detalhe: '', frete: f.frete, freteTexto: f.explica || '', imposto: f.imposto, custo: n2(k.custo), sobra: f.mc, pct: f.mc_pct, aviso: f.aproximado ? '\u2248 ' + f.aproximado : '' });
+      out.push({ nome: nome + ' · FLEX', flex: true, preco: n2(x.ok ? x.preco : f.preco), taxas: n2(f.tarifa), detalhe: '', frete: f.frete, freteTexto: f.explica || '', imposto: f.imposto, custo: n2(x.ok ? k.custo : f.custo), sobra: f.mc, pct: f.mc_pct, aviso: f.aproximado ? '\u2248 ' + f.aproximado : (aviso || '') });
     };
     var ml = c.ml;
     if (ml) {

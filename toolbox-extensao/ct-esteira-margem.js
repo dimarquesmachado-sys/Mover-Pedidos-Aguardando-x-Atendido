@@ -49,12 +49,14 @@
 
   /* 2.1.45 (25/12) — o dono: "na verdade é MC MKTP e MC quando FLEX. dá pra vc colocar uma linha embaixo dos MC em mlivre, shopee e até magalu … e deixar
      claro ali qto seria nosso lucro se o envio não fosse pelo mktp, mas sim FLEX". `f` = o `flex` que o servidor manda (lib/margem-no-flex): um número, ou
-     dois quando depende da distância do comprador (nunca a média; a cor é a do menor). → { texto, classe, linha (a conta, pro título) } | null */
-  function doFlex(f) {
-    if (!f) return null;
+     dois quando depende da distância do comprador (nunca a média; a cor é a do menor). → { texto, classe, linha (a conta, pro título) } | null
+     (Codex #1940) o FLEX não depende da conta pelo marketplace: anúncio que é só do Flex tem o dele e não tem o outro. `semMktp`: aí só aparece se
+     fechou (o "?" dos dois diria a mesma falta). `previsto`: a categoria é previsão, e a dúvida vale pra tarifa do Flex também */
+  function doFlex(f, semMktp, previsto) {
+    if (!f || (semMktp && !f.ok)) return null;
     if (!f.ok) return { texto: '?', classe: 'mc-falta', linha: 'No FLEX: falta ' + (f.falta || []).join(', ') };
     var mc = f.mc, dois = mc.length > 1, de = brl(mc[0]) + (dois ? ' a ' + brl(mc[1]).replace('R$ ', '') : '');
-    return { texto: (f.aproximado ? '\u2248' : '') + de + (dois ? '' : ' \u00b7 ' + pct(f.mc_pct[0])), classe: classeDaMc(f.mc_pct[0]),
+    return { texto: (f.aproximado || previsto ? '\u2248' : '') + de + (dois ? '' : ' \u00b7 ' + pct(f.mc_pct[0])), classe: classeDaMc(f.mc_pct[0]),
       linha: 'No FLEX (nosso motoboy entrega): ' + de + ' (' + f.mc_pct.map(pct).join(' a ') + ') \u00b7 tarifa ' + brl(f.tarifa) + ' \u00b7 ' + f.explica + (f.aproximado ? ' \u00b7 \u2248 ' + f.aproximado : '') };
   }
   /* escreve na célula: o lucro pelo envio do marketplace e, embaixo, o do FLEX, cada um com o nome. `base`: as classes que são do elemento */
@@ -78,19 +80,19 @@
     if (canal === 'ml') {
       var tipoPremium = c.tipo_do_anuncio === 'gold_pro';
       var querPremium = tipo ? tipo === 'gold_pro' : tipoPremium;
-      var meu = querPremium ? c.premium : c.classico, letra = querPremium ? 'P' : 'C', fx = doFlex(meu && meu.ok ? meu.flex : null);
+      var meu = querPremium ? c.premium : c.classico, letra = querPremium ? 'P' : 'C', fx = doFlex(meu ? meu.flex : null, !(meu && meu.ok), c.categoria_prevista);
       var linhas = ['Margem de contribuição no Mercado Livre (1 unidade)', linhaDaConta('Clássico', c.classico), linhaDaConta('Premium', c.premium)];
       if (c.anuncio_de_referencia) linhas.push('anúncio: ' + c.anuncio_de_referencia + (c.tipo_do_anuncio ? ' (' + (tipoPremium ? 'Premium' : 'Clássico') + ')' : ''));
       if (!meu || !meu.ok) {
         var falta = (meu && meu.falta) || c.falta || ['sem dado'];
-        return { texto: 'MC ?' + motivoCurto(falta), titulo: linhas.concat(['falta: ' + falta.join(', ')], avisos, rodape).join('\n'), classe: 'mc-falta' };
+        return { texto: 'MC ?' + motivoCurto(falta), titulo: linhas.concat(['falta: ' + falta.join(', ')], fx ? [fx.linha] : [], avisos, rodape).join('\n'), classe: 'mc-falta', flex: fx };
       }
       /* 2.1.39 — sem anúncio e com a categoria só PREVISTA pelo nome: o número leva o ≈ (pode mudar se a categoria for outra) */
       return { texto: (c.categoria_prevista ? '\u2248' : '') + (tipo ? '' : letra + ' ') + brl(meu.mc) + ' · ' + pct(meu.mc_pct), titulo: linhas.concat(fx ? [fx.linha] : [], avisos, rodape, ['não inclui: ' + (meu.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(meu.mc_pct), flex: fx };
     }
-    if (!c.ok) return { texto: 'MC ?' + motivoCurto(c.falta || ['dado']), titulo: ['Margem de contribuição: falta ' + (c.falta || ['dado']).join(', ')].concat(rodape).join('\n'), classe: 'mc-falta' };
+    var fl = doFlex(c.flex, !c.ok);
+    if (!c.ok) return { texto: 'MC ?' + motivoCurto(c.falta || ['dado']), titulo: ['Margem de contribuição: falta ' + (c.falta || ['dado']).join(', ')].concat(fl ? [fl.linha] : [], rodape).join('\n'), classe: 'mc-falta', flex: fl };
     /* 2.1.42 — `aproximado` (texto do servidor): o número leva o ≈, e o porquê vem logo embaixo da conta */
-    var fl = doFlex(c.flex);
     return { texto: (c.aproximado ? '\u2248' : '') + brl(c.mc) + ' · ' + pct(c.mc_pct), titulo: [linhaDaConta('Margem de contribuição (1 unidade)', c)].concat(c.aproximado ? ['\u2248 ' + c.aproximado] : [], fl ? [fl.linha] : [], avisos, rodape, ['não inclui: ' + (c.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(c.mc_pct), flex: fl };
   }
 

@@ -128,8 +128,8 @@
   {
    "nome": "o que falta vira linha com número",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "if (!x.ok) { out.push({ nome: nome, falta: (x.falta || ['dado']).join('; ') }); return; }",
-   "para": ""
+   "de": "      if (!x.ok) out.push({ nome: nome, falta: (x.falta || ['dado']).join('; ') });\n      else out.push({",
+   "para": "      out.push({"
   },
   {
    "nome": "prejuízo fica verde",
@@ -476,8 +476,8 @@
   {
    "nome": "s1 o Flex some da tabela",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "      var f = x.flex; if (!f) return;",
-   "para": "      return; var f = x.flex;"
+   "de": "      if (!f || (!x.ok && !f.ok)) return;",
+   "para": "      return;"
   },
   {
    "nome": "s2 o Flex sem dado some calado",
@@ -550,6 +550,36 @@
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
    "de": "'<small>' + esc(l.freteTexto) + '</small>'",
    "para": "'<small>' + l.freteTexto + '</small>'"
+  },
+  {
+   "nome": "s1b o anúncio só do Flex fica sem a linha dele",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (!f || (!x.ok && !f.ok)) return;",
+   "para": "if (!f || !x.ok) return;"
+  },
+  {
+   "nome": "s1c a falta dos dois aparece duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (!f || (!x.ok && !f.ok)) return;",
+   "para": "if (!f) return;"
+  },
+  {
+   "nome": "s1d o Flex sozinho sem o preço",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "n2(x.ok ? x.preco : f.preco)",
+   "para": "n2(x.preco)"
+  },
+  {
+   "nome": "s1e o Flex sozinho sem o custo",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "n2(x.ok ? k.custo : f.custo)",
+   "para": "n2(k.custo)"
+  },
+  {
+   "nome": "s1f o Flex da categoria prevista sem o aviso",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": ": (aviso || '') });\n    };",
+   "para": ": '' });\n    };"
   }
  ]
 }
