@@ -2,7 +2,8 @@
  "origem": "PR do Codex A160/A161 (26/12/2026) — a madrugada acusa a poda das fotos da Expedição e a pesca de tarifas que falharam, e só conta como apagado o que o Supabase confirmou",
  "testes": [
   "scripts/teste-limpeza-expedicao-peca.js",
-  "scripts/teste-noturna-coleta-com-erro.js"
+  "scripts/teste-noturna-coleta-com-erro.js",
+  "scripts/teste-ml-sync-fees-peca.js"
  ],
  "mutacoes": [
   {
@@ -112,6 +113,30 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "  if (r.rodando) return 'PULADO: já tem",
    "para": "  if (false) return 'PULADO: já tem"
+  },
+  {
+   "nome": "p1 o carrinho que nao respondeu vira 404",
+   "arquivo": "lib/checkout/ml-sync-fees.js",
+   "de": "          motivo = rp.ok ? 'ilegivel' : String(rp.status);\n",
+   "para": ""
+  },
+  {
+   "nome": "p2 a ordem de um carrinho que existe vira venda inexistente",
+   "arquivo": "lib/checkout/ml-sync-fees.js",
+   "de": "if (ro.ok && doo) ords.push(doo); else motivo = ro.ok || ro.status === 404 ?",
+   "para": "if (ro.ok && doo) ords.push(doo); else motivo = ro.ok ?"
+  },
+  {
+   "nome": "p3 a queda na consulta do carrinho vira 404",
+   "arquivo": "lib/checkout/ml-sync-fees.js",
+   "de": "} catch (e2) { motivo = 'exc'; }",
+   "para": "} catch (e2) {}"
+  },
+  {
+   "nome": "p4 a queda na ordem do carrinho perde o motivo",
+   "arquivo": "lib/checkout/ml-sync-fees.js",
+   "de": "} catch (e3) { motivo = 'exc'; }",
+   "para": "} catch (e3) {}"
   }
  ]
 }

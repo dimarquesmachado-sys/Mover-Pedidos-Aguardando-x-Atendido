@@ -118,6 +118,7 @@ process.env.TIKTOK_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'noturna-co
       [{ rodando: false, feitos: 3, total: 3, ok: 0, falhas: 3, erros: { 404: 3 } }, 'erro', 'nenhuma tarifa veio — 0 pescados de 3, 3 falhas · 3 não existe(m) no Mercado Livre', E],
       [{ rodando: false, feitos: 60, total: 60, ok: 57, falhas: 3, erros: { 404: 1, 500: 2 } }, 'parcial', 'PARCIAL: 57 pescados de 60, 3 falhas · 1 não existe(m) no Mercado Livre · HTTP 500: 2', R],
       [{ rodando: false, feitos: 60, total: 60, ok: 59, falhas: 1, erros: { 404: 1 } }, 'ok', '59 pescados de 60, 1 falhas · 1 não existe(m) no Mercado Livre', T],   // o mesmo pedido, por 60 noites: não acende
+      [{ rodando: false, feitos: 2, total: 2, ok: 1, falhas: 1, erros: { ilegivel: 1 } }, 'parcial', 'PARCIAL: 1 pescados de 2, 1 falhas · resposta ilegível: 1', R],
       [{ rodando: true, feitos: 5, total: 60, ok: 5, falhas: 0, erros: {} }, 'pulado', 'PULADO: já tem uma pesca de tarifas em andamento (5 de 60)', '⚠️ 1 etapa(s) pulada(s): ' + PESCA],
       [undefined, 'erro', 'a pesca de tarifas não respondeu', E],
     ]) { m = await madrugada({ pesca }); e = m.etapa(PESCA); assert.deepStrictEqual([e.estado, e.detalhe, m.st.resumo], [estado, detalhe, resumo]); }
