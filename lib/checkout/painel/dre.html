@@ -76,6 +76,10 @@
   @media (max-width:430px){ .top nav{gap:8px;font-size:12px} .tit{min-width:88px} }
   @media (max-width:400px){ .barra{gap:5px} .barra button{padding:5px 7px;font-size:13px} }
   @media (max-width:340px){ .mi{display:none} .mes strong{min-width:66px;font-size:14px} .ano .total{font-size:11px!important} .top h1{font-size:14px} .top nav{gap:5px;font-size:11px} .ano .lin{grid-template-columns:44px repeat(4,minmax(0,1fr));font-size:12px;gap:3px} }
+  /* 26/12 — o menu de dentro do DRE: o MESMO nas seis telas, com a de agora acesa (o dono: "as páginas nao seguem um padrão de menus e botoes"); os outros sistemas ficam na barra de cima */
+  .top nav{margin-left:auto;display:flex;gap:4px} .top nav a,.top nav span{padding:5px 9px;border-radius:7px;font-size:13px;white-space:nowrap} .top nav .aqui{background:rgba(148,163,184,.2);color:inherit;font-weight:600}
+  @media (max-width:760px){ .top{flex-wrap:wrap} .top nav{flex:1 1 100%;margin:0;gap:0;justify-content:space-between} .top nav a,.top nav span{font-size:12.5px;padding:5px 6px} }
+  @media (max-width:340px){ .top nav a,.top nav span{font-size:11.5px;padding:5px 4px} }
 </style>
 </head>
 <body>
@@ -83,7 +87,7 @@
   <div class="top">
     <div class="logo"></div>
     <div class="tit"><h1>DRE</h1><span class="empresa">{{NOME}}</span></div>
-    <nav><a href="{{PREFIXO}}/dre-lancamentos">Lançamentos</a><a href="{{PREFIXO}}/dre-notas">Notas</a><a href="{{PREFIXO}}/financas">Financeiro</a><a href="{{PREFIXO}}/dre-configuracao">Configurar</a><a href="{{PREFIXO}}/dashboard">Dashboard</a></nav>
+    <nav><span class="aqui" aria-current="page">DRE</span><a href="{{PREFIXO}}/dre-lancamentos">Lançamentos</a><a href="{{PREFIXO}}/dre-notas">Notas</a><a href="{{PREFIXO}}/financas">Financeiro</a><a href="{{PREFIXO}}/dre-configuracao">Configurar</a></nav>
   </div>
   <div class="barra">
     <div class="mes"><button type="button" data-acao="antes" aria-label="Mês anterior">‹</button><strong id="mes">…</strong><button type="button" data-acao="depois" id="depois" aria-label="Mês seguinte">›</button></div>
@@ -106,6 +110,7 @@
 const MOD = '{{PREFIXO}}';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const BUSCA = new URLSearchParams(location.search), CHAVE = BUSCA.get('k') || '', MES_PEDIDO = /^20\d\d-(0[1-9]|1[0-2])$/.test(BUSCA.get('mes') || '') ? BUSCA.get('mes') : null;
+globalThis.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
 if (CHAVE) history.replaceState(null, '', location.pathname);
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
 const GRUPOS = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['imposto', 'Imposto das vendas'], ['conferencia', 'Já contados pelo sistema']];

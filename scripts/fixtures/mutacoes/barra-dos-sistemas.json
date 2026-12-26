@@ -55,8 +55,8 @@
   {
    "nome": "do Devolucoes o link fica no servidor errado",
    "arquivo": "public/comum/nav.js",
-   "de": "      el.href = (p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1];\n      if (p[1].indexOf('http') === 0 && p",
-   "para": "      el.href = p[1];\n      if (p[1].indexOf('http') === 0 && p"
+   "de": "      el.href = (p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1];\n      /* a tela aberta",
+   "para": "      el.href = p[1];\n      /* a tela aberta"
   },
   {
    "nome": "o Devolucoes da Girassol se diz GOOD",
@@ -73,7 +73,7 @@
   {
    "nome": "a barra duas vezes",
    "arquivo": "lib/checkout/barra-dos-sistemas.js",
-   "de": "if (h.includes('/comum/nav.js')) return h;",
+   "de": "if (h.includes('src=\"/comum/nav.js')) return h;",
    "para": ""
   },
   {
@@ -129,6 +129,54 @@
    "arquivo": "public/comum/nav.js",
    "de": "'https://checkout-coleta-transportadora-status.onrender.com/'",
    "para": "'https://expedicao-bling.onrender.com/'"
+  },
+  {
+   "nome": "no celular os principais voltam a sumir",
+   "arquivo": "public/comum/nav.js",
+   "de": "'np-topo', la)); });",
+   "para": "'np-larga', la)); });"
+  },
+  {
+   "nome": "o nome da empresa volta a repetir no celular",
+   "arquivo": "public/comum/nav.js",
+   "de": "'np-emp np-larga', rotulo(minha)",
+   "para": "'np-emp', rotulo(minha)"
+  },
+  {
+   "nome": "a barra sem os Agentes",
+   "arquivo": "public/comum/nav.js",
+   "de": "    l.push(['🤖 Agentes', e.prefixo + '/agentes', 'agentes']);\n",
+   "para": ""
+  },
+  {
+   "nome": "o Dashboard volta a ficar sem a barra",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "require('./barra-dos-sistemas').comBarra(htmlDashboard())",
+   "para": "htmlDashboard()"
+  },
+  {
+   "nome": "uma tela do DRE com outro menu",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "<a href=\"{{PREFIXO}}/dre-notas\">Notas</a>",
+   "para": ""
+  },
+  {
+   "nome": "a chave vai pro outro servidor",
+   "arquivo": "public/comum/nav.js",
+   "de": "if (window.__chaveNav && !HOST_NAV && /-offline\\//.test(p[1]) && p[1].indexOf('http') !== 0)",
+   "para": "if (window.__chaveNav)"
+  },
+  {
+   "nome": "o menu de dre-notas perde a chave (Codex #1996)",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "a.href += '?k=' + encodeURIComponent(CHAVE);",
+   "para": "a.href += '';"
+  },
+  {
+   "nome": "o menu de financas perde a chave (Codex #1996)",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "a.href += '?k=' + encodeURIComponent(CHAVE);",
+   "para": "a.href += '';"
   }
  ]
 }
