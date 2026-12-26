@@ -151,6 +151,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/magalu-cancelados.js` — cancelamentos e devoluções da Magalu, que a API financeira não mostra; e quais pedidos saem do histórico de vendas (cancelado por inteiro, desta loja).
 - `lib/magalu-cobrancas.js` — (24/12) AS COBRANÇAS DO MAGALU, o motor numa peça só pras três empresas (`docs/MAGALU-COBRANCAS.md`): serviços do marketplace (o percentual do contrato sobre o preço cheio; o Pix de 28/01 a 12/04 com 1,04 ponto a menos), tarifa fixa por unidade (do produto) e coparticipação de frete por linha (abaixo de R$ 79: zero até junho e 4% desde julho na Agência; de R$ 79 pra cima: o valor cheio da faixa × o nível de Despacho no Prazo do mês); o que não se sabe devolve `ok:false` com o motivo. Conferida em 24/12 contra o Relatório de vendas do ano da Girassol; o relatório não fica aqui (repositório público) e o teste usa pedidos inventados.
 - `lib/magalu-financeiro-cofre.js` — o cofre do financeiro do Magalu: o que o Magalu cobrou de cada pedido, guardado uma vez por empresa (API e relatório do portal); quem enche é `magalu-oauth`, quem precisa lê daqui.
+- `lib/magalu-relatorio-portal.js` — (25/12) lê o relatório de vendas do portal do Magalu que o dono sobe no Financeiro (o CSV dos pedidos e o dos pacotes) e põe no cofre os valores de cada pedido, só o que fecha a conta; nada do comprador.
 - `lib/magalu-financeiro-leitura.js` — o que cada transação do financeiro do Magalu é: a coparticipação (`SHIPPING_SHARE`), o frete do comprador (`SHIPPING_COST`, fora do repasse), a tarifa fixa e o repasse.
 - `lib/magalu-cruzar.js` — separa a NF de produto que nunca saiu do produto perdido, nos cancelados da Magalu.
 - `lib/magalu-nf-saude.js` — saúde da rodada das notas do Magalu Full: registra cada rodada e diz quando precisa recuperar.
@@ -410,7 +411,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/sonda-nf-compra.js` — sonda: a nota de compra (entrada, importação) como a API e o XML do Bling a trazem — antes do "📥 A guardar" do WMS
 - `lib/checkout/sondas-marketplace.js` — sondas de marketplace (anúncios, Full, promoções, Ads, saúde da conta) — só leitura.
 - `lib/checkout/trava-pesada.js` — a trava única das rotinas pesadas (uma por vez no servidor).
-- `lib/checkout/troca-periodo-historico.js` — troca segura do período do histórico (rascunho e troca numa transação do banco).
+- `lib/checkout/troca-periodo-historico.js` — troca segura do período do histórico (rascunho e troca numa transação do banco); confirmada a troca, tira a cópia da mesma venda que ficou fora do período (`vigia-vendas`).
+- `lib/checkout/vigia-vendas.js` — a venda contada duas vezes no dashboard, todos os canais: a porta (na troca do período) e o vigia da madrugada (60 dias), que tira a cópia certa e mostra o resto; `<prefixo>/vigia-vendas`.
 - `lib/checkout/venda-direta-ml.js` — a comissão e o frete da venda que só existe no ML (ainda não no Bling).
 - `lib/checkout/vendas-dia-empresa.js` — monta a venda do dia de uma empresa.
 - `lib/checkout/vendas-dia.js` — a venda do dia.

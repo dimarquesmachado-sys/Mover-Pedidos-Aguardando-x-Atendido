@@ -7,7 +7,7 @@
 <!--
   O FINANCEIRO DA EMPRESA: o arquivo (25/12/2026 — F1 de docs/NORTE-FINANCAS.md), só admin. O dono: "tem q ser armazenado pra sempre aqui" … "q seja possível eu também
   acessar e baixar". Sobe extrato, guia, fatura, nota e documento (vários de uma vez, ou um .zip, que é aberto); o quadro mostra o ano, linha por linha, e o mês que falta.
-  Nenhum número sai daqui: é só o arquivo. As rotas: lib/checkout/rotas-financas.
+  Do relatório de vendas do Magalu saem os valores de cada pedido pro cofre (lib/magalu-relatorio-portal); do resto, nenhum número: é só o arquivo. As rotas: lib/checkout/rotas-financas.
 -->
 <style>
   :root{ --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c; }
@@ -79,7 +79,7 @@ function pintar(){
     return '<button type="button" data-l="' + k + '" data-m="' + i + '" class="' + (ids.length ? 'tem' : f ? 'falta' : '') + (a ? ' aqui' : '') + '" title="' + MESES[i] + ': ' + (ids.length ? ids.length + (ids.length === 1 ? ' arquivo' : ' arquivos') : f ? 'falta' : 'nada') + '" aria-label="' + esc(J.origens[l.origem] + ', ' + J.tipos[l.tipo] + ', ' + MESES[i] + ': ' + (ids.length ? ids.length + ' guardado' : f ? 'falta' : 'nada')) + '">' + LETRAS[i] + '</button>'; }).join('') + '</span></div>').join('');
   if (!J.docs.length) h += '<p class="nota">Suba os extratos do banco e das contas dos marketplaces, as guias, as faturas e os relatórios da contabilidade. Pode mandar tudo junto, ou num .zip: cada arquivo vai pro mês dele.</p>';
   else h += '<p class="nota">Verde: guardado. Vermelho: falta o mês. Toque num mês pra ver os arquivos dele.' + (soltos.length ? ' <a href="#" id="versoltos">' + soltos.length + ' sem mês ou da empresa</a>' : '') + '</p>';
-  $('quadro').innerHTML = h;
+  $('quadro').innerHTML = h + doMagalu(J.magalu);
   /* a lista: o ano, um mês, ou os sem mês */
   const l = filtro === 'soltos' ? soltos : filtro ? J.docs.filter((d) => cobre(d, filtro.mes) && d.origem === filtro.origem && d.tipo === filtro.tipo) : noAno;
   const ord = l.slice().sort((a, b) => (b.de || '').localeCompare(a.de || '') || Object.keys(J.origens).indexOf(a.origem) - Object.keys(J.origens).indexOf(b.origem) || a.nome.localeCompare(b.nome));
@@ -88,6 +88,16 @@ function pintar(){
     (ord.length ? ord.map(item).join('') : '<p class="msg" style="margin:0">' + (filtro && filtro !== 'soltos' ? 'Nada guardado neste mês.' : 'Nada aqui ainda.') + '</p>');
   const t = J.tirados; $('tirados').hidden = !t.length;
   $('tirados').innerHTML = '<summary>' + t.length + (t.length === 1 ? ' arquivo tirado' : ' arquivos tirados') + ' (continuam guardados)</summary>' + t.map((d) => '<div class="it"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(quando(d)) + '</small><button type="button" data-voltar="' + d.id + '">voltar</button></div>').join('');
+}
+/* o relatório de vendas do Magalu: o que dele já está guardado por pedido, e o que ficou de fora */
+function doMagalu(m){
+  if (!m) return ''; const t = (c, s) => '<p class="nota"' + (c ? ' style="color:var(--' + c + ')"' : '') + '>' + s + '</p>', n = (q, a, b) => q.toLocaleString('pt-BR') + ' ' + (q === 1 ? a : b), dia = (d) => d.split('-').reverse().join('/');
+  if (m.erro) return t('difere', 'Não li o relatório do Magalu: ' + esc(m.erro) + '. O arquivo continua guardado.');
+  const nome = (id) => { const d = acha(id); return d ? d.nome : id; };
+  return (m.pedidos ? t('confere', 'Vendas do Magalu lidas: ' + n(m.pedidos, 'pedido', 'pedidos') + ', de ' + dia(m.de) + ' a ' + dia(m.ate) + (m.cancelados ? ', ' + n(m.cancelados, 'cancelado', 'cancelados') : '') + '.') : '') +
+    (m.sem_pacotes ? t('pedido', n(m.sem_pacotes, 'pedido', 'pedidos') + ' sem o arquivo dos pacotes: suba o zip inteiro do portal pra saber o que foi cancelado.') : '') +
+    (m.nao_fecham ? t('pedido', n(m.nao_fecham, 'pedido não fechou a conta e ficou', 'pedidos não fecharam a conta e ficaram') + ' de fora.') : '') +
+    m.recusados.map((r) => t('difere', esc(nome(r.id)) + ': não entrou, ' + esc(r.erro) + '.')).join('');
 }
 function item(d){
   if (editando === d.id) return '<div class="it"><span class="nome">' + esc(d.nome) + '</span>' + formulario(d) + '</div>';

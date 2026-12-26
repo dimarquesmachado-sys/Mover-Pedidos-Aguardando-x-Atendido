@@ -69,7 +69,7 @@
   {
    "nome": "apaga a única",
    "arquivo": "lib/checkout/magalu-historico-acerto.js",
-   "de": "if (doBling.length && daCaca.some(dentro))",
+   "de": "if (mesma && daCaca.some(dentro))",
    "para": "if (daCaca.some(dentro))"
   },
   {
@@ -269,6 +269,12 @@
    "arquivo": "lib/checkout/backfill-motor.js",
    "de": "            if (!_codigosMg) {",
    "para": "            if (true) {"
+  },
+  {
+   "nome": "z1 a nota a centavos apaga a venda de verdade",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "vale(doBling) >= vale(daCaca) * 0.5",
+   "para": "true"
   }
  ]
 }

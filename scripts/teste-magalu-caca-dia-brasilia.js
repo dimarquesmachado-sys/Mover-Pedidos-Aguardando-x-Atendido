@@ -24,7 +24,7 @@ function montar(pedidos, base, opc) {
   };
   const supaReq = async (emp, metodo, pq, body) => {
     log.push('supa ' + metodo + ' ' + pq);
-    if (metodo === 'GET' && /select=numero_loja,numero_pedido,data_venda/.test(pq)) {
+    if (metodo === 'GET' && /select=numero_loja,numero_pedido,data_venda,valor_produto/.test(pq)) {
       if (opc.vizinhos === 'fora') return { ok: false, status: 503, body: '' };
       if (opc.vizinhos === 'quebra') throw new Error('ECONNRESET');
       if (opc.vizinhos === 'torto') return { ok: true, status: 200, body: '<html>' };
@@ -93,15 +93,23 @@ const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort
     const BASE = [{ numero_loja: 'Z1', numero_pedido: '7801', data_venda: '2026-12-08' },        // linha do Bling, véspera: segura
       { numero_loja: 'Z2', numero_pedido: 'MG-Z2', data_venda: '2026-12-10' },                    // cópia velha da caça: NÃO segura
       { numero_loja: 'Z3', numero_pedido: '7803', data_venda: '2026-12-09' },                     // dentro da janela: é assunto do jaTem
-      { numero_loja: 'Z4', numero_pedido: '7804', data_venda: '2026-12-05' },                     // longe (4 dias): não é vizinho
+      { numero_loja: 'Z4', numero_pedido: '7804', data_venda: '2026-11-05' },                     // 34 dias antes: longe, mas o código é de UMA venda (25/12)
       { numero_loja: 'Z5', numero_pedido: '7805' }];                                              // sem dia: não prova nada
     x = montar(P, BASE);
     r = await x.m.magaluLinhas('2026-12-09', '2026-12-09', 'amb', new Set());
-    assert.deepStrictEqual(dias(r), ['Z2@2026-12-09', 'Z3@2026-12-09', 'Z4@2026-12-09', 'Z5@2026-12-09'], 'só a venda que o BLING já tem num dia vizinho fica de fora');
-    assert.strictEqual(r.ja_no_bling_vizinho, 1); assert.strictEqual(r.pedidos, 4);
-    { const q = x.log.find((l) => /select=numero_loja,numero_pedido,data_venda/.test(l));
-      assert.ok(/empresa=eq\.amb&canal=eq\.magalu&data_venda=gte\.2026-12-07&data_venda=lte\.2026-12-11&numero_loja=in\./.test(q), 'a pergunta dos vizinhos: da empresa, só Magalu, 2 dias pra cada lado: ' + q);
+    assert.deepStrictEqual(dias(r), ['Z2@2026-12-09', 'Z3@2026-12-09', 'Z5@2026-12-09'], 'só a venda que o BLING já tem noutro dia fica de fora');
+    assert.strictEqual(r.ja_no_bling_vizinho, 2); assert.strictEqual(r.pedidos, 3);
+    { const q = x.log.find((l) => /select=numero_loja,numero_pedido,data_venda,valor_produto/.test(l));
+      assert.ok(/empresa=eq\.amb&canal=eq\.magalu&data_venda=gte\.2026-10-10&data_venda=lte\.2027-02-07&numero_loja=in\./.test(q), 'a pergunta dos vizinhos: da empresa, só Magalu, 60 dias pra cada lado: ' + q);
       assert.ok(x.log.findIndex((l) => l === q) < x.log.findIndex((l) => /financeiro-lote/.test(l)), 'os vizinhos saem ANTES de pedir o financeiro deles'); }
+    /* 25/12 (Codex #1886): a nota refeita a centavos, com o número da venda, não a segura; o pedido de verdade em duas linhas, sim; e o LU-<código> é a mesma venda */
+    { const p1 = (c) => Object.assign(ped(c, '2026-12-09T14:00:00Z'), { total: 100 });
+      x = montar([p1('W1'), p1('W2'), p1('W3')], [{ numero_loja: 'W1', numero_pedido: '1', data_venda: '2026-12-20', valor_produto: 0.1 }, { numero_loja: 'W2', numero_pedido: '2', data_venda: '2026-12-20', valor_produto: 30 },
+        { numero_loja: 'W2', numero_pedido: '2', data_venda: '2026-12-20', valor_produto: 30 }, { numero_loja: 'LU-W3', numero_pedido: '3', data_venda: '2026-12-20', valor_produto: 95 }]);
+      r = await x.m.magaluLinhas('2026-12-09', '2026-12-09', 'amb', new Set()); assert.deepStrictEqual(dias(r), ['W1@2026-12-09']);
+      x = montar([Object.assign(p1('W1'), { total: 0 }), Object.assign(p1('W2'), { total: 0, itens: [{ sku: 'SK1', qtd: 2, valor: 50 }] }), Object.assign(p1('W4'), { total: 0, itens: null })], [{ numero_loja: 'W1', numero_pedido: '1', data_venda: '2026-12-20', valor_produto: 0.1 },
+        { numero_loja: 'W2', numero_pedido: '2', data_venda: '2026-12-20', valor_produto: 40 }, { numero_loja: 'W4', numero_pedido: '4', data_venda: '2026-12-20', valor_produto: 95 }]);
+      r = await x.m.magaluLinhas('2026-12-09', '2026-12-09', 'amb', new Set()); assert.deepStrictEqual(dias(r), ['W1@2026-12-09', 'W2@2026-12-09'], 'a Magalu sem o total: vale a soma dos itens; sem valor nenhum, o Bling segura'); }
     /* sem venda nova, não pergunta nada à base */
     x = montar([DIA], []); r = await x.m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set(['D1']));
     assert.ok(!x.log.some((l) => /^supa /.test(l)) && r.ja_no_bling_vizinho === 0);
@@ -109,7 +117,7 @@ const dias = (r) => r.linhas.map((l) => l.numero_loja + '@' + l.data_venda).sort
     { const muitos = Array.from({ length: 95 }, (_, i) => ped('Q' + i, '2026-12-19T14:00:00Z')).concat([ped('A"B\\C', '2026-12-19T14:00:00Z')]);
       x = montar(muitos, [{ numero_loja: 'Q94', numero_pedido: '9', data_venda: '2026-12-18' }]);
       r = await x.m.magaluLinhas('2026-12-19', '2026-12-19', 'amb', new Set());
-      assert.strictEqual(x.log.filter((l) => /select=numero_loja,numero_pedido,data_venda/.test(l)).length, 3); assert.strictEqual(r.pedidos, 95); assert.strictEqual(r.ja_no_bling_vizinho, 1); }
+      assert.strictEqual(x.log.filter((l) => /select=numero_loja,numero_pedido,data_venda,valor_produto/.test(l)).length, 3); assert.strictEqual(r.pedidos, 95); assert.strictEqual(r.ja_no_bling_vizinho, 1); }
 
     /* 5. não deu pra perguntar à base → ERRO, sem linha nenhuma ("não sei" não vira "não tem") */
     for (const modo of ['fora', 'quebra', 'torto']) {

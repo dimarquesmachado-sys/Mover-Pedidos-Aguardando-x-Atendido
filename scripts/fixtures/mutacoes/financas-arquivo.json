@@ -176,7 +176,7 @@
   {
    "nome": "m28 o boleto vai pro mês do vencimento",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const dentro = movimento ? mesesDoTexto(texto) : [], vale =",
+   "de": "const dentro = doPortal || (movimento ? mesesDoTexto(texto) : []), vale =",
    "para": "const dentro = mesesDoTexto(texto), vale ="
   },
   {
