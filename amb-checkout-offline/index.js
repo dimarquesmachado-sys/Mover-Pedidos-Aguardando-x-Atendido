@@ -620,11 +620,10 @@ const cacaMagaluCron = () => _cacaMgAmb.cacaMagaluCron();
 // ─── BACKFILL do histórico de vendas pro Supabase ────────────────────────────────────────────
 // 10/08 — ALÍQUOTAS REAIS DA AMB, dos DAS pagos (o porte tinha herdado as da Girassol,
 // que são 11-14% — quase 3× o real de uma empresa em rampa na 1ª-3ª faixa do Simples):
-//   abr: 4,0000% (DAS 07.20.26126.5306325-2 sobre 40.490,43)
-//   mai: 5,28% EFETIVA PONDERADA — a receita foi retificada: 134.623,57 a 3,9999%
-//        (DAS 07.20.26160.9842958-4) + complemento de 186.578,73 a 6,2021%
-//        (DAS 07.20.26204.0881200-1) → 16.956,77 de imposto ÷ 321.202,30 = 5,2792%
-//   jun: 6,0414% (DAS 07.20.26195.0275043-6 sobre 167.947,46)
+//   abr: 4,0000% (da DAS paga)
+//   mai: 5,28% EFETIVA PONDERADA — a receita foi retificada: uma DAS a 3,9999% e a complementar
+//        a 6,2021%; o imposto das duas ÷ a receita das duas = 5,2792%
+//   jun: 6,0414% (da DAS paga)
 //   jul/ago: ESTIMATIVAS pela curva do RBT12p com maio retificado (jul ~8,58 · ago ~8,82) —
 //   confirmar quando os DAS saírem e ajustar no ⚙️ (ou aqui) + reaplicar-imposto.
 /* 18/09 — QUAIS MESES SÃO APURADOS E QUAIS SÃO ESTIMATIVA. O comentário acima sempre disse
@@ -657,7 +656,7 @@ const _backfill = require('../lib/checkout/backfill-estado').estado('amb');
 // a documentacao do proprio ML descreve as tarifas de uma venda como intermediacao
 // (comissao) + processamento do pagamento (Mercado Pago) + parcelamento/antecipacao
 // quando aplicavel. Sao os tres custos DA VENDA, entao pertencem ao pedido, nao ao mes.
-// Sem isso eram R$ 84.671,54 no ano que a margem simplesmente nao via.
+// Sem isso a margem simplesmente nao via esse custo.
 /* 04/09 — o mapa agora vem de lib/ml-billing-mapa.js, que lê o billing em STREAM e guarda
    um índice pequeno em disco. O jeito antigo dava JSON.parse no _ml_billing.json inteiro —
    96.293 tarifas, 26 MB de heap POR CHAMADA, em 7 pontos do arquivo. Foi isso que estourou

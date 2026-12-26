@@ -44,15 +44,9 @@ armadilhas. Tudo abaixo foi MEDIDO (com a data); o que é hipótese está escrit
 - **DIFAL não aparece no extrato do MP** (`TAX_DETAIL` vazio e `TAXES_AMOUNT` zero em todas as linhas, AMBTotal e GOOD). Ele vem
   só pela fatura do ML (categoria imposto, despesa do período), com uns 6 dias de atraso.
 
-### Números de referência (01/10 a 23/12/2026)
+### Números de referência
 
-| | AMBTotal | GOOD |
-|---|---|---|
-| Lançamentos | 2.838 | 3.607 |
-| Vendas liberadas (entrou) | 1.822 · R$ 218.645,07 | 2.042 · R$ 277.958,31 |
-| Mediações (saiu) | 151 · R$ 20.899,81 | 219 · R$ 51.515,94 |
-| Reembolsos | 140 | 188 |
-| Saques | 13 · R$ 226.224,00 | 13 · R$ 258.666,75 |
+Saíram daqui em 26/12/2026: este repositório é público. Os totais do extrato se leem na hora pelo conector (`extrato_mercado_pago`).
 
 ## 3. Mercado Livre — o que já se sabe (não refazer)
 

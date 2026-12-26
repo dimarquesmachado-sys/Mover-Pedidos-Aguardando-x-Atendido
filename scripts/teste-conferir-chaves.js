@@ -9,7 +9,9 @@
    não vai pra endereço torto nem atrás de redirecionamento; e a resposta nunca leva chave. */
 const assert = require('assert');
 const http = require('http');
-const { criar: criarDeVerdade, origemValida } = require('../lib/conferir-chaves');
+const { criar: criarCru, origemValida } = require('../lib/conferir-chaves');
+/* (as chaves da própria casa em ordem: a parte delas é o bloco da segurança, lá embaixo) */
+const criarDeVerdade = (o) => criarCru(Object.assign({}, o, { env: Object.assign({ SESSION_SECRET_WMS: 'segredo-da-sessao-de-teste' }, o && o.env) }));
 
 const SH2_INTERNA = 'internaDaOutraShopee-9', SH_INTERNA = 'internaDaShopee-0001', SH_ADMIN = 'adminDaShopee-0002', DEV_ADMIN = 'adminDoDevolucoes-03', EXP_ADMIN = 'adminDaExpedicao-0004';
 const visto = { shopee: [], dev: [], exp: [], outro: [] };
@@ -104,6 +106,12 @@ const corpoDe = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) =>
     assert.ok(de(r, 'DEVOLUCOES_KEY').estado === 'tem_espaco' && de(r, 'EXPEDICAO_KEY_GIRASSOL').estado === 'tem_espaco' && r.tudo_certo === false && /TROCAR: DEVOLUCOES_KEY, EXPEDICAO_KEY_GIRASSOL/.test(r.resumo), JSON.stringify(r.itens));
     assert.ok(visto.dev.length === antesDev && visto.exp.length === antesExp, 'com espaço nas pontas nem pergunta ao destino');
     semChave(r, { A_KEY: DEV_ADMIN, B_KEY: EXP_ADMIN });
+
+    /* ── 2b) 26/12: as chaves que guardam a porta deste serviço: diz qual é fraca, nunca o valor ── */
+    { const seg = async (o) => { const x = await criar({ env: Object.assign({}, env2, { SESSION_SECRET_WMS: '' }, o) }).conferir(); return [x.seguranca.map((y) => y.variavel + ' ' + y.estado).join(), x.tudo_certo, /SEGURANÇA/.test(x.resumo), JSON.stringify(x)]; };
+      const forte = 'aB3dE5fG7hJ9kL1mN3pQ5rS7', a = await seg({ ADMIN_KEY: forte, SESSION_SECRET_WMS: 'y' }); assert.deepStrictEqual(a.slice(0, 3), ['', true, false]); assert.strictEqual((await seg({ ADMIN_KEY: forte })).slice(0, 2).join(), 'SESSION_SECRET_WMS falta,false');
+      const b = await seg({ ADMIN_KEY: 'girassol2026' }); assert.deepStrictEqual(b.slice(0, 3), ['ADMIN_KEY fraca,SESSION_SECRET_WMS falta', false, true]); assert.ok(!b[3].includes('girassol2026'));
+      assert.strictEqual((await seg({ ADMIN_KEY: 'a'.repeat(40), SESSION_SECRET_WMS: 'y' }))[0], 'ADMIN_KEY fraca', 'comprida e repetida também é fraca'); }
 
     /* ── 3) NÃO SEI não é "recusada": deploy (502/500), demora, rede fora ── */
     modo = 'deploy';
