@@ -127,8 +127,8 @@
   {
    "nome": "a medida do palete vira gente",
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
-   "de": "(?!limitado_)[a-z]+_por",
-   "para": "[a-z]+_por"
+   "de": "(?:limitado|trocado|",
+   "para": "(?:trocado|"
   },
   {
    "nome": "a tarefa mandada vira acao de quem recebeu",
