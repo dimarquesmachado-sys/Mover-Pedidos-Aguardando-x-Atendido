@@ -422,7 +422,8 @@ const server = http.createServer(async (req, res) => {
     const precisaAdmin = (path === '/magalu/conectar' || path === '/magalu/status' || path === '/magalu/teste' || path === '/magalu/sonda' || path === '/magalu/valores' || path === '/magalu/financeiro' || path === '/magalu/financeiro-lote' || path === '/magalu/financeiro-cofre' || path === '/magalu/financeiro-coletar' ||
       /* 30/08: cancelamentos/devoluções do Magalu — dado financeiro, mesmo guard das demais */
       path === '/magalu/cancelados' || path === '/magalu/cancelados-coletar' || path === '/magalu/sonda-listagem' ||
-      path === '/magalu/cruzar-cancelados' || path === '/magalu/sonda-eventos');   /* as duas: cada PR acrescentou uma */
+      path === '/magalu/cruzar-cancelados' || path === '/magalu/sonda-eventos' ||   /* as duas: cada PR acrescentou uma */
+      path === '/magalu/sonda-modalidade');
     if (precisaAdmin) {
       if (!ADMIN_KEY || lerChaveAdmin(req, urlObj) !== ADMIN_KEY) {
         return json(res, 404, { error: 'not found', path });

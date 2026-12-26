@@ -1,0 +1,80 @@
+{
+ "origem": "25/12/2026 — a sonda da modalidade da entrega do Magalu: nenhum dado de comprador sai",
+ "testes": [
+  "scripts/teste-magalu-modalidade.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o destinatário não é pulado",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "if (Array.isArray(o) ? false : NUNCA.test(k)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "valor com cara de documento ou telefone sai",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "v.length <= 60 && !PESSOAL.test(v)",
+   "para": "v.length <= 60"
+  },
+  {
+   "nome": "texto comprido sai",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "v.length <= 60 && ",
+   "para": ""
+  },
+  {
+   "nome": "campo sem cara de transporte mostra o valor",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "PODE.test(caminho) && valorOk(v)",
+   "para": "valorOk(v)"
+  },
+  {
+   "nome": "o valor não é aparado",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "typeof v === 'string' ? v.trim() : v;",
+   "para": "v;"
+  },
+  {
+   "nome": "conta uma vez só",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "(valores[k][String(x)] || 0) + 1",
+   "para": "1"
+  },
+  {
+   "nome": "o código do pedido torto sai",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "/^\\d{6,20}$/.test(String(p.code || '')) ? String(p.code) : null",
+   "para": "String(p.code || '')"
+  },
+  {
+   "nome": "a rota abre sem a chave",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    if (!process.env.ADMIN_KEY || String(q.get('k') || (req.headers && req.headers['x-admin-key']) || '').trim() !== process.env.ADMIN_KEY) { json(res, 404, { error: 'not found' }); return true; }\n    const dias = ",
+   "para": "    const dias = "
+  },
+  {
+   "nome": "a falha do Magalu vira nenhum pedido",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "Object.assign({ ok: s.pedidos > 0 || !parou,",
+   "para": "Object.assign({ ok: true,"
+  },
+  {
+   "nome": "sem o teto de páginas",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "PAGINAS = 6, POR_PAGINA = 50",
+   "para": "PAGINAS = 60, POR_PAGINA = 50"
+  },
+  {
+   "nome": "a página repetida",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "'&_offset=' + (i * POR_PAGINA) + '&purchased_at__gte='",
+   "para": "'&_offset=0&purchased_at__gte='"
+  },
+  {
+   "nome": "o teto calado",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (i === PAGINAS - 1) parou = 'parei em '",
+   "para": "if (false) parou = 'parei em '"
+  }
+ ]
+}
