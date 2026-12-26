@@ -400,6 +400,30 @@
    "arquivo": "lib/fiscal/nf-conserto-endereco.js",
    "de": "(typeof v === 'number' || (typeof v === 'string' && v.trim() !== ''))",
    "para": "true"
+  },
+  {
+   "nome": "x1 — o número informado troca a venda da nota (A063)",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "      if (m !== true) return { falha: ['outra_venda'",
+   "para": "      if (m === false) return { falha: ['outra_venda'"
+  },
+  {
+   "nome": "x2 — compras diferentes passam (A063)",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "return cb ? ca === cb : null;",
+   "para": "return cb ? true : null;"
+  },
+  {
+   "nome": "x3 — ML fora vira venda avulsa (A063)",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "      if (r.status !== 404) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "x4 — carrinho da venda não reconhecido (A063)",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "return String(r.data.pack_id || n);",
+   "para": "return String(n);"
   }
  ]
 }

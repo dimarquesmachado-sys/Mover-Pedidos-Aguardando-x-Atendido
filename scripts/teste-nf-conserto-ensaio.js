@@ -235,11 +235,27 @@ const R = require('../lib/checkout/rota-nf-conserto');
       for (const v of ['Fulana', '12345678909', 'Flores', '04567', '01001']) assert.ok(!JSON.stringify(ok[2]).includes(v), emp + ': a resposta levou dado de gente: ' + v);
       assert.deepStrictEqual([ok[2].nf, ok[2].pedido_ml, ok[2].envio.substatus], [{ id: '777', numero: '130772' }, '2000016131728867', 'invoice_pending']);
 
-      /* carrinho: /orders não acha, /packs dá o envio; e o pedido informado vence o da nota */
+      /* carrinho: /orders não acha, /packs dá o envio; e o número informado vale porque o ML confirma que é a mesma compra */
       chamadas.length = 0;
-      roteiroML = { '/packs/2000009': [200, { shipment: { id: 88 } }], '/shipments/88': [200, envioNovo] };
+      roteiroML = { '/orders/2000016131728867': [200, { pack_id: 2000009 }], '/packs/2000009': [200, { shipment: { id: 88 } }], '/shipments/88': [200, envioNovo] };
       const pk = await pedir(montar(nf()), '?k=chave-ensaio&nf=777&pedido=2000009');
       assert.deepStrictEqual([pk[2].ok, pk[2].envio_achado_por, pk[2].pedido_ml, pk[2].fonte_do_endereco_no_ml, pk[2].diferentes], [true, 'carrinho', '2000009', 'destination.shipping_address', ['complemento', 'cep']], emp + ': carrinho: ' + JSON.stringify(pk[2]).slice(0, 300));
+
+      /* 25/12 (Codex A063): número informado de OUTRA venda, ou sem o ML confirmar, não troca a venda da nota */
+      for (const [rot, re] of [
+        [{ '/orders/2000016131728867': [200, { pack_id: null }], '/orders/2000009': [200, { shipping: { id: 88 } }] }, /compras diferentes/],
+        [{ '/orders/2000016131728867': [429, {}], '/packs/2000009': [200, { shipment: { id: 88 } }] }, /não consegui confirmar/],
+        [{ '/orders/2000016131728867': [200, { pack_id: 2000009 }], '/orders/2000009': [429, {}], '/packs/2000009': [200, { shipment: { id: 88 } }] }, /não consegui confirmar/],
+        [{ '/orders/2000016131728867': [200, { pack_id: 2000009 }] }, /não consegui confirmar/]]) {
+        roteiroML = Object.assign({ '/shipments/88': [200, envioNovo] }, rot);
+        const ov = await pedir(montar(nf()), '?k=chave-ensaio&nf=777&pedido=2000009');
+        assert.ok(ov[2].ok === false && ov[2].etapa === 'outra_venda' && re.test(ov[2].erro), emp + ': ' + JSON.stringify(ov[2]).slice(0, 300));
+      }
+      roteiroML = {};
+      assert.strictEqual((await pedir(montar(nf({ numeroPedidoLoja: 'ABC-1' })), '?k=chave-ensaio&nf=777&pedido=2000009'))[2].etapa, 'outra_venda', emp + ': nota de outro canal não vira venda do ML');
+      /* duas vendas do mesmo carrinho são a mesma compra */
+      roteiroML = { '/orders/2000016131728867': [200, { pack_id: 2000009 }], '/orders/2000010': [200, { pack_id: 2000009, shipping: { id: 88 } }], '/shipments/88': [200, envioNovo] };
+      assert.strictEqual((await pedir(montar(nf()), '?k=chave-ensaio&nf=777&pedido=2000010'))[2].pedido_ml, '2000010');
 
       /* cada leitura que falha diz a etapa — nunca "pronta" nem "não precisa" */
       roteiroML = {};

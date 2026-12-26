@@ -162,9 +162,29 @@ const R = require('../lib/checkout/rota-nf-conserto');
       /* sem conseguir ler a recusada: não sei — e "não sei" não emite */
       const semA = cena([notaNova(1)], OK, { antiga: null }); const rsa = await semA.pedir();
       assert.deepStrictEqual([rsa.ok, rsa.etapa, rsa.status, rsa.fez, semA.escritas.length], [false, 'nota_no_bling', 429, [], 0], emp + ': sem ler a nota recusada, não emite');
-      /* a recusada que não traz itens/valor comparáveis: "não sei" desses campos não barra (natureza e loja batem) */
-      const semDado = cena([notaNova(1)], OK, { antiga: { id: 777, naturezaOperacao: { id: 15 }, loja: { id: 203146903 } } });
-      assert.deepStrictEqual([(await semDado.pedir()).etapa, semDado.escritas.length], ['aguardando_sefaz', 1]);
+      /* 25/12 (Codex A062): só emite com as QUATRO comparações dando igual — "não sei" não é igual */
+      for (const [antiga, nova, em] of [
+        [{ id: 777, naturezaOperacao: { id: 15 }, loja: { id: 203146903 } }, null, ['itens_iguais_aos_da_antiga', 'valor_igual_ao_da_antiga']],
+        [null, { itens: undefined, valorNota: undefined }, ['itens_iguais_aos_da_antiga', 'valor_igual_ao_da_antiga']],
+        [Object.assign({}, ANTIGA, { naturezaOperacao: {}, loja: {} }), { naturezaOperacao: {}, loja: {} }, ['natureza_igual', 'loja_igual']],
+        [Object.assign({}, ANTIGA, { loja: { id: 0 } }), { loja: { id: 0 } }, ['loja_igual']],
+        [Object.assign({}, ANTIGA, { itens: [{ quantidade: 1, valor: 50 }] }), { itens: [{ quantidade: 1, valor: 50 }] }, ['itens_iguais_aos_da_antiga']]]) {
+        const cn = cena([notaNova(1, nova || {})], OK, antiga ? { antiga } : {}); const rn = await cn.pedir();
+        assert.deepStrictEqual([rn.ok, rn.etapa, rn.nao_sei_em, rn.fez, cn.escritas.length, Reg.de(cn.dir, '777').sefaz_pedida_em], [false, 'nao_deu_pra_conferir', em, [], 0, undefined], emp + ': ' + JSON.stringify(rn).slice(0, 300));
+        assert.ok(/NÃO emiti/.test(rn.erro)); semGente(rn, emp);
+      }
+      /* 25/12 (Codex A063): o registro nasceu com o número de OUTRA venda → não emite; a mesma compra (venda × carrinho) → emite */
+      for (const qual of ['antiga', 'nova']) {
+        const op = qual === 'antiga' ? { antiga: Object.assign({}, ANTIGA, { numeroPedidoLoja: '2000077' }) } : {};
+        const extra = qual === 'nova' ? { numeroPedidoLoja: '2000077' } : {};
+        roteiroML['/orders/2000077'] = [200, { pack_id: null }];
+        const co = cena([notaNova(1, extra)], OK, op); const ro = await co.pedir();
+        assert.deepStrictEqual([ro.etapa, co.escritas.length], ['outra_venda', 0], emp + ': ' + qual + ' de outra venda: ' + JSON.stringify(ro).slice(0, 300));
+        roteiroML['/orders/2000077'] = [200, { pack_id: Number(PED) }];
+        const cm = cena([notaNova(1, extra)], OK, op); await cm.pedir();
+        assert.strictEqual(cm.escritas.length, 1, emp + ': ' + qual + ' da mesma compra tem que emitir');
+        delete roteiroML['/orders/2000077'];
+      }
       /* não deu pra ler o envio da venda: não emite */
       roteiroML['/shipments/4455'] = [429, {}];
       const c4 = cena([notaNova(1)], OK); const r4 = await c4.pedir();
