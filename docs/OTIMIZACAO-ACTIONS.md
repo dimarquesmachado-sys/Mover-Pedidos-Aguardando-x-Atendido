@@ -65,8 +65,8 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 | 1 | Retirar `destrava-pr.yml` e `claude.yml` | Mover | 13,18 | — | ✅ #1872 |
 | 2 | Desligar o robô `auto-merge-codex.yml` | Mover | 59,53 | — | ✅ #1878 |
 | 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | ⬜ desenho abaixo; falta 👤 a credencial |
-| 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | 🔄 parte 1 (portas) ✅ #1884; parte 2 (relógio) em PR |
-| 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ⬜ |
+| 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | ✅ #1884 (portas), #1895 (relógio), #1898 (processo filho) |
+| 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | 🔄 |
 | 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ⬜ |
 | 7 | Um job por PR | Mover | 17 | — | ⬜ |
 | 8 | Esperas reais viram relógio simulado | Mover | medir | — | ⬜ |
@@ -114,14 +114,17 @@ compartilhado, prazo curto e processo filho que fica vivo. Aceite: a causa dita 
 - **Parte 2 — relógio.** Reproduzidos de propósito, um a um: `ml-devolucoes-por-item` caía quando duas coletas ficavam no mesmo milissegundo
   (o rodízio é pela hora); `nf-travada-ja-foi` e `encerramento-entrega`, com um engasgo de 450 ms na máquina. Os prazos passaram ao relógio
   simulado e são conferidos exatos (antes, "menos que tanto"). O código de produção não mudou.
-- **Falta ver:** os arquivos fixos em `/tmp` usados por mais de um teste; e o teste que estoura os 2 min, que é morto sem levar junto o
-  servidor que subiu.
+- **Parte 3 — processo filho.** Dos 34 testes que abrem outro processo, nenhum deixa um vivo ao terminar; o furo era o teste parado nos 2 min
+  (ou a bateria interrompida), que deixava o servidor rodando. Agora sai tudo o que o teste abriu, em qualquer nível, pela marca do ambiente.
+- **Descartado:** os arquivos fixos em `/tmp` citados por mais de um teste nunca chegam a ser gravados.
 - `auth-caminhos-reais`, `chat-analise-nas-tres`, `portao-sessao` e `rotas-operacao-respondem` só caíram juntos, em dois pushes seguidos de
   04/12, à 0h23 de Brasília: era a virada do dia na sessão, já consertada em 04/12 (`scripts/teste-sessao-a-qualquer-hora.js`).
 
 **5. Paralelismo só no CI.** O padrão local continua 2 e os testes desse comportamento não mudam. Medido em máquina local de 2
 núcleos (701 testes): 430 s com 2, 246 s com 4, 196 a 200 s com 6, 179 s com 8. Aceite: tudo o que a versão descobre é executado (o
 número acompanha a versão, não é fixo), dez rodadas seguidas verdes no CI e nenhum processo filho sobrando.
+Antes de abrir o PR: dez rodadas seguidas com 6, em máquina local de 2 núcleos, todas verdes, 719 de 719 testes, 175 a 190 s cada. O
+`verifica.js` agora diz "executados: N de N" e falha se não rodar tudo o que achou. As dez do CI se contam depois do merge.
 
 **6. Sintaxe num processo só.** Separada da 5. Aceite: o mesmo veredito do `node --check` em CommonJS, módulos ES, hashbang e arquivos
 inválidos, provado por teste.
