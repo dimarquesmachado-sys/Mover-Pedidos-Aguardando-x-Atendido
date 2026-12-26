@@ -80,20 +80,20 @@
   {
    "nome": "p13 o reenvio manual incerto estoura",
    "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "if (e && e.incerto) { _registrarTentativaSEFAZ(idNF); return { ok: false, incerto: true, idNF,",
-   "para": "if (false) { _registrarTentativaSEFAZ(idNF); return { ok: false, incerto: true, idNF,"
+   "de": "if (e && e.incerto) { _registrarTentativaSEFAZ(idNF); _cooldownNF(idNF); return { ok: false, incerto: true, idNF,",
+   "para": "if (false) { _registrarTentativaSEFAZ(idNF); _cooldownNF(idNF); return { ok: false, incerto: true, idNF,"
   },
   {
    "nome": "p14 o reenvio manual incerto não conta tentativa",
    "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "if (e && e.incerto) { _registrarTentativaSEFAZ(idNF); return { ok: false, incerto: true, idNF,",
+   "de": "if (e && e.incerto) { _registrarTentativaSEFAZ(idNF); _cooldownNF(idNF); return { ok: false, incerto: true, idNF,",
    "para": "if (e && e.incerto) { return { ok: false, incerto: true, idNF,"
   },
   {
    "nome": "p15 toda falha do reenvio manual vira incerta",
    "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "if (e && e.incerto) { _registrarTentativaSEFAZ(idNF); return { ok: false, incerto: true, idNF,",
-   "para": "if (e) { _registrarTentativaSEFAZ(idNF); return { ok: false, incerto: true, idNF,"
+   "de": "if (e && e.incerto) { _registrarTentativaSEFAZ(idNF); _cooldownNF(idNF); return { ok: false, incerto: true, idNF,",
+   "para": "if (e) { _registrarTentativaSEFAZ(idNF); _cooldownNF(idNF); return { ok: false, incerto: true, idNF,"
   },
   {
    "nome": "p16 a escrita incerta é repetida sozinha",
