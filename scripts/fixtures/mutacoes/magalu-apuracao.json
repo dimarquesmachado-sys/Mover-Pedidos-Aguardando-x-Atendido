@@ -1,0 +1,183 @@
+{
+ "origem": "25/12/2026 — a apuração do Despacho no Prazo do Magalu, lida pela Toolbox (2.1.47)",
+ "testes": [
+  "scripts/teste-magalu-apuracao.js",
+  "scripts/teste-margem-do-produto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "vale no mesmo mês da apuração",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "somaMes(apuradaEm.slice(0, 7), 1)",
+   "para": "somaMes(apuradaEm.slice(0, 7), 0)"
+  },
+  {
+   "nome": "aceita apuração no futuro",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "if (apurada > hoje) return { ok: false, erro: 'a data da apuração está no futuro' };",
+   "para": ""
+  },
+  {
+   "nome": "aceita apuração vencida",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "if (valeNo(apurada) < hoje.slice(0, 7)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "aceita desconto que não existe",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "if (!NIVEIS.includes(desconto)) return { ok: false",
+   "para": "if (false) return { ok: false"
+  },
+  {
+   "nome": "a data torta passa",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": " && new Date(d + 'T12:00:00Z').toISOString().slice(0, 10) === d",
+   "para": ""
+  },
+  {
+   "nome": "o % fora de 0 a 100 passa",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "Number.isFinite(p) && p >= 0 && p <= 100 ? p : null",
+   "para": "p"
+  },
+  {
+   "nome": "registro torto do disco vale",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "return r && NIVEIS.includes(r.desconto) && ehDia(r.apurada_em) && valeNo(r.apurada_em) === mes ? r : null;",
+   "para": "return r || null;"
+  },
+  {
+   "nome": "a aba velha passa por cima da nova",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "if (antes && antes.apurada_em > registro.apurada_em) return { ok: true, mes, novo: false };",
+   "para": ""
+  },
+  {
+   "nome": "a mesma leitura reescreve",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "&& antes.pct === registro.pct) return",
+   "para": "&& false) return"
+  },
+  {
+   "nome": "guarda pra sempre",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "for (const k of Object.keys(d).sort().slice(0, -GUARDAR)) delete d[k];",
+   "para": ""
+  },
+  {
+   "nome": "não avisa no dia 21",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "dia >= DIA_DA_APURACAO",
+   "para": "dia > DIA_DA_APURACAO"
+  },
+  {
+   "nome": "avisa mesmo com a venda mostrando o nível",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "(lida || cobrado ? null : somaMes(mes, -1))",
+   "para": "(lida ? null : somaMes(mes, -1))"
+  },
+  {
+   "nome": "o que não bate fica calado",
+   "arquivo": "lib/magalu-apuracao.js",
+   "de": "lida && cobrado ? lida.desconto === cobrado : null",
+   "para": "null"
+  },
+  {
+   "nome": "sem a frase, conclui pelo %",
+   "arquivo": "toolbox-extensao/ct-magalu-apuracao.js",
+   "de": "    if (!desconto) return null;",
+   "para": "    if (!desconto) desconto = pct > 97 ? '50' : 'sem';"
+  },
+  {
+   "nome": "desconto que não existe na página vira o de 50",
+   "arquivo": "toolbox-extensao/ct-magalu-apuracao.js",
+   "de": "(tem[1] === '50' || tem[1] === '25' ? tem[1] : null)",
+   "para": "'50'"
+  },
+  {
+   "nome": "sem a data manda assim mesmo",
+   "arquivo": "toolbox-extensao/ct-magalu-apuracao.js",
+   "de": "    if (!d) return null;\n    var p",
+   "para": "    if (!d) d = [0, '21', '12', '2026'];\n    var p"
+  },
+  {
+   "nome": "a chave vai no endereço",
+   "arquivo": "toolbox-extensao/bg-magalu-apuracao.js",
+   "de": "'/magalu-apuracao', { method",
+   "para": "'/magalu-apuracao?k=' + chave, { method"
+  },
+  {
+   "nome": "servidor sem https",
+   "arquivo": "toolbox-extensao/bg-magalu-apuracao.js",
+   "de": "/^https:\\/\\/[a-z0-9.-]+$/i.test(base)",
+   "para": "/^https?:/.test(base)"
+  },
+  {
+   "nome": "sem a chave manda assim mesmo",
+   "arquivo": "toolbox-extensao/bg-magalu-apuracao.js",
+   "de": "    if (!chave) return {",
+   "para": "    if (false) return {"
+  },
+  {
+   "nome": "o erro do servidor vira guardei",
+   "arquivo": "toolbox-extensao/bg-magalu-apuracao.js",
+   "de": "if (!d || d.ok !== true) return",
+   "para": "if (!d) return"
+  },
+  {
+   "nome": "o estoquista lê e grava",
+   "arquivo": "lib/checkout/rotas-magalu-apuracao.js",
+   "de": "D.ehAdmin(s)))) {",
+   "para": "true))) {"
+  },
+  {
+   "nome": "grava sem validar",
+   "arquivo": "lib/checkout/rotas-magalu-apuracao.js",
+   "de": "if (!v.ok) { json(res, 400,",
+   "para": "if (false) { json(res, 400,"
+  },
+  {
+   "nome": "a falha de gravar vira ok",
+   "arquivo": "lib/checkout/rotas-magalu-apuracao.js",
+   "de": "json(res, 500, { ok: false, empresa: EMPRESA, erro: 'não consegui gravar a apuração' });",
+   "para": "json(res, 200, { ok: true });"
+  },
+  {
+   "nome": "o nível de outro mês vira o cobrado do mês",
+   "arquivo": "lib/checkout/rotas-magalu-apuracao.js",
+   "de": "return n && n.mes === mes ? n.valor : null;",
+   "para": "return n ? n.valor : null;"
+  },
+  {
+   "nome": "cofre ilegível vira não vende no Magalu",
+   "arquivo": "lib/checkout/rotas-magalu-apuracao.js",
+   "de": "regs ? regs.length > 0 : null",
+   "para": "!!(regs && regs.length)"
+  },
+  {
+   "nome": "a apuração manda no que ele cobrou",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "medido && medido.mes === mes ? null : require",
+   "para": "require"
+  },
+  {
+   "nome": "o frete previsto não usa a apuração",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "    if (ap) return (memo[mes] = { nivel: ap.desconto, fonte: 'apuracao', mes });\n",
+   "para": ""
+  },
+  {
+   "nome": "a calculadora não usa a apuração",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "ap ? { nivel: { valor: ap.desconto, mes, apurada_em: ap.apurada_em } } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "na calculadora a apuração manda no cobrado",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "c.nivel && c.nivel.mes === mes ? null : doMes(D, mes)",
+   "para": "doMes(D, mes)"
+  }
+ ]
+}
