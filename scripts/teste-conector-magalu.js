@@ -7,7 +7,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-')), cofre = L.criarCofre(
 const K = CONS.criar({ empresas: () => [{ id: 'girassol', nome: 'G', prefixo: '/g' }, { id: 'good', nome: 'O', prefixo: '/o' }, { id: 'ambtotal', nome: 'A', prefixo: '/a', aliases: ['amb'] }], chamar: async () => { chamou++; return { status: 500 }; }, cofreMagalu: cofre });
 const pede = (a) => K.executar('vendas_magalu', Object.assign({ empresa: 'ambtotal' }, a));
 (async () => {
-  const f = K.catalogo().find((x) => x.name === 'vendas_magalu'); assert.deepStrictEqual([f.inputSchema.required, Object.keys(f.inputSchema.properties)], [['empresa'], ['empresa', 'de', 'ate', 'pagina', 'lancamentos']]);
+  const f = K.catalogo().find((x) => x.name === 'vendas_magalu'); assert.deepStrictEqual([f.inputSchema.required, Object.keys(f.inputSchema.properties)], [['empresa'], ['empresa', 'de', 'ate', 'pagina', 'lancamentos', 'modalidade', 'dias']]);
   /* nada guardado: diz isso, sem inventar zero */
   let r = await pede({}); assert.deepStrictEqual([r.ok, r.resumo.pedidos, r.resumo.venda, r.por_mes, r.relatorio, 'pedidos' in r], [true, 0, null, [], null, false]); assert.ok(/ainda não tem relatório do portal/.test(r.leia));
   cofre.guardarVarios('amb', [{ codigo: COD(1), fonte: 'relatorio', dia: '2026-11-10', liquidado: true, cancelado: false, venda: 100, servicos: 14.8, tarifa_fixa: 5.5, coparticipacao: 20.45, repasse: 76.7, desconto_loja: 3, desconto_magalu: 0 },
