@@ -37,11 +37,15 @@
     body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px;flex-wrap:wrap} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top nav{gap:10px;font-size:13px}
     .carta{padding:8px} .gr{display:none} .mes{gap:4px} .mes strong{min-width:52px} .lados{grid-template-columns:minmax(0,1fr)} .q{flex-wrap:wrap;gap:2px 8px} .q .n{flex:1 1 100%;font-size:13px} .ms{flex:1 1 100%;gap:3px} .ms button{flex:1 1 0;min-width:0;width:auto;max-width:30px;height:26px} .it .nome{flex:1 1 100%} .it small{flex:1 1 0;min-width:0;white-space:normal}
   }
+  /* 26/12 — o menu de dentro do DRE: o MESMO nas seis telas, com a de agora acesa (o dono: "as páginas nao seguem um padrão de menus e botoes"); os outros sistemas ficam na barra de cima */
+  .top nav{margin-left:auto;display:flex;gap:4px} .top nav a,.top nav span{padding:5px 9px;border-radius:7px;font-size:13px;white-space:nowrap} .top nav .aqui{background:rgba(148,163,184,.2);color:inherit;font-weight:600}
+  @media (max-width:760px){ .top{flex-wrap:wrap} .top nav{flex:1 1 100%;margin:0;gap:0;justify-content:space-between} .top nav a,.top nav span{font-size:12.5px;padding:5px 6px} }
+  @media (max-width:340px){ .top nav a,.top nav span{font-size:11.5px;padding:5px 4px} }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="logo"></div><div class="tit"><h1>Financeiro</h1><span class="empresa">{{NOME}}</span></div><nav><a href="{{PREFIXO}}/dre">DRE</a><a href="{{PREFIXO}}/dre-lancamentos">Lançamentos</a><a href="{{PREFIXO}}/dre-notas">Notas</a></nav></div>
+  <div class="top"><div class="logo"></div><div class="tit"><h1>Financeiro</h1><span class="empresa">{{NOME}}</span></div><nav><a href="{{PREFIXO}}/dre">DRE</a><a href="{{PREFIXO}}/dre-lancamentos">Lançamentos</a><a href="{{PREFIXO}}/dre-notas">Notas</a><span class="aqui" aria-current="page">Financeiro</span><a href="{{PREFIXO}}/dre-configuracao">Configurar</a></nav></div>
   <div class="barra">
     <div class="mes"><button type="button" id="antes" aria-label="Ano anterior">‹</button><strong id="ano">…</strong><button type="button" id="depois" aria-label="Ano seguinte">›</button></div>
     <a class="b fim" id="tudo" hidden title="Baixa tudo o que há guardado deste ano, num zip" style="padding:5px 10px;min-height:34px">⬇ <span class="gr">Baixar o&nbsp;</span>ano</a>
@@ -56,6 +60,7 @@
 'use strict';
 const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id), LETRAS = 'JFMAMJJASOND', MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const CHAVE = new URLSearchParams(location.search).get('k') || ''; if (CHAVE) history.replaceState(null, '', location.pathname);
+window.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {}, K = CHAVE ? '&k=' + encodeURIComponent(CHAVE) : '', MB = 1048576, MAX = 40 * MB;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const mesBR = (m) => MESES[+m.slice(5) - 1] + '/' + m.slice(0, 4), quando = (d) => (d.geral ? 'da empresa' : d.de === null ? 'sem mês' : d.de === d.ate ? mesBR(d.de) : mesBR(d.de) + ' a ' + mesBR(d.ate));

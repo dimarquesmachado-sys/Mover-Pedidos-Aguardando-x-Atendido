@@ -25,7 +25,8 @@
     { nome: 'AMB', prefixo: '/amb-checkout-offline', dre: true, wms: false },
   ];
   var FAMILIA = {
-    dashboard: /^\/(dashboard|agentes|estoque-foto)$/,
+    dashboard: /^\/(dashboard|estoque-foto)$/,
+    agentes: /^\/agentes$/,
     dre: /^\/(dre|financas)(-|$)/,
     wms: /^\/(localizacao|enderecos|separar|guardar|galpao|peso-medida|logins-abertos)/,
   };
@@ -34,6 +35,7 @@
     var l = [['🛒 Checkout', e.prefixo + '/painel', 'checkout']];
     if (e.expedicao) l.push(['🚚 Expedição', e.expedicao, 'expedicao']);
     l.push(['📊 Dashboard', e.prefixo + '/dashboard', 'dashboard']);
+    l.push(['🤖 Agentes', e.prefixo + '/agentes', 'agentes']);
     if (e.dre) l.push(['📑 DRE', e.prefixo + '/dre', 'dre']);
     if (e.wms) l.push(['🏭 Gestão de Estoque (WMS)', e.prefixo + '/localizacao?aba=planta', 'wms']);
     return l.concat(itensDevolucoes().filter(function (d) { return d[0].indexOf(e.nome) >= 0; }).map(function (d) { return ['📥 Devoluções', d[1], 'devolucoes']; }));
@@ -135,7 +137,7 @@
     if (!nome) return { empresa: '', sistema: '', dentro: false };
     var resto = aqui.replace(/^\/[^/]+/, '').replace(/\/$/, ''), sis = 'checkout';
     for (var k in FAMILIA) if (FAMILIA[k].test(resto)) sis = k;
-    return { empresa: nome, sistema: sis, dentro: !/^\/(painel|dashboard|dre|localizacao)$/.test(resto) };
+    return { empresa: nome, sistema: sis, dentro: !/^\/(painel|dashboard|agentes|dre|localizacao)$/.test(resto) };
   }
   var ESTILO = '#nav-paineis{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:6px 12px;background:#1f2430;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;line-height:1.3;text-align:left}' +
     '#nav-paineis b.np-emp{color:#fff;font-size:13px;margin-right:2px}#nav-paineis i.np-div{width:1px;height:18px;background:#3d4457;margin:0 3px}' +
@@ -147,9 +149,9 @@
     '#nav-paineis details>div{position:absolute;top:calc(100% + 4px);left:0;z-index:9000;min-width:215px;display:flex;flex-direction:column;gap:2px;padding:5px;background:#1f2430;border:1px solid #4a5268;border-radius:9px;box-shadow:0 14px 30px rgba(0,0,0,.55)}' +
     '#nav-paineis details>div .np-b{background:none;padding:8px 10px;font-size:13px}#nav-paineis details>div a.np-b:hover{background:#3a4152}#nav-paineis details>div .np-aqui{background:#3b82f6}' +
     '#nav-paineis em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9aa2b1;padding:8px 10px 2px}' +
-    '#nav-paineis .np-cel{display:none}' +
-    '@media (max-width:760px){#nav-paineis{justify-content:space-between}#nav-paineis .np-larga{display:none}#nav-paineis details.np-cel{display:block}#nav-paineis .np-cel>summary{font-size:14px;padding:7px 12px}' +
-    '#nav-paineis .np-cel>div{left:auto;right:0;width:min(290px,calc(100vw - 24px));max-height:calc(100vh - 70px);overflow:auto}#nav-paineis .np-cel>div .np-b{padding:10px;font-size:15px}}' +
+    '#nav-paineis .np-cel,#nav-paineis .np-topo{display:none}#nav-paineis .np-aviso>summary{background:#b45309;color:#fff;font-weight:700}#nav-paineis .np-aviso>div{left:auto;right:0;width:min(330px,calc(100vw - 24px));box-sizing:border-box;padding:10px 12px;font-size:13px;color:#cfd6e4;gap:6px}#nav-paineis .np-aviso>div b{color:#fff}' +
+    '@media (max-width:760px){#nav-paineis{position:relative;gap:5px;padding:6px 10px}#nav-paineis .np-larga{display:none}#nav-paineis .np-topo{display:block;flex:1 1 auto;text-align:center;font-size:13px;padding:7px 6px}#nav-paineis details.np-cel{display:block;flex:1 1 auto;text-align:center}#nav-paineis .np-cel>summary,#nav-paineis .np-aviso>summary{font-size:13px;padding:7px 6px}#nav-paineis details.np-cel,#nav-paineis details.np-aviso{position:static}' +
+    '#nav-paineis .np-cel>div,#nav-paineis .np-aviso>div{top:auto;margin-top:4px;right:10px;text-align:left}#nav-paineis .np-cel>div{left:auto;width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 70px);overflow:auto}#nav-paineis .np-cel>div .np-b{padding:10px;font-size:15px}}' +
     '@media print{#nav-paineis{display:none}}';
   function novo(tag, classe, texto) { var x = document.createElement(tag); if (classe) x.className = classe; if (texto) x.textContent = texto; return x; }
   /* um botão: aceso quando é onde se está; na página inicial do sistema, sem link; numa tela de dentro, o link leva pra inicial */
@@ -159,6 +161,8 @@
     if (!la || aqui.dentro) {
       /* 09/11 — a barra é carregada TAMBÉM pelo painel do Devoluções (outro host): caminho relativo ganha o HOST_NAV */
       el.href = (p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1];
+      /* a tela aberta pela chave, sem login (o Dashboard, o DRE…), diz a chave em window.__chaveNav: só vai nos painéis de empresa deste servidor */
+      if (window.__chaveNav && !HOST_NAV && /-offline\//.test(p[1]) && p[1].indexOf('http') !== 0) el.href += (p[1].indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(window.__chaveNav);
       if (p[1].indexOf('http') === 0 && p[1].indexOf(window.location.origin + '/') !== 0) { el.target = '_blank'; el.rel = 'noopener'; }
     }
     return el;
@@ -205,20 +209,23 @@
     var aquiComum = { sistema: (comuns.filter(function (p) { return window.location.pathname.replace(/\/$/, '') === p[1].replace(/\/$/, ''); })[0] || [])[1] || '-', dentro: false };
     /* a tela larga: os da empresa à vista, as outras em menus, e o que é das três */
     if (minha) {
-      bar.appendChild(novo('b', 'np-emp', rotulo(minha)));
+      bar.appendChild(novo('b', 'np-emp np-larga', rotulo(minha)));
       sistemasDe(minha).forEach(function (p) { bar.appendChild(botao(p, 'np-larga', la)); });
+      /* 26/12, o dono, no celular: "os principais botões tinham q ta mostrando. Checkout, Dashboard, wms, devolucoes, agentes" e "tem meio q 2 barras de inicio
+         ambtotal" — os mesmos botões à vista também no celular, sem o nome da empresa (o alto da tela já diz); o resto no "☰ Mais" */
+      sistemasDe(minha).forEach(function (p) { bar.appendChild(botao([p[2] === 'wms' ? 'WMS' : p[0].replace(/^\S+ /, ''), p[1], p[2]], 'np-topo', la)); });   /* sem o desenho: os 7 da Girassol em duas linhas */
       bar.appendChild(novo('i', 'np-div np-larga'));
     } else bar.appendChild(novo('b', 'np-emp', 'Painéis'));
     outras.forEach(function (e) { bar.appendChild(menu(rotulo(e), 'np-larga', sistemasDe(e).map(function (p) { return botao(p); }))); });
     bar.appendChild(novo('i', 'np-div np-larga'));
     comuns.forEach(function (p) { bar.appendChild(botao(p, 'np-larga', aquiComum)); });
-    /* o celular: a mesma lista, num botão */
+    /* o celular: a lista inteira, com as outras empresas, num botão */
     var lista = [];
     (minha ? [minha] : []).concat(outras).forEach(function (e) {
       lista.push(novo('em', '', rotulo(e))); sistemasDe(e).forEach(function (p) { lista.push(botao(p, '', e === minha ? la : null)); });
     });
     lista.push(novo('em', '', 'Todas')); comuns.forEach(function (p) { lista.push(botao(p, '', aquiComum)); });
-    bar.appendChild(menu('☰ Ir para', 'np-cel', lista));
+    bar.appendChild(menu(minha ? '☰ Mais' : '☰ Ir para', 'np-cel', lista));
     /* abrir um menu fecha o outro; um toque fora fecha todos */
     if (document.addEventListener) document.addEventListener('click', function (ev) {
       var ds = bar.querySelectorAll ? bar.querySelectorAll('details[open]') : []; for (var i = 0; i < ds.length; i++) if (!ds[i].contains(ev.target)) ds[i].open = false;
@@ -275,7 +282,7 @@
       /* 19/12 (o dono: "pq aparece isso de extensão sem sinal? será q é msg velha?"): o silêncio diz o que é — "sem uso" —
          e há quantos dias; a quebra continua com o nome dela. O servidor já não manda o que é velho nem o módulo do
          nosso site (lib/canario-modulos). */
-      var nomes = lista.map(function (m) { return m.modulo + (m.empresa ? '/' + m.empresa : '') + (soSilencio && m.dias != null ? ' (' + m.dias + ' dias)' : ''); }).join(', ');
+      var nomes = lista.map(function (m) { return (m.modulo === 'mm' ? 'Madeira Madeira' : m.modulo) + (m.empresa ? '/' + m.empresa : '') + (soSilencio && m.dias != null ? ' (' + m.dias + ' dias)' : ''); }).join(', ');
       var el = document.createElement('span');
       el.textContent = (quebras.length ? '⚠️ Extensão QUEBRADA: ' : (semLeitura.length ? '⚠️ Sem leitura (login? VPN?): ' : '⚠️ Extensão sem uso: ')) + nomes;
       el.title = quebras.length
@@ -283,8 +290,12 @@
         : semLeitura.length
         ? 'O painel do Madeira Madeira foi aberto no navegador dessa empresa e a Toolbox não conseguiu ler os lotes. Quase sempre é o painel sem login ou a VPN desligada: entre no painel e recarregue a página dele — o aviso some. Sem entrar, ele some sozinho em até 2 dias. Se o painel está logado e o aviso continua, o Madeira pode ter mudado: avise.'
         : 'Módulo que era usado todo dia e não aparece há esses dias no navegador dessa empresa. Se a loja parou de usar (férias), é só isso. Se alguém usa e ele não aparece, o site pode ter mudado de endereço. Some sozinho quando o módulo voltar a aparecer' + (j.some_em_dias ? ' — ou depois de ' + j.some_em_dias + ' dias sem uso.' : '.');
-      el.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;color:#fff;font-weight:bold;background:' + (quebras.length ? '#c2410c' : '#b45309') + ';';
-      bar.appendChild(el);
+      el.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;color:#fff;font-weight:bold;background:#c2410c;';
+      if (quebras.length) { bar.appendChild(el); return; }
+      /* 26/12, o dono: "esse aviso faixa laranja faz sentido? Nao seria melhor retirar tb pra ganhar espaço?" — o que não é quebra vira um ⚠️ pequeno, com o texto
+         dentro (sem ele, o silêncio volta a passar semanas sem ninguém ver). A quebra de verdade continua escrita na barra */
+      var av = menu('⚠️ ' + lista.length, 'np-aviso', [novo('b', '', el.textContent), novo('span', '', el.title)]);
+      av.title = el.textContent; bar.appendChild(av);
     }).catch(function () { /* silencioso */ });
     /* 27/10 -- A PARTNER KEY DA SHOPEE de cada empresa, BEM NA CARA (pedido do dono, depois que a da Girassol venceu sem
        ninguém ver): uma faixa larga por empresa, logo abaixo da barra — vermelha a partir de 5 dias antes, no dia em que

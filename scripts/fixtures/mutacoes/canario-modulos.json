@@ -258,10 +258,16 @@
    "para": "        : false\n        ? 'O painel do Madeira Madeira"
   },
   {
-   "nome": "g14 (19/12) a cor do sem leitura é a da quebra",
+   "nome": "g14 (26/12) a quebra de verdade também some no ⚠️ pequeno",
    "arquivo": "public/comum/nav.js",
-   "de": "(quebras.length ? '#c2410c' : '#b45309')",
-   "para": "(quebras.length || semLeitura.length ? '#c2410c' : '#b45309')"
+   "de": "if (quebras.length) { bar.appendChild(el); return; }",
+   "para": ""
+  },
+  {
+   "nome": "g15 (26/12) o aviso amarelo volta a ocupar a linha",
+   "arquivo": "public/comum/nav.js",
+   "de": "if (quebras.length) { bar.appendChild(el); return; }",
+   "para": "{ bar.appendChild(el); return; }"
   }
  ]
 }

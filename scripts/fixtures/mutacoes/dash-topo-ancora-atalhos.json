@@ -120,16 +120,16 @@
    "para": "url: MOD+'/localizacao', fora: false });"
   },
   {
-   "nome": "b5 as Devoluções abrem por cima do dashboard (sem outra aba)",
+   "nome": "b5 os outros sistemas voltam a repetir no alto do Dashboard",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "nome: 'Devoluções desta empresa', url: String(c.devolucoes), fora: true });",
-   "para": "nome: 'Devoluções desta empresa', url: String(c.devolucoes), fora: false });"
+   "de": ".filter(a => a.dentro === true)",
+   "para": ""
   },
   {
    "nome": "b6 o endereço entra sem escapar no botão",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "'<a class=\"btnAtalho\" href=\"'+esc(a.url)+'\"'",
-   "para": "'<a class=\"btnAtalho\" href=\"'+a.url+'\"'"
+   "de": "'<option value=\"abrir:'+esc(a.url)+'\">abrir '",
+   "para": "'<option value=\"abrir:'+a.url+'\">abrir '"
   },
   {
    "nome": "b7 as Devoluções aparecem sem endereço",
