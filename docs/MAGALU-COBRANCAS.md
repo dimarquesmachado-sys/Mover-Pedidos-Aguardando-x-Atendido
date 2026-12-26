@@ -84,7 +84,9 @@ O dono, vendo prejuízo no FLEX do Magalu: "mto estranho o flex da magalu dá pr
 - **O comprador quase nunca paga o frete no Vapt**: 3 das 48, R$ 4,90 cada. E o frete que ele paga **fica com o Magalu**, em qualquer entrega: 84 de 84 vendas
   em que deu pra conferir (82 por Agência).
 - **A coparticipação no "VAPT" é zero em qualquer preço** (21 de 21, duas delas acima de R$ 199). No "VAPT Envio Próprio" antigo, de R$ 79 pra cima, vinha a coparticipação pela tabela (7 de 8; a outra foi cancelada).
-- **Falta**: conferir na Carteira Magalu que o reembolso está caindo (nenhum crédito foi visto ainda), saber se cada loja usa transportadora parceira ou envio próprio, e o dashboard
+- **O reembolso do Vapt no extrato (AMBTotal, 26/12/2026): não dá pra saber.** Todo crédito do extrato do Magalu Pay vem do mesmo pagador, somado e sem descrição. Nenhum é do valor de um
+  reembolso, nem de até quatro somados; se ele vem dentro do depósito das vendas, o extrato não mostra. Em novembro e dezembro, venda entregue com coparticipação zero foi sempre Vapt.
+- **Falta**: ver no "Relatório financeiro" do portal, com os lançamentos abertos, se o reembolso está caindo, saber se cada loja usa transportadora parceira ou envio próprio, e o dashboard
   descontar o motoboy e somar o reembolso nas vendas Vapt (depende de a API dizer a modalidade: `/magalu/sonda-modalidade`).
 
 ### Coparticipação de frete — por LINHA do pedido
@@ -178,12 +180,17 @@ exatamente o erro que faz precificar errado.
   relatório lido, e em 96 dos 98 que não fechavam. Então o total cobrado de serviços diz quanto do desconto foi da loja, mesmo quando nenhuma coluna diz.
 - **De dezembro/2026 em diante** (e em alguns de agosto e setembro) o "Valor total dos itens" do relatório já vem COM a promoção, e ela aparece de novo dentro dos descontos.
   O cofre guarda como `promocao`: o preço cheio é `venda + promocao`.
-- **O Magalu NÃO devolve a parte dele do desconto (provado em 26/12/2026, AMBTotal).** Duas provas: (1) o relatório de pagamentos de agosto credita cada venda pelo líquido do
-  relatório de vendas, com os DOIS descontos já fora: o valor de uma venda que se repete dezenas de vezes aparece sozinho em três dias, e o valor que teria com a parte do
-  Magalu devolvida não aparece em venda nenhuma; (2) tudo o que caiu no Magalu Pay de abril a 23/12 bate com a soma das vendas entregues sem devolução (diferença de menos de 1%);
-  com devolução, faltariam mais de 5%. Então **a receita da loja é o que o comprador pagou pelos produtos** (cheio − os dois descontos), igual ao valor da nota sem o frete dele.
-- **O dashboard ainda usa o preço antes desses descontos** (só a promoção já saiu): venda e margem ficam uns 4% a 5% altas no Magalu. Falta o dono decidir se o faturamento também
-  muda ou se o desconto entra como custo.
+- **A parte do Magalu no desconto: AINDA NÃO SE SABE se volta pra loja (26/12/2026).** Esta página chegou a dizer "provado que não devolve": estava errado, a prova não chegava lá.
+  O dono, no mesmo dia: "Apenas confere se realmente ta certo … pra nao ser um tiro no pé e ter q desfazer tudo depois". O que se tem:
+  - **Diz que volta:** a tela do pedido no portal ("Valor líquido estimado a receber") só tira a parte da LOJA — conferido ao centavo em duas telas de julho. E a API traz o crédito
+    de reembolso na campanha.
+  - **Diz que não volta:** o relatório de vendas tira as duas partes. A mesma venda aparece com um líquido na tela e outro, menor, no relatório: a diferença é a parte do Magalu.
+  - **O dinheiro:** a parcela paga (na tela do pedido e no relatório diário de pagamentos) vem com as DUAS partes já fora. O reembolso, se existe, cai separado, e nenhum crédito
+    assim foi visto no extrato da AMBTotal, que só mostra o depósito somado. A soma do ano fica bem mais perto da conta sem devolução, mas o Magalu também adianta venda,
+    cobra frete depois e pode descontar outras tarifas no mesmo depósito: a soma sozinha não prova.
+  - **O que decide:** o "Relatório financeiro" do portal com os lançamentos abertos, um por um, de um mês com desconto.
+- **O que é certo nas duas hipóteses:** a parte da LOJA (`desconto_loja`) nunca volta e hoje fica fora da conta, então a margem do Magalu sai alta. E o dono decidiu (26/12) que a venda é
+  "o q o cliente paga de verdade". O histórico só é regravado depois de decidido o item de cima, uma vez só.
 - **O `repasse` que sai da API parece tirar o desconto da loja duas vezes** (visto em vendas de setembro e dezembro): não usar em margem até ver as linhas cruas.
 
 ### O frete que a API ainda não disse não é zero (25/12/2026)
