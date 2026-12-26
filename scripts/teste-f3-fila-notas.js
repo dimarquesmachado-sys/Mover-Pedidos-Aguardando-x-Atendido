@@ -223,7 +223,7 @@ const sujar = () => { vistos.length = 0; };
     const x = 'CONF_NENHUM_F';
     const fl = require('../lib/fiscal/fluxos-pedidos').criarFluxosPedidos({ rotulo, envMaxPedidosF1: x, envMaxPedidosF2: x, envF1RemoveMax: x, envF1RemoveEsperaMin: x,
       pecas: { tokenManager: { garantirToken: async () => 'tb' }, mlTokenManager: { garantirTokenML: async () => 'tm' }, mlApi: {},
-        blingApi: { getPeriodo: () => ({}), SITUACAO_AGUARDANDO: 7, getPedidosPorStatus: async () => [], getPedidoDetalhe: async () => ({ situacao: {} }) } } });
+        blingApi: { getPeriodo: () => ({}), SITUACAO_AGUARDANDO: 7, getPedidosPorStatus: async () => [], getPedidoDetalhe: async () => ({ situacao: {} }), gerarNFeDoPedido: async () => ({ ok: false, erro: 'não usado' }) } } });
     await fl.rotinaManha();
     assert.ok(q2.ler(rotulo)['12'], 'A075: F2 — situação sem id não tira o pedido da lista de adiados');
     for (const arq of ['lib/fiscal/fluxos-pedidos.js', 'girassol/fluxos.js']) {
