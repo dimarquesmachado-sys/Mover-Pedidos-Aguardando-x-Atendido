@@ -82,7 +82,7 @@ for (const base of PREFIXOS) {
     assert.ok(/var solta = function/.test(src), 'o botão nunca volta a liberar');
 
     /* P2 — total de RISCO também avisa quando está incompleto, como o de investir */
-    assert.ok(/lucro em risco ' \+ \(d\.skus_sem_saldo \? 'no mínimo '/.test(src),
+    assert.ok(/lucro em risco ' \+ \(d\.skus_sem_saldo \|\| d\.skus_sem_margem \? 'no mínimo '/.test(src),
       'o total de risco não avisa que está incompleto — item sem saldo entra como 0 na soma');
 
     /* P2 — sem saldo ≠ sem custo: o dono age diferente em cada um */

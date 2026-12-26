@@ -29,13 +29,18 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
     const meioDia = Date.parse('2026-11-20T15:00:00Z');     /* 12h em São Paulo: o mesmo dia nos dois relógios */
     const noite = Date.parse('2026-11-21T01:30:00Z');       /* 22h30 do dia 20 em São Paulo; já dia 21 no UTC */
     assert.deepStrictEqual([PP.diaSP(meioDia), PP.diaSP(noite)], ['2026-11-20', '2026-11-20']);
-    /* os últimos N dias: como sempre foi (padrão 180, de 30 a 730, datas do relógio UTC) */
-    assert.deepStrictEqual(PP.periodo({}, meioDia), { ok: true, tipo: 'dias', de: '2026-05-24', ate: '2026-11-20', dias: 180, mistura: true });
+    /* os últimos N dias: padrão 180, de 30 a 730; N DATAS, hoje incluído, no dia de São Paulo (Codex A119) */
+    assert.deepStrictEqual(PP.periodo({}, meioDia), { ok: true, tipo: 'dias', de: '2026-05-25', ate: '2026-11-20', dias: 180, mistura: true });
     assert.deepStrictEqual(PP.periodo(undefined, meioDia).dias, 180);
     assert.deepStrictEqual([30, 60, 90, 180, 365].map((b) => { const r = PP.periodo({ base: b }, meioDia); return [r.dias, r.de, r.ate, r.mistura, r.tipo].join(' '); }),
-      ['30 2026-10-21 2026-11-20 true dias', '60 2026-09-21 2026-11-20 true dias', '90 2026-08-22 2026-11-20 true dias', '180 2026-05-24 2026-11-20 true dias', '365 2025-11-20 2026-11-20 true dias']);
+      ['30 2026-10-22 2026-11-20 true dias', '60 2026-09-22 2026-11-20 true dias', '90 2026-08-23 2026-11-20 true dias', '180 2026-05-25 2026-11-20 true dias', '365 2025-11-21 2026-11-20 true dias']);
     assert.deepStrictEqual([0, NaN, 'x', '', null, -5, 7, 29, 731, 9999].map((b) => PP.periodo({ base: b }, meioDia).dias), [180, 180, 180, 180, 180, 30, 30, 30, 730, 730], 'fora da faixa é cortado; ausente ou inválido é o padrão');
-    assert.deepStrictEqual([PP.periodo({ base: 30 }, noite).de, PP.periodo({ base: 30 }, noite).ate], ['2026-10-22', '2026-11-21']);
+    assert.deepStrictEqual([PP.periodo({ base: 30 }, noite).de, PP.periodo({ base: 30 }, noite).ate], ['2026-10-22', '2026-11-20'], 'às 22h30 ainda é o dia 20');
+    for (const b of [30, 45, 180, 730]) { const p = PP.periodo({ base: b }, noite); assert.strictEqual(Math.round((PP.msDoDia(p.ate) - PP.msDoDia(p.de)) / DIA) + 1, b, 'as datas do período são tantas quantas a conta divide'); }
+    assert.deepStrictEqual([PP.cortes(meioDia), PP.cortes(noite)], [{ corte30: '2026-10-22', corte60: '2026-09-22' }, { corte30: '2026-10-22', corte60: '2026-09-22' }], 'os dois meses têm 30 datas cada');
+    /* a margem por unidade: só do que tem a margem apurada; menos da metade não fala pelo produto (Codex A120) */
+    assert.deepStrictEqual([[100, 100, 250], [100, 50, 250], [100, 49, 250], [1000, 996, 10], [100, 0, 0], [0, 0, 5], [10, 10, -20], [10, 12, 24], [10, 5, 'x']].map(([un, un_com_margem, margem]) => { const m = PP.margemPorUnidade({ un, un_com_margem, margem }); return [m.mc == null ? null : Math.round(m.mc * 100) / 100, m.cobertura]; }),
+      [[2.5, 100], [5, 50], [null, 49], [0.01, 99], [null, 0], [null, 0], [-2, 100], [2, 100], [null, 0]]); assert.deepStrictEqual(PP.margemPorUnidade(), { mc: null, cobertura: 0 });
     /* o ano: de 1º de janeiro até hoje (o dia de São Paulo), as duas pontas contando */
     assert.deepStrictEqual(PP.periodo({ periodo: 'ano' }, meioDia), { ok: true, tipo: 'ano', de: '2026-01-01', ate: '2026-11-20', dias: 324, mistura: true });
     assert.deepStrictEqual(PP.periodo({ periodo: ' ANO ', base: 30 }, noite), { ok: true, tipo: 'ano', de: '2026-01-01', ate: '2026-11-20', dias: 324, mistura: true });
@@ -89,7 +94,7 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
   {
     process.env.ADMIN_KEY = 'k';
     const fetchDeVerdade = global.fetch;
-    const dia = (n) => new Date(Date.now() - n * DIA).toISOString().slice(0, 10);
+    const _dias = {}, dia = (n) => _dias[n] || (_dias[n] = PP.diaSP(Date.now() - n * DIA));   /* o dia de São Paulo, como a rota */
     try {
       for (const [empresa, prefixo] of [['girassol', '/girassol-backup-offline'], ['amb', '/amb-checkout-offline'], ['good', '/good-checkout-offline']]) {
         const VENDAS = [{ sku: 'A1', descricao: 'Abajur', quantidade: 150, valor_produto: 1500, margem: 300, data_venda: dia(100) + 'T10:00:00' }, { sku: 'A1', descricao: 'Abajur', quantidade: 60, valor_produto: 600, margem: 120, data_venda: dia(10) },
@@ -131,8 +136,8 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
 
         /* o padrão: 180 dias, com os números de sempre */
         const r0 = await pedir('');
-        assert.deepStrictEqual([r0.code, r0.body.ok, r0.body.base, r0.body.de, r0.body.ate, r0.body.periodo, r0.body.horizonte_dias], [200, true, 180, dia(180), dia(0), { tipo: 'dias', dias: 180, mistura: true }, 274], empresa + ': ' + JSON.stringify(r0.body).slice(0, 300));
-        assert.deepStrictEqual(noBanco(), ['gte.' + dia(180) + ' lte.' + dia(0)], empresa + ': uma leitura do período, e nenhuma busca de última venda (o período termina hoje)');
+        assert.deepStrictEqual([r0.code, r0.body.ok, r0.body.base, r0.body.de, r0.body.ate, r0.body.periodo, r0.body.horizonte_dias], [200, true, 180, dia(179), dia(0), { tipo: 'dias', dias: 180, mistura: true }, 274], empresa + ': ' + JSON.stringify(r0.body).slice(0, 300));
+        assert.deepStrictEqual(noBanco(), ['gte.' + dia(179) + ' lte.' + dia(0)], empresa + ': uma leitura do período, e nenhuma busca de última venda (o período termina hoje)');
         assert.deepStrictEqual(r0.body.itens.map((i) => i.sku).sort(), ['A1', 'B2', 'C3', 'D4', 'E5']);
         /* 14/12 (R17): o A1 vendeu 60 no último mês e nada no anterior — "sem base anterior", não +100% (e o ritmo não muda) */
         assert.deepStrictEqual([item(r0, 'A1').un, item(r0, 'A1').un30, item(r0, 'A1').un_30_60, item(r0, 'A1').md, item(r0, 'A1').tendencia, item(r0, 'A1').sem_base_anterior, item(r0, 'A1').precisa, item(r0, 'A1').comprar, item(r0, 'A1').acaba_em], [210, 60, 0, 1.375, null, true, 377, 377, 0], empresa + ': 25% de 2/dia (último mês) + 75% de 210/180: ' + JSON.stringify(item(r0, 'A1')));
@@ -165,7 +170,7 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
         EANS.mapa = null; assert.strictEqual(item(await pedir(), 'A1').ean, null); EANS.mapa = { A1: '7891234567895' };
 
         /* os atalhos de dias e o ano */
-        for (const b of [30, 60, 90]) { const rb = await pedir('&base=' + b); assert.deepStrictEqual([rb.body.base, rb.body.de, noBanco(), rb.body.periodo], [b, dia(b), ['gte.' + dia(b) + ' lte.' + dia(0)], { tipo: 'dias', dias: b, mistura: true }], empresa + ': base ' + b); }
+        for (const b of [30, 60, 90]) { const rb = await pedir('&base=' + b); assert.deepStrictEqual([rb.body.base, rb.body.de, noBanco(), rb.body.periodo], [b, dia(b - 1), ['gte.' + dia(b - 1) + ' lte.' + dia(0)], { tipo: 'dias', dias: b, mistura: true }], empresa + ': base ' + b); }
         const r30 = await pedir('&base=30');
         assert.deepStrictEqual([r30.body.itens.map((i) => i.sku).sort(), item(r30, 'A1').un, item(r30, 'A1').md, item(r30, 'A1').ultima_venda], [['A1', 'C3'], 60, 2, dia(10)], empresa + ': só o que vendeu nos 30 dias; o ritmo é o do mês');
         /* 14/12 (R17): com 30 dias o mês anterior não está no período — sem tendência e sem "sem base anterior" (antes: ▲ 100%) */
@@ -227,6 +232,24 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
           assert.deepStrictEqual([rok.code, rok.body.itens[0].un, idas.length], [200, 299500, 300], empresa + ': 299.500 linhas em 300 páginas');
           BANCO.linhas = () => VENDAS;
         }
+
+        /* 26/12 (Codex A119): uma venda por dia, nos últimos 60 dias — 30 dias pedem 274 peças (não 284), e a tendência é estável; inclusive às 22h30, quando o UTC já é amanhã */
+        { const lin = (sku, n, margem) => ({ id: 0, sku, descricao: sku, quantidade: 1, valor_produto: 10, margem, data_venda: dia(n) }), numera = (l) => { l.forEach((v, n) => { v.id = n + 1; }); return l; }, agoraDeVerdade = Date.now;
+          const bd = cacheProd.A1; for (const sk of ['K1', 'M0', 'M1', 'MP', 'N1', 'S0', 'R0']) cacheProd[sk] = { saldo: sk === 'S0' ? null : sk === 'N1' ? 9999 : sk === 'R0' ? 200 : 0, img: null, nome: sk, ts: agoraDeVerdade() };
+          try { for (const hora of [null, 'T01:30:00Z']) { if (hora) { const amanha = new Date(Date.parse(dia(0) + 'T12:00:00Z') + DIA).toISOString().slice(0, 10), fixo = Date.parse(amanha + hora); Date.now = () => fixo; }
+              const RealD = Date, F = Date.now(); if (hora) { global.Date = class extends RealD { constructor(...a) { super(...(a.length ? a : [F])); } }; global.Date.now = () => F; }
+              try { BANCO.linhas = () => numera(Array.from({ length: 70 }, (_, n) => lin('K1', n, 3)));
+                const k = item(await pedir('&base=30&lead=4&cob=5'), 'K1'), k60 = item(await pedir('&base=60'), 'K1');
+                assert.deepStrictEqual([k.un, k.un30, k.md, k.precisa, k60.un, k60.un30, k60.un_30_60, k60.tendencia, k60.md], [30, 30, 1, 274, 60, 30, 30, 0, 1], empresa + ' ' + hora + ': ' + JSON.stringify(k)); } finally { global.Date = RealD; } }
+          } finally { Date.now = agoraDeVerdade; }
+          /* (Codex A120) a margem ausente é "não sei": M0 nenhuma, M1 em 1 de cada 3, MP em metade; N1 sem margem mas não vai faltar; S0 sem saldo */
+          const faz = (sku, margens) => Array.from({ length: 60 }, (_, n) => lin(sku, n, margens[n % margens.length]));
+          BANCO.linhas = () => numera([].concat(faz('K1', [3]), faz('M0', [null]), faz('M0', [null]), faz('M1', [null, null, 90]), faz('MP', [4, null]), faz('N1', [null]), faz('S0', [5]), faz('R0', [9])));   /* R0: a comprar, mas o saldo aguenta até chegar */
+          const rm = await pedir('&base=60'), im = (sku) => { const i = item(rm, sku); return [i.mc_un, i.margem_cobertura, i.risco]; };
+          assert.deepStrictEqual([im('K1'), im('M0'), im('M1'), im('MP'), im('N1'), im('S0')], [[3, 100, 366], [null, 0, null], [null, 33, null], [4, 50, 488], [null, 0, 0], [5, 100, null]], empresa + ': 122 dias sem estoque × 1 por dia × a margem conhecida: ' + JSON.stringify(rm.body.itens.map((i) => [i.sku, i.mc_un, i.risco])));
+          assert.deepStrictEqual([rm.body.itens.slice(0, 5).map((i) => i.sku), rm.body.skus_sem_margem, rm.body.skus_sem_saldo, rm.body.totais.risco], [['MP', 'K1', 'M0', 'M1', 'R0'], 2, 1, 854], empresa + ': o que vai faltar sem margem vem logo depois dos que têm risco, o que mais falta antes');
+          assert.deepStrictEqual(rm.body.itens.slice(5).map((i) => i.sku).sort(), ['N1', 'S0']); assert.ok(item(rm, 'M0').comprar > 0 && item(rm, 'R0').risco === 0 && item(rm, 'R0').comprar === 74, 'a previsão física não muda');
+          BANCO.linhas = () => VENDAS; cacheProd.A1 = bd; }
 
         /* pedido torto: recusado dizendo por quê, sem ir ao banco nem ao Bling — nunca troca calado pelo padrão */
         bling.length = 0;
@@ -323,6 +346,21 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
       const t5 = c5.els.pcTab.innerHTML, l5 = (sku) => t5.slice(t5.indexOf('>' + sku + '</td>'), t5.indexOf('</tr>', t5.indexOf('>' + sku + '</td>')));
       assert.ok(/>sem base anterior<\/div>/.test(l5('S1')) && !/%/.test(l5('S1')), 'crescimento sobre zero: "sem base anterior", sem porcentagem → ' + l5('S1'));
       assert.ok(/▲ 50%<\/div>/.test(l5('S2')) && !/sem base/.test(l5('S2')), 'com base anterior, a seta e a porcentagem → ' + l5('S2'));
+    }
+
+    /* 26/12 (Codex A120) — sem a margem apurada a tela não diz "R$ 0,00": diz que não sabe; com parte dela, avisa de quanto; a planilha sai vazia */
+    {
+      const base = Object.assign({}, ITENS[0], { un30: 1 }), IM = [Object.assign({}, base, { sku: 'M0', mc_un: null, margem_cobertura: 33, risco: null }), Object.assign({}, base, { sku: 'MP', mc_un: 4, margem_cobertura: 70, risco: 488 }), Object.assign({}, base, { sku: 'K1', mc_un: 3, margem_cobertura: 100, risco: 366 }), Object.assign({}, base, { sku: 'Z0', mc_un: null, margem_cobertura: 0, risco: 0 }), Object.assign({}, base, { sku: 'S0', saldo: null, sem_saldo: true, mc_un: 5, margem_cobertura: 100, risco: null })];
+      const cM = await cena({ ok: true, lead: 4, cob: 5, horizonte_dias: 274, skus: 5, skus_sem_margem: 1, skus_sem_saldo: 1, totais: { investir: 1, risco: 854, skus_a_comprar: 4 }, itens: IM }); cM.els.pcCalc.click(); await fim();
+      const t = cM.els.pcTab.innerHTML, fimDa = (sku) => { const l = t.slice(t.indexOf('>' + sku + '</td>'), t.indexOf('</tr>', t.indexOf('>' + sku + '</td>'))); return l.slice(l.lastIndexOf('<td')).replace(/\u00a0/g, ' '); };
+      assert.strictEqual(fimDa('M0'), '<td style="text-align:right"><span style="color:#fbbf24" title="vai faltar, mas a margem só foi apurada em 33% das unidades: não dá pra dizer o lucro em risco">sem margem</span></td>');
+      assert.strictEqual(fimDa('MP'), '<td style="text-align:right"><span title="pela margem de 70% das unidades (as outras ainda não têm a margem apurada)">R$ 488,00</span></td>');
+      assert.deepStrictEqual([fimDa('K1'), fimDa('Z0'), />—<\/span><\/td>$/.test(fimDa('S0'))], ['<td style="text-align:right">R$ 366,00</td>', '<td style="text-align:right">R$ 0,00</td>', true]);
+      assert.ok(/ · lucro em risco no mínimo R\$\s854,00 \(1 sem a margem apurada, fora da soma\) · 1 sem saldo no Bling/.test(cM.els.pcInfo.textContent), cM.els.pcInfo.textContent);
+      const cN = await cena({ ok: true, lead: 4, cob: 5, horizonte_dias: 274, skus: 1, skus_sem_margem: 1, totais: { risco: 1 }, itens: IM.slice(0, 1) }); cN.els.pcCalc.click(); await fim(); assert.ok(/lucro em risco no mínimo/.test(cN.els.pcInfo.textContent));
+      cM.els.pcCsv.click(); await fim(); const pl = JSON.stringify(cM.obs.montar[0]); assert.ok(cM.obs.montar.length === 1, 'a planilha saiu');
+      const linhas = (cM.obs.montar[0].linhas || cM.obs.montar[0].dados || []).map((l) => (Array.isArray(l) ? l : l.valores || l.celulas)); assert.ok(linhas.length >= 5, pl.slice(0, 400));
+      assert.deepStrictEqual(['M0', 'K1', 'Z0', 'S0'].map((sku) => linhas.find((l) => l[0] === sku).slice(-2)), [['', ''], [3, 366], ['', 0], [5, '']]);
     }
 
     /* 23/11 — o ritmo com estoque na tela: o seletor manda o parâmetro, a coluna mostra o valor e em quantos dias */

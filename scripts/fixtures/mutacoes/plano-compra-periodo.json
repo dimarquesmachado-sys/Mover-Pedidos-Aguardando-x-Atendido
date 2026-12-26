@@ -102,10 +102,10 @@
    "para": "Math.max(BASE_MIN, (isFinite(n) && n) || BASE_PADRAO)"
   },
   {
-   "nome": "a17 os dias saem do relógio de SP (muda o que sempre foi)",
+   "nome": "a17 os dias voltam pro relógio UTC",
    "arquivo": "lib/checkout/plano-compra-periodo.js",
-   "de": "de: new Date(t0 - base * DIA_MS).toISOString().slice(0, 10), ate: new Date(t0).toISOString().slice(0, 10)",
-   "para": "de: new Date(t0 - base * DIA_MS).toISOString().slice(0, 10), ate: hoje"
+   "de": "de: calendario(t0, base).de, ate: hoje, dias: base",
+   "para": "de: new Date(t0 - (base - 1) * DIA_MS).toISOString().slice(0, 10), ate: new Date(t0).toISOString().slice(0, 10), dias: base"
   },
   {
    "nome": "a18 o ritmo perde o teto do mês recente",
@@ -676,6 +676,138 @@
    "arquivo": "good-checkout-offline/index.js",
    "de": "/* 24/11: o EAN de cada SKU que o checkout já conhece (planilha do Plano de Compra) */ skuEanCache, ",
    "para": "/* 24/11: o EAN de cada SKU que o checkout já conhece (planilha do Plano de Compra) */ "
+  },
+  {
+   "nome": "A119: uma data a mais no período",
+   "arquivo": "lib/checkout/plano-compra-periodo.js",
+   "de": "de: calendario(t0, base).de, ate: hoje, dias: base",
+   "para": "de: calendario(t0, base + 1).de, ate: hoje, dias: base"
+  },
+  {
+   "nome": "A119: o corte dos 30 dias no relógio UTC, com 31 datas",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "const { corte30, corte60 } = PP.cortes(hojeC);",
+   "para": "const corte30 = new Date(hojeC.getTime() - 30 * 86400000).toISOString().slice(0, 10), corte60 = PP.cortes(hojeC).corte60;"
+  },
+  {
+   "nome": "A119: o corte dos 60 dias com uma data a menos",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "const { corte30, corte60 } = PP.cortes(hojeC);",
+   "para": "const corte30 = PP.cortes(hojeC).corte30, corte60 = new Date(hojeC.getTime() - 58 * 86400000).toISOString().slice(0, 10);"
+  },
+  {
+   "nome": "A120: margem ausente soma como zero",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "if (l.margem != null && l.margem !== '' && isFinite(Number(l.margem))) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "A120: divide por todas as unidades",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "un_com_margem: x.unMg,",
+   "para": "un_com_margem: x.un,"
+  },
+  {
+   "nome": "A120: pouca margem fala pelo produto",
+   "arquivo": "lib/checkout/plano-compra-periodo.js",
+   "de": "mc: cobertura >= COBERTURA_MIN ? mar / com : null",
+   "para": "mc: mar / com"
+  },
+  {
+   "nome": "A120: metade não basta",
+   "arquivo": "lib/checkout/plano-compra-periodo.js",
+   "de": "cobertura >= COBERTURA_MIN ?",
+   "para": "cobertura > COBERTURA_MIN ?"
+  },
+  {
+   "nome": "A120: a cobertura arredonda pra cima",
+   "arquivo": "lib/checkout/plano-compra-periodo.js",
+   "de": "Math.floor(com / un * 100)",
+   "para": "Math.ceil(com / un * 100)"
+  },
+  {
+   "nome": "A120: sem margem, risco zero",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "mcUn == null ? null : vaoFaltar * Math.max(0, mcUn)",
+   "para": "vaoFaltar * Math.max(0, mcUn || 0)"
+  },
+  {
+   "nome": "A120: sem saldo, risco zero",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "const risco = !saldoSabido ? null : ",
+   "para": "const risco = !saldoSabido ? 0 : "
+  },
+  {
+   "nome": "A120: quem não vai faltar fica sem valor",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "!(vaoFaltar > 0) ? 0 : mcUn == null",
+   "para": "mcUn == null"
+  },
+  {
+   "nome": "A120: o sem margem vai pro fim da lista",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "i.risco == null && !i.sem_saldo ? 1 : 2",
+   "para": "2"
+  },
+  {
+   "nome": "A120: o sem margem não segue o que mais falta",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "vez(a) === 1 ? b.faltam_un - a.faltam_un : 0",
+   "para": "vez(a) === 1 ? a.faltam_un - b.faltam_un : 0"
+  },
+  {
+   "nome": "A120: a margem ausente sai zero na resposta",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "mc_un: mcUn == null ? null : Math",
+   "para": "mc_un: Math"
+  },
+  {
+   "nome": "A120: a resposta não conta os sem margem",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "skus_sem_margem: itens.filter(i => i.risco == null && !i.sem_saldo).length,",
+   "para": "skus_sem_margem: 0,"
+  },
+  {
+   "nome": "A120: os sem saldo entram na conta dos sem margem",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "i.risco == null && !i.sem_saldo).length",
+   "para": "i.risco == null).length"
+  },
+  {
+   "nome": "A120: a tela diz R$ 0,00",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": ": i.risco == null ? '<span style=\"color:#fbbf24\"",
+   "para": ": false ? '<span style=\"color:#fbbf24\""
+  },
+  {
+   "nome": "A120: a tela não avisa da margem parcial",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "(i.risco > 0 && i.margem_cobertura != null && i.margem_cobertura < 100)",
+   "para": "false"
+  },
+  {
+   "nome": "A120: o total não diz no mínimo",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "(d.skus_sem_saldo || d.skus_sem_margem ? 'no mínimo '",
+   "para": "(d.skus_sem_saldo ? 'no mínimo '"
+  },
+  {
+   "nome": "A120: o total não diz quantos ficaram fora",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "(d.skus_sem_margem ? ' (' +",
+   "para": "(false ? ' (' +"
+  },
+  {
+   "nome": "A120: a planilha leva a margem ausente",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "(i.mc_un != null ? i.mc_un : '')",
+   "para": "i.mc_un"
+  },
+  {
+   "nome": "A120: a planilha leva risco do sem saldo",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "(i.risco != null && !i.sem_saldo ? i.risco : '')",
+   "para": "(i.risco || 0)"
   }
  ]
 }
