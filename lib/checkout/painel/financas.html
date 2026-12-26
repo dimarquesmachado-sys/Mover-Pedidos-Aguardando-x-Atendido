@@ -145,17 +145,17 @@ async function enviar(lista){
   enviando = false; $('arquivos').value = '';
   const de = (x, s) => x.dentro.filter((d) => d.situacao === s), novos = res.flatMap((x) => de(x, 'guardado'));
   const anoNovo = novos.map((x) => x.de).filter(Boolean).sort().pop(); try { await abrir(anoNovo && !novos.some((x) => x.de && x.de.slice(0, 4) === J.ano) ? anoNovo.slice(0, 4) : J.ano); } catch (e) { falha = falha || e.message; }
-  const conta = { ok: 0, ja: 0, ruim: 0 }, linhas = res.map((x) => linhaDoEnvio(x, conta));
+  const conta = { ok: 0, ja: 0, ruim: 0 }, linhas = res.map((x) => { const antes = conta.ruim, h = linhaDoEnvio(x, conta); return { h, ruim: conta.ruim > antes }; }).sort((a, b) => b.ruim - a.ruim).map((l) => l.h);   /* o que deu problema vem primeiro, e nada é cortado (Codex #1926) */
   const partes = [[conta.ok, 'arquivo guardado', 'arquivos guardados'], [conta.ja, 'repetido', 'repetidos'], [conta.ruim, 'com problema', 'com problema']].filter(([q]) => q).map(([q, a, b]) => q + ' ' + (q === 1 ? a : b));
   diz((falha ? falha + (partes.length ? '. Antes disso: ' : '') : '') + partes.join(', '), falha || conta.ruim ? 'erro' : 'bom');
-  $('resultado').hidden = !linhas.length; $('resultado').open = true; $('resultado').innerHTML = '<summary>O que aconteceu com cada arquivo</summary><ul>' + linhas.slice(0, 200).join('') + '</ul>';
+  $('resultado').hidden = !linhas.length; $('resultado').open = true; $('resultado').innerHTML = '<summary>O que aconteceu com cada arquivo</summary><ul>' + linhas.join('') + '</ul>';
 }
 /* um arquivo que a pessoa subiu → a linha dele; `conta` soma por arquivo subido */
 function linhaDoEnvio(x, conta){
   const n = (q, a, b) => q.toLocaleString('pt-BR') + ' ' + (q === 1 ? a : b), tem = (s) => x.dentro.filter((d) => d.situacao === s), novos = tem('guardado'), ja = tem('ja'), ruins = tem('recusado'), zip = x.dentro.length > 1 || (x.dentro[0] && x.dentro[0].nome !== x.nome && /\.zip$/i.test(x.nome)), cor = (c, t) => '<span style="color:var(--' + c + ')">' + t + '</span>';
   let h; const mais = [];
   if (x.erro || (ruins.length && !novos.length && !ja.length)) { conta.ruim++; h = cor('difere', 'não entrou' + (x.erro || !zip ? ': ' + esc(x.erro || ruins[0].erro) : '')); }
-  else if (!novos.length && !ruins.length) { conta.ja++; h = cor('pedido', 'repetido, já tinha subido antes') + (ja.every((d) => d.tirado) ? '. Está em "arquivos tirados"' : '. Nada mudou'); }
+  else if (!novos.length && !ruins.length) { conta.ja++; h = cor('pedido', 'repetido, já tinha subido antes') + (ja.some((d) => d.tirado) ? '' : '. Nada mudou'); }
   else {
     if (ruins.length) conta.ruim++; else conta.ok++;
     const meses = [...new Set(novos.map(quando))], quais = [zip && novos.length ? n(novos.length, 'arquivo de dentro', 'arquivos de dentro') : '', meses.slice(0, 3).join(', ') + (meses.length > 3 ? '…' : '')].filter(Boolean).join(', ');
@@ -163,6 +163,7 @@ function linhaDoEnvio(x, conta){
     if (x.vendas) h += '. Vendas do Magalu: ' + (x.vendas.novas || x.vendas.mudaram ? [[x.vendas.novas, 'nova', 'novas'], [x.vendas.mudaram, 'atualizada', 'atualizadas']].filter(([q]) => q).map(([q, a, b]) => n(q, a, b)).join(', ') : 'conferi todas, nenhuma nova e nada mudou');
     for (const d of novos) if (d.avisos.length || (d.de === null && d.tipo !== 'documento')) mais.push(esc(zip ? d.nome + ': ' : '') + esc(d.avisos[0] || 'não sei de que mês é: diga no ✏️'));
   }
+  for (const d of ja) if (d.tirado) mais.push((zip ? esc(d.nome) + ', de dentro dele: ' : '') + 'está em "arquivos tirados" e não conta. Pra usar de novo, volte ele por lá');
   if (zip) for (const d of ruins) mais.push(cor('difere', esc(d.nome) + ', de dentro dele: ' + esc(d.erro)));   /* cada um com o motivo dele, tenha entrado algum ou não (Codex #1926) */
   return '<li><b>' + esc(x.nome) + '</b>: ' + h + (mais.length ? '<ul>' + mais.map((m) => '<li>' + m + '</li>').join('') + '</ul>' : '') + '</li>';
 }

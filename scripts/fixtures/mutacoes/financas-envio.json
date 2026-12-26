@@ -76,6 +76,24 @@
    "arquivo": "lib/magalu-relatorio-portal.js",
    "de": "novas: c.novo, mudaram: c.atualizado",
    "para": "novas: c.atualizado, mudaram: c.novo"
+  },
+  {
+   "nome": "o tirado do meio fica calado",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "for (const d of ja) if (d.tirado) mais.push(",
+   "para": "if (ja.every((d) => d.tirado)) for (const d of ja) if (d.tirado) mais.push("
+  },
+  {
+   "nome": "o problema se perde no fim",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": ".sort((a, b) => b.ruim - a.ruim)",
+   "para": ""
+  },
+  {
+   "nome": "a lista corta em 200",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "linhas.join('')",
+   "para": "linhas.slice(0, 200).join('')"
   }
  ]
 }
