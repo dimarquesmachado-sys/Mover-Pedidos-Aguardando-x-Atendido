@@ -73,19 +73,19 @@
   {
    "nome": "a prévia desfaz o liquidado",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "if (atual.liquidado && !novo.liquidado) vence = false;",
+   "de": "if (atual.liquidado && !novo.liquidado) vence = zeroSemProva && novo.fonte === 'api';",
    "para": "if (false) vence = false;"
   },
   {
    "nome": "o relatório vence a API liquidada",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "vence = !(atual.fonte === 'api' && novo.fonte === 'relatorio');",
+   "de": "vence = !(atual.fonte === 'api' && novo.fonte === 'relatorio') || zeroSemProva;",
    "para": "vence = true;"
   },
   {
    "nome": "a API não vence o relatório",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "vence = !(atual.fonte === 'api' && novo.fonte === 'relatorio');",
+   "de": "vence = !(atual.fonte === 'api' && novo.fonte === 'relatorio') || zeroSemProva;",
    "para": "vence = false;"
   },
   {
@@ -259,7 +259,7 @@
   {
    "nome": "a rotina refaz o histórico toda vez",
    "arquivo": "magalu-oauth/index.js",
-   "de": "      const jaTemHistorico = !!_cofre.coletaDe(emp, 'api_historico');",
+   "de": "      const jaTemHistorico = !!_cofre.coletaDe(emp, COFRE_HISTORICO);",
    "para": "      const jaTemHistorico = false;"
   },
   {
@@ -357,6 +357,72 @@
    "arquivo": "magalu-oauth/index.js",
    "de": ".sort(); } catch (e) { arquivos = []; }\n  const feitas = [];",
    "para": ".sort(); } catch (e) { throw e; }\n  const feitas = [];"
+  },
+  {
+   "nome": "o relatorio nao corrige o zero sem prova",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "novo.fonte === 'relatorio') || zeroSemProva;",
+   "para": "novo.fonte === 'relatorio');"
+  },
+  {
+   "nome": "a API nova nao desfaz o zero sem prova",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "vence = zeroSemProva && novo.fonte === 'api';",
+   "para": "vence = false;"
+  },
+  {
+   "nome": "a previa do relatorio desfaz",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "vence = zeroSemProva && novo.fonte === 'api';",
+   "para": "vence = zeroSemProva;"
+  },
+  {
+   "nome": "todo fechado da API vira sem prova",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "atual.fonte === 'api' && atual.coparticipacao === 0 && atual.frete_dito !== true;",
+   "para": "atual.fonte === 'api';"
+  },
+  {
+   "nome": "a devolucao se perde",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "  if (fica.fonte === 'relatorio' && outro.devolucao > 0 && (outro.fonte === 'api' || !(fica.devolucao > 0))) fica.devolucao = outro.devolucao;",
+   "para": ""
+  },
+  {
+   "nome": "o ano nao e baixado de novo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const COFRE_HISTORICO = 'api_historico_2';",
+   "para": "const COFRE_HISTORICO = 'api_historico';"
+  },
+  {
+   "nome": "o zero dito vira sem prova",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": " && atual.frete_dito !== true;",
+   "para": ";"
+  },
+  {
+   "nome": "o zero dito nao e guardado",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "r.frete_dito = true;",
+   "para": ""
+  },
+  {
+   "nome": "a API nao diz que o frete veio",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "frete_dito: r.coparticipacao_na_api === true,",
+   "para": ""
+  },
+  {
+   "nome": "o relatorio relido apaga a devolucao",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "(outro.fonte === 'api' || !(fica.devolucao > 0))",
+   "para": "outro.fonte === 'api'"
+  },
+  {
+   "nome": "a devolucao maior nao entra",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "(outro.fonte === 'api' || !(fica.devolucao > 0))",
+   "para": "!(fica.devolucao > 0)"
   }
  ]
 }
