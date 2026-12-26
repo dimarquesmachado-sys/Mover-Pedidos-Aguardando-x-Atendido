@@ -71,6 +71,7 @@ Regra: `lib/tarifa-canal-regra.js`. Realizado: `lib/tiktok-financeiro.js`.
 - **Comissão**: o percentual do contrato de cada empresa, sobre o preço cheio (na Girassol, 14,80%). A calculadora mede nas vendas da loja.
 - **Tarifa por item**: R$ 5,00 ou R$ 5,50, pela categoria no Magalu.
 - **Coparticipação de frete, item abaixo de R$ 79**: 4% do preço (3% no Full).
+- **Full**: a armazenagem e o manuseio estão grátis até dezembro de 2026; a tabela que passa a valer está em `docs/MAGALU-COBRANCAS.md`.
 - **Coparticipação de frete, de R$ 79 pra cima**: pelo peso, o maior entre o real e o cubado (cm³ ÷ 1.000.000 × 167). A loja com despacho no prazo acima
   de 97% paga metade. No Full, 25% do valor cheio até R$ 199 e 30% acima.
 
@@ -110,7 +111,137 @@ Desde 01/07/2026, o valor cheio (a loja com o desconto do mês paga a metade):
 
 Fonte: https://universo.magalu.com/blog/artigo/mudancapoliticacoparticipacao. Regra: `lib/magalu-cobrancas.js` e `lib/magalu-margem.js`.
 
-### Amazon, SHEIN, Leroy Merlin e Madeira Madeira — sem regra conferida
+### Amazon
+Fonte: as páginas oficiais que o dono mandou em 25/12/2026: comissões (https://sellercentral.amazon.com.br/help/hub/reference/200336920), Vantagens
+(https://venda.amazon.com.br/precos), DBA (https://sellercentral.amazon.com.br/help/hub/reference/201382050) e FBA (https://venda.amazon.com.br/cresca/fba).
+
+- **DBA** (Delivery by Amazon): a gente embala, a Amazon entrega. **FBA**: a peça fica no armazém dela, que embala e entrega (é o Full).
+- **Peso considerado**: o maior entre o real e o cúbico (cm³ ÷ 6.000), mais 20 g da embalagem. O destino do comprador não muda o frete. As tarifas já têm imposto.
+- **Limite**: 22 kg no FBA. No DBA a página fala em 30 kg e a ajuda do Seller Central em 22 kg.
+- **A comissão incide sobre tudo que o comprador paga**, o frete dele incluído.
+- **Devolução**: a Amazon devolve a comissão menos 20% dela (no máximo R$ 10,00). Plano Profissional: R$ 19,00 por mês, sem taxa por item.
+- **Conferida nas vendas**: das 193 vendas da GOOD e da Girassol de 24/09 a 25/12/2026, as 183 fora do FBA pagaram 11% ou 12% do produto, como a tabela. As 10 do FBA variaram de
+  10,8% a 14%, sem explicação. **Ainda não conferidos**: DBA, FBA e Vantagens, porque o histórico só tem a comissão. Pra conferir: em Pedidos › Gerenciar
+  pedidos › Enviados, o detalhe do pedido mostra a tarifa.
+- **O histórico da Amazon ainda não serve pra margem**: o frete está vazio na maioria das vendas e, nas 15 que têm, é o frete que o **comprador** pagou (valor da nota menos produtos).
+- **Categoria**: a calculadora parte da categoria do Mercado Livre (`lib/amazon-margem.js`), por isso a conta sai com ≈.
+
+<!-- do código: amazon -->
+**Comissão**, desde 31/10/2026, no mínimo R$ 1,00 por item:
+
+| Categoria na Amazon | Comissão |
+|---|---|
+| Comidas e bebidas | 10% |
+| Pneus e rodas | 10% |
+| TV, áudio e cinema em casa | 10% |
+| Ar-condicionado | 11% |
+| Bebidas alcoólicas | 11% |
+| Câmera e fotografia | 11% |
+| Celulares | 11% |
+| Eletrodomésticos de linha branca | 11% |
+| Ferramentas e Construção | 11% |
+| Videogames e consoles | 11% |
+| Brinquedos e jogos | 12% |
+| Casa e cozinha | 12% |
+| Eletroportáteis de cuidado pessoal | 12% |
+| Esportes, aventura e lazer | 12% |
+| Indústria e Ciência | 12% |
+| Instrumentos musicais e acessórios | 12% |
+| Jardim e Piscina | 12% |
+| PC | 12% |
+| Peças e acessórios automotivos | 12% |
+| Produtos para animais de estimação | 12% |
+| Produtos para bebês | 12% |
+| Saúde e cuidados pessoais | 12% |
+| Beleza | 13% |
+| Eletrônicos portáteis | 13% |
+| Papelaria e Escritório | 13% |
+| Relógios | 13% |
+| Bagagem e acessórios de viagem | 14% |
+| Beleza de luxo | 14% |
+| Calçados, bolsas e óculos escuros | 14% |
+| Joias | 14% |
+| Roupas e acessórios | 14% |
+| Acessórios para eletrônicos e para PC | 15% até R$ 100,00, e 10% do que passa |
+| Demais categorias | 15% |
+| Livros, música, vídeo e DVD | 15% |
+| Móveis | 15% até R$ 200,00, e 10% do que passa |
+
+**Amazon Vantagens**: 2,5% no plano completo ou 1,5% com uma coisa só (parcelado ou Pix). De R$ 40 a R$ 10.000, a Amazon põe o produto no plano completo sozinha.
+
+**Frete de item abaixo de R$ 79** (por unidade, sem peso):
+
+| Preço do item | DBA | FBA |
+|---|---|---|
+| até R$ 29,99 | R$ 4,50 | R$ 5,65 |
+| de R$ 30,00 a R$ 49,99 | R$ 6,50 | R$ 5,85 |
+| de R$ 50,00 a R$ 78,99 | R$ 6,75 | R$ 6,05 |
+
+**DBA de R$ 79 a R$ 199,99** (igual em qualquer origem):
+
+| Peso considerado | R$ 79 a 99,99 | R$ 100 a 119,99 | R$ 120 a 149,99 | R$ 150 a 199,99 |
+|---|---|---|---|---|
+| até 250 g | R$ 11,95 | R$ 13,95 | R$ 15,95 | R$ 17,95 |
+| de 250 g a 500 g | R$ 12,85 | R$ 15,00 | R$ 17,15 | R$ 19,30 |
+| de 500 g a 1 kg | R$ 13,45 | R$ 15,70 | R$ 17,95 | R$ 20,20 |
+| de 1 kg a 2 kg | R$ 14,00 | R$ 16,35 | R$ 18,75 | R$ 21,10 |
+| de 2 kg a 3 kg | R$ 14,95 | R$ 17,45 | R$ 19,95 | R$ 22,40 |
+| de 3 kg a 4 kg | R$ 16,15 | R$ 18,85 | R$ 21,55 | R$ 24,20 |
+| de 4 kg a 5 kg | R$ 17,00 | R$ 19,90 | R$ 22,75 | R$ 25,60 |
+| de 5 kg a 6 kg | R$ 25,00 | R$ 30,00 | R$ 34,00 | R$ 38,00 |
+| de 6 kg a 7 kg | R$ 26,00 | R$ 31,00 | R$ 35,00 | R$ 39,00 |
+| de 7 kg a 8 kg | R$ 27,00 | R$ 32,00 | R$ 36,00 | R$ 40,00 |
+| de 8 kg a 9 kg | R$ 28,00 | R$ 33,00 | R$ 37,00 | R$ 41,00 |
+| de 9 kg a 10 kg | R$ 39,50 | R$ 46,00 | R$ 52,75 | R$ 59,00 |
+| cada kg a mais | R$ 3,05 | R$ 3,05 | R$ 3,05 | R$ 3,50 |
+
+**DBA de R$ 200 pra cima** (pela origem; o nosso galpão é "Interior do Sul e Sudeste"):
+
+| Peso considerado | SP Capital | Outras capitais do Sul e Sudeste | Interior do Sul e Sudeste | Centro-Oeste, Norte e Nordeste |
+|---|---|---|---|---|
+| até 250 g | R$ 19,95 | R$ 19,95 | R$ 20,45 | R$ 20,45 |
+| de 250 g a 500 g | R$ 20,45 | R$ 20,45 | R$ 20,95 | R$ 20,95 |
+| de 500 g a 1 kg | R$ 21,45 | R$ 21,45 | R$ 21,95 | R$ 21,95 |
+| de 1 kg a 2 kg | R$ 22,95 | R$ 22,95 | R$ 23,45 | R$ 23,45 |
+| de 2 kg a 3 kg | R$ 23,95 | R$ 23,95 | R$ 24,45 | R$ 24,45 |
+| de 3 kg a 4 kg | R$ 25,95 | R$ 25,95 | R$ 25,95 | R$ 25,95 |
+| de 4 kg a 5 kg | R$ 27,95 | R$ 27,95 | R$ 27,95 | R$ 27,95 |
+| de 5 kg a 6 kg | R$ 36,95 | R$ 36,95 | R$ 36,95 | R$ 36,95 |
+| de 6 kg a 7 kg | R$ 39,45 | R$ 39,45 | R$ 39,45 | R$ 39,45 |
+| de 7 kg a 8 kg | R$ 40,45 | R$ 40,45 | R$ 40,45 | R$ 40,45 |
+| de 8 kg a 9 kg | R$ 45,45 | R$ 46,95 | R$ 46,95 | R$ 46,95 |
+| de 9 kg a 10 kg | R$ 59,95 | R$ 61,45 | R$ 65,95 | R$ 65,95 |
+| cada kg a mais | R$ 4,00 | R$ 4,00 | R$ 4,00 | R$ 4,00 |
+
+**FBA de R$ 79 pra cima**:
+
+| Peso considerado | R$ 79 a 99,99 | R$ 100 a 119,99 | R$ 120 a 149,99 | R$ 150 a 199,99 | R$ 200 ou mais |
+|---|---|---|---|---|---|
+| até 100 g | R$ 10,05 | R$ 12,05 | R$ 14,05 | R$ 15,05 | R$ 15,55 |
+| de 100 g a 200 g | R$ 10,45 | R$ 12,45 | R$ 14,45 | R$ 15,45 | R$ 16,05 |
+| de 200 g a 300 g | R$ 10,95 | R$ 12,95 | R$ 14,95 | R$ 15,95 | R$ 16,55 |
+| de 300 g a 400 g | R$ 11,45 | R$ 13,45 | R$ 15,45 | R$ 16,95 | R$ 17,15 |
+| de 400 g a 500 g | R$ 11,95 | R$ 13,95 | R$ 15,95 | R$ 17,05 | R$ 17,85 |
+| de 500 g a 750 g | R$ 12,05 | R$ 14,05 | R$ 16,05 | R$ 18,45 | R$ 18,55 |
+| de 750 g a 1 kg | R$ 12,45 | R$ 14,45 | R$ 16,45 | R$ 19,05 | R$ 19,25 |
+| de 1 kg a 1,5 kg | R$ 12,95 | R$ 14,95 | R$ 16,95 | R$ 19,45 | R$ 20,35 |
+| de 1,5 kg a 2 kg | R$ 13,05 | R$ 15,05 | R$ 17,05 | R$ 19,95 | R$ 21,35 |
+| de 2 kg a 3 kg | R$ 14,05 | R$ 16,05 | R$ 18,05 | R$ 20,05 | R$ 22,35 |
+| de 3 kg a 4 kg | R$ 15,05 | R$ 17,05 | R$ 19,05 | R$ 21,95 | R$ 23,35 |
+| de 4 kg a 5 kg | R$ 16,05 | R$ 18,05 | R$ 20,05 | R$ 22,95 | R$ 24,35 |
+| de 5 kg a 6 kg | R$ 24,05 | R$ 27,05 | R$ 29,05 | R$ 30,05 | R$ 30,35 |
+| de 6 kg a 7 kg | R$ 25,05 | R$ 28,05 | R$ 30,05 | R$ 31,05 | R$ 33,35 |
+| de 7 kg a 8 kg | R$ 26,05 | R$ 29,05 | R$ 31,05 | R$ 32,05 | R$ 35,35 |
+| de 8 kg a 9 kg | R$ 27,05 | R$ 30,05 | R$ 32,05 | R$ 33,05 | R$ 37,35 |
+| de 9 kg a 10 kg | R$ 35,05 | R$ 40,05 | R$ 46,05 | R$ 51,05 | R$ 51,35 |
+| cada kg a mais | R$ 3,05 | R$ 3,05 | R$ 3,05 | R$ 3,50 | R$ 3,50 |
+
+**Armazenagem do FBA**: R$ 75,00 por m³ por mês (caixa de menos de 10.000 cm³) ou R$ 37,50 (maior). Depois de 365 dias, mais R$ 525,00 por m³.
+<!-- fim: amazon -->
+
+Regra: `lib/amazon-cobrancas.js`. O plano do Vantagens de cada empresa: `lib/checkout/config-empresa.js` (`amazonVantagens`; hoje ninguém disse, então vale o que a Amazon liga sozinha).
+
+### SHEIN, Leroy Merlin e Madeira Madeira — sem regra conferida
 A calculadora não dá margem nesses: falta a tabela oficial de cada um. **Não use percentual de internet**: peça ao dono a página do portal, confira
 com vendas reais e só então escreva a regra.
 
@@ -122,7 +253,7 @@ com vendas reais e só então escreva a regra.
 | **Imposto** | a alíquota do mês da empresa, no `_config-fiscal.json` (⚙️ do dashboard). Mês ainda sem alíquota: a calculadora usa a do último lançado e diz qual |
 | **Motoboy do Flex (Mercado Livre)** | R$ 12,00 por entrega (o dono, 23/12/2026); o valor de cada empresa fica na ⚙️ do dashboard |
 | **Motoboy da Entrega Direta (Shopee)** | R$ 9,00 por entrega (o dono, 23/12/2026). A Shopee devolve **R$ 8,00** por entrega: das 352 vendas com motoboy vistas em nov e dez/2026 nas três empresas, 333 ficaram com R$ 1,00 de frete, em todas as faixas de preço |
-| **Motoboy do envio próprio (Magalu)** | R$ 12,00 por entrega (o dono, 25/12/2026); na ⚙️ tem campo próprio. O Magalu não paga nada pela entrega (https://magaluentregas.com.br/servicos/entrega-vapt) |
+| **Motoboy do envio próprio (Magalu)** | R$ 12,00 por entrega (o dono, 25/12/2026); na ⚙️ tem campo próprio. Na venda por Vapt ele não cobra frete. **Pela página dele, reembolsa parte do frete** quando a loja paga a entrega (transportadora parceira ou envio próprio), e nada quando é ele que entrega (https://magaluentregas.com.br/servicos/entrega-vapt); falta saber quanto, e a calculadora avisa |
 
 ## 4. Como conferir uma regra nova
 1. A página oficial (print ou texto do dono), com o endereço e a data.

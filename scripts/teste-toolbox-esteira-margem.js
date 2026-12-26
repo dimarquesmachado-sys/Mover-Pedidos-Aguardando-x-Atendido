@@ -18,7 +18,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   /* ═══ A — o fundo ═══ */
   const H = 'https://mover-pedidos-aguardando-x-atendido.onrender.com';
   assert.strictEqual(BG.tbMargemUrl(H, 'girassol-backup-offline', '50-furo g800', { ml: 100, shopee: '89.9', tiktok: '', magalu: null }), H + '/girassol-backup-offline/margem-do-produto?sku=50-furo%20g800&ml=100&shopee=89.9', 'o endereço: o SKU escapado e só os canais com preço');
-  assert.strictEqual(BG.tbMargemUrl(H + '/', 'amb-checkout-offline', 'A', { tiktok: 10.005, magalu: 5 }), H + '/amb-checkout-offline/margem-do-produto?sku=A&tiktok=10.01&magalu=5');
+  assert.strictEqual(BG.tbMargemUrl(H + '/', 'amb-checkout-offline', 'A', { tiktok: 10.005, magalu: 5, amazon: 7 }), H + '/amb-checkout-offline/margem-do-produto?sku=A&tiktok=10.01&magalu=5&amazon=7');
   for (const [b, c, s, p, oQue] of [[H, 'x', '', { ml: 1 }, 'sem SKU'], [H, 'abc', 'A', {}, 'sem preço'], [H, 'abc', 'A', { ml: 'abc' }, 'preço que não é número'], [H, 'abc', 'A', { ml: -1 }, 'preço negativo'], [H, 'abc', 'A', { ml: 0 }, 'preço zero'],
     [H, '../x', 'A', { ml: 1 }, 'pasta torta'], ['http://inseguro.com', 'abc', 'A', { ml: 1 }, 'servidor sem https'], [H + '/x?k=1', 'abc', 'A', { ml: 1 }, 'servidor com caminho'], [H, 'abc', 'A'.repeat(81), { ml: 1 }, 'SKU gigante'], [H, 'abc', 'A', { ml: 1e6 }, 'preço absurdo'], [H, 'abc', 'A', { xyz: 10 }, 'canal desconhecido']]) {
     assert.strictEqual(BG.tbMargemUrl(b, c, s, p), null, oQue + ': sem endereço');
@@ -52,7 +52,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
 
   /* ═══ B — a tela ═══ */
   for (const [nome, canal] of [['Mercado Livre', 'ml'], ['MERCADO LIVRE FULL', 'ml'], ['MercadoLivre Girassol', 'ml'], ['ML', 'ml'], ['Loja ML 2', 'ml'], ['Shopee', 'shopee'], ['shopee amb', 'shopee'], ['TikTok Shop', 'tiktok'], ['Tik Tok', 'tiktok'],
-    ['Magalu', 'magalu'], ['Magazine Luiza', 'magalu'], ['Amazon', null], ['SHEIN', null], ['Madeira Madeira', null], ['Olist', null], ['HTML', null], ['Família', null], ['', null], [null, null]]) {
+    ['Magalu', 'magalu'], ['Magazine Luiza', 'magalu'], ['Amazon', 'amazon'], ['AMAZON AMB', 'amazon'], ['Amazon Full', null], ['Amazon FBA', null], ['SHEIN', null], ['Madeira Madeira', null], ['Olist', null], ['HTML', null], ['Família', null], ['', null], [null, null]]) {
     assert.strictEqual(CT.esteiraCanalDoMarketplace(nome), canal, 'o canal de "' + nome + '"');
   }
   const CONTA = (mc, pct) => ({ ok: true, preco: 100, mc, mc_pct: pct, componentes: { custo: 30, tarifa: 11.5, frete: 16.85, imposto: 8 }, nao_inclui: ['Ads', 'afiliado'], avisos: [] });
@@ -129,6 +129,8 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     fila.pedir('A', 'ml', 101, () => {});
     assert.strictEqual(pedidos.filter((p) => p.precos.ml === 101).length + fila.pendentes() > 0, true, 'outro preço é outra consulta');
     assert.deepStrictEqual([fila.pedir('', 'ml', 100, () => {}), fila.pedir('A', null, 100, () => {}), fila.pedir('A', 'ml', 0, () => {}), fila.pedir('A', 'ml', 'x', () => {})], [false, false, false, false], 'sem SKU, sem canal ou sem preço: nada a pedir');
+    /* 2.1.46: a categoria do ML vai na conta do ML e na da Amazon (a comissão dela sai dela); nas outras, não */
+    { const msgs = [], f = CT.criarEsteiraMargem((m) => { msgs.push(m); return new Promise(() => {}); }, { simultaneas: 9 }); for (const c of ['ml', 'amazon', 'shopee', 'magalu']) f.pedir('A', c, 10, () => {}, 'MLB5'); assert.deepStrictEqual(msgs.map((m) => m.categoria_ml), ['MLB5', 'MLB5', undefined, undefined]); }
     const fq = CT.criarEsteiraMargem(() => { throw new Error('extensão recarregada'); }); let rq = 'nada';
     fq.pedir('A', 'ml', 1, (r) => { rq = r; }); assert.deepStrictEqual([rq.ok, /recarregue a página/.test(rq.motivo)], [false, true], 'o fundo que LANÇA não trava a fila'); }
 
@@ -144,7 +146,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     esperando[1].pronto(RESP);
     assert.deepStrictEqual([e1.textContent, e1.className, /Margem de contribuição \(1 unidade\): R\$ 28,00/.test(e1.title)], ['R$ 28,00 · 28%', 'g-marg g-mc mc-ok', true]);
     const e2 = el();
-    assert.deepStrictEqual([CT.esteiraMargemNaCelula(fila, e2, 'A', 'Amazon', 100), e2.textContent, e2.className, esperando.length], [false, '+70%', 'g-marg', 2], 'marketplace que a calculadora não conhece: a célula fica como estava e nada é pedido');
+    assert.deepStrictEqual([CT.esteiraMargemNaCelula(fila, e2, 'A', 'SHEIN', 100), e2.textContent, e2.className, esperando.length], [false, '+70%', 'g-marg', 2], 'marketplace que a calculadora não conhece: a célula fica como estava e nada é pedido');
     const e3 = el();
     CT.esteiraMargemNaCelula(fila, e3, 'A', 'Shopee', null);
     assert.deepStrictEqual([e3.textContent, esperando.length], ['', 2], 'sem preço: célula vazia, nada pedido');
@@ -171,18 +173,18 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     const SEM_CADASTRO = '\nfunction cadastroDaLinha() { return Promise.resolve({}); }';
     const mensagens = [];
     const chromeFalso = { runtime: { lastError: null, sendMessage: (msg, cb) => { mensagens.push(msg); setImmediate(() => cb(RESP)); } } };
-    const linhas = [{ sku: 'MARTELO', p: { 'Mercado Livre': { preco: 120, promo: 100 }, Shopee: { preco: 90 }, Amazon: { preco: 80 }, 'TikTok Shop': {} } }];
+    const linhas = [{ sku: 'MARTELO', p: { 'Mercado Livre': { preco: 120, promo: 100 }, Shopee: { preco: 90 }, SHEIN: { preco: 80 }, 'TikTok Shop': {} } }];
     const cola = new Function('gradeDados', 'chrome', 'esteiraMargemNaCelula', 'criarEsteiraMargem', 'esteiraCanalDoMarketplace', 'esteiraMargemEspera', 'setTimeout', 'clearTimeout',
       ct.slice(ini, fim) + SEM_CADASTRO + '\nreturn { margemDeVerdadeNaCelula: margemDeVerdadeNaCelula, margemDeVerdadeNaGrade: margemDeVerdadeNaGrade };');
     const relogios = [];
     const c = cola(linhas, chromeFalso, CT.esteiraMargemNaCelula, CT.criarEsteiraMargem, CT.esteiraCanalDoMarketplace, CT.esteiraMargemEspera, (f, ms) => { relogios.push({ f, ms }); return relogios.length; }, () => {});
     const celula = (mk) => { const a = {}; const marg = { textContent: '+70%', title: '', className: 'g-marg', getAttribute: (k) => (k in a ? a[k] : null), setAttribute: (k, v) => { a[k] = String(v); } }; return { marg, dataset: { cellr: '0', cellmk: mk }, querySelector: (s) => (s === '.g-marg' ? marg : null) }; };
-    const cels = ['Mercado Livre', 'Shopee', 'Amazon', 'TikTok Shop'].map(celula);
+    const cels = ['Mercado Livre', 'Shopee', 'SHEIN', 'TikTok Shop'].map(celula);
     c.margemDeVerdadeNaGrade({ querySelectorAll: (s) => (s === '.g-cell' ? cels : []) });
     await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
     assert.deepStrictEqual(mensagens.map((m) => [m.tipo, m.sku, m.precos]), [['TB_MARGEM_PRODUTO', 'MARTELO', { ml: 100 }], ['TB_MARGEM_PRODUTO', 'MARTELO', { shopee: 90 }]],
-      'ao desenhar: uma consulta por célula de canal conhecido, com o preço de VENDA (a promoção quando há); a Amazon e a célula sem preço não pedem');
-    assert.deepStrictEqual(cels.map((x) => x.marg.textContent), ['P R$ 28,65 · 28,7%', 'R$ 28,00 · 28%', '+70%', ''], 'as células mostram a MC; a Amazon fica como estava; sem preço, vazia');
+      'ao desenhar: uma consulta por célula de canal conhecido, com o preço de VENDA (a promoção quando há); a SHEIN e a célula sem preço não pedem');
+    assert.deepStrictEqual(cels.map((x) => x.marg.textContent), ['P R$ 28,65 · 28,7%', 'R$ 28,00 · 28%', '+70%', ''], 'as células mostram a MC; a SHEIN fica como estava; sem preço, vazia');
     linhas[0].p.Shopee.preco = 95; c.margemDeVerdadeNaCelula(cels[1], 700);
     assert.deepStrictEqual([cels[1].marg.textContent, relogios.length, relogios[0].ms, mensagens.length], ['MC …', 1, 700, 2], 'ao digitar: "MC …" na hora e a consulta só depois de 700 ms parado');
     relogios[0].f(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
