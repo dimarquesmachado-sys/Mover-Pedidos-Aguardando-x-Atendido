@@ -43,8 +43,8 @@ process.env.TIKTOK_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'noturna-co
     const ctx = {
       empresa: o.empresa || 'amb', prefixo: '/emp-teste',
       mlBillingSync: async () => ({ ok: true, meses: 2 }), backfillVendas: async () => ({ ok: true }), backfillEstado: () => ({ rodando: false }),
-      mlSyncFees: async () => ({ ok: 4, total: 4, falhas: 0 }), varrerCancelados: async () => ({ ok: true }), canarioCron: async () => undefined,
-      podarExpedicao: async () => (o.poda || { apagados: 110, mb: 14.4 }),
+      mlSyncFees: async () => ('pesca' in o ? o.pesca : { ok: 4, total: 4, falhas: 0 }), varrerCancelados: async () => ({ ok: true }), canarioCron: async () => undefined,
+      podarExpedicao: async () => ('poda' in o ? o.poda : { apagados: 110, mb: 14.4 }),
       resgatarHistorico: async () => ({ ok: true, faltando: 0, candidatos: 5, resgatados: [], adiados: [] }),
       coletarDevolucoes: async () => (o.devolucoes || { novas: 1, vistas: 2, guardadas: 3, erro: null }),
       coletarCarteira: async () => (o.carteira || { novas: 0, vistas: 1, guardadas: 1, erro: null }),
@@ -62,7 +62,7 @@ process.env.TIKTOK_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'noturna-co
     const st = res.b;
     return { st, etapa: (nome) => (st.etapas || []).find((e) => e.nome === nome) };
   }
-  const DEV = 'devoluções da Shopee (45 dias)', CAR = 'carteira da Shopee (30 dias)', PODA = 'poda do bucket de expedição (45 dias)';
+  const DEV = 'devoluções da Shopee (45 dias)', CAR = 'carteira da Shopee (30 dias)', PODA = 'poda do bucket de expedição (45 dias)', PESCA = 'pesca de tarifas do ML (60 dias)';
 
   try {
     /* controle — tudo certo: as três etapas OK, com o texto de sempre, e o resumo sem alerta */
@@ -100,6 +100,31 @@ process.env.TIKTOK_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'noturna-co
     /* nenhuma etapa da madrugada pode mostrar "undefined" pro dono */
     for (const x of m.st.etapas) assert.ok(!/undefined/.test(String(x.detalhe)), 'etapa mostrando "undefined": ' + JSON.stringify(x));
 
+    /* 26/12 (Codex A160/A161) — a poda que falhou acusa: sem ela o depósito enche e a foto nova da Expedição para de subir */
+    for (const [poda, texto] of [[{ apagados: 0, mb: 0, candidatos: 110, teto: false, erro: 'DELETE HTTP 500' }, '0 arquivos, 0 MB liberados (eram 110 pra apagar) | DELETE HTTP 500'], [{ apagados: 0, mb: 0, candidatos: 0, teto: false, erro: 'listagem HTTP 401' }, '0 arquivos, 0 MB liberados | listagem HTTP 401'], [undefined, 'a poda não respondeu']]) {
+      m = await madrugada({ poda }); e = m.etapa(PODA);
+      assert.deepStrictEqual([e.estado, e.detalhe, m.st.resumo], ['erro', texto, '⚠️ 1 etapa(s) com erro: ' + PODA]);
+    }
+    m = await madrugada({ poda: { apagados: 3000, mb: 300, candidatos: 3000, teto: true, erro: null } });
+    assert.deepStrictEqual([m.etapa(PODA).estado, m.etapa(PODA).detalhe, m.st.resumo], ['ok', '3000 arquivos, 300 MB liberados · chegou no máximo da noite, o resto sai na próxima', '✅ todas as etapas concluídas']);
+
+    /* a pesca de tarifas: o que ela devolveu (lib/checkout/ml-sync-fees) → [estado, detalhe, resumo] */
+    const T = '✅ todas as etapas concluídas', E = '⚠️ 1 etapa(s) com erro: ' + PESCA, R = '✅ todas as etapas rodaram · 1 etapa(s) com ressalva: ' + PESCA;
+    for (const [pesca, estado, detalhe, resumo] of [
+      [{ ok: 4, total: 4, falhas: 0, erros: {} }, 'ok', '4 pescados de 4, 0 falhas', T],
+      [{ ok: true, nada: true }, 'ok', 'nada a pescar', T],
+      [{ rodando: false, feitos: 10, total: 10, ok: 0, falhas: 10, erros: { 429: 7, exc: 3 } }, 'erro', 'nenhuma tarifa veio — 0 pescados de 10, 10 falhas · HTTP 429: 7, sem conexão: 3', E],   // o caso do Codex
+      [{ rodando: false, feitos: 0, total: 30, ok: 0, falhas: 0, erros: {} }, 'erro', 'a pesca parou antes do fim (sem acesso ao Mercado Livre?) — 0 pescados de 30, 0 falhas', E],   // sem o token
+      [{ rodando: false, feitos: 3, total: 3, ok: 0, falhas: 3, erros: { 404: 3 } }, 'erro', 'nenhuma tarifa veio — 0 pescados de 3, 3 falhas · 3 não existe(m) no Mercado Livre', E],
+      [{ rodando: false, feitos: 60, total: 60, ok: 57, falhas: 3, erros: { 404: 1, 500: 2 } }, 'parcial', 'PARCIAL: 57 pescados de 60, 3 falhas · 1 não existe(m) no Mercado Livre · HTTP 500: 2', R],
+      [{ rodando: false, feitos: 60, total: 60, ok: 59, falhas: 1, erros: { 404: 1 } }, 'ok', '59 pescados de 60, 1 falhas · 1 não existe(m) no Mercado Livre', T],   // o mesmo pedido, por 60 noites: não acende
+      [{ rodando: true, feitos: 5, total: 60, ok: 5, falhas: 0, erros: {} }, 'pulado', 'PULADO: já tem uma pesca de tarifas em andamento (5 de 60)', '⚠️ 1 etapa(s) pulada(s): ' + PESCA],
+      [undefined, 'erro', 'a pesca de tarifas não respondeu', E],
+    ]) { m = await madrugada({ pesca }); e = m.etapa(PESCA); assert.deepStrictEqual([e.estado, e.detalhe, m.st.resumo], [estado, detalhe, resumo]); }
+    /* a ressalva junto de um erro: os dois no resumo */
+    m = await madrugada({ pesca: { feitos: 2, total: 2, ok: 1, falhas: 1, erros: { 500: 1 } }, poda: { apagados: 0, mb: 0, candidatos: 1, erro: 'x' } });
+    assert.strictEqual(m.st.resumo, '⚠️ 1 etapa(s) com erro: ' + PODA + ' · 1 etapa(s) com ressalva: ' + PESCA);
+
     /* e a madrugada montada pela peça (17/11, montarCheckout passo 12) entrega exatamente esse formato pra quem não poda (a AMB
        e a GOOD: o bucket é um só) e a poda de verdade pra quem poda (a Girassol) — se mudar lá, este teste avisa */
     const _FN = require('./_fonte-noturna'), NE = require('../lib/checkout/noturna-empresa');
@@ -115,6 +140,6 @@ process.env.TIKTOK_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'noturna-co
     global.setTimeout = _st; console.log = _log; console.error = _err;
     for (const [k, v] of Object.entries(salvos)) { if (v) require.cache[k] = v; else delete require.cache[k]; }
   }
-  console.log('ok — madrugada: coleta da Shopee que volta com erro vira etapa em ERRO (com a contagem e o motivo) e entra no resumo; a poda que não roda na empresa diz isso, sem "undefined"');
+  console.log('ok — madrugada: coleta da Shopee que volta com erro vira etapa em ERRO (com a contagem e o motivo) e entra no resumo; a poda que não roda na empresa diz isso, sem "undefined"; a poda e a pesca de tarifas que falharam acusam, e a pesca pela metade é ressalva');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });
