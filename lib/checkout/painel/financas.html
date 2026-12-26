@@ -154,16 +154,16 @@ async function enviar(lista){
 function linhaDoEnvio(x, conta){
   const n = (q, a, b) => q.toLocaleString('pt-BR') + ' ' + (q === 1 ? a : b), tem = (s) => x.dentro.filter((d) => d.situacao === s), novos = tem('guardado'), ja = tem('ja'), ruins = tem('recusado'), zip = x.dentro.length > 1 || (x.dentro[0] && x.dentro[0].nome !== x.nome && /\.zip$/i.test(x.nome)), cor = (c, t) => '<span style="color:var(--' + c + ')">' + t + '</span>';
   let h; const mais = [];
-  if (x.erro || (ruins.length && !novos.length && !ja.length)) { conta.ruim++; h = cor('difere', 'não entrou: ' + esc(x.erro || ruins[0].erro)); }
+  if (x.erro || (ruins.length && !novos.length && !ja.length)) { conta.ruim++; h = cor('difere', 'não entrou' + (x.erro || !zip ? ': ' + esc(x.erro || ruins[0].erro) : '')); }
   else if (!novos.length && !ruins.length) { conta.ja++; h = cor('pedido', 'repetido, já tinha subido antes') + (ja.every((d) => d.tirado) ? '. Está em "arquivos tirados"' : '. Nada mudou'); }
   else {
     if (ruins.length) conta.ruim++; else conta.ok++;
     const meses = [...new Set(novos.map(quando))], quais = [zip && novos.length ? n(novos.length, 'arquivo de dentro', 'arquivos de dentro') : '', meses.slice(0, 3).join(', ') + (meses.length > 3 ? '…' : '')].filter(Boolean).join(', ');
     h = (novos.length ? cor('confere', 'guardado') + (quais ? ' (' + quais + ')' : '') : cor('pedido', 'parte repetida')) + (ja.length ? ', ' + n(ja.length, 'de dentro já tinha subido antes', 'de dentro já tinham subido antes') : '');
     if (x.vendas) h += '. Vendas do Magalu: ' + (x.vendas.novas || x.vendas.mudaram ? [[x.vendas.novas, 'nova', 'novas'], [x.vendas.mudaram, 'atualizada', 'atualizadas']].filter(([q]) => q).map(([q, a, b]) => n(q, a, b)).join(', ') : 'conferi todas, nenhuma nova e nada mudou');
-    for (const d of ruins) mais.push(cor('difere', esc(d.nome) + ', de dentro dele, não entrou: ' + esc(d.erro)));
     for (const d of novos) if (d.avisos.length || (d.de === null && d.tipo !== 'documento')) mais.push(esc(zip ? d.nome + ': ' : '') + esc(d.avisos[0] || 'não sei de que mês é: diga no ✏️'));
   }
+  if (zip) for (const d of ruins) mais.push(cor('difere', esc(d.nome) + ', de dentro dele: ' + esc(d.erro)));   /* cada um com o motivo dele, tenha entrado algum ou não (Codex #1926) */
   return '<li><b>' + esc(x.nome) + '</b>: ' + h + (mais.length ? '<ul>' + mais.map((m) => '<li>' + m + '</li>').join('') + '</ul>' : '') + '</li>';
 }
 const erro = (e) => diz(e.message, 'erro'), vai = (q) => { if (!J) return; diz(''); filtro = null; editando = null; abrir(String(+J.ano + q)).catch(erro); };

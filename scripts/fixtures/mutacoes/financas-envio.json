@@ -44,8 +44,8 @@
   {
    "nome": "o que nao entrou de dentro some",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "for (const d of ruins) mais.push(",
-   "para": "for (const d of []) mais.push("
+   "de": "if (zip) for (const d of ruins) mais.push(",
+   "para": "if (zip && novos.length) for (const d of ruins) mais.push("
   },
   {
    "nome": "sem mes fica calado",
