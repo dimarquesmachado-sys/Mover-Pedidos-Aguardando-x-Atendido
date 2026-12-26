@@ -406,6 +406,12 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "i = onde ? [...onde].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1 : vez",
    "para": "i = vez"
+  },
+  {
+   "nome": "a nota ignora a pasta de 1904",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(le('xl/workbook.xml')) ? 1462 * 864e5 : 0)",
+   "para": "(le('xl/workbook.xml')) ? 0 : 0)"
   }
  ]
 }
