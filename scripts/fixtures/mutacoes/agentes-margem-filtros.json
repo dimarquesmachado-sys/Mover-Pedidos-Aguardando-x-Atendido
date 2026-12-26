@@ -1,0 +1,105 @@
+{
+ "origem": "As faixas de lucro e os filtros da aba Margem e do Ads (26/12/2026)",
+ "_nota": "lib/checkout/painel/agentes.html",
+ "testes": [
+  "scripts/teste-agentes-margem-filtros.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 10% cai na faixa de baixo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "p < 10 ? 'f1'",
+   "para": "p <= 10 ? 'f1'"
+  },
+  {
+   "nome": "f2 20% na de baixo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "p < 20 ? 'f2'",
+   "para": "p <= 20 ? 'f2'"
+  },
+  {
+   "nome": "f3 30% na de baixo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "p < 30 ? 'f3'",
+   "para": "p <= 30 ? 'f3'"
+  },
+  {
+   "nome": "f4 a faixa não segue o número da tela",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "const p = Math.round(x.sobra_pct * 10) / 10;",
+   "para": "const p = x.sobra_pct;"
+  },
+  {
+   "nome": "f5 sem conta entra como lucro",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!x.ok) return 'sem_conta';",
+   "para": ""
+  },
+  {
+   "nome": "f6 as faixas contam fora da busca",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "const l = naBusca(), M = margem",
+   "para": "const l = margem.linhas, M = margem"
+  },
+  {
+   "nome": "f7 o prejuízo fora de abaixo da mínima",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "x.situacao === 'abaixo' || x.situacao === 'prejuizo'",
+   "para": "x.situacao === 'abaixo'"
+  },
+  {
+   "nome": "f8 o SKU em ordem de máquina",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "{ numeric: true }",
+   "para": "{}"
+  },
+  {
+   "nome": "f9 sem venda nos dias lidos some no fim",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "x.ultima_venda || '0000'",
+   "para": "x.ultima_venda"
+  },
+  {
+   "nome": "f10 filtrar redesenha o campo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "{ fMargem.busca = ev.target.value; return filtrarMargem(); }",
+   "para": "{ fMargem.busca = ev.target.value; return pintar(); }"
+  },
+  {
+   "nome": "f11 o tipo não filtra",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(!fMargem.tipo || x.tipo === fMargem.tipo) && ",
+   "para": ""
+  },
+  {
+   "nome": "f12 a faixa do Flex toda em vermelho",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "'<b' + (q < 0 ? ' class=\"ruim\"' : '') + '>'",
+   "para": "'<b class=\"ruim\">'"
+  },
+  {
+   "nome": "f13 o lucro sem o nome da entrega",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "lucro(NA_ENTREGA[x.logistica] || '',",
+   "para": "lucro('',"
+  },
+  {
+   "nome": "f14 a leitura em andamento apaga o que se digita",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "c.value = v; c.focus();",
+   "para": ""
+  },
+  {
+   "nome": "f15 Ads sem o custo entra na ordem do lucro",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.falta ? null : x.depois_de)",
+   "para": "(x.falta ? 0 : x.depois_de)"
+  },
+  {
+   "nome": "f16 mostrar todos não limpa a faixa",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "{ so = ''; fMargem.busca",
+   "para": "{ fMargem.busca"
+  }
+ ]
+}

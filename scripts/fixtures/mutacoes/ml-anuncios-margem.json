@@ -454,6 +454,12 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (M.frete_erro && !M.rodando)",
    "para": "if (false)"
+  },
+  {
+   "nome": "26/12 o estoque das variações somado vira o do SKU",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "estoque: a.skus.length === 1 && !a.sem_sku && Number",
+   "para": "estoque: Number"
   }
  ]
 }
