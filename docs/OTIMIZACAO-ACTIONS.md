@@ -71,9 +71,9 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 | 7 | Um job por PR | Mover | 17 | — | ✅ #1948 |
 | 8 | Esperas reais viram relógio simulado | Mover | medir | — | ✅ #1973 |
 | 9 | Piloto do `ubuntu-slim` | Mover | nenhuma | 0 | ❌ reprovado: sai mais caro e reprova à toa |
-| 10 | Bateria em paralelo | Devoluções | 11 | — | 🔄 Devoluções #734 |
-| 11 | Retirar o `destrava-pr`; bateria em paralelo | Expedição | 2,50 | — | ⬜ |
-| 12 | `mutacoes` em partes | Mover | medir | — | ⬜ |
+| 10 | Bateria em paralelo; robô desligado | Devoluções | 11 | — | ✅ Devoluções #734, #735, #736 |
+| 11 | Retirar o `destrava-pr`; robô desligado; bateria em paralelo | Expedição | 2,50 | — | ✅ Expedição #80, #81 |
+| 12 | `mutacoes` em paralelo, com prazo | Mover | nenhuma: é pra terminar | — | 🔄 |
 | 13 | Reaproveitar o resultado depois do merge | Mover | até 27 hoje, menos depois da 9 | — | ⬜ só com nova avaliação do Codex |
 
 ### Aceite de cada etapa
@@ -182,11 +182,34 @@ outro podia ler. A mesma varredura no Mover achou sete, criando um arquivo na pa
 bateria agora trata o repositório como só leitura (`scripts/_repo-so-leitura.js`): teste que escrever nele reprova, com o nome do arquivo. O robô `auto-merge-codex.yml` desses
 dois também é desligado, depois da etapa 2, num PR próprio em cada um.
 
+Expedição (#81): no CI, de 11 min pra 2min22, 45 de 45 testes; a trava de só leitura vai junto. O `destrava-pr` de lá (122 execuções no
+período) não operava, pelo mesmo motivo do que saiu do Mover: o passo não sabia o repositório.
+
 **12. `mutacoes`.** Nas quatro rodadas do período: duas falharam e duas bateram nos 120 min. Aceite: termina dentro do limite e diz o
 que falhou.
+Como ficou: eram 18.698 provas, uma de cada vez em ordem alfabética, e a rodada morria no corte antes de chegar à metade. Agora os lotes (até
+40 provas) se dividem por um processo por núcleo, cada um com a cópia da árvore e a pasta temporária dele. Aos 100 min não começa lote novo, e
+o que faltou é dito pelo nome e reprova. As que escaparam vêm juntas no fim. O relatório em paralelo é igual ao de uma por vez.
 
 **13. Reaproveitar depois do merge.** Fica por último, por decisão do dono: mesmo com a árvore idêntica há dependência externa que muda (o
 contrato na main do Devoluções). Precisa de nova avaliação do Codex antes de começar.
+
+## A conta com as etapas 1 a 11 (26/12/2026) — projeção, não medição
+
+O mesmo volume de rodadas de 25/11 a 24/12, com o tempo que cada uma leva hoje. A medição de verdade vem depois de sete dias.
+
+| Rodada | Quantas no período | Minutos hoje | Minutos no mês |
+|---|---|---|---|
+| Mover `verifica` (1.346 em PR, 631 na main) | 1.977 | 2,66 (média de 35 rodadas: 13 de 2, 21 de 3, 1 de 4) | 5.253 |
+| Devoluções `ai-safety` | 139 | 6 | 834 |
+| Devoluções `destrava-pr` | 211 | 1 | 211 |
+| Expedição `testes` | 71 | 3 | 213 |
+| Mover `mutacoes` | 4 | 100 | 400 |
+| **Total** | | | **6.911 = US$ 41,47** |
+
+Antes, no período medido: 39.945 min, US$ 239,67. No repositório privado o runner tem 2 núcleos, e não 4: com 4, 8 e 4 min por rodada no Mover,
+no Devoluções e na Expedição, o total iria a US$ 59,73. A franquia do Pro mais a meta de US$ 20 somam US$ 38. O que sobra é quase todo volume do
+Mover: 66 rodadas por dia. A etapa 13 mexe em 631 delas.
 
 ## Depois
 
@@ -196,3 +219,5 @@ Cada etapa na main ganha uma linha aqui, com pelo menos sete dias medidos.
 |---|---|---|---|---|---|---|---|---|
 | 1 | #1872 | 25/12/2026, 18:28 | a medir | — | — | — | — | — |
 | 2 | #1878 | 25/12/2026, 18:28 | a medir (junto da 1: entraram com 15 s de diferença) | — | — | — | — | — |
+| 5 a 8 | #1929, #1933, #1948, #1973 | 25 e 26/12/2026 | a medir | — | — | — | — | — |
+| 10 e 11 | Devoluções #734; Expedição #81 | 26/12/2026 | a medir | — | — | — | — | — |

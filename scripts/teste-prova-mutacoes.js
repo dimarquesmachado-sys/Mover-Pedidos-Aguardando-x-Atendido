@@ -127,4 +127,37 @@ assert.ok(/node scripts\/prova-mutacoes\.js/.test(wf) && /PROVA_DOS_TESTES=1|pro
 assert.ok(/workflow_dispatch/.test(wf) && /schedule:/.test(wf), 'o job é semanal e à mão (não por PR — custa minutos)');
 assert.ok(/npm ci/.test(wf) && /node-version: 22/.test(wf), 'o job instala pelo lock e roda no Node 22, como os demais');
 
-console.log('ok — prova de mutações versionada: ' + total + ' mutações em ' + fixtures.length + ' fixtures casam com o código; o executor distingue pega / escapou / desatualizada / não conclusiva, restaura o arquivo, invalida fixture com controle vermelho; o job semanal existe');
+/* 4. em paralelo (26/12/2026, etapa 12 da otimização do Actions): o mesmo relatório do que roda um por vez, cada processo com a árvore e a
+   pasta temporária dele; o processo que cai é dito e trocado; o que não coube no prazo é dito e reprova */
+assert.ok(/node scripts\/prova-mutacoes\.js \$\{\{ github\.event\.inputs\.fixture \}\} --paralelo=\$\(nproc\) --prazo-min=100\n/.test(wf) && /timeout-minutes: 120/.test(wf), 'o job roda em paralelo e para de começar lote antes do corte do GitHub');
+{ const lotes = P.emLotes([{ nome: 'a', origem: 'o', mutacoes: Array.from({ length: 95 }, (_, k) => ({ nome: String(k) })) }, { nome: 'b', mutacoes: [{ nome: 'x' }] }]);
+  assert.deepStrictEqual(lotes.map((l) => l.nome + l.mutacoes.length), ['a40', 'a40', 'a15', 'b1']); assert.deepStrictEqual(lotes.slice(0, 3).flatMap((l) => l.mutacoes.map((m) => +m.nome)), Array.from({ length: 95 }, (_, k) => k), 'nenhuma mutação se perde na divisão'); }
+let _fim = false; process.on('exit', (c) => { if (!_fim && !c) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+(async () => {
+  const DIARIO = path.join(toy, 'diario'), j = JSON.stringify, S = 'scripts/teste-soma.js', soma = (nome, testes) => ({ nome, arquivo: 'lib/soma.js', de: 'return a + b;', para: 'return a - b;', testes });
+  const ordenado = (r) => { const o = {}; for (const k of ['pegas', 'escaparam', 'desatualizadas', 'inconclusivas', 'controle']) o[k] = Array.isArray(r[k]) ? r[k].slice().sort() : r[k]; return o; };
+  /* muitas fixtures: as sete de cima, repetidas com outro nome */
+  const muitas = Array.from({ length: 6 }, (_, k) => ({ nome: 'toy' + k, origem: 'b', mutacoes: FX[0].mutacoes })), linhas = [];
+  const um = P.provar(muitas, { dir: toy, log: () => {} }), tres = await P.provarEmParalelo(muitas, { dir: toy, n: 3, log: (l) => linhas.push(l) });
+  assert.deepStrictEqual(ordenado(tres), ordenado(um), 'em paralelo tem que dar o mesmo que um por vez'); assert.ok(tres.ok === false && tres.pegas === 18 && tres.semRodar.length === 0);
+  assert.strictEqual(linhas.filter((l) => /^✓ pega/.test(l)).length, 18, 'as linhas de cada lote saem');
+  assert.strictEqual(fs.readFileSync(path.join(toy, 'lib', 'soma.js'), 'utf8'), antes, 'a árvore de origem não é tocada');
+  /* juntos de verdade, cada um na pasta temporária dele, e só até n */
+  fs.writeFileSync(path.join(toy, 'scripts', 'teste-junto.js'), "const fs=require('fs');const d=(s)=>fs.appendFileSync(" + j(DIARIO) + ",s+' '+require('os').tmpdir()+'\\n');d('+');setTimeout(()=>{d('-');const { soma } = require('../lib/soma'); require('assert').strictEqual(soma(2, 3), 5);},250);");
+  const bom = await P.provarEmParalelo(Array.from({ length: 6 }, (_, k) => ({ nome: 'j' + k, mutacoes: [soma('m', ['scripts/teste-junto.js'])] })), { dir: toy, n: 3, log: () => {} });
+  assert.ok(bom.ok === true && bom.pegas === 6, JSON.stringify(bom));
+  { let v = 0, m = 0; const l = fs.readFileSync(DIARIO, 'utf8').trim().split('\n').map((x) => x.split(' ')); for (const [x] of l) { v += x === '+' ? 1 : -1; m = Math.max(m, v); } assert.strictEqual(m, 3, 'três processos, nunca mais'); assert.strictEqual(new Set(l.map((x) => x[1])).size, 3, 'cada processo na pasta temporária dele'); }
+  /* um teste que derruba o processo da prova: é dito, e os outros lotes seguem num processo novo */
+  fs.writeFileSync(path.join(toy, 'scripts', 'teste-derruba.js'), "process.kill(process.ppid, 'SIGKILL');\n");
+  const caiu = await P.provarEmParalelo([{ nome: 'cai', mutacoes: [soma('m', ['scripts/teste-derruba.js'])] }, { nome: 'depois', mutacoes: [soma('m', [S])] }], { dir: toy, n: 1, log: () => {} });
+  assert.ok(caiu.ok === false && caiu.pegas === 1 && caiu.controle.length === 1 && /^cai: o processo caiu no meio do lote \(SIGKILL\)/.test(caiu.controle[0]), JSON.stringify(caiu));
+  /* o prazo: o que não começou é dito pelo nome, com quantas são, e a rodada não é verde */
+  fs.writeFileSync(path.join(toy, 'scripts', 'teste-lento.js'), "const t=Date.now();while(Date.now()-t<700);const { soma } = require('../lib/soma'); require('assert').strictEqual(soma(2, 3), 5);\n");
+  const curto = await P.provarEmParalelo([{ nome: 'coube', mutacoes: [soma('m', ['scripts/teste-lento.js'])] }, { nome: 'ficou', mutacoes: [soma('m1', [S]), soma('m2', [S])] }], { dir: toy, n: 1, prazoMs: 1000, log: () => {} });
+  assert.ok(curto.ok === false && curto.pegas === 1 && !curto.controle.length, JSON.stringify(curto)); assert.deepStrictEqual(curto.semRodar, ['ficou (2)']);
+  /* pelo comando: as que pedem gente vêm juntas no fim, e o número errado é recusado */
+  if (!DIR_DE_TESTE) { const { spawnSync } = require('child_process'), cmd = (a) => spawnSync(process.execPath, [path.join(__dirname, 'prova-mutacoes.js'), ...a], { encoding: 'utf8' });
+    const e = cmd(['prova-mutacoes', '--paralelo=dois']); assert.ok(e.status === 1 && /--paralelo pede um número maior que zero: dois/.test(e.stderr), e.stderr); }
+  _fim = true;
+  console.log('ok — prova de mutações versionada: ' + total + ' mutações em ' + fixtures.length + ' fixtures casam com o código; o executor distingue pega / escapou / desatualizada / não conclusiva, restaura o arquivo, invalida fixture com controle vermelho; o job semanal existe');
+})().catch((e) => { console.error('FALHOU:', e && e.stack || e); process.exit(1); });
