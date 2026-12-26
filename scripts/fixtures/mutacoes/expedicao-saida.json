@@ -1,0 +1,188 @@
+{
+ "origem": "26/12/2026 — a saída do galpão foi bipada na Expedição? (o dono: \"no meu checkout de admin ou no dashboard, uma mensagem dizendo se teve checkout expedição ou não\"): a conta por dia, a rota só do admin e a linha das duas telas",
+ "testes": [
+  "scripts/teste-expedicao-saida.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "nao sei vira nao bipou",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "else if (e === 'nao_expedido' || e === 'desconhecido')",
+   "para": "else if (e !== 'x')"
+  },
+  {
+   "nome": "o que a Expedicao nunca viu nao conta como falta",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "|| e === 'desconhecido')",
+   "para": ")"
+  },
+  {
+   "nome": "lote aberto conta como falta",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "else if (e === 'lote_aberto') { r.bipados++; r.lote_aberto++; }",
+   "para": "else if (e === 'lote_aberto') { r.lote_aberto++; }"
+  },
+  {
+   "nome": "hoje cobrado o dia todo",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "d.dia < hoje || horaSP(agora) >= FIM_DO_GALPAO",
+   "para": "true"
+  },
+  {
+   "nome": "hoje nunca cobrado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "d.dia < hoje || horaSP(agora) >= FIM_DO_GALPAO",
+   "para": "d.dia < hoje"
+  },
+  {
+   "nome": "venda Full entra",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "|| c.full_ml ||",
+   "para": "||"
+  },
+  {
+   "nome": "cancelado tratado entra",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(tratados && tratados.has(String(id)))",
+   "para": "false"
+  },
+  {
+   "nome": "dia em UTC",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "const diaSP = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: TZ });",
+   "para": "const diaSP = (t) => new Date(t).toISOString().slice(0, 10);"
+  },
+  {
+   "nome": "janela maior",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "maisDias(hoje, -(DIAS - 1))",
+   "para": "maisDias(hoje, -DIAS)"
+  },
+  {
+   "nome": "Expedicao fora segura a tela",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "i < ids.length && mudas < 2",
+   "para": "i < ids.length"
+  },
+  {
+   "nome": "para na primeira fatia muda",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "mudas < 2",
+   "para": "mudas < 1"
+  },
+  {
+   "nome": "dia mais velho primeiro",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": ".sort().reverse()",
+   "para": ".sort()"
+  },
+  {
+   "nome": "dias anteriores com falta somem",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (nivel === 'ok') nivel = 'alerta';",
+   "para": ""
+  },
+  {
+   "nome": "lista enorme de numeros",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "if (r.faltando.length > MAX_LISTA) r.faltando = [];",
+   "para": ""
+  },
+  {
+   "nome": "retido vira tudo bipado",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "else if (alvo.bipados === n)",
+   "para": "else if (true)"
+  },
+  {
+   "nome": "consulta que estoura derruba",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "try { r = await consultar(fatia); } catch (e) { r = null; }",
+   "para": "r = await consultar(fatia);"
+  },
+  {
+   "nome": "estoquista ve",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "(s && typeof D.ehAdmin === 'function' && D.ehAdmin(s))",
+   "para": "s"
+  },
+  {
+   "nome": "dois pedidos, duas contas",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (!emVoo) emVoo =",
+   "para": "emVoo ="
+  },
+  {
+   "nome": "falha vale 5 min",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "(guardado.val.nivel === 'nao_sei' ? FALHA_MS : VALE_MS)",
+   "para": "VALE_MS"
+  },
+  {
+   "nome": "sempre pergunta",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (guardado && agora() - guardado.ts",
+   "para": "if (false && guardado && agora() - guardado.ts"
+  },
+  {
+   "nome": "falha presa pra sempre",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "(e) => { emVoo = null; throw e; }",
+   "para": "(e) => { throw e; }"
+  },
+  {
+   "nome": "cala a variavel que falta",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (o.temExpedicao !== true)",
+   "para": "if (true)"
+  },
+  {
+   "nome": "empresa sem o app mostra aviso",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "if (o.temExpedicao !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "texto sem escapar",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "let h = cor[3] + ' ' + esc(d.texto);",
+   "para": "let h = cor[3] + ' ' + d.texto;"
+  },
+  {
+   "nome": "canal sem escapar",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "esc(canal(c)) + ' ' + x.por_canal[c]",
+   "para": "canal(c) + ' ' + x.por_canal[c]"
+  },
+  {
+   "nome": "pergunta a cada atualizacao",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "_saidaExpVoo || Date.now() - _saidaExpLidaEm < 10 * 60000",
+   "para": "_saidaExpVoo"
+  },
+  {
+   "nome": "fica na tela de quem deixou de ser admin",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "{ _saidaExp = null; _saidaExpLidaEm = 0; saidaExpedicaoPintar(); return; }",
+   "para": "{ return; }"
+  },
+  {
+   "nome": "404 vira aviso",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "r.status === 404 || r.status === 401 ? null",
+   "para": "false ? null"
+  },
+  {
+   "nome": "rota fora da fabrica",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "    if (await _rotaExpedicaoSaida(req, res, p, method, urlObj)) return true;\n",
+   "para": ""
+  },
+  {
+   "nome": "ficha da Girassol sem a Expedicao",
+   "arquivo": "lib/checkout/config-empresa.js",
+   "de": "    expedicao: h.expedicao === true,\n",
+   "para": ""
+  }
+ ]
+}

@@ -442,6 +442,11 @@ const SEP_WMS = [
   ["<button class=\"btn sec sm\" id=\"btnConectorClaude\" onclick=\"conectorClaudeTrocar()\" style=\"display:none\">🔌 Claude</button>", ""],
   ["/* (23/12: o botão 🔌 ON/OFF do conector do Claude — conectorClaudeLer/Trocar — está em painel-conector-claude.js) */\n", ""],
   ["\n  conectorClaudeLer();   /* 23/12: o botão 🔌 Claude ON/OFF só existe pro admin (e some quando deixa de ser) */", ""],
+  /* 26/12 — a saída do galpão foi bipada na Expedição? (o dono: "no meu checkout de admin ou no dashboard, uma mensagem dizendo se teve checkout
+     expedição ou não"): o espaço da linha (nasce escondido) e a leitura quando o painel sabe quem é admin; o script está em
+     lib/checkout/painel/painel-saida-expedicao.js — provado em scripts/teste-expedicao-saida.js */
+  ['<div id="saidaExpedicao" style="display:none"></div><!-- 26/12: a saída foi bipada na Expedição? só admin (painel-saida-expedicao.js) -->\n', ""],
+  ["\n  saidaExpedicaoLer();   /* 26/12: a saída foi bipada na Expedição? (só admin) */", ""],
   /* 23/12 — a setinha do marketplace com o NOME do canal (o dono: "Teria q ter algum dizer MKTPlace algo assim, Shopee") — provado em
      scripts/teste-painel-seta-marketplace.js */
   ["// ↗ dos marketplaces (admin) — abre o pedido direto no seller center. Usado nos cards\n// ativos E no histórico. 'o' precisa ter .marketplace e .numero_loja.\n// 23/12 — COM O NOME DO CANAL. O dono, com o print do histórico: \"tem lá NF setinha (link) e depois já outra setinha. Teria q ter\n// algum dizer MKTPlace algo assim, Shopee\". A seta sozinha não dizia pra onde ia: agora é \"Shopee↗\", \"ML↗\", \"Magalu↗\"… do\n// tamanho do \"NF↗\" do lado, com um respiro antes (as duas ficam coladas na mesma linha).\n", "// ↗ dos marketplaces (admin) — abre o pedido direto no seller center. Usado nos cards\n// ativos E no histórico. 'o' precisa ter .marketplace e .numero_loja.\n"],
