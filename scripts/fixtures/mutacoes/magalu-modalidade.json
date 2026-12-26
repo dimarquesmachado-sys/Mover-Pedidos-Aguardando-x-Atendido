@@ -1,0 +1,110 @@
+{
+ "origem": "25/12/2026 — a sonda da modalidade da entrega do Magalu: nenhum dado de comprador sai",
+ "testes": [
+  "scripts/teste-magalu-modalidade.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o destinatário não é pulado",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "if (Array.isArray(o) ? false : NUNCA.test(k)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "valor com cara de documento ou telefone sai",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "v.length <= 60 && !PESSOAL.test(v) && !temNumeroDeAlguem(v)",
+   "para": "v.length <= 60"
+  },
+  {
+   "nome": "texto comprido sai",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "v.length <= 60 && ",
+   "para": ""
+  },
+  {
+   "nome": "campo sem cara de transporte mostra o valor",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "PODE.test(caminho) && valorOk(v)",
+   "para": "valorOk(v)"
+  },
+  {
+   "nome": "o valor não é aparado",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "const x = typeof v === 'string' ? v.trim() : v, l",
+   "para": "const x = v, l"
+  },
+  {
+   "nome": "conta uma vez só",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "(valores[k][String(x)] || 0) + 1",
+   "para": "1"
+  },
+  {
+   "nome": "o código do pedido torto sai",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "/^\\d{6,20}$/.test(String(p.code || '')) ? String(p.code) : null",
+   "para": "String(p.code || '')"
+  },
+  {
+   "nome": "a rota abre sem a chave",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "    if (!process.env.ADMIN_KEY || require('../lib/http/chave-admin').lerChaveAdmin(req, urlObj) !== process.env.ADMIN_KEY) { json(res, 404, { error: 'not found' }); return true; }\n    const dias = ",
+   "para": "    const dias = "
+  },
+  {
+   "nome": "a falha do Magalu vira nenhum pedido",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "Object.assign({ ok: s.pedidos > 0 || !parou,",
+   "para": "Object.assign({ ok: true,"
+  },
+  {
+   "nome": "sem o teto de páginas",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "PAGINAS = 6, POR_PAGINA = 50",
+   "para": "PAGINAS = 60, POR_PAGINA = 50"
+  },
+  {
+   "nome": "a página repetida",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "'&_offset=' + (i * POR_PAGINA) + '&purchased_at__gte='",
+   "para": "'&_offset=0&purchased_at__gte='"
+  },
+  {
+   "nome": "o teto calado",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (i === PAGINAS - 1) parou = 'parei em '",
+   "para": "if (false) parou = 'parei em '"
+  },
+  {
+   "nome": "telefone com pontuação sai",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": " && !temNumeroDeAlguem(v)",
+   "para": ""
+  },
+  {
+   "nome": "CEP em número sai",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "Math.abs(v) < 1e6",
+   "para": "Math.abs(v) < 1e8"
+  },
+  {
+   "nome": "200 sem a lista vira nenhum pedido",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (!pg) { parou = 'o Magalu respondeu sem a lista de pedidos na página ' + (i + 1); break; }",
+   "para": "if (!pg) break;"
+  },
+  {
+   "nome": "a lista guarda só o último valor",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "if (!l.includes(x)) l.push(x);",
+   "para": "l.length = 0; l.push(x);"
+  },
+  {
+   "nome": "o mesmo valor conta duas vezes na entrega",
+   "arquivo": "lib/magalu-modalidade.js",
+   "de": "if (!l.includes(x)) l.push(x);",
+   "para": "l.push(x);"
+  }
+ ]
+}
