@@ -152,7 +152,7 @@
   {
    "nome": "a coparticipação zero liquidada cai no frete do Bling (Codex #1741)",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "ck==='magalu' && h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0",
+   "de": "ck==='magalu' && (h.mag_frete_fonte==='real' || h.mag_frete_fonte==='prov') && num(h.mag_frete_copart)===0",
    "para": "false"
   }
  ]

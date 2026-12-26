@@ -62,7 +62,7 @@
   {
    "nome": "a média vence a regra",
    "arquivo": "lib/checkout/magalu-frete-pacote.js",
-   "de": "  if (r.ok) return { valor: r.valor, sku: r.sku, via: 'regra' };\n  const m = maior",
+   "de": "  if (r.ok) return { valor: r.valor, sku: r.sku, via: r.via };\n  const m = maior",
    "para": "  const m = maior"
   },
   {
@@ -134,14 +134,14 @@
   {
    "nome": "a lista sem o dia",
    "arquivo": "lib/checkout/historico.js",
-   "de": "porPedido(oF.canal, oF.itens, oF.data)",
-   "para": "porPedido(oF.canal, oF.itens)"
+   "de": "porPedido(oF.canal, oF.itens, oF.data, ",
+   "para": "porPedido(oF.canal, oF.itens, null, "
   },
   {
    "nome": "a busca sem o dia",
    "arquivo": "lib/checkout/historico.js",
-   "de": "porPedido(gB.canal, gB.itens, gB.data)",
-   "para": "porPedido(gB.canal, gB.itens)"
+   "de": "porPedido(gB.canal, gB.itens, gB.data, ",
+   "para": "porPedido(gB.canal, gB.itens, null, "
   },
   {
    "nome": "pendente congela",

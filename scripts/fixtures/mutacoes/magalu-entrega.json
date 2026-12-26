@@ -1,0 +1,166 @@
+{
+ "origem": "26/12 — o frete previsto do Magalu pela forma de entrega do pedido (Vapt zero, Full 25%, Agência pela tabela)",
+ "testes": [
+  "scripts/teste-magalu-entrega.js",
+  "scripts/teste-magalu-frete-previsto.js",
+  "scripts/teste-dash-lucro-fontes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 entregas de formas diferentes valem a primeira",
+   "arquivo": "lib/magalu-entrega.js",
+   "de": "return l.size === 1 ? Array.from(l)[0] : null;",
+   "para": "return l.size ? Array.from(l)[0] : null;"
+  },
+  {
+   "nome": "e2 texto que não é rótulo entra",
+   "arquivo": "lib/magalu-entrega.js",
+   "de": "if (!TIPO_OK.test(t)) return null;",
+   "para": "if (!t) return null;"
+  },
+  {
+   "nome": "e3 o arquivo que não abre vira arquivo vazio",
+   "arquivo": "lib/magalu-entrega.js",
+   "de": "const cru = fs.readFileSync(arq, 'utf8'); let pedidos = null;",
+   "para": "let cru = ''; try { cru = fs.readFileSync(arq, 'utf8'); } catch (err) { cru = ''; } let pedidos = null;"
+  },
+  {
+   "nome": "e4 a releitura apaga os outros pedidos",
+   "arquivo": "lib/magalu-entrega.js",
+   "de": "pedidos = Object.assign({}, g.pedidos); let novos",
+   "para": "pedidos = {}; let novos"
+  },
+  {
+   "nome": "e5 regrava sem nada novo",
+   "arquivo": "lib/magalu-entrega.js",
+   "de": "if (!novos) return { novos };",
+   "para": ""
+  },
+  {
+   "nome": "e6 o id do pedido não acha",
+   "arquivo": "lib/magalu-entrega.js",
+   "de": "codigoDe(numero) || g.porId.get(idDe(numero))",
+   "para": "codigoDe(numero)"
+  },
+  {
+   "nome": "e7 os velhos ficam pra sempre",
+   "arquivo": "lib/magalu-entrega.js",
+   "de": "if (pedidos[k].dia && pedidos[k].dia < corte) delete pedidos[k];",
+   "para": ""
+  },
+  {
+   "nome": "e8 o disco que falha ao olhar o arquivo vira arquivo vazio",
+   "arquivo": "lib/magalu-entrega.js",
+   "de": "pedidos: {}, porId: new Map() }; } throw err; }",
+   "para": "pedidos: {}, porId: new Map() }; } return { arq, pedidos: {}, porId: new Map() }; }"
+  },
+  {
+   "nome": "c1 o VAPT paga a tabela",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "if (ehVapt(x.entrega)) return { ok: true, valor: 0, regra: 'vapt', avisos };",
+   "para": ""
+  },
+  {
+   "nome": "c2 o Envio Próprio antigo vira VAPT",
+   "arquivo": "lib/magalu-cobrancas.js",
+   "de": "/^vapt$/i.test(",
+   "para": "/^vapt/i.test("
+  },
+  {
+   "nome": "p1 tudo conta como Agência (o defeito)",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "entrega = String(x.entrega || '').trim() || AGENCIA",
+   "para": "entrega = AGENCIA"
+  },
+  {
+   "nome": "p2 o VAPT sem medida não tem previsto",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "if (M.ehVapt(x.entrega)) return { ok: true, valor: 0,",
+   "para": "if (false) return { ok: true, valor: 0,"
+  },
+  {
+   "nome": "p3 a faixa do Full lida como nível de despacho",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "entrega: un1.entrega || AGENCIA };",
+   "para": "entrega: AGENCIA };"
+  },
+  {
+   "nome": "p4 o previsto do disco não pergunta a entrega",
+   "arquivo": "lib/checkout/magalu-frete-pacote.js",
+   "de": "mediaSeNaoDer({ dia, itens, entrega: entregaDe(o.empresa, numero), bancoDe",
+   "para": "mediaSeNaoDer({ dia, itens, bancoDe"
+  },
+  {
+   "nome": "v1 a venda do dia não pergunta a entrega",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "itens, entrega: REGRA.entregaDe(deps.empresa, v.numero_loja), bancoDe",
+   "para": "itens, bancoDe"
+  },
+  {
+   "nome": "v2 o que se aprende não diz a entrega",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "preco: venda.valor }, entrega ? { entrega } : {});",
+   "para": "preco: venda.valor });"
+  },
+  {
+   "nome": "v3 a venda do dia não diz o número ao aprender",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": ", numero: v.numero_loja } : null)",
+   "para": "} : null)"
+  },
+  {
+   "nome": "b1 o backfill não diz o pedido",
+   "arquivo": "lib/checkout/magalu-cobrado.js",
+   "de": "previsto(x.dia, itens, numeroLoja)",
+   "para": "previsto(x.dia, itens)"
+  },
+  {
+   "nome": "b2 a caça não diz o pedido",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "* 100) / 100 })), cod);\n        if (_mp)",
+   "para": "* 100) / 100 })));\n        if (_mp)"
+  },
+  {
+   "nome": "h1 o card do período não diz o pedido",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "cands[0].dia, cands[0].loja);",
+   "para": "cands[0].dia);"
+  },
+  {
+   "nome": "h2 a lista não diz o pedido",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "oF.data, oF.numero_loja);",
+   "para": "oF.data);"
+  },
+  {
+   "nome": "h3 a busca não diz o pedido",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "gB.data, gB.numero_loja);",
+   "para": "gB.data);"
+  },
+  {
+   "nome": "o1 a rota não guarda os de fora da janela",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "daLista.push(...arr);\n        for (const o of arr) {\n          if (!o) continue;\n          if (!cru1) cru1 = o;",
+   "para": "for (const o of arr) {\n          if (!o) continue;\n          if (!daLista.length) daLista.push(o);\n          if (!cru1) cru1 = o;"
+  },
+  {
+   "nome": "o2 a falha do disco derruba a lista",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "catch (e) { console.error('[magalu] ' + emp + ': não guardei a forma de entrega",
+   "para": "catch (e) { throw e; console.error('[magalu] ' + emp + ': não guardei a forma de entrega"
+  },
+  {
+   "nome": "t1 o zero previsto cai no frete do Bling",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(h.mag_frete_fonte==='real' || h.mag_frete_fonte==='prov') && num",
+   "para": "h.mag_frete_fonte==='real' && num"
+  },
+  {
+   "nome": "t2 o zero sem previsão vale como frete",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(h.mag_frete_fonte==='real' || h.mag_frete_fonte==='prov') && num",
+   "para": "h.mag_frete_fonte && num"
+  }
+ ]
+}

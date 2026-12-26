@@ -91,7 +91,22 @@ O dono, vendo prejuízo no FLEX do Magalu: "mto estranho o flex da magalu dá pr
   R$ 64,30 a R$ 106,30. **Isso não prova que não foi pago:** a política diz que cai na Carteira Magalu, fora do pedido, e esta consulta pode não trazer o que cai lá. A pergunta ao suporte do
   Magalu, com os 7 pedidos, está com o dono.
 - **Falta**: ver no "Relatório financeiro" do portal, com os lançamentos abertos, se o reembolso está caindo, saber se cada loja usa transportadora parceira ou envio próprio, e o dashboard
-  descontar o motoboy e somar o reembolso nas vendas Vapt (depende de a API dizer a modalidade: `/magalu/sonda-modalidade`).
+  descontar o motoboy e somar o reembolso nas vendas Vapt (a API já diz quais são; falta saber quanto o Magalu devolve de verdade).
+
+### O pedido diz como vai ser entregue (medido em 26/12/2026)
+O campo é `deliveries[].shipping.provider.extras.shipping_type`, na lista de pedidos da API: "Agência Magalu", "VAPT" ou "Magalu Entregas - Fulfillment". Lido pelo conector
+(`vendas_magalu` com `modalidade`) em 593 pedidos das três lojas, ao lado do que o Magalu cobrou nos fechados:
+
+| Entrega | Girassol (18/09 a 29/11) | AMBTotal (28/08 a 26/12) | GOOD (28/08 a 30/11) | A coparticipação cobrada |
+|---|---|---|---|---|
+| VAPT | 7 pedidos | 39 | 10 (nenhum fechado) | **zero em 45 de 45**, de R$ 19,05 a R$ 237,90 |
+| Full | — | 276 | — | **235 de 235**: 25% da tabela (12,73 de 50,90; 19,48 de 77,90; 24,73 de 98,90) ou 3% abaixo de R$ 79 |
+| Agência | 40 | 102 | 119 | a tabela × o nível do mês, ou 4% abaixo de R$ 79 |
+
+- **No código**: a lista de pedidos que a venda do dia já lê guarda a forma de entrega (`lib/magalu-entrega.js`), e o frete **previsto** é o dela. Antes tudo contava como Agência: no Full
+  saía R$ 50,90 ou 25,45 onde o Magalu cobra 12,73, e no Vapt saía a tabela onde ele não cobra nada. Sem saber a entrega, continua contando como Agência.
+- **A GOOD tem Vapt de setembro que nunca fechou** (8 dos 10 pedidos estão no cofre sem a coparticipação; os outros 2 não estão). A API só é dada como fechada quando traz a linha da coparticipação, e no Vapt ela pode nunca vir. O
+  previsto (zero) é o número certo pra eles; o relatório de vendas do portal, que fecha os da Girassol e da AMBTotal, ainda não foi subido na GOOD.
 
 ### Coparticipação de frete — por LINHA do pedido
 - **Item com preço unitário abaixo de R$ 79**
