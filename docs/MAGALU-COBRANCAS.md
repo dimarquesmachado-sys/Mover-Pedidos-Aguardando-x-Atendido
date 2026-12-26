@@ -153,6 +153,8 @@ sempre baixar e armazenar".
    mostra o antes e o depois sem gravar; `acertar=gravar` grava; de madrugada roda sozinho nos últimos 60 dias. Não mexe em pedido fora do cofre,
    cancelado ou com devolução. O antes de cada linha fica em `_magalu-acerto-antes.jsonl`, na pasta do checkout da empresa.
    Tira também o **pedido contado duas vezes**: a caça gravava a venda da noite no dia UTC (`MG-<código>`) e o Bling no dia de Brasília.
+   Pra não voltar (25/12): a caça pergunta ao histórico 60 dias pra cada lado, a troca do período tira a cópia que ficou fora dele, e o vigia da
+   madrugada confere 60 dias de todos os canais (`lib/checkout/vigia-vendas.js`; o ano: `<prefixo>/vigia-vendas?conferir=ver&de=&ate=`).
    Falta o dono rodar o ano de cada empresa (o de antes de 60 dias).
 6. ✅ A venda que ainda não está no cofre usa a regra no histórico: percentual e tarifa por unidade medidos na loja, frete previsto pela tabela
    oficial × nível do mês — tudo marcado como estimado. Falta a TARIFA na venda do DIA que a API ainda não conhece (`lib/checkout/vendas-dia.js`).

@@ -32,6 +32,21 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
   const s = (gasto, vendas, alvo) => P.saude({ gasto, vendas, alvo, retorno: gasto > 0 ? vendas / gasto : null }).nivel;
   assert.deepStrictEqual([s(0, 0), s(19.99, 0), s(20, 0), s(10, 9), s(10, 50, 8), s(10, 80, 8), s(10, 50, null), s(null, 1)], ['parada', 'cedo', 'ruim', 'ruim', 'atencao', 'bom', 'bom', 'sem_dado']);
   assert.throws(() => montar(d, { dias: 8 }), /período/);
+  /* os períodos (25/12): os fechados param no último dia fechado; os nomeados e o escolhido vão até o dia dito */
+  const j = (o) => { const v = P.janela(o, HOJE); return v && [v.dias, v.ads[0], v.ads[1], v.shopee[1], v.parcial]; };
+  assert.deepStrictEqual([j({}), j({ dias: 180 }), j({ per: 'hoje' }), j({ per: 'ontem' }), j({ per: '3dias' }), j({ per: 'ano' }), j({ de: '2026-12-01', ate: '2026-12-10' }), j({ de: '2026-12-20', ate: '2026-12-24' })],
+    [[30, '2026-11-24', '2026-12-23', '2026-12-24', false], [180, '2026-06-27', '2026-12-23', '2026-12-24', false], [1, HOJE, HOJE, HOJE, true], [1, '2026-12-24', '2026-12-24', '2026-12-24', true], [3, '2026-12-23', HOJE, HOJE, true], [359, '2026-01-01', HOJE, HOJE, true], [10, '2026-12-01', '2026-12-10', '2026-12-10', false], [5, '2026-12-20', '2026-12-24', '2026-12-24', true]]);
+  for (const o of [{ per: 'mes' }, { per: '' }, { per: 'hoje', de: HOJE, ate: HOJE }, { de: HOJE }, { ate: HOJE }, { de: HOJE, ate: '2026-12-24' }, { de: HOJE, ate: '2026-12-26' }, { de: '2026-02-30', ate: HOJE }, { de: '2024-01-01', ate: HOJE }, { de: 'x', ate: 'y' }]) assert.strictEqual(P.janela(o, HOJE), null, JSON.stringify(o));
+  { const v = pasta(), lido = '2026-12-25T12:50:00.000Z', par = (dia, c) => ({ dia, lido_em: lido, campanhas: [camp('1', met(c, 10 * c, 1))] });
+    for (let i = 0; i < 6; i++) ads(v, mais('2026-12-18', i), [camp('1', met(10, 100, 5))]);
+    poe(v, path.join(COLETA.PASTA, 'parciais.json'), { dias: { '2026-12-23': par('2026-12-23', 500), '2026-12-24': par('2026-12-24', 4), [HOJE]: par(HOJE, 2) } });
+    const t = (o) => { const a = montar(v, Object.assign({ dias: undefined }, o)).ads; return [a.dias_lidos, a.dias, a.total && a.total.gasto, a.parcial_em]; };
+    assert.deepStrictEqual([t({ per: 'hoje' }), t({ per: 'ontem' }), t({ per: '3dias' }), t({ de: '2026-12-22', ate: '2026-12-23' })], [[1, 1, 2, lido], [1, 1, 4, lido], [3, 3, 16, lido], [2, 2, 20, null]], 'a foto fechada vence o parcial');
+    assert.strictEqual(montar(v, { dias: undefined, per: '3dias' }).ads.anterior, null, 'parcial não se compara com dia fechado');
+    assert.strictEqual(montar(v, { dias: undefined, per: 'ontem', agora: agora + 864e5 }).ads.total.gasto, 2); assert.strictEqual(montar(v, { dias: undefined, per: '3dias', agora: agora + 2 * 864e5 }).ads.dias_lidos, 0, 'parcial velho não serve de dia fechado');
+    const f = montar(v, { dias: 180 }).ads; assert.deepStrictEqual([f.dias_lidos, f.faltam, f.primeiro_legivel, f.lendo], [6, 83, '2026-09-26', null], '90 dias legíveis, menos ontem, anteontem e os lidos');
+    assert.strictEqual(montar(v, { empresa: 'good', dias: 90 }).ads.faltam, 0, 'sem leitura liberada, não há o que oferecer');
+    ads(v, '2026-12-24', [camp('1', met(7, 70, 5))]); assert.deepStrictEqual(t({ per: 'ontem' }), [1, 1, 7, null], 'ontem lido inteiro à mão vence o parcial'); }
 
   /* ═══ B ═══ */
   const it = (id, status, ml, o) => Object.assign({ id, status, original_price: 100, price: 80, meli_percentage: ml, seller_percentage: 10 }, o);
@@ -95,12 +110,33 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
     for (const h of [{ cookie: 'diego' }, { 'x-admin-key': 'chave-do-teste' }]) { const r = await pede('/agentes-ler', h); assert.deepStrictEqual([r.st, r.o.ok, r.o.dias], [200, true, 30]); }
     delete process.env.ADMIN_KEY; assert.strictEqual((await pede('/agentes-ler', {})).st, 404, 'sem ADMIN_KEY no servidor, chave vazia não entra');
     for (const q of ['8', '', '-7', '7x']) assert.strictEqual((await pede('/agentes-ler?dias=' + q, { cookie: 'diego' })).st, 400, q);
+    for (const q of ['per=hoje', 'per=ano', 'de=2026-12-01&ate=2026-12-05', 'dias=180']) for (const c of ['/agentes-ler?', '/agentes-fatura?']) assert.strictEqual((await pede(c + q, { cookie: 'diego' })).st, 200, c + q);
+    for (const q of ['per=x', 'de=2026-12-05', 'de=2026-12-05&ate=2026-12-01', 'per=hoje&de=2026-12-01&ate=2026-12-02']) for (const c of ['/agentes-ler?', '/agentes-fatura?']) assert.strictEqual((await pede(c + q, { cookie: 'diego' })).st, 400, c + q);
+    assert.strictEqual((await pede('/agentes-fatura?de=2026-12-18&ate=2026-12-18', { cookie: 'diego' })).o.linhas.length, 1);
     assert.deepStrictEqual([(await pede('/agentes-ler', { cookie: 'diego' }, 'POST')).foi, (await pede('/outra', { cookie: 'diego' })).foi], [false, false]);
     assert.strictEqual((await pede('/agentes-fatura?dias=7', { cookie: 'diego' })).o.linhas.length, 3);
     assert.deepStrictEqual([arvore(), rede], [disco, []], 'abrir o painel não grava nem chama a rede');
     /* ═══ G ═══ */
     const html = (await pede('/agentes', { cookie: 'diego' })).b; assert.ok(html.includes('AMBTotal') && !/\{\{[A-Z]/.test(html));
     new vm.Script(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
+    /* os períodos na tela (25/12): o endereço pedido, o parcial de hoje, a leitura do que falta */
+    { const js = /<script>\n'use strict';([\s\S]*)<\/script>/.exec(html)[1], el = {}, espera = [], pediu = []; let extra = {}, falha = null, rede = false;
+      const doc = { getElementById: (i) => el[i] || (el[i] = { value: '', innerHTML: '', addEventListener(t, fn) { this[t] = fn; } }), querySelectorAll: () => [], addEventListener: (t, fn) => { doc[t] = fn; } };
+      const folga = async () => { for (let i = 0; i < 6; i++) await new Promise((y) => setImmediate(y)); }, clica = async (id) => { doc.click({ target: { closest: () => ({ id, dataset: {} }) } }); await folga(); }, troca = async (p) => { pediu.length = 0; el.per.value = p; el.per.change(); await folga(); };
+      new Function('document', 'location', 'history', 'fetch', 'setTimeout', 'clearTimeout', js)(doc, { search: '', pathname: '/' }, {}, async (u, o) => { u = u.replace(/^.*(?=\/agentes)/, ''); pediu.push((o.method === 'GET' ? '' : o.method + ' ') + u); if (rede) throw new TypeError('Failed to fetch');
+        if (/ads-(parcial|faltam)/.test(u)) return { status: 200, json: async () => (falha ? { ok: false, erro: falha } : { ok: true, lido: true }) };
+        const s2 = new URL('http://x' + u).searchParams, v = P.montar({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora, env: {}, dias: s2.get('dias') ? +s2.get('dias') : undefined, per: s2.get('per') || undefined, de: s2.get('de') || undefined, ate: s2.get('ate') || undefined }); Object.assign(v.ads, extra); return { status: 200, json: async () => Object.assign({ ok: true }, JSON.parse(JSON.stringify(v))) }; }, (fn) => { espera.push(fn); return 1; }, () => { espera.length = 0; });
+      await folga(); assert.deepStrictEqual(pediu, ['/agentes-ler?dias=30']); assert.ok(/dias lidos\. Os totais são só desses dias/.test(el.vista.innerHTML) && /id="lerFaltam"/.test(el.vista.innerHTML));
+      await troca('180'); assert.deepStrictEqual(pediu, ['/agentes-ler?dias=180']); assert.ok(/só guarda 90 dias: antes de 26\/09\/2026/.test(el.vista.innerHTML), el.vista.innerHTML.slice(0, 700));
+      await troca('hoje'); assert.deepStrictEqual(pediu, ['/agentes-ler?per=hoje', 'POST /agentes-ads-parcial', '/agentes-ler?per=hoje'], 'busca o parcial uma vez e relê');
+      falha = 'o Mercado Livre não respondeu'; await troca('ontem'); assert.deepStrictEqual(pediu, ['/agentes-ler?per=ontem', 'POST /agentes-ads-parcial']); assert.ok(/O Mercado Livre não respondeu\./.test(el.vista.innerHTML)); falha = null;
+      await troca('escolher'); assert.deepStrictEqual([pediu, el.datas.hidden, el.ate.value], [[], false, HOJE]); el.de.value = '2026-12-20'; el.ate.value = '2026-12-10'; await clica('verDatas'); assert.ok(!pediu.length && /a primeira antes/.test(el.msg.textContent));
+      el.de.value = '2026-12-01'; el.ate.value = '2026-12-10'; await clica('verDatas'); assert.deepStrictEqual(pediu, ['/agentes-ler?de=2026-12-01&ate=2026-12-10']);
+      await troca('30'); extra = { lendo: { feitos: 3, total: 9 } }; pediu.length = 0; await clica('lerFaltam'); assert.deepStrictEqual([pediu, espera.length], [['POST /agentes-ads-faltam', '/agentes-ler?dias=30'], 1]); assert.ok(/Lendo os dias que faltam: 3 de 9/.test(el.vista.innerHTML) && !/id="lerFaltam"/.test(el.vista.innerHTML));
+      rede = true; for (let i = 0; i < 3; i++) { espera.pop()(); await folga(); assert.strictEqual(espera.length, 1, 'a conexão caiu: segue acompanhando'); } assert.ok(/3 de 9/.test(el.vista.innerHTML));
+      rede = false; extra = { lendo: { feitos: 5, total: 9 } }; espera.pop()(); await folga(); assert.ok(/5 de 9/.test(el.vista.innerHTML) && espera.length === 1);
+      rede = true; let k = 0; while (espera.length && k < 99) { espera.pop()(); await folga(); k++; } assert.strictEqual(k, 31, 'tem fim'); rede = false;
+      await clica('lerFaltam'); extra = { parou: { em: '2026-12-25T15:00:00Z', dia: '2026-10-02', erro: 'NAO_SEI: resposta 429' } }; espera.pop()(); await folga(); assert.ok(espera.length === 0 && /falhou em 25\/12, 12:00 \(resposta 429\)/.test(el.vista.innerHTML), 'acabou: para de acompanhar'); }
   } finally { global.fetch = fx; if (antes === undefined) delete process.env.ADMIN_KEY; else process.env.ADMIN_KEY = antes; }
   assert.throws(() => ROTAS.criar({ prefixo: '/x' }), /falta json/);
   console.log('ok — painel dos agentes: soma só o que foi lido (dia ou métrica ausente nunca vira zero), diz o estado de cada agente pelo dado, avisa pela régua escrita, e as rotas são só do admin, sem rede e sem gravar');
