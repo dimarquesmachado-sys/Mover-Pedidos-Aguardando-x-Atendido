@@ -87,10 +87,13 @@ const T = (s) => new Date(s).toISOString();
     fs.writeFileSync(path.join(p, 'produto-volumes.json'), JSON.stringify({ a: { por: longo }, b: { por: maior.slice(0, 60) } }));
     fs.writeFileSync(path.join(p, 'dre-lancamentos.json'), JSON.stringify({ recorrentes: [{ id: 'R1', trocado_por: 'R2', criado_por: 'Diego' }] }));
     for (const x of ['catalogo', 'pesos']) fs.writeFileSync(path.join(p, 'galpao-' + x + '.json'), JSON.stringify({ planilha: { em: '2026-12-05T10:00:00Z', quem: 'Subiu ' + x }, produtos: { 1: { op: 'coluna do produto' } } }));
-    fs.mkdirSync(path.join(p, 'dre-fechados')); fs.writeFileSync(path.join(p, 'dre-fechados', '2026-11.json'), JSON.stringify({ versoes: [{ por: 'Fechou', em: '2026-12-05T10:00:00Z' }] })); fs.writeFileSync(path.join(p, 'agentes-preco'), 'não é pasta');
-    assert.deepStrictEqual(V(p, {}).ilegiveis.slice(0, 1), ['agentes-preco/'], 'a subpasta que não abriu é dita');
+    fs.mkdirSync(path.join(p, 'dre-fechados')); fs.writeFileSync(path.join(p, 'dre-fechados', '2026-11.json'), JSON.stringify({ versoes: [{ por: 'Fechou', em: '2026-12-05T10:00:00Z' }] })); 
+    fs.mkdirSync(path.join(p, 'financas')); fs.writeFileSync(path.join(p, 'financas', 'indice.json'), JSON.stringify([{ por: 'Guardou', em: '2026-12-05T10:00:00Z' }]));
+    fs.mkdirSync(path.join(p, 'agentes-preco', 'promocoes-envio'), { recursive: true }); fs.writeFileSync(path.join(p, 'agentes-preco', 'promocoes-envio', '2026-12.jsonl'), JSON.stringify({ quem: 'Enviou', em: '2026-12-05T10:00:00Z' }) + '\n');
+    fs.mkdirSync(path.join(p, '123')); fs.writeFileSync(path.join(p, '123', 'pedido.json'), JSON.stringify({ user: 'do pedido' }));
+    { const ler = fs.readdirSync; let r; fs.readdirSync = (d, ...x) => { if (/financas$/.test(d)) throw new Error('sem permissão'); return ler(d, ...x); }; try { r = V(p, {}); } finally { fs.readdirSync = ler; } assert.deepStrictEqual(r.ilegiveis, ['financas/'], 'a subpasta que não abriu é dita'); }
     const v = V(p, { Diego: 1, [longo]: 1, [maior]: 1 }).nomes, nl = (sim) => v.filter((n) => n.na_lista === sim).map((n) => n.nome).sort();
-    assert.deepStrictEqual(nl(false), ['Fechou', 'Pegou', 'Subiu catalogo', 'Subiu pesos', 'Trocou'], 'mandar uma tarefa não é ação de quem recebeu'); assert.deepStrictEqual(nl(true), ['Diego', maior.slice(0, 60).trim(), longo].sort()); }
+    assert.deepStrictEqual(nl(false), ['Enviou', 'Fechou', 'Guardou', 'Pegou', 'Subiu catalogo', 'Subiu pesos', 'Trocou'], 'mandar uma tarefa não é ação de quem recebeu'); assert.deepStrictEqual(nl(true), ['Diego', maior.slice(0, 60).trim(), longo].sort()); }
 
   /* ═══ o registro ═══ */
   const disco = JSON.parse(fs.readFileSync(process.env.ACESSOS_ARQUIVO, 'utf8')), hoje = Object.keys(disco.dias)[0];

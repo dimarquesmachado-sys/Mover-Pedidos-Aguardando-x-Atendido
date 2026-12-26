@@ -173,15 +173,21 @@
    "para": "d"
   },
   {
-   "nome": "quem fechou o mes do DRE some",
+   "nome": "as subpastas somem",
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
-   "de": "['dre-fechados', ",
-   "para": "["
+   "de": "  descer(pasta, 1);\n",
+   "para": ""
+  },
+  {
+   "nome": "a pasta do pedido entra na conta",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "/^(\\d.*|_.*",
+   "para": "/^(_.*"
   },
   {
    "nome": "a subpasta que nao abriu some calada",
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
-   "de": "if (!e || e.code !== 'ENOENT') ilegiveis.push(s + '/');",
+   "de": "ilegiveis.push(path.relative(pasta, d) + '/');",
    "para": ""
   }
  ]
