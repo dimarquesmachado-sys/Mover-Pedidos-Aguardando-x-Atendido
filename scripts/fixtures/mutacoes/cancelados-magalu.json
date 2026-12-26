@@ -103,13 +103,13 @@
   },
   {
    "nome": "m17 a janela curta conta como o ano",
-   "arquivo": "magalu-oauth/index.js",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
    "de": "if (total >= 365 && !truncou) g.ano_em",
    "para": "if (!truncou) g.ano_em"
   },
   {
    "nome": "m18 a lista truncada conta como o ano",
-   "arquivo": "magalu-oauth/index.js",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
    "de": "if (total >= 365 && !truncou) g.ano_em",
    "para": "if (total >= 365) g.ano_em"
   },
@@ -151,7 +151,7 @@
   },
   {
    "nome": "m25 a resposta que não abre vira nenhum",
-   "arquivo": "magalu-oauth/index.js",
+   "arquivo": "lib/magalu-cancelados-coleta.js",
    "de": "if (!lista) { erro = 'a API respondeu sem a lista de pedidos'; break; }",
    "para": "if (!lista) break;"
   },

@@ -1626,11 +1626,9 @@ ${andamento}
     const emp = String(q.get('empresa') || '').toLowerCase().trim();
     if (!EMPRESAS_VALIDAS.includes(emp)) { json(res, 400, { ok: false, erro: 'empresa inválida (' + EMPRESAS_VALIDAS.join(', ') + ')' }); return true; }
     const cancLib = require('../lib/magalu-cancelados');
-    const arqC = path.join(DATA_DIR, 'cancelados-' + emp + '.json');
-    const lerC = () => { try { return JSON.parse(fs.readFileSync(arqC, 'utf8')); } catch (e) { return { pedidos: {}, atualizado: null, ok_em: null }; } };
-
     if (p === '/magalu/cancelados') {
-      const g = lerC();
+      const lido = _coletaCancelados.ler(emp), g = lido.g;
+      if (!g) { json(res, 200, { ok: false, empresa: emp, erro: 'os cancelados guardados não puderam ser lidos (' + lido.erro + '): não é "nenhum cancelado"' }); return true; }
       const lista = Object.values(g.pedidos || {});
       const de = q.get('de') || null, ate = q.get('ate') || null;
       const r = cancLib.totalNoPeriodo(lista, de, ate);
@@ -2636,74 +2634,14 @@ try {
    e "dado que só existe se alguém rodar" foi o problema que passamos o dia consertando. */
 /* 25/12/2026 — a diária olha 120 dias; o que foi cancelado antes de ela existir só entra com UMA volta do ano. Falta quando
    nenhuma volta do ano terminou bem (sem o arquivo, também falta). Quem pergunta: lib/coletas-diarias */
-function faltaOAnoDeCancelados(empresa) {
-  const emp = String(empresa || '').toLowerCase().trim();
-  try { return !JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'cancelados-' + emp + '.json'), 'utf8')).ano_em; } catch (e) { return true; }
-}
-
+const _coletaCancelados = require('../lib/magalu-cancelados-coleta').criar({ pasta: () => DATA_DIR, token: (e) => getAccessToken(e), fetch: (...x) => fetch(...x) });
+const faltaOAnoDeCancelados = (empresa) => _coletaCancelados.faltaOAno(empresa);
+/* a coleta mora em lib/magalu-cancelados-coleta (26/12): uma por vez em cada empresa, com prazo, e sem regravar por cima do que não conseguiu ler */
 async function coletarCancelados(empresa, dias, opcoes) {
-  const o = opcoes || {};
   const emp = String(empresa || '').toLowerCase().trim();
   if (!EMPRESAS_VALIDAS.includes(emp)) throw new Error('empresa inválida: ' + emp);
-  const cancLib = require('../lib/magalu-cancelados');
-  const arqC = path.join(DATA_DIR, 'cancelados-' + emp + '.json');
-  let g;
-  try { g = JSON.parse(fs.readFileSync(arqC, 'utf8')); } catch (e) { g = { pedidos: {}, atualizado: null, ok_em: null }; }
-  g.pedidos = g.pedidos || {};
-  const total = Math.min(365, Math.max(1, Number(dias) || 90));
-  const filtroSeller = String(o.seller || '').trim();
-  const tok = await getAccessToken(emp);
-  const H = { Authorization: 'Bearer ' + tok, Accept: 'application/json' };
-  const desdeISO = new Date(Date.now() - total * 86400000).toISOString();
-  let vistos = 0, novos = 0, paginas = 0, erro = null, truncou = false, recusas = 0, respondeu = false;
-  for (const status of ['cancelled', 'canceled']) {
-    let offset = 0;
-    for (let volta = 0; volta < 40; volta++) {
-      let r = null;
-      try {
-        r = await fetch('https://api.magalu.com/seller/v1/orders?_limit=50&_offset=' + offset +
-          '&status=' + encodeURIComponent(status) + '&updated_at__gte=' + encodeURIComponent(desdeISO), { headers: H });
-      } catch (e) { erro = String(e.message || e).slice(0, 140); break; }
-      if (!r.ok) { if (r.status === 400 || r.status === 422) { recusas++; break; } erro = 'HTTP ' + r.status; break; }
-      /* 25/12/2026 (Codex #1862): resposta 200 que não abre, ou sem a lista, é ERRO — virava "página vazia" e a volta do ano
-         ficava dada como feita sem ter visto nada */
-      let d = null;
-      try { d = await r.json(); } catch (e) { d = null; }
-      const lista = Array.isArray(d) ? d : (d && [d.results, d.data, d.orders].find(Array.isArray));
-      if (!lista) { erro = 'a API respondeu sem a lista de pedidos'; break; }
-      if (!lista.length) break;
-      paginas++;
-      respondeu = true;
-      for (const ped of lista) {
-        vistos++;
-        const resumo = cancLib.resumirPedido(ped);
-        if (!resumo || !resumo.code) continue;
-        if (filtroSeller && String(resumo.seller || '').toLowerCase() !== filtroSeller.toLowerCase()) continue;
-        if (!g.pedidos[resumo.code]) novos++;
-        g.pedidos[resumo.code] = resumo;
-      }
-      if (lista.length < 50) break;
-      /* estourar as 40 voltas com página pendente é varredura TRUNCADA — quem lê precisa
-         saber, senão o período aparece como coberto sem ter sido. */
-      if (volta === 39) truncou = true;
-      offset += 50;
-      await new Promise(s => setTimeout(s, 250));
-    }
-    if (erro) break;
-  }
-  /* Codex #305: os DOIS status recusados com 400/422 (ex.: a API mudou o filtro de data) não
-     é "não há cancelados" — é a consulta que foi rejeitada. Marcar ok_em aí faria o dashboard
-     mostrar zero com cara de número bom, que é o silêncio que este trabalho todo veio matar. */
-  if (!erro && !respondeu && recusas >= 2) erro = 'a API recusou a consulta nos dois status (400/422) — filtro pode ter mudado';
-  g.atualizado = new Date().toISOString();
-  if (!erro) { g.ok_em = g.atualizado; g.varreu_dias = total; g.truncou_paginas = truncou; if (total >= 365 && !truncou) g.ano_em = g.atualizado; }
-  /* Codex #305 r2: falha ao GRAVAR era engolida e a coleta se dizia bem-sucedida — o cache
-     ficava velho e o dashboard mostrava número antigo achando que era o de hoje. */
-  let erroGravacao = null;
-  try { fs.mkdirSync(DATA_DIR, { recursive: true }); require('../lib/escrita-atomica').gravarAtomico(arqC, JSON.stringify(g, null, 2)); }
-  catch (e) { erroGravacao = 'não deu pra gravar o cache: ' + String(e.message || e).slice(0, 120); }
-  const falhou = erro || erroGravacao;
-  return { ok: !falhou, empresa: emp, dias: total, paginas, vistos, novos, truncou, guardados: Object.keys(g.pedidos).length, erro: falhou || null };
+  /* sem vendedor dito, é o da empresa: a noturna e a rota manual coletavam sem filtro, e a rotina do dia com ele (Codex A166) */
+  return _coletaCancelados.coletar(emp, dias, (opcoes || {}).seller || require('../lib/empresas').sellerMagalu(emp));
 }
 
 
