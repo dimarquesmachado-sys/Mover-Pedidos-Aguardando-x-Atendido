@@ -67,8 +67,8 @@
   {
    "nome": "consulta que estoura derruba",
    "arquivo": "lib/checkout/expedicao-saida-dia.js",
-   "de": "try { r = await consultar(fatia); } catch (e) { r = null; }",
-   "para": "r = await consultar(fatia);"
+   "de": "try { r = await consultar(fatia, () => { falhou = true; }); } catch (e) { r = null; }",
+   "para": "r = await consultar(fatia, () => { falhou = true; });"
   },
   {
    "nome": "estoquista ve",
@@ -271,8 +271,8 @@
   {
    "nome": "c6 a rota não pede a prova do lote",
    "arquivo": "lib/checkout/rotas-expedicao-saida.js",
-   "de": "expedicao.consultar(ids, { loteFechado: true })",
-   "para": "expedicao.consultar(ids)"
+   "de": "expedicao.consultar(ids, { loteFechado: true, semResposta })",
+   "para": "expedicao.consultar(ids, { semResposta })"
   },
   {
    "nome": "c7 a prova do lote não olha a guarda",
@@ -333,6 +333,30 @@
    "arquivo": "lib/checkout/rotas-expedicao-saida.js",
    "de": "guardado.val.dias.some((d) => d.incertos)",
    "para": "guardado.val.nivel === 'nao_sei'"
+  },
+  {
+   "nome": "c17 a rota não repassa a falha da pergunta",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "{ loteFechado: true, semResposta }",
+   "para": "{ loteFechado: true }"
+  },
+  {
+   "nome": "c18 a consulta não avisa a falha",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (!ped && opc && typeof opc.semResposta === 'function') opc.semResposta();\n",
+   "para": "\n"
+  },
+  {
+   "nome": "c19 a consulta avisa falha mesmo respondendo",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "if (!ped && opc && typeof",
+   "para": "if (opc && typeof"
+  },
+  {
+   "nome": "c20 a pergunta que estoura não conta como falha",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "mudas = falhou || !r ? mudas + 1 : 0;",
+   "para": "mudas = falhou ? mudas + 1 : 0;"
   }
  ]
 }

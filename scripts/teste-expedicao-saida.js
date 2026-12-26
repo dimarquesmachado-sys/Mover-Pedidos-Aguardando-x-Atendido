@@ -86,8 +86,12 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   /* ═══ 4) a pergunta: fatias de 20, o dia mais novo primeiro, e a Expedição fora do ar não segura a tela ═══ */
   let q = diz('expedido'); await medir(Object.assign({}, conf('2026-12-21', 100, 25), conf('2026-12-22', 1, 25)), q);
   assert.deepStrictEqual([q.idas.map((x) => x.length), q.idas[0][0]], [[20, 20, 10], '1']);
-  q = diz('nao_sei'); r = await medir(conf('2026-12-22', 1, 200), q); assert.deepStrictEqual([q.idas.length, r.nivel, r.dias[0].incertos], [2, 'nao_sei', 200], 'duas fatias mudas: para');
-  q = diz((i) => (i <= 20 || (i > 40 && i <= 60) ? 'nao_sei' : 'expedido')); await medir(conf('2026-12-22', 1, 100), q); assert.strictEqual(q.idas.length, 5, 'uma fatia muda no meio não para');
+  const cai = (quais) => { const c = diz('nao_sei'), v = c.consultar; c.consultar = async (ids, semResposta) => { if (quais(c.idas.length)) semResposta(); return v(ids); }; return c; };
+  q = cai(() => true); r = await medir(conf('2026-12-22', 1, 200), q); assert.deepStrictEqual([q.idas.length, r.nivel, r.dias[0].incertos], [2, 'nao_sei', 200], 'duas perguntas seguidas sem resposta: para');
+  q = { n: 0, consultar: async () => { q.n++; throw new Error('caiu'); } }; await medir(conf('2026-12-22', 1, 200), q); assert.strictEqual(q.n, 2, 'a que estoura conta igual');
+  /* (Codex #2029) o "não sei" RESPONDIDO não é a Expedição fora: o pacote parado de um dia de trás ainda é achado */
+  q = diz((i) => (i >= 500 ? 'nao_expedido' : 'nao_sei')); r = await medir(Object.assign({}, conf('2026-12-22', 1, 60), conf('2026-12-21', 500, 3)), q); assert.deepStrictEqual([q.idas.length, r.nivel, r.dias[1].faltam], [4, 'alerta', 3]);
+  q = cai((n) => n === 0 || n === 2); await medir(conf('2026-12-22', 1, 100), q); assert.strictEqual(q.idas.length, 5, 'uma pergunta sem resposta no meio não para');
 
   /* ═══ 5) a rota, com a consulta de verdade no contrato da Expedição ═══ */
   process.env.ADMIN_KEY = 'chave-do-teste';
@@ -114,6 +118,8 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
     assert.deepStrictEqual([await c1.consultar(['1', '2']), await c1.consultar(['1', '2'], { loteFechado: true }), await c1.consultar(['1', '2']), idas], [{ 1: 'expedido', 2: 'expedido' }, { 1: 'nao_sei', 2: 'expedido' }, { 1: 'expedido', 2: 'expedido' }, 1], 'quem não pede a prova do lote segue lendo como sempre'); }
   m = mundo(); m.fora = true; assert.strictEqual((await m.ir()).corpo.nivel, 'nao_sei'); m.fora = false; m.t += 61000; assert.strictEqual((await m.ir()).corpo.nivel, 'grave', 'a falha vale só 1 min');
   m = mundo(); m.pedidos = { 1: { conhecido: true, status: 'pendente', coletado: false, bipado: true } }; assert.strictEqual((await m.ir()).corpo.nivel, 'alerta'); m.pedidos = {}; m.t += 125000; assert.strictEqual((await m.ir()).corpo.nivel, 'grave', 'a resposta pela metade também vale só 1 min');
+  m = mundo(); m.conf = conf('2026-12-22', 1, 200); m.fora = true; await m.ir(); assert.strictEqual(m.idas, 2, 'fora do ar: a consulta de verdade avisa, e ninguém espera dez prazos');
+  m = mundo(); m.conf = conf('2026-12-22', 1, 200); m.pedidos = Object.fromEntries(Object.keys(m.conf).map((id) => [id, { conhecido: true, vinculo_incerto: true, ciclo: null }])); await m.ir(); assert.strictEqual(m.idas, 10, 'respondeu que não sabe: segue perguntando');
   m = mundo(); m.estoura = true; assert.deepStrictEqual([(await m.ir()).st, (await m.ir()).corpo.ok], [500, false]); m.estoura = false; assert.strictEqual((await m.ir()).st, 200, 'e a falha não fica presa');
   /* sem a Expedição ligada */
   assert.deepStrictEqual((await mundo({ expedicao: null, temExpedicao: () => false }).ir()).corpo, { ok: true, empresa: 'girassol', usa: false }, 'a empresa sem o app: nada na tela');
