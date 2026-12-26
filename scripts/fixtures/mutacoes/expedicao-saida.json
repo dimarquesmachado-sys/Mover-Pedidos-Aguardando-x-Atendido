@@ -237,6 +237,66 @@
    "arquivo": "lib/checkout/rotas-expedicao-saida.js",
    "de": "if (!o.temExpedicao || o.temExpedicao() !== true)",
    "para": "if (false)"
+  },
+  {
+   "nome": "c1 incerto não impede o \"NÃO foi registrada\"",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "!alvo.sairam && !alvo.incertos && naoSaiu(alvo)",
+   "para": "!alvo.sairam && naoSaiu(alvo)"
+  },
+  {
+   "nome": "c2 com incerto volta o \"N de M saíram\"",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(alvo.incertos ? pedidos(n) + ', '",
+   "para": "(false ? pedidos(n) + ', '"
+  },
+  {
+   "nome": "c3 hoje sem nenhuma resposta vira \"0 bipados\"",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "    if (alvo.incertos === n) return { nivel: 'nao_sei', texto: 'Saída de hoje",
+   "para": "    if (false) return { nivel: 'nao_sei', texto: 'Saída de hoje"
+  },
+  {
+   "nome": "c4 hoje esconde os sem resposta",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "' na Expedição.' + semSaber };",
+   "para": "' na Expedição.' };"
+  },
+  {
+   "nome": "c5 com retido diz \"nenhum bipado\"",
+   "arquivo": "lib/checkout/expedicao-saida-dia.js",
+   "de": "(alvo.retidos ? 'nenhum em lote fechado.' : 'nenhum bipado.')",
+   "para": "'nenhum bipado.'"
+  },
+  {
+   "nome": "c6 a rota não pede a prova do lote",
+   "arquivo": "lib/checkout/rotas-expedicao-saida.js",
+   "de": "expedicao.consultar(ids, { loteFechado: true })",
+   "para": "expedicao.consultar(ids)"
+  },
+  {
+   "nome": "c7 a prova do lote não olha a guarda",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "out[id] = dito(g.estado, g.fechado);",
+   "para": "out[id] = g.estado;"
+  },
+  {
+   "nome": "c8 a prova do lote não olha a resposta nova",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "out[id] = dito(e, fechado);",
+   "para": "out[id] = e;"
+  },
+  {
+   "nome": "c9 lote sem dizer conta como fechado",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "ped[id].lote_fechado === true;\n",
+   "para": "ped[id].lote_fechado !== false;\n"
+  },
+  {
+   "nome": "c10 a prova do lote vale pra todos",
+   "arquivo": "lib/checkout/expedicao-consulta.js",
+   "de": "opc && opc.loteFechado && e === 'expedido'",
+   "para": "e === 'expedido'"
   }
  ]
 }

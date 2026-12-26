@@ -29,7 +29,12 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   r = await medir(conf('2026-12-22', 1, 1), 'lote_aberto'); assert.ok(r.nivel === 'grave' && /nenhum em lote fechado \(1 foi bipado, mas o lote ficou aberto\)\.$/.test(r.texto), r.texto);
   /* ficou no galpão com problema; a Expedição não soube dizer de um */
   r = await medir(conf('2026-12-22', 1, 4), (i) => (i === 1 ? 'retido' : 'expedido')); assert.deepStrictEqual([r.nivel, r.texto, r.dias[0].faltam], ['alerta', 'Saída de ontem (22/12): 3 de 4 pedidos saíram em lote fechado na Expedição. 1 ficou no galpão com problema.', 0]);
-  r = await medir(conf('2026-12-22', 1, 4), (i) => (i === 1 ? 'nao_sei' : 'expedido')); assert.deepStrictEqual([r.nivel, r.texto, r.dias[0].incertos], ['alerta', 'Saída de ontem (22/12): 3 de 4 pedidos saíram em lote fechado na Expedição. De 1 a Expedição não soube dizer.', 1]);
+  r = await medir(conf('2026-12-22', 1, 4), (i) => (i === 1 ? 'nao_sei' : 'expedido')); assert.deepStrictEqual([r.nivel, r.texto, r.dias[0].incertos], ['alerta', 'Saída de ontem (22/12): 4 pedidos, 3 confirmados em lote fechado na Expedição. De 1 a Expedição não soube dizer.', 1]);
+  /* (Codex #2029) com algum sem resposta, nada de "NÃO foi registrada" nem de "nenhum": conta só o que se sabe */
+  r = await medir(conf('2026-12-22', 1, 2), (i) => (i === 1 ? 'nao_expedido' : 'nao_sei')); assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Saída de ontem (22/12): 2 pedidos, 0 confirmados em lote fechado na Expedição. 1 sem bipe. De 1 a Expedição não soube dizer.']);
+  r = await medir(conf('2026-12-22', 1, 3), (i) => ['', 'expedido', 'lote_aberto', 'nao_sei'][i]); assert.deepStrictEqual([r.nivel, r.texto], ['alerta', 'Saída de ontem (22/12): 3 pedidos, 1 confirmado em lote fechado na Expedição. 1 bipado, mas o lote ficou aberto. De 1 a Expedição não soube dizer.']);
+  /* o retido pode ter sido bipado: "nenhum bipado" não é dito */
+  r = await medir(conf('2026-12-22', 1, 3), (i) => (i === 1 ? 'retido' : 'nao_expedido')); assert.deepStrictEqual([r.nivel, r.texto], ['grave', 'A saída de ontem (22/12) NÃO foi registrada na Expedição: 3 pedidos conferidos no checkout, nenhum em lote fechado. 1 ficou no galpão com problema.']);
   /* "não sei" nunca vira "não saiu" */
   r = await medir(conf('2026-12-22', 1, 64), 'nao_sei'); assert.deepStrictEqual([r.nivel, r.texto, r.dias[0].faltam], ['nao_sei', 'Não consegui confirmar com a Expedição se a saída de ontem (22/12) foi registrada (64 pedidos). Tento de novo sozinho.', 0]);
   r = await medir(conf('2026-12-22', 1, 3), { consultar: async () => { throw new Error('caiu'); } }); assert.strictEqual(r.nivel, 'nao_sei', 'a consulta que estoura também é "não sei"');
@@ -37,6 +42,8 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   /* ═══ 2) que dia ═══ */
   const hoje = conf('2026-12-23', 500, 12), ontem = conf('2026-12-22', 1, 10);
   r = await medir(hoje, (i) => (i === 500 ? 'lote_aberto' : 'nao_expedido'), { agora: MANHA }); assert.deepStrictEqual([r.nivel, r.texto, r.dias[0].fechado], ['andando', 'Saída de hoje, até agora: 12 pedidos conferidos no checkout, 1 bipado na Expedição.', false], 'antes das 18h hoje não é cobrado');
+  r = await medir(hoje, (i) => (i < 503 ? 'nao_sei' : i === 503 ? 'expedido' : 'nao_expedido'), { agora: MANHA }); assert.deepStrictEqual([r.nivel, r.texto], ['andando', 'Saída de hoje, até agora: 12 pedidos conferidos no checkout, 1 bipado na Expedição. De 3 a Expedição não soube dizer.']);
+  r = await medir(hoje, 'nao_sei', { agora: MANHA }); assert.deepStrictEqual([r.nivel, r.texto], ['nao_sei', 'Saída de hoje, até agora: 12 pedidos conferidos no checkout. Não consegui confirmar com a Expedição quantos foram bipados.'], 'sem resposta não vira "0 bipados"');
   r = await medir(Object.assign({}, hoje, ontem), (i) => (i >= 500 ? 'nao_expedido' : 'expedido'), { agora: MANHA }); assert.deepStrictEqual([r.nivel, r.texto], ['ok', 'Saída de ontem (22/12) registrada na Expedição: 10 de 10 pedidos em lote fechado.'], 'de manhã a linha fala do último dia fechado');
   r = await medir(hoje, 'nao_expedido'); assert.ok(/^A saída de hoje NÃO foi registrada/.test(r.texto), r.texto);
   for (const [t, f] of [['2026-12-23T20:59:00Z', false], ['2026-12-23T21:00:00Z', true]]) assert.strictEqual((await medir(hoje, 'expedido', { agora: Date.parse(t) })).dias[0].fechado, f, '18h de Brasília: ' + t);
@@ -94,6 +101,11 @@ const medir = (conferidos, estado, o) => { const c = typeof estado === 'object' 
   assert.ok(!/segredo|CLIENTE/.test(JSON.stringify(a.corpo)));
   m.pedidos = { 1: { conhecido: true, status: 'coletado', coletado: true, bipado: true, lote_fechado: true, ciclo: '2026-12-22', retido: false } }; m.t += 4 * 60000; assert.strictEqual((await m.ir()).corpo.nivel, 'grave', 'vale 5 min');
   m.t += 2 * 60000; assert.strictEqual((await m.ir()).corpo.texto, 'Saída de ontem (22/12): 1 de 3 pedidos saiu em lote fechado na Expedição. 2 sem bipe.');
+  /* (Codex #2029) o bipe sem a Expedição dizer que o lote FECHOU não é saída confirmada — nem na 1ª pergunta, nem na guarda de 2 min que outro usou */
+  { const bip = { conhecido: true, status: 'pendente', coletado: false, bipado: true }, certo = Object.assign({}, bip, { lote_fechado: true });
+    m = mundo(); m.pedidos = { 1: bip, 2: Object.assign({}, bip, { lote_fechado: null }), 3: certo }; assert.strictEqual((await m.ir()).corpo.texto, 'Saída de ontem (22/12): 3 pedidos, 1 confirmado em lote fechado na Expedição. De 2 a Expedição não soube dizer.');
+    let idas = 0; const c1 = CONS.criar({ url: 'https://exp.test', chave: 'x', agora: () => 1, fetch: async () => { idas++; return { status: 200, json: async () => ({ ok: true, pedidos: { 1: bip, 2: certo } }) }; } });
+    assert.deepStrictEqual([await c1.consultar(['1', '2']), await c1.consultar(['1', '2'], { loteFechado: true }), await c1.consultar(['1', '2']), idas], [{ 1: 'expedido', 2: 'expedido' }, { 1: 'nao_sei', 2: 'expedido' }, { 1: 'expedido', 2: 'expedido' }, 1], 'quem não pede a prova do lote segue lendo como sempre'); }
   m = mundo(); m.fora = true; assert.strictEqual((await m.ir()).corpo.nivel, 'nao_sei'); m.fora = false; m.t += 61000; assert.strictEqual((await m.ir()).corpo.nivel, 'grave', 'a falha vale só 1 min');
   m = mundo(); m.estoura = true; assert.deepStrictEqual([(await m.ir()).st, (await m.ir()).corpo.ok], [500, false]); m.estoura = false; assert.strictEqual((await m.ir()).st, 200, 'e a falha não fica presa');
   /* sem a Expedição ligada */
