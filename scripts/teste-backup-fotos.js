@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { Readable } = require('stream');
-const vigia = setTimeout(() => { console.error('FALHOU: o teste travou — 60s'); process.exit(1); }, 60000);
+const vigia = setTimeout(() => { console.error('FALHOU: o teste travou — 180s'); process.exit(1); }, 180000);
 
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'data-fotos-')), TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'tmp-fotos-')); process.env.TMPDIR = TMP;
 const KEY = 'chave-de-leitura-do-teste-0123456789', SENHA = 'uma-senha-bem-comprida-de-teste-com-mais-de-32-chars';
@@ -84,7 +84,7 @@ const indice = path.join(DATA, 'backup-devolucoes', 'fotos.json'), sha = (b) => 
     const real = BF.criar({ indice: path.join(DATA, 'r.json'), prazo: 300, guardar: require('../backup-github').guardarPacote });
     for (const passo of ['repo', 'tag', 'release', 'sobe', 'volta', 'corpo']) {
       gh.para = passo; await real.tratar(Object.assign(Readable.from([A]), { method: 'POST', headers: { 'x-foto': Buffer.from('p.jpg').toString('base64url') } }), ''); real.tratar({ method: 'POST', headers: {}, resume() {} }, 'fechar');
-      await Promise.race([BF.criar.fim, new Promise((_, no) => setTimeout(() => no(new Error('parou em "' + passo + '" e a fila ficou presa')), 5000).unref())]);
+      await Promise.race([BF.criar.fim, new Promise((_, no) => setTimeout(() => no(new Error('parou em "' + passo + '" e a fila ficou presa')), 30000).unref())]);   /* (26/12: 5 s estouravam na máquina ocupada do GitHub, sem nada preso — cada passo cifra um pacote) */
       const x = real.estado(); assert.ok(/não respondeu a tempo/.test(x.erro) && !x.guardando && x.arquivos === 0, passo + ' ' + JSON.stringify(x)); assert.deepStrictEqual(sobra(), [], passo + ': ficou foto aberta no disco');
     }
     gh.para = null;
