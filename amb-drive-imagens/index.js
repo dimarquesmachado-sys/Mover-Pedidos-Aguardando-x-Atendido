@@ -21,6 +21,7 @@
  */
 
 const fs   = require('fs');
+const FREIO_LOGIN = require('../lib/http/freio-login').criar('amb-drive-imagens');   /* 26/12: o limite de senhas erradas */
 const path = require('path');
 
 const tokenMgr = require('./tokenManager');
@@ -136,8 +137,8 @@ function routes(readBody) {
     if (method === 'POST' && p === '/amb-drive-imagens/login') {
       const body = await readBody(req);
       const { usuario, senha } = body || {};
-      const r = auth.autenticar(usuario, senha);
-      if (!r.ok) { json(res, 401, { ok: false, erro: r.erro }); return true; }
+      const r = FREIO_LOGIN.entrar(req, auth, usuario, senha);
+      if (!r.ok) { json(res, r.status, { ok: false, erro: r.erro }); return true; }
       const token = auth.criarSessao(r.usuario, r.perfil);
       console.log(`[amb-drive-imagens LOGIN] ${r.usuario} (${r.perfil})`);
       json(res, 200, { ok: true, token, usuario: r.usuario, perfil: r.perfil, expiraHoras: auth.SESSAO_HORAS });

@@ -32,7 +32,7 @@
   {
    "nome": "t5 acertar não zera",
    "arquivo": "lib/checkout/login-tentativas.js",
-   "de": "  function acertou(empresa, ip, nome) { for (const k of chaves(empresa, ip, nome)) reg.delete(k); }",
+   "de": "  function acertou(empresa, ip, nome) { registrar(empresa, nome, 'certa'); for (const k of chaves(empresa, ip, nome)) reg.delete(k); }",
    "para": "  function acertou() { }"
   },
   {

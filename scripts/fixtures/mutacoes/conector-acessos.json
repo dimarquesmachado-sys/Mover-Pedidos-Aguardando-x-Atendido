@@ -1,0 +1,194 @@
+{
+ "origem": "26/12/2026 - quem entrou e quem mexeu, lido pelo conector",
+ "testes": [
+  "scripts/teste-conector-acessos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "qualquer estoquista le",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "if (req._admKey !== true && o.souAdmin(String(req._op || '')) !== true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "o nome de fora passa como da lista",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "na_lista: daLista(n.nome)",
+   "para": "na_lista: true"
+  },
+  {
+   "nome": "o arquivo ilegivel some calado",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "} catch (e) { ilegiveis.push(f); }",
+   "para": "} catch (e) { /* */ }"
+  },
+  {
+   "nome": "a linha ruim do historico some calada",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "if (ruins) ilegiveis.push(f + ' (' + ruins + ' linha(s))');",
+   "para": ""
+  },
+  {
+   "nome": "a hora de outra acao vai pro autor",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "[par[1] + '_em'].concat(par[1] === 'contado' ? ['contagem_em'] : [], PROPRIA)",
+   "para": "NASCEU"
+  },
+  {
+   "nome": "o login certo nao fica registrado",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "registrar(empresa, nome, 'certa'); ",
+   "para": ""
+  },
+  {
+   "nome": "a senha errada nao fica registrada",
+   "arquivo": "lib/checkout/login-tentativas.js",
+   "de": "registrar(empresa, nome, 'errada');",
+   "para": ""
+  },
+  {
+   "nome": "o registro nao vai pro disco",
+   "arquivo": "lib/acessos-registro.js",
+   "de": "if (o === 'certa' || Date.now() - gravadoEm > ESPERA_ERRO_MS) gravar();",
+   "para": "if (false) gravar();"
+  },
+  {
+   "nome": "o registro ilegivel e perdido",
+   "arquivo": "lib/acessos-registro.js",
+   "de": "try { fs.renameSync(arq, arq + '.ilegivel-' + Date.now()); }",
+   "para": "try { fs.unlinkSync(arq); }"
+  },
+  {
+   "nome": "guarda pra sempre",
+   "arquivo": "lib/acessos-registro.js",
+   "de": "if (x < corte) delete r.dias[x];",
+   "para": ""
+  },
+  {
+   "nome": "mostra o login das outras empresas",
+   "arquivo": "lib/conector-leitura-acessos.js",
+   "de": "if (sistema !== slug && /-(checkout|backup)-offline$/.test(sistema)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "mostra o celular das outras empresas",
+   "arquivo": "lib/conector-leitura-acessos.js",
+   "de": "celulares.filter((c) => String(c.chave || '').indexOf(prefixo + '|') === 0)",
+   "para": "celulares"
+  },
+  {
+   "nome": "o que nao deu pra ler some da resposta",
+   "arquivo": "lib/conector-leitura-acessos.js",
+   "de": "(mexeu.ilegiveis || []).concat(",
+   "para": "[].concat("
+  },
+  {
+   "nome": "nao conhece quem finalizou",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "quem|por|user|op|",
+   "para": "quem|por|op|"
+  },
+  {
+   "nome": "os outros sistemas nao ficam registrados",
+   "arquivo": "lib/http/freio-login.js",
+   "de": "const anotar = o && o.agora ? () => {} : require('../acessos-registro').anotar;",
+   "para": "const anotar = () => {};"
+  },
+  {
+   "nome": "os logins alem da 1a pagina somem",
+   "arquivo": "lib/conector-leitura-acessos.js",
+   "de": "logins.slice((pag - 1) * POR_PAGINA, pag * POR_PAGINA)",
+   "para": "logins.slice(0, POR_PAGINA)"
+  },
+  {
+   "nome": "nao conhece quem trocou a localizacao",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "quem|por|user|op|",
+   "para": "quem|por|user|"
+  },
+  {
+   "nome": "o cadastro do galpao fica de fora",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "o.galpao ? DO_GALPAO() : []",
+   "para": "[]"
+  },
+  {
+   "nome": "a empresa fora do galpao mostra o dos outros",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "o.galpao ? DO_GALPAO() : []",
+   "para": "DO_GALPAO()"
+  },
+  {
+   "nome": "registro novo fica de fora calado",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "RE_REGISTRO.test(x) && !RE_SEM_GENTE.test(x)",
+   "para": "/^(_contagem|galpao-|conferidos|localizacao-log)/.test(x)"
+  },
+  {
+   "nome": "a medida do palete vira gente",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "(?:limitado|trocado|",
+   "para": "(?:trocado|"
+  },
+  {
+   "nome": "a tarefa mandada vira acao de quem recebeu",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "if (k === 'pegou' && mandada) continue; ",
+   "para": ""
+  },
+  {
+   "nome": "a tarefa que a pessoa pegou some",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "&& v.pegou.quem === v.para;",
+   "para": ";"
+  },
+  {
+   "nome": "o nome comprido e cortado antes de comparar",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "x.trim().slice(0, 200)",
+   "para": "x.trim().slice(0, 40)"
+  },
+  {
+   "nome": "o nome que o registro cortou vira de fora",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "|| (nome.length >= 55 && ops.some((x) => x.startsWith(nome)))",
+   "para": ""
+  },
+  {
+   "nome": "o lancamento trocado do DRE vira nome de gente",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "(?:limitado|trocado|",
+   "para": "(?:limitado|"
+  },
+  {
+   "nome": "quem subiu a planilha de produtos some",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "|galpao-(giro|kits)|",
+   "para": "|galpao-(catalogo|giro|kits|pesos)|"
+  },
+  {
+   "nome": "a tabela de produtos inteira entra na conta",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "RE_SO_PLANILHA.test(f) ? { planilha: d && d.planilha } : d",
+   "para": "d"
+  },
+  {
+   "nome": "as subpastas somem",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "  descer(pasta, 1);\n",
+   "para": ""
+  },
+  {
+   "nome": "a pasta do pedido entra na conta",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "/^(\\d.*|_.*",
+   "para": "/^(_.*"
+  },
+  {
+   "nome": "a subpasta que nao abriu some calada",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "ilegiveis.push(path.relative(pasta, d) + '/');",
+   "para": ""
+  }
+ ]
+}
