@@ -98,7 +98,7 @@
     {
       "nome": "p22 a cortada espera 10 minutos",
       "arquivo": "lib/ml-promocoes-leitura.js",
-      "de": "fez = t && (t.erro || (foto && foto.dia === t.dia));",
+      "de": "fez = t && (t.erro || Date.parse(foto && foto.lido_em) >= Date.parse(t.inicio));",
       "para": "fez = t;"
     },
     {
@@ -118,6 +118,18 @@
       "arquivo": "lib/checkout/noturna-empresa.js",
       "de": "p === PREFIXO + '/agentes-promo-ler') {\n      if (!adm)",
       "para": "p === PREFIXO + '/agentes-promo-ler') {\n      if (false)"
+    },
+    {
+      "nome": "p26 a foto do mesmo dia prova demais",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "Date.parse(foto && foto.lido_em) >= Date.parse(t.inicio)",
+      "para": "(foto && foto.dia === t.dia)"
+    },
+    {
+      "nome": "p27 o clique gasta a vez da madrugada",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "if (!t || t.manual !== true) return",
+      "para": "if (true) return"
     }
   ]
 }

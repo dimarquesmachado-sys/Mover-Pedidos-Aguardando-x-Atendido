@@ -141,6 +141,10 @@ const base = (o) => Object.assign({ empresa: 'ambtotal', garantirTokenML: async 
     await erro(le(30, mlFalso(() => [500, {}])), /500/); assert.strictEqual(foto().lido_em, new Date(AGORA + 10 * MIN).toISOString(), 'a foto de antes fica');
     let solta; const trava = new Promise((r) => { solta = r; }), boa = mlFalso(), p = le(50, async (u, o) => { await trava; return boa(u, o); }); assert.ok(P.rodando(d) && P.naoPodeLer(d, AGORA + 90 * MIN) === 'já está lendo'); await erro(le(51, mlFalso()), /EM_ANDAMENTO/); solta(); await p; assert.ok(!P.rodando(d) && foto().lido_em === new Date(AGORA + 50 * MIN).toISOString());
     const d2 = pasta(); fs.mkdirSync(path.join(d2, P.PASTA), { recursive: true }); fs.writeFileSync(path.join(d2, P.PASTA, '2026-12-23.tentativa.json'), JSON.stringify({ dia: '2026-12-23', inicio: new Date(AGORA).toISOString(), erro: null })); assert.strictEqual(P.naoPodeLer(d2, AGORA + MIN), null, 'o deploy cortou: lê já');
+    /* cortada com uma foto mais velha do mesmo dia: também lê já (Codex #1980) */
+    const d4 = pasta(); await le(0, mlFalso(), { CACHE_DIR: d4 }); fs.writeFileSync(path.join(d4, P.PASTA, '2026-12-23.tentativa.json'), JSON.stringify({ dia: '2026-12-23', inicio: new Date(AGORA + 20 * MIN).toISOString(), erro: null, manual: true })); assert.strictEqual(P.naoPodeLer(d4, AGORA + 21 * MIN), null);
+    /* a pedida na tela que falhou não gasta a vez da madrugada; a da madrugada continua sendo uma por dia */
+    const d5 = pasta(); await erro(le(0, mlFalso(() => [500, {}]), { CACHE_DIR: d5 }), /500/); assert.strictEqual((await P.lerDia(base({ CACHE_DIR: d5, fetch: mlFalso(), agora: AGORA + 120 * MIN }))).promocoes.length, 3);
     process.env.ML_PROMOCOES_LEITURA = 'desligada'; assert.ok(/desligada/.test(P.naoPodeLer(d2, AGORA))); delete process.env.ML_PROMOCOES_LEITURA;
     /* o painel diz que a última falhou, ou foi cortada */
     const painel = (q) => require('../lib/agentes-painel').montar({ empresa: 'ambtotal', CACHE_DIR: q, readJson: (a, x) => { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch (e) { return x; } }, agora: AGORA + 60 * MIN, env: {}, dias: 30 }).promocoes;
