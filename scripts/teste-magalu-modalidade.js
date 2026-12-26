@@ -26,7 +26,7 @@ const pedido = (code, prov, mais) => ({ id: 'x', code, purchased_at: '2026-12-10
   /* (Codex #1947) campo dentro de lista: todos os valores contam, cada um uma vez por entrega */
   { const l = resumir([{ deliveries: [{ shipping: { services: ['Agência', 'Vapt', 'Vapt'], providers: [{ name: 'A' }, { name: 'B' }] } }, { shipping: { services: ['Vapt'] } }] }]); assert.deepStrictEqual([l.valores['shipping.services.[]'], l.valores['shipping.providers.[].name'], l.exemplos[0].valores['shipping.services.[]'], l.exemplos[1].valores['shipping.services.[]']], [{ 'Agência': 1, Vapt: 2 }, { A: 1, B: 1 }, ['Agência', 'Vapt'], 'Vapt'], JSON.stringify(l)); }
   assert.deepStrictEqual(resumir(null), { pedidos: 0, entregas: 0, campos: [], valores: {}, exemplos: [] });
-  assert.deepStrictEqual(resumir([pedido('LU-1570000000000007', 'Vapt'), pedido('XX-1570000000000008', 'Vapt')]).exemplos.map((x) => x.pedido), ['1570000000000007', null], 'o número com o LU- na frente é o mesmo pedido');
+  assert.deepStrictEqual(resumir([pedido('LU-1500000000000007', 'Vapt'), pedido('XX-1500000000000008', 'Vapt')]).exemplos.map((x) => x.pedido), ['1500000000000007', null], 'o número com o LU- na frente é o mesmo pedido');
   for (const v of ['a'.repeat(61), '', null, 'cpf 123.456.789-09', 'fulana@x', NaN, 'ligue (11) 98765-4321', 'CNPJ 12.345.678/0001-90', 'tel 9 8765 4321', '+55 11 3333-4444', 'CEP 06754-000', 6754000, 11987654321]) assert.deepStrictEqual(resumir([{ deliveries: [{ shipping: { service: v } }] }]).valores, {}, JSON.stringify(v));
 }
 
@@ -54,7 +54,7 @@ const chamar = (caminho, cab) => new Promise((ok, erro) => { const req = new Eve
     fs.unlinkSync(path.join(dir, 'amb.json')); assert.strictEqual((await chamar('/magalu/sonda-modalidade?empresa=amb' + K)).st, 502);
 
     /* 3) 26/12 — pelo conector (lib/conector-leitura-magalu): a mesma leitura, sem link com a chave, ao lado da coparticipação que está no cofre de verdade */
-    const M = require('../lib/conector-leitura-magalu'), cofre = require('../lib/magalu-financeiro-cofre').criarCofre({ pasta: path.join(dir, 'cofre') }), COD = (n) => '15700000000000' + n;
+    const M = require('../lib/conector-leitura-magalu'), cofre = require('../lib/magalu-financeiro-cofre').criarCofre({ pasta: path.join(dir, 'cofre') }), COD = (n) => '15000000000000' + n;
     cofre.guardarVarios('amb', [{ codigo: COD('01'), fonte: 'api', dia: '2026-12-10', liquidado: true, cancelado: false, venda: 90, coparticipacao: 0 }, { codigo: COD('02'), fonte: 'api', dia: '2026-12-10', liquidado: false, venda: 50, coparticipacao: 9 }]);
     let idas = []; const api = (r1, semLogin) => ({ token: async (e) => { if (semLogin) throw new Error('TOKEN-SECRETO vencido'); return 'TOKEN-SECRETO-' + e; }, fetch: async (u, o) => { idas.push([String(u), o]); if (r1 instanceof Error) throw r1; return { ok: !r1.http, status: r1.http || 200, json: async () => r1.corpo }; } });
     const ver = (args, a, c) => { idas = []; return M.consultar({ id: 'ambtotal', cofreId: 'amb', args, cofre: c || cofre, api: a || api({ corpo: { results: [pedido('LU-' + COD('01'), 'Vapt'), pedido(COD('02'), 'Agência'), pedido(COD('03'), 'Full'), pedido('abc', 'Full')] } }) }); };
