@@ -94,6 +94,18 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "linhas.join('')",
    "para": "linhas.slice(0, 200).join('')"
+  },
+  {
+   "nome": "o aviso velho do nome volta",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "avisosDe(d).map((a) =>",
+   "para": "d.avisos.map((a) =>"
+  },
+  {
+   "nome": "o aviso do nome some em todos",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "!(d.origem === 'magalu' && d.tipo === 'relatorio' && a.startsWith('o nome diz'))",
+   "para": "!a.startsWith('o nome diz')"
   }
  ]
 }
