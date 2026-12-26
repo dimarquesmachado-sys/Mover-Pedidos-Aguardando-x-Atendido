@@ -187,7 +187,7 @@ function _salvarSerie(empresa, st) {
     const tmp = arq + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify({ ...st, pid: process.pid, salvo_em: new Date().toISOString() }));
     fs.renameSync(tmp, arq);
-  } catch (e) { /* o disco e conveniencia de recuperacao; nao derruba a serie */ }
+  } catch (e) { /* o disco e conveniencia de recuperacao; nao derruba a serie (quem promete algo a partir dele RELE: pararSerie) */ }
 }
 function _lerSerieDoDisco(empresa) {
   try {
@@ -1277,6 +1277,7 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
     st.pedacos_nao_fechados = st.resultados.filter((r) => !_pedacoFechado(r)).map((r) => r.de + '→' + r.ate);
   };
   recontar();
+  _soltarParada(empresa);   /* A157: série nova — a parada que faltava gravar era da anterior */
   _salvarSerie(empresa, st);   // b5: ja nasce no disco
   /* 22/12 (Codex A085): a série AUTOMÁTICA (a vigia, ou a retomada depois de um reinício) não faz trabalho pesado no
      expediente do galpão — espera as 18h, com o prazo no checkpoint (se o processo morrer esperando, a retomada honra).
@@ -1622,18 +1623,52 @@ function vigiaSelecionar(pedidas, idsAtivos) {
     pedaco atual (ou ao fim da espera entre passadas); grava no disco, entao um reinicio
     no meio NAO a retoma. Pra continuar depois: rodar a mesma janela de novo — os pedacos
     ja fechados voltam rapido pelo cache das conferidas. */
+/* 26/12/2026 (Codex A157) — O "PARAR" SÓ CONFIRMA O QUE FICOU GRAVADO. A gravação engolia a falha do disco e a resposta dizia
+   "retomada cancelada" com o arquivo ainda pedindo a retomada: o próximo reinício punha a série pra rodar contra a decisão do
+   dono. Agora a parada é gravada e RELIDA; não ficou, a resposta diz isso, a retomada fica suspensa neste processo e a gravação
+   é repetida de minuto em minuto. Série nova da mesma empresa encerra a pendência (o checkpoint passa a ser o dela). */
+const _paradaPendente = new Map();   /* empresa → { comecou, tm } */
+function _soltarParada(empresa) { const p = _paradaPendente.get(empresa); if (p) { clearTimeout(p.tm); _paradaPendente.delete(empresa); } }
+function _gravarParada(empresa, comecou) {
+  const viva = _serie[empresa];
+  if (viva && (viva.comecou || null) === comecou) _salvarSerie(empresa, viva);
+  else {
+    const j = _lerSerieDoDisco(empresa);
+    if (j && j.interrompida && (j.comecou || null) === comecou) _salvarSerie(empresa, { ...j, rodando: false, interrompida: false, parada_pelo_dono: true, parada_em: new Date().toISOString() });
+  }
+  const ficou = _lerSerieDoDisco(empresa);
+  return !!ficou && !ficou.interrompida;
+}
+function _teimarParada(empresa, comecou) {
+  _soltarParada(empresa);
+  const p = { comecou, tm: null }; _paradaPendente.set(empresa, p);
+  p.tm = setTimeout(() => {
+    if (_paradaPendente.get(empresa) !== p) return;
+    if (_gravarParada(empresa, comecou)) { _paradaPendente.delete(empresa); console.log('[ml-full] parada da serie da ' + empresa + ' gravada (estava pendente do disco)'); }
+    else _teimarParada(empresa, comecou);
+  }, 60000);
+  if (p.tm && p.tm.unref) p.tm.unref();
+}
 function pararSerie(empresa) {
   const viva = _serie[empresa];
   if (viva && viva.rodando) {
     viva.parar = true;
-    _salvarSerie(empresa, viva);
-    return { ok: true, resultado: 'parada_pedida', mensagem: 'a serie para depois do pedaco atual (ou ao fim da espera entre passadas, se estiver esperando). Pra continuar depois, rode a mesma janela de novo — os pedacos ja fechados voltam rapido pelo cache.' };
+    const quando = 'a serie para depois do pedaco atual (ou ao fim da espera entre passadas, se estiver esperando). Pra continuar depois, rode a mesma janela de novo — os pedacos ja fechados voltam rapido pelo cache.';
+    if (_gravarParada(empresa, viva.comecou || null)) { _soltarParada(empresa); return { ok: true, resultado: 'parada_pedida', mensagem: quando }; }
+    _teimarParada(empresa, viva.comecou || null);
+    return { ok: true, resultado: 'parada_pedida', gravada: false, mensagem: quando + ' ⚠️ Nao consegui gravar o pedido no disco: se o servico reiniciar antes de ela parar, a serie volta sozinha. Estou tentando gravar de novo a cada minuto.' };
   }
   const j = _lerSerieDoDisco(empresa);
   if (j && j.interrompida) {
-    _salvarSerie(empresa, { ...j, rodando: false, interrompida: false, parada_pelo_dono: true, parada_em: new Date().toISOString() });
-    return { ok: true, resultado: 'retomada_cancelada', mensagem: 'a serie estava interrompida por reinicio e ia ser retomada no boot — cancelado.' };
+    if (_gravarParada(empresa, j.comecou || null)) {
+      _soltarParada(empresa);
+      return { ok: true, resultado: 'retomada_cancelada', mensagem: 'a serie estava interrompida por reinicio e ia ser retomada no boot — cancelado.' };
+    }
+    _teimarParada(empresa, j.comecou || null);
+    return { ok: false, resultado: 'parada_nao_gravada', mensagem: '⚠️ a retomada esta suspensa, mas so enquanto o servico nao reiniciar: nao consegui gravar a parada no disco. Estou tentando de novo a cada minuto — confira daqui a pouco no status.' };
   }
+  let existe = false; try { existe = fs.existsSync(_arqSerie(empresa)); } catch (e) { existe = true; }
+  if (!j && existe) return { ok: false, resultado: 'nao_sei', mensagem: '⚠️ nao consegui ler o progresso guardado da serie: nao sei se ha uma esperando retomada. Tente de novo.' };
   return { ok: true, resultado: 'nada_rodando', mensagem: 'nenhuma serie rodando nem esperando retomada' };
 }
 
@@ -1671,6 +1706,7 @@ function retomarSeriesInterrompidas() {
       if (_serie[empresa] && _serie[empresa].rodando) continue;   // ja ha serie viva nesta instancia
       const j = _lerSerieDoDisco(empresa);
       if (!j || !j.interrompida || !j.retomar_de) continue;
+      if (_paradaPendente.has(empresa)) continue;   /* A157: o dono mandou parar e o disco ainda não aceitou */
       const ateOriginal = j.janela && j.janela.ate;
       if (!ateOriginal || j.retomar_de > ateOriginal) {
         // nada a retomar: tudo tinha fechado — marca no disco pra nao reavaliar a cada boot
@@ -1685,7 +1721,7 @@ function retomarSeriesInterrompidas() {
            serie da mesma empresa antes do timer disparar — relancar a antiga sobrescreveria o
            checkpoint novo. Releio o disco: so sigo se ainda e a MESMA serie, ainda interrompida. */
         const agora = _lerSerieDoDisco(empresa);
-        if (!agora || !agora.interrompida || (comecouOriginal && agora.comecou !== comecouOriginal)) {
+        if (!agora || !agora.interrompida || _paradaPendente.has(empresa) || (comecouOriginal && agora.comecou !== comecouOriginal)) {
           console.log('[ml-full] retomada agendada da ' + empresa + ' cancelada: o checkpoint mudou (outra serie rodou) ou ja nao esta interrompido');
           return;
         }
@@ -1866,7 +1902,7 @@ async function tratar(req, res, urlObj, json) {
     if (!MANAGERS[empresa]) { json(res, 400, { ok: false, erro: 'empresa deve ser amb, girassol ou good' }); return true; }
     if (urlObj.searchParams.get('status') === '1') {
       const st = _serie[empresa] || _lerSerieDoDisco(empresa) || null;
-      json(res, 200, { ok: true, versao: VERSAO, empresa, serie: st || 'nenhuma série rodada (nem nesta instância, nem no disco)' });
+      json(res, 200, { ok: true, versao: VERSAO, empresa, serie: st || 'nenhuma série rodada (nem nesta instância, nem no disco)', ...(_paradaPendente.has(empresa) ? { parada_ainda_nao_gravada: true } : {}) });
       return true;
     }
     if (urlObj.searchParams.get('parar') === '1') {   // b7
@@ -2137,7 +2173,7 @@ module.exports = {
     sondarVenda, sondarUmaOrder, sondarNota, urlDoLote, mlGet, extrairChave, garantirToken, listarArquivos,
     varrerLote, classificarEntradaZip, lerTpNF, blingTemChave, dataValida,
     _salvarSerie, _lerSerieDoDisco, _arqSerie,   // b5: a serie persistida (teste)
-    iniciarSerie, retomarSeriesInterrompidas, pararSerie, _serieDeps, _serie, _pedacoFechado, MAX_PASSADAS,   // b6: serie automatica (teste)
+    iniciarSerie, retomarSeriesInterrompidas, pararSerie, _paradaPendente, _serieDeps, _serie, _pedacoFechado, MAX_PASSADAS,   // b6: serie automatica (teste)
     vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _empresasDoFull, _empresaCanonica, garantirTokenBling, _reservaCanceladas, _arqRodizio, _proximaVezDoFundo, _fundoNegadoAte, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
     _trocarBlingTokensParaTeste(m) { _blingTokensRef.map = m; },
     _trocarManagersMLParaTeste(m) { _mlManagersRef.map = m; },

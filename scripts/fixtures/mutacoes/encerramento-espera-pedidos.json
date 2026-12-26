@@ -1,0 +1,128 @@
+{
+ "origem": "26/12/2026 — ficha A154 da auditoria do Codex: o deploy espera a operação aberta",
+ "testes": [
+  "scripts/teste-encerramento-espera-pedidos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "não espera o pedido em aberto",
+   "arquivo": "lib/encerramento.js",
+   "de": "if (!fundo.emCurso().length && !pedidos().length) {",
+   "para": "if (!fundo.emCurso().length) {"
+  },
+  {
+   "nome": "não espera a rotina",
+   "arquivo": "lib/encerramento.js",
+   "de": "if (!fundo.emCurso().length && !pedidos().length) {",
+   "para": "if (!pedidos().length) {"
+  },
+  {
+   "nome": "a porta sem pedido prende até o prazo",
+   "arquivo": "lib/encerramento.js",
+   "de": "if (t - livreDesde >= PORTA_MS) break;",
+   "para": ""
+  },
+  {
+   "nome": "não espera a porta fechar",
+   "arquivo": "lib/encerramento.js",
+   "de": "        if (livreDesde == null) livreDesde = t;\n",
+   "para": "        break;\n"
+  },
+  {
+   "nome": "a conta da porta não recomeça",
+   "arquivo": "lib/encerramento.js",
+   "de": "      } else livreDesde = null;",
+   "para": "      }"
+  },
+  {
+   "nome": "as conexões paradas não são fechadas",
+   "arquivo": "lib/encerramento.js",
+   "de": "        semPedido();\n",
+   "para": ""
+  },
+  {
+   "nome": "o que foi cortado não vai pro registro",
+   "arquivo": "lib/encerramento.js",
+   "de": "    const restam = fundo.emCurso();\n    reg.requisicoes_cortadas = cortarPedidos();\n",
+   "para": "    const restam = fundo.emCurso();\n"
+  },
+  {
+   "nome": "o 2º sinal não diz o pedido aberto",
+   "arquivo": "lib/encerramento.js",
+   "de": "        reg.requisicoes_cortadas = cortarPedidos();\n        reg.fim",
+   "para": "        reg.fim"
+  },
+  {
+   "nome": "diz drenado com pedido cortado",
+   "arquivo": "lib/encerramento.js",
+   "de": "if (!reg.cortadas.length && !reg.requisicoes_cortadas.length) log(",
+   "para": "if (!reg.cortadas.length) log("
+  },
+  {
+   "nome": "o log não diz o que cortou",
+   "arquivo": "lib/encerramento.js",
+   "de": "if (reg.requisicoes_cortadas.length) log(",
+   "para": "if (false) log("
+  },
+  {
+   "nome": "o pedido sai da conta quando quem pediu desiste",
+   "arquivo": "lib/encerramento.js",
+   "de": "let faltam = 2;",
+   "para": "let faltam = 1;"
+  },
+  {
+   "nome": "o tratador que estoura fica na conta",
+   "arquivo": "lib/encerramento.js",
+   "de": "catch (e) { baixa(); throw e; }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "o que rejeita fica na conta",
+   "arquivo": "lib/encerramento.js",
+   "de": "Promise.resolve(p).then(baixa, baixa);",
+   "para": "Promise.resolve(p).then(baixa, () => {});"
+  },
+  {
+   "nome": "a rota leva o que veio depois do ?",
+   "arquivo": "lib/encerramento.js",
+   "de": "String(url || '').split(/[?#]/)[0]",
+   "para": "String(url || '')"
+  },
+  {
+   "nome": "a rota leva número de pedido",
+   "arquivo": "lib/encerramento.js",
+   "de": "/\\d{4,}/.test(x) || ",
+   "para": ""
+  },
+  {
+   "nome": "a rota leva código comprido",
+   "arquivo": "lib/encerramento.js",
+   "de": " || x.length > 40",
+   "para": ""
+  },
+  {
+   "nome": "o close que estoura trava",
+   "arquivo": "lib/encerramento.js",
+   "de": "catch (e) { fechou = true; } }",
+   "para": "catch (e) { } }"
+  },
+  {
+   "nome": "o diagnóstico sem os pedidos",
+   "arquivo": "lib/encerramento.js",
+   "de": "pedidos_em_aberto: pedidos().length,",
+   "para": "pedidos_em_aberto: 0,"
+  },
+  {
+   "nome": "o servidor sem a porta",
+   "arquivo": "index.js",
+   "de": "http.createServer(_porta.vigia(require('./lib/http/resposta-sempre')",
+   "para": "http.createServer(((f) => f)(require('./lib/http/resposta-sempre')"
+  },
+  {
+   "nome": "o encerramento sem a porta",
+   "arquivo": "index.js",
+   "de": ".criar({ server, porta: _porta })",
+   "para": ".criar({ server })"
+  }
+ ]
+}

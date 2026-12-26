@@ -19,20 +19,20 @@
   {
    "nome": "s3 não espera a rotina em curso",
    "arquivo": "lib/encerramento.js",
-   "de": "while (fundo.emCurso().length && (agora() - t0) < prazo) await esperar",
-   "para": "while (false) await esperar"
+   "de": "if (!fundo.emCurso().length && !pedidos().length) {",
+   "para": "if (true) {"
   },
   {
    "nome": "s4 o prazo não vale",
    "arquivo": "lib/encerramento.js",
-   "de": "while (fundo.emCurso().length && (agora() - t0) < prazo) await esperar",
-   "para": "while (fundo.emCurso().length) await esperar"
+   "de": "if ((t - t0) >= prazo) break;",
+   "para": "if ((t - t0) >= prazo * 50) break;"
   },
   {
    "nome": "s5 espera sempre o prazo inteiro",
    "arquivo": "lib/encerramento.js",
-   "de": "while (fundo.emCurso().length && (agora() - t0) < prazo) await esperar",
-   "para": "while ((agora() - t0) < prazo) await esperar"
+   "de": "        if (fechou) break;\n",
+   "para": ""
   }
  ]
 }

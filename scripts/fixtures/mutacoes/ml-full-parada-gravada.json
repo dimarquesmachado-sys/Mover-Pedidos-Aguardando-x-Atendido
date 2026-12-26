@@ -1,0 +1,104 @@
+{
+ "origem": "26/12/2026 — fichas A156 e A157 da auditoria do Codex: a série do ML Full depois do reinício",
+ "testes": [
+  "scripts/teste-ml-full-parada-gravada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "A156: a desligada é retomada",
+   "arquivo": "ml-full.js",
+   "de": "if (_ativas && !_ativas.has(String(empresa).toLowerCase())) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "A157: não relê o disco",
+   "arquivo": "ml-full.js",
+   "de": "  const ficou = _lerSerieDoDisco(empresa);\n  return !!ficou && !ficou.interrompida;",
+   "para": "  return true;"
+  },
+  {
+   "nome": "A157: o que não dá pra ler conta como gravado",
+   "arquivo": "ml-full.js",
+   "de": "return !!ficou && !ficou.interrompida;",
+   "para": "return !(ficou && ficou.interrompida);"
+  },
+  {
+   "nome": "A157: a interrompida diz cancelado sem gravar",
+   "arquivo": "ml-full.js",
+   "de": "    if (_gravarParada(empresa, j.comecou || null)) {\n      _soltarParada(empresa);\n      return { ok: true, resultado: 'retomada_cancelada'",
+   "para": "    if (_gravarParada(empresa, j.comecou || null) || true) {\n      _soltarParada(empresa);\n      return { ok: true, resultado: 'retomada_cancelada'"
+  },
+  {
+   "nome": "A157: não tenta de novo (interrompida)",
+   "arquivo": "ml-full.js",
+   "de": "    _teimarParada(empresa, j.comecou || null);\n    return { ok: false",
+   "para": "    return { ok: false"
+  },
+  {
+   "nome": "A157: não tenta de novo (rodando)",
+   "arquivo": "ml-full.js",
+   "de": "    _teimarParada(empresa, viva.comecou || null);\n",
+   "para": ""
+  },
+  {
+   "nome": "A157: desiste na 2ª falha",
+   "arquivo": "ml-full.js",
+   "de": "    else _teimarParada(empresa, comecou);",
+   "para": ""
+  },
+  {
+   "nome": "A157: as tentativas se empilham",
+   "arquivo": "ml-full.js",
+   "de": "function _teimarParada(empresa, comecou) {\n  _soltarParada(empresa);",
+   "para": "function _teimarParada(empresa, comecou) {"
+  },
+  {
+   "nome": "A157: a retomada ignora a parada pendente",
+   "arquivo": "ml-full.js",
+   "de": "      if (_paradaPendente.has(empresa)) continue;   /* A157",
+   "para": "      /* A157"
+  },
+  {
+   "nome": "A157: a retomada agendada ignora a parada pendente",
+   "arquivo": "ml-full.js",
+   "de": "!agora.interrompida || _paradaPendente.has(empresa) || (comecouOriginal",
+   "para": "!agora.interrompida || (comecouOriginal"
+  },
+  {
+   "nome": "A157: a série nova herda a pendência",
+   "arquivo": "ml-full.js",
+   "de": "  _soltarParada(empresa);   /* A157: série nova",
+   "para": "  /* A157: série nova"
+  },
+  {
+   "nome": "A157: a parada que pegou não encerra a tentativa (rodando)",
+   "arquivo": "ml-full.js",
+   "de": "{ _soltarParada(empresa); return { ok: true, resultado: 'parada_pedida', mensagem: quando }; }",
+   "para": "{ return { ok: true, resultado: 'parada_pedida', mensagem: quando }; }"
+  },
+  {
+   "nome": "A157: a resposta não diz que ficou sem gravar",
+   "arquivo": "ml-full.js",
+   "de": "resultado: 'parada_pedida', gravada: false,",
+   "para": "resultado: 'parada_pedida',"
+  },
+  {
+   "nome": "A157: o ilegível vira nada rodando",
+   "arquivo": "ml-full.js",
+   "de": "if (!j && existe) return { ok: false, resultado: 'nao_sei'",
+   "para": "if (false) return { ok: false, resultado: 'nao_sei'"
+  },
+  {
+   "nome": "A157: o status não avisa",
+   "arquivo": "ml-full.js",
+   "de": "...(_paradaPendente.has(empresa) ? { parada_ainda_nao_gravada: true } : {})",
+   "para": ""
+  },
+  {
+   "nome": "A156: com o nome do cadastro, a AMB não é retomada",
+   "arquivo": "ml-full.js",
+   "de": "_ativas = new Set(require('./lib/empresas').lista());",
+   "para": "_ativas = new Set(require('./lib/empresas').listaCanonica());"
+  }
+ ]
+}
