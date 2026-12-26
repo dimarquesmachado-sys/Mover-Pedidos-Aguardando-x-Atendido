@@ -16,7 +16,7 @@ const ITENS = [it(1, 'Luminária de Chão', 'FL-1', conta(57, 39.4), 99), it(2, 
     return { el, api, clica, doc, relogio, calc, preco: (n, value) => manda('change', { dataset: { preco: 'MLB1000' + n }, value }), sai: (n) => manda('focusout', { dataset: { preco: 'MLB1000' + n } }), escreve: (id, value) => manda('input', { id, value }), escolhe: (value) => manda('change', { id: 'fOrdem', value }), marca: (n) => manda('change', { dataset: { marca: 'MLB1000' + n }, checked: true }) };
   };
   const t = await abre(ITENS), L = t.api.lista; assert.deepStrictEqual(L(), [1, 2, 3, 4], 'começa pela maior sobra; sem conta no fim; quem está dentro fica na outra aba');
-  assert.ok(/estoque 99</.test(t.el.vista.innerHTML) && /estoque 0</.test(t.el.vista.innerHTML) && /o ML aceita <span class="junto">de/.test(t.el.vista.innerHTML) && !/estoque null|undefined|NaN|próxima leitura/.test(t.el.vista.innerHTML));
+  assert.ok(/estoque 99</.test(t.el.vista.innerHTML) && /estoque 0</.test(t.el.vista.innerHTML) && /limite do ML: <span class="junto">mínimo/.test(t.el.vista.innerHTML) && !/recusa este preço/.test(t.el.vista.innerHTML) && !/estoque null|undefined|NaN|próxima leitura/.test(t.el.vista.innerHTML));
   const por = {}; for (const o of ['pct-', 'pct+', 'rs-', 'rs+', 'nome+', 'nome-', 'est-', 'est+']) { await t.escolhe(o); por[o] = L().join(''); }
   assert.deepStrictEqual(por, { 'pct-': '1234', 'pct+': '3214', 'rs-': '2134', 'rs+': '3124', 'nome+': '3421', 'nome-': '1243', 'est-': '1234', 'est+': '3214' }, 'nas duas direções, o sem dado fica no fim; o acento não atrapalha o A a Z');
   await t.escolhe('pct-');
@@ -26,6 +26,9 @@ const ITENS = [it(1, 'Luminária de Chão', 'FL-1', conta(57, 39.4), 99), it(2, 
   await t.escreve('fBusca', '');
   for (const [q, l] of [['20', [1, 2]], ['26,3', [1, 2]], ['39.5%', []], ['abc', [1, 2, 3, 4]], ['0', [1, 2, 3]]]) { await t.escreve('fMin', q); assert.deepStrictEqual(L(), l, 'sobra ' + q); } await t.escreve('fMin', '');
   for (const [q, l] of [['4', [1]], ['0', [1, 2, 3]], ['', [1, 2, 3, 4]]]) { await t.escreve('fEst', q); assert.deepStrictEqual(L(), l, 'estoque ' + q); }
+  /* o preço fora do limite do ML é dito na hora; os limites em si valem */
+  { const v = await abre([it(1, 'A', 'A', conta(9, 30), 5), it(2, 'B', 'B', conta(9, 30), 5, { min: null }), it(3, 'C', 'C', conta(9, 30), 5, { min: null, max: null })]), ve = async (n, p) => { v.calc.conta = conta(9, 30); await v.preco(n, p); const m = /<small[^>]*>(limite do ML|o ML recusa este preço): (.*?)<\/small>/.exec(v.el.listaPromo.innerHTML.split('data-linha="MLB1000' + n)[1].split('data-linha')[0]); return m && m[1][0] + ' ' + m[2].replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' '); }, dois = 'mínimo R$ 20,00, máximo R$ 95,00';
+    assert.deepStrictEqual([await ve(1, '20'), await ve(1, '95'), await ve(1, '19,99'), await ve(1, '95,01'), await ve(2, '1'), await ve(2, '96'), await ve(3, '500')], ['l ' + dois, 'l ' + dois, 'o ' + dois, 'o ' + dois, 'l máximo R$ 95,00', 'o máximo R$ 95,00', null]); }
   /* o preço digitado muda a sobra: vale a conta nova */
   t.api.promo().precos.set('MLB10003', { preco: 95, texto: '95', conta: conta(30, 45) }); assert.deepStrictEqual(L(), [3, 1, 2, 4]); t.api.promo().precos.clear();
   /* mudou o preço na tela: a lista se refaz quando a conta chega (Codex #1976) */

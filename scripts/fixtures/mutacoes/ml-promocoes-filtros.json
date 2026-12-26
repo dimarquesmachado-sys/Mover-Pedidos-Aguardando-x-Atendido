@@ -100,6 +100,24 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (p.conta.ok) reordenar(id);",
    "para": "if (true) reordenar(id);"
+  },
+  {
+   "nome": "x17 o preço acima do máximo passa calado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.max && preco > x.max)",
+   "para": "false"
+  },
+  {
+   "nome": "x18 o preço abaixo do mínimo passa calado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.min && preco < x.min)",
+   "para": "false"
+  },
+  {
+   "nome": "x19 o próprio limite vira recusa",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "preco > x.max",
+   "para": "preco >= x.max"
   }
  ]
 }
