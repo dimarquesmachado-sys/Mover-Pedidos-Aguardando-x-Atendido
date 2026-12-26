@@ -228,7 +228,10 @@ let bateria = [];
    2 núcleos. Cada teste continua num processo só dele, com o prazo de 2 min; o resultado sai na ordem de sempre.
    VERIFICA_PARALELO=1: um por vez, como antes (pra caçar um teste que só falha junto de outro) */
 (async () => {
-await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });
+const feitos = await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });
+/* 25/12/2026: a bateria diz quantos rodou, e tem que ser tudo o que a varredura achou — o número acompanha a versão, ninguém o escreve */
+if (feitos.executados !== bateria.length) falha('a bateria executou ' + feitos.executados + ' de ' + bateria.length + ' testes — teste que não roda não aprova nada');
+else console.log('  executados: ' + feitos.executados + ' de ' + bateria.length + ' testes');
 
 /* ── 04/10: OS TESTES PROVAM O QUE PROMETEM? ────────────────────────────────────────────
    Verde de teste só diz que a verificação não encontrou violação — não diz que ela

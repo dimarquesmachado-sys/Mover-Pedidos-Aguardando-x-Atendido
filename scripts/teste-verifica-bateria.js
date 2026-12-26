@@ -26,16 +26,17 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   const rodar = async (n) => {
     fs.writeFileSync(LOG, '');
     const saida = [], falhas = [];
-    await B.rodarBateria(lista, { n, prazoMs: 1500, log: (m) => saida.push(m), falha: (m) => { saida.push('  ✗ ' + m); falhas.push(m); } });
+    const feitos = await B.rodarBateria(lista, { n, prazoMs: 1500, log: (m) => saida.push(m), falha: (m) => { saida.push('  ✗ ' + m); falhas.push(m); } });
     let agora = 0, max = 0;
     for (const l of fs.readFileSync(LOG, 'utf8').split('\n').filter(Boolean)) { agora += l.startsWith('ini ') ? 1 : -1; if (l.startsWith('ini ')) max = Math.max(max, agora); }
-    return { saida, falhas, max };
+    return { saida, falhas, max, feitos };
   };
   const r2 = await rodar(2);
   assert.deepStrictEqual(r2.saida.map((l) => (/^  \(/.test(l) ? 'dois' : (l.startsWith('  ✓') ? '✓ ' : '✗ ') + /teste-[a-e]\.js/.exec(l)[0])),
     ['dois', '✓ teste-a.js', '✗ teste-b.js', '✓ teste-c.js', '✗ teste-d.js', '✗ teste-e.js'], 'na ordem da lista (o c termina antes do a, e sai depois dele): ' + JSON.stringify(r2.saida));
   assert.ok(r2.falhas[0].endsWith('linha 1\nquebrou-b\n') && /falta a dependência "pacote-que-nao-existe"/.test(r2.falhas[1]) && /passou de 2 s — parado/.test(r2.falhas[2]), JSON.stringify(r2.falhas));
   assert.strictEqual(r2.max, 2, 'dois juntos, nunca mais');
+  assert.deepStrictEqual(r2.feitos, { descobertos: 5, executados: 5 }, 'conta todos: o verde, o vermelho, o sem dependência e o parado no prazo');
   const r1 = await rodar(1);
   assert.deepStrictEqual([r1.max, r1.falhas.length, r1.saida[0]], [1, 3, '  ✓ teste-a.js'], 'n=1: um por vez, como antes (sem a linha dos dois)');
   /* o padrão: VERIFICA_PARALELO, senão os núcleos (no máximo 2); entre 1 e 8 */
@@ -133,6 +134,9 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   const v = fs.readFileSync(path.join(__dirname, 'verifica.js'), 'utf8');
   assert.ok(v.includes("await require('./verifica-bateria').rodarBateria(bateria, { log: (m) => console.log(m), falha });") && !/execFileSync\(process\.execPath, \[path\.join\(item\.dir/.test(v), 'o verifica roda a bateria pela peça');
   if (!TEM_PROC) console.log('⚠ sem /proc nesta máquina: a parte de achar quem se separou do grupo NÃO foi conferida (no CI, Linux, é)');
+  assert.ok(/if \(feitos\.executados !== bateria\.length\) falha\(/.test(v), 'o verifica tem que falhar se a bateria não executou tudo o que achou');
+  /* seis de cada vez só no CI; o padrão de quem roda na mão (dois) está conferido acima */
+  assert.ok(/^ +VERIFICA_PARALELO: '6'$/m.test(fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'verifica.yml'), 'utf8')), 'o CI roda seis testes de cada vez');
   _fim = true;
   console.log('ok — a bateria do verifica: dois testes de cada vez (um processo cada, nunca mais que n), o resultado na ordem da lista, o vermelho, a dependência que falta e o prazo estourado; o que o teste abriu sai com ele; VERIFICA_PARALELO=1 é o um por vez');
 })().catch((e) => { console.error(e); process.exit(1); });
