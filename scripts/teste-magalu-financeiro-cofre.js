@@ -36,7 +36,7 @@ const semData = (r) => { const o = Object.assign({}, r); delete o.guardado_em; r
   assert.deepStrictEqual([L.codigoLimpo('LU-1500000000000001'), L.codigoLimpo(' 1500000000000001 '), L.codigoLimpo('lu-123456'), L.codigoLimpo('M-1'), L.codigoLimpo(''), L.codigoLimpo(null), L.codigoLimpo('12345')],
     ['1500000000000001', '1500000000000001', '123456', null, null, null, null], 'o código é o da API: só dígitos, sem o LU- do relatório');
   const g = L.registroDe(L.daApi(resumirTransacoes(GRANDE), '2026-11-24'));
-  assert.deepStrictEqual(g, { dia: '2026-11-24', fonte: 'api', liquidado: true, cancelado: null, venda: 1000.00, servicos: 148.00, tarifa_fixa: 11.00, coparticipacao: 145.90, repasse: 695.10, devolucao: 0 },
+  assert.deepStrictEqual(g, { dia: '2026-11-24', fonte: 'api', liquidado: true, cancelado: null, venda: 1000.00, servicos: 148.00, tarifa_fixa: 11.00, coparticipacao: 145.90, repasse: 695.10, devolucao: 0, frete_dito: true },
     'o pedido: serviços (comissão + intermediação) R$ 148,00 = 14,80%; tarifa fixa R$ 11; coparticipação R$ 145,90; repasse R$ 695,10');
   const pv = L.registroDe(L.daApi(resumirTransacoes(PREVIA), null));
   assert.deepStrictEqual([pv.liquidado, pv.coparticipacao, pv.servicos, pv.dia], [false, null, 14.80, null], 'a prévia: a coparticipação NÃO se sabe (null, nunca zero)');
@@ -61,7 +61,7 @@ const semData = (r) => { const o = Object.assign({}, r); delete o.guardado_em; r
   /* 2. entre liquidados, a API vence o relatório — e herda o que só o relatório dizia (o cancelado) */
   const comDev = resumirTransacoes(GRANDE.concat([tx('REFUND', 'PRODUCT', 'DEBIT', 500.00)]));
   assert.strictEqual(cofre.guardar('girassol', '1500000000000001', L.daApi(comDev, null)), 'atualizado', 'a API liquidada (com a devolução que chegou depois) entra por cima do relatório');
-  assert.deepStrictEqual(semData(cofre.ler('girassol', '1500000000000001')), { dia: '2026-11-24', fonte: 'api', liquidado: true, cancelado: false, venda: 1000.00, servicos: 148.00, tarifa_fixa: 11, coparticipacao: 145.90, repasse: 195.10, devolucao: 500.00 },
+  assert.deepStrictEqual(semData(cofre.ler('girassol', '1500000000000001')), { dia: '2026-11-24', fonte: 'api', liquidado: true, cancelado: false, venda: 1000.00, servicos: 148.00, tarifa_fixa: 11, coparticipacao: 145.90, repasse: 195.10, devolucao: 500.00, frete_dito: true },
     '…com a devolução e o repasse novo; o dia e o "não cancelado" do relatório ficam (a API não disse)');
   assert.strictEqual(cofre.guardar('girassol', '1500000000000001', REL), 'mantido', 'e o relatório não volta por cima da API liquidada');
   /* a prévia entra onde não há nada, e o liquidado (de qualquer fonte) a substitui */
@@ -72,6 +72,17 @@ const semData = (r) => { const o = Object.assign({}, r); delete o.guardado_em; r
   assert.strictEqual(cofre.guardar('girassol', '222222', Object.assign({}, L.daApi(resumirTransacoes(GRANDE), null))), 'novo');
   assert.strictEqual(cofre.guardar('girassol', '222222', Object.assign({}, REL, { dia: '2026-11-25', cancelado: true })), 'atualizado', 'a API fica, mas aprende o dia e o cancelado do relatório');
   assert.deepStrictEqual([cofre.ler('girassol', '222222').fonte, cofre.ler('girassol', '222222').dia, cofre.ler('girassol', '222222').cancelado], ['api', '2026-11-25', true]);
+  /* (25/12, os relatórios da AMBTotal e da Girassol) o zero que a API gravou sem a linha da coparticipação não vale como fechado: o relatório o corrige, e a leitura nova da API o desfaz */
+  { const zero = { fonte: 'api', dia: '2026-12-12', liquidado: true, venda: 139.4, servicos: 20, tarifa_fixa: 5, coparticipacao: 0, repasse: 90 }, previa = Object.assign({}, zero, { liquidado: false, coparticipacao: null }), rel = Object.assign({}, zero, { fonte: 'relatorio', coparticipacao: 12.73, cancelado: false });
+    const vai = (n, ...x) => { for (const y of x) cofre.guardar('zeros', n, y); const r = cofre.ler('zeros', n); return [r.fonte, r.liquidado, r.coparticipacao, r.devolucao]; };
+    assert.deepStrictEqual([vai('700001', zero, previa), vai('700002', zero, rel), vai('700003', zero, rel, previa), vai('700004', rel, previa)], [['api', false, null, 0], ['relatorio', true, 12.73, 0], ['relatorio', true, 12.73, 0], ['relatorio', true, 12.73, 0]]);
+    assert.deepStrictEqual([vai('700005', Object.assign({}, zero, { coparticipacao: 9 }), previa), vai('700006', Object.assign({}, zero, { coparticipacao: 9 }), rel), vai('700007', zero, Object.assign({}, rel, { liquidado: false }))], [['api', true, 9, 0], ['api', true, 9, 0], ['api', true, 0, 0]], 'o fechado com valor continua valendo, e a prévia do relatório não desfaz nada');
+    assert.deepStrictEqual([vai('700008', Object.assign({}, zero, { devolucao: 50 }), rel), vai('700009', rel, Object.assign({}, previa, { devolucao: 50 }))], [['relatorio', true, 12.73, 50], ['relatorio', true, 12.73, 50]], 'a devolução que só a API diz não se perde');
+    /* (Codex #1941) nem quando o relatório é lido outra vez; e a devolução maior que chega depois vale */
+    assert.deepStrictEqual([vai('700010', rel, Object.assign({}, previa, { devolucao: 50 }), Object.assign({}, rel, { venda: 139.5 })), vai('700011', rel, Object.assign({}, previa, { devolucao: 50 }), Object.assign({}, previa, { devolucao: 80 }))].map((x) => x[3]), [50, 80]);
+    /* (Codex #1941) o zero que a API DISSE (cobrou e devolveu) não é trocado pelo relatório velho nem pela prévia */
+    const dito = Object.assign({}, zero, { frete_dito: true }); assert.deepStrictEqual([vai('700012', dito, rel), vai('700013', dito, previa), vai('700014', zero, dito, rel)], [['api', true, 0, 0], ['api', true, 0, 0], ['api', true, 0, 0]]);
+    const creditado = L.daApi(resumirTransacoes([tx('SALE', 'PRODUCT', 'CREDIT', 50), tx('SHIPPING_SHARE', 'FREIGHT', 'DEBIT', 10), tx('SHIPPING_SHARE', 'FREIGHT', 'CREDIT', 10)]), null); assert.deepStrictEqual([creditado.frete_dito, L.daApi(resumirTransacoes(PREVIA), null).frete_dito, vai('700015', creditado, rel)], [true, false, ['api', true, 0, 0]]); }
   /* vários de uma vez, com o que não dá pra guardar contado */
   const c = cofre.guardarVarios('girassol', [Object.assign({ codigo: '333333' }, REL), Object.assign({ codigo: 'M-1' }, REL), { codigo: '444444', fonte: 'planilha' }, Object.assign({ codigo: '1500000000000001' }, REL), null], { nome: 'teste', de: '2026-11-01', ate: '2026-11-30' });
   assert.deepStrictEqual(c, { novo: 1, atualizado: 0, igual: 0, mantido: 1, recusado: 3 }, 'código ou fonte inválidos são RECUSADOS e contados');
@@ -250,7 +261,7 @@ const conectar = (emp) => fs.writeFileSync(path.join(dir, emp + '.json'), JSON.s
     pedidas.length = 0; respondeApi = () => [];
     const HOJE = magalu.cofre.diaBrasilia(new Date().toISOString());
     const rot = await magalu.cofre.rotina('teste');
-    assert.deepStrictEqual([rot.amb, rot.girassol.coleta.nome, rot.girassol.coleta.erro, rot.good.coleta.nome], [{ pulou: 'não conectada ao Magalu' }, 'api_historico', null, 'api_historico'], 'só empresa conectada; a 1ª vez é o histórico');
+    assert.deepStrictEqual([rot.amb, rot.girassol.coleta.nome, rot.girassol.coleta.erro, rot.good.coleta.nome], [{ pulou: 'não conectada ao Magalu' }, 'api_historico_2', null, 'api_historico_2'], 'só empresa conectada; a 1ª vez é o histórico');
     assert.strictEqual(pedidas.filter((p) => p.gte === '2026-05-05T03:00:00.000Z').length, 2, 'o histórico começa em 05/05/2026 (onde a API começa), pras duas conectadas');
     pedidas.length = 0;
     const rot2 = await magalu.cofre.rotina('teste');

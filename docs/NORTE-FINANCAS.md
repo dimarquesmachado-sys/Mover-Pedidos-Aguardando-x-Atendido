@@ -77,6 +77,8 @@ O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar
   envio ou ao abrir a tela. O que já estava guardado antes desta peça também é lido. Mandar de novo não duplica, e a mensagem do envio fala do
   arquivo que a pessoa subiu, pelo nome: repetido, ou guardado com quantas vendas entraram e quantas mudaram.
 - **A prova:** itens − serviços − tarifa − descontos = líquido do relatório, pedido a pedido. O que não fecha fica de fora e a tela diz quantos.
+  Duas diferenças têm explicação e entram, desde que OUTRA coluna prove (`explicar`): a promoção que já saiu do preço e aparece de novo nos descontos (`promocao`), e o
+  desconto pago pela loja que não está em coluna nenhuma.
 - **O desconto da vitrine** entra separado: o que a LOJA paga e o que o MAGALU paga (`desconto_loja`, `desconto_magalu`). Nenhuma margem usa isso ainda: falta o extrato do
   Magalu Pay dizer se a parte do Magalu volta pra loja.
 - **Qualquer conversa lê:** `vendas_magalu`, no conector de leitura (`docs/CONECTOR-LEITURA.md`), com o que não fechou e os valores de cada um. Quando a leitura melhora
