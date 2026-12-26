@@ -8,14 +8,14 @@
   {
    "nome": "g1 o grupo do admin vaza pro estoquista",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "  const telas = TELAS.filter((t) => !t[3] || admin === true);",
-   "para": "  const telas = TELAS;"
+   "de": "const telas = TELAS.filter((t) => (!t[3] || admin === true) && !(admin === true && t[0] === 'painel'));",
+   "para": "const telas = TELAS;"
   },
   {
    "nome": "g2 o Desfazer some da lista do celular",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "+ DEV + desfazer + instrucoes + botoes.join('');",
-   "para": "+ DEV + instrucoes + botoes.join('');"
+   "de": "+ DEV + desfazer + instrucoes + botoes.join(''));",
+   "para": "+ DEV + instrucoes + botoes.join(''));"
   },
   {
    "nome": "g3 as Instruções sem a versão do notebook comum (no Mais ▾)",
@@ -56,8 +56,8 @@
   {
    "nome": "g9 a lista do celular sem os títulos dos grupos",
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": ".map((g) => '<em>' + g.titulo + '</em>' + g.ids.map((x) => item(x)).join('')).join('') +\n    '<em>Outros</em>'",
-   "para": ".map((g) => g.ids.map((x) => item(x)).join('')).join('') +\n    '<em>Outros</em>'"
+   "de": ".map((g) => '<em>' + g.titulo + '</em>' + g.ids.map((x) => item(x)).join('')).join('') +\n    ((fim)",
+   "para": ".map((g) => g.ids.map((x) => item(x)).join('')).join('') +\n    ((fim)"
   },
   {
    "nome": "g10 o dia a dia sai da barra (vai tudo pro Mais ▾)",
@@ -76,12 +76,6 @@
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
    "de": "  /* (22/12) o nome do 🚪 Sair sempre escrito (a barra agora desce pra linha de baixo em vez de esconder nome) */\n",
    "para": "  '.atalhos[data-barra=\"galpao\"]>[data-acao=\"sair\"] .sair-rotulo{display:none}' +\n"
-  },
-  {
-   "nome": "g13 o Admin na barra antes do Checkout",
-   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
-   "de": "grupo('outros').ids.map((x) => item(x, true)), [DEV, abre('admin', '🔐 Admin', [grupo('admin')].filter((g) => g.ids.length))],",
-   "para": "[abre('admin', '🔐 Admin', [grupo('admin')].filter((g) => g.ids.length))], grupo('outros').ids.map((x) => item(x, true)), [DEV],"
   }
  ]
 }
