@@ -343,6 +343,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel-chat-analise.js` — o botão e a conversa do chat de análise no dashboard.
 - `lib/checkout/painel-devolucoes-ml.js` — seção de devoluções do ML no painel (13/12: diz as devoluções com item sem valor e as que ainda estão pela conta antiga; a tabela por SKU fecha com o total).
 - `lib/checkout/painel-ferramentas-custo.js` — ferramentas de custo do painel (de-para de SKU, custo manual).
+- `lib/checkout/operadores.js` — (26/12) quem é operador da empresa: a lista da variável, a senha conferida e a sessão de quem saiu da lista cai na hora.
 - `lib/checkout/painel-ficha-produto.js` — ficha do produto no painel: o histórico de custo de um SKU.
 - `lib/checkout/painel-manutencao.js` — seção de manutenção do histórico (custo, imposto, detalhes).
 - `lib/checkout/painel-ml-financeiro.js` — financeiro do ML no painel (despesas por categoria e fatura no cartão).
