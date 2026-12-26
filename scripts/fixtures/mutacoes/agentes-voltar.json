@@ -1,0 +1,50 @@
+{
+ "origem": "O voltar do celular nos Agentes (26/12/2026)",
+ "testes": [
+  "scripts/teste-agentes-voltar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a aba não vira passo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (outra) guardarLugar();",
+   "para": ""
+  },
+  {
+   "nome": "a mesma aba vira passo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "const outra = aba !== b.dataset.aba;",
+   "para": "const outra = true;"
+  },
+  {
+   "nome": "a promoção aberta não vira passo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "return guardarLugar(true); }",
+   "para": "return; }"
+  },
+  {
+   "nome": "a promoção fechada reabre no voltar",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (history.state && history.state.dentro && history.back) return history.back(); ",
+   "para": ""
+  },
+  {
+   "nome": "o voltar pra lista deixa a promoção aberta",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (s.aba === 'promocoes' && !s.promo) promo = null;",
+   "para": ""
+  },
+  {
+   "nome": "recarregar perde o lugar",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (history.state && ABAS.includes(history.state.aba)) irPraLugar(history.state); else if",
+   "para": "if"
+  },
+  {
+   "nome": "estado estranho quebra a tela",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!s || !ABAS.includes(s.aba)) return;",
+   "para": ""
+  }
+ ]
+}

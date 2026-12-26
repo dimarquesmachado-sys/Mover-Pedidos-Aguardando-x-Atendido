@@ -182,7 +182,7 @@
   {
    "nome": "o celular volta a ficar sem os botões",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "      '<div class=\"atCel\">'+atalhosDoTopo()+'</div>'+\n",
+   "de": "      '<div class=\"atCel\" data-nav-mais>'+atalhosDoTopo()+'</div>'+\n",
    "para": ""
   },
   {
