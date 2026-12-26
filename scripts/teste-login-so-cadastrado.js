@@ -78,6 +78,14 @@ const EMPRESAS = [['GIRABKP', 'girassol-backup-offline/gbo-app.js', '/girassol-b
     assert.ok(await passa({ cookie: bom.cookie }), tag + ': a lista vazia não derruba quem está trabalhando');
     process.env[tag + '_OPERADORES'] = LISTA;
   }
+  /* 26/12 — a sessão de uma empresa não vale na outra (a revisão de segurança dos agentes): o mesmo nome pode ser estoquista numa e admin na outra */
+  { const SO = require('../lib/checkout/sessao-operador'), monta = (arq, P) => { const h = require(path.join(raiz, arq)).routes(async (req) => req._corpo || {}); return async (method, caminho, o) => { const cab = {}, res = { _s: 200, _b: '', writeHead(s, c) { this._s = s; if (c) Object.assign(cab, c); }, setHeader(k, v) { cab[k.toLowerCase()] = v; }, write(b) { this._b += String(b || ''); }, end(b) { this._b += String(b || ''); } };
+      await h({ method, url: P + caminho, headers: o && o.cookie ? { cookie: o.cookie } : {}, _corpo: o && o.corpo }, res, new URL('http://x' + P + caminho)); return { st: res._s, cookie: cab['set-cookie'] ? [].concat(cab['set-cookie'])[0].split(';')[0] : null }; }; };
+    for (const [tag] of EMPRESAS) { process.env[tag + '_OPERADORES'] = 'Lucas:s1,Diego:s2'; }
+    const h = EMPRESAS.map(([, arq, P]) => monta(arq, P)), c = []; for (const f of h) c.push((await f('POST', '/login', { corpo: { nome: 'Diego', senha: 's2' } })).cookie);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const r = [(await h[j]('GET', '/sku-info', { cookie: c[i] })).st !== 401, (await h[j]('GET', '/dashboard', { cookie: c[i] })).st === 200, (await h[j]('GET', '/agentes', { cookie: c[i] })).st === 200]; assert.deepStrictEqual(r, [i === j, i === j, i === j], 'sessão da ' + EMPRESAS[i][0] + ' na ' + EMPRESAS[j][0]); }
+    /* a de antes de 26/12 (não diz a empresa) vale até cair; e quem não manda a empresa segue como era */
+    const antiga = 'bkp_sess=' + SO.assinarSessao('Lucas'), nova = 'bkp_sess=' + SO.assinarSessao('Lucas', undefined, null, 'AMBBKP'); assert.deepStrictEqual([SO.validarSessao(antiga, undefined, 'GOODBKP'), SO.validarSessao(nova, undefined, 'GOODBKP'), SO.validarSessao(nova, undefined, 'AMBBKP'), SO.validarSessao(nova)], ['Lucas', null, 'Lucas', 'Lucas']); }
   _fim = true;
   console.log('ok — só entra e só continua quem está cadastrado na lista da empresa, nas três');
   process.exit(0);
