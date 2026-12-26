@@ -438,8 +438,8 @@ async function backfillVendas(de, ate, empresa){
         }
         if (_backfill.comissao) _backfill.comissao[comFonte] = (_backfill.comissao[comFonte] || 0) + 1;
         // ── CASCATA DO FRETE (05/08): mesmo remedio, mesmo buraco ──────────────────────
-        // A auditoria mostrou o tamanho: o ML debitou R$ 235.065,95 de frete em jan-jul e o
-        // nosso historico tinha R$ 167.768,75 — em JANEIRO eram R$ 501,78 contra R$ 19.040,27.
+        // A auditoria mostrou o tamanho: o frete que o ML debitou em jan-jul era bem maior que o do
+        // nosso historico, e em JANEIRO quase todo ele faltava.
         // O billing tem o frete por numero de venda; o Bling so as vezes traz.
         // (FLEX nao entra por aqui: o ML nao cobra frete nesses, quem paga o motoboy e a loja.)
         // o frete que o escrow apurou manda no da Shopee — e o liquido real do pedido

@@ -97,7 +97,7 @@
   {
    "nome": "vai ao Magalu sem pedirem",
    "arquivo": "lib/conector-leitura-magalu.js",
-   "de": "if (a.lancamentos === true) return periodo",
+   "de": "if (quer) return periodo",
    "para": "if (periodo) return periodo"
   },
   {
@@ -123,6 +123,18 @@
    "arquivo": "lib/magalu-lancamentos.js",
    "de": "dentro.some((t) => !t || typeof t !== 'object')",
    "para": "false"
+  },
+  {
+   "nome": "o true escrito e recusado",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "a.lancamentos === 'true' ? true : a.lancamentos;",
+   "para": "a.lancamentos;"
+  },
+  {
+   "nome": "o false escrito e recusado",
+   "arquivo": "lib/conector-leitura-magalu.js",
+   "de": "!tem(a.lancamentos) || a.lancamentos === 'false' ? false",
+   "para": "!tem(a.lancamentos) ? false"
   }
  ]
 }
