@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 15/11 — UM PRODUTO DE PERTO (lib/checkout/anuncio-produto.js): por SKU, os anúncios no Mercado Livre e na Shopee —
    situação, estoque por local, variações, visitas, promoções, qualidade, Ads —, ligados ao chat (anuncios_do_item).
 

@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 14/10 — prova COMPLETA do item 6.1 do parecer do Codex (o critério dele: "comparar dados gravados, não
    apenas URLs ou campo empresa"). Roda o backfillVendas DE PRODUÇÃO (16/11, montarCheckout passo 10: lib/checkout/backfill-rodar,
    a entrada das três; antes a GOOD rodava pela função da Girassol, girassol-backup-offline/gbo-app.js),

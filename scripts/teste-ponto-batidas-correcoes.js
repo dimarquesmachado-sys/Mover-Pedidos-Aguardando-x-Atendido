@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 15/12/2026 — O PONTO SEM BATIDA TROCADA NEM CORREÇÃO PERDIDA (parecer do Codex de 13/12, A181–A188 — o P1 da fila).
 
    A181: o toque repetido (a resposta da entrada se perdeu) virava a SAÍDA PRO ALMOÇO.

@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 29/10 — a CAÇA DE VENDAS DA MAGALU nas três empresas (passo 2 do backfill único). A peça (lib/checkout/magalu-caca)
    era só da AMB; a Girassol e a GOOD ganham: de hora em hora, a rota /magalu-caca da fábrica e o passo DENTRO do backfill
    compartilhado (sem ele, o backfill apagaria o que a caça recuperou). Prova, com o backfillVendas DE PRODUÇÃO

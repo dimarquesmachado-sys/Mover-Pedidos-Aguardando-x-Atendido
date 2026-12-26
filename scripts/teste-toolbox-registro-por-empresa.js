@@ -12,6 +12,7 @@
    Aqui o bg-devolucoes.js REAL roda num `chrome` simulado (tabs, scripting, storage, runtime) com fetch
    simulado: a cena da auditoria, AMB/GOOD, falha de registro que fica na fila e é entregue ao painel, empresa
    desconhecida, e a recusa por identidade da conta logada. */
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

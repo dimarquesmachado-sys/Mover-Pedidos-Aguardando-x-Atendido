@@ -1,4 +1,5 @@
 'use strict';
+require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
 /* 20/10 — rota das FOTOS dos produtos do painel (/produto-fotos) virou PEÇA ÚNICA (lib/checkout/rotas-painel-produto-fotos).
    Era cópia na AMB e na fábrica (GOOD); a Girassol não tinha — e a tela única mostra a foto de cada produto no ranking.
    Prova: as três montam a peça (sem cópia sobrando); com a peça de produção e peças de mentira: sem login responde 401
