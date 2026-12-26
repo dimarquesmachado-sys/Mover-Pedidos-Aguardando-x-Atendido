@@ -22,7 +22,7 @@ abre (dito em cada linha).
 | **O que o ML PAGA no Flex** | Até R$ 79: **R$ 7,99** (sua região) · **R$ 8,99** (próxima) · **R$ 11,99** (distante) — o comprador paga o envio e o vendedor recebe 2 dias após a entrega. A partir de R$ 79: **R$ 0,80 / 0,90 / 1,20** (10% do estorno da tarifa, só MercadoLíder, Loja Oficial ou reputação verde), 5 dias após a entrega. | Flex |
 | **O motoboy** (custo NOSSO, fora do ML) | Mercado Livre Flex: **R$ 12 por entrega**; Shopee Entrega Direta: R$ 9 (o dono, 23/12). | Flex |
 | **Full** | Armazenamento (por unidade/dia), coleta do Full, estoque antigo e inconformidades. Não é por venda: é despesa do período. | Quem usa Full |
-| **Afiliados** | "Tarifa de venda com afiliados" — cobrança à parte quando a venda veio de afiliado (AMB, 01–21/12: R$ 845,62 em 131 vendas). | Venda de afiliado |
+| **Afiliados** | "Tarifa de venda com afiliados" — cobrança à parte quando a venda veio de afiliado. | Venda de afiliado |
 | **Recebimento** | "Taxa de recebimento" (Mercado Pago). | Algumas vendas |
 | **Ads, Minha página, devolução** | Despesas do período, não da venda (Ads: Product Ads e Publicidade de Seguidores). | — |
 
@@ -89,12 +89,11 @@ R$ 0,065/R$ 0,47 por unidade/dia.
 Três fontes: a **fatura do ML** (a verdade do que foi cobrado), o **dashboard** (`pedidos_do_periodo`) e o **Jodda** (`listar_pedidos`).
 Pedidos casados pelo número da venda no ML (o dashboard às vezes guarda o número do pacote; o número da venda está no `ML-…` do Bling).
 
-- **Fatura, tarifas ligadas às vendas**: custo por vender R$ 8.519,52 + custo por cobrar no MP R$ 1.294,15 + parcelamento
-  R$ 1.800,94 + afiliados R$ 845,62 + recebimento R$ 67,79 = **R$ 12.528,02**, menos cancelamentos R$ 902,17. **Envios ligados às
-  vendas**: R$ 13.579,84, menos cancelamentos R$ 835,61. Full (coleta R$ 647,46 + armazenamento R$ 207,40), Ads (R$ 2.566,92) e
-  Minha página (R$ 99) são do período.
+- **Fatura, tarifas ligadas às vendas**: custo por vender + custo por cobrar no MP + parcelamento + afiliados + recebimento,
+  menos cancelamentos. **Envios ligados às vendas**: o custo dos envios, menos cancelamentos. Full (coleta e armazenamento), Ads e
+  Minha página são do período. (Os valores do mês saem pelo conector, `fatura_mercado_livre`: este repositório é público.)
 - **Dashboard × Jodda, pedido a pedido** (391 vendas com a origem "real" no dashboard): **320 iguais** no centavo em tarifa +
-  frete. **63 com o dashboard mais alto** (somam R$ 991,94), quase todas **Full**; 8 com o dashboard mais baixo (R$ 113,92).
+  frete. **63 com o dashboard mais alto**, quase todas **Full**; 8 com o dashboard mais baixo.
 - **O frete que o dashboard grava bate com a tabela oficial**: luminária (3–4 kg) a R$ 137,90 → R$ 23,35; a R$ 177,90 → R$ 26,35.
 - O **Jodda** junta o Custo dos Envios dentro da "comissão" (ele mesmo avisa) e põe na venda o frete que o comprador pagou; o
   dashboard separa tarifa e frete e usa só o valor dos produtos. As duas formas dão o mesmo total quando batem.

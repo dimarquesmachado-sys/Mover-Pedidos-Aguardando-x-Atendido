@@ -145,7 +145,7 @@
   {
    "nome": "mes pelas datas de entrega",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "if (ext === 'csv' && MRP.tipoDe",
+   "de": "if (ext === 'csv' && !semLer && MRP.tipoDe",
    "para": "if (false && MRP.tipoDe"
   },
   {
