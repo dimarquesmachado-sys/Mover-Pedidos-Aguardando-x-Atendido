@@ -326,7 +326,7 @@
   {
    "nome": "a planilha do Magalu nao e reconhecida",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const nota = ext === 'xlsx' ? notaDeServico(texto) : null;",
+   "de": "const nota = ext === 'xlsx' ? notaDeServico(conteudo) : null;",
    "para": "const nota = null;"
   },
   {
@@ -344,14 +344,14 @@
   {
    "nome": "o estorno soma na nota",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "(v[0].includes('-') ? -1 : 1)",
+   "de": "(t[1] || t[2] ? -1 : 1)",
    "para": "1"
   },
   {
    "nome": "total menor quando falta um valor",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "{ tudo = false; break; } soma",
-   "para": "continue; soma"
+   "de": "else tudo = false;",
+   "para": ""
   },
   {
    "nome": "a nota de servico nao chega todo mes",
@@ -394,6 +394,18 @@
    "arquivo": "lib/checkout/rotas-financas.js",
    "de": "      await acertar();\n",
    "para": ""
+  },
+  {
+   "nome": "o pedido guardado como numero some",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "!tipo || tipo === 'n' ? Number(v) : puro(v)",
+   "para": "!tipo || tipo === 'n' ? null : puro(v)"
+  },
+  {
+   "nome": "a coluna vem pela ordem e nao pela letra",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "i = onde ? [...onde].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1 : vez",
+   "para": "i = vez"
   }
  ]
 }
