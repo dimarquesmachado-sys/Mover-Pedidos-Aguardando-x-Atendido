@@ -28,7 +28,7 @@
 //     npm install --no-save eslint@9.39.5 eslint-plugin-html@8.1.4 globals@17.11.0
 //     npx eslint --no-config-lookup -c .github/eslint-orfaos.mjs .
 //     node .github/prova-orfaos-tela.mjs     ← a regra pega process/Buffer/require em CADA arquivo de tela
-//  (08/12: o CI usa exatamente estas versões — .github/workflows/orfaos.yml; antes instalava eslint@9 e o resto flutuante)
+//  (08/12: o CI usa exatamente estas versões — .github/workflows/verifica.yml; antes instalava eslint@9 e o resto flutuante)
 //
 //  ⚠️ VERSÕES FIXAS DE PROPÓSITO. A lista NAO_EXISTEM_NO_NODE_18 lá embaixo é uma foto
 //  de um release do `globals`; se ele ganhar um global novo do Node 20+ e a versão for
