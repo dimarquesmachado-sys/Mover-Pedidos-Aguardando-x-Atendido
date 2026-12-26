@@ -243,12 +243,12 @@ for (const [emp, pasta, tag, arq] of EMP) {
           "if (!((process.env.ADMIN_KEY && kD === process.env.ADMIN_KEY) || (sD && ehAdmin(sD)))) { res.writeHead(302, { Location: '" + pref + "/painel' }); res.end(); return true; }"], []],
         [["if (p.endsWith('/dashboard-antigo')) {"], ["if (p === '" + pref + "/dashboard-antigo') {"]],
         [[_segue], [_302]],
-        [['const htmlContent = htmlDashboard();', _ok200],
+        [["const htmlContent = require('./barra-dos-sistemas').comBarra(htmlDashboard());", _ok200],
          ["const _htmlNovo = require('../lib/checkout/painel/empresas').painelDaEmpresa('good', { defaultAliq: DEFAULT_ALIQ_BK_GOOD });", _ok200.replace('res.end(htmlContent)', 'res.end(_htmlNovo)')]]]);
       else r = _trocar(r, [
         [["if (method === 'GET' && (p === '" + pref + "/dashboard' || p === '" + pref + "/dashboard-antigo')) {"], ["if (method === 'GET' && p === '" + pref + "/dashboard') {"]],
         [["if (p.endsWith('/dashboard-antigo')) {", _segue, 'return true;', '}'], []],
-        [['const htmlContent = htmlDashboard();'], [_tela]]]);
+        [["const htmlContent = require('./barra-dos-sistemas').comBarra(htmlDashboard());"], [_tela]]]);
     }
     if (k === 'GET /reabrir/') {
       const _tg = { amb: 'AMBBKP', good: 'GOODBKP', girassol: 'GIRABKP' }[emp];

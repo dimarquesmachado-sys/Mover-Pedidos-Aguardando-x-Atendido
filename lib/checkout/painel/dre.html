@@ -110,7 +110,7 @@
 const MOD = '{{PREFIXO}}';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const BUSCA = new URLSearchParams(location.search), CHAVE = BUSCA.get('k') || '', MES_PEDIDO = /^20\d\d-(0[1-9]|1[0-2])$/.test(BUSCA.get('mes') || '') ? BUSCA.get('mes') : null;
-window.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
+globalThis.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
 if (CHAVE) history.replaceState(null, '', location.pathname);
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
 const GRUPOS = [['despesa', 'Despesas'], ['receita', 'Receitas'], ['retirada', 'Saques'], ['imposto', 'Imposto das vendas'], ['conferencia', 'Já contados pelo sistema']];

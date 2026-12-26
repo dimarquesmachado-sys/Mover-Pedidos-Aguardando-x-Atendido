@@ -382,7 +382,7 @@ document.addEventListener('input', (ev) => { if (ev.target.id === 'minPct') mini
 const dica = (ev) => { const a = ev.target.closest ? ev.target.closest('rect.a') : null; for (const d of document.querySelectorAll('.dica')) d.hidden = true; if (!a) return;
   const g = a.closest('.graf'), d = g.querySelector('.dica'), q = g.getBoundingClientRect(), z = a.getBoundingClientRect(); d.textContent = a.dataset.dica; d.hidden = false; d.style.left = Math.max(4, Math.min(q.width - d.offsetWidth - 4, z.left - q.left + z.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = '28px'; };
 document.addEventListener('pointermove', dica); document.addEventListener('pointerdown', dica);
-window.__chaveNav = CHAVE || '';
+globalThis.__chaveNav = CHAVE || '';
 buscar();
 </script>
 </body>

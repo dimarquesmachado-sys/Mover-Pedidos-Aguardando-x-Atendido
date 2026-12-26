@@ -60,7 +60,7 @@
 'use strict';
 const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id), LETRAS = 'JFMAMJJASOND', MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const CHAVE = new URLSearchParams(location.search).get('k') || ''; if (CHAVE) history.replaceState(null, '', location.pathname);
-window.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
+globalThis.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {}, K = CHAVE ? '&k=' + encodeURIComponent(CHAVE) : '', MB = 1048576, MAX = 40 * MB;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const mesBR = (m) => MESES[+m.slice(5) - 1] + '/' + m.slice(0, 4), quando = (d) => (d.geral ? 'da empresa' : d.de === null ? 'sem mês' : d.de === d.ate ? mesBR(d.de) : mesBR(d.de) + ' a ' + mesBR(d.ate));

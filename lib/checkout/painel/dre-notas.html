@@ -61,7 +61,7 @@
 'use strict';
 const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id), MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const CHAVE = new URLSearchParams(location.search).get('k') || ''; if (CHAVE) history.replaceState(null, '', location.pathname);
-window.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
+globalThis.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {}, MB = 1048576, LOTE = 100, LOTE_BYTES = 20 * MB, MAX_ZIP = 40 * MB;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const reais = (c) => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), n = (v) => Number(v).toLocaleString('pt-BR');

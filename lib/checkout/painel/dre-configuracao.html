@@ -157,7 +157,7 @@ const MOD = '{{PREFIXO}}';
 const OP = JSON.parse('{{OPCOES}}');
 /* quem abriu pela chave (?k=), sem sessão: a chave vai no header dos pedidos e sai do endereço (Codex #1511) */
 const CHAVE = new URLSearchParams(location.search).get('k') || '';
-window.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
+globalThis.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
 if (CHAVE) history.replaceState(null, '', location.pathname);
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];

@@ -1840,7 +1840,7 @@ function despesasSHPper(){ return despesasDoPeriodo().shp.valor || 0; }
 // d193 — a tabela dos SKUs que venderam sem custo. Só aparece quando existe algum.
 const BASE = '/amb-checkout-offline';
 const ADMIN_K = new URLSearchParams(location.search).get('k') || '';
-window.__chaveNav = ADMIN_K;   /* a barra dos sistemas leva a chave de quem abriu por ela */
+globalThis.__chaveNav = ADMIN_K;   /* a barra dos sistemas leva a chave de quem abriu por ela */
 /* Codex #669 (P2): depois de salvar custos a peça chama este gancho. O card antigo recarregava a
    página (SKUINFO e MC ficam velhos até isso); mantém o mesmo efeito. */
 /* 20/10 (tela única): a tela da Girassol refazia o cálculo SEM recarregar a página (Codex #670 -- mais barato e

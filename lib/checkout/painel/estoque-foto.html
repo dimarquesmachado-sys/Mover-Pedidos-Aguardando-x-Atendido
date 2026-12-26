@@ -71,7 +71,7 @@
 'use strict';
 const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id);
 const CHAVE = new URLSearchParams(location.search).get('k') || '';
-if (CHAVE) { history.replaceState(null, '', location.pathname); window.__chaveNav = CHAVE; }
+if (CHAVE) { history.replaceState(null, '', location.pathname); globalThis.__chaveNav = CHAVE; }
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {};
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const n = (v, c) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: c || 0, maximumFractionDigits: c == null ? 0 : c });
