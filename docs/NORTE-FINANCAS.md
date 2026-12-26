@@ -67,6 +67,19 @@ Quatro peças que se ligam, e que o mercado chama assim:
 - A guia e a apuração contábil são do mês do NOME (a competência): as datas de dentro são de vencimento. O documento da empresa não tem mês.
 - PDF com letra própria ou cifrado (o extrato e a carta de saldo do Mercado Pago) não se lê por dentro com o que o projeto tem: vale o nome.
 
+## O relatório de vendas do Magalu vira número (25/12/2026)
+
+O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar, motor do dashboard, etc, agentes vendedores". Primeira parte do F2:
+
+- **O que subir:** o zip do portal (Gestão de pedidos → Relatório vendas), um por mês, inteiro. Dentro vêm o CSV dos pedidos (os valores) e o dos pacotes (é ele que
+  diz o que foi cancelado). O mês é o da compra.
+- **O que acontece:** o arquivo fica guardado e os valores de cada pedido entram no cofre (`lib/magalu-financeiro-cofre`), pela peça `lib/magalu-relatorio-portal`, no
+  envio ou ao abrir a tela. O que já estava guardado antes desta peça também é lido. Mandar de novo não duplica.
+- **A prova:** itens − serviços − tarifa − descontos = líquido do relatório, pedido a pedido. O que não fecha fica de fora e a tela diz quantos.
+- **O desconto da vitrine** entra separado: o que a LOJA paga e o que o MAGALU paga (`desconto_loja`, `desconto_magalu`). Nenhuma margem usa isso ainda: falta o extrato do
+  Magalu Pay dizer se a parte do Magalu volta pra loja.
+- **O relatório não diz de que loja é.** Se algum pedido já está no cofre de outra empresa, o arquivo é recusado inteiro e a tela diz de quem é.
+
 ## O que já se sabe (medido em 25/12/2026 com os arquivos da AMBTotal, sem os valores)
 
 - **ByteDance é o TikTok**: o repasse dele cai direto no banco, em Pix quase diário.
