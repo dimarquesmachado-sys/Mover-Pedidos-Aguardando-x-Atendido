@@ -27,8 +27,9 @@
       return t.slice(0, 20);
     }
     /* a lista guarda o que a grade precisa; o que passou de um dia sai (a aba antiga não volta) */
-    function guardar(token, ids, fotos) {
+    function guardar(token, ids, fotos, lojas) {
       var o = {}; o[PRE + token] = { ids: ids.map(String), fotos: fotos || {}, em: amb.agora() };
+      if (Array.isArray(lojas) && lojas.length) o[PRE + token].lojas = lojas;
       amb.get(null).then(function (tudo) {
         var velhas = Object.keys(tudo || {}).filter(function (k) {
           if (k.indexOf(PRE) !== 0 && k.indexOf(PED) !== 0 && k.indexOf(RESP) !== 0) return false;
@@ -38,12 +39,12 @@
       }).catch(function () { /* limpeza: na próxima */ });
       return amb.set(o);
     }
-    /* a grade lê; a aba pode ter aberto antes de a gravação terminar: tenta por ~5 s. → { ids, fotos } | null */
+    /* a grade lê; a aba pode ter aberto antes de a gravação terminar: tenta por ~5 s. → { ids, fotos, lojas } | null */
     function ler(token, tentativas) {
       var n = tentativas == null ? 20 : tentativas;
       return amb.get([PRE + token]).then(function (r) {
         var d = r && r[PRE + token];
-        if (d && Array.isArray(d.ids) && d.ids.length) return { ids: d.ids.filter(function (i) { return /^\d+$/.test(i); }), fotos: d.fotos && typeof d.fotos === 'object' ? d.fotos : {} };
+        if (d && Array.isArray(d.ids) && d.ids.length) return { ids: d.ids.filter(function (i) { return /^\d+$/.test(i); }), fotos: d.fotos && typeof d.fotos === 'object' ? d.fotos : {}, lojas: Array.isArray(d.lojas) ? d.lojas : [] };
         if (n <= 1) return null;
         return new Promise(function (ok) { amb.depois(ok, 250); }).then(function () { return ler(token, n - 1); });
       });
@@ -86,18 +87,42 @@
     return { novoToken: novoToken, guardar: guardar, ler: ler, pedirSalvar: pedirSalvar, atender: atender };
   }
 
-  /* o ambiente de verdade: o storage da extensão */
+  /* 2.1.44 (25/12/2026) — o dono: "no firefox a grade não tá abrindo", com a tela dizendo "Nao consegui passar os produtos pra aba da grade: An
+     unexpected error occurred". É o Firefox: o armazenamento da extensão no disco dele às vezes para de GRAVAR (o texto é dele, sem dizer por quê).
+     Quando a gravação falha, o recado vai pela MEMÓRIA do fundo da extensão (bg-esteira-aba.js), que não usa o disco. Os dois caminhos são ouvidos.
+     local e fundo: { get(chaves) → Promise, set(obj) → Promise, remove(chaves) → Promise, aoMudar(fn) } */
+  function esteiraComReserva(local, fundo) {
+    var vazio = function () { return {}; }, nada = function () {};
+    return {
+      get: function (k) {
+        return local.get(k).catch(vazio).then(function (r) {
+          r = r || {};
+          if (k == null || [].concat(k).every(function (x) { return x in r; })) return r;
+          return fundo.get(k).then(function (m) { return Object.assign({}, m || {}, r); }, function () { return r; });
+        });
+      },
+      set: function (o) { return local.set(o).catch(function (e) { return fundo.set(o).catch(function () { throw e; }); }); },
+      remove: function (k) { return Promise.all([local.remove(k).catch(nada), fundo.remove(k).catch(nada)]); },
+      aoMudar: function (fn) { local.aoMudar(fn); fundo.aoMudar(fn); }
+    };
+  }
+  /* o ambiente de verdade: o storage da extensão, com a memória do fundo de reserva */
   function esteiraAbaDoNavegador() {
     var s = chrome.storage.local;
     var p = function (nome, arg) { return new Promise(function (ok, erro) { s[nome](arg, function (r) { var e = chrome.runtime.lastError; if (e) erro(new Error(e.message)); else ok(r); }); }); };
-    return criarEsteiraAba({ get: function (k) { return p('get', k); }, set: function (o) { return p('set', o); }, remove: function (k) { return p('remove', k); },
-      aoMudar: function (fn) { chrome.storage.onChanged.addListener(function (m, area) { if (area === 'local') fn(m); }); },
-      agora: function () { return Date.now(); }, sortear: Math.random, depois: function (f, ms) { return setTimeout(f, ms); }, cancelar: function (t) { clearTimeout(t); } });
+    var f = function (acao, x) { return new Promise(function (ok, erro) { chrome.runtime.sendMessage(Object.assign({ tipo: 'TB_ESTEIRA_MEMORIA', acao: acao }, x), function (r) {
+      var e = chrome.runtime.lastError; if (e || !r || r.ok !== true) erro(new Error((e && e.message) || 'o fundo da extensão não respondeu')); else ok(r.dados || {}); }); }); };
+    var amb = esteiraComReserva(
+      { get: function (k) { return p('get', k); }, set: function (o) { return p('set', o); }, remove: function (k) { return p('remove', k); },
+        aoMudar: function (fn) { chrome.storage.onChanged.addListener(function (m, area) { if (area === 'local') fn(m); }); } },
+      { get: function (k) { return f('ler', { chaves: [].concat(k) }); }, set: function (o) { return f('guardar', { dados: o }); }, remove: function (k) { return f('apagar', { chaves: [].concat(k) }); },
+        aoMudar: function (fn) { chrome.runtime.onMessage.addListener(function (m) { if (m && m.tipo === 'TB_ESTEIRA_MUDOU' && m.mudancas) fn(m.mudancas); return false; }); } });
+    return criarEsteiraAba(Object.assign(amb, { agora: function () { return Date.now(); }, sortear: Math.random, depois: function (g, ms) { return setTimeout(g, ms); }, cancelar: function (t) { clearTimeout(t); } }));
   }
 
   raiz.esteiraTokenDaAba = esteiraTokenDaAba;
   raiz.esteiraUrlDaGrade = esteiraUrlDaGrade;
-  raiz.criarEsteiraAba = criarEsteiraAba;
+  raiz.criarEsteiraAba = criarEsteiraAba; raiz.esteiraComReserva = esteiraComReserva;
   raiz.esteiraAbaDoNavegador = esteiraAbaDoNavegador;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraTokenDaAba: esteiraTokenDaAba, esteiraUrlDaGrade: esteiraUrlDaGrade, criarEsteiraAba: criarEsteiraAba, ESPERA_MS: ESPERA_MS, ACEITA_MS: ACEITA_MS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraTokenDaAba: esteiraTokenDaAba, esteiraUrlDaGrade: esteiraUrlDaGrade, criarEsteiraAba: criarEsteiraAba, esteiraComReserva: esteiraComReserva, esteiraAbaDoNavegador: esteiraAbaDoNavegador, ESPERA_MS: ESPERA_MS, ACEITA_MS: ACEITA_MS };
 })(typeof window !== 'undefined' ? window : globalThis);

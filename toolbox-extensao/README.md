@@ -51,9 +51,17 @@ que NÃO salvou e nada se perde. Na grade:
 **O lucro na grade (2.1.43, 25/12/2026)**: cada célula mostra "LUCRO (MC)" (ou "PREJUÍZO"), o valor em reais e a margem, com fundo da cor do resultado; no Mercado
 Livre, o Clássico e o Premium. A legenda no alto diz o que entra na conta.
 
-**3 · Preço pelo lucro (2.1.43, 25/12/2026)**: digite o lucro mínimo e a grade preenche os produtos marcados. Por = o menor preço ,90 que dá pelo menos esse lucro (o mesmo % da
-grade, sobre o preço de venda); De = 30% acima, terminando em 4,90 ou 9,90. Loja sem tabela de taxas não é mexida. Nada é gravado antes do Salvar; no Mercado Livre só
-preenche a simulação, e o lucro pedido vale pro Premium (o Clássico passa).
+**3 · Preço pelo lucro (2.1.43, 25/12/2026; refeito na 2.1.44)**: digite o lucro que quer e a grade preenche os produtos marcados. POR = o menor preço ,90 que dá pelo
+menos esse lucro (o mesmo % da grade, sobre o preço de venda); DE = 30% acima, terminando em 4,90 ou 9,90. Loja sem tabela de taxas não é mexida. Nada é gravado
+antes do Salvar. No Mercado Livre são dois preços, só de simulação: um pro Clássico e outro pro Premium. Lucro que não existe em preço nenhum (95%): a tela diz o
+máximo de cada marketplace.
+
+**DE, POR e dois preços lado a lado (2.1.44, 25/12/2026)**: os campos se chamam DE: e POR: (o POR com contorno amarelo). Digitou um POR maior que o DE, o DE sobe junto; o
+Salvar barra POR maior que o DE. Em 🧮 margens, "e comparar com" mostra dois preços lado a lado (taxas, frete, lucro e a diferença); a conta diz a faixa que
+valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
+
+**A grade no Firefox (2.1.44)**: quando o Firefox não consegue gravar no armazenamento da extensão ("An unexpected error occurred"), a lista e a grade se falam pela memória do
+fundo da extensão (`bg-esteira-aba.js`), sem o disco.
 
 **A categoria do Mercado Livre na grade (2.1.42, 25/12/2026)**: a grade lê uma vez a lista inteira de vínculos de categoria do Bling (Categorias de
 produtos → carrinho → MLIVRE → "ID na loja"); se a página do Bling não entrega, o nosso servidor a lê pela API oficial (`categorias-ml`). A

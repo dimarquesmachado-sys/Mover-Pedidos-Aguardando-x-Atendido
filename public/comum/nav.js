@@ -6,16 +6,32 @@
   /* 29/08 — ORDEM PEDIDA PELO DONO: agrupada POR EMPRESA (checkout → dashboard → devoluções
      de cada uma, na ordem Girassol, GOOD, AMB) e, no fim, o que é comum às três: Respostas,
      Frágil, Estoque (celular) e Ponto. Devoluções da Girassol entra aqui quando existir. */
-  /* 09/11 — pedido do dono: "Checkout X" na barra do ADMIN abre o PAINEL do checkout
+  /* 09/11 — pedido do dono: o Checkout na barra do ADMIN abre o PAINEL do checkout
      (/painel), nao a tela do galpao (/). Vale pras tres. */
-  var PAINEIS = [
-    ['🛒 Checkout Girassol',  '/girassol-backup-offline/painel'],
-    ['📊 Dashboard Girassol', '/girassol-backup-offline/dashboard'],
-    ['🛒 Checkout GOOD',      '/good-checkout-offline/painel'],
-    ['📊 Dashboard GOOD',     '/good-checkout-offline/dashboard'],
-    ['🛒 Checkout AMB',       '/amb-checkout-offline/painel'],
-    ['📊 Dashboard AMB',      '/amb-checkout-offline/dashboard'],
+  /* 25/12/2026 — A BARRA DOS SISTEMAS, UMA SÓ, EM TODAS AS TELAS DO ADMIN. O dono: "tem q ter botões de atalho rápido. O WMS é o
+     melhor que tem organizado botões … no WMS, no dashboard, no checkout offline, no Devoluções, no DRE, enfim, esses sites
+     todos compartilhassem os mesmos botões … Todos levando pra todos lugares … só 1 que levasse pra página inicial do WMS. e só 1
+     q levasse pra tela inicial do DRE". Os sistemas da empresa da tela ficam à vista, um botão cada; os das outras, num menu
+     com o nome de cada uma; no fim, o que é das três. No celular, a MESMA lista num botão só. Sistema novo = uma linha aqui. O
+     que cada empresa tem é o da ficha (lib/checkout/config-empresa: dre, galpao) — scripts/teste-barra-dos-sistemas.js cobra.
+     `familia`: as telas de dentro do sistema (o botão dele fica aceso, e leva pra página inicial). */
+  var EMPRESAS = [
+    { nome: 'Girassol', prefixo: '/girassol-backup-offline', dre: true, wms: true },
+    { nome: 'GOOD', prefixo: '/good-checkout-offline', dre: false, wms: true },
+    { nome: 'AMB', prefixo: '/amb-checkout-offline', dre: true, wms: false },
   ];
+  var FAMILIA = {
+    dashboard: /^\/(dashboard|agentes|estoque-foto)$/,
+    dre: /^\/(dre|financas)(-|$)/,
+    wms: /^\/(localizacao|enderecos|separar|guardar|galpao|peso-medida|logins-abertos)/,
+  };
+  function rotulo(e) { return e.nome === 'AMB' ? 'AMBTotal' : e.nome; }
+  function sistemasDe(e) {
+    var l = [['🛒 Checkout', e.prefixo + '/painel', 'checkout'], ['📊 Dashboard', e.prefixo + '/dashboard', 'dashboard']];
+    if (e.dre) l.push(['📑 DRE', e.prefixo + '/dre', 'dre']);
+    if (e.wms) l.push(['🏭 Gestão de Estoque (WMS)', e.prefixo + '/localizacao?aba=planta', 'wms']);
+    return l.concat(itensDevolucoes().filter(function (d) { return d[0].indexOf(e.nome) >= 0; }).map(function (d) { return ['📥 Devoluções', d[1], 'devolucoes']; }));
+  }
 
   /* comuns às três, sempre no fim */
   var COMUNS = [
@@ -23,13 +39,6 @@
     ['⚠️ Frágil',    '/fragil/'],
     ['⏱️ Ponto (admin)', '/ponto/admin.html'],
   ];
-
-  function ehAtual(href) {
-    if (href.indexOf('http') === 0) return false;   // painel de outro serviço
-    var aqui = window.location.pathname;
-    var base = href.replace(/\/$/, '');
-    return aqui === href || aqui === base || aqui.indexOf(base + '/') === 0;
-  }
 
   /* Devoluções é POR EMPRESA e vive em outro serviço: raiz = GOOD, /amb = AMBTotal,
      /girassol = Girassol (entrou em 30/09/2026). Num painel de empresa, mostra só o
@@ -113,6 +122,44 @@
     if (aqui.indexOf('/amb-checkout-offline') === 0) return 'AMB';
     return '';
   }
+  /* onde se está, pra barra do admin: a empresa e o sistema (o Devoluções é outro servidor: /amb, /girassol e a raiz, da GOOD) */
+  function ondeEstou() {
+    var aqui = window.location.pathname, nome = empresaDaTela();
+    if (window.location.origin === DEV_HOST) return { empresa: /^\/amb(\/|$)/.test(aqui) ? 'AMB' : /^\/girassol(\/|$)/.test(aqui) ? 'Girassol' : 'GOOD', sistema: 'devolucoes', dentro: false };
+    if (!nome) return { empresa: '', sistema: '', dentro: false };
+    var resto = aqui.replace(/^\/[^/]+/, '').replace(/\/$/, ''), sis = 'checkout';
+    for (var k in FAMILIA) if (FAMILIA[k].test(resto)) sis = k;
+    return { empresa: nome, sistema: sis, dentro: !/^\/(painel|dashboard|dre|localizacao)$/.test(resto) };
+  }
+  var ESTILO = '#nav-paineis{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:6px 12px;background:#1f2430;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;line-height:1.3;text-align:left}' +
+    '#nav-paineis b.np-emp{color:#fff;font-size:13px;margin-right:2px}#nav-paineis i.np-div{width:1px;height:18px;background:#3d4457;margin:0 3px}' +
+    '#nav-paineis .np-b,#nav-paineis summary{font-size:12px;font-weight:400;padding:5px 10px;border-radius:6px;text-decoration:none;background:#2c3140;color:#cfd6e4;white-space:nowrap;cursor:pointer;list-style:none}' +
+    '#nav-paineis summary::-webkit-details-marker{display:none}#nav-paineis summary::marker{content:""}' +
+    '#nav-paineis a.np-b:hover,#nav-paineis a.np-b:focus-visible,#nav-paineis summary:hover,#nav-paineis summary:focus-visible,#nav-paineis details[open]>summary{background:#3a4152;color:#fff}' +
+    '#nav-paineis .np-aqui,#nav-paineis a.np-aqui:hover{background:#3b82f6;color:#fff;font-weight:bold}#nav-paineis span.np-aqui{cursor:default}' +
+    '#nav-paineis details{position:relative;margin:0;padding:0;border:0;background:none}' +
+    '#nav-paineis details>div{position:absolute;top:calc(100% + 4px);left:0;z-index:9000;min-width:215px;display:flex;flex-direction:column;gap:2px;padding:5px;background:#1f2430;border:1px solid #4a5268;border-radius:9px;box-shadow:0 14px 30px rgba(0,0,0,.55)}' +
+    '#nav-paineis details>div .np-b{background:none;padding:8px 10px;font-size:13px}#nav-paineis details>div a.np-b:hover{background:#3a4152}#nav-paineis details>div .np-aqui{background:#3b82f6}' +
+    '#nav-paineis em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9aa2b1;padding:8px 10px 2px}' +
+    '#nav-paineis .np-cel{display:none}' +
+    '@media (max-width:760px){#nav-paineis{justify-content:space-between}#nav-paineis .np-larga{display:none}#nav-paineis details.np-cel{display:block}#nav-paineis .np-cel>summary{font-size:14px;padding:7px 12px}' +
+    '#nav-paineis .np-cel>div{left:auto;right:0;width:min(290px,calc(100vw - 24px));max-height:calc(100vh - 70px);overflow:auto}#nav-paineis .np-cel>div .np-b{padding:10px;font-size:15px}}' +
+    '@media print{#nav-paineis{display:none}}';
+  function novo(tag, classe, texto) { var x = document.createElement(tag); if (classe) x.className = classe; if (texto) x.textContent = texto; return x; }
+  /* um botão: aceso quando é onde se está; na página inicial do sistema, sem link; numa tela de dentro, o link leva pra inicial */
+  function botao(p, classe, aqui) {
+    var la = !!aqui && aqui.sistema === p[2], el = novo(la && !aqui.dentro ? 'span' : 'a', 'np-b' + (la ? ' np-aqui' : '') + (classe ? ' ' + classe : ''), p[0]);
+    if (la) el.setAttribute('aria-current', aqui.dentro ? 'true' : 'page');
+    if (!la || aqui.dentro) {
+      /* 09/11 — a barra é carregada TAMBÉM pelo painel do Devoluções (outro host): caminho relativo ganha o HOST_NAV */
+      el.href = (p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1];
+      if (p[1].indexOf('http') === 0 && p[1].indexOf(window.location.origin + '/') !== 0) { el.target = '_blank'; el.rel = 'noopener'; }
+    }
+    return el;
+  }
+  function menu(rotulo, classe, itens) {
+    var d = novo('details', classe), c = novo('div'); d.appendChild(novo('summary', '', rotulo + ' ▾')); itens.forEach(function (x) { c.appendChild(x); }); d.appendChild(c); return d;
+  }
   function montarEstoquista() {
     var atual = document.getElementById('nav-paineis');
     if (atual && atual.getAttribute('data-papel') === 'estoquista') return;
@@ -146,41 +193,33 @@
     var bar = document.createElement('div');
     bar.id = 'nav-paineis';
     bar.setAttribute('data-papel', 'admin');
-    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;' +
-      'padding:8px 12px;background:#1f2430;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;';
-    var titulo = document.createElement('span');
-    titulo.textContent = 'Painéis:';
-    titulo.style.cssText = 'color:#9aa2b1;font-size:12px;margin-right:4px;';
-    bar.appendChild(titulo);
-
-    /* Devoluções de cada empresa entra logo depois do bloco dela; Estoque e Ponto no fim. */
+    var estilo = novo('style'); estilo.textContent = ESTILO; bar.appendChild(estilo);
+    var la = ondeEstou(), minha = EMPRESAS.filter(function (e) { return e.nome === la.empresa; })[0], outras = EMPRESAS.filter(function (e) { return e !== minha; });
+    var comuns = COMUNS.map(function (p) { return [p[0], p[1], p[1]]; });
+    var aquiComum = { sistema: (comuns.filter(function (p) { return window.location.pathname.replace(/\/$/, '') === p[1].replace(/\/$/, ''); })[0] || [])[1] || '-', dentro: false };
+    /* a tela larga: os da empresa à vista, as outras em menus, e o que é das três */
+    if (minha) {
+      bar.appendChild(novo('b', 'np-emp', rotulo(minha)));
+      sistemasDe(minha).forEach(function (p) { bar.appendChild(botao(p, 'np-larga', la)); });
+      bar.appendChild(novo('i', 'np-div np-larga'));
+    } else bar.appendChild(novo('b', 'np-emp', 'Painéis'));
+    outras.forEach(function (e) { bar.appendChild(menu(rotulo(e), 'np-larga', sistemasDe(e).map(function (p) { return botao(p); }))); });
+    bar.appendChild(novo('i', 'np-div np-larga'));
+    comuns.forEach(function (p) { bar.appendChild(botao(p, 'np-larga', aquiComum)); });
+    /* o celular: a mesma lista, num botão */
     var lista = [];
-    var devs = itensDevolucoes();
-    function devDe(emp) { return devs.filter(function (d) { return d[0].indexOf(emp) >= 0; }); }
-    PAINEIS.forEach(function (p) {
-      lista.push(p);
-      if (p[0].indexOf('Dashboard Girassol') >= 0) lista = lista.concat(devDe('Girassol'));
-      if (p[0].indexOf('Dashboard GOOD') >= 0) lista = lista.concat(devDe('GOOD'));
-      if (p[0].indexOf('Dashboard AMB') >= 0)  lista = lista.concat(devDe('AMB'));
+    (minha ? [minha] : []).concat(outras).forEach(function (e) {
+      lista.push(novo('em', '', rotulo(e))); sistemasDe(e).forEach(function (p) { lista.push(botao(p, '', e === minha ? la : null)); });
     });
-    lista = lista.concat(COMUNS.slice(0, 2)).concat(itensEstoque()).concat(COMUNS.slice(2));
-    lista.forEach(function (p) {
-      var atual = ehAtual(p[1]);
-      var el = document.createElement(atual ? 'span' : 'a');
-      el.textContent = p[0];
-      el.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;text-decoration:none;' +
-        (atual ? 'background:#3b82f6;color:#fff;font-weight:bold;' : 'background:#2c3140;color:#cfd6e4;');
-      if (!atual) {
-        /* 09/11 — a barra e carregada TAMBEM pelo painel do Devolucoes (outro host). Link relativo
-           ia parar no host da pagina (https://good-devolucoes.../good-checkout-offline/ -> 404):
-           caminho relativo ganha o HOST_NAV (o host de onde este nav.js veio; vazio aqui dentro). */
-        el.href = (p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1];
-        if (p[1].indexOf('http') === 0) { el.target = '_blank'; el.rel = 'noopener'; }
-        el.addEventListener('mouseover', function () { el.style.background = '#3a4152'; });
-        el.addEventListener('mouseout',  function () { el.style.background = '#2c3140'; });
-      }
-      bar.appendChild(el);
+    lista.push(novo('em', '', 'Todas')); comuns.forEach(function (p) { lista.push(botao(p, '', aquiComum)); });
+    bar.appendChild(menu('☰ Ir para', 'np-cel', lista));
+    /* abrir um menu fecha o outro; um toque fora fecha todos */
+    if (document.addEventListener) document.addEventListener('click', function (ev) {
+      var ds = bar.querySelectorAll ? bar.querySelectorAll('details[open]') : []; for (var i = 0; i < ds.length; i++) if (!ds[i].contains(ev.target)) ds[i].open = false;
     });
+    /* a tela com margem no corpo (o DRE, o Ponto): a barra vai de ponta a ponta assim mesmo */
+    var cs = window.getComputedStyle ? window.getComputedStyle(document.body) : null, px = function (v) { return parseFloat(v) || 0; };
+    if (cs && px(cs.paddingLeft) + px(cs.paddingTop) > 0) bar.style.margin = '-' + px(cs.paddingTop) + 'px -' + px(cs.paddingRight) + 'px ' + Math.min(px(cs.paddingTop), 14) + 'px -' + px(cs.paddingLeft) + 'px';
     document.body.insertBefore(bar, document.body.firstChild);
 
     /* Aviso do canário de tokens: só um booleano vem do servidor (sem detalhes), e o item
