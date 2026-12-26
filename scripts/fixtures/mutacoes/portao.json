@@ -51,13 +51,13 @@
   {
    "nome": "p8 sessao valida nao fica no req",
    "arquivo": "lib/checkout/portao-sessao.js",
-   "de": "if (op) { req._op = op; return false; }",
+   "de": "if (op && Operadores.segueCadastrado(process.env[cfg.tag + '_OPERADORES'], op)) { req._op = op; return false; }",
    "para": "if (op) { return false; }"
   },
   {
    "nome": "p9 sessao invalida passa",
    "arquivo": "lib/checkout/portao-sessao.js",
-   "de": "if (op) { req._op = op; return false; }",
+   "de": "if (op && Operadores.segueCadastrado(process.env[cfg.tag + '_OPERADORES'], op)) { req._op = op; return false; }",
    "para": "req._op = op; return false;"
   },
   {

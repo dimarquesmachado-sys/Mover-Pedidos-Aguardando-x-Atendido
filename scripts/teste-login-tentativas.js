@@ -84,7 +84,8 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     return { j, cookie: cab['set-cookie'] || null };
   }
   { const comuns = require('fs').readFileSync(path.join(raiz, 'lib/checkout/rotas-comuns.js'), 'utf8');
-    assert.ok(comuns.includes('if (_existe && crypto.timingSafeEqual(_hash(ops[nome]), _hash(senha))) {') && !/String\(ops\[nome\]\) === senha/.test(comuns),
+    const pecaOp = require('fs').readFileSync(path.join(raiz, 'lib/checkout/operadores.js'), 'utf8');   /* (26/12: a conferência é da peça única) */
+    assert.ok(comuns.includes('if (Operadores.senhaConfere(ops, nome, senha)) {') && pecaOp.includes('return crypto.timingSafeEqual(hash(lista[nome]), hash(senha));') && !/String\(ops\[nome\]\) === senha/.test(comuns),
       'a senha conferida em tempo constante (o tempo da resposta não diz quantas letras acertou)'); }
   for (const [emp, arq, P] of EMPRESAS) {
     const h = require(path.join(raiz, arq)).routes(async (req) => req._corpo || {});   /* (o readBody do servidor: o corpo do pedido) */

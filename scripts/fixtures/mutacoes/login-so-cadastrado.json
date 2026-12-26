@@ -1,0 +1,56 @@
+{
+ "origem": "26/12/2026 - revisao geral do WMS: so entra (e continua) quem esta cadastrado na lista da empresa",
+ "testes": [
+  "scripts/teste-login-so-cadastrado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a lista volta a ser um objeto comum e o cadastrado aceita o herdado",
+   "arquivo": "lib/checkout/operadores.js",
+   "de": "Object.prototype.hasOwnProperty.call(lista, nome) && typeof lista[nome] === 'string'",
+   "para": "lista[nome] !== undefined"
+  },
+  {
+   "nome": "a lista com o que e herdado",
+   "arquivo": "lib/checkout/operadores.js",
+   "de": "const lista = Object.create(null);",
+   "para": "const lista = {};"
+  },
+  {
+   "nome": "senha vazia entra",
+   "arquivo": "lib/checkout/operadores.js",
+   "de": "!cadastrado(lista, nome) || !lista[nome] || ",
+   "para": "!cadastrado(lista, nome) || "
+  },
+  {
+   "nome": "a senha nao e conferida",
+   "arquivo": "lib/checkout/operadores.js",
+   "de": "return crypto.timingSafeEqual(hash(lista[nome]), hash(senha));",
+   "para": "return true;"
+  },
+  {
+   "nome": "quem saiu da lista continua",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "if (op && Operadores.segueCadastrado(process.env[cfg.tag + '_OPERADORES'], op)) { req._op = op; return false; }",
+   "para": "if (op) { req._op = op; return false; }"
+  },
+  {
+   "nome": "o portao le a variavel de outro nome",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "cfg.tag + '_OPERADORES'",
+   "para": "cfg.prefixoEnv + 'OPERADORES'"
+  },
+  {
+   "nome": "lista vazia derruba quem trabalha",
+   "arquivo": "lib/checkout/operadores.js",
+   "de": "return Object.keys(lista).length === 0 || cadastrado(lista, nome);",
+   "para": "return cadastrado(lista, nome);"
+  },
+  {
+   "nome": "o login volta a olhar a lista por conta propria",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "if (Operadores.senhaConfere(ops, nome, senha)) {",
+   "para": "if (String(ops[nome]) === senha || String(({})[nome]) === senha) {"
+  }
+ ]
+}
