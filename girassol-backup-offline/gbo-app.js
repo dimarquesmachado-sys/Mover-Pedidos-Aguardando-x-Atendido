@@ -910,8 +910,9 @@ module.exports = { backfillVendas,   /* 16/11: o backfill DA GIRASSOL (a AMB e a
   nome: 'Girassol Backup Offline',
   rotinas: { backupCache: () => rodarCiclo('cron'), backfillNF: () => backfillNFLocal(45), mlSyncFees: () => mlSyncFees(14), shopeeKeepAlive: () => shopeeKeepAlive(), noturna: () => _noturna.rotinaNoturna('cron'),
              cacaMagalu: () => _cacaMgGir.cacaMagaluCron(),   /* 29/10: a caça de vendas da Magalu (era só da AMB) */
-             cacaMagaluProvisorios: () => _cacaMgGir.cacaMagaluProvisorios() },   /* 16/11 (P1-4): de madrugada, refaz as linhas da Magalu com comissão/frete estimados ou ausentes quando o financeiro chegou */
+             cacaMagaluProvisorios: () => _cacaMgGir.cacaMagaluProvisorios(),
+             vigiaVendas: () => require('../lib/checkout/vigia-vendas').daEmpresa({ empresa: 'girassol', supaReq: (...a) => supaReq(...a), CACHE_DIR, limparCache: () => { for (const k of Object.keys(_histCache)) delete _histCache[k]; } }).rodar({ consertar: true }) },   /* 16/11 (P1-4): de madrugada, refaz as linhas da Magalu com comissão/frete estimados ou ausentes quando o financeiro chegou */
   routes,
-  crons: { backupCache: CRON_EXPR, backfillNF: '15 4 * * *', mlSyncFees: '40 4 * * *', shopeeKeepAlive: '20 */3 * * *'   /* 27/08: 2x/dia deixava a sessao morrer por desuso; a cada 3h cada toque renova cookies via set-cookie */, noturna: require('../lib/checkout/config-empresa').configCheckout('girassol').madrugada   /* 17/11: o horário da madrugada é do contrato (o status mostra o mesmo) */, cacaMagalu: '25 * * * *', cacaMagaluProvisorios: '50 2 * * *' },   /* 29/10: a caça da Magalu de hora em hora (a AMB roda aos :35) */
+  crons: { backupCache: CRON_EXPR, backfillNF: '15 4 * * *', mlSyncFees: '40 4 * * *', shopeeKeepAlive: '20 */3 * * *'   /* 27/08: 2x/dia deixava a sessao morrer por desuso; a cada 3h cada toque renova cookies via set-cookie */, noturna: require('../lib/checkout/config-empresa').configCheckout('girassol').madrugada   /* 17/11: o horário da madrugada é do contrato (o status mostra o mesmo) */, cacaMagalu: '25 * * * *', cacaMagaluProvisorios: '50 2 * * *', vigiaVendas: '20 6 * * *' },   /* 29/10: a caça da Magalu de hora em hora (a AMB roda aos :35) */
   bootstrap
 };
