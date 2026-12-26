@@ -5,24 +5,6 @@
  ],
  "mutacoes": [
   {
-   "nome": "s1 — a confirmação não vai pro disco (A068)",
-   "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "if (tipo === 'full' || tipo === 'disponibilidade') _seguradas.guardar(idNF, reg);",
-   "para": ""
-  },
-  {
-   "nome": "s2 — não lê o disco (A068)",
-   "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "_fullBloqueadas.get(String(idNF)) || disco.reg || null",
-   "para": "_fullBloqueadas.get(String(idNF)) || null"
-  },
-  {
-   "nome": "s3 — herda a confirmação de outra venda (A068)",
-   "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": " && String(antes.pedido_ml || '') === nlF) ? antes : null",
-   "para": ") ? antes : null"
-  },
-  {
    "nome": "s4 — a liberada fica no registro (A068)",
    "arquivo": "lib/fiscal/nf-fluxos.js",
    "de": "if (disco.reg) _seguradas.soltar(idNF); ",
@@ -39,30 +21,6 @@
    "arquivo": "lib/fiscal/nf-seguradas.js",
    "de": "    try { const m = ler(); if",
    "para": "    try { let m; try { m = ler(); } catch (e) { m = {}; } if"
-  },
-  {
-   "nome": "s7 — Full solto por resposta vazia (A069)",
-   "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "(ja.tipo === 'full' ? naoEhFull : liberada)",
-   "para": "(ja.tipo === 'full' ? !motivo : liberada)"
-  },
-  {
-   "nome": "s8 — disponibilidade solta por resposta vazia (A069)",
-   "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "liberada = !!st && !(",
-   "para": "liberada = !("
-  },
-  {
-   "nome": "s9 — parada sem motivo solta (A069)",
-   "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "liberada = !!st && !((st === 'pending' || st === 'handling') && !sub);",
-   "para": "liberada = !!st;"
-  },
-  {
-   "nome": "s10 — sem o tipo, não é Full (A069)",
-   "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "naoEhFull = !!(env && env.tipo);",
-   "para": "naoEhFull = !!env;"
   },
   {
    "nome": "s11 — à mão, em consulta vai (A070)",
@@ -125,34 +83,82 @@
    "para": "não olha a tentativa\n"
   },
   {
-   "nome": "s21 — o ilegível sem ML segue (A068)",
-   "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "pergunta && disco.ilegivel &&",
-   "para": "false &&"
-  },
-  {
    "nome": "s22 — nunca esquece (A068)",
    "arquivo": "lib/fiscal/nf-seguradas.js",
    "de": "if (Date.parse(v && v.em) < corte) delete m[x];",
    "para": ""
   },
   {
-   "nome": "s23 — ilegível: negar só o Full basta",
+   "nome": "s1 — a confirmação não vai pro disco (A068)",
    "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "const negouTudo = naoEhFull && (liberada || typeof (deps.ehVendaFullML || {}).info !== 'function');",
-   "para": "const negouTudo = naoEhFull;"
+   "de": "    if (motivos.length) _seguradas.guardar(idNF, reg);\n",
+   "para": ""
   },
   {
-   "nome": "s24 — ilegível: negar só a disponibilidade basta",
+   "nome": "s2 — não lê o disco (A068)",
    "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "const negouTudo = naoEhFull && (liberada || typeof (deps.ehVendaFullML || {}).info !== 'function');",
-   "para": "const negouTudo = naoEhFull || liberada;"
+   "de": "[_fullBloqueadas.get(String(idNF)), disco.reg].filter",
+   "para": "[_fullBloqueadas.get(String(idNF))].filter"
+  },
+  {
+   "nome": "s3 — herda a confirmação de outra venda (A068)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": " && String(x.pedido_ml || '') === nlF).flatMap",
+   "para": ").flatMap"
+  },
+  {
+   "nome": "s7 — Full solto por resposta vazia (A069)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "(ehFull === null && sabidos.includes('full'))",
+   "para": "false"
+  },
+  {
+   "nome": "s8 — prazo solto por resposta vazia (A069)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "(comPrazo === null && sabidos.includes('disponibilidade'))",
+   "para": "false"
+  },
+  {
+   "nome": "s9 — parada sem motivo solta (A069)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "else if (st && !((st === 'pending' || st === 'handling') && !sub)) comPrazo = false;",
+   "para": "else if (st) comPrazo = false;"
+  },
+  {
+   "nome": "s10 — sem o tipo, não é Full (A069)",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (env && env.tipo) ehFull =",
+   "para": "if (env) ehFull ="
+  },
+  {
+   "nome": "s21 — o ilegível sem ML segue",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "if (!tipo && pergunta && disco.ilegivel &&",
+   "para": "if (false &&"
+  },
+  {
+   "nome": "s23 — ilegível: negar só o Full basta",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "(ehFull === null || comPrazo === null)) tipo",
+   "para": "(ehFull === null)) tipo"
+  },
+  {
+   "nome": "s24 — ilegível: negar só o prazo basta",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "(ehFull === null || comPrazo === null)) tipo",
+   "para": "(comPrazo === null)) tipo"
   },
   {
    "nome": "s25 — ilegível: quem só tem o é-Full fica preso",
    "arquivo": "lib/fiscal/nf-fluxos.js",
-   "de": "const negouTudo = naoEhFull && (liberada || typeof (deps.ehVendaFullML || {}).info !== 'function');",
-   "para": "const negouTudo = naoEhFull && liberada;"
+   "de": "        comPrazo = false;   /* a empresa",
+   "para": "        /* a empresa"
+  },
+  {
+   "nome": "s26 — guarda só um motivo",
+   "arquivo": "lib/fiscal/nf-fluxos.js",
+   "de": "motivo, tipo, motivos, em:",
+   "para": "motivo, tipo, motivos: motivos.slice(0, 1), em:"
   }
  ]
 }

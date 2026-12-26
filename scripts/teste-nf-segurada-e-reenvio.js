@@ -55,6 +55,22 @@ const reg = (d) => { try { return JSON.parse(fs.readFileSync(path.join(d, '_nf_s
   { const d = pasta(); ml = FAB; let s = subir(d, [nota(1)]); await s.f.corrigirNFsPendentes();
     for (const st of ['pending', 'handling']) { ml = [200, { status: st, logistic: { type: 'drop_off' } }]; await s.f.corrigirNFsPendentes(); assert.deepStrictEqual(s.enviadas, [], st + ' sem dizer por quê não prova que liberou'); }
     ml = [200, { status: 'handling', substatus: 'ready_to_pack', logistic: { type: 'drop_off' } }]; await s.f.corrigirNFsPendentes(); assert.deepStrictEqual(s.enviadas, ['1']); }
+  /* Codex #1963: os dois motivos são independentes — cada um só cai com a prova dele, em qualquer ordem, com reinício entre as respostas */
+  const SO = (status, substatus, type) => [200, Object.assign({ status, substatus }, type ? { logistic: { type } } : {})];
+  for (const [nome, passos, manda] of [
+    ['Full, depois fabricação sem o tipo, depois pronta sem o tipo', [FULL, SO('pending', 'manufacturing'), SO('ready_to_ship', 'invoice_pending')], 0],
+    ['idem, e aí o ML diz que não é Full', [FULL, SO('pending', 'manufacturing'), SO('ready_to_ship', 'invoice_pending'), LIVRE], 1],
+    ['Full em fabricação, depois não é Full mas parada sem dizer por quê', [SO('pending', 'manufacturing', 'fulfillment'), SO('pending', null, 'drop_off')], 0],
+    ['idem, e aí libera', [SO('pending', 'manufacturing', 'fulfillment'), SO('pending', null, 'drop_off'), SO('ready_to_ship', 'invoice_pending')], 1],
+    ['prazo, depois vira Full, depois só diz que liberou', [FAB, FULL, SO('ready_to_ship', 'x')], 0]]) for (const reinicia of [false, true]) {
+    const d = pasta(); let s = subir(d, [nota(1)]), total = 0;
+    for (const p of passos) { ml = p; if (reinicia) { total += s.enviadas.length; s = subir(d, [nota(1)]); } await s.f.corrigirNFsPendentes(); }
+    assert.strictEqual(total + s.enviadas.length, manda, nome + (reinicia ? ' (reiniciando)' : ''));
+  }
+  /* a nota que perde o pedido e depois o recupera não perde o que já se sabia dela */
+  { const d = pasta(), n = nota(1), s = subir(d, [n]); ml = FULL; await s.f.corrigirNFsPendentes(); n.numeroPedidoLoja = ''; await s.f.corrigirNFsPendentes(); n.numeroPedidoLoja = VENDA; ml = 'fora'; await s.f.corrigirNFsPendentes(); assert.deepStrictEqual(s.enviadas, []); }
+  /* o registro ficou ilegível com um motivo na memória: o outro pode estar lá */
+  { const d = pasta(), s = subir(d, [nota(1)]); fs.writeFileSync(path.join(d, '_nf_seguradas.json'), '['); ml = SO('pending', 'manufacturing'); await s.f.corrigirNFsPendentes(); ml = SO('ready_to_ship', 'invoice_pending'); await s.f.corrigirNFsPendentes(); assert.deepStrictEqual(s.enviadas, []); ml = LIVRE; await s.f.corrigirNFsPendentes(); assert.deepStrictEqual(s.enviadas, ['1']); }
   /* a 1ª vez sem resposta continua seguindo, como sempre */
   ml = 'fora'; { const d = pasta(), s = subir(d, [nota(1)]); await s.f.corrigirNFsPendentes(); assert.deepStrictEqual([s.enviadas, reg(d)], [['1'], null]); }
   /* registro que não se lê: com o ML respondendo, vale o ML; sem ele, espera — e não grava por cima */
@@ -78,7 +94,7 @@ const reg = (d) => { try { return JSON.parse(fs.readFileSync(path.join(d, '_nf_s
   { ml = FULL; const s = subir(undefined, [nota(1)]); await s.f.corrigirNFsPendentes(); ml = 'fora'; await s.f.corrigirNFsPendentes(); assert.deepStrictEqual(s.enviadas, []); }
   /* a que tem mais de 180 dias sai quando outra é guardada */
   { const { criarNotasSeguradas } = require('../lib/fiscal/nf-seguradas'), d = pasta(), N = criarNotasSeguradas(() => d);
-    N.guardar(1, { tipo: 'full', pedido_ml: 'a', em: new Date(Date.now() - 181 * 86400000).toISOString() }); N.guardar(2, { tipo: 'full', pedido_ml: 'b', em: new Date().toISOString() }); assert.deepStrictEqual(Object.keys(reg(d)), ['2']); }
+    N.guardar(1, { motivos: ['full'], pedido_ml: 'a', em: new Date(Date.now() - 181 * 86400000).toISOString() }); N.guardar(2, { motivos: ['full'], pedido_ml: 'b', em: new Date().toISOString() }); assert.deepStrictEqual(Object.keys(reg(d)), ['2']); }
 
   // ── A070 ──
   const S2 = (sit) => nota(1, { serie: 2, situacao: sit });
