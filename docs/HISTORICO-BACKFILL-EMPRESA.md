@@ -135,7 +135,7 @@ const _reiniciarEstadoBackfill = _ESTADO.reiniciar;
 // a documentacao do proprio ML descreve as tarifas de uma venda como intermediacao
 // (comissao) + processamento do pagamento (Mercado Pago) + parcelamento/antecipacao
 // quando aplicavel. Sao os tres custos DA VENDA, entao pertencem ao pedido, nao ao mes.
-// Sem isso eram R$ 84.671,54 no ano que a margem simplesmente nao via.
+// Sem isso a margem simplesmente nao via esse custo.
 /* 04/09 — o mapa agora vem de lib/ml-billing-mapa.js, que lê o billing em STREAM e guarda
    um índice pequeno em disco. O jeito antigo dava JSON.parse no _ml_billing.json inteiro —
    96.293 tarifas, 26 MB de heap POR CHAMADA, em 7 pontos do arquivo. Foi isso que estourou
