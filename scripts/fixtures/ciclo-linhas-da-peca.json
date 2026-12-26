@@ -222,6 +222,12 @@
   "if (contar(id, _marcar(id, (e) => { e.sincronizado = true; e.sincronizado_em = new Date().toISOString(); e.sync_resolvido = 'ja-avancado:' + situAtual; delete e.sync_erro; }, geracao))) jaAvancados++;",
   "if (contar(id, _marcar(id, (e) => { e.sincronizado = true; e.sincronizado_em = new Date().toISOString(); e.sync_resolvido = 'pedido-excluido-no-bling'; delete e.sync_erro; }, geracao))) jaAvancados++;",
   "ultimoSync = { em: new Date().toISOString(), pendentes: ids.length, ok, falhas, jaAvancados, reabertosNoMeio, naoGravados };",
-  "if (sync.pendentes) console.log(`[<ENV>] sync conferidos→${SIT_VERIFICADO}: ${sync.ok} ok, ${sync.falhas} falha(s) de ${sync.pendentes}${sync.naoGravados ? ` · ${sync.naoGravados} confirmado(s) no Bling e NÃO gravado(s) no disco` : ''}`);"
+  "if (sync.pendentes) console.log(`[<ENV>] sync conferidos→${SIT_VERIFICADO}: ${sync.ok} ok, ${sync.falhas} falha(s) de ${sync.pendentes}${sync.naoGravados ? ` · ${sync.naoGravados} confirmado(s) no Bling e NÃO gravado(s) no disco` : ''}`);",
+  "require('../escrita-atomica').gravarAtomico(_etqPath, conteudoEtiqueta); temEtiqueta = true;   /* Codex A041: inteiro ou nada */",
+  "require('../escrita-atomica').gravarAtomico(_etqPath, zpl); temEtiqueta = true;",
+  "require('../escrita-atomica').gravarAtomico(_etqPath, bufSh); temEtiqueta = true; _freioSh.ok(_shKey);",
+  "require('../escrita-atomica').gravarAtomico(_etqPdfPath, bufSh); temEtiqueta = true; etqEhPdf = true; _freioSh.ok(_shKey);",
+  "require('../escrita-atomica').gravarAtomico(path.join(dir, 'danfe.pdf'), pdf);",
+  "if (pdf) { require('../escrita-atomica').gravarAtomico(path.join(dir, 'etiqueta.pdf'), pdf); etqPdfNovos++; }"
  ]
 }

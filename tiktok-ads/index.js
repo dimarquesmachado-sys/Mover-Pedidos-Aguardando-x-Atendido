@@ -38,7 +38,7 @@ const ARQ = loja => { if (!loja) throw new Error('tiktok: loja não informada');
 function lerToken(loja) { try { return JSON.parse(fs.readFileSync(ARQ(loja), 'utf8')); } catch (e) { return null; } }
 function salvarToken(loja, t) {
   try { fs.mkdirSync(path.dirname(ARQ(loja)), { recursive: true }); } catch (e) {}
-  fs.writeFileSync(ARQ(loja), JSON.stringify(t, null, 2));
+  require('../lib/escrita-atomica').gravarAtomico(ARQ(loja), JSON.stringify(t, null, 2), { sincronizar: true, modo: 0o600 });
 }
 
 // A API for Business autentica por header, não por assinatura HMAC como o Shop.

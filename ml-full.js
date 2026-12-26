@@ -781,7 +781,7 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
     if (b.esta_no_bling) { _confirmadasNoBling.set(c.chave, Date.now()); _salvarConferidas(); jaNoBling++; continue; }
 
     fs.mkdirSync(path.join(DIR, tipo), { recursive: true });
-    fs.writeFileSync(destino, xml);
+    require('./lib/escrita-atomica').gravarAtomico(destino, xml);
     chavesDisco.set(c.chave, [destino]);
     novas.push({ tipo, invoice_id: c.invoice_id, chave: c.chave, arquivo: nomeDisco, numero: String(Number(c.chave.slice(25, 34))) });
   }
@@ -825,7 +825,7 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
     }
     /* Codex #574 (P2): falha ao gravar NAO e "ausente tratada" — a contabilidade ficaria sem o XML e
        o pedaco fecharia. Vira nao conferida (a serie refaz) e nao e anunciada como disponivel. */
-    try { fs.mkdirSync(pastaCancAus, { recursive: true }); fs.writeFileSync(arqAus, cc.xml); }
+    try { fs.mkdirSync(pastaCancAus, { recursive: true }); require('./lib/escrita-atomica').gravarAtomico(arqAus, cc.xml); }
     catch (e) {
       anomalias.push({ chave: cc.chave, erro: 'cancelada ausente: XML nao salvo (' + String(e.message || e).slice(0, 80) + ')' });
       naoConferidas.push({ chave: cc.chave, tipo: cc.tipo, motivo: 'cancelada ausente do Bling, mas o XML nao foi gravado — rode de novo' });
@@ -936,7 +936,7 @@ function extrairChave(xml) {
 function salvarXml(empresa, orderId, invoiceId, xml) {
   fs.mkdirSync(DIR, { recursive: true });
   const nome = empresa + '-' + orderId + '-' + (invoiceId || 'sem-id') + '.xml';
-  fs.writeFileSync(path.join(DIR, nome), xml);
+  require('./lib/escrita-atomica').gravarAtomico(path.join(DIR, nome), xml);
   return nome;
 }
 
@@ -1133,7 +1133,7 @@ function _lerVinculo(empresa) {
   catch (e) { return null; }
 }
 function _gravarVinculo(empresa, idEmpresa) {
-  try { fs.writeFileSync(_arqVinculo(empresa), JSON.stringify({ idEmpresa: String(idEmpresa), desde: new Date().toISOString() })); return true; }
+  try { require('./lib/escrita-atomica').gravarAtomico(_arqVinculo(empresa), JSON.stringify({ idEmpresa: String(idEmpresa), desde: new Date().toISOString() })); return true; }
   catch (e) { return false; }
 }
 /* b10 — MULTILOJA (pedido do dono, 02/10: "dia que entrar CNPJ novo, já ter a previsão de
@@ -1443,7 +1443,7 @@ function _resolverCancelada(arqAus, empresa, cc, numero, b) {
   else {
     try {
       fs.mkdirSync(_pastaVivas(), { recursive: true });
-      fs.writeFileSync(path.join(_pastaVivas(), empresa + '-' + cc.chave + '.json'),
+      require('./lib/escrita-atomica').gravarAtomico(path.join(_pastaVivas(), empresa + '-' + cc.chave + '.json'),
         JSON.stringify({ empresa, invoice_id: cc.invoice_id || null, chave: cc.chave, numero, tipo: cc.tipo, id_bling: b.id || null, desde: new Date().toISOString() }));
     } catch (e) { falhou = true; }
   }

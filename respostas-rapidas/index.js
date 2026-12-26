@@ -143,19 +143,29 @@ function lerRespostas() {
     garantirDir();
     if (!fs.existsSync(DATA_FILE)) {
       const inicial = { respostas: [] };
-      fs.writeFileSync(DATA_FILE, JSON.stringify(inicial, null, 2));
+      require('../lib/escrita-atomica').gravarAtomico(DATA_FILE, JSON.stringify(inicial, null, 2));
       return inicial;
     }
-    return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    const v = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); if (!v || !Array.isArray(v.respostas)) throw new Error('formato inesperado');
+    return v;
   } catch (e) {
     console.error('[respostas-rapidas] erro ao ler:', e.message);
     return { respostas: [] };
   }
 }
 
+/* 26/12: a leitura que falha devolve a lista vazia (a tela abre), mas gravar em cima dela apagaria todas as respostas: com o arquivo ilegível, não grava */
 function salvarRespostas(dados) {
   garantirDir();
-  fs.writeFileSync(DATA_FILE, JSON.stringify(dados, null, 2));
+  let v = null; try { v = fs.existsSync(DATA_FILE) ? JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) : { respostas: [] }; } catch (e) { v = null; }
+  if (!v || !Array.isArray(v.respostas)) throw new Error('o arquivo das respostas está ilegível no servidor: nada foi gravado, pra não apagar as que estão nele');
+  require('../lib/escrita-atomica').gravarAtomico(DATA_FILE, JSON.stringify(dados, null, 2));
+}
+
+/* grava e, se não deu, responde o motivo pra tela */
+function gravou(res, dados) {
+  try { salvarRespostas(dados); return true; }
+  catch (e) { console.error('[respostas-rapidas] não gravou:', e.message); json(res, 500, { ok: false, erro: /ilegível/.test(e.message) ? e.message : 'não consegui gravar (disco): nada foi salvo' }); return false; }
 }
 
 // ── Autenticação de requisição ───────────────────────────────────────
@@ -230,7 +240,7 @@ async function handleCriar(req, res, body) {
     criadoPor: a.usuario
   };
   dados.respostas.push(nova);
-  salvarRespostas(dados);
+  if (!gravou(res, dados)) return;
   console.log(`[respostas-rapidas] ${a.usuario} criou: ${loja}/${categoria}/${titulo}`);
   return json(res, 200, { ok: true, resposta: nova });
 }
@@ -259,7 +269,7 @@ async function handleEditar(req, res, body, id) {
   dados.respostas[idx].editadoEm = new Date().toISOString();
   dados.respostas[idx].editadoPor = a.usuario;
 
-  salvarRespostas(dados);
+  if (!gravou(res, dados)) return;
   return json(res, 200, { ok: true, resposta: dados.respostas[idx] });
 }
 
@@ -273,7 +283,7 @@ async function handleExcluir(req, res, id) {
   if (dados.respostas.length === tamanhoAntes) {
     return json(res, 404, { ok: false, erro: 'Resposta não encontrada' });
   }
-  salvarRespostas(dados);
+  if (!gravou(res, dados)) return;
   console.log(`[respostas-rapidas] ${a.usuario} excluiu: ${id}`);
   return json(res, 200, { ok: true });
 }
