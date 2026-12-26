@@ -14,14 +14,17 @@
      · controle positivo: antes das mutações de um arquivo, os testes dele passam no código correto.
    Saída: ✓ pega / ✗ ESCAPOU / ✗ desatualizada / ✗ não conclusiva, e o resumo. Código 1 se qualquer ✗.
 
-   Uso: node scripts/prova-mutacoes.js [nome-da-fixture] [--so=trecho-do-nome-da-mutação]
+   Uso: node scripts/prova-mutacoes.js [nome-da-fixture] [--so=trecho-do-nome-da-mutação] [--paralelo=n] [--prazo-min=m]
+   26/12/2026 (docs/OTIMIZACAO-ACTIONS.md, etapa 12): `--paralelo=n` divide o trabalho em lotes entre n processos, cada um com a cópia da
+   árvore e a pasta temporária DELE. `--prazo-min=m` para de começar lote novo depois de m minutos, e o que ficou sem rodar é dito pelo
+   nome e é ✗ — antes a rodada da semana era cortada no limite do GitHub, em ordem alfabética, e o resto nunca era provado.
    Custa minutos (são centenas de mutações): o lugar dele é o job dedicado (.github/workflows/mutacoes.yml) e a mão de
    quem mexe numa proteção. A bateria (verifica.js) só confere que as fixtures continuam CASANDO com o código
    (scripts/teste-prova-mutacoes.js) — isso é barato e acusa o registro que ficou pra trás. */
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawnSync, fork } = require('child_process');
 
 const RAIZ = path.join(__dirname, '..');
 const DIR = process.env.MUTACOES_DIR || path.join(RAIZ, 'scripts', 'fixtures', 'mutacoes');   /* MUTACOES_DIR: só pro teste do próprio executor */
@@ -86,6 +89,15 @@ function copiarArvore() {
   return tmp;
 }
 
+/* a conta final, a mesma com um processo ou com vários */
+function fechar(rel, so) {
+  /* Codex #902: filtro que não casa com mutação nenhuma não é "tudo pego" — é erro (nome errado, mutação renomeada) */
+  const total = rel.pegas + rel.escaparam.length + rel.desatualizadas.length + rel.inconclusivas.length;
+  if (so && total === 0 && !rel.controle.length) { rel.filtroVazio = true; rel.controle.push('o filtro --so=' + so + ' não casou com mutação nenhuma'); }
+  rel.ok = !rel.escaparam.length && !rel.desatualizadas.length && !rel.inconclusivas.length && !rel.controle.length && !(rel.semRodar || []).length;
+  return rel;
+}
+
 /* roda as mutações numa cópia; devolve o relatório. `opts.rodar` só pra teste (troca o executor) */
 function provar(fixtures, opts) {
   const o = opts || {};
@@ -130,29 +142,79 @@ function provar(fixtures, opts) {
       }
     }
   } finally { if (!o.dir) { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {} } }
-  /* Codex #902: filtro que não casa com mutação nenhuma não é "tudo pego" — é erro (nome errado, mutação renomeada) */
-  const total = rel.pegas + rel.escaparam.length + rel.desatualizadas.length + rel.inconclusivas.length;
-  if (o.so && total === 0 && !rel.controle.length) { rel.filtroVazio = true; rel.controle.push('o filtro --so=' + o.so + ' não casou com mutação nenhuma'); }
-  rel.ok = !rel.escaparam.length && !rel.desatualizadas.length && !rel.inconclusivas.length && !rel.controle.length;
-  return rel;
+  return o.parcial ? rel : fechar(rel, o.so);
 }
 
-if (require.main === module) {
+/* cada lote tem no máximo tantas mutações: a fixture grande não segura um processo sozinho no fim */
+const POR_LOTE = 40;
+function emLotes(fixtures) {
+  const lotes = [];
+  for (const fx of fixtures) for (let i = 0; i < fx.mutacoes.length; i += POR_LOTE) lotes.push({ nome: fx.nome, origem: fx.origem, mutacoes: fx.mutacoes.slice(i, i + POR_LOTE) });
+  return lotes;
+}
+const vazio = () => ({ pegas: 0, escaparam: [], desatualizadas: [], inconclusivas: [], controle: [], semRodar: [] });
+
+/* os lotes entre n processos. Resolve com o mesmo relatório do `provar`, mais `semRodar`. `opts.dir`: a árvore já pronta (só pro teste) */
+function provarEmParalelo(fixtures, opts) {
+  const o = opts || {}, log = o.log || ((m) => console.log(m)), fila = emLotes(fixtures), rel = vazio(), ate = o.prazoMs ? Date.now() + o.prazoMs : Infinity, vivos = new Set();
+  const matar = () => { for (const f of vivos) { try { f.kill('SIGKILL'); } catch (e) { /* já saiu */ } } };
+  process.once('exit', matar);
+  const processo = () => new Promise((pronto) => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-'));
+    const f = fork(__filename, ['--filho'], { env: Object.assign({}, process.env, { TMPDIR: tmp, TMP: tmp, TEMP: tmp, PROVA_DIR: o.dir || '' }) }); vivos.add(f);
+    let lote = null;
+    const proximo = () => {
+      lote = null;
+      if (Date.now() >= ate) { for (const l of fila.splice(0)) rel.semRodar.push(l.nome + ' (' + l.mutacoes.length + ')'); }
+      lote = fila.shift() || null;
+      if (lote) f.send({ lote, so: o.so || null }); else f.disconnect();
+    };
+    f.on('message', (m) => {
+      if (m.pronto) return proximo();
+      for (const l of m.logs) log(l);
+      rel.pegas += m.rel.pegas; for (const k of ['escaparam', 'desatualizadas', 'inconclusivas', 'controle']) rel[k].push(...m.rel[k]);
+      proximo();
+    });
+    f.on('exit', (codigo, sinal) => {
+      vivos.delete(f); try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ }
+      if (lote) rel.controle.push(lote.nome + ': o processo caiu no meio do lote (' + (sinal || codigo) + ') — nada dele conta');
+      pronto(!!lote || (codigo !== 0));
+    });
+  });
+  /* o processo que caiu é trocado por outro enquanto houver lote; se cair antes de receber um, não insiste pra sempre */
+  const vaga = async () => { for (let quedas = 0; quedas < 3; quedas++) { const caiu = await processo(); if (!caiu || !fila.length) return; } };
+  return Promise.all(Array.from({ length: Math.max(1, Math.min(o.n || 1, fila.length || 1)) }, vaga)).then(() => {
+    process.removeListener('exit', matar);
+    for (const l of fila.splice(0)) rel.semRodar.push(l.nome + ' (' + l.mutacoes.length + ')');
+    return fechar(rel, o.so);
+  });
+}
+function filho() {
+  const dir = process.env.PROVA_DIR ? (() => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'arvore-')); fs.cpSync(process.env.PROVA_DIR, d, { recursive: true }); return d; })() : copiarArvore();
+  process.on('message', (m) => { const logs = [], rel = provar([m.lote], { dir, so: m.so, log: (l) => logs.push(l), parcial: true }); process.send({ rel, logs }); });
+  process.send({ pronto: true });
+}
+
+if (require.main === module && process.argv[2] === '--filho') filho();
+else if (require.main === module) {
   const args = process.argv.slice(2);
-  const so = (args.find((a) => a.startsWith('--so=')) || '').slice(5) || null;
-  const nome = args.find((a) => !a.startsWith('--')) || null;
+  const opcao = (n) => (args.find((a) => a.startsWith('--' + n + '=')) || '').slice(n.length + 3) || null;
+  const so = opcao('so'), numero = (n) => { const v = opcao(n); if (v === null) return 0; if (!(Number(v) > 0)) { console.error('--' + n + ' pede um número maior que zero: ' + v); process.exit(1); } return Number(v); };
+  const nome = args.find((a) => !a.startsWith('--')) || null, n = Math.trunc(numero('paralelo')), prazoMin = numero('prazo-min');
   const fixtures = carregar(DIR, nome);
   if (!fixtures.length) { console.error('nenhuma fixture' + (nome ? ' chamada ' + nome : '') + ' em ' + DIR); process.exit(1); }
-  const t0 = Date.now();
-  const rel = provar(fixtures, { so });
-  const total = rel.pegas + rel.escaparam.length + rel.desatualizadas.length + rel.inconclusivas.length;
-  console.log('\n' + total + ' mutação(ões) em ' + Math.round((Date.now() - t0) / 1000) + ' s: ' + rel.pegas + ' pega(s)' +
-    (rel.escaparam.length ? ', ' + rel.escaparam.length + ' ESCAPARAM (' + rel.escaparam.join('; ').slice(0, 400) + ')' : '') +
-    (rel.desatualizadas.length ? ', ' + rel.desatualizadas.length + ' desatualizada(s) (' + rel.desatualizadas.join('; ').slice(0, 400) + ')' : '') +
-    (rel.inconclusivas.length ? ', ' + rel.inconclusivas.length + ' não conclusiva(s) (' + rel.inconclusivas.join('; ').slice(0, 400) + ')' : '') +
-    (rel.controle.length ? ', controle: ' + rel.controle.join('; ').slice(0, 300) : ''));
-  console.log(rel.ok ? '✓ todas as mutações registradas são pegas pelos testes' : '✗✗✗ há proteção que não prova o que promete (ou registro pra revisar)');
-  process.exit(rel.ok ? 0 : 1);
+  const t0 = Date.now(), registradas = fixtures.reduce((a, f) => a + f.mutacoes.length, 0);
+  const lista = (rotulo, l) => { if (l && l.length) { console.log('\n' + rotulo + ' (' + l.length + '):'); for (const x of l) console.log('  ✗ ' + x); } };
+  const fim = (rel) => {
+    const total = rel.pegas + rel.escaparam.length + rel.desatualizadas.length + rel.inconclusivas.length;
+    /* tudo o que pede gente, junto no fim: no meio de milhares de linhas ninguém acha */
+    lista('ESCAPARAM', rel.escaparam); lista('desatualizadas', rel.desatualizadas); lista('não conclusivas', rel.inconclusivas); lista('controle', rel.controle); lista('NÃO RODARAM, faltou tempo', rel.semRodar);
+    console.log('\n' + total + (so ? '' : ' de ' + registradas) + ' mutação(ões) em ' + Math.round((Date.now() - t0) / 1000) + ' s: ' + rel.pegas + ' pega(s)');
+    console.log(rel.ok ? '✓ todas as mutações registradas são pegas pelos testes' : '✗✗✗ há proteção que não prova o que promete (ou registro pra revisar)');
+    process.exit(rel.ok ? 0 : 1);
+  };
+  if (n > 1 || prazoMin) provarEmParalelo(fixtures, { so, n: n || 1, prazoMs: prazoMin * 60000 }).then(fim).catch((e) => { console.error(e); process.exit(1); });
+  else fim(provar(fixtures, { so }));
 }
 
-module.exports = { carregar, conferirAncoras, provar, rodarTeste, DIR };
+module.exports = { carregar, conferirAncoras, provar, provarEmParalelo, emLotes, rodarTeste, DIR };
