@@ -26,6 +26,7 @@
   .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px} .duas .carta{margin:0} .duas{margin-bottom:10px}
   .item{padding:6px 0;border-top:1px solid var(--linha);overflow-wrap:anywhere} h2+.item,.carta>.item:first-child{border-top:0}
   .sinal{display:inline-block;min-width:70px;font-size:12px;font-weight:600;margin-right:6px} .ruim{color:var(--difere)} .atencao{color:var(--pedido)} .bom,.oportunidade{color:var(--bom)} .nd{color:var(--calmo)}
+  .item.vai{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border-width:1px 0 0;border-radius:0;background:none;font-weight:400;text-align:left;white-space:normal;min-height:38px} .item.vai b{color:var(--girassol);font-size:18px} .item.vai:hover span:not(.sinal){text-decoration:underline} h2+.item.vai{border-top:0}
   .agentes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .agentes .carta{margin:0}
   .ag h2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px} .ag h2 span{font-size:12px;white-space:nowrap} .ag p{margin:0 0 4px} .ag p.nd{font-size:13px}
   .cartoes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:10px} .cartao{padding:7px 12px;margin:0}
@@ -35,6 +36,7 @@
   .lin.c{grid-template-columns:minmax(0,1fr) 92px 96px 74px 74px 82px 190px} 
   .lin.m{grid-template-columns:40px minmax(0,1fr) 84px 84px 80px 74px 74px 210px;align-items:center} .lin.m .nums{display:contents} .foto{width:40px;height:40px;border-radius:6px;object-fit:contain;background:#fff;display:block} .lin s{color:var(--calmo);font-size:12px;display:block} .falta{grid-column:4/-1;color:var(--calmo);font-size:13px}
   .lin.a{grid-template-columns:40px minmax(0,1fr) 92px 110px 165px 175px;align-items:center} .lin.a .falta{grid-column:2/-1} .lin.a .n{white-space:normal}
+  .lin.x{grid-template-columns:40px minmax(0,1fr) 84px minmax(0,1.3fr) 130px;align-items:center} #listaProblema .lin:first-child{border-top:0} .lin.x .n{white-space:normal} .lin.x .diz{overflow-wrap:anywhere} .lin.x .botao{margin:0;text-align:center}
   .lin.o{grid-template-columns:20px 40px minmax(0,1fr) 84px 160px 165px 160px;align-items:center} .lin.o .n{white-space:normal} .liga{text-align:right} .liga button{min-width:112px} .desliga{border-color:var(--difere);color:var(--difere)} .gruda{gap:6px;margin:0 0 6px} .gruda:has(.vale){position:sticky;top:0;z-index:5;background:var(--noite);padding:6px 0}
   /* 26/12, o dono: "Deixa melhor destacado os cards de cada produto, senao fica dificil distinguir" — cada produto num card, com a faixa dele em cima */
   #listaPromo{background:none;border:0;padding:0} #listaPromo .titulos{padding:2px 11px} .sku{background:var(--carta);border:1px solid #46557d;border-radius:10px;padding:0 10px 4px;margin:0 0 14px;overflow:hidden} .skut{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0 -10px;padding:7px 10px;background:#2b3858;font-size:13px} .skut b{font-size:15px;overflow-wrap:anywhere} .skut .nd{color:#b4bfd8} .skut+.lin.o{border-top:0} .lin small.bom{color:var(--bom)} .lin small.atencao{color:var(--pedido)} .lin small.uns .preco{width:58px} .marca{width:18px;height:18px;accent-color:var(--girassol);margin:0} .preco{width:92px;font:inherit;text-align:right;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:4px 6px;min-height:32px}
@@ -42,7 +44,7 @@
   .lin.p{grid-template-columns:minmax(0,1fr) 190px 70px 70px 80px 90px} .lin.v{grid-template-columns:130px minmax(0,1fr) 96px 96px 100px} .lin.d{grid-template-columns:112px 120px minmax(0,1fr) 150px}
   .lin .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .lin .nome{overflow-wrap:anywhere} .lin small{color:var(--calmo);font-size:12px;display:block} .nums{display:contents} .lin i{display:none;font-style:normal;color:var(--calmo);font-size:12px}
   .minima{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--calmo)} .minima input{width:50px;font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:5px 6px;min-height:34px;text-align:right}
-  .filtros label{display:flex;align-items:center;gap:6px;color:var(--calmo);white-space:nowrap} .filtros input,.filtros select{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:5px 8px;min-height:34px;min-width:0;color-scheme:dark} .filtros label input{width:52px;text-align:right} #fBusca,#mBusca,#aBusca{flex:1 1 200px} .faixas small{color:var(--calmo);font-weight:400} .lucro{display:block;white-space:normal} .lucro b{white-space:nowrap}
+  .filtros label{display:flex;align-items:center;gap:6px;color:var(--calmo);white-space:nowrap} .filtros input,.filtros select{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:5px 8px;min-height:34px;min-width:0;color-scheme:dark} .filtros label input{width:52px;text-align:right} #fBusca,#mBusca,#aBusca,#xBusca{flex:1 1 200px} .faixas small{color:var(--calmo);font-weight:400} .lucro{display:block;white-space:normal} .lucro b{white-space:nowrap}
   #dias{flex-wrap:wrap} .datas{display:flex;gap:6px} #dias select,#dias input{font:inherit;font-weight:600;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:7px;padding:5px 8px;min-height:34px;min-width:0;color-scheme:dark}
   .botao{display:inline-block;font-weight:600;color:var(--texto);border:1px solid var(--linha);background:var(--carta2);border-radius:7px;padding:4px 10px;margin:4px 0 0} .botao:hover{text-decoration:none;border-color:var(--girassol)}
   .junto{white-space:nowrap} .quebra{flex-wrap:wrap} .lin small.ruim{color:var(--difere)}
@@ -57,6 +59,7 @@
     .carta{padding:8px 10px} .duas,.agentes{grid-template-columns:minmax(0,1fr);gap:8px} .cartoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cartao b{font-size:15px} .cartao:last-child:nth-child(odd){grid-column:1/-1}
     .titulos{display:none!important} .lin.c,.lin.p,.lin.v,.lin.d{grid-template-columns:minmax(0,1fr);gap:1px} .nums{display:flex;flex-wrap:wrap;gap:0 12px} .lin .n{font-size:13px;text-align:left} .lin i{display:inline;margin-right:4px} .lin .n i:empty{display:none} .lin.m .n:last-child{flex:1 1 100%}
     .lin.o{grid-template-columns:20px 40px minmax(0,1fr);gap:2px 8px;align-items:start} .lin.o .marca{grid-row:1/3;margin-top:11px} .lin.o .foto{grid-row:1/3} .liga{grid-column:3;text-align:left} .liga button{min-height:38px;min-width:130px} .lin.o .nums{grid-column:3;align-items:baseline} .lin.o .n:nth-child(2){flex:1 1 100%} .lin.o .n small{display:inline-block;margin:0 6px 0 0} .abre{min-height:0}
+    .lin.x{grid-template-columns:40px minmax(0,1fr);gap:3px 8px;align-items:start} .lin.x .foto{grid-row:1/5} .lin.x>:not(.foto){grid-column:2} .lin.x .botao{justify-self:start} #xBusca{flex:1 1 100%;min-height:38px} #xOrdem{flex:1 1 40%;min-height:38px}
     .sinal{min-width:0} .lin.m,.lin.a{grid-template-columns:40px minmax(0,1fr);gap:2px 8px;align-items:start} .lin.m .foto,.lin.a .foto{grid-row:1/3} .lin.m .nums,.lin.a .nums{display:flex;grid-column:2} .lin.m .falta,.lin.a .falta{grid-column:2} .lin.a .n small{display:inline} .lin.m .nome small{display:block} .lin s{display:inline;margin-right:4px}
   }
   @media (max-width:350px){ #abas{gap:3px} #abas button{padding:4px 2px;font-size:12px} }
@@ -117,7 +120,7 @@ function vGeral(){
   h += '<div class="cartoes">' + cartao('Ads no ML: gasto', x ? reais(x.gasto) : ND, x ? contra(x, 'gasto') : '') + cartao('Ads no ML: vendas', x ? reais(x.vendas) : ND, x ? contra(x, 'vendas') : '') +
     cartao('Ads na Shopee: gasto', S ? reais(S.gasto) : ND, S ? [S.retorno != null ? 'volta ' + vezes(S.retorno) : '', r.shopee.dias_lidos < r.shopee.dias ? r.shopee.dias_lidos + ' de ' + r.shopee.dias + ' dias' : ''].filter(Boolean).join(' · ') : '') + cartao('Anúncios ativos', a ? inteiro(a.ativos) : ND, a && a.mudou && a.mudou.ativos ? (a.mudou.ativos > 0 ? '+' : '') + a.mudou.ativos + ' desde ' + dia(a.desde) : a && a.dia !== r.hoje ? 'em ' + dia(a.dia) : '') +
     cartao('Convites que o ML ajuda a pagar', r.promocoes.dia ? inteiro(r.promocoes.convites_total) : ND) + '</div>';
-  h += '<section class="carta"><h2>Precisa do seu olho</h2>' + (avisoSeguidores() || r.atencoes.length ? avisoSeguidores() + r.atencoes.map((t) => '<div class="item"><span class="sinal ' + t.nivel + '">' + NIVEL[t.nivel] + '</span>' + esc(t.texto) + '</div>').join('') : '<div class="item nd">Nada fora do normal no que foi lido.</div>') + '</section>';
+  h += '<section class="carta"><h2>Precisa do seu olho</h2>' + (avisoSeguidores() || r.atencoes.length ? avisoSeguidores() + r.atencoes.map((t, i) => { const h = '<span class="sinal ' + t.nivel + '">' + NIVEL[t.nivel] + '</span>' + esc(t.texto); return t.vai ? '<button type="button" class="item vai" data-vai="' + i + '"><span>' + h + '</span><b>›</b></button>' : '<div class="item">' + h + '</div>'; }).join('') : '<div class="item nd">Nada fora do normal no que foi lido.</div>') + '</section>';
   h += '<div class="agentes">' + r.agentes.map((g) => { const e = ESTADO[g.estado]; return '<section class="carta ag"><h2>' + esc(g.nome) + '<span class="' + e[0] + '">' + e[1] + '</span></h2><p>' + esc(g.faz) + '</p>' +
     '<p class="nd">' + (g.vai_mexer ? 'Hoje não mexe em nada. Depois: ' + esc(g.vai_mexer) + ', só com o seu sim.' : g.ultima ? 'Só lê. Última leitura: dia ' + dia(g.ultima) + '.' : 'Não mexe em nada.') + '</p>' +
     (g.detalhe ? '<p class="' + (g.estado === 'erro' ? 'ruim' : 'nd') + '">' + esc(g.detalhe.charAt(0).toUpperCase() + g.detalhe.slice(1)) + '.</p>' : '') + (g.falta ? '<p class="nd">Falta: ' + g.falta.map(esc).join('; ') + '.</p>' : '') + '</section>'; }).join('') + '</div>';
@@ -135,7 +138,7 @@ function grafico(titulo, k){
 /* o Ads de cada anúncio e o que sobra depois de pagar ele (lib/ads-por-anuncio) */
 function porAnuncio(){
   const A = r.ads, P = A.por_anuncio; if (!P || !P.dias) return '';
-  let h = '<section class="carta"><h2>Lucro de cada anúncio depois do Ads' + (P.dias < A.dias ? '<small>' + P.dias + ' de ' + A.dias + ' dias</small>' : '') + '</h2>';
+  let h = '<section class="carta" id="porAnuncio"><h2>Lucro de cada anúncio depois do Ads' + (P.dias < A.dias ? '<small>' + P.dias + ' de ' + A.dias + ' dias</small>' : '') + '</h2>';
   if (P.lendo) h += '<div class="item nd">Identificando os anúncios de cada grupo de Ads… leva uns minutos</div>';
   else if (!P.tem_anuncios) h += '<div class="item nd">Falta a leitura dos anúncios: ela é feita na aba Margem.</div>';
   else if (P.perguntar && A.autorizada && !A.lendo && !A.faltam) h += '<div class="item"><button type="button" id="lerFaltam">Identificar ' + nLinhas(P.perguntar, 'anúncio', 'anúncios') + '</button> <span class="nd">pra saber qual anúncio é de cada gasto</span></div>';
@@ -167,7 +170,7 @@ function vAds(){
     h += '<div class="cartoes">' + cartao('Gasto', reais(x.gasto), contra(x, 'gasto')) + cartao('Vendas pelo Ads', reais(x.vendas), contra(x, 'vendas')) + cartao('Volta por real gasto', vezes(x.retorno), 'ROAS') + cartao('Custo sobre a venda', pct(x.custo_pct), 'ACOS') + cartao('Custo por clique', reais(x.por_clique), soTexto(inteiro(x.cliques)) + ' cliques') + '</div>';
     if (A.dias > 1) h += '<div class="duas">' + grafico('Gasto por dia', 'gasto') + grafico('Vendas pelo Ads por dia', 'vendas') + '</div>';
     h += porAnuncio();
-    h += '<section class="carta"><h2>Campanhas do Mercado Livre</h2><div class="lin c titulos"><span>Campanha</span><span class="n">Gasto</span><span class="n">Vendas</span><span class="n">Volta</span><span class="n">Custo</span><span class="n">Verba/dia</span><span>Situação</span></div>' + A.campanhas.map((c) =>
+    h += '<section class="carta" id="campanhas"><h2>Campanhas do Mercado Livre</h2><div class="lin c titulos"><span>Campanha</span><span class="n">Gasto</span><span class="n">Vendas</span><span class="n">Volta</span><span class="n">Custo</span><span class="n">Verba/dia</span><span>Situação</span></div>' + A.campanhas.map((c) =>
       '<div class="lin c"><span class="nome">' + esc(c.nome || c.id) + (c.situacao === 'paused' ? '<small>pausada</small>' : '') + '</span><span class="nums">' + n('gasto', reais(c.gasto)) + n('vendeu', reais(c.vendas)) + n('volta', c.gasto > 0 ? vezes(c.retorno) : '—') + n('custo', c.vendas > 0 ? pct(c.custo_pct) : '—') + n('verba/dia', reais(c.orcamento_dia)) + '</span><span class="' + ({ bom: 'bom', ruim: 'ruim', atencao: 'atencao' }[c.saude.nivel] || 'nd') + '">' + esc(c.saude.texto) + '</span></div>').join('') + '</section>';
   }
   h += '<section class="carta"><h2>Na fatura do Mercado Livre</h2>' + (!fatura ? '<div class="item nd">carregando…</div>' : fatura.erro ? '<div class="item ruim">' + esc(fatura.erro) + '</div>' : !fatura.disponivel ? '<div class="item nd">' + esc(fatura.motivo) + '</div>' :
@@ -366,8 +369,8 @@ function vPromo(){
   const fim = (p) => (p.ate ? 'até ' + dia(p.ate) : '');
   return ler + '<p class="nota">Abra uma promoção pra ver o lucro de cada anúncio no preço da oferta e ativar os que você quiser.</p><section class="carta"><h2>Promoções abertas</h2>' + (P.lista.length ? '<div class="lin p titulos"><span>Promoção</span><span>Tipo</span><span class="n">Dentro</span><span class="n">Vai entrar</span><span class="n">Pode entrar</span><span class="n">Acaba</span></div>' : '<div class="item nd">Nenhuma promoção aberta.</div>') + P.lista.map((p) =>
     '<div class="lin p"><span class="nome"><button type="button" class="abre" data-promo="' + esc(p.id) + '">' + esc(p.nome) + ' ›</button></span><span class="nd">' + esc(p.tipo) + '</span><span class="nums">' + n('dentro', inteiro(p.dentro)) + n('vai entrar', inteiro(p.vai_entrar)) + n('pode entrar', inteiro(p.pode_entrar)) + n('', fim(p)) + '</span></div>').join('') + '</section>' +
-    '<section class="carta"><h2>Convites em que o ML paga parte do desconto' + (P.convites_total > P.convites.length ? '<small>os ' + P.convites.length + ' maiores de ' + P.convites_total + '</small>' : '') + '</h2>' + (P.convites.length ? '<div class="lin v titulos"><span>Anúncio</span><span>Promoção</span><span class="n">Preço</span><span class="n">Na oferta</span><span class="n">O ML paga</span></div>' : '<div class="item nd">Nenhum convite assim nesta leitura.</div>') + P.convites.map((c) =>
-    '<div class="lin v"><span>' + linkML(c.anuncio) + '</span><span class="nome">' + esc(c.promocao) + '</span><span class="nums">' + n('preço', reais(c.preco_hoje)) + n('na oferta', c.preco_oferta > 0 ? reais(c.preco_oferta) : '—') + n('o ML paga', pct(c.ml_paga_pct)) + '</span></div>').join('') + '</section>';
+    '<section class="carta" id="convites"><h2>Convites em que o ML paga parte do desconto' + (P.convites_total > P.convites.length ? '<small>os ' + P.convites.length + ' maiores de ' + P.convites_total + '</small>' : '') + '</h2>' + (P.convites.length ? '<div class="lin v titulos"><span>Anúncio</span><span>Promoção</span><span class="n">Preço</span><span class="n">Na oferta</span><span class="n">O ML paga</span></div>' : '<div class="item nd">Nenhum convite assim nesta leitura.</div>') + P.convites.map((c) =>
+    '<div class="lin v"><span>' + linkML(c.anuncio) + '</span><span class="nome"><button type="button" class="abre" data-promo="' + esc(c.promo) + '">' + esc(c.promocao) + ' ›</button></span><span class="nums">' + n('preço', reais(c.preco_hoje)) + n('na oferta', c.preco_oferta > 0 ? reais(c.preco_oferta) : '—') + n('o ML paga', pct(c.ml_paga_pct)) + '</span></div>').join('') + '</section>';
 }
 const nLinhas = (n, um, muitos) => n + ' ' + (n === 1 ? um : muitos);
 function vMargem(){
@@ -465,7 +468,7 @@ function vPropostas(){
 function pintar(){
   for (const b of document.querySelectorAll('[data-aba]')) b.setAttribute('aria-selected', b.dataset.aba === aba);
   $('dias').hidden = !['geral', 'ads'].includes(aba); if (!r) return;
-  $('vista').innerHTML = { geral: vGeral, margem: vMargem, ads: vAds, promocoes: vPromo, propostas: vPropostas }[aba](); $('vista').hidden = false;
+  $('vista').innerHTML = { geral: vGeral, margem: vMargem, ads: vAds, promocoes: vPromo, propostas: vPropostas, problema: vProblema }[aba](); $('vista').hidden = false;
 }
 /* a conexão que cai (o celular trocou de rede, o deploy reiniciou o servidor) PASSA: a tela tenta de novo sozinha (o dono, 25/12: "Deu failed to
    fetch, mas logo depois atualizei a pagina aih apareceram"). Resposta de verdade (sem login, erro do servidor com texto) não se repete */
@@ -502,16 +505,45 @@ function mudarAba(a){ aba = a; pintar(); if ((aba === 'ads' || aba === 'geral') 
 /* 26/12, o dono: "eu cliquei no botão voltar no meu Android e saiu ate da pagina. Ele nao volta pelo site da última q visitei?" — cada aba e cada promoção aberta é um
    passo do histórico do navegador: o voltar vai da promoção pra lista, da lista pra aba de antes, e só depois sai. `dentro` = o passo anterior é a lista de onde ela foi
    aberta (o ← Promoções volta por ele, senão o voltar do celular reabriria a promoção fechada). Recarregar a página fica no mesmo lugar */
-const ABAS = ['geral', 'margem', 'ads', 'promocoes', 'propostas'], lugar = () => ({ aba, promo: aba === 'promocoes' && promo ? promo.id : null });
+const ABAS = ['geral', 'margem', 'ads', 'promocoes', 'propostas', 'problema'], lugar = () => Object.assign({ aba, promo: aba === 'promocoes' && promo ? promo.id : null }, aba === 'problema' ? { problema: problema.qual } : {});
+/* ── "Precisa do seu olho": o clique cai no ponto ── */
+const PROBLEMA = { barrados: ['Anúncios barrados pelo Mercado Livre', 'Fora do ar até resolver. O motivo e o que corrigir são os que o Mercado Livre informa.'], perdendo: ['Anúncios perdendo exposição', 'O Mercado Livre mostra menos estes anúncios na busca. Ao lado, o que ele diz que falta em cada um.'] };
+const ORDENS_PROBLEMA = [['nome+', 'Título de A a Z'], ['nome-', 'Título de Z a A'], ['sku+', 'SKU de A a Z'], ['sku-', 'SKU de Z a A'], ['est-', 'Mais estoque'], ['est+', 'Menos estoque'], ['preco-', 'Maior preço'], ['preco+', 'Menor preço']];
+let problema = null;
+async function abrirProblema(qual){
+  if (!Object.keys(PROBLEMA).includes(qual)) return mudarAba('geral'); const eu = problema = { qual, dados: null, erro: '', f: { busca: '', ordem: 'nome+' } }; mudarAba('problema');
+  try { eu.dados = await pedir('/agentes-anuncios?qual=' + qual, 'POST'); } catch (e) { eu.erro = e.message; } if (problema === eu && aba === 'problema') pintar();
+}
+function vListaProblema(){
+  const D = problema.dados, f = problema.f, l = emOrdem(D.itens.filter((x) => acha(f.busca, [x.titulo || '', x.anuncio].concat(x.skus))), f.ordem, { nome: (x) => simples(x.titulo || '') || null, sku: (x) => simples(x.skus[0] || '') || null, est: (x) => x.estoque, preco: (x) => x.preco }, (x) => x.anuncio);
+  return (l.length ? '' : '<div class="item nd">' + (D.itens.length ? 'Nenhum com essa busca.' : 'Nenhum agora: o Mercado Livre não lista mais nenhum assim.') + '</div>') + l.map((x) => '<div class="lin x">' + (x.foto ? '<img class="foto" loading="lazy" alt="" src="' + esc(x.foto) + '">' : '<span class="foto"></span>') +
+    '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + [...x.skus, x.tipo, x.anuncio].filter(Boolean).map(esc).join(' · ') + (x.estoque == null ? '' : ' · <span class="junto">estoque ' + inteiro(x.estoque) + '</span>') + '</small></span><span class="n">' + (x.preco == null ? '' : reais(x.preco)) + '</span>' +
+    '<span class="diz">' + (x.situacao && problema.qual === 'barrados' ? '<span class="atencao">' + esc(x.situacao.charAt(0).toUpperCase() + x.situacao.slice(1)) + '</span>. ' : '') + (x.motivo ? esc(x.motivo) : '') + (x.corrigir.length ? '<small><b>O que fazer:</b> ' + x.corrigir.map(esc).join(' · ') + '</small>' : x.motivo ? '' : '<small>O Mercado Livre não informou o motivo por aqui: abra o anúncio lá pra ver.</small>') + '</span>' +
+    '<a class="botao" href="' + esc(x.link) + '" target="_blank" rel="noopener">Abrir no ML</a></div>').join('');
+}
+function vProblema(){
+  const D = problema.dados, t = PROBLEMA[problema.qual]; let h = '<div class="barra"><button type="button" id="fecharProblema">← Geral</button><b>' + t[0] + '</b>' + (D ? '<span class="nd">conferido no Mercado Livre às ' + hora(D.lido_em).split(' ').pop() + '</span>' : '') + '</div>';
+  if (problema.erro) return h + '<p class="msg erro">Não deu pra perguntar ao Mercado Livre agora: ' + esc(problema.erro) + '</p><button type="button" data-problema="' + problema.qual + '">Tentar de novo</button>'; if (!D) return h + '<p class="msg">perguntando ao Mercado Livre…</p>';
+  if (D.total > D.itens.length) h += '<p class="nota alerta">Mostrando ' + inteiro(D.itens.length) + ' de ' + inteiro(D.total) + '.</p>';
+  return h + '<p class="nota">' + t[1] + '</p>' + (D.itens.length > 1 ? barraFiltro('x', problema.f, ORDENS_PROBLEMA) : '') + '<section class="carta" id="listaProblema">' + vListaProblema() + '</section>';
+}
+function irPara(v){
+  if (v.problema) abrirProblema(v.problema); else if (v.promo) { aba = 'promocoes'; abrirPromo(v.promo); }
+  else { if (v.aba === 'promocoes') promo = null; if (v.so) { so = v.so; fMargem.busca = fMargem.tipo = ''; } if (v.ordem) { fAds.ordem = v.ordem; fAds.busca = ''; } mudarAba(v.aba); }
+  guardarLugar(!!v.problema); const e = v.alvo && $(v.alvo); if (e && e.scrollIntoView) e.scrollIntoView(); else if (globalThis.scrollTo) globalThis.scrollTo(0, 0);
+}
+/* o ← de dentro da tela: volta pelo histórico quando o passo anterior é de onde ela foi aberta (senão o voltar do celular a reabriria) */
+function voltarOu(faz){ if (history.state && history.state.dentro && history.back) return history.back(); faz(); if (history.replaceState) history.replaceState(lugar(), ''); }
 function guardarLugar(dentro){ if (history.pushState) history.pushState(Object.assign(lugar(), dentro ? { dentro: true } : {}), ''); }
 function irPraLugar(s){
-  if (!s || !ABAS.includes(s.aba)) return;
+  if (!s || !ABAS.includes(s.aba)) return; if (s.aba === 'problema') { if (problema && problema.qual === s.problema && problema.dados) mudarAba('problema'); else abrirProblema(s.problema); return; }
   if (s.aba === 'promocoes' && s.promo && (!promo || promo.id !== s.promo)) { mudarAba(s.aba); abrirPromo(s.promo); return; }
   if (s.aba === 'promocoes' && !s.promo) promo = null; mudarAba(s.aba);
 }
-function fecharPromo(){ if (history.state && history.state.dentro && history.back) return history.back(); promo = null; pintar(); if (history.replaceState) history.replaceState(lugar(), ''); }
+function fecharPromo(){ voltarOu(() => { promo = null; pintar(); }); }
 if (globalThis.addEventListener) globalThis.addEventListener('popstate', (ev) => irPraLugar(ev.state));
 document.addEventListener('click', (ev) => { const b = ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
+  if (b.dataset.vai) { const t = r && r.atencoes[b.dataset.vai]; if (t && t.vai) irPara(t.vai); return; } if (b.dataset.problema) return abrirProblema(b.dataset.problema); if (b.id === 'fecharProblema') return voltarOu(() => mudarAba('geral'));
   if (b.dataset.aba) { const outra = aba !== b.dataset.aba; mudarAba(b.dataset.aba); if (outra) guardarLugar(); } else if (b.id === 'lerMargem') { b.disabled = true; lerMargem(); } else if (b.id === 'salvarMinima') { b.disabled = true; salvarMinima(); } else if (b.dataset.so !== undefined) { so = b.dataset.so; pintar(); } else if (b.id === 'limparMargem') { so = ''; fMargem.busca = fMargem.tipo = ''; pintar(); } else if (b.id === 'limparAds') { fAds.busca = ''; pintar(); } else if (b.id === 'lerFaltam') { b.disabled = true; lerFaltam(); } else if (b.id === 'verDatas') verDatas(); else if (b.id === 'lerPromo') { b.disabled = true; lerPromo(); } else cliquePromo(b); });
 function cliquePromo(b){
   if (b.dataset.promo) { abrirPromo(b.dataset.promo); return guardarLugar(true); } if (!promo) return;
@@ -521,13 +553,13 @@ function cliquePromo(b){
   else if (b.id === 'limparFiltro') { filtro = semFiltro(); pintar(); }
 }
 /* o que está sendo digitado vale já: a conta do preço de antes, quando chega, não passa por cima (Codex #1946) */
-document.addEventListener('input', (ev) => { if (ev.target.id === 'mBusca') { fMargem.busca = ev.target.value; return filtrarMargem(); } if (ev.target.id === 'aBusca') { fAds.busca = ev.target.value; $('listaAds').innerHTML = vListaAds(); return; }
+document.addEventListener('input', (ev) => { if (ev.target.id === 'mBusca') { fMargem.busca = ev.target.value; return filtrarMargem(); } if (ev.target.id === 'xBusca') { problema.f.busca = ev.target.value; $('listaProblema').innerHTML = vListaProblema(); return; } if (ev.target.id === 'aBusca') { fAds.busca = ev.target.value; $('listaAds').innerHTML = vListaAds(); return; }
   const f = { fBusca: 'busca', fMin: 'min', fEst: 'est' }[ev.target.id]; if (promo && f) { filtro[f] = ev.target.value; filtrar(); return; }
   const un = (ev.target.dataset || {}).un; if (promo && un) { promo.uns.set(un, ev.target.value); return; }
   const id = (ev.target.dataset || {}).preco; if (promo && id) promo.precos.set(id, { preco: lerPreco(ev.target.value), texto: ev.target.value, conta: null }); });
 /* saiu do campo: aplica o que esperava, depois de o clique que o tirou dali terminar */
 document.addEventListener('focusout', (ev) => { const d = ev.target.dataset || {}; if (d.preco || d.un) setTimeout(() => { if (promo && promo.refazer && $('listaPromo') && !emOutroPreco()) filtrar(); }, 300); });
-document.addEventListener('change', (ev) => { const d = ev.target.dataset || {}, q = ev.target.id, v = ev.target.value; if (q === 'mOrdem' || q === 'mTipo') { fMargem[q === 'mTipo' ? 'tipo' : 'ordem'] = v; return filtrarMargem(); } if (q === 'aOrdem') { fAds.ordem = v; $('listaAds').innerHTML = vListaAds(); return; }
+document.addEventListener('change', (ev) => { const d = ev.target.dataset || {}, q = ev.target.id, v = ev.target.value; if (q === 'mOrdem' || q === 'mTipo') { fMargem[q === 'mTipo' ? 'tipo' : 'ordem'] = v; return filtrarMargem(); } if (q === 'xOrdem') { problema.f.ordem = v; $('listaProblema').innerHTML = vListaProblema(); return; } if (q === 'aOrdem') { fAds.ordem = v; $('listaAds').innerHTML = vListaAds(); return; }
   if (!promo) return; if (ev.target.id === 'fOrdem') { ordem = ev.target.value; filtrar(); } else if (d.marca) { if (ev.target.checked) promo.marcados.add(d.marca); else promo.marcados.delete(d.marca); pintarBarra(); } else if (d.preco) mudarPreco(d.preco, ev.target.value); });
 $('per').addEventListener('change', trocarPeriodo);
 document.addEventListener('input', (ev) => { if (ev.target.id === 'minPct') minima = [$('minPct').value]; });   /* a leitura em curso redesenha a tela: o que está sendo digitado fica */
