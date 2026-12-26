@@ -1,0 +1,38 @@
+{
+ "origem": "26/12/2026 - a gravacao inteira",
+ "testes": [
+  "scripts/teste-gravacao-inteira.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a resposta e escrita por cima",
+   "arquivo": "respostas-rapidas/index.js",
+   "de": "require('../lib/escrita-atomica').gravarAtomico(DATA_FILE, JSON.stringify(dados, null, 2));",
+   "para": "fs.writeFileSync(DATA_FILE, JSON.stringify(dados, null, 2));"
+  },
+  {
+   "nome": "a lista vazia apaga as respostas",
+   "arquivo": "respostas-rapidas/index.js",
+   "de": "if (!v || !Array.isArray(v.respostas)) throw new Error('o arq",
+   "para": "if (false) throw new Error('o arq"
+  },
+  {
+   "nome": "o motivo nao chega na tela",
+   "arquivo": "respostas-rapidas/index.js",
+   "de": "json(res, 500, { ok: false, erro: /ilegível/",
+   "para": "throw e; json(res, 500, { ok: false, erro: /ilegível/"
+  },
+  {
+   "nome": "a lista vazia apaga os frageis",
+   "arquivo": "fragil/data.js",
+   "de": "if (fs.existsSync(fp) && !lerArquivo(fp)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "o token do TikTok escrito por cima",
+   "arquivo": "tiktok-ads/index.js",
+   "de": "require('../lib/escrita-atomica').gravarAtomico(ARQ(loja), JSON.stringify(t, null, 2), { sincronizar: true, modo: 0o600 })",
+   "para": "fs.writeFileSync(ARQ(loja), JSON.stringify(t, null, 2))"
+  }
+ ]
+}

@@ -80,6 +80,9 @@
   "ok++;",
   "console.log(`[GIRABKP] sync ${id} → ${SIT_VERIFICADO} OK`);",
   "jaAvancados++;",
-  "if (sync.pendentes) console.log(`[GIRABKP] sync conferidos→${SIT_VERIFICADO}: ${sync.ok} ok, ${sync.falhas} falha(s) de ${sync.pendentes}`);"
+  "if (sync.pendentes) console.log(`[GIRABKP] sync conferidos→${SIT_VERIFICADO}: ${sync.ok} ok, ${sync.falhas} falha(s) de ${sync.pendentes}`);",
+  "fs.writeFileSync(_etqPath, zpl); temEtiqueta = true;",
+  "fs.writeFileSync(path.join(dir, 'danfe.pdf'), pdf);",
+  "if (pdf) { fs.writeFileSync(path.join(dir, 'etiqueta.pdf'), pdf); etqPdfNovos++; }"
  ]
 }

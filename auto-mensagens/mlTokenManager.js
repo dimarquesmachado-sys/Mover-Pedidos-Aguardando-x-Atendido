@@ -38,7 +38,7 @@ function lerTokens() {
 
 function salvarTokens(t) {
   garantirDir();
-  fs.writeFileSync(TOKENS_FILE, JSON.stringify(t, null, 2));
+  require('../lib/escrita-atomica').gravarAtomico(TOKENS_FILE, JSON.stringify(t, null, 2), { sincronizar: true, modo: 0o600 });
 }
 
 function configurado() {

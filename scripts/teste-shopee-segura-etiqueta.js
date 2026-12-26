@@ -58,7 +58,7 @@ const parte3 = async () => { for (const [emp, ciclo] of [['AMB', 'amb-checkout-o
   const roda = new AsyncFunction('fetch', 'require', 'fs', '_freioSh', 'antes',
     "let _shFreado = false, temEtiqueta = false, etqEhPdf = false, _motivoEtq = null, _aguardaDispML = antes; const mkt = 'shopee', ped = { numero: 8000, numeroLoja: 'SN1' }, LOJA_SHOPEE = 'amb', LOG = 'T', _shKey = 'sh:SN1', _etqPath = '/x/e.zpl', _etqPdfPath = '/x/e.pdf'; const _semSegredo = (x) => String(x || '');\n"
     + src.slice(j0, j1) + '\n}   /* fecha o if do bloco */\nreturn { aguarda: _aguardaDispML, temEtiqueta, motivo: _motivoEtq };');
-  const reqCiclo = (m) => require(m.replace(/^\.\//, '../lib/checkout/').replace(/^\.\.\/lib\/checkout\//, '../lib/checkout/'));
+  const reqCiclo = (m) => (m === '../escrita-atomica' ? { gravarAtomico() {} } : null) || require(m.replace(/^\.\//, '../lib/checkout/').replace(/^\.\.\/lib\/checkout\//, '../lib/checkout/'));
   const caso = async (antes, resposta) => {
     const freio = { quem: null, aguardar(k, m, ms) { this.quem = 'aguardar:' + ms; }, falhou() { this.quem = 'falhou'; }, ok() { this.quem = 'ok'; } };
     const fetch = async () => { if (resposta === 'rede') throw new Error('socket hang up'); return resposta; };

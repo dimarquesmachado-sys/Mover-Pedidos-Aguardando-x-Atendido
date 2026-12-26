@@ -49,7 +49,7 @@ const ARQ = loja => { if (!loja) throw new Error('tiktok: loja não informada');
 function lerToken(loja) { try { return JSON.parse(fs.readFileSync(ARQ(loja), 'utf8')); } catch (e) { return null; } }
 function salvarToken(loja, t) {
   try { fs.mkdirSync(path.dirname(ARQ(loja)), { recursive: true }); } catch (e) {}
-  fs.writeFileSync(ARQ(loja), JSON.stringify(t, null, 2));
+  require('../lib/escrita-atomica').gravarAtomico(ARQ(loja), JSON.stringify(t, null, 2), { sincronizar: true, modo: 0o600 });
 }
 
 // Assinatura das chamadas: HMAC-SHA256 sobre app_secret + path + params ordenados (sem
@@ -435,7 +435,7 @@ async function tratar(req, res, urlObj, json) {
       ok++;
       await new Promise(s => setTimeout(s, 250));   // respeita o rate limit
     }
-    try { fs.writeFileSync(arq, JSON.stringify(g, null, 2), 'utf8'); } catch (e) {}
+    try { require('../lib/escrita-atomica').gravarAtomico(arq, JSON.stringify(g, null, 2)); } catch (e) {}
     const comEventos = Object.values(g.devolucoes).filter(d => d && d.eventos);
     const totalRevelia = comEventos.filter(d => d.eventos.perdeu_por_revelia);
     /* 30/08: separa o que é a FAVOR da loja — cliente não postou ou não contestou. Antes
@@ -569,7 +569,7 @@ async function tratar(req, res, urlObj, json) {
     const ctxDev = {
       CACHE_DIR: process.env.TIKTOK_CACHE_DIR || '/data', path,
       readJson: (arqv, padrao) => { try { return JSON.parse(fs.readFileSync(arqv, 'utf8')); } catch (e) { return padrao; } },
-      writeJson: (arqv, v) => { try { fs.mkdirSync(path.dirname(arqv), { recursive: true }); } catch (e) {} fs.writeFileSync(arqv, JSON.stringify(v, null, 2)); },
+      writeJson: (arqv, v) => { try { fs.mkdirSync(path.dirname(arqv), { recursive: true }); } catch (e) {} require('../lib/escrita-atomica').gravarAtomico(arqv, JSON.stringify(v, null, 2)); },
       chamar
     };
     const arqDev = path.join(ctxDev.CACHE_DIR, '_tiktok_devolucoes_' + loja + '.json');
@@ -719,7 +719,7 @@ async function tratar(req, res, urlObj, json) {
     const ctxFin = {
       CACHE_DIR: process.env.TIKTOK_CACHE_DIR || '/data', path,
       readJson: (arqv, padrao) => { try { return JSON.parse(fs.readFileSync(arqv, 'utf8')); } catch (e) { return padrao; } },
-      writeJson: (arqv, v) => { try { fs.mkdirSync(path.dirname(arqv), { recursive: true }); } catch (e) {} fs.writeFileSync(arqv, JSON.stringify(v, null, 2)); },
+      writeJson: (arqv, v) => { try { fs.mkdirSync(path.dirname(arqv), { recursive: true }); } catch (e) {} require('../lib/escrita-atomica').gravarAtomico(arqv, JSON.stringify(v, null, 2)); },
       chamar
     };
     if (p.endsWith('-coletar')) {
@@ -743,7 +743,7 @@ async function tratar(req, res, urlObj, json) {
     const ctxD = {
       CACHE_DIR: process.env.TIKTOK_CACHE_DIR || '/data', path,
       readJson: (arqv, padrao) => { try { return JSON.parse(fs.readFileSync(arqv, 'utf8')); } catch (e) { return padrao; } },
-      writeJson: (arqv, v) => { try { fs.mkdirSync(path.dirname(arqv), { recursive: true }); } catch (e) {} fs.writeFileSync(arqv, JSON.stringify(v, null, 2)); },
+      writeJson: (arqv, v) => { try { fs.mkdirSync(path.dirname(arqv), { recursive: true }); } catch (e) {} require('../lib/escrita-atomica').gravarAtomico(arqv, JSON.stringify(v, null, 2)); },
       chamar
     };
     if (p.endsWith('-coletar')) {

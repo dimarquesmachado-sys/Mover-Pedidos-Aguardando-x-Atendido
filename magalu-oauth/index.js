@@ -67,7 +67,7 @@ const EMPRESAS_VALIDAS = new Proxy([], { get(_, p) { const l = _empresas.lista()
 // ── util de disco ────────────────────────────────────────────────────
 function ensureDir(d) { try { fs.mkdirSync(d, { recursive: true }); } catch (e) {} }
 function lerJson(p, def) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return def; } }
-function gravarJson(p, o) { ensureDir(path.dirname(p)); fs.writeFileSync(p, JSON.stringify(o, null, 2)); }
+function gravarJson(p, o) { ensureDir(path.dirname(p)); require('../lib/escrita-atomica').gravarAtomico(p, JSON.stringify(o, null, 2), { sincronizar: true, modo: 0o600 }); }
 function arqEmpresa(emp) { return path.join(DATA_DIR, emp + '.json'); }
 
 function creds() {
@@ -2048,7 +2048,7 @@ function blingConferirCookie(cookie) {
 
 function blingSalvarCookie(emp, cookie, ua) {
   try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
-  fs.writeFileSync(blingCookieArquivo(emp), JSON.stringify({ cookie, ua: ua || '', salvo_em: new Date().toISOString() }), 'utf8');
+  require('../lib/escrita-atomica').gravarAtomico(blingCookieArquivo(emp), JSON.stringify({ cookie, ua: ua || '', salvo_em: new Date().toISOString() }));
 }
 
 // Ordem: arquivo em disco > env no padrao dele (GOOD_BLING_COOKIE) > env antiga
@@ -2523,9 +2523,9 @@ async function nfRotina(origem, quais) {
     try {
       const buf = await nfBaixarZip(emp, de, ate, acEmp.signal);
       const nome = emp + '-' + carimbo + '.zip';
-      fs.writeFileSync(path.join(NF_DIR, nome), buf);
+      require('../lib/escrita-atomica').gravarAtomico(path.join(NF_DIR, nome), buf);
       const cont = nfContar(buf);
-      if (cont) { try { fs.writeFileSync(path.join(NF_DIR, nome + '.json'), JSON.stringify(cont)); } catch (e) {} }
+      if (cont) { try { require('../lib/escrita-atomica').gravarAtomico(path.join(NF_DIR, nome + '.json'), JSON.stringify(cont)); } catch (e) {} }
       nfLimpar(emp);
       const linha = { empresa: emp, ok: true, arquivo: nome, bytes: buf.length, notas: cont };
       // So manda pro Bling sozinho se BLING_IMPORT_AUTO=1. Desligado por padrao
@@ -2564,7 +2564,7 @@ let nfUltima = null;
 const NF_ESTADO = () => path.join(NF_DIR, '_ultima-execucao.json');
 
 function nfSalvarEstado() {
-  try { fs.mkdirSync(NF_DIR, { recursive: true }); fs.writeFileSync(NF_ESTADO(), JSON.stringify(nfUltima)); } catch (e) {}
+  try { fs.mkdirSync(NF_DIR, { recursive: true }); require('../lib/escrita-atomica').gravarAtomico(NF_ESTADO(), JSON.stringify(nfUltima)); } catch (e) {}
 }
 function nfLerEstado() {
   if (nfUltima) return nfUltima;
@@ -2574,7 +2574,7 @@ function nfLerEstado() {
 const NF_VERIFICADOS = () => path.join(NF_DIR, '_verificado-por-empresa.json');
 function nfLerVerificados() { try { const j = JSON.parse(fs.readFileSync(NF_VERIFICADOS(), 'utf8')); return (j && typeof j === 'object') ? j : {}; } catch (e) { return {}; } }
 function nfRegistrarVerificados(estado) {
-  try { fs.mkdirSync(NF_DIR, { recursive: true }); fs.writeFileSync(NF_VERIFICADOS(), JSON.stringify(require('../lib/magalu-nf-saude').registrarRodada(nfLerVerificados(), estado))); } catch (e) {}
+  try { fs.mkdirSync(NF_DIR, { recursive: true }); require('../lib/escrita-atomica').gravarAtomico(NF_VERIFICADOS(), JSON.stringify(require('../lib/magalu-nf-saude').registrarRodada(nfLerVerificados(), estado))); } catch (e) {}
 }
 let nfUltimaRecuperacaoMs = 0;
 /* confere se alguma empresa ficou sem verificação boa além do prazo (rodada perdida num reinício, ou que falhou) e refaz SÓ
@@ -2589,7 +2589,7 @@ function nfRecuperarSeDevido() {
   } catch (e) { return { recuperar: false, motivo: 'erro: ' + e.message }; }
   if (!d.recuperar) return d;
   nfUltimaRecuperacaoMs = Date.now();
-  try { fs.mkdirSync(NF_DIR, { recursive: true }); fs.writeFileSync(NF_VERIFICADOS(), JSON.stringify(Object.assign({}, nfLerVerificados(), { _recuperacao_ms: nfUltimaRecuperacaoMs }))); } catch (e) {}
+  try { fs.mkdirSync(NF_DIR, { recursive: true }); require('../lib/escrita-atomica').gravarAtomico(NF_VERIFICADOS(), JSON.stringify(Object.assign({}, nfLerVerificados(), { _recuperacao_ms: nfUltimaRecuperacaoMs }))); } catch (e) {}
   console.log('[magalu-nf] recuperando rodada: ' + d.quais.join(', ') + ' (' + d.motivo + ')');
   const r = nfDisparar('recuperacao', d.quais);
   return Object.assign({}, d, { disparou: !!(r && r.disparou) });
@@ -2699,7 +2699,7 @@ async function coletarCancelados(empresa, dias, opcoes) {
   /* Codex #305 r2: falha ao GRAVAR era engolida e a coleta se dizia bem-sucedida — o cache
      ficava velho e o dashboard mostrava número antigo achando que era o de hoje. */
   let erroGravacao = null;
-  try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(arqC, JSON.stringify(g, null, 2)); }
+  try { fs.mkdirSync(DATA_DIR, { recursive: true }); require('../lib/escrita-atomica').gravarAtomico(arqC, JSON.stringify(g, null, 2)); }
   catch (e) { erroGravacao = 'não deu pra gravar o cache: ' + String(e.message || e).slice(0, 120); }
   const falhou = erro || erroGravacao;
   return { ok: !falhou, empresa: emp, dias: total, paginas, vistos, novos, truncou, guardados: Object.keys(g.pedidos).length, erro: falhou || null };

@@ -74,7 +74,7 @@ function lerDados(empresa) {
       const legado = DO_LEGADO.includes(empresa) ? lerArquivo(DATA_FILE) : null;
       const dados = legado || dadosPadrao();
       try {
-        fs.writeFileSync(fp, JSON.stringify(dados, null, 2), 'utf8');
+        require('../lib/escrita-atomica').gravarAtomico(fp, JSON.stringify(dados, null, 2));
         console.log('[fragil/data] migracao: ' + empresa + ' herdou ' + Object.keys(dados.skus).length + ' SKU(s) do legado');
       } catch (e) { console.error('[fragil/data] migracao falhou (' + empresa + '):', e.message); }
       return dados;
@@ -109,7 +109,9 @@ function salvarDados(dados, usuario, empresa) {
   dados.atualizadoEm = new Date().toISOString();
   dados.atualizadoPor = usuario || null;
   const fp = (empresa && EMPRESAS.includes(empresa)) ? arquivoEmpresa(empresa) : DATA_FILE;
-  fs.writeFileSync(fp, JSON.stringify(dados, null, 2), 'utf8');
+  /* 26/12: com o arquivo ilegível a leitura devolve a lista vazia; gravar em cima dela apagaria todos os SKUs */
+  if (fs.existsSync(fp) && !lerArquivo(fp)) throw new Error('a lista de frágeis está ilegível no servidor: nada foi gravado, pra não apagar o que está nela');
+  require('../lib/escrita-atomica').gravarAtomico(fp, JSON.stringify(dados, null, 2));
   return dados;
 }
 
@@ -172,7 +174,7 @@ function lerUsuarios() {
 }
 
 function salvarUsuarios(lista) {
-  fs.writeFileSync(USUARIOS_FILE, JSON.stringify(lista, null, 2), 'utf8');
+  require('../lib/escrita-atomica').gravarAtomico(USUARIOS_FILE, JSON.stringify(lista, null, 2));
 }
 
 module.exports = {
