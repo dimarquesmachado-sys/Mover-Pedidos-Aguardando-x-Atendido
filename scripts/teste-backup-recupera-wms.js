@@ -16,7 +16,10 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const cp = require('child_process'), { execFileSync } = cp;
+/* o tamanho do que vai na linha de comando do `tar` (o backup pega o spawn ao carregar: isto vem antes) */
+let linhaDoTar = 0; const spawnReal = cp.spawn;
+cp.spawn = function (cmd, args) { if (cmd === 'tar') linhaDoTar = Math.max(linhaDoTar, args.join(' ').length); return spawnReal.apply(this, arguments); };
 const vigia = setTimeout(() => { console.error('FALHOU: o teste travou — 120s'); process.exit(1); }, 120000);
 
 /* o /data de mentira: as duas empresas do galpão com o WMS em uso */
@@ -110,7 +113,9 @@ const igual = (dir, rel) => fs.existsSync(path.join(dir, rel)) && fs.readFileSyn
     /* dezenas de milhares de pastas de pedido: o essencial ainda sai, e sem elas (pastas vazias bastam — é o nome que conta) */
     const base = path.join(DATA, 'cache-offline', 'girassol');
     for (let i = 0; i < 50000; i++) fs.mkdirSync(path.join(base, String(30000000000 + i)));
-    const muitas = await restaurar('essencial');
+    linhaDoTar = 0; const muitas = await restaurar('essencial');
+    /* 26/12: conferido no tamanho, e não em estourar — o limite muda de máquina pra máquina (aqui 2 MB, no GitHub 4 MB, e lá passava) */
+    assert.ok(linhaDoTar > 0 && linhaDoTar < 10000, 'a lista do que fica de fora voltou pra linha de comando do tar: ' + linhaDoTar + ' letras');
     assert.deepStrictEqual(ESTADO.filter((rel) => !igual(muitas, rel)), [], 'com 50 mil pastas de pedido o estado continua voltando');
     const sobrou = fs.readdirSync(path.join(muitas, 'cache-offline', 'girassol')).filter((n) => /^\d+$/.test(n));
     assert.deepStrictEqual(sobrou, [], 'com 50 mil pastas de pedido nenhuma entra no essencial');
