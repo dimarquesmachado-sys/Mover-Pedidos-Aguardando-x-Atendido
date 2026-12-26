@@ -96,7 +96,7 @@ function doMagalu(m){
   const nome = (id) => { const d = acha(id); return d ? d.nome : id; };
   return (m.pedidos ? t('confere', 'Vendas do Magalu lidas: ' + n(m.pedidos, 'pedido', 'pedidos') + ', de ' + dia(m.de) + ' a ' + dia(m.ate) + (m.cancelados ? ', ' + n(m.cancelados, 'cancelado', 'cancelados') : '') + '.') : '') +
     (m.sem_pacotes ? t('pedido', n(m.sem_pacotes, 'pedido', 'pedidos') + ' sem o arquivo dos pacotes: suba o zip inteiro do portal pra saber o que foi cancelado.') : '') +
-    (m.nao_fecham ? t('pedido', n(m.nao_fecham, 'pedido não fechou a conta e ficou', 'pedidos não fecharam a conta e ficaram') + ' de fora.') : '') +
+    (m.nao_fecham ? '<details><summary>' + n(m.nao_fecham, 'pedido não fechou a conta e ficou', 'pedidos não fecharam a conta e ficaram') + ' de fora. Ver quais</summary><ul>' + (m.quais || []).map((x) => '<li>' + dia(x.dia) + ' · ' + esc(x.codigo) + ' · ' + (x.falta === null ? 'sem o valor líquido' : 'diferença de R$ ' + x.falta.toLocaleString('pt-BR', { minimumFractionDigits: 2 })) + '</li>').join('') + '</ul></details>' : '') +
     m.recusados.map((r) => t('difere', esc(nome(r.id)) + ': não entrou, ' + esc(r.erro) + '.')).join('');
 }
 function item(d){
@@ -136,7 +136,7 @@ async function enviar(lista){
   for (let i = 0; i < todos.length && !falha; i++) { const a = todos[i];
     if (a.size > MAX) { res.push({ nome: a.name, situacao: 'recusado', erro: 'passa de 40 MB' }); continue; }
     diz('guardando ' + (i + 1) + ' de ' + todos.length + '…');
-    try { const r = await api('/financas-enviar', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-financas': encodeURIComponent(JSON.stringify({ nome: a.name })) }, body: a }); res.push(...r.arquivos); }
+    try { const r = await api('/financas-enviar', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-financas': encodeURIComponent(JSON.stringify({ nome: a.name })) }, body: a }); res.push(...r.arquivos.map((x) => Object.assign(x, { veio: a.name }))); }
     catch (e) { if (/admin|servidor/.test(e.message)) falha = e.message; else res.push({ nome: a.name, situacao: 'recusado', erro: e.message }); }
   }
   enviando = false; $('arquivos').value = '';
@@ -144,7 +144,9 @@ async function enviar(lista){
   const anoNovo = novos.map((x) => x.de).filter(Boolean).sort().pop(); try { await abrir(anoNovo && !novos.some((x) => x.de && x.de.slice(0, 4) === J.ano) ? anoNovo.slice(0, 4) : J.ano); } catch (e) { falha = falha || e.message; }
   const partes = [[novos.length, 'guardado', 'guardados'], [ja.length, 'já estava aqui', 'já estavam aqui'], [ruins.length, 'não entrou', 'não entraram']].filter(([q]) => q).map(([q, a, b]) => q + ' ' + (q === 1 ? a : b));
   diz((falha ? falha + (partes.length ? '. Antes disso: ' : '') : '') + partes.join(', '), falha || ruins.length ? 'erro' : 'bom');
-  const linhas = ruins.map((x) => '<li>' + esc(x.nome) + ': ' + esc(x.erro) + '</li>').concat(avisos.map((x) => '<li>' + esc(x.nome) + ': ' + esc(x.avisos[0] || 'não sei de que mês é: diga no ✏️') + '</li>'), ja.filter((x) => x.tirado).map((x) => '<li>' + esc(x.nome) + ': já está guardado, em "arquivos tirados"</li>'));
+  /* o de dentro de um zip diz de qual zip: no portal do Magalu todos os de dentro têm o mesmo nome (o dono, 25/12: "não sei dos vários, qual o com problema") */
+  const qual = (x) => esc(x.nome) + (x.veio && /\.zip$/i.test(x.veio) ? ', de dentro do ' + esc(x.veio) : '');
+  const linhas = ruins.map((x) => '<li>Não entrou: ' + qual(x) + ': ' + esc(x.erro) + '</li>').concat(avisos.map((x) => '<li>' + qual(x) + ': ' + esc(x.avisos[0] || 'não sei de que mês é: diga no ✏️') + '</li>'), ja.filter((x) => x.tirado).map((x) => '<li>' + qual(x) + ': já está guardado, em "arquivos tirados"</li>'));
   $('resultado').hidden = !linhas.length; $('resultado').open = linhas.length <= 8; $('resultado').innerHTML = '<summary>' + linhas.length + (linhas.length === 1 ? ' arquivo pra olhar' : ' arquivos pra olhar') + '</summary><ul>' + linhas.slice(0, 200).join('') + '</ul>';
 }
 const erro = (e) => diz(e.message, 'erro'), vai = (q) => { if (!J) return; diz(''); filtro = null; editando = null; abrir(String(+J.ano + q)).catch(erro); };
