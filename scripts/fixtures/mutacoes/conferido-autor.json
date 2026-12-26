@@ -1,1 +1,20 @@
-{"origem":"26/12/2026 - quem finalizou e quem esta logado","testes":["scripts/teste-conferido-autor.js"],"mutacoes":[{"nome":"vale o nome que a tela manda","arquivo":"lib/checkout/rotas-conferido.js","de":"String(req._op || body.user || '')","para":"String(body.user || '')"},{"nome":"a chave de admin perde o nome","arquivo":"lib/checkout/rotas-conferido.js","de":"String(req._op || body.user || '')","para":"String(req._op || '')"}]}
+{
+ "origem": "26/12/2026 - quem finalizou e quem esta logado",
+ "testes": [
+  "scripts/teste-conferido-autor.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "vale o nome que a tela manda",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "String((req._admKey !== true && req._op) || body.user || '')",
+   "para": "String(body.user || '')"
+  },
+  {
+   "nome": "a chave de admin perde o nome",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "String((req._admKey !== true && req._op) || body.user || '')",
+   "para": "String(req._op || body.user || '')"
+  }
+ ]
+}
