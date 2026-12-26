@@ -64,7 +64,7 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 |---|---|---|---|---|---|
 | 1 | Retirar `destrava-pr.yml` e `claude.yml` | Mover | 13,18 | — | ✅ #1872 |
 | 2 | Desligar o robô `auto-merge-codex.yml` | Mover | 59,53 | — | ✅ #1878 |
-| 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | 🔄 parte 1 ✅ #1939 (tenta de novo no 503); a credencial espera o Codex avaliar o desenho, e depois 👤 |
+| 3 | Paridade do contrato entre repositórios privados | Mover | 0 (bloqueia a privatização) | — | 🔄 parte 1 ✅ #1939 (tenta de novo no 503); parte 2, a credencial: Codex aprovou com ajustes em 26/12, workflow em PR; falta 👤 configurar no GitHub antes do merge |
 | 4 | Testes sensíveis a tempo, porta, arquivo e processo filho | Mover | menos rodadas repetidas | — | ✅ #1884 (portas), #1895 (relógio), #1898 (processo filho) |
 | 5 | `VERIFICA_PARALELO=6` só no CI | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1929 |
 | 6 | Sintaxe num processo só | Mover | parte dos 57 das etapas 5 e 6 | — | ✅ #1933 |
@@ -73,7 +73,7 @@ A economia esperada é a de cada etapa sozinha, sobre os 30 dias acima — elas 
 | 9 | Piloto do `ubuntu-slim` | Mover | nenhuma | 0 | ❌ reprovado: sai mais caro e reprova à toa |
 | 10 | Bateria em paralelo; robô desligado | Devoluções | 11 | — | ✅ Devoluções #734, #735, #736 |
 | 11 | Retirar o `destrava-pr`; robô desligado; bateria em paralelo | Expedição | 2,50 | — | ✅ Expedição #80, #81 |
-| 12 | `mutacoes` em paralelo, com prazo | Mover | nenhuma: é pra terminar | — | 🔄 |
+| 12 | `mutacoes` em paralelo, com prazo | Mover | nenhuma: é pra terminar | — | ✅ |
 | 13 | Reaproveitar o resultado depois do merge | Mover | até 27 hoje, menos depois da 9 | — | ⬜ só com nova avaliação do Codex |
 
 ### Aceite de cada etapa
@@ -96,16 +96,44 @@ divergente falha; falha de autenticação ou de rede nunca vira verde. **Tem que
 vermelho. DIVERGENTE e AUSENTE valem na hora. Motivo: em 26/12 o 503 reprovou duas rodadas com todos os testes verdes (a da main às
 01:59Z e a do PR #1940 às 02:15Z), as duas antes de ela entrar.
 
-*Desenho proposto da credencial (a conferir pelo Codex antes do código):*
-- Um workflow próprio, `paridade-contrato.yml`, em `pull_request_target` e no push da main. Ele roda **o código da main**, nunca o do PR:
-  não faz checkout do PR; lê o `contrato-empresas.json` do PR pela API, como dado, e compara byte a byte com o da main do Devoluções.
-- A credencial é um token só de leitura (Contents: Read) e só do repositório do Devoluções. Fica como segredo de um *environment* do
-  GitHub liberado apenas pra branch `main`: um PR que crie outro workflow não alcança o segredo. Em repositório privado, segredo de
-  environment pede o GitHub Pro.
-- 401, 403, 404, 5xx, tempo esgotado ou corpo cortado: vermelho, com o motivo. 5xx, 429 e rede tentam de novo antes (nove dos 38 vermelhos).
-- No `verifica.js` a paridade remota sai da bateria do PR só quando o workflow novo existir e um teste conferir que ele está lá; rodando
-  na máquina de uma conversa, sem credencial, a resposta é INCONCLUSIVA, dita como hoje.
-- 👤 O dono cria o token e o environment na tela do GitHub. O valor nunca passa pela conversa.
+*Parte 2 — a credencial (parecer do Codex de 26/12: aprovado com ajustes).* 🔄
+- Workflow próprio, `paridade-contrato.yml`: em cada PR (`pull_request_target`), em cada push na main e uma vez por dia. Roda **o código da
+  main**, nunca o do PR; o contrato do PR é lido pela API, como dado, **no último commit do PR** (neste evento o `GITHUB_SHA` é o da main:
+  usá-lo compararia a main com ela mesma). `scripts/paridade-contrato-ci.js` confere e diz os dois commits comparados.
+- Credencial: token só de leitura (Contents) e só do Devoluções, no environment `paridade-contrato`, liberado só pra `main`, entregue só ao
+  passo que lê. O environment **não** prende o segredo a um workflow: outro que rode na main poderia pedi-lo. Por isso o teste reprova se
+  outro workflow o citar, e mudança em `.github/workflows/` pede leitura atenta.
+- Vermelho na hora: 401, 403 sem permissão, 404, 410, redirecionamento, corpo vazio ou torto, tamanho ou identificador do Git que não bate,
+  divergência de um byte (inclusive fim de linha), credencial ausente. Tenta de novo (3, 10 e 20 s, no máximo 2 min): 5xx, 429, 403 por
+  limite, rede, demora, corpo cortado; sem conferir, vermelho. Os dois lados são validados antes de comparar: dois defeitos iguais não passam.
+- O Devoluções pode mudar o contrato sozinho, com o PR do Mover já verde. Quem pega: o push na main (a cada merge) e a rodada diária.
+  Fica de fora o intervalo entre um e outro.
+
+*Ordem de entrada:*
+1. 👤 **Antes do merge**: environment, token e a liberação do evento (abaixo). Sem isso, todo PR do Mover ganha um vermelho.
+2. O workflow entra e **convive** com a verificação antiga, que segue no `verifica.js`.
+3. Prova em PRs de verdade (que não vão pra main): divergente fica vermelho; push novo é avaliado de novo; o verde velho não vale pro commit
+   novo; o push na main confere. A falta da credencial está provada no teste.
+4. 👤 `paridade-contrato` vira verificação obrigatória na proteção da main; prova de que a divergência impede o merge.
+5. Só então a consulta antiga sai do `verifica.js`, e a máquina sem credencial passa a dizer INCONCLUSIVA. Cai junto o defeito que o Codex
+   achou nela: um 401 seguido de 200 ainda pode dar verde. O teste do contrato com o registro local continua sempre obrigatório.
+
+*O que o dono faz na tela do GitHub (o valor do token nunca passa por conversa nem repositório):*
+- Token *fine-grained*: dono `dimarquesmachado-sys`; *Only select repositories* → só o Devoluções; *Contents: Read-only* (o *Metadata* vem
+  junto); mais nada; 90 dias.
+- No Mover, *Settings → Environments*: `paridade-contrato`; *Deployment branches and tags* → *Selected branches and tags* → só `main` (não usar
+  *Protected branches only*); segredo `PARIDADE_DEVOLUCOES_TOKEN`.
+- No Mover, *Settings → Actions → Policies*: política nova, **só pro arquivo** `.github/workflows/paridade-contrato.yml`, permitindo os eventos
+  `pull_request_target`, `push` e `schedule`. ⚠️ A lista é do que é PERMITIDO: evento fora dela é bloqueado. Uma política do repositório inteiro
+  só com `pull_request_target` pararia o `verifica` e a prova da semana. Desde 02/12/2026 o GitHub bloqueia esse evento em repositório público
+  sem política própria; em repositório privado o bloqueio não existe.
+
+*Renovação:* responsável, o dono. O GitHub informa o vencimento a cada consulta: faltando menos de 15 dias, os PRs avisam e a rodada diária
+fica vermelha. Trocar = gerar outro token igual, substituir o segredo no environment, ver uma rodada verde e revogar o velho.
+Vencimento atual: a preencher quando o token existir.
+
+*Antes de privatizar, conferir um a um:* a credencial do Render em cada um dos quatro serviços; o Codex e as conversas do Claude nos quatro
+privados; o quadro (`scripts/quadro.js` lê os PRs dos quatro e escreve issues no Mover). Privatizar um repositório de cada vez.
 
 **4. Testes sensíveis.** Começar pelos que ficaram vermelhos mais de uma vez no período: `galpao-separacao`, `ml-devolucoes-por-item`,
 `situacao-chave-toolbox`, `encerramento-entrega`, `nf-travada-ja-foi`, `respostas-boot-sem-disco`, `checkout-atualizar-rota`,
@@ -190,6 +218,10 @@ que falhou.
 Como ficou: eram 18.698 provas, uma de cada vez em ordem alfabética, e a rodada morria no corte antes de chegar à metade. Agora os lotes (até
 40 provas) se dividem por um processo por núcleo, cada um com a cópia da árvore e a pasta temporária dele. Aos 100 min não começa lote novo, e
 o que faltou é dito pelo nome e reprova. As que escaparam vêm juntas no fim. O relatório em paralelo é igual ao de uma por vez.
+**A primeira rodada completa (26/12, run 51936652940):** 18.698 de 18.698 em 62 min, 4 processos; 18.689 pegas, nenhuma sem rodar, desatualizada
+ou não conclusiva. Nove escaparam: duas já resolvidas no #2018, sete no #2063 (só teste; uma delas era um estrago que tirava só uma de duas
+proteções seguidas). Atenção: no repositório privado são 2 núcleos, e a mesma rodada levaria perto do dobro, acima do prazo de 100 min. O que não
+couber será dito pelo nome e reprova; antes de privatizar, dividir a rodada em duas semanas ou rever o prazo.
 
 **13. Reaproveitar depois do merge.** Fica por último, por decisão do dono: mesmo com a árvore idêntica há dependência externa que muda (o
 contrato na main do Devoluções). Precisa de nova avaliação do Codex antes de começar.
@@ -207,8 +239,11 @@ O mesmo volume de rodadas de 25/11 a 24/12, com o tempo que cada uma leva hoje. 
 | Mover `mutacoes` | 4 | 100 | 400 |
 | **Total** | | | **6.911 = US$ 41,47** |
 
+A etapa 3 soma o `paridade-contrato`: 1.977 rodadas mais 30 diárias, 1 minuto cada no `ubuntu-slim` (US$ 0,002) = **US$ 4,01**; total, US$ 45,48.
+No `ubuntu-latest` seriam US$ 12,04. É o preço de manter a credencial longe dos scripts dos PRs.
+
 Antes, no período medido: 39.945 min, US$ 239,67. No repositório privado o runner tem 2 núcleos, e não 4: com 4, 8 e 4 min por rodada no Mover,
-no Devoluções e na Expedição, o total iria a US$ 59,73. A franquia do Pro mais a meta de US$ 20 somam US$ 38. O que sobra é quase todo volume do
+no Devoluções e na Expedição, o total iria a US$ 59,73 (US$ 63,74 com a etapa 3). A franquia do Pro mais a meta de US$ 20 somam US$ 38. O que sobra é quase todo volume do
 Mover: 66 rodadas por dia. A etapa 13 mexe em 631 delas.
 
 ## Depois

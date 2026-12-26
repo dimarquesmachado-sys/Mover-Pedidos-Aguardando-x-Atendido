@@ -1,0 +1,266 @@
+{
+ "origem": "26/12/2026 — a paridade do contrato com credencial isolada (docs/OTIMIZACAO-ACTIONS.md, etapa 3)",
+ "testes": [
+  "scripts/teste-paridade-contrato-ci.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "usa o commit da main no PR",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "(doPr ? env.SHA_DO_PR : env.SHA_DA_MAIN)",
+   "para": "env.SHA_DA_MAIN"
+  },
+  {
+   "nome": "sem o commit do PR, cai no da main",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "(doPr ? env.SHA_DO_PR : env.SHA_DA_MAIN)",
+   "para": "(doPr && env.SHA_DO_PR || env.SHA_DA_MAIN)"
+  },
+  {
+   "nome": "aceita qualquer texto como commit",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (!EH_SHA.test(sha))",
+   "para": "if (!sha && doPr)"
+  },
+  {
+   "nome": "aceita evento não previsto",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (!doPr && env.EVENTO !== 'push' && env.EVENTO !== 'schedule')",
+   "para": "if (false)"
+  },
+  {
+   "nome": "401 vira passageiro",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (r.status === 429 || limite)",
+   "para": "if (r.status === 401 || r.status === 429 || limite)"
+  },
+  {
+   "nome": "todo 403 vira passageiro",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "r.status === 403 && (String(",
+   "para": "r.status === 403 && (true || String("
+  },
+  {
+   "nome": "403 por limite reprova na hora",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "const limite = r.status === 403 &&",
+   "para": "const limite = false &&"
+  },
+  {
+   "nome": "5xx reprova na hora",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (r.status >= 500) throw new Passageiro",
+   "para": "if (r.status >= 500) throw new Reprovado"
+  },
+  {
+   "nome": "qualquer status passa",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (r.status === 200) return;",
+   "para": "if (r.status < 500) return;"
+  },
+  {
+   "nome": "cansou de tentar, segue sem conferir",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (i >= ESPERAS_MS.length || agora() + ESPERAS_MS[i] >= limite) throw",
+   "para": "if (i >= ESPERAS_MS.length || agora() + ESPERAS_MS[i] >= limite) return { corpo: Buffer.from(''), cabecalhos: {} }; if (false) throw"
+  },
+  {
+   "nome": "sem prazo pra operação",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": " || agora() + ESPERAS_MS[i] >= limite",
+   "para": ""
+  },
+  {
+   "nome": "o corpo cortado passa por inteiro",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "res.on('end', () => (res.complete ?",
+   "para": "res.on('aborted', () => fim(ok, { status: 200, cabecalhos: {}, corpo: Buffer.concat(partes) })); res.on('end', () => (true ?"
+  },
+  {
+   "nome": "o tempo é só até começar a responder",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "      const partes = []; let tamanho = 0;",
+   "para": "      clearTimeout(relogio); const partes = []; let tamanho = 0;"
+  },
+  {
+   "nome": "sem limite de tamanho",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (tamanho > MAIOR_CORPO)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "aceita link ou outro caminho",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (!j || j.type !== 'file' || j.path !== ARQUIVO)",
+   "para": "if (!j)"
+  },
+  {
+   "nome": "aceita conteúdo vazio",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (!b.length || b.length !== j.size)",
+   "para": "if (b.length !== j.size)"
+  },
+  {
+   "nome": "não confere o tamanho",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (!b.length || b.length !== j.size)",
+   "para": "if (!b.length)"
+  },
+  {
+   "nome": "não confere o identificador do Git",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": ".digest('hex') !== j.sha)",
+   "para": ".digest('hex') === null)"
+  },
+  {
+   "nome": "aceita contrato vazio",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": " || !Object.keys(c).length)",
+   "para": ")"
+  },
+  {
+   "nome": "compara só o tamanho",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (!nosso.equals(deles))",
+   "para": "if (nosso.length !== deles.length)"
+  },
+  {
+   "nome": "ignora o fim de linha",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (!nosso.equals(deles))",
+   "para": "if (nosso.toString().replace(/\\r/g, '') !== deles.toString().replace(/\\r/g, ''))"
+  },
+  {
+   "nome": "lê o Mover dos dois lados",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "contrato('Devoluções', DEVOLUCOES, shaDevolucoes, env.TOKEN_DEVOLUCOES)",
+   "para": "contrato('Devoluções', MOVER, shaMover, env.TOKEN_MOVER)"
+  },
+  {
+   "nome": "lê a main do Devoluções solta, sem o commit",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "contrato('Devoluções', DEVOLUCOES, shaDevolucoes,",
+   "para": "contrato('Devoluções', DEVOLUCOES, 'main',"
+  },
+  {
+   "nome": "manda a credencial do Devoluções pro Mover",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "contrato('Mover', MOVER, shaMover, env.TOKEN_MOVER)",
+   "para": "contrato('Mover', MOVER, shaMover, env.TOKEN_DEVOLUCOES)"
+  },
+  {
+   "nome": "sem credencial, passa",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (!env.TOKEN_DEVOLUCOES) throw",
+   "para": "if (!env.TOKEN_DEVOLUCOES) return 'VERIFICADO'; if (false) throw"
+  },
+  {
+   "nome": "credencial perto de vencer passa calada",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "    dizer('::warning::' + frase);",
+   "para": "    void ('::warning::' + frase);"
+  },
+  {
+   "nome": "a rodada diária não reprova a credencial que vence",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "if (env.EVENTO === 'schedule') throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "o motivo mostra o erro cru",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "'erro inesperado (' + (e && e.name) + ') — paridade NÃO conferida'",
+   "para": "String(process.env.TOKEN_DEVOLUCOES)"
+  },
+  {
+   "nome": "o vermelho sai com código 0",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "paridade NÃO conferida')); process.exitCode = 1; });",
+   "para": "paridade NÃO conferida')); process.exitCode = 0; });"
+  },
+  {
+   "nome": "começa verde",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "  process.exitCode = 1;\n  conferir",
+   "para": "  conferir"
+  },
+  {
+   "nome": "o destino vem do ambiente",
+   "arquivo": "scripts/paridade-contrato-ci.js",
+   "de": "const HOST = 'api.github.com'",
+   "para": "const HOST = process.env.API || 'api.github.com'"
+  },
+  {
+   "nome": "o workflow baixa o código do PR",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "          persist-credentials: false\n",
+   "para": "          persist-credentials: false\n          ref: ${{ github.event.pull_request.head.sha }}\n"
+  },
+  {
+   "nome": "roda no evento que usa o arquivo do PR",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "  pull_request_target:\n",
+   "para": "  pull_request:\n"
+  },
+  {
+   "nome": "filtro de arquivo pula a conferência",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "  pull_request_target:\n    branches: [ main ]\n",
+   "para": "  pull_request_target:\n    branches: [ main ]\n    paths: [ contrato-empresas.json ]\n"
+  },
+  {
+   "nome": "a credencial vale pro job inteiro",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "    steps:\n",
+   "para": "    env:\n      TOKEN_DEVOLUCOES: ${{ secrets.PARIDADE_DEVOLUCOES_TOKEN }}\n    steps:\n"
+  },
+  {
+   "nome": "instala dependência",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "        run: node scripts/paridade",
+   "para": "        run: npm ci && node scripts/paridade"
+  },
+  {
+   "nome": "sai do environment",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "    environment:\n      name: paridade-contrato\n      deployment: false\n",
+   "para": ""
+  },
+  {
+   "nome": "a versão do checkout flutua",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4",
+   "para": "actions/checkout@v4"
+  },
+  {
+   "nome": "ganha permissão de escrita",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "  contents: read\n",
+   "para": "  contents: write\n"
+  },
+  {
+   "nome": "rodada da main cancelada",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}",
+   "para": "cancel-in-progress: true"
+  },
+  {
+   "nome": "não confere mais todo dia",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "  schedule:\n    - cron: '23 9 * * *'\n",
+   "para": ""
+  },
+  {
+   "nome": "engole a falha",
+   "arquivo": ".github/workflows/paridade-contrato.yml",
+   "de": "        run: node scripts/paridade-contrato-ci.js",
+   "para": "        run: node scripts/paridade-contrato-ci.js || true"
+  },
+  {
+   "nome": "o CI comum alcança a credencial",
+   "arquivo": ".github/workflows/verifica.yml",
+   "de": "          VERIFICA_PARALELO: '6'\n",
+   "para": "          VERIFICA_PARALELO: '6'\n          T: ${{ secrets.PARIDADE_DEVOLUCOES_TOKEN }}\n"
+  }
+ ]
+}
