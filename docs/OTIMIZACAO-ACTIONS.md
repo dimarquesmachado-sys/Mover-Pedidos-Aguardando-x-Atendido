@@ -123,8 +123,10 @@ vermelho. DIVERGENTE e AUSENTE valem na hora. Motivo: em 26/12 o 503 reprovou du
   junto); mais nada; 90 dias.
 - No Mover, *Settings → Environments*: `paridade-contrato`; *Deployment branches and tags* → *Selected branches and tags* → só `main` (não usar
   *Protected branches only*); segredo `PARIDADE_DEVOLUCOES_TOKEN`.
-- No Mover, *Settings → Actions → Policies*: liberar o evento `pull_request_target`. Desde 02/12/2026 o GitHub o bloqueia em repositório público
-  sem política própria. Em repositório privado o bloqueio não existe.
+- No Mover, *Settings → Actions → Policies*: política nova, **só pro arquivo** `.github/workflows/paridade-contrato.yml`, permitindo os eventos
+  `pull_request_target`, `push` e `schedule`. ⚠️ A lista é do que é PERMITIDO: evento fora dela é bloqueado. Uma política do repositório inteiro
+  só com `pull_request_target` pararia o `verifica` e a prova da semana. Desde 02/12/2026 o GitHub bloqueia esse evento em repositório público
+  sem política própria; em repositório privado o bloqueio não existe.
 
 *Renovação:* responsável, o dono. O GitHub informa o vencimento a cada consulta: faltando menos de 15 dias, os PRs avisam e a rodada diária
 fica vermelha. Trocar = gerar outro token igual, substituir o segredo no environment, ver uma rodada verde e revogar o velho.
