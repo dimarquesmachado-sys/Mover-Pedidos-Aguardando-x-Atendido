@@ -93,13 +93,17 @@ const CENARIOS = {
    'loja' = o mapa oficial das lojas · 'inferido' = o formato do número). O comportamento é provado em
    scripts/teste-canal-oficial-substitui.js; aqui o campo sai da comparação (e tem que ter aparecido). */
 let viuFonte = false;
+/* 26/12: a peça também deixa escrito quando leu a lista do Bling até o fim (lib/checkout/cancelamentos-aviso; o comportamento é provado em
+   scripts/teste-cancelamentos-aviso.js): essa gravação sai da comparação — e tem que ter aparecido, com o nº de vendas certo */
+const LIDA = '/c/_vendas_dia_lida.json'; const viuLida = new Set();
+const semLida = (r) => { const l = r.disco[LIDA]; if (l) viuLida.add(l.vendas); delete r.disco[LIDA]; r.log = r.log.filter((x) => !(x[0] === 'grava' && x[1] === LIDA)); return r; };
 const semFonte = (d) => JSON.parse(JSON.stringify(d), (k, v) => { if (k === 'canal_fonte') { viuFonte = true; return undefined; } return v; });
 
 (async () => {
   for (const [nome, cen] of Object.entries(CENARIOS)) {
     for (const env of [{}, { SHOPEE_SYNC_KEY: 'chave', ADMIN_KEY: 'adm' }]) {
       const salvo = {}; for (const k of Object.keys(env)) { salvo[k] = process.env[k]; process.env[k] = env[k]; }
-      const a = await rodar('original', cen), b = await rodar('peca', cen);
+      const a = await rodar('original', cen), b = semLida(await rodar('peca', cen));
       for (const k of Object.keys(env)) { if (salvo[k] === undefined) delete process.env[k]; else process.env[k] = salvo[k]; }
       const rot = nome + (Object.keys(env).length ? ' (com Shopee e Magalu ligados)' : '');
       assert.strictEqual(b.erro, a.erro, rot + ': erro diferente: ' + b.erro + ' x ' + a.erro);
@@ -131,7 +135,7 @@ const semFonte = (d) => JSON.parse(JSON.stringify(d), (k, v) => { if (k === 'can
   for (const [nome, cen] of Object.entries(CENARIOS)) {
     for (const env of [{}, { AMBBKP_SHOPEE_SYNC_KEY: 'chave', ADMIN_KEY: 'adm' }]) {
       const salvo = {}; for (const k of Object.keys(env)) { salvo[k] = process.env[k]; process.env[k] = env[k]; }
-      const a = await rodarAmb('original', cen), b = await rodarAmb('peca', cen);
+      const a = await rodarAmb('original', cen), b = semLida(await rodarAmb('peca', cen));
       for (const k of Object.keys(env)) { if (salvo[k] === undefined) delete process.env[k]; else process.env[k] = salvo[k]; }
       const rot = 'AMB · ' + nome + (Object.keys(env).length ? ' (com Shopee e Magalu ligados)' : '');
       // a melhoria documentada: ml_real 1 (AMB) → 2 (peça). Qualquer outra diferença derruba.
@@ -143,6 +147,7 @@ const semFonte = (d) => JSON.parse(JSON.stringify(d), (k, v) => { if (k === 'can
     }
   }
   assert.ok(viuMelhoria, 'o cenário com pedido do ML não mostrou a melhoria do custo real (ml_real 2)');
+  assert.deepStrictEqual([...viuLida].sort(), [0, 3], 'a peça não marcou a leitura da lista do Bling (dia vazio e dia com 3 vendas)');
   assert.ok(viuFonte, 'a peça não gravou a origem do canal (canal_fonte) — auditoria A043');
   const am = fs.readFileSync(path.join(raiz, 'amb-checkout-offline', 'index.js'), 'utf8');
   /* 16/11 (montarCheckout, passo 8): as três montam a venda do dia pela peça lib/checkout/vendas-dia-empresa (a mesma montagem,

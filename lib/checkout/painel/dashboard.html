@@ -1165,10 +1165,9 @@ async function checarCancelados(silencioso){
          COBERTURA fica visível na tela sempre — inclusive nas verificações automáticas. */
       const avisos = [];
       if(d.aviso_base) avisos.push(d.aviso_base);   /* 14/10 (6.6): sem base de vendas do dia, nada foi conferido */
-      if(d.aviso_tiktok) avisos.push(d.aviso_tiktok);
-      if(Array.isArray(d.sem_cobertura) && d.sem_cobertura.length) avisos.push('sem verificação: '+d.sem_cobertura.join(', '));
+      if(d.aviso_canais) avisos.push(d.aviso_canais);   /* 26/12: a frase vem pronta (lib/checkout/cancelamentos-aviso); dia sem venda e canal sem venda não avisam */
       _mktAviso = { de, ate, html: avisos.length
-        ? '<div class="aviso">⚠️ Cancelamentos — '+esc(avisos.join(' · '))+'</div>'
+        ? '<div class="aviso">⚠️ '+esc(avisos.join(' '))+'</div>'
         : '' };
       pintarAvisoMkt();
       const rh = await fetch(MOD+'/historico',{credentials:'same-origin'});

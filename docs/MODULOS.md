@@ -267,6 +267,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/canario-integracoes.js` — canário das integrações: chama as APIs de verdade e confere se os campos de que o sistema depende ainda existem.
 - `lib/checkout/notas-cancelados-mkt.js` — (25/12) a nota de cada venda que o marketplace cancelou (hoje o Magalu): cancelada, devolvida ou ainda valendo no Bling; roda atrás da varredura de cancelados, com teto de leituras.
 - `lib/checkout/cancelados-bling-vigia.js` — vigia dos pedidos que o Bling já cancelou com a nota ainda autorizada.
+- `lib/checkout/cancelamentos-aviso.js` — (26/12) o aviso de cancelamentos do dashboard: separa o dia sem venda da leitura do Bling que falhou, e escreve a frase da tela.
 - `lib/checkout/cancelados-empresa.js` — monta, por empresa, a varredura de cancelados (a regra é a de `lib/imposto-cancelados`): Bling, Shopee e Magalu (a coleta diária e o cofre do financeiro).
 - `lib/checkout/chat-analise.js` — o chat de análise do dashboard: consulta os números da empresa e conversa com o modelo. (23/12) A consulta direta (`{ consulta, entrada }`, só admin): uma consulta respondida sem o modelo e sem contar pergunta — é por ela que o conector de leitura lê os números.
 - `lib/checkout/chat-calendario.js` — calendário comercial do chat de análise (datas promocionais e feriados).
