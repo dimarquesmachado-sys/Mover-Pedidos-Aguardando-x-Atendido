@@ -46,7 +46,7 @@ assert.strictEqual(tela.split('umLinkDoWms()').length - 1, 2, 'a função e UMA 
 assert.strictEqual(tela.split("<button class=\"btn sec sm\" onclick=\"window.open('{{PREFIXO}}/localizacao?aba=planta','_blank')\"").length - 1, 1, 'o botão do painel que a função procura');
 { const nav = fs.readFileSync(path.join(raiz, 'public', 'comum', 'nav.js'), 'utf8');
   const montar = nav.slice(nav.indexOf('  function montar() {'), nav.indexOf('  window.navPaineisMostrar = montar;'));
-  assert.ok(montar.includes("bar.id = 'nav-paineis';") && montar.includes("bar.setAttribute('data-papel', 'admin');") && montar.includes('.concat(itensEstoque())') && montar.includes("document.createElement(atual ? 'span' : 'a')") && /el\.href = \(p\[1\]\.indexOf\('http'\) === 0\) \? p\[1\] : HOST_NAV \+ p\[1\];/.test(montar), 'a barra do admin: #nav-paineis, data-papel="admin", os itens do estoque como link');
+  assert.ok(montar.includes("bar.id = 'nav-paineis';") && montar.includes("bar.setAttribute('data-papel', 'admin');") && montar.includes("sistemasDe(minha).forEach(function (p) { bar.appendChild(botao(p, 'np-larga', la)); });") && /el\.href = \(p\[1\]\.indexOf\('http'\) === 0\) \? p\[1\] : HOST_NAV \+ p\[1\];/.test(nav), 'a barra do admin: #nav-paineis, data-papel="admin", os itens do estoque como link');
   for (const pasta of ['girassol-backup-offline', 'good-checkout-offline']) assert.ok(nav.includes("['🏭 Gestão de Estoque (WMS)', '/" + pasta + "/localizacao?aba=planta']"), pasta + ': o item do WMS na barra de cima');
   const est = nav.slice(nav.indexOf('  function montarEstoquista() {'), nav.indexOf('  function montar() {'));
   assert.ok(est.includes("'estoquista'") && !/data-papel', 'admin'/.test(est), 'a barra do estoquista não se passa pela do admin');
