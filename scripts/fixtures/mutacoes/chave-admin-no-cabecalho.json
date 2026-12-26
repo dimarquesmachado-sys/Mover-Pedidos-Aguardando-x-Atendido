@@ -1,0 +1,38 @@
+{
+ "origem": "26/12/2026 - a chave de admin vale pelo cabecalho no TikTok, no TikTok Ads e no Magalu",
+ "testes": [
+  "scripts/teste-chave-admin-no-cabecalho.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o TikTok volta a olhar so o endereco",
+   "arquivo": "tiktok-oauth/index.js",
+   "de": "!!ADM && lerChaveAdmin(req, urlObj) === ADM",
+   "para": "ADM && q.get('k') === ADM"
+  },
+  {
+   "nome": "o TikTok Ads volta a olhar so o endereco",
+   "arquivo": "tiktok-ads/index.js",
+   "de": "!!ADM && lerChaveAdmin(req, urlObj) === ADM",
+   "para": "ADM && q.get('k') === ADM"
+  },
+  {
+   "nome": "a NF do Full do Magalu volta a olhar so o endereco",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (!CHAVE_ADMIN || lerChaveAdmin(req, urlObj) !== CHAVE_ADMIN)",
+   "para": "if (!CHAVE_ADMIN || q.get('k') !== CHAVE_ADMIN)"
+  },
+  {
+   "nome": "a sonda do pedido do Magalu abre sem ADMIN_KEY no ambiente",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (!process.env.ADMIN_KEY || kS !== process.env.ADMIN_KEY)",
+   "para": "if (kS && kS !== process.env.ADMIN_KEY)"
+  },
+  {
+   "nome": "os pedidos do dia do Magalu olham so o endereco",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "const kD = lerChaveAdmin(req, urlObj);",
+   "para": "const kD = String(q.get('k') || '').trim();"
+  }
+ ]
+}
