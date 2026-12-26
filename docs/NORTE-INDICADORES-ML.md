@@ -91,7 +91,7 @@ por vez e por dia). Ordem — do que menos arrisca ao que mais arrisca:
 | C1 | pausar / reativar campanha de Ads | Product Ads (campanha) | passos 4–5 lendo de verdade |
 | C2 | mudar orçamento diário / ACOS alvo da campanha | Product Ads (campanha) | C1 + o teto do dono |
 | C3 | tirar / pôr anúncio na campanha | Product Ads (Ad Group) | C1 |
-| C4 | aceitar / sair de convite de promoção | Promoções do vendedor | passos 6–7 (margem na oferta). **AUTORIZADO pelo dono em 25/12/2026, só na AMBTotal**, sempre com a revisão e o clique dele antes de cada envio (abaixo) |
+| C4 | aceitar / sair de convite de promoção | Promoções do vendedor | passos 6–7 (margem na oferta). **AUTORIZADO pelo dono em 25/12/2026, só na AMBTotal**, com o clique dele em cada envio; desde 26/12, um clique só (abaixo) |
 | C5 | preço do anúncio | Itens | passo 2 + a gaiola dos agentes de preço |
 
 **A autorização do C4 (25/12/2026, no chat).** O dono: "no jodda dá pra fazer esses ajustes, entrar em campanha, selecionar vários anúncios, clicar em
@@ -101,6 +101,9 @@ quanto sobra antes de enviar; abaixo da margem mínima não envia; tudo registra
 só lê (`lib/ml-promocoes-margem.js`), e o envio (`lib/ml-promocoes-envio.js`, 26/12): DEAL e campanha do vendedor. Faltam a relâmpago (pede estoque reservado)
 e as que o ML ajuda a pagar (pedem o número da oferta). A lei do envio: a tela manda só o número da revisão; tudo é conferido de novo na hora; anota antes de
 mandar; sem resposta não repete, lê a promoção pra saber; só diz "feito" depois de ver no ML. `ML_PROMOCOES_ENVIO=desligada` no Render desliga sem deploy.
+**Um clique (26/12/2026).** No 1º envio real (confirmado: MLB6585886280 na "Anittaço", R$ 146,07), o dono achou enrolação as duas telas de confirmação: "Se eu cliquei, já
+habilita na hora, sem esse segundo passo", "Só um botão mesmo ATIVAR pra eu clicar / DESATIVAR já resolve, sem confirmações extras". O botão de cada anúncio confere ao
+vivo e envia em seguida; prejuízo, abaixo da mínima e preço fora do limite continuam sem ir, com o motivo na linha. Os anúncios do mesmo SKU ficam num card só.
 
 **Regra que não muda:** nada roda sozinho. Sugestão automática (do Vendedor Piloto ou de uma IA) só vira comando depois da
 confirmação; executar sem confirmação, em lote ou num horário marcado, é outra autorização, à parte, e só depois de semanas

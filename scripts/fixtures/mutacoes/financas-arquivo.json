@@ -322,6 +322,96 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "return t.replace(/\\s+/g, ' ');",
    "para": "return t;"
+  },
+  {
+   "nome": "a planilha do Magalu nao e reconhecida",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const nota = ext === 'xlsx' ? notaDeServico(conteudo) : null;",
+   "para": "const nota = null;"
+  },
+  {
+   "nome": "o mes da nota pede 4 datas",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const mes = nota.mes || doNome[0] || null;",
+   "para": "const mes = mesesDoTexto(texto)[0] || doNome[0] || null;"
+  },
+  {
+   "nome": "o mes da nota e o primeiro que aparece",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "b[1] - a[1] || b[0].localeCompare(a[0])",
+   "para": "0"
+  },
+  {
+   "nome": "o estorno soma na nota",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(t[1] || t[2] ? -1 : 1)",
+   "para": "1"
+  },
+  {
+   "nome": "total menor quando falta um valor",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "else tudo = false;",
+   "para": ""
+  },
+  {
+   "nome": "a nota de servico nao chega todo mes",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "'contabil', 'nfs']);",
+   "para": "'contabil']);"
+  },
+  {
+   "nome": "reler mexe no que a pessoa mudou",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|| x.mudou || x.tirado || (x.leitura",
+   "para": "|| x.tirado || (x.leitura"
+  },
+  {
+   "nome": "reler mexe no que foi tirado",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|| x.mudou || x.tirado || (x.leitura",
+   "para": "|| x.mudou || (x.leitura"
+  },
+  {
+   "nome": "reler passa por cima do que mudou no meio",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!n || n.rev !== x.rev) return x;",
+   "para": "if (!n) return x;"
+  },
+  {
+   "nome": "reler le tudo de novo toda vez",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!n.p) return Object.assign({}, x, { leitura: LEITURA });",
+   "para": "if (!n.p) return x;"
+  },
+  {
+   "nome": "o arquivo que nao abriu fica marcado como lido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!c.ok) continue;   /* não abriu",
+   "para": "if (!c.ok) { novos.set(x.id, { rev: x.rev, p: null }); continue; }   /* não abriu"
+  },
+  {
+   "nome": "a tela nao acerta o que ficou sem dono",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "      await acertar();\n",
+   "para": ""
+  },
+  {
+   "nome": "o pedido guardado como numero some",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "!tipo || tipo === 'n' ? Number(v) : puro(v)",
+   "para": "!tipo || tipo === 'n' ? null : puro(v)"
+  },
+  {
+   "nome": "a coluna vem pela ordem e nao pela letra",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "i = onde ? [...onde].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1 : vez",
+   "para": "i = vez"
+  },
+  {
+   "nome": "a nota ignora a pasta de 1904",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(le('xl/workbook.xml')) ? 1462 * 864e5 : 0)",
+   "para": "(le('xl/workbook.xml')) ? 0 : 0)"
   }
  ]
 }
