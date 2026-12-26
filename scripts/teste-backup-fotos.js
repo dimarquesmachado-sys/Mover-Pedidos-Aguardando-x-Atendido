@@ -17,10 +17,13 @@ Object.assign(process.env, { BACKUP_DATA_DIR: DATA, ADMIN_TOKEN_LEITURA_KEY: KEY
 const gh = { privado: true, assets: new Map(), tags: [], estraga: false, sobe: 201 };
 require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'node-fetch', loaded: true, exports: async (url, opts) => {
   const u = String(url), m = (opts && opts.method) || 'GET', resp = (s, b) => ({ status: s, ok: s < 300, json: async () => b });
-  if (m === 'POST' && /uploads\.github/.test(u)) { const p = []; for await (const c of opts.body) p.push(c); if (gh.para === 'sobe') return new Promise((_, no) => { if (opts.signal) opts.signal.addEventListener('abort', () => no(new Error('aborted'))); }); if (gh.sobe !== 201) return resp(gh.sobe, { message: 'recusado' }); const id = gh.assets.size + 1; gh.assets.set(id, { nome: decodeURIComponent(/name=([^&]+)/.exec(u)[1]), buf: Buffer.concat(p) }); return resp(201, { id }); }
+  /* chamada já cancelada antes de sair: o node-fetch de verdade recusa na hora. Sem isto, na máquina ocupada (o prazo vence ainda na cifra) o teste ficava preso, e o código não (26/12) */
+  const sinal = opts && opts.signal, parado = () => new Promise((_, no) => { const sai = () => no(new Error('aborted')); if (!sinal) return; if (sinal.aborted) sai(); else sinal.addEventListener('abort', sai); });
+  if (sinal && sinal.aborted) return parado();
+  if (m === 'POST' && /uploads\.github/.test(u)) { const p = []; for await (const c of opts.body) p.push(c); if (gh.para === 'sobe') return parado(); if (gh.sobe !== 201) return resp(gh.sobe, { message: 'recusado' }); const id = gh.assets.size + 1; gh.assets.set(id, { nome: decodeURIComponent(/name=([^&]+)/.exec(u)[1]), buf: Buffer.concat(p) }); return resp(201, { id }); }
   /* o GitHub que para de responder em cada passo: só solta quando a chamada é CANCELADA */
   const passo = m === 'POST' ? 'release' : /releases\/assets/.test(u) ? 'volta' : /releases\/tags/.test(u) ? 'tag' : 'repo';
-  if (gh.para === passo) return new Promise((_, no) => { if (opts && opts.signal) opts.signal.addEventListener('abort', () => no(new Error('aborted'))); });
+  if (gh.para === passo) return parado();
   if (gh.para === 'corpo' && passo === 'volta') { const r = new Readable({ read() {} }); r.push(Buffer.alloc(10)); return Object.assign(resp(200), { body: r }); }
   const a = /\/releases\/assets\/(\d+)$/.exec(u); if (a) { const b = Buffer.from(gh.assets.get(+a[1]).buf); if (gh.estraga) b[b.length - 1500] ^= 1; return Object.assign(resp(200), { body: Readable.from([b]) }); }
   if (m === 'POST') { gh.tags.push(JSON.parse(opts.body).tag_name); return resp(201, { id: 7, assets: [] }); }
@@ -84,7 +87,7 @@ const indice = path.join(DATA, 'backup-devolucoes', 'fotos.json'), sha = (b) => 
     const real = BF.criar({ indice: path.join(DATA, 'r.json'), prazo: 300, guardar: require('../backup-github').guardarPacote });
     for (const passo of ['repo', 'tag', 'release', 'sobe', 'volta', 'corpo']) {
       gh.para = passo; await real.tratar(Object.assign(Readable.from([A]), { method: 'POST', headers: { 'x-foto': Buffer.from('p.jpg').toString('base64url') } }), ''); real.tratar({ method: 'POST', headers: {}, resume() {} }, 'fechar');
-      await Promise.race([BF.criar.fim, new Promise((_, no) => setTimeout(() => no(new Error('parou em "' + passo + '" e a fila ficou presa')), 30000).unref())]);   /* (26/12: 5 s estouravam na máquina ocupada do GitHub, sem nada preso — cada passo cifra um pacote) */
+      await Promise.race([BF.criar.fim, new Promise((_, no) => setTimeout(() => no(new Error('parou em "' + passo + '" e a fila ficou presa')), 30000).unref())]);
       const x = real.estado(); assert.ok(/não respondeu a tempo/.test(x.erro) && !x.guardando && x.arquivos === 0, passo + ' ' + JSON.stringify(x)); assert.deepStrictEqual(sobra(), [], passo + ': ficou foto aberta no disco');
     }
     gh.para = null;
