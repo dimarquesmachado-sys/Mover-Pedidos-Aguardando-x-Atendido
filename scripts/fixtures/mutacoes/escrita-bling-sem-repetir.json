@@ -1,0 +1,116 @@
+{
+ "origem": "25/12/2026 — Codex A054, A058 e A059: a situação do pedido não se repete às cegas; a nota só com os itens conhecidos, pedida uma vez mesmo com reinício",
+ "testes": [
+  "scripts/teste-escrita-bling-sem-repetir.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 — repete sem olhar se já pegou",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "    if (agora === Number(novaSituacao)) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "m2 — repete por cima do pedido que saiu de onde estava",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "    if (agora === null || agora !== Number(situacaoOrigem)) throw",
+   "para": "    if (agora === null) throw"
+  },
+  {
+   "nome": "m3 — pedido sem situação: repete",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "    if (agora === null || agora !== Number(situacaoOrigem)) throw",
+   "para": "    if (agora !== null && agora !== Number(situacaoOrigem)) throw"
+  },
+  {
+   "nome": "m4 — recusa do Bling é repetida",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "        if (resp.status < 500 && resp.status !== 408) throw",
+   "para": "        if (false) throw"
+  },
+  {
+   "nome": "m5 — não conseguiu reler e segue",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": "      throw new Error(`API Bling ${rotulo} (${ctx}) ${falha}; e não consegui reler o pedido — não repito`);",
+   "para": "      agora = Number(situacaoOrigem);"
+  },
+  {
+   "nome": "m6 — a escrita sem prazo",
+   "arquivo": "lib/fiscal/bling-api.js",
+   "de": ", timeout: Number(process.env.BLING_PATCH_TIMEOUT_MS || 30000) }); }",
+   "para": " }); }"
+  },
+  {
+   "nome": "m7 — o F2 da lib não diz de onde o pedido sai",
+   "arquivo": "lib/fiscal/fluxos-pedidos.js",
+   "de": "SITUACAO_ATENDIDO, SITUACAO_AGUARDANDO);",
+   "para": "SITUACAO_ATENDIDO);"
+  },
+  {
+   "nome": "m8 — o F1 da Girassol não diz de onde o pedido sai",
+   "arquivo": "girassol/fluxos.js",
+   "de": "SITUACAO_AGUARDANDO, SITUACAO_ATENDIDO);",
+   "para": "SITUACAO_AGUARDANDO);"
+  },
+  {
+   "nome": "m9 — pedido sem itens ganha nota",
+   "arquivo": "lib/fiscal/nf-quando-ml-pede.js",
+   "de": "Array.isArray(itens) && itens.length > 0 &&",
+   "para": "Array.isArray(itens) &&"
+  },
+  {
+   "nome": "m10 — item sem SKU ganha nota",
+   "arquivo": "lib/fiscal/nf-quando-ml-pede.js",
+   "de": " && itens.every((it) => skuDoItem(it) !== '');",
+   "para": ";"
+  },
+  {
+   "nome": "m11 — não anota antes de pedir",
+   "arquivo": "lib/fiscal/nf-quando-ml-pede.js",
+   "de": "    l.mapa[id] = { em: agora };\n",
+   "para": ""
+  },
+  {
+   "nome": "m12 — registro ilegível vira vazio",
+   "arquivo": "lib/fiscal/nf-quando-ml-pede.js",
+   "de": "  return { ok: false, erro: path.basename(arq) + ' ilegível' };",
+   "para": "  return { ok: true, mapa: {} };"
+  },
+  {
+   "nome": "m13 — não gravou e pede assim mesmo",
+   "arquivo": "lib/fiscal/nf-quando-ml-pede.js",
+   "de": "— não peço agora`); return nao('não gravou'); }",
+   "para": "— não peço agora`); }"
+  },
+  {
+   "nome": "m14 — resposta duvidosa solta a trava",
+   "arquivo": "lib/fiscal/nf-quando-ml-pede.js",
+   "de": "    if (r && !r.ok && !r.ambiguo) soltar(id);",
+   "para": "    if (r && !r.ok) soltar(id);"
+  },
+  {
+   "nome": "m15 — recusa de verdade fica travada 6 h",
+   "arquivo": "lib/fiscal/nf-quando-ml-pede.js",
+   "de": "    if (r && !r.ok && !r.ambiguo) soltar(id);",
+   "para": "    if (false) soltar(id);"
+  },
+  {
+   "nome": "m16 — a trava não olha o disco",
+   "arquivo": "lib/fiscal/nf-quando-ml-pede.js",
+   "de": "    if (reg && !(agora - em >= TRAVA_MS)) return nao('já pedida');",
+   "para": "    "
+  },
+  {
+   "nome": "m17 — a trava nunca vence",
+   "arquivo": "lib/fiscal/nf-quando-ml-pede.js",
+   "de": "    if (reg && !(agora - em >= TRAVA_MS)) return",
+   "para": "    if (reg) return"
+  },
+  {
+   "nome": "m18 — erro inesperado depois de anotar vira recusa",
+   "arquivo": "lib/fiscal/nf-quando-ml-pede.js",
+   "de": "      r = { ok: false, ambiguo: true, erro: e.message };",
+   "para": "      r = { ok: false, erro: e.message };"
+  }
+ ]
+}

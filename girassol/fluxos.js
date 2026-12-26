@@ -36,53 +36,9 @@ async function comTokenRenewable(fn) {
 
 // Verifica via API do ML se pedido tem etiqueta disponível
 // Retorna true = tem etiqueta, false = buffered (sem etiqueta)
-/* 17/10 — A NOTA QUANDO O ML PEDE. A emissão automática do Bling pode estar desligada (Girassol, out/2026: o dono vende
-   com prazo de disponibilidade pra faturar no mês seguinte). Pedido do ML parado no AGUARDANDO com o envio em
-   invoice_pending ("Pronta para emitir NF-e") e SEM nota no Bling: o sistema GERA a nota do pedido. É o clique do dono
-   em "Já tenho os produtos" (o ML passa a pedir a nota) ou o dia da coleta programada chegando. A nota nasce pendente;
-   o Corrigir-NFs transmite e o F3 manda pro ML; com a etiqueta, este F2 leva pro ATENDIDO.
-     · espera EMITIR_NF_ESPERA_MIN (30) desde a 1ª vez que viu o ML pedindo — a emissão automática do Bling, se ligada,
-       chega antes e aí não há o que fazer;
-     · pedido das LIXAS A-COMBINAR fica de fora (o módulo das lixas emite depois de acertar o grão);
-     · gerada (ou resposta ambígua), não tenta de novo por 6 h — o Bling mostra a nota no pedido nesse meio-tempo;
-     · <EMPRESA>_EMITIR_NF_QUANDO_ML_PEDIR=0 desliga. */
-const _mlPediuNF = new Map();   // id -> { desde, visto }
-const _nfGeradaPorNos = new Map();
-/* Codex #712: o estado não pode viver além do pedido (2 h sem ser visto no invoice_pending: a espera recomeça; "gerada" cai com a trava de 6 h). */
-function _podarEstadoNF(agora) {
-  for (const [k, v] of _mlPediuNF) if (agora - v.visto > 12 * 3600000) _mlPediuNF.delete(k);   /* 12 h: mais que uma volta inteira do rodízio do F2 (Codex #712) */
-  for (const [k, t] of _nfGeradaPorNos) if (agora - t >= 6 * 3600000) _nfGeradaPorNos.delete(k);
-}
-/* Codex #712: 403 (app comum sem o escopo de notas) → repete com o token do app NF; só nele, que não é ambíguo. */
-async function _gerarNFeComFallback(token, idPedido) {
-  let r = await gerarNFeDoPedido(token, idPedido);
-  if (r && !r.ok && r.status === 403 && nfTokenManager) {
-    try { r = await gerarNFeDoPedido(await nfTokenManager.garantirTokenNF(), idPedido); }
-    catch (e) { r = { ok: false, erro: 'token NF: ' + String((e && e.message) || e).slice(0, 160) }; }
-  }
-  return r;
-}
-async function _emitirNFQuandoMLPede(token, p, pDet) {
-  if (String(process.env['GIRASSOL' + '_EMITIR_NF_QUANDO_ML_PEDIR'] || '1') === '0') return;
-  const id = String(p.id), agora = Date.now();
-  _podarEstadoNF(agora);
-  /* Codex #712: o Bling pode mandar notaFiscal como { id } OU direto o id */
-  const _nfRef = (pDet && pDet.notaFiscal != null) ? (typeof pDet.notaFiscal === 'object' ? pDet.notaFiscal.id : pDet.notaFiscal) : null;
-  if (_nfRef && String(_nfRef) !== '0') { _mlPediuNF.delete(id); return; }   // já tem nota
-  const itens = (pDet && pDet.itens) || [];
-  if (require('../lib/fiscal/lixas-a-combinar').temLixaACombinar(itens) !== false) return;   /* Codex #712: catálogo das lixas é a fonte (marcador fora do prefixo, SKU sem marcador); não deu pra saber = não gera */
-  const ger = _nfGeradaPorNos.get(id);
-  if (ger && agora - ger < 6 * 3600000) return;
-  const visto = _mlPediuNF.get(id);
-  if (!visto) { _mlPediuNF.set(id, { desde: agora, visto: agora }); return; }
-  visto.visto = agora;
-  if (agora - visto.desde < Number(process.env.EMITIR_NF_ESPERA_MIN || 30) * 60000) return;
-  let r = null;
-  try { r = await _gerarNFeComFallback(token, p.id); }
-  catch (e) { if (e.code === 401 || e.message === 'TOKEN_EXPIRADO') throw e; r = { ok: false, erro: e.message }; }
-  if (r && (r.ok || r.ambiguo)) { _nfGeradaPorNos.set(id, agora); _mlPediuNF.delete(id); }
-  console.log(`[GIRASSOL F2] Pedido ${p.id} — o ML pediu a nota e o Bling não tinha: ` + (r && r.ok ? 'NF gerada' + (r.nfId ? ' (' + r.nfId + ')' : '') + ' — o Corrigir-NFs transmite' : (r && r.ambiguo ? 'resposta ambígua (confiro no próximo ciclo)' : 'falhou: ' + (r && r.erro))));
-}
+/* 17/10 — A NOTA QUANDO O ML PEDE (invoice_pending sem nota no Bling): peça única das empresas, lib/fiscal/nf-quando-ml-pede.js */
+const _emitirNFQuandoMLPede = require('../lib/fiscal/nf-quando-ml-pede').criarNFQuandoMLPede({
+  rotulo: 'GIRASSOL', envLigada: 'GIRASSOL_EMITIR_NF_QUANDO_ML_PEDIR', gerarNFeDoPedido, nfTokenManager });
 
 /* 15/12 (Codex A051/A052): a decisão "tem etiqueta?" vem da peça comum (lib/fiscal/fluxos-etiqueta.js), a mesma da lib
    (AMB/GOOD): true SÓ com etiqueta confirmada; envio cancelado é "encerrado"; resposta vazia ou erro de qualquer tipo é
@@ -225,7 +181,7 @@ async function _fluxo1(token) {
       if (!r.ok) { console.warn(`[F1] Pedido ${p.id}: não movo — ${r.motivo}`); ignorados++; continue; } }
     if (!_trava.vigente('F1')) break;   /* Codex #1336: a releitura pode demorar além da trava — rodada superada não move */
     try {
-      await alterarSituacao(token, p.id, SITUACAO_AGUARDANDO);
+      await alterarSituacao(token, p.id, SITUACAO_AGUARDANDO, SITUACAO_ATENDIDO);
       // 04/08: conta a tentativa (toda chamada custa API e escreve ocorrência no pedido)
       _rm.n++; _rm.ultimo = Date.now();
       if (_rm.n > 1) console.log(`[F1] Pedido ${p.id} — nova tentativa de mover pra AGUARDANDO | ${_rm.n}/${REMOVE_MAX} hoje`);
@@ -404,7 +360,7 @@ async function _fluxo2(token) {
 
     const _t2 = _tentativasF2(p.id);
     try {
-      await alterarSituacao(token, p.id, SITUACAO_ATENDIDO);
+      await alterarSituacao(token, p.id, SITUACAO_ATENDIDO, SITUACAO_AGUARDANDO);
     } catch (e) {
       if (e.code === 401 || e.message === 'TOKEN_EXPIRADO') throw e;
       console.error(`[F2] Erro ao mover ${p.id}:`, e.message);

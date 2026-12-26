@@ -195,7 +195,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/fiscal/` — Bling, NF-e e os fluxos fiscais
 
-- `lib/fiscal/bling-api.js` — cliente da API do Bling, com as pausas por empresa (a cota é da conta). (22/12, auditoria A057) As listas do F1/F2/F3 mantêm o teto de páginas por rodada, mas andam por FAIXAS: a lista leva a `cobertura` (inteira × pedaço) e a faixa passa pra seguinte quando o fluxo avisa (`cobertura.rodadaFeita(idsAvaliados, idsDaFila)`) que o rodízio deu a vez a todos dela.
+- `lib/fiscal/bling-api.js` — cliente da API do Bling, com as pausas por empresa (a cota é da conta). (22/12, auditoria A057) As listas do F1/F2/F3 mantêm o teto de páginas por rodada, mas andam por FAIXAS: a lista leva a `cobertura` (inteira × pedaço) e a faixa passa pra seguinte quando o fluxo avisa (`cobertura.rodadaFeita(idsAvaliados, idsDaFila)`) que o rodízio deu a vez a todos dela. (25/12, A054) Mudar a situação do pedido não se repete às cegas: sem resposta, relê o pedido antes — já mudou = feito; saiu de onde estava = para.
 - `lib/fiscal/classificar-full-ml.js` — diz se um pedido do ML é Full (quem emite a nota é o ML) — sim, não ou "não deu pra saber".
 - `lib/fiscal/criar-modulo.js` — fábrica do módulo fiscal de uma empresa (rotinas, rotas e crons a partir da configuração).
 - `lib/fiscal/f2-adiados.js` — lista durável dos pedidos que o ML adiou, pro F2 não perdê-los fora da janela.
@@ -211,6 +211,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/fiscal/nf-conserto-registro.js` — registro do conserto da NF, que impede a mesma nota de ser clonada duas vezes.
 - `lib/fiscal/nf-fluxos.js` — fluxo de correção de NF-e (Corrigir-NFs).
 - `lib/fiscal/nf-token-manager.js` — token do app fiscal do Bling (Corrigir-NFs), com o caminho de arquivo de cada empresa.
+- `lib/fiscal/nf-quando-ml-pede.js` — gera a nota do pedido que o ML está pedindo e o Bling não tem (F2 das três): só com todos os itens conhecidos, e pedida uma vez — a anotação vai pro disco antes (`nf-pedida-<empresa>.json`, 6 h).
 - `lib/fiscal/nfe-ml-fluxo.js` — F3: manda a NF-e pro Mercado Livre quando o envio pede a nota.
 - `lib/fiscal/oauth-codigo-uma-vez.js` — garante que o código de autorização do OAuth vai ao Bling uma vez só.
 - `lib/fiscal/embarque-empresas.js` — quem aparece no painel de embarque: a seleção fiscal efetiva (as três com os caminhos históricos do token, a nova com os da montagem) e, à parte, quem ficou fora (Codex A335).
