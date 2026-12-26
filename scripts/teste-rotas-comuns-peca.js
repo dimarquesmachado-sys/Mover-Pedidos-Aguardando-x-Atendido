@@ -201,6 +201,9 @@ for (const [emp, pasta, tag, arq] of EMP) {
        diário da Girassol/AMB (GOOD); o raio-X ?sku=&raw=1 da Girassol/AMB passa a existir na GOOD. Trocas revisadas */
     /* 08/11 (passo 9b): o /sku-info lê o cache DA EMPRESA pelo acesso dela (o mesmo objeto) — a única troca */
     /* 08/11 (passo 10b): o /config-fiscal — trocas de propósito revisadas (fixture) */
+    /* 25/12: ACRÉSCIMO de propósito nas três — o motoboy do Magalu tem campo próprio na ⚙️ (o dono: "magalu, onde o FLEX deles tb é R$12,00"; provado em
+       scripts/teste-config-fiscal-uniao.js). Volta pro que a empresa tinha. */
+    if (k === 'GET /config-fiscal') { let _n = 0; r = r.map((l) => { const x = l.replace("['ml', 'shopee', 'magalu', 'outros', 'geral']", "['ml', 'shopee', 'outros', 'geral']").replace('ml/shopee/magalu/outros/geral', 'ml/shopee/outros/geral'); if (x !== l) _n++; return x; }); assert.ok(_n >= 1, emp + ': o motoboy do Magalu não está no /config-fiscal da peça'); }
     if (k === 'GET /config-fiscal') r = _trocar(r, JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rotas-comuns-config-fiscal-trocas.json'), 'utf8'))[emp]);
     if (k === 'POST /sku-info') r = _trocar(r, [[['let _skuInfoCache = lerSkuInfoCache();', 'if (!_skuInfoCache) { _skuInfoCache = readJson(CACHE_SKUINFO, {}); gravarSkuInfoCache(_skuInfoCache); }'],
       ['if (!_skuInfoCache) _skuInfoCache = readJson(CACHE_SKUINFO, {});']]]);
