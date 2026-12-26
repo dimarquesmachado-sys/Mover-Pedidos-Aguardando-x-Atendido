@@ -32,14 +32,14 @@
   {
    "nome": "t6 o envio vai sem a chave",
    "arquivo": "lib/checkout/painel-plano-compra.js",
-   "de": "{ chave: LANCAR.chave, fornecedor: ped.fornecedor,",
-   "para": "{ fornecedor: ped.fornecedor,"
+   "de": "{ chave: LANCAR.chave, marca: LANCAR.marca, fornecedor",
+   "para": "{ marca: LANCAR.marca, fornecedor"
   },
   {
    "nome": "t7 o envio vai como ensaio",
    "arquivo": "lib/checkout/painel-plano-compra.js",
-   "de": "{ chave: LANCAR.chave, fornecedor: ped.fornecedor,",
-   "para": "{ ensaio: true, chave: LANCAR.chave, fornecedor: ped.fornecedor,"
+   "de": "{ chave: LANCAR.chave, marca: LANCAR.marca, fornecedor",
+   "para": "{ ensaio: true, chave: LANCAR.chave, marca: LANCAR.marca, fornecedor"
   },
   {
    "nome": "t8 o conferir cria de verdade",
@@ -370,6 +370,36 @@
    "arquivo": "lib/checkout/painel-plano-compra.js",
    "de": "if (d && d.igual_recente) return '<div",
    "para": "if (d && d.igual_recentE) return '<div"
+  },
+  {
+   "nome": "A127: o envio vai sem a marca",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "{ chave: LANCAR.chave, marca: LANCAR.marca, fornecedor",
+   "para": "{ chave: LANCAR.chave, fornecedor"
+  },
+  {
+   "nome": "A127: a tela não mostra a conta nova",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "if (r && r.mudou && r.resumo && r.marca) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "A127: a conta nova não vira a conferida",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "LANCAR.marca = r.marca; LANCAR.total = r.resumo.total;",
+   "para": "LANCAR.total = r.resumo.total;"
+  },
+  {
+   "nome": "A127: o total de antes não acompanha",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "LANCAR.marca = r.marca; LANCAR.total = r.resumo.total;",
+   "para": "LANCAR.marca = r.marca;"
+  },
+  {
+   "nome": "A127: o pedido mexido no envio fica conferido",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "LANCAR.conferido = igualNaTela ? marca : null; LANCAR.marca",
+   "para": "LANCAR.conferido = marca; LANCAR.marca"
   }
  ]
 }
