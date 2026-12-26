@@ -171,6 +171,18 @@
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
    "de": "RE_SO_PLANILHA.test(f) ? { planilha: d && d.planilha } : d",
    "para": "d"
+  },
+  {
+   "nome": "quem fechou o mes do DRE some",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "['dre-fechados', ",
+   "para": "["
+  },
+  {
+   "nome": "a subpasta que nao abriu some calada",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "if (!e || e.code !== 'ENOENT') ilegiveis.push(s + '/');",
+   "para": ""
   }
  ]
 }
