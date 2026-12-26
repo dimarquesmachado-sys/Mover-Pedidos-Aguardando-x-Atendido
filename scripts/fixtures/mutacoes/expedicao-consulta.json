@@ -71,20 +71,20 @@
   {
    "nome": "e11 guarda o não sei",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "if (e === 'expedido' || e === 'nao_expedido') guarda.set(id, { em: agora(), estado: e });",
-   "para": "if (true) guarda.set(id, { em: agora(), estado: e });"
+   "de": "if (e === 'expedido' || e === 'nao_expedido') guarda.set(id, { em: agora(), estado: e, fechado });",
+   "para": "if (true) guarda.set(id, { em: agora(), estado: e, fechado });"
   },
   {
    "nome": "e12 a guarda nunca vence",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "if (!fresco && g && agora() - g.em < guardaMs) out[id] = g.estado; else falta.push(id);",
-   "para": "if (!fresco && g) out[id] = g.estado; else falta.push(id);"
+   "de": "if (!fresco && g && agora() - g.em < guardaMs) out[id] = dito(g.estado, g.fechado); else falta.push(id);",
+   "para": "if (!fresco && g) out[id] = dito(g.estado, g.fechado); else falta.push(id);"
   },
   {
    "nome": "e12b fresco não ignora a guarda",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "if (!fresco && g && agora() - g.em < guardaMs) out[id] = g.estado; else falta.push(id);",
-   "para": "if (g && agora() - g.em < guardaMs) out[id] = g.estado; else falta.push(id);"
+   "de": "if (!fresco && g && agora() - g.em < guardaMs) out[id] = dito(g.estado, g.fechado); else falta.push(id);",
+   "para": "if (g && agora() - g.em < guardaMs) out[id] = dito(g.estado, g.fechado); else falta.push(id);"
   },
   {
    "nome": "e13 lote sem teto",
@@ -95,8 +95,8 @@
   {
    "nome": "e14 o que não veio vira não expedido",
    "arquivo": "lib/checkout/expedicao-consulta.js",
-   "de": "? estadoDe(ped[id]) : 'nao_sei';",
-   "para": "? estadoDe(ped[id]) : 'nao_expedido';"
+   "de": "? estadoDe(ped[id]) : 'nao_sei',",
+   "para": "? estadoDe(ped[id]) : 'nao_expedido',"
   },
   {
    "nome": "e15 id torto é perguntado",

@@ -307,6 +307,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/etiquetas.js` — etiquetas do checkout (leitura, gravação, estado).
 - `lib/checkout/etiqueta-valida.js` — a régua de "etiqueta disponível": PDF que abre com página, ZPL com cada ^XA fechado; o arquivo defeituoso sai do caminho (Codex A041).
 - `lib/checkout/expedicao-consulta.js` — pergunta ao app de Expedição se o pacote saiu do galpão: saiu, está bipado num lote ainda aberto, ou estava lá sem bipe.
+- `lib/checkout/expedicao-saida-dia.js` — (26/12) a conta por dia de coleta: dos pedidos conferidos no checkout, quantos a Expedição diz que saíram (bipados, com o lote FECHADO), e a frase da tela. Domingo não tem coleta; sábado, só ML e Shopee. "Não sei" nunca vira "não saiu".
+- `lib/checkout/rotas-expedicao-saida.js` — (26/12) `GET <prefixo>/expedicao-saida`, só o admin: a linha "a saída foi registrada na Expedição?" do checkout e do dashboard.
 - `lib/checkout/fabrica-rotas-painel.js` — fábrica de rotas do painel de vendas, com a empresa como parâmetro.
 - `lib/checkout/fase-direta.js` — fase direta do marketplace: a venda entra pelo marketplace antes de o Bling enxergar.
 - `lib/checkout/fonte-financeira.js` — de onde veio a comissão e o frete de cada linha do histórico (real, estimado, ausente).
@@ -452,6 +454,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/etiqueta-produto.js` — gera e envia a etiqueta de código de barras 4 × 2,5 cm usada no checkout e no mapeamento.
 - `lib/checkout/painel/qz-conexao-painel.js` — configura a assinatura QZ da empresa nas duas telas.
 - `lib/checkout/painel/painel-conector-claude.js` — (23/12) o botão 🔌 Claude ON/OFF do painel do checkout (peça do script do painel, fora do modelo pelo teto de linhas): só aparece pro admin e pelo que o servidor respondeu; pergunta antes de trocar; a troca recusada não muda o botão.
+- `lib/checkout/painel/painel-saida-expedicao.js` — (26/12) a linha "a saída foi registrada na Expedição?" (só admin): peça única, entra no script do checkout e no do dashboard.
 - `lib/checkout/painel/painel-atualiza-sozinho.js` — trecho do painel do galpão: percebe pela /lista que saiu versão nova e recarrega a página sozinho quando a tela está livre.
 - `lib/checkout/painel/painel-separacao-wms.js` — trecho do painel do galpão: com o WMS ligado, a 📋 Lista de Separação só consulta, com as posições do WMS de cada produto (sem o Imprimir; separar é pelo 📍 Pela posição). (25/12) e o 📍 de cada peça no pedido aberto do checkout: as posições do WMS com a quantidade (2 e o "+N"), não o texto do Bling, que corta em 50 letras
 - `lib/checkout/painel/painel-sem-nf.js` — (24/12) a lista "🧾 Sem NF" do painel do galpão: o aviso, os cards, a liberação do admin e a trava antes de imprimir.
