@@ -1,0 +1,63 @@
+{
+ "origem": "26/12/2026 — carrinho do ML com uma das vendas sem resposta: a tarifa pela metade nao e gravada em lugar nenhum (achado revendo a pesca de tarifas do #1954)",
+ "testes": [
+  "scripts/teste-carrinho-ml-tarifa-inteira.js",
+  "scripts/teste-vendas-dia-peca.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "conferido: grava a metade",
+   "arquivo": "lib/checkout/ml-sync-fees.js",
+   "de": "if (ords.length < dp.orders.length) ords = null;",
+   "para": "if (!ords.length) ords = null;"
+  },
+  {
+   "nome": "venda do dia: a pesca devolve a metade",
+   "arquivo": "lib/ml-pesca.js",
+   "de": "parcial = ords.length < dp.orders.length;",
+   "para": ""
+  },
+  {
+   "nome": "a pesca nao diz que faltou",
+   "arquivo": "lib/ml-pesca.js",
+   "de": "  if (parcial) reg.parcial = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "venda do dia: o carrinho pela metade sai da fila",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": " && !reg.parcial) ? ML_REAL_V",
+   "para": ") ? ML_REAL_V"
+  },
+  {
+   "nome": "backfill: soma a metade",
+   "arquivo": "lib/checkout/ml-fee-leve.js",
+   "de": "ords.length && ords.length === doCarrinho.length ? soma(ords) : 0",
+   "para": "ords.length ? soma(ords) : 0"
+  },
+  {
+   "nome": "historico: grava a metade como real",
+   "arquivo": "lib/checkout/pescaria-empresa.js",
+   "de": "if (ords.length < dp.orders.length) { _pes",
+   "para": "if (false) { _pes"
+  },
+  {
+   "nome": "um pedido: a tarifa que nao veio vira 0",
+   "arquivo": "lib/checkout/pescaria-empresa.js",
+   "de": "const fee = dados && dados.fee != null ? Number(dados.fee) : NaN;",
+   "para": "const fee = dados && Number(dados.fee);"
+  },
+  {
+   "nome": "amostra: a tarifa que nao veio vira 0",
+   "arquivo": "lib/checkout/pescaria-empresa.js",
+   "de": "const fee = d.fee != null ? Number(d.fee) : NaN;",
+   "para": "const fee = Number(d.fee);"
+  },
+  {
+   "nome": "um pedido: nao diz que faltou uma venda",
+   "arquivo": "lib/checkout/pescaria-empresa.js",
+   "de": "dados && dados.parcial ? 'o ML não respondeu",
+   "para": "false ? 'o ML não respondeu"
+  }
+ ]
+}
