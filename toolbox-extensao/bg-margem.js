@@ -84,12 +84,12 @@
     }, 'a empresa ou o servidor da Central estão errados', 'as categorias');
   }
 
-  /* 2.1.43 — do lucro pro preço: { sku, alvo, canais: ['shopee', …], categoria_ml, cadastro } → GET <checkout>/preco-pela-margem */
+  /* 2.1.43 — do lucro pro preço: { sku, alvo, em: 'pct' | 'rs' (2.1.45: em reais por unidade), canais: ['shopee', …], categoria_ml, cadastro } → GET <checkout>/preco-pela-margem */
   function tbPrecoUrl(base, checkout, msg) {
-    var u = tbMargemUrl(base, checkout, msg && msg.sku, { ml: 1 }, msg && msg.categoria_ml, msg && msg.cadastro), a = Number(msg && msg.alvo);
+    var u = tbMargemUrl(base, checkout, msg && msg.sku, { ml: 1 }, msg && msg.categoria_ml, msg && msg.cadastro), a = Number(msg && msg.alvo), rs = !!msg && msg.em === 'rs';
     var canais = (msg && Array.isArray(msg.canais) ? msg.canais : []).filter(function (c) { return CANAIS.indexOf(c) >= 0; });
-    if (!u || !(a >= 1 && a <= 99) || !canais.length) return null;
-    return u.replace('/margem-do-produto?', '/preco-pela-margem?').replace('&ml=1', '&alvo=' + a + '&canais=' + canais.join(','));
+    if (!u || !(rs ? a >= 0.01 && a <= 9999 : a >= 1 && a <= 99) || !canais.length) return null;
+    return u.replace('/margem-do-produto?', '/preco-pela-margem?').replace('&ml=1', '&alvo=' + a + (rs ? '&em=rs' : '') + '&canais=' + canais.join(','));
   }
   function tbPrecoPedir(msg, amb) { return pedir(amb, function (b, c) { return tbPrecoUrl(b, c, msg); }, 'SKU ou lucro inválido', 'o preço pelo lucro'); }
 

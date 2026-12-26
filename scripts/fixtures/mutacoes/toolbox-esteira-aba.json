@@ -128,20 +128,20 @@
   {
    "nome": "o que falta vira linha com número",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "if (!x.ok) { out.push({ nome: nome, falta: (x.falta || ['dado']).join('; ') }); return; }",
-   "para": ""
+   "de": "      if (!x.ok) out.push({ nome: nome, falta: (x.falta || ['dado']).join('; ') });\n      else out.push({",
+   "para": "      out.push({"
   },
   {
    "nome": "prejuízo fica verde",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "var cl = l.sobra == null ? '' : l.sobra < 0 ? 'neg'",
-   "para": "var cl = l.sobra == null ? '' : false ? 'neg'"
+   "de": "s == null ? '' : s < 0 ? 'neg'",
+   "para": "s == null ? '' : false ? 'neg'"
   },
   {
    "nome": "sem o número há cor",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "var cl = l.sobra == null ? '' : ",
-   "para": "var cl = "
+   "de": "return s == null ? '' : s < 0",
+   "para": "return s < 0"
   },
   {
    "nome": "o que falta entra como HTML",
@@ -176,8 +176,8 @@
   {
    "nome": "o preço de teste é ignorado",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "precos = teste > 0 ?",
-   "para": "precos = false ?"
+   "de": "teste > 0 ? [[todosA(teste), 'Vendendo a ' + reais(teste)]] : []",
+   "para": "[]"
   },
   {
    "nome": "quem não tem taxas não é dito",
@@ -458,8 +458,8 @@
   {
    "nome": "r16 a diferença invertida",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "(o.sobra - l.sobra)",
-   "para": "(l.sobra - o.sobra)"
+   "de": ": [y[0] - x[0]];",
+   "para": ": [x[0] - y[0]];"
   },
   {
    "nome": "r17 compara sem esperar os dois",
@@ -470,8 +470,146 @@
   {
    "nome": "r18 o segundo preço é ignorado",
    "arquivo": "toolbox-extensao/ct-esteira-calc.js",
-   "de": "segundo > 0 ? [todosA(segundo)] : []",
+   "de": "segundo > 0 ? [[todosA(segundo), 'Vendendo a ' + reais(segundo)]] : []",
    "para": "[]"
+  },
+  {
+   "nome": "s1 o Flex some da tabela",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "      if (!f || (!x.ok && !f.ok)) return;",
+   "para": "      return;"
+  },
+  {
+   "nome": "s2 o Flex sem dado some calado",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (!f.ok) { out.push({ nome: nome + ' · FLEX', flex: true, falta: (f.falta || ['dado']).join('; ') }); return; }",
+   "para": "if (!f.ok) return;"
+  },
+  {
+   "nome": "s3 o de … a … mostra só um",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "f(l[0]) + ' a ' + f(l[l.length - 1])",
+   "para": "f(l[0])"
+  },
+  {
+   "nome": "s4 a cor é a do melhor caso",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "function primeiro(v) { return Array.isArray(v) ? v[0] : v; }",
+   "para": "function primeiro(v) { return Array.isArray(v) ? v[v.length - 1] : v; }"
+  },
+  {
+   "nome": "s5 a diferença mistura as distâncias",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "y[y.length - 1] - x[x.length - 1]]",
+   "para": "y[y.length - 1] - x[0]]"
+  },
+  {
+   "nome": "s6 o frete que já está na taxa não é dito",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "freteTexto: x.frete_texto || '',",
+   "para": "freteTexto: '',"
+  },
+  {
+   "nome": "s7 quem entrega não é dito",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "(temFlex ? '<small class=\"g-quem\">o marketplace entrega (MKTP)</small>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "s8 com dois preços, a grade fica no meio",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "temGrade && !(segundo > 0) ?",
+   "para": "temGrade ?"
+  },
+  {
+   "nome": "s9 apagou o primeiro e o segundo segue valendo",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "segundo = teste > 0 ? amb.precoNum(outro.value) : null",
+   "para": "segundo = amb.precoNum(outro.value)"
+  },
+  {
+   "nome": "s10 o segundo campo aparece sem pedir",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "seg.style.display = 'none'; mais.style.display = 'none';",
+   "para": "mais.style.display = 'none';"
+  },
+  {
+   "nome": "s11 o botão do segundo preço não abre",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "mais.style.display = 'none'; seg.style.display = ''; if (outro.focus)",
+   "para": "mais.style.display = 'none'; if (outro.focus)"
+  },
+  {
+   "nome": "s12 o título não acompanha",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "tit.textContent = lados.length > 1 ? 'Quanto sobra por venda, lado a lado' :",
+   "para": "tit.textContent ="
+  },
+  {
+   "nome": "s13 o texto do Flex entra como HTML",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "'<small>' + esc(l.freteTexto) + '</small>'",
+   "para": "'<small>' + l.freteTexto + '</small>'"
+  },
+  {
+   "nome": "s1b o anúncio só do Flex fica sem a linha dele",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (!f || (!x.ok && !f.ok)) return;",
+   "para": "if (!f || !x.ok) return;"
+  },
+  {
+   "nome": "s1c a falta dos dois aparece duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (!f || (!x.ok && !f.ok)) return;",
+   "para": "if (!f) return;"
+  },
+  {
+   "nome": "s1d o Flex sozinho sem o preço",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "n2(x.ok ? x.preco : f.preco)",
+   "para": "n2(x.preco)"
+  },
+  {
+   "nome": "s1e o Flex sozinho sem o custo",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "n2(x.ok ? k.custo : f.custo)",
+   "para": "n2(k.custo)"
+  },
+  {
+   "nome": "s1f o Flex da categoria prevista sem o aviso",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": ": (aviso || '') });\n    };",
+   "para": ": '' });\n    };"
+  },
+  {
+   "nome": "s6 a dúvida do segundo preço some",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "[l, o].forEach(function (x) {",
+   "para": "[l].forEach(function (x) {"
+  },
+  {
+   "nome": "s6b a dúvida repetida aparece duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (t.indexOf(p) < 0) t.push(p);",
+   "para": "t.push(p);"
+  },
+  {
+   "nome": "s6c o lucro incerto sem o ≈",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "(l.aviso ? '\\u2248' : '') + dePraAte(l.sobra, reais)",
+   "para": "dePraAte(l.sobra, reais)"
+  },
+  {
+   "nome": "s6d a linha que só o segundo preço tem some",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (nomes.indexOf(x.nome) < 0) nomes.splice(",
+   "para": "if (false) nomes.splice("
+  },
+  {
+   "nome": "s6e a linha nova vai pro fim",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "nomes.splice(i ? nomes.indexOf(b[i - 1].nome) + 1 : 0, 0, x.nome)",
+   "para": "nomes.push(x.nome)"
   }
  ]
 }

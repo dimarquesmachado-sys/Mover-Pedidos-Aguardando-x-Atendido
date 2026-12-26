@@ -2739,6 +2739,7 @@ function _camposDoPedido(pedido) {
 const _cofreLib = require('../lib/magalu-financeiro-cofre');
 const _cofre = _cofreLib.criarCofre({ pasta: DATA_DIR });
 const COFRE_DESDE_API = '2026-05-05';
+const COFRE_HISTORICO = 'api_historico_2';   /* o nome muda quando a leitura muda: o ano é baixado de novo, uma vez. 2 (25/12/2026): o frete zero sem a linha da coparticipação */
 const COFRE_DIAS_DA_DIARIA = 60;         /* a entrega (e a devolução) chegam depois da compra: a diária relê os últimos 60 dias */
 const COFRE_CRON = process.env.MAGALU_COFRE_CRON || '40 3 * * *';
 const COFRE_MAX_POR_JANELA = 5000;
@@ -2846,8 +2847,8 @@ async function cofreRotina(origem) {
     try {
       const carga = cofreCarga(emp);
       const hoje = cofreHoje();
-      const jaTemHistorico = !!_cofre.coletaDe(emp, 'api_historico');
-      const d = cofreDisparar(emp, jaTemHistorico ? cofreDiaMenos(hoje, COFRE_DIAS_DA_DIARIA) : COFRE_DESDE_API, hoje, jaTemHistorico ? 'api_diaria' : 'api_historico');
+      const jaTemHistorico = !!_cofre.coletaDe(emp, COFRE_HISTORICO);
+      const d = cofreDisparar(emp, jaTemHistorico ? cofreDiaMenos(hoje, COFRE_DIAS_DA_DIARIA) : COFRE_DESDE_API, hoje, jaTemHistorico ? 'api_diaria' : COFRE_HISTORICO);
       if (d.disparou) await _cofreEstado[emp].promessa;
       out[emp] = { carga, coleta: d.disparou ? { nome: _cofreEstado[emp].nome, erro: _cofreEstado[emp].erro, resultado: _cofreEstado[emp].resultado } : d };
     } catch (e) { out[emp] = { erro: String((e && e.message) || e).slice(0, 200) }; console.error('[magalu-cofre] ' + emp + ' (' + origem + '): ' + out[emp].erro); }
@@ -2887,8 +2888,8 @@ async function cofreRotas(res, p, q) {
     if (!de && !ate) {
       const carga = cofreCarga(emp);
       const hoje = cofreHoje();
-      const tem = !!_cofre.coletaDe(emp, 'api_historico');
-      const d = cofreDisparar(emp, tem ? cofreDiaMenos(hoje, COFRE_DIAS_DA_DIARIA) : COFRE_DESDE_API, hoje, tem ? 'api_diaria' : 'api_historico');
+      const tem = !!_cofre.coletaDe(emp, COFRE_HISTORICO);
+      const d = cofreDisparar(emp, tem ? cofreDiaMenos(hoje, COFRE_DIAS_DA_DIARIA) : COFRE_DESDE_API, hoje, tem ? 'api_diaria' : COFRE_HISTORICO);
       json(res, 200, Object.assign({ ok: true, empresa: emp, versao: VERSAO, carga, acompanhe: '/magalu/financeiro-cofre?empresa=' + emp }, d));
       return true;
     }

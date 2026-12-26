@@ -1,26 +1,146 @@
+# O CI de cada PR e de cada push na main: UM job (25/12/2026, docs/OTIMIZACAO-ACTIONS.md, etapa 7).
+# Eram três (verifica, ai-safety e orfaos), cada um com checkout, Node e instalação próprios, e o GitHub cobra cada job
+# arredondado pra cima no minuto. Aqui ficam TODAS as verificações dos três; a sintaxe de todos os .js e o JavaScript dos
+# painéis, que o ai-safety repetia, são as partes 1 e 2 do scripts/verifica.js.
+# Um passo vermelho não esconde os outros: cada verificação roda mesmo com a anterior vermelha, e o job fica vermelho no fim.
+# scripts/teste-ci-um-job.js confere que nada saiu daqui.
 name: verifica-integridade
 on:
   pull_request:
     branches: [ main ]
   push:
     branches: [ main ]
+
+permissions:
+  contents: read
+
+# No PR, um push novo cancela a rodada do anterior (ninguém vai mergear aquele commit). Na main cada rodada tem o seu grupo e
+# nenhuma é cancelada: é a verificação depois do merge.
+concurrency:
+  group: verifica-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verifica:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22   # 15/11 (Codex P2-12): a mesma versão do .node-version e do engines
-      # ⚠️ 11/09: o verifica passou a RODAR a bateria de scripts/teste-*.js (antes ela não
-      # rodava em lugar nenhum — testes eram decoração, e foi assim que o custo de kit levou
-      # 4 PRs). Testes de verdade precisam das dependências: sem este passo, o checkout limpo
-      # do CI derruba o verifica com "Cannot find module 'adm-zip'" e o PR fica vermelho por
-      # ambiente, não por código. 15/11 (Codex P2-12): com o package-lock.json versionado, `npm ci`
-      # instala exatamente o que foi testado (e o mesmo que o Render instala).
-      - name: Dependências
-        run: npm ci --no-audit --no-fund
-      - name: Verificador de integridade (sintaxe + espelhos + features + bateria)
+
+      # ⚠️ 11/09 (trazido do Devolucoes): sem instalar, os passos seguintes morrem com
+      # "Cannot find module" e o erro aparece disfarcado de bug de codigo.
+      # 15/11 (Codex P2-12): o package-lock.json passou a ser versionado — `npm ci` instala
+      # exatamente o que o lock diz (e falha se package.json e lock divergirem, que e o aviso certo).
+      # E confere se CADA dependencia declarada resolve, em vez de descobrir passos
+      # adiante: a instalacao que "passou" mas nao instalou custou horas la.
+      - name: Dependencias
+        id: deps
+        shell: bash
+        run: |
+          set -e
+          npm ci --silent --no-audit --no-fund || { echo "npm ci FALHOU (lock e package.json divergem?)"; exit 1; }
+          node -e "
+            const p = require('./package.json');
+            let falta = 0;
+            for (const d of Object.keys(p.dependencies || {})) {
+              try { require.resolve(d); console.log('  ok    ' + d); }
+              catch { console.log('  FALTA ' + d); falta = 1; }
+            }
+            process.exit(falta);
+          "
+
+      # ⚠️ 11/09 — BOOT REAL, o passo que faltava neste repo.
+      #
+      # Motivo medido em UM DIA: o `node --check` e a bateria passaram e mesmo assim
+      # foram pra producao (a) uma variavel fora de escopo que derrubava ?status=1 com
+      # ReferenceError (CUSTO_FILE, #374) e (b) um `opts is not defined` que quebrou o
+      # cron inteiro do servico do Shopee. Os dois so aparecem quando o processo SOBE.
+      #
+      # O servidor sobe numa porta propria, com ADMIN_KEY de teste e as pastas de dados
+      # apontadas pra area temporaria do runner (nada toca /data de verdade), e o passo
+      # so passa se a raiz responder.
+      - name: Boot real + rotas de status
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        shell: bash
+        env:
+          PORT: '3979'
+          ADMIN_KEY: teste-ci
+          ML_FULL_DIR: ${{ runner.temp }}/ml-full
+          ML_FULL_CONF_ARQ: ${{ runner.temp }}/ml-full-conferidas.json
+        run: |
+          node <<'NODE'
+          const cp = require('child_process');
+          const filho = cp.spawn('node', ['index.js'], { env: process.env, stdio: 'pipe' });
+          let log = '', saiu = false;
+          filho.stdout.on('data', d => log += d);
+          filho.stderr.on('data', d => log += d);
+          filho.on('exit', () => { saiu = true; });
+          (async () => {
+            const t0 = Date.now();
+            while (Date.now() - t0 < 30000) {
+              await new Promise(r => setTimeout(r, 500));
+              if (saiu) { console.log('BOOT FALHOU — o processo morreu:\n' + log.slice(-2000)); process.exit(1); }
+              try {
+                const r = await fetch('http://localhost:' + process.env.PORT + '/');
+                console.log('BOOT OK -- a raiz respondeu HTTP ' + r.status);
+                /* O boot sozinho NAO basta -- medido: reintroduzi de proposito a variavel fora de escopo do #374 e o
+                   servidor subiu igual, porque o ReferenceError so acontece quando a ROTA e chamada. Por isso as rotas
+                   de status (que so leem memoria e disco, nao falam com o Bling) sao batidas aqui.
+                   01/11 (auditoria do Codex, achado F12): antes so 5xx derrubava -- 404, 401 e 403 contavam como
+                   SUCESSO (rota sumida ou autenticacao quebrada passavam verdes). Agora cada chamada tem o status E o
+                   formato esperados, e ha CONTROLES NEGATIVOS: sem a chave a rota tem que RECUSAR, rota inexistente
+                   tem que dar 404, e o caminho alternativo do F01 (/pedido/debugging/1, sem credencial) tem que pedir
+                   login -- se a protecao cair, o check cai junto. */
+                const K = '&k=' + process.env.ADMIN_KEY;
+                const P = 'http://localhost:' + process.env.PORT;
+                const ehJson = (t) => { try { return JSON.parse(t); } catch (e) { return null; } };
+                const casos = [
+                  { rota: '/', status: 200, forma: (j) => j && j.status === 'ok' && Array.isArray(j.empresas) && ['good', 'amb', 'girassol'].every((e) => j.empresas.some((x) => x && x.id === e)) },
+                  { rota: '/amb-checkout-offline/custo-sync?status=1' + K, status: 200, forma: (j) => j && j.ok === true && typeof j.rodando === 'boolean' },
+                  { rota: '/girassol-backup-offline/custo-sync?status=1' + K, status: 200, forma: (j) => j && j.ok === true && typeof j.rodando === 'boolean' },
+                  { rota: '/good-checkout-offline/custo-sync?status=1' + K, status: 200, forma: (j) => j && j.ok === true && typeof j.rodando === 'boolean' },
+                  { rota: '/ml-full/varrer-serie?empresa=good&status=1' + K, status: 200, forma: (j) => j && j.ok === true && j.empresa === 'good' },
+                  /* controles negativos */
+                  { rota: '/amb-checkout-offline/custo-sync?status=1', status: 401, forma: (j) => j && j.ok === false },
+                  { rota: '/ml-full/varrer-serie?empresa=good&status=1', status: 404, forma: (j) => j && j.error === 'not found' },
+                  { rota: '/nao-existe-ci-xyz', status: 404, forma: null },
+                  { rota: '/girassol-backup-offline/pedido/debugging/1', status: 401, forma: (j) => j && j.ok === false },
+                ];
+                let ruins = 0;
+                for (const c of casos) {
+                  const nome = c.rota.split('?')[0] + (c.rota.includes('&k=') ? ' (com a chave)' : (c.status >= 400 ? ' (sem credencial)' : ''));
+                  try {
+                    const rr = await fetch(P + c.rota);
+                    const txt = await rr.text();
+                    const j = ehJson(txt);
+                    const okStatus = rr.status === c.status;
+                    const okForma = !c.forma || !!c.forma(j);
+                    if (okStatus && okForma) console.log('  OK ' + nome + ' -> HTTP ' + rr.status);
+                    else { console.log('  XX ' + nome + ' -> HTTP ' + rr.status + ' (esperado ' + c.status + (okForma ? '' : ', formato inesperado') + ') ' + txt.slice(0, 200)); ruins++; }
+                  } catch (e) { console.log('  XX ' + nome + ' -> ' + e.message); ruins++; }
+                }
+                filho.kill('SIGKILL');
+                if (ruins) { console.log('\n' + ruins + ' verificacao(oes) falharam -- nao sobe assim'); process.exit(1); }
+                console.log('rotas de status e controles negativos conferidos');
+                process.exit(0);
+              } catch (e) { /* ainda subindo */ }
+            }
+            console.log('BOOT FALHOU — nao respondeu em 30s:\n' + log.slice(-2000));
+            filho.kill('SIGKILL');
+            process.exit(1);
+          })();
+          NODE
+
+      # A bateria começa da pasta como veio do commit, como quando o boot era outro job (hoje ele não deixa nada; isto garante).
+      - name: Pasta limpa depois do boot
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: git clean -ffdxq -e /node_modules
+
+      - name: Verificador de integridade (sintaxe + painéis + espelhos + features + bateria)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         # 15/11 (Codex P2-14): o CI tem rede — verificação inconclusiva (paridade remota sem resposta) aqui é FALHA, não aviso
         env:
           VERIFICA_EXIGE_CONCLUSIVO: '1'
@@ -28,3 +148,19 @@ jobs:
           # processando. Na máquina de quem trabalha o padrão continua dois. Um teste que só falha junto de outro se caça com 1.
           VERIFICA_PARALELO: '6'
         run: node scripts/verifica.js
+
+      # Identificador órfão (o porquê: cabeçalho de .github/eslint-orfaos.mjs). O eslint entra DEPOIS do boot e da bateria, de
+      # propósito: ele traz dezenas de pacotes pra node_modules, e um deles poderia esconder uma dependência que falta no
+      # package.json. 08/12 (2ª revisão do GPT): versões FIXAS — a lista do que não existe no Node 18 é foto de um release do `globals`.
+      - name: Instalar eslint
+        id: eslint
+        if: ${{ !cancelled() }}
+        run: npm install --no-save --no-audit --no-fund eslint@9.39.5 eslint-plugin-html@8.1.4 globals@17.11.0
+      - name: Procurar identificador orfao
+        if: ${{ !cancelled() && steps.eslint.outcome == 'success' }}
+        run: npx eslint --no-config-lookup -c .github/eslint-orfaos.mjs .
+      # 08/12: a regra tem que pegar process/Buffer/require num arquivo de tela — o da câmera passava (casava com o bloco do
+      # servidor também, e os globais se somam)
+      - name: A regra pega o que nao existe no navegador
+        if: ${{ !cancelled() && steps.eslint.outcome == 'success' }}
+        run: node .github/prova-orfaos-tela.mjs

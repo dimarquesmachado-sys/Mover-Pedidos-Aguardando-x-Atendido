@@ -199,8 +199,8 @@
   {
    "nome": "não diz por que é aproximado",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": ".concat(c.aproximado ? ['\\u2248 ' + c.aproximado] : [], avisos,",
-   "para": ".concat(avisos,"
+   "de": ".concat(c.aproximado ? ['\\u2248 ' + c.aproximado] : [], fl ?",
+   "para": ".concat(fl ?"
   },
   {
    "nome": "a tabela não diz",
