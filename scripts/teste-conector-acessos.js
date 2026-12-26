@@ -11,7 +11,7 @@ const raiz = path.join(__dirname, '..');
 let _fim = false;
 process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'conector-acessos-'));
-Object.assign(process.env, { ADMIN_KEY: 'chave-de-teste-acessos', SESSOES_CELULAR_ARQUIVO: path.join(TMP, 'celulares.json'), ACESSOS_ARQUIVO: path.join(TMP, 'acessos.json'), TIKTOK_CACHE_DIR: path.join(TMP, 't') });
+Object.assign(process.env, { ADMIN_KEY: 'chave-de-teste-acessos', SESSOES_CELULAR_ARQUIVO: path.join(TMP, 'celulares.json'), ACESSOS_ARQUIVO: path.join(TMP, 'acessos.json'), TIKTOK_CACHE_DIR: path.join(TMP, 't'), GALPAO_ENDERECOS_FILE: path.join(TMP, 'galpao-enderecos.json'), GALPAO_PLANTA_FILE: path.join(TMP, 'p.json'), GALPAO_MEDIDAS_FILE: path.join(TMP, 'm.json'), GALPAO_LPN_FILE: path.join(TMP, 'galpao-lpn.json'), GALPAO_CARRINHOS_FILE: path.join(TMP, 'c.json') });
 const TAGS = { girassol: ['GIRABKP', 'girassol-backup-offline/gbo-app.js', '/girassol-backup-offline'], ambtotal: ['AMBBKP', 'amb-checkout-offline/index.js', '/amb-checkout-offline'], good: ['GOODBKP', 'good-checkout-offline/index.js', '/good-checkout-offline'] };
 for (const [t] of Object.values(TAGS)) { process.env[t + '_OPERADORES'] = 'Diego:s1,Lucas:s2'; process.env[t + '_ADMIN'] = 'Diego'; process.env[t + '_CACHE_DIR'] = path.join(TMP, t); fs.mkdirSync(path.join(TMP, t), { recursive: true }); }
 { const k = require.resolve('node-fetch'), d = () => Promise.reject(new Error('rede bloqueada no teste')); d.default = d; require.cache[k] = { id: k, filename: k, loaded: true, exports: d }; global.fetch = d; }
@@ -24,6 +24,8 @@ const T = (s) => new Date(s).toISOString();
     { criada_em: T('2026-12-11T10:00:00Z'), quem: 'Lucas', mudou_por: 'SemHora' }] }));
   fs.writeFileSync(path.join(g, 'galpao-estoque-historico.jsonl'), JSON.stringify({ em: T('2026-12-22T10:00:00Z'), quem: 'Lucas', sku: 'A' }) + '\n' + JSON.stringify({ em: T('2026-12-23T03:00:00Z'), quem: 'Estranho', sku: 'B' }) + '\n{cortado');
   fs.writeFileSync(path.join(g, 'galpao-tarefas.json'), '{"meio');
+  fs.writeFileSync(path.join(g, 'localizacao-log.json'), JSON.stringify([{ op: 'DaLocalizacao', sku: 'A', de: '', para: 'B', em: T('2026-12-19T10:00:00Z') }]));   /* rotas-separacao */
+  fs.writeFileSync(process.env.GALPAO_LPN_FILE, JSON.stringify({ caixas: { 'CXM-000001': { por: 'DaCaixa', em: T('2026-12-18T10:00:00Z') } } }));   /* o cadastro do galpão, fora da pasta da empresa */
   fs.writeFileSync(path.join(g, '_vendas_dia.json'), JSON.stringify([{ por: 'nao-e-registro-de-gente' }])); }
 
 (async () => {
@@ -51,7 +53,7 @@ const T = (s) => new Date(s).toISOString();
   const r = await K.executar('quem_entrou', { empresa: 'girassol' });
   assert.ok(r.ok, JSON.stringify(r)); assert.deepStrictEqual(r.operadores, ['Diego', 'Lucas']);
   const fora = Object.fromEntries(r.nomes_fora_da_lista.map((n) => [n.nome, n]));
-  assert.deepStrictEqual(Object.keys(fora).sort(), ['Estranho', 'ExFuncionario', 'SemHora', 'toString'], 'quem não está na lista, à parte');
+  assert.deepStrictEqual(Object.keys(fora).sort(), ['DaCaixa', 'DaLocalizacao', 'Estranho', 'ExFuncionario', 'SemHora', 'toString'], 'quem não está na lista, à parte');
   assert.deepStrictEqual([fora.Estranho.vezes, fora.Estranho.ultima, fora.Estranho.onde], [1, T('2026-12-23T03:00:00Z'), ['galpao-estoque-historico.jsonl']]);
   const l = r.nomes_da_lista.find((n) => n.nome === 'Lucas'); assert.deepStrictEqual([l.vezes, l.primeira, l.ultima], [4, T('2026-12-10T10:00:00Z'), T('2026-12-22T10:00:00Z')]);
   assert.deepStrictEqual([fora.ExFuncionario.primeira, fora.SemHora.ultima, fora.toString.ultima], [T('2026-12-24T10:00:00Z'), null, T('2026-12-21T10:00:00Z')], 'a hora é a da ação de cada um; sem a dela, sem hora');
@@ -61,8 +63,8 @@ const T = (s) => new Date(s).toISOString();
   assert.deepStrictEqual([r.logins.length, lg.Lucas.acertou_a_senha, lg.Lucas.errou_a_senha, lg.Diego.acertou_a_senha, lg.Lucas.sistema], [2, 1, 1, 1, 'girassol-backup-offline'], 'os logins desta empresa, por nome');
   assert.deepStrictEqual(r.celulares_abertos_agora.map((c) => c.nome.toLowerCase()), ['lucas']);
   assert.ok(!JSON.stringify(r).includes('senha-errada-digitada') && !/s1|"s2"|9\.9\.9/.test(JSON.stringify(r)), 'nem a senha nem o IP');
-  const g = await K.executar('quem_entrou', { empresa: 'good' }); assert.deepStrictEqual([g.logins.length, g.celulares_abertos_agora.length, g.nomes_fora_da_lista.length], [1, 0, 0]);
-  const a = await K.executar('quem_entrou', { empresa: 'ambtotal' }); assert.ok(a.ok && a.logins.length === 0);
+  const g = await K.executar('quem_entrou', { empresa: 'good' }); assert.deepStrictEqual([g.logins.length, g.celulares_abertos_agora.length, g.nomes_fora_da_lista.map((n) => n.nome)], [1, 0, ['DaCaixa']], 'a GOOD divide o galpão: o cadastro dele aparece');
+  const a = await K.executar('quem_entrou', { empresa: 'ambtotal' }); assert.ok(a.ok && a.logins.length === 0 && a.nomes_fora_da_lista.length === 0, 'a AMB está fora do galpão');
   assert.strictEqual((await K.executar('quem_entrou', {})).ok, false, 'precisa da empresa');
 
   /* os outros sistemas (Codex #2008): o login do estoque, pela rota dele */

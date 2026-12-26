@@ -85,8 +85,8 @@
   {
    "nome": "nao conhece quem finalizou",
    "arquivo": "lib/checkout/rotas-quem-mexeu.js",
-   "de": "quem|por|user|",
-   "para": "quem|por|"
+   "de": "quem|por|user|op|",
+   "para": "quem|por|op|"
   },
   {
    "nome": "os outros sistemas nao ficam registrados",
@@ -99,6 +99,24 @@
    "arquivo": "lib/conector-leitura-acessos.js",
    "de": "logins.slice((pag - 1) * POR_PAGINA, pag * POR_PAGINA)",
    "para": "logins.slice(0, POR_PAGINA)"
+  },
+  {
+   "nome": "nao conhece quem trocou a localizacao",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "quem|por|user|op|",
+   "para": "quem|por|user|"
+  },
+  {
+   "nome": "o cadastro do galpao fica de fora",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "o.galpao ? DO_GALPAO() : []",
+   "para": "[]"
+  },
+  {
+   "nome": "a empresa fora do galpao mostra o dos outros",
+   "arquivo": "lib/checkout/rotas-quem-mexeu.js",
+   "de": "o.galpao ? DO_GALPAO() : []",
+   "para": "DO_GALPAO()"
   }
  ]
 }
