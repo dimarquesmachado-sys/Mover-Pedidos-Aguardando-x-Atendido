@@ -169,7 +169,7 @@
   {
    "nome": "f20 a fila manda forçado (repete o que já foi)",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "meu.forcar ? { forcar: true } : {}",
+   "de": "meu.forcar ? { forcar: true, depois_de: meu.ultima_em } : {}",
    "para": "{ forcar: true }",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
@@ -394,7 +394,7 @@
   {
    "nome": "f22 o reenvio pedido vira envio comum na fila (ouve \"já foi\" e some)",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "meu.forcar ? { forcar: true } : {}",
+   "de": "meu.forcar ? { forcar: true, depois_de: meu.ultima_em } : {}",
    "para": "{}",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
@@ -569,6 +569,42 @@
    "para": "ultima_em: null,",
    "testes": [
     "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "f31 a fila não diz desde quando espera (sai em dobro)",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "{ forcar: true, depois_de: meu.ultima_em }",
+   "para": "{ forcar: true }",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e10 o reenvio já atendido sai de novo",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "(ja.saiu_em || ja.reenviado_em || ja.em) > entrada.depois_de",
+   "para": "false",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e11 o reenvio que nunca saiu é dado por atendido",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "(ja.saiu_em || ja.reenviado_em || ja.em) > entrada.depois_de",
+   "para": "true",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e12 o motorista que faltava fica pra trás",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": " && (ja.completo || !completo(det))) return { ok: true, via: 'ja_enviado'",
+   "para": ") return { ok: true, via: 'ja_enviado'",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
    ]
   }
  ]

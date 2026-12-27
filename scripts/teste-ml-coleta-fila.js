@@ -81,7 +81,7 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
   }
   /* …e a falha seguinte, lida sem eles, soma em vez de trocar; o reenvio pedido também não se perde */
   marcados.length = 0; mandados = []; g = fila(); g.chegou({ codigo: 'AB12CD34', detalhes: Object.assign({ horario: '12h' }, MOT) }, Object.assign({ reenvio: true }, fora)); g.chegou({ codigo: 'AB12CD34', detalhes: { horario: '15h' } }, fora);
-  marcados.shift(); resposta = () => ({ ok: true, via: 'reenviado' }); await passa(); assert.deepStrictEqual(mandados, [{ codigo: 'AB12CD34', detalhes: { horario: '15h', motorista: 'JOSE', placa: 'ABC1D23' }, origem: 'fila', forcar: true }]);
+  const falhouEm = new Date(agora).toISOString(); marcados.shift(); resposta = () => ({ ok: true, via: 'reenviado' }); await passa(); assert.deepStrictEqual(mandados, [{ codigo: 'AB12CD34', detalhes: { horario: '15h', motorista: 'JOSE', placa: 'ABC1D23' }, origem: 'fila', forcar: true, depois_de: falhouEm }]);
   /* outro código do mesmo dia não herda nada disso */
   mandados = []; g.chegou({ codigo: 'AB12CD34', detalhes: MOT }, Object.assign({ reenvio: true }, fora)); g.chegou({ codigo: 'QQ77WW66' }, fora); marcados.shift(); await passa(); assert.deepStrictEqual(mandados, [{ codigo: 'QQ77WW66', detalhes: {}, origem: 'fila' }]);
   /* disco cheio: segue na memória, e diz no log */
@@ -119,6 +119,22 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
     assert.strictEqual(cc.ultimaEntrega({ dia: '2026-12-23', enviados: [{ em: '2026-12-23T15:00:00.000Z' }, { em: '2026-12-23T13:00:00.000Z' }, { em: 'torto' }] }).ultima_em, '2026-12-23T15:00:00.000Z', 'dois códigos no dia: o mais novo');
     for (const x of [null, {}, 'x', { enviados: [null], anteriores: [null] }]) assert.deepStrictEqual(cc.ultimaEntrega(x), { ultimo_dia: null, ultima_em: null });
   }
+  /* 6d) o "Mandar agora" de novo ENQUANTO a fila tentava o reenvio (Codex #2144): com o `receber` de verdade, os dois entram na mesma vez e sai UM e-mail só */
+  {
+    const D = {}, saiu = []; let segura = null, cai = false; agora = Date.parse('2026-12-30T14:00:00Z');
+    const dd = { arquivo: 'v.json', readJson: (f2, x) => (f2 in D ? JSON.parse(D[f2]) : x), writeJson: (f2, x) => { D[f2] = JSON.stringify(x); }, email: Object.assign({ EMAIL_USER: 'u', EMAIL_PASS: 'p', EMAIL_DEST: 'e@x' }, email), tag: 'T', nomeEmpresa: 'N', agora: () => agora,
+      enviarEmail: async (m) => { if (cai) throw erro({ code: 'ETIMEDOUT' }); if (segura) await segura; agora += 5000; saiu.push(m.text); } };
+    const manda = (e) => cc.receber(e, dd), REEN = { codigo: 'AB12CD34', forcar: true };
+    marcados.length = 0; const h = fila({ arquivo: 'fila-v', mandar: manda }); await manda({ codigo: 'AB12CD34' }); assert.strictEqual(saiu.length, 1);
+    cai = true; h.chegou(REEN, await manda(REEN)); cai = false; assert.ok(h.pendente()); agora += 120000;
+    let solta; segura = new Promise((ok) => { solta = ok; }); const pessoa = manda(REEN), daFila = marcados.shift().fn(); segura = null; solta(); const [r1, r2] = await Promise.all([pessoa, daFila]);
+    assert.ok(r1.via === 'reenviado' && r2.via === 'ja_enviado' && saiu.length === 2 && h.pendente() === null, JSON.stringify([r1.via, r2.via, saiu.length]));
+    /* sem ninguém no meio, a fila reenvia; e o que leva o motorista que faltava vai mesmo tendo saído um depois */
+    cai = true; h.chegou(REEN, await manda(REEN)); cai = false; agora += 120000; assert.strictEqual((await marcados.shift().fn()).via, 'reenviado'); assert.strictEqual(saiu.length, 3);
+    assert.strictEqual((await manda(Object.assign({ depois_de: '2026-12-30T13:00:00.000Z' }, REEN))).via, 'ja_enviado');
+    assert.strictEqual((await manda(Object.assign({ depois_de: '2026-12-30T13:00:00.000Z', detalhes: MOT }, REEN))).via, 'reenviado'); assert.ok(saiu.length === 4 && /JOSE/.test(saiu[3]));
+  }
+
   /* 7) o e-mail de verdade contra um servidor que aceita a conexão e nunca responde: desiste antes dos 60 s da Toolbox */
   const p = cc.PRAZOS_SMTP; assert.ok(p.dnsTimeout <= 10000 && p.connectionTimeout + p.greetingTimeout + p.socketTimeout < 60000 && p.socketTimeout >= 10000);
   const mudo = net.createServer((s) => { s.on('error', () => {}); }); await new Promise((ok) => mudo.listen(0, '127.0.0.1', ok));
