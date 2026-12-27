@@ -74,14 +74,14 @@
   {
    "nome": "b1 o frete do comprador fica como custo",
    "arquivo": "lib/checkout/amazon-frete.js",
-   "de": "ls.every((l) => l.frete_fonte !== 'real') || doComprador(ls)",
-   "para": "ls.every((l) => l.frete_fonte !== 'real')"
+   "de": "return !rs.length || doComprador(rs, rs.length < ls.length);",
+   "para": "return !rs.length;"
   },
   {
    "nome": "b2 qualquer frete real é trocado",
    "arquivo": "lib/checkout/amazon-frete.js",
-   "de": "ls.every((l) => l.frete_fonte !== 'real') || doComprador(ls)",
-   "para": "true"
+   "de": "return !rs.length || doComprador(rs, rs.length < ls.length);",
+   "para": "return true;"
   },
   {
    "nome": "b4 o do comprador fica quando não se sabe o certo",
@@ -262,6 +262,30 @@
    "arquivo": "lib/checkout/backfill-motor.js",
    "de": "(_fa && _fa.ok) ? _fa.partes[itens.indexOf(it)] : ",
    "para": ""
+  },
+  {
+   "nome": "g1 o pedido que parou no meio não continua",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "return !rs.length || doComprador(rs, rs.length < ls.length);",
+   "para": "return !rs.length || (rs.length === ls.length && doComprador(rs, false));"
+  },
+  {
+   "nome": "g2 o item barato com R$ 0,00 trava o pedido",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "(f > 0 || meio) &&",
+   "para": "f > 0 &&"
+  },
+  {
+   "nome": "g3 o frete zero confirmado (a peça em garantia) vira tabela",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "(f > 0 || meio) &&",
+   "para": ""
+  },
+  {
+   "nome": "g4 metade real que não é do comprador é trocada",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "doComprador(rs, rs.length < ls.length)",
+   "para": "(rs.length < ls.length || doComprador(rs, false))"
   }
  ]
 }
