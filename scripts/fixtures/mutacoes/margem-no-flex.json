@@ -84,15 +84,21 @@
    "para": "const vale = () => true;"
   },
   {
+   "nome": "ML: só o menor",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "(ate == null || ate === de ? [de] : [de, ate])",
+   "para": "[de]"
+  },
+  {
    "nome": "ML: o frete não desconta o que ele paga",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "[r(c(m.motoboy) - c(m.repasse))]",
-   "para": "[m.motoboy]"
+   "de": "m.repasse.map((x) => r(c(m.motoboy) - c(x)))",
+   "para": "m.repasse.map(() => m.motoboy)"
   },
   {
    "nome": "ML: o imposto não conta o frete da nota",
    "arquivo": "lib/ml-margem-no-preco.js",
-   "de": "m.componentes.imposto * 100 + noFrete",
+   "de": "m.componentes.imposto * 100 + noFrete(rep)",
    "para": "m.componentes.imposto * 100"
   },
   {

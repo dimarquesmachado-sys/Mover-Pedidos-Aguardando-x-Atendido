@@ -74,8 +74,8 @@
   {
    "nome": "f12 o Flex todo em vermelho",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(f.de < 0 ? ' class=\"ruim\"' : '')",
-   "para": "' class=\"ruim\"'"
+   "de": "'<b' + (q < 0 ? ' class=\"ruim\"' : '') + '>'",
+   "para": "'<b class=\"ruim\">'"
   },
   {
    "nome": "f13 o lucro sem o nome da entrega",
@@ -102,10 +102,10 @@
    "para": "{ fMargem.busca"
   },
   {
-   "nome": "o prejuízo no Flex sem o vermelho",
+   "nome": "o Flex sem dizer por que varia",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(f.de < 0 ? ' class=\"ruim\"' : '')",
-   "para": "''"
+   "de": "pela distância</span>",
+   "para": "</span>"
   },
   {
    "nome": "27/12 o frete estimado não é dito",

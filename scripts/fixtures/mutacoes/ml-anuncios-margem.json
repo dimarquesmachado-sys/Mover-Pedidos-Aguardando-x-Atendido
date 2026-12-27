@@ -258,10 +258,10 @@
    "para": "if (false) setTimeout("
   },
   {
-   "nome": "flex: paga a entrega perto",
+   "nome": "flex: usa a média do que o ML paga",
    "arquivo": "lib/ml-margem-no-preco.js",
-   "de": "[500, 9.89]",
-   "para": "[500, 7.99]"
+   "de": "[500, 7.99, 9.99]",
+   "para": "[500, 8.99, 8.99]"
   },
   {
    "nome": "flex: o imposto não pega no frete do comprador",
@@ -530,8 +530,8 @@
   {
    "nome": "27/12 flex: de R$ 79 pra cima paga inteiro",
    "arquivo": "lib/ml-margem-no-preco.js",
-   "de": "barato ? v : Math.round(v * 10) / 100",
-   "para": "v"
+   "de": "[Math.round(perto * 10) / 100]",
+   "para": "[perto]"
   },
   {
    "nome": "27/12 flex: o peso não vai pra conta",

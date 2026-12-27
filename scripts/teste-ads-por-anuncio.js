@@ -55,7 +55,7 @@ const item = (id, g) => [{ id: g, ad_group_type: 'ITEM', ad_group_external_id: i
   /* ═══ B ═══ */
   assert.deepStrictEqual(A.sobraDe([{ ok: true, sobra: 10 }]), { de: 10, ate: 10 });
   assert.deepStrictEqual(A.sobraDe([{ ok: true, sobra: 10, flex: { ok: true, de: -1, ate: 2 } }, { ok: true, sobra: 12, flex: { ok: true, de: 15, ate: null } }]), { de: -1, ate: 15 });
-  assert.deepStrictEqual([A.sobraDe([{ ok: false, falta: ['outra entrega além do Flex'], logistica: 'Flex', flex: { ok: true, de: 3 } }]), /Flex/.test(A.sobraDe([{ ok: false, falta: ['y'], logistica: 'Flex', flex: { ok: false, falta: ['x'] } }]).falta)], [{ de: 3, ate: 3 }, true], 'só Flex: vale a conta do Flex');
+  assert.deepStrictEqual([A.sobraDe([{ ok: false, falta: ['outra entrega além do Flex'], logistica: 'Flex', flex: { ok: true, de: 3, ate: 6 } }]), /Flex/.test(A.sobraDe([{ ok: false, falta: ['y'], logistica: 'Flex', flex: { ok: false, falta: ['x'] } }]).falta)], [{ de: 3, ate: 6 }, true], 'só Flex: vale a conta do Flex');
   assert.deepStrictEqual([A.sobraDe([{ ok: true, sobra: 10 }, { ok: false, falta: ['o custo'] }]).falta, /Flex/.test(A.sobraDe([{ ok: true, sobra: 10, flex: { ok: false, falta: ['x'] } }]).falta), /não está ativo/.test(A.sobraDe([]).falta)], ['o custo', true, true]);
   const s = (o) => A.situacao(Object.assign({ gasto: 30, unidades: 2, outras: 0, depois_de: 1, depois_ate: 2 }, o)).nivel;
   assert.deepStrictEqual([s({}), s({ depois_de: -1 }), s({ depois_de: -2, depois_ate: -1 }), s({ depois_de: -2, depois_ate: -1, outras: 50 }), s({ unidades: 0 }), s({ unidades: 0, gasto: 19 }), s({ unidades: 0, outras: 9 }), s({ gasto: 0 }), s({ unidades: null }), s({ falta: 'x' })],

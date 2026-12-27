@@ -237,7 +237,7 @@ function limiteDoML(x, preco){
 }
 function sobraNaOferta(c, preco){
   if (!c) return '<span class="nd">calculando…</span>'; if (!c.ok) return '<small>Falta ' + c.falta.map(esc).join(', ') + '</small>';
-  return '<span class="junto"><b>' + reais(c.sobra) + '</b> ' + pct(c.sobra_pct) + '</span> ' + (c.frete_kits ? '<small class="junto">frete estimado</small>' : '') + (c.situacao === 'prejuizo' ? '<small class="ruim">dá prejuízo</small>' : c.situacao === 'abaixo' ? '<small class="atencao">abaixo da mínima</small>' : '') + (c.flex ? '<small class="junto ' + (c.flex.de < 0 ? 'ruim' : '') + '">no Flex: ' + reais(c.flex.de) + '</small>' : '');
+  return '<span class="junto"><b>' + reais(c.sobra) + '</b> ' + pct(c.sobra_pct) + '</span> ' + (c.frete_kits ? '<small class="junto">frete estimado</small>' : '') + (c.situacao === 'prejuizo' ? '<small class="ruim">dá prejuízo</small>' : c.situacao === 'abaixo' ? '<small class="atencao">abaixo da mínima</small>' : '') + (c.flex ? '<small class="junto ' + (c.flex.de < 0 ? 'ruim' : '') + '">no Flex: ' + reais(c.flex.de) + (c.flex.ate == null ? '' : ' a ' + reais(c.flex.ate)) + '</small>' : '');
 }
 const corDaConta = (c) => (c && c.ok ? { prejuizo: 'ruim', abaixo: 'atencao' }[c.situacao] || 'bom' : 'nd');
 /* o botão de cada anúncio: um clique ativa, outro desativa; a resposta sai embaixo dele */
@@ -390,7 +390,7 @@ function vMargem(){
   if (M.nao_lidos) h += '<p class="nota alerta">' + nLinhas(M.nao_lidos, 'anúncio não respondeu e ficou', 'anúncios não responderam e ficaram') + ' de fora.</p>';
   h += '<div class="barra"><div class="grupo quebra faixas" id="faixasMargem">' + vFaixas() + '</div></div>' + barraFiltro('m', fMargem, ORDENS_MARGEM, '<select id="mTipo" aria-label="tipo do anúncio">' + [['', 'Clássico e Premium'], ['Clássico', 'Só Clássico'], ['Premium', 'Só Premium']].map((t) => '<option value="' + t[0] + '"' + (t[0] === fMargem.tipo ? ' selected' : '') + '>' + t[1] + '</option>').join('') + '</select>');
   h += '<section class="carta" id="listaMargem">' + vListaMargem() + '</section>';
-  return h + '<p class="nota">O lucro é de 1 unidade no preço de hoje, já com a promoção, não o da última venda: preço menos custo, tarifa do ML, frete e imposto. A tarifa é a que o ML responde pra cada anúncio; o frete é o da tabela oficial, no peso que o ML cobrou nas suas vendas ou no que ele informa pro anúncio. Kit que ainda não vendeu e sem frete informado usa o peso cobrado nos kits vizinhos do mesmo produto, e a linha diz "estimado". Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. As faixas são pelo lucro da Coleta ou do Full.</p><p class="nota">Pelo Flex a conta é outra: sai o frete, entram o motoboy (' + reais(M.motoboy) + ' fixo, da ⚙️ do dashboard) e o que o ML te paga pela entrega, pela tabela dele. Abaixo de R$ 79: R$ 9,89 no pacote de até 0,5 kg, R$ 10,89 até 5 kg e R$ 14,89 acima disso; de R$ 79 pra cima, 10% desses valores. São os da média distância: entrega perto paga até R$ 1,90 a menos (R$ 2,90 no pacote acima de 5 kg), e a distante, R$ 0,10 a mais.</p>';
+  return h + '<p class="nota">O lucro é de 1 unidade no preço de hoje, já com a promoção, não o da última venda: preço menos custo, tarifa do ML, frete e imposto. A tarifa é a que o ML responde pra cada anúncio; o frete é o da tabela oficial, no peso que o ML cobrou nas suas vendas ou no que ele informa pro anúncio. Kit que ainda não vendeu e sem frete informado usa o peso cobrado nos kits vizinhos do mesmo produto, e a linha diz "estimado". Não entram Ads, afiliados, devolução, embalagem nem armazenagem do Full. As faixas são pelo lucro da Coleta ou do Full.</p><p class="nota">Pelo Flex a conta é outra: sai o frete, entram o motoboy (' + reais(M.motoboy) + ' fixo, da ⚙️ do dashboard) e o que o ML te paga pela entrega, que muda com o peso e com a distância. Abaixo de R$ 79, da entrega perto à distante: R$ 7,99 a R$ 9,99 no pacote de até 0,5 kg, R$ 8,99 a R$ 10,99 até 5 kg e R$ 11,99 a R$ 14,99 acima disso. A distância só se sabe depois da venda, por isso os dois valores. De R$ 79 pra cima o ML paga 10% disso, e a conta usa o menor.</p>';
 }
 /* 26/12, o dono, do Jodda: "eles fazem em grupos. Os q dão prejuízo. Os q dao lucro mas abaixo de 10%. Os q ficam entre 10% e 20% e os acima 30%" (a de 20 a 30% completa a régua) */
 const FAIXAS = [['f0', 'Prejuízo', 'ruim'], ['f1', 'Até 10%', 'atencao'], ['f2', '10 a 20%', ''], ['f3', '20 a 30%', ''], ['f4', '30% ou mais', 'bom'], ['sem_conta', 'Sem conta', 'nd']];
@@ -420,10 +420,10 @@ function linhasMargem(){
 /* 26/12, o dono, vendo "sobra R$ 3,13" e "Flex: R$ -1,48 a R$ 2,12" um embaixo do outro: "gera dúvida de qto foi o lucro" — cada entrega com o nome dela, e só o que é prejuízo em vermelho */
 const NA_ENTREGA = { Coleta: 'na Coleta', Full: 'no Full', 'Agências': 'na agência' };
 const lucro = (onde, v) => '<span class="lucro"><i>lucro</i><span class="nd">' + onde + '</span> ' + v + '</span>';
-/* 27/12, o dono: "Tem q ser 1 valor só, pro valor q tiver de preco de venda atual" — o que o ML paga sai da tabela dele, pelo preço e pelo peso (lib/ml-margem-no-preco › repasseFlex) */
+/* 27/12, o dono: "se pega variação de distância, aí realmente nao tem como fixar 1 só preço, varia mesmo e tem q mostrar mais de 1 valor" — os dois são os do peso do produto (lib/ml-margem-no-preco › repasseFlex) */
 function lucroFlex(x){
   const f = x.flex; if (!f) return ''; if (!f.ok) return lucro('no Flex', '<span class="nd">falta ' + f.falta.map(esc).join(', ') + '</span>');
-  return lucro('no Flex', '<b' + (f.de < 0 ? ' class="ruim"' : '') + '>' + reais(f.de) + '</b> ' + pct(f.de_pct));
+  const v = (q) => '<b' + (q < 0 ? ' class="ruim"' : '') + '>' + reais(q) + '</b>'; return lucro('no Flex', f.ate == null ? v(f.de) + ' ' + pct(f.de_pct) : v(f.de) + ' a ' + v(f.ate) + ' <span class="nd junto">pela distância</span>');
 }
 /* 27/12: o frete do kit que ainda não vendeu é estimado pelos vizinhos dele: a tela diz por quais */
 const kits = (k) => (k ? ' · <span class="junto atencao">frete estimado: kits de ' + k[0] + ' e ' + k[1] + '</span>' : '');
