@@ -95,18 +95,6 @@
    "para": "v ? reais(v.amount)"
   },
   {
-   "nome": "a faixa não é conferida além da mínima",
-   "arquivo": "lib/ml-anuncios-margem.js",
-   "de": "n <= fim && em == null; n++",
-   "para": "n < 0; n++"
-  },
-  {
-   "nome": "a conferência passa da próxima faixa",
-   "arquivo": "lib/ml-anuncios-margem.js",
-   "de": "ate == null ? Math.max(f.min * 2, f.min + ALEM) : ate",
-   "para": "Math.max(f.min * 2, f.min + ALEM)"
-  },
-  {
    "nome": "a tabela de frete é palpite",
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": "(x.mc !== y.mc || x.mc_ate !== y.mc_ate) ? { ok: false, falta: ['qual_tabela_de_frete'] } : x",
@@ -117,12 +105,6 @@
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": ": [de, g]; };",
    "para": ": [g, g]; };"
-  },
-  {
-   "nome": "o peso exato do ML vale mesmo fora da faixa",
-   "arquivo": "lib/ml-anuncios-margem.js",
-   "de": "f && f.peso_g >= de && f.peso_g < g ?",
-   "para": "f && f.peso_g ?"
   },
   {
    "nome": "a tarifa da faixa é a do preço de hoje",
@@ -177,6 +159,60 @@
    "arquivo": "lib/ml-anuncios-leitura.js",
    "de": "f.chamadas += await require('./ml-atacado-leitura').completar(",
    "para": "f.chamadas += 0 && await require('./ml-atacado-leitura').completar("
+  },
+  {
+   "nome": "a faixa não é conferida além da mínima",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "if (de > ate) return null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "a conferência passa da próxima faixa",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "const fim = Math.min(ate == null ? ATACADO.MAX_UNIDADES : ate,",
+   "para": "const fim = Math.min(ATACADO.MAX_UNIDADES,"
+  },
+  {
+   "nome": "confere além do estoque",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "Number.isInteger(a.estoque) ? a.estoque : ATACADO.MAX_UNIDADES), acha",
+   "para": "ATACADO.MAX_UNIDADES), acha"
+  },
+  {
+   "nome": "não olha onde o valor troca de faixa",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "if (f != null) poe(Math.floor(Math.round(f * 100) / c) + 1);",
+   "para": ";"
+  },
+  {
+   "nome": "não olha onde o peso troca de faixa",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "poe(Math.floor(t / g) + 1);",
+   "para": ";"
+  },
+  {
+   "nome": "não procura dentro do trecho",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "if (b === a || !perde(b)) continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "o peso exato do ML vale mesmo fora da faixa",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "return f && f.peso_g >= de && (f.peso_g < g || (f.exato === true && f.peso_g === g)) ?",
+   "para": "return f && f.peso_g ?"
+  },
+  {
+   "nome": "o peso exato no limite vira faixa",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": " || (f.exato === true && f.peso_g === g)",
+   "para": ""
+  },
+  {
+   "nome": "o fim da faixa passa por peso exato",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "(f.exato === true && f.peso_g === g)",
+   "para": "f.peso_g === g"
   }
  ]
 }
