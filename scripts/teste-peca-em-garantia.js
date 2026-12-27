@@ -14,7 +14,7 @@ function banco(linhas, op) {
   b.req = async (emp, metodo, caminho, corpo) => {
     const [tab, q] = caminho.split(/\?(.*)/s); b.log.push(metodo + ' ' + caminho); if (b.op.falha && b.op.falha(metodo, caminho)) return { ok: false, status: 503, body: '' };
     assert.ok(tab === 'vendas_historico' && /^empresa=eq\.amb&/.test(q), caminho); let r = b.hist, lim = 1e9;
-    for (const p of q.split('&')) { const i = p.indexOf('='), k = p.slice(0, i), v = decodeURIComponent(p.slice(i + 1)); if (k === 'limit') lim = +v; if (['select', 'order', 'limit'].includes(k)) continue;
+    for (const p of q.split('&')) { const i = p.indexOf('='), k = p.slice(0, i), v = decodeURIComponent(p.slice(i + 1)); if (k === 'limit') lim = +v; if (['select', 'order', 'limit', 'offset'].includes(k)) continue;
       if (k === 'or') { const m = /lt\.([\d-]+),data_venda\.gt\.([\d-]+)/.exec(v); r = r.filter((l) => l.data_venda < m[1] || l.data_venda > m[2]); continue; }
       const m = /^(eq|gte|lte|gt|in)\.(.*)$/.exec(v), f = { eq: (x) => String(x) === m[2], gte: (x) => x >= m[2], lte: (x) => (k === 'valor_produto' ? x <= +m[2] : x <= m[2]), gt: (x) => +x > +m[2], in: (x) => itens(m[2]).includes(String(x)) }[m[1]]; r = r.filter((l) => f(l[k])); }
     r = r.slice().sort((x, y) => x.id - y.id).slice(0, lim);
@@ -49,6 +49,9 @@ const G = (b, o) => V.garantias(Object.assign({ empresa: 'amb', supaReq: b.req, 
   /* sem tarifa gravada nem na venda nem na peça: ninguém confirmou nada, e o aviso continua (Codex #2165) */
   { const nada = { sku: 'X', comissao: null, frete_vendedor: null, comissao_fonte: 'ausente', frete_fonte: 'ausente' }, tipos = (p) => V.planejar([venda('1', ML, 'ml', '2026-12-10', nada), peca('9', ML, 'ml', '2026-12-19', Object.assign({}, nada, p))]).casos.map((c) => c.tipo);
     assert.deepStrictEqual([tipos({}), tipos({ comissao: 0, frete_vendedor: 0 }), tipos({ comissao: 0, comissao_fonte: 'real' }), tipos({ comissao: 0, frete_vendedor: 0, comissao_fonte: 'real', frete_fonte: 'real' })], [['dois_no_bling'], ['dois_no_bling'], ['dois_no_bling'], []]); }
+  /* sem a alíquota do mês não se sabe o imposto: a margem que estava em branco continua em branco (Codex #2165) */
+  { const b = banco([venda('1', ML, 'ml', '2026-11-07'), peca('9', ML, 'ml', '2026-12-19', { imposto: null, margem: null }), peca('8', ML, 'ml', '2026-12-20', { imposto: 0, margem: null }), peca('7', ML, 'ml', '2026-12-21', { margem: null }), peca('6', ML, 'ml', '2026-12-22', { imposto: 0 })]); await G(b);
+    assert.deepStrictEqual(b.hist.slice(1).map((x) => [x.comissao, x.margem]), [[0, null], [0, null], [0, -6.92], [0, -6.9]]); }
   /* o banco falhou: não diz que acertou */
   await assert.rejects(() => G(banco([], { falha: () => true })), /não li os pedidos/); await assert.rejects(() => G(banco([venda('1', ML, 'ml', '2026-11-07'), peca('9', ML, 'ml', '2026-12-19')], { falha: (m, c) => /numero_loja=in/.test(c) })), /não li as vendas originais/);
   { const b = banco([venda('1', ML, 'ml', '2026-11-07'), peca('9', ML, 'ml', '2026-12-19')], { falha: (m) => m === 'PATCH' }), r = await G(b); assert.deepStrictEqual([r.mudadas, r.falhas], [0, 1]); }
@@ -77,6 +80,11 @@ const G = (b, o) => V.garantias(Object.assign({ empresa: 'amb', supaReq: b.req, 
       const p = F.criar({ empresa: 'amb', CACHE_DIR: dir, readJson: () => ({}), tokenMP: 't', pausa: 0, agora: () => Date.parse('2026-12-27T13:00:00Z'), guardarAntes: () => {}, supaReq: async (e, m, q) => ({ ok: true, status: 200, body: JSON.stringify(/offset=[1-9]/.test(q) || (/frete_fonte/.test(decodeURIComponent(q).replace(/select=[^&]*/, '')) && l.frete_fonte === 'real') ? [] : [l]) }) });
       return (await p.acertar({ de: '2026-01-01', ate: '2026-12-27' })).linhas_a_mudar; };
     assert.strictEqual(await acha({}), 0, 'a peça acertada não ganha o frete da venda'); assert.strictEqual(await acha({ valor_produto: 100 }), 1, 'a venda normal do livro é acertada'); fs.rmSync(dir, { recursive: true, force: true }); }
+  /* o extrato do TikTok de madrugada: sozinha ou junto da venda, a peça acertada fica; a tarifa inteira é da venda (Codex #2165) */
+  { const { completarTarifas } = require('../lib/tiktok-completar'), H = new Date().toISOString().slice(0, 10), roda = async (ls) => { const b = banco(ls); const r = await completarTarifas({ empresa: 'amb', lerFinanceiro: () => ({ TT00000001: { tarifa: 900, frete_liquido: -80 } }),
+      supaReq: (e, m, c, corpo) => b.req(e, m, m === 'PATCH' ? c.replace('?id=', '?empresa=eq.amb&id=') : c, corpo) }, 45); assert.ok(r.ok && !r.falhas, JSON.stringify(r)); return b.hist.map((x) => [x.comissao, x.frete_vendedor]); };
+    const p = (o) => peca('9', 'TT00000001', 'tiktok', H, Object.assign({ comissao: 0, frete_vendedor: 0, margem: -6.92 }, o)), v = (o) => venda('1', 'TT00000001', 'tiktok', H, Object.assign({ comissao: 600, frete_vendedor: 0 }, o));
+    assert.deepStrictEqual(await roda([p()]), [[0, 0]], 'a venda original fora da janela'); assert.deepStrictEqual(await roda([v(), p()]), [[900, 80], [0, 0]]); assert.deepStrictEqual(await roda([v({ valor_produto: 2500 }), v({ valor_produto: 2500 })]), [[450, 40], [450, 40]]); }
   /* a pescaria: o zero confirmado não é buraco; o zero sem confirmação é */
   { const { criarPescaria } = require('../lib/checkout/pescaria-empresa'), pescar = async (o) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-')); let foi = 0, pediu = '';
       const res = {}, m = criarPescaria({ base: { json: (r, c, b) => { r.c = c; r.b = b; }, ehAdmin: () => true, readJson: (a, d) => d, CACHE_DIR: dir }, prefixo: '/x', empresa: 'amb', mlTokenManager: () => ({ garantirTokenML: async () => 't' }), fetch: async (u) => { if (/vendas_historico\?/.test(u)) { pediu = u; return { ok: true, status: 200, json: async () => /offset=[1-9]/.test(u) ? [] : [Object.assign({ id: 9, numero_pedido: '9', numero_loja: ML, canal: 'ml', data_venda: '2026-12-19', valor_produto: 0.1, custo: 7, imposto: 0.02, frete_vendedor: 0, comissao: 0 }, o)], text: async () => '' }; } if (/\/orders\//.test(u)) foi++; return { ok: false, status: 404, json: async () => ({}), text: async () => '' }; } });

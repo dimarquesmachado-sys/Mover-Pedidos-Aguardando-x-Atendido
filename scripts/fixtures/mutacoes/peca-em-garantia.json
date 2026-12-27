@@ -79,8 +79,8 @@
   {
    "nome": "g13 margem sem custo vira número",
    "arquivo": "lib/checkout/vigia-vendas.js",
-   "de": "margem: x.custo == null ? null : cent(",
-   "para": "margem: cent("
+   "de": "margem: x.custo == null || !(",
+   "para": "margem: !("
   },
   {
    "nome": "g14 a margem esquece o custo",
@@ -267,6 +267,30 @@
    "arquivo": "lib/checkout/vigia-vendas.js",
    "de": "margem,comissao_fonte,frete_fonte'",
    "para": "margem,comissao_fonte'"
+  },
+  {
+   "nome": "g45 margem sem a alíquota vira número",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": " || !(n(x.imposto) > 0 || x.margem != null) ? null",
+   "para": " ? null"
+  },
+  {
+   "nome": "g46 margem com imposto conhecido fica em branco",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "!(n(x.imposto) > 0 || x.margem != null)",
+   "para": "!(x.margem != null)"
+  },
+  {
+   "nome": "g47 o TikTok põe a tarifa na peça",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "    const itens = porPedido[sn].filter((l) => !pecaAcertada(porPedido[sn].filter((x) => x.numero_pedido === l.numero_pedido)));",
+   "para": "    const itens = porPedido[sn];"
+  },
+  {
+   "nome": "g48 o TikTok não separa a peça da venda",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "porPedido[sn].filter((x) => x.numero_pedido === l.numero_pedido)",
+   "para": "porPedido[sn]"
   }
  ]
 }
