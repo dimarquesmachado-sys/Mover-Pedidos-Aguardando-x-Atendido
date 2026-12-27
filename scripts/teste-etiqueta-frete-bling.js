@@ -54,6 +54,9 @@ function monta(linhas, b, extra) {
   /* a 13 não tem o frete no pedido: vale a nota menos os produtos (30). Sem repasse, a etiqueta inteira; sem saber, lê e não muda nada */
   { let t = monta(linhas(), B(), { criar: { canais: NAO } }); await t.p.rodar(); assert.deepStrictEqual([t.f(10), t.f(13)], [[[22.4, 'estimado', 24.6]], [[50, 'estimado', null]]]);
     t = monta(linhas(), B(), { criar: { canais: TALVEZ } }); const x = await t.p.rodar(); assert.strictEqual(t.est.patches.length, 0); assert.deepStrictEqual(t.f(10), [[null, 'ausente', null]]); assert.ok(/ 3 com o valor da etiqueta: R\$ 112,40 .* · 3 à espera de saber/.test(x), x); }
+  /* o Bling traz o frete do comprador como custo (nota − produtos): não é o da loja, a etiqueta vale; e a que parou no meio da gravação termina */
+  { const c = { frete_vendedor: 30, frete_fonte: 'real', margem: 17 }; let t = monta([L(10, c)], B()); await t.p.rodar(); assert.deepStrictEqual(t.f(10), [[-7.6, 'estimado', 54.6]]);
+    t = monta([L(11, Object.assign({}, c, { frete_vendedor: 10, frete_fonte: 'estimado' })), L(11, Object.assign({ sku: 'B', valor_produto: 300 }, c, { valor_nota: 330 }))], B()); await t.p.rodar(); assert.deepStrictEqual(t.f(11).map((x) => x.slice(0, 2)), [[10, 'estimado'], [30, 'estimado']]); }
   /* a peça em garantia (zero confirmado pelo vigia-vendas, com o frete ainda sem fonte) e a linha sem o número da loja não são daqui */
   { const t = monta([L(10, { valor_produto: 0.1, valor_nota: 0.1, comissao: 0, frete_vendedor: 0, comissao_fonte: 'real', frete_fonte: null }), L(11, { numero_loja: null })], B()); assert.ok(/^0 venda/.test(await t.p.rodar())); }
 

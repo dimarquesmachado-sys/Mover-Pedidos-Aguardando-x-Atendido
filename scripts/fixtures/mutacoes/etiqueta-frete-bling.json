@@ -74,14 +74,14 @@
   {
    "nome": "b4 troca o frete já confirmado",
    "arquivo": "lib/checkout/etiqueta-frete-bling.js",
-   "de": "ls.some((l) => l.frete_fonte === 'real') || ",
+   "de": "!semCustoConfirmado(ls) || ",
    "para": ""
   },
   {
    "nome": "b5 a peça em garantia ganha frete",
    "arquivo": "lib/checkout/etiqueta-frete-bling.js",
-   "de": " || pecaAcertada(ls)",
-   "para": ""
+   "de": "(!semCustoConfirmado(ls) || pecaAcertada(ls))",
+   "para": "(!semCustoConfirmado(ls))"
   },
   {
    "nome": "b6 a margem sem custo vira número",
@@ -220,6 +220,12 @@
    "arquivo": "lib/checkout/etiqueta-frete-bling.js",
    "de": "(parou || mudos ? 'PARCIAL: ' : '')",
    "para": "(parou ? 'PARCIAL: ' : '')"
+  },
+  {
+   "nome": "b9 o frete do comprador conta como custo confirmado",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "!semCustoConfirmado(ls) || ",
+   "para": "ls.some((l) => l.frete_fonte === 'real') || "
   }
  ]
 }
