@@ -44,8 +44,8 @@
   {
    "nome": "m7 a completa não tira a venda que saiu",
    "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "delete j.vendas[k];\n",
-   "para": "{}\n"
+   "de": "if (j.vendas[k].dia >= de && j.vendas[k].dia <= ate && !j.vendas[k].loja) delete j.vendas[k];",
+   "para": ""
   },
   {
    "nome": "m8 dia fora do período sai junto",
