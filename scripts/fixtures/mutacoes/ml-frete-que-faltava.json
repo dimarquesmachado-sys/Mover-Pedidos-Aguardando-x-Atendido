@@ -539,6 +539,12 @@
    "arquivo": "lib/checkout/flex-historico-acerto.js",
    "de": "!conhecidas.has(venda) && !conhecidas.has(nl)",
    "para": "!conhecidas.has(nl)"
+  },
+  {
+   "nome": "k7 o repasse que cobriu o motoboy da irmã esconde a entrega paga",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": " || (r.flex && num((livroFlex.get(k) || {}).motoboy) > 0)",
+   "para": ""
   }
  ]
 }
