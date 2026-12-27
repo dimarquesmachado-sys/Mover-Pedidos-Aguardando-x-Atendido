@@ -44,8 +44,8 @@
   {
    "nome": "o produto sem SKU com a faixa vazia",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": " || 'Sem SKU')",
-   "para": ")"
+   "de": "g[0].skus.join(', ') || 'Sem SKU')",
+   "para": "g[0].skus.join(', '))"
   }
  ]
 }

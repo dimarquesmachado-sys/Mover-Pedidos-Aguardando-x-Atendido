@@ -1,0 +1,56 @@
+{
+ "origem": "As propostas do mesmo produto num card, e o campo da sugestão vazio (27/12/2026)",
+ "testes": [
+  "scripts/teste-agentes-propostas-cards.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "cada anúncio volta a ficar solto",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "porSku(l, (p) => (p.sku ? [p.sku] : []))",
+   "para": "l.map((p) => [p])"
+  },
+  {
+   "nome": "maiúscula separa o produto",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": ".map((s) => s.trim().toUpperCase()).sort().join(' + ')",
+   "para": ".sort().join(' + ')"
+  },
+  {
+   "nome": "os sem SKU viram um produto só",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "|| x.anuncio; if (!m.has(k))",
+   "para": "|| 'x'; if (!m.has(k))"
+  },
+  {
+   "nome": "o estoque se repete em cada linha",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "g.every((q) => q.estoque === p.estoque) ? ''",
+   "para": "false ? ''"
+  },
+  {
+   "nome": "o estoque diferente some da linha",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "p.estoque == null || g.every((q) => q.estoque === p.estoque) ? ''",
+   "para": "true ? ''"
+  },
+  {
+   "nome": "o campo volta com número de exemplo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "aria-label=\"valor sugerido\" value=",
+   "para": "aria-label=\"valor sugerido\" placeholder=\"279,90\" value="
+  },
+  {
+   "nome": "não diz quantos anúncios",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(g.length > 1 ? '<span class=\"junto nd\">' + g.length + ' anúncios</span>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "o card sem SKU com a faixa vazia",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "esc(g[0].sku || 'Sem SKU')",
+   "para": "esc(g[0].sku || '')"
+  }
+ ]
+}
