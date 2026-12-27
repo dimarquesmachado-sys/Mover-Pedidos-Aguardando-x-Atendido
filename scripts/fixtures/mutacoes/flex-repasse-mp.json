@@ -7,8 +7,8 @@
   {
    "nome": "o repasse não abate o motoboy (o bug)",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "((await _repasseFlex.daVenda(nl, { dia: dataV, motoboy: _mbMl })) || 0)",
-   "para": "0"
+   "de": "(_mbMl - (_rep || 0))",
+   "para": "(_mbMl)"
   },
   {
    "nome": "não procura pelo pacote",
@@ -97,7 +97,7 @@
   {
    "nome": "o dia sem relatório no meio é ignorado",
    "arquivo": "lib/checkout/flex-repasse-mp.js",
-   "de": "if ((buracos || []).some((g) => g >= x.dia)) s.duvida = true;",
+   "de": "if ((buracos || []).some((g) => g >= x.dia)) s.buraco = true;",
    "para": ""
   },
   {

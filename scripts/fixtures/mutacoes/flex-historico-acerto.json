@@ -1,0 +1,213 @@
+{
+ "origem": "O Flex do Mercado Livre que já está gravado (o dono, 27/12/2026)",
+ "_nota": "lib/checkout/flex-historico-acerto.js",
+ "testes": [
+  "scripts/teste-flex-historico-acerto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "h1 a que tem frete real entra",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (!ls.every((l) => l.frete_fonte === 'estimado') && !conhecidas.has(nl) && !(semFrete && comprador != null)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "h2 a sem frete não é achada",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": " && !(semFrete && comprador != null)) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "h3 a sem frete é adivinhada",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "!(semFrete && comprador != null)) continue;",
+   "para": "!semFrete) continue;"
+  },
+  {
+   "nome": "h4 frete antigo gravado some",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": " && !(num(l.frete_vendedor) > 0));",
+   "para": ");"
+  },
+  {
+   "nome": "h5 as conhecidas não são relidas",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "for (let i = 0; i < faltam.length; i += 60)",
+   "para": "for (let i = 0; i < 0; i += 60)"
+  },
+  {
+   "nome": "h6 definitiva relida",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "x.estado !== 'final' && x.dia >= relerDesde",
+   "para": "x.dia >= relerDesde"
+  },
+  {
+   "nome": "h7 relida pra sempre",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "x.estado !== 'final' && x.dia >= relerDesde",
+   "para": "x.estado !== 'final'"
+  },
+  {
+   "nome": "h8 anda pra trás",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (x.ja && x.ja.estado !== 'sem_dado' && !x.ja.do_comprador && (p.estado === 'sem_dado' || p.do_comprador)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "h9 a do comprador não muda nunca mais",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "x.ja.estado !== 'sem_dado' && !x.ja.do_comprador &&",
+   "para": "x.ja.estado !== 'sem_dado' &&"
+  },
+  {
+   "nome": "h10 a ⚙️ de hoje reescreve o passado",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "x.ja && num(x.ja.motoboy) != null ? num(x.ja.motoboy) : motoboy",
+   "para": "motoboy"
+  },
+  {
+   "nome": "h11 margem sem custo",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "custo != null && com != null &&",
+   "para": "com != null &&"
+  },
+  {
+   "nome": "h12 margem sem comissão",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "custo != null && com != null &&",
+   "para": "custo != null &&"
+  },
+  {
+   "nome": "h13 margem sem alíquota",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "&& (imp > 0 || l.margem != null) ?",
+   "para": "?"
+  },
+  {
+   "nome": "h14 a fonte não muda",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "p.estado === 'sem_dado' ? 'estimado' : 'real'",
+   "para": "'estimado'"
+  },
+  {
+   "nome": "h15 sem saber, vira real",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "p.estado === 'sem_dado' ? 'estimado' : 'real'",
+   "para": "'real'"
+  },
+  {
+   "nome": "h16 regrava a linha certa",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (d.frete_vendedor === num(l.frete_vendedor) && d.frete_fonte === l.frete_fonte) return;",
+   "para": ""
+  },
+  {
+   "nome": "h17 grava sem pedir",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "    if (!gravar) return res;\n",
+   "para": ""
+  },
+  {
+   "nome": "h18 não guarda antes",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (todas.length) (o.guardarAntes",
+   "para": "if (false) (o.guardarAntes"
+  },
+  {
+   "nome": "h19 falha entra no livro",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "{ res.falhas++; ok = false; }",
+   "para": "{ res.falhas++; }"
+  },
+  {
+   "nome": "h20 linha que sumiu entra no livro",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "{ res.sumiram++; ok = false; }",
+   "para": "{ res.sumiram++; }"
+  },
+  {
+   "nome": "h21 falha não acusa",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (r.falhas || r.aviso) throw",
+   "para": "if (r.aviso) throw"
+  },
+  {
+   "nome": "h22 extrato fechado não acusa",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (r.falhas || r.aviso) throw",
+   "para": "if (r.falhas) throw"
+  },
+  {
+   "nome": "h23 dois ao mesmo tempo",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (_rodando.has(o.empresa)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "h24 trava pra sempre",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "finally { _rodando.delete(o.empresa); }",
+   "para": "finally { }"
+  },
+  {
+   "nome": "h25 só a 1ª página",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (l.length < 1000) return out;",
+   "para": "return out;"
+  },
+  {
+   "nome": "h26 dois itens, dois motoboys",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "const fre = repartir(p.frete, ls)",
+   "para": "const fre = ls.map(() => p.frete)"
+  },
+  {
+   "nome": "h27 roda de novo todo deploy",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (p.jaRodou()) continue; ",
+   "para": ""
+  },
+  {
+   "nome": "h28 a que falha segura a próxima",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "catch (e) { feito[p.empresa] = 'erro: '",
+   "para": "catch (e) { throw e; feito[p.empresa] = 'erro: '"
+  },
+  {
+   "nome": "h29 regra nova não roda",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": ".regra === REGRA;",
+   "para": ".regra > 0 || true;"
+  },
+  {
+   "nome": "h30 motoboy negativo",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (!(motoboy >= 0)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "h31 o livro não sabe",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (certos.length) LIVRO.anotar(o.CACHE_DIR, certos);",
+   "para": ""
+  },
+  {
+   "nome": "h32 a madrugada não roda",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (ctx && ctx.flexHistorico) {\n",
+   "para": "    if (false) {\n"
+  },
+  {
+   "nome": "h33 não é registrada",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "FLEX.registrar(FLEX.criar({",
+   "para": "((x) => x)(FLEX.criar({"
+  },
+  {
+   "nome": "h34 o deploy não chama",
+   "arquivo": "index.js",
+   "de": "require('./lib/checkout/flex-historico-acerto').depoisDoDeploy()",
+   "para": "Promise.resolve()"
+  }
+ ]
+}

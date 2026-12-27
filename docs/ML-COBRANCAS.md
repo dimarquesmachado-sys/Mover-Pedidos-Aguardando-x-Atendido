@@ -19,7 +19,7 @@ abre (dito em cada linha).
 | **Tarifa de venda** (a "comissão") | **Clássico 10–14%**, conforme a categoria: a tarifa por vender + o custo por cobrar com o Mercado Pago. **Premium 15–19%**: as duas + a taxa por oferecer parcelamento sem juros. Categorias selecionadas de R$ 150 a R$ 700 pagam menos. Kit paga o mesmo % do avulso. | Toda venda |
 | **Custo dos Envios** (Full, Coleta, Agências) | "Todos os envios com nossos serviços têm um custo operacional … inclusive quando o frete é pago pelo comprador." Calculado por **peso, medidas e preço**; descontado do valor da venda. Desde 02/03/2026 substituiu a tarifa fixa abaixo de R$ 79 nessas logísticas (guias de terceiros; a tarifa fixa veio **0** na API nos dois anúncios testados — Full e coleta). Abaixo de R$ 19: no máximo metade do preço (guias). | Toda venda pela logística do ML |
 | **Tarifa fixa por unidade** (só Flex, logística própria, acordo, retirada) | Abaixo de R$ 79: **até R$ 12,50 → R$ 6,25 · R$ 12,51–29 → R$ 6,50 · R$ 29,01–50 → R$ 6,75** (Livros: R$ 3 / 3,50 / 4). A faixa R$ 50–79 a página não mostrou. | Flex abaixo de R$ 79 |
-| **O que o ML PAGA no Flex** | Até R$ 79: **R$ 7,99** (sua região) · **R$ 8,99** (próxima) · **R$ 11,99** (distante) — o comprador paga o envio e o vendedor recebe 2 dias após a entrega. A partir de R$ 79: **R$ 0,80 / 0,90 / 1,20** (10% do estorno da tarifa, só MercadoLíder, Loja Oficial ou reputação verde), 5 dias após a entrega. | Flex |
+| **O que o ML PAGA no Flex** | Até R$ 79: **R$ 7,99** (sua região) · **R$ 8,99** (próxima) · **R$ 11,99** (distante) — o comprador paga o envio e o vendedor recebe 2 dias após a entrega. A partir de R$ 79: **R$ 0,80 / 0,90 / 1,20** (10% do estorno da tarifa, só MercadoLíder, Loja Oficial ou reputação verde), 5 dias após a entrega. **Medido (27/12, AMBTotal, out–dez): quando o comprador paga o frete, o ML repassa exatamente esse valor (86 de 86 vendas, no centavo, uns 9 dias depois da venda); com frete grátis, R$ 0,90 a R$ 1,50.** É o que o histórico usa (`lib/checkout/flex-repasse-mp`). | Flex |
 | **O motoboy** (custo NOSSO, fora do ML) | Mercado Livre Flex: **R$ 12 por entrega**; Shopee Entrega Direta: R$ 9 (o dono, 23/12). | Flex |
 | **Full** | Armazenamento (por unidade/dia), coleta do Full, estoque antigo e inconformidades. Não é por venda: é despesa do período. | Quem usa Full |
 | **Afiliados** | "Tarifa de venda com afiliados" — cobrança à parte quando a venda veio de afiliado. | Venda de afiliado |
@@ -118,7 +118,8 @@ Três vendas da AMBTotal, a tela "Detalhe da venda" do ML × o dashboard:
    por envio (`lib/ml-billing-mapa` › `novoSomador`). Linha gravada antes não tem `rc`: corrige quando a fatura do período é relida.
    **A conferir no ar**: `/ml-flex-debug?venda=…` mostra `pago_pelo_comprador` em cada linha de envio — se vier vazio depois da
    releitura, a fatura real não traz o campo e o plano B é o `senders[0].cost` do envio de cada venda.
-3. **Flex sem frete na lista** — já tratado no #b3a3e7c (o motoboy da ⚙️ entra no frete do histórico).
+3. **Flex sem frete na lista** — já tratado no #b3a3e7c (o motoboy da ⚙️ entra no frete do histórico) e, em 27/12, o repasse do ML abatendo o motoboy no ano todo
+   (`lib/checkout/flex-historico-acerto`).
 4. **Afiliados**: confirmar que a "Tarifa de venda com afiliados" entra na tarifa da venda.
 
 ## 4. A conta de uma promoção (o que o leitor faz)
