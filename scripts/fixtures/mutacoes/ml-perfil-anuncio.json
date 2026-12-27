@@ -103,7 +103,7 @@
   {
    "nome": "no prejuízo também não sobe",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "includes(perfil.id) && c.sobra > 0,",
+   "de": "includes(perfil.id) && c.sobra > 0 && !(naPior <= 0),",
    "para": "includes(perfil.id),"
   },
   {
@@ -151,8 +151,8 @@
   {
    "nome": "o mapa que não perguntou passa por fora do Ads",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "querAds.filter((x) => M[x.id])",
-   "para": "querAds"
+   "de": "querAds.filter((x) => M[x.id] && !naoPagou.has(x.id))",
+   "para": "querAds.filter((x) => !naoPagou.has(x.id))"
   },
   {
    "nome": "visto e não vende não entra na promoção",
@@ -189,6 +189,36 @@
    "arquivo": "lib/ml-anuncios-leitura.js",
    "de": "'available_quantity', 'date_created'];",
    "para": "'available_quantity'];"
+  },
+  {
+   "nome": "o prejuízo no Flex não conta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "c.sobra > 0 && !(naPior <= 0),",
+   "para": "c.sobra > 0,"
+  },
+  {
+   "nome": "já esteve no Ads vira está no Ads",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "(M[id].atuais || M[id].grupos || []).length",
+   "para": "(M[id].grupos || []).length"
+  },
+  {
+   "nome": "quem não se pagou volta pro Ads",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "M[x.id] && !naoPagou.has(x.id)",
+   "para": "M[x.id]"
+  },
+  {
+   "nome": "quem gasta agora é mandado pôr",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "agoraGasta.has(id) || !!(M[id]",
+   "para": "!!(M[id]"
+  },
+  {
+   "nome": "o clique arredondado decide",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "{ clique: t.gasto / t.cliques, por_venda:",
+   "para": "{ clique: Math.round(t.gasto / t.cliques * 100) / 100, por_venda:"
   }
  ]
 }

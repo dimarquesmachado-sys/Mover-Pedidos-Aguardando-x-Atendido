@@ -27,11 +27,13 @@ const item = (id, g) => [{ id: g, ad_group_type: 'ITEM', ad_group_external_id: i
   let f = ml(regra), r = await A.mapear(base(d, f));
   assert.deepStrictEqual([r, f.vistos], [{ perguntados: 4, com_ads: 3, faltam: 0, falhou: null }, ['MLB1', 'MLB2', 'MLB3', 'MLB4']], 'um anúncio por chamada');
   const guardado = fs.readFileSync(path.join(d, A.ARQ), 'utf8'); assert.ok(!guardado.includes('tk-secreto'));
-  assert.deepStrictEqual(JSON.parse(guardado).itens.MLB4, { em: new Date(agora).toISOString(), titulo: 'T MLB4', grupos: [] });
+  assert.deepStrictEqual(JSON.parse(guardado).itens.MLB4, { em: new Date(agora).toISOString(), titulo: 'T MLB4', grupos: [], atuais: [] });
   assert.deepStrictEqual([A.texto(r), A.texto(await A.mapear(base(d, f))), f.vistos.length], ['4 anúncio(s) perguntado(s), 3 em Ads', 'nenhum anúncio novo', 4], 'já perguntado não vai de novo');
   /* depois de uma semana: pergunta de novo, e o grupo antigo fica (os dias lidos são dele) */
   f = ml((id) => (id === 'MLB1' ? item('MLB1', 12) : [])); await A.mapear(base(d, f, { agora: agora + 6 * DIA_MS })); assert.strictEqual(f.vistos.length, 0);
   await A.mapear(base(d, f, { agora: agora + 7 * DIA_MS })); assert.deepStrictEqual([f.vistos.length, readJson(path.join(d, A.ARQ)).itens.MLB1.grupos, readJson(path.join(d, A.ARQ)).itens.MLB2.grupos], [4, ['11', '12'], ['20']]);
+  /* e onde ele está AGORA é outra coisa (Codex #2182): o que mudou de grupo, e o que saiu do Ads */
+  assert.deepStrictEqual(['MLB1', 'MLB2'].map((q) => readJson(path.join(d, A.ARQ)).itens[q].atuais), [['12'], []]);
   /* parou no meio: o que veio fica, a recusa vale pra todas as leituras de Ads, e depois continua */
   d = pasta(); anuncios(d, ['MLB1', 'MLB2', 'MLB3', 'MLB4']); f = ml((id) => (id === 'MLB3' ? 429 : regra(id))); r = await A.mapear(base(d, f));
   assert.deepStrictEqual([r.perguntados, r.faltam, /429/.test(r.falhou), f.vistos.length, Object.keys(readJson(path.join(d, A.ARQ)).itens)], [2, 2, true, 3, ['MLB1', 'MLB2']]);
