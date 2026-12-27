@@ -1,0 +1,45 @@
+{
+ "origem": "Os pontos a conferir do dashboard sem pedido bipado (o dono, 27/12/2026)",
+ "_nota": "lib/checkout/painel/dashboard.html",
+ "testes": [
+  "scripts/teste-dash-pontos-a-conferir.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 UF em 0% sem bipado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const cUF = PER.length ? pc(comUF,PER.length) : null,",
+   "para": "const cUF = pc(comUF,PER.length||1),"
+  },
+  {
+   "nome": "p2 nota em 0% sem bipado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "cNF = PER.length ? pc(pedNF,PER.length) : null,",
+   "para": "cNF = pc(pedNF,PER.length||1),"
+  },
+  {
+   "nome": "p3 o que não existe conta como ponto",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": ".filter(x=>x[1]!=null && x[1]<95)",
+   "para": ".filter(x=>x[1]<95)"
+  },
+  {
+   "nome": "p4 o selo aparece vazio",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "v==null ? '' : '<span class=\"pill '+cls",
+   "para": "'<span class=\"pill '+cls"
+  },
+  {
+   "nome": "p5 UF sobre todas as vendas",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "PER.length ? pc(comUF,PER.length)",
+   "para": "PER.length ? pc(comUF,nTot)"
+  },
+  {
+   "nome": "p6 o selo do notebook aparece no celular",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "seloBip('UF',cUF,'covItem ')+seloBip('nota fiscal',cNF,'covItem ')",
+   "para": "seloBip('UF',cUF,'')+seloBip('nota fiscal',cNF,'')"
+  }
+ ]
+}
