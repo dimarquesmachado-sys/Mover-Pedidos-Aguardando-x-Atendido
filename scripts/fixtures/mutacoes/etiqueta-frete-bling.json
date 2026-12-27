@@ -1,0 +1,213 @@
+{
+ "origem": "27/12/2026 — as 26 vendas da Leroy da GOOD fora do lucro: o frete é contratado pela loja (Melhor Envio, dentro do Bling) e o custo só está na etiqueta.",
+ "_nota": "A peça de produção, com o Bling e o Supabase de mentira.",
+ "testes": [
+  "scripts/teste-etiqueta-frete-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o pedido de outra loja com o mesmo número",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": " && txt(x.numeroLoja) === loja",
+   "para": ""
+  },
+  {
+   "nome": "a2 só o primeiro volume conta",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "total = cent(total + f);",
+   "para": "total = total || f;"
+  },
+  {
+   "nome": "a3 a etiqueta de outro pedido vale",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (!(dono && txt(dono) === txt(p.id)) && !(daNota && nota && txt(daNota) === txt(nota))) return { motivo: 'etiqueta_de_outro_pedido' };",
+   "para": ""
+  },
+  {
+   "nome": "a4 a etiqueta feita pela nota não vale",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": " && !(daNota && nota && txt(daNota) === txt(nota))",
+   "para": ""
+  },
+  {
+   "nome": "a5 a etiqueta sem valor custa zero",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (!(f > 0)) return { motivo: 'sem_valor' };",
+   "para": ""
+  },
+  {
+   "nome": "a6 sem resposta vira sem etiqueta",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (s === 404) return null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "a7 sem permissão vira sem resposta",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (s === 403 || (daEtiqueta && s === 401)) throw new SemPermissao('HTTP ' + s);",
+   "para": ""
+  },
+  {
+   "nome": "a8 o login caído vira falta de permissão",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "(daEtiqueta && s === 401)",
+   "para": "s === 401"
+  },
+  {
+   "nome": "b1 o repasse não desconta",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "e.etiqueta - (repassa ? c : 0)",
+   "para": "e.etiqueta"
+  },
+  {
+   "nome": "b2 desconta sem o marketplace repassar",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "e.etiqueta - (repassa ? c : 0)",
+   "para": "e.etiqueta - c"
+  },
+  {
+   "nome": "b3 sem saber do repasse, muda a venda",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (repassa == null) { tot.espera++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "b4 troca o frete já confirmado",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "ls.some((l) => l.frete_fonte === 'real') || ",
+   "para": ""
+  },
+  {
+   "nome": "b5 a peça em garantia ganha frete",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": " || pecaAcertada(ls)",
+   "para": ""
+  },
+  {
+   "nome": "b6 a margem sem custo vira número",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "cus != null && com != null &&",
+   "para": "com != null &&"
+  },
+  {
+   "nome": "b7 o frete do comprador só do pedido",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "e.comprador != null ? e.comprador : cent(",
+   "para": "e.comprador != null ? e.comprador : 0 * cent("
+  },
+  {
+   "nome": "b8 sai como frete real",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "frete_vendedor: partes[i], frete_fonte: 'estimado'",
+   "para": "frete_vendedor: partes[i], frete_fonte: 'real'"
+  },
+  {
+   "nome": "c1 lê tudo de novo toda noite",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "e.etiqueta != null || e.dia === hoje || ",
+   "para": "e.dia === hoje || "
+  },
+  {
+   "nome": "c2 a sem etiqueta é procurada a cada rodada",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": " || e.dia === hoje",
+   "para": ""
+  },
+  {
+   "nome": "c3 a sem etiqueta antiga é procurada pra sempre",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": " || txt(ls[0].data_venda).slice(0, 10) < nova",
+   "para": ""
+  },
+  {
+   "nome": "c4 um que não responde para tudo",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "SEM_RESPOSTA_SEGUIDAS = 5;",
+   "para": "SEM_RESPOSTA_SEGUIDAS = 1;"
+  },
+  {
+   "nome": "c5 os seguidos não zeram",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "seguidas = 0; }\n",
+   "para": "}\n"
+  },
+  {
+   "nome": "c6 o Bling fora do ar e continua",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (++seguidas >= SEM_RESPOSTA_SEGUIDAS) { parou = 'o Bling não respondeu'; break; }",
+   "para": ""
+  },
+  {
+   "nome": "c7 a rodada que parou vale como feita",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (!parou && !mudos) salvar(true);",
+   "para": "if (!mudos) salvar(true);"
+  },
+  {
+   "nome": "c8 a rodada com venda sem resposta vale como feita",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (!parou && !mudos) salvar(true);",
+   "para": "if (!parou) salvar(true);"
+  },
+  {
+   "nome": "c9 linha não gravada passa calada",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (falhas) throw new Error(falhas + ' linha(s) não gravada(s) — ' + texto);",
+   "para": ""
+  },
+  {
+   "nome": "c10 a linha certa é regravada",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (num(l.frete_vendedor) === d.frete_vendedor && l.frete_fonte === d.frete_fonte) return;",
+   "para": ""
+  },
+  {
+   "nome": "c11 sem o teto por rodada",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (lidas >= POR_RODADA) { parou = 'o teto de vendas desta rodada'; break; }",
+   "para": ""
+  },
+  {
+   "nome": "c12 banco fora do ar é nada a fazer",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (!Array.isArray(l)) throw new Error('não li o histórico (' + ((r && r.status) || 'sem resposta') + ')');",
+   "para": "if (!Array.isArray(l)) l = [];"
+  },
+  {
+   "nome": "c13 duas ao mesmo tempo",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (_rodando.has(o.empresa)) return 'já está rodando nesta empresa';",
+   "para": ""
+  },
+  {
+   "nome": "d1 depois do deploy repete a terminada",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "if (p.jaRodou()) continue; ",
+   "para": ""
+  },
+  {
+   "nome": "d2 não é rotina de fundo",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "await require('./contexto-fundo').emFundo(p.empresa + '.etiqueta', () => p.rodar());",
+   "para": "await p.rodar();"
+  },
+  {
+   "nome": "d3 a madrugada não roda",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "await etapa('valor da etiqueta nas vendas da Leroy', () => ctx.freteDaEtiqueta.rodar());",
+   "para": ""
+  },
+  {
+   "nome": "d4 a madrugada não monta a peça",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "((E) => E.registrar(E.criar({ empresa, CACHE_DIR: P.CACHE_DIR, readJson: P.readJson,",
+   "para": "((E) => ((y) => y)(E.criar({ empresa, CACHE_DIR: P.CACHE_DIR, readJson: P.readJson,"
+  },
+  {
+   "nome": "d5 a GOOD não entrega o Bling",
+   "arquivo": "good-checkout-offline/index.js",
+   "de": "    blingGet: (...a) => blingGet(...a),   /* 27/12: o valor da etiqueta nas vendas da Leroy (lib/checkout/etiqueta-frete-bling) */\n",
+   "para": ""
+  }
+ ]
+}
