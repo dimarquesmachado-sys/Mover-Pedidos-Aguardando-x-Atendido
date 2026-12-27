@@ -417,7 +417,7 @@
   {
    "nome": "h12 o acerto lê a parte pelo número da loja",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "(freteMl.get(venda) || {}).motoboy",
+   "de": "(freteMl.get(x.venda) || {}).motoboy",
    "para": "(freteMl.get(x.nl) || {}).motoboy"
   },
   {
@@ -465,7 +465,7 @@
   {
    "nome": "j1 o repasse do carrinho vai inteiro pra cada venda",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "await leitor.partes(venda, x.dia,",
+   "de": "await leitor.partes(x.venda, x.dia,",
    "para": "await leitor.partes(x.nl, x.dia,"
   },
   {
@@ -503,6 +503,42 @@
    "arquivo": "lib/checkout/backfill-motor.js",
    "de": "motoboyDe(cfg), freDe);",
    "para": "motoboyDe(cfg));"
+  },
+  {
+   "nome": "k1 a ficha do Flex é a do carrinho",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "registro: Object.assign({ venda: x.venda, dia: x.dia }, x.venda !== x.nl ? { loja: x.nl } : {}, p)",
+   "para": "registro: Object.assign({ venda: x.nl, dia: x.dia }, p)"
+  },
+  {
+   "nome": "k2 a rodada do Bling apaga a ficha da direta",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": " && !j.vendas[k].loja) delete",
+   "para": ") delete"
+  },
+  {
+   "nome": "k3 a direta conhecida não é relida pelo carrinho",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "daLoja = abertas.map(([k, x]) => x.loja || k)",
+   "para": "daLoja = abertas.map(([k]) => k)"
+  },
+  {
+   "nome": "k4 a parte dividida some com a irmã do Bling",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": " || (de === 'envio_no_bling' && x.de === 'carrinho')",
+   "para": ""
+  },
+  {
+   "nome": "k5 a irmã do Bling que leva tudo não quita a direta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(de === 'envio_no_bling' && x.de === 'carrinho')",
+   "para": "de === 'envio_no_bling'"
+  },
+  {
+   "nome": "k6 a conhecida é procurada só pelo carrinho",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "!conhecidas.has(venda) && !conhecidas.has(nl)",
+   "para": "!conhecidas.has(nl)"
   }
  ]
 }
