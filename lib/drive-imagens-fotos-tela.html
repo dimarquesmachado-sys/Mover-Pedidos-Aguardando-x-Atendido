@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Criar fotos — {{EMPRESA}}</title><style>
+*{box-sizing:border-box}body{margin:0;padding:10px;font:14px 'Segoe UI',Roboto,sans-serif;background:#f5f5f7;color:#222}h1{font-size:17px;color:#0d47a1;margin:0 0 6px}
+button{font:inherit;padding:8px 10px;border:0;border-radius:6px;background:#0d47a1;color:#fff;cursor:pointer}button.b{background:#fff;color:#0d47a1;border:1px solid #0d47a1}
+textarea,input[type=text],select{font:inherit;width:100%;padding:7px;border:1px solid #bbb;border-radius:6px}.l{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center}.l>button{flex:1}
+#g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.p{position:relative;aspect-ratio:1;background:#fff;border:1px dashed #aaa;border-radius:6px;padding:0;color:#888;overflow:hidden}
+.p.s{outline:3px solid #0d47a1}.p img{width:100%;height:100%;object-fit:contain;display:block}.p b{position:absolute;left:4px;top:3px;background:#fff;color:#222;border-radius:4px;padding:0 5px;font-size:13px}#ref{flex:none;width:92px;height:92px;aspect-ratio:auto;font-size:12px}#rb{flex:1;display:grid;gap:5px;min-width:150px}#rb button{padding:6px}#m{min-height:36px;margin:6px 0;color:#333}.n{font-size:12px;color:#555}
+</style></head><body>
+<div id="ini" hidden><h1>Criar fotos — {{EMPRESA}}</h1><p>Abra no computador. O botão abre a pastinha encostada na direita; de lá você abre o GPT e o Gemini, que se encaixam ao lado dela.</p><button id="montar">Montar minha tela</button> <a href="/{{PASTA}}/" style="color:#0d47a1">← Imagens</a><p id="mi" aria-live="polite"></p><button class="b" id="aqui" hidden>Continuar nesta aba, sem janelas</button></div>
+<div id="tela" hidden><h1>Pastinha das 12 fotos — {{EMPRESA}}</h1>
+<input type="text" id="sku" placeholder="SKU (ex.: K10G)" aria-label="SKU"><div class="l"><textarea id="ped" rows="3" placeholder="Escreva o pedido da foto" aria-label="Pedido"></textarea></div>
+<div class="l"><button class="p" id="ref"></button><div id="rb"><button class="b" id="cf">1. Copiar a foto</button><button class="b" id="cp">2. Copiar o pedido</button><button class="b" id="ed">Editar a foto da posição marcada</button></div></div>
+<div class="l"><button id="gpt">Copiar e abrir GPT</button><button id="gem">Copiar e abrir Gemini</button></div>
+<div class="l"><select id="tam" aria-label="Tamanho" style="flex:1"><option value="1200x1200">Quadrada 1200 x 1200</option><option value="1440x1920">Em pé 1440 x 1920</option></select><label><input type="checkbox" id="logo" checked> Logo</label><label><input type="checkbox" id="clara"> Clarear</label></div>
+<div id="m" aria-live="polite">Clique numa posição e aperte Ctrl+V, ou arraste a foto pra ela.</div><div id="g"></div>
+<div class="l"><button class="b" id="arq">Escolher arquivo</button><button class="b" id="tira">Tirar</button><button id="bx">Baixar as fotos</button></div><input type="file" id="f" accept="image/*" hidden>
+<div class="n">As fotos ainda não vão sozinhas pro Drive nem pro Bling, e somem ao fechar esta janela: baixe antes. <button class="b" id="lg" style="padding:3px 7px;font-size:12px">Trocar o logo</button></div><input type="file" id="fl" accept="image/*" hidden></div>
+<script>
+/* 27/12/2026 (o dono): "embaixo eu tenho a tela dividida em duas, do lado esquerdo o GPT e do lado direito o" Gemini, usando os
+   planos que ele já paga. Os dois sites não abrem dentro de outra página, então são janelas encaixadas ao lado desta; quem traz a
+   foto é a pessoa (arrastar ou colar): nada aqui lê nem comanda os sites deles. */
+const $=i=>document.getElementById(i),LOGO=new Image(),CL='{{PASTA}}_logo';let temLogo=false;let sel=1,ref=null;const orig={},pronta={},vez={};
+const A=()=>({x:screen.availLeft||0,y:screen.availTop||0,w:screen.availWidth,h:screen.availHeight});
+function janela(url,nome,ini,parte){const a=A();return window.open(url,nome,`popup=yes,left=${Math.round(a.x+a.w*ini)},top=${a.y},width=${Math.round(a.w*parte)-16},height=${a.h-70}`)}
+const DENTRO=(()=>{try{return window.top!==window}catch{return true}})();
+const BLOQ=DENTRO?'Esta página está aberta dentro de outra, e assim não dá pra abrir janelas. Abra o endereço dela direto no navegador.':'O navegador bloqueou a janela. Permita pop-ups pra este site no ícone da barra de endereço, ou continue nesta aba.';
+const msg=t=>$('m').textContent=t;
+if(location.hash==='#pastinha')$('tela').hidden=false;else $('ini').hidden=false;
+if(DENTRO)$('mi').textContent=BLOQ;
+$('montar').onclick=()=>{const w=DENTRO?null:janela(location.href.split('#')[0]+'#pastinha','pastinha',.74,.26);$('mi').textContent=w?'Pronto: siga na janela da direita.':BLOQ;$('aqui').hidden=!!w||DENTRO};
+let abas=false;$('aqui').onclick=()=>{abas=true;$('ini').hidden=true;$('tela').hidden=false;$('tela').style.maxWidth='520px'};
+function aba(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.click()}
+function abrir(url,nome,ini){const t=$('ped').value.trim();if(!t)return msg('Escreva o pedido primeiro.');
+ const ok=copiaPedido();let w=abas?null:janela(url,nome,ini,.37);if(!w&&!DENTRO){aba(url);w=true}
+ msg(!w?BLOQ:ok?'Pedido copiado: dê Ctrl+V lá e envie. Depois traga a foto com botão direito → Copiar imagem.':'Abri, mas não consegui copiar: copie o pedido à mão.')}
+$('gpt').onclick=()=>abrir('https://chatgpt.com/','gpt',0);$('gem').onclick=()=>abrir('https://gemini.google.com/app','gemini',.37);
+function desenhaRef(){const b=$('ref');b.className='p'+(sel===0?' s':'');b.textContent='';b.setAttribute('aria-label',ref?'Foto pra editar':'Foto pra editar, vazia');
+ if(ref){const i=new Image();i.src=ref.url;i.alt='';b.append(i)}else b.textContent='Foto pra editar'}
+$('ref').onclick=()=>{sel=0;desenha();msg('Foto pra editar: aperte Ctrl+V, arraste uma foto pra cá ou use Escolher arquivo.')};
+$('ref').ondragover=e=>e.preventDefault();$('ref').ondrop=e=>{e.preventDefault();e.stopPropagation();sel=0;recebe(e.dataTransfer)};
+/* a cópia de imagem do navegador só aceita PNG */
+async function poeRef(im){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);const png=await new Promise(k=>c.toBlob(k,'image/png'));if(!png)return msg('Não consegui preparar essa foto.');
+ if(ref)URL.revokeObjectURL(ref.url);ref={png,url:URL.createObjectURL(png)};if(sel===0){sel=1;while(sel<12&&orig[sel])sel++}desenha();msg('Foto pronta. Clique em 1. Copiar a foto e dê Ctrl+V no GPT, no Gemini ou nos dois. Depois faça igual com o pedido.')}
+$('cf').onclick=async()=>{if(!ref)return msg('Primeiro ponha a foto no quadro Foto pra editar.');try{await navigator.clipboard.write([new ClipboardItem({'image/png':ref.png})]);msg('Foto copiada: Ctrl+V no GPT, no Gemini ou nos dois. Depois clique em 2. Copiar o pedido.')}catch{msg('O navegador não deixou copiar. Arraste a foto do quadro até a conversa.')}};
+function copiaPedido(){$('ped').focus();$('ped').select();return document.execCommand('copy')}
+$('cp').onclick=()=>{if(!$('ped').value.trim())return msg('Escreva o pedido primeiro.');msg(copiaPedido()?'Pedido copiado: Ctrl+V no GPT, no Gemini ou nos dois, e envie.':'Não consegui copiar: copie o pedido à mão.')};
+$('ed').onclick=()=>sel&&orig[sel]?poeRef(orig[sel]):msg('Clique antes numa posição que tenha foto.');
+function desenha(){desenhaRef();$('g').textContent='';for(let i=1;i<=12;i++){const b=document.createElement('button');b.className='p'+(i===sel?' s':'');b.dataset.i=i;b.setAttribute('aria-label','Posição '+i+(pronta[i]?', com foto':', vazia'));const n=document.createElement('b');n.textContent=i;if(pronta[i]){const im=new Image();im.src=pronta[i];im.alt='';im.draggable=false;b.append(im)}b.append(n);
+ b.onclick=()=>{sel=i;desenha();msg('Posição '+i+(pronta[i]?': Ctrl+V troca a foto.':': aperte Ctrl+V.'))};b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();e.stopPropagation();sel=i;recebe(e.dataTransfer)};$('g').append(b)}}
+async function monta(i){const v=vez[i]=(vez[i]||0)+1;const [w,h]=$('tam').value.split('x').map(Number),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=orig[i];x.fillStyle='#fff';x.fillRect(0,0,w,h);const e=Math.min(w/im.width,h/im.height);
+ if($('clara').checked)x.filter='brightness(1.08)';x.drawImage(im,(w-im.width*e)/2,(h-im.height*e)/2,im.width*e,im.height*e);x.filter='none';
+ if($('logo').checked&&temLogo){const l=w*.15;x.drawImage(LOGO,w-l-w*.02,w*.02,l,l*LOGO.height/LOGO.width)}if(vez[i]===v)pronta[i]=c.toDataURL('image/jpeg',.93)}
+async function poe(f){const i=sel;let im;try{im=await createImageBitmap(f)}catch{return msg('Não consegui abrir essa imagem.')}if(i===0)return poeRef(im);orig[i]=im;await monta(i);msg('Foto na posição '+i+'.');if(sel===i&&i<12)sel++;desenha()}
+function recebe(d){const f=[...d.files].find(a=>a.type.startsWith('image/'));f?poe(f):msg('Não veio a imagem. Use botão direito na foto → Copiar imagem, e aperte Ctrl+V aqui.')}
+addEventListener('paste',e=>{const f=[...e.clipboardData.files].some(a=>a.type.startsWith('image/'));if(!f&&/^(TEXTAREA|INPUT)$/.test(e.target.tagName))return;if($('tela').hidden)return;e.preventDefault();recebe(e.clipboardData)});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(!$('tela').hidden)recebe(e.dataTransfer)});
+for(const k of['tam','logo','clara'])$(k).onchange=remonta;
+$('arq').onclick=()=>$('f').click();$('f').onchange=()=>{if($('f').files[0])poe($('f').files[0]);$('f').value=''};
+$('tira').onclick=()=>{if(sel===0){if(ref)URL.revokeObjectURL(ref.url);ref=null;desenha();return msg('Quadro Foto pra editar vazio.')}vez[sel]=(vez[sel]||0)+1;delete orig[sel];delete pronta[sel];desenha();msg('Posição '+sel+' vazia.')};
+$('bx').onclick=async()=>{const k=Object.keys(pronta);if(!k.length)return msg('Nenhuma foto ainda.');const s=$('sku').value.trim().replace(/[^\w.-]/g,'')||'foto';for(const i of k){const a=document.createElement('a');a.href=pronta[i];a.download=s+'-'+String(i).padStart(2,'0')+'.jpg';a.click();await new Promise(r=>setTimeout(r,400))}msg(k.length+' foto(s) baixada(s).')};
+async function usaLogo(src){if(!src)return false;LOGO.src=src;try{await LOGO.decode();return temLogo=true}catch{return false}}
+async function remonta(){for(const i in orig)await monta(i);desenha()}
+$('lg').onclick=()=>$('fl').click();
+$('fl').onchange=async()=>{const f=$('fl').files[0];$('fl').value='';if(!f)return;try{const b=await createImageBitmap(f),e=Math.min(1,400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*e));c.height=Math.max(1,Math.round(b.height*e));c.getContext('2d').drawImage(b,0,0,c.width,c.height);const u=c.toDataURL('image/png');await usaLogo(u);let g=true;try{localStorage.setItem(CL,u)}catch{g=false}await remonta();msg(g?'Logo trocado, e guardado neste navegador.':'Logo trocado só nesta janela.')}catch{msg('Não consegui abrir esse logo.')}};
+(async()=>{let g=null;try{g=localStorage.getItem(CL)}catch{}if(!await usaLogo(g)&&!await usaLogo('{{LOGO}}'))msg('Esta empresa ainda não tem logo aqui: clique em Trocar o logo, lá embaixo.');await remonta()})();
+addEventListener('beforeunload',e=>{if(Object.keys(pronta).length||ref)e.preventDefault()});desenha();
+</script></body></html>
