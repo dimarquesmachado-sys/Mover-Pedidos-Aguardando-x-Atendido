@@ -1769,14 +1769,16 @@ function avisosDaMargem(usaHist, hist){
      ou ESTIMADO (868 linha(s)) · por canal (linhas estimadas + não confirmadas): … ml 854" na tela: "Isso ta estranho 800 e poucas vendas nao confirmadas". As três
      coisas são diferentes e saem separadas, cada uma dizendo o que é e o que acontece com ela:
        · FORA do lucro — sem a comissão ou o frete (Codex #689: o total é o das outras);
-       · DENTRO, com valor ESTIMADO (P1-4, lib/checkout/fonte-financeira: taxa %, frete previsto) — se acerta sozinho;
+       · com valor ESTIMADO (P1-4, lib/checkout/fonte-financeira: taxa %, frete previsto) — se acerta sozinho. Não diz que está no lucro: a sem custo
+         também é estimada e está fora (Codex #2128);
        · DENTRO, sem a origem guardada (Codex #919: "ausente" não é "inflada") — venda gravada antes de a fonte existir. */
   const f = (t.financeiro && t.financeiro.linhas && !t.financeiro.completo) ? t.financeiro : null, pl = (f && f.por_linha) || {};
   const um = function(n, s, p){ return '<b>'+N(n)+'</b> '+(Number(n) === 1 ? s : p); };
-  const fora = Number(t.margens_sem_parcela) || (f && Number(f.ausentes_fora_do_total)) || 0;
+  /* as duas contas não são a mesma: a 1ª só vê a venda com custo, a 2ª vê também a sem custo — vale a maior (Codex #2128) */
+  const fora = Math.max(Number(t.margens_sem_parcela) || 0, (f && Number(f.ausentes_fora_do_total)) || 0);
   const semOrigem = f ? (f.ausentes_no_total != null ? Number(f.ausentes_no_total) : Math.max(0, (Number(pl.ausente) || 0) - fora)) : 0;
   if(fora > 0) itens.push('\u26a0 '+um(fora, 'venda ficou', 'vendas ficaram')+' fora do lucro: ainda falta a comiss\u00e3o ou o frete. O faturamento j\u00e1 est\u00e1 contado.');
-  if(Number(pl.estimado) > 0) itens.push('\u23f3 '+um(pl.estimado, 'item vendido est\u00e1', 'itens vendidos est\u00e3o')+' no lucro com a comiss\u00e3o ou o frete estimado. Acerta sozinho quando o marketplace fechar a conta.');
+  if(Number(pl.estimado) > 0) itens.push('\u23f3 '+um(pl.estimado, 'item vendido tem', 'itens vendidos t\u00eam')+' a comiss\u00e3o ou o frete estimado. Acerta sozinho quando o marketplace fechar a conta.');
   if(semOrigem > 0) itens.push('\u26a0 '+um(semOrigem, 'item vendido est\u00e1', 'itens vendidos est\u00e3o')+' no lucro sem confirma\u00e7\u00e3o da comiss\u00e3o ou do frete (venda gravada antes de o sistema guardar de onde veio o valor).');
   if(f && itens.length){
     const NC = { ml:'Mercado Livre', mercadolivre:'Mercado Livre', shopee:'Shopee', magalu:'Magalu', tiktok:'TikTok', amazon:'Amazon', madeira:'MadeiraMadeira', olist:'Olist', leroy:'Leroy Merlin', outro:'outros' };

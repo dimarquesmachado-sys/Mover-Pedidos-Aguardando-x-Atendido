@@ -131,6 +131,18 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "(Number(n) === 1 ? s : p)",
    "para": "p"
+  },
+  {
+   "nome": "a19 vale só a 1ª conta",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "Math.max(Number(t.margens_sem_parcela) || 0, (f && Number(f.ausentes_fora_do_total)) || 0)",
+   "para": "(Number(t.margens_sem_parcela) || (f && Number(f.ausentes_fora_do_total)) || 0)"
+  },
+  {
+   "nome": "a20 vale só a 2ª conta",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "Math.max(Number(t.margens_sem_parcela) || 0, (f && Number(f.ausentes_fora_do_total)) || 0)",
+   "para": "((f && Number(f.ausentes_fora_do_total)) || Number(t.margens_sem_parcela) || 0)"
   }
  ]
 }

@@ -41,7 +41,7 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
   const itens = t.avisosDaMargem(true, HIST);
   assert.deepStrictEqual(itens, [
     '⚠ <b>17</b> vendas ficaram fora do lucro: ainda falta a comissão ou o frete. O faturamento já está contado.',
-    '⏳ <b>111</b> itens vendidos estão no lucro com a comissão ou o frete estimado. Acerta sozinho quando o marketplace fechar a conta.',
+    '⏳ <b>111</b> itens vendidos têm a comissão ou o frete estimado. Acerta sozinho quando o marketplace fechar a conta.',
     '⚠ <b>8.949</b> itens vendidos estão no lucro sem confirmação da comissão ou do frete (venda gravada antes de o sistema guardar de onde veio o valor).',
     'Onde: Mercado Livre 7.000 · Shopee 2.077',
   ], emp + ': os avisos da margem mudaram de texto');
@@ -50,8 +50,10 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
   assert.deepStrictEqual(t.avisosDaMargem(true, { totais: { margens_sem_parcela: 0, financeiro: Object.assign({}, fin, { completo: true }) } }), [], emp + ': tudo real = sem aviso');
   assert.strictEqual(t.avisosDaMargem(true, { totais: { margens_sem_parcela: 3 } }).length, 1, emp + ': só a venda fora do total também avisa');
   assert.strictEqual(t.avisosDaMargem(true, { totais: { financeiro: fin } }).length, 4, emp + ': sem o total de fora no topo, ele vem da fonte');
+  /* Codex #2128: a venda sem custo só aparece numa das duas contas — vale a maior */
+  for (const [a, b] of [[1, 2], [2, 1]]) assert.ok(t.avisosDaMargem(true, { totais: { margens_sem_parcela: a, financeiro: { linhas: 9, completo: false, por_linha: { ausente: 2 }, por_canal: {}, ausentes_fora_do_total: b, ausentes_no_total: 0 } } })[0].startsWith('⚠ <b>2</b> vendas ficaram fora do lucro'), emp);
   { const so = (o) => t.avisosDaMargem(true, { totais: { financeiro: Object.assign({ linhas: 9, completo: false, por_canal: {} }, o) } });
-    assert.deepStrictEqual(so({ por_linha: { estimado: 1 }, por_canal: { tiktok: { estimado: 1 }, ml: { estimado: 0, ausente: 0 } } }), ['⏳ <b>1</b> item vendido está no lucro com a comissão ou o frete estimado. Acerta sozinho quando o marketplace fechar a conta.', 'Onde: TikTok 1'], emp + ': um só, no singular, e o canal sem nada não aparece');
+    assert.deepStrictEqual(so({ por_linha: { estimado: 1 }, por_canal: { tiktok: { estimado: 1 }, ml: { estimado: 0, ausente: 0 } } }), ['⏳ <b>1</b> item vendido tem a comissão ou o frete estimado. Acerta sozinho quando o marketplace fechar a conta.', 'Onde: TikTok 1'], emp + ': um só, no singular, e o canal sem nada não aparece');
     assert.deepStrictEqual(so({ por_linha: { ausente: 5 }, ausentes_fora_do_total: 1, ausentes_no_total: 4 }).map((x) => x.slice(0, 39)), ['⚠ <b>1</b> venda ficou fora do lucro: a', '⚠ <b>4</b> itens vendidos estão no lucr']); assert.strictEqual(so({ por_linha: { ausente: 5 }, ausentes_fora_do_total: 2 })[1].slice(0, 9), '⚠ <b>3</b', 'servidor antigo: o resto é o que está dentro'); }
 
   /* ═══ B. o card do Lucro Bruto, pelo trecho de produção ═══ */

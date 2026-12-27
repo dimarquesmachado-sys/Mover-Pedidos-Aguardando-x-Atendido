@@ -395,9 +395,9 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
         const fim = dash.indexOf('\n}\n', ini) + 2; const fnSrc = dash.slice(ini, fim);
         const roda = (financeiro) => new Function('N', 'esc', fnSrc + '\nreturn avisosDaMargem;')((x) => String(x), (x) => String(x))(true, { totais: { financeiro } }).join(' | ');
         const aviso = roda({ linhas: 50, por_linha: { real: 40, estimado: 7, ausente: 3 }, completo: false, pedidos_nao_reais: 6, por_canal: { magalu: { estimado: 7, ausente: 3 } }, ausentes_fora_do_total: 2, ausentes_no_total: 1 });
-        assert.ok(/<b>2<\/b> vendas ficaram fora do lucro/.test(aviso) && /<b>1<\/b> item vendido est\u00e1 no lucro sem confirma\u00e7\u00e3o/.test(aviso) && /<b>7<\/b> itens vendidos est\u00e3o no lucro com a comiss\u00e3o ou o frete estimado/.test(aviso) && /Onde: Magalu 10/.test(aviso) && !/inflad/i.test(aviso), 'o card (Codex #919: ausente não é "inflada"): ' + aviso);
+        assert.ok(/<b>2<\/b> vendas ficaram fora do lucro/.test(aviso) && /<b>1<\/b> item vendido est\u00e1 no lucro sem confirma\u00e7\u00e3o/.test(aviso) && /<b>7<\/b> itens vendidos t\u00eam a comiss\u00e3o ou o frete estimado/.test(aviso) && /Onde: Magalu 10/.test(aviso) && !/inflad/i.test(aviso), 'o card (Codex #919: ausente não é "inflada"): ' + aviso);
         assert.strictEqual(roda({ linhas: 50, por_linha: { real: 50, estimado: 0, ausente: 0 }, completo: true, pedidos_nao_reais: 0, por_canal: {} }), '', 'tudo real: sem aviso');
-        assert.ok(/<b>2<\/b> itens vendidos est\u00e3o/.test(roda({ linhas: 5, por_linha: { real: 3, estimado: 2, ausente: 0 }, completo: false, pedidos_nao_reais: 1, por_canal: {} })), 'só estimado também avisa');
+        assert.ok(/<b>2<\/b> itens vendidos t\u00eam/.test(roda({ linhas: 5, por_linha: { real: 3, estimado: 2, ausente: 0 }, completo: false, pedidos_nao_reais: 1, por_canal: {} })), 'só estimado também avisa');
         assert.strictEqual(roda(null), '');
         /* 17/11 (o dono printou "1.008 linha(s)1.008 no total sem confirmação"): cada parte só aparece quando existe */
         const so = (fora, noT) => roda({ linhas: 1011, por_linha: { real: 0, estimado: 3, ausente: 1008 }, completo: false, pedidos_nao_reais: 907, por_canal: {}, ausentes_fora_do_total: fora, ausentes_no_total: noT });
