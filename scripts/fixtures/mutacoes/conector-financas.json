@@ -169,13 +169,13 @@
   {
    "nome": "a observação sai sem cobrir o telefone",
    "arquivo": "lib/conector-leitura-financas.js",
-   "de": "observacao: limpo(x.obs || null)",
+   "de": "observacao: limpo(x.obs || null, 'obs')",
    "para": "observacao: x.obs || null"
   },
   {
    "nome": "o nome sai sem cobrir o CPF",
    "arquivo": "lib/conector-leitura-financas.js",
-   "de": "nome: limpo(x.nome || null)",
+   "de": "nome: limpo(x.nome || null, 'nome')",
    "para": "nome: x.nome || null"
   }
  ]

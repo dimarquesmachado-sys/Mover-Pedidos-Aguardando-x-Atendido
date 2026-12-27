@@ -49,20 +49,20 @@
   {
    "nome": "CPF no meio do texto sai",
    "arquivo": "lib/conector-leitura-telas.js",
-   "de": "[/\\b\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}\\b/g, '[CPF]'], ",
+   "de": "[/(?<![\\d.])\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}(?!\\d)/g, () => '[CPF]'], ",
    "para": ""
   },
   {
    "nome": "e-mail no meio do texto sai",
    "arquivo": "lib/conector-leitura-telas.js",
-   "de": "[/[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+/g, '[e-mail]'], ",
+   "de": "[/(?<![\\w.+-])[\\w.+-]{1,80}@[\\w-]{1,80}(?:\\.[\\w-]{1,80}){1,6}/g, () => '[e-mail]'], ",
    "para": ""
   },
   {
    "nome": "telefone no meio do texto sai",
    "arquivo": "lib/conector-leitura-telas.js",
-   "de": ", [/(\\+?55\\s?)?\\(\\d{2}\\)\\s?9?\\d{4}[-\\s]?\\d{4}\\b/g, '[telefone]']];",
-   "para": "];"
+   "de": "|0?' + DDD + '[ .-]?(?:9[ .]?",
+   "para": "|0?00' + DDD + '[ .-]?(?:9[ .]?"
   },
   {
    "nome": "a página repete o último item",
@@ -123,6 +123,42 @@
    "arquivo": "lib/conector-leitura-telas.js",
    "de": "rota: 'reaplicar-status', filtros: {}",
    "para": "rota: 'custo-historico', filtros: {}"
+  },
+  {
+   "nome": "CPF sem pontuação sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "(ehCpf(m) ? '[CPF]' : m)",
+   "para": "m"
+  },
+  {
+   "nome": "todo número de 11 dígitos vira CPF",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "(ehCpf(m) ? '[CPF]' : m)",
+   "para": "'[CPF]'"
+  },
+  {
+   "nome": "o celular sem DDD sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": ", [/(?<![\\d-])9\\d{4}-\\d{4}(?![\\d-])/g, () => '[telefone]']];",
+   "para": "];"
+  },
+  {
+   "nome": "o telefone entre parênteses sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "(?:\\\\(0?' + DDD + '\\\\)[ .-]?9?",
+   "para": "(?:\\\\(00' + DDD + '\\\\)[ .-]?9?"
+  },
+  {
+   "nome": "o identificador só de números é coberto",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "/^\\d+$/.test(v) && !TEXTO_LIVRE.test(campo || '') ? v : NO_TEXTO",
+   "para": "NO_TEXTO"
+  },
+  {
+   "nome": "o texto só com o CPF sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "&& !TEXTO_LIVRE.test(campo || '') ? v",
+   "para": "? v"
   }
  ]
 }
