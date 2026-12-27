@@ -560,10 +560,10 @@ function vRelatorio(){
   h += blocoR('Anúncios do mesmo produto, 30 dias', X.irmaos.map((g) => '<b>' + esc(g.sku) + '</b> <span class="' + g.diz.nivel + '">' + esc(g.diz.texto) + '</span><div class="rola"><table><tr><th>Anúncio</th><th>Preço</th><th>Vendas</th><th>Lucro/dia</th><th>Visitas/dia</th><th>De 100 visitas</th></tr>' + g.anuncios.map((y) => '<tr><td>' + linkML(y.anuncio) + '<br><span class="nd">' + [y.tipo, y.logistica].filter(Boolean).map(esc).join(', ') + '</span></td><td>' + reais(y.preco) + '</td><td>' + inteiro(y.un) + '</td><td>' + (y.lucro_dia == null ? '<span class="nd">falta</span>' : reais(y.lucro_dia)) + '</td><td>' + quanto(y.visitas_dia) + '</td><td>' + quanto(y.conversao) + '</td></tr>').join('') + '</table></div>'));
   return h + (X.falta.length ? '<p class="nota alerta">Falta neste relatório: ' + X.falta.map(esc).join('; ') + '.</p>' : '');
 }
-let relRelat = null;
+let relRelat = null, pedidoR = 0;
 async function buscarRelatorio(d, falhas){
-  let v, f = 0; try { v = await pedir('/agentes-relatorio' + (d ? '?dia=' + d : '')); } catch (e) { f = e.passa ? (falhas || 0) + 1 : 0; f = f > TENTAR ? 0 : f; v = f && relat && !relat.erro ? relat : { erro: 'Não carregou: ' + e.message + (f ? '. Tentando de novo…' : '') }; }
-  relat = v; clearTimeout(relRelat); if (v.rodando || f) relRelat = setTimeout(() => { if (aba === 'vendas' && vistaV === 'relatorio') buscarRelatorio(d, f); }, 15000); if (aba === 'vendas' && vistaV === 'relatorio') pintar();
+  const eu = ++pedidoR; clearTimeout(relRelat); let v, f = 0;   /* (a resposta de um dia que ele já trocou não vale) */ try { v = await pedir('/agentes-relatorio' + (d ? '?dia=' + d : '')); } catch (e) { f = e.passa ? (falhas || 0) + 1 : 0; f = f > TENTAR ? 0 : f; v = f && relat && !relat.erro ? relat : { erro: 'Não carregou: ' + e.message + (f ? '. Tentando de novo…' : '') }; }
+  if (eu !== pedidoR) return; relat = v; if (v.rodando || f) relRelat = setTimeout(() => { if (aba === 'vendas' && vistaV === 'relatorio') buscarRelatorio(d, f); }, 15000); if (aba === 'vendas' && vistaV === 'relatorio') pintar();
 }
 const buscarV = () => (vistaV === 'relatorio' ? buscarRelatorio() : buscarVendas());
 function vVendas(){

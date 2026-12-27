@@ -85,7 +85,7 @@
   {
    "nome": "irmãos: com poucas vendas",
    "arquivo": "lib/ml-relatorio-dia.js",
-   "de": "if (a.un + b.un < DI.CEDO_VENDAS)",
+   "de": "if (a.un_fechado + b.un_fechado < DI.CEDO_VENDAS)",
    "para": "if (false)"
   },
   {
@@ -147,6 +147,24 @@
    "arquivo": "lib/ml-diario.js",
    "de": "rodando(cache) || require('./ml-anuncios-leitura').rodando(cache);",
    "para": "rodando(cache);"
+  },
+  {
+   "nome": "a venda de ontem decide entre irmãos",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "sort((p, q) => q.un_fechado - p.un_fechado)",
+   "para": "sort((p, q) => q.un - p.un)"
+  },
+  {
+   "nome": "a resposta atrasada vale",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (eu !== pedidoR) return; relat = v;",
+   "para": "relat = v;"
+  },
+  {
+   "nome": "relê o arquivo pra cada anúncio",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (!g.has(k)) g.set(k, f());",
+   "para": "g.set(k, f());"
   }
  ]
 }
