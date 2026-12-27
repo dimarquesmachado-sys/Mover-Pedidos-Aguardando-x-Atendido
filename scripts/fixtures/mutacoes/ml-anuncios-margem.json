@@ -258,10 +258,10 @@
    "para": "if (false) setTimeout("
   },
   {
-   "nome": "flex: usa a média do que o ML paga",
+   "nome": "flex: paga a entrega perto",
    "arquivo": "lib/ml-margem-no-preco.js",
-   "de": "ate79: [7.99, 11.99]",
-   "para": "ate79: [9.99, 9.99]"
+   "de": "[500, 9.89]",
+   "para": "[500, 7.99]"
   },
   {
    "nome": "flex: o imposto não pega no frete do comprador",
@@ -278,8 +278,8 @@
   {
    "nome": "flex: a faixa de R$ 79 entra na barata",
    "arquivo": "lib/ml-margem-no-preco.js",
-   "de": "const barato = x.preco < PISO_FLEX",
-   "para": "const barato = x.preco <= PISO_FLEX"
+   "de": "barato = preco < PISO_FLEX;",
+   "para": "barato = preco <= PISO_FLEX;"
   },
   {
    "nome": "flex: a tarifa da coleta no lugar da dele",
@@ -460,6 +460,84 @@
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": "estoque: a.skus.length === 1 && !a.sem_sku && Number",
    "para": "estoque: Number"
+  },
+  {
+   "nome": "27/12 kits: com dúvida serve",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "|| v.de_acordo !== v.vendas) continue; const n",
+   "para": "|| false) continue; const n"
+  },
+  {
+   "nome": "27/12 kits: um lado só",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "if (!abaixo || !acima ||",
+   "para": "acima = acima || abaixo; abaixo = abaixo || acima; if (!abaixo ||"
+  },
+  {
+   "nome": "27/12 kits: pesos diferentes",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "abaixo.v.peso_g !== acima.v.peso_g ||",
+   "para": "false ||"
+  },
+  {
+   "nome": "27/12 kits: tabelas diferentes",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "&& abaixo.v.tabela !== acima.v.tabela)",
+   "para": "&& false)"
+  },
+  {
+   "nome": "27/12 kits: outro produto",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "q[2] !== k[2] ||",
+   "para": ""
+  },
+  {
+   "nome": "27/12 kits: o mais longe abaixo",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "n > abaixo.n",
+   "para": "n < abaixo.n"
+  },
+  {
+   "nome": "27/12 kits: o mais longe acima",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "n < acima.n",
+   "para": "n > acima.n"
+  },
+  {
+   "nome": "27/12 kits: vale mais que a venda",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "pesoDe(a, sku) || pelosKits(sku)",
+   "para": "pelosKits(sku) || pesoDe(a, sku)"
+  },
+  {
+   "nome": "27/12 kits: não diz que é estimado",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "frete_kits: p.kits || null,",
+   "para": ""
+  },
+  {
+   "nome": "27/12 flex: o limite de peso exclusivo",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "!(g > ate)",
+   "para": "g < ate"
+  },
+  {
+   "nome": "27/12 flex: sem peso vira o mais leve",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "if (barato && !(g > 0)) return null;",
+   "para": ""
+  },
+  {
+   "nome": "27/12 flex: de R$ 79 pra cima paga inteiro",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "barato ? v : Math.round(v * 10) / 100",
+   "para": "v"
+  },
+  {
+   "nome": "27/12 flex: o peso não vai pra conta",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "pesoG: p ? p.peso_g : null, motoboy:",
+   "para": "pesoG: null, motoboy:"
   }
  ]
 }

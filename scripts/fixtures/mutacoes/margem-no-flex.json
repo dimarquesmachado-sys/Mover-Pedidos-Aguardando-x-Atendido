@@ -84,21 +84,15 @@
    "para": "const vale = () => true;"
   },
   {
-   "nome": "ML: só o menor",
-   "arquivo": "lib/margem-no-flex.js",
-   "de": "(ate == null || ate === de ? [de] : [de, ate])",
-   "para": "[de]"
-  },
-  {
    "nome": "ML: o frete não desconta o que ele paga",
    "arquivo": "lib/margem-no-flex.js",
-   "de": "m.repasse.map((x) => r(c(m.motoboy) - c(x)))",
-   "para": "m.repasse.map(() => m.motoboy)"
+   "de": "[r(c(m.motoboy) - c(m.repasse))]",
+   "para": "[m.motoboy]"
   },
   {
    "nome": "ML: o imposto não conta o frete da nota",
    "arquivo": "lib/ml-margem-no-preco.js",
-   "de": "m.componentes.imposto * 100 + noFrete(rep)",
+   "de": "m.componentes.imposto * 100 + noFrete",
    "para": "m.componentes.imposto * 100"
   },
   {
@@ -226,6 +220,12 @@
    "arquivo": "lib/magalu-cobrancas.js",
    "de": "if (typeof preco !== 'number' || !(preco > 0)) return null;",
    "para": ""
+  },
+  {
+   "nome": "27/12 ML: o peso não chega no Flex",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "resposta: rf.corpo || null, pesoG: e.pesoG, motoboy",
+   "para": "resposta: rf.corpo || null, motoboy"
   }
  ]
 }

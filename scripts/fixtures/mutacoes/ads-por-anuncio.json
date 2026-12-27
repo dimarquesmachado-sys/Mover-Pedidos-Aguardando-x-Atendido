@@ -56,8 +56,8 @@
   {
    "nome": "a9 o Flex fica fora da faixa",
    "arquivo": "lib/ads-por-anuncio.js",
-   "de": "v.push(x.flex.de); if",
-   "para": "if"
+   "de": " v.push(x.flex.de);",
+   "para": ""
   },
   {
    "nome": "a10 anúncio sem conta vira zero",
