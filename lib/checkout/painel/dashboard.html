@@ -3338,11 +3338,14 @@ function grupoMadeira(nome){   // → { grupo, pct } · null = não casou com gr
   for (let i = 0; i < MM_GRUPOS.length; i++) if (_MM_RE[i].test(t)) return { grupo: MM_GRUPOS[i][0], pct: MM_GRUPOS[i][1] };
   return null;
 }
-/* 27/12: a comissão que veio do Bling é só o percentual (89 de 89 pedidos da GOOD: 17,6% certinhos do valor)? Então faltam os R$ 5,00 do Madeira Envios.
-   Percentual de qualquer grupo, ou o do canal; outro número não se adivinha: fica como veio */
-function soPercentualMadeira(comissao, valor, txCanal){
-  const c = Number(comissao), v = Number(valor);
-  return c > 0 && v > 0 && [Number(txCanal)].concat(MM_GRUPOS.map(g => g[1])).some(p => p > 0 && Math.abs(c - v * p / 100) <= 0.02);
+/* 27/12: quanto da taxa fixa do Madeira Envios falta na comissão que veio do Bling. Ele traz um percentual só, o do canal, sem os R$ 5,00 (89 de 89
+   pedidos da GOOD: 17,6% certinhos do valor) → 5. Já é a tarifa inteira, com os R$ 5,00 (`tabela` = a do pedido, por grupo; ou a do % do canal) → 0:
+   vem primeiro, porque 15% + R$ 5 pode dar o mesmo que outro percentual (Codex #2188). Outro número não se adivinha → null, fica como veio */
+function fixaQueFaltaMadeira(comissao, valor, txCanal, tabela){
+  const c = Number(comissao), v = Number(valor), e = x => Math.abs(c - x) <= 0.02, canal = [Number(txCanal), 17.6].filter(p => p > 0).map(p => v * p / 100);
+  if (!(c > 0) || !(v > 0)) return null;
+  if (e(Number(tabela)) || canal.some(x => e(x + 5))) return 0;
+  return canal.some(e) ? 5 : null;
 }
 const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo || it.nome)) || '';
 const _mmNomeDoItem = it => _mmNomeNoPedido(it) || (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '';
@@ -3370,12 +3373,12 @@ function taxaMadeiraDoPedido(h, txSemGrupo){
   const pct = !itens.length ? txSemGrupo : (base > 0 ? com / base : soma / itens.length);
   return { pct: pct, semGrupo: semGrupo, itens: det };
 }
-/* os R$ 5,00 do Madeira Envios que a tarifa deste pedido do MM ainda não tem: a da tabela nunca tem; a do Bling, quando é só o percentual (uma conta
-   só pro card do topo e pra linha do pedido) */
+/* os R$ 5,00 do Madeira Envios que a tarifa deste pedido do MM ainda não tem: a da tabela nunca tem; a do Bling, o que o
+   `fixaQueFaltaMadeira` disser (uma conta só pro card do topo e pra linha do pedido) */
 function fixaMadeiraDoPedido(h, valor){
   if (h.tarifa_ml != null && isFinite(Number(h.tarifa_ml))) return 0;
   const bling = Number(h.taxa_mkt), tx = Number(CFG.taxas.madeira) > 0 ? Number(CFG.taxas.madeira) : 17.6;
-  return !(bling > 0) || soPercentualMadeira(bling, valor, tx) ? 5 : 0;
+  return !(bling > 0) ? 5 : (fixaQueFaltaMadeira(bling, valor, tx, Number(valor) * taxaMadeiraDoPedido(h, tx).pct / 100 + 5) || 0);
 }
 /* pra ⚙️: os produtos do MM nos pedidos que estão na tela, cada um com o grupo que pegou — os sem grupo primeiro */
 function madeiraNoPeriodo(pedidos, txSemGrupo){

@@ -374,13 +374,13 @@
   {
    "nome": "k1 a tela não soma os R$ 5 na comissão do Bling",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "return !(bling > 0) || soPercentualMadeira(bling, valor, tx) ? 5 : 0;",
+   "de": "return !(bling > 0) ? 5 : (fixaQueFaltaMadeira(bling, valor, tx, Number(valor) * taxaMadeiraDoPedido(h, tx).pct / 100 + 5) || 0);",
    "para": "return !(bling > 0) ? 5 : 0;"
   },
   {
    "nome": "k2 a tela soma sempre",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "return !(bling > 0) || soPercentualMadeira(bling, valor, tx) ? 5 : 0;",
+   "de": "return !(bling > 0) ? 5 : (fixaQueFaltaMadeira(bling, valor, tx, Number(valor) * taxaMadeiraDoPedido(h, tx).pct / 100 + 5) || 0);",
    "para": "return 5;"
   },
   {
@@ -418,6 +418,18 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "(canalKey(h.marketplace)==='madeira' ? fixaMadeiraDoPedido(h, rp) : 0)",
    "para": "fixaMadeiraDoPedido(h, rp)"
+  },
+  {
+   "nome": "n1 a tela não olha a tarifa inteira",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "tx, Number(valor) * taxaMadeiraDoPedido(h, tx).pct / 100 + 5)",
+   "para": "tx, null)"
+  },
+  {
+   "nome": "n2 o % do canal com os R$ 5 não é tarifa inteira",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if (e(Number(tabela)) || canal.some(x => e(x + 5))) return 0;",
+   "para": "if (e(Number(tabela))) return 0;\n  if (canal.some(x => e(x + 5))) return 5;"
   }
  ]
 }

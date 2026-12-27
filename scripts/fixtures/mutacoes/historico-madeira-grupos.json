@@ -254,14 +254,14 @@
   {
    "nome": "k2 qualquer comissão ganha os R$ 5",
    "arquivo": "lib/checkout/madeira-comissao.js",
-   "de": "if (!soPercentualMadeira(ls.reduce((a, l) => a + (Number(l.comissao) || 0), 0), tot, tx)) return ls;",
-   "para": "if (!(tot > 0)) return ls;"
+   "de": "  if (falta == null) return ls;\n  let sobra = falta;",
+   "para": "  let sobra = 5;"
   },
   {
    "nome": "k3 os R$ 5 em cada linha",
    "arquivo": "lib/checkout/madeira-comissao.js",
-   "de": "const p = i === ls.length - 1 ? sobra : _r2(FIXA_POR_PEDIDO * vps[i] / tot);",
-   "para": "const p = FIXA_POR_PEDIDO;"
+   "de": "const p = i === ls.length - 1 ? sobra : _r2(falta * vps[i] / tot);",
+   "para": "const p = falta;"
   },
   {
    "nome": "k5 o frete do Bling some",
@@ -280,6 +280,18 @@
    "arquivo": "lib/checkout/madeira-comissao.js",
    "de": "if (r.estimou) pedidos++;",
    "para": "pedidos++;"
+  },
+  {
+   "nome": "n1 a tarifa inteira não vem primeiro",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "tx, t && t.alvo);",
+   "para": "tx, null);"
+  },
+  {
+   "nome": "n2 o que não se sabe vira tarifa inteira",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "falta == null) return ls;",
+   "para": "falta == null) return ls.map((l) => _somaTarifa(l, 0, Number(l.comissao)));"
   }
  ]
 }

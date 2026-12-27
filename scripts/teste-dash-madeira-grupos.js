@@ -161,6 +161,8 @@ function provar(emp) {
     bate('a do Bling, só o percentual (17,6%): mais os R$ 5', ped('Lixa', { taxa_mkt: 17.6 }), {}, 27.4, 22.6);
     bate('a do Bling que já é o percentual da ⚙️: mais os R$ 5', ped('Lixa', { taxa_mkt: 12 }), { madeira: 12 }, 33, 17);
     bate('a do Bling que já traz os R$ 5 não ganha outros', ped('Lixa', { taxa_mkt: 22.6 }), {}, 27.4, 22.6);
+    bate('nem a que é 15% + R$ 5 do grupo dela', ped('Lixa', { taxa_mkt: 20 }), {}, 30, 20);
+    bate('17,6% que também é a tarifa inteira do grupo (15% + R$ 5): nada falta (Codex #2188)', Object.assign(ped('Lixa', { taxa_mkt: 33.85 }), { valor: 192.31, vprod_nf: 192.31, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 192.31, descricao: 'Lixa' }] }), {}, r2(192.31 * 0.9 - 40 - 33.85), 33.85);
     bate('a tarifa REAL igual a um percentual segue sem nada por cima', ped('Lixa', { tarifa_ml: 17.6 }), {}, 32.4, 17.6);
     assert.strictEqual(fonte(rodar(ped('Lixa', { taxa_mkt: 17.6 })).p), 'Bling + R$ 5,00 do Madeira Envios', emp + ': a planilha diz de onde veio');
     /* a planilha diz de onde veio a tarifa */

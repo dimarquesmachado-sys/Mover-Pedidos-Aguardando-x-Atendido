@@ -11,8 +11,8 @@
    1. linha nova (comissão, frete e margem nulos): 26 em TODA leitura — total, canal, dia, SKU, estado, lista e busca —,
       marcada como ESTIMADA (nunca "completa"), fora do "fora da conta", com a contagem `madeira_tarifa_estimada`;
    2. linha antiga (gravada com comissão zero e margem 50, sem a fonte): 26 em toda leitura;
-   3. o pedido que TEM a comissão do Bling: a comissão é a dele, mais só os R$ 5 do Madeira Envios quando ela é o percentual puro (27/12:
-      os 116 pedidos do ano da GOOD estavam sem lucro por falta do frete); comissão que não é um percentual conhecido, e o zero confirmado, não mudam;
+   3. o pedido que TEM a comissão do Bling: a comissão é a dele, mais só os R$ 5 do Madeira Envios quando ela é só o percentual do canal (27/12:
+      os 116 pedidos do ano da GOOD estavam sem lucro por falta do frete); a que já é a tarifa inteira, a que não se sabe e o zero confirmado não mudam;
    4. duas linhas de grupos diferentes: cada uma com o % do grupo dela, e os R$ 5 UMA vez, repartidos pelo valor;
    5. o item sem grupo usa o % da ⚙️ (senão 17,6%);
    6. a linha sem custo: a comissão entra, a margem segue fora (como em qualquer canal);
@@ -211,12 +211,15 @@ async function todas(ler, q) {
     ler = montar(emp); t = await todas(ler); assert.deepStrictEqual([t.margens, t.comissoes], [sete(27.4), cinco(22.6)], emp + ': ' + t.margens);
     base = [doBling({ frete_vendedor: 8, frete_fonte: 'real' })];
     ler = montar(emp); t = await todas(ler); assert.deepStrictEqual([t.margens, t.fretes], [sete(19.4), [8, 8, 8]], emp + ': ' + t.margens); igualATela('com a comissão e o frete do Bling', t, null, 17.6);
-    /* …um centavo de arredondamento não atrapalha; o % da ⚙️ também é percentual; outro número (o % + R$ 5, um valor qualquer) fica como veio */
-    for (const [com, cfg, espera] of [[17.61, null, 22.61], [12, { taxas: { madeira: 12 } }, 17], [12, null, 12], [22.6, null, 22.6], [17.63, null, 17.63]]) {
+    /* …um centavo de arredondamento não atrapalha; o % da ⚙️ também vale; a que já tem os R$ 5 (a do canal, ou 19% + 5 do grupo) e um valor qualquer ficam como vieram */
+    for (const [com, cfg, espera] of [[17.61, null, 22.61], [12, { taxas: { madeira: 12 } }, 17], [12, null, 12], [22.6, null, 22.6], [24, null, 24], [19, null, 19], [17.63, null, 17.63]]) {
       base = [doBling({ comissao: com, frete_vendedor: 0, frete_fonte: 'real' })]; ler = montar(emp, cfg); t = await todas(ler);
       assert.deepStrictEqual(t.comissoes, cinco(espera), emp + ': comissão ' + com + ' → ' + t.comissoes); igualATela('comissão ' + com, t, cfg && cfg.taxas, com); }
-    base = [doBling({ comissao: 22.6 })]; ler = montar(emp); t = await todas(ler);
-    assert.strictEqual(t.a.totais.fora_da_conta.linhas, 1, emp + ': a comissão que não é percentual e sem frete segue fora: não se sabe');
+    for (const [com, fora] of [[20, 1], [24, 0]]) { base = [doBling({ comissao: com })]; ler = montar(emp); t = await todas(ler);
+      assert.strictEqual(t.a.totais.fora_da_conta.linhas, fora, emp + ': sem frete, a comissão ' + com + (fora ? ' não se sabe o que é: segue fora' : ' é a tarifa inteira: nada falta')); }
+    /* …15% + R$ 5 = 23,75, que também é 19% dos mesmos R$ 125; e 15% + 5 = 17,6% em R$ 192,31: a tarifa inteira vem primeiro (Codex #2188) */
+    for (const [v, com] of [[125, 23.75], [192.31, 33.85]]) { base = [doBling({ descricao: 'Lixa Massa 225', valor_produto: v, valor_nota: v, comissao: com, imposto: r2(v / 10) })]; ler = montar(emp); t = await todas(ler);
+      assert.deepStrictEqual([t.comissoes, t.a.totais.fora_da_conta.linhas], [cinco(com), 0], emp + ': ' + v + ' → ' + t.comissoes); igualATela('a tarifa inteira de R$ ' + v, t, null, com); }
     /* …duas linhas: os R$ 5 UMA vez, pelo valor (3,33 + 1,67), mesmo com o rateio do Bling zerando uma */
     base = [doBling({ sku: 'A' }), doBling({ sku: 'B', valor_produto: 50, valor_nota: 50, custo: 20, imposto: 5, comissao: 8.8 })];
     ler = montar(emp); t = await todas(ler);
