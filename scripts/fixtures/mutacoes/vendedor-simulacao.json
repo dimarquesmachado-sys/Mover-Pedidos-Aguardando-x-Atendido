@@ -1,7 +1,8 @@
 {
  "origem": "O Vendedor Piloto em simulação (27/12/2026)",
  "testes": [
-  "scripts/teste-vendedor-simulacao.js"
+  "scripts/teste-vendedor-simulacao.js",
+  "scripts/teste-ml-promocoes-leitura.js"
  ],
  "mutacoes": [
   {
@@ -25,7 +26,7 @@
   {
    "nome": "entra sem motivo",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "(x.ml_paga_pct > 0 || parado))",
+   "de": "(ajudaBoa(x) || parado))",
    "para": "true)"
   },
   {
@@ -206,6 +207,72 @@
    "nome": "o clique vale pra outro preço",
    "arquivo": "lib/vendedor-simulacao.js",
    "de": " && x.de === o.de && x.para === o.para",
+   "para": ""
+  },
+  {
+   "nome": "ajuda pequena do ML basta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "PARTE_MINIMA_DO_ML = 0.5",
+   "para": "PARTE_MINIMA_DO_ML = 0.01"
+  },
+  {
+   "nome": "metade exata não basta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": ">= Math.round(x.ml_paga.desconto * 100",
+   "para": "> Math.round(x.ml_paga.desconto * 100"
+  },
+  {
+   "nome": "a porcentagem é do desconto",
+   "arquivo": "lib/ml-promocoes-leitura.js",
+   "de": "Math.round(cheio * pct) / 100",
+   "para": "Math.round(desconto * pct) / 100"
+  },
+  {
+   "nome": "passa do desconto",
+   "arquivo": "lib/ml-promocoes-leitura.js",
+   "de": "Math.min(desconto, Math.round(cheio * pct) / 100)",
+   "para": "Math.round(cheio * pct) / 100"
+  },
+  {
+   "nome": "o empate fica no par folgado",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "const n = Math.min(...l.map(",
+   "para": "const n = Math.max(...l.map("
+  },
+  {
+   "nome": "o crescimento fica no par folgado",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "return Math.max(...pares.map(",
+   "para": "return Math.min(...pares.map("
+  },
+  {
+   "nome": "o que já dá prejuízo trava o empate",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "pares.filter((x) => x.antes > 0)",
+   "para": "(pares.some((x) => !(x.antes > 0)) ? [] : pares)"
+  },
+  {
+   "nome": "o Flex de hoje some",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "; no preço novo' : ' No Flex')",
+   "para": "' : ' No Flex')"
+  },
+  {
+   "nome": "o parado promete crescimento",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "const n = parado ? null : precisaCrescer",
+   "para": "const n = precisaCrescer"
+  },
+  {
+   "nome": "com variações promete o empate",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "conta.variacoes > 1 || ",
+   "para": ""
+  },
+  {
+   "nome": "o Flex só de um lado conta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " || (hoje.logistica !== 'Flex' && conta.flex && !(hoje.flex && hoje.flex.ok))",
    "para": ""
   }
  ]
