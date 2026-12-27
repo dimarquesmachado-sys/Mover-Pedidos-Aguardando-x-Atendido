@@ -132,6 +132,8 @@ A conta muda com a logística DA VENDA (o mesmo anúncio pode sair por coleta e 
   `sale_fee_amount` do `listing_prices` com `logistic_type=self_service`, que **já traz a tarifa fixa** abaixo de R$ 79
   (`sale_fee_details.fixed_fee`) — **não descontar de novo** (Codex, #1626). Sem Custo dos Envios: a entrega é nossa.
   O ML paga R$ 7,99 / 8,99 / 11,99 abaixo de R$ 79 e R$ 0,80 / 0,90 / 1,20 a partir de R$ 79, conforme a região.
+  Medido em 26/12 no extrato da AMBTotal (liberações de 25/11 a 25/12): **no mesmo preço (R$ 23,90) vieram 7,99, 9,89 e 9,99**; em vendas de R$ 37,50 a R$ 159,20
+  com unidade abaixo de R$ 79, 10,89 e 10,99; com unidade de R$ 97,90 a R$ 167,90, 0,90 a 1,10; de R$ 241 pra cima, 1,20 a 1,50. Muda com o valor da venda E dentro do mesmo valor. 11,99 não apareceu.
 
 Fica de fora (dizer sempre): Ads, devolução, embalagem, armazenagem do Full, despesas fixas. Frete grátis desligado NÃO zera o
 Custo dos Envios (a página: "inclusive quando o frete é pago pelo comprador").

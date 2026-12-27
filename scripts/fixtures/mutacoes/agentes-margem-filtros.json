@@ -100,6 +100,12 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "{ so = ''; fMargem.busca",
    "para": "{ fMargem.busca"
+  },
+  {
+   "nome": "o Flex volta a parecer que o frete varia",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "conforme o ML paga</span>');",
+   "para": "conforme a região</span>');"
   }
  ]
 }
