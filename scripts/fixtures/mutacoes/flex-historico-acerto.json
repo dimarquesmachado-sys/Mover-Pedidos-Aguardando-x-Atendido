@@ -8,7 +8,7 @@
   {
    "nome": "h1 a que tem frete real entra",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "if (!ls.every((l) => l.frete_fonte === 'estimado') && !conhecidas.has(nl) && !(semFrete && comprador != null)) continue;",
+   "de": "if (!ls.some((l) => l.frete_fonte === 'estimado') && !conhecidas.has(nl) && !(semFrete && comprador != null)) continue;",
    "para": ""
   },
   {
@@ -32,8 +32,8 @@
   {
    "nome": "h5 as conhecidas não são relidas",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "for (let i = 0; i < faltam.length; i += 60)",
-   "para": "for (let i = 0; i < 0; i += 60)"
+   "de": ".concat(abertas))]",
+   "para": ")]"
   },
   {
    "nome": "h6 definitiva relida",
@@ -208,6 +208,24 @@
    "arquivo": "index.js",
    "de": "require('./lib/checkout/flex-historico-acerto').depoisDoDeploy()",
    "para": "Promise.resolve()"
+  },
+  {
+   "nome": "h35 divide só pelas linhas que sobraram",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "    for (let i = 0; i < vendas.length; i += 60) linhas.push(...await ler(dentro + '&numero_loja=in.(' + vendas.slice(i, i + 60).join(',') + ')'));\n",
+   "para": "    linhas.push(...achadas); { const ja = new Set(achadas.map((l) => l.numero_loja)), f = abertas.filter((k) => !ja.has(k)); if (f.length) linhas.push(...await ler(dentro + '&numero_loja=in.(' + f.join(',') + ')')); }\n"
+  },
+  {
+   "nome": "h36 a acertada pela metade não volta",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (!ls.some((l) => l.frete_fonte === 'estimado')",
+   "para": "if (!ls.every((l) => l.frete_fonte === 'estimado')"
+  },
+  {
+   "nome": "h37 a sem frete acertada pela metade não volta",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "semFrete = ls.some(",
+   "para": "semFrete = ls.every("
   }
  ]
 }
