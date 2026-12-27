@@ -1,0 +1,219 @@
+{
+ "origem": "A madrugada de uma empresa de cada vez, e a retomada (27/12/2026)",
+ "_nota": "o servidor caiu às 4h02 por falta de memória, com as três no passo mais pesado",
+ "testes": [
+  "scripts/teste-noturna-fila.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 duas madrugadas ao mesmo tempo",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "if (atual || !fila.length || encerrando()) return;",
+   "para": "if (!fila.length || encerrando()) return;"
+  },
+  {
+   "nome": "f2 a que deu erro segura as outras",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": ".then(eu.ok, eu.ruim).then(solta);",
+   "para": ".then((r) => { eu.ok(r); solta(); }, eu.ruim);"
+  },
+  {
+   "nome": "f3 a que travou segura pra sempre",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "a próxima da fila entra'); solta(); }",
+   "para": "a próxima da fila entra'); }"
+  },
+  {
+   "nome": "f4 a travada que acaba depois tira a vez de outra",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "if (atual === eu) { atual = null; anda(); }",
+   "para": "{ atual = null; anda(); }"
+  },
+  {
+   "nome": "f5 retoma no horário da operação",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "if (n.minuto >= ATE_MINUTO || n.minuto < marcado) return null;",
+   "para": "if (n.minuto < marcado) return null;"
+  },
+  {
+   "nome": "f6 começa antes da hora",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "if (n.minuto >= ATE_MINUTO || n.minuto < marcado) return null;",
+   "para": "if (n.minuto >= ATE_MINUTO) return null;"
+  },
+  {
+   "nome": "f7 retoma sem fim",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "u.interrompida && (u.retomadas || 0) < 3 ?",
+   "para": "u.interrompida ?"
+  },
+  {
+   "nome": "f8 roda de novo a que terminou",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "u.interrompida && (u.retomadas || 0) < 3 ?",
+   "para": "(u.retomadas || 0) < 3 ?"
+  },
+  {
+   "nome": "f9 a rodada à mão de antes da hora vale pela da noite",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "if (i.dia === n.dia && i.minuto >= marcado)",
+   "para": "if (i.dia === n.dia)"
+  },
+  {
+   "nome": "f10 sem madrugada guardada inventa uma",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "if (!h || !isFinite(ini)) return null;",
+   "para": "if (!h) return null;"
+  },
+  {
+   "nome": "f11 fora da ordem do horário",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": ".sort((a, b) => String(a.horario).localeCompare(String(b.horario)))",
+   "para": ""
+  },
+  {
+   "nome": "f12 o erro de uma cala as outras",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "try { saida[n.empresa] = n.retomar(agora); } catch (e) { saida[n.empresa] = null; console.error('[NOTURNA] ' + n.empresa + ': a retomada não começou:', (e && e.message) || e); }",
+   "para": "saida[n.empresa] = n.retomar(agora);"
+  },
+  {
+   "nome": "f13 o que já rodou roda de novo",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (_feitas.has(nome)) return _feitas.get(nome);\n",
+   "para": ""
+  },
+  {
+   "nome": "f14 a etapa que derrubou duas vezes tenta de novo",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (cortes >= 2) throw",
+   "para": "if (cortes >= 9) throw"
+  },
+  {
+   "nome": "f15 o corte não é contado",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (cortada) cortes[cortada.nome] = (cortes[cortada.nome] || 0) + 1;",
+   "para": ""
+  },
+  {
+   "nome": "f16 a segunda não espera",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "ctx.fila.naVez(ctx.nomeEmpresa || EMP, f) : f();",
+   "para": "f() : f();"
+  },
+  {
+   "nome": "f17 a tela não diz que está esperando",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "resumo: na ? 'esperando a madrugada de ' + na + ' terminar' : ''",
+   "para": "resumo: ''"
+  },
+  {
+   "nome": "f18 continua dizendo que espera depois de começar",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (/^esperando/.test(_not.resumo)) _not.resumo = '';\n",
+   "para": ""
+  },
+  {
+   "nome": "f19 a hora de começo da noite é trocada na retomada",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (!_not.retomadas) _not.inicio",
+   "para": "_not.inicio"
+  },
+  {
+   "nome": "f20 o erro solto deixa a madrugada rodando pra sempre",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "_rodar().catch((e) => { _not.rodando = false;",
+   "para": "_rodar().catch((e) => {"
+  },
+  {
+   "nome": "f21 retoma a que já está rodando",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    if (_not.rodando) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "f22 a noite nova herda o que rodou na anterior",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "    _feitas = new Map(); _pulando = false;\n    _not = {",
+   "para": "    _not = {"
+  },
+  {
+   "nome": "f23 as três não dividem a fila",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "fila: require('./noturna-fila').FILA, ",
+   "para": "fila: require('./noturna-fila').criar(), "
+  },
+  {
+   "nome": "f24 a montada não se registra",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "return require('./noturna-fila').registrar(Object.assign(criarNoturna(c), { contexto: c, empresa, horario: horaDoCron(cfg.madrugada) }));",
+   "para": "return Object.assign(criarNoturna(c), { contexto: c, empresa, horario: horaDoCron(cfg.madrugada) });"
+  },
+  {
+   "nome": "f25 o serviço não chama a retomada",
+   "arquivo": "index.js",
+   "de": "  setTimeout(_retomarNoturnas, 5 * 60000).unref(); ",
+   "para": "  "
+  },
+  {
+   "nome": "f26 o respiro das etapas que já rodaram",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "  const dorme = ms => (_pulando ? Promise.resolve() : ",
+   "para": "  const dorme = ms => (_pulando === 1 ? Promise.resolve() : "
+  },
+  {
+   "nome": "f27 a que esperava roda no nome da que acabou",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "fn: AsyncResource.bind(fn)",
+   "para": "fn"
+  },
+  {
+   "nome": "f28 começa outra com o serviço saindo",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "if (atual || !fila.length || encerrando()) return;",
+   "para": "if (atual || !fila.length) return;"
+  },
+  {
+   "nome": "f29 a retomada não é rotina de fundo",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "require('./contexto-fundo').emFundo(EMP + '.noturna', () => (o === 'perdida' ? rotinaNoturna('o horário passou com o serviço reiniciando') : _continuar()))",
+   "para": "(o === 'perdida' ? rotinaNoturna('o horário passou com o serviço reiniciando') : _continuar())"
+  },
+  {
+   "nome": "f30 a retomada adiada é dada como começada",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (r && r.adiado) return null;",
+   "para": "if (r && r.adiado) return o;"
+  },
+  {
+   "nome": "f31 a vez que chega na hora da operação começa assim mesmo (Codex #2163)",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "esperou && !manual && require('./noturna-fila').naOperacao(((ctx && ctx.agora) || Date.now)()) ? _ficaPraProxima() : ",
+   "para": ""
+  },
+  {
+   "nome": "f32 a do admin é barrada",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "esperou && !manual && ",
+   "para": "esperou && "
+  },
+  {
+   "nome": "f33 quem não esperou é barrado",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "(esperou && !manual && ",
+   "para": "(!manual && "
+  },
+  {
+   "nome": "f34 a cortada que não coube deixa de constar como interrompida",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "cortada ? { interrompida: true } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "f35 a noite inteira conta como operação",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "return m >= ATE_MINUTO && m < 18 * 60 + 5;",
+   "para": "return m >= ATE_MINUTO;"
+  }
+ ]
+}

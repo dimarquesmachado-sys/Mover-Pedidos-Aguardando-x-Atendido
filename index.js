@@ -1,5 +1,8 @@
 'use strict';
 
+/* 27/12 — antes de tudo: o serviço sobe com a memória do `npm start`, mesmo quando o Render o chama por `node index.js` (lib/memoria-do-servico) */
+if (require.main === module) require('./lib/memoria-do-servico').rearrancar();
+
 // Rede de saída: esta instância NÃO tem rota IPv6 (ENETUNREACH em tudo).
 // 1) ipv4first: coloca o IPv4 na frente na resolução de DNS.
 // 2) autoSelectFamily(false): desliga o "Happy Eyeballs" do Node, que tentava
@@ -690,6 +693,10 @@ server.listen(PORT, () => {
   /* 27/12: o Flex do ML que já está gravado — uma vez por regra, minutos depois do deploy (lib/checkout/flex-historico-acerto; a madrugada segue conferindo) */
   setTimeout(() => { try { require('./lib/checkout/flex-historico-acerto').depoisDoDeploy().catch((e) => console.error('[flex]', e && e.message)); } catch (e) { console.error('[flex] não rodou:', e && e.message); } }, 4 * 60000);
 
+  /* 27/12: a madrugada que o reinício cortou (ou que o serviço perdeu a hora de começar) continua — só de madrugada, uma empresa de cada vez (lib/checkout/noturna-fila) */
+  const _retomarNoturnas = () => { try { const r = require('./lib/checkout/noturna-fila').depoisDoBoot(); if (Object.values(r).some(Boolean)) console.log('[NOTURNA] depois do reinício:', JSON.stringify(r)); } catch (e) { console.error('[NOTURNA] retomada:', e && e.message); } };
+  setTimeout(_retomarNoturnas, 5 * 60000).unref(); setInterval(_retomarNoturnas, 10 * 60000).unref();
+
   /* 24/12: 📸 a foto do estoque todo fim de dia (23h45), uma empresa depois da outra — lib/checkout/rotas-estoque-foto */
   try { require('./lib/checkout/rotas-estoque-foto').iniciarRelogio(); console.log('[foto do estoque] agendada (23h45)'); }
   catch (e) { console.error('[foto do estoque] nao iniciou:', e.message); }
@@ -712,6 +719,8 @@ server.listen(PORT, () => {
 const _encerramento = require('./lib/encerramento').criar({ server, porta: _porta });
 _encerramento.registrarParada('crons das empresas', () => { for (const t of _tarefasCron) { try { t.stop(); } catch (e) {} } });
 _encerramento.instalar();
+/* 27/12: o uso de memória fica anotado, e a queda do serviço também (a consulta saude_do_sistema do conector mostra) */
+require('./lib/memoria-do-servico').doServico({ encerramento: () => _encerramento.ultimoEncerramento() }).iniciar();
 
 // Rede de segurança p/ operacao desassistida: uma promise rejeitada nao tratada
 // NAO derruba mais o processo (Node 22 mataria) — so loga e o servico segue de pe.
