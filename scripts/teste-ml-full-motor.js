@@ -15,6 +15,7 @@ const assert = require('assert');
 const AdmZip = require('adm-zip');
 require('../scripts/_porteiro-relogio-de-teste');   /* (A085) a varredura pede a vez ao porteiro: relógio de teste, estado isolado */
 const mf = require('../ml-full');
+const { lote } = require('./_ml-lote-falso');   /* 27/12: a API nova do lote */
 const { varrerLote, lerTpNF, classificarEntradaZip, _trocarFetchParaTeste } = mf._interno;
 
 const CHV = (n) => '3526096428909100010055002' + String(n).padStart(9, '0') + '1234567890';
@@ -33,8 +34,8 @@ assert.strictEqual(lerTpNF(xmlDe(CHV(3), 0)), 'entrada');
 const cl = classificarEntradaZip('Emitidas_Mercado_Livre/Notas de venda/111_' + CHV(1) + '-procNFe.xml');
 assert.strictEqual(cl.invoice_id, '111'); assert.strictEqual(cl.chave, CHV(1)); assert.strictEqual(cl.pasta, 'Notas de venda');
 
-_trocarFetchParaTeste(async (url) => {
-  if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+_trocarFetchParaTeste(async (url, op) => {
+  { const l = lote(z, url, op); if (l) return l; }
   if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999, nickname: 'T' }) };
   if (url.includes('/nfe?chaveAcesso=' + CHV(1))) return { status: 200, text: async () => JSON.stringify({ data: [{ id: 71 }] }) };
   if (url.includes('/nfe/71')) return { status: 200, text: async () => JSON.stringify({ data: { id: 71, chaveAcesso: CHV(1) } }) };
@@ -90,8 +91,8 @@ _trocarFetchParaTeste(async (url) => {
   assert.ok(r4.ja_baixadas >= 1, 'legado conta como já baixada');
 
   // r2: lista com 2 itens pra chave única = filtro ignorado ⇒ nao_conferida (nunca conclui)
-  _trocarFetchParaTeste(async (url) => {
-    if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+  _trocarFetchParaTeste(async (url, op) => {
+    { const l = lote(z, url, op); if (l) return l; }
     if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
     if (url.includes('/nfe?chaveAcesso=')) return { status: 200, text: async () => JSON.stringify({ data: [{ id: 1 }, { id: 2 }] }) };
     throw new Error('não previsto: ' + url);
@@ -122,8 +123,8 @@ _trocarFetchParaTeste(async (url) => {
   // r3: a sonda do garantirToken conta no teto (produção); teto=1 é consumido por ela
   const { _trocarBlingTokensParaTeste } = mf._interno;
   _trocarBlingTokensParaTeste({ amb: () => ({ garantirToken: async () => 'tb' }) });
-  _trocarFetchParaTeste(async (url) => {
-    if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+  _trocarFetchParaTeste(async (url, op) => {
+    { const l = lote(z, url, op); if (l) return l; }
     if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
     if (url.includes('/nfe?chaveAcesso=')) return { status: 200, text: async () => JSON.stringify({ data: [] }) };
     throw new Error('não previsto: ' + url);
@@ -138,8 +139,8 @@ _trocarFetchParaTeste(async (url) => {
   fs.rmSync(process.env.ML_FULL_DIR, { recursive: true, force: true });
   fs.mkdirSync(process.env.ML_FULL_DIR, { recursive: true });
   let noBlingAgora = [];
-  _trocarFetchParaTeste(async (url) => {
-    if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+  _trocarFetchParaTeste(async (url, op) => {
+    { const l = lote(z, url, op); if (l) return l; }
     if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
     for (const ch of noBlingAgora) {
       if (url.includes('/nfe?chaveAcesso=' + ch)) return { status: 200, text: async () => JSON.stringify({ data: [{ id: 5 }] }) };
@@ -164,8 +165,8 @@ _trocarFetchParaTeste(async (url) => {
   // detecta o import do operador). Cenário isolado: janela onde TUDO está no Bling.
   fs.rmSync(process.env.ML_FULL_DIR, { recursive: true, force: true });
   fs.mkdirSync(process.env.ML_FULL_DIR, { recursive: true });
-  _trocarFetchParaTeste(async (url) => {
-    if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+  _trocarFetchParaTeste(async (url, op) => {
+    { const l = lote(z, url, op); if (l) return l; }
     if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
     const mL = url.match(/\/nfe\?chaveAcesso=(\d{44})/);
     if (mL) return { status: 200, text: async () => JSON.stringify({ data: [{ id: 'i' + mL[1] }] }) };
@@ -188,15 +189,15 @@ _trocarFetchParaTeste(async (url) => {
   mf._interno._limparCacheConfirmadasParaTeste();
   fs.rmSync(process.env.ML_FULL_DIR, { recursive: true, force: true });
   fs.mkdirSync(process.env.ML_FULL_DIR, { recursive: true });
-  _trocarFetchParaTeste(async (url) => {
-    if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+  _trocarFetchParaTeste(async (url, op) => {
+    { const l = lote(z, url, op); if (l) return l; }
     if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
     if (url.includes('/nfe?chaveAcesso=')) return { status: 200, text: async () => JSON.stringify({ data: [] }) };
     throw new Error('não previsto: ' + url);
   });
   await varrerLote('amb', '20260901', '20260901', 60, { tokenML: 'tk', tokenBling: 'tb' }); // salva as ausentes
-  _trocarFetchParaTeste(async (url) => {
-    if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+  _trocarFetchParaTeste(async (url, op) => {
+    { const l = lote(z, url, op); if (l) return l; }
     if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
     if (url.includes('/nfe?chaveAcesso=')) return { status: 500, text: async () => 'instável' };
     throw new Error('não previsto: ' + url);
@@ -216,8 +217,8 @@ _trocarFetchParaTeste(async (url) => {
   mf._interno._limparCacheConfirmadasParaTeste();
   fs.rmSync(process.env.ML_FULL_DIR, { recursive: true, force: true });
   fs.mkdirSync(process.env.ML_FULL_DIR, { recursive: true });
-  _trocarFetchParaTeste(async (url) => {
-    if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+  _trocarFetchParaTeste(async (url, op) => {
+    { const l = lote(z, url, op); if (l) return l; }
     if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
     if (url.includes('/nfe?chaveAcesso=')) return { status: 200, text: async () => JSON.stringify({ data: [] }) };
     throw new Error('não previsto: ' + url);
@@ -247,8 +248,8 @@ _trocarFetchParaTeste(async (url) => {
   fs.rmSync(process.env.ML_FULL_DIR, { recursive: true, force: true });
   fs.mkdirSync(process.env.ML_FULL_DIR, { recursive: true });
   const soUltima = CHV(6);
-  _trocarFetchParaTeste(async (url) => {
-    if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+  _trocarFetchParaTeste(async (url, op) => {
+    { const l = lote(z, url, op); if (l) return l; }
     if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
     if (url.includes('/nfe?chaveAcesso=' + soUltima)) return { status: 200, text: async () => JSON.stringify({ data: [{ id: 'i6' }] }) };
     if (url.includes('/nfe/i6')) return { status: 200, text: async () => JSON.stringify({ data: { id: 'i6', chaveAcesso: soUltima } }) };
@@ -274,8 +275,8 @@ _trocarFetchParaTeste(async (url) => {
   const chC = '3526096428909100010055002' + '000000117'.padStart(9, '0') + '1234567890';
   fs.writeFileSync(path.join(process.env.ML_FULL_DIR, 'amb-nota-117.xml'), xmlDe(chC, 1)); // raiz legada
   fs.writeFileSync(path.join(process.env.ML_FULL_DIR, 'saida', 'amb-117-' + chC + '.xml'), xmlDe(chC, 1)); // tipada
-  _trocarFetchParaTeste(async (url) => {
-    if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+  _trocarFetchParaTeste(async (url, op) => {
+    { const l = lote(z, url, op); if (l) return l; }
     if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
     if (url.includes('/nfe?chaveAcesso=')) return { status: 200, text: async () => JSON.stringify({ data: [] }) };
     throw new Error('não previsto: ' + url);
@@ -296,8 +297,8 @@ _trocarFetchParaTeste(async (url) => {
   mf._interno._limparCacheConfirmadasParaTeste();
   fs.rmSync(process.env.ML_FULL_DIR, { recursive: true, force: true });
   fs.mkdirSync(process.env.ML_FULL_DIR, { recursive: true });
-  _trocarFetchParaTeste(async (url) => {
-    if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+  _trocarFetchParaTeste(async (url, op) => {
+    { const l = lote(z, url, op); if (l) return l; }
     if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
     if (url.includes('/nfe?chaveAcesso=')) return { status: 200, text: async () => JSON.stringify({ data: [] }) };
     throw new Error('não previsto: ' + url);

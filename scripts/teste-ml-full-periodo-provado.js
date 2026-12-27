@@ -10,6 +10,7 @@ const assert = require('assert'), fs = require('fs'), os = require('os'), path =
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mlf-provado-')); process.env.ML_FULL_DIR = dir; process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
 require('./_porteiro-relogio-de-teste');
 const AdmZip = require('adm-zip'), mf = require('../ml-full'), I = mf._interno;
+const { lote } = require('./_ml-lote-falso');   /* 27/12: a API nova do lote */
 let fim = false; process.on('exit', () => { if (!fim) { process.stderr.write('FALHOU: o teste não chegou ao fim\n'); process.exitCode = 1; } });
 const erros = []; console.error = (...a) => erros.push(a.join(' '));
 
@@ -19,8 +20,8 @@ const AUT = 'Emitidas_Mercado_Livre/Autorizadas/', CANC = 'Emitidas_Mercado_Livr
 let zip = null, lista = () => [], detalhe = (id) => ({ id, chaveAcesso: String(id).slice(1) });
 const montar = (l) => { zip = new AdmZip(); for (const [pasta, inv, chave, texto] of l) zip.addFile(pasta + inv + '_' + chave + '-procNFe.xml', Buffer.from(texto || xml(chave))); };
 const R = (st, o) => ({ status: st, headers: { get: () => null }, text: async () => (typeof o === 'string' ? o : JSON.stringify(o)), buffer: async () => (Buffer.isBuffer(o) ? o : Buffer.from(JSON.stringify(o))) });
-I._trocarFetchParaTeste(async (url) => {
-  if (url.includes('period/stream')) return R(200, zip.toBuffer());
+I._trocarFetchParaTeste(async (url, op) => {
+  { const l = lote(zip, url, op); if (l) return l; }
   if (url.includes('/users/me')) return R(200, { id: 999 });
   const m = url.match(/\/nfe\?chaveAcesso=(\d{44})/); if (m) return R(200, { data: lista(m[1], url.includes('&situacao=2')) });
   const d = url.match(/\/nfe\/([a-z]\d{44})/); if (d) return R(200, { data: detalhe(d[1]) });
