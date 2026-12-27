@@ -302,8 +302,10 @@ function montar(o) {
       r = await vai({ hoje: '2026-12-28', ultimo_dia: '2026-12-23', esperando: { proxima_em: '2026-12-28T13:05:00.000Z', erro: 'o servidor de e-mail não atendeu' } }, falhou);
       assert.ok(r.estado === 'pendente' && /chegou ao servidor, mas o e-mail pro estoque não saiu: o servidor de e-mail não atendeu · ele tenta de novo sozinho às 10:05 · enquanto isso o código aparece no checkout · último código entregue: 23\/12\/2026$/.test(r.msg), r.msg);
       r = await vai({ esperando: { proxima_em: null, erro: 'senha recusada' } }); assert.ok(r.estado === 'erro' && /senha recusada · isso não passa sozinho: tem que acertar no Render/.test(r.msg) && /nenhum ainda$/.test(r.msg), r.msg);
-      /* este navegador lembra de uma falha, mas o servidor entregou nesse dia (ou depois): não fica vermelho */
-      for (const dia of ['2026-12-28', '2026-12-29']) { r = await vai({ ultimo_dia: dia, esperando: null }, falhou); assert.ok(r.estado === 'ok' && r.msg.includes(dia.split('-').reverse().join('/')), r.msg); }
+      /* este navegador lembra de uma falha, mas um e-mail saiu DEPOIS dela: não fica vermelho */
+      for (const [dia, em] of [['2026-12-28', '2026-12-28T13:00:05.000Z'], ['2026-12-29', null]]) { r = await vai({ ultimo_dia: dia, ultima_em: em, esperando: null }, falhou); assert.ok(r.estado === 'ok' && r.msg.includes(dia.split('-').reverse().join('/')), r.msg); }
+      /* o que saiu MAIS CEDO no mesmo dia não resolve a falha de depois (o "Mandar agora" que caiu na rede) — Codex #2144 */
+      for (const em of ['2026-12-28T12:59:00.000Z', null]) { r = await vai({ ultimo_dia: '2026-12-28', ultima_em: em, esperando: null }, falhou); assert.ok(r.estado === 'erro' && /NÃO saiu/.test(r.msg) && /28\/12\/2026/.test(r.msg), r.msg); }
       r = await vai({ ultimo_dia: '2026-12-27', esperando: null }, falhou); assert.ok(r.estado === 'erro' && /\(28\/12 às 10:00\) NÃO saiu/.test(r.msg) && /27\/12\/2026/.test(r.msg), r.msg);
       /* o dia mais novo entre o que o servidor e este navegador sabem */
       r = await vai({ ultimo_dia: '2026-12-20', esperando: null }, { coleta_ok: { empresa: 'amb', dia: '2026-12-22' } }); assert.ok(r.estado === 'ok' && /22\/12\/2026/.test(r.msg), r.msg);

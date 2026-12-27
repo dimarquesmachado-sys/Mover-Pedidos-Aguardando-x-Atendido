@@ -384,9 +384,11 @@
     const e = srv && srv.esperando;
     if (e) return { estado: e.proxima_em ? 'pendente' : 'erro', msg: 'o código de hoje chegou ao servidor, mas o e-mail pro estoque não saiu: ' + curto(e.erro) + ' · ' + (e.proxima_em ? 'ele tenta de novo sozinho às ' + quandoFoi(e.proxima_em).split(' às ')[1] : 'isso não passa sozinho: tem que acertar no Render') + ' · enquanto isso o código aparece no checkout · ' + ultimo };
     const s = c.coleta_status;
+    /* a falha que este navegador lembra só está resolvida se um e-mail saiu DEPOIS dela: o que foi mais cedo no mesmo dia não prova nada (Codex #2144) */
+    const saiuDepois = !!(srv && s && (srv.ultima_em ? Date.parse(srv.ultima_em) > s.quando : srv.ultimo_dia && srv.ultimo_dia > diaDe(s.quando)));
     /* Codex #1416: só a tentativa DESTA empresa (bg-coleta.js grava de quem foi o envio) — a falha da empresa de antes, ou
        uma tentativa sem dono (gravada por versão anterior), não decide o estado do módulo desta */
-    if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1 && !(srv && srv.ultimo_dia && srv.ultimo_dia >= diaDe(s.quando))) return { estado: 'erro', msg: 'a chave confere, mas a última tentativa de mandar o código (' + quandoFoi(s.quando) + ') NÃO saiu: ' + curto(s.msg || s.via) + ' · ' + ultimo };
+    if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1 && !saiuDepois) return { estado: 'erro', msg: 'a chave confere, mas a última tentativa de mandar o código (' + quandoFoi(s.quando) + ') NÃO saiu: ' + curto(s.msg || s.via) + ' · ' + ultimo };
     return { estado: 'ok', msg: 'chave conferida no servidor · ' + ultimo + ' (vai sozinho quando alguém abre a página de Vendas do ML)' };
   }
 

@@ -74,6 +74,16 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
   mandados = []; resposta = () => fora; g.chegou({ codigo: 'AB12CD34', forcar: true }, Object.assign({ reenvio: true }, fora)); await passa(); await passa();
   assert.deepStrictEqual(mandados.map((m) => m.forcar), [true, true]); g.chegou({ codigo: 'AB12CD34' }, { ok: true, via: 'ja_enviado' }); assert.ok(g.pendente() && marcados.length === 1);
   resposta = () => ({ ok: true, via: 'reenviado' }); await passa(); assert.ok(g.pendente() === null && marcados.length === 0);
+  /* motorista e placa na fila (Codex #2144): o mesmo código chegando sem eles — já entregue, ou entregue agora — não os apaga; entregue COM eles, solta */
+  const MOT = { motorista: 'JOSE', placa: 'abc1d23' };
+  for (const [r, fica] of [[{ ok: true, via: 'ja_enviado', completo: false }, true], [{ ok: true, via: 'enviado', completo: false }, true], [{ ok: true, via: 'ja_enviado', completo: true }, false], [{ ok: true, via: 'atualizado', completo: true }, false]]) {
+    marcados.length = 0; g = fila(); g.chegou({ codigo: 'AB12CD34', detalhes: MOT }, fora); g.chegou({ codigo: 'AB12CD34' }, r); assert.strictEqual(!!g.pendente(), fica, JSON.stringify(r));
+  }
+  /* …e a falha seguinte, lida sem eles, soma em vez de trocar; o reenvio pedido também não se perde */
+  marcados.length = 0; mandados = []; g = fila(); g.chegou({ codigo: 'AB12CD34', detalhes: Object.assign({ horario: '12h' }, MOT) }, Object.assign({ reenvio: true }, fora)); g.chegou({ codigo: 'AB12CD34', detalhes: { horario: '15h' } }, fora);
+  marcados.shift(); resposta = () => ({ ok: true, via: 'reenviado' }); await passa(); assert.deepStrictEqual(mandados, [{ codigo: 'AB12CD34', detalhes: { horario: '15h', motorista: 'JOSE', placa: 'ABC1D23' }, origem: 'fila', forcar: true }]);
+  /* outro código do mesmo dia não herda nada disso */
+  mandados = []; g.chegou({ codigo: 'AB12CD34', detalhes: MOT }, Object.assign({ reenvio: true }, fora)); g.chegou({ codigo: 'QQ77WW66' }, fora); marcados.shift(); await passa(); assert.deepStrictEqual(mandados, [{ codigo: 'QQ77WW66', detalhes: {}, origem: 'fila' }]);
   /* disco cheio: segue na memória, e diz no log */
   g = fila({ writeJson: () => false }); g.chegou({ codigo: 'AB12CD34' }, fora); assert.ok(g.pendente() && /não consegui gravar/.test(logs[logs.length - 1]));
 
@@ -98,6 +108,17 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
 
   assert.ok(/anotar: \(via, erro\) => cc\.anotarEntrega\(estado\(\), via, erro\)/.test(fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/rotas-comuns.js'), 'utf8')), 'a rota liga a fila na anotação da ENTREGA, não na da chave');
 
+  /* 6c) o último e-mail que saiu: a HORA em que saiu (não a em que o pedido chegou), o mais novo do dia; de dias anteriores, só o dia */
+  {
+    const D = {}, dd = { arquivo: 'u.json', readJson: (f2, x) => (f2 in D ? JSON.parse(D[f2]) : x), writeJson: (f2, x) => { D[f2] = JSON.stringify(x); }, email: Object.assign({ EMAIL_USER: 'u', EMAIL_PASS: 'p', EMAIL_DEST: 'e@x' }, email), tag: 'T', nomeEmpresa: 'N', agora: () => agora, enviarEmail: async () => { agora += 30000; } };
+    agora = Date.parse('2026-12-30T13:00:00Z'); const ue = () => cc.ultimaEntrega(JSON.parse(D['u.json']));
+    await cc.receber({ codigo: 'AB12CD34' }, dd); assert.deepStrictEqual(ue(), { ultimo_dia: '2026-12-30', ultima_em: '2026-12-30T13:00:30.000Z' });
+    await cc.receber({ codigo: 'AB12CD34', detalhes: MOT }, dd); assert.strictEqual(ue().ultima_em, '2026-12-30T13:01:00.000Z'); await cc.receber({ codigo: 'AB12CD34', forcar: true }, dd); assert.strictEqual(ue().ultima_em, '2026-12-30T13:01:30.000Z');
+    assert.deepStrictEqual(cc.ultimaEntrega({ dia: '2026-12-31', enviados: [], anteriores: [{ dia: '2026-12-23' }, { dia: '2026-12-30' }] }), { ultimo_dia: '2026-12-30', ultima_em: null });
+    assert.deepStrictEqual(cc.ultimaEntrega({ dia: '2026-12-23', enviados: [{ em: '2026-12-23T13:50:03.707Z' }] }), { ultimo_dia: '2026-12-23', ultima_em: '2026-12-23T13:50:03.707Z' }, 'o que foi gravado antes desta versão');
+    assert.strictEqual(cc.ultimaEntrega({ dia: '2026-12-23', enviados: [{ em: '2026-12-23T15:00:00.000Z' }, { em: '2026-12-23T13:00:00.000Z' }, { em: 'torto' }] }).ultima_em, '2026-12-23T15:00:00.000Z', 'dois códigos no dia: o mais novo');
+    for (const x of [null, {}, 'x', { enviados: [null], anteriores: [null] }]) assert.deepStrictEqual(cc.ultimaEntrega(x), { ultimo_dia: null, ultima_em: null });
+  }
   /* 7) o e-mail de verdade contra um servidor que aceita a conexão e nunca responde: desiste antes dos 60 s da Toolbox */
   const p = cc.PRAZOS_SMTP; assert.ok(p.dnsTimeout <= 10000 && p.connectionTimeout + p.greetingTimeout + p.socketTimeout < 60000 && p.socketTimeout >= 10000);
   const mudo = net.createServer((s) => { s.on('error', () => {}); }); await new Promise((ok) => mudo.listen(0, '127.0.0.1', ok));

@@ -284,8 +284,8 @@
   {
    "nome": "c6 coleta: a última tentativa que não saiu fica verde",
    "arquivo": "toolbox-extensao/tb-acoes.js",
-   "de": "if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1 && !(srv",
-   "para": "if (s && s.ok === 'nunca' && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1 && !(srv"
+   "de": "if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1 && !saiuDepois",
+   "para": "if (s && s.ok === 'nunca' && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1 && !saiuDepois"
   },
   {
    "nome": "c9 coleta: a falha do envio de OUTRA empresa (ou sem dono) pinta o módulo desta (Codex #1416)",

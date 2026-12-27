@@ -293,7 +293,7 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
 
     /* A CONFERÊNCIA DA CENTRAL: a chave certa, sem código — responde na hora, sem e-mail, sem tocar no estado do dia */
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true }));
-    assert.ok(r.st === 200 && r.j.ok === true && r.j.via === 'chave_conferida' && Object.keys(r.j).join() === 'ok,via,entrega' && Object.keys(r.j.entrega).join() === 'hoje,ultimo_dia,esperando', 'a conferência: ' + r.st + ' ' + r.b);
+    assert.ok(r.st === 200 && r.j.ok === true && r.j.via === 'chave_conferida' && Object.keys(r.j).join() === 'ok,via,entrega' && Object.keys(r.j.entrega).join() === 'hoje,ultimo_dia,ultima_em,esperando', 'a conferência: ' + r.st + ' ' + r.b);
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': ERRADA }, { conferir: true })); assert.ok(r.st === 401 && r.j.via === 'chave_errada', 'a conferência com a chave errada é recusada como qualquer pedido');
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true })); assert.strictEqual(r.st, 200);
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: 'true', codigo: '' })); assert.ok(r.st === 400 && r.j.via === 'codigo_invalido', 'só `conferir: true` (booleano) é conferência; o resto segue o caminho do código: ' + r.b);
@@ -322,7 +322,7 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     e = await estado(A);
     assert.ok(e.tentativas.entrega.via === 'enviado' && !('erro' in e.tentativas.entrega) && e.estado.enviados.length === 1);
     l = await lista(); assert.strictEqual(l.coleta, null, 'saiu: a linha some do checkout');
-    r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true })); assert.ok(r.j.entrega.esperando === null && r.j.entrega.ultimo_dia === r.j.entrega.hoje, r.b);
+    r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true })); assert.ok(r.j.entrega.esperando === null && r.j.entrega.ultimo_dia === r.j.entrega.hoje && Math.abs(Date.now() - Date.parse(r.j.entrega.ultima_em)) < 60000, r.b);
     r = await chaves();
     assert.strictEqual(daToolbox(r, 'AMBTotal').estado, 'ok');
     /* um corpo que não é JSON, com a chave certa: o servidor lê como vazio — código inválido, nada enviado, e-mails na mesma */

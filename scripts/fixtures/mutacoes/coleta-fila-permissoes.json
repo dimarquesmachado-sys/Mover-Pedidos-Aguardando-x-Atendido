@@ -277,8 +277,8 @@
   {
    "nome": "r4 a conferência não diz o que está esperando",
    "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": "const _p = _coleta().fila.pendente(), _st",
-   "para": "const _p = null, _st",
+   "de": "const _p = _coleta().fila.pendente(), _ue",
+   "para": "const _p = null, _ue",
    "testes": [
     "scripts/teste-coleta-ultima-tentativa.js"
    ]
@@ -286,8 +286,8 @@
   {
    "nome": "r5 o último dia entregue não vai",
    "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": "ultimo_dia: (_dias.find((x) => x.tem && x.dia) || {}).dia || null",
-   "para": "ultimo_dia: null",
+   "de": "ultimo_dia: _ue.ultimo_dia,",
+   "para": "ultimo_dia: null,",
    "testes": [
     "scripts/teste-coleta-ultima-tentativa.js"
    ]
@@ -367,8 +367,8 @@
   {
    "nome": "c3 a falha velha deste navegador fica vermelha mesmo com o código entregue",
    "arquivo": "toolbox-extensao/tb-acoes.js",
-   "de": " && !(srv && srv.ultimo_dia && srv.ultimo_dia >= diaDe(s.quando))",
-   "para": "",
+   "de": " && !saiuDepois)",
+   "para": ")",
    "testes": [
     "scripts/teste-toolbox-central.js"
    ]
@@ -403,8 +403,8 @@
   {
    "nome": "f23 a página lida de novo apaga o reenvio que estava esperando",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "if (mesmo && !(item.forcar && r.via === 'ja_enviado')) largar();",
-   "para": "if (mesmo) largar();",
+   "de": "!(item.forcar && r.via === 'ja_enviado') && ",
+   "para": "",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
    ]
@@ -412,8 +412,8 @@
   {
    "nome": "f24 o reenvio perde a marca na 2ª tentativa",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "{ reenvio: meu.forcar === true }",
-   "para": "{}",
+   "de": "forcar: r.reenvio === true || !!(segue && item.forcar) }",
+   "para": "forcar: r.reenvio === true }",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
    ]
@@ -479,6 +479,96 @@
    "para": "cc.anotarTentativa(estado(), via, erro)",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f27 a chegada sem motorista apaga o motorista que estava na fila",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": " && !(temMotorista(item.detalhes) && r.completo !== true)",
+   "para": "",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f28 a falha seguinte troca os detalhes em vez de somar",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "juntarDetalhes(segue ? item.detalhes : {}, ",
+   "para": "juntarDetalhes({}, ",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f29 o código novo herda o motorista do velho",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "juntarDetalhes(segue ? item.detalhes : {}, ",
+   "para": "juntarDetalhes(item ? item.detalhes : {}, ",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f30 o código novo herda o reenvio do velho",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "!!(segue && item.forcar)",
+   "para": "!!(item && item.forcar)",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "c6 o e-mail de mais cedo no mesmo dia esconde a falha de depois",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "srv.ultimo_dia && srv.ultimo_dia > diaDe(s.quando)",
+   "para": "srv.ultimo_dia && srv.ultimo_dia >= diaDe(s.quando)",
+   "testes": [
+    "scripts/teste-toolbox-central.js"
+   ]
+  },
+  {
+   "nome": "c7 a hora em que saiu não é comparada",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "srv.ultima_em ? Date.parse(srv.ultima_em) > s.quando :",
+   "para": "srv.ultima_em ? true :",
+   "testes": [
+    "scripts/teste-toolbox-central.js"
+   ]
+  },
+  {
+   "nome": "u1 a hora é a da chegada do pedido, e não a da saída do e-mail",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "x.saiu_em || x.reenviado_em",
+   "para": "x.reenviado_em",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "u2 vale o primeiro envio do dia, e não o último",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": ".filter(_dataBoa).sort().pop()",
+   "para": ".filter(_dataBoa).sort().shift()",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "u3 dos dias anteriores vale o mais velho",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": ".filter(Boolean).sort().pop();",
+   "para": ".filter(Boolean).sort().shift();",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "r7 a Central não recebe a hora da última entrega",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "ultima_em: _ue.ultima_em,",
+   "para": "ultima_em: null,",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
    ]
   }
  ]
