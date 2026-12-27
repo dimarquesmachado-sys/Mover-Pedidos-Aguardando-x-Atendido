@@ -21,7 +21,7 @@ function banco(linhas) {
 }
 /* o extrato: [venda, dia, descrição, crédito, débito] em reais, lido até `ate`; `erro` = não abriu */
 let mp = { l: [], ate: '2026-12-26' };
-EX.lancamentos = async (o, p) => (mp.erro ? { erro: mp.erro } : { linhas: mp.l.map(([venda, dia, descricao, c, d]) => ({ venda, dia, descricao, credito: Math.round((c || 0) * 100), debito: Math.round((d || 0) * 100), envio: 0 })).filter((x) => x.dia >= p.de && x.dia <= p.ate), usados: [{ ate: mp.ate }], falharam: [], sem: [], parciais: p.ate > mp.ate ? [mp.ate < p.de ? p.de : mp.ate] : [], semTempo: 0, naoLidos: 0, semDia: 0 });
+EX.lancamentos = async (o, p) => (mp.erro ? { erro: mp.erro } : { linhas: mp.l.map(([venda, dia, descricao, c, d, e]) => ({ venda, dia, descricao, credito: Math.round((c || 0) * 100), debito: Math.round((d || 0) * 100), envio: Math.round((e || 0) * 100) })).filter((x) => x.dia >= p.de && x.dia <= p.ate), usados: [{ ate: mp.ate }], falharam: [], sem: [], parciais: p.ate > mp.ate ? [mp.ate < p.de ? p.de : mp.ate] : [], semTempo: 0, naoLidos: 0, semDia: 0 });
 const monta = (linhas, o) => { const x = Object.assign({ dir: pasta(), cfg: {}, hoje: '2026-12-27T10:00', empresa: 'amb', guardado: [] }, o), b = banco(linhas); const p = A.criar({ empresa: x.empresa, CACHE_DIR: x.dir, supaReq: b.supaReq, readJson: () => x.cfg, tokenMP: 't', pausa: 0, agora: () => SP(x.hoje), guardarAntes: x.guardarAntes }); return { x, b, p, l: (n) => b.linhas.filter((y) => y.numero_loja === V(n)).map((y) => [y.frete_vendedor, y.frete_fonte, y.margem]), livro: (n, mes) => LV.lerMes(x.dir, mes || '2026-12').vendas[V(n)] }; };
 const ANO = { de: '2026-01-01', ate: '2026-12-27', gravar: true }, patches = (b) => b.idas.filter((q) => /^PATCH/.test(q)).length;
 
@@ -56,6 +56,8 @@ const ANO = { de: '2026-01-01', ate: '2026-12-27', gravar: true }, patches = (b)
     await t.p.acertar(ANO); assert.deepStrictEqual([t.l(1), t.l(3)[0].slice(0, 2), t.l(5)], [[[2.11, 'real', 1.01]], [11.1, 'real'], [[12, 'real', -8.88]]]); assert.deepStrictEqual([t.livro(1).do_comprador, t.livro(5).estorno], [undefined, 9.89]);
     /* o extrato não abre: o que ele já disse não volta pro frete do comprador nem pra "não sei"; a venda nova anda, e a rodada avisa */
     mp.erro = 'HTTP 500'; t.b.linhas.push(linha(20)); const r3 = await t.p.acertar(ANO); assert.deepStrictEqual([t.l(5), t.l(3)[0].slice(0, 2), t.l(20), /HTTP 500/.test(r3.aviso)], [[[12, 'real', -8.88]], [11.1, 'real'], [[2.11, 'real', 1.01]], true]); delete mp.erro;
+    /* o extrato abre, mas o que se lê agora da venda ficou em dúvida (o ML também cobrou envio nela): o que ele já tinha dito fica */
+    mp.l.push([V(3), '2026-12-23', 'payment', 1, 0, -5]); await t.p.acertar(ANO); assert.deepStrictEqual([t.l(3)[0].slice(0, 2), t.livro(3).repasse], [[11.1, 'real'], 0.9]); mp.l.pop();
     /* mudar a ⚙️ hoje não reescreve o motoboy de quem já está no livro */
     t.x.cfg = { flex: { ml: 15 } }; t.b.linhas.push(linha(21)); await t.p.acertar(ANO); assert.deepStrictEqual([t.l(1), t.l(21), t.livro(21).motoboy], [[[2.11, 'real', 1.01]], [[5.11, 'real', -1.99]], 15]);
     /* a definitiva não é relida; a de mais de 120 dias também não */

@@ -213,8 +213,9 @@ exatamente o erro que faz precificar errado.
       situação deles vem fora das três que a documentação lista (`desconhecida` no conector), então a API diz que o crédito foi **registrado**, não que foi pago.
     - **Outubro:** as 3 vendas entregues com desconto do Magalu (R$ 119,99, R$ 103,99 e R$ 3,89: R$ 227,87) têm o débito "Desconto do Item" e nenhum crédito nos lançamentos da API. **Voltaram pelas
       notas de serviço** (vistas em 27/12), no centavo: em 16/10, 21/10 e 18/10.
-  - **Fechado com as notas de agosto a novembro (27/12/2026):** nas 28 vendas entregues com desconto do Magalu cujas duas notas já estão no Financeiro, o desconto inteiro voltou (21 em agosto, 3 em outubro,
-    4 em novembro: R$ 936,86). Em setembro só está guardada a de Marketplace, e as 13 vendas trazem nela os 25% exatos; falta a de Serviços de Tecnologia (R$ 910,14 no portal).
+  - **Fechado com as notas de agosto a novembro (27/12/2026):** nas 41 vendas entregues com desconto do Magalu, o desconto inteiro voltou, 25% na nota de Marketplace e 75% na de Tecnologia
+    (21 em agosto, 13 em setembro, 3 em outubro, 4 em novembro: R$ 1.246,43). O PDF da nota escreve o abatimento por extenso ("DESCONTO INCONDICIONADO REFERENTE A CAMPANHAS PROMOCIONAIS"): em
+    setembro, R$ 77,41 + R$ 232,16 = R$ 309,57, a soma exata das 13 vendas. Ou seja: a comissão que o Magalu FATURA já é a menor. (Em agosto o mesmo rótulo soma também a comissão de venda cancelada.)
     **Dois que não voltaram inteiros**: 1566470102717337 (R$ 50,00, nada) e 1562170101201741 (R$ 19,70, voltou R$ 3,35, os 6% do preço). O valor redondo e a sobra parecem cupom; sem prova.
   - **Os reembolsos do motoboy (Vapt) não passam por essas notas**: nos 7 pedidos que esperam resposta do suporte, elas só têm a cobrança.
 - **A conta que sai daqui** (depois da prova do dinheiro): a venda é o que o cliente paga (o dono, 26/12: "Tem q ser o q o cliente paga de verdade"); a parte da LOJA (`desconto_loja`) nunca volta e

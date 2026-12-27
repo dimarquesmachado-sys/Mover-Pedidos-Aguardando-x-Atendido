@@ -37,7 +37,7 @@ const livro = (dir, v, mes) => LV.lerMes(dir, mes || '2026-10').vendas[v];
     /* venda liberada e sem lançamento de envio: enquanto pode vir, não se sabe; coberta até o fim, é "não repassou" */
     { const e = pasta(); conta = { de: '2026-10-05', ate: '2026-12-04', lanc: [['2026-10-14', '09', 'payment', '80.00', '0.00', '333']] }; await rodada(e, '2026-10-05', ['333']); await rodada(e, '2026-10-10', ['333', '444']);
       conta.ate = '2026-12-10'; await rodada(e, '2026-10-05', ['555']); assert.strictEqual(livro(e, '555').estado, 'sem_dado', 'a venda que não está no extrato não vira zero nem no fim');
-      EX._listas.clear(); { const q = FX.criar({ empresa: 'x', tokenMP: 't', CACHE_DIR: e, fetch: fetchMP, de: '2026-09-01', ate: '2026-10-05' }); assert.strictEqual((await q.partes('333', '2026-10-05', 12)).estado, 'final', 'dia sem relatório ANTES da venda não a segura'); assert.strictEqual((await q.partes('333', '2026-10-04', 12)).estado, 'sem_dado'); }
+      EX._listas.clear(); { const q = FX.criar({ empresa: 'x', tokenMP: 't', CACHE_DIR: pasta(), fetch: fetchMP, de: '2026-09-01', ate: '2026-10-05' }); assert.strictEqual((await q.partes('333', '2026-10-05', 12)).estado, 'final', 'dia sem relatório ANTES da venda não a segura'); EX._listas.clear(); const v = FX.criar({ empresa: 'x', tokenMP: 't', CACHE_DIR: pasta(), fetch: fetchMP, de: '2026-09-01', ate: '2026-10-05' }); assert.strictEqual((await v.partes('333', '2026-10-04', 12)).estado, 'sem_dado', 'sem livro, o dia que falta segura'); }
       await rodada(e, '2026-10-05', ['333']); assert.deepStrictEqual(livro(e, '333'), { dia: '2026-10-05', motoboy: 12, repasse: 0, estorno: 0, frete: 12, estado: 'final' }); }
 
     /* ═══ B ═══ */
@@ -70,6 +70,15 @@ const livro = (dir, v, mes) => LV.lerMes(dir, mes || '2026-10').vendas[v];
       assert.deepStrictEqual([{}, null, { flex: { ml: 15 } }, { flex: { ml: 0 } }, { flex: { ml: 'abc' } }, { flex: { ml: '' } }, { flex: { shopee: 9 } }, { flex: { ml: -3 } }].map(FX.motoboyDe), [12, 12, 15, 0, 12, 12, 12, -3]); }
 
     /* Codex #2128 — anunciada antes da troca, confirmada depois; e o disco que recusa o anúncio não derruba a rodada */
+    /* 27/12 (Codex #2151): o extrato não abre hoje, mas já disse que o repasse foi ESTORNADO: refazer o dia não devolve o repasse como lucro, nem apaga o estorno do livro */
+    for (const [ja, espera] of [[{ dia: '2026-10-05', motoboy: 12, repasse: 9.89, estorno: 9.89, frete: 12, estado: 'provisorio' }, [0, 9.89, 9.89, 12, 'provisorio']], [{ dia: '2026-10-05', motoboy: 12, repasse: 1.49, estorno: 0, frete: 10.51, estado: 'final' }, [1.49, 1.49, 0, 10.51, 'final']],
+      [{ dia: '2026-10-05', motoboy: 12, repasse: 0, estorno: 0, frete: 12, estado: 'final' }, [0, 0, 0, 12, 'final']], [{ dia: '2026-10-05', motoboy: 12, repasse: 7.99, estorno: 0, frete: 4.01, estado: 'provisorio', do_comprador: true }, [9.89, 9.89, 0, 2.11, 'provisorio']],
+      [{ dia: '2026-10-05', motoboy: 12, repasse: null, estorno: null, frete: 12, estado: 'sem_dado' }, [9.89, 9.89, 0, 2.11, 'provisorio']], [{ dia: '2026-10-05', repasse: 'x', estado: 'final' }, [9.89, 9.89, 0, 2.11, 'provisorio']]]) {
+      const e = pasta(); LV.anotar(e, [Object.assign({ venda: '111' }, ja)]); const l = FX.criar({ empresa: 'x', tokenMP: '', CACHE_DIR: e, de: '2026-10-05', ate: '2026-10-05' });
+      const v = await l.daVenda('111', { dia: '2026-10-05', motoboy: 12, comprador: 9.89 }), p = await l.partes(' 111 ', '2026-10-05', 12, 9.89); assert.deepStrictEqual([v, p.repasse, p.estorno, p.frete, p.estado], espera, JSON.stringify(ja));
+      l.anunciar(); l.guardar(true); const g = LV.lerMes(e, '2026-10').vendas['111']; assert.deepStrictEqual([g.repasse, g.estorno], espera.slice(1, 3), 'o livro guarda o mesmo');
+      assert.strictEqual(await l.daVenda('222', { dia: '2026-10-05', motoboy: 12 }), null, 'outra venda não herda nada');
+    }
     { const e = pasta(); conta = { de: '2026-10-05', ate: '2026-10-08', lanc: [] }; EX._listas.clear(); const l = FX.criar({ empresa: 'x', tokenMP: 't', CACHE_DIR: e, fetch: fetchMP, de: '2026-10-05', ate: '2026-10-05' }); await l.daVenda('111', { dia: '2026-10-05', motoboy: 12, comprador: 9.89 }); l.anunciar(); assert.deepStrictEqual([livro(e, '111').a_gravar, livro(e, '111').frete, LV.lerMes(e, '2026-10').dias], [true, 2.11, {}]); l.guardar(true); assert.strictEqual(livro(e, '111').a_gravar, undefined);
       const f = pasta(); fs.writeFileSync(path.join(f, LV.PASTA), 'x'); const m = FX.criar({ empresa: 'x', tokenMP: '', CACHE_DIR: f, de: '2026-10-05', ate: '2026-10-05' }); await m.daVenda('1', { dia: '2026-10-05', motoboy: 12, comprador: 9.89 }); m.anunciar(); assert.ok(m.estado.erro_livro); }
 
