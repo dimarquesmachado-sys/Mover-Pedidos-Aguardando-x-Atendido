@@ -44,8 +44,8 @@
   {
    "nome": "m7 solta o que outro relatorio daqui traz",
    "arquivo": "lib/magalu-relatorio-portal.js",
-   "de": "if (!ficam.has(c)) saem.add(c);",
-   "para": "saem.add(c);"
+   "de": "[...de(foram)].filter((c) => !ficam.has(c))",
+   "para": "[...de(foram)]"
   },
   {
    "nome": "m8 a certa nao tenta de novo",
@@ -166,6 +166,24 @@
    "arquivo": "lib/magalu-financeiro-cofre.js",
    "de": "if (fica.fonte !== 'api' && confirmado(outro)) fica.da_api = true;",
    "para": ""
+  },
+  {
+   "nome": "m28 o tirado da lista nao segura a venda",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "csv.filter((d) => !foram.includes(d) && !alheio",
+   "para": "csv.filter((d) => !d.tirado && !foram.includes(d) && !alheio"
+  },
+  {
+   "nome": "m29 o recusado antigo fica recusado",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "VERSAO = 5;",
+   "para": "VERSAO = 4;"
+  },
+  {
+   "nome": "m30 o disco falhou e solta mesmo assim",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (!r.ok) throw new Error(d.nome + ': ' + r.erro);",
+   "para": "if (!r.ok) continue;"
   }
  ]
 }
