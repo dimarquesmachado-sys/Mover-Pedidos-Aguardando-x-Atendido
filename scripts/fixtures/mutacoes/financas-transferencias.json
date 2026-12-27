@@ -61,7 +61,7 @@
   {
    "nome": "t10 boleto vira transferência",
    "arquivo": "lib/financas-transferencias.js",
-   "de": "/pix|\\bted\\b|\\bdoc\\b|transf/i.test(x.historico + ' ' + x.detalhe)",
+   "de": "/^(pix|ted|doc|transf|devolu[çc][ãa]o de pix)/i.test(x.historico)",
    "para": "true"
   },
   {
@@ -73,14 +73,8 @@
   {
    "nome": "t12 o que voltou casa com o banco",
    "arquivo": "lib/financas-transferencias.js",
-   "de": "  junta((s, e) => (s.eu || e.eu) && e.devolve",
-   "para": "  if (false) junta((s, e) => (s.eu || e.eu) && e.devolve"
-  },
-  {
-   "nome": "t13 a devolução de cliente é da empresa",
-   "arquivo": "lib/financas-transferencias.js",
-   "de": "(s.eu || e.eu) && e.devolve",
-   "para": "e.devolve"
+   "de": "  junta((s, e) => e.devolve",
+   "para": "  if (false) junta((s, e) => e.devolve"
   },
   {
    "nome": "t14 a devolução de antes anula",
@@ -95,46 +89,16 @@
    "para": "junta((s, e) => !e.devolve"
   },
   {
-   "nome": "t16 não aceita uma ponta só",
-   "arquivo": "lib/financas-transferencias.js",
-   "de": "[0, true], [0, false], [1, true]",
-   "para": "[0, true], [1, true]"
-  },
-  {
-   "nome": "t17 na virada aceita uma ponta só",
-   "arquivo": "lib/financas-transferencias.js",
-   "de": "[0, false], [1, true]",
-   "para": "[0, false], [1, true], [1, false]"
-  },
-  {
    "nome": "t18 sem a meia-noite",
    "arquivo": "lib/financas-transferencias.js",
-   "de": "[0, false], [1, true]",
-   "para": "[0, false]"
-  },
-  {
-   "nome": "t19 o cliente fura a fila",
-   "arquivo": "lib/financas-transferencias.js",
-   "de": "[[0, true], [0, false],",
-   "para": "[[0, false], [0, true],"
-  },
-  {
-   "nome": "t20 o cliente se passa por ela",
-   "arquivo": "lib/financas-transferencias.js",
-   "de": " && !s.alheia && !e.alheia",
-   "para": ""
+   "de": "of [0, 1]) junta",
+   "para": "of [0]) junta"
   },
   {
    "nome": "t21 a mesma entrada serve duas vezes",
    "arquivo": "lib/financas-transferencias.js",
    "de": "p.x.valor > 0 && !p.x.t && serve",
    "para": "p.x.valor > 0 && serve"
-  },
-  {
-   "nome": "t22 o que não é dela fica sozinho",
-   "arquivo": "lib/financas-transferencias.js",
-   "de": "if (p.eu && !p.x.t) {",
-   "para": "if (!p.x.t) {"
   },
   {
    "nome": "t23 falta de extrato vira alarme",
@@ -219,6 +183,48 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "esc(contaNome(x.conta)) + ' de ' + mesBR",
    "para": "contaNome(x.conta) + ' de ' + mesBR"
+  },
+  {
+   "nome": "u31 a descrição diz que é transferência",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "/^(pix|ted|doc|transf|devolu[çc][ãa]o de pix)/i.test(x.historico)",
+   "para": "/pix|ted|doc|transf/i.test(x.historico + ' ' + x.detalhe)"
+  },
+  {
+   "nome": "u32 a tarifa vira transferência",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "/^(pix|ted|doc|",
+   "para": "/(pix|ted|doc|"
+  },
+  {
+   "nome": "u33 uma ponta qualquer entra",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "if (x.valor && manda(x) && minha(x))",
+   "para": "if (x.valor && manda(x))"
+  },
+  {
+   "nome": "u34 o nome igual vence o CNPJ",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "raiz && /\\d{11}/.test(x.detalhe) ? raiz.test(x.detalhe) : ",
+   "para": ""
+  },
+  {
+   "nome": "u35 o fim do mês vira alarme",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "const ESPERA_BANCO = 5,",
+   "para": "const ESPERA_BANCO = 0,"
+  },
+  {
+   "nome": "u36 a entrada também espera",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "(p.x.valor < 0 ? ESPERA_BANCO : 0)",
+   "para": "ESPERA_BANCO"
+  },
+  {
+   "nome": "u37 pede o mês errado",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "if (!cobre(c, d)) return d.slice(0, 7);",
+   "para": "if (!cobre(c, d)) return p.dia.slice(0, 7);"
   }
  ]
 }
