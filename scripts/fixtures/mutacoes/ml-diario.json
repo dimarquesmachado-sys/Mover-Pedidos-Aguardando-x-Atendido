@@ -183,6 +183,12 @@
    "arquivo": "lib/ml-diario.js",
    "de": "if (mes < de && mes >= feitos[0]) de = mes;",
    "para": ""
+  },
+  {
+   "nome": "a falha avança a marca",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (!semMudadas) gravar(",
+   "para": "gravar("
   }
  ]
 }
