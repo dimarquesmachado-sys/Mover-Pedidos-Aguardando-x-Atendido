@@ -1,0 +1,45 @@
+{
+ "origem": "27/12/2026 — a foto da pasta ia pro 1º produto da busca quando não havia código igual",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-imagens-sku-exato.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 volta a pegar o 1º da lista",
+   "arquivo": "lib/drive-imagens-sku.js",
+   "de": "  if (exato) return achou(exato, exato.codigo);",
+   "para": "  if (exato || lista[0]) return achou(exato || lista[0], (exato || lista[0]).codigo);"
+  },
+  {
+   "nome": "s2 aceita variação sem conferir o detalhe",
+   "arquivo": "lib/drive-imagens-sku.js",
+   "de": "if (det && limpo(det.codigo) === alvo)",
+   "para": "if (det)"
+  },
+  {
+   "nome": "s3 SKU em branco casa com produto sem código",
+   "arquivo": "lib/drive-imagens-sku.js",
+   "de": "  if (!alvo) return { encontrado: false };",
+   "para": "  if (false) return { encontrado: false };"
+  },
+  {
+   "nome": "s4 não olha a variação listada sem código",
+   "arquivo": "lib/drive-imagens-sku.js",
+   "de": "lista.filter((x) => !limpo(x.codigo) && x.id)",
+   "para": "lista.filter((x) => false)"
+  },
+  {
+   "nome": "s5 a AMB ignora o não encontrado",
+   "arquivo": "amb-drive-imagens/imagensService.js",
+   "de": "if (!produto.encontrado) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "s6 a GOOD ignora o não encontrado",
+   "arquivo": "good-drive-imagens/imagensService.js",
+   "de": "if (!produto.encontrado) return",
+   "para": "if (false) return"
+  }
+ ]
+}
