@@ -21,20 +21,20 @@
   {
    "nome": "a3 a venda fora do total deixa de avisar",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "if(Number(t.margens_sem_parcela) > 0) itens.push(",
+   "de": "if(fora > 0) itens.push(",
    "para": "if(false) itens.push("
   },
   {
    "nome": "a4 a fonte não confirmada deixa de avisar",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "if(f && f.linhas && !f.completo){",
-   "para": "if(false){"
+   "de": "const f = (t.financeiro && t.financeiro.linhas && !t.financeiro.completo) ? t.financeiro : null",
+   "para": "const f = null"
   },
   {
    "nome": "a5 tudo real avisa mesmo assim",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "if(f && f.linhas && !f.completo){",
-   "para": "if(f && f.linhas){"
+   "de": "const f = (t.financeiro && t.financeiro.linhas && !t.financeiro.completo) ? t.financeiro : null",
+   "para": "const f = (t.financeiro && t.financeiro.linhas) ? t.financeiro : null"
   },
   {
    "nome": "a6 no período curto avisa com o histórico velho",
@@ -69,14 +69,14 @@
   {
    "nome": "a11 o canal entra cru na faixa",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "n\\u00e3o confirmadas): '+esc(canais)) : ''));",
-   "para": "n\\u00e3o confirmadas): '+canais) : ''));"
+   "de": "return esc(x[0])+' '+N(x[1]);",
+   "para": "return x[0]+' '+N(x[1]);"
   },
   {
    "nome": "a12 o por canal some do aviso",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "(canais ? (' \\u00b7 por canal",
-   "para": "(false ? (' \\u00b7 por canal"
+   "de": "if(onde.length) itens.push('Onde: '",
+   "para": "if(false) itens.push('Onde: '"
   },
   {
    "nome": "a13 o render não pinta a faixa",
@@ -95,6 +95,42 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": ".kpi .avMg{font-size:10.5px;margin-top:4px;color:#fbbf24;cursor:pointer;white-space:nowrap}",
    "para": ".kpi .avMg{font-size:10.5px;margin-top:4px;color:#fbbf24;cursor:pointer}"
+  },
+  {
+   "nome": "a13 o estimado não é dito",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(Number(pl.estimado) > 0) itens.push(",
+   "para": "if(false) itens.push("
+  },
+  {
+   "nome": "a14 a sem origem não é dita",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(semOrigem > 0) itens.push(",
+   "para": "if(false) itens.push("
+  },
+  {
+   "nome": "a15 servidor antigo: a de fora conta como de dentro",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "Math.max(0, (Number(pl.ausente) || 0) - fora)",
+   "para": "(Number(pl.ausente) || 0)"
+  },
+  {
+   "nome": "a16 canal sem nada aparece",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": ".filter(function(x){ return x[1] > 0; }).sort(",
+   "para": ".sort("
+  },
+  {
+   "nome": "a17 fora da ordem",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "return b[1] - a[1]; });\n    if(onde",
+   "para": "return a[1] - b[1]; });\n    if(onde"
+  },
+  {
+   "nome": "a18 plural sempre",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(Number(n) === 1 ? s : p)",
+   "para": "p"
   }
  ]
 }

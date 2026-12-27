@@ -16,20 +16,20 @@
   {
    "nome": "t2 o card não escreve de onde vêm as taxas",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "'</div>'+deOndeVemTaxa(tf.taxa, c3, despSHP3)+",
+   "de": "'</div>'+deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo)+",
    "para": "'</div>'+"
   },
   {
    "nome": "t3 a linha recebe o total (com o frete) em vez da taxa",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "deOndeVemTaxa(tf.taxa, c3, despSHP3)",
-   "para": "deOndeVemTaxa(taxas, c3, despSHP3)"
+   "de": "deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados &&",
+   "para": "deOndeVemTaxa(taxas, c3, despSHP3, dp3.shp.dados &&"
   },
   {
    "nome": "t4 a despesa da Shopee fica fora da linha",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "deOndeVemTaxa(tf.taxa, c3, despSHP3)",
-   "para": "deOndeVemTaxa(tf.taxa, c3, 0)"
+   "de": "deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados &&",
+   "para": "deOndeVemTaxa(tf.taxa, c3, 0, dp3.shp.dados &&"
   },
   {
    "nome": "t5 a tarifa devolvida entra como despesa",
@@ -70,8 +70,8 @@
   {
    "nome": "t11 uma categoria só perde o nome",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "(' ('+ml[0][0]+')')",
-   "para": "''"
+   "de": "(l.length > 1 ? l.map(function(p){ return p[0]+' '+BRL(p[1]); }).join(' + ') : l[0][0])+')'",
+   "para": "(l.length > 1 ? l.map(function(p){ return p[0]+' '+BRL(p[1]); }).join(' + ') : '')+')'"
   },
   {
    "nome": "t12 as categorias saem sem o valor",
@@ -84,6 +84,30 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "    cardFatAno(usaHist) +\n",
    "para": ""
+  },
+  {
+   "nome": "t12 a recarga de Ads não é dita",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "+quais(partesSHP(tiposSHP, shp)));",
+   "para": ");"
+  },
+  {
+   "nome": "t13 detalhe que não fecha com o total aparece",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "return Math.abs(t - total) < 0.015 ? ",
+   "para": "return true ? "
+  },
+  {
+   "nome": "t14 o tipo novo da recarga vira ajuste",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "['recarga de Ads', /^(ADS_TOPUP|SPM_DEDUCT|SVS_PAYMENT_DEDUCT)$/]",
+   "para": "['recarga de Ads', /^(ADS_TOPUP|SPM_DEDUCT)$/]"
+  },
+  {
+   "nome": "t15 o card não passa os tipos",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo)",
+   "para": "despSHP3)"
   }
  ]
 }

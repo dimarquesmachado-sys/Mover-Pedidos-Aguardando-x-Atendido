@@ -178,6 +178,11 @@ const espera = () => new Promise((r) => setImmediate(r));
       /* a função: uma categoria só diz qual é; só a Shopee; nada de despesa = nada escrito; e as partes fecham a taxa */
       assert.strictEqual(t.deOndeVemTaxa(56.3, { ads: 56.3 }, 0), '<div class="tfDe">dentro das taxas: despesas do ML <b>R$ 56,30</b> (Ads)</div>');
       assert.strictEqual(t.deOndeVemTaxa(15, null, 15), '<div class="tfDe">dentro das taxas: despesas da Shopee <b>R$ 15,00</b></div>');
+      /* 27/12: a da Shopee diz o que é (o dono: "esses 300 reais Shopee, donde vieram?"); o que não fecha com o total não é mostrado */
+      assert.strictEqual(t.deOndeVemTaxa(300, null, 300, { SVS_PAYMENT_DEDUCT: 300 }), '<div class="tfDe">dentro das taxas: despesas da Shopee <b>R$ 300,00</b> (recarga de Ads)</div>', emp);
+      assert.strictEqual(t.deOndeVemTaxa(351.5, null, 351.5, { SVS_PAYMENT_DEDUCT: 200, SPM_DEDUCT: 100, ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED: 30, FBS_FEE: 20, ESCROW_VERIFIED_MINUS: 1.5, OUTRO: 0 }), '<div class="tfDe">dentro das taxas: despesas da Shopee <b>R$ 351,50</b> (recarga de Ads R$ 300,00 + devoluções R$ 30,00 + armazenagem Full R$ 20,00 + ajustes R$ 1,50)</div>', emp);
+      assert.strictEqual(t.deOndeVemTaxa(300, null, 300, { SVS_PAYMENT_DEDUCT: 100 }), '<div class="tfDe">dentro das taxas: despesas da Shopee <b>R$ 300,00</b></div>', emp + ': detalhe que não fecha com o total');
+      assert.ok(js.includes('deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo)'), emp + ': o card passa os tipos da carteira');
       assert.strictEqual(t.deOndeVemTaxa(500, { credito: 40 }, 0), '', emp + ': tarifa devolvida não é despesa (fica fora da soma, como no bloco do ML)');
       assert.strictEqual(t.deOndeVemTaxa(500, {}, 0), '');
       for (let i = 0; i < 200; i++) {

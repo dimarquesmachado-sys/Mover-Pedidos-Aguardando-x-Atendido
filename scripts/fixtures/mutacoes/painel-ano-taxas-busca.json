@@ -190,12 +190,6 @@
    "para": "placeholder=\"🔎 pedido, NF, venda ou SKU…\""
   },
   {
-   "nome": "a1 o aviso do card volta a colar",
-   "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "(partes.length?': '+partes.join('; '):'')",
-   "para": "(partes.length?partes.join('; '):'')"
-  },
-  {
    "nome": "a2 o aviso do chat volta a colar",
    "arquivo": "lib/checkout/chat-analise.js",
    "de": "(partes.length ? ': ' + partes.join('; ') : '')",
