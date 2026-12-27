@@ -76,7 +76,9 @@ A aba Margem (passos 1 e 2, na AMBTotal): `lib/ml-anuncios-leitura.js` e `lib/ml
 promoção nem Ads?" — o dono: "Sim". `lib/vendedor-simulacao.js`, na aba Propostas: roda quando a leitura dos anúncios termina (madrugada ou "Ler agora") e no "Simular agora". Uma
 proposta por anúncio, na ordem: sair da promoção que não paga a mínima, subir o preço, tirar do Ads que não se paga, entrar em promoção (só se o ML paga pelo menos metade do
 desconto ou se o produto está parado há 15 dias: a 1ª rodada, 27/12, mandava entrar com o ML pagando R$ 2,27 de R$ 11,34). Ele diz o empate (até quanto a venda pode cair, ou quanto
-precisa crescer, pra o lucro total ficar igual) e o Flex de hoje quando o do preço novo não se sabe. `meli_percentage` é parte do PREÇO CHEIO, não do desconto. **Os degraus do frete (27/12):** ele compara o preço de hoje com
+precisa crescer, pra o lucro total ficar igual) e o Flex de hoje quando o do preço novo não se sabe. `meli_percentage` é parte do PREÇO CHEIO, não do desconto. **O diário de cada anúncio (27/12):** `lib/ml-diario.js`, na aba Vendas: visitas, vendas e lucro por dia e por anúncio (não por SKU), e cada preço que ele teve. Uma mudança só é julgada com
+7 dias de cada lado e 15 vendas somadas. É a base do relatório diário e de testar táticas diferentes em anúncios do mesmo produto (pedido do dono).
+**Os degraus do frete (27/12):** ele compara o preço de hoje com
 o logo abaixo de cada faixa da tabela (R$ 79, 100, 120, 150, 200): se embaixo sobra mais, propõe BAIXAR; subir só pra um preço que sobra mais do que qualquer menor. A tarifa é perguntada ao ML no
 preço exato. Anúncio em promoção: o ML não deixa mudar o preço (o dono), então a proposta é sair dela antes. Ele responde de três jeitos: concorda, discorda ou SUGERE outro preço ou margem, com o
 porquê (pedido dele, 27/12: "uma outra via, a de propor"). Responder só guarda a opinião: é o placar que diz se ele acerta. **Fazer de verdade é outra autorização.** Ainda não é o cartão completo de `lib/vendedor-piloto.js`

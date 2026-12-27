@@ -1,0 +1,194 @@
+{
+ "origem": "O diário de cada anúncio do ML (27/12/2026)",
+ "testes": [
+  "scripts/teste-ml-diario.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "dia sem visita some",
+   "arquivo": "lib/ml-diario.js",
+   "de": "dias[x] = 0;",
+   "para": "if (0) dias[x] = 0;"
+  },
+  {
+   "nome": "hoje conta",
+   "arquivo": "lib/ml-diario.js",
+   "de": "x <= ate && x < hoje;",
+   "para": "x <= ate;"
+  },
+  {
+   "nome": "a cancelada vira venda",
+   "arquivo": "lib/ml-diario.js",
+   "de": "v.status === 'cancelled' ? { c: 1 } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "a não paga entra",
+   "arquivo": "lib/ml-diario.js",
+   "de": "!['paid', 'cancelled'].includes(v.status)",
+   "para": "false"
+  },
+  {
+   "nome": "o comprador vai pro disco",
+   "arquivo": "lib/ml-diario.js",
+   "de": "o: [String(v.id)].concat(",
+   "para": "b: v.buyer, o: [String(v.id)].concat("
+  },
+  {
+   "nome": "lista cortada passa",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (!r.results.length && off < total) throw new Error('a lista de vendas parou em ' + off + ' de ' + total);",
+   "para": "if (!r.results.length) break;"
+  },
+  {
+   "nome": "mais de mil não divide",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (total > 1000) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "o que veio das visitas se perde",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (lidos) guardar(); }",
+   "para": "}"
+  },
+  {
+   "nome": "o par que não fecha vira lucro",
+   "arquivo": "lib/ml-diario.js",
+   "de": "u.q !== t.q || u.i.size > 1",
+   "para": "false"
+  },
+  {
+   "nome": "dois anúncios no pacote dividem",
+   "arquivo": "lib/ml-diario.js",
+   "de": " || u.i.size > 1",
+   "para": ""
+  },
+  {
+   "nome": "venda sem margem vira zero",
+   "arquivo": "lib/ml-diario.js",
+   "de": "t.ok = false; else",
+   "para": "t.m += 0; else"
+  },
+  {
+   "nome": "outro canal casa",
+   "arquivo": "lib/ml-diario.js",
+   "de": "l.canal !== 'ml' || ",
+   "para": ""
+  },
+  {
+   "nome": "faltou visita e mesmo assim há número",
+   "arquivo": "lib/ml-diario.js",
+   "de": "t.dias > 0 && t.dias_visita === t.dias",
+   "para": "t.dias > 0"
+  },
+  {
+   "nome": "faltou lucro e mesmo assim há número",
+   "arquivo": "lib/ml-diario.js",
+   "de": "t.dias && t.un_lucro === t.un ?",
+   "para": "t.dias ?"
+  },
+  {
+   "nome": "julga cedo pelos dias",
+   "arquivo": "lib/ml-diario.js",
+   "de": "a.dias < CEDO_DIAS || b.dias < CEDO_DIAS || ",
+   "para": ""
+  },
+  {
+   "nome": "julga cedo pelas vendas",
+   "arquivo": "lib/ml-diario.js",
+   "de": " || a.un + b.un < CEDO_VENDAS",
+   "para": ""
+  },
+  {
+   "nome": "o acaso vira resultado",
+   "arquivo": "lib/ml-diario.js",
+   "de": "Math.abs(z) < 1.64 ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "o atacado vira mudança",
+   "arquivo": "lib/ml-diario.js",
+   "de": "return l.filter((x, i) => x.foto || !(",
+   "para": "return l.filter((x, i) => true || !("
+  },
+  {
+   "nome": "a foto não manda no preço",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (a && a.preco > 0) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "compara com período incompleto",
+   "arquivo": "lib/ml-diario.js",
+   "de": "ca.length === o.dias && la.length === o.dias ?",
+   "para": "ca.length ?"
+  },
+  {
+   "nome": "grupo dividido conta o gasto",
+   "arquivo": "lib/ml-diario.js",
+   "de": "grupos.length > 0 && !Object.entries(mapa)",
+   "para": "grupos.length > 0 || !Object.entries(mapa)"
+  },
+  {
+   "nome": "candidato conta como dentro",
+   "arquivo": "lib/ml-diario.js",
+   "de": "x.id === o.anuncio && x.status === 'started'",
+   "para": "x.id === o.anuncio"
+  },
+  {
+   "nome": "a visita não é cruzada",
+   "arquivo": "lib/ml-diario.js",
+   "de": "(visita >= 1.3 || visita <= 0.7)",
+   "para": "false"
+  },
+  {
+   "nome": "a tela não filtra",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "naBuscaV().filter(VER_V.find((v) => v[0] === fVendas.ver)[2])",
+   "para": "naBuscaV()"
+  },
+  {
+   "nome": "a cancelada depois não muda",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (Number.isFinite(desde)) try {",
+   "para": "if (false) try {"
+  },
+  {
+   "nome": "a venda trocada fica em dobro",
+   "arquivo": "lib/ml-diario.js",
+   "de": "f.vendas.filter((v) => !m.has(v.o[0]))",
+   "para": "f.vendas"
+  },
+  {
+   "nome": "o teto vira erro",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (n >= TETO) { faltam++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "o histórico fora do ar some",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (semLucro) throw semLucro;",
+   "para": ""
+  },
+  {
+   "nome": "o filtro ignorado passa",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (campo === 'date_last_updated' && ",
+   "para": "if (false && "
+  },
+  {
+   "nome": "sem as mudadas não relê o mês",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (mes < de && mes >= feitos[0]) de = mes;",
+   "para": ""
+  },
+  {
+   "nome": "a falha avança a marca",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (!semMudadas) gravar(",
+   "para": "gravar("
+  }
+ ]
+}
