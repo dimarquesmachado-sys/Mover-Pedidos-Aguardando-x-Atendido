@@ -179,22 +179,16 @@
    "para": "else if (false)"
   },
   {
-   "nome": "m30 lê o do Mercado Pago",
-   "arquivo": "lib/financas-movimento.js",
-   "de": " && d.origem !== 'mercado-pago'",
-   "para": ""
-  },
-  {
    "nome": "m31 lê o que é de outra empresa",
    "arquivo": "lib/financas-movimento.js",
-   "de": " && !d.outra && d.origem",
-   "para": " && d.origem"
+   "de": " && !d.tirado && !d.outra;",
+   "para": " && !d.tirado;"
   },
   {
    "nome": "m32 lê o que foi tirado",
    "arquivo": "lib/financas-movimento.js",
-   "de": "!d.tirado && ",
-   "para": ""
+   "de": " && !d.tirado && !d.outra;",
+   "para": " && !d.outra;"
   },
   {
    "nome": "m33 lê de novo a cada vez",
