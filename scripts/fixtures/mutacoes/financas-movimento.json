@@ -157,19 +157,19 @@
   {
    "nome": "m26 não diz que faltam dias",
    "arquivo": "lib/financas-movimento.js",
-   "de": "if (fica.inicial + fica.entrou + fica.saiu !== fica.final)",
-   "para": "if (false)"
+   "de": "else if (fica.inicial + fica.entrou + fica.saiu !== fica.final)",
+   "para": "else if (false)"
   },
   {
    "nome": "m27 não diz de onde começa",
    "arquivo": "lib/financas-movimento.js",
-   "de": "if (fica.de > a)",
+   "de": "if (!antes && fica.de > a)",
    "para": "if (false)"
   },
   {
    "nome": "m28 não vê o mês que falta",
    "arquivo": "lib/financas-movimento.js",
-   "de": "if (antes && antes.mes !== outroDia(a, -1).slice(0, 7))",
+   "de": "if (antes && fica.de !== outroDia(antes.ate, 1))",
    "para": "if (false)"
   },
   {
@@ -235,8 +235,8 @@
   {
    "nome": "m39 cobra o arquivo que não faz falta",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": ".filter(({ d }) => !(d.de !== null && d.de === d.ate && inteiro(d.origem, d.de)))",
-   "para": ""
+   "de": "return veio && x.r ? null :",
+   "para": "return"
   },
   {
    "nome": "m40 mistura os anos",
@@ -297,6 +297,30 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "<b>' + esc(c.nome) + ' <small",
    "para": "<b>' + c.nome + ' <small"
+  },
+  {
+   "nome": "m50 não vê o buraco dentro do mês",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (buracos.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m51 buraco onde os períodos se cobrem",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (ate === null || r.ate > ate) ate = r.ate;",
+   "para": "ate = r.ate;"
+  },
+  {
+   "nome": "m52 cala o de outra conta",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "(numero === null || c.numero === numero)",
+   "para": "true"
+  },
+  {
+   "nome": "m53 cala o que não se sabe de que conta é",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "return veio && x.r ? null :",
+   "para": "return veio ? null :"
   }
  ]
 }

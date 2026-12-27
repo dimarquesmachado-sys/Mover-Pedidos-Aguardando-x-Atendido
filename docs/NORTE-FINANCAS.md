@@ -64,8 +64,8 @@ Quatro peças que se ligam, e que o mercado chama assim:
   filtro (tudo, entrou, saiu) e ordem.
 - **A prova:** no banco, o saldo anterior mais os lançamentos dá o saldo de cada dia que o extrato escreve, e o do fim. No Magalu Pay, que não escreve saldo, os totais de cada dia.
   O extrato que não fecha não entra, e a tela diz em que dia parou.
-- **O mesmo mês em dois arquivos conta uma vez** (dia, valor e documento). O arquivo que não deu pra ler só é cobrado se o mês dele não veio inteiro por outro.
-- **O buraco aparece:** um mês tem que começar com o saldo em que o anterior terminou.
+- **O mesmo mês em dois arquivos conta uma vez** (dia, valor e documento). O arquivo que não fecha é dito, menos quando o mês veio inteiro por outro da mesma conta.
+- **O buraco aparece:** um mês tem que começar com o saldo em que o anterior terminou, e o dia que nenhum extrato cobre é dito mesmo com o saldo igual dos dois lados.
 - **Medido nos arquivos da AMBTotal:** os 12 meses do banco fecham em todos os dias, nos dois desenhos de PDF, e um mês emenda no outro de janeiro a dezembro. Os do Magalu Pay também
   fecham, de abril a dezembro.
 - **Nome de cliente só na tela do admin:** o log e o conector não mostram.
