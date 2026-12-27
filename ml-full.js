@@ -41,6 +41,7 @@ const EXT_MAX_POR_ZIP = 100;   // b10: XMLs por ZIP pra extensao (~2 MB; o impor
 const VERSAO = 'ml-full versão ' + require('./lib/versao-automatica').criar({ raiz: __dirname, arquivos: ['ml-full.js'] }).texto;   /* 11/12/2026: automática — a hora do deploy (lib/versao-automatica); era "b10 (Toolbox importa sozinha no Bling: ext/estado, zip em lotes, ext/registrar)" */
 const ML_API = 'https://api.mercadolibre.com';
 const DIR = process.env.ML_FULL_DIR || '/data/ml-full';
+const EXC = require('./lib/ml-full-excecoes').criar(DIR);   /* 26/12 (Codex A082): a cancelada bloqueada e o XML com problema */
 
 /* fetch trocável só nos testes — produção usa o node-fetch do repo */
 const _fetchRef = { fn: require('node-fetch') };
@@ -451,6 +452,9 @@ async function blingTemChave(tokenBling, chave, orcamentoRestante, tipo, empresa
     const arr = (j && Array.isArray(j.data)) ? j.data : null;
     if (!arr) return { erro: rotulo + ' ilegível' };
     if (arr.length > 1) return { erro: rotulo + ' com ' + arr.length + ' itens pra chave única (filtro ignorado?)', filtroIgnorado: true };
+    /* 26/12 (Codex A081): UMA linha nula, falsa ou sem id não é lista vazia. O `null` passava como "nenhum candidato", e com as canceladas vazias a nota saía
+       como ausente do Bling, com o XML oferecido pra importar de novo. Ausência é só a lista VAZIA */
+    if (arr.length && !(arr[0] && typeof arr[0] === 'object' && arr[0].id)) return { erro: rotulo + ' com uma linha sem nota dentro', filtroIgnorado: true };
     return { arr };
   };
   try {
@@ -467,7 +471,6 @@ async function blingTemChave(tokenBling, chave, orcamentoRestante, tipo, empresa
       padraoInconclusiva = true;
     } else {
       candidato = l1.arr.length ? l1.arr[0] : null;
-      if (candidato && !candidato.id) { padraoInconclusiva = true; candidato = null; }
     }
 
     if (candidato && candidato.id) {
@@ -493,7 +496,6 @@ async function blingTemChave(tokenBling, chave, orcamentoRestante, tipo, empresa
       return { verificada: true, esta_no_bling: false, chamadas: feitas };
     }
     const cand2 = l2.arr[0];
-    if (!cand2 || !cand2.id) return { verificada: false, erro: 'item sem id na lista de canceladas', chamadas: feitas };
     if (Number(orcamentoRestante) - feitas < 1) return { verificada: false, teto: true, erro: 'teto no meio — detalhe da cancelada adiado', chamadas: feitas };
     const d2 = await detalhar(cand2.id);
     if (!d2.r || d2.r.status !== 200) return { verificada: false, erro: 'HTTP ' + (d2.r ? d2.r.status : 0) + ' no detalhe da cancelada', chamadas: feitas };
@@ -600,6 +602,14 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
 
   const censo = {};
   const novas = [], naoConferidas = [], anomalias = [];
+  /* A082: o XML com problema é anotado (lib/ml-full-excecoes); sem conseguir anotar, conta como não conferida e o período não fecha */
+  let excecoes = 0;
+  const jaExcecao = new Set(EXC.listar(empresa).map((x) => x.id)), idExc = (c) => c.invoice_id + '-' + c.chave;
+  const excecao = (c, dados, xmlTxt) => {
+    const x = Object.assign({ arquivo: c.caminho }, dados); anomalias.push(x);
+    if (EXC.registrar(empresa, idExc(c), Object.assign({ janela: { de, ate } }, x), xmlTxt)) excecoes++;
+    else naoConferidas.push({ chave: c.chave, tipo: null, motivo: 'XML com problema, e a pendência não foi gravada — rode de novo' });
+  };
   let ignoradasSimbolicas = 0, jaBaixadas = 0, jaNoBling = 0, consultasBling = 0;
   let ignoradasDoBling = 0;   // b4: emitidas pelo PROPRIO Bling (serie 1) — ja estao la por definicao
   const censoSeries = {};     // b4: serie -> quantas (pela chave) — diz quantas sao do Full (serie 2) na janela
@@ -650,7 +660,8 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
          Mismatch é anomalia aqui também, sem quarentena e sem marcar a chave. */
       const xmlCancTxt = en.getData().toString('utf8');
       const chaveXmlCanc = extrairChave(xmlCancTxt);
-      if (chaveXmlCanc !== c.chave) { anomalias.push({ arquivo: c.caminho, chave_nome: c.chave, chave_xml: chaveXmlCanc }); continue; }
+      if (chaveXmlCanc !== c.chave) { excecao(c, { chave_nome: c.chave, chave_xml: chaveXmlCanc, erro: 'cancelada: a chave de dentro do XML não é a do nome' }, xmlCancTxt); continue; }
+      if (jaExcecao.has(idExc(c))) EXC.resolver(empresa, idExc(c));
       canceladasNoLote.push({ invoice_id: c.invoice_id, chave: c.chave });
       chavesCanceladas.add(c.chave);
       // b9: so a emitida pelo ML (ou "nao sei") — a serie 1 do Bling foi cancelada PELO Bling, ja consta la
@@ -659,18 +670,24 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
          cópias vão pra quarentena canceladas/ (r2: inclusive raiz+tipada da mesma chave). */
       const caminhosCanc = chavesDisco.get(c.chave);
       if (caminhosCanc && caminhosCanc.length) {
-        const mv = moverTodas(caminhosCanc, 'canceladas');
-        if (!mv.falhas) { quarentenadas++; chavesDisco.delete(c.chave); }
-        else anomalias.push({ chave: c.chave, erro: 'quarentena parcial: ' + mv.falhas + ' cópia(s) não movida(s) — a chave segue no ZIP até a próxima rodada' });
+        /* A082: bloqueada ANTES de mexer no arquivo — se a mudança falhar (ou o processo cair no meio), ela já não é oferecida pra importar */
+        EXC.bloquear(empresa, c.chave);
+        let mv; try { mv = moverTodas(caminhosCanc, 'canceladas'); } catch (e) { mv = { movidos: 0, falhas: caminhosCanc.length }; }
+        if (!mv.falhas) { quarentenadas++; chavesDisco.delete(c.chave); EXC.soltar(empresa, c.chave); }
+        else {
+          anomalias.push({ chave: c.chave, erro: 'quarentena parcial: ' + mv.falhas + ' cópia(s) não movida(s) — bloqueada: fica fora do ZIP de importação' });
+          naoConferidas.push({ chave: c.chave, tipo: null, motivo: 'cancelada no ML: ' + mv.falhas + ' cópia(s) não saíram da pasta de importação (bloqueadas) — rode de novo' });
+        }
       }
       continue;
     }
 
     const xml = en.getData().toString('utf8');
     const chaveXml = extrairChave(xml);
-    if (chaveXml !== c.chave) { anomalias.push({ arquivo: c.caminho, chave_nome: c.chave, chave_xml: chaveXml }); continue; }
+    if (chaveXml !== c.chave) { excecao(c, { chave_nome: c.chave, chave_xml: chaveXml, erro: 'a chave de dentro do XML não é a do nome' }, xml); continue; }
     const tipo = lerTpNF(xml);
-    if (!tipo) { anomalias.push({ arquivo: c.caminho, erro: 'sem tpNF legível' }); continue; }
+    if (!tipo) { excecao(c, { chave_nome: c.chave, erro: 'o XML não diz se é entrada ou saída' }, xml); continue; }
+    if (jaExcecao.has(idExc(c))) EXC.resolver(empresa, idExc(c));   /* o ML mandou o XML certo */
     { const sr = serieDaChave(c.chave) || '?'; censoSeries[sr] = (censoSeries[sr] || 0) + 1; }
     // b4: nota que o proprio Bling emitiu nao precisa de conferencia (ver emitidaPeloML)
     if (emitidaPeloML(xml) === false) { ignoradasDoBling++;
@@ -681,7 +698,10 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
       if (salvaBling && salvaBling.length) {
         const mv = moverTodas(salvaBling, 'importadas');
         if (!mv.falhas) { chavesDisco.delete(c.chave); arquivadas++; }
-        else anomalias.push({ chave: c.chave, erro: 'nota do Bling: arquivamento parcial — ' + mv.falhas + ' cópia(s) não movida(s); segue no ZIP até a próxima rodada' });
+        else {
+          anomalias.push({ chave: c.chave, erro: 'nota do Bling: arquivamento parcial — ' + mv.falhas + ' cópia(s) não movida(s); segue no ZIP até a próxima rodada' });
+          naoConferidas.push({ chave: c.chave, tipo, motivo: 'nota do Bling: arquivamento parcial (' + mv.falhas + ' cópia(s))' });
+        }
       }
       continue;
     }
@@ -818,7 +838,13 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
     const numero = String(Number(cc.chave.slice(25, 34)));
     const arqAus = path.join(pastaCancAus, empresa + '-' + cc.invoice_id + '-' + cc.chave + '.xml');
     if (b.esta_no_bling) {
-      _resolverCancelada(arqAus, empresa, cc, numero, b);
+      /* A083: o aviso (ou a mudança de pasta) que falhou não pode sumir: a nota segue não conferida, e a série volta nela */
+      if (_resolverCancelada(arqAus, empresa, cc, numero, b)) {
+        naoConferidas.push({ chave: cc.chave, tipo: cc.tipo, motivo: b.cancelada ? 'cancelada: conferida, mas o disco não deixou tirar o XML da pasta das ausentes' : 'cancelada no ML e VÁLIDA no Bling, mas o aviso não foi gravado — rode de novo' });
+        if (corteC === null) corteC = idxC;
+        if (!b.cancelada) canceladasVivas.push({ invoice_id: cc.invoice_id, chave: cc.chave, numero, tipo: cc.tipo, id_bling: b.id || null });
+        continue;
+      }
       if (b.cancelada) canceladasOk++;
       else canceladasVivas.push({ invoice_id: cc.invoice_id, chave: cc.chave, numero, tipo: cc.tipo, id_bling: b.id || null });
       continue;
@@ -856,6 +882,8 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
     pendentes_novas: novas.length,
     nao_conferidas: naoConferidas.length,
     anomalias: anomalias.length ? anomalias : undefined,
+    excecoes: excecoes || undefined,   // A082: XML com problema, anotado — em `excecoes_pendentes`, todas as da empresa
+    excecoes_pendentes: (() => { const l = EXC.listar(empresa); return l.length ? l : undefined; })(),
     consultas_bling: consultasBling,
     nota_cota: 'o teto cobre as consultas do varredor; a aquisição do token Bling (1-2 req do manager, no máx. 1x por varredura) fica fora dele',
     novas,
@@ -1179,9 +1207,11 @@ function _chaveDe(a) {
   if (doNome) return doNome;
   try { return extrairChave(fs.readFileSync(a.caminho, 'utf8')) || null; } catch (e) { return null; }
 }
+/* os XMLs que podem ser oferecidos pra importar: a cancelada bloqueada (A082) nunca, mesmo com o arquivo ainda na pasta */
+const _paraImportar = (empresa, tipo) => listarArquivos(empresa, tipo).filter((a) => !EXC.bloqueada(empresa, _chaveDe(a)));
 // a fila que a EXTENSAO enxerga: so XML com chave conhecida, as mais antigas primeiro
 function _filaExt(empresa, tipo) {
-  return listarArquivos(empresa, tipo).map((a) => Object.assign({}, a, { chave: _chaveDe(a) })).filter((a) => a.chave)
+  return _paraImportar(empresa, tipo).map((a) => Object.assign({}, a, { chave: _chaveDe(a) })).filter((a) => a.chave)
     .sort((a, b) => (a.em < b.em ? -1 : 1));
 }
 // arquiva (importadas/) TODAS as copias salvas das chaves que a extensao importou
@@ -1274,6 +1304,7 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
     st.total_nao_conferidas = st.resultados.reduce((a, r) => a + (r.ok ? Number(r.nao_conferidas || 0) : 0), 0);
     st.total_canceladas_ausentes = st.resultados.reduce((a, r) => a + (r.ok ? Number(r.canceladas_ausentes || 0) : 0), 0);   // b9
     st.total_canceladas_vivas = st.resultados.reduce((a, r) => a + (r.ok ? Number(r.canceladas_vivas || 0) : 0), 0);   // b9
+    st.total_excecoes = st.resultados.reduce((a, r) => a + (r.ok ? Number(r.excecoes || 0) : 0), 0);   // A082
     st.pedacos_nao_fechados = st.resultados.filter((r) => !_pedacoFechado(r)).map((r) => r.de + '→' + r.ate);
   };
   recontar();
@@ -1330,6 +1361,7 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
           if (st.parar && !r) break;   /* parada pedida durante a espera do expediente: o pedaço nem começou */
           const entrada = (r && r.ok)
             ? { de: pc.de, ate: pc.ate, ok: true, ja_no_bling: r.ja_no_bling, pendentes_novas: r.pendentes_novas, ja_baixadas: Number(r.ja_baixadas || 0), nao_conferidas: r.nao_conferidas, novas: (r.novas || []).length, passada,
+                excecoes: Number(r.excecoes || 0), motivo_nao_conferida: (r.lista_nao_conferidas && r.lista_nao_conferidas[0] && r.lista_nao_conferidas[0].motivo) || undefined,   // A082
                 canceladas_ausentes: (r.canceladas_ausentes || []).length, canceladas_vivas: (r.canceladas_vivas_no_bling || []).length,
                 lista_canceladas_vivas: r.canceladas_vivas_no_bling || undefined }   // b9
             : { de: pc.de, ate: pc.ate, ok: false, resultado: (r && r.resultado) || 'sem_resposta', status_ml: (r && r.status_ml) || null, retry_after_s: (r && r.retry_after_s) || null,
@@ -1398,6 +1430,16 @@ function _salvarVigia(empresa, est) {
     fs.renameSync(tmp, arq);
   } catch (e) { /* conveniencia de recuperacao; nao derruba a vigia */ }
 }
+/* 26/12 — COMO ESTÁ A ÚLTIMA SÉRIE, em poucas linhas, pra saúde do sistema: a vigia da Girassol estava parada em 01/12 e nada dizia por quê. Sem chave de nota e
+   sem link: só o período, o que não fechou e o motivo */
+function resumoSerie(empresa) {
+  const st = _serie[empresa] || _lerSerieDoDisco(empresa); if (!st) return null;
+  const limpo = (t) => String(t == null ? '' : t).replace(/https?:\/\/\S+/g, '(link)').replace(/\d{11,}/g, '…').replace(/\s+/g, ' ').trim().slice(0, 160) || null;
+  const abertos = (Array.isArray(st.resultados) ? st.resultados : []).filter((r) => !_pedacoFechado(r));
+  return { origem: st.origem || null, de: (st.janela && st.janela.de) || null, ate: (st.janela && st.janela.ate) || null, comecou: st.comecou || null, terminou: st.terminou || null, rodando: st.rodando === true,
+    interrompida: st.interrompida === true, parada_pelo_dono: st.parada_pelo_dono === true, completa: st.completa == null ? null : st.completa === true, passada: st.passada || null, pedacos: st.pedacos == null ? null : st.pedacos, fechados: st.fechados == null ? null : st.fechados, erro: limpo(st.erro),
+    nao_fecharam: abertos.slice(0, 8).map((r) => ({ de: r.de, ate: r.ate, motivo: limpo(r.ok ? r.nao_conferidas + ' nota(s) não conferida(s)' + (r.motivo_nao_conferida ? ': ' + r.motivo_nao_conferida : '') : [r.resultado, r.status_ml && 'HTTP ' + r.status_ml, r.detalhe].filter(Boolean).join(' · ')) })), nao_fecharam_total: abertos.length };
+}
 function vigiaJanela(agoraMs = Date.now(), cobrirDesde = null) {
   // "hoje" em Sao Paulo: UTC-3 fixo (sem horario de verao desde 2019)
   const sp = new Date(agoraMs - 3 * 3600000);
@@ -1438,17 +1480,18 @@ function _limparVivaCancelada(empresa, chave) {
 /* Bling TEM a chave: tira o XML de canceladas-ausentes/ (se estava) e, se ainda valida, grava o
    marcador de viva; se ja cancelada, limpa o marcador. Devolve true se algo falhou (fica pra proxima). */
 function _resolverCancelada(arqAus, empresa, cc, numero, b) {
-  let falhou = false;
-  try { if (arqAus && fs.existsSync(arqAus)) { const dst = path.join(DIR, 'canceladas-resolvidas'); fs.mkdirSync(dst, { recursive: true }); fs.renameSync(arqAus, path.join(dst, path.basename(arqAus))); } } catch (e) { falhou = true; }
-  if (b.cancelada) _limparVivaCancelada(empresa, cc.chave);
-  else {
+  /* 26/12 (Codex A083): o aviso é gravado ANTES de o XML sair da pasta. Na ordem de antes, o disco cheio na gravação deixava a venda sem o arquivo (já movido) e
+     sem o aviso, e a rodada seguinte não tinha por onde reconferir. O aviso que falha devolve true com o XML no lugar */
+  if (!b.cancelada) {
     try {
       fs.mkdirSync(_pastaVivas(), { recursive: true });
       require('./lib/escrita-atomica').gravarAtomico(path.join(_pastaVivas(), empresa + '-' + cc.chave + '.json'),
         JSON.stringify({ empresa, invoice_id: cc.invoice_id || null, chave: cc.chave, numero, tipo: cc.tipo, id_bling: b.id || null, desde: new Date().toISOString() }));
-    } catch (e) { falhou = true; }
+    } catch (e) { return true; }
   }
-  return falhou;
+  try { if (arqAus && fs.existsSync(arqAus)) { const dst = path.join(DIR, 'canceladas-resolvidas'); fs.mkdirSync(dst, { recursive: true }); fs.renameSync(arqAus, path.join(dst, path.basename(arqAus))); } } catch (e) { return true; }
+  if (b.cancelada) _limparVivaCancelada(empresa, cc.chave);
+  return false;
 }
 /* Codex #574 (P2): cancelada ausente salva que saiu da janela da vigia nunca mais volta no lote do ML —
    reconfere as de canceladas-ausentes/ (Bling ja tem: sai; valida: vira marcador de viva) e as vivas
@@ -2111,7 +2154,7 @@ async function tratar(req, res, urlObj, json) {
     let arquivos = tipo === 'canceladas'
       ? (() => { const pasta = path.join(DIR, 'canceladas-ausentes'); let ns = []; try { ns = fs.readdirSync(pasta); } catch (e) {}
           return ns.filter((n) => n.endsWith('.xml') && n.startsWith(empresa + '-')).map((n) => ({ arquivo: n, caminho: path.join(pasta, n) })); })()
-      : listarArquivos(empresa, tipo);
+      : _paraImportar(empresa, tipo);
     if (maxZip > 0 && tipo !== 'canceladas') arquivos = _filaExt(empresa, tipo).slice(0, maxZip);   // modo extensao: a mesma fila do estado (com chave), as mais antigas primeiro
     if (!arquivos.length) { json(res, 200, { ok: false, erro: 'nenhum XML de ' + tipo + ' salvo para ' + empresa + ' — rode /ml-full/varrer (ou a sonda) primeiro' }); return true; }
     const AdmZip = require('adm-zip');
@@ -2174,6 +2217,7 @@ module.exports = {
     varrerLote, classificarEntradaZip, lerTpNF, blingTemChave, dataValida,
     _salvarSerie, _lerSerieDoDisco, _arqSerie,   // b5: a serie persistida (teste)
     iniciarSerie, retomarSeriesInterrompidas, pararSerie, _paradaPendente, _serieDeps, _serie, _pedacoFechado, MAX_PASSADAS,   // b6: serie automatica (teste)
+    EXC, _filaExt, _paraImportar, _resolverCancelada, resumoSerie,   // A082, A083 (teste) e a saúde do sistema
     vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _empresasDoFull, _empresaCanonica, garantirTokenBling, _reservaCanceladas, _arqRodizio, _proximaVezDoFundo, _fundoNegadoAte, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
     _trocarBlingTokensParaTeste(m) { _blingTokensRef.map = m; },
     _trocarManagersMLParaTeste(m) { _mlManagersRef.map = m; },

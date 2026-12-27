@@ -558,7 +558,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       const s2 = await S([{ id: 'girassol' }, { id: 'ambtotal' }]);
       assert.deepStrictEqual(contasLidas, ['girassol', 'ambtotal']);
       assert.deepStrictEqual(vigiasLidas, ['girassol', 'amb'], 'a vigia da AMBTotal foi lida pelo id do contrato (o motor do Full guarda como `amb`)');
-      assert.deepStrictEqual(s2.vigia_do_ml_full.por_empresa, { girassol: { coberto_ate: null, cobrir_desde: null }, ambtotal: { coberto_ate: '2026-12-20', cobrir_desde: '2026-12-21' } });
+      assert.deepStrictEqual(s2.vigia_do_ml_full.por_empresa, { girassol: { coberto_ate: null, cobrir_desde: null, tentada_ate: null, ultima_serie: null, xml_com_problema: null }, ambtotal: { coberto_ate: '2026-12-20', cobrir_desde: '2026-12-21', tentada_ate: null, ultima_serie: null, xml_com_problema: null } });
       mlQuebrado = true;
       assert.deepStrictEqual(s.canario_dos_tokens.modulos, [{ id: 'good', nome: 'GOOD', estado: 'quebrado', em: 'e' }]); assert.strictEqual(s.canario_dos_tokens.tem_alerta, true);
       assert.deepStrictEqual(s.notas_do_magalu_full.por_empresa, [{ empresa: 'good', ok: false, vazio: null, passou_do_prazo: true, erro: 'sem resposta' }]);
@@ -568,7 +568,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       const real = await CONS.criarSaude()([{ id: 'girassol' }]);
       assert.ok(real.porteiro_do_bling.por_empresa && 'chamadas_no_dia' in real.porteiro_do_bling.por_empresa.girassol, 'o porteiro do Bling de verdade não respondeu o estado: ' + JSON.stringify(real.porteiro_do_bling).slice(0, 200));
       assert.ok(Array.isArray(real.canario_dos_tokens.modulos), JSON.stringify(real.canario_dos_tokens).slice(0, 200));
-      assert.ok(real.vigia_do_ml_full.por_empresa && 'coberto_ate' in real.vigia_do_ml_full.por_empresa.girassol, JSON.stringify(real.vigia_do_ml_full).slice(0, 200));
+      assert.ok(real.vigia_do_ml_full.por_empresa && 'coberto_ate' in real.vigia_do_ml_full.por_empresa.girassol && real.vigia_do_ml_full.por_empresa.girassol.xml_com_problema === 0 && real.vigia_do_ml_full.por_empresa.girassol.ultima_serie === null, JSON.stringify(real.vigia_do_ml_full).slice(0, 300));
       assert.ok(real.notas_do_magalu_full.disponivel === false || typeof real.notas_do_magalu_full.em_andamento === 'boolean', 'a rodada do Magalu de verdade não disse se está rodando: ' + JSON.stringify(real.notas_do_magalu_full).slice(0, 200));
     }
 

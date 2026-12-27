@@ -1,0 +1,158 @@
+{
+ "origem": "26/12 — auditoria do Codex, A081 (linha nula não prova ausência), A082 (o XML com problema e a cancelada presa na fila) e A083 (o aviso da cancelada válida)",
+ "testes": [
+  "scripts/teste-ml-full-periodo-provado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a linha nula volta a ser lista vazia",
+   "arquivo": "ml-full.js",
+   "de": "if (arr.length && !(arr[0] && typeof arr[0] === 'object' && arr[0].id)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "a2 a linha nula encerra sem olhar as canceladas",
+   "arquivo": "ml-full.js",
+   "de": "' com uma linha sem nota dentro', filtroIgnorado: true };",
+   "para": "' com uma linha sem nota dentro' };"
+  },
+  {
+   "nome": "b1 a exceção não é anotada",
+   "arquivo": "ml-full.js",
+   "de": "if (EXC.registrar(empresa, idExc(c), Object.assign({ janela: { de, ate } }, x), xmlTxt)) excecoes++;",
+   "para": "if (true) excecoes++;"
+  },
+  {
+   "nome": "b2 a exceção que não gravou é dada como anotada",
+   "arquivo": "lib/ml-full-excecoes.js",
+   "de": "return true;\n    } catch (e) { return false; }",
+   "para": "return true;\n    } catch (e) { return true; }"
+  },
+  {
+   "nome": "b3 a chave trocada some sem anotar",
+   "arquivo": "ml-full.js",
+   "de": "excecao(c, { chave_nome: c.chave, chave_xml: chaveXml, erro:",
+   "para": "anomalias.push({ chave_nome: c.chave, chave_xml: chaveXml, erro:"
+  },
+  {
+   "nome": "b4 o XML sem tipo some sem anotar",
+   "arquivo": "ml-full.js",
+   "de": "if (!tipo) { excecao(c, { chave_nome: c.chave, erro: 'o XML não diz se é entrada ou saída' }, xml); continue; }",
+   "para": "if (!tipo) { anomalias.push({}); continue; }"
+  },
+  {
+   "nome": "b5 a cancelada de chave trocada some sem anotar",
+   "arquivo": "ml-full.js",
+   "de": "excecao(c, { chave_nome: c.chave, chave_xml: chaveXmlCanc, erro:",
+   "para": "anomalias.push({ chave_nome: c.chave, chave_xml: chaveXmlCanc, erro:"
+  },
+  {
+   "nome": "b6 a exceção fica depois do XML certo",
+   "arquivo": "ml-full.js",
+   "de": "if (jaExcecao.has(idExc(c))) EXC.resolver(empresa, idExc(c));   /* o ML",
+   "para": "/* o ML"
+  },
+  {
+   "nome": "b7 a exceção da cancelada fica depois do XML certo",
+   "arquivo": "ml-full.js",
+   "de": "continue; }\n      if (jaExcecao.has(idExc(c))) EXC.resolver(empresa, idExc(c));\n",
+   "para": "continue; }\n"
+  },
+  {
+   "nome": "b8 anotar de novo troca o desde",
+   "arquivo": "lib/ml-full-excecoes.js",
+   "de": "if (fs.existsSync(base + '.json')) return true;",
+   "para": ""
+  },
+  {
+   "nome": "c1 a cancelada não é bloqueada",
+   "arquivo": "ml-full.js",
+   "de": "EXC.bloquear(empresa, c.chave);\n",
+   "para": ""
+  },
+  {
+   "nome": "c2 o ZIP oferece a bloqueada",
+   "arquivo": "ml-full.js",
+   "de": "      : _paraImportar(empresa, tipo);\n    if (maxZip",
+   "para": "      : listarArquivos(empresa, tipo);\n    if (maxZip"
+  },
+  {
+   "nome": "c3 a extensão oferece a bloqueada",
+   "arquivo": "ml-full.js",
+   "de": "return _paraImportar(empresa, tipo).map(",
+   "para": "return listarArquivos(empresa, tipo).map("
+  },
+  {
+   "nome": "c4 a que não saiu fecha o período",
+   "arquivo": "ml-full.js",
+   "de": "naoConferidas.push({ chave: c.chave, tipo: null, motivo: 'cancelada no ML: '",
+   "para": "[].push({ chave: c.chave, tipo: null, motivo: 'cancelada no ML: '"
+  },
+  {
+   "nome": "c5 o bloqueio nunca sai",
+   "arquivo": "ml-full.js",
+   "de": "chavesDisco.delete(c.chave); EXC.soltar(empresa, c.chave); }",
+   "para": "chavesDisco.delete(c.chave); }"
+  },
+  {
+   "nome": "c6 o bloqueio só na memória",
+   "arquivo": "lib/ml-full-excecoes.js",
+   "de": "return naMemoria.has(n) || fs.existsSync(path.join(pastaBloq, n + '.json'));",
+   "para": "return naMemoria.has(n);"
+  },
+  {
+   "nome": "c7 o bloqueio só no disco",
+   "arquivo": "lib/ml-full-excecoes.js",
+   "de": "return naMemoria.has(n) || fs.existsSync(",
+   "para": "return fs.existsSync("
+  },
+  {
+   "nome": "c8 a pasta que não nasce derruba a varredura",
+   "arquivo": "ml-full.js",
+   "de": "let mv; try { mv = moverTodas(caminhosCanc, 'canceladas'); } catch (e) { mv = { movidos: 0, falhas: caminhosCanc.length }; }",
+   "para": "const mv = moverTodas(caminhosCanc, 'canceladas');"
+  },
+  {
+   "nome": "c9 a nota do Bling presa na pasta fecha o período",
+   "arquivo": "ml-full.js",
+   "de": "naoConferidas.push({ chave: c.chave, tipo, motivo: 'nota do Bling: arquivamento parcial (",
+   "para": "[].push({ chave: c.chave, tipo, motivo: 'nota do Bling: arquivamento parcial ("
+  },
+  {
+   "nome": "d1 a série perde a conta das exceções",
+   "arquivo": "ml-full.js",
+   "de": "excecoes: Number(r.excecoes || 0), motivo_nao_conferida:",
+   "para": "motivo_nao_conferida:"
+  },
+  {
+   "nome": "d2 a saúde mostra a chave da nota",
+   "arquivo": "ml-full.js",
+   "de": ".replace(/\\d{11,}/g, '…')",
+   "para": ""
+  },
+  {
+   "nome": "d3 a saúde mostra o link",
+   "arquivo": "ml-full.js",
+   "de": ".replace(/https?:\\/\\/\\S+/g, '(link)').replace(/\\d{11,}/g",
+   "para": ".replace(/\\d{11,}/g"
+  },
+  {
+   "nome": "e1 o arquivo sai antes do aviso",
+   "arquivo": "ml-full.js",
+   "de": "    } catch (e) { return true; }\n  }\n  try { if (arqAus && fs.existsSync(arqAus)) { const dst",
+   "para": "    } catch (e) { if (arqAus) fs.renameSync(arqAus, arqAus + '.foi'); return true; }\n  }\n  try { if (arqAus && fs.existsSync(arqAus)) { const dst"
+  },
+  {
+   "nome": "e2 a 1ª conferência ignora a falha do aviso",
+   "arquivo": "ml-full.js",
+   "de": "if (_resolverCancelada(arqAus, empresa, cc, numero, b)) {",
+   "para": "if (_resolverCancelada(arqAus, empresa, cc, numero, b) && false) {"
+  },
+  {
+   "nome": "e3 a falha ao mover é dada como resolvida",
+   "arquivo": "ml-full.js",
+   "de": "path.join(dst, path.basename(arqAus))); } } catch (e) { return true; }",
+   "para": "path.join(dst, path.basename(arqAus))); } } catch (e) { return false; }"
+  }
+ ]
+}
