@@ -41,6 +41,8 @@ const linhas = (n) => [['01/09/2026', 'Loja Daqui', '15' + n, 10.5], ['02/09/202
     [7053.49, 68.2, null, null, null], 'sem desconto é um valor só, ou dois iguais; a conta que não fecha não vira número');
   assert.deepStrictEqual((await v(['', 'X 01/08/2026 a', '31/08/2026', 'T $1.00'])).slice(1), ['2026-08-01', '2026-08-31'], 'a descrição quebrada em duas linhas');
   assert.deepStrictEqual(await v(['', DO_MES('08', '2026'), 'T $910.14'], { borrao: [31, 540] }), [910.14, null, null], 'um ponto fora do lugar: aquilo não se lê, e o resto sim');
+  /* (Codex #2154) um desenho desconhecido no meio do número: nunca o pedaço que sobrou. E a última linha escrita é a do total */
+  const PER = DO_MES('08', '2026'); assert.deepStrictEqual((await Promise.all([['', PER, 'T $1#42.30'], ['', PER, 'T $#142.30'], ['', PER, 'T $1142.3#'], ['', PER, 'T $1142#30'], ['', PER, 'V $11#2.30', 'D $232.16', 'T $910.14'], ['', PER, 'V $1142.30', 'D $2#2.16', 'T $910.14'], ['', PER, 'T $1142.30', '#'], ['', PER, '#142.30']].map((l) => v(l)))).map((x) => x[0]), Array(8).fill(null));
   { const r = await SP.ler(await imagem({ linhas: SET, prestador: '47.960.950.0578-24', tomador: '98.765.432/0001-10', titulo: false })); assert.deepStrictEqual([r.prestador, r.tomador, r.tecnologia], [null, '98765432', false]); }
   assert.deepStrictEqual([await SP.ler(await pdfDaImagem(Buffer.alloc(1017 * 1406 * 3, 255), { largura: 1017 })), await SP.ler(await imagem({ linhas: SET }, { paginas: 2 })), await SP.ler(await pdfDaImagem(Buffer.alloc(1016 * 1406 * 3, 255), { cor: 'DeviceCMYK' })), await SP.ler(await pdfDaImagem(Buffer.alloc(900, 255)))], [null, null, null, null], 'outra imagem não é esta nota');
 
@@ -73,11 +75,11 @@ const linhas = (n) => [['01/09/2026', 'Loja Daqui', '15' + n, 10.5], ['02/09/202
     const velho = async (nome, c, muda) => { const p = Object.assign(await prep(nome, c), { marca: undefined }, muda); const id = F.guardar(d, p, c, 't', 1e12).doc.id; return id; }, solto = { nome: '6b30.pdf', origem: 'outro', tipo: 'outro', de: null, ate: null, outra: null };
     const P = [1, 2, 3].map((v2) => planilha(linhas(7), v2)), Q = [1, 2].map((v2) => planilha(linhas(8), v2)), R = [1, 2].map((v2) => planilha(linhas(9), v2));
     const ids = []; for (const [c, m] of [[P[0]], [P[1]], [P[2]], [Q[0]], [Q[1]], [R[0]], [R[1]], [imgs[0], solto], [txt[0], solto], [deb, solto], [await pdfTexto('Recibo do condomínio'), solto]]) ids.push(await velho(m ? '6b30.pdf' : 'p.xlsx', c, m));
-    poe((docs) => { for (const x of docs) if (x.ext === 'pdf') x.leitura = 2; const a = (id) => docs.find((x) => x.id === id); a(ids[4]).mudou = { em: 'x', por: 'p' }; a(ids[4]).obs = 'a boa'; a(ids[5]).obs = 'uma'; a(ids[6]).obs = 'outra'; });
+    poe((docs) => { for (const x of docs) { if (x.ext === 'pdf') x.leitura = 2; x.vista = 1; } const a = (id) => docs.find((x) => x.id === id); a(ids[4]).mudou = { em: 'x', por: 'p' }; a(ids[4]).obs = 'a boa'; a(ids[5]).obs = 'uma'; a(ids[6]).obs = 'outra'; });
     assert.strictEqual(F.quantosPorLer(d), 11); const mudou = await F.reler(d, 2e12, (x) => F.preparar(x)); assert.strictEqual(mudou, 6, 'três PDFs reconhecidos e três repetidas tiradas'); assert.strictEqual(F.quantosPorLer(d), 0);
     assert.deepStrictEqual(ids.slice(0, 7).map((id) => { const t = um(id).tirado; return t && [t.por, t.igual_a]; }), [null, ['sistema', ids[0]], ['sistema', ids[0]], ['sistema', ids[4]], null, null, null], 'fica a primeira, ou a que a pessoa mexeu; duas em que ela escreveu ficam as duas');
     assert.deepStrictEqual(ids.slice(7).map((id) => [um(id).nome, um(id).de, um(id).tirado]), [['Magalu - nota de serviço - 09-2026 - R$ 910,14 - tecnologia.pdf', '2026-09', null], ['Magalu - nota de serviço - 09-2026 - R$ 251,97 - marketplace.pdf', '2026-09', null], ['Magalu - nota de serviço - 09-2026 - R$ 1.147,88 - nota de débito.pdf', '2026-09', null], ['6b30.pdf', null, null]]);
-    assert.deepStrictEqual([um(ids[4]).obs, um(ids[0]).nome, um(ids[0]).rev], ['a boa', 'Magalu - nota de serviço - 09-2026 - R$ 15,50 - 2 pedidos.xlsx', 1], 'quem só ganhou a marca não muda');
+    assert.deepStrictEqual([um(ids[4]).obs, um(ids[0]).nome, um(ids[0]).rev], ['a boa', 'Magalu - nota de serviço - 09-2026 - R$ 15,50 - 2 pedidos.xlsx', 1], 'quem só ganhou a marca não muda'); assert.deepStrictEqual([um(ids[0]).vista, um(ids[7]).vista, um(ids[10]).vista], [1, 0, 1], 'o que passou a ser reconhecido é olhado de novo: de que empresa é');
     /* a pessoa quis a repetida de volta: fica, e o que estava guardado agora também recusa a terceira */
     const t = um(ids[1]); assert.ok(F.mudar(d, { id: t.id, rev: t.rev, acao: 'voltar' }, 'p', 2e12).ok); assert.strictEqual(await F.reler(d, 3e12, (x) => F.preparar(x)), 0); assert.strictEqual(um(ids[1]).tirado, null);
     const outro = await velho('6b31.pdf', await pdfTexto(debito({ n: '4100002' })), solto); assert.strictEqual(await F.reler(d, 3e12, (x) => F.preparar(x)), 1); assert.deepStrictEqual([um(ids[1]).tirado, um(outro).tipo], [null, 'nfs'], 'nem quando chega outro arquivo pra ler');
@@ -85,6 +87,15 @@ const linhas = (n) => [['01/09/2026', 'Loja Daqui', '15' + n, 10.5], ['02/09/202
     /* e a marca não sai do servidor */
     const res = {}, rota = require('../lib/checkout/rotas-financas').criar({ prefixo: '/x', json: (r, st, x) => { r.st = st; r.x = x; }, readBody: async () => ({}), CACHE_DIR: d, agora: () => 3e12, mesDeAgora: () => '2026-12' });
     await rota({ headers: {} }, res, new URL('http://x/x/financas-ler?ano=2026'), 'GET', 'p'); assert.strictEqual(res.st, 200); assert.ok(res.x.docs.length && res.x.tirados.length === 2 && ![...res.x.docs, ...res.x.tirados].some((x) => 'marca' in x || 'sha' in x)); assert.strictEqual(res.x.tirados[0].tirado.igual_a, ids[0]);
+  }
+  /* (Codex #2154) a imagem que subiu na empresa errada antes desta leitura: já tinha sido "olhada" sem ninguém conseguir ler. Agora o CNPJ dela diz, também quando quem dispara é a tela aberta */
+  for (const pelaTela of [false, true]) {
+    const d = pasta(), marcas = [], p = Object.assign(await prep('6b30.pdf', imgs[0]), { marca: undefined, nome: '6b30.pdf', origem: 'outro', tipo: 'outro', de: null, ate: null, outra: null, vista: 1 }); F.guardar(d, p, imgs[0], 't', 1e12);
+    const casa = (id, cnpj) => ({ id, nome: id, cnpj: () => cnpj, razao: () => null }), monta = (id, cnpj, dir, agendar) => require('../lib/checkout/rotas-financas').criar({ prefixo: '/' + id, json: (r, st, x) => { r.st = st; r.x = x; }, readBody() {}, CACHE_DIR: dir, agora: () => 2e12, mesDeAgora: () => '2026-12', empresa: id, agendar, casa: casa(id, cnpj) });
+    monta('girassol', '11.222.333/0001-44', pasta(), () => ({})); const rota = monta('ambtotal', '55.666.777/0001-88', d, (f, ms) => { marcas.push(f); return {}; }), le = () => F.lista(d).docs[0], nova = marcas.shift();
+    if (pelaTela) { await nova(); fs.writeFileSync(path.join(d, 'financas', 'indice.json'), JSON.stringify({ v: 1, seq: 1, docs: [Object.assign({}, le(), { origem: 'outro', tipo: 'outro', leitura: 2, vista: 1, outra: undefined })] })); assert.strictEqual(marcas.length, 0); await rota({ headers: {} }, {}, new URL('http://x/ambtotal/financas-ler?ano=2026'), 'GET', 'p'); assert.strictEqual(marcas.length, 1, 'a tela reconheceu: a conferência da empresa fica marcada'); await marcas[0](); }
+    else await nova();
+    assert.deepStrictEqual([le().tipo, le().outra, le().vista], ['nfs', { id: 'girassol', como: 'cnpj' }, 1]);
   }
   dirs.forEach((x) => fs.rmSync(x, { recursive: true, force: true }));
   console.log('✓ as notas de serviço do Magalu em PDF se identificam sozinhas (inclusive a da prefeitura, que é imagem), e a mesma nota não fica repetida'); process.exit(0);

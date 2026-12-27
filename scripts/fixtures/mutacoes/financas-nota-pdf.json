@@ -205,6 +205,36 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "vivas = iguais.filter((x) => !x.tirado), igual",
    "para": "vivas = iguais, igual"
+  },
+  {
+   "nome": "n35 o pedaço do número que sobrou vira valor (Codex #2154)",
+   "arquivo": "lib/nfse-sp-imagem.js",
+   "de": "/\\$(\\d+)\\.(\\d\\d)$/.exec(t))",
+   "para": "/(\\d+)\\.(\\d\\d)$/.exec(t))"
+  },
+  {
+   "nome": "n36 a linha de valor ilegível é ignorada",
+   "arquivo": "lib/nfse-sp-imagem.js",
+   "de": "valores = comValor.every(Boolean) && ",
+   "para": "valores = "
+  },
+  {
+   "nome": "n37 a última linha não é a do total",
+   "arquivo": "lib/nfse-sp-imagem.js",
+   "de": " && /\\$/.test(escritas[escritas.length - 1] || '') ?",
+   "para": " ?"
+  },
+  {
+   "nome": "n38 o reconhecido agora não é olhado de novo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "leitura: LEITURA, vista: 0, nome",
+   "para": "leitura: LEITURA, nome"
+  },
+  {
+   "nome": "n39 a tela aberta não marca a conferência da empresa",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "      if (eu && CASAS.size > 1 && F.quantosPorVer(CACHE_DIR)) maisTarde(ESPERA_BOOT);",
+   "para": ""
   }
  ]
 }
