@@ -38,6 +38,8 @@ function mundo(o) {
     assert.deepStrictEqual([s.loja.datas, s.loja.datas_antes.map((x) => x.nome)], [[{ dia: '2026-12-25', nome: 'Natal' }], ['Black Friday', 'Cyber Monday', '12.12']]); }
   /* o anúncio que dobra sozinho não é "a loja subiu": o ritmo é o dos outros. E os outros 15% acima, que pode ser sorte, não tiram ninguém da lista */
   for (const natal of [{ 1: 8, 2: 1, 3: 4, 4: 2, 5: 3, 6: 3, 7: 1, 8: 2, 9: 0 }, { 1: 7, 2: 1, 3: 4, 4: 3, 5: 5, 6: 3, 7: 1, 8: 2, 9: 0 }]) { const s = R.montar({ CACHE_DIR: mundo({ natal }), dia: '2026-12-26' }); assert.deepStrictEqual(s.subiu.map((x) => x.anuncio), [id(1)], JSON.stringify(s.loja)); }
+  /* a semana em que a loja não vendeu nada: ninguém é acusado; e quem vende enquanto os outros param, subiu */
+  { const zero = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 }, s = R.montar({ CACHE_DIR: mundo({ natal: zero }), dia: '2026-12-26' }); assert.deepStrictEqual([s.loja.foi, s.loja.agora, s.caiu, s.loja.juntos.caiu > 4], ['caiu', 0, [], true], JSON.stringify(s.loja)); assert.deepStrictEqual(R.montar({ CACHE_DIR: mundo({ natal: Object.assign({}, zero, { 7: 9 }) }), dia: '2026-12-26' }).subiu.map((x) => x.anuncio), [id(7)]); }
   /* sem mudança na loja, nada muda na régua */
   assert.deepStrictEqual([r.loja.foi, r.loja.juntos], [null, { subiu: 0, caiu: 0 }]);
   /* o preço em teste */

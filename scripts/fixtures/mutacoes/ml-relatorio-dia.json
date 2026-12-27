@@ -169,8 +169,8 @@
   {
    "nome": "loja: quem só acompanhou a loja aparece como caiu",
    "arquivo": "lib/ml-relatorio-dia.js",
-   "de": "* Math.sign(z) < CERTO) {",
-   "para": "* Math.sign(z) < -1e9) {"
+   "de": "* Math.sign(z) < CERTO : z < 0) {",
+   "para": "* Math.sign(z) < -1e9 : z < 0) {"
   },
   {
    "nome": "loja: o próprio anúncio entra no ritmo dos outros",
@@ -181,7 +181,7 @@
   {
    "nome": "loja: poucas vendas mandam no ritmo",
    "arquivo": "lib/ml-relatorio-dia.js",
-   "de": "p.un >= LOJA_VENDAS && q.un > 0 && Math.abs(DI.difere(p, q)) >= NORMAL ?",
+   "de": "p.un >= LOJA_VENDAS && Math.abs(DI.difere(p, q)) >= NORMAL ?",
    "para": "true ?"
   },
   {
@@ -231,6 +231,18 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(x.no_galpao ? ",
    "para": "(false ? "
+  },
+  {
+   "nome": "loja: a semana sem venda nenhuma acusa cada anúncio",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "< CERTO : z < 0) {",
+   "para": "< CERTO : false) {"
+  },
+  {
+   "nome": "loja: quem vendeu com os outros parados some",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "< CERTO : z < 0) {",
+   "para": "< CERTO : true) {"
   }
  ]
 }
