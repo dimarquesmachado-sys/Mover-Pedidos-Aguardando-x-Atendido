@@ -189,6 +189,10 @@ const espera = () => new Promise((r) => setImmediate(r));
       /* (Codex, #1741) coparticipação ZERO liquidada é fato: o frete do Bling (frete_mkt, o do comprador) não sai da margem */
       const mz = bate('Magalu liquidada com coparticipação zero e frete_mkt no Bling', { marketplace: 'magalu', tarifa_ml: 10, mag_frete_copart: 0, mag_frete_fonte: 'real', frete_mkt: 12.9, renda_canal: 80 }, 30, [0, 0]);
       assert.strictEqual(mz.frFonte, 'magalu', emp + ': o zero liquidado é a fonte do frete (não cai no Bling)');
+      /* 26/12: o zero PREVISTO (o Vapt, que não paga coparticipação) também é o frete: 100 − 10 − 10 − 40; sem saber ('sem'), o do Bling continua valendo */
+      const mv = bate('Magalu Vapt ainda aberta, com frete_mkt no Bling', { marketplace: 'magalu', tarifa_ml: 10, mag_frete_copart: 0, mag_frete_fonte: 'prov', frete_mkt: 12.9 }, 40, [0, 0]);
+      assert.deepStrictEqual([mv.frFonte, mv.magFreteFonte], ['magalu', 'prov'], emp + ': o zero previsto do Vapt caiu no frete do Bling');
+      bate('Magalu sem previsão, com frete_mkt no Bling', { marketplace: 'magalu', tarifa_ml: 10, mag_frete_copart: 0, mag_frete_fonte: 'sem', frete_mkt: 12.9 }, 27.1, [12.9, 0]);
       const shp = { marketplace: 'shopee', escrow_final: 1, renda_canal: 80 };
       const s1 = bate('A095 Shopee fechada com o frete do Bling repetido', Object.assign({ tarifa_ml: 12, frete_mkt: 8, frete_vendedor_shopee: 8 }, shp), 30, [0, 8]);
       assert.strictEqual(s1.frFonte, 'escrow', emp + ': com o escrow fechado o frete é o do escrow, não o do Bling');

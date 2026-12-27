@@ -3369,7 +3369,8 @@ function freteDoPedido(h){
   else if (ck==='magalu' && (num(h.mag_frete_copart)||0) > 0) { frV = Number(h.mag_frete_copart); frFonte = 'magalu'; }   // frete de coparticipação Magalu (o frete REAL desse canal — não é motoboy, é logística Magalu)
   /* 24/12/2026 (Codex, #1741): coparticipação ZERO LIQUIDADA é fato (fonte 'real'; preço unitário abaixo de R$ 79, VAPT): a loja
      não paga frete. Sem este ramo caía no frete do Bling (frete_mkt) e descontava da margem um frete que o Magalu não cobrou. */
-  else if (ck==='magalu' && h.mag_frete_fonte==='real' && num(h.mag_frete_copart)===0) { frV = 0; frFonte = 'magalu'; }
+  /* 26/12: o zero PREVISTO também: é o Vapt, que não paga coparticipação (sem saber a entrega ou a medida, a fonte é 'sem', não 'prov') */
+  else if (ck==='magalu' && (h.mag_frete_fonte==='real' || h.mag_frete_fonte==='prov') && num(h.mag_frete_copart)===0) { frV = 0; frFonte = 'magalu'; }
   else if (h.flex) { const fx = flexDe(ck); if (fx!=null && fx>0) { frV = fx; frFonte = 'flex'; } }   // d52: FLEX deduz o MOTOBOY da config — o "frete" que o Bling importa num flex é o frete do COMPRADOR (entra como crédito via escrow), não custo do vendedor (caso BRS 260722C6YRDNC0)
   /* 12/09 — SHOPEE: frete ZERO só vale quando o escrow FECHOU. O 4407 mostrou que tarifa
      REAL não prova fechamento (a dele veio de escrow provisório, sem o seguro de envio de
@@ -3642,7 +3643,7 @@ function buscarPed(q){
         '<td class="num">'+(P.frV!=null?(
             P.frFonte==='magalu'
               ? (P.magFreteFonte==='prov'
-                  ? '<span class="warn">'+BRL(P.frV)+'</span> <span class="st w" style="font-size:9px" title="frete de coparticipação Magalu ESTIMADO pela tabela — o valor real chega quando o pedido é entregue">PREVISTO</span>'
+                  ? '<span class="warn">'+BRL(P.frV)+'</span> <span class="st w" style="font-size:9px" title="frete PREVISTO pela regra do Magalu, conforme a entrega: o Vapt não paga, o Full e a Agência pagam pela tabela. O valor real entra quando o Magalu fecha o frete do pedido">PREVISTO</span>'
                   : '<span class="ok">'+BRL(P.frV)+'</span> <span class="st ok" style="font-size:9px" title="frete de coparticipação REAL, da API financeira da Magalu">REAL</span>')
               : BRL(P.frV)+(P.frFonte==='flex'?' <span class="st warn" style="font-size:9px">FLEX</span>':'')
           ):'<span class="dim">—</span>')+'</td>'+
@@ -4521,7 +4522,7 @@ function renderAnalise(){
       '<td class="num">'+(P.frV!=null?(
           P.frFonte==='magalu'
             ? (P.magFreteFonte==='prov'
-                ? '<span class="warn">'+BRL(P.frV)+'</span> <span class="st w" style="font-size:9px" title="frete de coparticipação Magalu ESTIMADO pela tabela — o valor real chega quando o pedido é entregue">PREVISTO</span>'
+                ? '<span class="warn">'+BRL(P.frV)+'</span> <span class="st w" style="font-size:9px" title="frete PREVISTO pela regra do Magalu, conforme a entrega: o Vapt não paga, o Full e a Agência pagam pela tabela. O valor real entra quando o Magalu fecha o frete do pedido">PREVISTO</span>'
                 : '<span class="ok">'+BRL(P.frV)+'</span> <span class="st ok" style="font-size:9px" title="frete de coparticipação REAL, da API financeira da Magalu">REAL</span>')
             : BRL(P.frV)+(P.frFonte==='flex'?' <span class="st warn" style="font-size:9px">FLEX</span>':'')
         ):(_frPend?'<span class="st warn" style="font-size:9px;cursor:help" title="\u23f3 dado do marketplace ainda POR VIR \u2014 '+freteAguardandoTexto(P.ck).aviso+'. At\u00e9 l\u00e1 a M.C. desta linha \u00e9 PARCIAL.">\u23f3 AGUARDANDO</span>':'<span class="dim">—</span>'))+'</td>'+

@@ -1010,6 +1010,7 @@ ${andamento}
     const querRaw = q.get('raw') === '1';
     const out = { ok: true, empresa: emp, desde, ate: ate || null, pedidos: [] };
     let foraJanela = 0, semData = 0, lidos = 0;
+    const daLista = [];   /* 26/12: todos os lidos, mesmo fora da janela: a forma de entrega deles é guardada pro frete previsto */
     try {
       let cru1 = null;
       for (let off = 0; off < paginas * 50; off += 50) {
@@ -1026,6 +1027,7 @@ ${andamento}
           break;
         }
         if (!arr.length) break;
+        daLista.push(...arr);
         for (const o of arr) {
           if (!o) continue;
           if (!cru1) cru1 = o;
@@ -1106,6 +1108,8 @@ ${andamento}
       // se a API devolveu MUITO e quase tudo era velho, o filtro dela não funciona
       out.filtro_do_servidor_funciona = !(lidos >= 50 && foraJanela > out.pedidos.length);
     } catch (e) { out.ok = false; out.erro = String(e.message || e).slice(0, 180); }
+    try { require('../lib/magalu-entrega').anotar(emp, daLista); }
+    catch (e) { console.error('[magalu] ' + emp + ': não guardei a forma de entrega dos pedidos: ' + String((e && e.message) || e).slice(0, 140)); }
     json(res, 200, out);
     return true;
   }
