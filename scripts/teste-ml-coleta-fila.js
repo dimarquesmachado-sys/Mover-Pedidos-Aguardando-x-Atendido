@@ -55,14 +55,25 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
   resposta = () => { throw new Error('caiu'); }; await passa(); assert.ok(g.pendente().erro === 'caiu' && g.pendente().tentativas === 2 && marcados.length === 1);
   /* a resposta que nunca vai dar certo (o limite do dia) solta */
   resposta = () => ({ ok: false, via: 'limite_dia', erro: 'x' }); await passa(); assert.ok(g.pendente() === null && marcados.length === 0);
-  /* recusada antes do reinício continua sem insistir; arquivo torto ou de outro dia não volta */
-  disco.f = JSON.stringify({ dia: cc.diaBR(agora), codigo: 'AB12CD34', desde: 'x', insistir: false, tentativas: 0 }); g = fila(); g.retomar(); assert.ok(g.pendente().proxima_em === null && g.pendente().tentativas === 1 && marcados.length === 0);
+  /* recusada antes do reinício; arquivo torto ou de outro dia não volta */
+  disco.f = JSON.stringify({ dia: cc.diaBR(agora), codigo: 'AB12CD34', desde: 'x', insistir: false, tentativas: 0 }); g = fila(); g.retomar();
+  assert.ok(g.pendente().tentativas === 1 && marcados.length === 1 && marcados[0].ms === F.RETOMA_MS, 'recusada: tenta UMA vez depois do reinício (é o que acontece quando a senha é acertada no Render)');
+  resposta = () => ({ ok: false, via: 'falha_envio', insistir: false, erro: 'senha' }); await passa(); assert.ok(g.pendente().proxima_em === null && marcados.length === 0, 'recusou de novo: não insiste'); disco.f = '{}';
   for (const x of ['{}', 'null', '{"dia":"2026-12-28"}', JSON.stringify({ dia: '2026-12-27', codigo: 'AB12CD34', desde: 'x' }), JSON.stringify({ dia: cc.diaBR(agora), codigo: '<b>', desde: 'x' })]) { disco.f = x; g = fila(); g.retomar(); assert.ok(g.pendente() === null && marcados.length === 0, x); }
 
   /* 5) o dia virou em Brasília: o código velho não sai mais, nem aparece */
   marcados.length = 0; mandados = []; g = fila(); g.chegou({ codigo: 'AB12CD34' }, fora);
   agora = Date.parse('2026-12-29T03:05:00Z'); assert.strictEqual(g.pendente(), null, 'virou: some da tela na hora');
   await marcados.shift().fn(); assert.ok(mandados.length === 0 && disco.f === '{}' && marcados.length === 0 && /dia virou/.test(logs[logs.length - 1]));
+  /* …e virou ENQUANTO o e-mail tentava (Codex #2144): o código de ontem não renasce como o de hoje, nem pela fila nem pela chegada da Toolbox */
+  agora = Date.parse('2026-12-30T02:59:00Z'); g = fila(); g.chegou({ codigo: 'AB12CD34' }, fora, '2026-12-29'); assert.ok(g.pendente());
+  resposta = () => { agora = Date.parse('2026-12-30T03:01:00Z'); return fora; }; agora = Date.parse('2026-12-30T02:59:30Z'); await marcados.shift().fn();
+  assert.ok(g.pendente() === null && disco.f === '{}' && marcados.length === 0 && /dia virou/.test(logs[logs.length - 1]), 'a fila');
+  g.chegou({ codigo: 'AB12CD34' }, fora, '2026-12-29'); assert.ok(g.pendente() === null && marcados.length === 0, 'a chegada');
+  /* o "Mandar agora" do que já tinha ido: falhou, segue como REENVIO (senão ouvia "já foi" e sumia); a página lida de novo não o apaga; o reenvio que saiu, sim */
+  mandados = []; resposta = () => fora; g.chegou({ codigo: 'AB12CD34', forcar: true }, Object.assign({ reenvio: true }, fora)); await passa(); await passa();
+  assert.deepStrictEqual(mandados.map((m) => m.forcar), [true, true]); g.chegou({ codigo: 'AB12CD34' }, { ok: true, via: 'ja_enviado' }); assert.ok(g.pendente() && marcados.length === 1);
+  resposta = () => ({ ok: true, via: 'reenviado' }); await passa(); assert.ok(g.pendente() === null && marcados.length === 0);
   /* disco cheio: segue na memória, e diz no log */
   g = fila({ writeJson: () => false }); g.chegou({ codigo: 'AB12CD34' }, fora); assert.ok(g.pendente() && /não consegui gravar/.test(logs[logs.length - 1]));
 
@@ -70,7 +81,22 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
   const email = { SMTP_HOST: 'mail.x', SMTP_PORT: 465 }, erro = (o) => Object.assign(new Error(o.m || 'msg'), o);
   for (const code of ['ETIMEDOUT', 'ESOCKET', 'EDNS', 'ECONNECTION', 'ENOTFOUND']) { const r = cc.falhaDoEmail(erro({ code, m: 'Connection timeout' }), email); assert.deepStrictEqual(r, { ok: false, via: 'falha_envio', insistir: true, erro: 'o servidor de e-mail (mail.x, porta 465) não atendeu: Connection timeout' }); }
   for (const o of [{ code: 'EAUTH', responseCode: 535 }, { code: 'EENVELOPE' }, { responseCode: 550 }, { code: 'ESOCKET', responseCode: 554 }]) { const r = cc.falhaDoEmail(erro(o), email); assert.ok(r.insistir === false && /^o servidor de e-mail não aceitou: msg$/.test(r.erro), JSON.stringify(o)); }
-  assert.ok(cc.falhaDoEmail(erro({ code: 'EMESSAGE', responseCode: 451 }), email).insistir === true && cc.falhaDoEmail('x', null).insistir === true);
+  for (const o of [{ code: 'EMESSAGE', responseCode: 451 }, { code: 'EENVELOPE', responseCode: 450 }, { code: 'EAUTH', responseCode: 454 }]) assert.ok(cc.falhaDoEmail(erro(o), email).insistir === true, 'recusa temporária (4xx): ' + JSON.stringify(o));
+  assert.ok(cc.falhaDoEmail('x', null).insistir === true);
+
+  /* 6b) o reenvio pedido que falha avisa que era reenvio; o 1º envio, não. E a tentativa daqui anota só a ENTREGA: não vira "a Toolbox mostrou a chave certa", nem apaga a recusa */
+  {
+    const D = {}, dd = { arquivo: 'c.json', readJson: (f2, x) => (f2 in D ? JSON.parse(D[f2]) : x), writeJson: (f2, x) => { D[f2] = JSON.stringify(x); }, email: Object.assign({ EMAIL_USER: 'u', EMAIL_PASS: 'p', EMAIL_DEST: 'e@x' }, email), tag: 'T', nomeEmpresa: 'N', agora: () => agora, chave: 'CHAVE' };
+    let cai = false; dd.enviarEmail = async () => { if (cai) throw erro({ code: 'ETIMEDOUT' }); };
+    cai = true; assert.strictEqual('reenvio' in await cc.receber({ codigo: 'AB12CD34', forcar: true }, dd), false, 'nunca tinha ido: é o 1º envio');
+    cai = false; assert.strictEqual((await cc.receber({ codigo: 'AB12CD34' }, dd)).via, 'enviado'); cai = true; const rr = await cc.receber({ codigo: 'AB12CD34', forcar: true }, dd); assert.ok(rr.reenvio === true && rr.via === 'falha_envio');
+    cc.anotarTentativa(dd, cc.VIA_CHAVE_ERRADA); cc.anotarEntrega(dd, 'enviado', null); let t = cc.lerTentativas(dd);
+    assert.ok(t.situacao === 'recusada' && t.recusada.vezes === 1 && t.aceita === null && t.entrega.via === 'enviado' && !('erro' in t.entrega) && JSON.parse(D['c-tentativas.json']).entrega.via === 'enviado', JSON.stringify(t));
+    cc.anotarEntrega(dd, 'falha_envio', 'x'.repeat(400)); cc.anotarEntrega(dd, null); t = cc.lerTentativas(dd); assert.ok(t.entrega.via === 'falha_envio' && t.entrega.erro.length === 220 && t.situacao === 'recusada');
+    assert.strictEqual(cc.lerTentativas(Object.assign({}, dd, { chave: 'NOVA' })).situacao, 'chave_trocada'); cc.anotarEntrega(Object.assign({}, dd, { chave: 'NOVA' }), 'enviado'); assert.strictEqual(cc.lerTentativas(Object.assign({}, dd, { chave: 'NOVA' })).situacao, 'chave_trocada', 'a fila não prova a chave nova');
+  }
+
+  assert.ok(/anotar: \(via, erro\) => cc\.anotarEntrega\(estado\(\), via, erro\)/.test(fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/rotas-comuns.js'), 'utf8')), 'a rota liga a fila na anotação da ENTREGA, não na da chave');
 
   /* 7) o e-mail de verdade contra um servidor que aceita a conexão e nunca responde: desiste antes dos 60 s da Toolbox */
   const p = cc.PRAZOS_SMTP; assert.ok(p.dnsTimeout <= 10000 && p.connectionTimeout + p.greetingTimeout + p.socketTimeout < 60000 && p.socketTimeout >= 10000);

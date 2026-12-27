@@ -7,7 +7,7 @@
   {
    "nome": "f1 o que falhou não fica guardado",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "    if (r.via !== 'falha_envio') return;",
+   "de": "    if (r.via !== 'falha_envio' || (dia && dia !== d.dia())) return;",
    "para": "    return;",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
@@ -16,8 +16,8 @@
   {
    "nome": "f2 insiste com a senha recusada",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "insistir: r.insistir !== false }",
-   "para": "insistir: true }",
+   "de": "insistir: r.insistir !== false,",
+   "para": "insistir: true,",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
    ]
@@ -52,8 +52,8 @@
   {
    "nome": "f6 o código de ontem sai hoje",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "if (item.dia !== d.dia()) { log(",
-   "para": "if (false) { log(",
+   "de": "    if (virou()) return null;\n",
+   "para": "",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
    ]
@@ -70,8 +70,8 @@
   {
    "nome": "f8 o OK de outro código solta o que está esperando",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "if (item && item.codigo === codigo) largar(); return;",
-   "para": "if (item) largar(); return;",
+   "de": "if (mesmo && !(item.forcar",
+   "para": "if (item && !(item.forcar",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
    ]
@@ -131,10 +131,10 @@
    ]
   },
   {
-   "nome": "f16 a senha recusada volta a insistir depois do reinício",
+   "nome": "f16 depois do reinício a senha acertada no Render não faz o código sair",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "    if (item.insistir) marcar(RETOMA_MS);",
-   "para": "    marcar(RETOMA_MS);",
+   "de": "    marcar(RETOMA_MS);   /* também",
+   "para": "    if (item.insistir) marcar(RETOMA_MS);   /* também",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
    ]
@@ -160,7 +160,7 @@
   {
    "nome": "f19 o \"desde\" anda a cada tentativa",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "desde: mesmo ? item.desde : new Date",
+   "de": "desde: segue ? item.desde : new Date",
    "para": "desde: new Date",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
@@ -169,8 +169,8 @@
   {
    "nome": "f20 a fila manda forçado (repete o que já foi)",
    "arquivo": "lib/checkout/ml-coleta-fila.js",
-   "de": "origem: 'fila' })",
-   "para": "origem: 'fila', forcar: true })",
+   "de": "meu.forcar ? { forcar: true } : {}",
+   "para": "{ forcar: true }",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
    ]
@@ -232,16 +232,16 @@
   {
    "nome": "e6 insiste com a senha errada",
    "arquivo": "lib/checkout/ml-codigo-coleta.js",
-   "de": "insistir: !(cod === 'EAUTH' || cod === 'EENVELOPE' || st >= 500)",
+   "de": "insistir: !definitiva",
    "para": "insistir: true",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
    ]
   },
   {
-   "nome": "e7 a falha temporária do e-mail (4xx) não insiste",
+   "nome": "e7 a falha sem código conhecido não insiste",
    "arquivo": "lib/checkout/ml-codigo-coleta.js",
-   "de": "insistir: !(cod === 'EAUTH' || cod === 'EENVELOPE' || st >= 500)",
+   "de": "insistir: !definitiva",
    "para": "insistir: false",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
@@ -250,7 +250,7 @@
   {
    "nome": "r1 a rota não entrega a falha pra fila",
    "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": "      _coleta().fila.chegou(_entrada, _r);\n",
+   "de": "      _coleta().fila.chegou(_entrada, _r, _dia);\n",
    "para": "",
    "testes": [
     "scripts/teste-coleta-ultima-tentativa.js"
@@ -389,6 +389,96 @@
    "para": "dia = aqui",
    "testes": [
     "scripts/teste-toolbox-central.js"
+   ]
+  },
+  {
+   "nome": "f22 o reenvio pedido vira envio comum na fila (ouve \"já foi\" e some)",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "meu.forcar ? { forcar: true } : {}",
+   "para": "{}",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f23 a página lida de novo apaga o reenvio que estava esperando",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "if (mesmo && !(item.forcar && r.via === 'ja_enviado')) largar();",
+   "para": "if (mesmo) largar();",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f24 o reenvio perde a marca na 2ª tentativa",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "{ reenvio: meu.forcar === true }",
+   "para": "{}",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f25 o código de ontem renasce: a fila tentava quando deu meia-noite",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "    if (virou()) return r;",
+   "para": "    if (false) return r;",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f26 o código de ontem renasce pela chegada da Toolbox",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": " || (dia && dia !== d.dia())",
+   "para": "",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e8 a recusa temporária do endereço (450) não volta",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "definitiva = !temporaria && (",
+   "para": "definitiva = (",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e9 o reenvio que falha não diz que era reenvio",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": ", { reenvio: true });   /* 27/12",
+   "para": ", {});   /* 27/12",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "a1 a tentativa do servidor vira \"a Toolbox mostrou a chave certa\"",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  m.entrega = _entrega(em, v, erro);\n  _gravar",
+   "para": "  m.ultima = 'aceita'; m.aceita = { em }; m.entrega = _entrega(em, v, erro);\n  _gravar",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "a2 a tentativa do servidor não vai pro disco",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "  m.entrega = _entrega(em, v, erro);\n  _gravarTentativas(d, m);",
+   "para": "  m.entrega = _entrega(em, v, erro);",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "r6 a fila anota como se fosse a Toolbox",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "cc.anotarEntrega(estado(), via, erro)",
+   "para": "cc.anotarTentativa(estado(), via, erro)",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
    ]
   }
  ]

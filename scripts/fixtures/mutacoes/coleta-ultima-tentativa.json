@@ -36,8 +36,8 @@
   {
    "nome": "a4 a conferência da Central apaga a última entrega",
    "arquivo": "lib/checkout/ml-codigo-coleta.js",
-   "de": "    if (v !== VIA_CHAVE_CONFERIDA) m.entrega = erro ?",
-   "para": "    m.entrega = erro ?",
+   "de": "    if (v !== VIA_CHAVE_CONFERIDA) m.entrega = _entrega(em, v, erro);",
+   "para": "    m.entrega = _entrega(em, v, erro);",
    "testes": [
     "scripts/teste-coleta-ultima-tentativa.js"
    ]
@@ -54,8 +54,8 @@
   {
    "nome": "a6 o erro da entrega não é guardado",
    "arquivo": "lib/checkout/ml-codigo-coleta.js",
-   "de": "m.entrega = erro ? { em, via: v, erro: String(erro).slice(0, 220) } : { em, via: v };",
-   "para": "m.entrega = { em, via: v };",
+   "de": "const _entrega = (em, v, erro) => (erro ? { em, via: v, erro: String(erro).slice(0, 220) } : { em, via: v });",
+   "para": "const _entrega = (em, v, erro) => ({ em, via: v });",
    "testes": [
     "scripts/teste-coleta-ultima-tentativa.js"
    ]
