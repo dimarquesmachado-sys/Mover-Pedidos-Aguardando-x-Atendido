@@ -7,7 +7,7 @@
 <!--
   O FINANCEIRO DA EMPRESA: o arquivo (25/12/2026 — F1 de docs/NORTE-FINANCAS.md), só admin. O dono: "tem q ser armazenado pra sempre aqui" … "q seja possível eu também
   acessar e baixar". Sobe extrato, guia, fatura, nota e documento (vários de uma vez, ou um .zip, que é aberto); o quadro mostra o ano, linha por linha, e o mês que falta.
-  Do relatório de vendas do Magalu saem os valores de cada pedido pro cofre (lib/magalu-relatorio-portal); do resto, nenhum número: é só o arquivo. As rotas: lib/checkout/rotas-financas.
+  Do relatório de vendas do Magalu saem os valores de cada pedido pro cofre (lib/magalu-relatorio-portal); do extrato do Banco do Brasil e do Magalu Pay, o que entrou e saiu, provado pelo saldo (lib/financas-movimento). As rotas: lib/checkout/rotas-financas.
 -->
 <style>
   :root{ --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c; }
@@ -37,6 +37,14 @@
   form.ed{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0} form.ed select,form.ed input{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:6px;padding:4px 6px;min-height:30px;max-width:100%} form.ed input[type=text]{flex:1 1 160px;min-width:0} form.ed label{color:var(--calmo);font-size:13px;display:flex;align-items:center;gap:4px}
   .msg{color:var(--calmo);margin:0 0 8px;overflow-wrap:anywhere} .msg:empty{display:none} .msg.erro{color:var(--difere)} .msg.bom{color:var(--confere)}
   .nota{color:var(--calmo);font-size:13px;margin:6px 0 0} details{font-size:13px} summary{cursor:pointer;color:var(--pedido);padding:4px 0} details ul{margin:4px 0;padding-left:18px} li{overflow-wrap:anywhere}
+  /* 27/12 — o movimento das contas: um mês por linha à esquerda, os lançamentos do mês tocado do lado */
+  .mv{display:grid;grid-template-columns:74px 1fr 1fr 1fr;gap:0 8px;align-items:center;width:100%;min-height:30px;padding:3px 6px;border:0;border-top:1px solid var(--linha);border-radius:0;background:transparent;font-weight:400;text-align:right;font-variant-numeric:tabular-nums} .mv.tres{grid-template-columns:74px 1fr 1fr} .mv>:first-child{text-align:left;white-space:nowrap} .mv i{font-style:normal;color:var(--calmo)} div.mv{color:var(--calmo);font-size:13px;border-top:0} div.mv.soma{border-top:1px solid var(--linha);color:var(--texto);font-weight:600}
+  button.mv.aqui{background:var(--carta2);outline:1px solid var(--girassol)} button.mv:hover{background:var(--carta2)} .ent{color:var(--confere)} .sai{color:var(--difere)}
+  .fl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px} .fl input,.fl select{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:6px;padding:4px 6px;min-height:32px;min-width:0} .fl input{flex:1 1 120px}
+  .ln{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:0 8px;padding:4px 0;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums} .ln small{color:var(--calmo);overflow-wrap:anywhere} #linhas{max-height:520px;overflow:auto}
+  #arqs{max-height:340px;overflow:auto}   /* (a lista do ano passa de 30 arquivos: o movimento das contas ficava lá embaixo) */
+  @media (max-width:480px){ .mv{grid-template-columns:44px 1fr 1fr 1fr;gap:0 5px;font-size:12.5px;padding:3px 2px} .mv.tres{grid-template-columns:44px 1fr 1fr} .mv small{display:block;font-size:11px;line-height:1} .fl input{flex:1 1 100%} .fl select{flex:1 1 0} }
+  @media (max-width:340px){ .mv{gap:0 3px;font-size:11.5px;grid-template-columns:36px 1fr 1fr 1fr} .mv.tres{grid-template-columns:36px 1fr 1fr} }
   @media (max-width:860px){
     body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px;flex-wrap:wrap} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top nav{gap:10px;font-size:13px}
     .carta{padding:8px} .gr{display:none} .mes{gap:4px} .mes strong{min-width:52px} .lados{grid-template-columns:minmax(0,1fr)} .q{flex-wrap:wrap;gap:2px 8px} .q .n{flex:1 1 100%;font-size:13px} .ms{flex:1 1 100%;gap:3px} .ms button{flex:1 1 0;min-width:0;width:auto;max-width:30px;height:26px} .it .nome{flex:1 1 100%} .it small{white-space:normal}
@@ -60,6 +68,7 @@
   <section class="carta" id="suspeitos" hidden style="margin-bottom:10px;border-color:var(--difere)"></section>
   <details class="carta" id="resultado" hidden></details>
   <div class="lados"><section class="carta" id="quadro"></section><section class="carta" id="lista"></section></div>
+  <div class="lados" id="movimento" hidden><section class="carta" id="contas"></section><section class="carta" id="doMes"></section></div>
   <details class="carta" id="tirados" hidden style="margin-top:10px"></details>
 </div>
 <div id="aqui">Solte aqui pra guardar no Financeiro da {{NOME}}</div>
@@ -79,7 +88,7 @@ async function api(rota, op){
   const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (e) {}
   if (r.status === 404 || r.status === 401) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
 }
-async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); }
+async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); movimento(v); }
 const cobre = (d, m) => d.de !== null && d.de <= m && m <= d.ate, mesDe = (i) => J.ano + '-' + String(i + 1).padStart(2, '0');
 /* (27/12) o que parece ser de OUTRA empresa: o dono: "se acontecer de subir um arquivo da girassol na amb, o sistema deixa eu apagar? ou até entende". Um quadro por empresa, em cima de tudo */
 const daCasa = (id) => (J.suspeitos || []).filter((d) => d.outra.id === id);
@@ -109,7 +118,7 @@ function pintar(){
   const ord = l.slice().sort((a, b) => (b.de || '').localeCompare(a.de || '') || Object.keys(J.origens).indexOf(a.origem) - Object.keys(J.origens).indexOf(b.origem) || a.nome.localeCompare(b.nome));
   const tit = filtro === 'soltos' ? 'Sem mês e da empresa' : filtro ? mesBR(filtro.mes) + ' · ' + J.origens[filtro.origem] + ' · ' + J.tipos[filtro.tipo] : 'Tudo de ' + J.ano;
   $('lista').innerHTML = '<div class="cab"><b>' + esc(tit) + ' <small style="color:var(--calmo);font-weight:400">' + ord.length + (ord.length === 1 ? ' arquivo' : ' arquivos') + '</small></b>' + (filtro && filtro !== 'soltos' && ord.length ? '<a class="b" href="' + MOD + '/financas-baixar?mes=' + filtro.mes + K + '" title="Tudo deste mês, num zip">⬇ mês</a>' : '') + (filtro ? '<button type="button" id="limpar">ver o ano</button>' : '') + '</div>' +
-    (ord.length ? ord.map(item).join('') : '<p class="msg" style="margin:0">' + (filtro && filtro !== 'soltos' ? 'Nada guardado neste mês.' : 'Nada aqui ainda.') + '</p>');
+    (ord.length ? '<div id="arqs">' + ord.map(item).join('') + '</div>' : '<p class="msg" style="margin:0">' + (filtro && filtro !== 'soltos' ? 'Nada guardado neste mês.' : 'Nada aqui ainda.') + '</p>');
   const t = J.tirados; $('tirados').hidden = !t.length;
   $('tirados').innerHTML = '<summary>' + t.length + (t.length === 1 ? ' arquivo tirado' : ' arquivos tirados') + ' (continuam guardados)</summary>' + t.map((d) => '<div class="it"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(quando(d)) + (d.tirado.nome ? ' · mandado pra ' + esc(d.tirado.nome) : d.tirado.igual_a ? ' · repetido: era a mesma nota de outro arquivo' : '') + '</small><button type="button" data-voltar="' + d.id + '">voltar</button></div>').join('');
 }
@@ -185,6 +194,7 @@ document.addEventListener('click', (e) => {
   else if (b.id === 'limpar') { filtro = null; pintar(); }
   else if (b.id === 'desiste') { editando = null; pintar(); }
   else if (b.dataset.m !== undefined) { const m = mesDe(+b.dataset.m), l = J.quadro[+b.dataset.l]; if (!l) return; filtro = filtro && filtro.mes === m && filtro.origem === l.origem && filtro.tipo === l.tipo ? null : { mes: m, origem: l.origem, tipo: l.tipo }; pintar(); if (matchMedia('(max-width:860px)').matches && filtro) $('lista').scrollIntoView({ block: 'nearest' }); }
+  else if (b.dataset.mes) { const c = MV.contas[+b.dataset.conta]; if (!c) return; LM = null; F2.busca = ''; const veja = abreMes({ conta: c.conta, numero: c.numero, mes: b.dataset.mes }); pintarMovimento(); if (matchMedia('(max-width:860px)').matches) veja.then(() => $('doMes').scrollIntoView({ block: 'start' })); }
   else if (b.dataset.ed) { editando = b.dataset.ed; emCima = !!b.dataset.cima; pintar(); }
   else if (b.dataset.manda) mandarPra(b.dataset.manda, daCasa(b.dataset.manda));
   else if (b.dataset.daqui) resolve(daCasa(b.dataset.daqui), 'daqui', 'certo: conta aqui');
@@ -246,6 +256,45 @@ function linhaDoEnvio(x, conta){
   if (zip) for (const d of ruins) mais.push(cor('difere', esc(d.nome) + ', de dentro dele: ' + esc(d.erro)));   /* cada um com o motivo dele, tenha entrado algum ou não (Codex #1926) */
   return '<li><b>' + esc(x.nome) + '</b>: ' + h + (mais.length ? '<ul>' + mais.map((m) => '<li>' + m + '</li>').join('') + '</ul>' : '') + '</li>';
 }
+/* ── o movimento das contas: o extrato lido linha por linha (lib/financas-movimento) ── em centavos */
+let MV = null, qual = null, LM = null, pedidoMes = 0, F2 = { busca: '', lado: '', ordem: 'dia' };   /* qual: { conta, numero, mes } aberto · LM: as linhas dele, null (abrindo) ou { erro } */
+const rs = (c) => (Math.abs(c) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), dm = (d) => d.slice(8) + '/' + d.slice(5, 7);
+async function movimento(v){
+  const deAntes = MV && MV.ano === J.ano; if (!deAntes) { MV = null; qual = null; LM = null; pintarMovimento(); }
+  let j; try { j = await api('/financas-movimento?ano=' + J.ano); } catch (e) { if (v === vez) { MV = { ano: J.ano, contas: [], fora: [], faltam: 0, erro: e.message }; pintarMovimento(); } return; }
+  if (v !== vez || !Array.isArray(j.contas)) return; MV = j;
+  if (qual && !j.contas.some((c) => c.conta === qual.conta && c.numero === qual.numero && c.meses.some((m) => m.mes === qual.mes))) { qual = null; LM = null; }
+  pintarMovimento(); if (qual) abreMes(qual); if (j.faltam) setTimeout(() => { if (v === vez) movimento(v); }, 3000);
+}
+function pintarMovimento(){
+  const m = MV; $('movimento').hidden = !m || !(m.contas.length || m.fora.length || m.faltam || m.erro); if (!m) return;
+  /* d === null: a conta que não escreve saldo tem três colunas */
+  const val = (v) => (v ? rs(v) : '<i>' + rs(0) + '</i>'), linha = (tag, extra, a, b, c, d) => '<' + tag + ' class="mv' + (d === null ? ' tres' : '') + extra + '<span>' + a + '</span><span class="ent">' + b + '</span><span class="sai">' + c + '</span>' + (d === null ? '' : '<span>' + d + '</span>') + '</' + (tag.split(' ')[0]) + '>';
+  $('contas').innerHTML = (m.erro ? '<p class="nota" style="color:var(--difere)">Não li os extratos: ' + esc(m.erro) + '</p>' : '') + m.contas.map((c, k) => { const banco = c.meses.some((x) => x.final !== null);
+    return '<div class="cab"' + (k ? ' style="margin-top:12px"' : '') + '><b>' + esc(c.nome) + ' <small style="color:var(--calmo);font-weight:400">conta ' + esc(c.numero) + '</small></b><small style="color:var(--confere)" title="' + (banco ? 'O saldo anterior mais os lançamentos dá o saldo que o extrato escreve, em cada dia' : 'A soma dos lançamentos dá o total que o extrato escreve, em cada dia') + '">✓ ' + (banco ? 'saldo conferido' : 'totais conferidos') + '</small></div>' +
+      linha('div', '">', 'Mês', 'Entrou', 'Saiu', banco ? 'Saldo' : null) +
+      c.meses.slice().reverse().map((x) => linha('button type="button" data-conta="' + k + '" data-mes="' + x.mes + '"', (qual && qual.conta === c.conta && qual.numero === c.numero && qual.mes === x.mes ? ' aqui' : '') + '">', mesBR(x.mes).slice(0, 3) + (x.ate && +x.ate.slice(8) < new Date(Date.UTC(+x.mes.slice(0, 4), +x.mes.slice(5), 0)).getUTCDate() ? ' <small style="color:var(--calmo)">até ' + x.ate.slice(8) + '</small>' : ''), val(x.entrou), val(x.saiu), !banco ? null : (x.final < 0 ? '−' : '') + rs(x.final)) +
+        x.avisos.map((a) => '<p class="nota" style="color:var(--pedido);margin:0 6px 4px">' + mesBR(x.mes).slice(0, 3) + ': ' + esc(a) + '</p>').join('')).join('') +
+      linha('div', ' soma">', 'Ano', val(c.meses.reduce((s, x) => s + x.entrou, 0)), val(c.meses.reduce((s, x) => s + x.saiu, 0)), banco ? '' : null); }).join('') +
+    (m.faltam ? '<p class="nota">lendo mais ' + m.faltam + (m.faltam === 1 ? ' extrato' : ' extratos') + '…</p>' : '') +
+    (m.fora.length ? '<p class="nota" style="color:var(--pedido)">' + (m.fora.length === 1 ? 'Um extrato não entrou' : m.fora.length + ' extratos não entraram') + ' nesta conta:</p><ul class="nota" style="padding-left:18px">' + m.fora.map((f) => '<li>' + esc(f.nome) + ': ' + esc(f.porque) + '</li>').join('') + '</ul>' : '');
+  pintarMes(true);
+}
+async function abreMes(q){ const v = ++pedidoMes; qual = q; try { const j = await api('/financas-movimento?conta=' + encodeURIComponent(q.conta) + '&numero=' + encodeURIComponent(q.numero) + '&mes=' + q.mes); if (v !== pedidoMes) return; LM = j.linhas; } catch (e) { if (v !== pedidoMes) return; LM = { erro: e.message }; } pintarMes(true); }
+const semAcento = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/* `tudo`: refaz também os filtros. Quem digita na busca só muda a lista, pra não perder o cursor */
+function pintarMes(tudo){
+  if (!qual) { $('doMes').innerHTML = '<p class="nota" style="margin:0">Toque num mês pra ver o que entrou e o que saiu, linha por linha.</p>'; return; }
+  const c = MV && MV.contas.find((x) => x.conta === qual.conta && x.numero === qual.numero), op = (o, v) => Object.keys(o).map((k) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + o[k] + '</option>').join('');
+  if (tudo) $('doMes').innerHTML = '<div class="cab"><b>' + mesBR(qual.mes) + ' · ' + esc(c ? c.nome : '') + '</b></div><div class="fl"><input type="search" id="mbusca" placeholder="Procurar nome ou valor" aria-label="Procurar nome ou valor" value="' + esc(F2.busca) + '"><select id="mlado" aria-label="O que mostrar">' + op({ '': 'Tudo', e: 'Só o que entrou', s: 'Só o que saiu' }, F2.lado) + '</select><select id="mordem" aria-label="Ordem">' + op({ dia: 'Dia, do 1º', '-dia': 'Dia, do último', '-valor': 'Maior valor', valor: 'Menor valor', nome: 'Nome, A a Z' }, F2.ordem) + '</select></div><p class="nota" id="msoma" style="margin:0 0 4px"></p><div id="linhas"></div>';
+  if (!Array.isArray(LM)) { $('msoma').textContent = LM ? LM.erro : 'abrindo…'; $('linhas').innerHTML = ''; return; }
+  const b = semAcento(F2.busca).trim(), quem = (x) => semAcento(x.detalhe.replace(/^[\d/: ]+/, '') || x.historico), l = LM.filter((x) => (F2.lado === 'e' ? x.valor > 0 : F2.lado === 's' ? x.valor < 0 : true) && (!b || semAcento(x.historico + ' ' + x.detalhe + ' ' + rs(x.valor) + ' ' + rs(x.valor).replace(/\./g, '')).includes(b)));
+  const o = F2.ordem.replace('-', ''), s = F2.ordem[0] === '-' ? -1 : 1; l.sort((x, y) => (o === 'valor' ? Math.abs(x.valor) - Math.abs(y.valor) : o === 'nome' ? quem(x).localeCompare(quem(y)) : x.dia.localeCompare(y.dia)) * s || x.dia.localeCompare(y.dia));
+  const t = (f) => rs(l.filter(f).reduce((a, x) => a + x.valor, 0));
+  $('msoma').innerHTML = l.length + (l.length === 1 ? ' lançamento' : ' lançamentos') + ' · entrou <span class="ent">R$\u00a0' + t((x) => x.valor > 0) + '</span> · saiu <span class="sai">R$\u00a0' + t((x) => x.valor < 0) + '</span>';
+  $('linhas').innerHTML = l.map((x) => '<div class="ln"><span>' + dm(x.dia) + '</span><span>' + esc(x.historico) + (x.detalhe ? ' <small>' + esc(x.detalhe) + '</small>' : '') + '</span><span class="' + (x.valor < 0 ? 'sai">−' : 'ent">') + rs(x.valor) + '</span></div>').join('');
+}
+document.addEventListener('input', (e) => { const i = e.target.id; if (i !== 'mbusca' && i !== 'mlado' && i !== 'mordem') return; F2[{ mbusca: 'busca', mlado: 'lado', mordem: 'ordem' }[i]] = e.target.value; pintarMes(false); });
 const erro = (e) => diz(e.message, 'erro'), vai = (q) => { if (!J) return; diz(''); filtro = null; editando = null; abrir(String(+J.ano + q)).catch(erro); };
 $('antes').onclick = () => vai(-1); $('depois').onclick = () => vai(1); $('subir').onclick = $('soltar').onclick = () => $('arquivos').click(); $('arquivos').onchange = () => enviar($('arquivos').files);
 /* soltar arquivos: os soltos, e os de dentro das pastas (e das pastas delas). O navegador só entrega a lista na hora em que se solta, por isso ela é pega antes de qualquer espera */
