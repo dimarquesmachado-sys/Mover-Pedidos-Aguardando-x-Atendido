@@ -71,6 +71,7 @@ const mudou = (a, b) => [...new Set(Object.keys(a).concat(Object.keys(b)))].filt
       if (id === 'good' && /^dre/.test(t.rota)) assert.ok(r.ok === false && /não tem esta tela ligada/.test(r.erro), rot);
       else if (id === 'ambtotal' && t.galpao) assert.ok(r.ok === false && /desligad|não tem esta tela ligada/.test(r.erro), 'a loja sem o galpão diz isso — ' + rot);
       else if (tela === 'agentes_promocao') assert.ok(r.ok === false && /não está na última leitura/.test(r.erro), rot);
+      else if (tela === 'agentes_vendas_anuncio') assert.ok(r.ok === false && /ainda não há dias lidos/.test(r.erro), rot);
       else if (tela === 'estoque_do_dia') assert.ok(r.ok === false && !/não tem esta tela/.test(r.erro), 'o dia sem foto é dito como a tela diz — ' + rot);
       else assert.ok(r.ok === true && r.dados && typeof r.dados === 'object', rot);
       /* a mesma rota, sem a chave ou com outra: não existe */

@@ -115,8 +115,8 @@
   {
    "nome": "a foto não manda no preço",
    "arquivo": "lib/ml-diario.js",
-   "de": "if (a && a.preco > 0) {",
-   "para": "if (false) {"
+   "de": "if (p > 0) { l.push(",
+   "para": "if (false) { l.push("
   },
   {
    "nome": "compara com período incompleto",
