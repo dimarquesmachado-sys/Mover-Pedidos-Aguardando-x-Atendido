@@ -690,6 +690,10 @@ server.listen(PORT, () => {
   /* 27/12: o Flex do ML que já está gravado — uma vez por regra, minutos depois do deploy (lib/checkout/flex-historico-acerto; a madrugada segue conferindo) */
   setTimeout(() => { try { require('./lib/checkout/flex-historico-acerto').depoisDoDeploy().catch((e) => console.error('[flex]', e && e.message)); } catch (e) { console.error('[flex] não rodou:', e && e.message); } }, 4 * 60000);
 
+  /* 27/12: a madrugada que o reinício cortou (ou que o serviço perdeu a hora de começar) continua — só de madrugada, uma empresa de cada vez (lib/checkout/noturna-fila) */
+  const _retomarNoturnas = () => { try { const r = require('./lib/checkout/noturna-fila').depoisDoBoot(); if (Object.values(r).some(Boolean)) console.log('[NOTURNA] depois do reinício:', JSON.stringify(r)); } catch (e) { console.error('[NOTURNA] retomada:', e && e.message); } };
+  setTimeout(_retomarNoturnas, 5 * 60000).unref(); setInterval(_retomarNoturnas, 10 * 60000).unref();
+
   /* 24/12: 📸 a foto do estoque todo fim de dia (23h45), uma empresa depois da outra — lib/checkout/rotas-estoque-foto */
   try { require('./lib/checkout/rotas-estoque-foto').iniciarRelogio(); console.log('[foto do estoque] agendada (23h45)'); }
   catch (e) { console.error('[foto do estoque] nao iniciou:', e.message); }
