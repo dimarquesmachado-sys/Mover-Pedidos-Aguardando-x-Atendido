@@ -14,6 +14,7 @@ conversas do Claude passam a consultar sozinhas — sem print, sem JSON colado.
 | Pedido a pedido | `pedidos_do_periodo` — a lista de vendas do dashboard (até 31 dias, 200 por página): o número do pedido no marketplace, os itens, valor, custo, comissão, frete, margem e a fonte da comissão/frete (real, estimado, ausente). Pra conferir contra outro sistema e achar a venda sem comissão ou frete gravado |
 | Margem por anúncio | `margem_por_anuncio` — a aba Margem da página 🤖 Agentes: quanto sobra de 1 unidade de cada anúncio ativo do Mercado Livre, a pior primeiro, e o que falta quando não dá pra calcular (só onde a leitura está liberada: hoje a AMBTotal). Não dispara leitura |
 | Magalu, o que foi cobrado | `vendas_magalu` — o cofre do Magalu (a API e o relatório de vendas que o dono sobe no Financeiro): por mês e, com datas (até 92 dias), pedido a pedido: venda, serviços, tarifa fixa, coparticipação, descontos pagos pela loja e pelo Magalu, repasse, cancelado; e os pedidos do relatório que não fecharam a conta |
+| Financeiro | `financeiro_guardado` — o que está guardado na tela Financeiro (dentro do DRE), por ano ou por mês: de quem é, o que é, de que mês, e o que falta no que chega todo mês. Com `mes`, as notas de serviço do Magalu lidas por dentro: o total de cada uma e, com `linhas` ou `pedido`, linha por linha. Não mostra o nome do arquivo, a observação nem o conteúdo de extrato. Só onde o DRE está ligado |
 | Checkout | `expedicao_do_galpao` (fila, sem etiqueta, presos sem nota fiscal, conferidos por dia), `notas_travadas`, `vendas_recriadas` (as vendas do ML que o sistema recriou sozinho no Bling, com o número do pedido, e as que não criou, com o motivo) |
 | Saúde | `saude_do_sistema` (porteiro do Bling, canário de tokens, notas do Magalu Full, vigia do ML Full, backup dos dados) |
 
@@ -26,7 +27,7 @@ agregado da tela, com as contas feitas em código e os avisos de cada período.
 - **Não lê variável do Render**, chave, senha nem token — não há consulta pra isso, e toda resposta passa pela rede da
   saída (`lib/http/saida-sem-segredo.js`).
 - **Não gasta cota do Bling**: a única consulta do chat que vai ao Bling (`estoque_atual`) fica de fora.
-- **Não devolve dado de cliente** (nome, documento, endereço). O número do pedido só sai em `pedidos_do_periodo`, `vendas_magalu` e `vendas_recriadas`, que existem pra conferir pedido a pedido.
+- **Não devolve dado de cliente** (nome, documento, endereço). O número do pedido só sai em `pedidos_do_periodo`, `vendas_magalu`, `vendas_recriadas` e nas linhas de `financeiro_guardado`, que existem pra conferir pedido a pedido.
 
 ## Como ligar (o dono, uma vez)
 

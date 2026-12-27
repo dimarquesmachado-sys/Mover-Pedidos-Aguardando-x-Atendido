@@ -350,8 +350,8 @@
   {
    "nome": "total menor quando falta um valor",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "else tudo = false;",
-   "para": ""
+   "de": "if (c === null) tudo = false; else soma += c;",
+   "para": "soma += c || 0;"
   },
   {
    "nome": "a nota de servico nao chega todo mes",

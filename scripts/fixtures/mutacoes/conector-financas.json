@@ -1,0 +1,128 @@
+{
+ "origem": "26/12/2026 — a consulta financeiro_guardado do conector (F3): o dono, \"As NFs de serviço eu subi no finanças, consulte la\"",
+ "testes": [
+  "scripts/teste-conector-financas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "mês torto vira caminho",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "if (mes && !/^20[2-9]\\d-(0[1-9]|1[0-2])$/.test(mes)) return { erro: '`mes` é AAAA-MM' };",
+   "para": ""
+  },
+  {
+   "nome": "ano torto vira caminho",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "if (ano && !/^20[2-9]\\d$/.test(ano)) return { erro: '`ano` é AAAA' };",
+   "para": ""
+  },
+  {
+   "nome": "pedido torto passa",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "if (pedido && !/^\\d{1,25}$/.test(pedido)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "o pedido não filtra as linhas",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "l = q.pedido ? todas.filter((x) => x.pedido === q.pedido) : todas",
+   "para": "l = todas"
+  },
+  {
+   "nome": "a nota que não abriu some",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "(x.nota.erro ? { id: x.id, lida: false, motivo: x.nota.erro } : ",
+   "para": "(false ? {} : "
+  },
+  {
+   "nome": "soma com valor faltando",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "(l.every((x) => typeof x.valor === 'number') ? ",
+   "para": "(true ? "
+  },
+  {
+   "nome": "nenhuma linha vira soma zero",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "soma_das_linhas: l.length ? centavos(l) : null",
+   "para": "soma_das_linhas: centavos(l)"
+  },
+  {
+   "nome": "página que não existe volta vazia",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "if (q.pagina > paginas) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "resposta sem o quadro passa por boa",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": " || !Array.isArray(d.quadro)) return",
+   "para": " ) return"
+  },
+  {
+   "nome": "a rota mostra o nome do arquivo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "const x = { id: d.id, origem: d.origem,",
+   "para": "const x = { id: d.id, nome: d.nome, origem: d.origem,"
+  },
+  {
+   "nome": "a rota mostra a observação",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "guardado_em: d.em, avisos: d.avisos };",
+   "para": "guardado_em: d.em, avisos: d.avisos.concat(d.obs) };"
+  },
+  {
+   "nome": "o arquivo tirado aparece",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "l.docs.filter((x) => !x.tirado && (mes ? F.cobre",
+   "para": "l.docs.filter((x) => (mes ? F.cobre"
+  },
+  {
+   "nome": "as linhas saem sem dizer o mês",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": " || (linhas && !mes)) {",
+   "para": ") {"
+  },
+  {
+   "nome": "sem teto de notas no mês",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "++notas > MAX_NOTAS ?",
+   "para": "++notas > 1e9 ?"
+  },
+  {
+   "nome": "planilha que não é nota quebra a consulta",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (!x.r) return { erro: 'este arquivo não é a planilha de nota de serviço do Magalu' };",
+   "para": ""
+  },
+  {
+   "nome": "arquivo trocado no disco passa",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "const c = F.conteudo(CACHE_DIR, d.id); if (!c.ok) return { erro: c.erro };",
+   "para": "const c = F.conteudo(CACHE_DIR, d.id); if (!c.ok) return { total: 0, pedidos: 0, quantas_linhas: 0 };"
+  },
+  {
+   "nome": "a loja sem DRE vira erro genérico",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "r.status === 404 ? 'esta empresa não tem o Financeiro ligado (ele fica junto do DRE)' : r.erro",
+   "para": "r.erro"
+  },
+  {
+   "nome": "o negativo da nota vira positivo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "Number(t[3].replace(/\\D/g, '')) * (t[1] || t[2] ? -1 : 1) : null",
+   "para": "Number(t[3].replace(/\\D/g, '')) : null"
+  },
+  {
+   "nome": "o valor que falta vira zero",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "valor: c === null ? null : c / 100",
+   "para": "valor: (c || 0) / 100"
+  },
+  {
+   "nome": "o dia da linha vira o mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "saida.push({ dia: ehMes(m) ? dia : null,",
+   "para": "saida.push({ dia: ehMes(m) ? m : null,"
+  }
+ ]
+}

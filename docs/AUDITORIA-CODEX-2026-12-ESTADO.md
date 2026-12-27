@@ -22,16 +22,11 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 117 fichas
+## Sem PR ainda — 111 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
 | A061 | P1 | Mover | O F3 pode apagar o aviso da recusada sem criar a tarefa para cancelar a nota original |  |
-| A081 | P1 | Mover | Uma linha nula no Bling basta para oferecer uma NF Full como ausente |  |
-| A082 | P1 | Mover | O ML Full pode fechar o período mesmo com XML inválido ou cancelada ainda no ZIP |  |
-| A083 | P1 | Mover | A marca de cancelada ainda válida no Bling pode se perder na gravação |  |
-| A087 | P1 | Mover | A Magalu pode marcar como boa uma rodada com ZIP quebrado |  |
-| A088 | P1 | Mover | O recibo de importação da Magalu pode confirmar um lote diferente do enviado |  |
 | A163 | P1 | Mover | A entrega de um pacote pode virar contestação pelo estorno de outro |  |
 | A168 | P1 | Mover | Uma falha de leitura do saldo pode trocar o grão do cliente |  |
 | A169 | P1 | Mover | Uma busca parcial pode fornecer produtos de outra família |  |
@@ -42,7 +37,6 @@
 | A176 | P1 | Mover | Uma diferença de um centavo passa pela conferência do carrinho |  |
 | A177 | P1 | Mover | Falha ao conferir a edição dispara uma segunda escrita no pedido |  |
 | A178 | P1 | Mover | NF sem identificação encerra a venda como processada |  |
-| A189 | P1 | Mover | Editar a escala atual recalcula meses anteriores |  |
 | A196 | P1 | Expedição | Dois aparelhos fecham o mesmo bipe em dois lotes |  |
 | A241 | P1 | Shopee | A loja recebe XML de outro emitente no lote de saída |  |
 | A245 | P1 | Shopee | A instrução de recuperação manda desligar um campo obrigatório desde outubro |  |
@@ -144,7 +138,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 237 fichas
+## Tratadas — 243 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -226,9 +220,14 @@
 | A078 | P2 | Mover | A vigia pode baixar um alerta de consulta sem resposta válida | [Mover #1471](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1471) (22/12) |
 | A079 | P2 | Mover | O arquivo das notas travadas ainda pode perder alertas e informar resolução falsa | [Mover #1483](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1483) (22/12) |
 | A080 | P2 | Mover | A empresa montada pelo contrato não recebe fila de recusas isolada nem a vigia | [Mover #1485](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1485) (22/12) |
+| A081 | P1 | Mover | Uma linha nula no Bling basta para oferecer uma NF Full como ausente | [Mover #2110](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2110) (26/12) |
+| A082 | P1 | Mover | O ML Full pode fechar o período mesmo com XML inválido ou cancelada ainda no ZIP | [Mover #2110](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2110) (26/12) |
+| A083 | P1 | Mover | A marca de cancelada ainda válida no Bling pode se perder na gravação | [Mover #2110](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2110) (26/12) |
 | A084 | P2 | Mover | O teto das notas salvas pode impedir para sempre a revisão das canceladas antigas | [Mover #1486](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1486) (23/12) |
 | A085 | P2 | Mover | A varredura Full e o importador de pedidos usam cota fora do porteiro | [Mover #1489](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1489) (23/12) |
 | A086 | P2 | Mover | O ML Full ainda exige código para uma nova empresa | [Mover #1491](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1491) (23/12) |
+| A087 | P1 | Mover | A Magalu pode marcar como boa uma rodada com ZIP quebrado | [Mover #2111](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2111) (26/12) |
+| A088 | P1 | Mover | O recibo de importação da Magalu pode confirmar um lote diferente do enviado | [Mover #2111](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2111) (26/12) |
 | A089 | P2 | Mover | Falha ao salvar as importações da Magalu ainda devolve sucesso | [Mover #1495](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1495) (23/12) |
 | A090 | P2 | Mover | Um download lento de uma empresa pode parar a rotina Magalu de todas | [Mover #1499](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1499) (23/12) |
 | A091 | P2 | Mover | O limite diário de tentativas do F1 muda às 21h de São Paulo | [Mover #1644](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1644) (23/12) |
@@ -267,6 +266,7 @@
 | A186 | P1 | Mover | A troca de abono apaga o anterior antes de validar o novo | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A187 | P1 | Mover | A ordem de leitura de abonos pode mudar o feriado trabalhado | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A188 | P1 | Mover | Falha na edição diária pode perder o horário original | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
+| A189 | P1 | Mover | Editar a escala atual recalcula meses anteriores | [Mover #2112](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2112) (26/12) |
 | A195 | P1 | Expedição e Mover | R07 parcial. Um bipe novo ainda aberto libera o despacho da coleta recusada | [Expedição #44](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/44) (15/12) · [Mover #1344](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1344) (16/12) |
 | A197 | P1 | Expedição | Cancelar uma bipagem deixa uma janela de até um ciclo de sincronização | [Expedição #57](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/57) (19/12) |
 | A198 | P1 | Expedição | R08. Lote recusado por cancelamento volta a despachar | [Expedição #45](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/45) (16/12) |
