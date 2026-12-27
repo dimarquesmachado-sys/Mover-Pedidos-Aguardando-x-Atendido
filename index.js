@@ -1,5 +1,8 @@
 'use strict';
 
+/* 27/12 — antes de tudo: o serviço sobe com a memória do `npm start`, mesmo quando o Render o chama por `node index.js` (lib/memoria-do-servico) */
+if (require.main === module) require('./lib/memoria-do-servico').rearrancar();
+
 // Rede de saída: esta instância NÃO tem rota IPv6 (ENETUNREACH em tudo).
 // 1) ipv4first: coloca o IPv4 na frente na resolução de DNS.
 // 2) autoSelectFamily(false): desliga o "Happy Eyeballs" do Node, que tentava
@@ -712,6 +715,8 @@ server.listen(PORT, () => {
 const _encerramento = require('./lib/encerramento').criar({ server, porta: _porta });
 _encerramento.registrarParada('crons das empresas', () => { for (const t of _tarefasCron) { try { t.stop(); } catch (e) {} } });
 _encerramento.instalar();
+/* 27/12: o uso de memória fica anotado, e a queda do serviço também (a consulta saude_do_sistema do conector mostra) */
+require('./lib/memoria-do-servico').doServico({ encerramento: () => _encerramento.ultimoEncerramento() }).iniciar();
 
 // Rede de segurança p/ operacao desassistida: uma promise rejeitada nao tratada
 // NAO derruba mais o processo (Node 22 mataria) — so loga e o servico segue de pe.

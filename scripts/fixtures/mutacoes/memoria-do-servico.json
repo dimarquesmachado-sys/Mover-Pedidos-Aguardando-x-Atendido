@@ -1,0 +1,153 @@
+{
+ "origem": "A memória do serviço (27/12/2026)",
+ "_nota": "o serviço caiu às 4h02 com 250 MB: subia por `node index.js`, sem o teto de 340 do npm start",
+ "testes": [
+  "scripts/teste-memoria-do-servico.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "q1 recomeça fora do Render",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "  if (!P.env.RENDER) return 'fora do Render';\n",
+   "para": ""
+  },
+  {
+   "nome": "q2 recomeça pra sempre",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "  if (P.env.MEMORIA_REARRANQUE) return 'já tentou uma vez';\n",
+   "para": ""
+  },
+  {
+   "nome": "q3 diminui a memória de uma máquina maior",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "  if (tem >= quer) return 'a máquina já dá ' + tem + ' MB';\n",
+   "para": ""
+  },
+  {
+   "nome": "q4 passa por cima do teto dito no comando",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "  if (/max-old-space-size|max_old_space_size/.test(dito)) return 'já veio com o teto dito';\n",
+   "para": ""
+  },
+  {
+   "nome": "q5 Node que não troca o processo derruba o arranque",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "  if (typeof P.execve !== 'function') return 'este Node não troca o processo';\n",
+   "para": ""
+  },
+  {
+   "nome": "q6 a troca que falha derruba o arranque",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "catch (e) { console.error('[memoria] não deu pra recomeçar com mais memória: ' + ((e && e.message) || e)); return 'não deu'; }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "q7 perde os argumentos do programa",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "...params, ...P.argv.slice(1)]",
+   "para": "...params, P.argv[1]]"
+  },
+  {
+   "nome": "q8 perde os parâmetros que já vinham",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "[P.execPath, ...P.execArgv, ...params",
+   "para": "[P.execPath, ...params"
+  },
+  {
+   "nome": "q9 a marca da troca não vai",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "{ MEMORIA_REARRANQUE: '1' }",
+   "para": "{}"
+  },
+  {
+   "nome": "q10 deploy vira queda",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": " && !(isFinite(saiu) && saiu >= Date.parse(antes.desde))",
+   "para": ""
+  },
+  {
+   "nome": "q11 o encerramento velho despede o processo novo",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "isFinite(saiu) && saiu >= Date.parse(antes.desde)",
+   "para": "isFinite(saiu)"
+  },
+  {
+   "nome": "q12 as quedas não têm fim",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "antes.desde || null }, ...st.quedas].slice(0, QUEDAS);",
+   "para": "antes.desde || null }, ...st.quedas];"
+  },
+  {
+   "nome": "q13 o pico desce",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "if (!st.pico || x.usada_mb > st.pico.usada_mb) st.pico = x;",
+   "para": "st.pico = x;"
+  },
+  {
+   "nome": "q14 grava a cada medida",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "if (subiu || x.usada_mb >= st.limite_mb * 0.75 || agora() - gravado >= GRAVA_MS) gravar();",
+   "para": "gravar();"
+  },
+  {
+   "nome": "q15 perto do teto não grava",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": " || x.usada_mb >= st.limite_mb * 0.75",
+   "para": ""
+  },
+  {
+   "nome": "q16 a subida brusca espera o minuto",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "if (subiu || ",
+   "para": "if ("
+  },
+  {
+   "nome": "q17 a medida que falha derruba o serviço",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "try { anotar(); } catch (e) { /* medir não derruba o serviço */ }",
+   "para": "anotar();"
+  },
+  {
+   "nome": "q18 o arquivo estragado derruba o arranque",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "return j && typeof j === 'object' && !Array.isArray(j) ? j : null; } catch (e) { return null; } };",
+   "para": "return j && typeof j === 'object' && !Array.isArray(j) ? j : null; } finally { /* */ } };"
+  },
+  {
+   "nome": "q19 a lista estragada de quedas derruba o arranque",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "Array.isArray(antes.quedas) ? antes.quedas.slice(0, QUEDAS) : []",
+   "para": "antes.quedas"
+  },
+  {
+   "nome": "q20 o index não recomeça",
+   "arquivo": "index.js",
+   "de": "if (require.main === module) require('./lib/memoria-do-servico').rearrancar();",
+   "para": ""
+  },
+  {
+   "nome": "q21 o index não anota",
+   "arquivo": "index.js",
+   "de": "require('./lib/memoria-do-servico').doServico({ encerramento: () => _encerramento.ultimoEncerramento() }).iniciar();",
+   "para": ""
+  },
+  {
+   "nome": "q22 sem anotação, o conector mostra vazio como se fosse dado",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "if (!e) return { disponivel: false, motivo: 'a memória não é anotada neste processo' };",
+   "para": ""
+  },
+  {
+   "nome": "q23 lê parâmetro de comando que não é o Node",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "const m = /^node (",
+   "para": "const m = /node ("
+  },
+  {
+   "nome": "q24 perde desde quando se anota",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": " st.desde_quando_se_anota = antes.desde_quando_se_anota || null;",
+   "para": ""
+  }
+ ]
+}
