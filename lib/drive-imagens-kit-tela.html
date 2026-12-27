@@ -13,14 +13,14 @@ button{font-size:14px;padding:8px 12px;border:0;border-radius:5px;background:#0d
 </style></head><body>
 <div class="topo"><h1>Criar kits no Bling — {{EMPRESA}}</h1><a href="/{{PASTA}}/">← Imagens</a></div>
 <div class="card"><div class="linha">
-<label class="c1">Produto base (SKU)<input id="base" placeholder="K5G" autocapitalize="characters"></label>
-<label class="c2">Peças nele<input id="pecas" inputmode="numeric" placeholder="5"></label>
-<label class="c3">Kits com quantas peças?<input id="qtds" placeholder="10, 15, 20"></label>
+<label class="c1">Produto pai (SKU)<input id="base" placeholder="K5G" autocapitalize="characters"></label>
+<label class="c3">Quantos dele em cada kit?<input id="qtds" placeholder="2, 3, 5"></label>
 <button id="ver">Ver os kits</button></div>
+<div class="nota">Exemplo: <b>2</b> cria um kit com 2 do produto pai. Pra criar vários de uma vez, separe por vírgula.</div>
 <div id="msg" aria-live="polite"></div></div>
 <div id="lista"></div>
 <div class="card" id="fim" hidden><button id="criar">Criar no Bling</button>
-<div class="nota">Cria só no Bling, sem publicar em marketplace nenhum. O código de barras fica vazio. Confira a medida da caixa: ela vem a do produto base.</div></div>
+<div class="nota">Cria só no Bling, sem publicar em marketplace nenhum. O código de barras fica vazio. Confira a medida da caixa: ela vem a do produto pai.</div></div>
 <script>
 const API='/{{PASTA}}/api/',$=(i)=>document.getElementById(i);let atual=null;
 const CAMPOS=[['nome','Título','c5'],['sku','SKU','c1'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['altura','Alt. cm','c4'],['largura','Larg. cm','c4'],['profundidade','Fundo cm','c4']];
@@ -32,24 +32,25 @@ const br=(v)=>v==null?'':String(v).replace('.',',');
 function desenhar(){const L=$('lista');L.textContent='';let algum=false;
  atual.kits.forEach((k,i)=>{const c=el('div','card');c.dataset.i=i;const t=el('label','tit');
   if(k.erro){t.append(el('span','err','✖ '+k.erro));c.append(t);L.append(c);return}
-  const m=el('input');m.type='checkbox';m.checked=!k.jaExiste;m.disabled=!!k.jaExiste;m.dataset.marca=1;t.append(m,el('span','',k.sku+' = '+k.pacotes+' x '+atual.base.sku));
+  const m=el('input');m.type='checkbox';m.checked=!k.jaExiste;m.disabled=!!k.jaExiste;m.dataset.marca=1;t.append(m,el('span','',k.sku+' = '+k.vezes+' x '+atual.base.sku));
   t.append(el('span','estado '+(k.jaExiste?'av':''),k.jaExiste?'já existe no Bling':''));c.append(t);
   if(!k.jaExiste){algum=true;const f=el('div','linha');CAMPOS.forEach(([n,r,w])=>{const l=el('label',w,r),x=el(n==='nome'?'textarea':'input');if(n==='nome')x.rows=innerWidth<600?3:2;x.dataset.c=n;x.value=n==='preco'&&k[n]!=null?k[n].toFixed(2).replace('.',','):n==='sku'||n==='nome'?(k[n]||''):br(k[n]);if(n!=='sku'&&n!=='nome')x.inputMode='decimal';l.append(x);f.append(l)});c.append(f)}
   L.append(c)});$('fim').hidden=!algum}
 $('ver').onclick=async()=>{const q=$('qtds').value.split(/[^0-9]+/).filter(Boolean).map(Number);
- if(!$('base').value.trim()||!$('pecas').value.trim()||!q.length)return msg('Preencha o SKU base, quantas peças vêm nele e as quantidades.','err');
+ if(!$('base').value.trim()||!q.length)return msg('Preencha o SKU do produto pai e quantos dele vão no kit.','err');
  $('ver').disabled=true;$('fim').hidden=true;$('lista').textContent='';msg('Lendo no Bling…');
- try{const r=await api('kit-previa',{skuBase:$('base').value.trim(),pecasBase:$('pecas').value.trim(),quantidades:q});
+ try{const r=await api('kit-previa',{skuBase:$('base').value.trim(),vezes:q});
   if(r.erro)return msg(r.erro,'err');atual=r;msg(r.base.nome+' — R$ '+br((r.base.preco||0).toFixed(2)));desenhar()}catch(e){msg('Não deu: '+e.message,'err')}finally{$('ver').disabled=false}};
 $('criar').onclick=async()=>{const cs=[...document.querySelectorAll('#lista .card')].filter(c=>{const m=c.querySelector('[data-marca]');return m&&m.checked&&!m.disabled});
  if(!cs.length)return msg('Marque pelo menos um kit.','err');
- const kits=cs.map(c=>{const o={pecas:atual.kits[c.dataset.i].pecas};c.querySelectorAll('[data-c]').forEach(x=>o[x.dataset.c]=x.value.trim());return o});
+ const kits=cs.map(c=>{const o={vezes:atual.kits[c.dataset.i].vezes};c.querySelectorAll('[data-c]').forEach(x=>o[x.dataset.c]=x.value.trim());return o});
  if(!confirm('Criar no Bling: '+kits.map(k=>k.sku+' (R$ '+k.preco+')').join(', ')+'?'))return;
  $('criar').disabled=true;$('ver').disabled=true;msg('Criando no Bling…');
- try{const r=await api('kit-criar',{skuBase:atual.base.sku,pecasBase:atual.base.pecas,kits});if(r.erro)return msg(r.erro,'err');let ok=0;
+ try{const r=await api('kit-criar',{skuBase:atual.base.sku,kits});if(r.erro)return msg(r.erro,'err');let ok=0;
   r.resultados.forEach((x,i)=>{const s=cs[i].querySelector('.estado'),m=cs[i].querySelector('[data-marca]');
-   if(x.ok){ok++;s.className='estado ok';s.textContent='✔ criado e conferido'}else if(x.criado){s.className='estado av';s.textContent='⚠ criado, mas confira no Bling: '+x.faltas.join('; ')}else{s.className='estado err';s.textContent='✖ '+x.erro}
-   if(x.criado||x.jaExiste||x.incerto){m.checked=false;m.disabled=true}});
-  msg(ok+' de '+kits.length+' criado(s) e conferido(s).',ok===kits.length?'ok':'av')}catch(e){msg('Não sei se foi criado ('+e.message+'). Aperte "Ver os kits" pra conferir antes de repetir.','err');$('fim').hidden=true}finally{$('criar').disabled=false;$('ver').disabled=false}};
+   if(x.ok){ok++;s.className='estado ok';s.textContent='✔ criado e conferido'}else if(x.criado){s.className='estado av';s.textContent='⚠ criado, mas confira: '+x.faltas.join('; ')}else{s.className='estado err';s.textContent='✖ '+x.erro}
+   if(x.criado||x.jaExiste||x.incerto){m.checked=false;m.disabled=true;cs[i].querySelectorAll('[data-c]').forEach(e=>e.disabled=true)}});
+  $('fim').hidden=!document.querySelector('[data-marca]:not(:disabled)');
+  msg(ok===kits.length?'Tudo criado e conferido.':'Veja o resultado em cada kit, aqui embaixo.',ok===kits.length?'ok':'av')}catch(e){msg('Não sei se foi criado ('+e.message+'). Aperte "Ver os kits" pra conferir antes de repetir.','err');$('fim').hidden=true}finally{$('criar').disabled=false;$('ver').disabled=false}};
 if(!localStorage.getItem('{{SESSAO}}'))location.href='/{{PASTA}}/';
 </script></body></html>
