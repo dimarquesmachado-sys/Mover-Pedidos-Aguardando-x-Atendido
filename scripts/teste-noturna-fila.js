@@ -36,7 +36,7 @@ const sp = (hhmm, dia) => Date.parse((dia || '2026-12-27') + 'T' + hhmm + ':00-0
 
   /* ═══ C e D ═══ */
   const monta = (emp, dir, x) => { const o = x || {}, log = o.log || [];
-    const n = NE.criarNoturna({ empresa: emp, prefixo: '/' + emp, cacheDir: dir, madrugada: o.cron || '45 3 * * *', fila: o.fila, VERSAO: 'v', validarSessao: () => null, ehAdmin: () => false, json: (r, c, b) => { r.c = c; r.b = b; },
+    const n = NE.criarNoturna({ empresa: emp, prefixo: '/' + emp, cacheDir: dir, madrugada: o.cron || '45 3 * * *', fila: o.fila, agora: o.agora || (() => sp('04:00')), VERSAO: 'v', validarSessao: () => null, ehAdmin: () => false, json: (r, c, b) => { r.c = c; r.b = b; },
       mlBillingSync: async () => { log.push('billing'); return { linhas: 1 }; }, backfillEstado: () => ({ rodando: false }), backfillVendas: async () => { log.push('backfill'); if (o.noBackfill) await o.noBackfill(); return { ok: true }; },
       mlSyncFees: async () => { log.push('pesca'); return { nada: true }; }, varrerCancelados: async () => { log.push('cancelados'); return {}; }, canarioCron: async () => { log.push('integrações'); } });
     n.status = async () => { const r = {}; await n.rotas({ method: 'GET', headers: { 'x-admin-key': process.env.ADMIN_KEY } }, r, new URL('http://x/' + emp + '/noturna-status')); return r.b; }; n.log = log; return n; };
@@ -66,6 +66,16 @@ const sp = (hhmm, dia) => Date.parse((dia || '2026-12-27') + 'T' + hhmm + ':00-0
     /* a noite seguinte começa limpa, também no mesmo processo que retomou */
     n3.log.length = 0; await n3.rotinaNoturna('cron'); assert.deepStrictEqual(n3.log.slice(0, 2), ['billing', 'backfill']);
     const n4 = monta('good', dir), r4 = await n4.rotinaNoturna('cron'); assert.deepStrictEqual([n4.log.slice(0, 2), r4.cortes, r4.retomadas], [['billing', 'backfill'], undefined, undefined]); }
+
+  /* (Codex #2163) a vez que chega com a operação começando: a noite normal e a retomada não começam; a do admin, sim; e quem não esperou não é barrado */
+  assert.deepStrictEqual(['05:44', '05:45', '12:00', '18:04', '18:05', '23:50', '00:10'].map((h) => NF.naOperacao(sp(h))), [false, true, true, true, false, false, false]);
+  for (const [disparo, hora, espera, roda] of [['cron', '05:50', true, false], ['cron', '05:40', true, true], ['manual', '05:50', true, true], ['cron', '05:50', false, true]]) {
+    const fila = NF.criar(), a = preso(), n = monta('amb', pasta(), { fila, agora: () => sp(hora) }), p0 = espera ? fila.naVez('Magazine Girassol', () => a.p) : null; await voltas(2); const pn = n.rotinaNoturna(disparo); await voltas(3); a.solta(); await p0; const r = await pn;
+    assert.deepStrictEqual([n.log.includes('billing'), r.rodando, /^⚠️ não rodou — a vez dela chegou depois das 5h45/.test(r.resumo), !!r.interrompida], [roda, false, !roda, false], disparo + ' ' + hora); assert.strictEqual(fila.quemEsta(), null);
+  }
+  { const dir = pasta(), arq = path.join(dir, '_noturna_ultima.json'); fs.writeFileSync(arq, JSON.stringify({ rodando: true, inicio: new Date(sp('03:45')).toISOString(), disparo: 'manual', etapas: [{ nome: 'billing do ML', estado: 'ok', detalhe: '1', ms: 1 }, { nome: 'backfill dos últimos 3 dias', estado: 'rodando', detalhe: '', ms: 0 }] }));
+    const fila = NF.criar(), a = preso(), n = monta('amb', dir, { fila, agora: () => sp('05:46') }), p0 = fila.naVez('Magazine Girassol', () => a.p); await voltas(2); assert.strictEqual(n.retomar(sp('05:00')), 'retomada'); a.solta(); await p0; for (let i = 0; i < 50 && (await n.status()).rodando; i++) await vez(); const s = await n.status(), g = JSON.parse(fs.readFileSync(arq, 'utf8'));
+    assert.deepStrictEqual([n.log.length, s.rodando, s.interrompida, s.etapas.map((e) => e.nome), g.rodando, g.interrompida], [0, false, true, ['billing do ML'], false, true]); assert.ok(/interrompida pelo reinício do serviço — a vez dela chegou depois das 5h45/.test(s.resumo)); assert.strictEqual(monta('amb', dir).retomar(sp('05:50')), null); }
 
   /* ═══ E ═══ */
   { const dir = pasta(), n = monta('amb', dir, { noBackfill: () => new Promise(() => {}) }); n.rotinaNoturna('manual'); await voltas(10); const arq = path.join(dir, '_noturna_ultima.json'); assert.ok(JSON.parse(fs.readFileSync(arq, 'utf8')).rodando); const amanha = Date.parse(new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10) + 'T04:00:00-03:00'); assert.strictEqual(n.retomar(amanha), null, 'com uma rodando, nada começa'); }

@@ -98,8 +98,8 @@
   {
    "nome": "f16 a segunda não espera",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "return ctx && ctx.fila ? ctx.fila.naVez(ctx.nomeEmpresa || EMP, f) : f();",
-   "para": "return f();"
+   "de": "ctx.fila.naVez(ctx.nomeEmpresa || EMP, f) : f();",
+   "para": "f() : f();"
   },
   {
    "nome": "f17 a tela não diz que está esperando",
@@ -184,6 +184,36 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "if (r && r.adiado) return null;",
    "para": "if (r && r.adiado) return o;"
+  },
+  {
+   "nome": "f31 a vez que chega na hora da operação começa assim mesmo (Codex #2163)",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "esperou && !manual && require('./noturna-fila').naOperacao(((ctx && ctx.agora) || Date.now)()) ? _ficaPraProxima() : ",
+   "para": ""
+  },
+  {
+   "nome": "f32 a do admin é barrada",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "esperou && !manual && ",
+   "para": "esperou && "
+  },
+  {
+   "nome": "f33 quem não esperou é barrado",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "(esperou && !manual && ",
+   "para": "(!manual && "
+  },
+  {
+   "nome": "f34 a cortada que não coube deixa de constar como interrompida",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "cortada ? { interrompida: true } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "f35 a noite inteira conta como operação",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "return m >= ATE_MINUTO && m < 18 * 60 + 5;",
+   "para": "return m >= ATE_MINUTO;"
   }
  ]
 }
