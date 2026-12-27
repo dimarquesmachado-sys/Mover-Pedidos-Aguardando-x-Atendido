@@ -235,7 +235,7 @@
   {
    "nome": "m39 cobra o arquivo que não faz falta",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "return veio && x.r ? null :",
+   "de": "return veio && sabe ? null :",
    "para": "return"
   },
   {
@@ -319,7 +319,7 @@
   {
    "nome": "m53 cala o que não se sabe de que conta é",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "return veio && x.r ? null :",
+   "de": "return veio && sabe ? null :",
    "para": "return veio ? null :"
   },
   {
@@ -405,6 +405,54 @@
    "arquivo": "lib/financas-movimento.js",
    "de": "r.gerado || '').sort().pop()",
    "para": "r.gerado || '').sort().shift()"
+  },
+  {
+   "nome": "m68 o cabeçalho repetido recusa (C/D)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/consultas - extrato de conta corrente .{0,300}?",
+   "para": ".replace(/naoexiste .{0,300}?"
+  },
+  {
+   "nome": "m69 lê só um pedaço do PDF",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "textoDoPdf(conteudo, true)",
+   "para": "textoDoPdf(conteudo)"
+  },
+  {
+   "nome": "m70 corta em 60 páginas",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "inteiro ? PAGINAS_INTEIRO : PAGINAS)",
+   "para": "PAGINAS)"
+  },
+  {
+   "nome": "m71 não diz que passou do limite",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (inteiro && paginas.length > PAGINAS_INTEIRO)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m72 pula a página sem conteúdo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!c) { if (inteiro) throw falta('a página ' + (qual + 1) + ' não tem texto que dê pra ler (é imagem?)'); continue; }",
+   "para": "if (!c) continue;"
+  },
+  {
+   "nome": "m73 pula a página que é imagem",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (inteiro && !t.slice(antes).trim())",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m74 pula o texto do desenho",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (figuras) for (",
+   "para": "if (false) for ("
+  },
+  {
+   "nome": "m75 pula a letra cega",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "{ if (inteiro) throw falta('a página ' + (qual + 1) + ' tem uma letra que não dá pra ler'); continue; }",
+   "para": "continue;"
   }
  ]
 }
