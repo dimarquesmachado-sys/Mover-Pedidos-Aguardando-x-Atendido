@@ -1,0 +1,141 @@
+{
+ "origem": "27/12/2026 — as vendas do Magalu da GOOD de R$ 79 pra cima fora do lucro por falta do peso e da medida do produto, que só a tela buscava (8 por vez).",
+ "_nota": "A peça de produção com a medida (magalu-frete) e o produto pelo SKU de produção, e o relógio 100 vezes mais rápido.",
+ "testes": [
+  "scripts/teste-medidas-da-noite.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o produto barato também é buscado",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": " || !(v / q >= PISO)",
+   "para": ""
+  },
+  {
+   "nome": "a2 o preço é o da linha, não o da unidade",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "!(v / q >= PISO)",
+   "para": "!(v >= PISO)"
+  },
+  {
+   "nome": "a3 a venda com o frete real também conta",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": " || x.frete_fonte === 'real'",
+   "para": ""
+  },
+  {
+   "nome": "a4 a venda que já tem frete também conta",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": " || num(x.frete_vendedor) > 0",
+   "para": ""
+  },
+  {
+   "nome": "a5 a maiúscula separa o produto",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "k = s.toUpperCase(),",
+   "para": "k = s,"
+  },
+  {
+   "nome": "a6 a ordem não é a dos mais vendidos",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "sort((a, b) => b.n - a.n || ",
+   "para": "sort((a, b) => "
+  },
+  {
+   "nome": "a7 o SKU trocado não vira o de hoje",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "String((o.resolver && o.resolver(sku)) || sku).trim()",
+   "para": "String(sku).trim()"
+  },
+  {
+   "nome": "a8 só a primeira página",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "if (l.length < 1000) break;",
+   "para": "break;"
+  },
+  {
+   "nome": "b1 o prazo da tela na rotina de fundo",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": ", por_consulta_ms: POR_PRODUTO_MS }",
+   "para": " }"
+  },
+  {
+   "nome": "c1 um que não responde para tudo",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "SEM_RESPOSTA_SEGUIDAS = 5;",
+   "para": "SEM_RESPOSTA_SEGUIDAS = 1;"
+  },
+  {
+   "nome": "c2 o Bling fora do ar e continua",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "if (++seguidas >= SEM_RESPOSTA_SEGUIDAS) { parou = 'o Bling não respondeu'; break; }",
+   "para": ""
+  },
+  {
+   "nome": "c3 os seguidos não zeram",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "{ seguidas = 0; if (m)",
+   "para": "{ if (m)"
+  },
+  {
+   "nome": "c4 o teto não para",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "parou = 'o teto de consultas ao Bling desta rodada'; break; }",
+   "para": "parou = 'o teto de consultas ao Bling desta rodada'; continue; }"
+  },
+  {
+   "nome": "c5 a rodada com produto sem resposta vale como feita",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "if (!parou && !mudos) gravarAtomico",
+   "para": "if (!parou) gravarAtomico"
+  },
+  {
+   "nome": "c6 a rodada que parou vale como feita",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "if (!parou && !mudos) gravarAtomico",
+   "para": "if (!mudos) gravarAtomico"
+  },
+  {
+   "nome": "c7 o banco fora do ar é nada a fazer",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "if (!Array.isArray(l)) throw new Error('não li o histórico (' + ((r && r.status) || 'sem resposta') + ')');",
+   "para": "if (!Array.isArray(l)) l = [];"
+  },
+  {
+   "nome": "c8 duas ao mesmo tempo",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "if (_rodando.has(o.empresa)) return 'já está rodando nesta empresa';",
+   "para": ""
+  },
+  {
+   "nome": "c9 a trava não sai com o erro",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "} finally { _rodando.delete(o.empresa); }",
+   "para": "} finally { }"
+  },
+  {
+   "nome": "c10 o produto sem medida conta como com medida",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "if (m) com++; else sem.push(s);",
+   "para": "com++;"
+  },
+  {
+   "nome": "d1 depois do deploy roda a que já terminou",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "if (p.jaRodou()) continue; ",
+   "para": ""
+  },
+  {
+   "nome": "d2 não é rotina de fundo",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "await require('./contexto-fundo').emFundo(p.empresa + '.medidas', () => p.rodar());",
+   "para": "await p.rodar();"
+  },
+  {
+   "nome": "d3 a madrugada não roda",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "await etapa('peso e medida dos produtos do Magalu', () => ctx.medidasDaNoite.rodar());",
+   "para": ""
+  }
+ ]
+}
