@@ -122,8 +122,8 @@
   {
    "nome": "a20 metade das simbólicas",
    "arquivo": "lib/ml-lote-notas.js",
-   "de": "if (lote.pela_metade || F.ruins) throw",
-   "para": "if (F.ruins) throw"
+   "de": "if (lote.pela_metade || F.ruins ||",
+   "para": "if (F.ruins ||"
   },
   {
    "nome": "a21 não guarda o pedido",
@@ -292,6 +292,30 @@
    "arquivo": "lib/ml-lote-notas.js",
    "de": "Math.min(90000, resta)",
    "para": "90000"
+  },
+  {
+   "nome": "a45 nome trocado na lista das simbólicas passa",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": " || F.notas.some((n) => !n.certa)) throw",
+   "para": ") throw"
+  },
+  {
+   "nome": "a46 prefixo do namespace",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (/<(?:[\\w.-]+:)?infNFe[\\s>]/.test(t))",
+   "para": "if (/<infNFe[\\s>]/.test(t))"
+  },
+  {
+   "nome": "a47 prefixo no Id",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "new RegExp('<(?:[\\\\w.-]+:)?infNFe",
+   "para": "new RegExp('<infNFe"
+  },
+  {
+   "nome": "a48 prefixo no CFOP",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "/<(?:[\\w.-]+:)?CFOP>",
+   "para": "/<CFOP>"
   }
  ]
 }
