@@ -393,6 +393,18 @@
    "arquivo": "lib/financas-movimento.js",
    "de": ".replace(/referente \\d\\d[./]\\d\\d[./]\\d{4}/gi, '')",
    "para": ""
+  },
+  {
+   "nome": "m66 o Magalu Pay do meio do mês parece inteiro",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (g && g <= z) fica.ate = g;",
+   "para": ""
+  },
+  {
+   "nome": "m67 vale o arquivo mais velho",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "r.gerado || '').sort().pop()",
+   "para": "r.gerado || '').sort().shift()"
   }
  ]
 }
