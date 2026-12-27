@@ -1,0 +1,104 @@
+{
+ "origem": "26/12 — auditoria do Codex, A087 (o pacote quebrado virava o mais novo e rodada boa) e A088 (o recibo valia pra outro lote do mesmo minuto)",
+ "testes": [
+  "scripts/teste-magalu-nf-lote.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o arquivo de dentro que não sai é ignorado",
+   "arquivo": "lib/magalu-nf-pacote.js",
+   "de": "if (s.ilegiveis.length) throw quebrado(",
+   "para": "if (false) throw quebrado("
+  },
+  {
+   "nome": "a2 o ZIP que não abre é pacote vazio",
+   "arquivo": "lib/magalu-nf-pacote.js",
+   "de": "catch (e) { throw quebrado('o ZIP não abre ('",
+   "para": "catch (e) { return { vazio: true, notas: { saida: 0, entrada: 0, indefinido: 0 } }; throw quebrado('o ZIP não abre ('"
+  },
+  {
+   "nome": "a3 a nota cortada vai junto",
+   "arquivo": "lib/magalu-nf-pacote.js",
+   "de": "(inteiro && chave && tp ?",
+   "para": "(chave && tp ?"
+  },
+  {
+   "nome": "a4 a nota sem chave vai junto",
+   "arquivo": "lib/magalu-nf-pacote.js",
+   "de": "(inteiro && chave && tp ?",
+   "para": "(inteiro && tp ?"
+  },
+  {
+   "nome": "a5 a nota sem tipo vai como entrada",
+   "arquivo": "lib/magalu-nf-pacote.js",
+   "de": "(inteiro && chave && tp ? (tp[1] === '1' ? r.saida : r.entrada) : r.indefinido)",
+   "para": "(inteiro && chave ? (tp && tp[1] === '1' ? r.saida : r.entrada) : r.indefinido)"
+  },
+  {
+   "nome": "a6 o quebrado não é baixado de novo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (vez >= 2) throw e;",
+   "para": "throw e;"
+  },
+  {
+   "nome": "a7 o quebrado passa na 2ª vez",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (vez >= 2) throw e;",
+   "para": "if (vez >= 2) return buf;"
+  },
+  {
+   "nome": "a8 o íntegro sem nota vira o mais novo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (cont.saida + cont.entrada + cont.indefinido === 0) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "a9 as que não dão pra ler não são ditas",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (cont.indefinido) console.error(",
+   "para": "if (false) console.error("
+  },
+  {
+   "nome": "a10 o painel não mostra as que não dão pra ler",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "(n.indefinido ? ' · ⚠ '",
+   "para": "(false ? ' · ⚠ '"
+  },
+  {
+   "nome": "a11 a saúde não mostra as que não dão pra ler",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "Number(l.notas.indefinido) > 0 ? Number(l.notas.indefinido) : 0",
+   "para": "false ? 1 : 0"
+  },
+  {
+   "nome": "b1 grava por cima do lote do mesmo minuto",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "nfPacote.nomeLivre((n) => fs.existsSync(path.join(NF_DIR, n)), emp, ate, hora)",
+   "para": "nfPacote.nomeLivre(() => false, emp, ate, hora)"
+  },
+  {
+   "nome": "b2 o nome com os segundos não é reconhecido",
+   "arquivo": "lib/magalu-nf-pacote.js",
+   "de": "-\\d{4}(?:\\d{2})?\\.zip$/",
+   "para": "-\\d{4}\\.zip$/"
+  },
+  {
+   "nome": "b3 sem nome livre, grava por cima",
+   "arquivo": "lib/magalu-nf-pacote.js",
+   "de": "throw new Error('já há pacotes demais",
+   "para": "return base + '.zip'; throw new Error('já há pacotes demais"
+  },
+  {
+   "nome": "b4 o recibo de outra empresa registra",
+   "arquivo": "lib/magalu-nf-pacote.js",
+   "de": "return !!m && m[1] === String(empresa);",
+   "para": "return !!m;"
+  },
+  {
+   "nome": "b5 o recibo de nome torto registra",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "if (!nfPacote.doDono(corpo3.arquivo, emp4))",
+   "para": "if (false)"
+  }
+ ]
+}
