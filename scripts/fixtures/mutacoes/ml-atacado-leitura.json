@@ -1,0 +1,182 @@
+{
+ "origem": "O preço de atacado de cada anúncio do Mercado Livre na aba Margem (27/12/2026)",
+ "testes": [
+  "scripts/teste-ml-atacado-leitura.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a porcentagem não olha a promoção",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "reais(hoje * (1 - y.percentage / 100))",
+   "para": "reais(hoje * y.percentage / 100)"
+  },
+  {
+   "nome": "a faixa vencida entra",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "!(b != null && b <= agora)",
+   "para": "true"
+  },
+  {
+   "nome": "a faixa que não começou entra",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "return !(a > agora) && ",
+   "para": "return "
+  },
+  {
+   "nome": "o desconto de todo comprador passa por atacado",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "if (!onde.includes('user_type_business')) { if (min > 1) outros++; return; }",
+   "para": ""
+  },
+  {
+   "nome": "o preço líquido passa por preço",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "y.amount_tax_inclusion_type === 'net' || ",
+   "para": ""
+  },
+  {
+   "nome": "a faixa de outro canal entra",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "if (onde.some((k) => /^channel_/.test(k)) && !onde.includes('channel_marketplace')) return;",
+   "para": ""
+  },
+  {
+   "nome": "o preço comum passa por confirmado",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "if (dito != null && dito < hoje) return",
+   "para": "if (dito != null) return"
+  },
+  {
+   "nome": "a faixa que não baixa o preço existe",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "if (f.previsto != null && f.previsto >= hoje) return null;",
+   "para": ""
+  },
+  {
+   "nome": "o que o ML diz não vale",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "preco: dito, conferido: true",
+   "para": "preco: f.previsto, conferido: true"
+  },
+  {
+   "nome": "não pergunta a tarifa do preço da faixa",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "if (x.preco != null) await umaTarifa({ get, foto, a, preco: x.preco, conta });",
+   "para": ""
+  },
+  {
+   "nome": "a queda some",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "foto.atacado_erro = String((e && e.message) || e).slice(0, 200);",
+   "para": ""
+  },
+  {
+   "nome": "o que não respondeu passa por sem atacado",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "if (!corpo) { foto.atacado_nao_lidos++; continue; }",
+   "para": "if (!corpo) { foto.atacado_nao_lidos++; foto.atacado[a.id] = []; continue; }"
+  },
+  {
+   "nome": "o limite do ML não para a leitura",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "[401, 403, 429].includes(st) || st >= 500",
+   "para": "st >= 500"
+  },
+  {
+   "nome": "sem teto de chamadas",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "if (++n > TETO) throw",
+   "para": "if (++n > 1e9) throw"
+  },
+  {
+   "nome": "a moeda de fora passa",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "v && (v.currency_id == null || v.currency_id === 'BRL') ? reais(v.amount)",
+   "para": "v ? reais(v.amount)"
+  },
+  {
+   "nome": "a faixa não é conferida além da mínima",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "n <= fim && em == null; n++",
+   "para": "n < 0; n++"
+  },
+  {
+   "nome": "a conferência passa da próxima faixa",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "ate == null ? Math.max(f.min * 2, f.min + ALEM) : ate",
+   "para": "Math.max(f.min * 2, f.min + ALEM)"
+  },
+  {
+   "nome": "a tabela de frete é palpite",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "(x.mc !== y.mc || x.mc_ate !== y.mc_ate) ? { ok: false, falta: ['qual_tabela_de_frete'] } : x",
+   "para": "false ? null : x"
+  },
+  {
+   "nome": "o peso das vendas passa por exato",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": ": [de, g]; };",
+   "para": ": [g, g]; };"
+  },
+  {
+   "nome": "o peso exato do ML vale mesmo fora da faixa",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "f && f.peso_g >= de && f.peso_g < g ?",
+   "para": "f && f.peso_g ?"
+  },
+  {
+   "nome": "a tarifa da faixa é a do preço de hoje",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "Object.assign({}, a, { preco }), log)]",
+   "para": "a, log)]"
+  },
+  {
+   "nome": "o prejuízo no Flex não conta",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "prejuizo: perde(r) || perde(q) || em != null",
+   "para": "prejuizo: perde(r) || em != null"
+  },
+  {
+   "nome": "a foto de antes diz que não há atacado",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "anuncios_atacado: e.foto.atacado ? ",
+   "para": "anuncios_atacado: true ? "
+  },
+  {
+   "nome": "a tela não marca o preço calculado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(f.conferido ? '' : ' (calculado)')",
+   "para": "''"
+  },
+  {
+   "nome": "o filtro do prejuízo não filtra",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "k === 'atacado' ? atacadoNoPrejuizo(x) :",
+   "para": "k === 'atacado' ? true :"
+  },
+  {
+   "nome": "a tela cala a leitura cortada",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (M.atacado_erro && !M.rodando) h +=",
+   "para": "if (false) h +="
+  },
+  {
+   "nome": "a tela cala os que não responderam",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "else if (M.atacado_nao_lidos) h +=",
+   "para": "else if (false) h +="
+  },
+  {
+   "nome": "o aviso da Geral some",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "if (M && M.anuncios_atacado_prejuizo > 0) poe(",
+   "para": "if (false) poe("
+  },
+  {
+   "nome": "a leitura do dia não lê o atacado",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "f.chamadas += await require('./ml-atacado-leitura').completar(",
+   "para": "f.chamadas += 0 && await require('./ml-atacado-leitura').completar("
+  }
+ ]
+}

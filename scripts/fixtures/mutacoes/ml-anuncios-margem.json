@@ -290,8 +290,8 @@
   {
    "nome": "flex: o motoboy da empresa é ignorado",
    "arquivo": "lib/ml-anuncios-margem.js",
-   "de": "motoboy: o.motoboy == null ? 12 : o.motoboy",
-   "para": "motoboy: 12"
+   "de": "motoboy: o.motoboy == null ? 12 : o.motoboy, frete_gratis: a.frete_gratis })",
+   "para": "motoboy: 12, frete_gratis: a.frete_gratis })"
   },
   {
    "nome": "flex: aparece em anúncio que não entrega por ele",
@@ -422,8 +422,8 @@
   {
    "nome": "fr7 o frete do anúncio em cada variação",
    "arquivo": "lib/ml-anuncios-margem.js",
-   "de": "a.skus.length === 1 && !a.sem_sku ? (o.foto.fretes",
-   "para": "true ? (o.foto.fretes"
+   "de": "a.skus.length === 1 && !a.sem_sku ? (o.foto.fretes || {})[a.id] : null, ml = f && f.peso_g ?",
+   "para": "true ? (o.foto.fretes || {})[a.id] : null, ml = f && f.peso_g ?"
   },
   {
    "nome": "fr8 a venda em dúvida vence o ML",
