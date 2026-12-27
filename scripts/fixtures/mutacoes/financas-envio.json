@@ -68,7 +68,7 @@
   {
    "nome": "fala de venda sem relatorio",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "r.arquivos.some((a) => a.situacao === 'guardado' && a.origem === 'magalu' && a.tipo === 'relatorio') ? vendas : null",
+   "de": "r.arquivos.some((a) => a.situacao === 'guardado' && a.origem === 'magalu' && a.tipo === 'relatorio' && !a.outra) ? vendas : null",
    "para": "vendas || { novas: 0, mudaram: 0 }"
   },
   {
@@ -134,8 +134,8 @@
   {
    "nome": "o resultado nao e refeito",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "  pintarEnvio();\n",
-   "para": ""
+   "de": "  pintarEnvio(); pintarSuspeitos();\n",
+   "para": "  pintarSuspeitos();\n"
   },
   {
    "nome": "o arquivo de outro ano fica sem lapis",
