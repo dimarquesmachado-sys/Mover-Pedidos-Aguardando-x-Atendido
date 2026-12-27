@@ -696,6 +696,9 @@ server.listen(PORT, () => {
   /* 27/12: as vendas do ML que ficaram sem frete — perguntadas ao Mercado Livre uma vez por regra, uma empresa depois da outra (lib/checkout/ml-frete-que-faltava) */
   setTimeout(() => { try { require('./lib/checkout/ml-frete-que-faltava').depoisDoDeploy().catch((e) => console.error('[frete do ML]', e && e.message)); } catch (e) { console.error('[frete do ML] não rodou:', e && e.message); } }, 7 * 60000).unref();
 
+  /* 27/12: o frete da Amazon pela tabela dela, nas vendas já gravadas — uma vez por regra (lib/checkout/amazon-frete) */
+  setTimeout(() => { try { require('./lib/checkout/amazon-frete').depoisDoDeploy().catch((e) => console.error('[frete da Amazon]', e && e.message)); } catch (e) { console.error('[frete da Amazon] não rodou:', e && e.message); } }, 9 * 60000).unref();
+
   /* 27/12: a madrugada que o reinício cortou (ou que o serviço perdeu a hora de começar) continua — só de madrugada, uma empresa de cada vez (lib/checkout/noturna-fila) */
   const _retomarNoturnas = () => { try { const r = require('./lib/checkout/noturna-fila').depoisDoBoot(); if (Object.values(r).some(Boolean)) console.log('[NOTURNA] depois do reinício:', JSON.stringify(r)); } catch (e) { console.error('[NOTURNA] retomada:', e && e.message); } };
   setTimeout(_retomarNoturnas, 5 * 60000).unref(); setInterval(_retomarNoturnas, 10 * 60000).unref();
