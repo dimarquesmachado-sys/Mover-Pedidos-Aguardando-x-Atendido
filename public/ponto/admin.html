@@ -136,6 +136,10 @@
   .fotoItem img{width:100%;border-radius:12px;display:block;background:#000}
   .fotoCap{font-size:12px;color:var(--mut);margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .versao{text-align:center;color:var(--mut);font-size:11px;opacity:.55;padding:18px 0 12px;letter-spacing:.3px}
+  /* 26/12: o quadro das escalas no celular — os campos não passam da borda, e os botões da lista descem em vez de sumir pro lado */
+  #esc .form-inline>div{max-width:100%} #esc input,#esc select{max-width:100%}
+  #escBox .soCel{display:none}
+  @media(max-width:600px){ #escBox .soCel{display:inline} #escBox thead{display:none} #escBox tr{display:flex;flex-wrap:wrap;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)} #escBox td{padding:0;border:0} #escBox td:first-child,#escBox td.eAcoes{flex:1 0 100%} #escBox td.eAcoes{margin-top:6px} }
 </style>
 </head>
 <body>
@@ -302,6 +306,12 @@
     </div>
     <div class="jornGrid" id="jornGrid"></div>
     <p style="margin:14px 0;font-weight:700">Totalizador semanal: <span id="eTot" class="tagb">00:00</span></p>
+    <!-- 26/12 (Codex A189): só aparece ao editar — a mudança vale de um dia em diante, e os dias antes dele ficam como estavam -->
+    <div id="eVale" class="hide" style="margin:0 0 14px">
+      <div class="form-inline"><div><label>Vale a partir de</label><input id="eDesde" type="date"></div></div>
+      <p class="hint" style="margin:6px 0">Os dias antes dessa data continuam com as horas da escala antiga.</p>
+      <label style="display:flex;gap:8px;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="ePassado" onchange="$('eDesde').disabled=this.checked" style="width:auto;margin-top:3px"> <span>Corrigir também os dias que já passaram (a escala foi cadastrada errada)</span></label>
+    </div>
     <button class="btn" onclick="salvarEscala()" id="eSalvar">Salvar escala</button>
     <button class="btn ghost hide" id="eCancel" onclick="cancelarEscala()" style="margin-left:8px">Cancelar edição</button>
     <div id="escBox" style="margin-top:22px"></div>
@@ -990,28 +1000,31 @@ async function carregarEscalas(){
   if(!$('e_0_e1')) montarJornGrid();
   const r=await fetch(API+'/admin/escalas',{headers:H()});
   escalas=await r.json();
-  $('atrEscala').innerHTML = escalas.map(e=>`<option value="${e.id}">${esc(e.nome)}</option>`).join('');
+  $('atrEscala').innerHTML = escalas.filter(e=>!e.guardada).map(e=>`<option value="${e.id}">${esc(e.nome)}</option>`).join('');
   renderEscalas();
   if($('atrVerFunc').value) carregarAtribuicoes();
 }
 function renderEscalas(){
   if(!escalas.length){ $('escBox').innerHTML='<p class="hint">Nenhuma escala cadastrada ainda.</p>'; return; }
+  const antigas=escalas.filter(e=>e.guardada);
   $('escBox').innerHTML = `<table><thead><tr><th>Escala</th><th>Resumo</th><th>Tolerância</th><th></th></tr></thead><tbody>${
-    escalas.map(e=>`<tr><td>${esc(e.nome)}</td><td>${resumoJorn(e.jornada_min)}</td><td>${e.tolerancia_min} min</td>
-      <td style="white-space:nowrap">
+    escalas.filter(e=>!e.guardada).map(e=>`<tr><td>${esc(e.nome)}</td><td>${resumoJorn(e.jornada_min)}</td><td>${e.tolerancia_min} min<span class="soCel"> de tolerância</span></td>
+      <td class="eAcoes" style="white-space:nowrap">
         <button class="btn sm ghost" onclick="editarEscala(${e.id})">Editar</button>
-        <button class="btn sm danger" onclick="excluirEscala(${e.id},'${(e.nome||'').replace(/'/g,'')}')">Excluir</button>
-      </td></tr>`).join('')}</tbody></table>`;
+        <button class="btn sm danger" onclick="excluirEscala(${e.id})">Excluir</button>
+      </td></tr>`).join('')}</tbody></table>${antigas.length?`<details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Escalas antigas (${antigas.length}) — valem só pros dias que já passaram</summary>
+      <table><tbody>${antigas.map(e=>`<tr><td>${esc(e.nome)}${e.ate?' <span class="hint">até '+br(e.ate)+'</span>':''}</td><td>${resumoJorn(e.jornada_min)}</td><td>${e.tolerancia_min} min<span class="soCel"> de tolerância</span></td></tr>`).join('')}</tbody></table></details>`:''}`;
 }
 function editarEscala(id){
   const e=escalas.find(x=>x.id===id); if(!e) return;
   editEscalaId=id; $('eNome').value=e.nome; $('eTol').value=e.tolerancia_min; preencherJorn(e.turnos);
   $('eSalvar').textContent='Salvar alterações'; $('eCancel').classList.remove('hide');
+  $('eVale').classList.remove('hide'); $('ePassado').checked=false; $('eDesde').disabled=false; $('eDesde').max=$('eDesde').value=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function cancelarEscala(){
   editEscalaId=null; $('eNome').value=''; $('eTol').value=10; preencherJorn(null);
-  $('eSalvar').textContent='Salvar escala'; $('eCancel').classList.add('hide');
+  $('eSalvar').textContent='Salvar escala'; $('eCancel').classList.add('hide'); $('eVale').classList.add('hide');
 }
 async function salvarEscala(){
   const nome=$('eNome').value.trim(); if(!nome) return alert('Dê um nome à escala.');
@@ -1024,14 +1037,21 @@ async function salvarEscala(){
   if(semana===0 && !confirm('A escala está toda como Folga (0h). Salvar assim mesmo?')) return;
   const tol=parseInt($('eTol').value,10);
   const body={nome,turnos,jornada_min,tolerancia_min:isNaN(tol)?10:tol};
+  if(editEscalaId){
+    if($('ePassado').checked){ if(!confirm('As horas previstas, as extras e as faltas dos dias que já passaram vão ser refeitas com esta escala. É isso mesmo?')) return; body.corrigir_passado=true; }
+    else body.vale_desde=$('eDesde').value;
+  }
   const url = editEscalaId ? `${API}/admin/escalas/${editEscalaId}` : `${API}/admin/escalas`;
   const r=await fetch(url,{method:'POST',headers:H(),body:JSON.stringify(body)});
   const j=await r.json(); if(!r.ok) return alert(j.erro||'Erro ao salvar.');
+  if(j.vale_desde) alert(`Pronto. A escala nova vale a partir de ${br(j.vale_desde)}. Até ${br(j.antiga_ate)} continua valendo a antiga.${j.aviso?' '+j.aviso:''}`);
   cancelarEscala(); ultimoRelatorio=null; carregarEscalas();
 }
-async function excluirEscala(id,nome){
-  if(!confirm(`Excluir a escala "${nome}"? As atribuições dela aos funcionários também serão removidas.`)) return;
-  await fetch(`${API}/admin/escalas/${id}`,{method:'DELETE',headers:H()});
+async function excluirEscala(id){
+  const e=escalas.find(x=>x.id===id); if(!e) return;
+  if(!confirm(`Tirar a escala "${e.nome}" da lista? Os dias que já passaram continuam com as horas dela.`)) return;
+  const r=await fetch(`${API}/admin/escalas/${id}`,{method:'DELETE',headers:H()});
+  const j=await r.json().catch(()=>({})); if(!r.ok) return alert(j.erro||'Não consegui tirar a escala.');
   ultimoRelatorio=null; carregarEscalas();
 }
 function marcarTodos(ev){
@@ -1063,7 +1083,9 @@ async function carregarAtribuicoes(){
 }
 async function removerAtribuicao(id){
   if(!confirm('Remover esta atribuição?')) return;
-  await fetch(`${API}/admin/atribuicoes/${id}`,{method:'DELETE',headers:H()});
+  let r=await fetch(`${API}/admin/atribuicoes/${id}`,{method:'DELETE',headers:H()}), j=await r.json().catch(()=>({}));
+  if(r.status===409 && j.passado){ if(!confirm(j.erro+'\n\nTirar mesmo assim?')) return; r=await fetch(`${API}/admin/atribuicoes/${id}?passado=1`,{method:'DELETE',headers:H()}); j=await r.json().catch(()=>({})); }
+  if(!r.ok) return alert(j.erro||'Não consegui remover.');
   ultimoRelatorio=null; carregarAtribuicoes();
 }
 

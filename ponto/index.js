@@ -112,6 +112,8 @@ const convites = require('./ponto-convites').criar({ arquivo: CONVITES_FILE });
 const ESCALA_5X2 = require('./ponto-escala-5x2');
 const _dirPonto = process.env.PONTO_DATA_DIR || '/data/ponto';
 const escala5x2 = ESCALA_5X2.criar({ arquivo: path.join(_dirPonto, '_escala-5x2.json'), historico: path.join(_dirPonto, '_escala-5x2-historico.jsonl') });
+/* 26/12/2026 (Codex A189) — editar ou excluir a escala de hoje não refaz os meses que já passaram (ponto/ponto-escalas.js) */
+const escalasFixas = require('./ponto-escalas').criar({ banco: { get: (q) => sbGet(q), insert: (...a) => sbInsert(...a), patch: (...a) => sbPatch(...a), del: (...a) => sbDelete(...a) }, arquivo: path.join(_dirPonto, '_escalas-guardadas.json'), hoje: () => dataSP() });
 /* 15/12/2026 — A TROCA DE FOLGAS entre os funcionários (ponto/ponto-trocas.js; as rotas em ponto-trocas-rotas.js): as trocas
    efetivadas entram na escala vigente (escala5x2.programa) — a apuração, as faltas, o espelho e o relatório seguem sozinhos */
 const trocasFolga = require('./ponto-trocas').criar({ arquivo: path.join(_dirPonto, '_trocas-folga.json'), escala: escala5x2,
@@ -1042,28 +1044,22 @@ function routes(readBody){
       // ───────── ESCALAS ─────────
       if (method==='GET' && p==='/ponto/admin/escalas') {
         if(!adminOk(req)) return naoAutorizado(res);
-        json(res,200,await sbGet('escalas?select=*&order=nome.asc')); return true;
+        const l=await escalasFixas.listar(); json(res,l.status,l.corpo); return true;
       }
       if (method==='POST' && p==='/ponto/admin/escalas') {
         if(!adminOk(req)) return naoAutorizado(res);
-        const b=await readBody(req);
-        if(!b.nome || !b.jornada_min){ json(res,400,{erro:'Nome e jornada são obrigatórios.'}); return true; }
-        const ins=await sbInsert('escalas',{ nome:b.nome, jornada_min:b.jornada_min, tolerancia_min: b.tolerancia_min ?? 10, turnos: b.turnos ?? null });
-        json(res,200,Array.isArray(ins)?ins[0]:ins); return true;
+        const r=await escalasFixas.cadastrar(await readBody(req));
+        json(res,r.status,r.corpo); return true;
       }
       if (method==='POST' && /^\/ponto\/admin\/escalas\/[^/]+$/.test(p)) {
         if(!adminOk(req)) return naoAutorizado(res);
-        const id=p.split('/')[4]; const b=await readBody(req); const patch={};
-        ['nome','jornada_min','tolerancia_min','turnos'].forEach(k=>{ if(b[k]!==undefined) patch[k]=b[k]; });
-        const upd=await sbPatch('escalas',`id=eq.${enc(id)}`,patch);
-        json(res,200,Array.isArray(upd)?upd[0]:upd); return true;
+        const b=await readBody(req), r=await escalasFixas.editar(p.split('/')[4], b, { vale_desde:b.vale_desde, corrigir_passado:b.corrigir_passado===true });
+        json(res,r.status,r.corpo); return true;
       }
       if (method==='DELETE' && /^\/ponto\/admin\/escalas\/[^/]+$/.test(p)) {
         if(!adminOk(req)) return naoAutorizado(res);
-        const id=p.split('/')[4];
-        await sbDelete('escala_funcionario',`escala_id=eq.${enc(id)}`);
-        await sbDelete('escalas',`id=eq.${enc(id)}`);
-        json(res,200,{ok:true}); return true;
+        const r=await escalasFixas.excluir(p.split('/')[4]);
+        json(res,r.status,r.corpo); return true;
       }
 
       // ───────── ATRIBUIÇÕES (escala vigente por funcionário) ─────────
@@ -1076,18 +1072,13 @@ function routes(readBody){
       }
       if (method==='POST' && p==='/ponto/admin/atribuicoes') {
         if(!adminOk(req)) return naoAutorizado(res);
-        const b=await readBody(req); const { funcionario_ids, escala_id, vigencia_inicio }=b;
-        if(!Array.isArray(funcionario_ids) || !funcionario_ids.length || !escala_id || !vigencia_inicio){
-          json(res,400,{erro:'Selecione a escala, ao menos um funcionário e a data de início.'}); return true; }
-        const rows=funcionario_ids.map(x=>({ funcionario_id:x, escala_id, vigencia_inicio }));
-        await sbInsert('escala_funcionario',rows,'return=minimal');
-        json(res,200,{ok:true,total:rows.length}); return true;
+        const b=await readBody(req), r=await escalasFixas.atribuir(b.funcionario_ids, b.escala_id, b.vigencia_inicio);
+        json(res,r.status,r.corpo); return true;
       }
       if (method==='DELETE' && /^\/ponto\/admin\/atribuicoes\/[^/]+$/.test(p)) {
         if(!adminOk(req)) return naoAutorizado(res);
-        const id=p.split('/')[4];
-        await sbDelete('escala_funcionario',`id=eq.${enc(id)}`);
-        json(res,200,{ok:true}); return true;
+        const r=await escalasFixas.tirarAtribuicao(p.split('/')[4], urlObj.searchParams.get('passado')==='1');
+        json(res,r.status,r.corpo); return true;
       }
 
       // ───────── ESCALA 5x2: A PROGRAMAÇÃO (15/12/2026) ─────────
