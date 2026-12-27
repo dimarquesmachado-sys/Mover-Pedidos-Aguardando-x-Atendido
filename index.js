@@ -701,6 +701,9 @@ server.listen(PORT, () => {
   setTimeout(() => { try { require('./lib/checkout/amazon-frete').depoisDoDeploy().catch((e) => console.error('[frete da Amazon]', e && e.message))
     .then(() => require('./lib/checkout/medidas-da-noite').depoisDoDeploy()).catch((e) => console.error('[medidas do Magalu]', e && e.message)); } catch (e) { console.error('[frete da Amazon] não rodou:', e && e.message); } }, 9 * 60000).unref();
 
+  /* 27/12: o valor da etiqueta nas vendas em que a loja contrata o frete (Leroy) — uma vez por regra (lib/checkout/etiqueta-frete-bling); poucas consultas ao Bling */
+  setTimeout(() => { try { require('./lib/checkout/etiqueta-frete-bling').depoisDoDeploy().catch((e) => console.error('[frete da etiqueta]', e && e.message)); } catch (e) { console.error('[frete da etiqueta] não rodou:', e && e.message); } }, 6 * 60000).unref();
+
   /* 27/12: a madrugada que o reinício cortou (ou que o serviço perdeu a hora de começar) continua — só de madrugada, uma empresa de cada vez (lib/checkout/noturna-fila) */
   const _retomarNoturnas = () => { try { const r = require('./lib/checkout/noturna-fila').depoisDoBoot(); if (Object.values(r).some(Boolean)) console.log('[NOTURNA] depois do reinício:', JSON.stringify(r)); } catch (e) { console.error('[NOTURNA] retomada:', e && e.message); } };
   setTimeout(_retomarNoturnas, 5 * 60000).unref(); setInterval(_retomarNoturnas, 10 * 60000).unref();
