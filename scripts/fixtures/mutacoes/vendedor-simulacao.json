@@ -410,14 +410,14 @@
   {
    "nome": "tela: concordar parece que mudou o preço",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(p.resposta === 'nao' ? '' : '<small>Só anotado",
-   "para": "(true ? '' : '<small>Só anotado"
+   "de": "FICOU_P[q.resultado](q) : '<small>Só anotado: no Mercado Livre '",
+   "para": "FICOU_P[q.resultado](q) : '<small>Feito: no Mercado Livre '"
   },
   {
    "nome": "tela: quem discordou também lê só anotado",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(p.resposta === 'nao' ? '' : '<small>Só anotado",
-   "para": "(false ? '' : '<small>Só anotado"
+   "de": "(p.resposta === 'nao' ? '' : noML(p))",
+   "para": "noML(p)"
   }
  ]
 }
