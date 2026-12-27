@@ -138,5 +138,6 @@ async function atualizarImagens(idProduto, urls) {
 module.exports = {
   buscarProdutoPorCodigo,
   buscarProdutoPorId,
-  atualizarImagens
+  atualizarImagens,
+  blingReq
 };
