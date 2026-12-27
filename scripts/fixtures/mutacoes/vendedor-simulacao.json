@@ -262,6 +262,18 @@
    "arquivo": "lib/vendedor-simulacao.js",
    "de": "const n = parado ? null : precisaCrescer",
    "para": "const n = precisaCrescer"
+  },
+  {
+   "nome": "com variações promete o empate",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "conta.variacoes > 1 || ",
+   "para": ""
+  },
+  {
+   "nome": "o Flex só de um lado conta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " || (hoje.logistica !== 'Flex' && conta.flex && !(hoje.flex && hoje.flex.ok))",
+   "para": ""
   }
  ]
 }
