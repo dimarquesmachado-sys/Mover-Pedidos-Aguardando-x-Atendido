@@ -219,7 +219,7 @@
   {
    "nome": "d1 o motor não lê o livro",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "else if (_s && !_s.flex && typeof _s.frete === 'number')",
+   "de": "else if (_s && !_s.flex && typeof _s.frete === 'number' && (_s.de !== 'outra_linha' || _freBling[_k] > 0))",
    "para": "else if (false)"
   },
   {
@@ -545,6 +545,24 @@
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
    "de": " || (r.flex && num((livroFlex.get(k) || {}).motoboy) > 0)",
    "para": ""
+  },
+  {
+   "nome": "k8 o zero da outra linha vale sem ela",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": " && (_s.de !== 'outra_linha' || _freBling[_k] > 0)",
+   "para": ""
+  },
+  {
+   "nome": "k9 o zero da outra linha nunca vale",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "(_s.de !== 'outra_linha' || _freBling[_k] > 0)",
+   "para": "_s.de !== 'outra_linha'"
+  },
+  {
+   "nome": "k10 o zero da outra linha vale na venda direta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": " || x.de === 'outra_linha') continue;",
+   "para": ") continue;"
   }
  ]
 }
