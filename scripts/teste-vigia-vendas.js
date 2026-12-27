@@ -127,7 +127,7 @@ const trocar = (b, novas, de, ate) => trocarPeriodoHistorico({ empresa: 'amb', d
     const c2 = novo(b); b.op.falha = () => true; const v2 = fazer(b, c2); await v2.rodar({}); assert.strictEqual(v2.estado().parado, true, 'nunca conseguiu: avisa'); }
   { /* a que FICA sumiu entre ler e apagar (o período foi refeito): não apaga a única */
     const b = banco([L('MG-1563000000000001', '1563000000000001', 'magalu', E), L('7', '1563000000000001', 'magalu', D)]); let leu = 0;
-    b.op.antesDe = (m, cam, bb) => { if (m === 'GET' && ++leu === 1) bb.hist = bb.hist.filter((l) => l.numero_pedido !== '7'); };
+    b.op.antesDe = (m, cam, bb) => { if (m === 'GET' && !cam.includes('valor_produto=lte.') && ++leu === 1) bb.hist = bb.hist.filter((l) => l.numero_pedido !== '7'); };
     const r = await fazer(b, novo(b)).rodar({ consertar: true }); assert.deepStrictEqual([r.tirou.tiradas, r.tirou.falhas, quem(b)], [0, 1, 'MG-1563000000000001@12']); }
   for (const onde of ['guardar', 'DELETE']) { /* não conseguiu guardar o antes, ou o banco não apagou: não diz que tirou */
     const b = banco([L('MG-1563000000000001', '1563000000000001', 'magalu', E), L('7', '1563000000000001', 'magalu', D)], { falha: (m) => m === onde });

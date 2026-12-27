@@ -1,0 +1,296 @@
+{
+ "origem": "27/12/2026: a peça em garantia (pedido de valor simbólico) repetia a tarifa da venda original, no histórico e na tela",
+ "testes": [
+  "scripts/teste-peca-em-garantia.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 limite maior",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "SIMBOLICO = 2,",
+   "para": "SIMBOLICO = 20,"
+  },
+  {
+   "nome": "g2 só olha a linha, não o pedido",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (g.direta || !simbolico(g.valor) || !dentro(g.dia)) continue;",
+   "para": "if (g.direta || !dentro(g.dia)) continue;"
+  },
+  {
+   "nome": "g3 mexe na venda direta",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (g.direta || !simbolico(g.valor)",
+   "para": "if (!simbolico(g.valor)"
+  },
+  {
+   "nome": "g4 sai do período",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "|| !dentro(g.dia)) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "g5 não pede a tarifa da original",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "&& v.comissao > 0).sort",
+   "para": "&& true).sort"
+  },
+  {
+   "nome": "g6 não compara o canal",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "&& v.canal === g.canal && v.valor >= 10",
+   "para": "&& v.valor >= 10"
+  },
+  {
+   "nome": "g7 aceita original barata",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "v.valor >= 10 * SIMBOLICO",
+   "para": "v.valor >= 0"
+  },
+  {
+   "nome": "g8 não procura o LU-",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": ".flatMap((x) => [x, 'LU-' + x])",
+   "para": ".flatMap((x) => [x])"
+  },
+  {
+   "nome": "g9 regrava a que já está certa",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "      if (certo) continue;",
+   "para": "      if (false) continue;"
+  },
+  {
+   "nome": "g10 deixa a tarifa ausente",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "const zeroCerto = (l) => l.comissao != null && ",
+   "para": "const zeroCerto = (l) => "
+  },
+  {
+   "nome": "g11 grava sem pedir",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "  if (!o.gravar) return out;\n  for",
+   "para": "  for"
+  },
+  {
+   "nome": "g12 não guarda o antes",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (o.guardarAntes && l.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "g13 margem sem custo vira número",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "margem: x.custo == null || !(",
+   "para": "margem: !("
+  },
+  {
+   "nome": "g14 a margem esquece o custo",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "n(x.valor_produto) - n(x.custo) - n(x.imposto)) };",
+   "para": "n(x.valor_produto) - n(x.imposto)) };"
+  },
+  {
+   "nome": "g15 diz que gravou sem ver",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (volta && volta.length) out.mudadas++;",
+   "para": "if (true) out.mudadas++;"
+  },
+  {
+   "nome": "g16 engole a leitura que falhou",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (!cand) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "g17 engole a leitura da original",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (!l) throw new Error('não li as vendas originais')",
+   "para": "if (!l) continue; if (false) throw new Error('')"
+  },
+  {
+   "nome": "g18 a porta não olha",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (g.achadas.length) { out.garantias = g;",
+   "para": "if (g.achadas.length) {"
+  },
+  {
+   "nome": "g19 a porta esconde o erro",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "catch (e) { out.erro_garantia =",
+   "para": "catch (e) { out.erro_garantia_ ="
+  },
+  {
+   "nome": "g20 a madrugada só olha 60 dias",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "rotina ? {} : { de, ate }",
+   "para": "{ de, ate }"
+  },
+  {
+   "nome": "g21 ver já grava",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "gravar: q.consertar === true, guardarAntes",
+   "para": "gravar: true, guardarAntes"
+  },
+  {
+   "nome": "g22 não limpa a memória",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "if (garantia.mudadas && o.limparCache) o.limparCache();",
+   "para": ""
+  },
+  {
+   "nome": "g23 a falha derruba a conferência",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "catch (e) { garantia = { erro: String((e && e.message) || e).slice(0, 160) }; }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "g24 continua perguntando da peça acertada",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "vendas = bling.filter((g) => !acertada(g))",
+   "para": "vendas = bling"
+  },
+  {
+   "nome": "g25 acertada sem confirmar",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": " && l.comissao_fonte === 'real' && l.frete_vendedor != null",
+   "para": " && l.frete_vendedor != null"
+  },
+  {
+   "nome": "g26 acertada de qualquer valor",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "ls.length > 0 && simbolico(ls.reduce((s, l) => s + n(l.valor_produto), 0)) &&",
+   "para": "ls.length > 0 &&"
+  },
+  {
+   "nome": "g27 a pescaria pesca a peça",
+   "arquivo": "lib/checkout/pescaria-empresa.js",
+   "de": "if (pecaAcertada(reg.linhas)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "g28 a pescaria não lê a fonte",
+   "arquivo": "lib/checkout/pescaria-empresa.js",
+   "de": "frete_vendedor,comissao,comissao_fonte'",
+   "para": "frete_vendedor,comissao'"
+  },
+  {
+   "nome": "g29 o Flex põe o frete na peça",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (pecaAcertada(ls)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "g30 o Magalu põe a tarifa na peça sozinha",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": "if (pecaAcertada(ls)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "g31 o Magalu divide com a peça",
+   "arquivo": "lib/checkout/magalu-historico-acerto.js",
+   "de": ": bling.filter((l) => !simbolico(vale(dela(l))));",
+   "para": ": bling;"
+  },
+  {
+   "nome": "g32 o TikTok na leitura",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (require('./vigia-vendas').simbolico(Number(g.vp))) return null;",
+   "para": ""
+  },
+  {
+   "nome": "g33 a tela não chama",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  (DADOS||[]).concat(SINT).forEach(semTarifaRepetida);\n",
+   "para": ""
+  },
+  {
+   "nome": "g34 a tela mexe na venda normal",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(!(v>=0 && v<=VALOR_SIMBOLICO)) return;",
+   "para": ""
+  },
+  {
+   "nome": "g35 a tela mexe na tarifa que cabe",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(!h.peca_garantia && ![h.tarifa_ml,h.taxa_mkt,h.renda_canal].some(x=>Number(x)>v)) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "g36 a tela esquece a marca",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "h.peca_garantia = 1; h.tarifa_ml = 0;",
+   "para": "h.tarifa_ml = 0;"
+  },
+  {
+   "nome": "g37 a tela deixa o repasse",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "'taxa_mkt','renda_canal','frete_ml'",
+   "para": "'taxa_mkt','frete_ml'"
+  },
+  {
+   "nome": "g38 a tela deixa o frete",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if (h.peca_garantia) { frV = 0; frFonte = 'garantia'; }",
+   "para": "if (false) { frV = 0; }"
+  },
+  {
+   "nome": "g39 o frete ausente vira zero",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": " && l.frete_vendedor != null",
+   "para": ""
+  },
+  {
+   "nome": "g40 confirma só a linha cobrada",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "linhas = g.ids.map((x) => porId.get(x)), certo",
+   "para": "linhas = g.ids.map((x) => porId.get(x)).filter((x) => n(x.comissao) !== 0), certo"
+  },
+  {
+   "nome": "g41 não confirma o frete",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": " && x.frete_fonte === 'real');",
+   "para": ");"
+  },
+  {
+   "nome": "g42 o aviso some sem confirmação",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "&& simbolico(g.valor) && g.zeroCerto;",
+   "para": "&& simbolico(g.valor);"
+  },
+  {
+   "nome": "g43 a leitura não pede comissao_fonte",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "margem,comissao_fonte,frete_fonte'",
+   "para": "margem,frete_fonte'"
+  },
+  {
+   "nome": "g44 a leitura não pede frete_fonte",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "margem,comissao_fonte,frete_fonte'",
+   "para": "margem,comissao_fonte'"
+  },
+  {
+   "nome": "g45 margem sem a alíquota vira número",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": " || !(n(x.imposto) > 0 || x.margem != null) ? null",
+   "para": " ? null"
+  },
+  {
+   "nome": "g46 margem com imposto conhecido fica em branco",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "!(n(x.imposto) > 0 || x.margem != null)",
+   "para": "!(x.margem != null)"
+  },
+  {
+   "nome": "g47 o TikTok põe a tarifa na peça",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "    const itens = porPedido[sn].filter((l) => !pecaAcertada(porPedido[sn].filter((x) => x.numero_pedido === l.numero_pedido)));",
+   "para": "    const itens = porPedido[sn];"
+  },
+  {
+   "nome": "g48 o TikTok não separa a peça da venda",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "porPedido[sn].filter((x) => x.numero_pedido === l.numero_pedido)",
+   "para": "porPedido[sn]"
+  }
+ ]
+}
