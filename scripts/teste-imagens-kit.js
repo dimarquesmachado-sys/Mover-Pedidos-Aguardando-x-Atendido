@@ -76,6 +76,19 @@ const kit = (o) => Object.assign({ pecas: 10, sku: 'K10G', nome: 'Kit 10 Ganchos
     r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
     assert.ok(r.st === 400 && /já é um kit/.test(r.j.erro) && !m.posts.length, T + 'nunca kit de kit');
 
+    m = montar(pasta, { banco: { 50: Object.assign({}, K5G, { estrutura: { componentes: [{ produto: { id: 1 }, quantidade: 5 }] } }) } });
+    r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
+    assert.ok(r.st === 400 && /já é um kit/.test(r.j.erro) && !m.posts.length, T + 'simples COM componentes também é kit');
+
+    /* a medida: a tela mostra e grava em cm */
+    for (const [u, esp] of [[0, null], [1, 3], [2, null], [undefined, 3]]) {
+      m = montar(pasta, { banco: { 50: Object.assign({}, K5G, { dimensoes: { altura: 3, largura: 10, profundidade: 12, unidadeMedida: u } }) } });
+      r = await m.pedir('/api/kit-previa', { skuBase: 'K5G', pecasBase: 5, quantidades: [10] });
+      assert.strictEqual(r.j.kits[0].altura, esp, T + 'unidade ' + u + ' em cm');
+      await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
+      assert.strictEqual(m.posts[0].dimensoes.unidadeMedida, 1, T + 'grava em cm');
+    }
+
     /* o servidor confere sozinho o que a tela mandar */
     m = montar(pasta);
     r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit({ pecas: 12 }), kit({ sku: 'K5G' }), kit({ preco: '' }), kit({ nome: '' }), kit({ sku: 'K 10' })] });
@@ -109,5 +122,12 @@ const kit = (o) => Object.assign({ pecas: 10, sku: 'K10G', nome: 'Kit 10 Ganchos
     const dois = await Promise.all([1, 2].map(() => m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] })));
     assert.strictEqual(m.posts.length, 1, T + 'dois cliques = um produto — ' + JSON.stringify(dois.map((x) => x.j)));
   }
+  /* a tela: o SKU e o título vão como estão (só número ganha vírgula) — o trecho que preenche os campos, executado */
+  const html = require('fs').readFileSync(path.join(raiz, 'lib/drive-imagens-kit-tela.html'), 'utf8');
+  const expr = /x\.value=([^;]+);/.exec(html)[1];
+  const valor = new Function('n', 'k', 'br', 'return ' + expr);
+  const br = (v) => (v == null ? '' : String(v).replace('.', ','));
+  assert.deepStrictEqual(['sku', 'nome', 'preco', 'peso'].map((n) => valor(n, { sku: 'A.10', nome: 'Fio 1.5', preco: 39.9, peso: 0.3 }, br)), ['A.10', 'Fio 1.5', '39,90', '0,3'], '[IMAGENS-KIT] os campos da tela');
+
   console.log('[IMAGENS-KIT] ok — composição, preço, EAN, repetição e resposta perdida, nas duas empresas');
 })().catch((e) => { console.error('FALHOU', e.message); process.exit(1); });

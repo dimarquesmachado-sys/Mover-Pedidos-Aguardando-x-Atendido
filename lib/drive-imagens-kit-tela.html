@@ -34,7 +34,7 @@ function desenhar(){const L=$('lista');L.textContent='';let algum=false;
   if(k.erro){t.append(el('span','err','✖ '+k.erro));c.append(t);L.append(c);return}
   const m=el('input');m.type='checkbox';m.checked=!k.jaExiste;m.disabled=!!k.jaExiste;m.dataset.marca=1;t.append(m,el('span','',k.sku+' = '+k.pacotes+' x '+atual.base.sku));
   t.append(el('span','estado '+(k.jaExiste?'av':''),k.jaExiste?'já existe no Bling':''));c.append(t);
-  if(!k.jaExiste){algum=true;const f=el('div','linha');CAMPOS.forEach(([n,r,w])=>{const l=el('label',w,r),x=el(n==='nome'?'textarea':'input');if(n==='nome')x.rows=innerWidth<600?3:2;x.dataset.c=n;x.value=n==='preco'&&k[n]!=null?k[n].toFixed(2).replace('.',','):br(k[n]);if(n!=='sku'&&n!=='nome')x.inputMode='decimal';l.append(x);f.append(l)});c.append(f)}
+  if(!k.jaExiste){algum=true;const f=el('div','linha');CAMPOS.forEach(([n,r,w])=>{const l=el('label',w,r),x=el(n==='nome'?'textarea':'input');if(n==='nome')x.rows=innerWidth<600?3:2;x.dataset.c=n;x.value=n==='preco'&&k[n]!=null?k[n].toFixed(2).replace('.',','):n==='sku'||n==='nome'?(k[n]||''):br(k[n]);if(n!=='sku'&&n!=='nome')x.inputMode='decimal';l.append(x);f.append(l)});c.append(f)}
   L.append(c)});$('fim').hidden=!algum}
 $('ver').onclick=async()=>{const q=$('qtds').value.split(/[^0-9]+/).filter(Boolean).map(Number);
  if(!$('base').value.trim()||!$('pecas').value.trim()||!q.length)return msg('Preencha o SKU base, quantas peças vêm nele e as quantidades.','err');

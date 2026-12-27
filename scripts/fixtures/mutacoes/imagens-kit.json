@@ -20,7 +20,7 @@
   {
    "nome": "k3 aceita kit de kit",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "if (p.formato === 'E') return 'este SKU já é um kit: use o produto base dele';\n  if (p.formato !== 'S') return",
+   "de": "if (p.formato === 'E' || componentesDe(p).length) return 'este SKU já é um kit: use o produto base dele';\n  if (p.formato !== 'S') return",
    "para": "if (p.formato === 'V') return"
   },
   {
@@ -32,7 +32,7 @@
   {
    "nome": "k5 resposta perdida vira recusa",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "if (/ 4\\d\\d[: ]/.test(e.message)) return",
+   "de": "if (/ 4(?!08)\\d\\d[: ]/.test(e.message)) return",
    "para": "if (true) return"
   },
   {
@@ -64,6 +64,24 @@
    "arquivo": "lib/drive-imagens-kit.js",
    "de": "new RegExp('(^|[^\\\\d.,])' + pecasBase + '(\\\\s+' + escRe(palavra) + ')', 'gi')",
    "para": "new RegExp('(^|[^\\\\d.,])' + pecasBase + '()', 'gi')"
+  },
+  {
+   "nome": "k11 o simples com componentes passa como base",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "|| componentesDe(p).length) return",
+   "para": ") return"
+  },
+  {
+   "nome": "k12 a medida em outra unidade aparece como centímetro",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "const emCm = d.unidadeMedida == null || Number(d.unidadeMedida) === 1;",
+   "para": "const emCm = true;"
+  },
+  {
+   "nome": "k13 a tela troca o ponto do SKU por vírgula",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ":n==='sku'||n==='nome'?(k[n]||''):br(k[n]);",
+   "para": ":br(k[n]);"
   }
  ]
 }
