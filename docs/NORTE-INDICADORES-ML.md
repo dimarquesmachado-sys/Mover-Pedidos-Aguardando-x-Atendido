@@ -72,6 +72,12 @@ A aba Margem (passos 1 e 2, na AMBTotal): `lib/ml-anuncios-leitura.js` e `lib/ml
 (parte do passo 4): `lib/ads-por-anuncio.js`. A margem no preço da oferta e a revisão antes de entrar
 (passo 6): `lib/ml-promocoes-margem.js`. O envio: `lib/ml-promocoes-envio.js`. Faltam os outros tipos de promoção, produto do cadastro sem anúncio, e as propostas de verdade (a simulação).
 
+**O Vendedor Piloto em simulação (27/12/2026).** A pergunta: "Posso ligar o Vendedor Piloto em simulação na AMBTotal, só escrevendo propostas no painel, sem mudar preço,
+promoção nem Ads?" — o dono: "Sim". `lib/vendedor-simulacao.js`, na aba Propostas: roda quando a leitura dos anúncios termina (madrugada ou "Ler agora") e no "Simular agora". Uma
+proposta por anúncio, na ordem: sair da promoção que não paga a mínima, subir o preço, tirar do Ads que não se paga, entrar em promoção (só se o ML paga parte ou se o produto está
+parado há 15 dias). Concordar só guarda a opinião: é o placar que diz se ele acerta. **Fazer de verdade é outra autorização.** Ainda não é o cartão completo de `lib/vendedor-piloto.js`
+(faltam visitas, prazo de reposição e a lista de SKUs liberados).
+
 **O painel** é o passo 11 crescido: uma tela por empresa, no padrão do checkout e do WMS (peças em `lib/`, empresa como
 parâmetro, mesmo menu no celular e no notebook), com os blocos dos passos 1–16. Lê só do que as peças já guardam — abrir a
 tela não chama o marketplace.

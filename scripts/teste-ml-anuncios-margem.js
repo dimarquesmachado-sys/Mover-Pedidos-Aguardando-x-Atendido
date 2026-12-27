@@ -175,7 +175,7 @@ async function fretes() {
     const cheia = { modo: 'sombra', empresa: 'amb', regime: 'simples', piso_margem_pct: 12, piso_margem_rs: 5, skus: ['A'], prazo_dias_padrao: 30 }; fs.writeFileSync(arq, JSON.stringify(cheia)); CF.gravarMinima(c, { empresa: 'amb', pct: 8, rs: 2 }); assert.deepStrictEqual(le(), Object.assign({}, cheia, { piso_margem_pct: 8, piso_margem_rs: 2 }), 'o resto da configuração fica');
     for (const t of ['{', JSON.stringify(Object.assign({}, cheia, { skus: [] }))]) { fs.writeFileSync(arq, t); assert.throws(() => CF.gravarMinima(c, { empresa: 'amb', pct: 8, rs: 2 }), /não gravei por cima/); assert.strictEqual(fs.readFileSync(arq, 'utf8'), t); }
     CF.gravarMinima(d, { empresa: 'ambtotal', pct: 60, rs: 3 }); const y = P.montar({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora, env: {} }); fs.unlinkSync(path.join(d, CF.ARQUIVO));
-    assert.deepStrictEqual([y.margem.piso_pct, y.margem.piso_rs, ag(y, 'piloto').falta, ag(y, 'preco').falta], [60, 3, ['ligar a simulação'], ['você escolher os produtos e o prazo de cada um']]); assert.ok(y.atencoes.some((z) => /podem? dar prejuízo quando a venda sai pelo Flex/.test(z.texto))); }
+    assert.deepStrictEqual([y.margem.piso_pct, y.margem.piso_rs, ag(y, 'piloto').falta, ag(y, 'preco').falta], [60, 3, null, ['você escolher os produtos e o prazo de cada um']]); assert.ok(y.atencoes.some((z) => /podem? dar prejuízo quando a venda sai pelo Flex/.test(z.texto))); }
 
   /* ═══ F ═══ a madrugada (só na liberada) e o "Ler agora" */
   process.env.ADMIN_KEY = 'adm-an'; const st = global.setTimeout, log = console.log, err = console.error; global.setTimeout = (fn, ms) => st(fn, ms > 15000 ? ms : 0); console.log = console.error = () => {};
