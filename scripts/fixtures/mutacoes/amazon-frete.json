@@ -1,0 +1,303 @@
+{
+ "origem": "O frete da Amazon no histórico (o dono, 27/12/2026)",
+ "_nota": "lib/checkout/amazon-frete.js",
+ "testes": [
+  "scripts/teste-amazon-frete.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o preço é o da linha, não o da unidade",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "preco = Number(it.valor) / qtd;",
+   "para": "preco = Number(it.valor);"
+  },
+  {
+   "nome": "a2 uma tarifa por linha, não por unidade",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "partes.push(cent(f.valor * qtd));",
+   "para": "partes.push(cent(f.valor));"
+  },
+  {
+   "nome": "a3 o FBA só pelo número do pedido",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": " || /-FBA$/i.test(String(sku || '').trim());",
+   "para": ";"
+  },
+  {
+   "nome": "a4 o FBA só pelo SKU",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "/_\\w+$/.test(String(numero || '').trim()) || ",
+   "para": ""
+  },
+  {
+   "nome": "a5 o SKU do FBA não usa a medida do produto",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "[String(it.sku || '').trim(), semFba(it.sku)]",
+   "para": "[String(it.sku || '').trim()]"
+  },
+  {
+   "nome": "a6 só o peso basta",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "cm3 > 0 && kg > 0 ?",
+   "para": "kg > 0 ?"
+  },
+  {
+   "nome": "a7 só a caixa basta",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "cm3 > 0 && kg > 0 ?",
+   "para": "cm3 > 0 ?"
+  },
+  {
+   "nome": "a8 a unidade da medida é adivinhada",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (d.unidadeMedida != null && Number(d.unidadeMedida) !== 1) return null;",
+   "para": ""
+  },
+  {
+   "nome": "a9 um item sem medida e o resto vale",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "return motivo ? { ok: false, motivo, sem_medida } :",
+   "para": "return motivo && !partes.length ? { ok: false, motivo, sem_medida } :"
+  },
+  {
+   "nome": "a10 a vigência do frete é a da comissão",
+   "arquivo": "lib/amazon-cobrancas.js",
+   "de": "FRETE_DESDE = '2025-08-01'",
+   "para": "FRETE_DESDE = '2026-10-31'"
+  },
+  {
+   "nome": "a11 a medida guardada com outra caixa não é achada",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "m.set(k.trim().toUpperCase(), v);",
+   "para": "m.set(k.trim(), v);"
+  },
+  {
+   "nome": "b1 o frete do comprador fica como custo",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "return !rs.length || doComprador(rs, rs.length < ls.length);",
+   "para": "return !rs.length;"
+  },
+  {
+   "nome": "b2 qualquer frete real é trocado",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "return !rs.length || doComprador(rs, rs.length < ls.length);",
+   "para": "return true;"
+  },
+  {
+   "nome": "b4 o do comprador fica quando não se sabe o certo",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "nova(l, r.ok ? r.partes[i] : null)",
+   "para": "r.ok ? nova(l, r.partes[i]) : null"
+  },
+  {
+   "nome": "b5 sai como frete real",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "frete == null ? 'ausente' : 'estimado'",
+   "para": "frete == null ? 'ausente' : 'real'"
+  },
+  {
+   "nome": "b6 margem sem custo",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "custo != null && com != null &&",
+   "para": "com != null &&"
+  },
+  {
+   "nome": "b7 margem sem comissão",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "custo != null && com != null &&",
+   "para": "custo != null &&"
+  },
+  {
+   "nome": "b8 o frete de um item vai pro outro",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "r.partes[i]",
+   "para": "r.partes[0]"
+  },
+  {
+   "nome": "b9 só olhar grava",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (!gravar || !mudam.length) return res;",
+   "para": "if (!mudam.length) return res;"
+  },
+  {
+   "nome": "b10 a linha certa é regravada",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (d.frete_vendedor === num(l.frete_vendedor) && d.frete_fonte === l.frete_fonte) return null;",
+   "para": ""
+  },
+  {
+   "nome": "c1 só olhar gasta o Bling",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (gravar && o.medidaSku && faltam.size + velhas.size)",
+   "para": "if (o.medidaSku && faltam.size + velhas.size)"
+  },
+  {
+   "nome": "c2 o produto do FBA não é procurado",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (typeof m !== 'string' && pesoDaMedida(m) == null && semFba(s) !== s) m = await o.medidaSku(semFba(s), orc);",
+   "para": ""
+  },
+  {
+   "nome": "c3 o Bling fora do ar e continua",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (typeof m === 'string') { res.parou = m === '__orcamento__' ? 'o teto de consultas ao Bling desta rodada' : 'o Bling não respondeu'; break; }",
+   "para": ""
+  },
+  {
+   "nome": "c4 a medida nova não vale nesta rodada",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "      doBling = medidasDoDisco(o);\n",
+   "para": ""
+  },
+  {
+   "nome": "c5 o antes não é guardado",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "(o.guardarAntes || ((t)",
+   "para": "(o.nada || ((t)"
+  },
+  {
+   "nome": "c6 linha não gravada vale como feita",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (r.falhas) throw new Error(r.falhas + ' linha(s) não gravada(s) — ' + txt);",
+   "para": ""
+  },
+  {
+   "nome": "c7 a rodada que parou vale como feita",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (!r.parou) gravarAtomico",
+   "para": "gravarAtomico"
+  },
+  {
+   "nome": "c8 duas ao mesmo tempo",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (_rodando.has(o.empresa)) return { ocupado: true };",
+   "para": ""
+  },
+  {
+   "nome": "c9 banco fora do ar é nada a fazer",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (!Array.isArray(l)) throw new Error('não li o histórico (' + ((r && r.status) || 'sem resposta') + ')');",
+   "para": "if (!Array.isArray(l)) return out;"
+  },
+  {
+   "nome": "d1 o motor usa o frete do comprador",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "const _fa = canal === 'amazon' ? _freteAmz",
+   "para": "const _fa = canal === 'amazon' && !(frete > 0) ? _freteAmz"
+  },
+  {
+   "nome": "d2 o motor deixa o do comprador quando não sabe",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "frete = _fa.ok ? _fa.valor : 0; freFonte = _fa.ok ? 'previsto' : 'zero'; }",
+   "para": "if (_fa.ok) { frete = _fa.valor; freFonte = 'previsto'; } }"
+  },
+  {
+   "nome": "d3 o motor não diz o número do pedido",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "_freteAmz({ dia: dataV, numero: nl,",
+   "para": "_freteAmz({ dia: dataV,"
+  },
+  {
+   "nome": "e1 a que fechou roda de novo",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (p.jaRodou()) continue; ",
+   "para": ""
+  },
+  {
+   "nome": "e2 roda na frente da operação",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "await require('./contexto-fundo').emFundo(p.empresa + '.amazon', () => p.rodar());",
+   "para": "await p.rodar();"
+  },
+  {
+   "nome": "e3 a madrugada não roda",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "await etapa('frete da Amazon', () => ctx.freteAmazon.rodar());",
+   "para": ""
+  },
+  {
+   "nome": "f1 o -FBA sem peso para no cadastro dele",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "const kg = pesoDaMedida(x.medidaDe && x.medidaDe(s)); if (kg != null) {",
+   "para": "const _m = x.medidaDe && x.medidaDe(s), kg = pesoDaMedida(_m); if (_m && kg == null) break; if (kg != null) {"
+  },
+  {
+   "nome": "f2 a busca só vai ao produto quando o -FBA não existe",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "pesoDaMedida(m) == null && semFba(s) !== s",
+   "para": "m === null && semFba(s) !== s"
+  },
+  {
+   "nome": "f3 a medida vencida não é buscada de novo",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "for (const s of [...faltam, ...velhas])",
+   "para": "for (const s of [...faltam])"
+  },
+  {
+   "nome": "f4 a medida em dia é buscada toda noite",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (vencida(s)) velhas.add(s);",
+   "para": "velhas.add(s);"
+  },
+  {
+   "nome": "f5 a que venceu passa na frente da que falta",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "[...faltam, ...velhas]",
+   "para": "[...velhas, ...faltam]"
+  },
+  {
+   "nome": "f6 só medida vencida não chama o Bling",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "o.medidaSku && faltam.size + velhas.size",
+   "para": "o.medidaSku && faltam.size"
+  },
+  {
+   "nome": "f7 o prazo da medida é outro",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "MEDIDA_VALE_DIAS = 14",
+   "para": "MEDIDA_VALE_DIAS = 30"
+  },
+  {
+   "nome": "f8 o motor rateia o frete da Amazon pelo valor",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "(_fa && _fa.ok) ? _fa.partes[itens.indexOf(it)] : ",
+   "para": ""
+  },
+  {
+   "nome": "g1 o pedido que parou no meio não continua",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "return !rs.length || doComprador(rs, rs.length < ls.length);",
+   "para": "return !rs.length || (rs.length === ls.length && doComprador(rs, false));"
+  },
+  {
+   "nome": "g2 o item barato com R$ 0,00 trava o pedido",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "(f > 0 || meio) &&",
+   "para": "f > 0 &&"
+  },
+  {
+   "nome": "g3 o frete zero confirmado (a peça em garantia) vira tabela",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "(f > 0 || meio) &&",
+   "para": ""
+  },
+  {
+   "nome": "g4 metade real que não é do comprador é trocada",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "doComprador(rs, rs.length < ls.length)",
+   "para": "(rs.length < ls.length || doComprador(rs, false))"
+  },
+  {
+   "nome": "h1 o produto que saiu do Bling tira o frete já calculado",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (r.motivo === 'sem_medida' && ls.every((l) => l.frete_fonte === 'estimado')) { res.com_frete++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "h2 a venda que nunca teve o frete conta como certa",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "&& ls.every((l) => l.frete_fonte === 'estimado')) { res.com_frete++;",
+   "para": ") { res.com_frete++;"
+  }
+ ]
+}

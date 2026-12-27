@@ -125,7 +125,10 @@ Fonte: as páginas oficiais que o dono mandou em 25/12/2026: comissões (https:/
 - **Conferida nas vendas**: das 193 vendas da GOOD e da Girassol de 24/09 a 25/12/2026, as 183 fora do FBA pagaram 11% ou 12% do produto, como a tabela. As 10 do FBA variaram de
   10,8% a 14%, sem explicação. **Ainda não conferidos**: DBA, FBA e Vantagens, porque o histórico só tem a comissão. Pra conferir: em Pedidos › Gerenciar
   pedidos › Enviados, o detalhe do pedido mostra a tarifa.
-- **O histórico da Amazon ainda não serve pra margem**: o frete está vazio na maioria das vendas e, nas 15 que têm, é o frete que o **comprador** pagou (valor da nota menos produtos).
+- **Desde quando vale o frete**: a tabela que a Amazon publicou pra 01/08/2025 (https://manuals.plus/m/e84cc84cc09545b445eb717175563b001722df6f4a309d8fb370f06fb7afdfd9) tem os mesmos valores
+  das páginas lidas em 25/12/2026. Vale pro ano de 2026 inteiro.
+- **No histórico** (27/12/2026, `lib/checkout/amazon-frete.js`): o frete é o desta tabela, "estimado". O que o Bling traz como frete na Amazon é o que o **comprador** pagou (25 de 25: nota menos produtos)
+  e não é custo da loja. De R$ 79 pra cima precisa do peso e da medida no cadastro do Bling; sem eles a venda fica fora do lucro. O Vantagens não entra: não se sabe se foi cobrado.
 - **Categoria**: a calculadora parte da categoria do Mercado Livre (`lib/amazon-margem.js`), por isso a conta sai com ≈.
 
 <!-- do código: amazon -->
@@ -246,6 +249,10 @@ Regra: `lib/amazon-cobrancas.js`. O plano do Vantagens de cada empresa: `lib/che
 ### SHEIN, Leroy Merlin e Madeira Madeira — sem regra conferida
 A calculadora não dá margem nesses: falta a tabela oficial de cada um. **Não use percentual de internet**: peça ao dono a página do portal, confira
 com vendas reais e só então escreva a regra.
+
+**No histórico e no dashboard, a Madeira Madeira tem conta** (`lib/checkout/madeira-comissao.js`, a tabela que o dono colou em 19/12): o percentual do grupo do
+produto + R$ 5,00 do Madeira Envios por pedido, sem outro frete. O Bling traz só o percentual (27/12: 17,6% exatos em 89 de 89 pedidos da GOOD), então os
+R$ 5,00 entram por cima. O pedido pesado (R$ 15,00) espera o critério do dono. Na Leroy, o Bling traz 18% exatos; falta saber se ela cobra frete.
 
 ### Os degraus de preço: onde subir o preço dá MENOS lucro (27/12/2026)
 

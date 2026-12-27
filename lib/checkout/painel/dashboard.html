@@ -2270,11 +2270,13 @@ function render(){
   const cVal = pc(comValor,nTot), cItem = pc(itensComValor,itensTot);
   // ⚠️ UF e NF só existem no pedido JÁ BIPADO (a venda ainda não bipada não tem esses campos).
   // Medi-los contra o total derrubava a % e acendia o aviso de "cobertura baixa" sem motivo.
-  const cUF = pc(comUF,PER.length||1), cNF = pc(pedNF,PER.length||1), cTar = pc(pedTarReal,nTot);
+  /* 27/12 (o dono, domingo, 28 vendas e nenhuma bipada: "Pq fica mostrando … 2 pontos a conferir?"): sem pedido bipado não há UF nem nota a conferir — não é 0%, é nada */
+  const cUF = PER.length ? pc(comUF,PER.length) : null, cNF = PER.length ? pc(pedNF,PER.length) : null, cTar = pc(pedTarReal,nTot);
+  const seloBip = (nome,v,cls) => v==null ? '' : '<span class="pill '+cls+(v>=95?'g':'w')+'" title="dos pedidos já bipados">'+nome+' <b>'+v+'%</b></span>';
 
   // resumo das pílulas: no celular fica só ele; toca e abre a lista completa
   const piores = [['valor',cVal],['valor/item',cItem],['UF',cUF],['nota fiscal',cNF],['tarifa real',cTar]]
-                   .filter(x=>x[1]<95).sort((a,b)=>a[1]-b[1]);
+                   .filter(x=>x[1]!=null && x[1]<95).sort((a,b)=>a[1]-b[1]);
   const resumo = piores.length
     ? '<button class="pill w covResumo" onclick="document.getElementById(\'cover\').classList.toggle(\'aberto\')">\u26a0 '+piores.length+' ponto(s) a conferir \u00b7 '+piores[0][0]+' '+piores[0][1]+'% <b>\u25be</b></button>'
     : '<button class="pill g covResumo" onclick="document.getElementById(\'cover\').classList.toggle(\'aberto\')">\u2705 dados completos <b>\u25be</b></button>';
@@ -2296,8 +2298,7 @@ function render(){
       '<span class="dim">'+dBR(de)+' → '+dBR(ate)+'</span>'+
       '<span class="pill '+(cVal>=95?'g':'w')+'">valor <b>'+cVal+'%</b></span>'+
       '<span class="pill '+(cItem>=95?'g':'w')+'">valor/item <b>'+cItem+'%</b></span>'+
-      '<span class="pill '+(cUF>=95?'g':'w')+'" title="dos pedidos já bipados">UF <b>'+cUF+'%</b></span>'+
-      '<span class="pill '+(cNF>=95?'g':'w')+'" title="dos pedidos já bipados">nota fiscal <b>'+cNF+'%</b></span>'+
+      seloBip('UF',cUF,'')+seloBip('nota fiscal',cNF,'')+
       '<span class="pill '+(cTar>=95?'g':'w')+'">tarifa real <b>'+cTar+'%</b></span>'+
       '</div>'; }   // no celular ele aparece aqui, sob o ← checkout
   /* Codex (P2, PR#150): a condição olhava só PER (as BIPADAS). Num período em que todas as
@@ -2319,8 +2320,7 @@ function render(){
     '<span class="dim covItem">'+dBR(de)+' → '+dBR(ate)+'</span>'+
     '<span class="pill covItem '+(cVal>=95?'g':'w')+'">valor <b>'+cVal+'%</b></span>'+
     '<span class="pill covItem '+(cItem>=95?'g':'w')+'">valor/item <b>'+cItem+'%</b></span>'+
-    '<span class="pill covItem '+(cUF>=95?'g':'w')+'" title="dos pedidos já bipados">UF <b>'+cUF+'%</b></span>'+
-    '<span class="pill covItem '+(cNF>=95?'g':'w')+'" title="dos pedidos já bipados">nota fiscal <b>'+cNF+'%</b></span>'+
+    seloBip('UF',cUF,'covItem ')+seloBip('nota fiscal',cNF,'covItem ')+
     '<span class="pill covItem '+(cTar>=95?'g':'w')+'" title="pedidos com a comissão REAL do marketplace (o resto usa a % configurada)">tarifa real <b>'+cTar+'%</b></span>'+
     ((cVal<90||cItem<90)?'<span class="warn" style="font-size:11px" title="são vendas cujo detalhe ainda não chegou do Bling — entra sozinho nas próximas rodadas">← detalhe de algumas vendas ainda chegando</span>':'');
 
@@ -2416,7 +2416,7 @@ function render(){
       if(rCan!=null){ rec += rCan; }
       else {
         rec += (tot!=null && tot<rp ? tot : rp);
-        tar += (tReal!=null ? tReal : (rp*tx/100 + (canalKey(h.marketplace)==='madeira'?5:0)));
+        tar += (tReal!=null ? tReal : rp*tx/100) + (canalKey(h.marketplace)==='madeira' ? fixaMadeiraDoPedido(h, rp) : 0);
         if(h.frete_recebido!=null && isFinite(Number(h.frete_recebido)) && Number(h.frete_recebido)>0) fRecP += Number(h.frete_recebido);
       }
       cus += cusPed; impMC += impPed; cusMC += cusPed; pedOk++;
@@ -3338,6 +3338,16 @@ function grupoMadeira(nome){   // → { grupo, pct } · null = não casou com gr
   for (let i = 0; i < MM_GRUPOS.length; i++) if (_MM_RE[i].test(t)) return { grupo: MM_GRUPOS[i][0], pct: MM_GRUPOS[i][1] };
   return null;
 }
+/* 27/12: quanto da taxa fixa do Madeira Envios falta na comissão que veio do Bling. Ele traz um percentual só, o do canal, sem os R$ 5,00 (89 de 89
+   pedidos da GOOD: 17,6% certinhos do valor) → 5. Já é a tarifa inteira, com os R$ 5,00 (`tabela` = a do pedido, por grupo; ou a do % do canal) → 0:
+   vem primeiro, porque 15% + R$ 5 pode dar o mesmo que outro percentual (Codex #2188). Outro número não se adivinha → null, fica como veio.
+   `linhas`: em quantas linhas a comissão foi repartida (cada uma arredondou o centavo dela) */
+function fixaQueFaltaMadeira(comissao, valor, txCanal, tabela, linhas){
+  const c = Number(comissao), v = Number(valor), folga = 0.0151 + 0.005 * (linhas || 1), e = x => Math.abs(c - x) <= folga, canal = [Number(txCanal), 17.6].filter(p => p > 0).map(p => v * p / 100);
+  if (!(c > 0) || !(v > 0)) return null;
+  if (e(Number(tabela)) || canal.some(x => e(x + 5))) return 0;
+  return canal.some(e) ? 5 : null;
+}
 const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo || it.nome)) || '';
 const _mmNomeDoItem = it => _mmNomeNoPedido(it) || (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '';
 /* (Codex #1421) O item que veio SEM nome no pedido depende do cadastro (SKUINFO), que chega depois e aos poucos. Quando o
@@ -3363,6 +3373,13 @@ function taxaMadeiraDoPedido(h, txSemGrupo){
   });
   const pct = !itens.length ? txSemGrupo : (base > 0 ? com / base : soma / itens.length);
   return { pct: pct, semGrupo: semGrupo, itens: det };
+}
+/* os R$ 5,00 do Madeira Envios que a tarifa deste pedido do MM ainda não tem: a da tabela nunca tem; a do Bling, o que o
+   `fixaQueFaltaMadeira` disser (uma conta só pro card do topo e pra linha do pedido) */
+function fixaMadeiraDoPedido(h, valor){
+  if (h.tarifa_ml != null && isFinite(Number(h.tarifa_ml))) return 0;
+  const bling = Number(h.taxa_mkt), tx = Number(CFG.taxas.madeira) > 0 ? Number(CFG.taxas.madeira) : 17.6;
+  return !(bling > 0) ? 5 : (fixaQueFaltaMadeira(bling, valor, tx, Number(valor) * taxaMadeiraDoPedido(h, tx).pct / 100 + 5) || 0);
 }
 /* pra ⚙️: os produtos do MM nos pedidos que estão na tela, cada um com o grupo que pegou — os sem grupo primeiro */
 function madeiraNoPeriodo(pedidos, txSemGrupo){
@@ -3470,7 +3487,7 @@ function calcPL(h){
       ? tarifaEstimadaTikTok(_rpTk, (h.itens||[]).reduce((a,i)=>a+(Number(i.qtd)||1),0))
       : null;
   let tarifa = (feeReal!=null)?feeReal:(feeEstTk!=null?feeEstTk:(feeBling!=null?feeBling:((tx!=null&&rp!=null)?rp*tx/100:null)));
-  if(ck==='madeira' && feeReal==null && feeBling==null && tarifa!=null) tarifa += 5;   // Madeira Envios: taxa fixa R$ 5,00 por pedido
+  if(ck==='madeira' && tarifa!=null) tarifa += fixaMadeiraDoPedido(h, rp);   // Madeira Envios: taxa fixa R$ 5,00 por pedido
   let custo=0, cusUn=0, unTot=0;
   (h.itens||[]).forEach(it=>{ const q=Number(it.qtd||1); unTot+=q; let c=(it.custo!=null&&isFinite(Number(it.custo)))?Number(it.custo):null; if(c==null){ const inf=SKUINFO[it.sku]; if(inf&&inf.custo!=null) c=Number(inf.custo); } if(c!=null){ custo+=c*q; cusUn+=q; } });   // 27/07: custo do SERVIDOR (banco _custos.json) primeiro; SKUINFO é reserva — antes a Análise e os cards usavam fontes diferentes e davam lucros diferentes
   const custoOk = cusUn===unTot && unTot>0;
@@ -3505,7 +3522,7 @@ function calcPL(h){
 /* de onde veio a tarifa do pedido — a coluna da planilha da Análise (19/12: o MM diz que foi pela tabela de grupos) */
 function fonteDaTarifa(P){
   if(P.feeReal!=null) return 'REAL (ML)';
-  if(P.feeBling!=null) return 'Bling';
+  if(P.feeBling!=null) return P.mmTaxa && P.tarifa>P.feeBling ? 'Bling + R$ 5,00 do Madeira Envios' : 'Bling';
   if(P.mmTaxa) return 'tabela MM por grupo'+(P.mmTaxa.semGrupo?' ('+P.mmTaxa.semGrupo+' item(ns) sem grupo: % do canal)':'');
   return P.tx!=null ? '% configurada' : '';
 }

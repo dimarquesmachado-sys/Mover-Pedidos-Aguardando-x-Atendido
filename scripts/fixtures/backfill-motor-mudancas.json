@@ -2,6 +2,18 @@
  "leia": "O que mudou no CORPO do motor do histórico (lib/checkout/backfill-motor.js) desde a foto de 16/11 (P1-4: a fonte da comissão e do frete gravada em cada linha, parcela ausente vai nula), pedaço a pedaço: [como está hoje, como era]. Desfeitas estas mudanças e as trocas de caminho, o corpo é o de scripts/fixtures/backfill-motor-corpo-antes.txt (foto nova tirada em 16/11 — a anterior, de 13/11, já carregava 23 mudanças/116 linhas desde que o motor saiu da Girassol), byte a byte. Gerado comparando os dois textos; scripts/teste-backfill-motor-peca.js confere a ida e volta.",
  "mudancas": [
   {
+   "nova": "(_fa && _fa.ok) ? _fa.partes[itens.indexOf(it)] : Math.round(frete*frac*100)/100;",
+   "velha": "Math.round(frete*frac*100)/100;"
+  },
+  {
+   "nova": "    const _freteAmz = require('./amazon-frete').doDisco({ CACHE_DIR: _CACHE_DIR, readJson: _readJson });   /* 27/12: o que a Amazon cobra pelo envio, pela tabela */\n",
+   "velha": ""
+  },
+  {
+   "nova": "        /* 27/12: na Amazon, o frete que o Bling traz é o do comprador, nunca o custo da loja: vale a tabela dela (DBA/FBA) ou não se sabe */\n        const _fa = canal === 'amazon' ? _freteAmz({ dia: dataV, numero: nl, itens: itens.map((x) => ({ sku: x.sku, qtd: x.qtd, valor: x.vt })) }) : null; if (_fa) { frete = _fa.ok ? _fa.valor : 0; freFonte = _fa.ok ? 'previsto' : 'zero'; }\n",
+   "velha": ""
+  },
+  {
    "nova": "((_freteMl.get(String(nl || '').trim()) || {}).motoboy ?? _FX.motoboyDe(_cfgFx))",
    "velha": "_FX.motoboyDe(_cfgFx)"
   },

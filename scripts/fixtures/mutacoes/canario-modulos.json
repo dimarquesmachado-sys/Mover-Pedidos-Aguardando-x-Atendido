@@ -268,6 +268,36 @@
    "arquivo": "public/comum/nav.js",
    "de": "if (quebras.length) { bar.appendChild(el); return; }",
    "para": "{ bar.appendChild(el); return; }"
+  },
+  {
+   "nome": "v1 a Toolbox antiga acusa quebra do Devoluções",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "if (!versaoProva(r)) return null;",
+   "para": ""
+  },
+  {
+   "nome": "v2 sem versão vale como nova",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "n(r.versao), b",
+   "para": "n(r.versao || '9'), b"
+  },
+  {
+   "nome": "v3 a versão é comparada como texto",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i];",
+   "para": "if ((a[i] || 0) !== b[i]) return String(a[i] || 0) > String(b[i]);"
+  },
+  {
+   "nome": "v4 a regra vale pra todo módulo",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "if (!min) return true;",
+   "para": "if (!min) return false;"
+  },
+  {
+   "nome": "v5 a 2.1.49 ainda não prova",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "  return true;\n}\nconst semLeituraDe",
+   "para": "  return false;\n}\nconst semLeituraDe"
   }
  ]
 }
