@@ -98,8 +98,8 @@
   {
    "nome": "m17 ocupado vira ilegível",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "if (p.ocupado) continue; ",
-   "para": ""
+   "de": "if (p.ocupado) continue;\n",
+   "para": "\n"
   },
   {
    "nome": "m18 cada tela aberta relê tudo",
