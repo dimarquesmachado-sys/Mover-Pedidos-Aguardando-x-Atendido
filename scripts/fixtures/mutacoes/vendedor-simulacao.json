@@ -38,14 +38,14 @@
   {
    "nome": "entra com prejuízo no Flex",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "(!x.conta.flex || pagaCom(x.conta.flex.de, x.conta.flex.de / x.preco * 100)) && ",
-   "para": ""
+   "de": "!x.conta.flex_sem_conta && flexPaga(x) && (ajudaBoa(x)",
+   "para": "!x.conta.flex_sem_conta && (ajudaBoa(x)"
   },
   {
    "nome": "parado sem estoque",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "v !== undefined && un > 0 &&",
-   "para": "v !== undefined &&"
+   "de": "parado = un > 0 && (",
+   "para": "parado = ("
   },
   {
    "nome": "já dentro de outra",
@@ -302,7 +302,7 @@
   {
    "nome": "preço no Ads",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "if (o.valor && p.tipo === 'tirar_ads') nao(",
+   "de": "if (o.valor && SO_TEXTO.includes(p.tipo)) nao(",
    "para": "if (false) nao("
   },
   {
