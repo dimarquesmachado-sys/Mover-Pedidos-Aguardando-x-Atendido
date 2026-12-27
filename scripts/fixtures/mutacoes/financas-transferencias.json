@@ -55,8 +55,8 @@
   {
    "nome": "t9 nome dentro de outra palavra",
    "arquivo": "lib/financas-transferencias.js",
-   "de": "(' ' + liso(x.detalhe) + ' ').includes(' ' + n + ' ')",
-   "para": "liso(x.detalhe).replace(/ /g, '').includes(n.replace(/ /g, ''))"
+   "de": "(' ' + liso(d) + ' ').includes(' ' + n + ' ')",
+   "para": "liso(d).includes(n)"
   },
   {
    "nome": "t10 boleto vira transferência",
@@ -175,8 +175,8 @@
   {
    "nome": "u34 o nome igual vence o CNPJ",
    "arquivo": "lib/financas-transferencias.js",
-   "de": "raiz && /\\d{11}/.test(x.detalhe) ? raiz.test(x.detalhe) : ",
-   "para": ""
+   "de": "raiz && (/\\d{11}/.test(d) || raiz.test(d)) ?",
+   "para": "raiz && raiz.test(d) ?"
   },
   {
    "nome": "u35 o fim do mês vira alarme",
@@ -261,6 +261,18 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "(j.casadas ? nota(",
    "para": "(true ? nota("
+  },
+  {
+   "nome": "w44 o CNPJ com ponto não é lido",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "const d = semPonto(x.detalhe);",
+   "para": "const d = x.detalhe;"
+  },
+  {
+   "nome": "w45 o CPF pontuado não é lido",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "(?:\\/(\\d{4}))?-",
+   "para": "(?:\\/(\\d{4}))-"
   }
  ]
 }
