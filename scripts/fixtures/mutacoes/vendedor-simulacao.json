@@ -394,6 +394,30 @@
    "arquivo": "lib/vendedor-simulacao.js",
    "de": "(conta.tarifa_lida ? ''",
    "para": "(true ? ''"
+  },
+  {
+   "nome": "flex: o prejuízo passa por lucro",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "(f.de < 0 ? 'prejuízo' : 'lucro')",
+   "para": "'lucro'"
+  },
+  {
+   "nome": "flex: só um lado no prejuízo vira prejuízo inteiro",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": ": f.ate < 0 ? 'prejuízo de '",
+   "para": ": f.de < 0 ? 'prejuízo de '"
+  },
+  {
+   "nome": "tela: concordar parece que mudou o preço",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(p.resposta === 'nao' ? '' : '<small>Só anotado",
+   "para": "(true ? '' : '<small>Só anotado"
+  },
+  {
+   "nome": "tela: quem discordou também lê só anotado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(p.resposta === 'nao' ? '' : '<small>Só anotado",
+   "para": "(false ? '' : '<small>Só anotado"
   }
  ]
 }
