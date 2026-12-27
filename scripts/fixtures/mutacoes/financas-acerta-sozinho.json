@@ -15,14 +15,14 @@
   {
    "nome": "m2 as marcadas pela leitura antiga nao voltam",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const LEITURA = 2,",
+   "de": "const LEITURA = 3,",
    "para": "const LEITURA = 1,"
   },
   {
    "nome": "m3 o que entrou pelo nome nunca e lido por dentro",
    "arquivo": "lib/financas-arquivo.js",
-   "de": " || (x.avisos || []).includes(SEM_LER));\nconst quantos",
-   "para": ");\nconst quantos"
+   "de": " || (x.avisos || []).includes(SEM_LER));\nconst semMarca",
+   "para": ");\nconst semMarca"
   },
   {
    "nome": "m4 tenta pra sempre",

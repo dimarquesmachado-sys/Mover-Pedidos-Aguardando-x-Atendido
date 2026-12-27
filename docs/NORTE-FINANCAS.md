@@ -74,6 +74,11 @@ Quatro peças que se ligam, e que o mercado chama assim:
 - **O dono, ao subir as 5 de novembro:** "pq o sistema não conseguiu entender o mês. E o sistema vai saber que isso é um documento do Magalu? não tá muito solto perdido não?". O
   Financeiro reconhece pelas colunas, tira o mês da data (mesmo com duas ou três linhas) e dá um nome que se lê, com o total: é o valor que o portal mostra ao lado de cada serviço.
   Tipo **Nota de serviço**, com linha própria no quadro do ano. O que já estava guardado sem dono se acerta sozinho (`lib/financas-arquivo` › `reler`).
+- **O PDF também (27/12):** "adicionei no financeiro mas deu erro de quem é, data etc, mta dificuldade". Os três papéis que o portal dá em PDF são reconhecidos por dentro
+  (`lib/financas-nota-pdf`): a NFS-e nacional, a nota de débito e a NFS-e da prefeitura de São Paulo, que é só uma imagem (`lib/nfse-sp-imagem` lê comparando letra por letra). Nos 24
+  arquivos de agosto e setembro da Girassol, cada um dos 12 PDFs deu o mês e o valor da planilha dele, no centavo.
+- **A mesma nota não entra duas vezes:** o portal gera o arquivo de novo a cada clique, com outros bytes. O que se compara é a nota (o número dela, ou as linhas da planilha). A repetida que já
+  estava guardada sai da lista sozinha, e continua em "arquivos tirados".
 - **Não se lança no DRE:** a comissão, a tarifa e a coparticipação dessas notas já entram pelas vendas. As duas de entrega somam o frete que o COMPRADOR pagou e ficou com o Magalu:
   não é custo da loja. Lançar à mão contaria duas vezes.
 - **Automático:** a API do Magalu não documenta consulta de nota de serviço. O caminho é a Toolbox, na página do portal: falta ver como a página pede o arquivo.

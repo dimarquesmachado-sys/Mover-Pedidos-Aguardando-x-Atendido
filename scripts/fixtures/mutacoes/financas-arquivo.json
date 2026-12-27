@@ -104,8 +104,8 @@
   {
    "nome": "m16 o sha sai na rota",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "const paraFora = (d) => { const x = Object.assign({}, d); delete x.sha; return x; };",
-   "para": "const paraFora = (d) => Object.assign({}, d);"
+   "de": " delete x.sha;",
+   "para": ""
   },
   {
    "nome": "m17 zip dentro do zip é guardado",
@@ -326,8 +326,8 @@
   {
    "nome": "a planilha do Magalu nao e reconhecida",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const nota = ext === 'xlsx' && !semLer ? notaDeServico(conteudo) : null;",
-   "para": "const nota = null;"
+   "de": "const nota = ext === 'xlsx' && !semLer ? notaDeServico(conteudo) : null,",
+   "para": "const nota = null,"
   },
   {
    "nome": "o mes da nota pede 4 datas",
@@ -362,14 +362,14 @@
   {
    "nome": "reler mexe no que a pessoa mudou",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "!x.mudou && !x.tirado && (x.leitura",
-   "para": "!x.tirado && (x.leitura"
+   "de": "const semDono = (x) => !x.mudou && (",
+   "para": "const semDono = (x) => ("
   },
   {
    "nome": "reler mexe no que foi tirado",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "!x.mudou && !x.tirado && (x.leitura",
-   "para": "!x.mudou && (x.leitura"
+   "de": "const porLer = (x) => !x.tirado && ",
+   "para": "const porLer = (x) => "
   },
   {
    "nome": "reler passa por cima do que mudou no meio",
@@ -380,8 +380,8 @@
   {
    "nome": "reler le tudo de novo toda vez",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "if (!n.p) return Object.assign({}, x, { leitura: LEITURA });",
-   "para": "if (!n.p) return x;"
+   "de": "if (!n.p) return comMarca(Object.assign({}, x, { leitura: LEITURA }), n);",
+   "para": "if (!n.p) return comMarca(Object.assign({}, x), n);"
   },
   {
    "nome": "o arquivo que nao abriu fica marcado como lido",

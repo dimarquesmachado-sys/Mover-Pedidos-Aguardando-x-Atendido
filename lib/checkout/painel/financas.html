@@ -105,7 +105,7 @@ function pintar(){
   $('lista').innerHTML = '<div class="cab"><b>' + esc(tit) + ' <small style="color:var(--calmo);font-weight:400">' + ord.length + (ord.length === 1 ? ' arquivo' : ' arquivos') + '</small></b>' + (filtro && filtro !== 'soltos' && ord.length ? '<a class="b" href="' + MOD + '/financas-baixar?mes=' + filtro.mes + K + '" title="Tudo deste mês, num zip">⬇ mês</a>' : '') + (filtro ? '<button type="button" id="limpar">ver o ano</button>' : '') + '</div>' +
     (ord.length ? ord.map(item).join('') : '<p class="msg" style="margin:0">' + (filtro && filtro !== 'soltos' ? 'Nada guardado neste mês.' : 'Nada aqui ainda.') + '</p>');
   const t = J.tirados; $('tirados').hidden = !t.length;
-  $('tirados').innerHTML = '<summary>' + t.length + (t.length === 1 ? ' arquivo tirado' : ' arquivos tirados') + ' (continuam guardados)</summary>' + t.map((d) => '<div class="it"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(quando(d)) + (d.tirado.nome ? ' · mandado pra ' + esc(d.tirado.nome) : '') + '</small><button type="button" data-voltar="' + d.id + '">voltar</button></div>').join('');
+  $('tirados').innerHTML = '<summary>' + t.length + (t.length === 1 ? ' arquivo tirado' : ' arquivos tirados') + ' (continuam guardados)</summary>' + t.map((d) => '<div class="it"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(quando(d)) + (d.tirado.nome ? ' · mandado pra ' + esc(d.tirado.nome) : d.tirado.igual_a ? ' · repetido: era a mesma nota de outro arquivo' : '') + '</small><button type="button" data-voltar="' + d.id + '">voltar</button></div>').join('');
 }
 /* o relatório de vendas do Magalu: o que dele já está guardado por pedido, e o que ficou de fora */
 function doMagalu(m){
