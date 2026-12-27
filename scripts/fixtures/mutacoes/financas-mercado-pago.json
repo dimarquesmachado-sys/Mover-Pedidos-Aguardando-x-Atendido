@@ -1,0 +1,188 @@
+{
+ "origem": "27/12/2026: o extrato do Mercado Pago, cifrado sem senha, vira movimento (F2)",
+ "testes": [
+  "scripts/teste-financas-mercado-pago.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 não confere a senha",
+   "arquivo": "lib/pdf-cifrado.js",
+   "de": "u.length >= n && v.subarray(0, n).equals(u.subarray(0, n)) ? k : null",
+   "para": "k"
+  },
+  {
+   "nome": "p2 esquece as 50 voltas",
+   "arquivo": "lib/pdf-cifrado.js",
+   "de": "if (r >= 3) for (let i = 0; i < 50; i++)",
+   "para": "if (false) for (let i = 0; i < 50; i++)"
+  },
+  {
+   "nome": "p3 chave sempre de 128",
+   "arquivo": "lib/pdf-cifrado.js",
+   "de": "num('Length', 40) / 8",
+   "para": "16"
+  },
+  {
+   "nome": "p4 aceita outro embaralho",
+   "arquivo": "lib/pdf-cifrado.js",
+   "de": "!(v === 1 || v === 2) || !(r === 2 || r === 3)",
+   "para": "false"
+  },
+  {
+   "nome": "p5 aceita outro filtro",
+   "arquivo": "lib/pdf-cifrado.js",
+   "de": "String(e.lookup(N('Filter'))) !== '/Standard' || ",
+   "para": ""
+  },
+  {
+   "nome": "p6 não desembaralha",
+   "arquivo": "lib/pdf-cifrado.js",
+   "de": "x.contents = new Uint8Array(rc4(",
+   "para": "x.contents = x.contents; void new Uint8Array(rc4("
+  },
+  {
+   "nome": "p7 o Pago não é reconhecido",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (/detalhe dos movimentos/i.test(t) && /id da opera[çc][ãa]o/i.test(t)) return mercadoPago(t);",
+   "para": ""
+  },
+  {
+   "nome": "p8 não lê de novo o que não abria",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "const VERSAO = 2;",
+   "para": "const VERSAO = 1;"
+  },
+  {
+   "nome": "p9 saída vira entrada",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "cents(x) * (x[0] === '-' ? -1 : 1), dito",
+   "para": "cents(x), dito"
+  },
+  {
+   "nome": "p10 a descrição de antes da data some",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "const texto = (antes + ' ' + m[2]).trim()",
+   "para": "const texto = m[2].trim()"
+  },
+  {
+   "nome": "p11 a virada fica virada",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "(meio > 0 ? foiO(texto.slice(meio)) : null)",
+   "para": "null"
+  },
+  {
+   "nome": "p12 o nome curto ganha",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "const O_QUE_FOI = ['Liberação de dinheiro cancelada', 'Liberação de dinheiro',",
+   "para": "const O_QUE_FOI = ['Liberação de dinheiro',"
+  },
+  {
+   "nome": "p13 não vê o que sobrou no meio",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (ruim(antes) || ruim(m[2])) sobrou = sobrou || d;",
+   "para": ""
+  },
+  {
+   "nome": "p14 não vê o que sobrou no fim",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (t.slice(fim).trim()) sobrou =",
+   "para": "if (false) sobrou ="
+  },
+  {
+   "nome": "p15 não confere os totais",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (diz !== soma) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "p16 o rodapé fica",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/data de gera[çc][ãa]o: \\d\\d-\\d\\d-\\d{4} .*?www\\.mercadopago\\.com\\.br/gi, ' ')",
+   "para": ""
+  },
+  {
+   "nome": "p17 o número da página fica",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (folhas) t =",
+   "para": "if (false) t ="
+  },
+  {
+   "nome": "p18 o saldo do fim fica no meio",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(new RegExp('saldo final: ' + V, 'i'), ' ')",
+   "para": ""
+  },
+  {
+   "nome": "p19 baixado no meio do mês parece inteiro",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "g && dia(g) >= de && dia(g) < ate ? dia(g) : ate",
+   "para": "ate"
+  },
+  {
+   "nome": "p20 a conta na ordem comum não é lida",
+   "arquivo": "lib/financas-movimento.js",
+   "de": " || /ag[êe]ncia: (\\d+) conta: (\\d+)/i.exec(t0); if (!p",
+   "para": "; if (!p"
+  },
+  {
+   "nome": "p21 o cifrado não diz de quem é",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (/is encrypted/.test((e && e.message) || '')) return require('./pdf-texto-inteiro').textoInteiro(b); throw e;",
+   "para": "throw e;"
+  },
+  {
+   "nome": "p22 o Pix do Magalu engana",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "((/detalhe dos movimentos/.test(t) && /id da operacao/.test(t)) || (/cartas? de saldo",
+   "para": "((/cartas? de saldo"
+  },
+  {
+   "nome": "p23 a carta de saldo sem tipo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": ": /cartas? de saldo/.test(t) && /mercado pago/.test(t) ? 'saldo' : 'outro')",
+   "para": ": 'outro')"
+  },
+  {
+   "nome": "p24 o período escrito não vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (mp) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "p25 o tipo não filtra",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(!F2.tipo || x.historico === F2.tipo) && ",
+   "para": ""
+  },
+  {
+   "nome": "p26 os tipos sem ordem",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": ".sort((a, b) => b[1].v - a[1].v)",
+   "para": ""
+  },
+  {
+   "nome": "p27 a lista comprida inteira",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "l.slice(0, F2.max)",
+   "para": "l"
+  },
+  {
+   "nome": "p28 o botão não abre o resto",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "F2.max = Infinity;",
+   "para": ""
+  },
+  {
+   "nome": "p29 o tipo fica no outro mês",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "F2.busca = F2.tipo = '';",
+   "para": "F2.busca = '';"
+  },
+  {
+   "nome": "p30 o nome do tipo sem proteção",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "'>' + esc(k) + ' ('",
+   "para": "'>' + k + ' ('"
+  }
+ ]
+}
