@@ -77,6 +77,9 @@ function monta(linhas, b, extra) {
     t = monta(linhas(), B()); t.est.quebra = (m) => (m === 'PATCH' ? { ok: false, status: 500, body: '' } : null); await assert.rejects(t.p.rodar(), /4 linha\(s\) não gravada/); assert.ok(!t.p.jaRodou());
     t = monta(linhas(), B()); t.est.quebra = () => ({ ok: false, status: 503, body: '' }); await assert.rejects(t.p.rodar(), /não li o histórico \(503\)/); t.est.quebra = null; const [a, b] = await Promise.all([t.p.rodar(), t.p.rodar()]); assert.ok(/^4 venda/.test(a)); assert.strictEqual(b, 'PULADO: já está rodando nesta empresa'); assert.throws(() => E.criar({ empresa: 'good' }), /falta CACHE_DIR/); }
 
+  /* a rodada completa guarda a resposta; a de antes disso roda de novo depois do deploy, pelo livro (sem o Bling), pra a resposta aparecer no conector */
+  { const dir = pasta(), b = B(), t = monta(linhas(), b, { dir }), arq = path.join(dir, '_etiqueta-frete.json'), x = await t.p.rodar(), j = JSON.parse(fs.readFileSync(arq, 'utf8')); assert.strictEqual(j.resumo, x); assert.ok(t.p.jaRodou()); delete j.resumo; fs.writeFileSync(arq, JSON.stringify(j)); assert.ok(!t.p.jaRodou()); const n = b.idas.length; await t.p.rodar(); assert.strictEqual(b.idas.length, n); assert.ok(t.p.jaRodou()); }
+
   /* ═══ D — depois do deploy e a madrugada ═══ */
   { E._limpar(); const fundo = [], log = console.log, ver = (q) => { fundo.push(F.emCurso().map((x) => x.servico).join()); return null; }, b1 = bling({ 10: { id: 1, loja: 'LM-10', frete: 0, volumes: [900] } }, { 900: OBJ(1, 9) }, ver);
     const ruim = monta([], B(), { empresa: 'amb' }); ruim.est.quebra = () => null; ruim.est.quebra = () => ({ ok: false, status: 500 }); for (const t of [ruim, monta([L(10)], b1), monta([], B(), { empresa: 'girassol' })]) E.registrar(t.p);

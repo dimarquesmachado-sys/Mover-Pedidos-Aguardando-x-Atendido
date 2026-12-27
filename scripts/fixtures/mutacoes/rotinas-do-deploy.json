@@ -1,0 +1,105 @@
+{
+ "origem": "27/12/2026 — o resultado das rotinas que acertam o histórico depois do deploy só saía no log do Render: pra conferir, o dono tinha que abrir e colar.",
+ "_nota": "A peça, as cinco rotinas de produção e a saúde do conector.",
+ "testes": [
+  "scripts/teste-rotinas-do-deploy.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o endereço (que pode carregar chave) sai na resposta",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": ".replace(/https?:\\/\\/\\S+/g, '(link)')",
+   "para": ""
+  },
+  {
+   "nome": "a2 a resposta de uma rotina apaga as outras",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "try { e = estado(); } catch (x)",
+   "para": "try { e = {}; } catch (x)"
+  },
+  {
+   "nome": "a3 a resposta de uma empresa apaga a das outras",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "if (!objeto(e[rotina])) e[rotina] = {};",
+   "para": "e[rotina] = {};"
+  },
+  {
+   "nome": "a4 o texto sem limite",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "t.length > TAM ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "a5 o arquivo ilegível vira \"nada rodou\"",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "if (e.code !== 'ENOENT') throw e;",
+   "para": ""
+  },
+  {
+   "nome": "a6 o erro sai como ok",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "/^erro: /.test(t) ? 'erro' :",
+   "para": ""
+  },
+  {
+   "nome": "a7 a parcial sai como ok",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "/^PARCIAL: /.test(t) ? 'parcial' :",
+   "para": ""
+  },
+  {
+   "nome": "a8 a pulada sai como ok",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "/^PULADO: /.test(t) ? 'pulado' :",
+   "para": ""
+  },
+  {
+   "nome": "a9 a palavra no meio do texto vira erro",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "/^erro: /",
+   "para": "/erro: /"
+  },
+  {
+   "nome": "b1 a que já rodou volta",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "if (p.jaRodou()) continue;",
+   "para": ""
+  },
+  {
+   "nome": "b2 roda fora do contexto de fundo",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "await require('./contexto-fundo').emFundo(p.empresa + '.' + o.servico, () => p.rodar());",
+   "para": "await p.rodar();"
+  },
+  {
+   "nome": "b3 a adiada pelo encerramento não diz que foi adiada",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "t.adiado ? 'PULADO: ' + (t.motivo || 'adiada') : ",
+   "para": ""
+  },
+  {
+   "nome": "b4 roda e não anota",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": " anotar(o.rotina, p.empresa, t);",
+   "para": ""
+  },
+  {
+   "nome": "c1 o Flex não anota",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": " require('./rotinas-do-deploy').anotar('repasse do Flex do Mercado Livre', p.empresa, feito[p.empresa]);",
+   "para": ""
+  },
+  {
+   "nome": "c2 o frete do ML não anota",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": " require('./rotinas-do-deploy').anotar('frete que faltava do Mercado Livre', p.empresa, t);",
+   "para": ""
+  },
+  {
+   "nome": "c3 a saúde do conector não mostra",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "por_rotina: P.rotinasDoDeploy().estado()",
+   "para": "por_rotina: {}"
+  }
+ ]
+}
