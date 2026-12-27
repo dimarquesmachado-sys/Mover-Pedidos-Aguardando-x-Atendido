@@ -81,6 +81,7 @@ precisa crescer, pra o lucro total ficar igual) e o Flex de hoje quando o do pre
 **O preço de atacado (27/12):** `lib/ml-atacado-leitura.js` + `lib/ml-anuncios-margem.js` › `faixasDeAtacado`, na aba Margem: cada faixa do anúncio com o lucro do pedido, e o aviso
 quando dá prejuízo ("Chegamos a tomar prejuízo em alguns sim"). Falta conferir contra o ML num anúncio real, depois da 1ª leitura.
 **O relatório de todo dia (27/12):** `lib/ml-relatorio-dia.js`, na aba Vendas: sai depois da leitura da madrugada e fica guardado ("todo dia tem q ter relatório, análise").
+O dia 26/12 foi conferido com o dashboard da AMBTotal: 23 un, R$ 2.320,50 e R$ 569,42 de lucro, iguais. A loja que cai inteira (Natal) sai à parte, e o anúncio que só a acompanhou não é acusado.
 **Os degraus do frete (27/12):** ele compara o preço de hoje com
 o logo abaixo de cada faixa da tabela (R$ 79, 100, 120, 150, 200): se embaixo sobra mais, propõe BAIXAR; subir só pra um preço que sobra mais do que qualquer menor. A tarifa é perguntada ao ML no
 preço exato. Anúncio em promoção: o ML não deixa mudar o preço (o dono), então a proposta é sair dela antes. Ele responde de três jeitos: concorda, discorda ou SUGERE outro preço ou margem, com o
