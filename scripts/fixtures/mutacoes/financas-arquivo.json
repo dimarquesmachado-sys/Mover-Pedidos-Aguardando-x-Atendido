@@ -80,8 +80,8 @@
   {
    "nome": "m12 o tirado conta no quadro",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const vivos = docs.filter((x) => !x.tirado && x.de !== null), linhas",
-   "para": "const vivos = docs.filter((x) => x.de !== null), linhas"
+   "de": "const vivos = docs.filter((x) => !x.tirado && !x.outra && x.de !== null), linhas",
+   "para": "const vivos = docs.filter((x) => !x.outra && x.de !== null), linhas"
   },
   {
    "nome": "m13 o mês de agora já falta",

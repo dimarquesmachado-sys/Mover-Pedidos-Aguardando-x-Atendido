@@ -121,8 +121,8 @@
   {
    "nome": "o igual é regravado",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "return igual(fica, atual) ? { fica: atual, desfecho: 'igual' } : { fica, desfecho: 'atualizado' };",
-   "para": "return { fica, desfecho: 'atualizado' };"
+   "de": "if (d.fica !== dados.pedidos[cod]) {",
+   "para": "if (true) {"
   },
   {
    "nome": "o cofre ilegível vira vazio",
