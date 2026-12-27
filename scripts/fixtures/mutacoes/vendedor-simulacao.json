@@ -1,0 +1,212 @@
+{
+ "origem": "O Vendedor Piloto em simulação (27/12/2026)",
+ "testes": [
+  "scripts/teste-vendedor-simulacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "outra empresa entra",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "const AUTORIZADAS = ['ambtotal'];",
+   "para": "const AUTORIZADAS = ['ambtotal', 'girassol', 'good'];"
+  },
+  {
+   "nome": "a trava do servidor não vale",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " && process.env.VENDEDOR_SIMULACAO !== 'desligada'",
+   "para": ""
+  },
+  {
+   "nome": "foto velha serve",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "dia < mais(hoje, -FOTO_VELHA_DIAS)",
+   "para": "false"
+  },
+  {
+   "nome": "entra sem motivo",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "(x.ml_paga_pct > 0 || parado))",
+   "para": "true)"
+  },
+  {
+   "nome": "entra abaixo da mínima",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "x.preco < c.preco && paga(x.conta) &&",
+   "para": "x.preco < c.preco && x.conta.ok &&"
+  },
+  {
+   "nome": "entra com prejuízo no Flex",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "(!x.conta.flex || pagaCom(x.conta.flex.de, x.conta.flex.de / x.preco * 100)) && ",
+   "para": ""
+  },
+  {
+   "nome": "parado sem estoque",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "v !== undefined && un > 0 &&",
+   "para": "v !== undefined &&"
+  },
+  {
+   "nome": "já dentro de outra",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "!semPromo && !(dentro.get(id) || []).length",
+   "para": "!semPromo"
+  },
+  {
+   "nome": "a oferta mais cara",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "x.preco < c.preco && paga(x.conta)",
+   "para": "paga(x.conta)"
+  },
+  {
+   "nome": "a promoção que acabou",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "|| (L.promocao.ate && L.promocao.ate < hoje)",
+   "para": ""
+  },
+  {
+   "nome": "a de quantidade conta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "const SEM_PRECO = ['VOLUME', 'SELLER_COUPON_CAMPAIGN'];",
+   "para": "const SEM_PRECO = [];"
+  },
+  {
+   "nome": "sai sem ganhar",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (cheio && paga(cheio)) {",
+   "para": "if (cheio && cheio.ok) {"
+  },
+  {
+   "nome": "propõe o mesmo preço",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (p <= preco) continue; ",
+   "para": ""
+  },
+  {
+   "nome": "o preço que não paga",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (paga(c)) return",
+   "para": "if (c.ok) return"
+  },
+  {
+   "nome": "Ads com poucos dias",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "ads.dias < ADS_MINIMO || ",
+   "para": ""
+  },
+  {
+   "nome": "Ads que já parou",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " || !gastando.has(k(a))",
+   "para": ""
+  },
+  {
+   "nome": "Ads que se paga",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "a.situacao.nivel !== 'ruim' || ",
+   "para": ""
+  },
+  {
+   "nome": "a resposta vale pra outro preço",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "r.para === p.para && ",
+   "para": ""
+  },
+  {
+   "nome": "a resposta vale pra sempre",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " && agora - Date.parse(r.em) < VALE_DIAS * 864e5",
+   "para": ""
+  },
+  {
+   "nome": "grava por cima do ilegível",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "j && Array.isArray(j.lista) ? j.lista : null",
+   "para": "j && Array.isArray(j.lista) ? j.lista : []"
+  },
+  {
+   "nome": "resposta inventada",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "!['sim', 'nao', ''].includes(o.resposta)",
+   "para": "false"
+  },
+  {
+   "nome": "sem admin",
+   "arquivo": "lib/checkout/rotas-vendedor-simulacao.js",
+   "de": "if (!quem.adm)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "de outro site",
+   "arquivo": "lib/checkout/rotas-vendedor-simulacao.js",
+   "de": "if (csrf)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a falha derruba a leitura",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "catch (e) { console.error('[' + o.empresa + ' vendedor em simulação] ✗ ' + ((e && e.message) || e)); }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "a leitura não chama",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "if (V.autorizada(o.empresa)) V.rodar(",
+   "para": "if (false) V.rodar("
+  },
+  {
+   "nome": "sem o aviso na Geral",
+   "arquivo": "lib/agentes-painel.js",
+   "de": "if (x.simulacao.esperando > 0) poe(",
+   "para": "if (false) poe("
+  },
+  {
+   "nome": "a tela não diz a falha",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (avisoSim) pintar(); else filtrarP();",
+   "para": "filtrarP();"
+  },
+  {
+   "nome": "o filtro não filtra",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "naBuscaP().filter(quais)",
+   "para": "naBuscaP()"
+  },
+  {
+   "nome": "Flex abaixo da mínima serve",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "pagaCom(x.conta.flex.de, x.conta.flex.de / x.preco * 100)",
+   "para": "x.conta.flex.de >= 0"
+  },
+  {
+   "nome": "só Flex fica de fora",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "x.logistica === 'Flex' && x.flex && x.flex.ok ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "0% vira sem mínima",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "const piso = B.piso_pct,",
+   "para": "const piso = B.piso_pct || null,"
+  },
+  {
+   "nome": "a mínima em reais não conta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " && !(minimaRs != null && sobra < minimaRs)",
+   "para": ""
+  },
+  {
+   "nome": "sem conta em silêncio",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (semConta) avisos",
+   "para": "if (false) avisos"
+  },
+  {
+   "nome": "o clique vale pra outro preço",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " && x.de === o.de && x.para === o.para",
+   "para": ""
+  }
+ ]
+}
