@@ -1,0 +1,395 @@
+{
+ "origem": "27/12/2026 — o código da coleta que o e-mail não levou, e a permissão do Magalu na Toolbox (2.1.49)",
+ "testes": [
+  "scripts/teste-ml-coleta-fila.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 o que falhou não fica guardado",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "    if (r.via !== 'falha_envio') return;",
+   "para": "    return;",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f2 insiste com a senha recusada",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "insistir: r.insistir !== false }",
+   "para": "insistir: true }",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f3 não tenta de novo sozinho",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "    if (item.insistir) marcar(espera()); else { marcado += 1; proxima = null; }",
+   "para": "    marcado += 1; proxima = null;",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f4 a espera não cresce",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "ESPERAS_MIN[Math.min(item.tentativas, ESPERAS_MIN.length) - 1]",
+   "para": "ESPERAS_MIN[0]",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f5 o agendamento velho também manda",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "(meu === marcado ? tentar() : null)",
+   "para": "tentar()",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f6 o código de ontem sai hoje",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "if (item.dia !== d.dia()) { log(",
+   "para": "if (false) { log(",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f7 o código de ontem segue na tela",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "if (!item || item.dia !== d.dia()) return null;",
+   "para": "if (!item) return null;",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f8 o OK de outro código solta o que está esperando",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "if (item && item.codigo === codigo) largar(); return;",
+   "para": "if (item) largar(); return;",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f9 o resultado do velho mexe no código novo",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "    if (item !== meu) return r;",
+   "para": "    if (false) return r;",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f11 o que nunca vai dar certo fica pra sempre",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "if (r.ok === true || r.via !== 'falha_envio') { largar()",
+   "para": "if (r.ok === true) { largar()",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f12 depois do reinício o código some",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "    if (!boa(x) || x.dia !== d.dia()) return;",
+   "para": "    return;",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f13 o reinício ressuscita o código de ontem",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "if (!boa(x) || x.dia !== d.dia()) return;",
+   "para": "if (!boa(x)) return;",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f14 arquivo torto vira código na tela",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "if (!boa(x) || x.dia !== d.dia()) return;",
+   "para": "if (!x || x.dia !== d.dia()) return;",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f15 retomar duas vezes agenda duas",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "    if (item) return;\n    const x",
+   "para": "    const x",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f16 a senha recusada volta a insistir depois do reinício",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "    if (item.insistir) marcar(RETOMA_MS);",
+   "para": "    marcar(RETOMA_MS);",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f17 envio que estoura derruba a fila",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "catch (e) { r = { ok: false, via: 'falha_envio', erro: String((e && e.message) || e).slice(0, 200) }; }",
+   "para": "finally { }",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f18 a tentativa não fica anotada",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "    if (d.anotar) d.anotar(r.via, r.ok ? null : r.erro);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f19 o \"desde\" anda a cada tentativa",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "desde: mesmo ? item.desde : new Date",
+   "para": "desde: new Date",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f20 a fila manda forçado (repete o que já foi)",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "origem: 'fila' })",
+   "para": "origem: 'fila', forcar: true })",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f21 disco cheio passa calado",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "if (d.writeJson(d.arquivo, item || {}) === false) log(",
+   "para": "if (d.writeJson(d.arquivo, item || {}) === 'x') log(",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e1 o e-mail espera pra sempre (o caso)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "greetingTimeout: 15000,",
+   "para": "",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e2 os prazos somam mais que a paciência da Toolbox",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "connectionTimeout: 15000",
+   "para": "connectionTimeout: 45000",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e3 os prazos não chegam na biblioteca",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": ", ...PRAZOS_SMTP });",
+   "para": " });",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e4 servidor fora do ar vira \"não aceitou\", sem insistir",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "if (NAO_ATENDEU.includes(cod) && !(st >= 500))",
+   "para": "if (false)",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e5 recusa 5xx numa conexão caída volta a insistir",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "if (NAO_ATENDEU.includes(cod) && !(st >= 500))",
+   "para": "if (NAO_ATENDEU.includes(cod))",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e6 insiste com a senha errada",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "insistir: !(cod === 'EAUTH' || cod === 'EENVELOPE' || st >= 500)",
+   "para": "insistir: true",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "e7 a falha temporária do e-mail (4xx) não insiste",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "insistir: !(cod === 'EAUTH' || cod === 'EENVELOPE' || st >= 500)",
+   "para": "insistir: false",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "r1 a rota não entrega a falha pra fila",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "      _coleta().fila.chegou(_entrada, _r);\n",
+   "para": "",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r2 a /lista não mostra o código",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "        coleta: ((x) => (x ? { codigo: x.codigo, desde: x.desde } : null))(_coleta().fila.pendente()),",
+   "para": "        coleta: null,",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r3 a conferência da Central leva o código",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "esperando: _p ? { desde: _p.desde,",
+   "para": "esperando: _p ? { codigo: _p.codigo, desde: _p.desde,",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r4 a conferência não diz o que está esperando",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "const _p = _coleta().fila.pendente(), _st",
+   "para": "const _p = null, _st",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "r5 o último dia entregue não vai",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "ultimo_dia: (_dias.find((x) => x.tem && x.dia) || {}).dia || null",
+   "para": "ultimo_dia: null",
+   "testes": [
+    "scripts/teste-coleta-ultima-tentativa.js"
+   ]
+  },
+  {
+   "nome": "p1 a Central não pede o Magalu (o caso)",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "'https://seller.magalu.com/*',\n",
+   "para": "\n",
+   "testes": [
+    "scripts/teste-toolbox-permissoes.js"
+   ]
+  },
+  {
+   "nome": "p2 a Central não pede o Mercado Livre das vendas",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "'https://vendedores.mercadolivre.com.br/*', HOST",
+   "para": "HOST",
+   "testes": [
+    "scripts/teste-toolbox-permissoes.js"
+   ]
+  },
+  {
+   "nome": "p3 o Magalu fora do host_permissions (o navegador recusa o pedido inteiro)",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "\"https://vendedores.mercadolivre.com.br/*\",\n    \"https://seller.magalu.com/*\"\n  ],",
+   "para": "\"https://vendedores.mercadolivre.com.br/*\"\n  ],",
+   "testes": [
+    "scripts/teste-toolbox-permissoes.js"
+   ]
+  },
+  {
+   "nome": "p4 o Devoluções aparece como Bling",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "[[/good-devolucoes/, 'Devoluções'], [/bling/, 'Bling'],",
+   "para": "[[/bling/, 'Bling'], [/good-devolucoes/, 'Devoluções'],",
+   "testes": [
+    "scripts/teste-toolbox-permissoes.js"
+   ]
+  },
+  {
+   "nome": "p5 a tela não reconfere depois do pedido",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "    await _perm; await verPermissoes();\n    if (!contaCerta()) return;",
+   "para": "    await _perm;\n    if (!contaCerta()) return;",
+   "testes": [
+    "scripts/teste-toolbox-permissoes.js"
+   ]
+  },
+  {
+   "nome": "p6 o que falta não aparece no resumo",
+   "arquivo": "toolbox-extensao/central.js",
+   "de": "const dasChaves = resumoDosSites() + resumoDasChaves();",
+   "para": "const dasChaves = resumoDasChaves();",
+   "testes": [
+    "scripts/teste-toolbox-permissoes.js"
+   ]
+  },
+  {
+   "nome": "c1 o e-mail esperando na fila fica verde",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "    if (e) return { estado: e.proxima_em",
+   "para": "    if (false) return { estado: e.proxima_em",
+   "testes": [
+    "scripts/teste-toolbox-central.js"
+   ]
+  },
+  {
+   "nome": "c2 senha recusada aparece como \"tenta de novo sozinho\"",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "estado: e.proxima_em ? 'pendente' : 'erro'",
+   "para": "estado: 'pendente'",
+   "testes": [
+    "scripts/teste-toolbox-central.js"
+   ]
+  },
+  {
+   "nome": "c3 a falha velha deste navegador fica vermelha mesmo com o código entregue",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": " && !(srv && srv.ultimo_dia && srv.ultimo_dia >= diaDe(s.quando))",
+   "para": "",
+   "testes": [
+    "scripts/teste-toolbox-central.js"
+   ]
+  },
+  {
+   "nome": "c4 a falha sem dizer quando",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "mandar o código (' + quandoFoi(s.quando) + ') NÃO saiu",
+   "para": "mandar o código NÃO saiu",
+   "testes": [
+    "scripts/teste-toolbox-central.js"
+   ]
+  },
+  {
+   "nome": "c5 o dia entregue que o servidor sabe não conta",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "dia = srv && srv.ultimo_dia > aqui ? String(srv.ultimo_dia) : aqui",
+   "para": "dia = aqui",
+   "testes": [
+    "scripts/teste-toolbox-central.js"
+   ]
+  }
+ ]
+}

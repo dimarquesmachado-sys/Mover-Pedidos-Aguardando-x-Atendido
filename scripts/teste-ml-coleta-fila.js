@@ -1,0 +1,96 @@
+'use strict';
+/* 27/12/2026 — o código da coleta que o e-mail não levou (lib/checkout/ml-coleta-fila + a parte do e-mail de lib/checkout/ml-codigo-coleta).
+   O caso: AMBTotal, o servidor de e-mail não atendia, a Toolbox desistia nos 60 s com "acordando?", e o último código entregue seguiu sendo o de 23/12.
+   O que se prova, com o relógio e o disco na mão: o que chegou fica guardado e vai de novo sozinho (2, 5, 10, 15, 15… min) até sair, sem mandar dois; senha recusada não
+   insiste; o dia virou, larga; reiniciou, retoma; chegou outro código no meio, vale o novo; e o e-mail tem prazo menor que o da Toolbox, com o motivo em português. */
+const assert = require('assert');
+const fs = require('fs'), os = require('os'), path = require('path'), net = require('net');
+const F = require('../lib/checkout/ml-coleta-fila');
+const cc = require('../lib/checkout/ml-codigo-coleta');
+
+(async () => {
+  let agora = Date.parse('2026-12-28T13:00:00Z');   /* 10h em Brasília */
+  const disco = {}, marcados = [], anotados = [], logs = []; let mandados = [], resposta = () => ({ ok: true, via: 'enviado' });
+  const fila = (o) => F.criarFila(Object.assign({ arquivo: 'f', readJson: (f, d) => (f in disco ? JSON.parse(disco[f]) : d), writeJson: (f, x) => { disco[f] = JSON.stringify(x); },
+    mandar: async (e) => { mandados.push(e); return resposta(e); }, dia: () => cc.diaBR(agora), agora: () => agora, agendar: (fn, ms) => { marcados.push({ fn, ms, em: agora + ms }); }, anotar: (v, e) => anotados.push([v, e]), log: (t) => logs.push(t) }, o || {}));
+  const passa = async () => { const p = marcados.shift(); agora = p.em; return p.fn(); };
+  const fora = { ok: false, via: 'falha_envio', insistir: true, erro: 'o servidor de e-mail (h, porta 465) não atendeu: Connection timeout' };
+
+  /* 1) o e-mail não atendeu: guarda, espera 2 min, 5, 10, 15, 15… e para quando sai */
+  let f = fila(); assert.strictEqual(f.pendente(), null);
+  f.chegou({ codigo: 'ab12cd34', detalhes: { horario: '15 h - 17 h' }, forcar: true }, fora);
+  assert.deepStrictEqual(f.pendente(), { codigo: 'AB12CD34', desde: '2026-12-28T13:00:00.000Z', ultima_em: '2026-12-28T13:00:00.000Z', tentativas: 1, proxima_em: '2026-12-28T13:02:00.000Z', erro: fora.erro });
+  resposta = () => fora; const esperas = [marcados[0].ms / 60000];
+  for (let i = 0; i < 5; i++) { await passa(); esperas.push(marcados[0].ms / 60000); }
+  assert.deepStrictEqual(esperas, [2, 5, 10, 15, 15, 15]);
+  assert.ok(f.pendente().tentativas === 6 && f.pendente().desde === '2026-12-28T13:00:00.000Z', 'desde é a primeira');
+  assert.deepStrictEqual(mandados[0], { codigo: 'AB12CD34', detalhes: { horario: '15 h - 17 h' }, origem: 'fila' }, 'vai pelo mesmo caminho, sem forçar: se já tiver ido, não repete');
+  assert.deepStrictEqual(anotados[0], ['falha_envio', fora.erro]);
+  resposta = () => ({ ok: true, via: 'enviado' }); await passa();
+  assert.ok(f.pendente() === null && marcados.length === 0 && disco.f === '{}' && anotados[5][0] === 'enviado' && anotados[5][1] === null, 'saiu: para, e solta do disco');
+
+  /* 2) a senha ou o endereço recusados: guarda e mostra, sem insistir (senha errada em série faz o provedor bloquear) */
+  f.chegou({ codigo: 'AB12CD34' }, { ok: false, via: 'falha_envio', insistir: false, erro: 'senha' });
+  assert.ok(f.pendente().proxima_em === null && f.pendente().codigo === 'AB12CD34' && marcados.length === 0);
+  /* …chegou de novo e agora foi: solta. O OK de outro código não solta este */
+  f.chegou({ codigo: 'ZZ99YY88' }, { ok: true, via: 'enviado' }); assert.ok(f.pendente());
+  f.chegou({ codigo: ' ab12cd34 ' }, { ok: true, via: 'ja_enviado' }); assert.strictEqual(f.pendente(), null);
+  /* o que não é falha do e-mail não entra */
+  for (const r of [null, { ok: false, via: 'codigo_invalido' }, { ok: false, via: 'limite_dia' }, { ok: false, via: 'sem_destino' }]) { f.chegou({ codigo: 'AB12CD34' }, r); assert.strictEqual(f.pendente(), null); }
+
+  /* 3) a Toolbox manda de novo no meio da espera: um agendamento só vale (o velho não faz nada) */
+  mandados = []; resposta = () => fora; f.chegou({ codigo: 'AB12CD34' }, fora); f.chegou({ codigo: 'AB12CD34' }, fora);
+  assert.ok(marcados.length === 2 && f.pendente().tentativas === 2); await marcados.shift().fn(); assert.strictEqual(mandados.length, 0, 'o agendamento velho não manda');
+  await passa(); assert.strictEqual(mandados.length, 1);
+  /* …e o código novo do mesmo dia toma o lugar, com a conta dele */
+  f.chegou({ codigo: 'QQ77WW66' }, fora); assert.ok(f.pendente().codigo === 'QQ77WW66' && f.pendente().tentativas === 1);
+  /* chegou outro ENQUANTO um estava sendo mandado: o resultado do velho não mexe no novo */
+  marcados.length = 0; f.chegou({ codigo: 'AA11BB22' }, fora);
+  resposta = (e) => { if (e.codigo === 'AA11BB22') f.chegou({ codigo: 'CC33DD44' }, fora); return { ok: true, via: 'enviado' }; };
+  await marcados.shift().fn(); assert.ok(f.pendente() && f.pendente().codigo === 'CC33DD44' && marcados.length === 1);
+
+  /* 4) reiniciou: o que ficou no disco e é de hoje volta em 30 s; o que mandar estourar vira falha, e não derruba nada */
+  marcados.length = 0; let g = fila(); g.retomar(); assert.ok(g.pendente().codigo === 'CC33DD44' && marcados.length === 1 && marcados[0].ms === F.RETOMA_MS);
+  g.retomar(); assert.strictEqual(marcados.length, 1, 'retomar duas vezes não duplica');
+  resposta = () => { throw new Error('caiu'); }; await passa(); assert.ok(g.pendente().erro === 'caiu' && g.pendente().tentativas === 2 && marcados.length === 1);
+  /* a resposta que nunca vai dar certo (o limite do dia) solta */
+  resposta = () => ({ ok: false, via: 'limite_dia', erro: 'x' }); await passa(); assert.ok(g.pendente() === null && marcados.length === 0);
+  /* recusada antes do reinício continua sem insistir; arquivo torto ou de outro dia não volta */
+  disco.f = JSON.stringify({ dia: cc.diaBR(agora), codigo: 'AB12CD34', desde: 'x', insistir: false, tentativas: 0 }); g = fila(); g.retomar(); assert.ok(g.pendente().proxima_em === null && g.pendente().tentativas === 1 && marcados.length === 0);
+  for (const x of ['{}', 'null', '{"dia":"2026-12-28"}', JSON.stringify({ dia: '2026-12-27', codigo: 'AB12CD34', desde: 'x' }), JSON.stringify({ dia: cc.diaBR(agora), codigo: '<b>', desde: 'x' })]) { disco.f = x; g = fila(); g.retomar(); assert.ok(g.pendente() === null && marcados.length === 0, x); }
+
+  /* 5) o dia virou em Brasília: o código velho não sai mais, nem aparece */
+  marcados.length = 0; mandados = []; g = fila(); g.chegou({ codigo: 'AB12CD34' }, fora);
+  agora = Date.parse('2026-12-29T03:05:00Z'); assert.strictEqual(g.pendente(), null, 'virou: some da tela na hora');
+  await marcados.shift().fn(); assert.ok(mandados.length === 0 && disco.f === '{}' && marcados.length === 0 && /dia virou/.test(logs[logs.length - 1]));
+  /* disco cheio: segue na memória, e diz no log */
+  g = fila({ writeJson: () => false }); g.chegou({ codigo: 'AB12CD34' }, fora); assert.ok(g.pendente() && /não consegui gravar/.test(logs[logs.length - 1]));
+
+  /* 6) o motivo em português, e se adianta insistir */
+  const email = { SMTP_HOST: 'mail.x', SMTP_PORT: 465 }, erro = (o) => Object.assign(new Error(o.m || 'msg'), o);
+  for (const code of ['ETIMEDOUT', 'ESOCKET', 'EDNS', 'ECONNECTION', 'ENOTFOUND']) { const r = cc.falhaDoEmail(erro({ code, m: 'Connection timeout' }), email); assert.deepStrictEqual(r, { ok: false, via: 'falha_envio', insistir: true, erro: 'o servidor de e-mail (mail.x, porta 465) não atendeu: Connection timeout' }); }
+  for (const o of [{ code: 'EAUTH', responseCode: 535 }, { code: 'EENVELOPE' }, { responseCode: 550 }, { code: 'ESOCKET', responseCode: 554 }]) { const r = cc.falhaDoEmail(erro(o), email); assert.ok(r.insistir === false && /^o servidor de e-mail não aceitou: msg$/.test(r.erro), JSON.stringify(o)); }
+  assert.ok(cc.falhaDoEmail(erro({ code: 'EMESSAGE', responseCode: 451 }), email).insistir === true && cc.falhaDoEmail('x', null).insistir === true);
+
+  /* 7) o e-mail de verdade contra um servidor que aceita a conexão e nunca responde: desiste antes dos 60 s da Toolbox */
+  const p = cc.PRAZOS_SMTP; assert.ok(p.dnsTimeout <= 10000 && p.connectionTimeout + p.greetingTimeout + p.socketTimeout < 60000 && p.socketTimeout >= 10000);
+  const mudo = net.createServer((s) => { s.on('error', () => {}); }); await new Promise((ok) => mudo.listen(0, '127.0.0.1', ok));
+  const antes = Object.assign({}, p); Object.assign(p, { greetingTimeout: 300 });
+  const t0 = Date.now(); let e = null; try { await cc.enviarPorSmtp({ SMTP_HOST: '127.0.0.1', SMTP_PORT: mudo.address().port, EMAIL_USER: 'u@x', EMAIL_PASS: 'p' })({ to: 'a@b.c', subject: 's', text: 't' }); } catch (x) { e = x; }
+  Object.assign(p, antes); mudo.close();
+  assert.ok(e && Date.now() - t0 < 5000 && cc.falhaDoEmail(e, email).insistir === true && /não atendeu/.test(cc.falhaDoEmail(e, email).erro), String(e));
+
+  /* 8) a linha no checkout: só com código pendente; some quando sai; o texto é escapado */
+  {
+    const vm = require('vm'), nos = {}; const cab = { nextSibling: 'depois', parentNode: { insertBefore: (n, d) => { assert.strictEqual(d, 'depois'); nos[n.id] = n; } } };
+    const ctx = { $: (id) => nos[id] || null, esc: (t) => String(t).replace(/</g, '&lt;'), document: { querySelector: (q) => (q === 'header' ? cab : null), createElement: () => ({ style: {}, setAttribute() {}, innerHTML: '', remove() { delete nos[this.id]; } }) } };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/painel-codigo-coleta.js'), 'utf8'), ctx);
+    ctx.codigoDaColeta(null); ctx.codigoDaColeta({}); assert.deepStrictEqual(Object.keys(nos), []);
+    ctx.codigoDaColeta({ codigo: 'AB<12' }); assert.ok(/AB&lt;12/.test(nos.codColeta.innerHTML) && /hoje/.test(nos.codColeta.innerHTML) && /o e-mail não saiu/.test(nos.codColeta.innerHTML));
+    ctx.codigoDaColeta(undefined); assert.deepStrictEqual(Object.keys(nos), []);
+    const html = require('../lib/checkout/painel/painel-galpao');
+    assert.ok(/codigoDaColeta\(d\.coleta\);/.test(fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/painel-galpao.html'), 'utf8')) && html);
+  }
+  console.log('✅ ml-coleta-fila: o código que o e-mail não levou fica guardado, vai de novo sozinho e aparece no checkout; senha recusada não insiste');
+  process.exit(0);
+})().catch((e) => { console.log('FALHOU: ' + (e && e.stack)); process.exit(1); });

@@ -49,11 +49,11 @@ async function coletaEnviar(codigo, origem, detalhes, forcar) {
     const txt = await r.text();
     clearTimeout(tm);
     let js = null; try { js = JSON.parse(txt); } catch (e) { /* HTML do Render acordando */ }
-    if (!js) return { ok: false, via: 'resposta_ilegivel', erro: 'o servidor respondeu HTTP ' + r.status + ' sem JSON (acordando?) — abra a página de vendas de novo em instantes' };
+    if (!js) return { ok: false, via: 'resposta_ilegivel', erro: 'o servidor respondeu HTTP ' + r.status + ' em vez da resposta de sempre (reiniciando?) — abra a página de vendas de novo em instantes' };
     return js;
   } catch (e) {
     clearTimeout(tm);
-    return { ok: false, via: 'rede', erro: ac.signal.aborted ? 'o servidor não respondeu em 60 s (acordando?) — abra a página de vendas de novo em instantes' : ('rede: ' + String((e && e.message) || e)) };
+    return { ok: false, via: 'rede', erro: ac.signal.aborted ? 'o servidor não respondeu em 60 s — abra a página de vendas de novo em instantes' : ('rede: ' + String((e && e.message) || e)) };
   }
 }
 

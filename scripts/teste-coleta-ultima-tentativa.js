@@ -259,6 +259,7 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
   });
   const A = '/amb-checkout-offline/ml-codigo-coleta', G = '/girassol-backup-offline/ml-codigo-coleta';
   const estado = async (rota) => { const r = await pedir('GET', rota, { 'x-admin-key': ADM }); assert.strictEqual(r.st, 200, rota + ' (admin): ' + r.st + ' ' + r.b.slice(0, 120)); return r.j; };
+  const lista = async () => { const r = await pedir('GET', '/amb-checkout-offline/lista', { 'x-admin-key': ADM }); assert.strictEqual(r.st, 200, '/lista: ' + r.st + ' ' + r.b.slice(0, 160)); return r.j; };
   const chaves = async () => { const r = await pedir('GET', '/diagnostico/chaves', { 'x-admin-key': ADM }); assert.strictEqual(r.st, 200, '/diagnostico/chaves: ' + r.st + ' ' + r.b.slice(0, 160)); return r.j; };
   const daToolbox = (r, nome) => r.itens.find((i) => i.variavel === 'TOOLBOX_KEY na Toolbox da ' + nome);
   const vistas = [];   /* tudo o que o servidor respondeu: no fim, nada pode levar chave */
@@ -292,7 +293,7 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
 
     /* A CONFERÊNCIA DA CENTRAL: a chave certa, sem código — responde na hora, sem e-mail, sem tocar no estado do dia */
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true }));
-    assert.ok(r.st === 200 && r.j.ok === true && r.j.via === 'chave_conferida' && Object.keys(r.j).length === 2, 'a conferência: ' + r.st + ' ' + r.b);
+    assert.ok(r.st === 200 && r.j.ok === true && r.j.via === 'chave_conferida' && Object.keys(r.j).join() === 'ok,via,entrega' && Object.keys(r.j.entrega).join() === 'hoje,ultimo_dia,esperando', 'a conferência: ' + r.st + ' ' + r.b);
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': ERRADA }, { conferir: true })); assert.ok(r.st === 401 && r.j.via === 'chave_errada', 'a conferência com a chave errada é recusada como qualquer pedido');
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true })); assert.strictEqual(r.st, 200);
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: 'true', codigo: '' })); assert.ok(r.st === 400 && r.j.via === 'codigo_invalido', 'só `conferir: true` (booleano) é conferência; o resto segue o caminho do código: ' + r.b);
@@ -306,9 +307,12 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { codigo: 'AB12CD34', origem: 'pagina_vendas' }));
     assert.ok(r.st === 502 && r.j.via === 'falha_envio', 'sem servidor de e-mail: ' + r.st + ' ' + r.b);
     e = await estado(A); vistas.push(JSON.stringify(e));
-    assert.ok(e.tentativas.situacao === 'aceita' && e.tentativas.entrega.via === 'falha_envio' && /servidor de e-mail não aceitou/.test(e.tentativas.entrega.erro), JSON.stringify(e.tentativas));
+    assert.ok(e.tentativas.situacao === 'aceita' && e.tentativas.entrega.via === 'falha_envio' && /^o servidor de e-mail \(127\.0\.0\.1, porta \d+\) não atendeu: .* · o código ficou guardado aqui e eu tento de novo sozinho$/.test(e.tentativas.entrega.erro) && r.j.na_fila === true, JSON.stringify(e.tentativas));
+    /* 27/12: o que não foi por e-mail fica na fila — a Central sabe por quê e a que horas volta (sem o código), e o checkout mostra o código */
+    r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true })); assert.ok(r.j.entrega.ultimo_dia === null && r.j.entrega.esperando.tentativas === 1 && Date.parse(r.j.entrega.esperando.proxima_em) > Date.now() && !/AB12CD34/.test(r.b), r.b);
+    let l = await lista(); assert.ok(l.coleta && l.coleta.codigo === 'AB12CD34' && Object.keys(l.coleta).join() === 'codigo,desde', JSON.stringify(l.coleta));
     r = await chaves(); vistas.push(JSON.stringify(r)); amb = daToolbox(r, 'AMBTotal');
-    assert.ok(amb.estado === 'entrega_falhou' && /A chave está certa/.test(amb.o_que_fazer) && /não saiu: o servidor de e-mail não aceitou/.test(amb.o_que_fazer), 'chave certa, e-mail fora: ' + JSON.stringify(amb));
+    assert.ok(amb.estado === 'entrega_falhou' && /A chave está certa/.test(amb.o_que_fazer) && /não saiu: o servidor de e-mail \(127/.test(amb.o_que_fazer), 'chave certa, e-mail fora: ' + JSON.stringify(amb));
     assert.ok(r.tudo_certo === false && /Chave certa, mas o código da coleta NÃO saiu: TOOLBOX_KEY na Toolbox da AMBTotal — veja "o_que_fazer"\./.test(r.resumo), r.resumo);
 
     /* O E-MAIL DE PÉ: enviado, e o item volta a ok */
@@ -317,6 +321,8 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     assert.ok(r.st === 200 && r.j.via === 'enviado' && caixa.length === 1 && /estoque@teste\.local/.test(caixa[0].para.join()), 'com o e-mail de pé: ' + r.st + ' ' + r.b);
     e = await estado(A);
     assert.ok(e.tentativas.entrega.via === 'enviado' && !('erro' in e.tentativas.entrega) && e.estado.enviados.length === 1);
+    l = await lista(); assert.strictEqual(l.coleta, null, 'saiu: a linha some do checkout');
+    r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true })); assert.ok(r.j.entrega.esperando === null && r.j.entrega.ultimo_dia === r.j.entrega.hoje, r.b);
     r = await chaves();
     assert.strictEqual(daToolbox(r, 'AMBTotal').estado, 'ok');
     /* um corpo que não é JSON, com a chave certa: o servidor lê como vazio — código inválido, nada enviado, e-mails na mesma */

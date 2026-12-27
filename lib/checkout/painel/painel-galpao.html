@@ -957,6 +957,7 @@ async function carregarLista(){
         + (d.sem_etiqueta>0 ? ' \u00b7 <span style="color:#fbbf24" title="pedidos sem etiqueta \u2014 o servidor tenta de novo sozinho a cada 5 min">\u26a0 '+d.sem_etiqueta+' s/ etiqueta</span>' : '');
     })();
     guardarSemNF(d);   /* 24/12: o pedido sem nota não entra na fila (painel-sem-nf.js) */
+    codigoDaColeta(d.coleta);   /* 27/12: o código da coleta do ML que o e-mail não levou (painel-codigo-coleta.js) */
     const semN = d.sem_etiqueta||0;
     $('stats').innerHTML =
       '<span><b>'+d.prontos+'</b> a separar</span>'+
