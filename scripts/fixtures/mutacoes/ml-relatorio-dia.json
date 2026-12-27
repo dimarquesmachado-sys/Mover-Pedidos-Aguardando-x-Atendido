@@ -1,0 +1,116 @@
+{
+ "origem": "O relatório de todo dia do ML (27/12/2026)",
+ "testes": [
+  "scripts/teste-ml-relatorio-dia.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "sem lucro vira número",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "lucro: T.sem_lucro ? null : T.lucro,",
+   "para": "lucro: T.lucro,"
+  },
+  {
+   "nome": "normal com poucas semanas",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "J = semanas.length >= MIN_SEMANAS ?",
+   "para": "J = semanas.length ?"
+  },
+  {
+   "nome": "o acaso vira subiu",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "if (Math.abs(z) < CERTO) continue;",
+   "para": "if (!z) continue;"
+  },
+  {
+   "nome": "poucos dias e mesmo assim compara",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "inteiro = ag.length === RITMO && an.length === BASE,",
+   "para": "inteiro = true,"
+  },
+  {
+   "nome": "a visita que mudou não é dita",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "Math.abs(v7 / v28 - 1) >= MUITA_VISITA",
+   "para": "false"
+  },
+  {
+   "nome": "o preço que mudou não é dito",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "if (F.length > 1) junto",
+   "para": "if (false) junto"
+  },
+  {
+   "nome": "candidato conta na promoção",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "if (x && x.status === 'started')",
+   "para": "if (x)"
+  },
+  {
+   "nome": "o anúncio que saiu some",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "if (!H.has(a.id)) poe('saiu'",
+   "para": "if (false) poe('saiu'"
+  },
+  {
+   "nome": "o estoque que acabou some",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "if (x.estoque > 0 && a.estoque === 0)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "irmãos somam o saldo",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "t.estoque = Math.max(t.estoque, a.estoque);",
+   "para": "t.estoque += a.estoque;"
+  },
+  {
+   "nome": "Full e galpão no mesmo saldo",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "k = a.skus[0] + '|' + full,",
+   "para": "k = a.skus[0],"
+  },
+  {
+   "nome": "irmãos: ignora a visita",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "if (!(vb > 0) || va / vb >= 1.5)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "irmãos: empate vira vencedor",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "< NORMAL) return { nivel: 'nd', texto: 'Os dois",
+   "para": "< 0) return { nivel: 'nd', texto: 'Os dois"
+  },
+  {
+   "nome": "irmãos: com poucas vendas",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "if (a.un + b.un < DI.CEDO_VENDAS)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "teste de preço antigo entra",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "u.de >= mais(dia, -TESTE_DIAS)",
+   "para": "false"
+  },
+  {
+   "nome": "a conversão conta dias que não fecharam",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "un = soma(fechados, [a.id]).un",
+   "para": "un = t.un"
+  },
+  {
+   "nome": "dia não guardado é lido",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "d && dias.includes(d) ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "a tela não escapa o título",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.anuncio ? '<b>' + esc(x.titulo)",
+   "para": "(x.anuncio ? '<b>' + x.titulo"
+  }
+ ]
+}
