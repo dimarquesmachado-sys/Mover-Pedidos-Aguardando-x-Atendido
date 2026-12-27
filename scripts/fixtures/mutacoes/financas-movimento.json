@@ -325,8 +325,8 @@
   {
    "nome": "m54 mistura as agências",
    "arquivo": "lib/financas-movimento.js",
-   "de": "(ag + ' / ' + n).toUpperCase()",
-   "para": "(' / ' + n).toUpperCase()"
+   "de": "const contaDe = (ag, n) => [ag, n]",
+   "para": "const contaDe = (ag, n) => ['', n]"
   },
   {
    "nome": "m55 o engolido no meio (C/D)",
@@ -413,90 +413,6 @@
    "para": ".replace(/naoexiste .{0,300}?"
   },
   {
-   "nome": "m69 lê só um pedaço do PDF",
-   "arquivo": "lib/financas-movimento.js",
-   "de": "textoDoPdf(conteudo, true)",
-   "para": "textoDoPdf(conteudo)"
-  },
-  {
-   "nome": "m70 corta em 60 páginas",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "inteiro ? PAGINAS_INTEIRO : PAGINAS)",
-   "para": "PAGINAS)"
-  },
-  {
-   "nome": "m71 não diz que passou do limite",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "if (inteiro && paginas.length > PAGINAS_INTEIRO)",
-   "para": "if (false)"
-  },
-  {
-   "nome": "m72 pula a página sem conteúdo",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "if (!c) { if (inteiro) throw falta('a página ' + (qual + 1) + ' não tem texto que dê pra ler (é imagem?)'); continue; }",
-   "para": "if (!c) continue;"
-  },
-  {
-   "nome": "m73 pula a página que é imagem",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "if (inteiro && !t.slice(antes).trim())",
-   "para": "if (false)"
-  },
-  {
-   "nome": "m74 pula o texto do desenho",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "if (inteiro && comLetra(p.node.Resources(), new Set()))",
-   "para": "if (false)"
-  },
-  {
-   "nome": "m75 pula a letra cega",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "{ if (inteiro) throw falta('a página ' + (qual + 1) + ' tem uma letra que não dá pra ler'); continue; }",
-   "para": "continue;"
-  },
-  {
-   "nome": "m76 não confere os comandos de escrever",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "if (inteiro && achados !== mandados)",
-   "para": "if (false)"
-  },
-  {
-   "nome": "m77 não vê o desenho dentro do desenho",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": " || comLetra(f.dict.lookup(PDFName.of('Resources')), vistos)",
-   "para": ""
-  },
-  {
-   "nome": "m78 não conhece a aspa",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": " || op === \"'\" || op === '\"'",
-   "para": ""
-  },
-  {
-   "nome": "m79 o parêntese de dentro fecha o texto",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "else if (s[i] === '(') fundo++;",
-   "para": ""
-  },
-  {
-   "nome": "m80 a barra não protege o parêntese",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "if (s[i] === '\\\\') i++; else if (s[i] === '(')",
-   "para": "if (s[i] === '(')"
-  },
-  {
-   "nome": "m81 lê o comentário",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "&& s[i] !== '\\n' && s[i] !== '\\r') i++; }",
-   "para": "&& s[i] === '%') i++; }"
-  },
-  {
-   "nome": "m82 lê a imagem",
-   "arquivo": "lib/financas-arquivo.js",
-   "de": "else if (op === 'ID') {",
-   "para": "else if (op === 'IDx') {"
-  },
-  {
    "nome": "m83 o arquivo que não abre pergunta pra sempre",
    "arquivo": "lib/financas-movimento.js",
    "de": "semDisco.set(d.sha, { r: null, erro: 'não consegui abrir o arquivo guardado' }); continue;",
@@ -507,6 +423,138 @@
    "arquivo": "lib/financas-movimento.js",
    "de": "semDisco.set(d.sha, x); ",
    "para": ""
+  },
+  {
+   "nome": "m85 o zero na frente faz outra conta",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/^0+(?=\\d)/, '')",
+   "para": ""
+  },
+  {
+   "nome": "m86 o ponto faz outra conta",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "x.replace(/\\./g, '')",
+   "para": "x"
+  },
+  {
+   "nome": "p73 não diz que passou do limite",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (paginas.length > MAX_PAGINAS)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "p74 pula a página que é imagem",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (!t.trim()) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "p75 pula o texto do desenho",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (comLetra(rec, new Set())) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "p76 não vê o desenho dentro do desenho",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": " || comLetra(f.dict.lookup(N('Resources')), vistos)",
+   "para": ""
+  },
+  {
+   "nome": "p77 pula a letra que não sabe",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (typeof s !== 'string') throw nao('tem uma letra que não dá pra ler'); t += s;",
+   "para": "t += s || '';"
+  },
+  {
+   "nome": "p78 não conhece a aspa",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "new Set(['Tj', 'TJ', \"'\", '\"'])",
+   "para": "new Set(['Tj', 'TJ'])"
+  },
+  {
+   "nome": "p79 o parêntese de dentro fecha o texto",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "else if (s[i] === '(') fundo++;",
+   "para": ""
+  },
+  {
+   "nome": "p80 a barra não protege o parêntese",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (s[i] === '\\\\') i++; else if (s[i] === '(')",
+   "para": "if (s[i] === '(')"
+  },
+  {
+   "nome": "p81 lê o comentário",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "&& s[i] !== '\\n' && s[i] !== '\\r') i++; }",
+   "para": "&& s[i] === '%') i++; }"
+  },
+  {
+   "nome": "p82 lê a imagem",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (x === 'ID') {",
+   "para": "if (x === 'IDx') {"
+  },
+  {
+   "nome": "p83 o Q não devolve a letra",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (pilha.length) letra = pilha.pop();",
+   "para": ""
+  },
+  {
+   "nome": "p84 a letra trocada pelo gs passa",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (e && e.get(N('Font'))) letra = null;",
+   "para": ""
+  },
+  {
+   "nome": "p85 aceita letra sem WinAnsi",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": " && cod === '/WinAnsiEncoding') r =",
+   "para": " ) r ="
+  },
+  {
+   "nome": "p86 aceita letra desenhada (Type3)",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "tipo !== '/Type3' && ",
+   "para": ""
+  },
+  {
+   "nome": "p87 aceita outra tabela de códigos",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (cod === '/Identity-H' && tab)",
+   "para": "if (tab)"
+  },
+  {
+   "nome": "p88 o desenho fora da tabela some",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (x === undefined) return null; s += x;",
+   "para": "s += x || '';"
+  },
+  {
+   "nome": "p90 a comum ignora a tabela dela",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "(tab ? [...t]",
+   "para": "(false ? [...t]"
+  },
+  {
+   "nome": "p91 a letra não passa pro pedaço seguinte",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": ".map(abrir).join('\\n')",
+   "para": ".map(abrir)[0]"
+  },
+  {
+   "nome": "p92 o recuo não vira espaço",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (x < -200) t += ' ';",
+   "para": ""
+  },
+  {
+   "nome": "p93 texto aberto não é defeito",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (i >= s.length) throw falta('tem uma página com defeito'); args",
+   "para": "args"
   }
  ]
 }

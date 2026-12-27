@@ -302,7 +302,7 @@
   {
    "nome": "m49 a letra sem tabela vira lixo",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "if (letra === 'cega') { if (inteiro) throw falta('a página ' + (qual + 1) + ' tem uma letra que não dá pra ler'); continue; }",
+   "de": "if (letra === 'cega') continue;",
    "para": "if (letra === 'cega') letra = null;"
   },
   {
