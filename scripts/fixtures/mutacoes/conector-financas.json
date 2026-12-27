@@ -31,7 +31,7 @@
   {
    "nome": "a nota que não abriu some",
    "arquivo": "lib/conector-leitura-financas.js",
-   "de": "(x.nota.erro ? { id: x.id, lida: false, motivo: x.nota.erro } : ",
+   "de": "(x.erro ? { id: x.id, lida: false, motivo: x.erro } : ",
    "para": "(false ? {} : "
   },
   {
@@ -55,8 +55,8 @@
   {
    "nome": "resposta sem o quadro passa por boa",
    "arquivo": "lib/conector-leitura-financas.js",
-   "de": " || !Array.isArray(d.quadro)) return",
-   "para": " ) return"
+   "de": " || !Array.isArray(d.quadro) ||",
+   "para": " ||"
   },
   {
    "nome": "a rota diz quem subiu o arquivo",
@@ -79,8 +79,8 @@
   {
    "nome": "sem teto de notas no mês",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "++notas > MAX_NOTAS ?",
-   "para": "++notas > 1e9 ?"
+   "de": "notas.length >= MAX_NOTAS ?",
+   "para": "notas.length >= 1e9 ?"
   },
   {
    "nome": "planilha que não é nota quebra a consulta",
@@ -177,6 +177,48 @@
    "arquivo": "lib/conector-leitura-financas.js",
    "de": "nome: limpo(x.nome || null, 'nome')",
    "para": "nome: x.nome || null"
+  },
+  {
+   "nome": "a lista de arquivos vai inteira",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "docs: docs.slice(de, de + CF.ARQUIVOS_POR_PAGINA),",
+   "para": "docs,"
+  },
+  {
+   "nome": "a página dos arquivos pula um",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "const de = (+folha - 1) * CF.ARQUIVOS_POR_PAGINA;",
+   "para": "const de = (+folha - 1) * CF.ARQUIVOS_POR_PAGINA + (folha > 1 ? 1 : 0);"
+  },
+  {
+   "nome": "o total é o da página",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "total_docs: docs.length,",
+   "para": "total_docs: Math.min(docs.length, CF.ARQUIVOS_POR_PAGINA),"
+  },
+  {
+   "nome": "a rota aceita página de arquivos torta",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": " || !/^[1-9]\\d{0,4}$/.test(folha)",
+   "para": ""
+  },
+  {
+   "nome": "a página dos arquivos não chega na rota",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "dosArquivos = arquivos > 1 ? { arquivos: String(arquivos) } : {};",
+   "para": "dosArquivos = {};"
+  },
+  {
+   "nome": "página de arquivos que não existe vem vazia",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "if (q.arquivos > folhas) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "página de arquivos torta passa",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "if (!Number.isInteger(arquivos) || arquivos < 1 || arquivos > 99999) return",
+   "para": "if (false) return"
   }
  ]
 }
