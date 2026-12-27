@@ -322,6 +322,12 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (avisoSim) { eu.erro = avisoSim;",
    "para": "if (false) { eu.erro = avisoSim;"
+  },
+  {
+   "nome": "a sugestão cala o Flex sem conta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "c.flex_sem_conta ? ' No Flex, ainda não dá pra saber.' : ''",
+   "para": "''"
   }
  ]
 }
