@@ -57,6 +57,12 @@
    "arquivo": "index.js",
    "de": "require('./lib/http/senhas-da-equipe').aplicar();",
    "para": "require('./lib/http/senhas-da-equipe');"
+  },
+  {
+   "nome": "p10 Ana::admin (não entra) ganha acesso",
+   "arquivo": "lib/http/senhas-da-equipe.js",
+   "de": "(senhaInteira ? resto : partes[0])",
+   "para": "resto"
   }
  ]
 }
