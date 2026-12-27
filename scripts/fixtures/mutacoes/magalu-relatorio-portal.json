@@ -127,8 +127,8 @@
   {
    "nome": "so le ao abrir a tela",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "lerMagalu((v) => { vendas = v; }); }",
-   "para": "}"
+   "de": "lerMagalu((v) => { vendas = v; }); if (F.",
+   "para": "if (F."
   },
   {
    "nome": "nao olha as outras empresas",
