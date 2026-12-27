@@ -47,7 +47,8 @@ const diario = (d) => fs.readFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), 'u
   assert.deepStrictEqual(diario(d).map((x) => [x.resultado, x.de, x.para, x.quem, x.anuncio]), [['enviando', 100, 120, 'diego', ID], ['confirmado', 100, 120, 'diego', ID]]); assert.ok(!/tk-secreto/.test(JSON.stringify(diario(d))));
   assert.deepStrictEqual([linha(d).mudar, linha(d).mudanca.resultado, linha(d).mudanca.preco], [null, 'confirmado', 120], 'feito: o botão some e a linha diz'); assert.strictEqual((await manda(d, f, { preco: 120 })).status, 409); assert.strictEqual(f.escritas.length, 1);
   /* uma leitura mais nova achou o preço antigo de volta: a mudança de antes não vale, e o botão volta (Codex #2192) */
-  { const arq = path.join(d, LA.PASTA, '2026-12-27.json'), j = readJson(arq); j.lido_em = new Date(agora + 60000).toISOString(); fs.writeFileSync(arq, JSON.stringify(j)); assert.deepStrictEqual([linha(d).mudar, linha(d).mudanca], [120, null]); }
+  { const arq = path.join(d, LA.PASTA, '2026-12-27.json'), j = readJson(arq), le = (preco) => { j.lido_em = new Date(agora + 60000).toISOString(); j.anuncios[0].preco = preco; fs.writeFileSync(arq, JSON.stringify(j)); };
+    le(120); assert.deepStrictEqual([linha(d).mudar, linha(d).mudanca.resultado], [null, 'confirmado'], 'a leitura nova achou o preço novo: continua feito'); le(100); assert.deepStrictEqual([linha(d).mudar, linha(d).mudanca], [120, null]); }
   /* já estava no preço: não escreve */
   d = pasta(); f = ml({ item: { price: 120 } }); a = await manda(d, f); assert.deepStrictEqual([a.resultado, /já estava nesse preço/.test(a.motivo), f.escritas.length], ['confirmado', true, 0]);
   /* sem promoção nenhuma, o ML pode responder 404: não é impedimento */

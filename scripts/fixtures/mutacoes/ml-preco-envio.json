@@ -290,59 +290,65 @@
   {
    "nome": "p48 a mudança velha vale pra sempre",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": ".filter((x) => !(Date.parse(x.em) <= lido))",
+   "de": ".filter((x) => !(Date.parse(x.em) <= lido) || la.get(x.anuncio) === x.para)",
    "para": ""
   },
   {
-   "nome": "p49 o fim sem registro vira dúvida",
+   "nome": "p49 a leitura que confirma apaga o feito",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": " || la.get(x.anuncio) === x.para)",
+   "para": ")"
+  },
+  {
+   "nome": "p50 o fim sem registro vira dúvida",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "catch (e) { console.error('[preço no ML] não anotei como terminou:', e && e.message); }",
    "para": "catch (e) { throw e; }"
   },
   {
-   "nome": "p50 a falha some da tela",
+   "nome": "p51 a falha some da tela",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (n && n.mudanca && n.mudanca.resultado === a.resultado) {",
    "para": "if (n) {"
   },
   {
-   "nome": "p51 rota sem admin",
+   "nome": "p52 rota sem admin",
    "arquivo": "lib/checkout/rotas-preco-envio.js",
    "de": "if (!quem.adm) return nao(404, 'não encontrado');",
    "para": ""
   },
   {
-   "nome": "p52 rota aceita outro site",
+   "nome": "p53 rota aceita outro site",
    "arquivo": "lib/checkout/rotas-preco-envio.js",
    "de": "if (csrf) return nao(403, csrf);",
    "para": ""
   },
   {
-   "nome": "p53 a tela pede confirmação de novo/fica livre pros outros",
+   "nome": "p54 a tela pede confirmação de novo/fica livre pros outros",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(mudandoP && !mudandoP.fim ? ' disabled' : '')",
    "para": "''"
   },
   {
-   "nome": "p54 dois cliques, dois envios",
+   "nome": "p55 dois cliques, dois envios",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (!p || !p.mudar || (mudandoP && !mudandoP.fim)) return;",
    "para": "if (!p || !p.mudar) return;"
   },
   {
-   "nome": "p55 motivo sem escapar",
+   "nome": "p56 motivo sem escapar",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(q.motivo ? ': ' + esc(q.motivo) : '')",
    "para": "(q.motivo ? ': ' + q.motivo : '')"
   },
   {
-   "nome": "p56 desfaz a opinião do que já foi feito",
+   "nome": "p57 desfaz a opinião do que já foi feito",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(p.mudanca && p.mudanca.resultado === 'confirmado' ? '' : botaoP(p, '', 'desfazer', 'abre'))",
    "para": "botaoP(p, '', 'desfazer', 'abre')"
   },
   {
-   "nome": "p57 a conexão que caiu vira 'não mudou'",
+   "nome": "p58 a conexão que caiu vira 'não mudou'",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "acaba(e.passa ? 'nao_confirmado' : 'nao_enviado',",
    "para": "acaba('nao_enviado',"
