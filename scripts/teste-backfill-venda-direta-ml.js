@@ -277,6 +277,7 @@ const supaReq = async (emp, met, q, body) => {
     /* 27/12 (Codex #2168): o ML já tinha dito o frete dela (lib/checkout/ml-frete-que-faltava): refazer o dia não volta a "a fatura não cobrou" — nem o Flex a zero */
     { const LV = require(path.join(raiz, 'lib', 'checkout', 'ml-frete-que-faltava.js')), ficha = (x) => LV.anotar(dirGood, new Map([['2000000000000007', Object.assign({ dia: rel(60), em: rel(1), n: 1, de: 'envio' }, x)]]));
       ficha({ frete: 20 }); x = await rodar(rel(61), rel(59)); assert.deepStrictEqual([x.linha['2000000000000007'], x.r.do_marketplace.frete, ml.pescas.length], [[21.08, 20, 80.43, 24.9, 102.59], { envio: 1 }, 0]);
+      ficha({ frete: 20, irmas: ['2000000000000003'] }); x = await rodar(rel(61), rel(59)); assert.deepStrictEqual(x.linha['2000000000000007'][1], 0, 'a fatura pôs o envio na irmã (3): esta não leva a parte antiga');
       ficha({ flex: true }); x = await rodar(rel(61), rel(59)); assert.deepStrictEqual([x.linha['2000000000000007'], x.r.do_marketplace.frete], [[21.08, 12, 88.43, 24.9, 102.59], { flex_motoboy: 1 }]);
       fs.rmSync(path.join(dirGood, '_ml_frete'), { recursive: true, force: true }); }
 

@@ -123,8 +123,8 @@
   {
    "nome": "b4 cada venda do carrinho paga o envio inteiro",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": ": { frete: partes[i] })); } });",
-   "para": ": { frete: valor })); } });"
+   "de": ": { frete: partes[i], irmas:",
+   "para": ": { frete: valor, irmas:"
   },
   {
    "nome": "b5 a parte da irmã não vai pro livro",
@@ -231,8 +231,8 @@
   {
    "nome": "d3 dois pedidos da mesma venda pagam dois envios",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "frete = _freBling[_k] > 0 ? 0 : _s.frete;",
-   "para": "frete = _s.frete;"
+   "de": "frete = _freBling[_k] > 0 || require",
+   "para": "frete = require"
   },
   {
    "nome": "d4 o Flex do livro não ganha motoboy",
@@ -321,8 +321,8 @@
   {
    "nome": "g1 o livro passa por cima do que se sabe",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": "else if (semSaber) p.fr = { frete: num(x.frete), freFonte: 'envio' };",
-   "para": "else p.fr = { frete: num(x.frete), freFonte: 'envio' };"
+   "de": "} else if (semSaber) p.fr = {",
+   "para": "} else p.fr = {"
   },
   {
    "nome": "g2 o Flex direto volta a zero",
@@ -339,7 +339,7 @@
   {
    "nome": "g4 o motor não usa o livro na venda direta",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "require('./ml-frete-que-faltava').naVendaDireta(_pendML, _freteMl, require('./flex-repasse-mp').motoboyDe(cfg));",
+   "de": "require('./ml-frete-que-faltava').naVendaDireta(_pendML, _freteMl, require('./flex-repasse-mp').motoboyDe(cfg), freDe);",
    "para": ""
   },
   {
@@ -417,8 +417,8 @@
   {
    "nome": "h12 o acerto lê a parte pelo número da loja",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "freteMl.get(FRETE_ML.vendaDe(x.ls[0]))",
-   "para": "freteMl.get(x.nl)"
+   "de": "(freteMl.get(venda) || {}).motoboy",
+   "para": "(freteMl.get(x.nl) || {}).motoboy"
   },
   {
    "nome": "i1 o carrinho de dois envios é um só",
@@ -461,6 +461,48 @@
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
    "de": "valor_produto: r.flex ? 1 : valorDe(ls)",
    "para": "valor_produto: valorDe(ls)"
+  },
+  {
+   "nome": "j1 o repasse do carrinho vai inteiro pra cada venda",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "await leitor.partes(venda, x.dia,",
+   "para": "await leitor.partes(x.nl, x.dia,"
+  },
+  {
+   "nome": "j2 a fatura na irmã não conta no motor",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": " || require('./ml-frete-que-faltava').pagoNaIrma(_s, freBill) ? 0",
+   "para": " ? 0"
+  },
+  {
+   "nome": "j3 a fatura na irmã não conta na venda direta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "frete: pagoNaIrma(x, fatura) ? 0 : num(x.frete), freFonte",
+   "para": "frete: num(x.frete), freFonte"
+  },
+  {
+   "nome": "j4 a fatura na irmã não conta na madrugada",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "frete: pagoNaIrma(x, fatura) ? 0 : num(x.frete), de:",
+   "para": "frete: num(x.frete), de:"
+  },
+  {
+   "nome": "j5 as irmãs desta venda não ficam no livro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "r.irmas && r.irmas.length ? { irmas: r.irmas } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "j6 as irmãs da irmã não ficam no livro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "irmas: [v].concat(e.irmas).filter((q) => q !== k)",
+   "para": "irmas: []"
+  },
+  {
+   "nome": "j7 o motor não passa a fatura na venda direta",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "motoboyDe(cfg), freDe);",
+   "para": "motoboyDe(cfg));"
   }
  ]
 }

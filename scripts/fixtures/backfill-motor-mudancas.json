@@ -6,7 +6,7 @@
    "velha": "_FX.motoboyDe(_cfgFx)"
   },
   {
-   "nova": "            require('./ml-frete-que-faltava').naVendaDireta(_pendML, _freteMl, require('./flex-repasse-mp').motoboyDe(cfg));   /* 27/12: o que o ML já disse vale mais que \"a fatura não cobrou\" */\n",
+   "nova": "            require('./ml-frete-que-faltava').naVendaDireta(_pendML, _freteMl, require('./flex-repasse-mp').motoboyDe(cfg), freDe);   /* 27/12: o que o ML já disse vale mais que \"a fatura não cobrou\" */\n",
    "velha": ""
   },
   {
@@ -18,7 +18,7 @@
    "velha": ") {"
   },
   {
-   "nova": "          /* 27/12: sem frete não é \"não sei\" quando alguém já disse: a fatura cobrou o envio e o comprador pagou inteiro (zero de verdade), ou o ML\n             respondeu o custo do envio desta venda. O envio é um só: outro pedido do Bling com a mesma venda não paga de novo */\n          else if (freFonte === 'zero') {\n            const _k = String(nl).trim(), _s = _freteMl.get(_k);\n            if (Object.prototype.hasOwnProperty.call(freBill, _k)) freFonte = 'billing';\n            else if (_s && !_s.flex && typeof _s.frete === 'number') { frete = _freBling[_k] > 0 ? 0 : _s.frete; freFonte = 'envio'; }\n          }\n",
+   "nova": "          /* 27/12: sem frete não é \"não sei\" quando alguém já disse: a fatura cobrou o envio e o comprador pagou inteiro (zero de verdade), ou o ML\n             respondeu o custo do envio desta venda. O envio é um só: outro pedido do Bling com a mesma venda não paga de novo */\n          else if (freFonte === 'zero') {\n            const _k = String(nl).trim(), _s = _freteMl.get(_k);\n            if (Object.prototype.hasOwnProperty.call(freBill, _k)) freFonte = 'billing';\n            else if (_s && !_s.flex && typeof _s.frete === 'number') { frete = _freBling[_k] > 0 || require('./ml-frete-que-faltava').pagoNaIrma(_s, freBill) ? 0 : _s.frete; freFonte = 'envio'; }\n          }\n",
    "velha": ""
   },
   {
