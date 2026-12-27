@@ -362,14 +362,14 @@
   {
    "nome": "reler mexe no que a pessoa mudou",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "|| x.mudou || x.tirado || (x.leitura",
-   "para": "|| x.tirado || (x.leitura"
+   "de": "!x.mudou && !x.tirado && (x.leitura",
+   "para": "!x.tirado && (x.leitura"
   },
   {
    "nome": "reler mexe no que foi tirado",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "|| x.mudou || x.tirado || (x.leitura",
-   "para": "|| x.mudou || (x.leitura"
+   "de": "!x.mudou && !x.tirado && (x.leitura",
+   "para": "!x.mudou && (x.leitura"
   },
   {
    "nome": "reler passa por cima do que mudou no meio",
