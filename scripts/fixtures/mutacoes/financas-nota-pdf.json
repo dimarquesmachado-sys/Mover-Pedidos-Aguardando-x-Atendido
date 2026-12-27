@@ -1,0 +1,210 @@
+{
+ "origem": "O PDF das notas do Magalu se identifica sozinho (o dono, 27/12/2026)",
+ "_nota": "a imagem da prefeitura, os PDFs com texto, a mesma nota baixada duas vezes",
+ "testes": [
+  "scripts/teste-financas-nota-pdf.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 outra imagem passa por nota",
+   "arquivo": "lib/nfse-sp-imagem.js",
+   "de": "e('Width') !== String(LARGURA) || ",
+   "para": ""
+  },
+  {
+   "nome": "n2 duas páginas passam",
+   "arquivo": "lib/nfse-sp-imagem.js",
+   "de": "if (doc.getPageCount() !== 1) return null;",
+   "para": ""
+  },
+  {
+   "nome": "n3 a conta que não fecha vira valor",
+   "arquivo": "lib/nfse-sp-imagem.js",
+   "de": "const n = valores.length, fecha = n === 1 || (n === 2 && valores[0] === valores[1]) || (n === 3 && valores[0] - valores[1] === valores[2]);",
+   "para": "const n = valores.length, fecha = n > 0;"
+  },
+  {
+   "nome": "n4 dois valores diferentes valem",
+   "arquivo": "lib/nfse-sp-imagem.js",
+   "de": "(n === 2 && valores[0] === valores[1])",
+   "para": "n === 2"
+  },
+  {
+   "nome": "n5 a cor da imagem não importa",
+   "arquivo": "lib/nfse-sp-imagem.js",
+   "de": "e('ColorSpace') !== '/DeviceRGB' || ",
+   "para": ""
+  },
+  {
+   "nome": "n6 qualquer título é tecnologia",
+   "arquivo": "lib/nfse-sp-imagem.js",
+   "de": " === TITULO_TECNOLOGIA,",
+   "para": ".length > 0,"
+  },
+  {
+   "nome": "n7 a imagem cortada é lida",
+   "arquivo": "lib/nfse-sp-imagem.js",
+   "de": "return b.length >= LARGURA * ALTURA * 3 ? b : null;",
+   "para": "return b;"
+  },
+  {
+   "nome": "n8 a nota de qualquer um na prefeitura é do Magalu",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "if (!n || n.prestador !== MAGALU) return null;",
+   "para": "if (!n) return null;"
+  },
+  {
+   "nome": "n9 papel de outro emissor é do Magalu",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "  if (!/47\\.?960\\.?950\\/?0001/.test(t)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "n10 qualquer DANFSe que cita o Magalu",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "if (/^danfse/.test(t) && SERVICOS.some(([, r]) => r.test(t))) return danfse(t);",
+   "para": "if (/^danfse/.test(t)) return danfse(t);"
+  },
+  {
+   "nome": "n11 a nota de débito no meio do texto",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "/^nota de debito magazine luiza/",
+   "para": "/nota de debito magazine luiza/"
+  },
+  {
+   "nome": "n12 o mês da emissão no lugar do anterior",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "? anterior(mesEmissao)",
+   "para": "? mesEmissao"
+  },
+  {
+   "nome": "n13 qualquer serviço sem período ganha mês",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "servico === 'comissão da coparticipação' && mesEmissao",
+   "para": "mesEmissao"
+  },
+  {
+   "nome": "n14 janeiro vira mês zero",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "b === 1 ? (a - 1) + '-12' : ",
+   "para": ""
+  },
+  {
+   "nome": "n15 período de dois meses vira um",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "m[1] !== m[3] || ",
+   "para": ""
+  },
+  {
+   "nome": "n16 o valor cheio, com o desconto dentro",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "valor: confere ? centavos(v[2]) / 100",
+   "para": "valor: confere ? centavos(v[1]) / 100"
+  },
+  {
+   "nome": "n17 o desconto que não aparece não impede o valor",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "const confere = v && (d === 0 || [...t.matchAll(new RegExp(DINHEIRO, 'g'))].some((m) => centavos(m[1]) === d));",
+   "para": "const confere = !!v;"
+  },
+  {
+   "nome": "n19 o CNPJ da imagem não diz a empresa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "raiz: pdf.tomador, ",
+   "para": ""
+  },
+  {
+   "nome": "n20 a mesma nota entra de novo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const iguais = r.d.docs.filter((x) => mesmoPapel(x, p))",
+   "para": "const iguais = r.d.docs.filter((x) => x.sha === p.sha)"
+  },
+  {
+   "nome": "n21 a nota tirada volta calada",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " || vivas[0] || iguais[0];",
+   "para": " || vivas[0];"
+  },
+  {
+   "nome": "n22 a ordem das linhas faz outra nota",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": ".join('|')).sort())).digest",
+   "para": ".join('|')))).digest"
+  },
+  {
+   "nome": "n23 nota sem linha ou sem valor ganha marca",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(n.linhas.length && n.total !== null ? 'planilha:'",
+   "para": "(true ? 'planilha:'"
+  },
+  {
+   "nome": "n24 a guardada antes não ganha marca",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "&& (semDono(x) || semMarca(x));",
+   "para": "&& semDono(x);"
+  },
+  {
+   "nome": "n25 a ficha que a pessoa escreveu é trocada",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "p: semDono(x) && p.ok",
+   "para": "p: p.ok"
+  },
+  {
+   "nome": "n26 tira a que a pessoa mexeu",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!f || f.id === x.id || mexida(x) || ",
+   "para": "if (!f || f.id === x.id || "
+  },
+  {
+   "nome": "n27 fica sempre a primeira",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!f || (mexida(x) && !mexida(f))) fica.set",
+   "para": "if (!f) fica.set"
+  },
+  {
+   "nome": "n28 a trazida de volta é tirada outra vez",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " || !(agoraMarcadas.has(x.id) || agoraMarcadas.has(f.id))",
+   "para": ""
+  },
+  {
+   "nome": "n29 a marca sai do servidor",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": " delete x.marca;",
+   "para": ""
+  },
+  {
+   "nome": "n30 a imagem que não abre derruba o envio",
+   "arquivo": "lib/financas-nota-pdf.js",
+   "de": "try { n = await SP.ler(pdf); } catch (e) { n = null; }",
+   "para": "n = await SP.ler(pdf);"
+  },
+  {
+   "nome": "n31 a leitura nova não chega no que já foi lido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const LEITURA = 3,",
+   "para": "const LEITURA = 2,"
+  },
+  {
+   "nome": "n32 a nota que já estava na outra empresa não conta como chegada",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "F.mesmoPapel(x, d) && !x.tirado",
+   "para": "x.sha === d.sha && !x.tirado",
+   "testes": [
+    "scripts/teste-financas-empresa.js"
+   ]
+  },
+  {
+   "nome": "n33 dois arquivos sem marca são o mesmo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(!!a.marca && a.marca === b.marca)",
+   "para": "(a.marca === b.marca)"
+  },
+  {
+   "nome": "n34 a tirada responde no lugar da que vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "vivas = iguais.filter((x) => !x.tirado), igual",
+   "para": "vivas = iguais, igual"
+  }
+ ]
+}
