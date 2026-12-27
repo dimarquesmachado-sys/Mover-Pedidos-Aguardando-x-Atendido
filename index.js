@@ -9,6 +9,9 @@
 try { require('dns').setDefaultResultOrder('ipv4first'); } catch (e) { console.warn('dns ipv4first indisponível:', e.message); }
 try { require('net').setDefaultAutoSelectFamily(false); } catch (e) { console.warn('autoSelectFamily indisponível:', e.message); }
 
+/* 27/12 — a senha da equipe num lugar só (EQUIPE_SENHAS): antes de qualquer tela ler a lista dela, e da rede da saída (que esconde a senha nova) */
+require('./lib/http/senhas-da-equipe').aplicar();
+
 /* 17/12 — NENHUM SEGREDO SAI: a rede da saída (lib/http/saida-sem-segredo) entra ANTES de qualquer módulo carregar, pra
    valer também pro que cada um escreve no log ao subir. O dono: "Jamais pode entregar a admin key ou outras senhas." */
 const saidaSemSegredo = require('./lib/http/saida-sem-segredo');
