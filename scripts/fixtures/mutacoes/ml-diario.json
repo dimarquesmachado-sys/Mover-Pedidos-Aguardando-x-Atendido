@@ -147,6 +147,42 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "naBuscaV().filter(VER_V.find((v) => v[0] === fVendas.ver)[2])",
    "para": "naBuscaV()"
+  },
+  {
+   "nome": "a cancelada depois não muda",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (Number.isFinite(desde)) try {",
+   "para": "if (false) try {"
+  },
+  {
+   "nome": "a venda trocada fica em dobro",
+   "arquivo": "lib/ml-diario.js",
+   "de": "f.vendas.filter((v) => !m.has(v.o[0]))",
+   "para": "f.vendas"
+  },
+  {
+   "nome": "o teto vira erro",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (n >= TETO) { faltam++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "o histórico fora do ar some",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (semLucro) throw semLucro;",
+   "para": ""
+  },
+  {
+   "nome": "o filtro ignorado passa",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (campo === 'date_last_updated' && ",
+   "para": "if (false && "
+  },
+  {
+   "nome": "sem as mudadas não relê o mês",
+   "arquivo": "lib/ml-diario.js",
+   "de": "if (mes < de && mes >= feitos[0]) de = mes;",
+   "para": ""
   }
  ]
 }
