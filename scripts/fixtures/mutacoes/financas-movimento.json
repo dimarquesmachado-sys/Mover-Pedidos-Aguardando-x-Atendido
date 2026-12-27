@@ -43,8 +43,8 @@
   {
    "nome": "m7 a data da tarifa vira lançamento",
    "arquivo": "lib/financas-movimento.js",
-   "de": "corpo.replace(/(referente \\d\\d)\\/(\\d\\d)\\/(\\d{4})/gi, '$1.$2.$3').split(",
-   "para": "corpo.split("
+   "de": "corpo.replace(/(referente \\d\\d)\\/(\\d\\d)\\/(\\d{4})/gi, '$1.$2.$3').replace(",
+   "para": "corpo.replace("
   },
   {
    "nome": "m8 a linha de duas datas parte em duas",
@@ -127,8 +127,8 @@
   {
    "nome": "m21 perde o primeiro dia",
    "arquivo": "lib/financas-movimento.js",
-   "de": ".filter((x) => /^\\d\\d \\w{3} \\d{4} Total/i.test(x)), linhas",
-   "para": ".slice(1), linhas"
+   "de": "dias = partes.filter((x) => /^\\d\\d \\w{3} \\d{4} Total/i.test(x))",
+   "para": "dias = partes.slice(1)"
   },
   {
    "nome": "m22 soma o que não fecha",
@@ -139,8 +139,8 @@
   {
    "nome": "m23 mistura duas contas",
    "arquivo": "lib/financas-movimento.js",
-   "de": "r.conta + '|' + r.numero.replace(/\\D/g, '')",
-   "para": "r.conta"
+   "de": "r.conta + '|' + r.numero;",
+   "para": "r.conta;"
   },
   {
    "nome": "m24 o mês repetido soma duas vezes",
@@ -321,6 +321,78 @@
    "arquivo": "lib/checkout/rotas-financas.js",
    "de": "return veio && x.r ? null :",
    "para": "return veio ? null :"
+  },
+  {
+   "nome": "m54 mistura as agências",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "(ag + ' / ' + n).toUpperCase()",
+   "para": "(' / ' + n).toUpperCase()"
+  },
+  {
+   "nome": "m55 o engolido no meio (C/D)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (engoliu(m[1]) || engoliu(m[6])) sobrou = sobrou || dia;",
+   "para": ""
+  },
+  {
+   "nome": "m56 o engolido no começo (C/D)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (engoliu(topo)) sobrou = base.de;",
+   "para": ""
+  },
+  {
+   "nome": "m57 o engolido no meio (+/-)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "    if (ruim) sobrou = sobrou || dia;\n",
+   "para": ""
+  },
+  {
+   "nome": "m58 o engolido no começo (+/-)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (engoliu(pedacos.shift())) sobrou = base.de;",
+   "para": "pedacos.shift();"
+  },
+  {
+   "nome": "m59 o engolido no saldo anterior",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "inicial = v; if (ruim) sobrou = sobrou || dia; continue; }",
+   "para": "inicial = v; continue; }"
+  },
+  {
+   "nome": "m60 o cabeçalho da 2ª página cola no nome",
+   "arquivo": "lib/financas-movimento.js",
+   "de": " ' ').replace(/\\s+/g, ' ').replace(/ informa",
+   "para": " '$&').replace(/\\s+/g, ' ').replace(/ informa"
+  },
+  {
+   "nome": "m61 as informações do fim recusam o extrato",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/ informa[çc][õo]es adicionais .*$/i, '')",
+   "para": ""
+  },
+  {
+   "nome": "m62 o dia engolido no Magalu Pay",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (porque === null && /total de (?:entradas|sa",
+   "para": "if (false && /total de (?:entradas|sa"
+  },
+  {
+   "nome": "m63 o começo engolido no Magalu Pay",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (porque === null && partes.some(",
+   "para": "if (false && partes.some("
+  },
+  {
+   "nome": "m64 o valor solto não é estranho",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "|\\\\d,\\\\d\\\\d(?!\\\\d)').test(String(t)",
+   "para": "').test(String(t)"
+  },
+  {
+   "nome": "m65 a data da tarifa é estranha",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/referente \\d\\d[./]\\d\\d[./]\\d{4}/gi, '')",
+   "para": ""
   }
  ]
 }
