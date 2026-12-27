@@ -293,6 +293,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/chat-calendario.js` — calendário comercial do chat de análise (datas promocionais e feriados).
 - `lib/checkout/chat-conversas.js` — as conversas guardadas do chat de análise, por empresa.
 - `lib/checkout/chat-fatura-ml.js` — (23/12) a fatura do Mercado Livre por descrição (Full, coleta, armazenagem, Ads, tarifas…) e onde o dashboard conta cada cobrança, inclusive o que ninguém conta; consulta do chat e do conector de leitura.
+- `lib/checkout/ml-frete-que-faltava.js` — (27/12) a venda do Mercado Livre que ficou sem frete no histórico (e fora do lucro): pergunta ao ML quanto a loja pagou no envio e corrige a linha, sem o Bling; guarda a resposta num livro, que o motor lê ao refazer o dia.
 - `lib/checkout/flex-historico-acerto.js` — (27/12) o Flex do Mercado Livre que já está gravado no histórico: corrige na própria linha o frete (motoboy − o que o ML repassou) e a margem, sem o Bling; roda toda madrugada e uma vez depois do deploy que mudar a regra.
 - `lib/checkout/flex-repasse-livro.js` — (25/12) o livro do repasse do Flex, venda a venda: motoboy, repasse, estorno e líquido, e se já é definitivo.
 - `lib/checkout/flex-repasse-mp.js` — o que o ML repassa pelo envio no Flex, venda a venda: o extrato do Mercado Pago ou, enquanto ele não diz, o frete que o comprador pagou. Abate o motoboy no frete do histórico.

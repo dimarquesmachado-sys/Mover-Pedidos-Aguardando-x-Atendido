@@ -2,6 +2,22 @@
  "leia": "O que mudou no CORPO do motor do histórico (lib/checkout/backfill-motor.js) desde a foto de 16/11 (P1-4: a fonte da comissão e do frete gravada em cada linha, parcela ausente vai nula), pedaço a pedaço: [como está hoje, como era]. Desfeitas estas mudanças e as trocas de caminho, o corpo é o de scripts/fixtures/backfill-motor-corpo-antes.txt (foto nova tirada em 16/11 — a anterior, de 13/11, já carregava 23 mudanças/116 linhas desde que o motor saiu da Girassol), byte a byte. Gerado comparando os dois textos; scripts/teste-backfill-motor-peca.js confere a ida e volta.",
  "mudancas": [
   {
+   "nova": "          if (!_ehFlexMl && nl) _ehFlexMl = (_freteMl.get(String(nl).trim()) || {}).flex === true;   /* 27/12: o ML disse que o envio é Flex */\n",
+   "velha": ""
+  },
+  {
+   "nova": " && freFonte !== 'envio') {",
+   "velha": ") {"
+  },
+  {
+   "nova": "          /* 27/12: sem frete não é \"não sei\" quando alguém já disse: a fatura cobrou o envio e o comprador pagou inteiro (zero de verdade), ou o ML\n             respondeu o custo do envio desta venda. O envio é um só: outro pedido do Bling com a mesma venda não paga de novo */\n          else if (freFonte === 'zero') {\n            const _k = String(nl).trim(), _s = _freteMl.get(_k);\n            if (Object.prototype.hasOwnProperty.call(freBill, _k)) freFonte = 'billing';\n            else if (_s && !_s.flex && typeof _s.frete === 'number') { frete = _freBling[_k] > 0 ? 0 : _s.frete; freFonte = 'envio'; }\n          }\n",
+   "velha": ""
+  },
+  {
+   "nova": "    /* 27/12: o frete que o ML já disse, venda por venda, quando a fatura não tinha a linha (lib/checkout/ml-frete-que-faltava) */\n    const _freteMl = require('./ml-frete-que-faltava').doLivro(_CACHE_DIR, de, ate, 10);\n",
+   "velha": ""
+  },
+  {
    "nova": "    _repasseFlex.anunciar();   /* 27/12: o livro do Flex sabe destas vendas antes da troca — caindo no meio, a madrugada confere (lib/checkout/flex-repasse-mp) */\n",
    "velha": ""
   },

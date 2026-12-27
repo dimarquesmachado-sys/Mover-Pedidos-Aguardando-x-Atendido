@@ -130,6 +130,11 @@ Três vendas da AMBTotal, a tela "Detalhe da venda" do ML × o dashboard:
    (`lib/checkout/flex-historico-acerto`).
 4. **Afiliados**: confirmar que a "Tarifa de venda com afiliados" entra na tarifa da venda.
 
+### A venda sem linha de envio na fatura (27/12/2026)
+Sem linha não quer dizer "não sei" nem "zero": em janeiro a fatura da Girassol tem 557 cobranças de envio pra 1.522 vendas. Pode ser o comprador que pagou (antes de
+02/03/2026, abaixo de R$ 79), um Flex (o custo é o motoboy), uma venda cancelada ou a fatura atrasada. Quem decide é o ML, venda por venda: o envio e o
+`/shipments/{id}/costs` (`senders[].cost`, o "por sua conta" da tela) — `lib/checkout/ml-frete-que-faltava.js`, toda madrugada, e a resposta fica num livro que o motor lê.
+
 ## 4. A conta de uma promoção (o que o leitor faz)
 
 A conta muda com a logística DA VENDA (o mesmo anúncio pode sair por coleta e por Flex):
