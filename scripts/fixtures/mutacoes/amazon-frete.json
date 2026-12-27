@@ -286,6 +286,18 @@
    "arquivo": "lib/checkout/amazon-frete.js",
    "de": "doComprador(rs, rs.length < ls.length)",
    "para": "(rs.length < ls.length || doComprador(rs, false))"
+  },
+  {
+   "nome": "h1 o produto que saiu do Bling tira o frete já calculado",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (r.motivo === 'sem_medida' && ls.every((l) => l.frete_fonte === 'estimado')) { res.com_frete++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "h2 a venda que nunca teve o frete conta como certa",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "&& ls.every((l) => l.frete_fonte === 'estimado')) { res.com_frete++;",
+   "para": ") { res.com_frete++;"
   }
  ]
 }
