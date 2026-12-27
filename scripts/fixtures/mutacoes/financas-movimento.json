@@ -205,8 +205,8 @@
   {
    "nome": "m34 não refaz quando melhora",
    "arquivo": "lib/financas-movimento.js",
-   "de": "x && x.v === VERSAO ? x : null",
-   "para": "x || null"
+   "de": "x && x.v === VERSAO ? x : semDisco.get(d.sha) || null;",
+   "para": "x || null;"
   },
   {
    "nome": "m35 ocupado vira não deu",
@@ -445,14 +445,68 @@
   {
    "nome": "m74 pula o texto do desenho",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "if (figuras) for (",
-   "para": "if (false) for ("
+   "de": "if (inteiro && comLetra(p.node.Resources(), new Set()))",
+   "para": "if (false)"
   },
   {
    "nome": "m75 pula a letra cega",
    "arquivo": "lib/financas-arquivo.js",
    "de": "{ if (inteiro) throw falta('a página ' + (qual + 1) + ' tem uma letra que não dá pra ler'); continue; }",
    "para": "continue;"
+  },
+  {
+   "nome": "m76 não confere os comandos de escrever",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (inteiro && achados !== mandados)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m77 não vê o desenho dentro do desenho",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " || comLetra(f.dict.lookup(PDFName.of('Resources')), vistos)",
+   "para": ""
+  },
+  {
+   "nome": "m78 não conhece a aspa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " || op === \"'\" || op === '\"'",
+   "para": ""
+  },
+  {
+   "nome": "m79 o parêntese de dentro fecha o texto",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "else if (s[i] === '(') fundo++;",
+   "para": ""
+  },
+  {
+   "nome": "m80 a barra não protege o parêntese",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (s[i] === '\\\\') i++; else if (s[i] === '(')",
+   "para": "if (s[i] === '(')"
+  },
+  {
+   "nome": "m81 lê o comentário",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "&& s[i] !== '\\n' && s[i] !== '\\r') i++; }",
+   "para": "&& s[i] === '%') i++; }"
+  },
+  {
+   "nome": "m82 lê a imagem",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "else if (op === 'ID') {",
+   "para": "else if (op === 'IDx') {"
+  },
+  {
+   "nome": "m83 o arquivo que não abre pergunta pra sempre",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "semDisco.set(d.sha, { r: null, erro: 'não consegui abrir o arquivo guardado' }); continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "m84 sem disco lê a cada pergunta",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "semDisco.set(d.sha, x); ",
+   "para": ""
   }
  ]
 }
