@@ -1,0 +1,133 @@
+/* 27/12/2026 — criar no Bling os kits de um produto base (o dono: "K10G … composição, sendo a estrutura 2 unidades do K5G",
+   "Como é kit 2, pelo dobro"). Roda as rotas de produção das duas empresas; só a rede do Bling é falsa.
+   Marcador estável [IMAGENS-KIT]. */
+const assert = require('assert');
+const path = require('path');
+const raiz = path.join(__dirname, '..');
+const K = require('../lib/drive-imagens-kit');
+
+const K5G = { id: 50, codigo: 'K5G', nome: 'Kit 5 Ganchos Metálicos p/ Painel K5G', formato: 'S', situacao: 'A', preco: 19.9, unidade: 'UN', marca: 'AMB',
+  gtin: '7891234567895', gtinEmbalagem: '7891234567895', pesoBruto: 0.15, pesoLiquido: 0.14, dimensoes: { altura: 3, largura: 10, profundidade: 12, unidadeMedida: 1 },
+  descricaoCurta: 'São 5 ganchos de 5,5 cm. K5G', categoria: { id: 9 }, linhaProduto: { id: 0 },
+  tributacao: { origem: 1, ncm: '7326.90.90', cest: '', gtin: '7891234567895', grupoProduto: { id: 0 } }, estrutura: { componentes: [] },
+  midia: { imagens: { externas: [{ link: 'x' }] } } };
+
+function montar(pasta, o = {}) {
+  const dir = path.join(raiz, pasta);
+  for (const n of ['tokenManager', 'auth', 'blingProdutos', 'imagensService', 'driveApi', 'index']) delete require.cache[require.resolve(path.join(dir, n + '.js'))];
+  const banco = Object.assign({ 50: K5G }, o.banco); const posts = []; let prox = 100;
+  const falso = (n, exp) => { const f = path.join(dir, n + '.js'); require.cache[f] = { id: f, filename: f, loaded: true, exports: exp }; };
+  falso('auth', { validarSessao: (t) => (t === 't' ? { usuario: 'diego', perfil: 'admin' } : null), SESSAO_HORAS: 1, listarUsuarios: () => [] });
+  falso('tokenManager', { getStatus: () => ({}), fetchComRetry: async (url, op) => {
+    const u = new URL(url); const m = (op && op.method) || 'GET';
+    const resp = (st, c) => ({ ok: st < 300, status: st, text: async () => JSON.stringify(c) });
+    if (o.antes) { const r = o.antes(m, u, posts); if (r) return resp(r[0], r[1]); }
+    if (m === 'POST') {
+      const c = JSON.parse(op.body); posts.push(c);
+      if (o.recusa) return resp(400, { error: 'campo inválido' });
+      if (!o.perdidaSemCriar) { const id = prox++; banco[id] = Object.assign({}, c, { id }, o.deforma ? o.deforma(c) : {}); if (!o.perdida) return resp(201, { data: { id } }); }
+      throw new Error('socket hang up');
+    }
+    if (/\/produtos$/.test(u.pathname)) { const q = u.searchParams.get('codigo').toUpperCase(); return resp(200, { data: Object.values(banco).filter((p) => p.codigo.toUpperCase() === q) }); }
+    return resp(200, { data: banco[u.pathname.split('/').pop()] || null });
+  } });
+  const mod = require(path.join(dir, 'index.js'));
+  const pedir = async (rota, corpo, token = 't', method = 'POST') => {
+    let st, txt = ''; const res = { writeHead: (c) => { st = c; }, end: (b) => { txt += b || ''; } };
+    await mod.routes(async () => corpo)({ method, headers: { 'x-session-token': token } }, res, new URL('http://x/' + pasta + rota));
+    let j = null; try { j = JSON.parse(txt); } catch { /* html */ } return { st, j, txt };
+  };
+  return { pedir, posts, banco };
+}
+const kit = (o) => Object.assign({ pecas: 10, sku: 'K10G', nome: 'Kit 10 Ganchos K10G', preco: '39,90', peso: '0,3', altura: '6', largura: '10', profundidade: '12' }, o);
+
+(async () => {
+  assert.deepStrictEqual([K.precoKit(19.9, 2), K.precoKit(19.9, 3), K.precoKit(19.95, 2), K.precoKit(20, 2), K.precoKit(0, 2)], [39.9, 59.9, 39.9, 40.9, null], '[IMAGENS-KIT] ,90 sempre pra cima');
+
+  for (const pasta of ['amb-drive-imagens', 'good-drive-imagens']) {
+    const T = '[IMAGENS-KIT] ' + pasta + ': ';
+    let m = montar(pasta, { banco: { 60: { id: 60, codigo: 'K15G', formato: 'E' } } });
+    assert.strictEqual((await m.pedir('/api/kit-previa', {}, 'outro')).st, 401, T + 'sem login não entra');
+    assert.strictEqual((await m.pedir('/api/kit-criar', {}, 'outro')).st, 401, T + 'sem login não cria');
+    const tela = await m.pedir('/kits', null, '', 'GET');
+    assert.ok(tela.st === 200 && tela.txt.includes(pasta) && !tela.txt.includes('{{'), T + 'a tela abre preenchida');
+
+    let r = await m.pedir('/api/kit-previa', { skuBase: 'k5g', pecasBase: '5', quantidades: [10, 12, 15, 5] });
+    const [a, b, c, d] = r.j.kits;
+    assert.ok(a.sku === 'K10G' && a.pacotes === 2 && a.preco === 39.9 && a.peso === 0.3 && !a.jaExiste, T + JSON.stringify(a));
+    assert.strictEqual(a.nome, 'Kit 10 Ganchos Metálicos p/ Painel K10G', T + 'o título');
+    assert.ok(/não fecha/.test(b.erro) && /não fecha/.test(d.erro), T + '12 e 5 não fecham com pacote de 5');
+    assert.strictEqual(c.jaExiste, true, T + 'avisa o que já existe');
+    assert.strictEqual(m.posts.length, 0, T + 'a prévia não grava');
+
+    r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit(), kit({ pecas: 15, sku: 'K15G' })] });
+    assert.ok(r.j.resultados[0].ok, T + 'criado e conferido — ' + JSON.stringify(r.j));
+    assert.ok(r.j.resultados[1].jaExiste && m.posts.length === 1, T + 'o que existe não é criado de novo');
+    const p = m.posts[0];
+    assert.ok(p.formato === 'E' && p.estrutura.componentes.length === 1 && p.estrutura.componentes[0].quantidade === 2 && p.estrutura.componentes[0].produto.id === 50, T + '2 x K5G');
+    assert.ok(!JSON.stringify(p).includes('7891234567895'), T + 'o EAN do base nunca vai');
+    assert.deepStrictEqual(p.tributacao, { origem: 1, ncm: '7326.90.90' }, T + 'impostos do base');
+    assert.ok(p.categoria.id === 9 && !p.linhaProduto && !p.midia, T + 'categoria sim; linha vazia e fotos não');
+    assert.strictEqual(p.descricaoCurta, 'São 10 ganchos de 5,5 cm. K10G', T + 'troca a quantidade, não a medida');
+    assert.ok(p.preco === 39.9 && p.pesoBruto === 0.3 && p.pesoLiquido === 0.28 && p.dimensoes.altura === 6, T + 'os números confirmados');
+
+    /* base que não serve */
+    m = montar(pasta, { banco: { 50: Object.assign({}, K5G, { formato: 'E' }) } });
+    r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
+    assert.ok(r.st === 400 && /já é um kit/.test(r.j.erro) && !m.posts.length, T + 'nunca kit de kit');
+
+    m = montar(pasta, { banco: { 50: Object.assign({}, K5G, { estrutura: { componentes: [{ produto: { id: 1 }, quantidade: 5 }] } }) } });
+    r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
+    assert.ok(r.st === 400 && /já é um kit/.test(r.j.erro) && !m.posts.length, T + 'simples COM componentes também é kit');
+
+    /* a medida: a tela mostra e grava em cm */
+    for (const [u, esp] of [[0, null], [1, 3], [2, null], [undefined, 3]]) {
+      m = montar(pasta, { banco: { 50: Object.assign({}, K5G, { dimensoes: { altura: 3, largura: 10, profundidade: 12, unidadeMedida: u } }) } });
+      r = await m.pedir('/api/kit-previa', { skuBase: 'K5G', pecasBase: 5, quantidades: [10] });
+      assert.strictEqual(r.j.kits[0].altura, esp, T + 'unidade ' + u + ' em cm');
+      await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
+      assert.strictEqual(m.posts[0].dimensoes.unidadeMedida, 1, T + 'grava em cm');
+    }
+
+    /* o servidor confere sozinho o que a tela mandar */
+    m = montar(pasta);
+    r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit({ pecas: 12 }), kit({ sku: 'K5G' }), kit({ preco: '' }), kit({ nome: '' }), kit({ sku: 'K 10' })] });
+    assert.ok(r.j.resultados.every((x) => x.erro) && !m.posts.length, T + 'pedido ruim não vira produto — ' + JSON.stringify(r.j));
+
+    /* o Bling recusou */
+    m = montar(pasta, { recusa: true });
+    r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
+    assert.ok(/recusou/.test(r.j.resultados[0].erro) && !r.j.resultados[0].incerto, T + JSON.stringify(r.j));
+
+    /* a resposta se perdeu, mas criou */
+    m = montar(pasta, { perdida: true });
+    r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
+    assert.ok(r.j.resultados[0].ok && m.posts.length === 1, T + 'achou o que criou, sem repetir — ' + JSON.stringify(r.j));
+
+    /* a resposta se perdeu e não dá pra saber */
+    m = montar(pasta, { perdidaSemCriar: true });
+    r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
+    assert.ok(r.j.resultados[0].incerto && m.posts.length === 1, T + 'incerto é dito como incerto');
+    m = montar(pasta, { perdida: true, antes: (me, u, posts) => (posts.length && me === 'GET' ? [500, {}] : null) });
+    r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
+    assert.ok(r.j.resultados[0].incerto && /não sei se foi criado/.test(r.j.resultados[0].erro), T + JSON.stringify(r.j));
+
+    /* criou sem a composição: é aviso, não sucesso */
+    m = montar(pasta, { deforma: () => ({ estrutura: { componentes: [] } }) });
+    r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] });
+    assert.ok(!r.j.resultados[0].ok && r.j.resultados[0].criado && /composição/.test(r.j.resultados[0].faltas.join()), T + JSON.stringify(r.j));
+
+    /* dois cliques juntos */
+    m = montar(pasta);
+    const dois = await Promise.all([1, 2].map(() => m.pedir('/api/kit-criar', { skuBase: 'K5G', pecasBase: 5, kits: [kit()] })));
+    assert.strictEqual(m.posts.length, 1, T + 'dois cliques = um produto — ' + JSON.stringify(dois.map((x) => x.j)));
+  }
+  /* a tela: o SKU e o título vão como estão (só número ganha vírgula) — o trecho que preenche os campos, executado */
+  const html = require('fs').readFileSync(path.join(raiz, 'lib/drive-imagens-kit-tela.html'), 'utf8');
+  const expr = /x\.value=([^;]+);/.exec(html)[1];
+  const valor = new Function('n', 'k', 'br', 'return ' + expr);
+  const br = (v) => (v == null ? '' : String(v).replace('.', ','));
+  assert.deepStrictEqual(['sku', 'nome', 'preco', 'peso'].map((n) => valor(n, { sku: 'A.10', nome: 'Fio 1.5', preco: 39.9, peso: 0.3 }, br)), ['A.10', 'Fio 1.5', '39,90', '0,3'], '[IMAGENS-KIT] os campos da tela');
+
+  console.log('[IMAGENS-KIT] ok — composição, preço, EAN, repetição e resposta perdida, nas duas empresas');
+})().catch((e) => { console.error('FALHOU', e.message); process.exit(1); });
