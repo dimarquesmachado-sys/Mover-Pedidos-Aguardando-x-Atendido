@@ -1,0 +1,224 @@
+{
+ "origem": "27/12/2026: o dinheiro que foi de uma conta da empresa pra outra casa um a um (F4)",
+ "testes": [
+  "scripts/teste-financas-transferencias.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 não vê o dia verdadeiro",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "if (!m) return x.dia; const d",
+   "para": "return x.dia; const d"
+  },
+  {
+   "nome": "t2 a virada do ano erra",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "(m[2] > x.dia.slice(5, 7) ? 1 : 0)",
+   "para": "0"
+  },
+  {
+   "nome": "t3 usa a data sem sentido",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "return diasEntre(d, x.dia) <= 10 ? d : x.dia;",
+   "para": "return d;"
+  },
+  {
+   "nome": "t4 o mês com buraco garante",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": " && !m.avisos.some((a) => /^(falta o extrato|os extratos deste mês)/.test(a))",
+   "para": ""
+  },
+  {
+   "nome": "t5 não vê onde o extrato começa",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": " && (!m.de || m.de <= dia)",
+   "para": ""
+  },
+  {
+   "nome": "t6 não vê onde o extrato acaba",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": " && (!m.ate || dia <= m.ate)",
+   "para": ""
+  },
+  {
+   "nome": "t7 o CNPJ dentro de outro número",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "'(^|[^0-9])0{0,3}' + eu.raiz",
+   "para": "eu.raiz"
+  },
+  {
+   "nome": "t8 nome curto serve",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": ".filter((n) => n.length >= 5)",
+   "para": ""
+  },
+  {
+   "nome": "t9 nome dentro de outra palavra",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "(' ' + liso(x.detalhe) + ' ').includes(' ' + n + ' ')",
+   "para": "liso(x.detalhe).replace(/ /g, '').includes(n.replace(/ /g, ''))"
+  },
+  {
+   "nome": "t10 boleto vira transferência",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "/pix|\\bted\\b|\\bdoc\\b|transf/i.test(x.historico + ' ' + x.detalhe)",
+   "para": "true"
+  },
+  {
+   "nome": "t11 o Cofrinho é de fora",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "{ x.t = { que: 'reserva' }; continue; }",
+   "para": "continue;"
+  },
+  {
+   "nome": "t12 o que voltou casa com o banco",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "  junta((s, e) => (s.eu || e.eu) && e.devolve",
+   "para": "  if (false) junta((s, e) => (s.eu || e.eu) && e.devolve"
+  },
+  {
+   "nome": "t13 a devolução de cliente é da empresa",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "(s.eu || e.eu) && e.devolve",
+   "para": "e.devolve"
+  },
+  {
+   "nome": "t14 a devolução de antes anula",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "&& e.dia >= s.dia && diasEntre(s.dia, e.dia) <= 3",
+   "para": "&& diasEntre(s.dia, e.dia) <= 3"
+  },
+  {
+   "nome": "t15 casa na mesma conta",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "junta((s, e) => e.c !== s.c && !e.devolve",
+   "para": "junta((s, e) => !e.devolve"
+  },
+  {
+   "nome": "t16 não aceita uma ponta só",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "[0, true], [0, false], [1, true]",
+   "para": "[0, true], [1, true]"
+  },
+  {
+   "nome": "t17 na virada aceita uma ponta só",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "[0, false], [1, true]",
+   "para": "[0, false], [1, true], [1, false]"
+  },
+  {
+   "nome": "t18 sem a meia-noite",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "[0, false], [1, true]",
+   "para": "[0, false]"
+  },
+  {
+   "nome": "t19 o cliente fura a fila",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "[[0, true], [0, false],",
+   "para": "[[0, false], [0, true],"
+  },
+  {
+   "nome": "t20 o cliente se passa por ela",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": " && !s.alheia && !e.alheia",
+   "para": ""
+  },
+  {
+   "nome": "t21 a mesma entrada serve duas vezes",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "p.x.valor > 0 && !p.x.t && serve",
+   "para": "p.x.valor > 0 && serve"
+  },
+  {
+   "nome": "t22 o que não é dela fica sozinho",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "if (p.eu && !p.x.t) {",
+   "para": "if (!p.x.t) {"
+  },
+  {
+   "nome": "t23 falta de extrato vira alarme",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "falta.length || contas.length < 2 ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "t24 a conta única vira alarme",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "falta.length || contas.length < 2",
+   "para": "falta.length"
+  },
+  {
+   "nome": "t25 não limpa a marca antiga",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "    delete x.t;\n",
+   "para": ""
+  },
+  {
+   "nome": "t26 a transferência conta como de fora",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "m.linhas.filter((x) => !x.t).map(",
+   "para": "m.linhas.map("
+  },
+  {
+   "nome": "t27 o mês pela metade parece inteiro",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "!cobre(c, mes + '-01') || !cobre(c, fimDoMes(mes))",
+   "para": "!cobre(c, mes + '-01')"
+  },
+  {
+   "nome": "t28 junta sem saber quem é",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "euSou && contas.length > 1 ? TRANSF.todas(contas) : []",
+   "para": "contas.length > 0 ? TRANSF.todas(contas) : []"
+  },
+  {
+   "nome": "t29 mistura os anos",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "juntas.filter((m) => m.mes.slice(0, 4) === ano)",
+   "para": "juntas"
+  },
+  {
+   "nome": "t30 o que saiu sem chegar some",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "j.sozinhos.map((x)",
+   "para": "[].map((x)"
+  },
+  {
+   "nome": "t31 o que espera some",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "j.esperam.map((x)",
+   "para": "[].map((x)"
+  },
+  {
+   "nome": "t32 diz que tudo chegou sem saber",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(!j.sozinhos.length && !j.esperam.length ?",
+   "para": "(true ?"
+  },
+  {
+   "nome": "t33 não avisa o mês parcial",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(falta1.length ?",
+   "para": "(false ?"
+  },
+  {
+   "nome": "t34 a linha não diz pra onde foi",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "esc(x.detalhe) + vai1(x)",
+   "para": "esc(x.detalhe)"
+  },
+  {
+   "nome": "t35 o filtro de fora",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "F2.lado === 'f' ? !x.t :",
+   "para": ""
+  },
+  {
+   "nome": "t36 a origem sem proteção",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "esc(contaNome(x.conta)) + ' de ' + mesBR",
+   "para": "contaNome(x.conta) + ' de ' + mesBR"
+  }
+ ]
+}
