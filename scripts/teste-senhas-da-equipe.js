@@ -36,6 +36,9 @@ const mudo = () => { const t = []; return { t, log: (x) => t.push(x), warn: (x) 
 /* sem senha pro login daquela lista = não entra, e continua não entrando (Codex, Expedição #89); no checkout e no Frágil os dois-pontos são da senha */
 { const env = { EQUIPE_SENHAS: 'Ana:nova', USERS: 'Ana::admin', AMB_USERS: 'Ana: :x', ESTOQUE_USUARIOS: 'Diego:v,Ana::admin', AMBBKP_OPERADORES: 'Ana::x', FRAGIL_USUARIOS: 'Ana::x', GOOD_USERS: 'Ana:v:x' }; S.aplicar(env, mudo());
   assert.deepStrictEqual([env.USERS, env.AMB_USERS, env.ESTOQUE_USUARIOS, env.AMBBKP_OPERADORES, env.FRAGIL_USUARIOS, env.GOOD_USERS], ['Ana::admin', 'Ana: :x', 'Diego:v,Ana::admin', 'Ana:nova', 'Ana:nova', 'Ana:nova']); }
+/* "Lucas" e "lucas" na mesma lista podem ser duas pessoas: nenhuma muda ali, e o log diz onde; nas outras listas troca (Codex, Devoluções #746) */
+{ const env = { EQUIPE_SENHAS: 'Lucas:nova', USERS: 'Lucas:v1,lucas:v2,Diego:v', AMB_USERS: 'LUCAS:v' }, l = mudo(), r = S.aplicar(env, l);
+  assert.deepStrictEqual([env.USERS, env.AMB_USERS, r.duvidas], ['Lucas:v1,lucas:v2,Diego:v', 'LUCAS:nova', ['lucas em USERS']]); assert.ok(/lucas em USERS/.test(l.t.join()) && !/nova|v1/.test(l.t.join())); }
 /* o pedaço de senha que parece nome não vai pro log */
 { const l = mudo(); S.aplicar({ EQUIPE_SENHAS: 'Diego:pa,segredinho:zz,outrosegredo:a:b', USERS: 'Diego:v' }, l); assert.ok(!/segred/.test(l.t.join()), l.t.join()); }
 /* sem a variável, nada muda e nada é dito */

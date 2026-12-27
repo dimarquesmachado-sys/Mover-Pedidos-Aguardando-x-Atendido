@@ -63,6 +63,12 @@
    "arquivo": "lib/http/senhas-da-equipe.js",
    "de": "(senhaInteira ? resto : partes[0])",
    "para": "resto"
+  },
+  {
+   "nome": "p11 Lucas e lucas (duas pessoas) ficam com a mesma senha",
+   "arquivo": "lib/http/senhas-da-equipe.js",
+   "de": "if (escritos.get(k).size > 1) {",
+   "para": "if (false) {"
   }
  ]
 }
