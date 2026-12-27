@@ -56,7 +56,7 @@
   {
    "nome": "m9 solta ate o que a API confirmou",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "dados.pedidos[c] && dados.pedidos[c].fonte === 'relatorio'",
+   "de": "dados.pedidos[c] && !confirmado(dados.pedidos[c])",
    "para": "dados.pedidos[c]"
   },
   {
@@ -160,6 +160,12 @@
    "arquivo": "lib/checkout/rotas-financas.js",
    "de": "if (n) lerMagalu(); }",
    "para": "}"
+  },
+  {
+   "nome": "m27 o relatorio apaga que a API confirmou",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "if (fica.fonte !== 'api' && confirmado(outro)) fica.da_api = true;",
+   "para": ""
   }
  ]
 }
