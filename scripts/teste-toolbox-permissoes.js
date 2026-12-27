@@ -42,6 +42,14 @@ const acha = (lista, p) => lista.some((o) => cobre(o, p));
   const cx = vm.createContext({ T: { sitesSemPermissao: async () => ['Magalu', '<b>'] }, esc: (t) => String(t).replace(/</g, '&lt;'), $ }); vm.runInContext(c.slice(i, f) + ';this.ver=verPermissoes;this.txt=resumoDosSites;', cx);
   assert.strictEqual(cx.txt(), ''); await cx.ver(); assert.ok(/ainda não deixou a Toolbox ler: <b>Magalu, &lt;b><\/b>/.test(cx.txt()) && /F5/.test(cx.txt()));
   assert.ok(/const dasChaves = resumoDosSites\(\) \+ resumoDasChaves\(\);/.test(c) && /if \(SEM_SITE\.length\) resumir\(\);/.test(c));
+  /* 2.1.49: a ponte do Devoluções dá o sinal "montei" quando termina de montar, sem esperar o painel perguntar (senão abrir o painel virava "Extensão QUEBRADA"); script que estoura no
+     meio não dá o sinal, e aí o aviso é de verdade */
+  for (const estoura of [false, true]) {
+    const sinais = [], w = { tbSinalDeVida: (m, fase) => sinais.push(m + ':' + (fase || 'montou')), postMessage() {}, n: 0, addEventListener() { w.n += 1; if (estoura && w.n === 3) throw new Error('x'); } };
+    const c3 = vm.createContext({ window: w, chrome: { runtime: { id: 'x', sendMessage: async () => null, getManifest: () => man } }, console: { log() {} }, setTimeout, document: {} });
+    try { vm.runInContext(ler('ct-devolucoes.js'), c3); } catch (e) { assert.ok(estoura, String(e)); }
+    assert.deepStrictEqual(sinais, estoura ? ['devolucoes:carregou'] : ['devolucoes:carregou', 'devolucoes:montou']); assert.ok(estoura || w.n >= 5);
+  }
   void pedido;
   console.log('✅ toolbox-permissoes: a Central pede todo site em que a Toolbox trabalha (' + sites.length + ') e diz qual o navegador ainda não deixou');
 })().catch((e) => { console.log('FALHOU: ' + (e && e.message)); process.exit(1); });

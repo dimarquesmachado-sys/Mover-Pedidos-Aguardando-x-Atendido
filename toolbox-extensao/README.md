@@ -63,6 +63,7 @@ valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
 **Os sites que o navegador ainda não liberou (2.1.49, 27/12/2026)**: no Firefox cada site novo nasce sem permissão, e a Toolbox fica muda nele (uma bolinha aparece no ícone).
 A Central agora pede a permissão de todos os sites em que a Toolbox trabalha, inclusive o Magalu, e diz qual falta. Aceitou o pedido: recarregue (F5) a página do site. O
 código da coleta passa a mostrar o que o servidor sabe: se o e-mail não saiu, por quê, e a que horas ele tenta de novo sozinho.
+O aviso "Extensão QUEBRADA: devolucoes" não acende mais só por abrir o painel de Devoluções.
 
 **A apuração do Magalu (2.1.47, 25/12/2026)**: todo dia 21 o Magalu apura o despacho no prazo, que decide se a loja paga metade do frete no mês seguinte. Do dia 21 em diante o
 dashboard mostra um botão que abre a página de reputação do Magalu; a Toolbox lê a apuração e a manda pro servidor, e um recado no canto da página diz o que foi guardado e de qual

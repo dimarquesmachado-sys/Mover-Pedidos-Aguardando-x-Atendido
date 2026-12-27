@@ -24,7 +24,7 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
   for (let i = 0; i < 5; i++) { await passa(); esperas.push(marcados[0].ms / 60000); }
   assert.deepStrictEqual(esperas, [2, 5, 10, 15, 15, 15]);
   assert.ok(f.pendente().tentativas === 6 && f.pendente().desde === '2026-12-28T13:00:00.000Z', 'desde é a primeira');
-  assert.deepStrictEqual(mandados[0], { codigo: 'AB12CD34', detalhes: { horario: '15 h - 17 h' }, origem: 'fila' }, 'vai pelo mesmo caminho, sem forçar: se já tiver ido, não repete');
+  assert.deepStrictEqual(mandados[0], { codigo: 'AB12CD34', detalhes: { horario: '15 h - 17 h' }, origem: 'fila', dia: '2026-12-28' }, 'vai pelo mesmo caminho, sem forçar: se já tiver ido, não repete');
   assert.deepStrictEqual(anotados[0], ['falha_envio', fora.erro]);
   resposta = () => ({ ok: true, via: 'enviado' }); await passa();
   assert.ok(f.pendente() === null && marcados.length === 0 && disco.f === '{}' && anotados[5][0] === 'enviado' && anotados[5][1] === null, 'saiu: para, e solta do disco');
@@ -81,9 +81,9 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
   }
   /* …e a falha seguinte, lida sem eles, soma em vez de trocar; o reenvio pedido também não se perde */
   marcados.length = 0; mandados = []; g = fila(); g.chegou({ codigo: 'AB12CD34', detalhes: Object.assign({ horario: '12h' }, MOT) }, Object.assign({ reenvio: true }, fora)); g.chegou({ codigo: 'AB12CD34', detalhes: { horario: '15h' } }, fora);
-  const falhouEm = new Date(agora).toISOString(); marcados.shift(); resposta = () => ({ ok: true, via: 'reenviado' }); await passa(); assert.deepStrictEqual(mandados, [{ codigo: 'AB12CD34', detalhes: { horario: '15h', motorista: 'JOSE', placa: 'ABC1D23' }, origem: 'fila', forcar: true, depois_de: falhouEm }]);
+  const falhouEm = new Date(agora).toISOString(); marcados.shift(); resposta = () => ({ ok: true, via: 'reenviado' }); await passa(); assert.deepStrictEqual(mandados, [{ codigo: 'AB12CD34', detalhes: { horario: '15h', motorista: 'JOSE', placa: 'ABC1D23' }, origem: 'fila', dia: '2026-12-30', forcar: true, depois_de: falhouEm }]);
   /* outro código do mesmo dia não herda nada disso */
-  mandados = []; g.chegou({ codigo: 'AB12CD34', detalhes: MOT }, Object.assign({ reenvio: true }, fora)); g.chegou({ codigo: 'QQ77WW66' }, fora); marcados.shift(); await passa(); assert.deepStrictEqual(mandados, [{ codigo: 'QQ77WW66', detalhes: {}, origem: 'fila' }]);
+  mandados = []; g.chegou({ codigo: 'AB12CD34', detalhes: MOT }, Object.assign({ reenvio: true }, fora)); g.chegou({ codigo: 'QQ77WW66' }, fora); marcados.shift(); await passa(); assert.deepStrictEqual(mandados, [{ codigo: 'QQ77WW66', detalhes: {}, origem: 'fila', dia: '2026-12-30' }]);
   /* disco cheio: segue na memória, e diz no log */
   g = fila({ writeJson: () => false }); g.chegou({ codigo: 'AB12CD34' }, fora); assert.ok(g.pendente() && /não consegui gravar/.test(logs[logs.length - 1]));
 
@@ -133,6 +133,16 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
     cai = true; h.chegou(REEN, await manda(REEN)); cai = false; agora += 120000; assert.strictEqual((await marcados.shift().fn()).via, 'reenviado'); assert.strictEqual(saiu.length, 3);
     assert.strictEqual((await manda(Object.assign({ depois_de: '2026-12-30T13:00:00.000Z' }, REEN))).via, 'ja_enviado');
     assert.strictEqual((await manda(Object.assign({ depois_de: '2026-12-30T13:00:00.000Z', detalhes: MOT }, REEN))).via, 'reenviado'); assert.ok(saiu.length === 4 && /JOSE/.test(saiu[3]));
+  }
+
+  /* 6e) a meia-noite passou enquanto a tentativa esperava a VEZ (outro envio na frente): o código de ontem não sai como o de hoje — Codex #2144 */
+  {
+    const D = {}, saiu = []; let solta; const segura = new Promise((ok) => { solta = ok; }); let prende = false; agora = Date.parse('2026-12-31T02:57:00Z');
+    const dd = { arquivo: 'w.json', readJson: (f2, x) => (f2 in D ? JSON.parse(D[f2]) : x), writeJson: (f2, x) => { D[f2] = JSON.stringify(x); }, email: Object.assign({ EMAIL_USER: 'u', EMAIL_PASS: 'p', EMAIL_DEST: 'e@x' }, email), tag: 'T', nomeEmpresa: 'N', agora: () => agora, enviarEmail: async (m) => { if (prende) { prende = false; await segura; agora = Date.parse('2026-12-31T03:00:30Z'); } saiu.push(m.subject); } };
+    marcados.length = 0; const h = fila({ arquivo: 'fila-w', mandar: (e) => cc.receber(e, dd) }); h.chegou({ codigo: 'AB12CD34' }, fora, '2026-12-30'); agora = Date.parse('2026-12-31T02:59:00Z');
+    prende = true; const outro = cc.receber({ codigo: 'ZZ99YY88', dia: '2026-12-30' }, dd), daFila = marcados.shift().fn(); solta(); const [r1, r2] = await Promise.all([outro, daFila]);
+    assert.ok(r1.via === 'enviado' && r2.via === 'dia_virou' && /era de 30\/12\/2026/.test(r2.erro) && saiu.length === 1 && h.pendente() === null && marcados.length === 0, JSON.stringify([r1, r2, saiu]));
+    assert.strictEqual((await cc.receber({ codigo: 'AB12CD34', dia: '2026-12-31' }, dd)).via, 'enviado', 'o de hoje sai');
   }
 
   /* 7) o e-mail de verdade contra um servidor que aceita a conexão e nunca responde: desiste antes dos 60 s da Toolbox */

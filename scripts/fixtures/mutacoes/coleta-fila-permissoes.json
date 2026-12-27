@@ -606,6 +606,33 @@
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
    ]
+  },
+  {
+   "nome": "e13 o código de ontem sai como o de hoje (esperou a vez até depois da meia-noite)",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "entrada.dia && entrada.dia !== dia",
+   "para": "false",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "f32 a fila não diz de que dia é o código",
+   "arquivo": "lib/checkout/ml-coleta-fila.js",
+   "de": "origem: 'fila', dia: meu.dia }",
+   "para": "origem: 'fila' }",
+   "testes": [
+    "scripts/teste-ml-coleta-fila.js"
+   ]
+  },
+  {
+   "nome": "d1 a ponte do Devoluções só dá sinal se o painel perguntar (alarme falso de extensão quebrada)",
+   "arquivo": "toolbox-extensao/ct-devolucoes.js",
+   "de": "este ponto nao chega e o aviso continua valendo. */\ntry { if (window.tbSinalDeVida) window.tbSinalDeVida('devolucoes'); } catch (e) {}\n",
+   "para": "este ponto nao chega e o aviso continua valendo. */\n",
+   "testes": [
+    "scripts/teste-toolbox-permissoes.js"
+   ]
   }
  ]
 }
