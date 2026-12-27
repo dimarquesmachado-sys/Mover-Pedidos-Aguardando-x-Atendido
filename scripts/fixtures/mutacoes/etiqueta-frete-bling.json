@@ -176,7 +176,7 @@
   {
    "nome": "c13 duas ao mesmo tempo",
    "arquivo": "lib/checkout/etiqueta-frete-bling.js",
-   "de": "if (_rodando.has(o.empresa)) return 'já está rodando nesta empresa';",
+   "de": "if (_rodando.has(o.empresa)) return 'PULADO: já está rodando nesta empresa';",
    "para": ""
   },
   {
@@ -208,6 +208,18 @@
    "arquivo": "good-checkout-offline/index.js",
    "de": "    blingGet: (...a) => blingGet(...a),   /* 27/12: o valor da etiqueta nas vendas da Leroy (lib/checkout/etiqueta-frete-bling) */\n",
    "para": ""
+  },
+  {
+   "nome": "e1 a rodada que não leu tudo aparece como concluída",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "(parou || mudos ? 'PARCIAL: ' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "e2 a venda sem resposta não deixa parcial",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "(parou || mudos ? 'PARCIAL: ' : '')",
+   "para": "(parou ? 'PARCIAL: ' : '')"
   }
  ]
 }
