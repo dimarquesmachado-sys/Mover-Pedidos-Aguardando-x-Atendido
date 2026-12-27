@@ -60,22 +60,16 @@
    "para": "{}"
   },
   {
-   "nome": "q10 deploy vira queda",
-   "arquivo": "lib/memoria-do-servico.js",
-   "de": " && !(isFinite(saiu) && saiu >= Date.parse(antes.desde))",
-   "para": ""
-  },
-  {
    "nome": "q11 o encerramento velho despede o processo novo",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": "isFinite(saiu) && saiu >= Date.parse(antes.desde)",
-   "para": "isFinite(saiu)"
+   "de": "(!isFinite(dele) || Math.abs(dele - desde) <= MESMO_MS)",
+   "para": "true"
   },
   {
    "nome": "q12 as quedas não têm fim",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": "antes.desde || null }, ...st.quedas].slice(0, QUEDAS);",
-   "para": "antes.desde || null }, ...st.quedas];"
+   "de": "st.quedas = [queda, ...st.quedas].slice(0, QUEDAS);",
+   "para": "st.quedas = [queda, ...st.quedas];"
   },
   {
    "nome": "q13 o pico desce",
@@ -86,7 +80,7 @@
   {
    "nome": "q14 grava a cada medida",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": "if (subiu || x.usada_mb >= st.limite_mb * 0.75 || agora() - gravado >= GRAVA_MS) gravar();",
+   "de": "if (subiu || x.usada_mb >= st.limite_mb * 0.75 || agora() - gravado >= GRAVA_MS - PASSO_MS / 2) gravar();",
    "para": "gravar();"
   },
   {
@@ -116,8 +110,8 @@
   {
    "nome": "q19 a lista estragada de quedas derruba o arranque",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": "Array.isArray(antes.quedas) ? antes.quedas.slice(0, QUEDAS) : []",
-   "para": "antes.quedas"
+   "de": "Array.isArray(antes.quedas) ? antes.quedas.filter((q) => q && q.v === 2).slice(0, QUEDAS) : []",
+   "para": "antes.quedas.filter((q) => q && q.v === 2)"
   },
   {
    "nome": "q20 o index não recomeça",
@@ -148,6 +142,78 @@
    "arquivo": "lib/memoria-do-servico.js",
    "de": " st.desde_quando_se_anota = antes.desde_quando_se_anota || null;",
    "para": ""
+  },
+  {
+   "nome": "r1 a despedida só é gravada no fim da espera",
+   "arquivo": "lib/encerramento.js",
+   "de": "    gravar(reg);   /* 27/12: já na chegada",
+   "para": "    /* 27/12: já na chegada"
+  },
+  {
+   "nome": "r2 a despedida não diz de quem é",
+   "arquivo": "lib/encerramento.js",
+   "de": "no_ar_desde: new Date(t0 - Math.round(uptime() * 1000)).toISOString(), ",
+   "para": ""
+  },
+  {
+   "nome": "r3 a despedida atrasada não tira a queda",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "    conferirQueda();\n    const u",
+   "para": "    const u"
+  },
+  {
+   "nome": "r4 a queda que era deploy segue no disco",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "st.quedas = duvida.lista; duvida = null; gravar(); }",
+   "para": "st.quedas = duvida.lista; duvida = null; }"
+  },
+  {
+   "nome": "r5 o aviso sai antes de conferir",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "agora() - duvida.em >= CONFERE_MS",
+   "para": "true"
+  },
+  {
+   "nome": "r6 confere pra sempre",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "JSON.stringify(duvida.queda)); duvida = null; }",
+   "para": "JSON.stringify(duvida.queda)); }"
+  },
+  {
+   "nome": "r7 o registro sem a hora de subida não vale",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "(!isFinite(dele) || Math.abs",
+   "para": "(isFinite(dele) && Math.abs"
+  },
+  {
+   "nome": "r8 a despedida de quem saiu antes de este subir vale",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "Date.parse(ult.inicio) >= desde && (",
+   "para": "("
+  },
+  {
+   "nome": "r9 as quedas de antes desta regra contam",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "q && q.v === 2",
+   "para": "q"
+  },
+  {
+   "nome": "r10 a anotação de rotina atrasa um passo",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "GRAVA_MS - PASSO_MS / 2",
+   "para": "GRAVA_MS"
+  },
+  {
+   "nome": "r11 sem a última medida, inventa a queda",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "antes.agora && isFinite",
+   "para": "isFinite"
+  },
+  {
+   "nome": "r12 o deploy tira a queda mais velha da lista cheia",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "st.quedas = duvida.lista;",
+   "para": "st.quedas = st.quedas.filter((q) => q !== duvida.queda);"
   }
  ]
 }

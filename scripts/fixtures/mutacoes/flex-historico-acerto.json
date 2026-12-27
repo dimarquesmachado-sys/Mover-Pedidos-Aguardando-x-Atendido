@@ -8,7 +8,7 @@
   {
    "nome": "h1 a que tem frete real entra",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "if (!ls.some((l) => l.frete_fonte === 'estimado') && !conhecidas.has(nl) && !(semFrete && comprador != null)) continue;",
+   "de": "if (!ls.some((l) => l.frete_fonte === 'estimado') && !conhecidas.has(venda) && !conhecidas.has(nl) && !(semFrete && comprador != null)) continue;",
    "para": ""
   },
   {
@@ -32,7 +32,7 @@
   {
    "nome": "h5 as conhecidas não são relidas",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": ".concat(abertas))]",
+   "de": ".concat(daLoja))]",
    "para": ")]"
   },
   {

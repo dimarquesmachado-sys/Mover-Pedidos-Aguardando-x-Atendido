@@ -1,0 +1,560 @@
+{
+ "origem": "27/12/2026: o extrato guardado no Financeiro vira movimento, com a prova do saldo (F2)",
+ "testes": [
+  "scripts/teste-financas-movimento.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 não confere o saldo do dia",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "x.saldo !== null && x.saldo !== s)",
+   "para": "false)"
+  },
+  {
+   "nome": "m2 não confere o do fim",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (porque === null && final !== s)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m3 aceita sem saldo anterior",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (inicial === null) porque =",
+   "para": "if (false) porque ="
+  },
+  {
+   "nome": "m4 aceita sem o do fim",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "else porque = 'não achei o saldo do fim'; }",
+   "para": "else final = s; }"
+  },
+  {
+   "nome": "m5 o mês em curso diz que está inteiro",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "final = fim.saldo; ate = fim.dia;",
+   "para": "final = fim.saldo;"
+  },
+  {
+   "nome": "m6 aceita fora do período",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "(x.dia < base.de || x.dia > base.ate)",
+   "para": "false"
+  },
+  {
+   "nome": "m7 a data da tarifa vira lançamento",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "corpo.replace(/(referente \\d\\d)\\/(\\d\\d)\\/(\\d{4})/gi, '$1.$2.$3').replace(",
+   "para": "corpo.replace("
+  },
+  {
+   "nome": "m8 a linha de duas datas parte em duas",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "(?<!\\d\\d\\/\\d\\d\\/\\d{4} )(?=",
+   "para": "(?="
+  },
+  {
+   "nome": "m9 saída vira entrada",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "cents(v) * (l === 'D' ? -1 : 1)",
+   "para": "cents(v)"
+  },
+  {
+   "nome": "m10 não vê a linha que não entendeu (C/D)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!m) { sobrou = sobrou || dia; continue; }",
+   "para": "if (!m) continue;"
+  },
+  {
+   "nome": "m11 lê o rodapé",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "final = sinal(m[2], m[3]); break; }",
+   "para": "final = sinal(m[2], m[3]); continue; }"
+  },
+  {
+   "nome": "m12 baixado no meio diz que cobre o mês",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "ate: hoje >= mes + '-01' && hoje < fim ? hoje : fim }",
+   "para": "ate: fim }"
+  },
+  {
+   "nome": "m13 saída vira entrada no (+)/(-)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "v = cents(m[2]) * (m[3] === '-' ? -1 : 1)",
+   "para": "v = cents(m[2])"
+  },
+  {
+   "nome": "m14 saldo do dia vira lançamento",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "itens.push({ dia, valor: null, saldo: v }); continue; }",
+   "para": "continue; }"
+  },
+  {
+   "nome": "m15 não vê a linha que não entendeu (+/-)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!d) { sobrou = sobrou || dia; itens",
+   "para": "if (!d) { itens"
+  },
+  {
+   "nome": "m16 o rodapé do Magalu Pay parte o dia",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/ag[êe]ncia \\d+ conta \\d+/gi, ' ')",
+   "para": ""
+  },
+  {
+   "nome": "m17 o total solto se perde",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "else if (!qual && antes !== null) total = antes;",
+   "para": ""
+  },
+  {
+   "nome": "m18 não confere o total do dia",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "(total === null || total !== soma)",
+   "para": "false"
+  },
+  {
+   "nome": "m19 não vê o que sobrou",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (porque === null && resto)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m20 os dias fora de ordem",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (ultimo && dia <= ultimo && porque === null)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m21 perde o primeiro dia",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "dias = partes.filter((x) => /^\\d\\d \\w{3} \\d{4} Total/i.test(x))",
+   "para": "dias = partes.slice(1)"
+  },
+  {
+   "nome": "m22 soma o que não fecha",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (r && r.fecha) { const k",
+   "para": "if (r) { const k"
+  },
+  {
+   "nome": "m23 mistura duas contas",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "r.conta + '|' + r.numero;",
+   "para": "r.conta;"
+  },
+  {
+   "nome": "m24 o mês repetido soma duas vezes",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!tudo.has(k) || tudo.get(k).length < l.length) tudo.set(k, l);",
+   "para": "tudo.set(k, (tudo.get(k) || []).concat(l));"
+  },
+  {
+   "nome": "m25 os Pix iguais viram um",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "tudo.set(k, l); }\n",
+   "para": "tudo.set(k, l.slice(0, 1)); }\n"
+  },
+  {
+   "nome": "m26 não diz que faltam dias",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "else if (fica.inicial + fica.entrou + fica.saiu !== fica.final)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m27 não diz de onde começa",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!antes && fica.de > a)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m28 não vê o mês que falta",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (antes && fica.de !== outroDia(antes.ate, 1))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m29 não vê que não emenda",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "else if (antes && antes.final !== fica.inicial)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m30 lê o do Mercado Pago",
+   "arquivo": "lib/financas-movimento.js",
+   "de": " && d.origem !== 'mercado-pago'",
+   "para": ""
+  },
+  {
+   "nome": "m31 lê o que é de outra empresa",
+   "arquivo": "lib/financas-movimento.js",
+   "de": " && !d.outra && d.origem",
+   "para": " && d.origem"
+  },
+  {
+   "nome": "m32 lê o que foi tirado",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "!d.tirado && ",
+   "para": ""
+  },
+  {
+   "nome": "m33 lê de novo a cada vez",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "      if (guardado(d)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "m34 não refaz quando melhora",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "x && x.v === VERSAO ? x : semDisco.get(d.sha) || null;",
+   "para": "x || null;"
+  },
+  {
+   "nome": "m35 ocupado vira não deu",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!l.ok && l.motivo === 'ocupado') return; ",
+   "para": ""
+  },
+  {
+   "nome": "m36 começa duas leituras",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!andando) andando =",
+   "para": "andando ="
+  },
+  {
+   "nome": "m37 espera sem fim",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "await Promise.race([andando, new Promise((ok) => { t = setTimeout(ok, espera); })]);",
+   "para": "await andando;"
+  },
+  {
+   "nome": "m38 as linhas vão no resumo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "delete y.linhas; ",
+   "para": ""
+  },
+  {
+   "nome": "m39 cobra o arquivo que não faz falta",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "return veio && sabe ? null :",
+   "para": "return"
+  },
+  {
+   "nome": "m40 mistura os anos",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "c.meses.filter((m) => m.mes.slice(0, 4) === ano)",
+   "para": "c.meses"
+  },
+  {
+   "nome": "m41 não separa a conta",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "x.conta === q('conta') && x.numero === q('numero')",
+   "para": "x.numero === q('numero') || true"
+  },
+  {
+   "nome": "m42 não pergunta de novo",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (j.faltam) setTimeout(",
+   "para": "if (false) setTimeout("
+  },
+  {
+   "nome": "m43 busca com acento",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "const b = semAcento(F2.busca).trim()",
+   "para": "const b = F2.busca.trim()"
+  },
+  {
+   "nome": "m44 busca sem o ponto",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": " + ' ' + rs(x.valor).replace(/\\./g, '')",
+   "para": ""
+  },
+  {
+   "nome": "m45 ordem ao contrário",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "s = F2.ordem[0] === '-' ? -1 : 1",
+   "para": "s = 1"
+  },
+  {
+   "nome": "m46 o que não entrou some",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(m.fora.length ? '<p",
+   "para": "(false ? '<p"
+  },
+  {
+   "nome": "m47 o aviso do mês some",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "x.avisos.map((a)",
+   "para": "[].map((a)"
+  },
+  {
+   "nome": "m48 a falha some",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(m.erro ? '<p",
+   "para": "(false ? '<p"
+  },
+  {
+   "nome": "m49 o nome da conta sem proteção",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "<b>' + esc(c.nome) + ' <small",
+   "para": "<b>' + c.nome + ' <small"
+  },
+  {
+   "nome": "m50 não vê o buraco dentro do mês",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (buracos.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m51 buraco onde os períodos se cobrem",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (ate === null || r.ate > ate) ate = r.ate;",
+   "para": "ate = r.ate;"
+  },
+  {
+   "nome": "m52 cala o de outra conta",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "(numero === null || c.numero === numero)",
+   "para": "true"
+  },
+  {
+   "nome": "m53 cala o que não se sabe de que conta é",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "return veio && sabe ? null :",
+   "para": "return veio ? null :"
+  },
+  {
+   "nome": "m54 mistura as agências",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "const contaDe = (ag, n) => [ag, n]",
+   "para": "const contaDe = (ag, n) => ['', n]"
+  },
+  {
+   "nome": "m55 o engolido no meio (C/D)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (engoliu(m[1]) || engoliu(m[6])) sobrou = sobrou || dia;",
+   "para": ""
+  },
+  {
+   "nome": "m56 o engolido no começo (C/D)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (engoliu(topo)) sobrou = base.de;",
+   "para": ""
+  },
+  {
+   "nome": "m57 o engolido no meio (+/-)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "    if (ruim) sobrou = sobrou || dia;\n",
+   "para": ""
+  },
+  {
+   "nome": "m58 o engolido no começo (+/-)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (engoliu(pedacos.shift())) sobrou = base.de;",
+   "para": "pedacos.shift();"
+  },
+  {
+   "nome": "m59 o engolido no saldo anterior",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "inicial = v; if (ruim) sobrou = sobrou || dia; continue; }",
+   "para": "inicial = v; continue; }"
+  },
+  {
+   "nome": "m60 o cabeçalho da 2ª página cola no nome",
+   "arquivo": "lib/financas-movimento.js",
+   "de": " ' ').replace(/\\s+/g, ' ').replace(/ informa",
+   "para": " '$&').replace(/\\s+/g, ' ').replace(/ informa"
+  },
+  {
+   "nome": "m61 as informações do fim recusam o extrato",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/ informa[çc][õo]es adicionais .*$/i, '')",
+   "para": ""
+  },
+  {
+   "nome": "m62 o dia engolido no Magalu Pay",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (porque === null && /total de (?:entradas|sa",
+   "para": "if (false && /total de (?:entradas|sa"
+  },
+  {
+   "nome": "m63 o começo engolido no Magalu Pay",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (porque === null && partes.some(",
+   "para": "if (false && partes.some("
+  },
+  {
+   "nome": "m64 o valor solto não é estranho",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "|\\\\d,\\\\d\\\\d(?!\\\\d)').test(String(t)",
+   "para": "').test(String(t)"
+  },
+  {
+   "nome": "m65 a data da tarifa é estranha",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/referente \\d\\d[./]\\d\\d[./]\\d{4}/gi, '')",
+   "para": ""
+  },
+  {
+   "nome": "m66 o Magalu Pay do meio do mês parece inteiro",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (g && g <= z) fica.ate = g;",
+   "para": ""
+  },
+  {
+   "nome": "m67 vale o arquivo mais velho",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "r.gerado || '').sort().pop()",
+   "para": "r.gerado || '').sort().shift()"
+  },
+  {
+   "nome": "m68 o cabeçalho repetido recusa (C/D)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/consultas - extrato de conta corrente .{0,300}?",
+   "para": ".replace(/naoexiste .{0,300}?"
+  },
+  {
+   "nome": "m83 o arquivo que não abre pergunta pra sempre",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "semDisco.set(d.sha, { r: null, erro: 'não consegui abrir o arquivo guardado' }); continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "m84 sem disco lê a cada pergunta",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "semDisco.set(d.sha, x); ",
+   "para": ""
+  },
+  {
+   "nome": "m85 o zero na frente faz outra conta",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/^0+(?=\\d)/, '')",
+   "para": ""
+  },
+  {
+   "nome": "m86 o ponto faz outra conta",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "x.replace(/\\./g, '')",
+   "para": "x"
+  },
+  {
+   "nome": "p73 não diz que passou do limite",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (paginas.length > MAX_PAGINAS)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "p74 pula a página que é imagem",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (!t.trim()) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "p75 pula o texto do desenho",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (comLetra(rec, new Set())) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "p76 não vê o desenho dentro do desenho",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": " || comLetra(f.dict.lookup(N('Resources')), vistos)",
+   "para": ""
+  },
+  {
+   "nome": "p77 pula a letra que não sabe",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (typeof s !== 'string') throw nao('tem uma letra que não dá pra ler'); t += s;",
+   "para": "t += s || '';"
+  },
+  {
+   "nome": "p78 não conhece a aspa",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "new Set(['Tj', 'TJ', \"'\", '\"'])",
+   "para": "new Set(['Tj', 'TJ'])"
+  },
+  {
+   "nome": "p79 o parêntese de dentro fecha o texto",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "else if (s[i] === '(') fundo++;",
+   "para": ""
+  },
+  {
+   "nome": "p80 a barra não protege o parêntese",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (s[i] === '\\\\') i++; else if (s[i] === '(')",
+   "para": "if (s[i] === '(')"
+  },
+  {
+   "nome": "p81 lê o comentário",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "&& s[i] !== '\\n' && s[i] !== '\\r') i++; }",
+   "para": "&& s[i] === '%') i++; }"
+  },
+  {
+   "nome": "p82 lê a imagem",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (x === 'ID') {",
+   "para": "if (x === 'IDx') {"
+  },
+  {
+   "nome": "p83 o Q não devolve a letra",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (pilha.length) letra = pilha.pop();",
+   "para": ""
+  },
+  {
+   "nome": "p84 a letra trocada pelo gs passa",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (e && e.get(N('Font'))) letra = null;",
+   "para": ""
+  },
+  {
+   "nome": "p85 aceita letra sem WinAnsi",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": " && cod === '/WinAnsiEncoding') r =",
+   "para": " ) r ="
+  },
+  {
+   "nome": "p86 aceita letra desenhada (Type3)",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "tipo !== '/Type3' && ",
+   "para": ""
+  },
+  {
+   "nome": "p87 aceita outra tabela de códigos",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (cod === '/Identity-H' && tab)",
+   "para": "if (tab)"
+  },
+  {
+   "nome": "p88 o desenho fora da tabela some",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (x === undefined) return null; s += x;",
+   "para": "s += x || '';"
+  },
+  {
+   "nome": "p90 a comum ignora a tabela dela",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "(tab ? [...t]",
+   "para": "(false ? [...t]"
+  },
+  {
+   "nome": "p91 a letra não passa pro pedaço seguinte",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": ".map(abrir).join('\\n')",
+   "para": ".map(abrir)[0]"
+  },
+  {
+   "nome": "p92 o recuo não vira espaço",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (x < -200) t += ' ';",
+   "para": ""
+  },
+  {
+   "nome": "p93 texto aberto não é defeito",
+   "arquivo": "lib/pdf-texto-inteiro.js",
+   "de": "if (i >= s.length) throw falta('tem uma página com defeito'); args",
+   "para": "args"
+  }
+ ]
+}
