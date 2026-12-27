@@ -102,7 +102,7 @@ const G = require('../lib/galpao-enderecos');
   /* ── C ── a ligação: a rota do galpão recebe o leitor do índice da empresa */
   { const op = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-operacao.js'), 'utf8');
     const liga = op.slice(op.indexOf("require('./rotas-galpao-local').criar({"), op.indexOf('/* 30/11 — APROVAR A CONTAGEM'));
-    assert.ok(/\n    lerIndiceEan,\n    souAdmin: _souAdminGalpao,\n  \}\);/.test(liga), 'rotas-operacao entrega o lerIndiceEan pra rota do galpão');
+    assert.ok(/\n    lerIndiceEan,\n    souAdmin: _leitura\.souAdmin,\n  \}\);/.test(liga), 'rotas-operacao entrega o lerIndiceEan pra rota do galpão');
     const rota = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'rotas-galpao-local.js'), 'utf8');
     assert.ok(!/blingGet|produtoDetalhe|fetch\(/.test(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'galpao-foto-indice.js'), 'utf8').replace(/\/\*[^]*?\*\//g, '')), 'a peça da foto não fala com o Bling');
     assert.ok(rota.includes("require('./galpao-foto-indice').criar({ lerIndice: ctx.lerIndiceEan, agora })")); }

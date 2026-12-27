@@ -513,7 +513,7 @@ function canvasFalso(W, H) {
   }
   /* montada na peça de rotas das três empresas, e a barra leva cada uma pra tela DELA */
   const ro = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-operacao.js'), 'utf8');
-  assert.ok(/require\('\.\/rotas-enderecos'\)\.criar\(\{ prefixo, json, readBody, validarSessao, marca, souAdmin: _souAdminGalpao,\s+contadoNoPredio: \(predio\) => _rotasGalpaoLocal\.contadoNoPredio\(predio\), juntarPosicoes: \(o\) => _rotasGalpaoLocal\.juntarPosicoes\(o\),\s+caixasAgora: \(c\) => _rotasGalpaoLocal\.caixasAgora\(c\), empresaId: cfg\.id,[^\n]*\n\s+vizinha: \(\) => require\('\.\/galpao-vizinha'\)\.de\(cfg\.id, opts\) \}\)/.test(ro) && ro.includes('if (await _rotasEnderecos(req, res, urlObj, method)) return true;'), 'as rotas de endereço não estão montadas');
+  assert.ok(/require\('\.\/rotas-enderecos'\)\.criar\(\{ prefixo, json, readBody, validarSessao: _leitura\.validarSessao, marca, souAdmin: _souAdminGalpao,\s+contadoNoPredio: \(predio\) => _rotasGalpaoLocal\.contadoNoPredio\(predio\), juntarPosicoes: \(o\) => _rotasGalpaoLocal\.juntarPosicoes\(o\),\s+caixasAgora: \(c\) => _rotasGalpaoLocal\.caixasAgora\(c\), empresaId: cfg\.id,[^\n]*\n\s+vizinha: \(\) => require\('\.\/galpao-vizinha'\)\.de\(cfg\.id, opts\) \}\)/.test(ro) && ro.includes('if (await _rotasEnderecos(req, res, urlObj, method)) return true;'), 'as rotas de endereço não estão montadas');
 
   /* ═══ 30/11 — OS ATALHOS entre as telas da contagem (o dono: "precisam de um botão atalho pra ficar fácil de ir de uma
      pra outra, interligado"): a fileira nas três telas; ✅ Aprovar só pra admin, decidido pelo servidor ═══ */
@@ -800,7 +800,7 @@ function canvasFalso(W, H) {
       }
     } finally { require.cache[kE] = salvo; delete require.cache[require.resolve('../lib/checkout/rotas-operacao')]; }
     assert.deepStrictEqual(recebeu.map((c) => [c.souAdmin('diego'), c.souAdmin('')]), [[false, false], [true, true]], 'lista de admins vazia: ninguém leva o Aprovar (ehAdmin sozinho libera todo mundo)');
-    assert.ok(/souAdmin: _souAdminGalpao,\n  \}\);/.test(ro), 'a Localização recebe a mesma regra');
+    assert.ok(/souAdmin: _leitura\.souAdmin,\n  \}\);/.test(ro) && /criar\(\{ prefixo, validarSessao, souAdmin: \(nome\) => _souAdminGalpao\(nome\) \}\)/.test(ro), 'a Localização recebe a mesma regra (27/12: e a leitura do conector, por cima dela)');
   }
   const nav = fs.readFileSync(path.join(raiz, 'public/comum/nav.js'), 'utf8');
   const ie = nav.slice(nav.indexOf('function itensEstoque'), nav.indexOf('function itensDevolucoes'));

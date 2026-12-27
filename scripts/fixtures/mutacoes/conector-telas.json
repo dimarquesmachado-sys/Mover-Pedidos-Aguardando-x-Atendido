@@ -159,6 +159,72 @@
    "arquivo": "lib/conector-leitura-telas.js",
    "de": "&& !TEXTO_LIVRE.test(campo || '') ? v",
    "para": "? v"
+  },
+  {
+   "nome": "a gravação do galpão entra como leitura",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "if (method !== 'GET' || !urlObj",
+   "para": "if (!urlObj"
+  },
+  {
+   "nome": "qualquer rota do galpão entra como leitura",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "!caminhos.has(urlObj.pathname)",
+   "para": "!urlObj.pathname.startsWith(prefixo + '/')"
+  },
+  {
+   "nome": "o galpão abre sem a chave de admin",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": " || !igual(req.headers['x-admin-key'], process.env.ADMIN_KEY)) return false;",
+   "para": ") return false;"
+  },
+  {
+   "nome": "sem a chave no serviço, a vazia entra",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "return x.length > 0 && x.length === y.length",
+   "para": "return x.length === y.length"
+  },
+  {
+   "nome": "quem tem o nome do leitor vira ele",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "return s && String(s.nome || s) === NOME ? null : s;",
+   "para": "return s;"
+  },
+  {
+   "nome": "todo mundo vira admin nas peças da leitura",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "nome === NOME || souAdmin(nome) === true",
+   "para": "true"
+  },
+  {
+   "nome": "o valor da sessão é fixo",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "crypto.randomBytes(32).toString('hex')",
+   "para": "'0'.repeat(64)"
+  },
+  {
+   "nome": "a lista de separação (que grava ao ler) entra",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "rota: 'galpao-relatorios-resultado', galpao: true",
+   "para": "rota: 'separar-listas', galpao: true"
+  },
+  {
+   "nome": "a tela do galpão sem a marca não abre",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "rota: 'localizacao-casas', galpao: true",
+   "para": "rota: 'localizacao-casas'"
+  },
+  {
+   "nome": "o pedido do conector não é marcado",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    _leitura.marcar(req, urlObj, method);   /* (27/12) */\n",
+   "para": ""
+  },
+  {
+   "nome": "os relatórios não reconhecem a leitura",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    prefixo, json, validarSessao: _leitura.validarSessao, marca, souAdmin: _leitura.souAdmin, empresaId: cfg.id, empresaNome: cfg.nomeCurto,",
+   "para": "    prefixo, json, validarSessao, marca, souAdmin: _souAdminGalpao, empresaId: cfg.id, empresaNome: cfg.nomeCurto,"
   }
  ]
 }

@@ -195,8 +195,8 @@
   {
    "nome": "o2 a pasta errada",
    "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": "souAdmin: _souAdminGalpao, CACHE_DIR });",
-   "para": "souAdmin: _souAdminGalpao, CACHE_DIR: require('os').tmpdir() });"
+   "de": "souAdmin: _leitura.souAdmin, CACHE_DIR });",
+   "para": "souAdmin: _leitura.souAdmin, CACHE_DIR: require('os').tmpdir() });"
   },
   {
    "nome": "d1 a AMB desligada abre as configurações",

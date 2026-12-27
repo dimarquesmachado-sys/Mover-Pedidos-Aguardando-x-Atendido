@@ -33,7 +33,7 @@
   {
    "nome": "o1 a operação ignora a ficha (o WMS é montado pra AMB)",
    "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": "  const _galpaoDesligado = cfg.galpao ? null : require('./rotas-galpao-desligado').criar({ prefixo, json, validarSessao, nome: cfg.nomeEmpresa });",
+   "de": "  const _galpaoDesligado = cfg.galpao ? null : require('./rotas-galpao-desligado').criar({ prefixo, json, validarSessao: _leitura.validarSessao, nome: cfg.nomeEmpresa });",
    "para": "  const _galpaoDesligado = null;"
   },
   {
@@ -69,8 +69,8 @@
   {
    "nome": "o7 o \"desligado\" no prefixo de outra",
    "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": ".criar({ prefixo, json, validarSessao, nome: cfg.nomeEmpresa });",
-   "para": ".criar({ prefixo: '/girassol-backup-offline', json, validarSessao, nome: cfg.nomeEmpresa });"
+   "de": ".criar({ prefixo, json, validarSessao: _leitura.validarSessao, nome: cfg.nomeEmpresa });",
+   "para": ".criar({ prefixo: '/girassol-backup-offline', json, validarSessao: _leitura.validarSessao, nome: cfg.nomeEmpresa });"
   },
   {
    "nome": "d1 a aprovação fora dos caminhos do WMS",

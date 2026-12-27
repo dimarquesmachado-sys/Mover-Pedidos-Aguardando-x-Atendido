@@ -1,12 +1,13 @@
 'use strict';
 /* scripts/teste-conector-telas.js — A CONSULTA `ler_tela` DO CONECTOR (26/12/2026). O dono: "Tem q dar um jeito pra vc entrar com o conector e ver tudo
    leitura 100%". O SERVIDOR DE VERDADE sobe (index.js inteiro, disco vazio, sem rede) e a consulta de produção lê cada tela da lista, nas três empresas.
+   (27/12) E as do galpão, que só conhecem o login de uma pessoa: lib/checkout/leitura-por-dentro abre só as da lista, só pra ler.
    O que segura: toda tela da lista existe e responde; sem a chave de admin nenhuma responde; ler não grava nada; o dado de cliente é coberto; filtro que a
    tela não tem é dito; e o que não cabe vem em páginas, sem perder nem repetir item. */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const { spawn } = require('child_process'), { portaDeTeste } = require('./_porta-de-teste');
 const RAIZ = path.join(__dirname, '..'), CHAVE = 'chave-do-teste-conector-telas';
-const T = require('../lib/conector-leitura-telas'), K = require('../lib/conector-leitura-consultas'), DC = require('../lib/dre-config'), DL = require('../lib/dre-lancamentos'), EF = require('../lib/estoque-foto');
+const T = require('../lib/conector-leitura-telas'), K = require('../lib/conector-leitura-consultas'), DC = require('../lib/dre-config'), DL = require('../lib/dre-lancamentos'), LPD = require('../lib/checkout/leitura-por-dentro');
 const EMPRESAS = [['girassol', 'g', '/girassol-backup-offline'], ['ambtotal', 'a', '/amb-checkout-offline'], ['good', 'o', '/good-checkout-offline']];
 const OBRIGA = { id: 'P-MLB123', dia: '2026-12-20' };   /* (o filtro obrigatório de cada tela) */
 
@@ -32,6 +33,14 @@ assert.deepStrictEqual(T.pedir({ tela: 'estoque_do_dia', dia: '2026-12-20', busc
 for (const c of [null, [], 'x', { ok: false, erro: 'caiu' }]) assert.strictEqual(T.montar('x', c, T.pedir({ tela: 'dre_mes' })).ok, false);
 { const q = (pagina) => T.pedir({ tela: 'estoque_do_dia', dia: '2026-12-20', pagina }), d = { ok: true, total: 101, itens: [{ sku: 'A' }] }; assert.deepStrictEqual([T.montar('x', d, q(2)).total_paginas, T.montar('x', d, q(2)).ok, T.montar('x', d, q(3)).ok], [2, true, false]); }
 
+/* ═══ a sessão da leitura do galpão ═══ */
+{ const antes = process.env.ADMIN_KEY; process.env.ADMIN_KEY = CHAVE; const vistos = [], L = LPD.criar({ prefixo: '/g', validarSessao: (c) => { vistos.push(c); return c === 'zé' ? { nome: 'zé' } : c === 'esperto' ? { nome: LPD.NOME } : c === 'texto' ? LPD.NOME : null; }, souAdmin: (n) => n === 'chefe' });
+  const p = (rota, metodo, cab) => { const req = { headers: Object.assign({ cookie: 'zé' }, cab === undefined ? { 'x-admin-key': CHAVE } : cab) }, ok = L.marcar(req, new URL('http://x' + rota), metodo || 'GET'); return [ok, L.validarSessao(req.headers.cookie), req.headers.cookie]; };
+  { const [ok, s, c] = p('/g/localizacao-tudo'); assert.deepStrictEqual([ok, s, L.souAdmin(s.nome)], [true, { nome: LPD.NOME }, true]); assert.ok(/^leitura_do_conector=[0-9a-f]{64}$/.test(c) && !vistos.includes(c), 'o valor sorteado nem chega na conferência do login'); }
+  for (const [rota, metodo, cab] of [['/g/localizacao-tudo', 'POST'], ['/g/localizacao-definir', 'GET'], ['/g/localizacao-saldo', 'GET'], ['/g/separar-listas', 'GET'], ['/g/galpao-tarefas', 'GET'], ['/g/dre-mes-ler', 'GET'], ['/outra/localizacao-tudo', 'GET'], ['/g/localizacao-tudo/', 'GET'], ['/g/localizacao-tudo?k=' + CHAVE, 'GET', {}], ['/g/localizacao-tudo', 'GET', { 'x-admin-key': 'outra' }], ['/g/localizacao-tudo', 'GET', { 'x-admin-key': '' }]]) assert.deepStrictEqual(p(rota, metodo, cab), [false, { nome: 'zé' }, 'zé'], (metodo || 'GET') + ' ' + rota + ' não entra como leitura');
+  assert.deepStrictEqual([L.validarSessao('esperto'), L.validarSessao('texto'), L.validarSessao('leitura_do_conector=' + '0'.repeat(64)), L.souAdmin('chefe'), L.souAdmin('zé')], [null, null, null, true, false], 'quem se chama como o leitor não vira ele');
+  delete process.env.ADMIN_KEY; for (const k of [undefined, '', 'undefined']) assert.strictEqual(p('/g/localizacao-tudo', 'GET', { 'x-admin-key': k })[0], false, 'sem a chave no serviço, ninguém entra'); if (antes !== undefined) process.env.ADMIN_KEY = antes; }
+
 /* ═══ o servidor de verdade ═══ */
 const ir = (porta, metodo, caminho, cab) => new Promise((ok) => { const q = http.request({ host: '127.0.0.1', port: porta, path: caminho, method: metodo, headers: cab || {}, agent: false }, (r) => { const p = []; r.on('data', (c) => p.push(c)); r.on('end', () => { const t = Buffer.concat(p).toString('utf8'); let j = null; try { j = JSON.parse(t); } catch (e) { j = null; } ok({ status: r.statusCode, corpo: j }); }); }); q.on('error', () => ok({ status: 0, corpo: null })); q.setTimeout(40000, () => q.destroy()); q.end(); });
 const retrato = (dir) => { const o = {}; const anda = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) anda(p); else { const s = fs.statSync(p); o[path.relative(dir, p)] = s.mtimeMs + ':' + s.size; } } }; anda(dir); return o; };
@@ -43,8 +52,12 @@ const mudou = (a, b) => [...new Set(Object.keys(a).concat(Object.keys(b)))].filt
   const g = path.join(dir, 'g'), CFG = Object.assign(DC.padrao(), { regimes: [{ regime: 'simples', de: '2026-01' }] }); assert.ok(DC.salvar(DC.arquivo(g), { revisao: 0, config: CFG }, 'chefe').ok);
   const cat = DC.ler(DC.arquivo(g)).config.categorias.find((c) => c.tipo === 'despesa');
   const l = DL.agir(DL.arquivo(g), DC.ler(DC.arquivo(g)).config, { acao: 'criar', pedido: 'pedido-001', dados: { categoria: cat.id, socio: null, fornecedor: 'Papelaria da Vila', descricao: 'bobina de etiqueta', centavos: 123456, mes: '2026-12', vencimento: '2026-12-20', status: 'confirmado', obs: 'ligar 123.456.789-09 ze@x.com' } }, 'chefe', Date.parse('2026-12-20T12:00:00Z')); assert.ok(l.ok, l.erro);
-  const srv = spawn(process.execPath, ['-r', path.join(__dirname, 'fixtures', 'sem-rede.js'), 'index.js'], { cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: process.env.PATH, HOME: dir, TMPDIR: dir, TZ: 'America/Sao_Paulo', PORT: String(porta), ADMIN_KEY: CHAVE,
-    GIRABKP_CACHE_DIR: g, AMBBKP_CACHE_DIR: path.join(dir, 'a'), GOODBKP_CACHE_DIR: path.join(dir, 'o'), TIKTOK_CACHE_DIR: path.join(dir, 't'), MAGALU_DATA_DIR: path.join(dir, 'm'), ML_FULL_DIR: path.join(dir, 'f'), AUTO_MSG_DATA_DIR: path.join(dir, 'u') } });
+  /* e o galpão: uma posição cadastrada com um produto contado, pelas peças de produção */
+  const GAL = { GALPAO_ENDERECOS_FILE: path.join(dir, 'end.json'), GALPAO_CARRINHOS_FILE: path.join(dir, 'car.json'), GALPAO_LPN_FILE: path.join(dir, 'lpn.json'), GALPAO_MEDIDAS_FILE: path.join(dir, 'med.json'), GALPAO_PLANTA_FILE: path.join(dir, 'pla.json') }; Object.assign(process.env, GAL);
+  { const G = require('../lib/galpao-enderecos'), f = G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, aptos: 1 }); const e = f.ok ? f.enderecos : null; assert.ok(e, JSON.stringify(f)); assert.ok(G.registrar(e, 'chefe').ok);
+    const c = require('../lib/galpao-estoque').criar({ arquivo: path.join(g, 'galpao-estoque.json') }).definir({ endereco: e[0].codigo, sku: 'LUM-1', qtd: 7, master: false, produto: { nome: 'Luminária', img: null }, quem: 'Lucas', agora: Date.parse('2026-12-20T12:00:00Z') }); assert.ok(c.ok, c.erro); }
+  const srv = spawn(process.execPath, ['-r', path.join(__dirname, 'fixtures', 'sem-rede.js'), 'index.js'], { cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, GAL, { GIRABKP_OPERADORES: 'zé:1234', PATH: process.env.PATH, HOME: dir, TMPDIR: dir, TZ: 'America/Sao_Paulo', PORT: String(porta), ADMIN_KEY: CHAVE,
+    GIRABKP_CACHE_DIR: g, AMBBKP_CACHE_DIR: path.join(dir, 'a'), GOODBKP_CACHE_DIR: path.join(dir, 'o'), TIKTOK_CACHE_DIR: path.join(dir, 't'), MAGALU_DATA_DIR: path.join(dir, 'm'), ML_FULL_DIR: path.join(dir, 'f'), AUTO_MSG_DATA_DIR: path.join(dir, 'u') }) });
   let log = ''; srv.stdout.on('data', (d) => { log += d; }); srv.stderr.on('data', (d) => { log += d; });
   try {
     let pronto = false; for (let i = 0; i < 80 && !pronto; i++) { await new Promise((ok) => setTimeout(ok, 500)); pronto = (await ir(porta, 'GET', '/comum/nav.js')).status === 200; } assert.ok(pronto, 'o servidor não subiu:\n' + log.slice(-1500));
@@ -56,6 +69,7 @@ const mudou = (a, b) => [...new Set(Object.keys(a).concat(Object.keys(b)))].filt
       idas.length = 0; const r = await con.executar('ler_tela', args), rot = id + ' › ' + tela + ': ' + JSON.stringify(r).slice(0, 200); veio[id + '/' + tela] = r;
       assert.strictEqual(idas.length, 1, rot); assert.ok(idas[0].startsWith('GET ' + prefixo + '/' + t.rota), rot);
       if (id === 'good' && /^dre/.test(t.rota)) assert.ok(r.ok === false && /não tem esta tela ligada/.test(r.erro), rot);
+      else if (id === 'ambtotal' && t.galpao) assert.ok(r.ok === false && /desligad|não tem esta tela ligada/.test(r.erro), 'a loja sem o galpão diz isso — ' + rot);
       else if (tela === 'agentes_promocao') assert.ok(r.ok === false && /não está na última leitura/.test(r.erro), rot);
       else if (tela === 'estoque_do_dia') assert.ok(r.ok === false && !/não tem esta tela/.test(r.erro), 'o dia sem foto é dito como a tela diz — ' + rot);
       else assert.ok(r.ok === true && r.dados && typeof r.dados === 'object', rot);
@@ -64,6 +78,10 @@ const mudou = (a, b) => [...new Set(Object.keys(a).concat(Object.keys(b)))].filt
     }
     assert.deepStrictEqual(mudou(antes, retrato(dir)), [], 'ler as telas gravou no disco');
     const la = await con.executar('ler_tela', { empresa: 'girassol', tela: 'dre_lancamentos', mes: '2026-12' }), x = la.dados.lancamentos[0]; assert.deepStrictEqual([x.fornecedor, x.descricao, x.centavos, x.obs], ['Papelaria da Vila', 'bobina de etiqueta', 123456, 'ligar [CPF] [e-mail]']);
+    { const e = veio['girassol/galpao_estoque'].dados, x = e.produtos.find((y) => y.sku === 'LUM-1'); assert.deepStrictEqual([x.total, x.nome, x.locais[0].contado_por, x.locais[0].qtd], [7, 'Luminária', 'Lucas', 7]); assert.ok('custo' in x || e.tabela_erro, 'o custo é o que o admin vê');
+      assert.ok(veio['girassol/galpao_historico'].dados.linhas.some((y) => y.quem === 'Lucas')); assert.ok(!JSON.stringify(veio).includes('leitura_do_conector'), 'a sessão não sai na resposta'); }
+    /* o que grava ou vai ao Bling continua fechado pra leitura, e a gravação também */
+    for (const [m, c] of [['GET', 'separar-listas'], ['GET', 'galpao-tarefas'], ['GET', 'localizacao-reposicao'], ['GET', 'localizacao-saldo?sku=LUM-1'], ['GET', 'galpao-aprovar-lista'], ['POST', 'localizacao-tudo'], ['POST', 'localizacao-definir'], ['POST', 'galpao-medidas-salvar'], ['POST', 'galpao-configuracoes-salvar']]) assert.strictEqual((await ir(porta, m, '/girassol-backup-offline/' + c, { 'x-admin-key': CHAVE })).status, 401, m + ' ' + c);
     assert.strictEqual(veio['girassol/dre_configuracao'].dados.configurado, true); assert.strictEqual((await con.executar('ler_tela', { empresa: 'girassol', tela: 'dre_mes', mes: '2026-12', dia: '1' })).ok, false);
     const f = con.catalogo().find((y) => y.name === 'ler_tela'); assert.deepStrictEqual([f.inputSchema.required, f.inputSchema.properties.tela.enum], [['empresa', 'tela'], Object.keys(T.TELAS)]); assert.ok(Object.keys(T.TELAS).every((t) => f.description.includes(t + ' = ')));
   } finally { srv.kill('SIGKILL'); await new Promise((ok) => setTimeout(ok, 200)); fs.rmSync(dir, { recursive: true, force: true }); }

@@ -122,8 +122,8 @@
   {
    "nome": "i20 a rota do galpão não recebe o índice da empresa",
    "arquivo": "lib/checkout/rotas-operacao.js",
-   "de": "    lerIndiceEan,\n    souAdmin: _souAdminGalpao,\n  });",
-   "para": "    souAdmin: _souAdminGalpao,\n  });"
+   "de": "    lerIndiceEan,\n    souAdmin: _leitura.souAdmin,\n  });",
+   "para": "    souAdmin: _leitura.souAdmin,\n  });"
   },
   {
    "nome": "i19 na caixa master pendente a foto guardada passa por cima da do índice",
