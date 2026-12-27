@@ -78,6 +78,8 @@ proposta por anúncio, na ordem: sair da promoção que não paga a mínima, sub
 desconto ou se o produto está parado há 15 dias: a 1ª rodada, 27/12, mandava entrar com o ML pagando R$ 2,27 de R$ 11,34). Ele diz o empate (até quanto a venda pode cair, ou quanto
 precisa crescer, pra o lucro total ficar igual) e o Flex de hoje quando o do preço novo não se sabe. `meli_percentage` é parte do PREÇO CHEIO, não do desconto. **O diário de cada anúncio (27/12):** `lib/ml-diario.js`, na aba Vendas: visitas, vendas e lucro por dia e por anúncio (não por SKU), e cada preço que ele teve. Uma mudança só é julgada com
 7 dias de cada lado e 15 vendas somadas. É a base do relatório diário e de testar táticas diferentes em anúncios do mesmo produto (pedido do dono).
+**A tática por perfil (27/12):** `lib/ml-perfil-anuncio.js`. O dono: "Acho legal ativar promocao sempre q um anúncio novo ta no ar … anuncio antigo precise de ads … Aumentar preco em anuncio q ng vê é meio ruim".
+Novo (menos de 14 dias): promoção sem prejuízo, mesmo abaixo da mínima; escondido (menos de 1 visita por dia): Ads com a conta da categoria; nenhum dos dois sobe de preço, só se cada venda dá prejuízo.
 **O preço de atacado (27/12):** `lib/ml-atacado-leitura.js` + `lib/ml-anuncios-margem.js` › `faixasDeAtacado`, na aba Margem: cada faixa do anúncio com o lucro do pedido, e o aviso
 quando dá prejuízo ("Chegamos a tomar prejuízo em alguns sim"). Falta conferir contra o ML num anúncio real, depois da 1ª leitura.
 **O relatório de todo dia (27/12):** `lib/ml-relatorio-dia.js`, na aba Vendas: sai depois da leitura da madrugada e fica guardado ("todo dia tem q ter relatório, análise").

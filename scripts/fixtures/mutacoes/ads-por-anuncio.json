@@ -136,6 +136,12 @@
    "arquivo": "lib/ads-por-anuncio.js",
    "de": "      if (chamadas >= TETO_CHAMADAS) break;",
    "para": "      "
+  },
+  {
+   "nome": "o mapa diz o histórico como se fosse agora",
+   "arquivo": "lib/ads-por-anuncio.js",
+   "de": "atuais: g.map((x) => String(x.id)) };",
+   "para": "atuais: antes };"
   }
  ]
 }
