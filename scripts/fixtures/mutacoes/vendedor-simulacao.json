@@ -128,7 +128,7 @@
   {
    "nome": "resposta inventada",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "!['sim', 'nao', ''].includes(o.resposta)",
+   "de": "!['sim', 'nao', 'outro', ''].includes(o.resposta)",
    "para": "false"
   },
   {
@@ -274,6 +274,54 @@
    "arquivo": "lib/vendedor-simulacao.js",
    "de": " || (hoje.logistica !== 'Flex' && conta.flex && !(hoje.flex && hoje.flex.ok))",
    "para": ""
+  },
+  {
+   "nome": "sugestão vazia passa",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (!o.valor && !nota) nao(",
+   "para": "if (false) nao("
+  },
+  {
+   "nome": "sugere o preço da própria proposta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (c && c.preco === p.para) nao(",
+   "para": "if (false) nao("
+  },
+  {
+   "nome": "a margem sugerida não é cumprida",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "x.ok && x.sobra_pct >= pct",
+   "para": "x.ok"
+  },
+  {
+   "nome": "não avisa que fica abaixo da mínima",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "abaixo = c.ok && c.situacao !== 'ok'",
+   "para": "abaixo = false"
+  },
+  {
+   "nome": "preço no Ads",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (o.valor && p.tipo === 'tirar_ads') nao(",
+   "para": "if (false) nao("
+  },
+  {
+   "nome": "a sugestão não é guardada",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "...(sugestao ? { sugestao } : {})",
+   "para": ""
+  },
+  {
+   "nome": "a nota vai crua pra tela",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "[p.sugestao.diz, p.sugestao.nota].filter(Boolean).map(esc)",
+   "para": "[p.sugestao.diz, p.sugestao.nota].filter(Boolean)"
+  },
+  {
+   "nome": "a recusa apaga o que ele escreveu",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (avisoSim) { eu.erro = avisoSim;",
+   "para": "if (false) { eu.erro = avisoSim;"
   }
  ]
 }
