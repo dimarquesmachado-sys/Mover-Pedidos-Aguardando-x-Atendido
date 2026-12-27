@@ -515,16 +515,16 @@ function vVerP(){ const l = naBuscaP(); return VER_P.map((v) => '<button type="b
 let mudandoP = null;
 const FICOU_P = { confirmado: (q) => '<small class="bom">✓ No Mercado Livre a ' + reais(q.preco) + (q.motivo ? ': ' + esc(q.motivo) : '') + '.</small>', recusado: (q) => '<small class="ruim">Não mudou: ' + esc(q.motivo) + '.</small>', nao_enviado: (q) => '<small class="ruim">Não mudou: ' + esc(q.motivo) + '.</small>', nao_confirmado: (q) => '<small class="atencao">Sem confirmação: ' + esc(q.motivo) + '.</small>' };
 function noML(p){
-  const eu = mudandoP && mudandoP.chave === p.chave, q = eu ? mudandoP.fim : p.mudanca, diz = eu && !q ? '<small class="atencao">… conferindo e mudando no Mercado Livre</small>' : q && FICOU_P[q.resultado] ? FICOU_P[q.resultado](q) : '<small>Só anotado: no Mercado Livre ' + (/_preco$/.test(p.tipo) ? 'o preço segue ' + reais(p.de) : 'nada mudou') + '.</small>';
+  const eu = mudandoP && mudandoP.chave === p.chave && mudandoP.de === p.de, q = eu ? mudandoP.fim : p.mudanca, diz = eu && !q ? '<small class="atencao">… conferindo e mudando no Mercado Livre</small>' : q && FICOU_P[q.resultado] ? FICOU_P[q.resultado](q) : '<small>Só anotado: no Mercado Livre ' + (/_preco$/.test(p.tipo) ? 'o preço segue ' + reais(p.de) : 'nada mudou') + '.</small>';
   return (p.mudar ? '<button type="button" class="mudar" data-mudar="' + esc(p.chave) + '"' + (mudandoP && !mudandoP.fim ? ' disabled' : '') + '>Mudar no ML pra ' + reais(p.mudar) + '</button>' : '') + diz;
 }
 async function mudarNoML(b){
   const p = r.simulacao.propostas.find((x) => x.chave === b.dataset.mudar), tela = r; if (!p || !p.mudar || (mudandoP && !mudandoP.fim)) return;
-  const eu = mudandoP = { chave: p.chave, fim: null }, mostra = () => { if (aba === 'propostas') filtrarP(); }, acaba = (resultado, motivo) => { eu.fim = { resultado, motivo, preco: p.mudar }; mostra(); }; mostra();
+  const eu = mudandoP = { chave: p.chave, de: p.de, fim: null }, mostra = () => { if (aba === 'propostas') filtrarP(); }, acaba = (resultado, motivo) => { eu.fim = { resultado, motivo, preco: p.mudar }; mostra(); }; mostra();
   let envio; try { envio = (await pedir('/agentes-preco-mudar?chave=' + encodeURIComponent(p.chave) + '&de=' + p.de + '&preco=' + p.mudar, 'POST')).envio; } catch (e) { return acaba(e.passa ? 'nao_confirmado' : 'nao_enviado', e.passa ? 'a conexão caiu: atualize a página pra ver como ficou' : e.message); }
   for (let falhas = 0; ;) {
     let a; try { a = await pedir('/agentes-preco-envio?envio=' + envio); falhas = 0; } catch (e) { if (!e.passa || ++falhas > TENTAR) return acaba('nao_confirmado', 'perdi o andamento: atualize a página pra ver como ficou'); await esperar(2000); continue; }
-    if (!a.rodando) { if (r === tela && a.simulacao) { r.simulacao = a.simulacao; geralVelha = true; mudandoP = null; return mostra(); } return acaba(a.resultado, a.motivo); }
+    if (!a.rodando) { if (r === tela && a.simulacao) { r.simulacao = a.simulacao; geralVelha = true; const n = r.simulacao.propostas.find((x) => x.chave === p.chave); if (n && n.mudanca && n.mudanca.resultado === a.resultado) { mudandoP = null; return mostra(); } } /* o que não ficou no registro (o disco falhou) continua dito aqui (Codex #2192) */ return acaba(a.resultado, a.motivo); }
     await esperar(1500);
   }
 }

@@ -46,6 +46,8 @@ const diario = (d) => fs.readFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), 'u
   assert.deepStrictEqual([a.resultado, a.rodando, f.escritas], ['confirmado', false, [['PUT', '/items/' + ID, { price: 120 }]]]); const c120 = PM.contaNoPreco({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora, anuncio: ID, preco: 120 }); assert.ok(c120.ok && a.motivo.includes('lucro de R$ ' + c120.sobra.toFixed(2).replace('.', ',')), a.motivo);
   assert.deepStrictEqual(diario(d).map((x) => [x.resultado, x.de, x.para, x.quem, x.anuncio]), [['enviando', 100, 120, 'diego', ID], ['confirmado', 100, 120, 'diego', ID]]); assert.ok(!/tk-secreto/.test(JSON.stringify(diario(d))));
   assert.deepStrictEqual([linha(d).mudar, linha(d).mudanca.resultado, linha(d).mudanca.preco], [null, 'confirmado', 120], 'feito: o botão some e a linha diz'); assert.strictEqual((await manda(d, f, { preco: 120 })).status, 409); assert.strictEqual(f.escritas.length, 1);
+  /* uma leitura mais nova achou o preço antigo de volta: a mudança de antes não vale, e o botão volta (Codex #2192) */
+  { const arq = path.join(d, LA.PASTA, '2026-12-27.json'), j = readJson(arq); j.lido_em = new Date(agora + 60000).toISOString(); fs.writeFileSync(arq, JSON.stringify(j)); assert.deepStrictEqual([linha(d).mudar, linha(d).mudanca], [120, null]); }
   /* já estava no preço: não escreve */
   d = pasta(); f = ml({ item: { price: 120 } }); a = await manda(d, f); assert.deepStrictEqual([a.resultado, /já estava nesse preço/.test(a.motivo), f.escritas.length], ['confirmado', true, 0]);
   /* sem promoção nenhuma, o ML pode responder 404: não é impedimento */
@@ -62,10 +64,12 @@ const diario = (d) => fs.readFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), 'u
   await barra({}, {}, /leitura dos anúncios é antiga/, { agora: agora + 4 * 864e5 }); await barra({ custo: 0 }, {}, /sem conta: falta/); await barra({ resposta: 'outro', valor: '85' }, {}, /a R\$ 85,00 dá prejuízo de R\$/);
   /* abaixo da mínima: baixando, não vai; subindo e sobrando mais do que hoje, vai */
   await barra({ pct: 20, resposta: 'outro', valor: '95' }, {}, /a R\$ 95,00 o lucro é de R\$ [\d,]+ \([\d,]+%\), abaixo da sua margem mínima/); { const g = ml(); assert.strictEqual((await manda(pasta({ pct: 40 }), g)).resultado, 'confirmado'); }
+  /* a de hoje também é a de agora: a tarifa guardada (16%) faria R$ 95 parecer melhor que R$ 100 (Codex #2192) */
+  await barra({ pct: 40, resposta: 'outro', valor: '95' }, { pct: 14 }, /abaixo da sua margem mínima/);
   /* a tarifa perguntada agora manda: sobra menos do que ele viu na sugestão */
   await barra({ pct: 1, resposta: 'outro', valor: '115' }, { pct: 18 }, /agora sobra menos do que você viu/); await barra({ pct: 1 }, { pct: 45 }, /dá prejuízo/);
   { const { e, y } = await barra({}, { item: { status: 'paused' } }, /ativo/); assert.deepStrictEqual([linha(e).mudar, linha(e).mudanca.resultado, linha(e).mudanca.motivo], [120, 'nao_enviado', y.motivo], 'o motivo fica na linha e dá pra tentar de novo'); }
-  await barra({}, { get: (c) => (/^\/items\//.test(c) ? 500 : null) }, /nada foi enviado: o Mercado Livre respondeu 500/); await barra({}, { get: (c) => (/seller-promotions/.test(c) ? 500 : null) }, /nada foi enviado/); await barra({}, { get: (c) => (/listing_prices/.test(c) ? 429 : null) }, /nada foi enviado/); await barra({}, { promos: { erro: 1 } }, /não disse se este anúncio está em promoção/); await barra({}, { item: { id: 'MLB2' } }, /não disse o preço/);
+  await barra({}, { get: (c) => (/^\/items\//.test(c) ? 500 : null) }, /nada foi enviado: o Mercado Livre respondeu 500/).then(({ e, y }) => assert.strictEqual(linha(e).mudanca.motivo, y.motivo, 'e fica no registro')); await barra({}, { get: (c) => (/seller-promotions/.test(c) ? 500 : null) }, /nada foi enviado/); await barra({}, { get: (c) => (/listing_prices/.test(c) ? 429 : null) }, /nada foi enviado/); await barra({}, { promos: { erro: 1 } }, /não disse se este anúncio está em promoção/); await barra({}, { item: { id: 'MLB2' } }, /não disse o preço/);
   { let n = 0; await barra({}, {}, /não liberou o acesso/, { garantirTokenML: async () => (n++ ? null : 'tk-secreto') }); }
 
   /* ═══ D ═══ */
@@ -79,9 +83,11 @@ const diario = (d) => fs.readFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), 'u
   c = await caso({ escreve: () => ({ status: 400, corpo: { error: 'validation_error', cause: [{ code: 'item.price.not_modifiable', message: 'x' }] } }) }); assert.deepStrictEqual([c.y.resultado, /preço automático ligado/.test(c.y.motivo), /recusou \(400/.test(diario(c.e)[1].ml)], ['recusado', true, true]); c = await caso({ escreve: () => ({ status: 403, corpo: { message: 'forbidden' } }) }); assert.ok(c.y.resultado === 'recusado' && /recusou \(403: forbidden\)/.test(c.y.motivo));
   /* sem conseguir anotar, nada vai; e o diário que não se lê esconde o botão */
   d = pasta(); f = ml(); { const real = fs.writeSync; fs.writeSync = () => { throw new Error('disco cheio'); }; try { a = await manda(d, f); } finally { fs.writeSync = real; } assert.deepStrictEqual([a.resultado, /disco cheio/.test(a.motivo), f.escritas.length], ['nao_enviado', true, 0]); }
+  /* mudou e o registro do fim falhou: continua "feito" */
+  d = pasta(); f = ml(); { const real = fs.writeSync; let n = 0; fs.writeSync = (...q) => { if (n++) throw new Error('disco cheio'); return real(...q); }; try { a = await manda(d, f); } finally { fs.writeSync = real; } assert.deepStrictEqual([a.resultado, f.escritas.length], ['confirmado', 1]); }
   d = pasta(); fs.mkdirSync(path.join(d, E.PASTA, '2026-12.jsonl'), { recursive: true }); assert.deepStrictEqual([linha(d).mudar, linha(d).mudanca], [null, null]);
   /* reiniciou no meio: não se sabe; clicar de novo confere, e se já está no preço não escreve */
-  d = pasta(); fs.mkdirSync(path.join(d, E.PASTA), { recursive: true }); fs.writeFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), JSON.stringify({ em: '2026-12-27T12:00:00Z', envio: 'x', chave: CHAVE, anuncio: ID, de: 100, para: 120, resultado: 'enviando' }) + '\n'); assert.deepStrictEqual([linha(d).mudanca.resultado, /reiniciou/.test(linha(d).mudanca.motivo), linha(d).mudar], ['nao_confirmado', true, 120]);
+  d = pasta(); fs.mkdirSync(path.join(d, E.PASTA), { recursive: true }); fs.writeFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), JSON.stringify({ em: '2026-12-27T12:30:00Z', envio: 'x', chave: CHAVE, anuncio: ID, de: 100, para: 120, resultado: 'enviando' }) + '\n'); assert.deepStrictEqual([linha(d).mudanca.resultado, /reiniciou/.test(linha(d).mudanca.motivo), linha(d).mudar], ['nao_confirmado', true, 120]);
   f = ml({ item: { price: 120 } }); assert.deepStrictEqual([(await manda(d, f)).resultado, f.escritas.length, linha(d).mudar], ['confirmado', 0, null]);
 
   /* ═══ E ═══ */
@@ -101,6 +107,9 @@ const diario = (d) => fs.readFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), 'u
     await clica({ dataset: { mudar: 'subir_preco|MLB2|' } }); assert.strictEqual(posts().length, 1, 'enquanto um muda, o outro espera');
     const feita = JSON.parse(JSON.stringify(geral.simulacao)); Object.assign(feita.propostas[0], { mudar: null, mudanca: { preco: 120, resultado: 'confirmado', motivo: 'lucro de <b>' } }); and = { ok: true, rodando: false, resultado: 'confirmado', motivo: 'x', simulacao: feita }; espera.pop()(); await folga(); h = el.listaP.innerHTML;
     assert.ok(/✓ No Mercado Livre a R\$\s120,00: lucro de &lt;b&gt;\./.test(h) && !h.includes('data-mudar="' + CHAVE) && (h.match(/>desfazer</g) || []).length === 1, 'feito: sem botão e sem desfazer a opinião');
+    
+    /* o disco falhou e a proposta volta sem registro: o motivo continua na linha (Codex #2192) */
+    and = { ok: true, rodando: false, resultado: 'nao_enviado', motivo: 'nada foi enviado: disco cheio', simulacao: JSON.parse(JSON.stringify(feita)) }; h = await clica({ dataset: { mudar: 'subir_preco|MLB2|' } }); assert.ok(/Não mudou: nada foi enviado: disco cheio\./.test(h), h);
     muda = 'já tem uma mudança em andamento'; h = await clica({ dataset: { mudar: 'subir_preco|MLB2|' } }); assert.ok(/Não mudou: já tem uma mudança em andamento\./.test(h) && /data-mudar="subir_preco\|MLB2\|">/.test(h)); muda = 'cai'; h = await clica({ dataset: { mudar: 'subir_preco|MLB2|' } }); assert.ok(/Sem confirmação: a conexão caiu/.test(h)); }
 
   for (const x of dirs) fs.rmSync(x, { recursive: true, force: true });

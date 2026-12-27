@@ -212,8 +212,8 @@
   {
    "nome": "p35 não pergunta a tarifa agora",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "a ? await PM.tarifasVivas(B, a, preco, pedir, {}) : null",
-   "para": "null"
+   "de": "if (a) await PM.tarifasVivas(B, a, v, pedir, vivas); return",
+   "para": "return"
   },
   {
    "nome": "p36 já no preço escreve de novo",
@@ -224,19 +224,19 @@
   {
    "nome": "p37 o impedido vai",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (C.impede.length) return fica('nao_enviado', C.impede.join('; '));",
+   "de": "if (C.impede.length) return fim('nao_enviado', C.impede.join('; '));",
    "para": ""
   },
   {
    "nome": "p38 sem token vai",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (!token) return fica('nao_enviado', 'o Mercado Livre não liberou o acesso agora');",
+   "de": "if (!token) return fim('nao_enviado', 'o Mercado Livre não liberou o acesso agora');",
    "para": ""
   },
   {
    "nome": "p39 não anota antes",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "PE.anotar(o.CACHE_DIR, agora(), Object.assign({}, linha, { resultado: 'enviando', motivo: null, sobra: C.conta.sobra }), PASTA); st.resultado",
+   "de": "PE.anotar(o.CACHE_DIR, agoraDe(o), Object.assign({}, linha, { resultado: 'enviando', motivo: null, sobra: C.conta.sobra }), PASTA); st.resultado",
    "para": "st.resultado"
   },
   {
@@ -248,8 +248,8 @@
   {
    "nome": "p41 aceito é feito, sem conferir",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (x.price === preco) return fica('confirmado', junto()); }",
-   "para": "return fica('confirmado', junto()); }"
+   "de": "if (x.price === preco) return fim('confirmado', junto()); }",
+   "para": "return fim('confirmado', junto()); }"
   },
   {
    "nome": "p42 sem ler de novo",
@@ -282,43 +282,67 @@
    "para": "JSON.stringify({ price: preco, status: 'active' })"
   },
   {
-   "nome": "p47 rota sem admin",
+   "nome": "p47 a de hoje com a tarifa guardada",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "? await contaEm(p.de) : null",
+   "para": "? B.conta(p.anuncio, p.de) : null"
+  },
+  {
+   "nome": "p48 a mudança velha vale pra sempre",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": ".filter((x) => !(Date.parse(x.em) <= lido))",
+   "para": ""
+  },
+  {
+   "nome": "p49 o fim sem registro vira dúvida",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "catch (e) { console.error('[preço no ML] não anotei como terminou:', e && e.message); }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "p50 a falha some da tela",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (n && n.mudanca && n.mudanca.resultado === a.resultado) {",
+   "para": "if (n) {"
+  },
+  {
+   "nome": "p51 rota sem admin",
    "arquivo": "lib/checkout/rotas-preco-envio.js",
    "de": "if (!quem.adm) return nao(404, 'não encontrado');",
    "para": ""
   },
   {
-   "nome": "p48 rota aceita outro site",
+   "nome": "p52 rota aceita outro site",
    "arquivo": "lib/checkout/rotas-preco-envio.js",
    "de": "if (csrf) return nao(403, csrf);",
    "para": ""
   },
   {
-   "nome": "p49 a tela pede confirmação de novo/fica livre pros outros",
+   "nome": "p53 a tela pede confirmação de novo/fica livre pros outros",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(mudandoP && !mudandoP.fim ? ' disabled' : '')",
    "para": "''"
   },
   {
-   "nome": "p50 dois cliques, dois envios",
+   "nome": "p54 dois cliques, dois envios",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (!p || !p.mudar || (mudandoP && !mudandoP.fim)) return;",
    "para": "if (!p || !p.mudar) return;"
   },
   {
-   "nome": "p51 motivo sem escapar",
+   "nome": "p55 motivo sem escapar",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(q.motivo ? ': ' + esc(q.motivo) : '')",
    "para": "(q.motivo ? ': ' + q.motivo : '')"
   },
   {
-   "nome": "p52 desfaz a opinião do que já foi feito",
+   "nome": "p56 desfaz a opinião do que já foi feito",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(p.mudanca && p.mudanca.resultado === 'confirmado' ? '' : botaoP(p, '', 'desfazer', 'abre'))",
    "para": "botaoP(p, '', 'desfazer', 'abre')"
   },
   {
-   "nome": "p53 a conexão que caiu vira 'não mudou'",
+   "nome": "p57 a conexão que caiu vira 'não mudou'",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "acaba(e.passa ? 'nao_confirmado' : 'nao_enviado',",
    "para": "acaba('nao_enviado',"
