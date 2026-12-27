@@ -247,6 +247,66 @@ Regra: `lib/amazon-cobrancas.js`. O plano do Vantagens de cada empresa: `lib/che
 A calculadora não dá margem nesses: falta a tabela oficial de cada um. **Não use percentual de internet**: peça ao dono a página do portal, confira
 com vendas reais e só então escreva a regra.
 
+### Os degraus de preço: onde subir o preço dá MENOS lucro (27/12/2026)
+
+O caso: o agente vendedor propôs subir um produto de R$ 77 pra R$ 84,90 no Mercado Livre sem ver que passar de R$ 79 troca o frete. O dono: "desconsiderou q ia entrar o frete
+grátis, obrigatório ao vendedor … e ia matar minha margem". **Quem propõe preço (agente, grade, promoção, pessoa) compara a sobra dos dois lados do degrau**, no peso do produto.
+
+**Quem dá o frete no Mercado Livre** (`docs/ML-COBRANCAS.md`):
+
+| Preço do item | Pro comprador | Pra loja, na Coleta e no Full |
+|---|---|---|
+| até R$ 18,99 | paga o frete (grátis se o carrinho passar de R$ 19) | paga o envio mesmo assim, no máximo metade do preço |
+| R$ 19 a R$ 78,99 | grátis padrão, automático | paga o envio da tabela (o de R$ 49 em diante é um pouco maior) |
+| R$ 79 em diante | grátis rápido, **obrigatório** | paga o envio da coluna de cima: quanto mais pesado, maior o pulo |
+
+No **Flex** o degrau quase some: de R$ 79 em diante a loja deixa de pagar o custo fixo por unidade e deixa de receber o repasse inteiro (vem 10%). O **TikTok** não tem degrau: em R$ 50 as
+duas faixas dão a mesma taxa. Valores de busca na internet costumam estar velhos (R$ 6,55 e R$ 7,75 até 300 g); os da tabela bateram com as vendas de outubro a dezembro de 2026
+(R$ 6,85 em 210 vendas, R$ 8,15 a R$ 9,15 em 208, R$ 12,95 em 8).
+
+<!-- do código: degraus -->
+A conta: imposto de 10%, um item. O número é o **menor preço que sobra tanto quanto parar um centavo antes do degrau**; entre o degrau e ele, subir o preço dá MENOS lucro.
+
+**Mercado Livre** (Coleta e Full, reputação verde, categoria comum, Clássico a 11,5%):
+
+| Peso | Envio em R$ 78,99 | Envio em R$ 79,00 | Passou de R$ 79 | Passou de R$ 100 | Passou de R$ 120 | Passou de R$ 150 | Passou de R$ 200 |
+|---|---|---|---|---|---|---|---|
+| até 300 g | R$ 8,15 | R$ 12,95 | R$ 85,20 | R$ 102,60 | R$ 122,60 | R$ 152,70 | R$ 203,30 |
+| até 1 kg | R$ 8,45 | R$ 14,45 | R$ 86,70 | R$ 103,10 | R$ 122,80 | R$ 153,00 | R$ 204,00 |
+| até 2 kg | R$ 8,75 | R$ 15,05 | R$ 87,10 | R$ 103,30 | R$ 122,80 | R$ 153,10 | R$ 204,20 |
+| até 5 kg | R$ 10,25 | R$ 19,75 | R$ 91,10 | R$ 104,00 | R$ 124,10 | R$ 154,10 | R$ 204,10 |
+| até 10 kg | R$ 10,85 | R$ 38,25 | R$ 131,40 | R$ 108,70 | R$ 128,80 | R$ 158,70 | R$ 209,10 |
+| até 20 kg | R$ 12,05 | R$ 55,15 | R$ 169,10 | R$ 123,50 | R$ 131,80 | R$ 161,80 | R$ 211,80 |
+
+**Magalu** (comissão de 14,8%; até R$ 78,99 a coparticipação é 4% do preço, uns R$ 3,16):
+
+| Peso | Frete em R$ 79,00 | Passou de R$ 79 | Com o desconto do mês: frete | Passou de R$ 79 |
+|---|---|---|---|---|
+| até 300 g | R$ 35,90 | R$ 122,60 | R$ 17,95 | R$ 98,70 |
+| até 1 kg | R$ 40,90 | R$ 129,20 | R$ 20,45 | R$ 102,00 |
+| até 2 kg | R$ 42,90 | R$ 131,90 | R$ 21,45 | R$ 103,40 |
+| até 5 kg | R$ 50,90 | R$ 142,50 | R$ 25,45 | R$ 108,70 |
+| até 10 kg | R$ 98,90 | R$ 217,00 | R$ 49,45 | R$ 140,60 |
+| até 20 kg | R$ 134,90 | R$ 268,80 | R$ 67,45 | R$ 164,50 |
+
+**Shopee** (não cobra frete; o que pula é o fixo por item):
+
+| Passou de R$ 80 | Passou de R$ 100 | Passou de R$ 200 |
+|---|---|---|
+| R$ 88,80 | R$ 105,30 | R$ 207,90 |
+
+**Amazon** (DBA, comissão de 15%, sem o Vantagens):
+
+| Peso | Passou de R$ 79 | Passou de R$ 100 | Passou de R$ 120 | Passou de R$ 150 | Passou de R$ 200 |
+|---|---|---|---|---|---|
+| até 300 g | R$ 87,20 | R$ 102,90 | R$ 122,90 | R$ 152,90 | R$ 202,20 |
+| até 1 kg | R$ 88,00 | R$ 103,00 | R$ 123,00 | R$ 153,00 | R$ 202,40 |
+| até 2 kg | R$ 88,70 | R$ 103,20 | R$ 123,20 | R$ 153,20 | R$ 203,20 |
+| até 5 kg | R$ 92,70 | R$ 103,90 | R$ 123,80 | R$ 153,80 | R$ 203,20 |
+| até 10 kg | R$ 140,40 | R$ 108,70 | R$ 129,00 | R$ 158,40 | R$ 209,30 |
+| até 20 kg | R$ 211,30 | R$ 108,70 | R$ 129,00 | R$ 164,40 | R$ 216,00 |
+<!-- fim: degraus -->
+
 ## 3. O que é nosso, em qualquer marketplace
 
 | Custo | De onde vem |

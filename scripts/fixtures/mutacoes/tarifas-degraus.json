@@ -1,0 +1,50 @@
+{
+ "origem": "27/12/2026 — os degraus de preço de cada marketplace (docs/TARIFAS-MARKETPLACES.md)",
+ "testes": [
+  "scripts/teste-tarifas-marketplaces.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o imposto some da conta do degrau",
+   "arquivo": "scripts/gera-tarifas-marketplaces.js",
+   "de": "p * (1 - IMPOSTO / 100) - CUSTO",
+   "para": "p - CUSTO"
+  },
+  {
+   "nome": "compara com o próprio degrau, e não com um centavo antes",
+   "arquivo": "scripts/gera-tarifas-marketplaces.js",
+   "de": "Math.round(degrau * 100 - 1) / 100",
+   "para": "degrau"
+  },
+  {
+   "nome": "para no primeiro preço que empata, sem ver os degraus seguintes",
+   "arquivo": "scripts/gera-tarifas-marketplaces.js",
+   "de": "  for (let c = ini; c <= fim; c++) if (sobraDe(canal, c / 10, kg) < antes) desde = c + 1;",
+   "para": "  desde = fim;"
+  },
+  {
+   "nome": "a Magalu cobra 4% também acima de R$ 79",
+   "arquivo": "scripts/gera-tarifas-marketplaces.js",
+   "de": "p < 79 ? p * 0.04",
+   "para": "p < 7900 ? p * 0.04"
+  },
+  {
+   "nome": "o desconto do mês da Magalu não entra",
+   "arquivo": "scripts/gera-tarifas-marketplaces.js",
+   "de": "(metade ? 0.5 : 1)",
+   "para": "1"
+  },
+  {
+   "nome": "o envio do Mercado Livre sai no peso errado (kg como grama)",
+   "arquivo": "scripts/gera-tarifas-marketplaces.js",
+   "de": "pesoG: kg * 1000, preco: p, reputacao: 'verde', especial: false }).custo,\n  shopee",
+   "para": "pesoG: kg, preco: p, reputacao: 'verde', especial: false }).custo,\n  shopee"
+  },
+  {
+   "nome": "a Amazon perde a comissão",
+   "arquivo": "scripts/gera-tarifas-marketplaces.js",
+   "de": "p * 0.15 + A.frete",
+   "para": "A.frete"
+  }
+ ]
+}
