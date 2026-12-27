@@ -328,6 +328,8 @@ const SEP_WMS = [
   /* 24/12 — o pedido sem nota fiscal fora da fila (lib/checkout/painel/painel-sem-nf.js, que entra com o trecho da separação) — provado em
      scripts/teste-pedido-sem-nf.js */
   [" + avisoSemNF() + _avisoFullML(d) + _avisoDispML(d);\n", " + _avisoFullML(d) + _avisoDispML(d);\n"],
+  /* 27/12 — o código da coleta do ML à vista quando o e-mail não saiu (lib/checkout/painel/painel-codigo-coleta.js) — provado em scripts/teste-ml-coleta-fila.js */
+  ["    codigoDaColeta(d.coleta);   /* 27/12: o código da coleta do ML que o e-mail não levou (painel-codigo-coleta.js) */\n", ""],
   ["    guardarSemNF(d);   /* 24/12: o pedido sem nota não entra na fila (painel-sem-nf.js) */\n", ""],
   ["  if(semNFCache.length) html += chipBtn('🧾 Sem NF', semNFCache.length, 'semnf');   /* 24/12 */\n", ""],
   ["  if(filtroMkt==='semnf'){ box.innerHTML = cardsSemNF(); return; }   /* 24/12 (painel-sem-nf.js) */\n", ""],

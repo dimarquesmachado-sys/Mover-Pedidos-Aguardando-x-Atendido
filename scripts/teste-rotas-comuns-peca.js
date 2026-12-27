@@ -78,8 +78,11 @@ for (const [emp, pasta, tag, arq] of EMP) {
       /* 02/12: ACRÉSCIMO de propósito nas três — a /lista diz a impressão digital do painel servido, e a página velha se
          recarrega sozinha (provado em scripts/teste-painel-atualiza-sozinho.js). Volta pro que a empresa tinha. */
       const _n3 = _p.length;
+      {   /* 27/12: o código da coleta que o e-mail não levou (lib/checkout/ml-coleta-fila), provado em scripts/teste-ml-coleta-fila.js */
+        const _c = _p.length; _p = _p.replace(/\n[ \t]*coleta: \(\(x\) => [^\n]*_coleta\(\)\.fila\.pendente\(\)\),[^\n]*/, ''); assert.ok(_p.length < _c, emp + ': o código da coleta pendente não está na /lista'); }
+      const _n3b = _p.length;
       _p = _p.replace(/\n[ \t]*painel_versao: versaoDoPainelServido\(\),[^\n]*/, '');
-      assert.ok(_p.length < _n3 && !/painel_versao/.test(_p), emp + ': o acréscimo da impressão digital do painel não está na /lista da peça como registrado');
+      assert.ok(_p.length < _n3b && !/painel_versao/.test(_p), emp + ': o acréscimo da impressão digital do painel não está na /lista da peça como registrado');
       /* 22/12 (auditoria A018): TROCA de propósito nas três — o "finalizados hoje" conta pelo dia do GALPÃO (São Paulo), o mesmo
          do 🕘 Histórico; em UTC ele virava às 21h de Brasília (provado em scripts/teste-finalizados-hoje.js). Volta pro que a empresa tinha. */
       const _a18 = "      /* (22/12 — auditoria A018) o dia do GALPÃO (São Paulo), o mesmo do 🕘 Histórico — em UTC o contador virava às 21h */\n      const finalizadosHoje = require('../dia-operacional').finalizadosNoDia(conf, Date.now());";

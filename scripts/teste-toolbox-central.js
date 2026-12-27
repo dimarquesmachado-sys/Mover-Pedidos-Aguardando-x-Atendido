@@ -292,7 +292,24 @@ function montar(o) {
     /* a chave certa, mas a última tentativa do fundo NÃO saiu (o e-mail falhou): fica dito, com o motivo que a Central escondia */
     for (const via of ['falha_envio', 'sem_destino', 'email_nao_configurado', 'rede', 'resposta_ilegivel']) {
       x = montar(Object.assign(guardadas(CERTAS), { respostas: servidor() })); x.st.coleta_status = { ok: false, via, msg: 'motivo-' + via, quando: 1, empresa: 'amb' };
-      r = await x.T.ACOES.coleta('amb'); assert.ok(r.estado === 'erro' && r.msg.includes('a chave confere, mas a última tentativa de mandar o código NÃO saiu: motivo-' + via), via + ': ' + r.msg);
+      r = await x.T.ACOES.coleta('amb'); assert.ok(r.estado === 'erro' && r.msg.includes('a chave confere, mas a última tentativa de mandar o código (31/12 às 21:00) NÃO saiu: motivo-' + via), via + ': ' + r.msg);
+    }
+    /* 2.1.49 (27/12): quem sabe se o código foi é o SERVIDOR (o e-mail que não saiu fica na fila de lá) — o caso: "o servidor não respondeu (acordando?)", sem dia, com o e-mail fora do ar */
+    {
+      const srv = (entrega) => () => ({ status: 200, corpo: { ok: true, via: 'chave_conferida', entrega } }), quando = Date.parse('2026-12-28T13:00:00Z');
+      const vai = async (entrega, st) => { x = montar(Object.assign(guardadas(CERTAS), { respostas: srv(entrega) })); Object.assign(x.st, st || {}); return x.T.ACOES.coleta('amb'); };
+      const falhou = { coleta_status: { ok: false, via: 'rede', msg: 'o servidor não respondeu em 60 s', quando, empresa: 'amb' } };
+      r = await vai({ hoje: '2026-12-28', ultimo_dia: '2026-12-23', esperando: { proxima_em: '2026-12-28T13:05:00.000Z', erro: 'o servidor de e-mail não atendeu' } }, falhou);
+      assert.ok(r.estado === 'pendente' && /chegou ao servidor, mas o e-mail pro estoque não saiu: o servidor de e-mail não atendeu · ele tenta de novo sozinho às 10:05 · enquanto isso o código aparece no checkout · último código entregue: 23\/12\/2026$/.test(r.msg), r.msg);
+      r = await vai({ esperando: { proxima_em: null, erro: 'senha recusada' } }); assert.ok(r.estado === 'erro' && /senha recusada · isso não passa sozinho: tem que acertar no Render/.test(r.msg) && /nenhum ainda$/.test(r.msg), r.msg);
+      /* este navegador lembra de uma falha, mas um e-mail saiu DEPOIS dela: não fica vermelho */
+      for (const [dia, em] of [['2026-12-28', '2026-12-28T13:00:05.000Z'], ['2026-12-29', null]]) { r = await vai({ ultimo_dia: dia, ultima_em: em, esperando: null }, falhou); assert.ok(r.estado === 'ok' && r.msg.includes(dia.split('-').reverse().join('/')), r.msg); }
+      /* o que saiu MAIS CEDO no mesmo dia não resolve a falha de depois (o "Mandar agora" que caiu na rede) — Codex #2144 */
+      for (const em of ['2026-12-28T12:59:00.000Z', null]) { r = await vai({ ultimo_dia: '2026-12-28', ultima_em: em, esperando: null }, falhou); assert.ok(r.estado === 'erro' && /NÃO saiu/.test(r.msg) && /28\/12\/2026/.test(r.msg), r.msg); }
+      r = await vai({ ultimo_dia: '2026-12-27', esperando: null }, falhou); assert.ok(r.estado === 'erro' && /\(28\/12 às 10:00\) NÃO saiu/.test(r.msg) && /27\/12\/2026/.test(r.msg), r.msg);
+      /* o dia mais novo entre o que o servidor e este navegador sabem */
+      r = await vai({ ultimo_dia: '2026-12-20', esperando: null }, { coleta_ok: { empresa: 'amb', dia: '2026-12-22' } }); assert.ok(r.estado === 'ok' && /22\/12\/2026/.test(r.msg), r.msg);
+      r = await vai('torto'); assert.strictEqual(r.estado, 'ok');
     }
     /* Codex #1416 (3): a falha é DA EMPRESA do envio — a da empresa de antes (a instalação trocou de empresa) e a tentativa sem
        dono (gravada pela versão anterior) não pintam o módulo desta */

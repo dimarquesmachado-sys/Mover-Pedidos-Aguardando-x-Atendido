@@ -42,8 +42,19 @@
   const curto = (t) => String(t == null ? '' : t).slice(0, 220);
 
   const ORIGENS_BLING = ['https://www.bling.com.br/*', 'https://*.bling.com.br/*'];
-  /* tudo o que a Central lê — pra pedir as permissões de uma vez, NO CLIQUE (o Firefox só deixa pedir dentro do gesto) */
-  const ORIGENS = ORIGENS_BLING.concat(['https://*.shopee.com.br/*', 'https://painelmarketplace.madeiramadeira.com.br/*', HOST + '/*']);
+  /* tudo o que a Toolbox lê — pra pedir as permissões de uma vez, NO CLIQUE (o Firefox só deixa pedir dentro do gesto).
+     2.1.49 (27/12): TODO site em que ela trabalha, e não só os que a Central lê. O Magalu entrou na 2.1.47 e ficou de fora daqui: no Firefox a página da reputação abria, a
+     Toolbox não tinha permissão de olhar e o aviso do dashboard não sumia ("e o dizer não tá sumindo, mm eu abrindo a tela reputação da magalu"). O
+     teste-toolbox-permissoes acusa o site do manifest que faltar aqui. */
+  const ORIGENS = ORIGENS_BLING.concat(['https://*.shopee.com.br/*', 'https://painelmarketplace.madeiramadeira.com.br/*', 'https://seller.magalu.com/*',
+    'https://www.mercadolivre.com.br/*', 'https://mercadolivre.com.br/*', 'https://vendedores.mercadolivre.com.br/*', HOST + '/*', 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/*']);
+  /* os que o navegador ainda não deixou, pelo nome que a pessoa conhece ([] = todos liberados, ou o navegador não sabe dizer) */
+  const NOME_SITE = [[/good-devolucoes/, 'Devoluções'], [/bling/, 'Bling'], [/shopee/, 'Shopee'], [/madeira/, 'Madeira Madeira'], [/magalu/, 'Magalu'], [/mercadolivre/, 'Mercado Livre'], [/onrender/, 'o servidor (Render)']];
+  async function sitesSemPermissao() {
+    const faltam = [];
+    for (const o of ORIGENS) { if (await temPermissao([o])) continue; const n = (NOME_SITE.find((x) => x[0].test(o)) || [null, o])[1]; if (faltam.indexOf(n) === -1) faltam.push(n); }
+    return faltam;
+  }
   /* os cookies de um site em TODOS os "potes" do navegador (o padrão, as abas contêiner do Firefox, a janela anônima),
      pela página e pelo domínio. Devolve [{ id, cookies }] — quem chama escolhe o pote que tem a sessão. */
   async function cookiesDoSite(url, dominio) {
@@ -155,7 +166,7 @@
       const base = String(l.tb_servidor || l.renderBase || HOST).replace(/\/+$/, '');
       const r = await perguntar(base + '/' + CHECKOUT[emp] + '/ml-codigo-coleta', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Toolbox-Key': k }, body: JSON.stringify({ conferir: true }) });
       const via = r.d && r.d.via;
-      if ((r.st === 200 && via === 'chave_conferida') || (r.st === 400 && via === 'codigo_invalido')) return chaveOk();
+      if ((r.st === 200 && via === 'chave_conferida') || (r.st === 400 && via === 'codigo_invalido')) return Object.assign(chaveOk(), r.d.entrega && typeof r.d.entrega === 'object' ? { entrega: r.d.entrega } : {});   /* 2.1.49: + como está a entrega do código no servidor */
       if (r.st === 401) return chaveRecusada('toolbox', emp);
       if (r.st === 503 && via === 'sem_chave_no_servidor') return { estado: 'nao_sei', msg: 'o servidor está SEM a TOOLBOX_KEY: crie a variável no Render (mover-pedidos → Environment) com este mesmo valor' };
       return chaveNaoSei(r);
@@ -356,19 +367,28 @@
      2.1.33: a chave é CONFERIDA no servidor (antes era só "chave salva": a chave errada ficava verde) e a última tentativa
      que NÃO saiu aparece com o motivo — o que o fundo guardou (bg-coleta.js › coleta_status), que a Central escondia. */
   const COLETA_NAO_SAIU = ['falha_envio', 'sem_destino', 'email_nao_configurado', 'sem_chave_no_servidor', 'resposta_ilegivel', 'rede'];
+  /* 2.1.49 (27/12): quem sabe se o código foi é o SERVIDOR (ele guarda o que o e-mail não levou e tenta de novo sozinho). A Central lia só a lembrança deste navegador, sem dizer
+     o dia: uma falha de ontem, já resolvida, ou o e-mail fora do ar viravam "o servidor não respondeu (acordando?)". */
+  const diaDe = (t) => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t)); return /^\d{4}-\d{2}-\d{2}$/.test(p) ? p : ''; };
+  const quandoFoi = (t) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(t)).replace(',', ' às');
+  const diaBonito = (d) => String(d).split('-').reverse().join('/');
   async function coleta(emp) {
     const c = await local(['coleta_key', 'coleta_ok', 'coleta_status']);
     if (!c.coleta_key) return { estado: 'chave', msg: 'falta a TOOLBOX_KEY' };
-    const ok = c.coleta_ok && c.coleta_ok.empresa === emp ? c.coleta_ok : null;
-    const ultimo = 'último código entregue: ' + (ok ? ok.dia.split('-').reverse().join('/') : 'nenhum ainda');
     const ch = (await conferirChaves(emp, ['toolbox'])).toolbox;
+    const aqui = c.coleta_ok && c.coleta_ok.empresa === emp ? String(c.coleta_ok.dia) : '', srv = ch && ch.entrega, dia = srv && srv.ultimo_dia > aqui ? String(srv.ultimo_dia) : aqui;
+    const ultimo = 'último código entregue: ' + (dia ? diaBonito(dia) : 'nenhum ainda');
     if (!ch) return { estado: 'erro', msg: 'escolha a empresa desta instalação' };
     if (ch.estado === 'recusada') return { estado: 'chave', msg: 'a TOOLBOX_KEY foi RECUSADA pelo servidor — o código da coleta NÃO está chegando ao estoque. Copie o valor de ' + ONDE_ESTA.toolbox() + ', cole no campo da TOOLBOX_KEY, salve e recarregue a página de Vendas do ML · ' + ultimo };
     if (ch.estado !== 'ok') return { estado: 'erro', msg: 'TOOLBOX_KEY: ' + ch.msg + ' · ' + ultimo };
+    const e = srv && srv.esperando;
+    if (e) return { estado: e.proxima_em ? 'pendente' : 'erro', msg: 'o código de hoje chegou ao servidor, mas o e-mail pro estoque não saiu: ' + curto(e.erro) + ' · ' + (e.proxima_em ? 'ele tenta de novo sozinho às ' + quandoFoi(e.proxima_em).split(' às ')[1] : 'isso não passa sozinho: tem que acertar no Render') + ' · enquanto isso o código aparece no checkout · ' + ultimo };
     const s = c.coleta_status;
+    /* a falha que este navegador lembra só está resolvida se um e-mail saiu DEPOIS dela: o que foi mais cedo no mesmo dia não prova nada (Codex #2144) */
+    const saiuDepois = !!(srv && s && (srv.ultima_em ? Date.parse(srv.ultima_em) > s.quando : srv.ultimo_dia && srv.ultimo_dia > diaDe(s.quando)));
     /* Codex #1416: só a tentativa DESTA empresa (bg-coleta.js grava de quem foi o envio) — a falha da empresa de antes, ou
        uma tentativa sem dono (gravada por versão anterior), não decide o estado do módulo desta */
-    if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas a última tentativa de mandar o código NÃO saiu: ' + curto(s.msg || s.via) + ' · ' + ultimo };
+    if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1 && !saiuDepois) return { estado: 'erro', msg: 'a chave confere, mas a última tentativa de mandar o código (' + quandoFoi(s.quando) + ') NÃO saiu: ' + curto(s.msg || s.via) + ' · ' + ultimo };
     return { estado: 'ok', msg: 'chave conferida no servidor · ' + ultimo + ' (vai sozinho quando alguém abre a página de Vendas do ML)' };
   }
 
@@ -417,5 +437,5 @@
     return saida;
   }
 
-  root.tbAcoes = { HOST, CHECKOUT, NOME, LOJA_RESPOSTAS, ITENS, ORIGENS, lerStatusSituacao, itensDa, lerChaves, gravarChaves, temShopeeFull, ACOES, atualizarTudo, lerResultadoMM, cookiesDoSite, conferirChaves, chavesDa };
+  root.tbAcoes = { HOST, CHECKOUT, NOME, LOJA_RESPOSTAS, ITENS, ORIGENS, sitesSemPermissao, lerStatusSituacao, itensDa, lerChaves, gravarChaves, temShopeeFull, ACOES, atualizarTudo, lerResultadoMM, cookiesDoSite, conferirChaves, chavesDa };
 })(typeof self !== 'undefined' ? self : this);

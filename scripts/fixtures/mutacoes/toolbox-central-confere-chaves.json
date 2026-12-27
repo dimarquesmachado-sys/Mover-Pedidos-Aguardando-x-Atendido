@@ -284,14 +284,14 @@
   {
    "nome": "c6 coleta: a última tentativa que não saiu fica verde",
    "arquivo": "toolbox-extensao/tb-acoes.js",
-   "de": "if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas",
-   "para": "if (s && s.ok === 'nunca' && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return { estado: 'erro', msg: 'a chave confere, mas"
+   "de": "if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1 && !saiuDepois",
+   "para": "if (s && s.ok === 'nunca' && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1 && !saiuDepois"
   },
   {
    "nome": "c9 coleta: a falha do envio de OUTRA empresa (ou sem dono) pinta o módulo desta (Codex #1416)",
    "arquivo": "toolbox-extensao/tb-acoes.js",
-   "de": "if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return",
-   "para": "if (s && s.ok === false && COLETA_NAO_SAIU.indexOf(s.via) !== -1) return"
+   "de": "if (s && s.ok === false && s.empresa === emp && COLETA_NAO_SAIU.indexOf(s.via) !== -1 &&",
+   "para": "if (s && s.ok === false && COLETA_NAO_SAIU.indexOf(s.via) !== -1 &&"
   },
   {
    "nome": "c10 coleta: a falha do envio não leva a empresa de quem foi (Codex #1416)",
@@ -437,14 +437,14 @@
   {
    "nome": "t15 o Salvar não confere (só grava)",
    "arquivo": "toolbox-extensao/central.js",
-   "de": "try { await _perm; await salvarChaves(); await conferirChaves(); } finally",
+   "de": "try { await _perm; await verPermissoes(); await salvarChaves(); await conferirChaves(); } finally",
    "para": "try { await _perm; await salvarChaves(); } finally"
   },
   {
    "nome": "t16 o Salvar confere sem gravar antes (confere a chave velha)",
    "arquivo": "toolbox-extensao/central.js",
-   "de": "try { await _perm; await salvarChaves(); await conferirChaves(); } finally",
-   "para": "try { await _perm; await conferirChaves(); await salvarChaves(); } finally"
+   "de": "try { await _perm; await verPermissoes(); await salvarChaves(); await conferirChaves(); } finally",
+   "para": "try { await _perm; await verPermissoes(); await conferirChaves(); await salvarChaves(); } finally"
   },
   {
    "nome": "t17 mexer no campo deixa o resultado antigo embaixo dele",

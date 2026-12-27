@@ -112,9 +112,14 @@ function resumoDasChaves() {
 /* sem conferência nesta tela (CHAVES null) nada é dito sobre as chaves; com ela, TODAS as da empresa têm que estar "ok" */
 const chavesCertas = () => !CHAVES || T.chavesDa(EMP).every((k) => estadoDaChave(k) === 'ok');
 
+/* 2.1.49: o site que o navegador ainda não deixou a Toolbox ler (no Firefox cada site novo nasce sem permissão, e ela fica muda lá) */
+let SEM_SITE = [];
+async function verPermissoes() { try { SEM_SITE = await T.sitesSemPermissao(); } catch (e) { SEM_SITE = []; } }
+const resumoDosSites = () => (SEM_SITE.length ? '<div style="color:#fcd34d">⚠️ o navegador ainda não deixou a Toolbox ler: <b>' + esc(SEM_SITE.join(', ')) + '</b>. Clique em "Atualizar e validar tudo" e aceite o pedido; depois recarregue (F5) a página do site.</div>' : '');
+
 function resumir() {
   const itens = T.itensDa(EMP).map((i) => ESTADO[i.id]).filter(Boolean);
-  const dasChaves = resumoDasChaves();
+  const dasChaves = resumoDosSites() + resumoDasChaves();
   if (!itens.length) { $('resumo').innerHTML = dasChaves || (CHAVES && Object.keys(CHAVES).length && chavesCertas() ? '<span style="color:#86efac">✅ as ' + Object.keys(CHAVES).length + ' chaves conferem com o servidor.</span>' : ''); return; }
   const pend = itens.filter((e) => !ehOk(e.estado));
   $('resumo').innerHTML = dasChaves + (pend.length
@@ -138,7 +143,7 @@ async function rodarUm(id) {
      — o servidor confere se a sessão está viva, não DE QUEM ela é */
   RODANDO = true; desenhar();
   try {
-    await _perm;
+    await _perm; await verPermissoes();
     if (item.sessao && !contaCerta()) return;
     await salvarChaves();
     ESTADO[id] = { estado: 'rodando', msg: 'conferindo…' }; desenhar();
@@ -154,7 +159,7 @@ async function rodarTudo() {
   const _perm = pedirPermissoesNoClique();
   RODANDO = true; desenhar();
   try {
-    await _perm;
+    await _perm; await verPermissoes();
     if (!contaCerta()) return;
     await salvarChaves();
     await conferirChaves();   /* 2.1.33: as chaves primeiro — cada uma com o seu "confere" ou "recusada" */
@@ -174,7 +179,8 @@ async function iniciar() {
   const c = await T.lerChaves();
   $('k_admin').value = c.admin; $('k_toolbox').value = c.toolbox; $('k_mm').value = c.mm; $('k_respostas').value = c.respostas;
   $('k_shopeefull').value = c.shopeefull || '';
-  desenhar();
+  await verPermissoes();
+  desenhar(); if (SEM_SITE.length) resumir();
 }
 
 $('emp').addEventListener('change', async () => {
@@ -210,7 +216,7 @@ async function salvarEConferir() {
   if (RODANDO) return;
   const _perm = pedirPermissoesNoClique();
   RODANDO = true; desenhar();
-  try { await _perm; await salvarChaves(); await conferirChaves(); } finally { RODANDO = false; desenhar(); resumir(); }
+  try { await _perm; await verPermissoes(); await salvarChaves(); await conferirChaves(); } finally { RODANDO = false; desenhar(); resumir(); }
 }
 $('salvar').addEventListener('click', salvarEConferir);
 /* mexeu no campo: o resultado que estava embaixo dele já não vale pro que está escrito — fica "mudou, ainda não conferida"

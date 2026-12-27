@@ -355,6 +355,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/ml-billing-arquivo.js` — a fatura do ML guardada inteira em disco (sem dado do comprador): o período antigo é relido daqui, não do ML.
 - `lib/checkout/ml-billing-retomada.js` — a rodada da releitura da fatura do ML em disco: o que um deploy interrompeu continua (pula os períodos feitos, segue os que faltam).
 - `lib/checkout/ml-codigo-coleta.js` — recebe da Toolbox o código de autorização da coleta do ML e manda por e-mail pro estoque. Anota a última tentativa de cada empresa (chave aceita / recusada / no que deu a entrega — nunca a chave nem o código), que o GET da rota e o conferidor de chaves mostram.
+- `lib/checkout/ml-coleta-fila.js` — (27/12) o código da coleta que o e-mail não levou: guarda no disco, manda de novo sozinho (2, 5, 10, 15… min) até sair ou o dia virar, e a `/lista` do checkout mostra o código enquanto isso. Senha ou endereço recusado: guarda e mostra, sem insistir.
 - `lib/checkout/ml-fee-leve.js` — soma a tarifa (`sale_fee`) de uma venda do ML, quando o Bling não trouxe.
 - `lib/checkout/ml-nota-venda.js` — escreve "OK" nas observações da venda no ML depois de tratar a nota de uma cancelada.
 - `lib/checkout/ml-sync-fees.js` — pesca no ML a tarifa real, o frete e a logística dos pedidos recentes.
@@ -473,6 +474,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/etiqueta-produto.js` — gera e envia a etiqueta de código de barras 4 × 2,5 cm usada no checkout e no mapeamento.
 - `lib/checkout/painel/qz-conexao-painel.js` — configura a assinatura QZ da empresa nas duas telas.
 - `lib/checkout/painel/painel-conector-claude.js` — (23/12) o botão 🔌 Claude ON/OFF do painel do checkout (peça do script do painel, fora do modelo pelo teto de linhas): só aparece pro admin e pelo que o servidor respondeu; pergunta antes de trocar; a troca recusada não muda o botão.
+- `lib/checkout/painel/painel-codigo-coleta.js` — (27/12) trecho do painel do checkout: a linha com o código da coleta do Mercado Livre de hoje, só enquanto o e-mail não saiu.
 - `lib/checkout/painel/painel-saida-expedicao.js` — (26/12) a linha "a saída foi registrada na Expedição?" (só admin): peça única, entra no script do checkout e no do dashboard.
 - `lib/checkout/painel/painel-atualiza-sozinho.js` — trecho do painel do galpão: percebe pela /lista que saiu versão nova e recarrega a página sozinho quando a tela está livre.
 - `lib/checkout/painel/painel-separacao-wms.js` — trecho do painel do galpão: com o WMS ligado, a 📋 Lista de Separação só consulta, com as posições do WMS de cada produto (sem o Imprimir; separar é pelo 📍 Pela posição). (25/12) e o 📍 de cada peça no pedido aberto do checkout: as posições do WMS com a quantidade (2 e o "+N"), não o texto do Bling, que corta em 50 letras

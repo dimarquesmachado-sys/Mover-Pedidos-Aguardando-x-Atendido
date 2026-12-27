@@ -133,4 +133,9 @@ window.addEventListener('message', async (event) => {
   } catch (err) { responder({ ok: false, codigo: 'TALVEZ', erro: 'Toolbox indisponivel: ' + String((err && err.message) || err).slice(0, 120) }); }
 });
 
+/* 2.1.49 (27/12): MONTOU = a ponte inteira esta de pe (todos os ouvintes acima registrados). O sinal so saia quando a pagina perguntava (PING), e desde 07/11 o painel quase nao
+   pergunta (basta a extensao se anunciar): abrir o Devolucoes sem emitir NF virava "Extensao QUEBRADA: devolucoes/amb" na barra, sem nada quebrado. Se o script estourar no meio,
+   este ponto nao chega e o aviso continua valendo. */
+try { if (window.tbSinalDeVida) window.tbSinalDeVida('devolucoes'); } catch (e) {}
+
 console.log('[GOOD Devolucoes Bridge] content.js v' + BRIDGE_VERSAO + ' carregado');
