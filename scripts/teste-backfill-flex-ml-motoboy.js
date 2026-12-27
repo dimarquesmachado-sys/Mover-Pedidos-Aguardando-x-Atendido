@@ -65,7 +65,8 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
       const cfg = { aliquotas: { '2026-10': 10 }, taxas: { magalu: 16 } }; if (flexCfg !== undefined) cfg.flex = flexCfg;
       fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify(cfg));
       const gravadas = [];
-      const supaReq = async (emp, met, q, body) => { if (met === 'POST' && Array.isArray(body)) gravadas.push(...body.map((l) => Object.assign({}, l))); return { ok: true, status: met === 'POST' ? 201 : 200, body: '[]' }; };
+      const LVR = require(path.join(raiz, 'lib', 'checkout', 'flex-repasse-livro.js')), anunciada = [];   /* o livro no instante de cada escrita no banco */
+      const supaReq = async (emp, met, q, body) => { if (met !== 'GET') { const v = LVR.lerMes(dir, '2026-10').vendas['2000020000000007']; anunciada.push(v ? !!v.a_gravar : null); } if (met === 'POST' && Array.isArray(body)) gravadas.push(...body.map((l) => Object.assign({}, l))); return { ok: true, status: met === 'POST' ? 201 : 200, body: '[]' }; };
       const estado = { rodando: false, empresa: null, de: null, ate: null, pagina: 0, pedidos: 0, itens: 0, gravados: 0, erros: 0, fase: 'parado', inicio: null, fim: null, msg: '' };
       const comum = require(COMUM[empresa]);
       const ctx = { estadoBackfill: estado, blingGet, readJson, CACHE_DIR: dir, supaReq, supaCount: async () => 3,
@@ -77,7 +78,7 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
       const r = await gbo.backfillVendas('2026-10-05', '2026-10-05', empresa, ctx);
       assert.ok(r && r.ok !== false && r.desfecho !== 'abortado', empresa + ': a rodada não fechou: ' + JSON.stringify(r && { d: r.desfecho, m: r.msg }));
       const de = (nl) => gravadas.filter((l) => l.numero_loja === nl);
-      return { de, gravadas, flex_ml: r.flex_ml };
+      return { de, gravadas, flex_ml: r.flex_ml, anunciada, v7: LVR.lerMes(dir, '2026-10').vendas['2000020000000007'] };
     };
     const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -108,6 +109,8 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
       l = X.de('2000020000000007'); assert.deepStrictEqual([r2(l[0].frete_vendedor + l[1].frete_vendedor), l.map((x) => x.frete_fonte), l.every((x) => x.margem != null)], [2.01, ['real', 'real'], true], empresa + ': o frete que o comprador pagou tem que abater o motoboy');
       l = X.de('2000020000000008'); assert.deepStrictEqual([l[0].frete_vendedor, l[0].frete_fonte], [null, 'ausente'], 'a que não é Flex não ganha nada com isso');
       assert.deepStrictEqual([X.flex_ml.do_comprador, X.flex_ml.sem_repasse], [1, 3]);
+      /* Codex #2128: o livro sabe da venda antes da troca no banco, e confirma depois */
+      assert.ok(X.anunciada.includes(true) && X.v7 && !X.v7.a_gravar, empresa + ': ' + JSON.stringify([X.anunciada, X.v7]));
       /* 7. Magalu (mesmo com o serviço escrito Flex) não ganha o motoboy do ML */
       l = X.de('LU-666'); assert.ok(l.length === 1 && l[0].frete_vendedor !== 12, empresa + ': o motoboy do ML vazou pra Magalu');
     }

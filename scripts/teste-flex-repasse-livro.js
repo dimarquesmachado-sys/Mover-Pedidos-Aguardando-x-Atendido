@@ -69,6 +69,10 @@ const livro = (dir, v, mes) => LV.lerMes(dir, mes || '2026-10').vendas[v];
       assert.deepStrictEqual([[33.79, 23.9], [134.9, 134.9], [28, 23.9], [66, 23.9], [20, 29.9], [null, 5], ['33.79', '23.90'], [28.9, 23.9], [48.9, 23.9]].map(([a, b]) => FX.doComprador(a, b)), [9.89, null, null, null, null, null, 9.89, 5, 25]);
       assert.deepStrictEqual([{}, null, { flex: { ml: 15 } }, { flex: { ml: 0 } }, { flex: { ml: 'abc' } }, { flex: { ml: '' } }, { flex: { shopee: 9 } }, { flex: { ml: -3 } }].map(FX.motoboyDe), [12, 12, 15, 0, 12, 12, 12, -3]); }
 
+    /* Codex #2128 — anunciada antes da troca, confirmada depois; e o disco que recusa o anúncio não derruba a rodada */
+    { const e = pasta(); conta = { de: '2026-10-05', ate: '2026-10-08', lanc: [] }; EX._listas.clear(); const l = FX.criar({ empresa: 'x', tokenMP: 't', CACHE_DIR: e, fetch: fetchMP, de: '2026-10-05', ate: '2026-10-05' }); await l.daVenda('111', { dia: '2026-10-05', motoboy: 12, comprador: 9.89 }); l.anunciar(); assert.deepStrictEqual([livro(e, '111').a_gravar, livro(e, '111').frete, LV.lerMes(e, '2026-10').dias], [true, 2.11, {}]); l.guardar(true); assert.strictEqual(livro(e, '111').a_gravar, undefined);
+      const f = pasta(); fs.writeFileSync(path.join(f, LV.PASTA), 'x'); const m = FX.criar({ empresa: 'x', tokenMP: '', CACHE_DIR: f, de: '2026-10-05', ate: '2026-10-05' }); await m.daVenda('1', { dia: '2026-10-05', motoboy: 12, comprador: 9.89 }); m.anunciar(); assert.ok(m.estado.erro_livro); }
+
     /* ═══ D ═══ o disco recusou: a rodada do histórico não cai, e diz */
     { const e = pasta(); fs.writeFileSync(path.join(e, LV.PASTA), 'x'); conta = { de: '2026-10-05', ate: '2026-10-19', lanc: [credito] }; r = await rodada(e, '2026-10-05', ['111']); assert.ok(r.l[0] === 10.99 && r.estado.erro_livro); }
 

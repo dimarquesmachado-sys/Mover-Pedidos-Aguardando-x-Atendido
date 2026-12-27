@@ -226,6 +226,24 @@
    "arquivo": "lib/checkout/flex-historico-acerto.js",
    "de": "semFrete = ls.some(",
    "para": "semFrete = ls.every("
+  },
+  {
+   "nome": "h38 não anota antes",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "if (vaiMudar.length) LIVRO.anotar(o.CACHE_DIR, vaiMudar);",
+   "para": ""
+  },
+  {
+   "nome": "h39 a marcada definitiva não volta",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "x.a_gravar || (x.estado !== 'final' && x.dia >= relerDesde)",
+   "para": "(x.estado !== 'final' && x.dia >= relerDesde)"
+  },
+  {
+   "nome": "h40 sem a marca",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "{ a_gravar: true })); if (vaiMudar",
+   "para": "{})); if (vaiMudar"
   }
  ]
 }

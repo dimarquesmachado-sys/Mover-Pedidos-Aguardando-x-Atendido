@@ -99,6 +99,12 @@
    "arquivo": "lib/checkout/fonte-financeira.js",
    "de": "  flex_repasse: REAL,",
    "para": "  flex_repasse: ESTIMADO,"
+  },
+  {
+   "nome": "m17 o motor não anuncia antes da troca",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "    _repasseFlex.anunciar();",
+   "para": "    "
   }
  ]
 }

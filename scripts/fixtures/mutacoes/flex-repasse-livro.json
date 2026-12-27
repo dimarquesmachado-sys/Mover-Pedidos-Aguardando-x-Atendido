@@ -32,8 +32,8 @@
   {
    "nome": "m5 disco cheio derruba a rodada",
    "arquivo": "lib/checkout/flex-repasse-mp.js",
-   "de": "catch (e) { estado.erro_livro =",
-   "para": "catch (e) { throw e; estado.erro_livro ="
+   "de": "      catch (e) { falhouLivro(e); }\n",
+   "para": "      catch (e) { throw e; }\n"
   },
   {
    "nome": "m6 rodada com erros apaga o período",
@@ -112,6 +112,18 @@
    "arquivo": "lib/checkout/flex-repasse-mp.js",
    "de": "v !== '' && ",
    "para": ""
+  },
+  {
+   "nome": "c10 anúncio que o disco recusa derruba",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "{ a_gravar: true }))); } catch (e) { falhouLivro(e); } },",
+   "para": "{ a_gravar: true }))); } catch (e) { throw e; } },"
+  },
+  {
+   "nome": "c11 anúncio sem a marca",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "Object.assign({}, r, { a_gravar: true })",
+   "para": "Object.assign({}, r)"
   }
  ]
 }
