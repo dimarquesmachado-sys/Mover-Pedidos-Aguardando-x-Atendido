@@ -1,0 +1,105 @@
+{
+ "origem": "O arquivo que subiu na empresa errada (o dono, 27/12)",
+ "_nota": "de que empresa e, mandar pra certa, e os pedidos do Magalu",
+ "testes": [
+  "scripts/teste-financas-empresa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a propria empresa citada nao encerra",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "achou.length === 1 && achou[0].id !== eu ?",
+   "para": "achou.find((e) => e.id !== eu) && (achou[0] = achou.find((e) => e.id !== eu)) ?"
+  },
+  {
+   "nome": "m2 o suspeito pinta o mes do quadro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "!x.tirado && !x.outra && x.de !== null",
+   "para": "!x.tirado && x.de !== null"
+  },
+  {
+   "nome": "m3 pergunta de novo o que a pessoa disse que e daqui",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "!x.tirado && !x.daqui && !x.outra",
+   "para": "!x.tirado && !x.outra"
+  },
+  {
+   "nome": "m4 o endereco do comprador vira a empresa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "texto: pedidos ? '' : texto",
+   "para": "texto"
+  },
+  {
+   "nome": "m5 o suspeito vira venda do Magalu",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "d.ext === 'csv' && !d.outra)",
+   "para": "d.ext === 'csv')"
+  },
+  {
+   "nome": "m6 mandou e os pedidos ficam na errada",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "      cofre.soltar(empresa, [...saem]);\n",
+   "para": ""
+  },
+  {
+   "nome": "m7 solta o que outro relatorio daqui traz",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (!ficam.has(c)) saem.add(c);",
+   "para": "saem.add(c);"
+  },
+  {
+   "nome": "m8 a certa nao tenta de novo",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "if (!soltou && (antes",
+   "para": "if ((antes"
+  },
+  {
+   "nome": "m9 solta ate o que a API confirmou",
+   "arquivo": "lib/magalu-financeiro-cofre.js",
+   "de": "dados.pedidos[c] && dados.pedidos[c].fonte === 'relatorio'",
+   "para": "dados.pedidos[c]"
+  },
+  {
+   "nome": "m10 some daqui sem ter chegado la",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (d && (!la.ok ||",
+   "para": "if (false && d && (!la.ok ||"
+  },
+  {
+   "nome": "m11 nao olha de quem sao os pedidos",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "donas.length !== 1 ? undefined",
+   "para": "true ? undefined"
+  },
+  {
+   "nome": "m12 o que ja estava guardado nao e olhado",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "return acertar().then(verEmpresas);",
+   "para": "return acertar();"
+  },
+  {
+   "nome": "m13 a certa pergunta de volta",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "['daqui', (d) => !d.daqui]]",
+   "para": "]"
+  },
+  {
+   "nome": "m14 o que la estava tirado continua tirado",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "[['voltar', (d) => d.tirado], ",
+   "para": "["
+  },
+  {
+   "nome": "m15 a tela some com o arquivo antes de subir",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (r.status === 404 || r.status === 401) throw new Error('você não está",
+   "para": "if (false) throw new Error('você não está"
+  },
+  {
+   "nome": "m16 o que a pessoa escreveu nao vai junto",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "a.situacao === 'guardado' && (d.mudou || d.obs)",
+   "para": "false"
+  }
+ ]
+}

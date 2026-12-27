@@ -78,6 +78,17 @@ Quatro peças que se ligam, e que o mercado chama assim:
   não é custo da loja. Lançar à mão contaria duas vezes.
 - **Automático:** a API do Magalu não documenta consulta de nota de serviço. O caminho é a Toolbox, na página do portal: falta ver como a página pede o arquivo.
 
+## O arquivo na empresa errada (27/12/2026)
+O dono: "se acontecer de subir um arquivo da girassol na amb, o sistema deixa eu apagar? ou até entende se ler algo no título no arquivo?"
+
+- **O sistema percebe** pelo CNPJ de dentro, pelo nome da empresa no começo do texto, pelo nome do arquivo e, no Magalu, pelos números dos pedidos (o que a API
+  confirmou vale mais). Se a própria empresa aparece no arquivo, é dela: o extrato que cita a outra num Pix não vira da outra. Duas das outras: não se diz nada.
+- **O suspeito entra à parte**: não pinta o mês do quadro nem vira venda até a pessoa tocar em "Mandar pra …" ou "É daqui mesmo". O que já estava guardado também é olhado,
+  uma vez, pouco depois do deploy.
+- **O que ele não percebeu** vai pelo ✏️ ("Mandar pra …"). O ✕ continua só escondendo: nada se apaga.
+- **Quem leva é a tela**, com o login que a pessoa tem na outra empresa: a rota de uma nunca grava na outra. Some daqui só depois que o servidor vê o arquivo guardado lá.
+- **Os pedidos do Magalu vão junto.** Antes, o relatório que entrava na errada deixava os pedidos lá, e a certa recusava o próprio relatório.
+
 ## O relatório de vendas do Magalu vira número (25/12/2026)
 
 O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar, motor do dashboard, etc, agentes vendedores". Primeira parte do F2:

@@ -52,6 +52,7 @@
     <button type="button" class="principal" id="subir" title="Vários arquivos de uma vez, ou um .zip (ele é aberto)" aria-label="Subir arquivos">⬆ <span class="gr">Subir </span>arquivos</button><input type="file" id="arquivos" multiple hidden>
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
+  <section class="carta" id="suspeitos" hidden style="margin-bottom:10px;border-color:var(--difere)"></section>
   <details class="carta" id="resultado" hidden></details>
   <div class="lados"><section class="carta" id="quadro"></section><section class="carta" id="lista"></section></div>
   <details class="carta" id="tirados" hidden style="margin-top:10px"></details>
@@ -74,9 +75,18 @@ async function api(rota, op){
 }
 async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); }
 const cobre = (d, m) => d.de !== null && d.de <= m && m <= d.ate, mesDe = (i) => J.ano + '-' + String(i + 1).padStart(2, '0');
+/* (27/12) o que parece ser de OUTRA empresa: o dono: "se acontecer de subir um arquivo da girassol na amb, o sistema deixa eu apagar? ou até entende". Um quadro por empresa, em cima de tudo */
+const daCasa = (id) => (J.suspeitos || []).filter((d) => d.outra.id === id);
+function pintarSuspeitos(){
+  const s = J.suspeitos || [], casas = [...new Set(s.map((d) => d.outra.id))]; $('suspeitos').hidden = !s.length;
+  $('suspeitos').innerHTML = casas.map((id) => { const l = daCasa(id), um = l.length === 1, nome = esc(l[0].outra.nome), tem = (J.empresas || []).some((e) => e.id === id);
+    return '<div class="cab"><b style="color:var(--difere)">' + (um ? 'Este arquivo parece ser' : l.length + ' arquivos parecem ser') + ' da ' + nome + '</b></div><p class="nota" style="margin:0 0 6px">' + (um ? 'Ele não conta' : 'Eles não contam') + ' aqui até você dizer.' + (tem ? '' : ' A ' + nome + ' não tem Financeiro: se for dela mesmo, tire.') + '</p>' +
+      l.slice(0, 5).map((d) => '<div class="it"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(d.outra.como) + '</small></div>').join('') + (um ? '' : l.length > 5 ? '<p class="nota">e mais ' + (l.length - 5) + '</p>' : '') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + (tem ? '<button type="button" class="principal" data-manda="' + esc(id) + '">Mandar pra ' + nome + '</button>' : '<button type="button" data-tiratodos="' + esc(id) + '">Tirar da lista</button>') + '<button type="button" data-daqui="' + esc(id) + '">' + (um ? 'É daqui mesmo' : 'São daqui mesmo') + '</button></div>'; }).join('');
+}
 function pintar(){
-  pintarEnvio();
-  $('ano').textContent = J.ano; $('subir').disabled = enviando;
+  pintarEnvio(); pintarSuspeitos();
+  $('ano').textContent = J.ano; $('subir').disabled = enviando || mandando;
   const noAno = J.docs.filter((d) => d.de !== null), soltos = J.docs.filter((d) => d.de === null), semMes = soltos.filter((d) => !d.geral).length;
   $('tudo').hidden = !noAno.length; $('tudo').href = MOD + '/financas-baixar?ano=' + J.ano + K;
   /* o quadro: cada coisa que chega todo mês, e os 12 meses dela */
@@ -95,7 +105,7 @@ function pintar(){
   $('lista').innerHTML = '<div class="cab"><b>' + esc(tit) + ' <small style="color:var(--calmo);font-weight:400">' + ord.length + (ord.length === 1 ? ' arquivo' : ' arquivos') + '</small></b>' + (filtro && filtro !== 'soltos' && ord.length ? '<a class="b" href="' + MOD + '/financas-baixar?mes=' + filtro.mes + K + '" title="Tudo deste mês, num zip">⬇ mês</a>' : '') + (filtro ? '<button type="button" id="limpar">ver o ano</button>' : '') + '</div>' +
     (ord.length ? ord.map(item).join('') : '<p class="msg" style="margin:0">' + (filtro && filtro !== 'soltos' ? 'Nada guardado neste mês.' : 'Nada aqui ainda.') + '</p>');
   const t = J.tirados; $('tirados').hidden = !t.length;
-  $('tirados').innerHTML = '<summary>' + t.length + (t.length === 1 ? ' arquivo tirado' : ' arquivos tirados') + ' (continuam guardados)</summary>' + t.map((d) => '<div class="it"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(quando(d)) + '</small><button type="button" data-voltar="' + d.id + '">voltar</button></div>').join('');
+  $('tirados').innerHTML = '<summary>' + t.length + (t.length === 1 ? ' arquivo tirado' : ' arquivos tirados') + ' (continuam guardados)</summary>' + t.map((d) => '<div class="it"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(quando(d)) + (d.tirado.nome ? ' · mandado pra ' + esc(d.tirado.nome) : '') + '</small><button type="button" data-voltar="' + d.id + '">voltar</button></div>').join('');
 }
 /* o relatório de vendas do Magalu: o que dele já está guardado por pedido, e o que ficou de fora */
 function doMagalu(m){
@@ -105,7 +115,7 @@ function doMagalu(m){
   return (m.pedidos ? t('confere', 'Vendas do Magalu lidas: ' + n(m.pedidos, 'pedido', 'pedidos') + ', de ' + dia(m.de) + ' a ' + dia(m.ate) + (m.cancelados ? ', ' + n(m.cancelados, 'cancelado', 'cancelados') : '') + '.') : '') +
     (m.sem_pacotes ? t('pedido', n(m.sem_pacotes, 'pedido', 'pedidos') + ' sem o arquivo dos pacotes: suba o zip inteiro do portal pra saber o que foi cancelado.') : '') +
     (m.nao_fecham ? '<details><summary>' + n(m.nao_fecham, 'pedido não fechou a conta e ficou', 'pedidos não fecharam a conta e ficaram') + ' de fora. Ver quais</summary><ul>' + (m.quais || []).map((x) => '<li>' + dia(x.dia) + ' · ' + esc(x.codigo) + ' · ' + (x.falta === null ? 'sem o valor líquido' : 'diferença de R$ ' + x.falta.toLocaleString('pt-BR', { minimumFractionDigits: 2 })) + '</li>').join('') + '</ul></details>' : '') +
-    m.recusados.map((r) => t('difere', esc(nome(r.id)) + ': não entrou, ' + esc(r.erro) + '.')).join('');
+    m.recusados.map((r) => t('difere', esc(nome(r.id)) + ': não entrou, ' + esc(r.erro) + '.' + (r.de_outra ? ' Se lá é que está errado, abra o Financeiro de lá e, no ✏️ do arquivo, mande pra cá.' : ''))).join('');
 }
 /* o nome do relatório do Magalu traz o dia em que foi BAIXADO: o aviso guardado antes de 25/12 ("o nome diz 12/2026…") não é problema */
 const avisosDe = (d) => d.avisos.filter((a) => !(d.origem === 'magalu' && d.tipo === 'relatorio' && a.startsWith('o nome diz')));
@@ -113,15 +123,15 @@ function item(d){
   if (editando === d.id && !emCima) return '<div class="it"><span class="nome">' + esc(d.nome) + '</span>' + formulario(d) + '</div>';
   /* os botões ficam sempre juntos, à direita: o que não cabe do lado do nome desce por baixo DELE (o ✕ caía sozinho pra outra linha no relatório de dois meses) */
   return '<div class="it"><span class="tx"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(J.origens[d.origem]) + ' · ' + esc(J.tipos[d.tipo]) + ' · ' + esc(quando(d)) + ' · ' + tam(d.bytes) + '</small></span>' +
-    '<span class="bt"><a class="b" href="' + MOD + '/financas-arquivo?id=' + d.id + K + '" title="Baixar" aria-label="Baixar ' + esc(d.nome) + '">⬇</a><button type="button" data-ed="' + d.id + '" title="Mudar o mês, de quem é ou o que é" aria-label="Mudar ' + esc(d.nome) + '">✏️</button><button type="button" data-tirar="' + d.id + '" title="Tira da lista (o arquivo continua guardado)" aria-label="Tirar ' + esc(d.nome) + '">✕</button></span>' +
-    (d.obs ? '<span class="av" style="color:var(--calmo)">' + esc(d.obs) + '</span>' : '') + avisosDe(d).map((a) => '<span class="av">' + esc(a) + '</span>').join('') + (d.de === null && !d.geral ? '<span class="av"><button type="button" data-ed="' + d.id + '">✏️ Dizer de que mês é</button></span>' : '') + '</div>';
+    '<span class="bt"><a class="b" href="' + MOD + '/financas-arquivo?id=' + d.id + K + '" title="Baixar" aria-label="Baixar ' + esc(d.nome) + '">⬇</a><button type="button" data-ed="' + d.id + '" title="Mudar o mês, de quem é, o que é, ou a empresa" aria-label="Mudar ' + esc(d.nome) + '">✏️</button><button type="button" data-tirar="' + d.id + '" title="Tira da lista (o arquivo continua guardado)" aria-label="Tirar ' + esc(d.nome) + '">✕</button></span>' +
+    (d.outra ? '<span class="av" style="color:var(--difere)">parece ser da ' + esc(d.outra.nome) + ': não conta aqui</span>' : '') + (d.obs ? '<span class="av" style="color:var(--calmo)">' + esc(d.obs) + '</span>' : '') + avisosDe(d).map((a) => '<span class="av">' + esc(a) + '</span>').join('') + (d.de === null && !d.geral ? '<span class="av"><button type="button" data-ed="' + d.id + '">✏️ Dizer de que mês é</button></span>' : '') + '</div>';
 }
 /* `pergunta`: enquanto está em "Outro", o campo diz o que é pra escolher */
 const opcoes = (o, v, pergunta) => Object.keys(o).map((k) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + (k === 'outro' && v === 'outro' ? pergunta + ' (outro)' : esc(o[k])) + '</option>').join('');
 function formulario(d){
   return '<form class="ed" data-id="' + d.id + '"><select name="origem" aria-label="De quem é">' + opcoes(J.origens, d.origem, 'De quem é?') + '</select><select name="tipo" aria-label="O que é">' + opcoes(J.tipos, d.tipo, 'O que é?') + '</select>' +
     '<label>de <input type="month" name="de" value="' + (d.de || '') + '"></label><label>até <input type="month" name="ate" value="' + (d.ate || '') + '"></label><label><input type="checkbox" name="geral"' + (d.geral ? ' checked' : '') + '> não tem mês</label>' +
-    '<input type="' + (emCima ? 'hidden' : 'text') + '" name="obs" maxlength="300" placeholder="Observação" value="' + esc(d.obs) + '" aria-label="Observação"><button type="submit" class="principal">Salvar</button><button type="button" id="desiste">Cancelar</button></form>';
+    '<input type="' + (emCima ? 'hidden' : 'text') + '" name="obs" maxlength="300" placeholder="Observação" value="' + esc(d.obs) + '" aria-label="Observação">' + ((J.empresas || []).length ? '<select name="empresa" aria-label="De que empresa é" title="Subiu na empresa errada? Escolha a certa"><option value="">Fica na {{NOME}}</option>' + J.empresas.map((e) => '<option value="' + esc(e.id) + '">Mandar pra ' + esc(e.nome) + '</option>').join('') + '</select>' : '') + '<button type="submit" class="principal">Salvar</button><button type="button" id="desiste">Cancelar</button></form>';
 }
 async function manda(corpo, bom){
   try { const r = await api('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }); editando = null;
@@ -130,8 +140,36 @@ async function manda(corpo, bom){
     await abrir(J.ano); diz(bom, 'bom'); }
   catch (e) { diz(e.message, 'erro'); try { await abrir(J.ano); } catch (x) {} }
 }
+/* levar pra empresa certa: a tela baixa daqui, sobe lá com o login que a pessoa tem LÁ (cada empresa tem o seu), e só depois some daqui. Falhou no meio: continua aqui, nada se perde */
+let mandando = false;
+async function mandarPra(id, lista){
+  const e = (J.empresas || []).find((x) => x.id === id); if (!e || !lista.length || mandando) return; mandando = true; $('subir').disabled = true;
+  const la = async (rota, op) => { const r = await fetch(e.prefixo + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (x) {}
+    if (r.status === 404 || r.status === 401) throw new Error('você não está como admin na ' + e.nome + ': entre no painel dela, neste mesmo navegador, e toque de novo'); if (!j || !j.ok) throw new Error((j && j.erro) || 'a ' + e.nome + ' não respondeu'); return j; };
+  let foi = 0, falha = '';
+  try {
+    for (const d of lista) {
+      diz('mandando ' + (foi + 1) + ' de ' + lista.length + ' pra ' + e.nome + '…');
+      const b = await fetch(MOD + '/financas-arquivo?id=' + d.id, { credentials: 'same-origin', headers: COM_CHAVE }); if (!b.ok) throw new Error('não consegui abrir ' + d.nome);
+      const r = await la('/financas-enviar', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-financas': encodeURIComponent(JSON.stringify({ nome: d.nome, daqui: true })) }, body: await b.blob() }), a = r.arquivos[0];
+      if (!a || a.situacao === 'recusado') throw new Error(d.nome + ': ' + ((a && a.erro) || 'não entrou na ' + e.nome));
+      /* o que a pessoa já tinha dito no ✏️ vai junto */
+      if (a.situacao === 'guardado' && (d.mudou || d.obs)) await la('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: a.id, rev: a.rev, acao: 'mudar', origem: d.origem, tipo: d.tipo, geral: d.geral, de: d.de, ate: d.ate, obs: d.obs }) });
+      await api('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: d.id, rev: d.rev, acao: 'mandar', para: id }) }); foi++;
+    }
+  } catch (x) { falha = x.message; }
+  if (foi) { try { await la('/financas-ler'); } catch (x) { /* lá os pedidos do Magalu são lidos ao abrir a tela */ } }
+  mandando = false; editando = null; ENVIO = []; try { await abrir(J.ano); } catch (x) { falha = falha || x.message; }
+  diz((foi ? foi + (foi === 1 ? ' arquivo mandado' : ' arquivos mandados') + ' pra ' + e.nome : '') + (falha ? (foi ? '. Parou aqui: ' : 'Nada foi mandado: ') + falha : ''), falha ? 'erro' : 'bom');
+}
+/* a mesma resposta pra todos os que parecem ser da mesma empresa */
+async function resolve(lista, acao, bom){
+  if (mandando) return; mandando = true; let falha = '';
+  try { for (const d of lista) await api('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: d.id, rev: d.rev, acao }) }); } catch (x) { falha = x.message; }
+  mandando = false; ENVIO = []; try { await abrir(J.ano); } catch (x) { falha = falha || x.message; } diz(falha || bom, falha ? 'erro' : 'bom');
+}
 /* o que acabou de subir vale mesmo quando é de outro ano (a lista só traz o ano aberto — Codex #2024): arquivo novo começa na revisão 1 */
-const acha = (id) => J.docs.concat(J.tirados).find((d) => d.id === id) || ENVIO.flatMap((x) => x.dentro).filter((d) => d.id === id && d.situacao === 'guardado').map((d) => Object.assign({ rev: 1, obs: '', geral: false }, d))[0];
+const acha = (id) => J.docs.concat(J.tirados).find((d) => d.id === id) || ENVIO.flatMap((x) => x.dentro).filter((d) => d.id === id && d.situacao === 'guardado').map((d) => Object.assign({}, d, { rev: d.rev || 1, obs: d.obs || '', geral: d.geral === true }))[0];
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button,a'); if (!b || !J) return;
   if (b.id === 'versoltos') { e.preventDefault(); filtro = 'soltos'; pintar(); }
@@ -139,15 +177,19 @@ document.addEventListener('click', (e) => {
   else if (b.id === 'desiste') { editando = null; pintar(); }
   else if (b.dataset.m !== undefined) { const m = mesDe(+b.dataset.m), l = J.quadro[+b.dataset.l]; if (!l) return; filtro = filtro && filtro.mes === m && filtro.origem === l.origem && filtro.tipo === l.tipo ? null : { mes: m, origem: l.origem, tipo: l.tipo }; pintar(); if (matchMedia('(max-width:860px)').matches && filtro) $('lista').scrollIntoView({ block: 'nearest' }); }
   else if (b.dataset.ed) { editando = b.dataset.ed; emCima = !!b.dataset.cima; pintar(); }
+  else if (b.dataset.manda) mandarPra(b.dataset.manda, daCasa(b.dataset.manda));
+  else if (b.dataset.daqui) resolve(daCasa(b.dataset.daqui), 'daqui', 'certo: conta aqui');
+  else if (b.dataset.tiratodos) resolve(daCasa(b.dataset.tiratodos), 'tirar', 'tirado da lista: continua guardado, e volta por "arquivos tirados"');
   else if (b.dataset.tirar) { const d = acha(b.dataset.tirar); manda({ id: d.id, rev: d.rev, acao: 'tirar' }, 'tirado da lista: continua guardado, e volta por "arquivos tirados"'); }
   else if (b.dataset.voltar) { const d = acha(b.dataset.voltar); manda({ id: d.id, rev: d.rev, acao: 'voltar' }, 'voltou pra lista'); }
 });
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('form.ed'); if (!f) return; e.preventDefault(); const d = acha(f.dataset.id), v = (n) => f.elements[n].value;
+  if (f.elements.empresa && f.elements.empresa.value) { mandarPra(f.elements.empresa.value, [d]); return; }
   manda({ id: d.id, rev: d.rev, acao: 'mudar', origem: v('origem'), tipo: v('tipo'), geral: f.elements.geral.checked, de: v('de') || null, ate: v('ate') || v('de') || null, obs: v('obs') }, 'mudado');
 });
 async function enviar(lista){
-  const todos = Array.from(lista); if (!todos.length || enviando) return;
+  const todos = Array.from(lista); if (!todos.length || enviando || mandando) return;
   /* a mensagem fala do arquivo que a PESSOA subiu, pelo nome: um zip conta um, e o que tem dentro é detalhe dele (o dono, 25/12: "eu subi 1 só arquivo e
      retornou assim: 2 já estavam aqui … tem q falar, arquivo tal upado, já tinha sido upado antes, repetido") */
   const res = [], naoFoi = (a, erro) => res.push({ nome: a.name, dentro: [], erro }); let falha = ''; enviando = true; $('subir').disabled = true;
@@ -173,6 +215,7 @@ function pintarEnvio(){
 /* o que o sistema não soube do arquivo, com o lápis que abre ALI (o dono, 26/12: "mostra esse lápis mas não deixa eu editar lá em cima. e nem deixa eu dizer de qual marketplace é aquilo") */
 function faltaDizer(d){
   const doc = d.id && acha(d.id); if (doc && editando === d.id && emCima) return formulario(doc);
+  if (d.outra) return '<span style="color:var(--difere)">parece ser da ' + esc(d.outra.nome) + ': resolva no quadro de cima</span>';
   if (d.dito) return ''; const f = [d.origem === 'outro' && 'de quem é', d.tipo === 'outro' && 'o que é', d.de === null && !d.geral && d.tipo !== 'documento' && 'de que mês é'].filter(Boolean); if (!f.length) return '';
   return 'não sei ' + (f.length > 1 ? f.slice(0, -1).join(', ') + ' nem ' : '') + f[f.length - 1] + (doc ? ' <button type="button" data-ed="' + d.id + '" data-cima="1" style="min-height:28px;padding:2px 8px;font-weight:400" aria-label="Dizer sobre ' + esc(d.nome) + '">✏️ Dizer</button>' : '');
 }
