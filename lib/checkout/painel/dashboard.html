@@ -2270,11 +2270,13 @@ function render(){
   const cVal = pc(comValor,nTot), cItem = pc(itensComValor,itensTot);
   // ⚠️ UF e NF só existem no pedido JÁ BIPADO (a venda ainda não bipada não tem esses campos).
   // Medi-los contra o total derrubava a % e acendia o aviso de "cobertura baixa" sem motivo.
-  const cUF = pc(comUF,PER.length||1), cNF = pc(pedNF,PER.length||1), cTar = pc(pedTarReal,nTot);
+  /* 27/12 (o dono, domingo, 28 vendas e nenhuma bipada: "Pq fica mostrando … 2 pontos a conferir?"): sem pedido bipado não há UF nem nota a conferir — não é 0%, é nada */
+  const cUF = PER.length ? pc(comUF,PER.length) : null, cNF = PER.length ? pc(pedNF,PER.length) : null, cTar = pc(pedTarReal,nTot);
+  const seloBip = (nome,v,cls) => v==null ? '' : '<span class="pill '+cls+(v>=95?'g':'w')+'" title="dos pedidos já bipados">'+nome+' <b>'+v+'%</b></span>';
 
   // resumo das pílulas: no celular fica só ele; toca e abre a lista completa
   const piores = [['valor',cVal],['valor/item',cItem],['UF',cUF],['nota fiscal',cNF],['tarifa real',cTar]]
-                   .filter(x=>x[1]<95).sort((a,b)=>a[1]-b[1]);
+                   .filter(x=>x[1]!=null && x[1]<95).sort((a,b)=>a[1]-b[1]);
   const resumo = piores.length
     ? '<button class="pill w covResumo" onclick="document.getElementById(\'cover\').classList.toggle(\'aberto\')">\u26a0 '+piores.length+' ponto(s) a conferir \u00b7 '+piores[0][0]+' '+piores[0][1]+'% <b>\u25be</b></button>'
     : '<button class="pill g covResumo" onclick="document.getElementById(\'cover\').classList.toggle(\'aberto\')">\u2705 dados completos <b>\u25be</b></button>';
@@ -2296,8 +2298,7 @@ function render(){
       '<span class="dim">'+dBR(de)+' → '+dBR(ate)+'</span>'+
       '<span class="pill '+(cVal>=95?'g':'w')+'">valor <b>'+cVal+'%</b></span>'+
       '<span class="pill '+(cItem>=95?'g':'w')+'">valor/item <b>'+cItem+'%</b></span>'+
-      '<span class="pill '+(cUF>=95?'g':'w')+'" title="dos pedidos já bipados">UF <b>'+cUF+'%</b></span>'+
-      '<span class="pill '+(cNF>=95?'g':'w')+'" title="dos pedidos já bipados">nota fiscal <b>'+cNF+'%</b></span>'+
+      seloBip('UF',cUF,'')+seloBip('nota fiscal',cNF,'')+
       '<span class="pill '+(cTar>=95?'g':'w')+'">tarifa real <b>'+cTar+'%</b></span>'+
       '</div>'; }   // no celular ele aparece aqui, sob o ← checkout
   /* Codex (P2, PR#150): a condição olhava só PER (as BIPADAS). Num período em que todas as
@@ -2319,8 +2320,7 @@ function render(){
     '<span class="dim covItem">'+dBR(de)+' → '+dBR(ate)+'</span>'+
     '<span class="pill covItem '+(cVal>=95?'g':'w')+'">valor <b>'+cVal+'%</b></span>'+
     '<span class="pill covItem '+(cItem>=95?'g':'w')+'">valor/item <b>'+cItem+'%</b></span>'+
-    '<span class="pill covItem '+(cUF>=95?'g':'w')+'" title="dos pedidos já bipados">UF <b>'+cUF+'%</b></span>'+
-    '<span class="pill covItem '+(cNF>=95?'g':'w')+'" title="dos pedidos já bipados">nota fiscal <b>'+cNF+'%</b></span>'+
+    seloBip('UF',cUF,'covItem ')+seloBip('nota fiscal',cNF,'covItem ')+
     '<span class="pill covItem '+(cTar>=95?'g':'w')+'" title="pedidos com a comissão REAL do marketplace (o resto usa a % configurada)">tarifa real <b>'+cTar+'%</b></span>'+
     ((cVal<90||cItem<90)?'<span class="warn" style="font-size:11px" title="são vendas cujo detalhe ainda não chegou do Bling — entra sozinho nas próximas rodadas">← detalhe de algumas vendas ainda chegando</span>':'');
 

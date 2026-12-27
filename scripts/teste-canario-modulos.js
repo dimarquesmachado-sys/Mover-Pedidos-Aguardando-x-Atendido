@@ -127,6 +127,10 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
   assert.deepStrictEqual([C.DIAS_MUDO, C.DIAS_FORA_DE_USO, C.SITIO_PROPRIO], [7, 21, ['devolucoes']]);
   const comDias = (estado) => { fs.writeFileSync(arq, JSON.stringify(estado)); return C.mudos().map((m) => m.modulo + ':' + m.empresa + ':' + m.tipo + ':' + m.dias).sort(); };
   const calado = (modulo, empresa, dias) => ({ [modulo + ':' + empresa]: rotina({ modulo, empresa, ultimo: iso(agora - dias * D - H), ultimoMontou: iso(agora - dias * D - H) }) });
+  /* 27/12 — o dono: "Pq fica mostrando extensao quebrada" (devolucoes/amb). Até a 2.1.48 o módulo só confirmava ao emitir uma NF: dali, o "carregou" não prova quebra */
+  { const dev = (versao, modulo) => comDias({ x: rotina({ modulo: modulo || 'devolucoes', empresa: 'amb', versao, ultimo: iso(agora - 12 * D), ultimoMontou: iso(agora - 12 * D), ultimoCarregouAlvo: iso(agora - H) }) });
+    assert.deepStrictEqual(['2.1.48', '2.1.9', '2.0.99', '1.9', '', null, undefined].map((v) => dev(v)), [[], [], [], [], [], [], []], 'Toolbox antiga: não é quebra');
+    assert.deepStrictEqual(['2.1.49', '2.1.50', '2.2', '2.2.0', '3'].map((v) => dev(v).length), [1, 1, 1, 1, 1], 'da 2.1.49 em diante, é'); assert.deepStrictEqual(dev('2.1.30', 'nf'), ['nf:amb:quebra:12'], 'os outros módulos seguem como eram'); }
   /* o caso do dono: devolucoes/amb calado (ninguém abre o painel no navegador da AMB) e mm/girassol parado há muito (férias) */
   assert.deepStrictEqual(comDias(Object.assign({}, calado('devolucoes', 'amb', 12), calado('mm', 'girassol', 40))), [],
     'o caso do dono: o silêncio do Devoluções (o nosso site) e o módulo parado há 40 dias NÃO vão pra barra (antes: "Extensão sem sinal: devolucoes/amb, mm/girassol")');
@@ -135,7 +139,7 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
     [[], ['mm:girassol:silencio:7'], ['mm:girassol:silencio:21'], []], 'o silêncio alerta do 7º ao 21º dia; no 22º o módulo é dado como fora de uso');
   /* o Devoluções calado não alerta com dia nenhum — mas a QUEBRA dele (a página abriu e a ponte não respondeu) continua */
   assert.deepStrictEqual([comDias(calado('devolucoes', 'amb', 7)), comDias(calado('devolucoes', 'good', 21)), comDias(calado('devolucoes', 'girassol', 90))], [[], [], []], 'o silêncio do módulo do nosso site nunca alerta');
-  assert.deepStrictEqual(comDias({ 'devolucoes:amb': rotina({ modulo: 'devolucoes', empresa: 'amb', ultimo: iso(agora - 12 * D), ultimoMontou: iso(agora - 12 * D), ultimoCarregouAlvo: iso(agora - H) }) }), ['devolucoes:amb:quebra:12'],
+  assert.deepStrictEqual(comDias({ 'devolucoes:amb': rotina({ modulo: 'devolucoes', empresa: 'amb', versao: '2.1.49', ultimo: iso(agora - 12 * D), ultimoMontou: iso(agora - 12 * D), ultimoCarregouAlvo: iso(agora - H) }) }), ['devolucoes:amb:quebra:12'],
     'a quebra do Devoluções continua acusando no mesmo dia');
   /* a quebra não tem prazo de validade por causa do silêncio: módulo parado há 40 dias que abriu hoje e não montou = quebra */
   assert.deepStrictEqual(comDias({ 'nf:girassol': rotina({ modulo: 'nf', empresa: 'girassol', ultimo: iso(agora - 40 * D), ultimoMontou: iso(agora - 40 * D), ultimoCarregouAlvo: iso(agora - H) }) }), ['nf:girassol:quebra:40']);
@@ -192,7 +196,8 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
   assert.ok(/não leu os lotes/.test(mg[0].detalhe) && /logado/.test(mg[0].detalhe) && /VPN/.test(mg[0].detalhe), 'e o detalhe diz o que conferir: ' + mg[0].detalhe);
   /* os outros módulos, no mesmo estado: quebra, como sempre (e o detalhe de sempre) */
   for (const outro of ['nf', 'fragil', 'respostas', 'esteira', 'devolucoes']) {
-    fs.writeFileSync(arq, JSON.stringify(abriuENaoMontou(outro, 'good', 9, 1)));
+    const est = abriuENaoMontou(outro, 'good', 9, 1); for (const r of Object.values(est)) r.versao = '2.1.49';   /* (27/12: o Devoluções só prova a partir dela) */
+    fs.writeFileSync(arq, JSON.stringify(est));
     assert.deepStrictEqual(C.mudos().map((m) => [m.tipo, m.detalhe]), [['quebra', 'a página abriu e o módulo não conseguiu aparecer']], outro + ': abriu e não montou continua sendo QUEBRA');
   }
   /* (um nome de módulo que coincide com coisa herdada de todo objeto não vira "sem leitura" por engano) */
