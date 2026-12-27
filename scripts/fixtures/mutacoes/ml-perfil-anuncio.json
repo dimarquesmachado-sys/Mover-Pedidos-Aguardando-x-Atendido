@@ -1,0 +1,194 @@
+{
+ "origem": "A tática do Vendedor Piloto conforme o perfil do anúncio (27/12/2026)",
+ "testes": [
+  "scripts/teste-ml-perfil-anuncio.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o novo não existe",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "no_ar >= 0 && no_ar < NOVO_DIAS",
+   "para": "false"
+  },
+  {
+   "nome": "o 14º dia ainda é novo",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "no_ar < NOVO_DIAS",
+   "para": "no_ar <= NOVO_DIAS"
+  },
+  {
+   "nome": "poucos dias de visita bastam",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "&& t.dias >= MIN_DIAS",
+   "para": ""
+  },
+  {
+   "nome": "sem visita sabida passa por zero",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "t.visitas != null && ",
+   "para": ""
+  },
+  {
+   "nome": "visto e não vende: não reconhece",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "!t.un && t.visitas >= VISTO",
+   "para": "false"
+  },
+  {
+   "nome": "a categoria não conta: média da conta",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "return fecha(soma(dela), 'categoria') || ",
+   "para": "return "
+  },
+  {
+   "nome": "poucos cliques viram conta",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "t.cliques >= MIN_CLIQUES && ",
+   "para": ""
+  },
+  {
+   "nome": "clique sem venda vira conta",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "por_venda: t.un > 0 ? t.cliques / t.un : null",
+   "para": "por_venda: t.cliques / Math.max(1, t.un)"
+  },
+  {
+   "nome": "põe no Ads quem não paga os cliques",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "if (folga < 1) continue;",
+   "para": ""
+  },
+  {
+   "nome": "dois anúncios do mesmo produto no Ads",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "const k = produto(a); if (grupos",
+   "para": "const k = a.id; if ((grupos.get(k) || []).length && grupos"
+  },
+  {
+   "nome": "o produto já visto por outro anúncio vai pro Ads",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "(x.id !== c.id && p && p.visitas_dia >= POUCA_VISITA && p.un > 0)",
+   "para": "false"
+  },
+  {
+   "nome": "sem limite por rodada",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "l.slice(0, ADS_POR_VEZ)",
+   "para": "l"
+  },
+  {
+   "nome": "com pouco estoque também",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "!(a.estoque >= ESTOQUE_MIN) || ",
+   "para": ""
+  },
+  {
+   "nome": "quem já está no Ads é mandado de novo",
+   "arquivo": "lib/ml-perfil-anuncio.js",
+   "de": "if (o.noAds(c.id)) { r.ja_no_ads++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "sobe o preço de quem ninguém vê",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "['novo', 'escondido'].includes(perfil.id)",
+   "para": "['novo'].includes(perfil.id)"
+  },
+  {
+   "nome": "sobe o preço do novo",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "['novo', 'escondido'].includes(perfil.id)",
+   "para": "['escondido'].includes(perfil.id)"
+  },
+  {
+   "nome": "no prejuízo também não sobe",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "includes(perfil.id) && c.sobra > 0,",
+   "para": "includes(perfil.id),"
+  },
+  {
+   "nome": "não diz quantos protegeu",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (protegidos) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "o lançamento aceita prejuízo",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "x.conta.ok && x.conta.sobra > 0 && ",
+   "para": "x.conta.ok && "
+  },
+  {
+   "nome": "o lançamento aceita prejuízo no Flex",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "(!x.conta.flex || x.conta.flex.de >= 0), melhorOferta",
+   "para": "true, melhorOferta"
+  },
+  {
+   "nome": "o preço livre entra pelo sugerido",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "x.livre && x.max > 0 ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "o escondido entra abaixo da mínima",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "semPerda(x) && paga(x.conta) &&",
+   "para": "semPerda(x) &&"
+  },
+  {
+   "nome": "a ajuda do ML não passa na frente",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (ajuda) vaiPraPromo(); else",
+   "para": "if (false) vaiPraPromo(); else"
+  },
+  {
+   "nome": "sem Ads, não cai na promoção",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (x.vaiPraPromo) x.vaiPraPromo(); continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "o mapa que não perguntou passa por fora do Ads",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "querAds.filter((x) => M[x.id])",
+   "para": "querAds"
+  },
+  {
+   "nome": "visto e não vende não entra na promoção",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " || (!!perfil && perfil.id === 'nao_vende')",
+   "para": ""
+  },
+  {
+   "nome": "aceita preço na sugestão do Ads",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "o.valor && SO_TEXTO.includes(p.tipo)",
+   "para": "o.valor && p.tipo === 'tirar_ads'"
+  },
+  {
+   "nome": "a tela cala o perfil",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(p.perfil ? '<b>' +",
+   "para": "(false ? '<b>' +"
+  },
+  {
+   "nome": "a tela pede preço no Ads",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "const soTextoP = (p) => /_ads$/.test(p.tipo);",
+   "para": "const soTextoP = (p) => false;"
+  },
+  {
+   "nome": "a foto não guarda quando nasceu",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "...(isFinite(nasceu) ? { criado_em: diaSP(nasceu) } : {}),",
+   "para": ""
+  },
+  {
+   "nome": "não pede a data ao ML",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "'available_quantity', 'date_created'];",
+   "para": "'available_quantity'];"
+  }
+ ]
+}
