@@ -47,7 +47,7 @@ const retrato = (d) => { const o = {}; for (const f of fs.readdirSync(path.join(
   r = await m.ver({ mes: '2026-10', pedido: PED(1) }); assert.deepStrictEqual([r.pedido, r.total_de_linhas, r.soma_das_linhas, r.linhas.map((x) => x.nota)], [PED(1), 3, -19.89, [N1, N1, N2]]);
   r = await m.ver({ mes: '2026-10', pedido: '999' }); assert.deepStrictEqual([r.ok, r.total_de_linhas, r.soma_das_linhas, r.linhas], [true, 0, null, []], 'nenhuma linha não é soma zero');
   assert.deepStrictEqual((await m.ver({ mes: '2026-08', linhas: 'true' })).notas_de_servico_do_magalu, []);
-  assert.deepStrictEqual(m.caminhos, ['GET /g/financas-consulta?mes=2026-10', 'GET /g/financas-consulta?mes=2026-10&linhas=1', 'GET /g/financas-consulta?mes=2026-10&linhas=1', 'GET /g/financas-consulta?mes=2026-10&linhas=1', 'GET /g/financas-consulta?mes=2026-08&linhas=1'], 'o pedido procurado não vai no caminho');
+  assert.deepStrictEqual(m.caminhos, ['?mes=2026-10', '?mes=2026-10&linhas=1&pagina=1', '?mes=2026-10&linhas=1&pagina=1&pedido=' + PED(1), '?mes=2026-10&linhas=1&pagina=1&pedido=999', '?mes=2026-08&linhas=1&pagina=1'].map((x) => 'GET /g/financas-consulta' + x));
 
   /* ═══ nada de nome, de observação nem de quem subiu; e nada foi gravado ═══ */
   for (const a of [{}, { mes: '2026-10', linhas: true }, { mes: '2026-08' }]) { const t = JSON.stringify([await m.ver(a), (await m.rota(a.mes ? '?mes=' + a.mes + (a.linhas ? '&linhas=1' : '') : '')).corpo]); assert.ok(!/Jo[aã]o|Silva|Fulana|Beltrana|MARIA|12345678900|6b2f|Contrato social|Pix|sha/.test(t), t.slice(0, 300)); }
@@ -65,16 +65,22 @@ const retrato = (d) => { const o = {}; for (const f of fs.readdirSync(path.join(
   /* muitas notas no mês: as que passam do teto são ditas */
   { const e = pasta(); for (let i = 0; i < 42; i++) { const b = nota([['01/10/2026', PED(100 + i), 'R$ 1,00']]); assert.ok(F.guardar(e, await F.preparar({ nome: i + '.xlsx', conteudo: b }), b, 'x', T0).ok); }
     r = await mundo(e).ver({ mes: '2026-10', linhas: true }); assert.deepStrictEqual([r.total_de_linhas, r.notas_de_servico_do_magalu.filter((x) => !x.lida).map((x) => x.motivo)], [40, Array(2).fill('são mais de 40 notas neste mês: esta não foi lida')]); }
-  /* as páginas */
-  { const linhas = Array.from({ length: C.POR_PAGINA + 1 }, (_, i) => ({ dia: '2026-10-01', pedido: String(i), valor: 0.01 })), d = { ok: true, mes: '2026-10', ano: '2026', origens: {}, tipos: {}, quadro: [], docs: [{ id: 'F1', origem: 'magalu', tipo: 'nfs', de: '2026-10', ate: '2026-10', nota: { total: 5.01, pedidos: 501, quantas_linhas: 501, linhas } }] }, v = (pagina) => C.montar('x', d, C.pedir({ mes: '2026-10', linhas: true, pagina }));
-    assert.deepStrictEqual([v(1).linhas.length, v(2).linhas, v(2).total_paginas, v(2).soma_das_linhas, v(3).ok], [500, [{ nota: 'F1', dia: '2026-10-01', pedido: '500', valor: 0.01 }], 2, 5.01, false]); }
+  /* as páginas são cortadas na ROTA (Codex #2114: a resposta por dentro tem teto de 8 MB, e o mês inteiro ia nela) */
+  { const e = pasta(), P = C.POR_PAGINA, muitas = (n, de) => nota(Array.from({ length: n }, (_, i) => ['01/10/2026', PED(de + i), 'R$ 0,01']));
+    for (const b of [muitas(P - 1, 0), muitas(3, 20000), muitas(P, 30000)]) assert.ok(F.guardar(e, await F.preparar({ nome: 'x.xlsx', conteudo: b }), b, 'x', T0).ok);
+    const w = mundo(e), v = (o) => w.ver(Object.assign({ mes: '2026-10', linhas: true }, o)), p1 = await v(), p2 = await v({ pagina: 2 }), p3 = await v({ pagina: 3 }), fim = await v({ pagina: 4 });
+    assert.deepStrictEqual([p1, p2, p3].map((x) => [x.pagina, x.total_paginas, x.linhas.length, x.total_de_linhas, x.soma_das_linhas, x.linhas[0].nota + ' ' + x.linhas[0].pedido]), [[1, 3, P, 2 * P + 2, 10.02, 'F1 ' + PED(0)], [2, 3, P, 2 * P + 2, 10.02, 'F2 ' + PED(20001)], [3, 3, 2, 2 * P + 2, 10.02, 'F3 ' + PED(30000 + P - 2)]]);
+    assert.strictEqual(new Set([p1, p2, p3].flatMap((x) => x.linhas.map((l) => l.pedido))).size, 2 * P + 2, 'nenhuma linha repetida nem perdida'); assert.ok(fim.ok === false && /são 3/.test(fim.erro));
+    const cru = (await w.rota('?mes=2026-10&linhas=1&pagina=2')).corpo; assert.deepStrictEqual([cru.linhas.linhas.length, cru.docs.some((x) => 'linhas' in x.nota)], [P, false], 'da rota só sai a página pedida');
+    const um = (await w.rota('?mes=2026-10&linhas=1&pedido=' + PED(20001))).corpo; assert.deepStrictEqual([um.linhas.total, um.linhas.linhas], [1, [{ nota: 'F2', dia: '2026-10-01', pedido: PED(20001), valor: 0.01 }]]); }
 
   /* ═══ pedido torto não vira caminho; a guarda; e a resposta torta ═══ */
   for (const a of [{ mes: '2026-13' }, { mes: '2026-10&ano=2026' }, { ano: '26' }, { ano: '2026', mes: '2026-10' }, { linhas: true }, { mes: '2026-10', linhas: 'sim' }, { pedido: PED(1) }, { mes: '2026-10', pedido: 'LU-1' }, { mes: '2026-10', linhas: true, pagina: 0 }, { mes: '2026-10', pagina: 2 }, { ano: {} }]) { m = mundo(dir); r = await m.ver(a); assert.deepStrictEqual([r.ok, m.caminhos.length], [false, 0], JSON.stringify(a)); }
-  m = mundo(dir); for (const q of ['?mes=x', '?ano=26', '?ano=2026&mes=2026-10', '?linhas=1', '?ano=2026&linhas=1']) assert.strictEqual((await m.rota(q)).st, 400, q);
+  m = mundo(dir); for (const q of ['?mes=x', '?ano=26', '?ano=2026&mes=2026-10', '?linhas=1', '?ano=2026&linhas=1', '?mes=2026-10&linhas=1&pagina=0', '?mes=2026-10&linhas=1&pagina=x', '?mes=2026-10&linhas=1&pedido=LU-1', '?mes=2026-10&pagina=2', '?mes=2026-10&pedido=1']) assert.strictEqual((await m.rota(q)).st, 400, q);
   assert.deepStrictEqual([(await m.rota('', 'GET', {})).st, (await m.rota('', 'GET', { 'x-admin-key': 'outra' })).st, (await m.rota('', 'POST')).st], [404, 404, 405], 'só o admin, e só leitura');
   r = await mundo(dir, { ligado: false }).ver(); assert.ok(r.ok === false && /não tem o Financeiro ligado/.test(r.erro), 'loja sem o DRE não é "nada guardado"');
   for (const quebra of [null, { status: 500, corpo: { ok: false, erro: 'x' } }, { status: 200, corpo: { ok: false } }, { status: 200, corpo: { ok: true } }, { status: 200, corpo: { ok: true, docs: [] } }]) assert.strictEqual((await mundo(dir, { quebra }).ver()).ok, false, JSON.stringify(quebra));
+  { const semLinhas = { status: 200, corpo: { ok: true, mes: '2026-10', docs: [], quadro: [], linhas: null } }; r = await mundo(dir, { quebra: semLinhas }).ver({ mes: '2026-10', linhas: true }); assert.ok(r.ok === false && /as linhas das notas não vieram/.test(r.erro)); }
   const ficha = m.con.catalogo().find((x) => x.name === 'financeiro_guardado'); assert.deepStrictEqual([ficha.inputSchema.required, Object.keys(ficha.inputSchema.properties)], [['empresa'], ['empresa', 'ano', 'mes', 'linhas', 'pedido', 'pagina']]);
 
   for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });

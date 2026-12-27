@@ -25,8 +25,8 @@
   {
    "nome": "o pedido não filtra as linhas",
    "arquivo": "lib/conector-leitura-financas.js",
-   "de": "l = q.pedido ? todas.filter((x) => x.pedido === q.pedido) : todas",
-   "para": "l = todas"
+   "de": "if (pedido && l.pedido !== pedido) continue;",
+   "para": ""
   },
   {
    "nome": "a nota que não abriu some",
@@ -37,19 +37,19 @@
   {
    "nome": "soma com valor faltando",
    "arquivo": "lib/conector-leitura-financas.js",
-   "de": "(l.every((x) => typeof x.valor === 'number') ? ",
-   "para": "(true ? "
+   "de": "else falta = true;",
+   "para": ""
   },
   {
    "nome": "nenhuma linha vira soma zero",
    "arquivo": "lib/conector-leitura-financas.js",
-   "de": "soma_das_linhas: l.length ? centavos(l) : null",
-   "para": "soma_das_linhas: centavos(l)"
+   "de": "soma: total && !falta ?",
+   "para": "soma: !falta ?"
   },
   {
    "nome": "página que não existe volta vazia",
    "arquivo": "lib/conector-leitura-financas.js",
-   "de": "if (q.pagina > paginas) return nao(",
+   "de": "if (q.pagina > l.paginas) return nao(",
    "para": "if (false) return nao("
   },
   {
@@ -79,8 +79,8 @@
   {
    "nome": "as linhas saem sem dizer o mês",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": " || (linhas && !mes)) {",
-   "para": ") {"
+   "de": " || (linhas && !mes) ||",
+   "para": " ||"
   },
   {
    "nome": "sem teto de notas no mês",
@@ -123,6 +123,54 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "saida.push({ dia: ehMes(m) ? dia : null,",
    "para": "saida.push({ dia: ehMes(m) ? m : null,"
+  },
+  {
+   "nome": "a página começa no lugar errado",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "if (total >= de && vao.length < POR_PAGINA)",
+   "para": "if (total > de && vao.length < POR_PAGINA)"
+  },
+  {
+   "nome": "a página não tem tamanho",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "if (total >= de && vao.length < POR_PAGINA)",
+   "para": "if (total >= de)"
+  },
+  {
+   "nome": "o total é só o da página",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "total++; if (typeof",
+   "para": "if (total < de + POR_PAGINA) total++; if (typeof"
+  },
+  {
+   "nome": "a rota devolve todas as linhas de novo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "return { total: x.r.total, pedidos: x.r.pedidos, quantas_linhas: x.r.linhas.length };",
+   "para": "return { total: x.r.total, pedidos: x.r.pedidos, quantas_linhas: x.r.linhas.length, linhas: x.r.linhas };"
+  },
+  {
+   "nome": "a rota ignora a página",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "pagina: +pagina }) : null",
+   "para": "pagina: 1 }) : null"
+  },
+  {
+   "nome": "a rota ignora o pedido",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "CF.juntador({ pedido: doPedido,",
+   "para": "CF.juntador({ pedido: '',"
+  },
+  {
+   "nome": "a rota aceita página torta",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": " || !/^[1-9]\\d{0,5}$/.test(pagina)",
+   "para": ""
+  },
+  {
+   "nome": "linhas que não vieram passam por nenhuma",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "const l = d.linhas; if (!l || !Array.isArray(l.linhas)) return nao('as linhas das notas não vieram');",
+   "para": "const l = d.linhas || { total: 0, soma: null, pagina: 1, paginas: 1, linhas: [] };"
   }
  ]
 }
