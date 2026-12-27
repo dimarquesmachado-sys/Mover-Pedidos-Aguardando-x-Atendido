@@ -15,7 +15,8 @@ require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do do
      4. ML que NÃO é Flex sem frete → continua ausente e fora da margem (ninguém inventa frete);
      5. dois itens → o motoboy é UM por pedido, repartido pelo valor;
      6. a ⚙️: `flex.ml` 15 → 15; 0 → zero pela regra (estimado, margem inteira); sem config → 12;
-     7. Magalu e venda sem marketplace não ganham motoboy. */
+     7. Magalu e venda sem marketplace não ganham motoboy;
+     8. o que o ML repassa abate o motoboy: do extrato do Mercado Pago (25/12) ou, antes dele, o frete que o comprador pagou (27/12) — e aí a fonte é `real`. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -33,6 +34,9 @@ const pedidos = [
   { id: 3, numero: 9003, nl: '2000020000000003', lj: LJ.ml, itens: [{ codigo: 'A1', quantidade: 1, valor: 100 }], taxas: { taxaComissao: 14, custoFrete: 0 }, transporte: FLEX },
   { id: 4, numero: 9004, nl: '2000020000000004', lj: LJ.ml, itens: [{ codigo: 'A1', quantidade: 1, valor: 100 }], taxas: { taxaComissao: 14, custoFrete: 0 }, transporte: { volumes: [{ servico: 'Mercado Envios Coleta' }] } },
   { id: 5, numero: 9005, nl: '2000020000000005', lj: LJ.ml, itens: [{ codigo: 'A1', quantidade: 1, valor: 75 }, { codigo: 'B1', quantidade: 1, valor: 25 }], taxas: { taxaComissao: 14, custoFrete: 0 }, transporte: FLEX },
+  /* 27/12: o comprador pagou o frete (a nota vale 9,99 a mais que os produtos) — a venda do dia, antes de o extrato existir */
+  { id: 7, numero: 9007, nl: '2000020000000007', lj: LJ.ml, itens: [{ codigo: 'A1', quantidade: 1, valor: 75 }, { codigo: 'B1', quantidade: 1, valor: 25 }], frete: 9.99, taxas: { taxaComissao: 14, custoFrete: 9.99 }, transporte: FLEX },
+  { id: 8, numero: 9008, nl: '2000020000000008', lj: LJ.ml, itens: [{ codigo: 'A1', quantidade: 1, valor: 100 }], frete: 9.99, taxas: { taxaComissao: 14, custoFrete: 0 }, transporte: { volumes: [{ servico: 'Mercado Envios Coleta' }] } },
   { id: 6, numero: 9006, nl: 'LU-666', lj: LJ.magalu, itens: [{ codigo: 'A1', quantidade: 1, valor: 100 }], taxas: { taxaComissao: 14, custoFrete: 0 }, transporte: FLEX },
 ];
 const blingGet = async (p) => {
@@ -42,7 +46,7 @@ const blingGet = async (p) => {
   const m = /^\/pedidos\/vendas\/(\d+)$/.exec(p);
   if (m) { const x = pedidos.find((y) => String(y.id) === m[1]);
     return { ok: true, status: 200, data: { data: { id: x.id, numero: x.numero, numeroPedidoLoja: x.nl, numeroLoja: x.nl, data: '2026-10-05', situacao: { id: 9 }, loja: { id: x.lj },
-      itens: x.itens.map((it) => Object.assign({ descricao: 'p ' + it.codigo }, it)), total: x.itens.reduce((a, it) => a + it.valor * it.quantidade, 0),
+      itens: x.itens.map((it) => Object.assign({ descricao: 'p ' + it.codigo }, it)), total: x.itens.reduce((a, it) => a + it.valor * it.quantidade, 0) + (x.frete || 0),
       taxas: x.taxas, contato: { endereco: { uf: 'SP' } }, transporte: x.transporte } } }; }
   return { ok: true, status: 200, data: { data: [] } };
 };
@@ -100,6 +104,10 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
       assert.strictEqual(r2(l[0].frete_vendedor + l[1].frete_vendedor), 12, empresa + ': o motoboy é um por PEDIDO, não por item');
       assert.deepStrictEqual(l.map((x) => x.frete_vendedor).sort((a, b) => a - b), [3, 9]);
       assert.ok(l.every((x) => x.frete_fonte === 'estimado' && x.margem != null));
+      /* 27/12 — o comprador pagou 9,99 de frete: é o que o ML repassa, sabido na hora. Um motoboy só, repartido, e a conta fechada (real) */
+      l = X.de('2000020000000007'); assert.deepStrictEqual([r2(l[0].frete_vendedor + l[1].frete_vendedor), l.map((x) => x.frete_fonte), l.every((x) => x.margem != null)], [2.01, ['real', 'real'], true], empresa + ': o frete que o comprador pagou tem que abater o motoboy');
+      l = X.de('2000020000000008'); assert.deepStrictEqual([l[0].frete_vendedor, l[0].frete_fonte], [null, 'ausente'], 'a que não é Flex não ganha nada com isso');
+      assert.deepStrictEqual([X.flex_ml.do_comprador, X.flex_ml.sem_repasse], [1, 3]);
       /* 7. Magalu (mesmo com o serviço escrito Flex) não ganha o motoboy do ML */
       l = X.de('LU-666'); assert.ok(l.length === 1 && l[0].frete_vendedor !== 12, empresa + ': o motoboy do ML vazou pra Magalu');
     }
@@ -132,11 +140,11 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
       const boa = JSON.stringify([{ file_name: 'lib-x.csv', begin_date: '2026-10-01T03:00:00Z', end_date: '2026-12-01T02:59:59Z', generation_date: '2026-12-02', status: 'enabled' }]);
       let R = await rodar(empresa, undefined, mp(boa));
       let f = R.de('2000020000000001')[0]; assert.strictEqual(f.frete_vendedor, 1.01, empresa + ': o repasse do envio tem que abater o motoboy (12 − 10,99)');
-      assert.strictEqual(f.frete_fonte, 'estimado'); assert.strictEqual(f.margem, r2(100 - 20 - f.comissao - 1.01 - f.imposto));
+      assert.strictEqual(f.frete_fonte, 'real', empresa + ': sabido o repasse, a conta está fechada'); assert.strictEqual(f.margem, r2(100 - 20 - f.comissao - 1.01 - f.imposto));
       f = R.de('2000020000000002')[0]; assert.strictEqual(f.frete_vendedor, -2.5, empresa + ': pelo pacote; repasse maior que o motoboy vira crédito'); assert.strictEqual(f.margem, r2(100 - 20 - f.comissao + 2.5 - f.imposto));
       assert.strictEqual(R.de('2000020000000003')[0].frete_vendedor, 21.5, 'a fatura continua mandando'); assert.strictEqual(R.de('2000020000000004')[0].frete_vendedor, null, 'quem não é Flex não entra');
       assert.strictEqual(r2(R.de('2000020000000005').reduce((a, x) => a + x.frete_vendedor, 0)), 10.51, 'a venda liberada semanas depois também é achada, repartida entre os itens');
-      assert.deepStrictEqual(R.flex_ml, { com_repasse: 3, sem_repasse: 0, provisorios: 3, valor: 26.98, erro: null }); assert.strictEqual(leituras, 3, 'o extrato é lido UMA vez por rodada (3 janelas de até 30 dias): ' + leituras); EX.lancamentos = lanc;
+      assert.deepStrictEqual(R.flex_ml, { com_repasse: 4, sem_repasse: 0, provisorios: 4, do_comprador: 1, valor: 36.97, erro: null }); assert.strictEqual(leituras, 3, 'o extrato é lido UMA vez por rodada (3 janelas de até 30 dias): ' + leituras); EX.lancamentos = lanc;
       if (empresa !== 'amb') { delete process.env[v]; continue; }
       /* o extrato não veio: o motoboy inteiro, e a rodada diz */
       EX._listas.clear(); R = await rodar(empresa, undefined, mp('nada'));
@@ -179,8 +187,8 @@ const COMUM = { girassol: '../girassol-backup-offline/comum', good: '../good-che
 
     /* a fonte nova está no mapa (nome sem tradução viraria ausente) e o motor a usa */
     const F = require(path.join(raiz, 'lib', 'checkout', 'fonte-financeira.js'));
-    assert.strictEqual(F.fonteFrete('flex_motoboy'), 'estimado');
-    assert.ok(/freFonte = 'flex_motoboy'/.test(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'backfill-motor.js'), 'utf8')));
+    assert.strictEqual(F.fonteFrete('flex_motoboy'), 'estimado'); assert.strictEqual(F.fonteFrete('flex_repasse'), 'real');
+    assert.ok(/\? 'flex_motoboy' : 'flex_repasse'/.test(fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'backfill-motor.js'), 'utf8')));
   } catch (e) { falhou = e; }
   console.log = _log;
   if (falhou) { console.error(falhou && falhou.stack || falhou); process.exit(1); }
