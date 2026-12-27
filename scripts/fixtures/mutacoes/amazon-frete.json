@@ -32,8 +32,8 @@
   {
    "nome": "a5 o SKU do FBA não usa a medida do produto",
    "arquivo": "lib/checkout/amazon-frete.js",
-   "de": " || x.medidaDe(semFba(it.sku))",
-   "para": ""
+   "de": "[String(it.sku || '').trim(), semFba(it.sku)]",
+   "para": "[String(it.sku || '').trim()]"
   },
   {
    "nome": "a6 só o peso basta",
@@ -128,13 +128,13 @@
   {
    "nome": "c1 só olhar gasta o Bling",
    "arquivo": "lib/checkout/amazon-frete.js",
-   "de": "if (gravar && o.medidaSku && faltam.size)",
-   "para": "if (o.medidaSku && faltam.size)"
+   "de": "if (gravar && o.medidaSku && faltam.size + velhas.size)",
+   "para": "if (o.medidaSku && faltam.size + velhas.size)"
   },
   {
    "nome": "c2 o produto do FBA não é procurado",
    "arquivo": "lib/checkout/amazon-frete.js",
-   "de": "if (m === null && semFba(s) !== s) m = await o.medidaSku(semFba(s), orc);",
+   "de": "if (typeof m !== 'string' && pesoDaMedida(m) == null && semFba(s) !== s) m = await o.medidaSku(semFba(s), orc);",
    "para": ""
   },
   {
@@ -182,8 +182,8 @@
   {
    "nome": "d1 o motor usa o frete do comprador",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (canal === 'amazon') { const _fa",
-   "para": "if (canal === 'amazon' && !(frete > 0)) { const _fa"
+   "de": "const _fa = canal === 'amazon' ? _freteAmz",
+   "para": "const _fa = canal === 'amazon' && !(frete > 0) ? _freteAmz"
   },
   {
    "nome": "d2 o motor deixa o do comprador quando não sabe",
@@ -213,6 +213,54 @@
    "nome": "e3 a madrugada não roda",
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "await etapa('frete da Amazon', () => ctx.freteAmazon.rodar());",
+   "para": ""
+  },
+  {
+   "nome": "f1 o -FBA sem peso para no cadastro dele",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "const kg = pesoDaMedida(x.medidaDe && x.medidaDe(s)); if (kg != null) {",
+   "para": "const _m = x.medidaDe && x.medidaDe(s), kg = pesoDaMedida(_m); if (_m && kg == null) break; if (kg != null) {"
+  },
+  {
+   "nome": "f2 a busca só vai ao produto quando o -FBA não existe",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "pesoDaMedida(m) == null && semFba(s) !== s",
+   "para": "m === null && semFba(s) !== s"
+  },
+  {
+   "nome": "f3 a medida vencida não é buscada de novo",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "for (const s of [...faltam, ...velhas])",
+   "para": "for (const s of [...faltam])"
+  },
+  {
+   "nome": "f4 a medida em dia é buscada toda noite",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (vencida(s)) velhas.add(s);",
+   "para": "velhas.add(s);"
+  },
+  {
+   "nome": "f5 a que venceu passa na frente da que falta",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "[...faltam, ...velhas]",
+   "para": "[...velhas, ...faltam]"
+  },
+  {
+   "nome": "f6 só medida vencida não chama o Bling",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "o.medidaSku && faltam.size + velhas.size",
+   "para": "o.medidaSku && faltam.size"
+  },
+  {
+   "nome": "f7 o prazo da medida é outro",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "MEDIDA_VALE_DIAS = 14",
+   "para": "MEDIDA_VALE_DIAS = 30"
+  },
+  {
+   "nome": "f8 o motor rateia o frete da Amazon pelo valor",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "(_fa && _fa.ok) ? _fa.partes[itens.indexOf(it)] : ",
    "para": ""
   }
  ]
