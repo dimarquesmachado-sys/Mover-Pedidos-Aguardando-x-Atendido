@@ -164,8 +164,8 @@
   {
    "nome": "r4 a queda que era deploy segue no disco",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": "st.quedas = st.quedas.filter((q) => q !== duvida.queda); duvida = null; gravar(); }",
-   "para": "st.quedas = st.quedas.filter((q) => q !== duvida.queda); duvida = null; }"
+   "de": "st.quedas = duvida.lista; duvida = null; gravar(); }",
+   "para": "st.quedas = duvida.lista; duvida = null; }"
   },
   {
    "nome": "r5 o aviso sai antes de conferir",
@@ -208,6 +208,12 @@
    "arquivo": "lib/memoria-do-servico.js",
    "de": "antes.agora && isFinite",
    "para": "isFinite"
+  },
+  {
+   "nome": "r12 o deploy tira a queda mais velha da lista cheia",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "st.quedas = duvida.lista;",
+   "para": "st.quedas = st.quedas.filter((q) => q !== duvida.queda);"
   }
  ]
 }

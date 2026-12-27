@@ -47,6 +47,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mem-')); process.exitCode = 1
       const n = avisos.length; t += 100000; tique(); assert.strictEqual(avisos.length, n, 'ainda pode virar deploy'); t += 80000; tique(); assert.strictEqual(avisos.length, n + 1); enc = { no_ar_desde: antes, inicio: 'x' }; tique(); tique(); assert.deepStrictEqual([avisos.length, p.estado().quedas[0].no_ar_desde], [n + 1, antes], 'passou o prazo: não se mexe mais');
       /* o registro sem a hora de subida (o do serviço de antes desta regra) vale pela hora do sinal, também atrasado */
       p = sobe(); const ult = p.estado().quedas[0].no_ar_desde; t += 15000; enc = { inicio: new Date(Date.parse(ult) + 1000).toISOString() }; tique(); assert.notStrictEqual((p.estado().quedas[0] || {}).no_ar_desde, ult);
+      /* a lista cheia não perde a queda mais velha por causa de um deploy (Codex #2178) — com a despedida já lá e com ela atrasada */
+      for (const atraso of [0, 15000]) { const cheia = Array.from({ length: 20 }, (_, i) => ({ v: 2, voltou_em: 'q' + i })), subiu = new Date(t).toISOString(); fs.writeFileSync(arquivo, JSON.stringify({ desde: subiu, agora: { em: subiu }, quedas: cheia })); const adeus = { no_ar_desde: subiu, inicio: subiu }; t += 60000;
+        enc = atraso ? null : adeus; p = novo().iniciar(); if (atraso) { assert.strictEqual(p.estado().quedas.length, 20); enc = adeus; t += atraso; tique(); } assert.deepStrictEqual(le().quedas, cheia); }
       /* as anotadas antes desta regra não contam; sem a última medida, não se inventa */
       fs.writeFileSync(arquivo, JSON.stringify({ desde: new Date(t).toISOString(), agora: null, quedas: [{ voltou_em: 'velha' }, null, { v: 2, voltou_em: 'boa' }] })); enc = null; assert.deepStrictEqual(novo().iniciar().estado().quedas.map((q) => q.voltou_em), ['boa']);
     } finally { console.warn = w; } }
