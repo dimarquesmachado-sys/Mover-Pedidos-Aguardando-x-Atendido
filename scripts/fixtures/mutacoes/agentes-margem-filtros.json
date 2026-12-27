@@ -72,7 +72,7 @@
    "para": ""
   },
   {
-   "nome": "f12 a faixa do Flex toda em vermelho",
+   "nome": "f12 o Flex todo em vermelho",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "'<b' + (q < 0 ? ' class=\"ruim\"' : '') + '>'",
    "para": "'<b class=\"ruim\">'"
@@ -102,10 +102,16 @@
    "para": "{ fMargem.busca"
   },
   {
-   "nome": "o Flex volta a parecer que o frete varia",
+   "nome": "o Flex sem dizer por que varia",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "conforme o ML paga</span>');",
-   "para": "conforme a região</span>');"
+   "de": "pela distância</span>",
+   "para": "</span>"
+  },
+  {
+   "nome": "27/12 o frete estimado não é dito",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": " + kits(x.frete_kits) + ",
+   "para": " + "
   }
  ]
 }
