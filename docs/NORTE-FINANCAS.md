@@ -52,7 +52,7 @@ Quatro peças que se ligam, e que o mercado chama assim:
 | F2 | **O leitor dos extratos**: Banco do Brasil (os dois desenhos de PDF), Mercado Pago (PDF e planilha), Magalu Pay (PDF) e o relatório do Magalu (CSV) viram movimento, com a prova do saldo | todo saldo do dia fecha; mês repetido, faltando ou com buraco entre o saldo final e o inicial seguinte é dito | **feito em 27/12**: Banco do Brasil, Magalu Pay e Mercado Pago (`lib/financas-movimento`) |
 | F3 | **Leitura pras outras conversas**: consulta no conector (`docs/CONECTOR-LEITURA.md`) com o que há guardado por empresa, mês, origem e tipo, e os totais do movimento. Sem nome de cliente, sem número de conta | outra conversa descobre sozinha que o extrato de tal mês existe | **feito em 26/12** (`financeiro_guardado`): o que há guardado e o que falta, e as notas de serviço do Magalu linha por linha (o dono: "As NFs de serviço eu subi no finanças, consulte la"). Os totais do movimento dos extratos esperam o F4 |
 | F3b | **O Claude guardar direto da conversa** (o dono, 25/12: "quero poder enviar aqui nas conversas e o Claude subir já no nosso sistema"). Hoje não há caminho: o conector é só leitura (regra dele) e o Claude não alcança a produção. Depende de o dono escolher o caminho (ver o fim) | o arquivo mandado numa conversa aparece no quadro sem o dono abrir a tela | **espera a decisão do dono** |
-| F4 | **Transferências entre contas próprias**: saque do Mercado Pago e do Magalu Pay × entrada no banco, um a um | bate no centavo nos meses já conferidos à mão; o que não casa aparece dos dois lados | a fazer |
+| F4 | **Transferências entre contas próprias**: saque do Mercado Pago e do Magalu Pay × entrada no banco, um a um | bate no centavo nos meses já conferidos à mão; o que não casa aparece dos dois lados | **feito em 27/12** (`lib/financas-transferencias`) |
 | F5 | **De-para**: regra por histórico → categoria do DRE (galpão, contabilidade, DAS, câmbio de importação, comissária, motoboy, aporte de sócio); sugere o lançamento com o comprovante do banco, o dono confirma | um mês inteiro do banco fica 100% explicado | a fazer |
 | F6 | **O repasse de cada canal × o que caiu**: Mercado Livre (extrato do Mercado Pago, já lido por `chat-extrato-mp`), Magalu (`magalu-financeiro-cofre`), Shopee (`shopee-escrow`), TikTok (`tiktok-financeiro`) × o banco e as carteiras | por canal e mês: devia pagar, pagou, falta, com a lista das vendas que não fecharam | a fazer |
 | F7 | **Área de cada marketplace**: faturas, notas e relatórios que o canal emite, puxados sozinhos onde há API (a fatura do ML já é guardada por `ml-billing-arquivo`) e subidos à mão onde não há; tudo aparece no mesmo quadro | o dono baixa a fatura e a NF do mês de cada canal num lugar só | a fazer |
@@ -70,7 +70,12 @@ Quatro peças que se ligam, e que o mercado chama assim:
 - **Medido nos arquivos da AMBTotal:** os 12 meses do banco fecham em todos os dias, nos dois desenhos de PDF, e um mês emenda no outro de janeiro a dezembro. Os do Magalu Pay também
   fecham, de abril a dezembro. O Mercado Pago fecha de maio a novembro, linha por linha, e um mês emenda no outro.
 - **Nome de cliente só na tela do admin:** o log e o conector não mostram.
-- **Ainda não é lucro:** o que entrou e saiu é caixa, com transferência entre contas próprias, aporte e compra de estoque no meio. Quem separa é o F4 e o F5.
+- **De uma conta sua pra outra (F4):** a saída do Mercado Pago ou do Magalu Pay é casada com a entrada no banco pelo valor e pelo dia verdadeiro (o banco lança na segunda o Pix do sábado, mas
+  escreve o dia na descrição). O que não casa é dito: falta o extrato da outra conta, ou saiu e não caiu em conta nenhuma que tem extrato. O Cofrinho do Mercado Pago continua da empresa.
+- **Todas as contas juntas:** o mês com o que entrou e saiu de fora, sem contar duas vezes o dinheiro que passou de uma conta pra outra. O mês em que falta extrato de alguma aparece como parcial.
+- **Medido na AMBTotal:** as 64 transferências do ano casam no centavo e no mesmo dia. Sobram três entradas no banco, de abril e dezembro, meses sem extrato do Mercado Pago. De junho a
+  novembro, o que mudou nos saldos é exatamente o que veio de fora, mais o Cofrinho e o Pix que o banco lançou no mês seguinte.
+- **Ainda não é lucro:** o que entrou e saiu é caixa, com aporte de sócio e compra de estoque no meio. Quem separa é o F5.
 
 ## O que o F1 entrega
 
