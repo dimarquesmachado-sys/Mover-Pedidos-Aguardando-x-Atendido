@@ -31,6 +31,9 @@ const blingProdutos  = require('./blingProdutos');
 const imagensService = require('./imagensService');
 const lotes = require('../lib/drive-imagens-lotes');   /* 18/12 (Codex A338): os laços das rotas, comuns às duas empresas */
 
+const kits = require('../lib/drive-imagens-kit');   /* 27/12: criar no Bling os kits de um produto base */
+const KITS = kits.criar({ bling: blingProdutos, rotulo: 'amb-drive-imagens' });
+
 const PUBLIC_DIR = path.join(__dirname, '..', 'public', 'amb-drive-imagens');
 
 // ── Helpers HTTP ─────────────────────────────────────────────────────
@@ -78,6 +81,12 @@ function routes(readBody) {
     }
     if (method === 'GET' && (p === '/amb-drive-imagens/' || p === '/amb-drive-imagens/index.html')) {
       servirArquivo(res, 'index.html');
+      return true;
+    }
+
+    // ── Criar kits (a tela; as rotas dela exigem login) ──
+    if (method === 'GET' && p === '/amb-drive-imagens/kits') {
+      html(res, 200, kits.tela({ pasta: 'amb-drive-imagens', sessao: 'ambimg_token', empresa: 'AMBTotal' }));
       return true;
     }
 
@@ -222,6 +231,12 @@ function routes(readBody) {
         console.log(`[amb-drive-imagens DIRETO] ${quem}: ${items.length} item(s)`);
         json(res, 200, { resultados });
         return true;
+      }
+
+      // ── kits (prévia e criação) ──
+      if (method === 'POST' && p.startsWith('/amb-drive-imagens/api/kit-')) {
+        const sub = p.slice('/amb-drive-imagens/api/'.length);
+        if (await KITS.rota({ metodo: method, sub, corpo: await readBody(req), quem, json, res })) return true;
       }
 
       // ── debug-produto ──

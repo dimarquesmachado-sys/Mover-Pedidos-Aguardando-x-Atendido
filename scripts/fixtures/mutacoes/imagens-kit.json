@@ -1,0 +1,87 @@
+{
+ "origem": "27/12/2026 — criar kits no Bling (o dono: 'K10G … composição, sendo a estrutura 2 unidades do K5G')",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-imagens-kit.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 quantidade solta em vez de pacotes",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "quantidade: pacotes }] }",
+   "para": "quantidade: k.pecas }] }"
+  },
+  {
+   "nome": "k2 leva o EAN do base",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "const TRIBUTO_FORA = new Set(['gtin', 'ean', 'id']);",
+   "para": "const TRIBUTO_FORA = new Set(['id']);"
+  },
+  {
+   "nome": "k3 aceita kit de kit",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (p.formato === 'E' || componentesDe(p).length) return 'este SKU já é um kit: use o produto base dele';\n  if (p.formato !== 'S') return",
+   "para": "if (p.formato === 'V') return"
+  },
+  {
+   "nome": "k4 cria o que já existe",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "      if ((await bling.buscarProdutoPorCodigo(k.sku)).encontrado) return { jaExiste",
+   "para": "      if (false) return { jaExiste"
+  },
+  {
+   "nome": "k5 resposta perdida vira recusa",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (/ 4(?!08)\\d\\d[: ]/.test(e.message)) return",
+   "para": "if (true) return"
+  },
+  {
+   "nome": "k6 criado sem composição passa por certo",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "return { ok: !faltas.length, criado",
+   "para": "return { ok: true, criado"
+  },
+  {
+   "nome": "k7 dois cliques, dois produtos",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (emCurso.has(chave)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "k8 quantidade quebrada passa",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (!Number.isInteger(o.pecas) || !Number.isInteger(pac) || pac < 2) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "k9 preço arredonda pra baixo",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "Math.floor((t + 9) / 100) * 100 + 90",
+   "para": "Math.floor((t - 90) / 100) * 100 + 90"
+  },
+  {
+   "nome": "k10 troca a medida junto com a quantidade",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "new RegExp('(^|[^\\\\d.,])' + pecasBase + '(\\\\s+' + escRe(palavra) + ')', 'gi')",
+   "para": "new RegExp('(^|[^\\\\d.,])' + pecasBase + '()', 'gi')"
+  },
+  {
+   "nome": "k11 o simples com componentes passa como base",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "|| componentesDe(p).length) return",
+   "para": ") return"
+  },
+  {
+   "nome": "k12 a medida em outra unidade aparece como centímetro",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "const emCm = d.unidadeMedida == null || Number(d.unidadeMedida) === 1;",
+   "para": "const emCm = true;"
+  },
+  {
+   "nome": "k13 a tela troca o ponto do SKU por vírgula",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ":n==='sku'||n==='nome'?(k[n]||''):br(k[n]);",
+   "para": ":br(k[n]);"
+  }
+ ]
+}
