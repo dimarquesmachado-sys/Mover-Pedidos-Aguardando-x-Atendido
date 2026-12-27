@@ -32,13 +32,13 @@ const so = (n, o) => montada(Object.assign({ anuncios: ADS.filter((a) => a.id ==
 (async () => {
   /* ═══ A ═══ */
   const d = montada(), s = pensar(d);
-  assert.deepStrictEqual([s.analisados, s.avisos, s.propostas.map((p) => [p.anuncio.slice(-1), p.tipo, p.para])], [8, [], [['2', 'subir_preco', null], ['8', 'subir_preco', null], ['6', 'tirar_ads', null], ['3', 'sair_promo', 150], ['4', 'entrar_promo', 170], ['5', 'entrar_promo', 180]]], 'a promoção sem a mínima, a que acabou, a de quantidade e a sem motivo não entram');
+  assert.deepStrictEqual([s.analisados, s.avisos.length, s.propostas.map((p) => [p.anuncio.slice(-1), p.tipo, p.para])], [8, 1, [['2', 'subir_preco', null], ['8', 'subir_preco', null], ['6', 'tirar_ads', null], ['3', 'sair_promo', 150], ['4', 'entrar_promo', 170], ['5', 'entrar_promo', 180]]], 'a promoção sem a mínima, a que acabou, a de quantidade e a sem motivo não entram');
   const m = (n) => s.propostas.find((p) => p.anuncio === 'MLB1000' + n).motivo;
   assert.ok(/lucro de R\$\s-8,45 \(-16,9%\), abaixo da mínima de 20%\. Não achei .*mesmo subindo 50%/.test(m(2)) && /abaixo de R\$ 79; dali pra cima/.test(m(8)), m(2) + m(8)); assert.ok(/a R\$\s100,00, lucro de R\$\s3,15 \(3,2%\).*a R\$\s150,00, lucro de R\$\s38,65 \(25,8%\)/.test(m(3)), m(3));
   assert.ok(/Não vende no ML há 40 dias, com 20 em estoque\. Na oferta, lucro de R\$\s34,65 \(20,4%\); hoje, lucro de R\$\s55,55 \(27,8%\)\. Acaba em 10\/01/.test(m(4)), m(4)); assert.ok(/^O Mercado Livre paga 5% do desconto\./.test(m(5)) && /Em 30 dias gastou R\$\s90,00 e não vendeu nada pelo Ads/.test(m(6)));
   /* o preço que paga: o 1º terminado em ,90 acima do de hoje, com a conta da aba Promoções */
   { const x = pensar(so(3, { piso: 20, promos: [], anuncios: [an(3, 100)] })).propostas[0]; assert.strictEqual(x.tipo, 'subir_preco'); const PM = require('../lib/ml-promocoes-margem'), c = (p) => PM.contaNoPreco({ empresa: 'ambtotal', CACHE_DIR: so(3, { anuncios: [an(3, 100)] }), readJson, agora, anuncio: 'MLB10003', preco: p }).sobra_pct; assert.ok(/\.9$/.test(String(x.para)) && c(x.para) >= 20 && c(Math.round((x.para - 1) * 100) / 100) < 20, JSON.stringify(x)); }
-  assert.strictEqual(V.precoQuePaga(50, 20, () => ({ ok: false })), null); assert.strictEqual(V.precoQuePaga(50.9, 1, () => ({ ok: true, sobra_pct: 5 })).preco, 51.9, 'nunca o mesmo preço');
+  assert.strictEqual(V.precoQuePaga(50, (c) => c.ok, () => ({ ok: false })), null); assert.strictEqual(V.precoQuePaga(50.9, (c) => c.ok, () => ({ ok: true, sobra_pct: 5 })).preco, 51.9, 'nunca o mesmo preço');
   /* fora da promoção também não paga: não adianta sair */
   assert.strictEqual(de(pensar(so(3, { anuncios: [an(3, 100, { preco_cheio: 101 })] })), 3)[0], 'subir_preco');
   /* uma por anúncio; o resto é dito */
@@ -47,7 +47,11 @@ const so = (n, o) => montada(Object.assign({ anuncios: ADS.filter((a) => a.id ==
   const entra = (a, p) => de(pensar(montada({ anuncios: [a], promos: p || PROMOS })), 4);
   assert.deepStrictEqual([entra(ADS[3]), entra(an(4, 200, { estoque: 0 })), entra(an(4, 200, { estoque: null })), entra(an(4, 170)), entra(ADS[3], PROMOS.concat({ id: 'P-MLB9', type: 'DEAL', name: 'x', status: 'started', anuncios: [it(4, 'pending', 150)] }))], [['entrar_promo', 170], null, null, null, null]);
   assert.strictEqual(entra(ADS[3], [Object.assign({}, PROMOS[0], { anuncios: [it(4, 'candidate', 120, { meli_percentage: 9 })] })]), null, 'a oferta não paga a mínima, mesmo com a ajuda do ML');
-  { const caro = (motoboy) => { const c = montada({ anuncios: [an(4, 200, { flex: true })] }); poe(c, '_config-fiscal.json', { aliquotas: { '2026-12': 10 }, flex: { ml: motoboy } }); return de(pensar(c), 4); }; assert.deepStrictEqual([caro(12), caro(120)], [['entrar_promo', 170], null], 'prejuízo no Flex na oferta: não propõe'); }
+  { const caro = (motoboy) => { const c = montada({ anuncios: [an(4, 200, { flex: true })] }); poe(c, '_config-fiscal.json', { aliquotas: { '2026-12': 10 }, flex: { ml: motoboy } }); return de(pensar(c), 4); }; assert.deepStrictEqual([caro(12), caro(40), caro(120)], [['entrar_promo', 170], null, null], 'no Flex abaixo da mínima, ou no prejuízo: não propõe'); }
+  /* o que só entrega pelo Flex tem a conta do Flex */
+  { const f = (preco) => pensar(montada({ anuncios: [an(4, preco, { logistica: 'self_service' })], custo: { S4: 60 } })); const x = f(100); assert.deepStrictEqual([de(x, 4)[0], x.avisos], ['subir_preco', []]); assert.ok(de(x, 4)[1] > 100 && de(f(200), 4)[0] === 'entrar_promo', JSON.stringify(x)); }
+  /* a mínima de 0% é uma mínima; a em reais também conta */
+  { const x = pensar(montada({ piso: 0 })); assert.deepStrictEqual([de(x, 2)[0], x.avisos.some((a) => /Falta a margem/.test(a))], ['subir_preco', false]); const c = montada(); require('../lib/agente-preco-config').gravarMinima(c, { empresa: 'ambtotal', pct: 20, rs: 40 }); const y = pensar(c); assert.deepStrictEqual([de(y, 4), de(y, 5)], [null, ['entrar_promo', 180]]); assert.ok(/mínima de 20% ou R\$\s40,00/.test(y.propostas.find((p) => p.anuncio === 'MLB10002').motivo)); }
   /* quem já parou de gastar em Ads não é proposto de novo; quem se paga também não */
   assert.deepStrictEqual([de(pensar(montada({ ultimoGasto: 3 })), 6), de(s, 1)], [null, null]);
 
@@ -57,16 +61,16 @@ const so = (n, o) => montada(Object.assign({ anuncios: ADS.filter((a) => a.id ==
   { const [t, a] = diz({ diaPromo: dia(3) }); assert.deepStrictEqual(t, ['subir_preco', 'tirar_ads']); assert.ok(/promoções é do dia 24\/12/.test(a)); }
   { const [t, a] = diz({ piso: null }); assert.deepStrictEqual(t, ['tirar_ads']); assert.ok(/Falta a margem mínima/.test(a)); }
   { const [t, a] = diz({ adsDias: 5 }); assert.ok(!t.includes('tirar_ads') && /só 5 de 30 dias lidos/.test(a), a); }
-  assert.strictEqual(de(s, 7), null, 'sem custo não há conta: nada é proposto');
+  assert.strictEqual(de(s, 7), null, 'sem custo não há conta: nada é proposto'); assert.ok(/^1 anúncio está sem conta/.test(s.avisos[0]), s.avisos[0]);
 
   /* ═══ C ═══ */
   const op = { empresa: 'ambtotal', CACHE_DIR: d, readJson, agora }; assert.deepStrictEqual([V.paraTela(op).dia, V.paraTela(op).esperando], [null, 0]);
   V.rodar(op); let t = V.paraTela(op); assert.deepStrictEqual([t.dia, t.analisados, t.esperando, t.placar], ['2026-12-27', 8, 6, { sim: 0, nao: 0 }]);
-  const chave = t.propostas[4].chave, r = (resposta, o) => V.responder(Object.assign({ chave, resposta, quem: 'diego' }, op, o));
+  const chave = t.propostas[4].chave, r = (resposta, o) => V.responder(Object.assign({ chave, de: 200, para: 170, resposta, quem: 'diego' }, op, o));
   t = r('sim'); assert.deepStrictEqual([t.propostas[4].resposta, t.esperando, t.placar], ['sim', 5, { sim: 1, nao: 0 }]); t = r('nao'); assert.deepStrictEqual([t.esperando, t.placar], [5, { sim: 0, nao: 1 }], 'mudou de ideia: conta uma vez'); t = r(''); assert.deepStrictEqual([t.esperando, t.placar], [6, { sim: 0, nao: 0 }]); r('nao');
   V.rodar(op); assert.strictEqual(V.paraTela(op).esperando, 5, 'a mesma proposta amanhã não pergunta de novo'); assert.strictEqual(V.paraTela(Object.assign({}, op, { agora: agora + 31 * 864e5 })).esperando, 6);
-  { const arq = path.join(d, V.PASTA, '2026-12-27.json'), f = readJson(arq); f.propostas[4].para = 165; poe(d, path.join(V.PASTA, '2026-12-27.json'), f); assert.strictEqual(V.paraTela(op).esperando, 6, 'outro preço é outra proposta'); }
-  for (const [o, st] of [[{ resposta: 'talvez' }, 400], [{ chave: 'x' }, 409], [{ empresa: 'girassol' }, 403]]) assert.throws(() => r('sim', o), (e) => e.status === st);
+  { const arq = path.join(d, V.PASTA, '2026-12-27.json'), f = readJson(arq); f.propostas[4].para = 165; poe(d, path.join(V.PASTA, '2026-12-27.json'), f); assert.strictEqual(V.paraTela(op).esperando, 6, 'outro preço é outra proposta'); assert.throws(() => r('sim'), (e) => e.status === 409, 'o clique no preço antigo não vale pro novo'); V.rodar(op); }
+  for (const [o, st] of [[{ resposta: 'talvez' }, 400], [{ chave: 'x' }, 409], [{ para: 160 }, 409], [{ de: 190 }, 409], [{ para: null }, 409], [{ empresa: 'girassol' }, 403]]) assert.throws(() => r('sim', o), (e) => e.status === st);
   poe(d, path.join(V.PASTA, '_respostas.json'), '{quebrado'); assert.throws(() => r('sim'), (e) => e.status === 500); assert.ok(/não deu pra ler/.test(V.paraTela(op).avisos.join(' ')) && fs.readFileSync(path.join(d, V.PASTA, '_respostas.json'), 'utf8') === '{quebrado', 'não grava por cima'); fs.unlinkSync(path.join(d, V.PASTA, '_respostas.json'));
   for (const e of ['girassol', 'good', '', null]) { assert.strictEqual(V.autorizada(e), false); assert.throws(() => V.rodar(Object.assign({}, op, { empresa: e }))); assert.deepStrictEqual(V.paraTela(Object.assign({}, op, { empresa: e })).propostas, []); }
   process.env.VENDEDOR_SIMULACAO = 'desligada'; assert.strictEqual(V.autorizada('ambtotal'), false); delete process.env.VENDEDOR_SIMULACAO;
@@ -75,7 +79,7 @@ const so = (n, o) => montada(Object.assign({ anuncios: ADS.filter((a) => a.id ==
   const antes = process.env.ADMIN_KEY; process.env.ADMIN_KEY = 'chave-do-teste'; const rede = [], fx = global.fetch; global.fetch = (...a) => { rede.push(a[0]); throw new Error('rede'); }; const X = pasta();
   const faz = (empresa, dir) => { const rota = ROTAS.criar({ prefixo: '/amb', marca: { LOGO: '/l.png', PREFIXO: '/amb', NOME: 'AMBTotal' }, CACHE_DIR: dir, readJson, empresa, agora: () => agora, json: (q, st, o) => { q.st = st; q.o = o; }, validarSessao: (c) => (c ? { nome: c } : null), souAdmin: (q) => q === 'diego', lerChaveAdmin: (q) => q.headers['x-admin-key'] || '' });
     return async (cam, h, met2) => { const res = { writeHead(a) { this.st = a; }, end(b) { this.b = b; } }; res.foi = await rota({ method: met2 || 'POST', headers: Object.assign({ host: 'x' }, h) }, res, new URL('http://x/amb' + cam), met2 || 'POST'); return res; }; };
-  const pede = faz('ambtotal', d), D = { cookie: 'diego' }, resp = '/agentes-proposta?resposta=sim&chave=' + encodeURIComponent(chave);
+  const pede = faz('ambtotal', d), D = { cookie: 'diego' }, resp = '/agentes-proposta?resposta=sim&de=200&para=170&chave=' + encodeURIComponent(chave);
   for (const c of ['/agentes-simular', resp]) { for (const h of [{}, { cookie: 'lucas' }, { 'x-admin-key': 'errada' }]) assert.strictEqual((await pede(c, h)).st, 404); assert.strictEqual((await pede(c, { cookie: 'diego', origin: 'http://outro' })).st, 403, 'de outro site não'); assert.strictEqual((await pede(c, D, 'GET')).foi, false); }
   { const a = await pede('/agentes-simular', D), b = await pede(resp, D); assert.deepStrictEqual([a.st, a.o.simulacao.propostas.length, b.st, b.o.simulacao.esperando], [200, 6, 200, 5]); assert.strictEqual(V.respostas(d).pop().quem, 'diego'); assert.strictEqual((await pede('/agentes-proposta?resposta=x&chave=y', D)).st, 400); }
   assert.strictEqual((await faz('good', X)('/agentes-simular', D)).st, 403); assert.deepStrictEqual([(await pede('/agentes-margem-ler', D)).foi, fs.readdirSync(X), rede], [false, [], []], 'as outras ações seguem pra quem é dono delas; nada vai pra rede');
@@ -93,7 +97,7 @@ const so = (n, o) => montada(Object.assign({ anuncios: ADS.filter((a) => a.id ==
     const ids = () => [...el.listaP.innerHTML.matchAll(/_JM"[^>]*>MLB1000(\d)/g)].map((x) => x[1]).join('');
     await clica({ dataset: { verP: 'sim' } }); assert.strictEqual(ids(), '4'); await clica({ dataset: { verP: '' } }); await manda('change', { id: 'sTipo', value: 'subir_preco' }); assert.strictEqual(ids(), '28'); await manda('change', { id: 'sTipo', value: '' }); await manda('change', { id: 'sOrdem', value: 'nome-' }); assert.strictEqual(ids(), '865432'); await manda('change', { id: 'sOrdem', value: 'urg+' }); assert.strictEqual(ids(), '286345');
     await manda('input', { id: 'sBusca', value: 's5' }); assert.strictEqual(ids(), '5'); await manda('input', { id: 'sBusca', value: '' });
-    const c5 = V.paraTela(op).propostas[5].chave; await clica({ dataset: { opina: 'nao', chave: c5 } }); assert.ok(pediu.includes('POST /agentes-proposta?chave=' + encodeURIComponent(c5) + '&resposta=nao') && /Você não concordou/.test(el.listaP.innerHTML) && /Discordei <b>1<\/b>/.test(el.verP.innerHTML));
+    const c5 = V.paraTela(op).propostas[5].chave; assert.ok(el.listaP.innerHTML.includes('data-chave="' + c5 + '" data-de="200" data-para="180"')); await clica({ dataset: { opina: 'nao', chave: c5, de: '200', para: '180' } }); assert.ok(pediu.includes('POST /agentes-proposta?chave=' + encodeURIComponent(c5) + '&de=200&para=180&resposta=nao') && /Você não concordou/.test(el.listaP.innerHTML) && /Discordei <b>1<\/b>/.test(el.verP.innerHTML));
     falha = 'esta proposta mudou: atualize a página'; await clica({ dataset: { opina: 'sim', chave: c5 } }); assert.ok(/Esta proposta mudou: atualize a página\./.test(el.vista.innerHTML)); falha = null; await clica({ id: 'simular' }); assert.ok(pediu.includes('POST /agentes-simular') && !/Simulando…/.test(el.vista.innerHTML)); }
   global.fetch = fx; if (antes === undefined) delete process.env.ADMIN_KEY; else process.env.ADMIN_KEY = antes;
 

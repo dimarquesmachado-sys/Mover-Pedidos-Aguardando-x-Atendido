@@ -31,13 +31,13 @@
   {
    "nome": "entra abaixo da mínima",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "x.conta.sobra_pct >= piso && !(B.piso_rs",
-   "para": "true && !(B.piso_rs"
+   "de": "x.preco < c.preco && paga(x.conta) &&",
+   "para": "x.preco < c.preco && x.conta.ok &&"
   },
   {
    "nome": "entra com prejuízo no Flex",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": " && !(x.conta.flex && x.conta.flex.de < 0)",
+   "de": "(!x.conta.flex || pagaCom(x.conta.flex.de, x.conta.flex.de / x.preco * 100)) && ",
    "para": ""
   },
   {
@@ -55,8 +55,8 @@
   {
    "nome": "a oferta mais cara",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "x.preco < c.preco && x.conta.ok",
-   "para": "x.conta.ok"
+   "de": "x.preco < c.preco && paga(x.conta)",
+   "para": "paga(x.conta)"
   },
   {
    "nome": "a promoção que acabou",
@@ -73,8 +73,8 @@
   {
    "nome": "sai sem ganhar",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "cheio.ok && cheio.sobra_pct >= piso",
-   "para": "cheio.ok"
+   "de": "if (cheio && paga(cheio)) {",
+   "para": "if (cheio && cheio.ok) {"
   },
   {
    "nome": "propõe o mesmo preço",
@@ -85,8 +85,8 @@
   {
    "nome": "o preço que não paga",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "c.ok && c.sobra_pct >= piso) return { preco",
-   "para": "c.ok) return { preco"
+   "de": "if (paga(c)) return",
+   "para": "if (c.ok) return"
   },
   {
    "nome": "Ads com poucos dias",
@@ -171,6 +171,42 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "naBuscaP().filter(quais)",
    "para": "naBuscaP()"
+  },
+  {
+   "nome": "Flex abaixo da mínima serve",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "pagaCom(x.conta.flex.de, x.conta.flex.de / x.preco * 100)",
+   "para": "x.conta.flex.de >= 0"
+  },
+  {
+   "nome": "só Flex fica de fora",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "x.logistica === 'Flex' && x.flex && x.flex.ok ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "0% vira sem mínima",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "const piso = B.piso_pct,",
+   "para": "const piso = B.piso_pct || null,"
+  },
+  {
+   "nome": "a mínima em reais não conta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " && !(minimaRs != null && sobra < minimaRs)",
+   "para": ""
+  },
+  {
+   "nome": "sem conta em silêncio",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (semConta) avisos",
+   "para": "if (false) avisos"
+  },
+  {
+   "nome": "o clique vale pra outro preço",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " && x.de === o.de && x.para === o.para",
+   "para": ""
   }
  ]
 }
