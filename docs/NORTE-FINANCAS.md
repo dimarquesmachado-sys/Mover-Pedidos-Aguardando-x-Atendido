@@ -123,5 +123,5 @@ O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar
   O F7 liga os dois: a planilha subida no Financeiro alimenta o cofre do canal dela, em vez de cada conversa pedir o arquivo de novo.
 
 - Em que conta cai o dinheiro da Shopee (e o extrato dela).
-- Se as outras conversas podem ver o NOME dos arquivos pelo conector (F3). Até ele decidir, `financeiro_guardado` diz de quem é, o que é e de que mês, e não mostra o nome nem a observação.
+- ~~Se as outras conversas podem ver o NOME dos arquivos pelo conector (F3).~~ Decidido em 26/12 (o dono: "Tem q dar um jeito pra vc entrar com o conector e ver tudo leitura 100%"): o nome e a observação saem, com CPF, e-mail e telefone cobertos.
 - Os meses que o quadro mostrar em vermelho depois do primeiro envio.

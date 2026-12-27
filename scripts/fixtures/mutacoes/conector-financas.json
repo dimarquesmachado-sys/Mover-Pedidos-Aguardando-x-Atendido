@@ -59,16 +59,10 @@
    "para": " ) return"
   },
   {
-   "nome": "a rota mostra o nome do arquivo",
+   "nome": "a rota diz quem subiu o arquivo",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "const x = { id: d.id, origem: d.origem,",
-   "para": "const x = { id: d.id, nome: d.nome, origem: d.origem,"
-  },
-  {
-   "nome": "a rota mostra a observação",
-   "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "guardado_em: d.em, avisos: d.avisos };",
-   "para": "guardado_em: d.em, avisos: d.avisos.concat(d.obs) };"
+   "de": "const x = { id: d.id, nome: d.nome, obs:",
+   "para": "const x = { id: d.id, por: d.por, nome: d.nome, obs:"
   },
   {
    "nome": "o arquivo tirado aparece",
@@ -171,6 +165,18 @@
    "arquivo": "lib/conector-leitura-financas.js",
    "de": "const l = d.linhas; if (!l || !Array.isArray(l.linhas)) return nao('as linhas das notas não vieram');",
    "para": "const l = d.linhas || { total: 0, soma: null, pagina: 1, paginas: 1, linhas: [] };"
+  },
+  {
+   "nome": "a observação sai sem cobrir o telefone",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "observacao: limpo(x.obs || null)",
+   "para": "observacao: x.obs || null"
+  },
+  {
+   "nome": "o nome sai sem cobrir o CPF",
+   "arquivo": "lib/conector-leitura-financas.js",
+   "de": "nome: limpo(x.nome || null)",
+   "para": "nome: x.nome || null"
   }
  ]
 }

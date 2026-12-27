@@ -2,7 +2,7 @@
 /* scripts/teste-conector-financas.js — A CONSULTA `financeiro_guardado` DO CONECTOR (26/12/2026, F3 de docs/NORTE-FINANCAS.md). O dono: "As NFs de serviço eu
    subi no finanças, consulte la". A guarda do DRE, a rota, o arquivo no disco, a leitura da planilha e a consulta são os de PRODUÇÃO; de mentira, só os arquivos.
    O que segura: o que está guardado aparece por mês, com o que falta; a nota de serviço é lida linha por linha; o que não deu pra ler é DITO, nunca some da conta;
-   nome de arquivo, observação e quem subiu não saem; loja sem o DRE não vira "nada guardado"; e a consulta não grava nada. */
+   o nome e a observação saem (o dono, 26/12: "ver tudo leitura 100%"), com CPF, e-mail e telefone cobertos; quem subiu e o conteúdo do extrato, não; loja sem o DRE não vira "nada guardado"; e a consulta não grava nada. */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), Zip = require('adm-zip');
 process.env.ADMIN_KEY = 'chave-do-teste';
 const F = require('../lib/financas-arquivo'), K = require('../lib/conector-leitura-consultas'), C = require('../lib/conector-leitura-financas');
@@ -30,14 +30,14 @@ const retrato = (d) => { const o = {}; for (const f of fs.readdirSync(path.join(
   const N1 = await poe('6b2f98.xlsx', nota([['05/10/2026', PED(1), 'R$ 100,10'], ['06/10/2026', PED(1), '-R$ 89,99'], ['07/10/2026', Number(PED(2)), 7.5]]));
   const N2 = await poe('6b2f99.xlsx', nota([['06/10/2026', PED(1), '-R$ 30,00'], [46302, PED(3), 'R$ 1.200,00']]));
   const EX = await poe('Extrato de João da Silva 08.2026.txt', Buffer.from('extrato 01/08/2026 Pix de João da Silva'), { de: '2026-08', ate: '2026-08', origem: 'mercado-pago', tipo: 'extrato' });
-  const DOC = await poe('Contrato social Fulana.txt', Buffer.from('contrato'), { de: null, ate: null, geral: true, origem: 'outro', tipo: 'documento' });
+  const DOC = await poe('Contrato social Fulana 123.456.789-09.txt', Buffer.from('contrato'), { de: null, ate: null, geral: true, origem: 'outro', tipo: 'documento' });
   const TIR = await poe('tirado.xlsx', nota([['08/10/2026', PED(1), 'R$ 999,00']]));
-  assert.ok(F.mudar(dir, { id: EX, rev: 1, acao: 'mudar', de: '2026-08', origem: 'mercado-pago', tipo: 'extrato', obs: 'falar com a Beltrana' }, 'Fulana', T0).ok && F.mudar(dir, { id: TIR, rev: 1, acao: 'tirar' }, 'Fulana', T0).ok);
+  assert.ok(F.mudar(dir, { id: EX, rev: 1, acao: 'mudar', de: '2026-08', origem: 'mercado-pago', tipo: 'extrato', obs: 'conferir com o contador (11) 98888-7777 conta@teste.com' }, 'Fulana', T0).ok && F.mudar(dir, { id: TIR, rev: 1, acao: 'tirar' }, 'Fulana', T0).ok);
   const antes = retrato(dir);
   m = mundo(dir); r = await m.ver({ ano: '2026' });
   assert.deepStrictEqual(r.arquivos.map((x) => [x.id, x.de_quem, x.o_que_e, x.de, x.da_empresa, x.formato]), [[N1, 'Magalu', 'Nota de serviço', '2026-10', false, 'xlsx'], [N2, 'Magalu', 'Nota de serviço', '2026-10', false, 'xlsx'], [EX, 'Mercado Pago', 'Extrato', '2026-08', false, 'txt'], [DOC, 'Outro', 'Documento da empresa', null, true, 'txt']], 'o tirado não aparece');
   assert.deepStrictEqual(r.chega_todo_mes, [{ de_quem: 'Mercado Pago', o_que_e: 'Extrato', arquivos_por_mes: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0], meses_que_faltam: [9, 10, 11] }, { de_quem: 'Magalu', o_que_e: 'Nota de serviço', arquivos_por_mes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0], meses_que_faltam: [11] }]);
-  assert.ok(!r.arquivos.some((x) => 'nota' in x || 'nome' in x)); assert.deepStrictEqual((await m.ver({ ano: '2025' })).arquivos.map((x) => x.id), [DOC]);
+  assert.deepStrictEqual(r.arquivos.slice(1).map((x) => [x.nome, x.observacao]), [['Magalu - nota de serviço - 10-2026 - R$ 1.170,00 - 2 pedidos.xlsx', null], ['Extrato de João da Silva 08.2026.txt', 'conferir com o contador [telefone] [e-mail]'], ['Contrato social Fulana [CPF].txt', null]]); assert.ok(!r.arquivos.some((x) => 'nota' in x)); assert.deepStrictEqual((await m.ver({ ano: '2025' })).arquivos.map((x) => x.id), [DOC]);
 
   /* ═══ o mês: as notas por dentro ═══ */
   m = mundo(dir); r = await m.ver({ mes: '2026-10' });
@@ -49,8 +49,8 @@ const retrato = (d) => { const o = {}; for (const f of fs.readdirSync(path.join(
   assert.deepStrictEqual((await m.ver({ mes: '2026-08', linhas: 'true' })).notas_de_servico_do_magalu, []);
   assert.deepStrictEqual(m.caminhos, ['?mes=2026-10', '?mes=2026-10&linhas=1&pagina=1', '?mes=2026-10&linhas=1&pagina=1&pedido=' + PED(1), '?mes=2026-10&linhas=1&pagina=1&pedido=999', '?mes=2026-08&linhas=1&pagina=1'].map((x) => 'GET /g/financas-consulta' + x));
 
-  /* ═══ nada de nome, de observação nem de quem subiu; e nada foi gravado ═══ */
-  for (const a of [{}, { mes: '2026-10', linhas: true }, { mes: '2026-08' }]) { const t = JSON.stringify([await m.ver(a), (await m.rota(a.mes ? '?mes=' + a.mes + (a.linhas ? '&linhas=1' : '') : '')).corpo]); assert.ok(!/Jo[aã]o|Silva|Fulana|Beltrana|MARIA|12345678900|6b2f|Contrato social|Pix|sha/.test(t), t.slice(0, 300)); }
+  /* ═══ nada do conteúdo do extrato, do lojista, nem de quem subiu; e nada foi gravado ═══ */
+  for (const a of [{}, { mes: '2026-10', linhas: true }, { mes: '2026-08' }]) { const v = await m.ver(a), t = JSON.stringify(v); assert.ok(!/MARIA|12345678900|Pix|"por"|"sha"|98888|conta@teste|123\.456\.789/.test(t), t.slice(0, 300)); assert.ok(!/"por"|"sha"|Pix|MARIA/.test(JSON.stringify((await m.rota(a.mes ? '?mes=' + a.mes + (a.linhas ? '&linhas=1' : '') : '')).corpo))); }
   assert.deepStrictEqual(retrato(dir), antes, 'consultar não mexe no disco');
 
   /* ═══ a nota que não dá pra ler é dita ═══ */
