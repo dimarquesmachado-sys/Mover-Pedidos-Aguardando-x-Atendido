@@ -276,7 +276,7 @@ function pintarJuntas(j, linha, val){
     linha('div', ' soma">', 'Ano', val(j.meses.reduce((s, x) => s + x.entrou, 0)), val(j.meses.reduce((s, x) => s + x.saiu, 0)), sobra(j.meses.reduce((s, x) => s + x.entrou + x.saiu, 0))) +
     j.sozinhos.map((x) => nota('difere', (x.valor < 0 ? 'Saiu do ' : 'Caiu no ') + esc(contaNome(x.conta)) + ' em ' + dm(x.dia) + ', R$\u00a0' + rs(x.valor) + ', ' + (x.valor < 0 ? 'e não achei em que conta caiu.' : 'e não achei de que conta saiu.') + ' Pode ser outra conta sua, sem extrato aqui.')).join('') +
     j.esperam.map((x) => nota('pedido', x.quantos + (x.quantos === 1 ? ' transferência' : ' transferências') + ' (R$\u00a0' + rs(x.valor) + ') sem conferir: falta o extrato do ' + esc(contaNome(x.conta)) + ' de ' + mesBR(x.mes) + '.')).join('') +
-    (!j.sozinhos.length && !j.esperam.length ? nota('confere', '✓ Tudo o que saiu de uma conta sua pra outra chegou.') : '');
+    (j.casadas ? nota('confere', '✓ ' + (j.casadas === 1 ? '1 transferência entre contas suas saiu e chegou.' : j.casadas.toLocaleString('pt-BR') + ' transferências entre contas suas saíram e chegaram.')) : '');
 }
 function pintarMovimento(){
   const m = MV; $('movimento').hidden = !m || !(m.contas.length || m.fora.length || m.faltam || m.erro); if (!m) return;
