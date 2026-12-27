@@ -32,14 +32,14 @@
   {
    "nome": "solta durante o envio e some calado",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "if (!J || abrindo || enviando || mandando) {",
-   "para": "if (!J || abrindo) {"
+   "de": "const ocupado = () => abrindo || enviando || mandando",
+   "para": "const ocupado = () => abrindo || mandando"
   },
   {
    "nome": "solta com a pasta sendo lida",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "if (!J || abrindo || enviando || mandando) {",
-   "para": "if (!J || enviando || mandando) {"
+   "de": "const ocupado = () => abrindo || enviando || mandando",
+   "para": "const ocupado = () => enviando || mandando"
   },
   {
    "nome": "a faixa nao abre nada",
@@ -50,7 +50,7 @@
   {
    "nome": "a trava da pasta nao solta depois da falha",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "finally { abrindo = false; }",
+   "de": "finally { abrindo = false; travar(); }",
    "para": "finally { /* */ }"
   },
   {
@@ -58,6 +58,30 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "if (saida.length > MAX_SOLTOS) throw",
    "para": "if (false) throw"
+  },
+  {
+   "nome": "escolher arquivo com a pasta sendo lida some calado",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (!todos.length || espere()) return;",
+   "para": "if (!todos.length || ocupado()) return;"
+  },
+  {
+   "nome": "mandar pra outra empresa com a pasta sendo lida",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (!e || !lista.length || espere()) return;",
+   "para": "if (!e || !lista.length) return;"
+  },
+  {
+   "nome": "os botoes nao travam com a pasta sendo lida",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "let l; abrindo = true; travar(); try",
+   "para": "let l; abrindo = true; try"
+  },
+  {
+   "nome": "os botoes ficam presos quando a lista nao recarrega",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "enviando = false; travar(); ",
+   "para": "enviando = false; "
   }
  ]
 }

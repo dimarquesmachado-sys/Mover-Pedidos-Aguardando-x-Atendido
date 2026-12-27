@@ -92,7 +92,7 @@ function pintarSuspeitos(){
 }
 function pintar(){
   pintarEnvio(); pintarSuspeitos();
-  $('ano').textContent = J.ano; $('subir').disabled = $('soltar').disabled = enviando || mandando;
+  $('ano').textContent = J.ano; travar();
   const noAno = J.docs.filter((d) => d.de !== null), soltos = J.docs.filter((d) => d.de === null), semMes = soltos.filter((d) => !d.geral).length;
   $('tudo').hidden = !noAno.length; $('tudo').href = MOD + '/financas-baixar?ano=' + J.ano + K;
   /* o quadro: cada coisa que chega todo mês, e os 12 meses dela */
@@ -147,9 +147,12 @@ async function manda(corpo, bom){
   catch (e) { diz(e.message, 'erro'); try { await abrir(J.ano); } catch (x) {} }
 }
 /* levar pra empresa certa: a tela baixa daqui, sobe lá com o login que a pessoa tem LÁ (cada empresa tem o seu), e só depois some daqui. Falhou no meio: continua aqui, nada se perde */
-let mandando = false;
+let mandando = false, abrindo = false;   /* abrindo: a pasta que a pessoa soltou está sendo lida */
+/* uma coisa por vez, venha do botão, da faixa, do que se soltou ou do "mandar pra": a que chega no meio é dita, nunca some calada (Codex #2157) */
+const ocupado = () => abrindo || enviando || mandando, travar = () => { $('subir').disabled = $('soltar').disabled = ocupado(); };
+function espere(){ if (!ocupado()) return false; diz('Ainda estou guardando os outros: espere terminar e mande de novo', 'erro'); return true; }
 async function mandarPra(id, lista, ficha){
-  const e = (J.empresas || []).find((x) => x.id === id); if (!e || !lista.length || mandando) return; mandando = true; $('subir').disabled = $('soltar').disabled = true;
+  const e = (J.empresas || []).find((x) => x.id === id); if (!e || !lista.length || espere()) return; mandando = true; travar();
   const la = async (rota, op) => { const r = await fetch(e.prefixo + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (x) {}
     if (r.status === 404 || r.status === 401) throw new Error('você não está como admin na ' + e.nome + ': entre no painel dela, neste mesmo navegador, e toque de novo'); if (!j || !j.ok) throw new Error((j && j.erro) || 'a ' + e.nome + ' não respondeu'); return j; };
   let foi = 0, falha = '';
@@ -165,14 +168,14 @@ async function mandarPra(id, lista, ficha){
     }
   } catch (x) { falha = x.message; }
   if (foi) { try { await la('/financas-ler'); } catch (x) { /* lá os pedidos do Magalu são lidos ao abrir a tela */ } }
-  mandando = false; editando = null; ENVIO = []; try { await abrir(J.ano); } catch (x) { falha = falha || x.message; }
+  mandando = false; travar(); editando = null; ENVIO = []; try { await abrir(J.ano); } catch (x) { falha = falha || x.message; }
   diz((foi ? foi + (foi === 1 ? ' arquivo mandado' : ' arquivos mandados') + ' pra ' + e.nome : '') + (falha ? (foi ? '. Parou aqui: ' : 'Nada foi mandado: ') + falha : ''), falha ? 'erro' : 'bom');
 }
 /* a mesma resposta pra todos os que parecem ser da mesma empresa */
 async function resolve(lista, acao, bom){
-  if (mandando) return; mandando = true; let falha = '';
+  if (espere()) return; mandando = true; travar(); let falha = '';
   try { for (const d of lista) await api('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: d.id, rev: d.rev, acao }) }); } catch (x) { falha = x.message; }
-  mandando = false; ENVIO = []; try { await abrir(J.ano); } catch (x) { falha = falha || x.message; } diz(falha || bom, falha ? 'erro' : 'bom');
+  mandando = false; travar(); ENVIO = []; try { await abrir(J.ano); } catch (x) { falha = falha || x.message; } diz(falha || bom, falha ? 'erro' : 'bom');
 }
 /* o que acabou de subir vale mesmo quando é de outro ano (a lista só traz o ano aberto — Codex #2024): arquivo novo começa na revisão 1 */
 const acha = (id) => J.docs.concat(J.tirados).find((d) => d.id === id) || ENVIO.flatMap((x) => x.dentro).filter((d) => d.id === id && d.situacao === 'guardado').map((d) => Object.assign({}, d, { rev: d.rev || 1, obs: d.obs || '', geral: d.geral === true }))[0];
@@ -196,10 +199,10 @@ document.addEventListener('submit', (e) => {
   manda(Object.assign({ id: d.id, rev: d.rev, acao: 'mudar' }, ficha), 'mudado');
 });
 async function enviar(lista){
-  const todos = Array.from(lista); if (!todos.length || enviando || mandando) return;
+  const todos = Array.from(lista); $('arquivos').value = ''; if (!todos.length || espere()) return;
   /* a mensagem fala do arquivo que a PESSOA subiu, pelo nome: um zip conta um, e o que tem dentro é detalhe dele (o dono, 25/12: "eu subi 1 só arquivo e
      retornou assim: 2 já estavam aqui … tem q falar, arquivo tal upado, já tinha sido upado antes, repetido") */
-  const res = [], naoFoi = (a, erro) => res.push({ nome: a.name, dentro: [], erro }); let falha = ''; enviando = true; $('subir').disabled = $('soltar').disabled = true;
+  const res = [], naoFoi = (a, erro) => res.push({ nome: a.name, dentro: [], erro }); let falha = ''; enviando = true; travar();
   for (let i = 0; i < todos.length && !falha; i++) { const a = todos[i];
     if (!a.size) { naoFoi(a, 'está vazio'); continue; }
     if (a.size > MAX) { naoFoi(a, 'passa de 40 MB'); continue; }
@@ -207,7 +210,7 @@ async function enviar(lista){
     try { const r = await api('/financas-enviar', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-financas': encodeURIComponent(JSON.stringify({ nome: a.name })) }, body: a }); if (r.arquivos.length) res.push({ nome: a.name, dentro: r.arquivos, vendas: r.vendas }); else naoFoi(a, 'o zip está vazio'); }
     catch (e) { if (/admin|servidor/.test(e.message)) falha = e.message; else naoFoi(a, e.message); }
   }
-  enviando = false; $('arquivos').value = ''; editando = null; ENVIO = res;
+  enviando = false; travar(); $('arquivos').value = ''; editando = null; ENVIO = res;
   const de = (x, s) => x.dentro.filter((d) => d.situacao === s), novos = res.flatMap((x) => de(x, 'guardado'));
   const anoNovo = novos.map((x) => x.de).filter(Boolean).sort().pop(); try { await abrir(anoNovo && !novos.some((x) => x.de && x.de.slice(0, 4) === J.ano) ? anoNovo.slice(0, 4) : J.ano); } catch (e) { falha = falha || e.message; }
   const conta = pintarEnvio(); $('resultado').open = true;
@@ -254,13 +257,12 @@ async function soltados(dt){
     if (e.isDirectory) fila.unshift(...await daPasta(e)); else saida.push(await new Promise((ok, ruim) => e.file(ok, ruim))); if (saida.length > MAX_SOLTOS) throw new Error('são mais de ' + MAX_SOLTOS + ' arquivos de uma vez: mande em partes'); }
   return saida;
 }
-let abrindo = false;   /* a pasta está sendo lida: soltar outra coisa agora perderia uma das duas */
 const temArquivo = (e) => !!e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');   /* (arrastar um texto ou um link da página não é soltar arquivo) */
 addEventListener('dragover', (e) => { if (!temArquivo(e)) return; e.preventDefault(); document.body.classList.add('solta'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('solta'); });
 addEventListener('drop', async (e) => {
   if (!temArquivo(e)) return; e.preventDefault(); document.body.classList.remove('solta');
-  if (!J || abrindo || enviando || mandando) { diz(J ? 'Ainda estou guardando os outros: espere terminar e solte de novo' : 'A tela ainda está abrindo: solte de novo daqui a pouco', 'erro'); return; }
-  let l; abrindo = true; try { l = await soltados(e.dataTransfer); } catch (x) { diz('Nada foi guardado: ' + (/mais de/.test(x.message) ? x.message : 'não consegui abrir a pasta que você soltou'), 'erro'); return; } finally { abrindo = false; }
+  if (!J) { diz('A tela ainda está abrindo: solte de novo daqui a pouco', 'erro'); return; } if (espere()) return;
+  let l; abrindo = true; travar(); try { l = await soltados(e.dataTransfer); } catch (x) { diz('Nada foi guardado: ' + (/mais de/.test(x.message) ? x.message : 'não consegui abrir a pasta que você soltou'), 'erro'); return; } finally { abrindo = false; travar(); }
   if (!l.length) { diz('A pasta que você soltou está vazia', 'erro'); return; } enviar(l);
 });
 abrir().then(() => diz('')).catch(erro);

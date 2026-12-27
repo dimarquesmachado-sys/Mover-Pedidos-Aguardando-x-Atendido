@@ -8,13 +8,13 @@ const arq = (name) => ({ name, size: 9 }), eArq = (name, ruim) => ({ name, isDir
 const ePasta = (name, filhos, o) => ({ name, isDirectory: true, createReader: () => { let i = 0; return { readEntries: (ok, nao) => setTimeout(() => { if (o && o.ruim) return nao(new Error('x')); const l = filhos.slice(i, i + 100); i += 100; ok(l); }, 0) }; } });
 const solta = (entradas, o) => ({ types: ['Files'], files: entradas.map((e) => arq(e.name)), items: (o && o.semItens) ? undefined : entradas.map((e) => ({ kind: 'file', webkitGetAsEntry: () => e })) });
 async function abre(o) {
-  const els = {}, ouve = {}, corpo = new Set(), subiu = [], el = (id) => els[id] || (els[id] = { id, innerHTML: '', textContent: '', className: '', cliques: 0, click() { this.cliques++; } });
-  new Function('document', 'location', 'history', 'fetch', 'addEventListener', 'matchMedia', js)({ getElementById: el, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add: (c) => corpo.add(c), remove: (c) => corpo.delete(c) } } }, { search: '', pathname: '/g/financas' }, { replaceState() {} },
-    async (u, op) => { if (o && o.trava && u.startsWith(o.trava)) await o.ate; if (u.startsWith('/g/financas-enviar')) subiu.push(JSON.parse(decodeURIComponent(op.headers['x-financas'])).nome);
-      const x = u.startsWith('/g/financas-ler') ? { ok: true, ano: '2026', anos: ['2026'], hoje: '2026-12', origens: {}, tipos: {}, docs: [], quadro: [], tirados: [], magalu: null } : { ok: true, arquivos: [{ nome: 'x', situacao: 'guardado', avisos: [], origem: 'magalu', tipo: 'relatorio', de: '2026-12', ate: '2026-12' }], vendas: null }; return { status: 200, json: async () => x }; },
+  const els = {}, ouve = {}, doc = {}, foram = [], corpo = new Set(), subiu = [], el = (id) => els[id] || (els[id] = { id, innerHTML: '', textContent: '', className: '', cliques: 0, click() { this.cliques++; } });
+  new Function('document', 'location', 'history', 'fetch', 'addEventListener', 'matchMedia', js)({ getElementById: el, querySelectorAll: () => [], addEventListener: (n, f) => { doc[n] = f; }, body: { classList: { add: (c) => corpo.add(c), remove: (c) => corpo.delete(c) } } }, { search: '', pathname: '/g/financas' }, { replaceState() {} },
+    async (u, op) => { foram.push(u); if (o && o.cai && o.cai(u)) throw new Error('caiu'); if (o && o.trava && u.startsWith(o.trava)) await o.ate; if (u.startsWith('/g/financas-enviar')) subiu.push(JSON.parse(decodeURIComponent(op.headers['x-financas'])).nome);
+      const x = u.startsWith('/g/financas-ler') ? Object.assign({ ok: true, ano: '2026', anos: ['2026'], hoje: '2026-12', origens: {}, tipos: {}, docs: [], quadro: [], tirados: [], magalu: null }, o && o.ler) : { ok: true, arquivos: [{ nome: 'x', situacao: 'guardado', avisos: [], origem: 'magalu', tipo: 'relatorio', de: '2026-12', ate: '2026-12' }], vendas: null }; return { status: 200, json: async () => x }; },
     (t, f) => { ouve[t] = f; }, () => ({ matches: false }));
   const ev = (dt, x) => Object.assign({ dataTransfer: dt, parou: false, preventDefault() { this.parou = true; } }, x); await new Promise((k) => setTimeout(k, 10));
-  return { els, corpo, subiu, ouve, ev, espera: (ms) => new Promise((k) => setTimeout(k, ms || 40)) };
+  return { els, corpo, subiu, ouve, doc, foram, ev, espera: (ms) => new Promise((k) => setTimeout(k, ms || 40)) };
 }
 (async () => {
   let t = await abre(), e;
@@ -37,6 +37,13 @@ async function abre(o) {
   /* soltou outra coisa enquanto a primeira ainda está indo (ou a pasta ainda está sendo lida): avisa, em vez de sumir com ela */
   let vai; t = await abre({ trava: '/g/financas-enviar', ate: new Promise((k) => { vai = k; }) }); t.ouve.drop(t.ev(solta([eArq('1.pdf')]))); await t.espera(); assert.deepStrictEqual([t.els.soltar.disabled, t.els.subir.disabled], [true, true]); await t.ouve.drop(t.ev(solta([eArq('2.pdf')]))); assert.ok(/Ainda estou guardando os outros/.test(t.els.msg.textContent)); vai(); await t.espera(); assert.deepStrictEqual([t.subiu, t.els.soltar.disabled], [['1.pdf'], false]);
   t = await abre(); const p1 = t.ouve.drop(t.ev(solta([ePasta('p', [eArq('p1.pdf')])]))); await t.ouve.drop(t.ev(solta([eArq('p2.pdf')]))); assert.ok(/Ainda estou guardando/.test(t.els.msg.textContent)); await p1; await t.espera(); assert.deepStrictEqual(t.subiu, ['p1.pdf']);
+  /* (Codex #2157) a pasta sendo lida trava TODOS os jeitos de mandar: os botões, a janela de escolher que já estava aberta, e o "mandar pra" */
+  { const S = { suspeitos: [{ id: 'F1', rev: 1, nome: 's.pdf', outra: { id: 'gi', nome: 'Outra', como: 'x' } }], empresas: [{ id: 'gi', nome: 'Outra', prefixo: '/x' }] }; t = await abre({ ler: S }); const lendo = t.ouve.drop(t.ev(solta([ePasta('p', [eArq('d1.pdf')])]))); assert.deepStrictEqual([t.els.soltar.disabled, t.els.subir.disabled], [true, true]);
+    for (const outro of [() => { t.els.arquivos.files = [arq('escolhido.pdf')]; t.els.arquivos.onchange(); }, () => t.doc.click({ preventDefault() {}, target: { closest: () => ({ id: '', dataset: { manda: 'gi' } }) } }), () => t.doc.click({ preventDefault() {}, target: { closest: () => ({ id: '', dataset: { daqui: 'gi' } }) } })]) { t.els.msg.textContent = ''; outro(); assert.ok(/Ainda estou guardando os outros/.test(t.els.msg.textContent), String(outro)); }
+    assert.strictEqual(t.els.arquivos.value, '', 'o mesmo arquivo pode ser escolhido de novo'); await lendo; await t.espera(); assert.deepStrictEqual([t.subiu, t.els.soltar.disabled, t.foram.filter((u) => /mudar|arquivo\?|^\/x/.test(u))], [['d1.pdf'], false, []]);
+    t.els.arquivos.onchange(); await t.espera(); assert.deepStrictEqual(t.subiu, ['d1.pdf', 'escolhido.pdf']); }
+  /* a lista não recarregou depois do envio: os botões não ficam presos */
+  { let n = 0; t = await abre({ cai: (u) => u.startsWith('/g/financas-ler') && ++n > 1 }); await t.ouve.drop(t.ev(solta([eArq('q.pdf')]))); await t.espera(); assert.deepStrictEqual([t.subiu, t.els.soltar.disabled, t.els.subir.disabled], [['q.pdf'], false, false]); }
   /* a tela ainda abrindo */
   t = await abre({ trava: '/g/financas-ler', ate: new Promise((k) => { vai = k; }) }); await t.ouve.drop(t.ev(solta([eArq('cedo.pdf')]))); assert.deepStrictEqual([t.els.msg.textContent, t.subiu], ['A tela ainda está abrindo: solte de novo daqui a pouco', []]); vai(); await t.espera();
   console.log('✓ teste-financas-soltar: arrastar arquivos e pastas pro Financeiro guarda tudo, e o que não dá é dito');
