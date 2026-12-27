@@ -2416,7 +2416,7 @@ function render(){
       if(rCan!=null){ rec += rCan; }
       else {
         rec += (tot!=null && tot<rp ? tot : rp);
-        tar += (tReal!=null ? tReal : (rp*tx/100 + (canalKey(h.marketplace)==='madeira'?5:0)));
+        tar += (tReal!=null ? tReal : rp*tx/100) + (canalKey(h.marketplace)==='madeira' ? fixaMadeiraDoPedido(h, rp) : 0);
         if(h.frete_recebido!=null && isFinite(Number(h.frete_recebido)) && Number(h.frete_recebido)>0) fRecP += Number(h.frete_recebido);
       }
       cus += cusPed; impMC += impPed; cusMC += cusPed; pedOk++;
@@ -3338,6 +3338,12 @@ function grupoMadeira(nome){   // → { grupo, pct } · null = não casou com gr
   for (let i = 0; i < MM_GRUPOS.length; i++) if (_MM_RE[i].test(t)) return { grupo: MM_GRUPOS[i][0], pct: MM_GRUPOS[i][1] };
   return null;
 }
+/* 27/12: a comissão que veio do Bling é só o percentual (89 de 89 pedidos da GOOD: 17,6% certinhos do valor)? Então faltam os R$ 5,00 do Madeira Envios.
+   Percentual de qualquer grupo, ou o do canal; outro número não se adivinha: fica como veio */
+function soPercentualMadeira(comissao, valor, txCanal){
+  const c = Number(comissao), v = Number(valor);
+  return c > 0 && v > 0 && [Number(txCanal)].concat(MM_GRUPOS.map(g => g[1])).some(p => p > 0 && Math.abs(c - v * p / 100) <= 0.02);
+}
 const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo || it.nome)) || '';
 const _mmNomeDoItem = it => _mmNomeNoPedido(it) || (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '';
 /* (Codex #1421) O item que veio SEM nome no pedido depende do cadastro (SKUINFO), que chega depois e aos poucos. Quando o
@@ -3363,6 +3369,13 @@ function taxaMadeiraDoPedido(h, txSemGrupo){
   });
   const pct = !itens.length ? txSemGrupo : (base > 0 ? com / base : soma / itens.length);
   return { pct: pct, semGrupo: semGrupo, itens: det };
+}
+/* os R$ 5,00 do Madeira Envios que a tarifa deste pedido do MM ainda não tem: a da tabela nunca tem; a do Bling, quando é só o percentual (uma conta
+   só pro card do topo e pra linha do pedido) */
+function fixaMadeiraDoPedido(h, valor){
+  if (h.tarifa_ml != null && isFinite(Number(h.tarifa_ml))) return 0;
+  const bling = Number(h.taxa_mkt), tx = Number(CFG.taxas.madeira) > 0 ? Number(CFG.taxas.madeira) : 17.6;
+  return !(bling > 0) || soPercentualMadeira(bling, valor, tx) ? 5 : 0;
 }
 /* pra ⚙️: os produtos do MM nos pedidos que estão na tela, cada um com o grupo que pegou — os sem grupo primeiro */
 function madeiraNoPeriodo(pedidos, txSemGrupo){
@@ -3470,7 +3483,7 @@ function calcPL(h){
       ? tarifaEstimadaTikTok(_rpTk, (h.itens||[]).reduce((a,i)=>a+(Number(i.qtd)||1),0))
       : null;
   let tarifa = (feeReal!=null)?feeReal:(feeEstTk!=null?feeEstTk:(feeBling!=null?feeBling:((tx!=null&&rp!=null)?rp*tx/100:null)));
-  if(ck==='madeira' && feeReal==null && feeBling==null && tarifa!=null) tarifa += 5;   // Madeira Envios: taxa fixa R$ 5,00 por pedido
+  if(ck==='madeira' && tarifa!=null) tarifa += fixaMadeiraDoPedido(h, rp);   // Madeira Envios: taxa fixa R$ 5,00 por pedido
   let custo=0, cusUn=0, unTot=0;
   (h.itens||[]).forEach(it=>{ const q=Number(it.qtd||1); unTot+=q; let c=(it.custo!=null&&isFinite(Number(it.custo)))?Number(it.custo):null; if(c==null){ const inf=SKUINFO[it.sku]; if(inf&&inf.custo!=null) c=Number(inf.custo); } if(c!=null){ custo+=c*q; cusUn+=q; } });   // 27/07: custo do SERVIDOR (banco _custos.json) primeiro; SKUINFO é reserva — antes a Análise e os cards usavam fontes diferentes e davam lucros diferentes
   const custoOk = cusUn===unTot && unTot>0;
@@ -3505,7 +3518,7 @@ function calcPL(h){
 /* de onde veio a tarifa do pedido — a coluna da planilha da Análise (19/12: o MM diz que foi pela tabela de grupos) */
 function fonteDaTarifa(P){
   if(P.feeReal!=null) return 'REAL (ML)';
-  if(P.feeBling!=null) return 'Bling';
+  if(P.feeBling!=null) return P.mmTaxa && P.tarifa>P.feeBling ? 'Bling + R$ 5,00 do Madeira Envios' : 'Bling';
   if(P.mmTaxa) return 'tabela MM por grupo'+(P.mmTaxa.semGrupo?' ('+P.mmTaxa.semGrupo+' item(ns) sem grupo: % do canal)':'');
   return P.tx!=null ? '% configurada' : '';
 }

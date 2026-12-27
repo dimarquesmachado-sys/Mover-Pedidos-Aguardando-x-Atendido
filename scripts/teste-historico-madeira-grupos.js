@@ -11,7 +11,8 @@
    1. linha nova (comissão, frete e margem nulos): 26 em TODA leitura — total, canal, dia, SKU, estado, lista e busca —,
       marcada como ESTIMADA (nunca "completa"), fora do "fora da conta", com a contagem `madeira_tarifa_estimada`;
    2. linha antiga (gravada com comissão zero e margem 50, sem a fonte): 26 em toda leitura;
-   3. o pedido que TEM a comissão do Bling não muda;
+   3. o pedido que TEM a comissão do Bling: a comissão é a dele, mais só os R$ 5 do Madeira Envios quando ela é o percentual puro (27/12:
+      os 116 pedidos do ano da GOOD estavam sem lucro por falta do frete); comissão que não é um percentual conhecido, e o zero confirmado, não mudam;
    4. duas linhas de grupos diferentes: cada uma com o % do grupo dela, e os R$ 5 UMA vez, repartidos pelo valor;
    5. o item sem grupo usa o % da ⚙️ (senão 17,6%);
    6. a linha sem custo: a comissão entra, a margem segue fora (como em qualquer canal);
@@ -124,10 +125,10 @@ function contaDaTela(emp) {
     recorte('/* ═══ MADEIRA MADEIRA — A COMISSÃO É POR GRUPO DO PRODUTO', '/* 15/12 (Codex A094/A095) — O FRETE DO PEDIDO', 'o bloco do MadeiraMadeira'),
     recorte('function calcPL(h){', '\n/* de onde veio a tarifa do pedido', 'o cálculo do pedido (calcPL)')].join('\n');
   /* linhas do histórico (um pedido) → o pedido como o painel o tem: valor, itens com o nome e o custo, e o frete do Bling */
-  return (linhasDoPedido, taxas) => {
+  return (linhasDoPedido, taxas, doBling) => {   /* doBling: a comissão que o Bling trouxe */
     const vp = linhasDoPedido.reduce((a, l) => a + l.valor_produto, 0);
     const fr = linhasDoPedido.reduce((a, l) => a + (Number(l.frete_vendedor) || 0), 0);
-    const h = { numero: 1, marketplace: 'madeira', valor: vp, vprod_nf: vp, frete_mkt: fr > 0 ? fr : null,
+    const h = { numero: 1, marketplace: 'madeira', valor: vp, vprod_nf: vp, frete_mkt: fr > 0 ? fr : null, taxa_mkt: doBling || null,
       itens: linhasDoPedido.map((l) => ({ sku: l.sku, qtd: l.quantidade, custo: l.custo == null ? null : l.custo / l.quantidade, valor_total: l.valor_produto, descricao: l.descricao })) };
     const p = new Function('SKUINFO', '_pedidosDaTela', 'CFG', 'aliqDe', 'diaVenda', 'tarifaEstimadaTikTok', '_plMLFee', 'h', pecas + '\nreturn calcPL(h);')(
       {}, [], { taxas: taxas || {}, aliquotas: {}, flex: {} }, () => 10, () => '2026-12-01', () => null, {}, h);
@@ -179,7 +180,7 @@ async function todas(ler, q) {
     const cinco = (v) => [v, v, v, v, v];
     const tela = contaDaTela(emp === 'amb' ? 'ambtotal' : emp);   /* a tela chama a AMB de 'ambtotal'; o histórico, de 'amb' */
     /* a tela e o servidor: a mesma venda dá a mesma margem e a mesma comissão */
-    const igualATela = (oQue, t, taxas) => { const c = tela(base, taxas);
+    const igualATela = (oQue, t, taxas, doBling) => { const c = tela(base, taxas, doBling);
       assert.deepStrictEqual([t.margens[0], t.comissoes[0]], [c.margem, c.comissao], emp + ': ' + oQue + ' — o Mês/Ano (margem ' + t.margens[0] + ', comissão ' + t.comissoes[0] + ') tem que bater com a conta da tela dos dias recentes (margem ' + c.margem + ', comissão ' + c.comissao + ')'); };
 
     /* 1. a linha de hoje (tudo nulo): 19% de Móveis + R$ 5 = 24 → 100 − 10 − 24 − 40 = 26 em TODA leitura, como ESTIMADA */
@@ -198,15 +199,35 @@ async function todas(ler, q) {
     ler = montar(emp); t = await todas(ler);
     assert.deepStrictEqual([t.margens, t.comissoes, t.estimadas, t.fin], [sete(26), cinco(24), 1, [false, 'estimado', 'estimado']], emp + ': a linha antiga (margem gravada com comissão zero) perde a comissão da tabela: ' + t.margens);
 
-    /* 3. o Bling trouxe a comissão: é ela, nada muda */
-    base = [venda({ comissao: 17.6, frete_vendedor: 0, margem: 32.4, comissao_fonte: 'real', frete_fonte: 'real' })];
+    /* 3. o Bling trouxe a comissão (17,6% puros, a linha da GOOD: sem frete, sem margem): é ela, mais os R$ 5 do Madeira Envios → 100 − 10 − 22,60 − 40 */
+    const doBling = (o) => venda(Object.assign({ comissao: 17.6, comissao_fonte: 'real' }, o));
+    base = [doBling()];
     ler = montar(emp); t = await todas(ler);
-    assert.deepStrictEqual([t.margens, t.comissoes, t.estimadas, t.fin], [sete(32.4), cinco(17.6), 0, [true, 'real', 'real']], emp + ': o pedido com a comissão do Bling não muda: ' + t.margens);
-    /* …mesmo quando só UMA linha do pedido a tem (o rateio do Bling arredondou a outra pra zero): o pedido é real */
-    base = [venda({ sku: 'A', comissao: 17.6, frete_vendedor: 0, margem: 32.4, comissao_fonte: 'real', frete_fonte: 'real' }),
+    assert.deepStrictEqual([t.margens, t.comissoes, t.estimadas, t.fin], [sete(27.4), cinco(22.6), 0, [false, 'estimado', 'estimado']], emp + ': a comissão do Bling + R$ 5: ' + t.margens);
+    igualATela('com a comissão do Bling', t, null, 17.6);
+    assert.strictEqual(t.a.totais.fora_da_conta.linhas, 0, emp + ': volta pra conta do lucro');
+    /* …a linha antiga, com a margem gravada sem os R$ 5; e o frete que veio do Bling continua saindo */
+    base = [doBling({ frete_vendedor: 0, margem: 32.4, frete_fonte: 'real' })];
+    ler = montar(emp); t = await todas(ler); assert.deepStrictEqual([t.margens, t.comissoes], [sete(27.4), cinco(22.6)], emp + ': ' + t.margens);
+    base = [doBling({ frete_vendedor: 8, frete_fonte: 'real' })];
+    ler = montar(emp); t = await todas(ler); assert.deepStrictEqual([t.margens, t.fretes], [sete(19.4), [8, 8, 8]], emp + ': ' + t.margens); igualATela('com a comissão e o frete do Bling', t, null, 17.6);
+    /* …um centavo de arredondamento não atrapalha; o % da ⚙️ também é percentual; outro número (o % + R$ 5, um valor qualquer) fica como veio */
+    for (const [com, cfg, espera] of [[17.61, null, 22.61], [12, { taxas: { madeira: 12 } }, 17], [12, null, 12], [22.6, null, 22.6], [17.63, null, 17.63]]) {
+      base = [doBling({ comissao: com, frete_vendedor: 0, frete_fonte: 'real' })]; ler = montar(emp, cfg); t = await todas(ler);
+      assert.deepStrictEqual(t.comissoes, cinco(espera), emp + ': comissão ' + com + ' → ' + t.comissoes); igualATela('comissão ' + com, t, cfg && cfg.taxas, com); }
+    base = [doBling({ comissao: 22.6 })]; ler = montar(emp); t = await todas(ler);
+    assert.strictEqual(t.a.totais.fora_da_conta.linhas, 1, emp + ': a comissão que não é percentual e sem frete segue fora: não se sabe');
+    /* …duas linhas: os R$ 5 UMA vez, pelo valor (3,33 + 1,67), mesmo com o rateio do Bling zerando uma */
+    base = [doBling({ sku: 'A' }), doBling({ sku: 'B', valor_produto: 50, valor_nota: 50, custo: 20, imposto: 5, comissao: 8.8 })];
+    ler = montar(emp); t = await todas(ler);
+    assert.deepStrictEqual([t.margens, t.comissoes, Object.fromEntries(t.a.skus.map((x) => [x.sku, r2(x.mar)]))], [sete(43.6), cinco(31.4), { A: 29.07, B: 14.53 }], emp + ': ' + t.margens);
+    base = [doBling({ sku: 'A', frete_vendedor: 0, margem: 32.4, frete_fonte: 'real' }),
             venda({ sku: 'B', descricao: 'Brinde', valor_produto: 0.01, valor_nota: 0.01, custo: 0, imposto: 0, comissao: 0, frete_vendedor: 0, margem: 0.01, comissao_fonte: 'real', frete_fonte: 'real' })];
     ler = montar(emp); t = await todas(ler);
-    assert.deepStrictEqual([t.comissoes, t.estimadas], [cinco(17.6), 0], emp + ': uma linha com a comissão do Bling: o pedido inteiro é dela: ' + t.comissoes);
+    assert.deepStrictEqual([t.comissoes, t.estimadas], [cinco(22.6), 0], emp + ': uma linha com a comissão do Bling: o pedido inteiro é dela: ' + t.comissoes);
+    /* …a peça em garantia (zero confirmado pelo vigia-vendas) não ganha tarifa */
+    base = [venda({ valor_produto: 0.1, valor_nota: 0.1, custo: 6.79, imposto: 0.01, comissao: 0, frete_vendedor: 0, margem: -6.7, comissao_fonte: 'real', frete_fonte: 'real' })];
+    ler = montar(emp); t = await todas(ler); assert.deepStrictEqual([t.margens, t.comissoes], [sete(-6.7), cinco(0)], emp + ': a peça em garantia: ' + t.margens);
 
     /* 4. duas linhas de grupos diferentes (lixa R$ 100 em SP… o pedido é um só; SKUs A e B): 15 + 8,80 + 5 = 28,80 */
     base = [venda({ sku: 'A', descricao: 'Lixa Massa 225 Grão 120', valor_produto: 100, valor_nota: 100, custo: 40, imposto: 10 }),

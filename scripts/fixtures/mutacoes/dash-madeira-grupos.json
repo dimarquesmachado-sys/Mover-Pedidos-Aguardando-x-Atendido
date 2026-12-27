@@ -150,22 +150,10 @@
    "para": "['ferramenta','lixadeira',"
   },
   {
-   "nome": "m25 o topo sem os R$ 5 do Madeira Envios",
-   "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "(rp*tx/100 + (canalKey(h.marketplace)==='madeira'?5:0))",
-   "para": "(rp*tx/100)"
-  },
-  {
    "nome": "m26 o pedido sem os R$ 5 do Madeira Envios",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "if(ck==='madeira' && feeReal==null && feeBling==null && tarifa!=null) tarifa += 5;",
-   "para": "if(false) tarifa += 5;"
-  },
-  {
-   "nome": "m27 os R$ 5 por cima da tarifa real",
-   "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "if(ck==='madeira' && feeReal==null && feeBling==null && tarifa!=null) tarifa += 5;",
-   "para": "if(ck==='madeira' && tarifa!=null) tarifa += 5;"
+   "de": "  if(ck==='madeira' && tarifa!=null) tarifa += fixaMadeiraDoPedido(h, rp);",
+   "para": ""
   },
   {
    "nome": "m28 os outros canais ganham a taxa por grupo",
@@ -194,8 +182,8 @@
   {
    "nome": "m32 a planilha: a tabela do MM na frente da tarifa real",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "  if(P.feeReal!=null) return 'REAL (ML)';\n  if(P.feeBling!=null) return 'Bling';\n  if(P.mmTaxa) return",
-   "para": "  if(P.mmTaxa) return"
+   "de": "  if(P.feeReal!=null) return 'REAL (ML)';\n",
+   "para": "  if(P.mmTaxa) return 'tabela MM por grupo';\n  if(P.feeReal!=null) return 'REAL (ML)';\n"
   },
   {
    "nome": "m33 a ⚙️: o produto de outro canal entra na lista",
@@ -382,6 +370,54 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo || it.nome)) || '';",
    "para": "const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo)) || '';"
+  },
+  {
+   "nome": "k1 a tela não soma os R$ 5 na comissão do Bling",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "return !(bling > 0) || soPercentualMadeira(bling, valor, tx) ? 5 : 0;",
+   "para": "return !(bling > 0) ? 5 : 0;"
+  },
+  {
+   "nome": "k2 a tela soma sempre",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "return !(bling > 0) || soPercentualMadeira(bling, valor, tx) ? 5 : 0;",
+   "para": "return 5;"
+  },
+  {
+   "nome": "k3 a tela soma na tarifa real",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if (h.tarifa_ml != null && isFinite(Number(h.tarifa_ml))) return 0;\n  const bling",
+   "para": "  const bling"
+  },
+  {
+   "nome": "k4 os outros canais ganham os R$ 5",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(ck==='madeira' && tarifa!=null) tarifa += fixaMadeiraDoPedido(h, rp);",
+   "para": "  if(tarifa!=null) tarifa += fixaMadeiraDoPedido(h, rp);"
+  },
+  {
+   "nome": "k5 o % da ⚙️ não vale na tela",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "tx = Number(CFG.taxas.madeira) > 0 ? Number(CFG.taxas.madeira) : 17.6;\n",
+   "para": "tx = 17.6;\n"
+  },
+  {
+   "nome": "k6 o topo não soma",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "+ (canalKey(h.marketplace)==='madeira' ? fixaMadeiraDoPedido(h, rp) : 0);",
+   "para": ";"
+  },
+  {
+   "nome": "k7 a planilha não diz",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "P.mmTaxa && P.tarifa>P.feeBling ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "k8 o topo soma os R$ 5 em todo canal",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(canalKey(h.marketplace)==='madeira' ? fixaMadeiraDoPedido(h, rp) : 0)",
+   "para": "fixaMadeiraDoPedido(h, rp)"
   }
  ]
 }

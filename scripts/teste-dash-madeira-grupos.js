@@ -155,9 +155,14 @@ function provar(emp) {
     bate('o % da ⚙️ NÃO passa por cima do grupo (a lixa segue 15%)', ped('Lixa'), { madeira: 12 }, 30, 20);
     bate('0 na ⚙️ = não configurado: o sem grupo usa o 17,6 de fábrica', ped('Produto XYZ'), { madeira: 0 }, 27.4, 22.6);
     bate('pedido com dois grupos: a média pesada (16,95%) + R$ 5', Object.assign(ped('x'), { valor: 400, vprod_nf: 400, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100, descricao: 'Lixa' }, { sku: 'B', qtd: 1, custo: 120, valor_total: 300, descricao: 'Luminária' }] }), {}, r2(400 - 40 - 160 - 67.8 - 5), 72.8);
-    /* o que continua na frente: a tarifa REAL e a do Bling (sem os R$ 5 por cima) */
+    /* o que continua na frente: a tarifa REAL e a comissão do Bling (que ganha os R$ 5 do Madeira Envios quando é só o percentual: 27/12) */
     bate('a tarifa REAL do canal continua mandando', ped('Lixa', { tarifa_ml: 11 }), {}, 39, 11);
     bate('a comissão importada pelo Bling continua mandando', ped('Lixa', { taxa_mkt: 13 }), {}, 37, 13);
+    bate('a do Bling, só o percentual (17,6%): mais os R$ 5', ped('Lixa', { taxa_mkt: 17.6 }), {}, 27.4, 22.6);
+    bate('a do Bling que já é o percentual da ⚙️: mais os R$ 5', ped('Lixa', { taxa_mkt: 12 }), { madeira: 12 }, 33, 17);
+    bate('a do Bling que já traz os R$ 5 não ganha outros', ped('Lixa', { taxa_mkt: 22.6 }), {}, 27.4, 22.6);
+    bate('a tarifa REAL igual a um percentual segue sem nada por cima', ped('Lixa', { tarifa_ml: 17.6 }), {}, 32.4, 17.6);
+    assert.strictEqual(fonte(rodar(ped('Lixa', { taxa_mkt: 17.6 })).p), 'Bling + R$ 5,00 do Madeira Envios', emp + ': a planilha diz de onde veio');
     /* a planilha diz de onde veio a tarifa */
     assert.deepStrictEqual([fonte(lum), fonte(sem), fonte(rodar(ped('Lixa', { tarifa_ml: 11 })).p), fonte(rodar(ped('Lixa', { taxa_mkt: 13 })).p), fonte(rodar({ numero: 2, marketplace: 'shopee', valor: 100, vprod_nf: 100, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100 }] }, { shopee: 20 }).p), fonte({})],
       ['tabela MM por grupo', 'tabela MM por grupo (1 item(ns) sem grupo: % do canal)', 'REAL (ML)', 'Bling', '% configurada', ''], emp + ': a coluna "fonte da tarifa" da planilha');
