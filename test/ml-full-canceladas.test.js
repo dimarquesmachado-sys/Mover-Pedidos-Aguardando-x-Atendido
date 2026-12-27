@@ -7,6 +7,7 @@ process.env.ML_FULL_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mlf-canc-'));  
 const AdmZip = require('adm-zip');
 require('../scripts/_porteiro-relogio-de-teste');   /* (A085) a varredura pede a vez ao porteiro: relógio de teste, estado isolado */
 const mf = require('../ml-full');
+const { lote } = require('../scripts/_ml-lote-falso');   /* 27/12: a API nova do lote */
 const { varrerLote, _trocarFetchParaTeste } = mf._interno;
 let falhas = 0;
 const ok = (c, o) => { if (!c) falhas++; console.log((c ? 'ok  ' : 'FALHA ') + o); };
@@ -20,8 +21,8 @@ z.addFile('Emitidas_Mercado_Livre/Canceladas/503_' + C + '-procNFe.xml', Buffer.
 z.addFile('Emitidas_Mercado_Livre/Canceladas/504_' + D + '-procNFe.xml', Buffer.from(xml(D, 'Bling v3.1')));             // emitida pelo Bling: nao confere
 z.addFile('Emitidas_Mercado_Livre/Canceladas/505_' + E + '-procNFe.xml', Buffer.from(xml(E, 'mercadolivre.invoice')));   // Bling 500
 let bNoBlingComoCancelada = false;   // virada no meio do teste
-_trocarFetchParaTeste(async (url) => {
-  if (url.includes('period/stream')) return { status: 200, buffer: async () => z.toBuffer(), text: async () => '' };
+_trocarFetchParaTeste(async (url, op) => {
+  { const l = lote(z, url, op); if (l) return l; }
   if (url.includes('/users/me')) return { status: 200, text: async () => JSON.stringify({ id: 999 }) };
   const m = url.match(/\/nfe\?chaveAcesso=(\d{44})/);
   if (m) {

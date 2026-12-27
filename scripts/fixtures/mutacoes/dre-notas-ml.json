@@ -20,8 +20,8 @@
   {
    "nome": "m3 empresa que não usa",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": " && sozinho()) {",
-   "para": ") {"
+   "de": "hoje.dia && sozinho()) {",
+   "para": "hoje.dia) {"
   },
   {
    "nome": "m4 não repassa",
@@ -109,9 +109,9 @@
   },
   {
    "nome": "m18 aceita o que não é zip",
-   "arquivo": "ml-full.js",
-   "de": "if (rz.buf.slice(0, 2).toString() !== 'PK') return",
-   "para": "if (false) return"
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (b.buf.subarray(0, 2).toString('latin1') !== 'PK') throw",
+   "para": "if (false) throw"
   },
   {
    "nome": "m19 puxa de outro site",
@@ -154,6 +154,42 @@
    "arquivo": "lib/dre-notas-ml.js",
    "de": "if (i.recusados_total) ficou =",
    "para": "if (false) ficou ="
+  },
+  {
+   "nome": "m26 lote pela metade conta como lido",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "else if (r.parcial) {",
+   "para": "else if (false) {"
+  },
+  {
+   "nome": "m27 resgate em quem não puxa",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (!e.pedido && sozinho()) {",
+   "para": "if (!e.pedido) {"
+  },
+  {
+   "nome": "m28 resgate de qualquer motivo",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": " && DO_DOWNLOAD_ANTIGO.test(e.faltam[d])",
+   "para": ""
+  },
+  {
+   "nome": "m29 sem resgate",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (velhos.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m30 resgate anda o relógio",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "novo(velhos[0], velhos[velhos.length - 1])",
+   "para": "novo(velhos[0], velhos[velhos.length - 1], { sozinho: true })"
+  },
+  {
+   "nome": "m31 motivo com duas frases",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "/^o Mercado Livre /.test(r.detalhe || '') ?",
+   "para": "false ?"
   }
  ]
 }

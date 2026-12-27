@@ -14,7 +14,7 @@
    - consulta individual: GET /users/{uid}/invoices/orders/{order_id}
    - XML:                 GET /users/{uid}/invoices/documents/xml/{invoice_id}/authorized
      (e/ou o campo xml_location no corpo da nota — a sonda tenta os dois e diz qual serviu)
-   - lote por período:    /invoices/sites/MLB/batch_request/period/stream  ← fica pro motor
+   - lote por período:    POST /archives (lib/ml-lote-notas); o batch_request/period/stream acabou em 18/12/2026
 
    MATRIZ DE SAÍDAS por venda (cada uma tem ramo aqui E aparece nomeada na resposta):
    - xml_salvo                      → baixou, gravou em ML_FULL_DIR, chave extraída
@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 
 const EXT_MAX_POR_ZIP = 100;   // b10: XMLs por ZIP pra extensao (~2 MB; o importador do Bling recusa acima de ~3 MB)
-const VERSAO = 'ml-full versão ' + require('./lib/versao-automatica').criar({ raiz: __dirname, arquivos: ['ml-full.js'] }).texto;   /* 11/12/2026: automática — a hora do deploy (lib/versao-automatica); era "b10 (Toolbox importa sozinha no Bling: ext/estado, zip em lotes, ext/registrar)" */
+const VERSAO = 'ml-full versão ' + require('./lib/versao-automatica').criar({ raiz: __dirname, arquivos: ['ml-full.js', 'lib/ml-lote-notas.js'] }).texto;   /* 11/12/2026: automática — a hora do deploy (lib/versao-automatica); era "b10 (Toolbox importa sozinha no Bling: ext/estado, zip em lotes, ext/registrar)" */
 const ML_API = 'https://api.mercadolibre.com';
 const DIR = process.env.ML_FULL_DIR || '/data/ml-full';
 const EXC = require('./lib/ml-full-excecoes').criar(DIR);   /* 26/12 (Codex A082): a cancelada bloqueada e o XML com problema */
@@ -127,7 +127,7 @@ function _aquisicaoTokenML(empresa) {
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 /* ═══ FASE 1 DO MOTOR (b3) — provada pelas 3 sondas de 07/09 ═══════════════════
-   Lote: GET period/stream é ZIP SÍNCRONO com pastas por categoria e arquivo
+   Lote: (27/12: hoje é lib/ml-lote-notas, que entrega no mesmo formato) ZIP com pastas por categoria e arquivo
    {invoice_id}_{chave}-procNFe.xml. O motor: abre em memória, IGNORA simbólicas/
    transferência/retiro (política v1 — vira chave liga/desliga se o dono quiser),
    tira o tpNF do PRÓPRIO XML (nome de pasta de venda/devolução a gente ainda não
@@ -298,37 +298,6 @@ async function garantirTokenBling(empresa) {
     if (!tk) throw new Error('token vazio');
     return tk;
   } catch (e) { throw new Error('sem token Bling da ' + empresa + ': ' + String(e.message || e).slice(0, 160)); }
-}
-
-/* GET binário no ML (o stream do lote) — corpo em Buffer, abort de 60s, 1 retentativa
-   pra transitório. Nunca conclui nada: devolve o que veio. */
-async function mlGetBuffer(token, url, umaSo) {
-  /* Codex #359: o chamador com backoff PRÓPRIO passa umaSo=true — a retentativa
-     interna de 4s duplicaria as requisições (6 em vez de 3) e o 2º tiro prematuro
-     REARMA o limite do ML, o exato vício que o backoff quer curar. */
-  let ultimo = null;
-  const maxTent = umaSo ? 1 : 2;
-  for (let tent = 1; tent <= maxTent; tent++) {
-    const ac = new AbortController();
-    const t = setTimeout(() => ac.abort(), 60000);
-    try {
-      const r = await _fetchRef.fn(url, { headers: { Authorization: 'Bearer ' + token }, signal: ac.signal, timeout: 60000 });
-      const buf = await r.buffer();
-      const transitorio = r.status === 429 || r.status >= 500;
-      /* Codex #359 r4: a RFC permite Retry-After como HTTP-date além de segundos —
-         Number() daria NaN e o header seria descartado, com o tiro prematuro
-         rearmando o limite. Parse duplo: segundos, senão data absoluta. */
-      const _raBruto = r.headers && r.headers.get && r.headers.get('retry-after');
-      let _ra = Number(_raBruto);
-      if (!Number.isFinite(_ra) && _raBruto) { const _d = Date.parse(_raBruto); if (Number.isFinite(_d)) _ra = Math.ceil((_d - Date.now()) / 1000); }
-      ultimo = { status: r.status, ok: r.status >= 200 && r.status < 300, buf, transitorio, retryAfterS: (Number.isFinite(_ra) && _ra > 0) ? _ra : null };
-    } catch (e) {
-      ultimo = { status: 0, ok: false, buf: Buffer.from('rede/timeout: ' + String(e.message || e).slice(0, 160)), transitorio: true };
-    } finally { clearTimeout(t); }
-    if (!ultimo.transitorio) return ultimo;
-    if (tent < maxTent) await sleep(4000);
-  }
-  return ultimo;
 }
 
 /* {invoice_id}_{chave}-procNFe.xml dentro de pastas por categoria */
@@ -520,70 +489,13 @@ async function varrerLote(empresa, de, ate, teto, deps) {
   } finally { _varrendo.delete(empresa); }
 }
 
-/* o lote de um período → { buf } (o zip) | { ok:false, resultado, … }. Usado pela varredura e pelo DRE (notasDoPeriodo) */
-async function _baixarLote(empresa, uid, de, ate, tokenML) {
-  const q = 'start=' + de + '&end=' + ate + '&sale=all&return=all&full=all&others=all&file_types=xml&simple_folder=false';
-  const urlLote = ML_API + '/users/' + uid + '/invoices/sites/MLB/batch_request/period/stream?' + q;
-  /* 09/09 (a melhoria anotada virou necessidade): 2º dia seguido de 429 no lote fazendo
-     o dono de office-boy do relógio (ontem AMB, hoje GOOD) — e cada tentativa manual
-     REARMA o limite. O motor agora espera sozinho: até 3 tentativas com pausa crescente
-     (90s, 180s) SÓ pra transitório do lote; esgotou, devolve o transitorio de sempre. */
-  let rz;
-  let tokTent = tokenML;
-  let _reAuthFeita = false;
-  for (let tent = 1; ; tent++) {
-    /* Codex #359 r7 (simplificando a classe): NADA de sonda durante o backoff —
-       re-adquirir a cada volta chamava /users/me, que no rate-limit ativo queima
-       mais uma requisição exatamente onde cada uma conta, e o manager seletivo
-       lança (o catch do r3 só escondia o desperdício). O token corrente (último
-       bom, r5) segue nas voltas; vencimento REAL aparece como 401/403 do próprio
-       lote, onde a volta única de re-autenticação (r6) cura — o único momento em
-       que sondar vale o custo. */
-    rz = await mlGetBuffer(tokTent, urlLote, true); /* umaSo: 3 requisições REAIS, não 6 */
-    /* Codex #359 r6: token vencido EM VOO (ou retido após sonda limitada) devolve
-       401/403 do LOTE — uma única volta extra de autenticação re-adquire e tenta de
-       novo antes de desistir como não-transitório. */
-    if (!rz.transitorio && (rz.status === 401 || rz.status === 403) && !_reAuthFeita) {
-      _reAuthFeita = true;
-      /* Codex #359 r8+r9: a volta de autenticação não consome tentativa (tent--), e
-         NÃO SONDA — o 401/403 do lote JÁ É a prova do vencimento; sondar /users/me de
-         novo podia levar 429/5xx e derrubar a cortesia por motivo alheio. Renovação
-         DIRETA pela promessa única do manager (renovarUmaVez — nunca o cru: o refresh
-         é rotativo e dois em voo queimariam o token). */
-      try { const _mod = MANAGERS[empresa](); tokTent = await (_mod.renovarUmaVez ? _mod.renovarUmaVez() : _mod.garantirTokenML()); tent--; continue; } catch (e) { /* sem token novo — sai com o erro real */ }
-    }
-    if (!rz.transitorio || tent >= 3) break;
-    /* Retry-After MAIOR que a janela da rota síncrona: re-tentar antes rearmaria o
-       limite — sai AGORA, declarando quando voltar (Codex #359 r3). */
-    if ((rz.retryAfterS || 0) > 300) {
-      rz.detalheRetry = 'Retry-After de ' + rz.retryAfterS + 's excede a janela desta rota — rode de novo depois desse tempo';
-      break;
-    }
-    const esperaMs = Math.min(Math.max(tent * 90, rz.retryAfterS || 0), 300) * 1000;
-    await sleep(esperaMs);
-  }
-  /* Codex #359 r7 (o item final): a 3ª tentativa levando 429 COM Retry-After quebrava
-     o loop antes de qualquer tratamento do header — o chamador ouvia 'tente de novo'
-     sem saber QUANDO, e a re-tentativa manual de ~1 min rearmava o limite. */
-  if (rz.transitorio && rz.retryAfterS && !rz.detalheRetry) rz.detalheRetry = 'ML pediu Retry-After de ' + rz.retryAfterS + 's — rode de novo depois desse tempo';
-  if (rz.transitorio) {
-    /* União das duas frentes (11/09): a instrumentação do #373 (status_ml + frase quando o
-       corpo vem vazio — a série da GOOD ficou 1h46 sem dizer se era 429 ou 5xx) MAIS o campo
-       que o loop da série consome pra honrar o Retry-After (#372). Os dois nomes convivem:
-       retry_after_s é o que aparece no JSON pro dono, retryAfterS é o que a série lê. */
-    const corpo = String(rz.buf || '').slice(0, 200).trim();
-    const _ra = rz.retryAfterS || null;
-    return {
-      ok: false, resultado: 'transitorio_tente_de_novo',
-      status_ml: rz.status,
-      retry_after_s: _ra,
-      retryAfterS: _ra,
-      detalhe: rz.detalheRetry || corpo || ('HTTP ' + rz.status + (rz.status === 429 ? ' — limite do ML (sem corpo)' : rz.status >= 500 ? ' — erro no lado do ML (sem corpo)' : rz.status === 0 ? ' — rede/timeout' : ' — sem corpo')),
-    };
-  }
-  if (!rz.ok) return { ok: false, resultado: 'erro_lote_' + rz.status, detalhe: rz.buf.toString().slice(0, 400) };
-  if (rz.buf.slice(0, 2).toString() !== 'PK') return { ok: false, resultado: 'lote_nao_veio_zip', detalhe: rz.buf.toString().slice(0, 400) };
-  return { buf: rz.buf };
+/* o lote de um período → { buf (o zip), parcial } | { ok:false, resultado, … }. Usado pela varredura e pelo DRE (notasDoPeriodo). 27/12/2026: o period/stream acabou em
+   18/12, e quem pede, espera e baixa é lib/ml-lote-notas (a API nova); o zip que volta tem as pastas de sempre. O 401/403 renova DIRETO pela promessa única do manager
+   (renovarUmaVez, nunca o cru: o refresh é de uso único), e a varredura pede as transferências à parte — só se o lote tem nota que o ML emitiu */
+const _lote = require('./lib/ml-lote-notas').criar({ api: ML_API, dir: DIR, buscar: (...a) => _fetchRef.fn(...a), dorme: (ms) => sleep(ms) });
+function _baixarLote(empresa, de, ate, tokenML, o) {
+  const renovar = async () => { const m = MANAGERS[empresa](); return m.renovarUmaVez ? m.renovarUmaVez() : m.garantirTokenML(); };
+  return _lote.baixar({ empresa, de, ate, token: tokenML, renovar, separar: o && o.separar ? (xml) => emitidaPeloML(xml) !== false : null, prazoMs: o && o.prazoMs });
 }
 
 async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
@@ -593,7 +505,7 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
   if (!rMe.ok || !me.id) {
     return { ok: false, resultado: rMe.transitorio ? 'transitorio_tente_de_novo' : 'erro_users_me_' + rMe.status };
   }
-  const rz = await _baixarLote(empresa, me.id, de, ate, tokenML);
+  const rz = await _baixarLote(empresa, de, ate, tokenML, { separar: true, prazoMs: deps && deps.prazoMs });
   if (!rz.buf) return rz;
 
   const AdmZip = require('adm-zip');
@@ -602,6 +514,8 @@ async function _varrerLoteInterno(empresa, de, ate, teto, deps) {
 
   const censo = {};
   const novas = [], naoConferidas = [], anomalias = [];
+  /* 27/12: o lote que veio pela metade serve pro que trouxe, mas o período não fecha */
+  if (rz.parcial) naoConferidas.push({ chave: null, tipo: null, motivo: rz.parcial + ' — rode de novo' });
   /* A082: o XML com problema é anotado (lib/ml-full-excecoes); sem conseguir anotar, conta como não conferida e o período não fecha */
   let excecoes = 0;
   const jaExcecao = new Set(EXC.listar(empresa).map((x) => x.id)), idExc = (c) => c.invoice_id + '-' + c.chave;
@@ -1995,7 +1909,7 @@ async function tratar(req, res, urlObj, json) {
     /* Codex #350 r1: o token ML entra DENTRO do lock (o refresh do ML é de uso único —
        duas aquisições simultâneas podiam corromper a renovação antes mesmo da trava);
        e a recusa de concorrência sai como 409 de verdade, não 200. */
-    const r = await varrerLote(empresa, de, ate, teto, null);
+    const r = await varrerLote(empresa, de, ate, teto, { prazoMs: 75000 });   /* 27/12: a página não espera mais que isso; abrir de novo continua no mesmo pedido */
     json(res, r.resultado === 'ja_ha_varredura_em_andamento' ? 409 : 200, Object.assign({ versao: VERSAO, empresa }, r, r.ok ? {
       baixar_saida: 'https://mover-pedidos-aguardando-x-atendido.onrender.com/ml-full/zip?empresa=' + empresa + '&tipo=saida&k=SUA_ADMIN_KEY',
       baixar_entrada: 'https://mover-pedidos-aguardando-x-atendido.onrender.com/ml-full/zip?empresa=' + empresa + '&tipo=entrada&k=SUA_ADMIN_KEY',
@@ -2031,9 +1945,10 @@ async function tratar(req, res, urlObj, json) {
     const rMe = await mlGet(token, ML_API + '/users/me');
     const me = jsonSeguro(rMe.texto) || {};
     if (!rMe.ok || !me.id) { json(res, 200, { ok: false, erro: rMe.transitorio ? 'ML instável agora — rode de novo em ~1 min' : 'users/me falhou (HTTP ' + rMe.status + ')' }); return true; }
-    const caminho = String(urlObj.searchParams.get('caminho') || 'sites/MLB/batch_request/period/stream');
+    const caminho = String(urlObj.searchParams.get('caminho') || '');
     const q = String(urlObj.searchParams.get('q') || '');
-    const alvo = urlDoLote(me.id, caminho, q);
+    /* 27/12: sem &caminho=, o que a API nova aceita (GET, só leitura) */
+    const alvo = caminho ? urlDoLote(me.id, caminho, q) : { ok: true, url: ML_API + '/processes/invoice-bra/schema?version=2' };
     if (!alvo.ok) { json(res, 400, { ok: false, erro: alvo.erro }); return true; }
     const url = alvo.url;
     const r = await mlGet(token, url);
@@ -2190,7 +2105,7 @@ async function tratar(req, res, urlObj, json) {
 /* 24/12/2026 — O ZIP DAS NOTAS DE UM PERÍODO, PRO DRE (lib/dre-notas-ml). O lote do ML traz as que ele emitiu (Full) e também as que o Bling emitiu e
    mandou pra ele: é a nota de toda venda do ML. SÓ LÊ o ML: não confere no Bling, não grava arquivo nem mexe na fila da importação. Divide a trava da
    varredura (o limite do ML é por conta). de/ate: AAAAMMDD.
-     → { ok:true, buf } | { ok:false, passa (tenta de novo), resultado, detalhe?, retryAfterS? } */
+     → { ok:true, buf, parcial: null | texto } | { ok:false, passa (tenta de novo), resultado, detalhe?, retryAfterS? } */
 const atendeML = (empresa) => !!_managerML(_empresaCanonica(empresa));
 async function notasDoPeriodo(empresaPedida, de, ate) {
   const empresa = _empresaCanonica(empresaPedida);
@@ -2201,14 +2116,15 @@ async function notasDoPeriodo(empresaPedida, de, ate) {
   try {
     const token = await garantirToken(empresa), rMe = await mlGet(token, ML_API + '/users/me'), me = jsonSeguro(rMe.texto) || {};
     if (!rMe.ok || !me.id) return { ok: false, passa: !!rMe.transitorio, resultado: 'erro_users_me_' + rMe.status };
-    const r = await _baixarLote(empresa, me.id, de, ate, token);
-    return r.buf ? { ok: true, buf: r.buf } : { ok: false, passa: r.resultado === 'transitorio_tente_de_novo', resultado: r.resultado, detalhe: r.detalhe, retryAfterS: r.retryAfterS || null };
+    const r = await _baixarLote(empresa, de, ate, token, { prazoMs: 15 * 60000 });   /* (roda no fundo: pode esperar mais) */
+    return r.buf ? { ok: true, buf: r.buf, parcial: r.parcial } : { ok: false, passa: r.resultado === 'transitorio_tente_de_novo', resultado: r.resultado, detalhe: r.detalhe, retryAfterS: r.retryAfterS || null };
   } catch (e) { return { ok: false, passa: true, resultado: 'erro', detalhe: String((e && e.message) || e).slice(0, 200) }; }
   finally { _varrendo.delete(empresa); }
 }
 
 module.exports = {
   notasDoPeriodo, atendeML,   // 24/12: o DRE
+  ultimoLote: (empresa) => _lote.ultimo(_empresaCanonica(empresa)),   // 27/12: quantas notas o último lote trouxe, e como o zip veio (a saúde do sistema)
   retomarSeriesInterrompidas,
   vigiaDiaria, vigiaEmpresas, vigiaSelecionar,   // b8: o index.js agenda a vigia diaria   // b6: o index.js chama alguns minutos apos o boot
   tratar, VERSAO,
