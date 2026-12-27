@@ -32,8 +32,8 @@
   {
    "nome": "m5 o suspeito vira venda do Magalu",
    "arquivo": "lib/magalu-relatorio-portal.js",
-   "de": "d.ext === 'csv' && !d.outra)",
-   "para": "d.ext === 'csv')"
+   "de": "vivos = csv.filter((d) => !d.tirado && !d.outra)",
+   "para": "vivos = csv.filter((d) => !d.tirado)"
   },
   {
    "nome": "m6 mandou e os pedidos ficam na errada",
@@ -68,8 +68,8 @@
   {
    "nome": "m11 nao olha de quem sao os pedidos",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "donas.length !== 1 ? undefined",
-   "para": "true ? undefined"
+   "de": "if (!eu || !codigos || !codigos.length) return undefined;",
+   "para": "return undefined;"
   },
   {
    "nome": "m12 o que ja estava guardado nao e olhado",
@@ -142,6 +142,24 @@
    "arquivo": "lib/checkout/rotas-financas.js",
    "de": "obs: ficha.obs || g.doc.obs",
    "para": "obs: ficha.obs"
+  },
+  {
+   "nome": "m24 o relatorio e prova de si mesmo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "tem.length === 1 && tem[0].id !== eu ? { id: tem[0].id, como: 'pedidos' } : undefined",
+   "para": "tem.length === 1 ? (tem[0].id === eu ? null : { id: tem[0].id, como: 'pedidos' }) : undefined"
+  },
+  {
+   "nome": "m25 o reconhecido depois deixa a venda contada",
+   "arquivo": "lib/magalu-relatorio-portal.js",
+   "de": "foram = csv.filter((d) => d.outra || (d.tirado",
+   "para": "foram = csv.filter((d) => (d.tirado"
+  },
+  {
+   "nome": "m26 reconheceu e so tira a venda quando abrem a tela",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (n) lerMagalu(); }",
+   "para": "}"
   }
  ]
 }

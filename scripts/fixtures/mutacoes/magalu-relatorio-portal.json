@@ -97,8 +97,8 @@
   {
    "nome": "arquivo tirado conta",
    "arquivo": "lib/magalu-relatorio-portal.js",
-   "de": "vivos = csv.filter((d) => !d.tirado)",
-   "para": "vivos = csv"
+   "de": "vivos = csv.filter((d) => !d.tirado && !d.outra)",
+   "para": "vivos = csv.filter((d) => !d.outra)"
   },
   {
    "nome": "falha do disco marca como lido",
