@@ -1,0 +1,32 @@
+{
+ "origem": "26/12 — auditoria do Codex, A102 (o consumo de anúncios de outra loja gravado no histórico desta) e A103 (o débito da noite mudava de dia: resumo no #1464, aqui a conciliação e a virada do ano)",
+ "testes": [
+  "scripts/teste-shopee-grava-so-a-sua-loja.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a rota aceita a loja de outra empresa",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "if (q.get('loja')) { json(res, 400, { ok: false, erro: 'a coleta de anúncios",
+   "para": "if (false) { json(res, 400, { ok: false, erro: 'a coleta de anúncios"
+  },
+  {
+   "nome": "a2 a peça volta a escolher a loja",
+   "arquivo": "lib/shopee-ads.js",
+   "de": "async function coletarAds(ctx, dias) {",
+   "para": "async function coletarAds(ctx, dias, loja) { const antes = ctx.pedirAoSync; ctx = Object.assign({}, ctx, { pedirAoSync: (a, b) => antes(a, b, loja) });"
+  },
+  {
+   "nome": "b1 a conciliação começa o dia em UTC",
+   "arquivo": "lib/shopee-conciliar.js",
+   "de": "Date.parse(de + 'T00:00:00-03:00')",
+   "para": "Date.parse(de + 'T00:00:00Z')"
+  },
+  {
+   "nome": "b2 a conciliação termina o dia em UTC",
+   "arquivo": "lib/shopee-conciliar.js",
+   "de": "Date.parse(ate + 'T23:59:59-03:00')",
+   "para": "Date.parse(ate + 'T23:59:59Z')"
+  }
+ ]
+}
