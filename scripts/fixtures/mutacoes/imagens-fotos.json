@@ -1,0 +1,27 @@
+{
+ "origem": "27/12/2026 — a tela de criar as 12 fotos (GPT e Gemini ao lado)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-imagens-fotos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 a tela sai sem o nome da empresa",
+   "arquivo": "lib/drive-imagens-fotos.js",
+   "de": ".split('{{EMPRESA}}').join(empresa)",
+   "para": ""
+  },
+  {
+   "nome": "f2 o logo da AMB aponta pra um arquivo que não existe",
+   "arquivo": "amb-drive-imagens/index.js",
+   "de": "logo-moldura.png",
+   "para": "logo-moldurado.png"
+  },
+  {
+   "nome": "f3 a GOOD abre com o logo guardado da AMB",
+   "arquivo": "good-drive-imagens/index.js",
+   "de": "fotos.tela({ pasta: 'good-drive-imagens'",
+   "para": "fotos.tela({ pasta: 'amb-drive-imagens'"
+  }
+ ]
+}

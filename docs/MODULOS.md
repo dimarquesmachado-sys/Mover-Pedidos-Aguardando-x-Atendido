@@ -9,6 +9,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/` — peças gerais
 
+- `lib/drive-imagens-fotos.js` — a tela de criar as 12 fotos de um produto (AMB e GOOD), com o logo da empresa; nada passa pelo servidor.
+- `lib/drive-imagens-fotos-tela.html` — a tela Criar fotos (`/amb-drive-imagens/fotos` e `/good-drive-imagens/fotos`): GPT e Gemini em janelas ao lado, a pastinha de 12 posições, colar/arrastar e baixar numerado.
 - `lib/dia-operacional.js` — (22/12, auditoria A018) o DIA DO GALPÃO em `America/Sao_Paulo`: `diaSP(t)` e `finalizadosNoDia(conf, agora)` — o "finalizados hoje" do painel do checkout conta pelo mesmo dia do 🕘 Histórico (em UTC ele virava às 21h de Brasília).
 - `lib/drive-imagens-lotes.js` — os laços das rotas de imagens Drive → Bling (a consulta em lotes de cinco e o item a item), comuns à AMB e à GOOD, com o cliente de cada empresa (Codex A338).
 - `lib/drive-imagens-kit.js` — cria no Bling os kits de um produto base (AMB e GOOD): composição do base, preço × pacotes em ,90, sem EAN, sem repetir SKU, e confere depois.

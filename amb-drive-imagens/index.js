@@ -31,6 +31,7 @@ const blingProdutos  = require('./blingProdutos');
 const imagensService = require('./imagensService');
 const lotes = require('../lib/drive-imagens-lotes');   /* 18/12 (Codex A338): os laços das rotas, comuns às duas empresas */
 
+const fotos = require('../lib/drive-imagens-fotos');   /* 27/12: a tela de criar as 12 fotos */
 const kits = require('../lib/drive-imagens-kit');   /* 27/12: criar no Bling os kits de um produto base */
 const KITS = kits.criar({ bling: blingProdutos, rotulo: 'amb-drive-imagens' });
 
@@ -87,6 +88,12 @@ function routes(readBody) {
     // ── Criar kits (a tela; as rotas dela exigem login) ──
     if (method === 'GET' && p === '/amb-drive-imagens/kits') {
       html(res, 200, kits.tela({ pasta: 'amb-drive-imagens', sessao: 'ambimg_token', empresa: 'AMBTotal' }));
+      return true;
+    }
+
+    // ── Criar fotos (só a tela: a foto é montada no navegador, nada passa por aqui) ──
+    if (method === 'GET' && p === '/amb-drive-imagens/fotos') {
+      html(res, 200, fotos.tela({ pasta: 'amb-drive-imagens', empresa: 'AMBTotal', logo: '/amb-drive-imagens/logo-moldura.png' }));
       return true;
     }
 
