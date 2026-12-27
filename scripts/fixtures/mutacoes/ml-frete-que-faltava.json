@@ -1,0 +1,568 @@
+{
+ "origem": "A venda do Mercado Livre que ficou sem frete (o dono, 27/12/2026)",
+ "_nota": "lib/checkout/ml-frete-que-faltava.js",
+ "testes": [
+  "scripts/teste-ml-frete-que-faltava.js",
+  "scripts/teste-backfill-venda-direta-ml.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a que já tem frete real entra",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "l.frete_fonte !== 'real' && l.frete_fonte !== 'estimado' && !(num(l.frete_vendedor) > 0)",
+   "para": "!(num(l.frete_vendedor) > 0)"
+  },
+  {
+   "nome": "a2 a antiga com frete e sem fonte é zerada",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "l.frete_fonte !== 'estimado' && !(num(l.frete_vendedor) > 0)",
+   "para": "l.frete_fonte !== 'estimado'"
+  },
+  {
+   "nome": "a3 a outra linha da venda não conta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (jaLeva(linhas) > 0) return { frete: 0, de: 'outra_linha' };",
+   "para": ""
+  },
+  {
+   "nome": "a4 a fatura zerada vira não sei",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (f != null) { res.da_fatura++;",
+   "para": "if (f > 0) { res.da_fatura++;"
+  },
+  {
+   "nome": "a5 a cancelada conta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "vendas.filter((x) => String(x.status || '') !== 'cancelled')",
+   "para": "vendas.slice()"
+  },
+  {
+   "nome": "a6 sem envio vira zero",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "return { motivo: 'sem_envio' };",
+   "para": "return { frete: 0, irmas: [] };"
+  },
+  {
+   "nome": "a7 a transportadora da loja vira frete do ML",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (modo && modo !== 'me2') return { motivo: 'transportadora' };",
+   "para": ""
+  },
+  {
+   "nome": "a8 o Flex não é visto",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (tipo === 'self_service') { flex++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "a9 custo nulo vira zero",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "typeof s.cost !== 'number' || !(s.cost >= 0)",
+   "para": "!(Number(s.cost) >= 0)"
+  },
+  {
+   "nome": "a10 o custo do outro remetente",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "const s = quem.length === 1 ? quem[0] : quem.find((x) => x && eu != null && String(x.user_id) === String(eu));",
+   "para": "const s = quem[0];"
+  },
+  {
+   "nome": "a11 zero recente vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "return recente && dia.get(v) >= TODO_ENVIO_TEM_CUSTO ? { motivo: 'esperando_a_fatura' } : { frete: 0, de: 'envio' };",
+   "para": "return { frete: 0, de: 'envio' };"
+  },
+  {
+   "nome": "a12 zero antigo nunca vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "return recente && dia.get(v) >= TODO_ENVIO_TEM_CUSTO ?",
+   "para": "return dia.get(v) >= TODO_ENVIO_TEM_CUSTO ?"
+  },
+  {
+   "nome": "a13 a data de corte errada",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "TODO_ENVIO_TEM_CUSTO = '2026-03-02'",
+   "para": "TODO_ENVIO_TEM_CUSTO = '2026-03-03'"
+  },
+  {
+   "nome": "a14 motoboy negativo vira crédito",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (r.flex && !(motoboy >= 0)) { res.esperam++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "a15 o Flex sai como certo",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "estado: r.flex ? 'sem_dado' : 'final'",
+   "para": "estado: 'final'"
+  },
+  {
+   "nome": "a16 o carrinho não é aberto",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "const c = await pedir('/packs/' + nl); if (!c || !Array.isArray(c.orders) || !c.orders.length) return { motivo: 'nao_achou' };",
+   "para": "const c = { orders: [] }; if (!c.orders.length) return { motivo: 'nao_achou' };"
+  },
+  {
+   "nome": "b1 a irmã que já leva o envio não conta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(jaLeva(irmas.get(k)) > 0 || daFatura(k) > 0 ||",
+   "para": "(daFatura(k) > 0 ||"
+  },
+  {
+   "nome": "b2 a fatura da irmã não conta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(jaLeva(irmas.get(k)) > 0 || daFatura(k) > 0 ||",
+   "para": "(jaLeva(irmas.get(k)) > 0 ||"
+  },
+  {
+   "nome": "b3 a irmã em zero de verdade divide",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "irmas.has(k) && irmas.get(k).some(semFrete))",
+   "para": "irmas.has(k))"
+  },
+  {
+   "nome": "b4 cada venda do carrinho paga o envio inteiro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": ": { frete: partes[i], irmas:",
+   "para": ": { frete: valor, irmas:"
+  },
+  {
+   "nome": "b5 a parte da irmã não vai pro livro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "const anota = (k, x) => { fichas.set(k, x); livro.set(k, x); };",
+   "para": "const anota = (k, x) => { fichas.set(k, x); };"
+  },
+  {
+   "nome": "c1 o livro não é consultado",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "const x = livro.get(v); if (sabida(x)",
+   "para": "const x = null; if (sabida(x)"
+  },
+  {
+   "nome": "c2 pergunta toda noite a que ficou sem resposta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "entre(x.em, hoje) < (recente ? DE_NOVO.recente : DE_NOVO.antiga)",
+   "para": "false"
+  },
+  {
+   "nome": "c3 a que ficou sem resposta nunca mais é perguntada",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "entre(x.em, hoje) < (recente ? DE_NOVO.recente : DE_NOVO.antiga)",
+   "para": "true"
+  },
+  {
+   "nome": "c4 429 não para",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (s === 429 || s === 401) throw new Parar",
+   "para": "if (s === 401) throw new Parar"
+  },
+  {
+   "nome": "c5 401 não para",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (s === 429 || s === 401) throw new Parar",
+   "para": "if (s === 429) throw new Parar"
+  },
+  {
+   "nome": "c6 fora do ar e continua",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (++seguidas >= 10)",
+   "para": "if (++seguidas >= 1e9)"
+  },
+  {
+   "nome": "c7 a que falhou segura a fila",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "tentou(a) - tentou(b) || ",
+   "para": ""
+  },
+  {
+   "nome": "c8 o tempo não acaba",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (agora() >= prazo)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "c9 parada pelo ML vale como feita",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (!r.parou && !r.falhas) gravarAtomico",
+   "para": "if (!r.falhas) gravarAtomico"
+  },
+  {
+   "nome": "c10 linha não gravada vale como feita",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (!r.parou && !r.falhas) gravarAtomico",
+   "para": "if (!r.parou) gravarAtomico"
+  },
+  {
+   "nome": "c11 a parada pelo ML não é dita",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (r.falhas || (r.parou && !/tempo/.test(r.parou))) throw",
+   "para": "if (r.falhas) throw"
+  },
+  {
+   "nome": "c12 o antes não é guardado",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (mudam.length) (o.guardarAntes",
+   "para": "if (false) (o.guardarAntes"
+  },
+  {
+   "nome": "c13 duas ao mesmo tempo",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (_rodando.has(o.empresa)) return { ocupado: true };",
+   "para": ""
+  },
+  {
+   "nome": "c14 a rede caída derruba a rodada",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "catch (e) { throw new Falhou(String((e && e.message) || e).slice(0, 80)); }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "d1 o motor não lê o livro",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "else if (_s && !_s.flex && typeof _s.frete === 'number' && (_s.de !== 'outra_linha' || _freBling[_k] > 0))",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "d2 o motor ignora a fatura zerada",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (Object.prototype.hasOwnProperty.call(freBill, _k)) freFonte = 'billing';",
+   "para": "if (false) freFonte = 'billing';"
+  },
+  {
+   "nome": "d3 dois pedidos da mesma venda pagam dois envios",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "frete = _freBling[_k] > 0 || require",
+   "para": "frete = require"
+  },
+  {
+   "nome": "d4 o Flex do livro não ganha motoboy",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "if (!_ehFlexMl && nl) _ehFlexMl = (_freteMl.get(String(nl).trim()) || {}).flex === true;",
+   "para": ""
+  },
+  {
+   "nome": "d5 o serviço do Bling passa na frente do ML",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": " && freFonte !== 'envio') {",
+   "para": ") {"
+  },
+  {
+   "nome": "e1 a que fechou roda de novo",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (p.jaRodou()) continue;",
+   "para": ""
+  },
+  {
+   "nome": "e2 o Flex não vem depois",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (p.depois) try { await p.depois(); }",
+   "para": "if (false) try { await p.depois(); }"
+  },
+  {
+   "nome": "e3 a etapa vem depois do Flex",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "await etapa('frete que faltava do Mercado Livre', () => ctx.freteMl.rodar());",
+   "para": "await etapa('frete do Mercado Livre', () => ctx.freteMl.rodar());"
+  },
+  {
+   "nome": "f1 a gravação pela metade vira envio pago",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "Math.min(total, Math.max(0, cent(total - jaLeva(ls))))",
+   "para": "jaLeva(ls) > 0 ? 0 : total"
+  },
+  {
+   "nome": "f2 o que a venda já leva não é descontado",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "Math.min(total, Math.max(0, cent(total - jaLeva(ls))))",
+   "para": "total"
+  },
+  {
+   "nome": "f3 o resto fica negativo",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "Math.min(total, Math.max(0, cent(total - jaLeva(ls))))",
+   "para": "cent(total - jaLeva(ls))"
+  },
+  {
+   "nome": "f5 a irmã cancelada divide",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "&& String(y.status || '') !== 'cancelled') e.irmas.push(k);",
+   "para": ") e.irmas.push(k);"
+  },
+  {
+   "nome": "f6 sem saber da irmã, reparte assim mesmo",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (k === nl) continue; const y = await pedir('/orders/' + k); if (!y) return { motivo: 'nao_achou' };",
+   "para": "if (k === nl) continue; const y = await pedir('/orders/' + k); if (!y) continue;"
+  },
+  {
+   "nome": "f7 o pedido do carrinho inteiro não conta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "leva(r.pacote) || e.irmas.some(leva)",
+   "para": "e.irmas.some(leva)"
+  },
+  {
+   "nome": "f8 quem é o carrinho não olha as vendas dele",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (String(x.id) !== nl) e.irmas.push(String(x.id));",
+   "para": ""
+  },
+  {
+   "nome": "f9 a venda direta é o carrinho",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(/^ML-(\\d+)$/.exec(String(l.numero_pedido || '')) || [])[1] || nlDe(l)",
+   "para": "nlDe(l)"
+  },
+  {
+   "nome": "f10 a irmã direta não é procurada",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "outras.concat(loja.get(v))",
+   "para": "outras.filter((k) => k !== r.pacote)"
+  },
+  {
+   "nome": "g1 o livro passa por cima do que se sabe",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "} else if (semSaber) p.fr = {",
+   "para": "} else p.fr = {"
+  },
+  {
+   "nome": "g2 o Flex direto volta a zero",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if ((semSaber || de === 'envio_sem_custo') && motoboy >= 0)",
+   "para": "if (semSaber && motoboy >= 0)"
+  },
+  {
+   "nome": "g3 motoboy negativo na venda direta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(semSaber || de === 'envio_sem_custo') && motoboy >= 0",
+   "para": "(semSaber || de === 'envio_sem_custo')"
+  },
+  {
+   "nome": "g4 o motor não usa o livro na venda direta",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "require('./ml-frete-que-faltava').naVendaDireta(_pendML, _freteMl, require('./flex-repasse-mp').motoboyDe(cfg), freDe);",
+   "para": ""
+  },
+  {
+   "nome": "b6 a irmã que já respondeu pelo envio inteiro não conta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "noLivro(livro.get(k))",
+   "para": "false"
+  },
+  {
+   "nome": "h1 o envio é dividido por igual",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "valor_produto: r.flex ? 1 : valorDe(ls)",
+   "para": "valor_produto: 1"
+  },
+  {
+   "nome": "h2 a irmã que já respondeu pelo Flex não conta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "const noLivro = (x) => sabida(x) && (x.flex ? x.motoboy !== 0 : num(x.frete) > 0);",
+   "para": "const noLivro = (x) => sabida(x) && !x.flex && num(x.frete) > 0;"
+  },
+  {
+   "nome": "h3 o acerto do Flex não sabe da divisão",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "parte != null ? parte : x.ja",
+   "para": "x.ja"
+  },
+  {
+   "nome": "h4 o carrinho do Flex não é olhado",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (pacote && (flex || total > 0))",
+   "para": "if (pacote && total > 0)"
+  },
+  {
+   "nome": "h5 o motor põe o motoboy inteiro",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "(_freteMl.get(String(nl || '').trim()) || {}).motoboy ?? ",
+   "para": ""
+  },
+  {
+   "nome": "h6 a venda direta põe o motoboy inteiro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "frete: num(x.motoboy) != null ? num(x.motoboy) : motoboy, freFonte",
+   "para": "frete: motoboy, freFonte"
+  },
+  {
+   "nome": "h7 a que leva zero pela outra linha não fica no livro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (r.de !== 'fatura') anota(v,",
+   "para": "if (r.de !== 'fatura' && r.de !== 'outra_linha') anota(v,"
+  },
+  {
+   "nome": "h8 a outra linha perdeu o frete e ninguém pergunta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": " && (x.de !== 'outra_linha' || jaLeva(linhas) > 0)",
+   "para": ""
+  },
+  {
+   "nome": "h9 a parte do motoboy não fica no livro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "r.motoboy != null ? { motoboy: r.motoboy } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "h10 motoboy negativo é dividido",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (r.flex && !(motoboy >= 0)) return { flex: true };",
+   "para": ""
+  },
+  {
+   "nome": "h11 duas entregas no carrinho são um motoboy",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "dividido || r.envios.length > 1 ? { motoboy: meu } : {}",
+   "para": "dividido ? { motoboy: meu } : {}"
+  },
+  {
+   "nome": "h12 o acerto lê a parte pelo número da loja",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "(freteMl.get(x.venda) || {}).motoboy",
+   "para": "(freteMl.get(x.nl) || {}).motoboy"
+  },
+  {
+   "nome": "i1 o carrinho de dois envios é um só",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "const e = y.shipping && envios.get(String(y.shipping.id)); if (e &&",
+   "para": "const e = [...envios.values()][0]; if (e &&"
+  },
+  {
+   "nome": "i2 uma irmã que leva quita o carrinho inteiro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "{ dividido = true; continue; }",
+   "para": "{ dividido = true; break; }"
+  },
+  {
+   "nome": "i3 o motoboy não é dividido",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "const valor = r.flex ? motoboy : e.custo;",
+   "para": "const valor = r.flex ? motoboy * 2 : e.custo;"
+  },
+  {
+   "nome": "i4 a parte do Flex dividido não é dita",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "dividido || r.envios.length > 1 ? { motoboy: meu } : {}",
+   "para": "r.envios.length > 1 ? { motoboy: meu } : {}"
+  },
+  {
+   "nome": "i5 a parte da irmã do Flex não vai pro livro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "r.flex ? { flex: true, motoboy: partes[i] }",
+   "para": "r.flex ? { flex: true }"
+  },
+  {
+   "nome": "i6 a parte desta venda é a do primeiro do grupo",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (k === v) meu = cent(meu + partes[i]);",
+   "para": "if (k === v) meu = cent(meu + partes[0]);"
+  },
+  {
+   "nome": "h13 o motoboy é dividido pelo valor",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "valor_produto: r.flex ? 1 : valorDe(ls)",
+   "para": "valor_produto: valorDe(ls)"
+  },
+  {
+   "nome": "j1 o repasse do carrinho vai inteiro pra cada venda",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "await leitor.partes(x.venda, x.dia,",
+   "para": "await leitor.partes(x.nl, x.dia,"
+  },
+  {
+   "nome": "j2 a fatura na irmã não conta no motor",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": " || require('./ml-frete-que-faltava').pagoNaIrma(_s, freBill) ? 0",
+   "para": " ? 0"
+  },
+  {
+   "nome": "j3 a fatura na irmã não conta na venda direta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "frete: pagoNaIrma(x, fatura) ? 0 : num(x.frete), freFonte",
+   "para": "frete: num(x.frete), freFonte"
+  },
+  {
+   "nome": "j4 a fatura na irmã não conta na madrugada",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "frete: pagoNaIrma(x, fatura) ? 0 : num(x.frete), de:",
+   "para": "frete: num(x.frete), de:"
+  },
+  {
+   "nome": "j5 as irmãs desta venda não ficam no livro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "r.irmas && r.irmas.length ? { irmas: r.irmas } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "j6 as irmãs da irmã não ficam no livro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "irmas: [v].concat(e.irmas).filter((q) => q !== k)",
+   "para": "irmas: []"
+  },
+  {
+   "nome": "j7 o motor não passa a fatura na venda direta",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "motoboyDe(cfg), freDe);",
+   "para": "motoboyDe(cfg));"
+  },
+  {
+   "nome": "k1 a ficha do Flex é a do carrinho",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "registro: Object.assign({ venda: x.venda, dia: x.dia }, x.venda !== x.nl ? { loja: x.nl } : {}, p)",
+   "para": "registro: Object.assign({ venda: x.nl, dia: x.dia }, p)"
+  },
+  {
+   "nome": "k2 a rodada do Bling apaga a ficha da direta",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": " && !j.vendas[k].loja) delete",
+   "para": ") delete"
+  },
+  {
+   "nome": "k3 a direta conhecida não é relida pelo carrinho",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "daLoja = abertas.map(([k, x]) => x.loja || k)",
+   "para": "daLoja = abertas.map(([k]) => k)"
+  },
+  {
+   "nome": "k4 a parte dividida some com a irmã do Bling",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": " || (de === 'envio_no_bling' && x.de === 'carrinho')",
+   "para": ""
+  },
+  {
+   "nome": "k5 a irmã do Bling que leva tudo não quita a direta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(de === 'envio_no_bling' && x.de === 'carrinho')",
+   "para": "de === 'envio_no_bling'"
+  },
+  {
+   "nome": "k6 a conhecida é procurada só pelo carrinho",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "!conhecidas.has(venda) && !conhecidas.has(nl)",
+   "para": "!conhecidas.has(nl)"
+  },
+  {
+   "nome": "k7 o repasse que cobriu o motoboy da irmã esconde a entrega paga",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": " || (r.flex && num((livroFlex.get(k) || {}).motoboy) > 0)",
+   "para": ""
+  },
+  {
+   "nome": "k8 o zero da outra linha vale sem ela",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": " && (_s.de !== 'outra_linha' || _freBling[_k] > 0)",
+   "para": ""
+  },
+  {
+   "nome": "k9 o zero da outra linha nunca vale",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "(_s.de !== 'outra_linha' || _freBling[_k] > 0)",
+   "para": "_s.de !== 'outra_linha'"
+  },
+  {
+   "nome": "k10 o zero da outra linha vale na venda direta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": " || x.de === 'outra_linha') continue;",
+   "para": ") continue;"
+  }
+ ]
+}

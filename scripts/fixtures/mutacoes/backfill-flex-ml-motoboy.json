@@ -19,25 +19,25 @@
   {
    "nome": "m3 o motoboy do ML vaza pros outros canais",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (canal === 'ml' && freFonte !== 'billing') {",
-   "para": "if (freFonte !== 'billing') {"
+   "de": "if (canal === 'ml' && freFonte !== 'billing' && freFonte !== 'envio') {",
+   "para": "if (freFonte !== 'billing' && freFonte !== 'envio') {"
   },
   {
    "nome": "m4 o motoboy passa por cima do frete cobrado na fatura",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (canal === 'ml' && freFonte !== 'billing') {",
+   "de": "if (canal === 'ml' && freFonte !== 'billing' && freFonte !== 'envio') {",
    "para": "if (canal === 'ml') {"
   },
   {
    "nome": "m5 o frete do comprador no Bling vence o motoboy",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (canal === 'ml' && freFonte !== 'billing') {",
+   "de": "if (canal === 'ml' && freFonte !== 'billing' && freFonte !== 'envio') {",
    "para": "if (canal === 'ml' && freFonte !== 'billing' && !(frete > 0)) {"
   },
   {
    "nome": "m6 a config da ⚙️ é ignorada",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "const _mbMl = _FX.motoboyDe(_cfgFx);",
+   "de": "const _mbMl = ((_freteMl.get(String(nl || '').trim()) || {}).motoboy ?? _FX.motoboyDe(_cfgFx));",
    "para": "const _mbMl = 12;"
   },
   {
