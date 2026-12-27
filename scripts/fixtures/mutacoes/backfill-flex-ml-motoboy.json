@@ -37,44 +37,44 @@
   {
    "nome": "m6 a config da ⚙️ é ignorada",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (_fxMl.ml != null && isFinite(Number(_fxMl.ml))) _mbMl = Number(_fxMl.ml);",
-   "para": ""
+   "de": "const _mbMl = _FX.motoboyDe(_cfgFx);",
+   "para": "const _mbMl = 12;"
   },
   {
    "nome": "m7 config ilegível vira motoboy NaN/zero",
-   "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (_fxMl.ml != null && isFinite(Number(_fxMl.ml))) _mbMl = Number(_fxMl.ml);",
-   "para": "if (_fxMl.ml != null) _mbMl = Number(_fxMl.ml) || 0;"
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "&& isFinite(Number(v)) ? Number(v) : 12",
+   "para": "? Number(v) || 0 : 12"
   },
   {
    "nome": "m8 sem config o padrão vira zero",
-   "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "let _mbMl = 12;",
-   "para": "let _mbMl = 0;"
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "isFinite(Number(v)) ? Number(v) : 12",
+   "para": "isFinite(Number(v)) ? Number(v) : 0"
   },
   {
    "nome": "m9 motoboy negativo vira crédito",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (_mbMl >= 0) { frete = Math.round((_mbMl -",
-   "para": "{ frete = Math.round((_mbMl -"
+   "de": "            if (_mbMl >= 0) {\n",
+   "para": "            {\n"
   },
   {
    "nome": "m10 motoboy zero da ⚙️ fica ausente",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (_mbMl >= 0) { frete = Math.round((_mbMl -",
-   "para": "if (_mbMl > 0) { frete = Math.round((_mbMl -"
+   "de": "            if (_mbMl >= 0) {\n",
+   "para": "            if (_mbMl > 0) {\n"
   },
   {
    "nome": "m11 a fonte do motoboy sai como real (bling)",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "freFonte = 'flex_motoboy'; }",
-   "para": "freFonte = 'bling'; }"
+   "de": "_rep == null ? 'flex_motoboy' : 'flex_repasse'",
+   "para": "'flex_repasse'"
   },
   {
    "nome": "m12 o motoboy do ML usa o da Shopee",
-   "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "if (_fxMl.ml != null && isFinite(Number(_fxMl.ml))) _mbMl = Number(_fxMl.ml);",
-   "para": "if (_fxMl.shopee != null && isFinite(Number(_fxMl.shopee))) _mbMl = Number(_fxMl.shopee);"
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "((config || {}).flex || {}).ml",
+   "para": "((config || {}).flex || {}).shopee"
   },
   {
    "nome": "m13 a fonte nova sem tradução (vira ausente)",
@@ -87,6 +87,24 @@
    "arquivo": "lib/checkout/fonte-financeira.js",
    "de": "  flex_motoboy: ESTIMADO,\n",
    "para": "  flex_motoboy: REAL,\n"
+  },
+  {
+   "nome": "m15 o frete do comprador não entra (o bug de 27/12)",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "comprador: _FX.doComprador(total, somaProd)",
+   "para": "comprador: null"
+  },
+  {
+   "nome": "m16 repasse sabido segue estimado",
+   "arquivo": "lib/checkout/fonte-financeira.js",
+   "de": "  flex_repasse: REAL,",
+   "para": "  flex_repasse: ESTIMADO,"
+  },
+  {
+   "nome": "m17 o motor não anuncia antes da troca",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "    _repasseFlex.anunciar();",
+   "para": "    "
   }
  ]
 }

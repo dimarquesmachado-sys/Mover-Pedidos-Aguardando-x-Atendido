@@ -1016,7 +1016,16 @@ function separarTaxaFrete(total, usaHist, totais, MC){
    tela não dizia qual. Agora o card escreve cada parte com o valor; as partes somam exatamente a taxa (o que não é
    despesa é das vendas). Sem despesa no período a taxa é toda das vendas, e a linha não aparece. */
 const ROT_DESP_ML = [['ads', 'Ads'], ['full', 'armazenagem Full'], ['devolucao', 'devoluções'], ['assinatura', 'Minha página'], ['imposto', 'DIFAL'], ['decola', 'Decola']];
-function deOndeVemTaxa(taxa, cats, despSHP){
+/* 27/12: e as da Shopee também dizem o que são. O dono, com "despesas da Shopee R$ 300,00" no Ontem: "Por exemplo esses 300 reais Shopee, donde vieram?" — era a
+   recarga de Ads, que sai da carteira de uma vez e é contada no dia em que sai (escolha dele, 22/12). Os tipos são os da carteira (os mesmos de lib/dre-mes);
+   o detalhe só aparece se fecha com o total. */
+const ROT_DESP_SHP = [['recarga de Ads', /^(ADS_TOPUP|SPM_DEDUCT|SVS_PAYMENT_DEDUCT)$/], ['devoluções', /^ADJUSTMENT_FOR_RR/], ['armazenagem Full', /^FBS_FEE$/], ['ajustes', /./]];
+function partesSHP(tipos, total){
+  const soma = {}; let t = 0;
+  Object.keys(tipos || {}).forEach(function(k){ const v = Number(tipos[k]) || 0, r = ROT_DESP_SHP.filter(function(x){ return x[1].test(k); })[0]; if(!v || !r) return; soma[r[0]] = (soma[r[0]] || 0) + v; t += v; });
+  return Math.abs(t - total) < 0.015 ? ROT_DESP_SHP.map(function(x){ return [x[0], Math.round((soma[x[0]] || 0) * 100) / 100]; }).filter(function(p){ return p[1] !== 0; }) : [];
+}
+function deOndeVemTaxa(taxa, cats, despSHP, tiposSHP){
   const r2 = function(v){ return Math.round((Number(v) || 0) * 100) / 100; };
   const c = cats || {};
   const ml = ROT_DESP_ML.map(function(r){ return [r[1], r2(c[r[0]])]; }).filter(function(p){ return p[1] !== 0; });
@@ -1026,8 +1035,9 @@ function deOndeVemTaxa(taxa, cats, despSHP){
   const vendas = r2(r2(taxa) - totML - shp);
   const itens = [];
   if(vendas) itens.push('<span title="comiss\u00e3o e tarifas das vendas do per\u00edodo: a taxa menos as despesas">vendas <b>'+BRL(vendas)+'</b></span>');
-  if(totML) itens.push('despesas do ML <b>'+BRL(totML)+'</b>'+(ml.length > 1 ? (' ('+ml.map(function(p){ return p[0]+' '+BRL(p[1]); }).join(' + ')+')') : (' ('+ml[0][0]+')')));
-  if(shp) itens.push('despesas da Shopee <b>'+BRL(shp)+'</b>');
+  const quais = function(l){ return !l.length ? '' : ' ('+(l.length > 1 ? l.map(function(p){ return p[0]+' '+BRL(p[1]); }).join(' + ') : l[0][0])+')'; };
+  if(totML) itens.push('despesas do ML <b>'+BRL(totML)+'</b>'+quais(ml));
+  if(shp) itens.push('despesas da Shopee <b>'+BRL(shp)+'</b>'+quais(partesSHP(tiposSHP, shp)));
   return '<div class="tfDe">dentro das taxas: '+itens.join(' \u00b7 ')+'</div>';
 }
 /* o render pede quando: nunca veio, o dia virou, ou a última falhou há mais de 2 min */
@@ -1755,21 +1765,25 @@ function avisosDaMargem(usaHist, hist){
   const itens = [];
   const t = (usaHist && hist && hist.totais) || null;
   if(!t) return itens;
-  /* Codex #689: venda sem comissão/frete gravado fica FORA do total — sem o aviso o card parece o período inteiro */
-  if(Number(t.margens_sem_parcela) > 0) itens.push('\u26a0 '+N(t.margens_sem_parcela)+' venda(s) fora deste total \u2014 comiss\u00e3o ou frete ainda n\u00e3o gravados (total PARCIAL)');
-  /* 16/11 (P1-4): a FONTE da comissão e do frete gravados (`totais.financeiro`, lib/checkout/fonte-financeira). Margem só é completa com tudo real;
-     o resto é ESTIMADO (taxa %, frete previsto) ou NÃO CONFIRMADO (Codex #919: sem o valor a margem fica FORA do total, que fica PARCIAL; ou entrou sem a fonte confirmada) */
-  const f = t.financeiro || null;
-  if(f && f.linhas && !f.completo){
-    const pl = f.por_linha || {};
-    const canais = Object.keys(f.por_canal || {}).map(function(c){ return c+' '+N((f.por_canal[c].estimado||0)+(f.por_canal[c].ausente||0)); }).join(', ');
-    /* Codex #919: "ausente" não é "inflada" — margem FORA do total (o total é parcial) ≠ margem DENTRO do total sem a fonte confirmada */
-    const fora = N(f.ausentes_fora_do_total||0), noT = N(f.ausentes_no_total||0);
-    /* 17/11 (o dono printou "1.008 linha(s)1.008 no total sem confirmação"): as partes entram numa lista e o ": " vem uma vez, antes da primeira */
-    const partes = []; if(f.ausentes_fora_do_total) partes.push(fora+' fora do total \u2014 PARCIAL'); if(f.ausentes_no_total) partes.push(noT+' no total sem confirma\u00e7\u00e3o');
-    const aus = pl.ausente ? ('N\u00c3O CONFIRMADO ('+N(pl.ausente)+' linha(s)'+(partes.length?': '+partes.join('; '):'')+')') : '';
-    itens.push('\u26a0 margem N\u00c3O fechada: '+N(f.pedidos_nao_reais)+' pedido(s) com comiss\u00e3o/frete '+aus+(pl.ausente&&pl.estimado?' ou ':'')+(pl.estimado?('ESTIMADO ('+N(pl.estimado)+' linha(s))'):'')+
-      (canais ? (' \u00b7 por canal (linhas estimadas + n\u00e3o confirmadas): '+esc(canais)) : ''));
+  /* 27/12 — EM PORTUGUÊS DE GENTE. O dono, com "margem NÃO fechada: 895 pedido(s) com comissão/frete NÃO CONFIRMADO (39 linha(s): 39 fora do total — PARCIAL)
+     ou ESTIMADO (868 linha(s)) · por canal (linhas estimadas + não confirmadas): … ml 854" na tela: "Isso ta estranho 800 e poucas vendas nao confirmadas". As três
+     coisas são diferentes e saem separadas, cada uma dizendo o que é e o que acontece com ela:
+       · FORA do lucro — sem a comissão ou o frete (Codex #689: o total é o das outras);
+       · com valor ESTIMADO (P1-4, lib/checkout/fonte-financeira: taxa %, frete previsto) — se acerta sozinho. Não diz que está no lucro: a sem custo
+         também é estimada e está fora (Codex #2128);
+       · DENTRO, sem a origem guardada (Codex #919: "ausente" não é "inflada") — venda gravada antes de a fonte existir. */
+  const f = (t.financeiro && t.financeiro.linhas && !t.financeiro.completo) ? t.financeiro : null, pl = (f && f.por_linha) || {};
+  const um = function(n, s, p){ return '<b>'+N(n)+'</b> '+(Number(n) === 1 ? s : p); };
+  /* as duas contas não são a mesma: a 1ª só vê a venda com custo, a 2ª vê também a sem custo — vale a maior (Codex #2128) */
+  const fora = Math.max(Number(t.margens_sem_parcela) || 0, (f && Number(f.ausentes_fora_do_total)) || 0);
+  const semOrigem = f ? (f.ausentes_no_total != null ? Number(f.ausentes_no_total) : Math.max(0, (Number(pl.ausente) || 0) - fora)) : 0;
+  if(fora > 0) itens.push('\u26a0 '+um(fora, 'venda ficou', 'vendas ficaram')+' fora do lucro: ainda falta a comiss\u00e3o ou o frete. O faturamento j\u00e1 est\u00e1 contado.');
+  if(Number(pl.estimado) > 0) itens.push('\u23f3 '+um(pl.estimado, 'item vendido tem', 'itens vendidos t\u00eam')+' a comiss\u00e3o ou o frete estimado. Acerta sozinho quando o marketplace fechar a conta.');
+  if(semOrigem > 0) itens.push('\u26a0 '+um(semOrigem, 'item vendido est\u00e1', 'itens vendidos est\u00e3o')+' no lucro sem confirma\u00e7\u00e3o da comiss\u00e3o ou do frete (venda gravada antes de o sistema guardar de onde veio o valor).');
+  if(f && itens.length){
+    const NC = { ml:'Mercado Livre', mercadolivre:'Mercado Livre', shopee:'Shopee', magalu:'Magalu', tiktok:'TikTok', amazon:'Amazon', madeira:'MadeiraMadeira', olist:'Olist', leroy:'Leroy Merlin', outro:'outros' };
+    const onde = Object.keys(f.por_canal || {}).map(function(c){ return [NC[c] || c, (f.por_canal[c].estimado||0)+(f.por_canal[c].ausente||0)]; }).filter(function(x){ return x[1] > 0; }).sort(function(a, b){ return b[1] - a[1]; });
+    if(onde.length) itens.push('Onde: '+onde.map(function(x){ return esc(x[0])+' '+N(x[1]); }).join(' \u00b7 '));
   }
   return itens;
 }
@@ -2556,7 +2570,7 @@ function render(){
              '<div class="tf2">'+
                '<div title="comiss\u00e3o e tarifas das plataformas + as despesas delas no per\u00edodo (Ads, armazenagem, devolu\u00e7\u00f5es\u2026) \u2014 o total menos o frete"><i>taxas</i><b>'+brlMeio(tf.taxa)+'</b><span>'+pctF(tf.taxa)+'</span></div>'+
                '<div title="frete que o vendedor pagou no per\u00edodo'+(usaHist?'':' (menos o frete que o comprador pagou; inclui o que j\u00e1 vem descontado no repasse da Shopee e da Magalu)')+'"><i>fretes</i><b>'+brlMeio(tf.frete)+'</b><span>'+pctF(tf.frete)+'</span></div>'+
-             '</div>'+deOndeVemTaxa(tf.taxa, c3, despSHP3)+
+             '</div>'+deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo)+
              (foraN3?('<div class="tfDe"><span class="warn">\u26a0 '+N(foraN3)+' pedido(s) fora da conta</span> (sem custo ou taxa fechados) \u2014 a venda deles n\u00e3o entra aqui</div>'):'')+avisoDespParcial(dp3)+'</div>';
     })() +
     (MC.temCfg

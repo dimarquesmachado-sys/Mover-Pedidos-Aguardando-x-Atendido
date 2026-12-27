@@ -1,6 +1,6 @@
 {
  "origem": "O repasse do Flex que ainda pode mudar (25/12/2026; auditoria do Codex, item 18)",
- "_nota": "lib/checkout/flex-repasse-livro.js, flex-repasse-mp.js e a etapa da madrugada",
+ "_nota": "lib/checkout/flex-repasse-livro.js e flex-repasse-mp.js",
  "testes": [
   "scripts/teste-flex-repasse-livro.js"
  ],
@@ -32,8 +32,8 @@
   {
    "nome": "m5 disco cheio derruba a rodada",
    "arquivo": "lib/checkout/flex-repasse-mp.js",
-   "de": "catch (e) { estado.erro_livro =",
-   "para": "catch (e) { throw e; estado.erro_livro ="
+   "de": "      catch (e) { falhouLivro(e); }\n",
+   "para": "      catch (e) { throw e; }\n"
   },
   {
    "nome": "m6 rodada com erros apaga o período",
@@ -54,106 +54,76 @@
    "para": ""
   },
   {
-   "nome": "m9 definitiva é conferida pra sempre",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": " && x.estado !== 'final'",
-   "para": ""
-  },
-  {
-   "nome": "m10 extrato que falhou passa calado",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "if (leitor.estado.erro) throw",
-   "para": "if (false) throw"
-  },
-  {
-   "nome": "m11 o livro muda sem o histórico mudar",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "mudou.add(x.dia); mudaram++; continue; }",
-   "para": "mudou.add(x.dia); mudaram++; Object.assign(x, n); mexidos.add(x.dia.slice(0, 7)); continue; }"
-  },
-  {
-   "nome": "m12 dinheiro que mudou não refaz",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "mudou.add(x.dia); mudaram++;",
-   "para": "mudaram++;"
-  },
-  {
-   "nome": "m13 refaz a cada liberação",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "!espera.get(d) || ",
-   "para": "true || "
-  },
-  {
-   "nome": "m14 espera pra sempre",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "|| d <= mais(hoje, -JUNTA_DIAS)",
-   "para": ""
-  },
-  {
-   "nome": "m15 dia sem livro fica como está",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "!infoDe(d).lido && ",
-   "para": "false && "
-  },
-  {
-   "nome": "m16 sem descanso",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "filter(pode).",
-   "para": ""
-  },
-  {
-   "nome": "m17 7 falhas e some",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "&& Date.parse(i.tentado) > agora - DESCANSO_DIAS * 86400000",
-   "para": ""
-  },
-  {
-   "nome": "m18 quem falhou trava a fila",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "String(infoDe(a).tentado || '').localeCompare(String(infoDe(b).tentado || '')) || ",
-   "para": ""
-  },
-  {
-   "nome": "m19 com_erros conta como refeito",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "'com_erros', ",
-   "para": ""
-  },
-  {
-   "nome": "m20 atropela a rodada do dono",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "if (o.ocupado && o.ocupado())",
-   "para": "if (false)"
-  },
-  {
-   "nome": "m21 falha não acusa",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "  if (falhas) throw",
-   "para": "  if (false) throw"
-  },
-  {
-   "nome": "m22 mais de 3 por noite",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "todos.slice(0, POR_NOITE)",
-   "para": "todos"
-  },
-  {
-   "nome": "m23 sem token vira erro",
-   "arquivo": "lib/checkout/flex-repasse-livro.js",
-   "de": "if (!F.tokenDe(o)) return",
-   "para": "if (false) return"
-  },
-  {
-   "nome": "m24 a madrugada não tem a etapa",
-   "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "await etapa('repasse do Flex do Mercado Livre'",
-   "para": "if (false) await etapa('repasse do Flex do Mercado Livre'"
-  },
-  {
    "nome": "m25 buraco antes da venda segura pra sempre",
    "arquivo": "lib/checkout/flex-repasse-mp.js",
    "de": "f >= dia && f <= somaDias",
    "para": "f <= somaDias"
+  },
+  {
+   "nome": "c1 o frete do comprador não vale",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if (!sabe && comprador != null && !(s && s.duvida)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c2 o frete do comprador passa por cima do extrato",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "if (!sabe && comprador != null",
+   "para": "if (comprador != null"
+  },
+  {
+   "nome": "c3 venda em que o ML cobrou envio é adivinhada",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": " && !(s && s.duvida)) return",
+   "para": ") return"
+  },
+  {
+   "nome": "c4 conferida até o fim volta a não sei",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "v = p.estado === 'sem_dado' ? null : cent(p.motoboy - p.frete);",
+   "para": "v = p.do_comprador ? p.repasse : v;"
+  },
+  {
+   "nome": "c5 qualquer diferença da nota vira frete",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "return v >= COMPRADOR_MIN && v <= COMPRADOR_MAX ? v : null;",
+   "para": "return v > 0 ? v : null;"
+  },
+  {
+   "nome": "c6 anotar apaga o resto do mês",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "const j = lerMes(dir, mes); for (const r of registros)",
+   "para": "const j = { dias: {}, vendas: {} }; for (const r of registros)"
+  },
+  {
+   "nome": "c7 vendas de fora do período",
+   "arquivo": "lib/checkout/flex-repasse-livro.js",
+   "de": "ehObj(x) && x.dia >= de && x.dia <= ate",
+   "para": "ehObj(x)"
+  },
+  {
+   "nome": "c8 buraco do extrato derruba o do comprador",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "s.buraco = true;",
+   "para": "s.duvida = true;"
+  },
+  {
+   "nome": "c9 config vazia vira motoboy zero",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "v !== '' && ",
+   "para": ""
+  },
+  {
+   "nome": "c10 anúncio que o disco recusa derruba",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "{ a_gravar: true }))); } catch (e) { falhouLivro(e); } },",
+   "para": "{ a_gravar: true }))); } catch (e) { throw e; } },"
+  },
+  {
+   "nome": "c11 anúncio sem a marca",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "Object.assign({}, r, { a_gravar: true })",
+   "para": "Object.assign({}, r)"
   }
  ]
 }

@@ -385,7 +385,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
     /* ───── 5) painel, chat, rotina ───── */
     {
       const dash = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8');
-      assert.ok(/avisosDaMargem\(usaHist, HIST\)/.test(dash) && /const f = t\.financeiro \|\| null;/.test(dash) && /margem N\\u00c3O fechada/.test(dash) && /pedidos_nao_reais/.test(dash) && !/AUSENTE \(['+]/.test(dash) && /NÃO CONFIRMADOS: a margem do pedido está no total/.test(dash), 'o card do lucro tem que avisar quando a margem não está fechada, sem chamar ausente de inflada (Codex #919)');
+      assert.ok(/avisosDaMargem\(usaHist, HIST\)/.test(dash) && /fora do lucro: ainda falta/.test(dash) && /ausentes_no_total/.test(dash) && !/AUSENTE \(['+]/.test(dash) && /NÃO CONFIRMADOS: a margem do pedido está no total/.test(dash), 'o card do lucro tem que avisar quando a margem não está fechada, sem chamar ausente de inflada (Codex #919)');
       assert.ok(/o\.financeiro==='ausente'/.test(dash) && /o\.financeiro==='estimado'/.test(dash), 'a lista de pedidos tem que marcar estimado/ausente');
       assert.ok(/'Margem %','Fonte comissao\/frete'\]/.test(dash) && /pcm,\n\s*\(o\.financeiro\|\|''\)/.test(dash), 'a exportação CSV leva a coluna da fonte, na posição do cabeçalho');
       /* o aviso roda de verdade (18/11: saiu de dentro do card — é a função `avisosDaMargem`, que alimenta a linha curta do
@@ -395,16 +395,14 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
         const fim = dash.indexOf('\n}\n', ini) + 2; const fnSrc = dash.slice(ini, fim);
         const roda = (financeiro) => new Function('N', 'esc', fnSrc + '\nreturn avisosDaMargem;')((x) => String(x), (x) => String(x))(true, { totais: { financeiro } }).join(' | ');
         const aviso = roda({ linhas: 50, por_linha: { real: 40, estimado: 7, ausente: 3 }, completo: false, pedidos_nao_reais: 6, por_canal: { magalu: { estimado: 7, ausente: 3 } }, ausentes_fora_do_total: 2, ausentes_no_total: 1 });
-        assert.ok(/margem N\u00c3O fechada: 6 pedido\(s\)/.test(aviso) && /N\u00c3O CONFIRMADO \(3 linha\(s\): 2 fora do total \u2014 PARCIAL; 1 no total sem confirma\u00e7\u00e3o\)/.test(aviso) && /ESTIMADO \(7 linha/.test(aviso) && /magalu 10/.test(aviso) && !/inflad/i.test(aviso), 'o card (Codex #919: ausente não é "inflada"): ' + aviso);
+        assert.ok(/<b>2<\/b> vendas ficaram fora do lucro/.test(aviso) && /<b>1<\/b> item vendido est\u00e1 no lucro sem confirma\u00e7\u00e3o/.test(aviso) && /<b>7<\/b> itens vendidos t\u00eam a comiss\u00e3o ou o frete estimado/.test(aviso) && /Onde: Magalu 10/.test(aviso) && !/inflad/i.test(aviso), 'o card (Codex #919: ausente não é "inflada"): ' + aviso);
         assert.strictEqual(roda({ linhas: 50, por_linha: { real: 50, estimado: 0, ausente: 0 }, completo: true, pedidos_nao_reais: 0, por_canal: {} }), '', 'tudo real: sem aviso');
-        assert.ok(/ESTIMADO \(2 linha/.test(roda({ linhas: 5, por_linha: { real: 3, estimado: 2, ausente: 0 }, completo: false, pedidos_nao_reais: 1, por_canal: {} })), 'só estimado também avisa');
+        assert.ok(/<b>2<\/b> itens vendidos t\u00eam/.test(roda({ linhas: 5, por_linha: { real: 3, estimado: 2, ausente: 0 }, completo: false, pedidos_nao_reais: 1, por_canal: {} })), 'só estimado também avisa');
         assert.strictEqual(roda(null), '');
-        /* 17/11 (o dono printou "1.008 linha(s)1.008 no total sem confirmação"): só a parte "no total" — o ": " tem que vir;
-           só a parte "fora do total", idem; e nenhuma das duas, nada de ": " sobrando */
+        /* 17/11 (o dono printou "1.008 linha(s)1.008 no total sem confirmação"): cada parte só aparece quando existe */
         const so = (fora, noT) => roda({ linhas: 1011, por_linha: { real: 0, estimado: 3, ausente: 1008 }, completo: false, pedidos_nao_reais: 907, por_canal: {}, ausentes_fora_do_total: fora, ausentes_no_total: noT });
-        assert.ok(so(0, 1008).includes('N\u00c3O CONFIRMADO (1008 linha(s): 1008 no total sem confirma\u00e7\u00e3o) ou ESTIMADO (3 linha(s))'), 'o aviso colou a contagem no detalhe: ' + so(0, 1008));
-        assert.ok(so(1008, 0).includes('N\u00c3O CONFIRMADO (1008 linha(s): 1008 fora do total \u2014 PARCIAL) ou ESTIMADO'), 'só fora do total: ' + so(1008, 0));
-        assert.ok(so(0, 0).includes('N\u00c3O CONFIRMADO (1008 linha(s)) ou ESTIMADO'), 'sem o detalhe, nada de separador sobrando: ' + so(0, 0)); }
+        assert.ok(!/fora do lucro/.test(so(0, 1008)) && /<b>1008<\/b> itens vendidos est\u00e3o no lucro sem confirma/.test(so(0, 1008)), so(0, 1008));
+        assert.ok(/<b>1008<\/b> vendas ficaram fora do lucro/.test(so(1008, 0)) && !/sem confirma/.test(so(1008, 0)), so(1008, 0)); }
       /* o chat de análise: o resumo do período avisa a margem não fechada (com o agregado de mentira, pela ferramenta real) */
       const C = require('../lib/checkout/chat-analise');
       const dChat = (financeiro) => ({ ok: true, totais: { faturamento: 1000, pedidos: 10, unidades: 10, margem: 100, financeiro }, canais: {}, dias: {}, skus: [], skus_total: 0 });

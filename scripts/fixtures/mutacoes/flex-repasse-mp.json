@@ -7,8 +7,8 @@
   {
    "nome": "o repasse não abate o motoboy (o bug)",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "((await _repasseFlex.daVenda(nl, { dia: dataV, motoboy: _mbMl })) || 0)",
-   "para": "0"
+   "de": "(_mbMl - (_rep || 0))",
+   "para": "(_mbMl)"
   },
   {
    "nome": "não procura pelo pacote",
@@ -97,7 +97,7 @@
   {
    "nome": "o dia sem relatório no meio é ignorado",
    "arquivo": "lib/checkout/flex-repasse-mp.js",
-   "de": "if ((buracos || []).some((g) => g >= x.dia)) s.duvida = true;",
+   "de": "if ((buracos || []).some((g) => g >= x.dia)) s.buraco = true;",
    "para": ""
   },
   {
@@ -141,6 +141,42 @@
    "arquivo": "lib/checkout/flex-repasse-mp.js",
    "de": "if (!x[dono] && (ENVIO.has(x.descricao) || x.envio !== 0)) {",
    "para": "if (!x[dono]) {"
+  },
+  {
+   "nome": "sem o extrato, o repasse estornado volta como lucro (Codex #2151)",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "    if (l) return { motoboy, repasse: l.repasse",
+   "para": "    if (false) return { motoboy, repasse: l.repasse",
+   "testes": [
+    "scripts/teste-flex-repasse-livro.js"
+   ]
+  },
+  {
+   "nome": "o estorno guardado não é descontado",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": "Math.max(0, l.repasse - l.estorno)",
+   "para": "l.repasse",
+   "testes": [
+    "scripts/teste-flex-repasse-livro.js"
+   ]
+  },
+  {
+   "nome": "o que o livro só sabe pelo comprador passa por extrato",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": " && !l.do_comprador && (l.estado",
+   "para": " && (l.estado",
+   "testes": [
+    "scripts/teste-flex-repasse-livro.js"
+   ]
+  },
+  {
+   "nome": "valor ilegível do livro vira repasse",
+   "arquivo": "lib/checkout/flex-repasse-mp.js",
+   "de": " && typeof l.repasse === 'number' && l.repasse >= 0",
+   "para": "",
+   "testes": [
+    "scripts/teste-flex-repasse-livro.js"
+   ]
   }
  ]
 }

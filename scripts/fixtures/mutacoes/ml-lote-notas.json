@@ -1,0 +1,321 @@
+{
+ "origem": "O download em lote das notas do Mercado Livre na API nova (o dono, 27/12/2026)",
+ "_nota": "lib/ml-lote-notas.js e ml-full.js",
+ "testes": [
+  "scripts/teste-ml-lote-notas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 dia em UTC",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "'T03:00:00Z') + (n || 0)",
+   "para": "'T00:00:00Z') + (n || 0)"
+  },
+  {
+   "nome": "a2 fim sem o último dia",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "inicioDo(o.ate, 1) - 1000,",
+   "para": "inicioDo(o.ate) - 1000,"
+  },
+  {
+   "nome": "a3 fim no futuro",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "Math.min(ultimo, hora())",
+   "para": "ultimo"
+  },
+  {
+   "nome": "a4 sem canceladas",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "await pedirLote(c, 'canceladas', { status: ['canceled'] });",
+   "para": "await pedirLote(c, 'canceladas', { status: ['authorized'] });"
+  },
+  {
+   "nome": "a5 devolução sai junto",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "['symbolic_inbound_return',",
+   "para": "['sale_return', 'symbolic_inbound_return',"
+  },
+  {
+   "nome": "a6 pede as transferências sempre",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (o.separar && T.notas.some((n) => o.separar(n.texto))) {",
+   "para": "if (o.separar) {"
+  },
+  {
+   "nome": "a7 DRE separa",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "else if (o.separar && o.separar(n.texto) && soTransferencia",
+   "para": "else if (soTransferencia"
+  },
+  {
+   "nome": "a8 sem a rede do CFOP",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "&& soTransferencia(n.texto)) poe(PASTA_CFOP",
+   "para": "&& false) poe(PASTA_CFOP"
+  },
+  {
+   "nome": "a9 um item de transferência basta",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "l.every((x) => CFOP_FORA.has(x))",
+   "para": "l.some((x) => CFOP_FORA.has(x))"
+  },
+  {
+   "nome": "a10 simbólica fica",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "else if (fora.has(n.chave)) poe(PASTA_FORA, n, 'fora');",
+   "para": ""
+  },
+  {
+   "nome": "a11 cancelada nos dois",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (canceladas.has(n.chave)) continue; else if",
+   "para": "if"
+  },
+  {
+   "nome": "a12 cancelada de transferência sem a pasta",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "(soTransferencia(n.texto) ? PASTA_CFOP + '/' : '') + 'Canceladas'",
+   "para": "'Canceladas'"
+  },
+  {
+   "nome": "a13 nota repetida",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (foi.has(k)) return;",
+   "para": ""
+  },
+  {
+   "nome": "a14 crc não conferido",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (x && zlib.crc32(x) !== e.header.crc >>> 0) x = null;",
+   "para": ""
+  },
+  {
+   "nome": "a15 o que não abriu some",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (!x) { r.ruins++; continue; }",
+   "para": "if (!x) continue;"
+  },
+  {
+   "nome": "a16 desconhecido some",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "infMDFe)[\\s>]/.test(t)) r.ruins++;",
+   "para": "infMDFe)[\\s>]/.test(t)) r.outros = 1;"
+  },
+  {
+   "nome": "a17 zip dentro do zip some",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (/\\.zip$/i.test(nome)) { r.ruins++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "a18 metade das todas",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "metade = loteT.pela_metade || loteC.pela_metade",
+   "para": "metade = loteC.pela_metade"
+  },
+  {
+   "nome": "a19 metade das canceladas",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "metade = loteT.pela_metade || loteC.pela_metade",
+   "para": "metade = loteT.pela_metade"
+  },
+  {
+   "nome": "a20 metade das simbólicas",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (lote.pela_metade || F.ruins ||",
+   "para": "if (F.ruins ||"
+  },
+  {
+   "nome": "a21 não guarda o pedido",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "mexer((j) => { j.pedidos[c.chave] = c.reg; });",
+   "para": ""
+  },
+  {
+   "nome": "a22 pede de novo",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (c.reg[nome]) return;",
+   "para": ""
+  },
+  {
+   "nome": "a23 guardado sem prazo",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "idade < (velho.fim === iso(ultimo) ? GUARDADO_MS",
+   "para": "idade < (velho.fim === iso(ultimo) ? 9e15"
+  },
+  {
+   "nome": "a24 o de até agora vale depois que o dia virou",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "hora() <= ultimo ? DEMORA_MS : 0)",
+   "para": "DEMORA_MS)"
+  },
+  {
+   "nome": "a25 o de até agora sem prazo",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "hora() <= ultimo ? DEMORA_MS : 0)",
+   "para": "hora() <= ultimo ? GUARDADO_MS : 0)"
+  },
+  {
+   "nome": "a26 nunca larga",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (idade > DEMORA_MS) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "a28 falhou e não esquece",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (e.saida.resultado !== 'transitorio_tente_de_novo') esquecer();",
+   "para": ""
+  },
+  {
+   "nome": "a29 passou e esquece",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (e.saida.resultado !== 'transitorio_tente_de_novo') esquecer();",
+   "para": "esquecer();"
+  },
+  {
+   "nome": "a30 entregou e não esquece",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "mexer((k) => { delete k.pedidos[chave]; k.ultimo",
+   "para": "mexer((k) => { k.ultimo"
+  },
+  {
+   "nome": "a31 insiste antes da hora do ML",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "n >= 3 || s > 300 ||",
+   "para": "n >= 3 ||"
+  },
+  {
+   "nome": "a32 não insiste",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "n >= 3 || s > 300",
+   "para": "n >= 1 || s > 300"
+  },
+  {
+   "nome": "a33 renova sem parar",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "&& !c.renovou) { c.renovou = true;",
+   "para": ") { c.renovou = true;"
+  },
+  {
+   "nome": "a34 não renova",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (novo) { c.token = novo; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "a35 READY sem número",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (!ids.length || ids.length > MAX_ZIPS ||",
+   "para": "if (ids.length > MAX_ZIPS ||"
+  },
+  {
+   "nome": "a36 número torto",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "|| !ids.every((x) => Number.isSafeInteger(x) && x > 0)",
+   "para": ""
+  },
+  {
+   "nome": "a37 archive_id torto",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (!/^[\\w-]{6,80}$/.test(id)) throw",
+   "para": "if (!id) throw"
+  },
+  {
+   "nome": "a38 chave no formato dos nomes",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": ".replace(new RegExp(CHAVE, 'g'), '{chave}').replace(/\\d+/g, '{n}')",
+   "para": ""
+  },
+  {
+   "nome": "a39 esquecido no disco",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (!(hora() - j.pedidos[k].em < 24 * 3600000)) delete j.pedidos[k];",
+   "para": ""
+  },
+  {
+   "nome": "a40 Retry-After em data",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (ra && !Number.isFinite(s)) s = Math.ceil((Date.parse(ra) - hora()) / 1000);",
+   "para": ""
+  },
+  {
+   "nome": "f1 a metade fecha o período",
+   "arquivo": "ml-full.js",
+   "de": "  if (rz.parcial) naoConferidas.push(",
+   "para": "  if (false) naoConferidas.push("
+  },
+  {
+   "nome": "f2 o DRE não sabe da metade",
+   "arquivo": "ml-full.js",
+   "de": "? { ok: true, buf: r.buf, parcial: r.parcial } :",
+   "para": "? { ok: true, buf: r.buf } :"
+  },
+  {
+   "nome": "f3 a varredura não separa",
+   "arquivo": "ml-full.js",
+   "de": "tokenML, { separar: true, prazoMs",
+   "para": "tokenML, { separar: false, prazoMs"
+  },
+  {
+   "nome": "a27 espera sem limite",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (hora() + ms > c.limite) throw",
+   "para": "if (n > 400) throw"
+  },
+  {
+   "nome": "s1 a saúde não mostra",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "P.mlFull().ultimoLote ? P.mlFull().ultimoLote(e) : null",
+   "para": "null"
+  },
+  {
+   "nome": "a41 o nome errado decide sobre outra nota",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "l.notas.filter((n) => n.certa)",
+   "para": "l.notas"
+  },
+  {
+   "nome": "a42 CNPJ com letra",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "const CHAVE = '\\\\d{6}[0-9A-Z]{12}\\\\d{26}'",
+   "para": "const CHAVE = '\\\\d{44}'"
+  },
+  {
+   "nome": "a43 ida depois do prazo",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (resta < 1000) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "a44 ida mais longa que o prazo",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "Math.min(90000, resta)",
+   "para": "90000"
+  },
+  {
+   "nome": "a45 nome trocado na lista das simbólicas passa",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": " || F.notas.some((n) => !n.certa)) throw",
+   "para": ") throw"
+  },
+  {
+   "nome": "a46 prefixo do namespace",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (/<(?:[\\w.-]+:)?infNFe[\\s>]/.test(t))",
+   "para": "if (/<infNFe[\\s>]/.test(t))"
+  },
+  {
+   "nome": "a47 prefixo no Id",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "new RegExp('<(?:[\\\\w.-]+:)?infNFe",
+   "para": "new RegExp('<infNFe"
+  },
+  {
+   "nome": "a48 prefixo no CFOP",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "/<(?:[\\w.-]+:)?CFOP>",
+   "para": "/<CFOP>"
+  }
+ ]
+}

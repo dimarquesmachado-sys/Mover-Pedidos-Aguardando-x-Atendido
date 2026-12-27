@@ -558,7 +558,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       const s2 = await S([{ id: 'girassol' }, { id: 'ambtotal' }]);
       assert.deepStrictEqual(contasLidas, ['girassol', 'ambtotal']);
       assert.deepStrictEqual(vigiasLidas, ['girassol', 'amb'], 'a vigia da AMBTotal foi lida pelo id do contrato (o motor do Full guarda como `amb`)');
-      assert.deepStrictEqual(s2.vigia_do_ml_full.por_empresa, { girassol: { coberto_ate: null, cobrir_desde: null, tentada_ate: null, ultima_serie: null, xml_com_problema: null }, ambtotal: { coberto_ate: '2026-12-20', cobrir_desde: '2026-12-21', tentada_ate: null, ultima_serie: null, xml_com_problema: null } });
+      assert.deepStrictEqual(s2.vigia_do_ml_full.por_empresa, { girassol: { coberto_ate: null, cobrir_desde: null, tentada_ate: null, ultima_serie: null, xml_com_problema: null, ultimo_lote: null }, ambtotal: { coberto_ate: '2026-12-20', cobrir_desde: '2026-12-21', tentada_ate: null, ultima_serie: null, xml_com_problema: null, ultimo_lote: null } });
       mlQuebrado = true;
       assert.deepStrictEqual(s.canario_dos_tokens.modulos, [{ id: 'good', nome: 'GOOD', estado: 'quebrado', em: 'e' }]); assert.strictEqual(s.canario_dos_tokens.tem_alerta, true);
       assert.deepStrictEqual(s.notas_do_magalu_full.por_empresa, [{ empresa: 'good', ok: false, vazio: null, passou_do_prazo: true, notas_que_nao_da_pra_ler: 0, erro: 'sem resposta' }]);

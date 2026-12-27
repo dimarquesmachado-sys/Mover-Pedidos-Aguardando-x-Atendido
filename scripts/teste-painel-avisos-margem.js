@@ -40,14 +40,21 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
   const { t } = montar();
   const itens = t.avisosDaMargem(true, HIST);
   assert.deepStrictEqual(itens, [
-    '⚠ 17 venda(s) fora deste total — comissão ou frete ainda não gravados (total PARCIAL)',
-    '⚠ margem NÃO fechada: 9.017 pedido(s) com comissão/frete NÃO CONFIRMADO (8.966 linha(s): 17 fora do total — PARCIAL; 8.949 no total sem confirmação) ou ESTIMADO (111 linha(s)) · por canal (linhas estimadas + não confirmadas): mercadolivre 7.000, shopee 2.077',
+    '⚠ <b>17</b> vendas ficaram fora do lucro: ainda falta a comissão ou o frete. O faturamento já está contado.',
+    '⏳ <b>111</b> itens vendidos têm a comissão ou o frete estimado. Acerta sozinho quando o marketplace fechar a conta.',
+    '⚠ <b>8.949</b> itens vendidos estão no lucro sem confirmação da comissão ou do frete (venda gravada antes de o sistema guardar de onde veio o valor).',
+    'Onde: Mercado Livre 7.000 · Shopee 2.077',
   ], emp + ': os avisos da margem mudaram de texto');
   assert.deepStrictEqual(t.avisosDaMargem(false, HIST), [], emp + ': no período curto (sem o histórico) esses avisos não existem');
   assert.deepStrictEqual(t.avisosDaMargem(true, null), []); assert.deepStrictEqual(t.avisosDaMargem(true, { totais: {} }), []);
   assert.deepStrictEqual(t.avisosDaMargem(true, { totais: { margens_sem_parcela: 0, financeiro: Object.assign({}, fin, { completo: true }) } }), [], emp + ': tudo real = sem aviso');
   assert.strictEqual(t.avisosDaMargem(true, { totais: { margens_sem_parcela: 3 } }).length, 1, emp + ': só a venda fora do total também avisa');
-  assert.strictEqual(t.avisosDaMargem(true, { totais: { financeiro: fin } }).length, 1, emp + ': só a fonte não confirmada também avisa');
+  assert.strictEqual(t.avisosDaMargem(true, { totais: { financeiro: fin } }).length, 4, emp + ': sem o total de fora no topo, ele vem da fonte');
+  /* Codex #2128: a venda sem custo só aparece numa das duas contas — vale a maior */
+  for (const [a, b] of [[1, 2], [2, 1]]) assert.ok(t.avisosDaMargem(true, { totais: { margens_sem_parcela: a, financeiro: { linhas: 9, completo: false, por_linha: { ausente: 2 }, por_canal: {}, ausentes_fora_do_total: b, ausentes_no_total: 0 } } })[0].startsWith('⚠ <b>2</b> vendas ficaram fora do lucro'), emp);
+  { const so = (o) => t.avisosDaMargem(true, { totais: { financeiro: Object.assign({ linhas: 9, completo: false, por_canal: {} }, o) } });
+    assert.deepStrictEqual(so({ por_linha: { estimado: 1 }, por_canal: { tiktok: { estimado: 1 }, ml: { estimado: 0, ausente: 0 } } }), ['⏳ <b>1</b> item vendido tem a comissão ou o frete estimado. Acerta sozinho quando o marketplace fechar a conta.', 'Onde: TikTok 1'], emp + ': um só, no singular, e o canal sem nada não aparece');
+    assert.deepStrictEqual(so({ por_linha: { ausente: 5 }, ausentes_fora_do_total: 1, ausentes_no_total: 4 }).map((x) => x.slice(0, 39)), ['⚠ <b>1</b> venda ficou fora do lucro: a', '⚠ <b>4</b> itens vendidos estão no lucr']); assert.strictEqual(so({ por_linha: { ausente: 5 }, ausentes_fora_do_total: 2 })[1].slice(0, 9), '⚠ <b>3</b', 'servidor antigo: o resto é o que está dentro'); }
 
   /* ═══ B. o card do Lucro Bruto, pelo trecho de produção ═══ */
   {
@@ -59,7 +66,7 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
     const com = rodar(itens);
     assert.ok(com.includes('Lucro Bruto (M.C.)') && com.includes('>R$ 1.000,00'), emp + ': o card do lucro mudou: ' + com);
     assert.ok(com.endsWith('<div class="avMg" onclick="alternarAvisoMargem()" title="clique pra ler o aviso inteiro, embaixo dos cards">⚠ margem não fechada · <u>ver por quê</u></div></div></div>'), emp + ': o card não tem a linha curta do aviso: ' + com.slice(-260));
-    assert.ok(!/fora deste total|NÃO CONFIRMADO|ESTIMADO|class="warn"/.test(com), emp + ': o parágrafo laranja voltou pra dentro do card: ' + com);
+    assert.ok(!/fora do lucro|estimado|sem confirmação|class="warn"/.test(com), emp + ': o parágrafo laranja voltou pra dentro do card: ' + com);
     const sem = rodar([]);
     assert.ok(!sem.includes('avMg') && sem.endsWith('histórico completo</div></div>'), emp + ': sem aviso o card não pode ter a linha: ' + sem.slice(-200));
   }
@@ -72,7 +79,7 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
     a.t.alternarAvisoMargem();
     assert.ok(a.t.aberto === true && a.renders === 1, emp + ': o clique tem que abrir e redesenhar a tela');
     a.t.pintarAvisoMargem(itens);
-    assert.strictEqual(a.el.innerHTML, '<div>' + itens[0] + '</div><div>' + itens[1] + '</div>', emp + ': a faixa aberta tem que trazer o texto inteiro dos avisos');
+    assert.strictEqual(a.el.innerHTML, itens.map((x) => '<div>' + x + '</div>').join(''), emp + ': a faixa aberta tem que trazer o texto inteiro dos avisos');
     assert.strictEqual(a.el.style.display, 'block');
     assert.ok(a.t.linhaAvisoMargem(itens).includes('<u>fechar</u>'), emp + ': aberta, a linha do card oferece fechar');
     a.t.pintarAvisoMargem([]);   /* trocou pra um período sem aviso, com a faixa aberta */
@@ -81,7 +88,7 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
     assert.deepStrictEqual([a.el.innerHTML, a.el.style.display, a.renders], ['', 'none', 2], emp + ': o segundo clique fecha');
     /* o nome do canal vem do servidor: não vira HTML na faixa */
     const xss = a.t.avisosDaMargem(true, { totais: { financeiro: Object.assign({}, fin, { por_canal: { '<img src=x>': { estimado: 1, ausente: 0 } } }) } });
-    assert.ok(xss[0].includes('&lt;img src=x&gt; 1') && !xss[0].includes('<img'), emp + ': o nome do canal entrou cru na faixa');
+    assert.ok(xss.join('').includes('Onde: &lt;img src=x&gt; 1') && !xss.join('').includes('<img'), emp + ': o nome do canal entrou cru na faixa');
   }
 
   /* ═══ D. a página ═══ */

@@ -684,6 +684,9 @@ server.listen(PORT, () => {
   try { require('./lib/dre-notas-ml').iniciarRelogio(); console.log('[DRE] notas do Mercado Livre: agendada (5h)'); }
   catch (e) { console.error('[DRE] notas do Mercado Livre: nao iniciou:', e.message); }
 
+  /* 27/12: o Flex do ML que já está gravado — uma vez por regra, minutos depois do deploy (lib/checkout/flex-historico-acerto; a madrugada segue conferindo) */
+  setTimeout(() => { try { require('./lib/checkout/flex-historico-acerto').depoisDoDeploy().catch((e) => console.error('[flex]', e && e.message)); } catch (e) { console.error('[flex] não rodou:', e && e.message); } }, 4 * 60000);
+
   /* 24/12: 📸 a foto do estoque todo fim de dia (23h45), uma empresa depois da outra — lib/checkout/rotas-estoque-foto */
   try { require('./lib/checkout/rotas-estoque-foto').iniciarRelogio(); console.log('[foto do estoque] agendada (23h45)'); }
   catch (e) { console.error('[foto do estoque] nao iniciou:', e.message); }
