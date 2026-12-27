@@ -55,14 +55,14 @@
   {
    "nome": "g9 regrava a que já está certa",
    "arquivo": "lib/checkout/vigia-vendas.js",
-   "de": "      if (!linhas.length) continue;\n      out.achadas",
-   "para": "      if (false) continue;\n      out.achadas"
+   "de": "      if (certo) continue;",
+   "para": "      if (false) continue;"
   },
   {
    "nome": "g10 deixa a tarifa ausente",
    "arquivo": "lib/checkout/vigia-vendas.js",
-   "de": " || x.comissao == null || x.frete_vendedor == null);",
-   "para": ");"
+   "de": "const zeroCerto = (l) => l.comissao != null && ",
+   "para": "const zeroCerto = (l) => "
   },
   {
    "nome": "g11 grava sem pedir",
@@ -151,8 +151,8 @@
   {
    "nome": "g25 acertada sem confirmar",
    "arquivo": "lib/checkout/vigia-vendas.js",
-   "de": "l.comissao != null && n(l.comissao) === 0 && l.comissao_fonte === 'real'",
-   "para": "n(l.comissao) === 0"
+   "de": " && l.comissao_fonte === 'real' && l.frete_vendedor != null",
+   "para": " && l.frete_vendedor != null"
   },
   {
    "nome": "g26 acertada de qualquer valor",
@@ -231,6 +231,42 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "if (h.peca_garantia) { frV = 0; frFonte = 'garantia'; }",
    "para": "if (false) { frV = 0; }"
+  },
+  {
+   "nome": "g39 o frete ausente vira zero",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": " && l.frete_vendedor != null",
+   "para": ""
+  },
+  {
+   "nome": "g40 confirma só a linha cobrada",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "linhas = g.ids.map((x) => porId.get(x)), certo",
+   "para": "linhas = g.ids.map((x) => porId.get(x)).filter((x) => n(x.comissao) !== 0), certo"
+  },
+  {
+   "nome": "g41 não confirma o frete",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": " && x.frete_fonte === 'real');",
+   "para": ");"
+  },
+  {
+   "nome": "g42 o aviso some sem confirmação",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "&& simbolico(g.valor) && g.zeroCerto;",
+   "para": "&& simbolico(g.valor);"
+  },
+  {
+   "nome": "g43 a leitura não pede comissao_fonte",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "margem,comissao_fonte,frete_fonte'",
+   "para": "margem,frete_fonte'"
+  },
+  {
+   "nome": "g44 a leitura não pede frete_fonte",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "margem,comissao_fonte,frete_fonte'",
+   "para": "margem,comissao_fonte'"
   }
  ]
 }

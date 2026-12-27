@@ -19,7 +19,9 @@ function banco(linhas, op) {
       const m = /^(eq|gte|lte|gt|in)\.(.*)$/.exec(v), f = { eq: (x) => String(x) === m[2], gte: (x) => x >= m[2], lte: (x) => (k === 'valor_produto' ? x <= +m[2] : x <= m[2]), gt: (x) => +x > +m[2], in: (x) => itens(m[2]).includes(String(x)) }[m[1]]; r = r.filter((l) => f(l[k])); }
     r = r.slice().sort((x, y) => x.id - y.id).slice(0, lim);
     if (metodo === 'PATCH') { assert.ok(/&id=eq\./.test(q), 'muda uma linha por vez, pelo id'); r.forEach((l) => Object.assign(l, corpo)); }
-    return { ok: true, status: 200, body: JSON.stringify(r) };
+    /* como o banco de verdade: só as colunas pedidas */
+    const sel = decodeURIComponent((/[?&]select=([^&]*)/.exec(caminho) || [])[1] || '*').split(',');
+    return { ok: true, status: 200, body: JSON.stringify(sel[0] === '*' ? r : r.map((l) => Object.fromEntries(sel.map((c) => { assert.ok(c in l, 'coluna ' + c); return [c, l[c]]; })))) };
   };
   return b;
 }
@@ -41,6 +43,12 @@ const G = (b, o) => V.garantias(Object.assign({ empresa: 'amb', supaReq: b.req, 
     assert.deepStrictEqual(await G(b), { achadas: [], mudadas: 0, falhas: 0 }); assert.strictEqual(JSON.stringify(b.hist), antes); }
   /* com uma peça pra acertar na mesma venda: a linha direta e a peça de outro período ficam como estão */
   { const b = banco([venda('1', ML, 'ml', '2026-11-07'), peca('9', ML, 'ml', '2026-12-19'), peca('ML-' + ML, ML, 'ml', '2026-12-19'), peca('8', ML, 'ml', '2026-11-20')]); assert.strictEqual((await G(b, { de: '2026-12-01', ate: '2026-12-31' })).mudadas, 1); assert.deepStrictEqual([dela(b, '9'), b.hist[2].comissao, b.hist[3].comissao], [CERTA, 900, 900]); }
+  /* a peça com dois itens, um já no zero sem confirmação: os dois ficam confirmados, e ninguém mais mexe (Codex #2165) */
+  { const b = banco([venda('1', ML, 'ml', '2026-11-07'), peca('9', ML, 'ml', '2026-12-19'), peca('9', ML, 'ml', '2026-12-19', { sku: 'B', comissao: 0, frete_vendedor: 0, comissao_fonte: 'ausente', frete_fonte: 'estimado' })]); assert.strictEqual((await G(b)).mudadas, 2); assert.strictEqual(dela(b, '9'), CERTA + ' ' + CERTA); assert.ok(V.pecaAcertada(b.hist.slice(1)));
+    b.hist[2].frete_fonte = 'ausente'; assert.strictEqual((await G(b)).mudadas, 2, 'o frete sem confirmação também'); }
+  /* sem tarifa gravada nem na venda nem na peça: ninguém confirmou nada, e o aviso continua (Codex #2165) */
+  { const nada = { sku: 'X', comissao: null, frete_vendedor: null, comissao_fonte: 'ausente', frete_fonte: 'ausente' }, tipos = (p) => V.planejar([venda('1', ML, 'ml', '2026-12-10', nada), peca('9', ML, 'ml', '2026-12-19', Object.assign({}, nada, p))]).casos.map((c) => c.tipo);
+    assert.deepStrictEqual([tipos({}), tipos({ comissao: 0, frete_vendedor: 0 }), tipos({ comissao: 0, comissao_fonte: 'real' }), tipos({ comissao: 0, frete_vendedor: 0, comissao_fonte: 'real', frete_fonte: 'real' })], [['dois_no_bling'], ['dois_no_bling'], ['dois_no_bling'], []]); }
   /* o banco falhou: não diz que acertou */
   await assert.rejects(() => G(banco([], { falha: () => true })), /não li os pedidos/); await assert.rejects(() => G(banco([venda('1', ML, 'ml', '2026-11-07'), peca('9', ML, 'ml', '2026-12-19')], { falha: (m, c) => /numero_loja=in/.test(c) })), /não li as vendas originais/);
   { const b = banco([venda('1', ML, 'ml', '2026-11-07'), peca('9', ML, 'ml', '2026-12-19')], { falha: (m) => m === 'PATCH' }), r = await G(b); assert.deepStrictEqual([r.mudadas, r.falhas], [0, 1]); }
