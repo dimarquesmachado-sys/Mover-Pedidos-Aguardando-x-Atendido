@@ -18,7 +18,7 @@ abre (dito em cada linha).
 |---|---|---|
 | **Tarifa de venda** (a "comissão") | **Clássico 10–14%**, conforme a categoria: a tarifa por vender + o custo por cobrar com o Mercado Pago. **Premium 15–19%**: as duas + a taxa por oferecer parcelamento sem juros. Categorias selecionadas de R$ 150 a R$ 700 pagam menos. Kit paga o mesmo % do avulso. | Toda venda |
 | **Custo dos Envios** (Full, Coleta, Agências) | "Todos os envios com nossos serviços têm um custo operacional … inclusive quando o frete é pago pelo comprador." Calculado por **peso, medidas e preço**; descontado do valor da venda. Desde 02/03/2026 substituiu a tarifa fixa abaixo de R$ 79 nessas logísticas (guias de terceiros; a tarifa fixa veio **0** na API nos dois anúncios testados — Full e coleta). Abaixo de R$ 19: no máximo metade do preço (guias). | Toda venda pela logística do ML |
-| **Tarifa fixa por unidade** (só Flex, logística própria, acordo, retirada) | Abaixo de R$ 79: **até R$ 12,50 → R$ 6,25 · R$ 12,51–29 → R$ 6,50 · R$ 29,01–50 → R$ 6,75** (Livros: R$ 3 / 3,50 / 4). A faixa R$ 50–79 a página não mostrou. | Flex abaixo de R$ 79 |
+| **Tarifa fixa por unidade** (só Flex, logística própria, acordo, retirada) | Abaixo de R$ 79: **até R$ 18,99 → R$ 6,25 · R$ 19 a 48,99 → R$ 6,65 · R$ 49 a 78,99 → R$ 7,75** (Ajuda, "Tarifas do Envios Flex"). É por UNIDADE: 5 de R$ 12,90 pagaram 5 × (16,5% + 6,25). A página "Tarifas de envio" mostra outra (até 12,50 → 6,25 · 12,51–29 → 6,50 · 29,01–50 → 6,75; Livros 3 / 3,50 / 4) e **as vendas seguiram a da Ajuda** (AMBTotal, set. a dez./2026): 6,25 nas de R$ 12,51 a 14,90, 6,65 nas de R$ 23,90 (41) e na de R$ 37,90. A de 7,75 ainda não apareceu em venda. O código não usa nenhuma das duas: pergunta ao ML (`listing_prices`). | Flex abaixo de R$ 79 |
 | **O que o ML PAGA no Flex** | A tarifa do Envios Flex, por **peso** e área de entrega (perto · média · distante): até 0,5 kg **7,99 · 9,89 · 9,99**; de 0,5 a 5 kg **8,99 · 10,89 · 10,99**; acima de 5 kg **11,99 · 14,89 · 14,99** (nas cidades menores, só a primeira coluna). Abaixo de R$ 79, a tarifa inteira; a partir de R$ 79, **10% dela** (reputação verde). Página do ML "Como funcionam as tarifas e os bônus do Envios Flex?" (https://vendedores.mercadolivre.com.br/nota/como-entender-o-fluxo-financeiro-do-envios-flex, lida pela busca em 27/12/2026), igual, nos nove valores, à página do Envios Flex que o dono mandou no mesmo dia ("Áreas próximas · de média distância · distantes"), e conferida com o extrato (seção 4). Até 27/12 aqui estava só a primeira coluna, chamada de região: era o peso. **Medido (27/12, AMBTotal, out–dez): quando o comprador paga o frete, o ML repassa exatamente esse valor — 86 de 86 vendas, no centavo, uns 9 dias depois da venda; com frete grátis, R$ 0,90 a R$ 1,50.** É o que o histórico usa (`lib/checkout/flex-repasse-mp`). | Flex |
 | **O motoboy** (custo NOSSO, fora do ML) | Mercado Livre Flex: **R$ 12 por entrega**; Shopee Entrega Direta: R$ 9 (o dono, 23/12). | Flex |
 | **Full** | Armazenamento (por unidade/dia), coleta do Full, estoque antigo e inconformidades. Não é por venda: é despesa do período. | Quem usa Full |
@@ -65,10 +65,18 @@ pelo conector de leitura): das **56 vendas com 2 ou mais unidades do mesmo produ
 frete na fatura (R$ 46,70, "Tarifa de envio extra ou intermunicipal"), e o envio no ML com `base_cost` 93,40, desconto de 50%
 (`mandatory`) e `sender_cost` 46,70 — o ML calculou 2 × 46,70 cheios e deu a metade.
 
-**As 6 que não seguem** pagaram um valor só pelo pacote: 2 × CM5 por 91,95 (duas vendas; uma unidade paga 65,85 — 91,95 é o valor
-de uma célula de peso maior da mesma coluna), 2 unidades por 7,15, por 11,90 e por 14,95, e 8 unidades por 19,33. **Quando o ML
-junta o peso e quando multiplica, a página não diz e a medição não fecha a regra**: quem calcula margem de venda com mais de uma
-unidade usa o frete REAL da venda; pra estimar antes da venda, `custo × quantidade` é o caso comum (50 de 56), não uma certeza.
+**As que pagam um valor só: o preço de ATACADO (fechado em 27/12).** O ML tem o preço por quantidade pro comprador com perfil de negócio (a loja liga; o ML
+também cria e ajusta sozinho, e as promoções valem em cima). A Ajuda: no Full e na Coleta o frete desse pedido é UM só, pelo **peso total** e pelo **valor
+total**. Medido nas três empresas, 01/10 a 27/12, nas 207 vendas de 2 ou mais do mesmo produto com o frete real:
+
+- 169 pagaram o frete de uma × a quantidade: a venda comum.
+- **27 pagaram, no centavo, a célula do valor total** (22 da AMBTotal, 3 da GOOD, 2 da Girassol). Nas 23 em que o peso de uma unidade se conhece, as 23 caíram
+  no que a tabela dá pra N × esse peso: 2 × CM5 a R$ 304,31 → 91,95 (a venda comum paga 131,70) · 4 × 10xE14 a R$ 58,30 → 24,45 · 20 × E27 a R$ 10,50 → 32,45.
+- 11 não são nem uma coisa nem outra: 5 são venda comum com um valor a mais no frete (5,99 a 13,99), 3 da GOOD ficaram sem explicação, e 3 são de preço baixo e
+  fogem da regra: 5 × R$ 10,50 (uma pagou 7,75, outra 5 × 5,65) e 8 × R$ 17,90 (19,33). A regra é a da tabela; a venda feita vale pela fatura.
+- A economia não vale pra produto volumoso nem pro Full Super (Ajuda).
+
+A tarifa de venda é por unidade, no preço de atacado (4 × 6,70 = 26,80). A conta do pedido está na seção 4. Pra estimar a venda COMUM de N unidades, `custo × N`.
 
 **Full**: armazenamento por unidade/dia (pequeno R$ 0,007 · médio R$ 0,015 · grande R$ 0,050 · extragrande R$ 0,107), estoque
 antigo a partir de 4 meses (pequeno R$ 1 a R$ 28/mês; extragrande R$ 8 a R$ 145/mês), coleta a domicílio por volume e distância,
@@ -136,6 +144,14 @@ A conta muda com a logística DA VENDA (o mesmo anúncio pode sair por coleta e 
   27/12, o dono: "se pega variação de distância, aí realmente nao tem como fixar 1 só preço, varia mesmo e tem q mostrar mais de 1 valor". Medido no extrato da
   AMBTotal (liberações de 27/11 a 26/12), nas 132 entregas em que o valor é um da tabela: perto 23, média 47, distante 62. De R$ 79 pra cima são centavos: vale só o menor.
   Bate por produto: 2 lâmpadas (300 g) 7,99/9,89/9,99; luminária (4 kg, acima de R$ 79) 0,90/1,09/1,10; carrinho 1,20/1,49/1,50.
+
+**O preço de atacado (pedido de N unidades)**: `lib/ml-margem-atacado.js`, sobre as mesmas peças.
+- **Coleta, Full, Agências** (`margemNoAtacado`): `sobra = N × preço − N × custo − N × tarifa − UM Custo dos Envios − imposto`, com o envio no valor total e no peso
+  das N. O peso pode ir como faixa `[menor, maior]`: responde o pior caso e, quando muda, o melhor ("de … a …").
+- **Flex** (`margemNoAtacadoFlex`): `sobra = N × preço − N × custo − N × tarifa − UM motoboy + UM repasse − imposto`. Medido em 33 entregas de 2 ou mais do mesmo
+  produto (AMBTotal, out. a dez.): o repasse é um por entrega, na faixa de preço de **uma** unidade (6 × R$ 19,90 = R$ 119,40 recebeu a tarifa inteira, 10,89) e
+  no peso do pacote (2 luminárias de R$ 137,90 receberam 1,50, o de acima de 5 kg). O custo fixo, por unidade, come o atacado barato: 5 lâmpadas de R$ 12,90 pagaram R$ 41,90.
+- Os preços de atacado do anúncio são lidos por quem chama (só GET): `/items/{id}/prices` com `show-all-prices: true`. O formato ainda precisa da sonda num anúncio real.
 
 Fica de fora (dizer sempre): Ads, devolução, embalagem, armazenagem do Full, despesas fixas. Frete grátis desligado NÃO zera o
 Custo dos Envios (a página: "inclusive quando o frete é pago pelo comprador").

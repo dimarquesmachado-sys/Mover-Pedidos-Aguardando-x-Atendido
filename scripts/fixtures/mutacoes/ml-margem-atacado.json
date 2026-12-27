@@ -1,0 +1,236 @@
+{
+ "origem": "O preço de atacado do Mercado Livre: quanto sobra do pedido de N unidades (27/12/2026)",
+ "testes": [
+  "scripts/teste-ml-margem-atacado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o frete é o de uma unidade vezes N (a venda comum)",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "P.freteDaTabela({ pesoG: g, preco: b.total,",
+   "para": "P.freteDaTabela({ pesoG: g / b.n, preco: x.preco,"
+  },
+  {
+   "nome": "o frete sai no preço de UMA unidade, e não no total",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "pesoG: g, preco: b.total,",
+   "para": "pesoG: g, preco: x.preco,"
+  },
+  {
+   "nome": "o pacote pesa o que pesa uma unidade",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "peso.map((g) => g * n)",
+   "para": "peso.map((g) => g)"
+  },
+  {
+   "nome": "a tarifa é cobrada uma vez só",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "tarifaC: n * cv(t.valor)",
+   "para": "tarifaC: cv(t.valor)"
+  },
+  {
+   "nome": "o custo é de uma unidade",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "custoC: cv(n * custo)",
+   "para": "custoC: cv(custo)"
+  },
+  {
+   "nome": "o custo perde a fração de centavo de cada unidade",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "custoC: cv(n * custo)",
+   "para": "custoC: n * cv(custo)"
+  },
+  {
+   "nome": "o pior caso é o peso menor",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "sobra(b, sem - maior, sem - menor)",
+   "para": "sobra(b, sem - menor, sem - maior)"
+  },
+  {
+   "nome": "o frete mostrado é o do peso menor",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "frete: maior / 100, imposto",
+   "para": "frete: menor / 100, imposto"
+  },
+  {
+   "nome": "o imposto some da coleta",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "sem = b.totalC - b.custoC - b.tarifaC - b.impostoC;",
+   "para": "sem = b.totalC - b.custoC - b.tarifaC;"
+  },
+  {
+   "nome": "1 unidade passa por atacado",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "n >= 2 && n <= MAX_UNIDADES",
+   "para": "n >= 1 && n <= MAX_UNIDADES"
+  },
+  {
+   "nome": "quantidade quebrada é aceita",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "Number.isInteger(n) && n >= 2",
+   "para": "n >= 2"
+  },
+  {
+   "nome": "sem o custo, custo zero",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "if (!(custo > 0)) falta.push('custo');",
+   "para": ""
+  },
+  {
+   "nome": "a alíquota de qualquer origem serve",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "if (!(aliq > 0) || !FONTES_ALIQUOTA.includes(al.fonte))",
+   "para": "if (!(aliq > 0))"
+  },
+  {
+   "nome": "a alíquota zero serve",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "if (!(aliq > 0) || !FONTES_ALIQUOTA.includes(al.fonte))",
+   "para": "if (!FONTES_ALIQUOTA.includes(al.fonte))"
+  },
+  {
+   "nome": "o produto volumoso ganha o frete único",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "if (x.volumoso === true) falta.push('frete (produto_volumoso_nao_tem_o_frete_unico)');\n  else if",
+   "para": "if"
+  },
+  {
+   "nome": "a faixa de peso ao contrário é aceita",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "peso[0] > 0 && peso[1] >= peso[0]",
+   "para": "peso[0] > 0 && peso[1] > 0"
+  },
+  {
+   "nome": "o motivo do frete que faltou é engolido",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "if (ruim) falta.push('frete (' + ruim.motivo + ')');",
+   "para": "if (ruim) falta.push('frete');"
+  },
+  {
+   "nome": "os avisos do frete não chegam",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "b.t.avisos.concat(fr[1].avisos)",
+   "para": "b.t.avisos"
+  },
+  {
+   "nome": "os avisos da tarifa não chegam",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "b.t.avisos.concat(fr[1].avisos)",
+   "para": "fr[1].avisos"
+  },
+  {
+   "nome": "a logística não chega na tabela",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "logistica: x.logistica, rapido: x.rapido }));",
+   "para": "logistica: 'cross_docking', rapido: x.rapido }));"
+  },
+  {
+   "nome": "a reputação não chega na tabela",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "nivel: x.nivel, especial: x.especial, logistica",
+   "para": "nivel: '5_green', especial: x.especial, logistica"
+  },
+  {
+   "nome": "a categoria especial não chega na tabela",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "nivel: x.nivel, especial: x.especial, logistica",
+   "para": "nivel: x.nivel, especial: false, logistica"
+  },
+  {
+   "nome": "no Flex paga um motoboy por unidade",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "- b.impostoC - cv(mb), com",
+   "para": "- b.impostoC - b.n * cv(mb), com"
+  },
+  {
+   "nome": "no Flex recebe um repasse por unidade",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "com = (r) => sem + r - noFrete(r)",
+   "para": "com = (r) => sem + b.n * r - noFrete(r)"
+  },
+  {
+   "nome": "no Flex a faixa é a do total do pedido",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "P.repasseFlex(x.preco, g)",
+   "para": "P.repasseFlex(b.total, g)"
+  },
+  {
+   "nome": "no Flex o imposto do frete some",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "(barato && x.frete_gratis !== true ? Math.round(r * b.aliq / 100) : 0)",
+   "para": "0"
+  },
+  {
+   "nome": "no Flex o frete grátis paga imposto do frete",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "(barato && x.frete_gratis !== true ? Math",
+   "para": "(barato ? Math"
+  },
+  {
+   "nome": "no Flex, de R$ 79 pra cima, cobra imposto de um frete que o comprador não pagou",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "(barato && x.frete_gratis !== true ? Math",
+   "para": "(x.frete_gratis !== true ? Math"
+  },
+  {
+   "nome": "no Flex o melhor caso é o do pacote leve",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "repasses[repasses.length - 1][1]",
+   "para": "repasses[0][1]"
+  },
+  {
+   "nome": "no Flex, barato sem o peso, usa o pacote leve",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "if (barato && !b.temPeso) falta.push('peso_do_flex');",
+   "para": ""
+  },
+  {
+   "nome": "no Flex, sem o motoboy da empresa, entrega de graça",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "if (!(mb >= 0) || mb == null) falta.push('motoboy');",
+   "para": ""
+  },
+  {
+   "nome": "no Flex o motoboy zero é recusado",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "if (!(mb >= 0) || mb == null)",
+   "para": "if (!(mb > 0) || mb == null)"
+  },
+  {
+   "nome": "no Flex a lista do que fica de fora ainda fala do motoboy",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "P.NAO_INCLUI.filter((k) => !/motoboy/.test(k))",
+   "para": "P.NAO_INCLUI.slice()"
+  },
+  {
+   "nome": "prejuízo só quando os dois casos dão prejuízo",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "prejuizo: piorC < 0",
+   "para": "prejuizo: melhorC < 0"
+  },
+  {
+   "nome": "o por unidade é do pedido inteiro",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "Math.round(piorC / b.n) / 100",
+   "para": "piorC / 100"
+  },
+  {
+   "nome": "o % é sobre uma unidade",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "mc_pct: pct(piorC, b.totalC)",
+   "para": "mc_pct: pct(piorC, b.totalC / b.n)"
+  },
+  {
+   "nome": "mostra 'de … a …' mesmo quando o frete não muda",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "mc_ate: melhorC === piorC ? null : melhorC / 100",
+   "para": "mc_ate: melhorC / 100"
+  },
+  {
+   "nome": "a lista da casa vai emprestada",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "nao_inclui: P.NAO_INCLUI.slice() });",
+   "para": "nao_inclui: P.NAO_INCLUI });"
+  }
+ ]
+}

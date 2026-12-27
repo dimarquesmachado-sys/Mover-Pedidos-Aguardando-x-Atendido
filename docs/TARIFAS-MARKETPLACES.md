@@ -34,7 +34,9 @@ Em todos, fora desta conta: Ads, afiliado, cupom e campanha da loja, devolução
 - **Comissão**: por categoria e tipo — Clássico 10% a 14%, Premium 15% a 19%. **Não há percentual escrito no código**: pergunta-se ao próprio ML, no preço
   (`listing_prices`, `lib/ml-margem-no-preco.js`).
 - **Custo dos Envios** (Full, Coleta, Agências): peso × faixa de preço × reputação, na tabela oficial (`lib/ml-custo-envios.js`). Sobe de degrau em R$ 79.
-- **Flex**: a loja paga o motoboy (seção 3), a tarifa fixa por unidade abaixo de R$ 79, e recebe o repasse do ML.
+- **Flex**: a loja paga o motoboy (seção 3), a tarifa fixa por unidade abaixo de R$ 79 (R$ 6,25 até 18,99 · R$ 6,65 até 48,99 · R$ 7,75 até 78,99), e recebe o
+  repasse do ML.
+- **Mais de uma unidade**: a venda comum paga o envio × a quantidade; a do **preço de atacado**, UM envio, pelo valor e pelo peso totais (`lib/ml-margem-atacado.js`).
 - **Do período, não da venda**: Ads, armazenagem do Full, Minha página.
 
 ### Shopee
