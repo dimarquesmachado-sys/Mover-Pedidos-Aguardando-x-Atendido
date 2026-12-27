@@ -3340,9 +3340,10 @@ function grupoMadeira(nome){   // → { grupo, pct } · null = não casou com gr
 }
 /* 27/12: quanto da taxa fixa do Madeira Envios falta na comissão que veio do Bling. Ele traz um percentual só, o do canal, sem os R$ 5,00 (89 de 89
    pedidos da GOOD: 17,6% certinhos do valor) → 5. Já é a tarifa inteira, com os R$ 5,00 (`tabela` = a do pedido, por grupo; ou a do % do canal) → 0:
-   vem primeiro, porque 15% + R$ 5 pode dar o mesmo que outro percentual (Codex #2188). Outro número não se adivinha → null, fica como veio */
-function fixaQueFaltaMadeira(comissao, valor, txCanal, tabela){
-  const c = Number(comissao), v = Number(valor), e = x => Math.abs(c - x) <= 0.02, canal = [Number(txCanal), 17.6].filter(p => p > 0).map(p => v * p / 100);
+   vem primeiro, porque 15% + R$ 5 pode dar o mesmo que outro percentual (Codex #2188). Outro número não se adivinha → null, fica como veio.
+   `linhas`: em quantas linhas a comissão foi repartida (cada uma arredondou o centavo dela) */
+function fixaQueFaltaMadeira(comissao, valor, txCanal, tabela, linhas){
+  const c = Number(comissao), v = Number(valor), folga = 0.0151 + 0.005 * (linhas || 1), e = x => Math.abs(c - x) <= folga, canal = [Number(txCanal), 17.6].filter(p => p > 0).map(p => v * p / 100);
   if (!(c > 0) || !(v > 0)) return null;
   if (e(Number(tabela)) || canal.some(x => e(x + 5))) return 0;
   return canal.some(e) ? 5 : null;

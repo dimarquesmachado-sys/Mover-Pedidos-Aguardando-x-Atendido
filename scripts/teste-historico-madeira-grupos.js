@@ -206,6 +206,7 @@ async function todas(ler, q) {
     assert.deepStrictEqual([t.margens, t.comissoes, t.estimadas, t.fin], [sete(27.4), cinco(22.6), 0, [false, 'estimado', 'estimado']], emp + ': a comissão do Bling + R$ 5: ' + t.margens);
     igualATela('com a comissão do Bling', t, null, 17.6);
     assert.strictEqual(t.a.totais.fora_da_conta.linhas, 0, emp + ': volta pra conta do lucro');
+    assert.deepStrictEqual(t.a.totais.financeiro.comissao, { real: 0, estimado: 1, ausente: 0 }, emp + ': com os R$ 5 da regra, a comissão é estimada');
     /* …a linha antiga, com a margem gravada sem os R$ 5; e o frete que veio do Bling continua saindo */
     base = [doBling({ frete_vendedor: 0, margem: 32.4, frete_fonte: 'real' })];
     ler = montar(emp); t = await todas(ler); assert.deepStrictEqual([t.margens, t.comissoes], [sete(27.4), cinco(22.6)], emp + ': ' + t.margens);
@@ -220,6 +221,14 @@ async function todas(ler, q) {
     /* …15% + R$ 5 = 23,75, que também é 19% dos mesmos R$ 125; e 15% + 5 = 17,6% em R$ 192,31: a tarifa inteira vem primeiro (Codex #2188) */
     for (const [v, com] of [[125, 23.75], [192.31, 33.85]]) { base = [doBling({ descricao: 'Lixa Massa 225', valor_produto: v, valor_nota: v, comissao: com, imposto: r2(v / 10) })]; ler = montar(emp); t = await todas(ler);
       assert.deepStrictEqual([t.comissoes, t.a.totais.fora_da_conta.linhas], [cinco(com), 0], emp + ': ' + v + ' → ' + t.comissoes); igualATela('a tarifa inteira de R$ ' + v, t, null, com); }
+    /* …a tarifa inteira, confirmada: nada mudou, segue REAL; com o frete por saber, só ele é estimado (Codex #2188) */
+    base = [doBling({ comissao: 22.6, frete_vendedor: 0, frete_fonte: 'real', margem: 27.4 })]; ler = montar(emp); t = await todas(ler);
+    assert.deepStrictEqual([t.margens, t.comissoes, t.fin], [sete(27.4), cinco(22.6), [true, 'real', 'real']], emp + ': confirmada e inteira: ' + t.fin);
+    base = [doBling({ comissao: 22.6 })]; ler = montar(emp); t = await todas(ler);
+    assert.deepStrictEqual([t.margens, t.a.totais.financeiro.comissao, t.a.totais.financeiro.frete], [sete(27.4), { real: 1, estimado: 0, ausente: 0 }, { real: 0, estimado: 1, ausente: 0 }], emp + ': só o frete é estimado');
+    /* …cinco itens: o motor arredondou a comissão de cada um (88,18 virou 5 × 17,64 = 88,20) e o percentual ainda é reconhecido (Codex #2188) */
+    base = ['A', 'B', 'C', 'D', 'E'].map((sku) => doBling({ sku, valor_produto: 100.2, valor_nota: 100.2, comissao: 17.64, imposto: 10.02 })); ler = montar(emp); t = await todas(ler);
+    assert.deepStrictEqual([t.comissoes, t.a.totais.fora_da_conta.linhas], [cinco(93.2), 0], emp + ': cinco itens: ' + t.comissoes);
     /* …duas linhas: os R$ 5 UMA vez, pelo valor (3,33 + 1,67), mesmo com o rateio do Bling zerando uma */
     base = [doBling({ sku: 'A' }), doBling({ sku: 'B', valor_produto: 50, valor_nota: 50, custo: 20, imposto: 5, comissao: 8.8 })];
     ler = montar(emp); t = await todas(ler);

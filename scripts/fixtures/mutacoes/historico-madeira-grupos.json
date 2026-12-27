@@ -92,13 +92,13 @@
   {
    "nome": "h15 a comissão estimada não é marcada como estimada",
    "arquivo": "lib/checkout/madeira-comissao.js",
-   "de": "Object.assign({}, l, { comissao, comissao_fonte: 'estimado' });",
-   "para": "Object.assign({}, l, { comissao });"
+   "de": "{ comissao, comissao_fonte: mais === 0 && l.comissao_fonte === 'real' ? 'real' : 'estimado' });",
+   "para": "{ comissao });"
   },
   {
    "nome": "h16 o frete ausente não vira zero (a margem segue fora da conta)",
    "arquivo": "lib/checkout/madeira-comissao.js",
-   "de": "  if (!(Number(l.frete_vendedor) > 0)) { n.frete_vendedor = 0; n.frete_fonte = 'estimado'; }",
+   "de": "  if (!(Number(l.frete_vendedor) > 0) && !(l.frete_fonte === 'real' && l.frete_vendedor != null)) { n.frete_vendedor = 0; n.frete_fonte = 'estimado'; }",
    "para": ""
   },
   {
@@ -266,8 +266,8 @@
   {
    "nome": "k5 o frete do Bling some",
    "arquivo": "lib/checkout/madeira-comissao.js",
-   "de": "if (!(Number(l.frete_vendedor) > 0)) { n.frete_vendedor = 0;",
-   "para": "{ n.frete_vendedor = 0;"
+   "de": "  if (!(Number(l.frete_vendedor) > 0) && !(l.frete_fonte === 'real' && l.frete_vendedor != null)) { n.frete_vendedor = 0;",
+   "para": "  { n.frete_vendedor = 0;"
   },
   {
    "nome": "k6 a peça em garantia ganha tarifa",
@@ -284,14 +284,38 @@
   {
    "nome": "n1 a tarifa inteira não vem primeiro",
    "arquivo": "lib/checkout/madeira-comissao.js",
-   "de": "tx, t && t.alvo);",
-   "para": "tx, null);"
+   "de": "tx, t && t.alvo, ls.length);",
+   "para": "tx, null, ls.length);"
   },
   {
    "nome": "n2 o que não se sabe vira tarifa inteira",
    "arquivo": "lib/checkout/madeira-comissao.js",
    "de": "falta == null) return ls;",
    "para": "falta == null) return ls.map((l) => _somaTarifa(l, 0, Number(l.comissao)));"
+  },
+  {
+   "nome": "o1 a folga do centavo não acompanha as linhas",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "t && t.alvo, ls.length);",
+   "para": "t && t.alvo);"
+  },
+  {
+   "nome": "o2 a confirmada que não mudou vira estimada",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "comissao_fonte: mais === 0 && l.comissao_fonte === 'real' ? 'real' : 'estimado' });",
+   "para": "comissao_fonte: 'estimado' });"
+  },
+  {
+   "nome": "o3 o frete zero confirmado vira estimado",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": " && !(l.frete_fonte === 'real' && l.frete_vendedor != null)) {",
+   "para": ") {"
+  },
+  {
+   "nome": "o4 a comissão que mudou segue real",
+   "arquivo": "lib/checkout/madeira-comissao.js",
+   "de": "mais === 0 && l.comissao_fonte === 'real'",
+   "para": "l.comissao_fonte === 'real'"
   }
  ]
 }
