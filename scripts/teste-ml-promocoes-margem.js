@@ -59,7 +59,7 @@ const rev = (d, f, promo, itens, o) => M.revisar(base(d, Object.assign({ promo, 
   const um = async (preco, o) => (await rev(d, ml(Object.assign({ d }, o)), 'P-MLB1', [{ anuncio: 'MLB10001', preco }])).itens[0];
   assert.ok(/abaixo de R\$ 100,00/.test((await um(99)).impede.join()) && /acima de R\$ 190,00/.test((await um(195)).impede.join()) && /não é desconto/.test((await um(220)).impede.join()) && /dá prejuízo/.test((await um(100)).impede.join()));
   CF.gravarMinima(d, { empresa: 'ambtotal', pct: 60, rs: 1 }); assert.ok(/abaixo da sua margem mínima/.test((await um(180)).impede.join())); CF.gravarMinima(d, { empresa: 'ambtotal', pct: 5, rs: 1 });
-  r = await rev(d, ml({ d }), 'P-MLB2', [{ anuncio: 'MLB10001', preco: 169 }]); assert.ok(/é o ML que manda: R\$ 170,00/.test(r.itens[0].impede.join()) && /o ML paga 5% do desconto, fora desta conta/.test(r.itens[0].avisos.join()));
+  r = await rev(d, ml({ d }), 'P-MLB2', [{ anuncio: 'MLB10001', preco: 169 }]); assert.ok(/é o ML que manda: R\$ 170,00/.test(r.itens[0].impede.join()) && /o ML paga R\$ 11,00 dos R\$ 50,00 do desconto, fora desta conta/.test(r.itens[0].avisos.join()));
   /* abaixo de R$ 79 a revisão tem a tarifa que a lista não tinha */
   assert.strictEqual((await rev(d, ml({ d, muda: { MLB10002: {} } }), 'P-MLB1', [{ anuncio: 'MLB10002', preco: 70 }])).itens[0].conta.ok, true);
   await assert.rejects(rev(d, ml({ d, tarifa: 429 }), 'P-MLB1', [{ anuncio: 'MLB10001', preco: 180 }]), /respondeu 429/); await assert.rejects(rev(d, ml({ d, promo: () => ({ status: 200, json: async () => ({}) }) }), 'P-MLB1', [{ anuncio: 'MLB10001', preco: 180 }]), /não mandou os anúncios/);
