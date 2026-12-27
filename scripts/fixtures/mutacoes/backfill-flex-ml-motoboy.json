@@ -37,7 +37,7 @@
   {
    "nome": "m6 a config da ⚙️ é ignorada",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "const _mbMl = _FX.motoboyDe(_cfgFx);",
+   "de": "const _mbMl = ((_freteMl.get(String(nl || '').trim()) || {}).motoboy ?? _FX.motoboyDe(_cfgFx));",
    "para": "const _mbMl = 12;"
   },
   {

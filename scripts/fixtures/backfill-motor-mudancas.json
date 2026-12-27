@@ -2,6 +2,10 @@
  "leia": "O que mudou no CORPO do motor do histórico (lib/checkout/backfill-motor.js) desde a foto de 16/11 (P1-4: a fonte da comissão e do frete gravada em cada linha, parcela ausente vai nula), pedaço a pedaço: [como está hoje, como era]. Desfeitas estas mudanças e as trocas de caminho, o corpo é o de scripts/fixtures/backfill-motor-corpo-antes.txt (foto nova tirada em 16/11 — a anterior, de 13/11, já carregava 23 mudanças/116 linhas desde que o motor saiu da Girassol), byte a byte. Gerado comparando os dois textos; scripts/teste-backfill-motor-peca.js confere a ida e volta.",
  "mudancas": [
   {
+   "nova": "((_freteMl.get(String(nl || '').trim()) || {}).motoboy ?? _FX.motoboyDe(_cfgFx))",
+   "velha": "_FX.motoboyDe(_cfgFx)"
+  },
+  {
    "nova": "            require('./ml-frete-que-faltava').naVendaDireta(_pendML, _freteMl, require('./flex-repasse-mp').motoboyDe(cfg));   /* 27/12: o que o ML já disse vale mais que \"a fatura não cobrou\" */\n",
    "velha": ""
   },
