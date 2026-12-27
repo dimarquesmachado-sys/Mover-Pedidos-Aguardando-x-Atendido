@@ -49,7 +49,7 @@ Quatro peças que se ligam, e que o mercado chama assim:
 | # | O passo | Aceite | Estado |
 |---|---|---|---|
 | F1 | **O arquivo**: subir (vários, ou zip que se abre), o mês pelas datas de dentro, origem e tipo pelo nome, o quadro do ano com o mês que falta, baixar um arquivo, o mês ou o ano, mudar e tirar | os arquivos reais da AMBTotal de 2026 caem no mês certo, com os de nome trocado avisados | **este PR** |
-| F2 | **O leitor dos extratos**: Banco do Brasil (os dois desenhos de PDF), Mercado Pago (PDF e planilha), Magalu Pay (PDF) e o relatório do Magalu (CSV) viram movimento, com a prova do saldo | todo saldo do dia fecha; mês repetido, faltando ou com buraco entre o saldo final e o inicial seguinte é dito | a fazer |
+| F2 | **O leitor dos extratos**: Banco do Brasil (os dois desenhos de PDF), Mercado Pago (PDF e planilha), Magalu Pay (PDF) e o relatório do Magalu (CSV) viram movimento, com a prova do saldo | todo saldo do dia fecha; mês repetido, faltando ou com buraco entre o saldo final e o inicial seguinte é dito | **em 27/12: Banco do Brasil e Magalu Pay** (`lib/financas-movimento`). Falta o do Mercado Pago (PDF cifrado) |
 | F3 | **Leitura pras outras conversas**: consulta no conector (`docs/CONECTOR-LEITURA.md`) com o que há guardado por empresa, mês, origem e tipo, e os totais do movimento. Sem nome de cliente, sem número de conta | outra conversa descobre sozinha que o extrato de tal mês existe | **feito em 26/12** (`financeiro_guardado`): o que há guardado e o que falta, e as notas de serviço do Magalu linha por linha (o dono: "As NFs de serviço eu subi no finanças, consulte la"). Os totais do movimento dos extratos esperam o F4 |
 | F3b | **O Claude guardar direto da conversa** (o dono, 25/12: "quero poder enviar aqui nas conversas e o Claude subir já no nosso sistema"). Hoje não há caminho: o conector é só leitura (regra dele) e o Claude não alcança a produção. Depende de o dono escolher o caminho (ver o fim) | o arquivo mandado numa conversa aparece no quadro sem o dono abrir a tela | **espera a decisão do dono** |
 | F4 | **Transferências entre contas próprias**: saque do Mercado Pago e do Magalu Pay × entrada no banco, um a um | bate no centavo nos meses já conferidos à mão; o que não casa aparece dos dois lados | a fazer |
@@ -57,6 +57,19 @@ Quatro peças que se ligam, e que o mercado chama assim:
 | F6 | **O repasse de cada canal × o que caiu**: Mercado Livre (extrato do Mercado Pago, já lido por `chat-extrato-mp`), Magalu (`magalu-financeiro-cofre`), Shopee (`shopee-escrow`), TikTok (`tiktok-financeiro`) × o banco e as carteiras | por canal e mês: devia pagar, pagou, falta, com a lista das vendas que não fecharam | a fazer |
 | F7 | **Área de cada marketplace**: faturas, notas e relatórios que o canal emite, puxados sozinhos onde há API (a fatura do ML já é guardada por `ml-billing-arquivo`) e subidos à mão onde não há; tudo aparece no mesmo quadro | o dono baixa a fatura e a NF do mês de cada canal num lugar só | a fazer |
 | F8 | **Fazer bater o DRE**: o mês do DRE mostra o que o banco confirma de cada linha, e a despesa do banco sem lançamento | o lucro do DRE e a variação do caixa do mês se explicam um pelo outro | a fazer |
+
+## O movimento das contas (F2, 27/12/2026)
+
+- **O que aparece:** embaixo do quadro, cada conta com um mês por linha: quanto entrou, quanto saiu e o saldo do fim. Tocar num mês abre os lançamentos do lado, com busca,
+  filtro (tudo, entrou, saiu) e ordem.
+- **A prova:** no banco, o saldo anterior mais os lançamentos dá o saldo de cada dia que o extrato escreve, e o do fim. No Magalu Pay, que não escreve saldo, os totais de cada dia.
+  O extrato que não fecha não entra, e a tela diz em que dia parou.
+- **O mesmo mês em dois arquivos conta uma vez** (dia, valor e documento). O arquivo que não deu pra ler só é cobrado se o mês dele não veio inteiro por outro.
+- **O buraco aparece:** um mês tem que começar com o saldo em que o anterior terminou.
+- **Medido nos arquivos da AMBTotal:** os 12 meses do banco fecham em todos os dias, nos dois desenhos de PDF, e um mês emenda no outro de janeiro a dezembro. Os do Magalu Pay também
+  fecham, de abril a dezembro.
+- **Nome de cliente só na tela do admin:** o log e o conector não mostram.
+- **Ainda não é lucro:** o que entrou e saiu é caixa, com transferência entre contas próprias, aporte e compra de estoque no meio. Quem separa é o F4 e o F5.
 
 ## O que o F1 entrega
 

@@ -1,0 +1,302 @@
+{
+ "origem": "27/12/2026: o extrato guardado no Financeiro vira movimento, com a prova do saldo (F2)",
+ "testes": [
+  "scripts/teste-financas-movimento.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 não confere o saldo do dia",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "x.saldo !== null && x.saldo !== s)",
+   "para": "false)"
+  },
+  {
+   "nome": "m2 não confere o do fim",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (porque === null && final !== s)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m3 aceita sem saldo anterior",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (inicial === null) porque =",
+   "para": "if (false) porque ="
+  },
+  {
+   "nome": "m4 aceita sem o do fim",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "else porque = 'não achei o saldo do fim'; }",
+   "para": "else final = s; }"
+  },
+  {
+   "nome": "m5 o mês em curso diz que está inteiro",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "final = fim.saldo; ate = fim.dia;",
+   "para": "final = fim.saldo;"
+  },
+  {
+   "nome": "m6 aceita fora do período",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "(x.dia < base.de || x.dia > base.ate)",
+   "para": "false"
+  },
+  {
+   "nome": "m7 a data da tarifa vira lançamento",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "corpo.replace(/(referente \\d\\d)\\/(\\d\\d)\\/(\\d{4})/gi, '$1.$2.$3').split(",
+   "para": "corpo.split("
+  },
+  {
+   "nome": "m8 a linha de duas datas parte em duas",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "(?<!\\d\\d\\/\\d\\d\\/\\d{4} )(?=",
+   "para": "(?="
+  },
+  {
+   "nome": "m9 saída vira entrada",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "cents(v) * (l === 'D' ? -1 : 1)",
+   "para": "cents(v)"
+  },
+  {
+   "nome": "m10 não vê a linha que não entendeu (C/D)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!m) { sobrou = sobrou || dia; continue; }",
+   "para": "if (!m) continue;"
+  },
+  {
+   "nome": "m11 lê o rodapé",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "final = sinal(m[2], m[3]); break; }",
+   "para": "final = sinal(m[2], m[3]); continue; }"
+  },
+  {
+   "nome": "m12 baixado no meio diz que cobre o mês",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "ate: hoje >= mes + '-01' && hoje < fim ? hoje : fim }",
+   "para": "ate: fim }"
+  },
+  {
+   "nome": "m13 saída vira entrada no (+)/(-)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "v = cents(m[2]) * (m[3] === '-' ? -1 : 1)",
+   "para": "v = cents(m[2])"
+  },
+  {
+   "nome": "m14 saldo do dia vira lançamento",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "itens.push({ dia, valor: null, saldo: v }); continue; }",
+   "para": "continue; }"
+  },
+  {
+   "nome": "m15 não vê a linha que não entendeu (+/-)",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!d) { sobrou = sobrou || dia; itens",
+   "para": "if (!d) { itens"
+  },
+  {
+   "nome": "m16 o rodapé do Magalu Pay parte o dia",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".replace(/ag[êe]ncia \\d+ conta \\d+/gi, ' ')",
+   "para": ""
+  },
+  {
+   "nome": "m17 o total solto se perde",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "else if (!qual && antes !== null) total = antes;",
+   "para": ""
+  },
+  {
+   "nome": "m18 não confere o total do dia",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "(total === null || total !== soma)",
+   "para": "false"
+  },
+  {
+   "nome": "m19 não vê o que sobrou",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (porque === null && resto)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m20 os dias fora de ordem",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (ultimo && dia <= ultimo && porque === null)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m21 perde o primeiro dia",
+   "arquivo": "lib/financas-movimento.js",
+   "de": ".filter((x) => /^\\d\\d \\w{3} \\d{4} Total/i.test(x)), linhas",
+   "para": ".slice(1), linhas"
+  },
+  {
+   "nome": "m22 soma o que não fecha",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (r && r.fecha) { const k",
+   "para": "if (r) { const k"
+  },
+  {
+   "nome": "m23 mistura duas contas",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "r.conta + '|' + r.numero.replace(/\\D/g, '')",
+   "para": "r.conta"
+  },
+  {
+   "nome": "m24 o mês repetido soma duas vezes",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!tudo.has(k) || tudo.get(k).length < l.length) tudo.set(k, l);",
+   "para": "tudo.set(k, (tudo.get(k) || []).concat(l));"
+  },
+  {
+   "nome": "m25 os Pix iguais viram um",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "tudo.set(k, l); }\n",
+   "para": "tudo.set(k, l.slice(0, 1)); }\n"
+  },
+  {
+   "nome": "m26 não diz que faltam dias",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (fica.inicial + fica.entrou + fica.saiu !== fica.final)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m27 não diz de onde começa",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (fica.de > a)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m28 não vê o mês que falta",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (antes && antes.mes !== outroDia(a, -1).slice(0, 7))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m29 não vê que não emenda",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "else if (antes && antes.final !== fica.inicial)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "m30 lê o do Mercado Pago",
+   "arquivo": "lib/financas-movimento.js",
+   "de": " && d.origem !== 'mercado-pago'",
+   "para": ""
+  },
+  {
+   "nome": "m31 lê o que é de outra empresa",
+   "arquivo": "lib/financas-movimento.js",
+   "de": " && !d.outra && d.origem",
+   "para": " && d.origem"
+  },
+  {
+   "nome": "m32 lê o que foi tirado",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "!d.tirado && ",
+   "para": ""
+  },
+  {
+   "nome": "m33 lê de novo a cada vez",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "      if (guardado(d)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "m34 não refaz quando melhora",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "x && x.v === VERSAO ? x : null",
+   "para": "x || null"
+  },
+  {
+   "nome": "m35 ocupado vira não deu",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!l.ok && l.motivo === 'ocupado') return; ",
+   "para": ""
+  },
+  {
+   "nome": "m36 começa duas leituras",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (!andando) andando =",
+   "para": "andando ="
+  },
+  {
+   "nome": "m37 espera sem fim",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "await Promise.race([andando, new Promise((ok) => { t = setTimeout(ok, espera); })]);",
+   "para": "await andando;"
+  },
+  {
+   "nome": "m38 as linhas vão no resumo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "delete y.linhas; ",
+   "para": ""
+  },
+  {
+   "nome": "m39 cobra o arquivo que não faz falta",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": ".filter(({ d }) => !(d.de !== null && d.de === d.ate && inteiro(d.origem, d.de)))",
+   "para": ""
+  },
+  {
+   "nome": "m40 mistura os anos",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "c.meses.filter((m) => m.mes.slice(0, 4) === ano)",
+   "para": "c.meses"
+  },
+  {
+   "nome": "m41 não separa a conta",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "x.conta === q('conta') && x.numero === q('numero')",
+   "para": "x.numero === q('numero') || true"
+  },
+  {
+   "nome": "m42 não pergunta de novo",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (j.faltam) setTimeout(",
+   "para": "if (false) setTimeout("
+  },
+  {
+   "nome": "m43 busca com acento",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "const b = semAcento(F2.busca).trim()",
+   "para": "const b = F2.busca.trim()"
+  },
+  {
+   "nome": "m44 busca sem o ponto",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": " + ' ' + rs(x.valor).replace(/\\./g, '')",
+   "para": ""
+  },
+  {
+   "nome": "m45 ordem ao contrário",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "s = F2.ordem[0] === '-' ? -1 : 1",
+   "para": "s = 1"
+  },
+  {
+   "nome": "m46 o que não entrou some",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(m.fora.length ? '<p",
+   "para": "(false ? '<p"
+  },
+  {
+   "nome": "m47 o aviso do mês some",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "x.avisos.map((a)",
+   "para": "[].map((a)"
+  },
+  {
+   "nome": "m48 a falha some",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(m.erro ? '<p",
+   "para": "(false ? '<p"
+  },
+  {
+   "nome": "m49 o nome da conta sem proteção",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "<b>' + esc(c.nome) + ' <small",
+   "para": "<b>' + c.nome + ' <small"
+  }
+ ]
+}
