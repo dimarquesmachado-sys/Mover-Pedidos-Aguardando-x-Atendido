@@ -13,6 +13,7 @@
 
 const drive = require('./driveApi');
 const blingProdutos = require('./blingProdutos');
+const { fraseNaoAchou } = require('../lib/drive-imagens-sku');
 
 const MAX_IMAGENS_BLING = 12;
 
@@ -125,7 +126,7 @@ async function enviarUm({ sku, urls, variacoesUrls }) {
   if (!Array.isArray(urls) || urls.length === 0) return { erro: 'urls vazias - processe primeiro' };
   try {
     const produto = await blingProdutos.buscarProdutoPorCodigo(sku);
-    if (!produto.encontrado) return { erro: 'produto não encontrado no Bling' };
+    if (!produto.encontrado) return { erro: fraseNaoAchou(produto) };
 
     const completo = await blingProdutos.buscarProdutoPorId(produto.id);
     const temVariacoes = completo && completo.formato === 'V' && Array.isArray(completo.variacoes) && completo.variacoes.length > 0;
