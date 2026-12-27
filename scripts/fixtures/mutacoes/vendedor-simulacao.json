@@ -1,7 +1,8 @@
 {
  "origem": "O Vendedor Piloto em simulação (27/12/2026)",
  "testes": [
-  "scripts/teste-vendedor-simulacao.js"
+  "scripts/teste-vendedor-simulacao.js",
+  "scripts/teste-ml-promocoes-leitura.js"
  ],
  "mutacoes": [
   {
@@ -25,7 +26,7 @@
   {
    "nome": "entra sem motivo",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "(x.ml_paga_pct > 0 || parado))",
+   "de": "(ajudaBoa(x) || parado))",
    "para": "true)"
   },
   {
@@ -127,7 +128,7 @@
   {
    "nome": "resposta inventada",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "!['sim', 'nao', ''].includes(o.resposta)",
+   "de": "!['sim', 'nao', 'outro', ''].includes(o.resposta)",
    "para": "false"
   },
   {
@@ -207,6 +208,126 @@
    "arquivo": "lib/vendedor-simulacao.js",
    "de": " && x.de === o.de && x.para === o.para",
    "para": ""
+  },
+  {
+   "nome": "ajuda pequena do ML basta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "PARTE_MINIMA_DO_ML = 0.5",
+   "para": "PARTE_MINIMA_DO_ML = 0.01"
+  },
+  {
+   "nome": "metade exata não basta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": ">= Math.round(x.ml_paga.desconto * 100",
+   "para": "> Math.round(x.ml_paga.desconto * 100"
+  },
+  {
+   "nome": "a porcentagem é do desconto",
+   "arquivo": "lib/ml-promocoes-leitura.js",
+   "de": "Math.round(cheio * pct) / 100",
+   "para": "Math.round(desconto * pct) / 100"
+  },
+  {
+   "nome": "passa do desconto",
+   "arquivo": "lib/ml-promocoes-leitura.js",
+   "de": "Math.min(desconto, Math.round(cheio * pct) / 100)",
+   "para": "Math.round(cheio * pct) / 100"
+  },
+  {
+   "nome": "o empate fica no par folgado",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "const n = Math.min(...l.map(",
+   "para": "const n = Math.max(...l.map("
+  },
+  {
+   "nome": "o crescimento fica no par folgado",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "return Math.max(...pares.map(",
+   "para": "return Math.min(...pares.map("
+  },
+  {
+   "nome": "o que já dá prejuízo trava o empate",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "pares.filter((x) => x.antes > 0)",
+   "para": "(pares.some((x) => !(x.antes > 0)) ? [] : pares)"
+  },
+  {
+   "nome": "o Flex de hoje some",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "; no preço novo' : ' No Flex')",
+   "para": "' : ' No Flex')"
+  },
+  {
+   "nome": "o parado promete crescimento",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "const n = parado ? null : precisaCrescer",
+   "para": "const n = precisaCrescer"
+  },
+  {
+   "nome": "com variações promete o empate",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "conta.variacoes > 1 || ",
+   "para": ""
+  },
+  {
+   "nome": "o Flex só de um lado conta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " || (hoje.logistica !== 'Flex' && conta.flex && !(hoje.flex && hoje.flex.ok))",
+   "para": ""
+  },
+  {
+   "nome": "sugestão vazia passa",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (!o.valor && !nota) nao(",
+   "para": "if (false) nao("
+  },
+  {
+   "nome": "sugere o preço da própria proposta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (c && c.preco === p.para) nao(",
+   "para": "if (false) nao("
+  },
+  {
+   "nome": "a margem sugerida não é cumprida",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "x.ok && x.sobra_pct >= pct",
+   "para": "x.ok"
+  },
+  {
+   "nome": "não avisa que fica abaixo da mínima",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "abaixo = c.ok && c.situacao !== 'ok'",
+   "para": "abaixo = false"
+  },
+  {
+   "nome": "preço no Ads",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (o.valor && p.tipo === 'tirar_ads') nao(",
+   "para": "if (false) nao("
+  },
+  {
+   "nome": "a sugestão não é guardada",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "...(sugestao ? { sugestao } : {})",
+   "para": ""
+  },
+  {
+   "nome": "a nota vai crua pra tela",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "[p.sugestao.diz, p.sugestao.nota].filter(Boolean).map(esc)",
+   "para": "[p.sugestao.diz, p.sugestao.nota].filter(Boolean)"
+  },
+  {
+   "nome": "a recusa apaga o que ele escreveu",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (avisoSim) { eu.erro = avisoSim;",
+   "para": "if (false) { eu.erro = avisoSim;"
+  },
+  {
+   "nome": "a sugestão cala o Flex sem conta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "c.flex_sem_conta ? ' No Flex, ainda não dá pra saber.' : ''",
+   "para": "''"
   }
  ]
 }

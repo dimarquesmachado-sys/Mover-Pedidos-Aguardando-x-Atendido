@@ -97,14 +97,14 @@
   {
    "nome": "arquivo tirado conta",
    "arquivo": "lib/magalu-relatorio-portal.js",
-   "de": "d.ext === 'csv' && !d.tirado",
-   "para": "d.ext === 'csv'"
+   "de": "vivos = csv.filter((d) => !d.tirado && !d.outra)",
+   "para": "vivos = csv.filter((d) => !d.outra)"
   },
   {
    "nome": "falha do disco marca como lido",
    "arquivo": "lib/magalu-relatorio-portal.js",
-   "de": "if (!r.ok) return { ok: false, erro: d.nome + ': ' + r.erro };",
-   "para": "if (!r.ok) continue;"
+   "de": "if (!r.ok) return { ok: false, erro: d.nome + ': ' + r.erro };   /* (disco",
+   "para": "if (!r.ok) continue;   /* (disco"
   },
   {
    "nome": "cancelado volta atras",
@@ -133,7 +133,7 @@
   {
    "nome": "nao olha as outras empresas",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "outras: require('../empresas').lista().filter((x) => x !== eu)",
+   "de": "outras: require('../empresas').lista().filter((x) => x !== loja)",
    "para": "outras: []"
   },
   {

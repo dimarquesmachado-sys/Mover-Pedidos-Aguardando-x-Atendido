@@ -74,8 +74,10 @@ A aba Margem (passos 1 e 2, na AMBTotal): `lib/ml-anuncios-leitura.js` e `lib/ml
 
 **O Vendedor Piloto em simulação (27/12/2026).** A pergunta: "Posso ligar o Vendedor Piloto em simulação na AMBTotal, só escrevendo propostas no painel, sem mudar preço,
 promoção nem Ads?" — o dono: "Sim". `lib/vendedor-simulacao.js`, na aba Propostas: roda quando a leitura dos anúncios termina (madrugada ou "Ler agora") e no "Simular agora". Uma
-proposta por anúncio, na ordem: sair da promoção que não paga a mínima, subir o preço, tirar do Ads que não se paga, entrar em promoção (só se o ML paga parte ou se o produto está
-parado há 15 dias). Concordar só guarda a opinião: é o placar que diz se ele acerta. **Fazer de verdade é outra autorização.** Ainda não é o cartão completo de `lib/vendedor-piloto.js`
+proposta por anúncio, na ordem: sair da promoção que não paga a mínima, subir o preço, tirar do Ads que não se paga, entrar em promoção (só se o ML paga pelo menos metade do
+desconto ou se o produto está parado há 15 dias: a 1ª rodada, 27/12, mandava entrar com o ML pagando R$ 2,27 de R$ 11,34). Ele diz o empate (até quanto a venda pode cair, ou quanto
+precisa crescer, pra o lucro total ficar igual) e o Flex de hoje quando o do preço novo não se sabe. `meli_percentage` é parte do PREÇO CHEIO, não do desconto. Ele responde de três jeitos: concorda, discorda ou SUGERE outro preço ou margem, com o
+porquê (pedido dele, 27/12: "uma outra via, a de propor"). Responder só guarda a opinião: é o placar que diz se ele acerta. **Fazer de verdade é outra autorização.** Ainda não é o cartão completo de `lib/vendedor-piloto.js`
 (faltam visitas, prazo de reposição e a lista de SKUs liberados).
 
 **O painel** é o passo 11 crescido: uma tela por empresa, no padrão do checkout e do WMS (peças em `lib/`, empresa como

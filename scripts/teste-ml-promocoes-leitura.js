@@ -59,6 +59,8 @@ const base = (o) => Object.assign({ empresa: 'ambtotal', garantirTokenML: async 
     assert.deepStrictEqual(foto.promocoes.map((p) => [p.id, p.type, p.anuncios.length, p.total_anuncios]), [['LGH-MLB1000', 'LIGHTNING', 1, 1], ['P-MLB17937044', 'SMART', 1, 1], ['P-MLB18441154', 'DEAL', 2, 2]]);
     assert.ok(!f.vistos.some((v) => /orders/.test(v.url)), 'id fora do formato virou caminho');
     assert.ok(f.vistos.every((v) => v.op.method === 'GET'), 'só GET');
+    /* a porcentagem do ML é do preço cheio: 6,9% de 187,90 é o desconto inteiro (12,90, não 12,97); a documentação, 5.000 → 3.000 com 20 + 20 */
+    assert.deepStrictEqual([P.parteDoML(foto.promocoes[1].anuncios[0]), P.parteDoML({ original_price: 5000, price: 3000, meli_percentage: 20 }), P.parteDoML({ original_price: 377.9, price: 366.56, meli_percentage: 0.6 }), P.parteDoML({ original_price: 100, price: 90 }), P.parteDoML({ price: 90, meli_percentage: 5 }), P.parteDoML({ original_price: 90, price: 90, meli_percentage: 5 }), P.parteDoML(null)], [{ rs: 12.9, desconto: 12.9 }, { rs: 1000, desconto: 2000 }, { rs: 2.27, desconto: 11.34 }, null, null, null, null]);
     assert.deepStrictEqual(foto.promocoes[1].anuncios[0], { id: 'MLB6802909718', status: 'started', offer_id: 'OFFER-1', start_date: '2026-12-23T12:09:39Z', end_date: '2026-12-24T02:59:59Z', price: 175, original_price: 187.9, meli_percentage: 6.9, seller_percentage: 0 });
     assert.deepStrictEqual(foto.promocoes[0].anuncios[0].stock, { min: 5, max: 165 });
     assert.ok(!('meli_percentage' in foto.promocoes[2].anuncios[1]), 'campo que não veio virou número');
