@@ -1,0 +1,62 @@
+{
+ "origem": "A senha da equipe num lugar só (o dono, 27/12: \"muito cuidado com as permissões … Admin acessa tudo, funcionários são limitados\")",
+ "testes": [
+  "scripts/teste-senhas-da-equipe.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 quem não entrava (sem senha na lista) passa a entrar",
+   "arquivo": "lib/http/senhas-da-equipe.js",
+   "de": "    if (!atual) return par;   /* sem senha = não entra aqui: continua não entrando */\n",
+   "para": ""
+  },
+  {
+   "nome": "p2 o perfil da lista se perde (o :func que é o 1º da lista vira admin)",
+   "arquivo": "lib/http/senhas-da-equipe.js",
+   "de": " + ':' + nova + perfil;",
+   "para": " + ':' + nova;"
+  },
+  {
+   "nome": "p3 a entrada com perfil em EQUIPE_SENHAS é aceita",
+   "arquivo": "lib/http/senhas-da-equipe.js",
+   "de": "if (partes.length !== 2 || !senha",
+   "para": "if (!senha"
+  },
+  {
+   "nome": "p4 a senha com vírgula deixa a pessoa com meia senha",
+   "arquivo": "lib/http/senhas-da-equipe.js",
+   "de": "if (anterior) { senhas.delete(anterior); recusados.push(anterior); } ",
+   "para": ""
+  },
+  {
+   "nome": "p5 nome repetido: vale a última senha escrita",
+   "arquivo": "lib/http/senhas-da-equipe.js",
+   "de": "if (vistos.has(k)) { senhas.delete(k); recusados.push(k); continue; }",
+   "para": ""
+  },
+  {
+   "nome": "p6 as listas USERS ficam com a senha antiga",
+   "arquivo": "lib/http/senhas-da-equipe.js",
+   "de": "(?:USERS|USUARIOS|OPERADORES)",
+   "para": "(?:USUARIOS|OPERADORES)"
+  },
+  {
+   "nome": "p7 as listas por empresa do Frágil ficam com a senha antiga",
+   "arquivo": "lib/http/senhas-da-equipe.js",
+   "de": "(?:_[A-Z0-9]+)?$/",
+   "para": "$/"
+  },
+  {
+   "nome": "p8 o pedaço de senha que parece nome vai pro log",
+   "arquivo": "lib/http/senhas-da-equipe.js",
+   "de": "(conhecidos.has(k) ? k : '(um nome que não está em lista nenhuma)')",
+   "para": "k"
+  },
+  {
+   "nome": "p9 o serviço sobe sem trocar as senhas",
+   "arquivo": "index.js",
+   "de": "require('./lib/http/senhas-da-equipe').aplicar();",
+   "para": "require('./lib/http/senhas-da-equipe');"
+  }
+ ]
+}

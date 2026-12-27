@@ -221,6 +221,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/http/resposta-sempre.js` — (26/12) todo pedido tem resposta: endereço inválido vira 400 e o erro que escapa das rotas vira 500 (nunca fica pendurado).
 - `lib/http/freio-login.js` — (26/12) o limite de senhas erradas nos logins fora do checkout (estoque, Frágil, lixas, respostas, imagens, ponto), a mesma conta do checkout.
 - `lib/http/rotas-protegidas.js` — a regra única de que caminho é rota central de admin, callback de OAuth ou rota da Toolbox.
+- `lib/http/senhas-da-equipe.js` — (27/12) a senha de cada pessoa num lugar só (`EQUIPE_SENHAS`): entra no lugar da que está em cada lista nome:senha quando o serviço sobe; só troca senha, nunca dá acesso nem perfil.
 - `lib/http/saida-sem-segredo.js` — a rede da saída: nenhum segredo (valor de variável, token do disco, campo de token, a chave que a própria requisição trouxe) sai em resposta, e nenhum desses nem senha de usuário sai em log — vira asterisco; na resposta nada depende de o palpite ser segredo (sem oráculo), e a mensagem de erro de rede do node-fetch já nasce sem a chave.
 - `lib/http/sem-segredos.js` — tira pedaço de credencial de mensagem de erro antes de mostrar.
 
