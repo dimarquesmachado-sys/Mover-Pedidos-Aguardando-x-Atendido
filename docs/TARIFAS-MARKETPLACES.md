@@ -250,6 +250,10 @@ Regra: `lib/amazon-cobrancas.js`. O plano do Vantagens de cada empresa: `lib/che
 A calculadora não dá margem nesses: falta a tabela oficial de cada um. **Não use percentual de internet**: peça ao dono a página do portal, confira
 com vendas reais e só então escreva a regra.
 
+**No histórico e no dashboard, a Madeira Madeira tem conta** (`lib/checkout/madeira-comissao.js`, a tabela que o dono colou em 19/12): o percentual do grupo do
+produto + R$ 5,00 do Madeira Envios por pedido, sem outro frete. O Bling traz só o percentual (27/12: 17,6% exatos em 89 de 89 pedidos da GOOD), então os
+R$ 5,00 entram por cima. O pedido pesado (R$ 15,00) espera o critério do dono. Na Leroy, o Bling traz 18% exatos; falta saber se ela cobra frete.
+
 ### Os degraus de preço: onde subir o preço dá MENOS lucro (27/12/2026)
 
 O caso: o agente vendedor propôs subir um produto de R$ 77 pra R$ 84,90 no Mercado Livre sem ver que passar de R$ 79 troca o frete. O dono: "desconsiderou q ia entrar o frete
