@@ -646,6 +646,19 @@ SINT = (VENDAS||[]).filter(v=>v&&((v.numero!=null&&!_nums.has(String(v.numero)))
     devolucao:(v.devolucao?1:0), dev_frete_retorno:(v.dev_frete_retorno!=null?Number(v.dev_frete_retorno):null), dev_destino:v.dev_destino||null, dev_status:v.dev_status||null, dev_aberta:(v.dev_aberta?1:0),   // b39: devolução do ML
     _sit:v.situacao||null, _cancelado:(!!v.cancelado || /cancel/i.test(String(v.situacao||'')) || !!v.cancelado_mkt), cancelado_mkt:(v.cancelado_mkt?1:0)
   }));
+  (DADOS||[]).concat(SINT).forEach(semTarifaRepetida);
+}
+/* 27/12 — A PEÇA EM GARANTIA: o pedido de valor simbólico (até R$ 2) com o número da venda original recebe do marketplace a tarifa DELA. O dono: "uma venda normal no
+   marketplace, e depois 1 envio de 1 peça em garantia com valor simbólico". Tarifa ou repasse maior que o próprio pedido, nesse valor, só pode ser da outra: aqui fica
+   zero, e o custo da peça continua. No histórico quem acerta é o lib/checkout/vigia-vendas (o mesmo limite). */
+const VALOR_SIMBOLICO = 2;
+function semTarifaRepetida(h){
+  if(!h) return;
+  const v = h.valor!=null ? Number(h.valor) : (h.itens||[]).reduce((a,i)=>a+(Number(i.valor_total)||0),0);
+  if(!(v>=0 && v<=VALOR_SIMBOLICO)) return;
+  if(!h.peca_garantia && ![h.tarifa_ml,h.taxa_mkt,h.renda_canal].some(x=>Number(x)>v)) return;
+  h.peca_garantia = 1; h.tarifa_ml = 0;
+  for(const c of ['taxa_mkt','renda_canal','frete_ml','frete_mkt','credito_ml','frete_recebido','frete_vendedor_shopee','mag_frete_copart','mag_frete_fonte']) h[c] = null;
 }
 // 📱 CARTÕES DE VENDA (celular): a tabela de 15 colunas é ilegível no telefone; aqui cada venda
 // vira um cartão com o essencial — nº, canal, SKU, valor e margem. A tabela continua no desktop.
@@ -3379,7 +3392,8 @@ function freteDoPedido(h){
   const ck = canalKey(h.marketplace);
   const num = v => (v!=null && isFinite(Number(v))) ? Number(v) : null;
   let frV = null, frFonte = null;
-  if ((num(h.frete_ml)||0) > 0) { frV = Number(h.frete_ml); frFonte = 'ml'; }   // 0 nao e frete real: deixa cair no Bling/FLEX (senao o custo do motoboy sumia)
+  if (h.peca_garantia) { frV = 0; frFonte = 'garantia'; }   // 27/12: o frete daquele número é da venda original (semTarifaRepetida)
+  else if ((num(h.frete_ml)||0) > 0) { frV = Number(h.frete_ml); frFonte = 'ml'; }   // 0 nao e frete real: deixa cair no Bling/FLEX (senao o custo do motoboy sumia)
   else if (ck==='magalu' && (num(h.mag_frete_copart)||0) > 0) { frV = Number(h.mag_frete_copart); frFonte = 'magalu'; }   // frete de coparticipação Magalu (o frete REAL desse canal — não é motoboy, é logística Magalu)
   /* 24/12/2026 (Codex, #1741): coparticipação ZERO LIQUIDADA é fato (fonte 'real'; preço unitário abaixo de R$ 79, VAPT): a loja
      não paga frete. Sem este ramo caía no frete do Bling (frete_mkt) e descontava da margem um frete que o Magalu não cobrou. */
@@ -3659,7 +3673,7 @@ function buscarPed(q){
               ? (P.magFreteFonte==='prov'
                   ? '<span class="warn">'+BRL(P.frV)+'</span> <span class="st w" style="font-size:9px" title="frete PREVISTO pela regra do Magalu, conforme a entrega: o Vapt não paga, o Full e a Agência pagam pela tabela. O valor real entra quando o Magalu fecha o frete do pedido">PREVISTO</span>'
                   : '<span class="ok">'+BRL(P.frV)+'</span> <span class="st ok" style="font-size:9px" title="frete de coparticipação REAL, da API financeira da Magalu">REAL</span>')
-              : BRL(P.frV)+(P.frFonte==='flex'?' <span class="st warn" style="font-size:9px">FLEX</span>':'')
+              : BRL(P.frV)+(P.frFonte==='flex'?' <span class="st warn" style="font-size:9px">FLEX</span>':P.frFonte==='garantia'?' <span class="st ok" style="font-size:9px" title="peça em garantia: a tarifa e o frete são da venda original">GARANTIA</span>':'')
           ):'<span class="dim">—</span>')+'</td>'+
         '<td class="num">'+(P.credito!=null?('<span class="'+(P.credito>=0?'ok':'bad')+'">'+(P.credito>=0?'+':'')+BRL(P.credito)+'</span>'):'<span class="dim">—</span>')+'</td>'+
         (P.mc==null
@@ -3783,7 +3797,7 @@ function renderPL(h){
       (ck==='ml'&&h.numero_loja&&feeReal==null?' <button class="btn" style="padding:3px 10px;font-size:10.5px" onclick="pegarFeeML(\''+h.id+'\',\''+esc(h.numero_loja)+'\')">buscar real</button>':''))+
     linha('📦 Custo ('+cusUn+'/'+unTot+' un. c/ custo)', (cusUn?-custo:null))+
     (rendaCanal!=null&&frV!=null&&ck!=='ml' ? linha('<span class="dim">🚛 Frete vendedor (já embutido no repasse)</span>', frV) :
-     frV!=null ? linha('🚛 Frete vendedor <span class="'+(frFonte==='magalu'&&magFreteFonte==='prov'?'warn':'ok')+'">('+(frFonte==='ml'?'real ML':(frFonte==='magalu'?('Magalu '+(magFreteFonte==='prov'?'previsto':'real')):(frFonte==='bling'?'Bling':'FLEX ⚙️')))+')</span>', -frV) : (ck==='ml' ? linha('🚛 Frete vendedor <span class="ok">(real ML)</span>', null) : ''))+
+     frV!=null ? linha('🚛 Frete vendedor <span class="'+(frFonte==='magalu'&&magFreteFonte==='prov'?'warn':'ok')+'">('+(frFonte==='ml'?'real ML':(frFonte==='magalu'?('Magalu '+(magFreteFonte==='prov'?'previsto':'real')):(frFonte==='bling'?'Bling':(frFonte==='garantia'?'peça em garantia: a tarifa e o frete são da venda original':'FLEX ⚙️'))))+')</span>', -frV) : (ck==='ml' ? linha('🚛 Frete vendedor <span class="ok">(real ML)</span>', null) : ''))+
     (credito!=null ? linha('💵 Estorno do ML <span class="ok">(compensação de envio)</span>', credito) : '')+
     '<tr><td style="border-top:2px solid var(--line2);font-weight:800">💎 Margem de contribuição</td>'+
     '<td class="num" style="border-top:2px solid var(--line2);font-weight:800">'+
@@ -4538,7 +4552,7 @@ function renderAnalise(){
             ? (P.magFreteFonte==='prov'
                 ? '<span class="warn">'+BRL(P.frV)+'</span> <span class="st w" style="font-size:9px" title="frete PREVISTO pela regra do Magalu, conforme a entrega: o Vapt não paga, o Full e a Agência pagam pela tabela. O valor real entra quando o Magalu fecha o frete do pedido">PREVISTO</span>'
                 : '<span class="ok">'+BRL(P.frV)+'</span> <span class="st ok" style="font-size:9px" title="frete de coparticipação REAL, da API financeira da Magalu">REAL</span>')
-            : BRL(P.frV)+(P.frFonte==='flex'?' <span class="st warn" style="font-size:9px">FLEX</span>':'')
+            : BRL(P.frV)+(P.frFonte==='flex'?' <span class="st warn" style="font-size:9px">FLEX</span>':P.frFonte==='garantia'?' <span class="st ok" style="font-size:9px" title="peça em garantia: a tarifa e o frete são da venda original">GARANTIA</span>':'')
         ):(_frPend?'<span class="st warn" style="font-size:9px;cursor:help" title="\u23f3 dado do marketplace ainda POR VIR \u2014 '+freteAguardandoTexto(P.ck).aviso+'. At\u00e9 l\u00e1 a M.C. desta linha \u00e9 PARCIAL.">\u23f3 AGUARDANDO</span>':'<span class="dim">—</span>'))+'</td>'+
       '<td class="num">'+(P.credito!=null?('<span class="'+(P.credito>=0?'ok':'bad')+'">'+(P.credito>=0?'+':'')+BRL(P.credito)+'</span>'):'<span class="dim">—</span>')+'</td>'+
       '<td class="num" style="font-weight:800">'+(P.mc!=null?('<span class="'+(P.mc>=0?'ok':'bad')+'">'+BRL(P.mc)+'</span>'+(_frPend?'<span class="warn" style="cursor:help" title="\u23f3 MARGEM PARCIAL \u2014 o frete do vendedor ainda n\u00e3o consolidou ('+freteAguardandoTexto(P.ck).mc+'). Quando chegar, a M.C. atualiza sozinha \u2014 e tende a CAIR."> \u23f3</span>':'')):'<span class="warn" title="falta config/custo">—</span>')+'</td>'+
