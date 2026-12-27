@@ -140,7 +140,7 @@
   {
    "nome": "c3 o Bling fora do ar e continua",
    "arquivo": "lib/checkout/amazon-frete.js",
-   "de": "if (typeof m === 'string') { res.parou = m === '__orcamento__' ? 'o teto de consultas ao Bling desta rodada' : 'o Bling não respondeu'; break; }",
+   "de": "if (++seguidas >= SEM_RESPOSTA_SEGUIDAS) { res.parou = 'o Bling não respondeu'; break; }",
    "para": ""
   },
   {
@@ -164,8 +164,8 @@
   {
    "nome": "c7 a rodada que parou vale como feita",
    "arquivo": "lib/checkout/amazon-frete.js",
-   "de": "if (!r.parou) gravarAtomico",
-   "para": "gravarAtomico"
+   "de": "if (!r.parou && !r.sem_resposta) gravarAtomico",
+   "para": "if (!r.sem_resposta) gravarAtomico"
   },
   {
    "nome": "c8 duas ao mesmo tempo",
@@ -298,6 +298,48 @@
    "arquivo": "lib/checkout/amazon-frete.js",
    "de": "&& ls.every((l) => l.frete_fonte === 'estimado')) { res.com_frete++;",
    "para": ") { res.com_frete++;"
+  },
+  {
+   "nome": "p1 o prazo da tela na rotina de fundo",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": ", por_consulta_ms: POR_PRODUTO_MS }",
+   "para": " }"
+  },
+  {
+   "nome": "p2 a medida não olha o prazo de quem chama",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "const _maxMs = (orc && orc.por_consulta_ms) || 4000;",
+   "para": "const _maxMs = 4000;"
+  },
+  {
+   "nome": "p3 a tela perde o prazo dela",
+   "arquivo": "lib/checkout/magalu-frete.js",
+   "de": "const _maxMs = (orc && orc.por_consulta_ms) || 4000;",
+   "para": "const _maxMs = 90000;"
+  },
+  {
+   "nome": "p4 um produto sem resposta para tudo",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "SEM_RESPOSTA_SEGUIDAS = 5;",
+   "para": "SEM_RESPOSTA_SEGUIDAS = 1;"
+  },
+  {
+   "nome": "p5 a conta dos seguidos não zera",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (typeof m !== 'string') { seguidas = 0; continue; }",
+   "para": "if (typeof m !== 'string') continue;"
+  },
+  {
+   "nome": "p6 a rodada com produto sem resposta vale como feita",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (!r.parou && !r.sem_resposta) gravarAtomico",
+   "para": "if (!r.parou) gravarAtomico"
+  },
+  {
+   "nome": "p7 o teto não para",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "if (m === '__orcamento__') { res.parou = 'o teto de consultas ao Bling desta rodada'; break; }",
+   "para": "if (m === '__orcamento__') { res.parou = 'o teto de consultas ao Bling desta rodada'; continue; }"
   }
  ]
 }
