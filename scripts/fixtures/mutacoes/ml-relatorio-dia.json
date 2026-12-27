@@ -49,7 +49,7 @@
   {
    "nome": "o anúncio que saiu some",
    "arquivo": "lib/ml-relatorio-dia.js",
-   "de": "if (!H.has(a.id)) poe('saiu'",
+   "de": "if (!H.has(a.id) && !mudoH.has(a.id)) poe('saiu'",
    "para": "if (false) poe('saiu'"
   },
   {
@@ -111,6 +111,42 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(x.anuncio ? '<b>' + esc(x.titulo)",
    "para": "(x.anuncio ? '<b>' + x.titulo"
+  },
+  {
+   "nome": "o que o ML não respondeu saiu do ar",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "if (!H.has(a.id) && !mudoH.has(a.id)) poe('saiu'",
+   "para": "if (!H.has(a.id)) poe('saiu'"
+  },
+  {
+   "nome": "o que voltou a responder entrou no ar",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "if (!mudoA.has(a.id)) poe('entrou'",
+   "para": "poe('entrou'"
+  },
+  {
+   "nome": "o parcial do meio do dia vale",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "diaSP(Date.parse(parcial.lido_em)) > dia ?",
+   "para": "true ?"
+  },
+  {
+   "nome": "sem visita contada compara",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "if (!(a.visitas_dia > 0)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "não refaz os dias",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "REFAZ = 7;",
+   "para": "REFAZ = 1;"
+  },
+  {
+   "nome": "a tela para de perguntar cedo",
+   "arquivo": "lib/ml-diario.js",
+   "de": "rodando(cache) || require('./ml-anuncios-leitura').rodando(cache);",
+   "para": "rodando(cache);"
   }
  ]
 }
