@@ -50,7 +50,7 @@ Quatro peças que se ligam, e que o mercado chama assim:
 |---|---|---|---|
 | F1 | **O arquivo**: subir (vários, ou zip que se abre), o mês pelas datas de dentro, origem e tipo pelo nome, o quadro do ano com o mês que falta, baixar um arquivo, o mês ou o ano, mudar e tirar | os arquivos reais da AMBTotal de 2026 caem no mês certo, com os de nome trocado avisados | **este PR** |
 | F2 | **O leitor dos extratos**: Banco do Brasil (os dois desenhos de PDF), Mercado Pago (PDF e planilha), Magalu Pay (PDF) e o relatório do Magalu (CSV) viram movimento, com a prova do saldo | todo saldo do dia fecha; mês repetido, faltando ou com buraco entre o saldo final e o inicial seguinte é dito | a fazer |
-| F3 | **Leitura pras outras conversas**: consulta no conector (`docs/CONECTOR-LEITURA.md`) com o que há guardado por empresa, mês, origem e tipo, e os totais do movimento. Sem nome de cliente, sem número de conta | outra conversa descobre sozinha que o extrato de tal mês existe | a fazer |
+| F3 | **Leitura pras outras conversas**: consulta no conector (`docs/CONECTOR-LEITURA.md`) com o que há guardado por empresa, mês, origem e tipo, e os totais do movimento. Sem nome de cliente, sem número de conta | outra conversa descobre sozinha que o extrato de tal mês existe | **feito em 26/12** (`financeiro_guardado`): o que há guardado e o que falta, e as notas de serviço do Magalu linha por linha (o dono: "As NFs de serviço eu subi no finanças, consulte la"). Os totais do movimento dos extratos esperam o F4 |
 | F3b | **O Claude guardar direto da conversa** (o dono, 25/12: "quero poder enviar aqui nas conversas e o Claude subir já no nosso sistema"). Hoje não há caminho: o conector é só leitura (regra dele) e o Claude não alcança a produção. Depende de o dono escolher o caminho (ver o fim) | o arquivo mandado numa conversa aparece no quadro sem o dono abrir a tela | **espera a decisão do dono** |
 | F4 | **Transferências entre contas próprias**: saque do Mercado Pago e do Magalu Pay × entrada no banco, um a um | bate no centavo nos meses já conferidos à mão; o que não casa aparece dos dois lados | a fazer |
 | F5 | **De-para**: regra por histórico → categoria do DRE (galpão, contabilidade, DAS, câmbio de importação, comissária, motoboy, aporte de sócio); sugere o lançamento com o comprovante do banco, o dono confirma | um mês inteiro do banco fica 100% explicado | a fazer |
@@ -123,5 +123,5 @@ O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar
   O F7 liga os dois: a planilha subida no Financeiro alimenta o cofre do canal dela, em vez de cada conversa pedir o arquivo de novo.
 
 - Em que conta cai o dinheiro da Shopee (e o extrato dela).
-- Se as outras conversas podem ver o NOME dos arquivos pelo conector, ou só "há N arquivos de tal origem em tal mês" (F3).
+- ~~Se as outras conversas podem ver o NOME dos arquivos pelo conector (F3).~~ Decidido em 26/12 (o dono: "Tem q dar um jeito pra vc entrar com o conector e ver tudo leitura 100%"): o nome e a observação saem, com CPF, e-mail e telefone cobertos.
 - Os meses que o quadro mostrar em vermelho depois do primeiro envio.

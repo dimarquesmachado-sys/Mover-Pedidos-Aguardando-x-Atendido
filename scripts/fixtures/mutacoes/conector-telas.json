@@ -1,0 +1,230 @@
+{
+ "origem": "26/12/2026 — a consulta ler_tela do conector: o dono, \"Tem q dar um jeito pra vc entrar com o conector e ver tudo leitura 100%\"",
+ "testes": [
+  "scripts/teste-conector-telas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "filtro torto vira caminho",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "if (!t.filtros[k][1][0].test(v)) return { erro: '`' + k + '` é ' + t.filtros[k][1][1] };",
+   "para": ""
+  },
+  {
+   "nome": "filtro que a tela não tem passa calado",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "if (!tem(t.filtros, k)) return { erro:",
+   "para": "if (!tem(t.filtros, k)) continue; if (false) return { erro:"
+  },
+  {
+   "nome": "filtro obrigatório que falta passa",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "if (tem(t.filtros, k) && t.filtros[k][2]) return { erro: 'a tela ' + nome + ' precisa de `' + k + '`' };",
+   "para": ""
+  },
+  {
+   "nome": "nome de objeto do JavaScript vira tela",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "t = tem(TELAS, nome) ? TELAS[nome] : null;",
+   "para": "t = TELAS[nome] || null;"
+  },
+  {
+   "nome": "página torta passa",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "if (!Number.isInteger(pagina) || pagina < 1 || pagina > 9999) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "a página da tela que pagina sozinha não vai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "if (t.pagina && pagina > 1) consulta[t.pagina[0]] = String((pagina - 1) * t.pagina[1]);",
+   "para": ""
+  },
+  {
+   "nome": "o campo do cliente sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "if (!CAMPO_FORA.test(k)) o[limpo(k)]",
+   "para": "o[limpo(k)]"
+  },
+  {
+   "nome": "CPF no meio do texto sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "[/(?<![\\d.])\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}(?!\\d)/g, () => '[CPF]'], ",
+   "para": ""
+  },
+  {
+   "nome": "e-mail no meio do texto sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "[/(?<![\\w.+-])[\\w.+-]{1,80}@[\\w-]{1,80}(?:\\.[\\w-]{1,80}){1,6}/g, () => '[e-mail]'], ",
+   "para": ""
+  },
+  {
+   "nome": "telefone no meio do texto sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "|0?' + DDD + '[ .-]?(?:9[ .]?",
+   "para": "|0?00' + DDD + '[ .-]?(?:9[ .]?"
+  },
+  {
+   "nome": "a página repete o último item",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "cortes[pagina] : lista.length",
+   "para": "cortes[pagina] + 1 : lista.length"
+  },
+  {
+   "nome": "o último pedaço some",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "if (pagina > cortes.length) return",
+   "para": "if (pagina >= cortes.length) return"
+  },
+  {
+   "nome": "página que não existe vem vazia",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "if (pagina > cortes.length) return { erro: 'não existe a página ' + pagina + ': são ' + cortes.length };",
+   "para": ""
+  },
+  {
+   "nome": "a página 2 da tela que cabe repete a 1ª",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "return pagina > 1 ? { erro: 'não existe a página ' + pagina + ': a tela inteira cabe na 1ª' } : { dados: corpo };",
+   "para": "return { dados: corpo };"
+  },
+  {
+   "nome": "o estoque aceita página além da última",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "if (paginas && q.pagina > paginas) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "a resposta com erro vira tela",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": " || corpo.ok === false) return nao(",
+   "para": ") return nao("
+  },
+  {
+   "nome": "a loja sem a tela vira erro genérico",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "r.status === 404 && !r.dito ? 'esta empresa não tem esta tela ligada' : r.erro",
+   "para": "r.erro"
+  },
+  {
+   "nome": "o 404 explicado vira tela desligada",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "r.status === 404 && !r.dito ?",
+   "para": "r.status === 404 ?"
+  },
+  {
+   "nome": "uma rota da lista não existe",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "rota: 'agentes-fatura'",
+   "para": "rota: 'agentes-faturas'"
+  },
+  {
+   "nome": "uma rota que grava entra na lista",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "rota: 'reaplicar-status', filtros: {}",
+   "para": "rota: 'custo-historico', filtros: {}"
+  },
+  {
+   "nome": "CPF sem pontuação sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "(ehCpf(m) ? '[CPF]' : m)",
+   "para": "m"
+  },
+  {
+   "nome": "todo número de 11 dígitos vira CPF",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "(ehCpf(m) ? '[CPF]' : m)",
+   "para": "'[CPF]'"
+  },
+  {
+   "nome": "o celular sem DDD sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": ", [/(?<![\\d-])9\\d{4}-\\d{4}(?![\\d-])/g, () => '[telefone]']];",
+   "para": "];"
+  },
+  {
+   "nome": "o telefone entre parênteses sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "(?:\\\\(0?' + DDD + '\\\\)[ .-]?9?",
+   "para": "(?:\\\\(00' + DDD + '\\\\)[ .-]?9?"
+  },
+  {
+   "nome": "o identificador só de números é coberto",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "/^\\d+$/.test(v) && !TEXTO_LIVRE.test(campo || '') ? v : NO_TEXTO",
+   "para": "NO_TEXTO"
+  },
+  {
+   "nome": "o texto só com o CPF sai",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "&& !TEXTO_LIVRE.test(campo || '') ? v",
+   "para": "? v"
+  },
+  {
+   "nome": "a gravação do galpão entra como leitura",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "if (method !== 'GET' || !urlObj",
+   "para": "if (!urlObj"
+  },
+  {
+   "nome": "qualquer rota do galpão entra como leitura",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "!caminhos.has(urlObj.pathname)",
+   "para": "!urlObj.pathname.startsWith(prefixo + '/')"
+  },
+  {
+   "nome": "o galpão abre sem a chave de admin",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": " || !igual(req.headers['x-admin-key'], process.env.ADMIN_KEY)) return false;",
+   "para": ") return false;"
+  },
+  {
+   "nome": "sem a chave no serviço, a vazia entra",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "return x.length > 0 && x.length === y.length",
+   "para": "return x.length === y.length"
+  },
+  {
+   "nome": "quem tem o nome do leitor vira ele",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "return s && String(s.nome || s) === NOME ? null : s;",
+   "para": "return s;"
+  },
+  {
+   "nome": "todo mundo vira admin nas peças da leitura",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "nome === NOME || souAdmin(nome) === true",
+   "para": "true"
+  },
+  {
+   "nome": "o valor da sessão é fixo",
+   "arquivo": "lib/checkout/leitura-por-dentro.js",
+   "de": "crypto.randomBytes(32).toString('hex')",
+   "para": "'0'.repeat(64)"
+  },
+  {
+   "nome": "a lista de separação (que grava ao ler) entra",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "rota: 'galpao-relatorios-resultado', galpao: true",
+   "para": "rota: 'separar-listas', galpao: true"
+  },
+  {
+   "nome": "a tela do galpão sem a marca não abre",
+   "arquivo": "lib/conector-leitura-telas.js",
+   "de": "rota: 'localizacao-casas', galpao: true",
+   "para": "rota: 'localizacao-casas'"
+  },
+  {
+   "nome": "o pedido do conector não é marcado",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    _leitura.marcar(req, urlObj, method);   /* (27/12) */\n",
+   "para": ""
+  },
+  {
+   "nome": "os relatórios não reconhecem a leitura",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "    prefixo, json, validarSessao: _leitura.validarSessao, marca, souAdmin: _leitura.souAdmin, empresaId: cfg.id, empresaNome: cfg.nomeCurto,",
+   "para": "    prefixo, json, validarSessao, marca, souAdmin: _souAdminGalpao, empresaId: cfg.id, empresaNome: cfg.nomeCurto,"
+  }
+ ]
+}
