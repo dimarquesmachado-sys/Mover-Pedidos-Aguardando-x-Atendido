@@ -17,6 +17,7 @@
  */
 
 const tokenMgr = require('./tokenManager');
+const skuExato = require('../lib/drive-imagens-sku');
 
 const BLING_BASE = 'https://api.bling.com.br/Api/v3';
 const PAUSA_MS = Number(process.env.AMBIMG_BLING_PAUSA_MS || 400);
@@ -64,11 +65,8 @@ const blingGet = (path) => blingReq('GET', path);
 
 async function buscarProdutoPorCodigo(codigo) {
   const data = await blingGet(`/produtos?codigo=${encodeURIComponent(codigo)}&limite=10&pagina=1`);
-  const produtos = data?.data || [];
-  if (produtos.length === 0) return { encontrado: false };
-  const exato = produtos.find(p => (p.codigo || '').toUpperCase() === String(codigo).toUpperCase());
-  const escolhido = exato || produtos[0];
-  return { encontrado: true, id: escolhido.id, codigo: escolhido.codigo, nome: escolhido.nome };
+  /* 27/12: só o código IGUAL serve — antes, sem ele, ia o 1º da lista e a foto caía no produto errado */
+  return skuExato.escolherExato(codigo, data?.data, buscarProdutoPorId);
 }
 
 async function buscarProdutoPorId(id) {

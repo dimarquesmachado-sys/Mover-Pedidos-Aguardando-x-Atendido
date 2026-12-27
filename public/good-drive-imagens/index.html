@@ -253,8 +253,8 @@
     function renderBling(b) {
       if (b == null) return '<span class="badge badge-cinza">⏳ não verif.</span>';
       if (b.erro) return '<span class="badge badge-warn">⚠ '+escapeHtml(b.erro)+'</span>';
-      if (!b.encontrado) return '<span class="badge badge-err">❌ não encontrado</span>';
-      return '<span class="badge badge-ok">✅ ID '+b.id+'</span>';
+      if (!b.encontrado) return '<span class="badge badge-err">❌ não existe igual'+(b.parecido?' (Bling tem: '+escapeHtml(b.parecido)+')':'')+'</span>';
+      return '<span class="badge badge-ok" title="'+escapeHtml(b.nome||'')+'">✅ '+escapeHtml(b.codigo||'')+'</span>';
     }
     function renderUrls(p) {
       if (!p.urls) return '<span class="badge badge-cinza">⏳ não proc.</span>';
