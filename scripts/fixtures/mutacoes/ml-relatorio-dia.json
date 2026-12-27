@@ -165,6 +165,72 @@
    "arquivo": "lib/ml-diario.js",
    "de": "if (!g.has(k)) g.set(k, f());",
    "para": "g.set(k, f());"
+  },
+  {
+   "nome": "loja: quem só acompanhou a loja aparece como caiu",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "* Math.sign(z) < CERTO) {",
+   "para": "* Math.sign(z) < -1e9) {"
+  },
+  {
+   "nome": "loja: o próprio anúncio entra no ritmo dos outros",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "q = { un: LA7.un - x.un,",
+   "para": "q = { un: LA7.un,"
+  },
+  {
+   "nome": "loja: poucas vendas mandam no ritmo",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "p.un >= LOJA_VENDAS && q.un > 0 && Math.abs(DI.difere(p, q)) >= NORMAL ?",
+   "para": "true ?"
+  },
+  {
+   "nome": "loja: diferença de sorte vira queda da loja",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "foi: Math.abs(zl) < NORMAL ? null :",
+   "para": "foi: false ? null :"
+  },
+  {
+   "nome": "loja: não conta quem acompanhou",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "{ juntos[z > 0 ? 'subiu' : 'caiu']++; continue; }",
+   "para": "continue;"
+  },
+  {
+   "nome": "loja: as datas de antes no lugar das de agora",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "datas: datas(ag),",
+   "para": "datas: datas(an),"
+  },
+  {
+   "nome": "estoque: o Full não diz o que há no galpão",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "g && g.estoque > 0 ? { no_galpao: g.estoque } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "estoque: galpão zerado aparece",
+   "arquivo": "lib/ml-relatorio-dia.js",
+   "de": "g && g.estoque > 0 ?",
+   "para": "g ?"
+  },
+  {
+   "nome": "régua: quem vendeu zero vira certeza",
+   "arquivo": "lib/ml-diario.js",
+   "de": "const v = (a.un + b.un) / (a.dias + b.dias) * (1 / a.dias + 1 / b.dias);",
+   "para": "const v = a.un / a.dias ** 2 + b.un / b.dias ** 2;"
+  },
+  {
+   "nome": "tela: cala a loja inteira",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "h += vLoja(X.loja);",
+   "para": ""
+  },
+  {
+   "nome": "tela: cala o galpão",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.no_galpao ? ",
+   "para": "(false ? "
   }
  ]
 }
