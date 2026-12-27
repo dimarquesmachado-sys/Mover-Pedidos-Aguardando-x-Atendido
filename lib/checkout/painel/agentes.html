@@ -465,7 +465,7 @@ async function salvarMinima(){
   buscarMargem(aviso);
 }
 /* 27/12/2026 — o Vendedor Piloto em SIMULAÇÃO (lib/vendedor-simulacao): o que ele faria, por quê, e o que você acha. Os botões só guardam a sua resposta: nada vai pro Mercado Livre */
-const PROPOSTA = { sair_promo: 'Sair de promoção', subir_preco: 'Preço', tirar_ads: 'Ads', entrar_promo: 'Entrar em promoção' };
+const PROPOSTA = { sair_promo: 'Sair de promoção', baixar_preco: 'Baixar o preço', subir_preco: 'Subir o preço', tirar_ads: 'Ads', entrar_promo: 'Entrar em promoção' };
 const ORDENS_PROPOSTA = [['urg+', 'Mais urgente'], ['nome+', 'Título de A a Z'], ['nome-', 'Título de Z a A'], ['sku+', 'SKU de A a Z'], ['sku-', 'SKU de Z a A'], ['est-', 'Mais estoque'], ['est+', 'Menos estoque'], ['preco-', 'Maior preço'], ['preco+', 'Menor preço']];
 const fProposta = { busca: '', ordem: 'urg+', tipo: '', ver: '' }; let avisoSim = '', simulando = false, geralVelha = false;
 const VER_P = [['', 'Todas', () => true], ['espera', 'Esperando', (p) => !p.resposta], ['sim', 'Concordei', (p) => p.resposta === 'sim'], ['outro', 'Sugeri', (p) => p.resposta === 'outro'], ['nao', 'Discordei', (p) => p.resposta === 'nao']];

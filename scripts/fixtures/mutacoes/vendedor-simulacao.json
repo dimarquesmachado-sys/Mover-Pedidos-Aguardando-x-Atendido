@@ -86,8 +86,8 @@
   {
    "nome": "o preço que não paga",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "if (paga(c)) return",
-   "para": "if (c.ok) return"
+   "de": "if (paga(c) && !(c.sobra <= maior)) return",
+   "para": "if (c.ok && !(c.sobra <= maior)) return"
   },
   {
    "nome": "Ads com poucos dias",
@@ -152,8 +152,8 @@
   {
    "nome": "a leitura não chama",
    "arquivo": "lib/ml-anuncios-leitura.js",
-   "de": "if (V.autorizada(o.empresa)) V.rodar(",
-   "para": "if (false) V.rodar("
+   "de": "V.rodar(ctx); }",
+   "para": "}"
   },
   {
    "nome": "sem o aviso na Geral",
@@ -328,6 +328,72 @@
    "arquivo": "lib/vendedor-simulacao.js",
    "de": "c.flex_sem_conta ? ' No Flex, ainda não dá pra saber.' : ''",
    "para": "''"
+  },
+  {
+   "nome": "degrau: não olha embaixo",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "!(n.sobra > c.sobra)) continue;",
+   "para": "true) continue;"
+  },
+  {
+   "nome": "degrau: o frete rápido fica ligado",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "opc && opc.sem_rapido && preco < PISO ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "degrau: preço maior que sobra menos serve",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "paga(c) && !(c.sobra <= maior)",
+   "para": "paga(c)"
+  },
+  {
+   "nome": "degrau: ignora a perda no Flex",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (f && (!n.flex || f.de - n.flex.de > n.sobra - c.sobra)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "degrau: em promoção manda baixar",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "c.preco_cheio == null && !todas.has(id) ?",
+   "para": "c.preco_cheio == null ?"
+  },
+  {
+   "nome": "promoção: manda só subir",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "todas.has(id) ? 'Sair da promoção e subir",
+   "para": "false ? 'Sair da promoção e subir"
+  },
+  {
+   "nome": "tarifa: a lida não vale",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "else if (k in foto.tarifas) tarifas[k] = foto.tarifas[k]; ",
+   "para": ""
+  },
+  {
+   "nome": "tarifa: a borda do lado errado",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "preco < PISO ? ANUNCIOS.BORDAS[0] : ANUNCIOS.BORDAS[1]",
+   "para": "preco < PISO ? ANUNCIOS.BORDAS[1] : ANUNCIOS.BORDAS[0]"
+  },
+  {
+   "nome": "tarifa: não pergunta a do preço proposto",
+   "arquivo": "lib/ml-tarifas-do-preco-novo.js",
+   "de": "if (a && p.para > 0) novas += await ler(a, p.para);",
+   "para": ""
+  },
+  {
+   "nome": "tarifa: a queda some",
+   "arquivo": "lib/ml-tarifas-do-preco-novo.js",
+   "de": "foto.tarifas_erro = String((e && e.message) || e).slice(0, 200);",
+   "para": ""
+  },
+  {
+   "nome": "tarifa: a sem leitura passa por conferida",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "(conta.tarifa_lida ? ''",
+   "para": "(true ? ''"
   }
  ]
 }
