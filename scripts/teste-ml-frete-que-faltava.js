@@ -81,13 +81,28 @@ const ANO = { de: '2026-01-01', ate: '2026-12-27' }, patches = (b) => b.idas.fil
     t = monta([linha(1)], R, { cfg: { flex: { ml: -3 } } }); await t.p.acertar(ANO); assert.deepStrictEqual(f3(t.de(1)[0]), [null, 'ausente', null]); }
 
   /* ═══ B — o carrinho ═══ */
-  { const R = (custo) => Object.assign({ ['/packs/' + P(1)]: { orders: [{ id: Number(V(1)) }, { id: Number(V(2)) }, { id: Number(V(3)) }] } }, ordem(1, 50, { pack_id: Number(P(1)) }), ordem(2, 50, { pack_id: Number(P(1)) }), envio(50, 'cross_docking', custo));
+  { const R = (custo) => Object.assign({ ['/packs/' + P(1)]: { orders: [{ id: Number(V(1)) }, { id: Number(V(2)) }, { id: Number(V(3)) }] } }, ordem(1, 50, { pack_id: Number(P(1)) }), ordem(2, 50, { pack_id: Number(P(1)) }), envio(50, 'cross_docking', custo), ordem(3, 51, { pack_id: Number(P(1)) }), envio(51, 'cross_docking', 20));
     let t = monta([linha(1, { valor_produto: 100 }), linha(2, { valor_produto: 50 }), linha(2, { valor_produto: 50 })], R(30.01)); let r = await t.p.acertar(ANO);
     assert.deepStrictEqual([t.de(1)[0].frete_vendedor, ...t.de(2).map((l) => l.frete_vendedor)], [15.01, 7.5, 7.5], 'um envio, repartido entre as vendas do carrinho'); assert.strictEqual(t.m.idas.filter((x) => x === '/shipments/50/costs').length, 1, 'perguntado uma vez'); assert.strictEqual(r.perguntadas, 1);
     t = monta([linha(1), linha(2, { frete_vendedor: 30, frete_fonte: 'real', margem: 0 })], R(30)); await t.p.acertar(ANO); assert.deepStrictEqual(f3(t.de(1)[0]), [0, 'real', 30], 'a irmã já leva o envio');
     t = monta([linha(1), linha(2)], R(30), { fatura: [[V(2), 30, null, P(1)]] }); await t.p.acertar(ANO); assert.deepStrictEqual([t.de(1)[0].frete_vendedor, t.de(2)[0].frete_vendedor], [0, 30], 'a fatura pôs o envio na irmã');
     t = monta([linha(1), linha(2, { frete_vendedor: 0, frete_fonte: 'real', margem: 30 })], R(30)); await t.p.acertar(ANO); assert.deepStrictEqual(t.de(1)[0].frete_vendedor, 30, 'a irmã em zero de verdade não divide');
     t = monta([linha(1)], R(30)); await t.p.acertar(ANO); assert.strictEqual(t.de(1)[0].frete_vendedor, 30, 'sozinha no histórico, leva o envio inteiro');
+    /* o carrinho que sai em DOIS envios: cada venda paga o dela (Codex #2168); e o frete da de outro envio não quita este */
+    t = monta([linha(1), linha(2), linha(3)], R(30)); await t.p.acertar(ANO); assert.deepStrictEqual([1, 2, 3].map((n) => t.de(n)[0].frete_vendedor), [15, 15, 20]);
+    t = monta([linha(1), linha(3, { frete_vendedor: 20, frete_fonte: 'real', margem: 10 })], R(30)); await t.p.acertar(ANO); assert.strictEqual(t.de(1)[0].frete_vendedor, 30);
+    { const X = R(30); X['/orders/' + V(2)].status = 'cancelled'; t = monta([linha(1), linha(2)], X); await t.p.acertar(ANO); assert.deepStrictEqual([t.de(1)[0].frete_vendedor, t.de(2)[0].frete_vendedor], [30, null], 'a irmã cancelada não divide'); }
+    { const X = R(30); delete X['/orders/' + V(2)]; t = monta([linha(1)], X); r = await t.p.acertar(ANO); assert.deepStrictEqual([r.motivos, t.de(1)[0].frete_vendedor], [{ nao_achou: 1 }, null], 'sem saber da irmã, não se reparte'); }
+    /* a venda que veio direto do ML: o número dela está em `ML-<venda>`; na loja vai o do carrinho */
+    const D = (n, o) => linha(n, Object.assign({ numero_pedido: 'ML-' + V(n), numero_loja: P(1) }, o)), doMl = (n) => t.b.linhas.find((l) => l.numero_pedido === 'ML-' + V(n)).frete_vendedor;
+    t = monta([D(1), D(2), D(3)], R(30)); await t.p.acertar(ANO); assert.deepStrictEqual([doMl(1), doMl(2), doMl(3), t.livro().get(V(1)).frete, t.livro().has(P(1))], [15, 15, 20, 15, false]);
+    t = monta([D(1), linha(2, { frete_vendedor: 30, frete_fonte: 'real', margem: 0 })], R(30)); await t.p.acertar(ANO); assert.strictEqual(doMl(1), 0, 'a irmã que o Bling já tem leva o envio');
+    t = monta([linha(1), D(2, { frete_vendedor: 30, frete_fonte: 'real', margem: 0 })], R(30)); await t.p.acertar(ANO); assert.strictEqual(t.de(1)[0].frete_vendedor, 0, 'e a que veio direto, também');
+    t = monta([linha(1), linha(77, { numero_loja: P(1), frete_vendedor: 50, frete_fonte: 'real', margem: 0 })], R(30)); await t.p.acertar(ANO); assert.strictEqual(t.de(1)[0].frete_vendedor, 0, 'o pedido do Bling com o carrinho inteiro já leva');
+    t = monta([linha(77, { numero_loja: P(1) }), linha(2, { frete_vendedor: 30, frete_fonte: 'real', margem: 0 })], R(30)); await t.p.acertar(ANO); assert.strictEqual(t.b.linhas[0].frete_vendedor, 0, 'e o contrário');
+    t = monta([linha(77, { numero_loja: P(1) })], R(30)); await t.p.acertar(ANO); assert.strictEqual(t.b.linhas[0].frete_vendedor, 50, 'o carrinho inteiro num pedido só: os dois envios');
+    /* a irmã já respondeu pelo envio inteiro (quando a outra ainda não estava no histórico) e o dia foi refeito: segue sendo ela */
+    t = monta([linha(1), linha(2)], R(30)); A.anotar(t.dir, new Map([[V(2), { dia: '2026-01-12', frete: 30, de: 'envio', em: '2026-12-01', n: 1 }]])); await t.p.acertar(ANO); assert.deepStrictEqual([t.de(1)[0].frete_vendedor, t.de(2)[0].frete_vendedor], [0, 30]);
     /* a irmã está longe na fila (outro lote): a parte dela já está no livro */
     t = monta([linha(1)].concat(Array.from({ length: 30 }, (_, i) => linha(i + 200)), [linha(2)]), R(30), { fatura: Array.from({ length: 30 }, (_, i) => [V(i + 200), 5]) }); r = await t.p.acertar(ANO); assert.deepStrictEqual([t.de(1)[0].frete_vendedor, t.de(2)[0].frete_vendedor, r.perguntadas], [15, 15, 1]);
     /* caiu depois de anotar e antes de gravar a irmã: a parte dela está no livro */
@@ -97,6 +112,13 @@ const ANO = { de: '2026-01-01', ate: '2026-12-27' }, patches = (b) => b.idas.fil
   /* ═══ C — falhas ═══ */
   { /* sem guardar o antes, nada muda */
     const R = Object.assign({}, ordem(1, 1), envio(1, 'drop_off', 5)); let t = monta([linha(1)], R, { extra: { guardarAntes: () => { throw new Error('disco'); } } }); await assert.rejects(t.p.acertar(ANO), /disco/); assert.strictEqual(patches(t.b), 0); assert.strictEqual(t.de(1)[0].frete_vendedor, null);
+    /* a venda de dois itens gravada pela metade: a próxima rodada fecha o envio, não dá por pago (Codex #2168) — pelo livro, pela fatura e no Flex */
+    for (const [rotas, fatura, cada, fonte] of [[envio(1, 'drop_off', 20), null, 10, 'real'], [{}, [[V(1), 20]], 10, 'real'], [envio(1, 'self_service'), null, 6, 'estimado']]) {
+      t = monta([linha(1), linha(1)], Object.assign({}, ordem(1, 1), rotas), fatura ? { fatura } : {}); const ultima = t.de(1)[1].id; t.b.quebra = (m, q) => (m === 'PATCH' && q.endsWith('eq.' + ultima) ? { ok: false, status: 500, body: '' } : null);
+      assert.strictEqual((await t.p.acertar(ANO)).falhas, 1); t.b.quebra = null; await t.p.acertar(ANO); assert.deepStrictEqual(t.de(1).map((l) => [l.frete_vendedor, l.frete_fonte]), [[cada, fonte], [cada, fonte]]); }
+    /* outro pedido do Bling com a mesma venda e o envio inteiro: não se paga de novo, nem quando a fatura diz o valor */
+    t = monta([linha(1), linha(1, { numero_pedido: '99', frete_vendedor: 20, frete_fonte: 'real', margem: 10 })], {}, { fatura: [[V(1), 20]] }); await t.p.acertar(ANO); assert.deepStrictEqual(t.de(1).map((l) => l.frete_vendedor), [0, 20]);
+    t = monta([linha(1), linha(1, { numero_pedido: '99', frete_vendedor: 25, frete_fonte: 'real', margem: 5 })], {}, { fatura: [[V(1), 20]] }); await t.p.acertar(ANO); assert.strictEqual(t.de(1)[0].frete_vendedor, 0, 'nunca negativo');
     /* o banco não respondeu: não é "nada a fazer" */
     t = monta([linha(1)], R); t.b.quebra = () => ({ ok: false, status: 503, body: '' }); await assert.rejects(t.p.rodar(), /não li o histórico \(503\)/); assert.ok(!t.p.jaRodou());
     /* linha não gravada: a etapa acusa, e a rodada não vale como feita */
@@ -139,6 +161,11 @@ const ANO = { de: '2026-01-01', ate: '2026-12-27' }, patches = (b) => b.idas.fil
       console.log = () => {}; let r; try { r = await rodarMotor.backfillVendas('2026-10-05', '2026-10-05', empresa, ctx); } finally { console.log = log; } assert.ok(r && r.ok !== false && r.desfecho !== 'abortado', empresa + ': ' + JSON.stringify(r && { d: r.desfecho, m: r.msg }));
       const g = (n) => { const l = gravadas.find((x) => x.numero_pedido === String(9000 + n)); return [l.frete_vendedor, l.frete_fonte, l.margem != null]; };
       assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map(g), [[18.5, 'real', true], [0, 'real', true], [12, 'estimado', true], [null, 'ausente', false], [9, 'real', true], [7, 'real', true], [21.5, 'real', true], [0, 'real', true], [0, 'real', true]], empresa); } }
+
+  /* a venda direta do ML no motor (scripts/teste-backfill-venda-direta-ml prova a ligação) */
+  { const L = new Map([['1', { frete: 20 }], ['2', { flex: true }], ['3', { motivo: 'cancelada' }], ['4', { frete: 0 }]]), d = (oid, de, frete = 0) => ({ oid, fr: { frete, freFonte: de } }), roda = (p, mb = 12) => { A.naVendaDireta(p, L, mb); return p.map((x) => [x.fr.frete, x.fr.freFonte]); };
+    assert.deepStrictEqual(roda([d('1', 'fatura_sem_frete'), d('1', 'nao_sei', null), d('1', 'fatura', 33), d('1', 'envio', 21), d('1', 'envio_no_bling'), d('4', 'nao_sei', null), d('3', 'nao_sei', null), d(5, 'nao_sei', null)]), [[20, 'envio'], [20, 'envio'], [33, 'fatura'], [21, 'envio'], [0, 'envio_no_bling'], [0, 'envio'], [null, 'nao_sei'], [null, 'nao_sei']]);
+    assert.deepStrictEqual(roda([d('2', 'fatura_sem_frete'), d('2', 'envio_sem_custo'), d('2', 'fatura', 33), d('1', 'envio_sem_custo')]), [[12, 'flex_motoboy'], [12, 'flex_motoboy'], [33, 'fatura'], [0, 'envio_sem_custo']]); assert.deepStrictEqual(roda([d('2', 'nao_sei', null)], -1), [[null, 'nao_sei']]); }
 
   /* ═══ E — depois do deploy e a madrugada ═══ */
   { const R = Object.assign({}, ordem(1, 1), envio(1, 'self_service'), ordem(2, 2), envio(2, 'drop_off', 5)), ordemFeita = [], log = console.log; A._limpar();
