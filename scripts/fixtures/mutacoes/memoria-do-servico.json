@@ -62,8 +62,8 @@
   {
    "nome": "q11 o encerramento velho despede o processo novo",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": "Math.abs(dele - desde) <= MESMO_MS",
-   "para": "dele > 0"
+   "de": "(!isFinite(dele) || Math.abs(dele - desde) <= MESMO_MS)",
+   "para": "true"
   },
   {
    "nome": "q12 as quedas não têm fim",
@@ -182,14 +182,14 @@
   {
    "nome": "r7 o registro sem a hora de subida não vale",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": ": Date.parse(ult.inicio) >= desde",
-   "para": ": false"
+   "de": "(!isFinite(dele) || Math.abs",
+   "para": "(isFinite(dele) && Math.abs"
   },
   {
-   "nome": "r8 qualquer registro sem a hora de subida vale",
+   "nome": "r8 a despedida de quem saiu antes de este subir vale",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": ": Date.parse(ult.inicio) >= desde",
-   "para": ": true"
+   "de": "Date.parse(ult.inicio) >= desde && (",
+   "para": "("
   },
   {
    "nome": "r9 as quedas de antes desta regra contam",
