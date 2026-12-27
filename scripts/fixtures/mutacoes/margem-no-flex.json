@@ -226,6 +226,12 @@
    "arquivo": "lib/magalu-cobrancas.js",
    "de": "if (typeof preco !== 'number' || !(preco > 0)) return null;",
    "para": ""
+  },
+  {
+   "nome": "27/12 ML: o peso não chega no Flex",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "resposta: rf.corpo || null, pesoG: e.pesoG, motoboy",
+   "para": "resposta: rf.corpo || null, motoboy"
   }
  ]
 }

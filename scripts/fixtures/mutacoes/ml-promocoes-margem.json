@@ -154,6 +154,12 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (!promo.dados.envia || (!ATIVO(x) && !FORA(x)))",
    "para": "if (!ATIVO(x) && !FORA(x))"
+  },
+  {
+   "nome": "27/12 a oferta não diz que o frete é estimado",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "frete_kits: pior.x.frete_kits || null, ",
+   "para": ""
   }
  ]
 }
