@@ -142,7 +142,7 @@ async function manda(corpo, bom){
 }
 /* levar pra empresa certa: a tela baixa daqui, sobe lá com o login que a pessoa tem LÁ (cada empresa tem o seu), e só depois some daqui. Falhou no meio: continua aqui, nada se perde */
 let mandando = false;
-async function mandarPra(id, lista){
+async function mandarPra(id, lista, ficha){
   const e = (J.empresas || []).find((x) => x.id === id); if (!e || !lista.length || mandando) return; mandando = true; $('subir').disabled = true;
   const la = async (rota, op) => { const r = await fetch(e.prefixo + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (x) {}
     if (r.status === 404 || r.status === 401) throw new Error('você não está como admin na ' + e.nome + ': entre no painel dela, neste mesmo navegador, e toque de novo'); if (!j || !j.ok) throw new Error((j && j.erro) || 'a ' + e.nome + ' não respondeu'); return j; };
@@ -151,10 +151,10 @@ async function mandarPra(id, lista){
     for (const d of lista) {
       diz('mandando ' + (foi + 1) + ' de ' + lista.length + ' pra ' + e.nome + '…');
       const b = await fetch(MOD + '/financas-arquivo?id=' + d.id, { credentials: 'same-origin', headers: COM_CHAVE }); if (!b.ok) throw new Error('não consegui abrir ' + d.nome);
-      const r = await la('/financas-enviar', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-financas': encodeURIComponent(JSON.stringify({ nome: d.nome, daqui: true })) }, body: await b.blob() }), a = r.arquivos[0];
+      /* o que a pessoa escreveu no ✏️ (agora ou antes) vai na mesma chamada do arquivo */
+      const f = ficha || (d.mudou || d.obs ? { origem: d.origem, tipo: d.tipo, geral: d.geral, de: d.de, ate: d.ate, obs: d.obs } : undefined);
+      const r = await la('/financas-enviar', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'x-financas': encodeURIComponent(JSON.stringify({ nome: d.nome, daqui: true, ficha: f })) }, body: await b.blob() }), a = r.arquivos[0];
       if (!a || a.situacao === 'recusado') throw new Error(d.nome + ': ' + ((a && a.erro) || 'não entrou na ' + e.nome));
-      /* o que a pessoa já tinha dito no ✏️ vai junto */
-      if (a.situacao === 'guardado' && (d.mudou || d.obs)) await la('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: a.id, rev: a.rev, acao: 'mudar', origem: d.origem, tipo: d.tipo, geral: d.geral, de: d.de, ate: d.ate, obs: d.obs }) });
       await api('/financas-mudar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: d.id, rev: d.rev, acao: 'mandar', para: id }) }); foi++;
     }
   } catch (x) { falha = x.message; }
@@ -185,8 +185,9 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('form.ed'); if (!f) return; e.preventDefault(); const d = acha(f.dataset.id), v = (n) => f.elements[n].value;
-  if (f.elements.empresa && f.elements.empresa.value) { mandarPra(f.elements.empresa.value, [d]); return; }
-  manda({ id: d.id, rev: d.rev, acao: 'mudar', origem: v('origem'), tipo: v('tipo'), geral: f.elements.geral.checked, de: v('de') || null, ate: v('ate') || v('de') || null, obs: v('obs') }, 'mudado');
+  const ficha = { origem: v('origem'), tipo: v('tipo'), geral: f.elements.geral.checked, de: v('de') || null, ate: v('ate') || v('de') || null, obs: v('obs') };
+  if (f.elements.empresa && f.elements.empresa.value) { mandarPra(f.elements.empresa.value, [d], Object.keys(ficha).some((k) => (ficha[k] || null) !== (d[k] || null)) ? ficha : undefined); return; }   /* (não mexeu em nada: vai como está, mesmo sem mês) */
+  manda(Object.assign({ id: d.id, rev: d.rev, acao: 'mudar' }, ficha), 'mudado');
 });
 async function enviar(lista){
   const todos = Array.from(lista); if (!todos.length || enviando || mandando) return;

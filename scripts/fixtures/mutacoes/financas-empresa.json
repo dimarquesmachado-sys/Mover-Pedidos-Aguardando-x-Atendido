@@ -20,8 +20,8 @@
   {
    "nome": "m3 pergunta de novo o que a pessoa disse que e daqui",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "!x.tirado && !x.daqui && !x.outra",
-   "para": "!x.tirado && !x.outra"
+   "de": "!x.tirado && !x.daqui && (x.vista",
+   "para": "!x.tirado && (x.vista"
   },
   {
    "nome": "m4 o endereco do comprador vira a empresa",
@@ -98,8 +98,50 @@
   {
    "nome": "m16 o que a pessoa escreveu nao vai junto",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "a.situacao === 'guardado' && (d.mudou || d.obs)",
-   "para": "false"
+   "de": "const f = ficha || (d.mudou || d.obs ?",
+   "para": "const f = ficha || (false ?"
+  },
+  {
+   "nome": "m17 vai o que estava antes, e nao o que ela acabou de escrever",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "const f = ficha || (d.mudou",
+   "para": "const f = (d.mudou"
+  },
+  {
+   "nome": "m18 na 2a tentativa a ficha nao entra",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (ficha && g.ok) g =",
+   "para": "if (ficha && g.ok && !g.ja) g ="
+  },
+  {
+   "nome": "m19 a nota da outra entra na soma",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (mes && !d.outra && d.origem",
+   "para": "if (mes && d.origem"
+  },
+  {
+   "nome": "m20 o que so o nome disse nunca e desfeito",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "else delete novo.outra;",
+   "para": ""
+  },
+  {
+   "nome": "m21 o zip do mes leva o da outra",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "!d.tirado && !d.outra && meses.some",
+   "para": "!d.tirado && meses.some"
+  },
+  {
+   "nome": "m22 ficha errada deixa o arquivo pela metade",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (errada) return parar(400, errada);",
+   "para": ""
+  },
+  {
+   "nome": "m23 observacao vazia apaga a de la",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "obs: ficha.obs || g.doc.obs",
+   "para": "obs: ficha.obs"
   }
  ]
 }
