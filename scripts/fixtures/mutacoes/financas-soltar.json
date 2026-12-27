@@ -1,0 +1,63 @@
+{
+ "origem": "Arrastar e soltar no Financeiro (o dono, 27/12)",
+ "_nota": "lib/checkout/painel/financas.html",
+ "testes": [
+  "scripts/teste-financas-soltar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "so le os 100 primeiros da pasta",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "{ l.push(...x); mais(); }",
+   "para": "{ l.push(...x); ok(l); }"
+  },
+  {
+   "nome": "a pasta de dentro fica de fora",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "fila.unshift(...await daPasta(e))",
+   "para": "fila.unshift(...(await daPasta(e)).filter((x) => !x.isDirectory))"
+  },
+  {
+   "nome": "o lixo do sistema sobe junto",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (e.name.startsWith('.') || e.name === '__MACOSX' || /^(thumbs\\.db|desktop\\.ini)$/i.test(e.name)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "texto arrastado acende a tela",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "includes('Files');",
+   "para": "includes('Files') || true;"
+  },
+  {
+   "nome": "solta durante o envio e some calado",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (!J || abrindo || enviando || mandando) {",
+   "para": "if (!J || abrindo) {"
+  },
+  {
+   "nome": "solta com a pasta sendo lida",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (!J || abrindo || enviando || mandando) {",
+   "para": "if (!J || enviando || mandando) {"
+  },
+  {
+   "nome": "a faixa nao abre nada",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "$('subir').onclick = $('soltar').onclick = ",
+   "para": "$('subir').onclick = "
+  },
+  {
+   "nome": "a trava da pasta nao solta depois da falha",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "finally { abrindo = false; }",
+   "para": "finally { /* */ }"
+  },
+  {
+   "nome": "arquivos demais passam",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (saida.length > MAX_SOLTOS) throw",
+   "para": "if (false) throw"
+  }
+ ]
+}

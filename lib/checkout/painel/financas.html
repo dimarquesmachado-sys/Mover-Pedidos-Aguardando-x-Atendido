@@ -22,7 +22,11 @@
   button{font:inherit;font-weight:600;color:var(--texto);border-radius:7px;padding:5px 10px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);min-height:34px;white-space:nowrap}
   button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406} button:disabled{opacity:.5;cursor:default} button:focus-visible,summary:focus-visible{outline:2px solid var(--girassol);outline-offset:1px}
   .barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px} .mes{display:flex;align-items:center;gap:6px} .mes strong{min-width:80px;text-align:center;font-size:15px} .barra .fim{margin-left:auto}
-  body.solta .wrap{outline:2px dashed var(--girassol);outline-offset:6px;border-radius:10px}
+  /* 27/12 — a área de soltar arquivo. O dono: "cria uma possibilidade de arrastar tb os arquivos lá pra dentro, ao invés de só abrir a pastinha" (já dava pra soltar na tela toda, e nada dizia).
+     Uma faixa fina; com o arquivo no ar, a tela inteira avisa onde soltar. No celular não se arrasta: ali ela não aparece */
+  #soltar{width:100%;border:2px dashed #3a4666;background:transparent;color:var(--calmo);font-weight:400;margin-bottom:10px;padding:9px 10px;white-space:normal} #soltar:hover:not(:disabled){border-color:var(--girassol);color:var(--texto)}
+  #aqui{display:none;position:fixed;inset:10px;z-index:50;border:3px dashed var(--girassol);border-radius:14px;background:rgba(11,16,32,.88);align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:600;padding:20px;pointer-events:none} body.solta #aqui{display:flex}
+  @media (hover:none) and (pointer:coarse){ #soltar{display:none} }
   .lados{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:10px;align-items:start}
   .q{display:flex;align-items:center;gap:8px;padding:3px 0;border-top:1px solid var(--linha)} .q:first-child{border-top:0} .q .n{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .q .n small{color:var(--calmo);margin-left:6px}
   .ms{display:flex;gap:2px;flex:none} .ms button{min-height:0;width:22px;height:22px;padding:0;font-size:11px;font-weight:400;border-radius:5px;color:var(--calmo);background:transparent}
@@ -51,12 +55,14 @@
     <a class="b fim" id="tudo" hidden title="Baixa tudo o que há guardado deste ano, num zip" style="padding:5px 10px;min-height:34px">⬇ <span class="gr">Baixar o&nbsp;</span>ano</a>
     <button type="button" class="principal" id="subir" title="Vários arquivos de uma vez, ou um .zip (ele é aberto)" aria-label="Subir arquivos">⬆ <span class="gr">Subir </span>arquivos</button><input type="file" id="arquivos" multiple hidden>
   </div>
+  <button type="button" id="soltar">📥 Arraste os arquivos pra cá (pode ser vários, uma pasta ou um .zip), ou clique pra escolher</button>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
   <section class="carta" id="suspeitos" hidden style="margin-bottom:10px;border-color:var(--difere)"></section>
   <details class="carta" id="resultado" hidden></details>
   <div class="lados"><section class="carta" id="quadro"></section><section class="carta" id="lista"></section></div>
   <details class="carta" id="tirados" hidden style="margin-top:10px"></details>
 </div>
+<div id="aqui">Solte aqui pra guardar no Financeiro da {{NOME}}</div>
 <script>
 'use strict';
 const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id), LETRAS = 'JFMAMJJASOND', MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -86,7 +92,7 @@ function pintarSuspeitos(){
 }
 function pintar(){
   pintarEnvio(); pintarSuspeitos();
-  $('ano').textContent = J.ano; $('subir').disabled = enviando || mandando;
+  $('ano').textContent = J.ano; $('subir').disabled = $('soltar').disabled = enviando || mandando;
   const noAno = J.docs.filter((d) => d.de !== null), soltos = J.docs.filter((d) => d.de === null), semMes = soltos.filter((d) => !d.geral).length;
   $('tudo').hidden = !noAno.length; $('tudo').href = MOD + '/financas-baixar?ano=' + J.ano + K;
   /* o quadro: cada coisa que chega todo mês, e os 12 meses dela */
@@ -143,7 +149,7 @@ async function manda(corpo, bom){
 /* levar pra empresa certa: a tela baixa daqui, sobe lá com o login que a pessoa tem LÁ (cada empresa tem o seu), e só depois some daqui. Falhou no meio: continua aqui, nada se perde */
 let mandando = false;
 async function mandarPra(id, lista, ficha){
-  const e = (J.empresas || []).find((x) => x.id === id); if (!e || !lista.length || mandando) return; mandando = true; $('subir').disabled = true;
+  const e = (J.empresas || []).find((x) => x.id === id); if (!e || !lista.length || mandando) return; mandando = true; $('subir').disabled = $('soltar').disabled = true;
   const la = async (rota, op) => { const r = await fetch(e.prefixo + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (x) {}
     if (r.status === 404 || r.status === 401) throw new Error('você não está como admin na ' + e.nome + ': entre no painel dela, neste mesmo navegador, e toque de novo'); if (!j || !j.ok) throw new Error((j && j.erro) || 'a ' + e.nome + ' não respondeu'); return j; };
   let foi = 0, falha = '';
@@ -193,7 +199,7 @@ async function enviar(lista){
   const todos = Array.from(lista); if (!todos.length || enviando || mandando) return;
   /* a mensagem fala do arquivo que a PESSOA subiu, pelo nome: um zip conta um, e o que tem dentro é detalhe dele (o dono, 25/12: "eu subi 1 só arquivo e
      retornou assim: 2 já estavam aqui … tem q falar, arquivo tal upado, já tinha sido upado antes, repetido") */
-  const res = [], naoFoi = (a, erro) => res.push({ nome: a.name, dentro: [], erro }); let falha = ''; enviando = true; $('subir').disabled = true;
+  const res = [], naoFoi = (a, erro) => res.push({ nome: a.name, dentro: [], erro }); let falha = ''; enviando = true; $('subir').disabled = $('soltar').disabled = true;
   for (let i = 0; i < todos.length && !falha; i++) { const a = todos[i];
     if (!a.size) { naoFoi(a, 'está vazio'); continue; }
     if (a.size > MAX) { naoFoi(a, 'passa de 40 MB'); continue; }
@@ -238,9 +244,25 @@ function linhaDoEnvio(x, conta){
   return '<li><b>' + esc(x.nome) + '</b>: ' + h + (mais.length ? '<ul>' + mais.map((m) => '<li>' + m + '</li>').join('') + '</ul>' : '') + '</li>';
 }
 const erro = (e) => diz(e.message, 'erro'), vai = (q) => { if (!J) return; diz(''); filtro = null; editando = null; abrir(String(+J.ano + q)).catch(erro); };
-$('antes').onclick = () => vai(-1); $('depois').onclick = () => vai(1); $('subir').onclick = () => $('arquivos').click(); $('arquivos').onchange = () => enviar($('arquivos').files);
-addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('solta'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('solta'); });
-addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('solta'); enviar(e.dataTransfer.files); });
+$('antes').onclick = () => vai(-1); $('depois').onclick = () => vai(1); $('subir').onclick = $('soltar').onclick = () => $('arquivos').click(); $('arquivos').onchange = () => enviar($('arquivos').files);
+/* soltar arquivos: os soltos, e os de dentro das pastas (e das pastas delas). O navegador só entrega a lista na hora em que se solta, por isso ela é pega antes de qualquer espera */
+const MAX_SOLTOS = 500, daPasta = (e) => new Promise((ok, ruim) => { const l = [], r = e.createReader(), mais = () => r.readEntries((x) => { if (!x.length) ok(l); else { l.push(...x); mais(); } }, ruim); mais(); });
+async function soltados(dt){
+  const itens = [...(dt.items || [])].filter((i) => i.kind === 'file').map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()), files = [...dt.files]; if (!itens.some((e) => e && e.isDirectory)) return files;
+  const saida = [], fila = itens.filter(Boolean);
+  while (fila.length) { const e = fila.shift(); if (e.name.startsWith('.') || e.name === '__MACOSX' || /^(thumbs\.db|desktop\.ini)$/i.test(e.name)) continue;   /* (o que o Windows e o Mac põem sozinhos nas pastas) */
+    if (e.isDirectory) fila.unshift(...await daPasta(e)); else saida.push(await new Promise((ok, ruim) => e.file(ok, ruim))); if (saida.length > MAX_SOLTOS) throw new Error('são mais de ' + MAX_SOLTOS + ' arquivos de uma vez: mande em partes'); }
+  return saida;
+}
+let abrindo = false;   /* a pasta está sendo lida: soltar outra coisa agora perderia uma das duas */
+const temArquivo = (e) => !!e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');   /* (arrastar um texto ou um link da página não é soltar arquivo) */
+addEventListener('dragover', (e) => { if (!temArquivo(e)) return; e.preventDefault(); document.body.classList.add('solta'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('solta'); });
+addEventListener('drop', async (e) => {
+  if (!temArquivo(e)) return; e.preventDefault(); document.body.classList.remove('solta');
+  if (!J || abrindo || enviando || mandando) { diz(J ? 'Ainda estou guardando os outros: espere terminar e solte de novo' : 'A tela ainda está abrindo: solte de novo daqui a pouco', 'erro'); return; }
+  let l; abrindo = true; try { l = await soltados(e.dataTransfer); } catch (x) { diz('Nada foi guardado: ' + (/mais de/.test(x.message) ? x.message : 'não consegui abrir a pasta que você soltou'), 'erro'); return; } finally { abrindo = false; }
+  if (!l.length) { diz('A pasta que você soltou está vazia', 'erro'); return; } enviar(l);
+});
 abrir().then(() => diz('')).catch(erro);
 if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
 </script>
