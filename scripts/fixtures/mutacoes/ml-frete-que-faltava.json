@@ -357,8 +357,8 @@
   {
    "nome": "h1 cada venda do Flex paga um motoboy",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": "cent(motoboy / grupo.length)",
-   "para": "motoboy"
+   "de": "cent(motoboy * r.flex / grupo.length)",
+   "para": "cent(motoboy * r.flex)"
   },
   {
    "nome": "h2 a irmã do Flex já leva e esta paga também",
@@ -368,9 +368,9 @@
   },
   {
    "nome": "h3 o acerto do Flex não sabe da divisão",
-   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": "if (divididas.length) FLEX.anotar(o.CACHE_DIR, divididas);",
-   "para": ""
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "parte != null ? parte : x.ja",
+   "para": "x.ja"
   },
   {
    "nome": "h4 o carrinho do Flex não é olhado",
@@ -413,6 +413,18 @@
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
    "de": "if (r.flex && !(motoboy >= 0)) return sozinha;",
    "para": ""
+  },
+  {
+   "nome": "h11 duas entregas no carrinho são um motoboy",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "r.flex > 1 && motoboy >= 0 ? { motoboy: cent(motoboy * r.flex) } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "h12 o acerto lê a parte pelo número da loja",
+   "arquivo": "lib/checkout/flex-historico-acerto.js",
+   "de": "freteMl.get(FRETE_ML.vendaDe(x.ls[0]))",
+   "para": "freteMl.get(x.nl)"
   }
  ]
 }
