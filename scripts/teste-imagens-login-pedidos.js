@@ -30,7 +30,12 @@ function subir(pasta, EMP, disco, usuarios) {
     for (const [nome, texto] of [['Oficina', 'numa oficina'], ['', 'fundo   branco liso'], ['banheiro', 'num banheiro']]) assert.ok((await ped('pedidos-salvar', { nome, texto })).j.ok);
     let l = (await ped('pedidos')).j.pedidos; assert.deepStrictEqual(l.map((x) => x.nome), ['banheiro', 'fundo branco liso', 'Oficina'], T('A a Z'));
     let r = await ped('pedidos-salvar', { nome: 'OFICINA', texto: 'outra oficina' }); assert.ok(r.j.atualizou && r.j.pedidos.length === 3, T('mesmo nome atualiza'));
-    for (const c of [{ texto: ' ' }, { texto: 'x'.repeat(6001) }]) assert.strictEqual((await ped('pedidos-salvar', c)).st, 400);
+    for (const c of [{ texto: ' ' }, { texto: 'x'.repeat(200001) }]) assert.strictEqual((await ped('pedidos-salvar', c)).st, 400);
+    /* 28/12: editar um já escrito, inclusive o nome, e prompt comprido */
+    { const id = r.j.pedidos.find((x) => x.nome === 'banheiro').id, longo = 'linha um\n'.repeat(5000).trim();
+      r = await ped('pedidos-salvar', { id, nome: 'Banheiro claro', texto: longo }); assert.ok(r.j.ok && r.j.pedidos.length === 3 && r.j.pedidos.find((x) => x.id === id).texto === longo && r.j.pedidos.find((x) => x.id === id).nome === 'Banheiro claro', T('edita o mesmo, com nome novo e as linhas dele'));
+      r = await ped('pedidos-salvar', { id, nome: 'oficina', texto: 'x' }); assert.ok(r.st === 400 && /já existe/.test(r.j.erro) && (await ped('pedidos')).j.pedidos.find((x) => x.nome === 'Oficina').texto === 'outra oficina', T('não engole outro prompt'));
+      r = await ped('pedidos-salvar', { id: 'apagado', nome: 'voltou', texto: 'x' }); assert.ok(r.j.ok && r.j.pedidos.length === 4, T('apagado por outra pessoa enquanto editava: não perde')); await ped('pedidos-apagar', { id: r.j.pedidos.find((x) => x.nome === 'voltou').id }); }
     p = subir(pasta, EMP, disco, U); l = (await ped('pedidos')).j.pedidos; assert.strictEqual(l.find((x) => x.nome === 'Oficina').texto, 'outra oficina', T('fica depois do deploy'));
     r = await ped('pedidos-apagar', { id: l[0].id }); assert.ok(r.j.ok && r.j.pedidos.length === 2); assert.strictEqual((await ped('pedidos-apagar', { id: l[0].id })).st, 400);
     fs.writeFileSync(path.join(disco, 'pedidos-fotos.json'), '{quebrado'); r = await ped('pedidos-salvar', { nome: 'n', texto: 't' });

@@ -22,6 +22,36 @@
    "arquivo": "good-drive-imagens/index.js",
    "de": "fotos.tela({ pasta: 'good-drive-imagens'",
    "para": "fotos.tela({ pasta: 'amb-drive-imagens'"
+  },
+  {
+   "nome": "f4 embaixo vira em cima",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "o.logo[0]==='b'?h-lh-b:b",
+   "para": "b"
+  },
+  {
+   "nome": "f5 direita vira esquerda",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "o.logo[1]==='d'?w-lw-b:b",
+   "para": "b"
+  },
+  {
+   "nome": "f6 o tamanho do logo não muda",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "const k=w*o.lt/",
+   "para": "const k=w*.15/"
+  },
+  {
+   "nome": "f7 a pastinha antiga perde o logo",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "o.logo===true?'cd':o.logo||''",
+   "para": "o.logo===true?'':o.logo||''"
+  },
+  {
+   "nome": "f8 o logo em pé da pastinha antiga encolhe",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "(o.larg?LOGO.width:",
+   "para": "(false?LOGO.width:"
   }
  ]
 }
