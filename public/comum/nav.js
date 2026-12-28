@@ -178,13 +178,30 @@
   /* a tela que monta o cabeçalho depois da barra (o Dashboard) chama isto quando ele fica pronto; sem a barra do admin, não faz nada */
   window.navPaineisNoTitulo = function () { var b = document.getElementById('nav-paineis'); if (b && b.getAttribute('data-papel') === 'admin') lugarNoTitulo(b); };
   function novo(tag, classe, texto) { var x = document.createElement(tag); if (classe) x.className = classe; if (texto) x.textContent = texto; return x; }
+  /* 27/12/2026 — O LOGIN ÚNICO DO ADMIN (o dono: "não tem como ser 1 único login não … pra não precisar fazer login ao acessar o devoluções, depois d novo pra
+     acessar o dashboard"). O sistema que tem outro login (o Devoluções, a Expedição, o painel de outra empresa) abre passando pelo /entrar-em de ONDE SE
+     ESTÁ: o servidor confere que é admin aqui, e o de lá confere na lista dele (lib/http/passe-admin). Quem não é cai no endereço de sempre. Fica direto:
+     o que é do mesmo login, a tela que não é de empresa nenhuma (Ponto, Frágil, Respostas) e a aberta pela chave (a chave não é uma pessoa). */
+  function comLogin(url) {
+    var l = window.location, inteiro = url.indexOf('http') === 0 ? url : l.origin + url, d;
+    try { d = new URL(inteiro); } catch (e) { return url; }
+    if (window.__chaveNav) return url;
+    var raiz = function (u) {   /* o começo do endereço do sistema com login próprio; null: não tem */
+      if (u.origin === DEV_HOST) return (/^\/(amb|girassol)(?=\/|$)/.exec(u.pathname) || [''])[0];
+      if (u.href.indexOf(EXPEDICAO_GIRASSOL) === 0) return '';
+      return (/^\/(girassol-backup|good-checkout|amb-checkout)-offline(?=\/|$)/.exec(u.pathname) || [null])[0];
+    };
+    var daqui = raiz(new URL(l.origin + l.pathname)), dela = raiz(d);
+    if (daqui === null || dela === null || (d.origin === l.origin && daqui === dela)) return url;
+    return l.origin + daqui + '/entrar-em?para=' + encodeURIComponent(d.href);
+  }
   /* um botão: aceso quando é onde se está; na página inicial do sistema, sem link; numa tela de dentro, o link leva pra inicial */
   function botao(p, classe, aqui) {
     var la = !!aqui && aqui.sistema === p[2], el = novo(la && !aqui.dentro ? 'span' : 'a', 'np-b' + (la ? ' np-aqui' : '') + (classe ? ' ' + classe : ''), p[0]);
     if (la) el.setAttribute('aria-current', aqui.dentro ? 'true' : 'page');
     if (!la || aqui.dentro) {
       /* 09/11 — a barra é carregada TAMBÉM pelo painel do Devoluções (outro host): caminho relativo ganha o HOST_NAV */
-      el.href = (p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1];
+      el.href = comLogin((p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1]);
       /* a tela aberta pela chave, sem login (o Dashboard, o DRE…), diz a chave em window.__chaveNav: só vai nos painéis de empresa deste servidor */
       if (window.__chaveNav && !HOST_NAV && /-offline\//.test(p[1]) && p[1].indexOf('http') !== 0) el.href += (p[1].indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(window.__chaveNav);
       if (p[1].indexOf('http') === 0 && p[1].indexOf(window.location.origin + '/') !== 0) { el.target = '_blank'; el.rel = 'noopener'; }

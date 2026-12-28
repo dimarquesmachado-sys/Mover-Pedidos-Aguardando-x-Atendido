@@ -12,7 +12,11 @@ function abre(pagina, qual, host, chave) {
   const el = (tag) => ({ tag, className: '', textContent: '', filhos: [], style: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; }, addEventListener() {}, appendChild(x) { this.filhos.push(x); } }), corpo = [], u = new URL(pagina);
   const win = { __chaveNav: chave, location: { pathname: u.pathname, origin: u.origin } }, doc = { currentScript: { src: (host || u.origin) + '/comum/nav.js', dataset: { soAdmin: '' } }, readyState: 'complete', createElement: el, getElementById: () => null, querySelectorAll: () => [], addEventListener() {}, body: { firstChild: null, insertBefore(x) { corpo.push(x); } } };
   new Function('window', 'document', 'fetch', 'URL', NAV)(win, doc, () => new Promise(() => {}), URL); assert.strictEqual(corpo.length, 0, 'sem saber quem é, a barra não nasce');
-  win[qual || 'navPaineisMostrar'](); return corpo[0] ? corpo[0].filhos : [];
+  win[qual || 'navPaineisMostrar']();
+  /* 27/12 — o login único: `bruto` = o endereço do botão; `href` = pra onde ele leva no fim (o que o /entrar-em recebe), que é o que A–E conferem */
+  const ver = (x) => { if (typeof x.href === 'string') { x.bruto = x.href; const m = /\/entrar-em\?para=(.*)$/.exec(x.href); if (m) x.href = decodeURIComponent(m[1]).replace(u.origin === M ? M : /^$/, ''); } (x.filhos || []).forEach(ver); };
+  corpo.forEach(ver);
+  return corpo[0] ? corpo[0].filhos : [];
 }
 const bot = (x) => /\bnp-b\b/.test(x.className), larga = (b) => b.filter((x) => /np-larga/.test(x.className)), daqui = (b) => larga(b).filter(bot), menus = (b) => larga(b).filter((x) => x.tag === 'details');
 const dentro = (d) => d.filhos[1].filhos, nomeDe = (d) => d.filhos[0].textContent.replace(' ▾', ''), par = (x) => [x.textContent, x.href || null], cel = (b) => dentro(b.find((x) => /np-cel/.test(x.className))), temDe = (b, h) => daqui(b).concat(...menus(b).map(dentro)).some((x) => x.href === h);
@@ -45,6 +49,20 @@ for (const [url, i] of [[DEV + '/amb/painel', 2], [DEV + '/girassol/', 0], [DEV 
   for (const u of [M + EMP[0][2] + '/painel', M + EMP[0][2] + '/dre', M + EMP[0][2] + '/localizacao', M + EMP[1][2] + '/dashboard', M + EMP[2][2] + '/financas', M + '/ponto/admin.html', DEV + '/girassol/', DEV + '/amb/painel']) { const b = abre(u, null, M), l = daqui(b).concat(...menus(b).map(dentro)).filter((x) => x.href === EXP); assert.ok(l.length === 1 && l[0].target === '_blank' && l[0].rel === 'noopener' && l[0].textContent === '🚚 Expedição', u); } }
 /* ═══ D ═══ */
 for (const e of EMP) { const b = abre(M + e[2] + '/painel', 'navPaineisEstoquista'); assert.ok(b.length && b.every((x) => x.tag === 'a' && !/DRE|Dashboard|Agentes|Checkout|Ponto|Expedição/.test(x.textContent)), e[1] + ': o estoquista só vê o dele'); }
+/* ═══ F — 27/12, o login único: quem passa pelo /entrar-em, e de onde ═══ */
+{ const brutos = (url, h, ch) => { const b = abre(url, null, h, ch); return Object.fromEntries(daqui(b).concat(...menus(b).map(dentro)).concat(cel(b).filter(bot)).filter((x) => x.href).map((x) => [x.href, x.bruto])); };
+  const P = (base, para) => base + '/entrar-em?para=' + encodeURIComponent(para), G = EMP[0][2], O = EMP[1][2], A = EMP[2][2];
+  const g = brutos(M + G + '/painel');
+  assert.deepStrictEqual([g[G + '/dashboard'], g[G + '/dre'], g['/ponto/admin.html'], g['/fragil/']], [G + '/dashboard', G + '/dre', '/ponto/admin.html', '/fragil/'], 'o mesmo login, e o que não tem passe: direto');
+  assert.deepStrictEqual([g[DEV + '/girassol/'], g[DEV + '/'], g[EXP], g[O + '/dashboard'], g[A + '/dre']], [P(M + G, DEV + '/girassol/'), P(M + G, DEV + '/'), P(M + G, EXP), P(M + G, M + O + '/dashboard'), P(M + G, M + A + '/dre')], 'o outro sistema e a outra empresa: pelo /entrar-em DAQUI');
+  const d = brutos(DEV + '/amb/painel', M); assert.deepStrictEqual([d[M + A + '/dashboard'], d[DEV + '/girassol/'], d[EXP], d[M + '/ponto/admin.html']], [P(DEV + '/amb', M + A + '/dashboard'), P(DEV + '/amb', DEV + '/girassol/'), P(DEV + '/amb', EXP), M + '/ponto/admin.html'], 'do Devoluções da AMB');
+  assert.strictEqual(brutos(DEV + '/painel-devolucoes.html', M)[M + O + '/dashboard'], P(DEV, M + O + '/dashboard'), 'do Devoluções da GOOD (na raiz)');
+  assert.ok(Object.values(brutos(M + '/ponto/admin.html')).every((x) => !/entrar-em/.test(x)), 'na tela que não é de empresa nenhuma: direto');
+  assert.ok(Object.values(brutos(M + G + '/dre', null, 'abc')).every((x) => !/entrar-em/.test(x)), 'aberta pela chave: a chave não ganha passe');
+  assert.ok(abre(M + G + '/painel', 'navPaineisEstoquista').every((x) => !/entrar-em/.test(x.bruto || '')), 'o funcionário: os links de sempre');
+  /* todo destino da barra que passa pelo /entrar-em é um sistema que o servidor conhece, e chega na tela pedida */
+  const Passe = require('../lib/http/passe-admin'), MV = Passe.sistema('mover-good').host; for (const pag of [MV + G + '/painel', MV + A + '/dre', DEV + '/girassol/painel']) { const b = abre(pag, null, MV); let n = 0;
+    for (const x of cel(b).filter((y) => /entrar-em/.test(y.bruto || ''))) { const pedido = decodeURIComponent(x.bruto.split('para=')[1]), r = Passe.destinoDe(pedido); assert.ok(r && r.s.host + r.ir === pedido, pedido); assert.ok(Passe.destinoDe(x.bruto), x.bruto); n++; } assert.ok(n >= 10, pag + ': ' + n); } }
 /* ═══ E ═══ */
 (async () => {
   const B = require('../lib/checkout/barra-dos-sistemas'), src = '<script src="/comum/nav.js?v=' + require('../lib/versao-arquivo').marca('public/comum/nav.js') + '" defer></script>';

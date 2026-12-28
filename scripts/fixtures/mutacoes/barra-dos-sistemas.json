@@ -55,8 +55,8 @@
   {
    "nome": "do Devolucoes o link fica no servidor errado",
    "arquivo": "public/comum/nav.js",
-   "de": "      el.href = (p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1];\n      /* a tela aberta",
-   "para": "      el.href = p[1];\n      /* a tela aberta"
+   "de": "      el.href = comLogin((p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1]);\n      /* a tela aberta",
+   "para": "      el.href = comLogin(p[1]);\n      /* a tela aberta"
   },
   {
    "nome": "o Devolucoes da Girassol se diz GOOD",
@@ -177,6 +177,30 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "a.href += '?k=' + encodeURIComponent(CHAVE);",
    "para": "a.href += '';"
+  },
+  {
+   "nome": "login1 os botões não passam pelo login único",
+   "arquivo": "public/comum/nav.js",
+   "de": "el.href = comLogin((p[1]",
+   "para": "el.href = ((p[1]"
+  },
+  {
+   "nome": "login2 o mesmo login também passa",
+   "arquivo": "public/comum/nav.js",
+   "de": " || (d.origin === l.origin && daqui === dela)) return url;",
+   "para": ") return url;"
+  },
+  {
+   "nome": "login3 a tela aberta pela chave pede passe",
+   "arquivo": "public/comum/nav.js",
+   "de": "    if (window.__chaveNav) return url;\n",
+   "para": ""
+  },
+  {
+   "nome": "login4 o Ponto e o Frágil vão pelo passe",
+   "arquivo": "public/comum/nav.js",
+   "de": "daqui === null || dela === null || ",
+   "para": "daqui === null || "
   }
  ]
 }
