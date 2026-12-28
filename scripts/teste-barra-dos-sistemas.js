@@ -80,7 +80,7 @@ for (const e of EMP) { const b = abre(M + e[2] + '/painel', 'navPaineisEstoquist
     for (const f of ['agentes', 'estoque-foto', 'dashboard', ...DRE, 'dre-venda']) assert.ok(/globalThis\.__chaveNav = /.test(ler(f)), f + ': quem abriu pela chave perde a chave na barra'); }
   /* aberta pela chave: vai nos painéis deste servidor, nunca no Devoluções, na Expedição nem de outro host */
   { const comChave = (u, h) => { const w = abre(u, null, h, 'a&b'); return daqui(w).map((x) => x.href).filter(Boolean); }; const l = comChave(M + EMP[0][2] + '/dre');
-    assert.deepStrictEqual(l.filter((x) => /k=/.test(x)), [M, M, M, M].map((m, i) => EMP[0][2] + ['/painel?k=a%26b', '/dashboard?k=a%26b', '/agentes?k=a%26b', '/localizacao?aba=planta&k=a%26b'][i])); assert.ok(l.length > 4 && !comChave(DEV + '/amb/painel', M).some((x) => /k=/.test(x))); }
+    assert.deepStrictEqual(l.filter((x) => /k=/.test(x)), [M, M, M, M, M].map((m, i) => EMP[0][2] + ['/painel?k=a%26b', '/dashboard?k=a%26b', '/agentes?k=a%26b', '/localizacao?aba=planta&k=a%26b', '/fotos-ia?k=a%26b'][i])); assert.ok(l.length > 4 && !comChave(DEV + '/amb/painel', M).some((x) => /k=/.test(x))); }
   /* os Agentes e o Estoque do dia (só admin), e as telas do WMS (só na página do admin, e sem repetir o Checkout e as Devoluções que a barra já tem) */
   for (const [f, t] of [['agentes', '/agentes'], ['estoque-foto', '/estoque-foto']]) assert.ok(fs.readFileSync(path.join(__dirname, '../lib/checkout/rotas-' + f + '.js'), 'utf8').includes("require('./barra-dos-sistemas').comBarra(require('./painel/" + f + "').renderizar(marca))"), t + ': sem a barra dos sistemas');
   { const A = require('../lib/checkout/painel/atalhos-galpao'), mk = require('../girassol-backup-offline/painel-marca');

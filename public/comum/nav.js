@@ -20,7 +20,7 @@
      capacidade 'expedicao' no contrato-empresas.json tem (hoje, a Girassol) — o mesmo teste cobra. */
   var EXPEDICAO_GIRASSOL = 'https://checkout-coleta-transportadora-status.onrender.com/';
   var EMPRESAS = [
-    { nome: 'Girassol', prefixo: '/girassol-backup-offline', dre: true, wms: true, expedicao: EXPEDICAO_GIRASSOL },
+    { nome: 'Girassol', prefixo: '/girassol-backup-offline', dre: true, wms: true, expedicao: EXPEDICAO_GIRASSOL, fotos: '/girassol-drive-imagens' },
     { nome: 'GOOD', prefixo: '/good-checkout-offline', dre: false, wms: true, fotos: '/good-drive-imagens' },
     { nome: 'AMB', prefixo: '/amb-checkout-offline', dre: true, wms: false, fotos: '/amb-drive-imagens' },
   ];

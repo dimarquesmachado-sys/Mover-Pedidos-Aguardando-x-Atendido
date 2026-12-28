@@ -9,7 +9,13 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/` — peças gerais
 
-- `lib/drive-imagens-fotos.js` — a tela de criar as 12 fotos de um produto (AMB e GOOD), com o logo da empresa.
+- `lib/drive-imagens-empresa.js` — (28/12) o módulo de imagens de UMA empresa, montado das peças do lib (tela de Imagens, Criar fotos, kits, Drive e Canva): a Girassol nasceu daqui; AMB e GOOD passam pra cá depois (Codex A338).
+- `lib/drive-imagens-acesso.js` — quem entra na tela de Imagens: a lista `<PREFIXO>_USUARIOS` ou, sem ela, só os administradores do checkout da empresa.
+- `lib/drive-imagens-google.js` — o Google Drive pela conta de serviço: lê a pasta da empresa, confere se ela foi compartilhada como Editor e publica as fotos.
+- `lib/drive-imagens-bling.js` — o produto no Bling pelo acesso que a empresa já tem: acha pelo SKU, troca as fotos e confere, pedindo a vez ao porteiro.
+- `lib/drive-imagens-envio.js` — da pasta do SKU (e subpastas de variação) pro produto no Bling, até 12 fotos na ordem.
+- `lib/drive-imagens-tela.html` — a tela de Imagens (Drive → Bling) do módulo único.
+- `lib/drive-imagens-fotos.js` — a tela de criar as 12 fotos de um produto (as três empresas), com o logo da empresa.
 - `lib/drive-imagens-fotos-tela.html` — a tela Criar fotos (`/amb-drive-imagens/fotos` e `/good-drive-imagens/fotos`): GPT e Gemini em janelas ao lado, a pastinha de 12 posições (ajuste, ordem, ZIP do Canva), guardada no navegador por SKU, e salvar no Drive e enviar pro Bling.
 - `lib/drive-imagens-ligar-tela.html` — a página que liga o Google Drive da empresa, passo a passo (`/amb-drive-imagens/fotos-drive` e a da GOOD).
 - `lib/drive-imagens-canva.js` — (28/12) o Do Canva da tela Criar fotos: autoriza a conta do Canva por empresa, procura o projeto e traz só as páginas escolhidas (`docs/FOTOS-DO-CANVA.md`).
@@ -21,7 +27,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/dia-operacional.js` — (22/12, auditoria A018) o DIA DO GALPÃO em `America/Sao_Paulo`: `diaSP(t)` e `finalizadosNoDia(conf, agora)` — o "finalizados hoje" do painel do checkout conta pelo mesmo dia do 🕘 Histórico (em UTC ele virava às 21h de Brasília).
 - `lib/drive-imagens-lotes.js` — os laços das rotas de imagens Drive → Bling (a consulta em lotes de cinco e o item a item), comuns à AMB e à GOOD, com o cliente de cada empresa (Codex A338).
 - `lib/drive-imagens-kit.js` — cria no Bling os kits de um produto base (AMB e GOOD): composição de N do produto pai, preço × N, sem EAN, sem repetir SKU, e confere depois; acerta o kit que já existe (unidade KIT, medida, volumes, quantidade na descrição, EAN).
-- `lib/drive-imagens-kit-fornecedor.js` — (28/12) o fornecedor do kit no Bling: o padrão do produto pai, custo e compra = o total da estrutura, código = o SKU do kit; grava e confere. Usado por `drive-imagens-kit` ao criar e ao corrigir.
+- `lib/drive-imagens-kit-fornecedor.js` — (28/12) o fornecedor do kit no Bling: o padrão do produto pai, custo e compra = o total da estrutura, código e descrição = o SKU do kit, garantia 3; grava e confere. Usado por `drive-imagens-kit` ao criar e ao corrigir.
 - `lib/drive-imagens-kit-tela.html` — a tela Criar kits (`/amb-drive-imagens/kits` e `/good-drive-imagens/kits`): o produto pai, quantos dele em cada kit, o que conferir e o resultado de cada kit.
 - `lib/drive-imagens-sku.js` — qual produto do Bling é o da pasta de fotos (AMB e GOOD): só o de código IGUAL; sem ele não envia e diz o código parecido.
 - `lib/vendedor-diario.js` — Girassol Ads (15/12/2026, `docs/GIRASSOL-ADS-PILOTO.md`): o DIÁRIO do Vendedor Piloto (com a origem de cada recomendação: algoritmo ou IA) — eventos só acrescentados, ligados pelo id da recomendação (RECOMENDACAO do cartão final, DECISAO do dono, EXECUCAO, RESULTADO), por empresa canônica; recusa execução em sombra e ganho sem execução real contra o Controle; `placar()` separa aceitação do dono, acerto de direção, erro em reais, calibração e ganho incremental (só executado de verdade).
@@ -407,7 +413,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/nf-conferir-palpite.js` — (24/12) confere com o Bling as notas guardadas por palpite de número próximo: confirma, troca pela certa ou tira.
 - `lib/checkout/nf-pedido.js` — as notas fiscais do pedido: buscar a NF, baixar DANFE/XML, ler o XML. Só a nota LIGADA ao pedido vale (24/12).
 - `lib/checkout/noturna-empresa.js` — a rotina noturna: encadeia billing, backfill, pescaria, cancelados, as devoluções (ML, Shopee, TikTok) e poda, uma etapa por vez; e as do galpão (o que já coube, a composição dos kits vendidos, o giro de cada produto, a lista das 🔁 trocas de lugar da semana — só no sábado —, os pesos, as fotos do catálogo).
-- `lib/checkout/noturna-fila.js` — (27/12, o servidor caiu às 4h02 com as três no passo mais pesado) a madrugada de uma empresa de cada vez, na ordem do horário, e a retomada: a que o reinício cortou continua da etapa em que parou, e a que não começou começa (só até 5h45). Usado por `noturna-empresa` e pelo `index.js`.
+- `lib/checkout/noturna-fila.js` — (27/12, o servidor caiu às 4h02 com as três no passo mais pesado) a madrugada de uma empresa de cada vez, na ordem do horário, e a retomada: a que o reinício cortou continua da etapa em que parou, e a que não começou começa (só até 5h45). 28/12: a caça da Magalu de hora em hora cede enquanto a madrugada da empresa roda, e o backfill espera a que já começou. Usado por `noturna-empresa`, `backfill-rodar`, `backfill-empresa`, `magalu-caca` e pelo `index.js`.
 - `lib/checkout/packs-ml.js` — packs do ML (carrinho com vários itens).
 - `lib/checkout/painel-chat-analise.js` — o botão e a conversa do chat de análise no dashboard.
 - `lib/checkout/painel-devolucoes-ml.js` — seção de devoluções do ML no painel (13/12: diz as devoluções com item sem valor e as que ainda estão pela conta antiga; a tabela por SKU fecha com o total).

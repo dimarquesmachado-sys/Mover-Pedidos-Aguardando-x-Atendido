@@ -56,8 +56,8 @@
   {
    "nome": "o codigo e o do pai",
    "arquivo": "lib/drive-imagens-kit-fornecedor.js",
-   "de": "codigo: sku, precoCusto",
-   "para": "codigo: skuPai, precoCusto"
+   "de": "codigo: sku, descricao: sku",
+   "para": "codigo: skuPai, descricao: sku"
   },
   {
    "nome": "toma o lugar do padrao que a pessoa escolheu",
@@ -70,12 +70,6 @@
    "arquivo": "lib/drive-imagens-kit-fornecedor.js",
    "de": "if (!dele && linhas.length) return",
    "para": "if (false) return"
-  },
-  {
-   "nome": "apaga o que a pessoa escreveu",
-   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
-   "de": "if (dele.descricao) corpo.descricao = dele.descricao;",
-   "para": ""
   },
   {
    "nome": "cria outra linha em vez de acertar",
@@ -202,6 +196,54 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": "fila.filter(x=>!x.b.disabled)",
    "para": "fila.slice()"
+  },
+  {
+   "nome": "sem a descricao",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "codigo: sku, descricao: sku,",
+   "para": "codigo: sku, descricao: '',"
+  },
+  {
+   "nome": "a descricao nao e conferida",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": ", ['descricao', 'descrição']]",
+   "para": "]"
+  },
+  {
+   "nome": "garantia zero",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "const GARANTIA = 3;",
+   "para": "const GARANTIA = 0;"
+  },
+  {
+   "nome": "a garantia nao e conferida",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (num(l.garantia) !== corpo.garantia)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "nao le a garantia da linha",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (i >= 0 && linhas[i].garantia == null) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a garantia que nao veio vira vazia",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (!r || !r.data || typeof r.data !== 'object') throw new Error('a linha do fornecedor não veio');\n    linhas[i] = Object.assign({}, linhas[i], { garantia: r.data.garantia });",
+   "para": "linhas[i] = Object.assign({}, linhas[i], { garantia: ((r || {}).data || {}).garantia });"
+  },
+  {
+   "nome": "confere pela lista, que nao tem a garantia",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "linhas = await linhasDoKit(bling, idKit, p.corpo.fornecedor.id);",
+   "para": "linhas = await linhasDe(bling, idKit);"
+  },
+  {
+   "nome": "a previa le so a lista",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "FORN.linhasDoKit(bling, id, pai.id)",
+   "para": "FORN.linhasDe(bling, id)"
   }
  ]
 }

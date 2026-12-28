@@ -74,7 +74,7 @@
   {
    "nome": "p12 guarda sem provar",
    "arquivo": "lib/drive-imagens-pastinha.js",
-   "de": "const j = await chamar({ acao: 'teste' }, s);",
+   "de": "const j = await chamar(mae ? { acao: 'teste', mae } : { acao: 'teste' }, s);",
    "para": "const j = {}; chamar({ acao: 'teste' }, s).catch(() => {});"
   },
   {

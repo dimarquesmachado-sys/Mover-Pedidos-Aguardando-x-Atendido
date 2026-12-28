@@ -58,6 +58,30 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "if(!ocupadas.includes(i))ordem.push(i);if(atual",
    "para": "ordem.push(i);if(atual"
+  },
+  {
+   "nome": "t1 a conta das três não é emprestada",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": "propria.ligada() ? propria : emprestar() || propria",
+   "para": "propria"
+  },
+  {
+   "nome": "t2 quem pega emprestado renova por conta própria",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": "t = await de.renovarUma(t); continue;",
+   "para": "t = await renovarUma(t); continue;"
+  },
+  {
+   "nome": "t3 empresa sem grupo usa a conta das três",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": "const dele = grupo ? GRUPOS.get(grupo) ||",
+   "para": "grupo = 'das-tres'; const dele = grupo ? GRUPOS.get(grupo) ||"
+  },
+  {
+   "nome": "t4 a dela não vale quando há a emprestada",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": "propria.ligada() ? propria : emprestar() || propria",
+   "para": "emprestar() || propria"
   }
  ]
 }
