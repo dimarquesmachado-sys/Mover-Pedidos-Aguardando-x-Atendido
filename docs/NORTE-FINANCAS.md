@@ -164,6 +164,9 @@ O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar
   `lib/magalu-financeiro-cofre` (Magalu, pedido a pedido), `lib/checkout/ml-billing-arquivo` (a fatura do ML) e no histórico de vendas do Supabase.
   O F7 liga os dois: a planilha subida no Financeiro alimenta o cofre do canal dela, em vez de cada conversa pedir o arquivo de novo.
 
+- **O extrato da conta do BTG, em PDF** (28/12, o dono: "A Girassol e a Good, ambas tem conta no Banco BTG também" … "estamos em fase de contratar o Banco BLING pra Girassol"). Os dois bancos já estão na
+  lista e o arquivo entra no quadro; pra virar movimento (saldo, entradas e saídas) o leitor precisa de um extrato de verdade de cada um. O extrato do dinheiro aplicado é outro tipo, **Investimento**:
+  ele não é lido como movimento da conta. A GOOD não tem o Financeiro: a conta dela no BTG ainda não tem onde entrar.
 - ~~Em que conta cai o dinheiro da Shopee.~~ Respondido em 28/12: no Banco do Brasil, nas duas empresas.
 - ~~Se as outras conversas podem ver o NOME dos arquivos pelo conector (F3).~~ Decidido em 26/12 (o dono: "Tem q dar um jeito pra vc entrar com o conector e ver tudo leitura 100%"): o nome e a observação saem, com CPF, e-mail e telefone cobertos.
 - Os meses que o quadro mostrar em vermelho depois do primeiro envio.

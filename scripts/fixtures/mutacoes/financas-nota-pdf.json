@@ -182,7 +182,7 @@
   {
    "nome": "n31 a leitura nova não chega no que já foi lido",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const LEITURA = 5,",
+   "de": "const LEITURA = 6,",
    "para": "const LEITURA = 2,"
   },
   {

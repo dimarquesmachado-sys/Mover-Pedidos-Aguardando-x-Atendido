@@ -97,7 +97,7 @@
   {
    "nome": "n16 a leitura nova desdiz o que se sabia",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "if ((x.origem !== 'outro' && x.origem !== p.origem) || (x.tipo !== 'outro' && x.tipo !== p.tipo)) return false; ",
+   "de": "if ((x.origem !== 'outro' && x.origem !== p.origem) || (x.tipo !== 'outro' && x.tipo !== p.tipo && !(x.tipo === 'extrato' && p.tipo === 'investimento'))) return false; ",
    "para": ""
   },
   {
