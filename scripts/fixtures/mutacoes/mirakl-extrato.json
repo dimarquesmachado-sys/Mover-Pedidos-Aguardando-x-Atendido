@@ -278,7 +278,7 @@
   {
    "nome": "g4 o pedido incompleto entra assim mesmo",
    "arquivo": "lib/checkout/mirakl-extrato.js",
-   "de": "if (e && e.incompleto) { n.incompleta++; continue; }",
+   "de": "if (e && e.incompleto) { nao('incompleta'); continue; }",
    "para": ""
   },
   {
@@ -286,6 +286,48 @@
    "arquivo": "lib/checkout/mirakl-extrato.js",
    "de": "if (l.pedido && (v == null",
    "para": "if ((v == null"
+  },
+  {
+   "nome": "h1 a que ela pagou e falta não é dita",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (!vendas.has(k)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "h2 a cancelada conta como falta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "const ficou = cent(p.venda + p.frete - p.estorno);",
+   "para": "const ficou = 1;"
+  },
+  {
+   "nome": "h3 o estorno de parte some da falta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "p.situacao = ficou > 0.01 ?",
+   "para": "p.situacao = !p.estorno ?"
+  },
+  {
+   "nome": "h4 a situação não é gravada",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "n[qual]++; if (e) e.situacao = qual;",
+   "para": "n[qual]++;"
+  },
+  {
+   "nome": "h5 a conferida sem situação",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "e.situacao = 'conferida'; ",
+   "para": ""
+  },
+  {
+   "nome": "h6 o texto não diz a falta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "(n.falta ? ' (' + n.falta + ' que ela pagou e não está no dashboard)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "h7 a empresa sem a rotina parece só não lida",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": ": { ligado: false, extrato: null }",
+   "para": ": { ligado: true, extrato: null }"
   }
  ]
 }

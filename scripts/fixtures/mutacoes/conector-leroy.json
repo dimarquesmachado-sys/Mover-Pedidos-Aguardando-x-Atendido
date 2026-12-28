@@ -1,0 +1,69 @@
+{
+ "origem": "28/12/2026 — o extrato da Leroy só saía em uma frase; qual venda ela pagou e falta no dashboard não dava pra ver.",
+ "_nota": "Pelo catálogo e pelo executar de produção, com o extrato somado pela peça de verdade.",
+ "testes": [
+  "scripts/teste-conector-leroy.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 lê com o nome de fora",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "LEROY.consultar({ id: loja.id, chave: require('./checkout/config-empresa').configCheckout(loja.id).loja,",
+   "para": "LEROY.consultar({ id: loja.id, chave: loja.id,"
+  },
+  {
+   "nome": "a2 a consulta não entra no catálogo",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "    lista.push(LEROY.ficha(emp));\n",
+   "para": ""
+  },
+  {
+   "nome": "a3 a empresa sem a chave responde vazio",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": "if (!g.ligado) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "a4 nunca lido parece sem pedido",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": "if (!e) return { ok: false, empresa: id, erro: 'o extrato da Leroy ainda não foi lido nenhuma vez' };",
+   "para": "if (!e) return { ok: true, empresa: id, pedidos: [] };"
+  },
+  {
+   "nome": "a5 o estorno não desconta",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": " - n(p.estorno) + n(p.comissao_devolvida)",
+   "para": " + n(p.comissao_devolvida)"
+  },
+  {
+   "nome": "a6 a taxa não desconta",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": " + n(p.comissao_devolvida) - n(p.taxas))",
+   "para": " + n(p.comissao_devolvida))"
+  },
+  {
+   "nome": "a7 os que não couberam somem",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": "Math.max(0, l.length - MAX)",
+   "para": "0"
+  },
+  {
+   "nome": "a8 a ordem é a do arquivo",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": "String(b.dia).localeCompare(String(a.dia)) || a.pedido.localeCompare(b.pedido)",
+   "para": "0"
+  },
+  {
+   "nome": "a9 sem o repasse, pago vira zero",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": "n(e.pago) || n(e.linhas_pagas)",
+   "para": "n(e.pago)"
+  },
+  {
+   "nome": "a10 a situação sai como código",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": "situacao: DIZ[p.situacao] || null",
+   "para": "situacao: p.situacao || null"
+  }
+ ]
+}
