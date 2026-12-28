@@ -86,8 +86,8 @@
   {
    "nome": "m13 o mês de agora já falta",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "m > primeiro && m < hoje) faltam.push",
-   "para": "m > primeiro && m <= hoje) faltam.push"
+   "de": "m > primeiro && m < hoje && !avulso)",
+   "para": "m > primeiro && m <= hoje && !avulso)"
   },
   {
    "nome": "m14 boleto cobra mês",
