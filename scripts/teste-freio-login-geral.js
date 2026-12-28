@@ -33,7 +33,7 @@ const PESSOAS = [{ id: 7, nome: 'Zé', email: 'Ze@Galpao.local', ativo: true, se
 
 const HERDADOS = Object.getOwnPropertyNames(Object.prototype);
 const MODULOS = [['estoque', '/estoque/api/login'], ['estoque', '/estoque/login'], ['estoque-girassol', '/estoque-girassol/api/login'], ['fragil', '/fragil/api/login'], ['lixas-combinar', '/lixas-combinar/login'], ['respostas-rapidas', '/respostas-rapidas/api/login'],
-  ['amb-drive-imagens', '/amb-drive-imagens/login'], ['good-drive-imagens', '/good-drive-imagens/login']];
+  ['amb-drive-imagens', '/amb-drive-imagens/login'], ['good-drive-imagens', '/good-drive-imagens/login'], ['girassol-drive-imagens', '/girassol-drive-imagens/login']];
 const montados = {};
 function pedir(pasta, caminho, corpo, ip, cab, metodo) {
   const h = montados[pasta] = montados[pasta] || require(path.join(raiz, pasta)).routes(async (req) => req._corpo || {});
@@ -43,6 +43,7 @@ function pedir(pasta, caminho, corpo, ip, cab, metodo) {
 }
 (async () => {
   for (const f of fs.readdirSync(raiz).filter((d) => /drive-imagens$/.test(d))) { const s = fs.readFileSync(path.join(raiz, f, 'auth.js'), 'utf8'), env = /process\.env\.([A-Z_]+USUARIOS)/.exec(s); if (env) process.env[env[1]] = LISTA; }
+  process.env.GIRIMG_USUARIOS = LISTA;
   let volta = 0;
   for (const [pasta, rota] of MODULOS) {
     volta++;   /* (as duas rotas do estoque têm a mesma conta: outros aparelhos em cada volta) */

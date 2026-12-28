@@ -111,6 +111,8 @@ const JPG = (t) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from('
       m = montar(pasta, EMP, { disco, url: '', senhaDoScript: nova }); assert.ok((await m.pedir('GET', 'pastinha?sku=K1')).j.podeGravar && (await m.pedir('POST', 'pastinha-comecar', { sku: 'K1' })).j.ok, T('vale depois do reinício')); }
     m = montar(pasta, EMP); for (let i = 0; i < 2; i++) m.G.novo({ name: 'K1', pasta: true, pai: 'mae0000000000' }); r = await m.pedir('POST', 'pastinha-comecar', { sku: 'K1' }); assert.ok(/há 2 pastas/.test(r.j.erro), T(JSON.stringify(r.j)));
   }
+  /* a peça sozinha também barra quem não é admin, sem depender do módulo que a chama */
+  { let st; await P.criar({ drive: { pastaMae: () => 'mae0000000000' }, rotulo: 'x', arquivo: '/nao/existe', script: () => ({}), buscar: async () => { throw new Error('foi pro Google'); } }).rota({ metodo: 'POST', sub: 'pastinha-ligar', query: new URLSearchParams(), lerCorpo: async () => ({ url: URLS, chave: SENHA }), quem: 'f', perfil: 'funcionario', json: (r, c) => { st = c; }, res: null }); assert.strictEqual(st, 403, '[IMAGENS-PASTINHA] só o admin liga'); }
   globalThis.fetch = real;
   console.log('[IMAGENS-PASTINHA] ok — cria a pasta do SKU, 1 a 12, troca as antigas só no fim, puxa de volta e não sai da pasta-mãe, nas duas empresas');
   process.exit(0);

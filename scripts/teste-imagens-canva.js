@@ -1,10 +1,11 @@
 'use strict';
 /* 28/12/2026 — o "Do Canva" da tela Criar fotos (o dono: "algo mais facil e rapido" que exportar; "qual, ou quais … Se 1, ou se 12 fotos"; "aonde ela vai ser colada?").
-   As rotas de produção das duas empresas contra um Canva de mentira que cobra o que o de verdade cobra (PKCE, refresh de uso único). Marcador estável [IMAGENS-CANVA]. */
+   As rotas de produção das três empresas contra um Canva de mentira que cobra o que o de verdade cobra (PKCE, refresh de uso único). Marcador estável [IMAGENS-CANVA]. */
 const assert = require('assert'), crypto = require('crypto'), fs = require('fs'), os = require('os'), path = require('path');
 const raiz = path.join(__dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-')), T = (t) => '[IMAGENS-CANVA] ' + t;
-for (const e of ['AMB', 'GOOD']) { fs.mkdirSync(path.join(dir, e)); process.env[e + 'IMG_TOKEN_FILE'] = path.join(dir, e, 't.json'); process.env[e + 'IMG_USUARIOS'] = 'Diego:x,Lucas:z'; }
-delete process.env.RENDER_EXTERNAL_URL; for (const k of ['', 'AMBIMG_', 'GOODIMG_']) for (const n of ['ID', 'SECRET']) delete process.env[k + 'CANVA_CLIENT_' + n];
+process.env.GIRIMG_DISCO = path.join(dir, 'GIR');
+for (const e of ['AMB', 'GOOD', 'GIR']) { fs.mkdirSync(path.join(dir, e)); process.env[e + 'IMG_TOKEN_FILE'] = path.join(dir, e, 't.json'); process.env[e + 'IMG_USUARIOS'] = 'Diego:x,Lucas:z'; }
+delete process.env.RENDER_EXTERNAL_URL; for (const k of ['', 'AMBIMG_', 'GOODIMG_', 'GIRIMG_']) for (const n of ['ID', 'SECRET']) delete process.env[k + 'CANVA_CLIENT_' + n];
 
 const PNG = (n) => Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, n]);
 const C = { n: 0, chamadas: [], refresh: null, acesso: null, desafio: null, modo: {}, exportou: null };
@@ -32,7 +33,7 @@ global.fetch = async (url, op = {}) => {
 };
 
 (async () => {
-  for (const [pasta, E, nome] of [['amb-drive-imagens', 'AMB', 'AMBTotal'], ['good-drive-imagens', 'GOOD', 'GOOD Import']]) {
+  for (const [pasta, E, nome] of [['amb-drive-imagens', 'AMB', 'AMBTotal'], ['good-drive-imagens', 'GOOD', 'GOOD Import'], ['girassol-drive-imagens', 'GIR', 'Magazine Girassol']]) {
     for (const n of ['ID', 'SECRET']) delete process.env['CANVA_CLIENT_' + n]; Object.assign(C, { refresh: null, acesso: null, modo: {} });
     const mod = require('../' + pasta + '/index.js'), auth = require('../' + pasta + '/auth'), disco = path.join(dir, E, 'canva.json'), tk = auth.criarSessao('Diego', 'admin');
     const ir = async (me, rota, corpo, token = tk) => { const r = { cab: {}, setHeader(k, v) { r.cab[k] = v; }, writeHead: (st, c) => { r.st = st; Object.assign(r.cab, c); }, end: (b) => { r.b = b; } };
