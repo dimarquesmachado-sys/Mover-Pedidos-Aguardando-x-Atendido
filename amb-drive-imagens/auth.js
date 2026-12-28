@@ -1,62 +1,6 @@
 'use strict';
-
-/**
- * Autenticação do módulo /amb-drive-imagens
- *
- * Usuários lidos da env var AMBIMG_USUARIOS no formato:
- *   AMBIMG_USUARIOS=Diego:senha1,Fulano:senha2
- *
- * Primeiro usuário = admin, demais = funcionario (ou force com :admin / :func).
- * Senhas ficam só no Render (env vars criptografadas), o sistema compara strings.
- */
-
-function parseUsuarios() {
-  const raw = process.env.AMBIMG_USUARIOS || '';
-  if (!raw.trim()) return [];
-  const lista = [];
-  const partes = raw.split(',').map(s => s.trim()).filter(Boolean);
-  for (let i = 0; i < partes.length; i++) {
-    const p = partes[i].split(':');
-    const usuario = (p[0] || '').trim();
-    const senha   = (p[1] || '').trim();
-    let   perfil  = (p[2] || '').trim().toLowerCase();
-    if (!usuario || !senha) continue;
-    if (!['admin', 'func', 'funcionario'].includes(perfil)) {
-      perfil = (i === 0) ? 'admin' : 'funcionario';
-    }
-    if (perfil === 'func') perfil = 'funcionario';
-    lista.push({ usuario, senha, perfil });
-  }
-  return lista;
-}
-
-const USUARIOS = parseUsuarios();
-
-// ── Sessões (no disco, pra sobreviver ao deploy) ─────────────────────
-const path = require('path');
-const SESSAO_HORAS = 12;
-const { criarSessao, validarSessao, removerSessao } = require('../lib/drive-imagens-sessoes').criar({
-  arquivo: path.join(path.dirname(process.env.AMBIMG_TOKEN_FILE || '/data/amb-drive-imagens/bling-tokens.json'), 'sessoes.json'),
-  horas: SESSAO_HORAS, usuarios: () => USUARIOS,
-});
-
-function autenticar(usuario, senha) {
-  if (USUARIOS.length === 0) {
-    return { ok: false, erro: 'Nenhum usuário cadastrado. Configure AMBIMG_USUARIOS no Render.' };
-  }
-  const u = USUARIOS.find(x => x.usuario.toLowerCase() === String(usuario || '').toLowerCase());
-  if (!u) return { ok: false, erro: 'Usuário ou senha inválidos' };
-  if (u.senha !== String(senha || '')) return { ok: false, erro: 'Usuário ou senha inválidos' };
-  return { ok: true, usuario: u.usuario, perfil: u.perfil };
-}
-
-/* 26/12: só os nomes (sem a senha) — o limite de senhas erradas conta quem existe (lib/http/freio-login) */
-function listarUsuarios() { return USUARIOS.map((u) => ({ usuario: u.usuario, perfil: u.perfil })); }
-
-module.exports = {
-  autenticar,
-  listarUsuarios,
-  criarSessao, validarSessao, removerSessao,
-  SESSAO_HORAS,
-  totalUsuarios: USUARIOS.length
-};
+/* quem entra na tela de Imagens da AMBTotal: os administradores da AMBTotal (AMBBKP_ADMIN) e quem mais estiver em AMBIMG_USUARIOS (lib/drive-imagens-acesso).
+   As sessões ficam ao lado dos tokens, onde sempre estiveram: ninguém precisa entrar de novo. */
+const DISCO = require('path').dirname(process.env.AMBIMG_TOKEN_FILE || '/data/amb-drive-imagens/bling-tokens.json');
+const acesso = require('../lib/drive-imagens-acesso').criar({ prefixo: 'AMBIMG', tag: 'AMBBKP', disco: DISCO });
+module.exports = { ...acesso, DISCO, get totalUsuarios() { return acesso.listarUsuarios().length; } };

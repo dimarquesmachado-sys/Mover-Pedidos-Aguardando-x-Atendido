@@ -6,7 +6,7 @@ const assert = require('assert'), fs = require('fs'), os = require('os'), path =
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fia-'));
 Object.assign(process.env, { SESSION_SECRET_WMS: 'segredo-da-sessao-do-teste', GIRABKP_OPERADORES: 'Diego:a,Lucas:c', GIRIMG_USUARIOS: 'Diego:x,Lucas:z', GIRIMG_DISCO: path.join(dir, 'gi'), GIRABKP_ADMIN: 'Diego',
   AMBBKP_OPERADORES: 'Diego:a,Bia:b,Lucas:c,Ana:e', AMBBKP_ADMIN: 'Diego,Bia', GOODBKP_OPERADORES: 'diego:d,Lucas:e', GOODBKP_ADMIN: 'diego',
-  AMBIMG_USUARIOS: 'Diego:x,Bia:y,Ana:w:admin', GOODIMG_USUARIOS: 'Diego:x,Lucas:z', AMBIMG_TOKEN_FILE: path.join(dir, 'a', 't.json'), GOODIMG_TOKEN_FILE: path.join(dir, 'g', 't.json') });
+  AMBIMG_USUARIOS: 'Diego:x,Bia:y,Ana:w:admin,Lucas:v', GOODIMG_USUARIOS: 'Diego:x,Lucas:z', AMBIMG_TOKEN_FILE: path.join(dir, 'a', 't.json'), GOODIMG_TOKEN_FILE: path.join(dir, 'g', 't.json') });
 fs.mkdirSync(path.join(dir, 'a')); fs.mkdirSync(path.join(dir, 'g'));
 const Sessao = require('../lib/checkout/sessao-operador'), T = (t) => '[FOTOS-IA] ' + t;
 const avisos = [], tratar = require('../lib/drive-imagens-entrada').criar({ log: { log: (x) => avisos.push(x), warn: (x) => avisos.push(x) } });
@@ -35,8 +35,11 @@ const guardou = (r) => (/localStorage\.setItem\("([^"]+)","([^"]+)"\)/.exec(r.co
       const pede = async (quem) => { const x = resposta(); await mod.routes(async () => ({}))({ method: me, headers: { 'x-session-token': auth.criarSessao(quem) } }, x, new URL('/' + pasta + '/api/' + sub, 'http://x')); return x.st; };
       assert.strictEqual(await pede(func), 403, T(pasta + ' funcionário em ' + sub)); assert.notStrictEqual(await pede('Diego'), 403, T(pasta + ' admin em ' + sub)); }
   }
-  /* admin no checkout e funcionária nas imagens: quem decide é a lista do destino */
-  const b = await ir('/amb-checkout-offline/fotos-ia', 'Bia', 'AMBBKP'); assert.ok(b.st === 302 && !guardou(b).length && avisos.some((x) => /não na lista das imagens/.test(x)), T('Bia'));
+  /* admin da empresa e sem ":admin" na lista das imagens: é admin aqui também (o dono, 28/12: "já tá, não era pra ter aparecido a msg d erro") */
+  const b = await ir('/amb-checkout-offline/fotos-ia', 'Bia', 'AMBBKP'); assert.ok(b.st === 200 && require('../amb-drive-imagens/auth').validarSessao(guardou(b)[1]).perfil === 'admin' && !avisos.some((x) => /não na lista das imagens/.test(x)), T('Bia ' + b.st));
+  /* e a barra só entrega sessão a quem a lista do destino diz que é admin, seja qual for a lista */
+  { const so = require('../lib/drive-imagens-entrada').criar({ log: { log() {}, warn() {} }, auth: () => ({ listarUsuarios: () => [{ usuario: 'Bia', perfil: 'funcionario' }], criarSessao: () => 'nao-podia' }) }), r = resposta();
+    await so({ method: 'GET', headers: { cookie: 'bkp_sess=' + Sessao.assinarSessao('Bia', undefined, null, 'AMBBKP') } }, r, new URL('/amb-checkout-offline/fotos-ia', 'http://x')); assert.ok(r.st === 302 && !guardou(r).length, T('funcionária no destino')); }
   const an = await ir('/amb-checkout-offline/fotos-ia', 'Ana', 'AMBBKP'); assert.ok(an.st === 302 && !guardou(an).length, T('admin nas imagens e funcionária no checkout: login de sempre'));
   /* nenhum outro caminho é dela */
   for (const rota of ['/amb-checkout-offline/painel', '/amb-checkout-offline/fotos-ia/x']) assert.strictEqual((await ir(rota, 'Diego', 'GIRABKP')).tratou, false, T(rota));

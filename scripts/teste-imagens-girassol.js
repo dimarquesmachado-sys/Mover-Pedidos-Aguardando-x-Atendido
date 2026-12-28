@@ -43,7 +43,7 @@ const pede = async (method, rota, corpo, token) => { const r = { cab: {}, setHea
   for (const rota of ['status', 'pastas', 'pastinha?sku=K1', 'canva', 'pedidos']) assert.strictEqual((await pede('GET', '/api/' + rota)).st, 401, T(rota + ' sem login'));
   process.env.GIRABKP_ADMIN = 'Outro'; assert.strictEqual((await pede('GET', '/api/status', null, t)).st, 401, T('deixou de ser admin no checkout: a sessão cai')); process.env.GIRABKP_ADMIN = 'Diego';
   assert.strictEqual((await pede('GET', '/api/status', null, (await pede('POST', '/login', { usuario: 'Diego', senha: 'segredo1' })).j.token)).st, 200); const D = (await pede('POST', '/login', { usuario: 'Diego', senha: 'segredo1' })).j.token;
-  process.env.GIRIMG_USUARIOS = 'Ana:a1,Beto:b1,Caio:c1:admin'; assert.deepStrictEqual(auth.listarUsuarios().map((u) => u.perfil), ['admin', 'funcionario', 'admin'], T('com lista própria, vale ela'));
+  process.env.GIRIMG_USUARIOS = 'Ana:a1,Beto:b1,Caio:c1:admin'; assert.deepStrictEqual(auth.listarUsuarios().map((u) => u.usuario + ' ' + u.perfil), ['Ana admin', 'Beto funcionario', 'Caio admin', 'Diego admin'], T('a lista própria diz quem MAIS entra; o admin da empresa entra sempre'));
   const beto = (await pede('POST', '/login', { usuario: 'beto', senha: 'b1' })).j.token; assert.deepStrictEqual([(await pede('GET', '/api/status', null, beto)).j.conta, (await pede('POST', '/api/pastinha-ligar', {}, beto)).st, (await pede('GET', '/api/pedidos', null, beto)).st], [null, 403, 403], T('o funcionário não usa a tela Criar fotos')); delete process.env.GIRIMG_USUARIOS;
 
   /* ═ as páginas ═ */

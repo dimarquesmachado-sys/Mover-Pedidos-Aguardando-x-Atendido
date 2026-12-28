@@ -1,0 +1,74 @@
+{
+ "origem": "28/12/2026 — o admin da empresa é admin na tela de fotos (a Angélica barrada na AMBTotal)",
+ "testes": [
+  "scripts/teste-imagens-admin-da-empresa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o admin da empresa segue funcionário nas fotos",
+   "arquivo": "lib/drive-imagens-acesso.js",
+   "de": "if (u.usuario === aqui) u.perfil = 'admin';",
+   "para": "if (false) u.perfil = 'admin';"
+  },
+  {
+   "nome": "o admin da empresa promove a lista inteira",
+   "arquivo": "lib/drive-imagens-acesso.js",
+   "de": "if (u.usuario === aqui) u.perfil",
+   "para": "u.perfil"
+  },
+  {
+   "nome": "qualquer operador do checkout vira admin",
+   "arquivo": "lib/drive-imagens-acesso.js",
+   "de": ".filter((n) => adminDaqui(tag, n) === n), fora",
+   "para": "  , fora"
+  },
+  {
+   "nome": "dois jeitos de escrever o nome: entra um terceiro",
+   "arquivo": "lib/drive-imagens-acesso.js",
+   "de": "else if (!nomes.some((x) => x.toLowerCase() === n.toLowerCase())) fora",
+   "para": "else fora"
+  },
+  {
+   "nome": "o admin que não está na lista das fotos fica de fora",
+   "arquivo": "lib/drive-imagens-acesso.js",
+   "de": "return propria.concat(fora);",
+   "para": "return propria;"
+  },
+  {
+   "nome": "sem a lista das fotos ninguém entra",
+   "arquivo": "lib/drive-imagens-acesso.js",
+   "de": "return propria.concat(fora);",
+   "para": "return propria.length ? propria.concat(fora) : [];"
+  },
+  {
+   "nome": "a senha das fotos dá lugar à do checkout",
+   "arquivo": "lib/drive-imagens-acesso.js",
+   "de": "if (u.usuario === aqui) u.perfil = 'admin';",
+   "para": "if (u.usuario === aqui) { u.perfil = 'admin'; u.senha = lista[n]; }"
+  },
+  {
+   "nome": "a AMB olha os admins de outra empresa",
+   "arquivo": "amb-drive-imagens/auth.js",
+   "de": "tag: 'AMBBKP'",
+   "para": "tag: 'GIRABKP'"
+  },
+  {
+   "nome": "a AMB lê a lista de outra empresa",
+   "arquivo": "amb-drive-imagens/auth.js",
+   "de": "prefixo: 'AMBIMG'",
+   "para": "prefixo: 'GIRIMG'"
+  },
+  {
+   "nome": "as sessões da AMB mudam de lugar",
+   "arquivo": "amb-drive-imagens/auth.js",
+   "de": "disco: DISCO }",
+   "para": "disco: DISCO + '-novo' }"
+  },
+  {
+   "nome": "o health da AMB sem a conta",
+   "arquivo": "amb-drive-imagens/auth.js",
+   "de": "return acesso.listarUsuarios().length;",
+   "para": "return 0;"
+  }
+ ]
+}
