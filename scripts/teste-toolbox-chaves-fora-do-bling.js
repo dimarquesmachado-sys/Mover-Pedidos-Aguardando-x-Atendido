@@ -51,9 +51,9 @@ function navegador(guardado) {
     storage: { onChanged: { addListener() {} }, local: {
       get: (ks, cb) => { const r = pegar(ks); if (typeof cb === 'function') { cb(r); return undefined; } return Promise.resolve(r); },
       set: (v, cb) => { gravacoes.push(Object.assign({}, v)); Object.assign(st, v); if (typeof cb === 'function') cb(); return Promise.resolve(); } } } };
-  /* a tela do importador do Bling responde (é dela que os blocos tiram a conta logada); os servidores respondem 500 —
+  /* a tela do importador do Bling responde (é dela que os blocos tiram a conta logada — a da AMBTotal: em outra o Shopee Full nem consulta, 2.1.59); os servidores respondem 500 —
      basta pra ver COM QUE CHAVE cada bloco chamou */
-  const TELA = '<script>initForm(555)</script><select id="loja_xml"><option value="">Selecione</option><option value="203146903">Mercado Livre</option></select><select id="unidadeNegocio"><option value="">Selecione</option><option value="777">FULL MERCADO LIVRE</option></select>';
+  const TELA = '<script>initForm(14901993834)</script><select id="loja_xml"><option value="">Selecione</option><option value="203146903">Mercado Livre</option></select><select id="unidadeNegocio"><option value="">Selecione</option><option value="777">FULL MERCADO LIVRE</option></select>';
   const fetch = async (url) => {
     const u = String(url); chamadas.push(u);
     const tela = /importador\.notas\.fiscais/.test(u);

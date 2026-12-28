@@ -63,6 +63,11 @@ valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
 **As janelas sem vão e o prompt comprido (2.1.52, 28/12/2026)**: na tela Criar fotos, a pastinha encosta na direita e o GPT e o Gemini dividem todo o resto da tela (sozinho, um ocupa tudo),
 mesmo com zoom na página. Só arruma quando abre janela nova. Prompt comprido vai em partes, porque o ChatGPT transforma um Ctrl+V grande em arquivo anexado.
 
+**A nota do Full só entra na empresa dela (2.1.59, 28/12/2026)**: antes de mandar uma nota do Magalu Full ou do Shopee Full pro Bling, a Toolbox confere
+a conta aberta na aba e o cadastro da empresa (`blingFull` em `tb-empresas.js`: conta, loja e unidade). Empresa nova sem esses números era importada com os da
+AMBTotal; agora ela é recusada, e o aviso diz o que falta cadastrar. A conta é conferida de novo na hora de enviar.
+O servidor confere no Bling, nota por nota, antes de dar baixa no lote: se alguma não entrou, a tela diz quais e o lote continua oferecido.
+
 **O quadro acompanha a exportação (2.1.58, 28/12/2026)**: ao exportar, cada SKU em cada marketplace começa em ○ (ainda não foi), passa por ⏳ e só fica ✔ quando o Bling confirmou. Recusado é ✖, com o motivo ao passar o mouse; o que o Bling não disse de qual SKU era sai com "?". O botão Conferir vínculos mostra "sim" e "não", e diz que nada foi exportado. O Magalu não tem categoria e não leva mais o aviso.
 
 **Os avisos crescem com o quadro (2.1.58, 28/12/2026)**: esticou o quadro da Esteira, a sobra vira área dos avisos, em vez de ficar vazia embaixo. No quadro pequeno, os botões continuam à vista, rolando.

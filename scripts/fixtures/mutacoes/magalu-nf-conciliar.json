@@ -1,0 +1,111 @@
+{
+ "origem": "28/12/2026 — Codex A250 (Magalu Full): a nota só sai da fila com o Bling confirmando que ela está lá",
+ "_nota": "lib/magalu-nf-conciliar, a rota do recibo e a pergunta ao Bling (ml-full › notaNoBling)",
+ "testes": [
+  "scripts/teste-magalu-nf-conciliar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "A250: marca sem perguntar",
+   "arquivo": "lib/magalu-nf-conciliar.js",
+   "de": "      if (r && r.e === 'sim') { aMarcar",
+   "para": "      if (true) { aMarcar"
+  },
+  {
+   "nome": "a que não está vira sem resposta",
+   "arquivo": "lib/magalu-nf-conciliar.js",
+   "de": "      if (r && r.e === 'nao') {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "a que não está sai na 1ª pergunta",
+   "arquivo": "lib/magalu-nf-conciliar.js",
+   "de": "        if (jaDisseNao.has(c)) {",
+   "para": "        if (true) {"
+  },
+  {
+   "nome": "a que não está fica presa na conferência",
+   "arquivo": "lib/magalu-nf-conciliar.js",
+   "de": "{ job.falta.delete(c); job.naoEstao.push(c); }",
+   "para": "{ job.naoEstao.push(c); }"
+  },
+  {
+   "nome": "insiste com o Bling fora do ar",
+   "arquivo": "lib/magalu-nf-conciliar.js",
+   "de": "      if (++seguidas >= 3) {",
+   "para": "      if (++seguidas >= 300) {"
+  },
+  {
+   "nome": "para de insistir e perde as outras",
+   "arquivo": "lib/magalu-nf-conciliar.js",
+   "de": "{ denovo.push(...fila.slice(i + 1)); break; }",
+   "para": "{ break; }"
+  },
+  {
+   "nome": "sem resposta conta como recibo",
+   "arquivo": "lib/magalu-nf-conciliar.js",
+   "de": "    if (job.semResposta.length) partes.push(",
+   "para": "    if (false) partes.push("
+  },
+  {
+   "nome": "a gravação que falha é engolida",
+   "arquivo": "lib/magalu-nf-conciliar.js",
+   "de": "    if (job.quebrou) throw job.quebrou;",
+   "para": ""
+  },
+  {
+   "nome": "a conferência não acaba",
+   "arquivo": "lib/magalu-nf-conciliar.js",
+   "de": "job.fim = true; _jobs.delete(job);",
+   "para": "job.fim = true;"
+  },
+  {
+   "nome": "espera a conferência inteira",
+   "arquivo": "lib/magalu-nf-conciliar.js",
+   "de": "    await Promise.race([job.promessa, dorme(TEMPOS.esperaMs)]);",
+   "para": "    await job.promessa;"
+  },
+  {
+   "nome": "a nota em conferência é oferecida de novo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "  return { todas, novas: todas.filter(it => it.chave && !ja.has(it.chave) && !conf.has(it.chave)) };",
+   "para": "  return { todas, novas: todas.filter(it => it.chave && !ja.has(it.chave)) };"
+  },
+  {
+   "nome": "e vai no ZIP",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "          itens = itens.filter(it => it.chave && !ja.has(it.chave) && !conf.has(it.chave));",
+   "para": "          itens = itens.filter(it => it.chave && !ja.has(it.chave));"
+  },
+  {
+   "nome": "responde 200 com nota fora do Bling",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "      json(res, c4.ok ? 200 : 409, Object.assign(",
+   "para": "      json(res, 200, Object.assign("
+  },
+  {
+   "nome": "a entrada confere como saída",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "nfConciliar.conciliar({ emp: emp4, tipo: tipoReg,",
+   "para": "nfConciliar.conciliar({ emp: emp4, tipo: 'saida',"
+  },
+  {
+   "nome": "o estado não diz que está conferindo",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "        conferindo: nfConciliar.emConferencia(emp3, 'saida').size + nfConciliar.emConferencia(emp3, 'entrada').size,",
+   "para": "        conferindo: 0,"
+  },
+  {
+   "nome": "sem resposta do Bling vira ausência",
+   "arquivo": "ml-full.js",
+   "de": "{ e: 'nao_sei', erro: r.erro };\n  } catch (x)",
+   "para": "{ e: 'nao', erro: r.erro };\n  } catch (x)"
+  },
+  {
+   "nome": "sem login do Bling vira ausência",
+   "arquivo": "ml-full.js",
+   "de": "  } catch (x) { return { e: 'nao_sei', erro:",
+   "para": "  } catch (x) { return { e: 'nao', erro:"
+  }
+ ]
+}

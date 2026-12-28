@@ -340,8 +340,8 @@ async function tratar(req, res, urlObj) {
         if (soNovas && BLING_IMP[soNovas]) {
           /* A089: sem conseguir ler o que já foi importado, não dá pra dizer quais são as novas — recusa em vez de mandar tudo */
           let impx; try { impx = nfLerImportadas(soNovas); } catch (e) { json(res, 500, { ok: false, erro: String(e.message || e).slice(0, 200) }); return true; }
-          const ja = new Set(tipo === 'entrada' ? impx.entrada : impx.saida);
-          itens = itens.filter(it => it.chave && !ja.has(it.chave));
+          const ja = new Set(tipo === 'entrada' ? impx.entrada : impx.saida), conf = nfConciliar.emConferencia(soNovas, tipo);
+          itens = itens.filter(it => it.chave && !ja.has(it.chave) && !conf.has(it.chave));
         }
         if (!itens.length) { json(res, 404, { ok: false, erro: soNovas ? 'nenhuma nota nova nesse arquivo' : 'não há notas de ' + tipo + ' nesse arquivo' }); return true; }
         try { buf = nfMontarZip(itens); } catch (e) { json(res, 500, { ok: false, erro: 'falha ao montar o zip: ' + String(e.message || e) }); return true; }
@@ -489,6 +489,7 @@ async function tratar(req, res, urlObj) {
         novas_saida: nS.length,
         novas_entrada: nE.length,
         precisa: (nS.length + nE.length) > 0,
+        conferindo: nfConciliar.emConferencia(emp3, 'saida').size + nfConciliar.emConferencia(emp3, 'entrada').size,   // 28/12 (A250): importadas, o Bling ainda não confirmou
         ja_importado_hoje: (nS.length + nE.length) ? null : { quando: ultimo.quando, arquivo: ultimo.arquivo, resumo: ultimo.resumo },
         ultima_importacao: ultimo.quando ? { quando: ultimo.quando, arquivo: ultimo.arquivo, guardadas_saida: ultimo.saida.length, guardadas_entrada: ultimo.entrada.length } : null,
         url_zip_saida: url('saida'),
@@ -513,21 +514,23 @@ async function tratar(req, res, urlObj) {
       const semRecibo = (motivo, e) => { console.error('[magalu-nf] registro da ' + emp4 + ' NÃO gravado: ' + motivo + ' — ' + String((e && e.message) || e).slice(0, 160)); json(res, 500, { ok: false, recibo: false, empresa: emp4, tipo: tipoReg, erro: motivo + ': ' + String((e && e.message) || e).slice(0, 160) }); return true; };
       /* A088: o recibo diz o lote pelo nome do arquivo, que nunca muda de conteúdo; nome torto ou de outra empresa não registra nada */
       if (!nfPacote.doDono(corpo3.arquivo, emp4)) { json(res, 400, { ok: false, recibo: false, empresa: emp4, tipo: tipoReg, erro: 'o recibo não diz um pacote desta empresa' }); return true; }
-      let antes; try { antes = nfLerImportadas(emp4); } catch (e) { return semRecibo('a lista das já importadas não pôde ser lida', e); }
-      const jaTinha = new Set(antes[tipoReg]);
-      let acrescentadas = 0;
-      try {
-        const r6 = nfNovasDoArquivo(emp4, String(corpo3.arquivo || ''), tipoReg === 'entrada' ? 'E' : 'S');
-        r6.novas.forEach(it => { if (!jaTinha.has(it.chave)) { jaTinha.add(it.chave); acrescentadas++; } });
-      } catch (e) { return semRecibo('o arquivo do lote não pôde ser aberto', e); }
-      const reg = {
-        quando: new Date().toISOString(), arquivo: corpo3.arquivo || null, resumo: corpo3.resumo || null, via: 'extensao',
-        saida:   tipoReg === 'saida'   ? Array.from(jaTinha) : antes.saida,
-        entrada: tipoReg === 'entrada' ? Array.from(jaTinha) : antes.entrada
+      try { nfLerImportadas(emp4); } catch (e) { return semRecibo('a lista das já importadas não pôde ser lida', e); }
+      let chavesDoLote;
+      try { chavesDoLote = nfNovasDoArquivo(emp4, String(corpo3.arquivo || ''), tipoReg === 'entrada' ? 'E' : 'S').novas.map(it => it.chave); }
+      catch (e) { return semRecibo('o arquivo do lote não pôde ser aberto', e); }
+      /* 28/12 (Codex A250): só marca a nota que ESTÁ no Bling (lib/magalu-nf-conciliar) — o texto que o importador devolveu não prova nada.
+         A lista é relida a cada gravação: a conferência pode terminar minutos depois, com outra (a da entrada, um lote novo) já guardada. */
+      const marcar = (chaves) => {
+        const agora = nfLerImportadas(emp4), junta = new Set(agora[tipoReg]);
+        chaves.forEach(c => junta.add(c));
+        nfGravarImportadas(emp4, Object.assign({}, agora, { quando: new Date().toISOString(), arquivo: corpo3.arquivo || null, resumo: corpo3.resumo || null, via: 'extensao', [tipoReg]: Array.from(junta) }));
       };
-      try { nfGravarImportadas(emp4, reg); } catch (e) { return semRecibo('a lista das importadas não pôde ser gravada', e); }
-      console.log('[magalu-nf] extensão importou ' + emp4 + ' (' + tipoReg + '): +' + acrescentadas + ' chaves novas');
-      json(res, 200, { ok: true, empresa: emp4, tipo: tipoReg, chaves_novas: acrescentadas, guardadas_saida: reg.saida.length, guardadas_entrada: reg.entrada.length });
+      let c4;
+      try { c4 = await nfConciliar.conciliar({ emp: emp4, tipo: tipoReg, chaves: chavesDoLote, marcar, notaNoBling: (...a) => require('../ml-full').notaNoBling(...a) }); }
+      catch (e) { return semRecibo('a lista das importadas não pôde ser gravada', e); }
+      let reg; try { reg = nfLerImportadas(emp4); } catch (e) { return semRecibo('a lista das já importadas não pôde ser lida', e); }
+      console.log('[magalu-nf] extensão importou ' + emp4 + ' (' + tipoReg + '): +' + c4.marcadas + ' chaves novas' + (c4.conferindo ? ', conferindo mais ' + c4.conferindo : ''));
+      json(res, c4.ok ? 200 : 409, Object.assign({ ok: c4.ok, empresa: emp4, tipo: tipoReg, chaves_novas: c4.marcadas, conferindo: c4.conferindo, guardadas_saida: reg.saida.length, guardadas_entrada: reg.entrada.length }, c4.ok ? {} : { recibo: false, erro: c4.erro, nao_estao: c4.nao_estao, sem_resposta: c4.sem_resposta }));
       return true;
     }
 
@@ -2237,6 +2240,7 @@ async function blingImportar(empresa, bufZip, tipo, sinal) {
 }
 
 /* 26/12/2026: abrir, separar (saída × entrada) e conferir o pacote moram em lib/magalu-nf-pacote (Codex A087, A088) */
+const nfConciliar = require('../lib/magalu-nf-conciliar');
 const nfPacote = require('../lib/magalu-nf-pacote'), nfSeparar = nfPacote.separar;
 
 // Monta um ZIP novo, com os arquivos soltos na raiz (sem subpasta).
@@ -2415,7 +2419,8 @@ function nfNovasDoArquivo(emp, nomeArquivo, tipo) {
   const ehEntrada = (tipo === 'E' || tipo === 'entrada');
   const todas = ehEntrada ? sep.entrada : sep.saida;
   const ja = new Set(ehEntrada ? imp.entrada : imp.saida);
-  return { todas, novas: todas.filter(it => it.chave && !ja.has(it.chave)) };
+  const conf = nfConciliar.emConferencia(emp, ehEntrada ? 'entrada' : 'saida');   // (A250: a que está sendo conferida no Bling não é oferecida de novo)
+  return { todas, novas: todas.filter(it => it.chave && !ja.has(it.chave) && !conf.has(it.chave)) };
 }
 
 function nfListar(empresa) {

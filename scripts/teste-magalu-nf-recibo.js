@@ -22,6 +22,7 @@ process.env.MAGALU_DATA_DIR = path.join(dir, 'dados');
 process.env.ADMIN_KEY = 'chave-de-teste-do-recibo-0123456789';
 process.env.BLING_EMPRESA_GOOD = '4956030980';
 const M = require('../magalu-oauth');
+require('../ml-full').notaNoBling = async () => ({ e: 'sim' });   /* 28/12: o Bling confirma todas (a conferência tem o teste dela: teste-magalu-nf-conciliar) */
 
 const chave = (i) => '3526091234567800019055001' + String(100000000 + i) + '1' + String(100000000 + i);
 const xml = (i, tp) => '<nfeProc><NFe><infNFe Id="NFe' + chave(i) + '"><ide><tpNF>' + tp + '</tpNF></ide></infNFe></NFe></nfeProc>';
@@ -99,7 +100,7 @@ const LOTE1 = 'good-2026-12-22-0900.zip', LOTE2 = 'good-2026-12-23-0900.zip';
 
   /* a Toolbox: resposta que não é 2xx no registro vira o aviso de "REGISTRO falhou" (não "Pronto") */
   const EXT = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-nf.js'), 'utf8');
-  assert.ok(/if \(!rReg\.ok\) _regFalhou = 'HTTP ' \+ rReg\.status;/.test(EXT) && /if \(_regFalhou\) msg\('⚠ Importadas no Bling, mas o REGISTRO no servidor falhou/.test(EXT), 'a Toolbox distingue a falha do recibo da falha da importação');
+  assert.ok(/if \(!rReg\.ok\) _regFalhou = await avisoDoRegistro\(rReg\);/.test(EXT) && /if \(_regFalhou\) msg\(_regFalhou, '#fdd663'\);/.test(EXT), 'a Toolbox distingue a falha do recibo da falha da importação');
 
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('ok — notas da Magalu: o recibo da importação só sai depois de gravado (disco cheio, lista ilegível e lote ausente recusam; o histórico fica inteiro)');

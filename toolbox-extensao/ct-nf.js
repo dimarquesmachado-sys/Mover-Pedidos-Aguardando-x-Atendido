@@ -39,9 +39,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
     automatico: true
   };
 
-  /* 2.1.21: loja/unidade do Magalu Full no Bling e o nome vêm da FICHA (tb-empresas.js, blingFull.magalu) */
-  const LOJA = {}, UNIDADE = {}, NOME = {};
-  for (const _k of tbEmpresas()) { const _f = tbFicha(_k); NOME[_k] = _f.nome; if (_f.blingFull && _f.blingFull.magalu) { LOJA[_k] = _f.blingFull.magalu.loja; UNIDADE[_k] = _f.blingFull.magalu.unidade; } }
+  /* 2.1.21: o nome vem da FICHA (tb-empresas.js); a loja e a unidade do Magalu Full no Bling também (tbConferirFull, 2.1.59) */
+  const NOME = {};
+  for (const _k of tbEmpresas()) NOME[_k] = tbFicha(_k).nome;
 
   let cfg = null;
   let ocupado = false;
@@ -228,9 +228,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
   //  PAGAR — e retorno simbolico de deposito nao tem pagamento nenhum, e
   //  so movimentacao fiscal. Marcar ali inventaria divida no financeiro.
   //  Lancar estoque nunca: o estoque do Full esta no CD da Magalu.
-  async function processar(tmp, empresa, tipo) {
+  async function processar(tmp, cad, tipo) {
     const lancarContas = (tipo === 'E') ? 'false' : 'true';
-    const args = [tmp, tipo, LOJA[empresa], UNIDADE[empresa], lancarContas, 'false'];
+    const args = [tmp, tipo, cad.loja, cad.unidade, lancarContas, 'false'];
     let corpo = 'xajax=' + encodeURIComponent('validarArquivoNotasFiscais') + '&xajaxr=' + Date.now();
     args.forEach(a => { corpo += '&xajaxargs[]=' + encodeURIComponent(a); });
 
@@ -328,6 +328,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         elBtn.disabled = false; elBtn.textContent = 'Importar de novo';
         return;   // segue escondido: nao ha nada pra voce fazer
       }
+      /* 28/12/2026 (Codex A251): sem o cadastro da propria empresa, ou com outra conta do Bling aberta, nao importa */
+      const cad = tbConferirFull(j.empresa, 'magalu', idEmpresa);
+      if (!cad.ok) { msg(cad.texto, '#f28b82'); elBtn.disabled = true; elBtn.textContent = 'Não importa'; abrir(); return; }
       // Mostra as NOVAS, nao o total do arquivo: o servidor manda so o que
       // ainda nao foi importado, entao dizer "95" quando vai 1 confundiria.
       const qS2 = (typeof j.novas_saida === 'number') ? j.novas_saida : (j.novas || 0);
@@ -369,10 +372,13 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
 
         msg('Enviando ' + rotulo + ' (' + Math.round(blob.size / 1024) + ' KB) pro Bling…');
         const nomeEnv = pendente.arquivo.replace('.zip', '-' + rotulo.toUpperCase() + '.zip');
-        const tmp = await subirZip(pendente.idEmpresa, nomeEnv, blob);
+        const idAgora = await descobrirIdEmpresa();   /* 28/12 (A251): a conta aberta AGORA — entre a checagem e o clique ela pode ter mudado */
+        const cad = tbConferirFull(pendente.empresa, 'magalu', idAgora);
+        if (!cad.ok) throw new Error(cad.texto);
+        const tmp = await subirZip(idAgora, nomeEnv, blob);
 
         msg('Processando ' + rotulo + '…');
-        const res = resumir(await processar(tmp, pendente.empresa, tipo));
+        const res = resumir(await processar(tmp, cad, tipo));
         feito.push({ tipo, rotulo, quantas, res });
 
         /* Codex #236 (P1) + raio-x 07/09: o gate antigo (nao_importados===0) tinha o furo
@@ -387,8 +393,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ empresa: pendente.empresa, arquivo: pendente.arquivo, tipo: tipo, resumo: res })
             });
-            if (!rReg.ok) _regFalhou = 'HTTP ' + rReg.status;   // Codex #236 r4: 401/500 aqui nao pode virar "Pronto" verde — o servidor NAO gravou e o lote reaparece
-          } catch (e) { _regFalhou = String(e.message || e); }
+            if (!rReg.ok) _regFalhou = await avisoDoRegistro(rReg);   // Codex #236 r4: 401/500 aqui nao pode virar "Pronto" verde — o servidor NAO gravou e o lote reaparece
+          } catch (e) { _regFalhou = await avisoDoRegistro(null, e); }
         }
       }
 
@@ -400,7 +406,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
 
       const _falhas = feito.reduce((s, f) => s + (f.res.falhas_reais || 0), 0);
       const _vazios = feito.reduce((s, f) => s + (f.res.corpo_vazio ? 1 : 0), 0);
-      if (_regFalhou) msg('⚠ Importadas no Bling, mas o REGISTRO no servidor falhou (' + _regFalhou + ') — o lote vai reaparecer na próxima checagem (re-importar é inofensivo: viram "já registrada").', '#fdd663');
+      if (_regFalhou) msg(_regFalhou, '#fdd663');
       else msg(((_falhas || _vazios) ? '⚠ Quase: ' : '✓ Pronto.') + '\n' + feito.map(f =>
             f.quantas + ' de ' + f.rotulo + ' enviadas' +
             (f.res.ja_registradas ? ' — ' + f.res.ja_registradas + ' já estavam no Bling (ok)' : '') +
@@ -458,11 +464,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
     sp_automatico: true
   };
 
-  // IDs da tela de importar NF do Bling (lidos do HTML 31/07):
-  //   loja SHOPEE = 206017368 | unidade "Shopee FULL" = 2920348
-  /* 2.1.21: loja/unidade do Shopee Full no Bling vêm da FICHA (tb-empresas.js, blingFull.shopee) */
-  const LOJA_BLING = {}, UNIDADE_BLING = {};
-  for (const _k of tbEmpresas()) { const _f = tbFicha(_k); if (_f.blingFull && _f.blingFull.shopee) { LOJA_BLING[_k] = _f.blingFull.shopee.loja; UNIDADE_BLING[_k] = _f.blingFull.shopee.unidade; } }
+  /* 2.1.21: a loja e a unidade do Shopee Full no Bling vêm da FICHA (tb-empresas.js); quem não as tem não importa (tbConferirFull, 2.1.59) */
   const NOME = {};   /* 2.1.21: da ficha */
   for (const _k of tbEmpresas()) NOME[_k] = tbFicha(_k).curto;
 
@@ -558,16 +560,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
       verificar(true);
     });
     /* Codex #236 r2: com "Buscar de novo" na tela (sem pendencia), o rodar(true) retornava
-       cedo e o clique nao fazia NADA — agora sem pendencia o clique re-verifica com busca.
-       r3: com a trava de conta acesa, o clique oferece LIMPAR o vinculo (confirm) e re-verificar. */
+       cedo e o clique nao fazia NADA — agora sem pendencia o clique re-verifica com busca. */
     elBtn.addEventListener('click', async () => {
-      if (_travaConta) {
-        if (!confirm('Limpar o vínculo desta loja (' + cfg.sp_loja + ' → empresa ' + _travaConta + ') e re-aprender na próxima importação?')) return;
-        try { await chrome.storage.local.remove('sp_vinculo_' + cfg.sp_loja); } catch (e) {}
-        _travaConta = null;
-        verificar(true);
-        return;
-      }
       if (pendente && pendente.precisa) rodar(true); else verificar(true);
     });
     wrap.querySelector('#nfshopee-fechar').addEventListener('click', ev => { ev.stopPropagation(); esconder(); });
@@ -615,11 +609,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
   }
 
   // ── passo 2: processar. Loja/unidade SHOPEE. Contas SIM na saída ──
-  async function processar(tmp, lojaKey, tipo) {
-    const loja = LOJA_BLING[lojaKey] || LOJA_BLING[CFG_PADRAO.sp_loja];
-    const unidade = UNIDADE_BLING[lojaKey] || UNIDADE_BLING[CFG_PADRAO.sp_loja];
+  async function processar(tmp, cad, tipo) {
     const lancarContas = (tipo === 'E') ? 'false' : 'true';
-    const args = [tmp, tipo, loja, unidade, lancarContas, 'false']; // estoque nunca
+    const args = [tmp, tipo, cad.loja, cad.unidade, lancarContas, 'false']; // estoque nunca
     let corpo = 'xajax=' + encodeURIComponent('validarArquivoNotasFiscais') + '&xajaxr=' + Date.now();
     args.forEach(a => { corpo += '&xajaxargs[]=' + encodeURIComponent(a); });
     const r = await fetch('/services/importador.notas.fiscais.lote.server.php?f=validarArquivoNotasFiscais', {
@@ -641,7 +633,6 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
 
   // ── verificar o que há de novo (fala o dialeto /fbs/ext/estado) ──
   let pendente = null;
-  let _travaConta = null;   // Codex #236 r3: vinculo divergente acende a trava; o botao limpa
   async function verificar(forcado) {
     if (!cfg.sp_chave) {
       // sem chave: só mostra o aviso se você chamou na mão (Ctrl+Alt+S).
@@ -654,6 +645,19 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
     }
     try {
       const idEmpresa = await descobrirIdEmpresa();
+
+      /* 28/12/2026 (Codex A251) — A CONTA E O CADASTRO, ANTES DE TUDO. Era assim: loja sem os numeros do Shopee Full na ficha importava com os da
+         AMBTotal; e a conta certa so era APRENDIDA depois da 1a importacao (Codex #236), entao num navegador novo a primeira podia ir pra
+         empresa errada. Agora a ficha diz a conta, a loja e a unidade de cada empresa. No automatico: conta errada fica quieto (e outra
+         aba); falta de cadastro aparece so quando ha nota esperando. */
+      const cad = tbConferirFull(cfg.sp_loja, 'shopee', idEmpresa);
+      if (!cad.ok) pendente = null;
+      if (!cad.ok && (forcado || cad.motivo === 'conta_errada')) {
+        msg(cad.texto, '#f28b82');
+        elBtn.disabled = false; elBtn.textContent = 'Conferir de novo';
+        if (forcado) abrir();
+        return;
+      }
 
       // Se você chamou na mão (Ctrl+Alt+S), dispara a busca na Shopee pra pegar
       // o que houver de mais novo AGORA. No modo automático (abrir o Bling), NÃO
@@ -669,29 +673,13 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         } catch (e) { _buscaFalhou = String(e.message || e); }
       }
 
-      /* Codex #236 r2 — TRAVA DE CONTA (o Magalu ja tinha, aqui faltava): no mesmo navegador
-         com outra conta do Bling logada, a config sp_loja mandaria processar o ZIP da OUTRA
-         empresa nesta sessao. O vinculo loja→idEmpresa e APRENDIDO na 1a importacao que dá
-         certo; sessao diferente do vinculo = recusa com aviso. O idEmpresa tambem segue na
-         query do estado, como no Magalu, pra validacao do lado do servidor. */
-      try {
-        const _vk = 'sp_vinculo_' + cfg.sp_loja;
-        const _vv = (await chrome.storage.local.get([_vk]))[_vk];
-        if (_vv && String(_vv) !== String(idEmpresa)) {
-          msg('⛔ Esta sessão do Bling (empresa ' + idEmpresa + ') NÃO é a da loja configurada (' + cfg.sp_loja + ', vinculada à empresa ' + _vv + ').\nSe a loja configurada MUDOU de propósito, clique no botão pra limpar o vínculo e re-aprender.', '#f28b82');
-          _travaConta = _vv;                       // Codex #236 r3: caminho de limpeza na propria tela
-          elBtn.disabled = false; elBtn.textContent = 'Conta errada — corrigir';
-          if (forcado) abrir();
-          return;
-        }
-        _travaConta = null;
-      } catch (eV) {}
       // lê o estado (instantâneo: só conta as novas do ZIP que o cron já baixou)
       const r = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/estado?k=' + encodeURIComponent(cfg.sp_chave) + '&idEmpresa=' + encodeURIComponent(idEmpresa));
       const j = await r.json();
       if (!j.ok) throw new Error(j.erro || j.motivo || 'servidor recusou');
+      if (tbChave(j.empresa) !== tbChave(cfg.sp_loja)) throw new Error('o servidor respondeu pela loja "' + j.empresa + '", e a configurada é a "' + cfg.sp_loja + '"');
       pendente = Object.assign({ idEmpresa }, j);
-      const quem = NOME[j.empresa] || j.empresa;
+      const quem = NOME[tbChave(j.empresa)] || j.empresa;
 
       /* 16/12/2026 (Codex A240/A246): o que mostrar vem do estado do servidor, incluindo a falha da última busca (`alerta`) —
          que aparece mesmo com zero notas novas e mesmo no automático. Ver estadoFbsShopee (tb-importacao.js). */
@@ -702,6 +690,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         if (forcado || vis.mostrarSempre) abrir();
         return;
       }
+
+      if (!cad.ok) { pendente = null; msg(cad.texto + '\n\n' + vis.texto, '#f28b82'); elBtn.disabled = false; elBtn.textContent = 'Conferir de novo'; abrir(); return; }   /* (A251) */
 
       // TEM nota nova → aparece (é o único caso em que ele surge sozinho — além do alerta de falha acima).
       msg(vis.texto, vis.cor || undefined);
@@ -739,9 +729,12 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         msgR('Enviando ' + rotulo + ' (' + Math.round(blob.size / 1024) + ' KB) pro Bling…');
         const nomeBase = (tipo === 'E' && pendente.url_zip_entrada) ? pendente.url_zip_entrada : pendente.arquivo;
         const nomeEnv = (pendente.arquivo || 'shopee.zip').replace(/\.zip$/, '') + '-' + rotulo.toUpperCase() + '.zip';
-        const tmp = await subirZip(pendente.idEmpresa, nomeEnv, blob);
+        const idAgora = await descobrirIdEmpresa();   /* 28/12 (A251): a conta aberta AGORA — entre a checagem e o clique ela pode ter mudado */
+        const cad = tbConferirFull(pendente.empresa, 'shopee', idAgora);
+        if (!cad.ok) throw new Error(cad.texto);
+        const tmp = await subirZip(idAgora, nomeEnv, blob);
         msgR('Processando ' + rotulo + '…');
-        const res = resumir(await processar(tmp, pendente.empresa, tipo));
+        const res = resumir(await processar(tmp, cad, tipo));
         feito.push({ tipo, rotulo, quantas, res });
         // marca as chaves como importadas (extrai o nome do arquivo da própria URL)
         // Raio-x 07/09: só FALHA REAL segura o registro — duplicada casa as duas frases e o
@@ -750,8 +743,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         if (!res.falhas_reais && !res.corpo_vazio) {
           try {
             const nomeArq = decodeURIComponent((url.split('/fbs/zip/')[1] || '').split('?')[0]);
-            if (nomeArq) { const rReg = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/registrar?k=' + encodeURIComponent(cfg.sp_chave) + '&arquivo=' + encodeURIComponent(nomeArq)); if (!rReg.ok) { let _er = ''; try { _er = (await rReg.json()).erro || ''; } catch (eJ) {} _regFalhou = 'HTTP ' + rReg.status + (_er ? ': ' + _er : ''); } }   /* 16/12/2026: o 409 do lote expirado/ilegível diz o porquê */
-          } catch (e) { _regFalhou = String(e.message || e); }
+            if (nomeArq) { const rReg = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/registrar?k=' + encodeURIComponent(cfg.sp_chave) + '&arquivo=' + encodeURIComponent(nomeArq)); if (!rReg.ok) _regFalhou = await avisoDoRegistro(rReg); }   /* 16/12/2026: o 409 do lote expirado/ilegível diz o porquê */
+          } catch (e) { _regFalhou = await avisoDoRegistro(null, e); }
         }
       }
       await rodada('S', pendente.url_zip_saida, pendente.novas_saida, 'saída');
@@ -759,12 +752,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
 
       const _falhasS = feito.reduce((s, f) => s + (f.res.falhas_reais || 0), 0);
       const _vaziosS = feito.reduce((s, f) => s + (f.res.corpo_vazio ? 1 : 0), 0);
-      if (_regFalhou) { msgR('⚠ Importadas no Bling, mas o REGISTRO no servidor falhou (' + _regFalhou + ') — o lote vai reaparecer na próxima checagem.', '#fdd663'); elBtn.textContent = 'Importar de novo'; }
+      if (_regFalhou) { msgR(_regFalhou, '#fdd663'); elBtn.textContent = 'Importar de novo'; }
       else {
-      /* Codex #236 r3 (P1): o vinculo so e aprendido quando a rodada fechou LIMPA — gravar com
-         "XML nao importado" no corpo (ex.: sessao da empresa errada) envenenava a trava e a
-         sessao CERTA passava a ser recusada. */
-      if (!_falhasS && !_vaziosS) { try { await chrome.storage.local.set({ ['sp_vinculo_' + cfg.sp_loja]: String(pendente.idEmpresa) }); } catch (eV2) {} }
       msgR(((_falhasS || _vaziosS) ? '⚠ Quase: ' : '✓ Pronto.') + '\n' + feito.map(f => f.quantas + ' de ' + f.rotulo + ' enviadas' + (f.res.ja_registradas ? ' — ' + f.res.ja_registradas + ' já estavam no Bling (ok)' : '') + (f.res.falhas_reais ? ' — ' + f.res.falhas_reais + ' falharam DE VERDADE (vão re-tentar)' : '') + (f.res.corpo_vazio ? ' — resposta VAZIA do Bling (nada registrado)' : '')).join('\n'), (_falhasS || _vaziosS) ? '#fdd663' : '#81c995');
       elBtn.textContent = 'Importar de novo';
       if (_podeSumir) sumirDepois(8000);

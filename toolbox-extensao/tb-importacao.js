@@ -133,8 +133,19 @@ function tbLinhaChave(tem, nome) {
     : '⚠️ falta a ' + nome + ' — cole em ' + TB_ONDE_CHAVE + ' e recarregue esta página';
 }
 
+/* 28/12/2026 (Codex A250) — O QUE DIZER QUANDO O SERVIDOR NÃO DEU BAIXA NO LOTE. O servidor agora pergunta ao Bling, nota por nota, antes de dar
+   baixa: com `nao_estao`, a importação NÃO gravou aquelas (e o aviso antigo dizia "importadas no Bling"). Sem isso, a nota entrou e foi o
+   registro que falhou. `r` = a resposta do servidor; sem resposta, `e` = o erro. → o texto da tela */
+async function avisoDoRegistro(r, e) {
+  let j = null;
+  if (r) { try { j = await r.json(); } catch (x) { /* sem corpo */ } }
+  if (j && Array.isArray(j.nao_estao) && j.nao_estao.length) return '⚠ ' + String(j.erro || (j.nao_estao.length + ' nota(s) não entraram no Bling')).slice(0, 400) + '. Importe de novo.';
+  const motivo = r ? 'HTTP ' + r.status + (j && j.erro ? ': ' + String(j.erro).slice(0, 300) : '') : String((e && e.message) || e);
+  return '⚠ Importadas no Bling, mas o REGISTRO no servidor falhou (' + motivo + ') — o lote vai reaparecer na próxima checagem (importar de novo é inofensivo: viram "já registrada").';
+}
+
 /* export só existe no Node (teste); no navegador a função vira global do
    isolated world, visível pro ct-nf.js carregado depois (ordem no manifest) */
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip, comChave, tbChaveAdmin, tbLinhaChave, TB_ONDE_CHAVE };
+  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip, avisoDoRegistro, comChave, tbChaveAdmin, tbLinhaChave, TB_ONDE_CHAVE };
 }

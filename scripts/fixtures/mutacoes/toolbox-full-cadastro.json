@@ -1,0 +1,117 @@
+{
+ "origem": "28/12/2026 — Codex A251: a nota do Full só entra na empresa dela",
+ "_nota": "tbConferirFull (tb-empresas.js) e o uso no ct-nf.js, nos dois canais",
+ "testes": [
+  "scripts/teste-toolbox-full-cadastro.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "A251: sem cadastro, volta a herdar os da AMBTotal",
+   "arquivo": "toolbox-extensao/tb-empresas.js",
+   "de": "  const conta = num(b.conta), loja = num(c.loja), unidade = num(c.unidade), aberta = num(idEmpresa);",
+   "para": "  const conta = num(b.conta), loja = num(c.loja) || '206017368', unidade = num(c.unidade) || '2920348', aberta = num(idEmpresa);"
+  },
+  {
+   "nome": "a conta não é conferida",
+   "arquivo": "toolbox-extensao/tb-empresas.js",
+   "de": "  if (aberta !== conta) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "a conta que falta passa",
+   "arquivo": "toolbox-extensao/tb-empresas.js",
+   "de": "[[conta, 'o número da conta do Bling'], [loja,",
+   "para": "[[loja,"
+  },
+  {
+   "nome": "não diz de quem é a aba",
+   "arquivo": "toolbox-extensao/tb-empresas.js",
+   "de": "num(TB_EMPRESAS[k].blingFull.conta) === aberta);",
+   "para": "false);"
+  },
+  {
+   "nome": "conta errada da AMBTotal na ficha",
+   "arquivo": "toolbox-extensao/tb-empresas.js",
+   "de": "conta: '14901993834'",
+   "para": "conta: '14901993835'"
+  },
+  {
+   "nome": "Shopee: não confere antes de enviar",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "        const cad = tbConferirFull(pendente.empresa, 'shopee', idAgora);\n        if (!cad.ok) throw new Error(cad.texto);",
+   "para": "        const cad = tbConferirFull(pendente.empresa, 'shopee', idAgora);"
+  },
+  {
+   "nome": "Magalu: não confere antes de enviar",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "        const cad = tbConferirFull(pendente.empresa, 'magalu', idAgora);\n        if (!cad.ok) throw new Error(cad.texto);",
+   "para": "        const cad = tbConferirFull(pendente.empresa, 'magalu', idAgora);"
+  },
+  {
+   "nome": "Shopee: confere a conta de antes",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "        const cad = tbConferirFull(pendente.empresa, 'shopee', idAgora);",
+   "para": "        const cad = tbConferirFull(pendente.empresa, 'shopee', pendente.idEmpresa);"
+  },
+  {
+   "nome": "Magalu: o canal trocado",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "        const cad = tbConferirFull(pendente.empresa, 'magalu', idAgora);",
+   "para": "        const cad = tbConferirFull(pendente.empresa, 'shopee', idAgora);"
+  },
+  {
+   "nome": "Magalu: a tela não avisa o que falta",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "      if (!cad.ok) { msg(cad.texto, '#f28b82'); elBtn.disabled = true; elBtn.textContent = 'Não importa'; abrir(); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "Shopee: a conta errada incomoda no automático",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "        elBtn.disabled = false; elBtn.textContent = 'Conferir de novo';\n        if (forcado) abrir();",
+   "para": "        elBtn.disabled = false; elBtn.textContent = 'Conferir de novo';\n        abrir();"
+  },
+  {
+   "nome": "Shopee: chamado na mão, busca antes de conferir",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "      if (!cad.ok && (forcado || cad.motivo === 'conta_errada')) {",
+   "para": "      if (!cad.ok && cad.motivo === 'conta_errada') {"
+  },
+  {
+   "nome": "Shopee: com nota esperando, não avisa",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "      if (!cad.ok) { pendente = null; msg(cad.texto + '\\n\\n' + vis.texto, '#f28b82');",
+   "para": "      if (!cad.ok) { pendente = null; return; msg(cad.texto + '\\n\\n' + vis.texto, '#f28b82');"
+  },
+  {
+   "nome": "Shopee: aceita a resposta de outra loja",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "      if (tbChave(j.empresa) !== tbChave(cfg.sp_loja)) throw",
+   "para": "      if (false) throw"
+  },
+  {
+   "nome": "A250: a tela diz importadas quando não entraram",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "  if (j && Array.isArray(j.nao_estao) && j.nao_estao.length) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "o motivo do servidor some da tela",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "(j && j.erro ? ': ' + String(j.erro).slice(0, 300) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "Magalu: a recusa vira Pronto",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "            if (!rReg.ok) _regFalhou = await avisoDoRegistro(rReg);   //",
+   "para": "            //"
+  },
+  {
+   "nome": "Shopee: a recusa vira Pronto",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "if (!rReg.ok) _regFalhou = await avisoDoRegistro(rReg); }",
+   "para": "}"
+  }
+ ]
+}

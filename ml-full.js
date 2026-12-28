@@ -381,6 +381,15 @@ function _avisarFundo(v, r) {
 }
 /* quantas consultas a resposta gastou: a adiada pelo porteiro conta só as que SAÍRAM (pode ser zero) */
 function _gastas(b) { return b && b.adiada_porteiro ? (b.chamadas || 0) : ((b && b.chamadas) || 1); }
+/* 28/12/2026 (Codex A250): a pergunta de fora daqui — esta nota está no Bling desta empresa? `tipo` = 'saida' | 'entrada'.
+   → { e: 'sim' | 'nao' | 'nao_sei', erro } (não lança: sem token, sem vez no porteiro ou sem resposta é "não sei") */
+async function notaNoBling(empresa, chave, tipo) {
+  try {
+    const e = _empresaCanonica(empresa);
+    const r = await blingTemChave(await garantirTokenBling(e), chave, 6, tipo, e);
+    return r.verificada ? { e: r.esta_no_bling ? 'sim' : 'nao' } : { e: 'nao_sei', erro: r.erro };
+  } catch (x) { return { e: 'nao_sei', erro: String((x && x.message) || x).slice(0, 160) }; }
+}
 async function blingTemChave(tokenBling, chave, orcamentoRestante, tipo, empresa) {
   /* Conserto da CEGUEIRA (provada em 07-08/09 com 7 falso-ausentes) + #352 r1:
      a lista padrão não devolve CANCELADAS (situacao=2, cravado pela sonda) nem,
@@ -2151,6 +2160,7 @@ async function notasDoPeriodo(empresaPedida, de, ate) {
 module.exports = {
   notasDoPeriodo, atendeML,   // 24/12: o DRE
   alertaRecusa,   // 27/12: a barra dos painéis
+  notaNoBling,   // 28/12: a conferência do Magalu Full (lib/magalu-nf-conciliar)
   ultimoLote: (empresa) => _lote.ultimo(_empresaCanonica(empresa)),   // 27/12: quantas notas o último lote trouxe, e como o zip veio (a saúde do sistema)
   retomarSeriesInterrompidas,
   vigiaDiaria, vigiaEmpresas, vigiaSelecionar,   // b8: o index.js agenda a vigia diaria   // b6: o index.js chama alguns minutos apos o boot
