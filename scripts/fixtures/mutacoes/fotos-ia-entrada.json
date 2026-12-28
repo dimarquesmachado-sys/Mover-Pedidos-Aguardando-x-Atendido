@@ -26,13 +26,13 @@
   {
    "nome": "i4 funcionário usa a tela na AMB",
    "arquivo": "amb-drive-imagens/index.js",
-   "de": "/\\/api\\/(pastinha|pedidos|canva)/.test(p) && sessao.perfil !== 'admin'",
+   "de": "/\\/api\\/(pastinha|pedidos|canva|fotoskit)/.test(p) && sessao.perfil !== 'admin'",
    "para": "false"
   },
   {
    "nome": "i5 funcionário usa a tela na GOOD",
    "arquivo": "good-drive-imagens/index.js",
-   "de": "/\\/api\\/(pastinha|pedidos|canva)/.test(p) && sessao.perfil !== 'admin'",
+   "de": "/\\/api\\/(pastinha|pedidos|canva|fotoskit)/.test(p) && sessao.perfil !== 'admin'",
    "para": "false"
   },
   {
