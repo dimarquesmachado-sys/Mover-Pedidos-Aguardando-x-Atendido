@@ -1,0 +1,176 @@
+{
+ "origem": "28/12: a conta investimento do BTG, lida por dentro",
+ "testes": [
+  "scripts/teste-financas-btg.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "b2 a saída vira entrada",
+   "arquivo": "lib/financas-btg.js",
+   "de": "saldo < s ? -v : v",
+   "para": "v"
+  },
+  {
+   "nome": "b3 linha engolida passa",
+   "arquivo": "lib/financas-btg.js",
+   "de": "if (m.index !== resto || /\\d\\d\\/\\d\\d\\/\\d{4}|\\d,\\d\\d(?!\\d)/.test(m[2])) sobrou = sobrou || dia; ",
+   "para": ""
+  },
+  {
+   "nome": "b4 a sobra do fim passa",
+   "arquivo": "lib/financas-btg.js",
+   "de": "if (meio.slice(resto).trim()) sobrou = sobrou || base.ate;",
+   "para": ""
+  },
+  {
+   "nome": "b5 os totais não contam",
+   "arquivo": "lib/financas-btg.js",
+   "de": "return dito[0] === soma(-1) && dito[1] === soma(1) ? r",
+   "para": "return r.fecha ? r"
+  },
+  {
+   "nome": "b6 só o total de saídas",
+   "arquivo": "lib/financas-btg.js",
+   "de": "dito[0] === soma(-1) && dito[1] === soma(1)",
+   "para": "dito[0] === soma(-1)"
+  },
+  {
+   "nome": "b7 na tela, a ordem fica trocada",
+   "arquivo": "lib/financas-btg.js",
+   "de": "itens.unshift(",
+   "para": "itens.push("
+  },
+  {
+   "nome": "b8 na tela, o débito vira crédito",
+   "arquivo": "lib/financas-btg.js",
+   "de": "cents(/^D/.test(m[1]), m[4])",
+   "para": "cents(false, m[4])"
+  },
+  {
+   "nome": "b9 lançamento de outro mês entra",
+   "arquivo": "lib/financas-btg.js",
+   "de": "if (k + 1 !== +mes.slice(5)) return vazio(",
+   "para": "if (k < 0) return vazio("
+  },
+  {
+   "nome": "b10 sem o número da conta serve",
+   "arquivo": "lib/financas-btg.js",
+   "de": "if (!numero) return vazio('não achei o número da conta'); ",
+   "para": ""
+  },
+  {
+   "nome": "b11 o patrimônio que não fecha entra",
+   "arquivo": "lib/financas-btg.js",
+   "de": " || p.inicial + p.rendimento + p.aportes + p.imposto !== p.final",
+   "para": ""
+  },
+  {
+   "nome": "b12 o mês pela metade entra",
+   "arquivo": "lib/financas-btg.js",
+   "de": "de !== mes + '-01' || ate !== fimDoMes(mes) || ",
+   "para": ""
+  },
+  {
+   "nome": "b13 dois meses: vale um",
+   "arquivo": "lib/financas-btg.js",
+   "de": "achou.size === 1 ?",
+   "para": "achou.size ?"
+  },
+  {
+   "nome": "b14 o quadro de outro mês vale",
+   "arquivo": "lib/financas-btg.js",
+   "de": "if (patrimonio && r.de && patrimonio.mes >= r.de.slice(0, 7) && patrimonio.mes <= r.ate.slice(0, 7))",
+   "para": "if (patrimonio)"
+  },
+  {
+   "nome": "b15 o mesmo mês nos dois desenhos soma duas vezes",
+   "arquivo": "lib/financas-btg.js",
+   "de": "doc: 'saldo ' + saldo,",
+   "para": "doc: '',"
+  },
+  {
+   "nome": "b16 a taxa muda de nome conforme o desenho",
+   "arquivo": "lib/financas-btg.js",
+   "de": "[/^taxa\\s*de\\s*carteira.*$/i,",
+   "para": "[/^taxa\\s*de\\s*carteira/i,"
+  },
+  {
+   "nome": "b17 a cota vira gasto",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "if (c.conta === 'btg' && aplicado(x)) { x.t = { que: 'aplicacao' }; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "b18 em qualquer conta, o resgate é do BTG",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "c.conta === 'btg' && aplicado(x)",
+   "para": "aplicado(x)"
+  },
+  {
+   "nome": "b19 a TED não casa com o banco",
+   "arquivo": "lib/financas-transferencias.js",
+   "de": "(c.conta === 'btg' || minha(x))",
+   "para": "minha(x)"
+  },
+  {
+   "nome": "b20 o investimento não é lido",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "(d.tipo === 'extrato' || (d.tipo === 'investimento' && d.origem === 'btg'))",
+   "para": "d.tipo === 'extrato'"
+  },
+  {
+   "nome": "b21 o de outro banco é lido",
+   "arquivo": "lib/financas-movimento.js",
+   "de": " && d.origem === 'btg'",
+   "para": ""
+  },
+  {
+   "nome": "b22 o mês perde o patrimônio",
+   "arquivo": "lib/financas-movimento.js",
+   "de": "if (pat) fica.patrimonio = pat;",
+   "para": ""
+  },
+  {
+   "nome": "b23 a Shopee espera o BTG",
+   "arquivo": "lib/financas-carteira-shopee.js",
+   "de": "'magalu-pay', 'btg']",
+   "para": "'magalu-pay']"
+  },
+  {
+   "nome": "b24 a taxa fica sem sugestão",
+   "arquivo": "lib/financas-gastos.js",
+   "de": "(TARIFA DO BANCO|TAXA DA CARTEIRA)",
+   "para": "TARIFA DO BANCO"
+  },
+  {
+   "nome": "b25 a tela não diz o rendimento",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(c.conta === 'btg' ? rendeu(x) : '') + ",
+   "para": ""
+  },
+  {
+   "nome": "b26 pede o quadro em qualquer banco",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(c.conta === 'btg' ? rendeu(x) : '')",
+   "para": "rendeu(x)"
+  },
+  {
+   "nome": "b27 o rendimento negativo perde o sinal",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "v = (n) => (n < 0 ? '−' : '') + 'R$",
+   "para": "v = (n) => 'R$"
+  },
+  {
+   "nome": "b28 o resto que não se entendeu passa",
+   "arquivo": "lib/financas-btg.js",
+   "de": "&& !/R\\$|D[ée]bito|Cr[ée]dito/.test(resto) ? r",
+   "para": "? r"
+  },
+  {
+   "nome": "b29 qualquer texto pode vir depois",
+   "arquivo": "lib/financas-btg.js",
+   "de": "/^[^\\p{L}\\p{N}]*(Contaeextrato|©|$)/u.test(resto) && ",
+   "para": ""
+  }
+ ]
+}
