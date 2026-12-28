@@ -32,7 +32,7 @@
   {
    "nome": "m4 a guia vai pro mês do vencimento",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "(['csv', 'ofx', 'xlsx'].includes(ext) && !['guia', 'contabil', 'folha', 'documento', 'investimento'].includes(c.tipo))",
+   "de": "(['csv', 'ofx', 'xlsx'].includes(ext) && !consumo && !['guia', 'contabil', 'folha', 'documento', 'investimento'].includes(c.tipo))",
    "para": "['csv', 'ofx', 'xlsx'].includes(ext)"
   },
   {

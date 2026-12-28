@@ -219,6 +219,24 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "\\bconta de (agua|luz|energia|gas|telefone|internet)\\b|\\bsabesp",
    "para": "\\bsabesp"
+  },
+  {
+   "nome": "p37 a conta de luz vale por dois meses",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "'fatura'].includes(c.tipo) && !consumo)",
+   "para": "'fatura'].includes(c.tipo))"
+  },
+  {
+   "nome": "p38 a relação do FGTS fotografada é do governo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (c.tipo === 'folha' && c.origem === 'governo')",
+   "para": "if (false)"
+  },
+  {
+   "nome": "p39 a leitura que desistiu não chega na tela",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (k && !(k.avisos || []).includes(d.avisos[0]))",
+   "para": "if (k && k.relido)"
   }
  ]
 }
