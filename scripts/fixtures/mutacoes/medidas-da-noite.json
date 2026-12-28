@@ -104,7 +104,7 @@
   {
    "nome": "c8 duas ao mesmo tempo",
    "arquivo": "lib/checkout/medidas-da-noite.js",
-   "de": "if (_rodando.has(o.empresa)) return 'já está rodando nesta empresa';",
+   "de": "if (_rodando.has(o.empresa)) return 'PULADO: já está rodando nesta empresa';",
    "para": ""
   },
   {
@@ -121,21 +121,33 @@
   },
   {
    "nome": "d1 depois do deploy roda a que já terminou",
-   "arquivo": "lib/checkout/medidas-da-noite.js",
-   "de": "if (p.jaRodou()) continue; ",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "if (p.jaRodou()) continue;",
    "para": ""
   },
   {
-   "nome": "d2 não é rotina de fundo",
+   "nome": "d2 aparece com o nome de outra rotina na cota do Bling",
    "arquivo": "lib/checkout/medidas-da-noite.js",
-   "de": "await require('./contexto-fundo').emFundo(p.empresa + '.medidas', () => p.rodar());",
-   "para": "await p.rodar();"
+   "de": "servico: 'medidas'",
+   "para": "servico: 'agendador'"
   },
   {
    "nome": "d3 a madrugada não roda",
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "await etapa('peso e medida dos produtos do Magalu', () => ctx.medidasDaNoite.rodar());",
    "para": ""
+  },
+  {
+   "nome": "p1 a que ficou com produto sem resposta não sai como parcial",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "(parou || mudos ? 'PARCIAL: ' : '')",
+   "para": "(parou ? 'PARCIAL: ' : '')"
+  },
+  {
+   "nome": "p2 a que parou no teto não sai como parcial",
+   "arquivo": "lib/checkout/medidas-da-noite.js",
+   "de": "(parou || mudos ? 'PARCIAL: ' : '')",
+   "para": "(mudos ? 'PARCIAL: ' : '')"
   }
  ]
 }
