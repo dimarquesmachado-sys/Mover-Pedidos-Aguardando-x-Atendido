@@ -1,0 +1,45 @@
+{
+ "origem": "28/12/2026 — as duas pastas de fotos no Drive (GOOD)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-imagens-pastas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 SKU repetido aparece duas vezes",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "filter((s) => !cheias.has(limpo(s.name)))",
+   "para": "filter(() => true)"
+  },
+  {
+   "nome": "d2 a vazia esconde a cheia da antiga",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "if (p && (c.imagens.length || !antigaDe(drive))) return daqui;",
+   "para": "if (p) return daqui;"
+  },
+  {
+   "nome": "d3 grava na antiga",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "const paraGravar = async (drive, sku) => umaSo(await drive.listarSubpastas(drive.pastaMae()), sku);",
+   "para": "const paraGravar = async (drive, sku) => umaSo((await drive.listarSubpastas(drive.pastaMae())).concat(await lerAntiga(drive)), sku);"
+  },
+  {
+   "nome": "d4 antiga fora do ar some calada",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "return aviso ? { pastas, aviso } : { pastas };",
+   "para": "return { pastas };"
+  },
+  {
+   "nome": "d5 pasta de fora serve",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "(await lerAntiga(drive)).some((p) => p.id === id);",
+   "para": "true;"
+  },
+  {
+   "nome": "d6 a mesma pasta nas duas variáveis lê em dobro",
+   "arquivo": "lib/drive-imagens-google.js",
+   "de": "return id && id !== pastaMae() ? id : null;",
+   "para": "return id;"
+  }
+ ]
+}

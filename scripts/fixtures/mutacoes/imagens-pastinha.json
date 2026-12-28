@@ -25,8 +25,8 @@
   },
   {
    "nome": "p4 duas pastas iguais: pega a primeira",
-   "arquivo": "lib/drive-imagens-pastinha.js",
-   "de": "if (iguais.length > 1) throw",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "if (i.length > 1) throw",
    "para": "if (false) throw"
   },
   {
