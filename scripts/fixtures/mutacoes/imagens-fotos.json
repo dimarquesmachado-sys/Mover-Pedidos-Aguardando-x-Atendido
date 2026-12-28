@@ -128,8 +128,8 @@
   {
    "nome": "a cópia usa a foto de antes da mudança",
    "arquivo": "lib/drive-imagens-fotos-tela.html",
-   "de": "if(prontaCopia&&prontaCopia.k===k)return prontaCopia;",
-   "para": "if(prontaCopia)return prontaCopia;"
+   "de": "if(prontaCopia&&prontaCopia.k===k)return{",
+   "para": "if(prontaCopia)return{"
   },
   {
    "nome": "a foto escolhida não fica pronta",
@@ -148,6 +148,12 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "sinalNaFoto(i,'✔ copiada');",
    "para": ""
+  },
+  {
+   "nome": "duas fotos iguais: a cópia leva as escolhas da outra",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "return{...prontaCopia,o:{...cfg[i]}}",
+   "para": "return{...prontaCopia}"
   }
  ]
 }
