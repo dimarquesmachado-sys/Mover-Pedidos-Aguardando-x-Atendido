@@ -16,8 +16,8 @@
   {
    "nome": "t2 o card não escreve de onde vêm as taxas",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "'</div>'+deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo)+",
-   "para": "'</div>'+"
+   "de": "deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo),",
+   "para": "'',"
   },
   {
    "nome": "t3 a linha recebe o total (com o frete) em vez da taxa",
@@ -70,14 +70,14 @@
   {
    "nome": "t11 uma categoria só perde o nome",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "(l.length > 1 ? l.map(function(p){ return p[0]+' '+BRL(p[1]); }).join(' + ') : l[0][0])+')'",
-   "para": "(l.length > 1 ? l.map(function(p){ return p[0]+' '+BRL(p[1]); }).join(' + ') : '')+')'"
+   "de": "linha('', nome, tot) + l.map(",
+   "para": "linha('', nome, tot) + (l.length === 1 ? [] : l).map("
   },
   {
    "nome": "t12 as categorias saem sem o valor",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "return p[0]+' '+BRL(p[1]); }).join(' + ')",
-   "para": "return p[0]; }).join(' + ')"
+   "de": "linha(' sub', p[0], p[1])",
+   "para": "linha(' sub', p[0], 0)"
   },
   {
    "nome": "t13 o card do ano sai dos cards de cima",
@@ -88,8 +88,8 @@
   {
    "nome": "t12 a recarga de Ads não é dita",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "+quais(partesSHP(tiposSHP, shp)));",
-   "para": ");"
+   "de": "parte('despesas da Shopee', shp, partesSHP(tiposSHP, shp))",
+   "para": "parte('despesas da Shopee', shp, [])"
   },
   {
    "nome": "t13 detalhe que não fecha com o total aparece",
@@ -108,6 +108,18 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo)",
    "para": "despSHP3)"
+  },
+  {
+   "nome": "t16 o total das taxas some do balão",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": " + linha(' tot', 'taxas', taxa);",
+   "para": ";"
+  },
+  {
+   "nome": "t17 sem alerta, o balão das taxas fica laranja",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "balao('taxas', !!(foraN3 || dp3.parcial),",
+   "para": "balao('taxas', true,"
   }
  ]
 }
