@@ -31,20 +31,20 @@
   {
    "nome": "n5 a guia fica no mês do pagamento",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "c.tipo === 'guia' ? mesesDaGuia(texto) : []",
-   "para": "[]"
+   "de": "c.tipo === 'guia' ? mesesDaGuia(texto) :",
+   "para": "c.tipo === 'guia' ? [] :"
   },
   {
    "nome": "n6 extrato do Simples passa por guia",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "if (!/^\\s*documento de arrecadacao do simples nacional/.test(t)) return [];",
+   "de": "if (!/^\\s*documento de arrecadacao (do simples nacional|de receitas federais)/.test(t)) return [];",
    "para": ""
   },
   {
    "nome": "n7 não diz que trocou o mês da guia",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "avisos.push('o nome diz ' + entreBR(doNome[0], doNome[doNome.length - 1]) + ', mas a guia",
-   "para": "void ('o nome diz ' + entreBR(doNome[0], doNome[doNome.length - 1]) + ', mas a guia"
+   "de": "avisos.push('o nome diz ' + entreBR(doNome[0], doNome[doNome.length - 1]) + (c.tipo === 'folha'",
+   "para": "void ('o nome diz ' + entreBR(doNome[0], doNome[doNome.length - 1]) + (c.tipo === 'folha'"
   },
   {
    "nome": "n8 o vencimento vence o nome",
@@ -73,14 +73,14 @@
   {
    "nome": "n12 boleto sem dono",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "galpao || tipo === 'boleto' ? 'fornecedor'",
-   "para": "galpao ? 'fornecedor'"
+   "de": "galpao || tipo === 'boleto' || (tipo",
+   "para": "galpao || (tipo"
   },
   {
    "nome": "n13 boleto de imposto é de fornecedor",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "guia ? 'governo' : galpao",
-   "para": "galpao"
+   "de": "guia || tipo === 'guia' ? 'governo' : tipo === 'folha'",
+   "para": "tipo === 'folha'"
   },
   {
    "nome": "n14 a cobrança do galpão com uma palavra só",

@@ -139,8 +139,8 @@
   {
    "nome": "p23 a carta de saldo sem tipo",
    "arquivo": "lib/financas-arquivo.js",
-   "de": ": /cartas? de saldo/.test(t) && /mercado pago/.test(t) ? 'saldo' : 'outro')",
-   "para": ": 'outro')"
+   "de": ": /cartas? de saldo/.test(t) && /mercado pago/.test(t) ? 'saldo' : '234'",
+   "para": ": '234'"
   },
   {
    "nome": "p24 o período escrito não vale",
