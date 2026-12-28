@@ -19,7 +19,7 @@
   {
    "nome": "devolve por cima das fotos novas",
    "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
-   "de": "if (!g.forcar && tem.some((l) => !g.links.includes(l))) {",
+   "de": "if (!g.forcar && !iguais(tem, g.ficou || [])) {",
    "para": "if (false) {"
   },
   {
@@ -111,6 +111,24 @@
    "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
    "de": "renovar(dono); const aberto",
    "para": "const aberto"
+  },
+  {
+   "nome": "quem apagou uma foto perde a escolha",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "!iguais(tem, g.ficou || [])",
+   "para": "tem.some((l) => !g.links.includes(l))"
+  },
+  {
+   "nome": "a devolução pela metade vira troca",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "guardar(id, Object.assign({}, g, { forcar: true })); await",
+   "para": "await"
+  },
+  {
+   "nome": "exporta o que outra aba cortou",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (r.ocupado) {",
+   "para": "if (false) {"
   }
  ]
 }

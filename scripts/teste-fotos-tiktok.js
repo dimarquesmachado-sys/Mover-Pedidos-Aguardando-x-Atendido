@@ -4,13 +4,13 @@
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const T = require('../lib/checkout/rotas-fotos-tiktok'), X = require('../toolbox-extensao/ct-esteira-fotos-tiktok'), BG = require('../toolbox-extensao/bg-fotos-tiktok');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ft-')), arq = path.join(dir, T.ARQ), F = (n, p = 'f') => Array.from({ length: n }, (_, i) => 'https://x/' + p + (i + 1));
-const banco = {}; let cai = null, muda = null, semLer = false, patches = [], agora = 1e12;
+const banco = {}; let cai = null, muda = null, semLer = false, meia = false, patches = [], agora = 1e12;
 const buscar = async (url, op) => {
   const id = /produtos\/(\d+)/.exec(url)[1], p = banco[id];
   if (op.method === 'PATCH') {
     const c = JSON.parse(op.body); patches.push([id, fs.existsSync(arq) ? JSON.parse(fs.readFileSync(arq, 'utf8')) : {}, c]);
     if (cai && cai(patches.length)) return { ok: false, status: 500, text: async () => '{"error":"caiu"}' };
-    p.ext = c.midia.imagens.externa.map((x) => x.link).filter(Boolean); if (muda) p.ext = p.ext.map(muda); return { ok: true, status: 200, text: async () => '{}' };
+    p.ext = c.midia.imagens.externa.map((x) => x.link).filter(Boolean); if (muda) p.ext = p.ext.map(muda); if (meia) p.ext = p.ext.slice(0, 10); return { ok: true, status: 200, text: async () => '{}' };
   }
   if (semLer && patches.length) return { ok: false, status: 503, text: async () => '{}' };
   return { ok: true, status: 200, text: async () => JSON.stringify({ data: p ? { id, formato: p.kit ? 'E' : 'S', estrutura: p.kit, midia: { imagens: { externas: p.ext.map((link) => ({ link })), internas: Array(p.int || 0).fill({ link: 'i' }) } } } : null }) };
@@ -39,13 +39,17 @@ const nova = () => T.criarPeca({ empresa: 'girassol', dir, bling: () => cliente,
   agora += 3600000; assert.strictEqual(await Q.ronda(), 1); assert.deepStrictEqual([banco[1].ext, guardado()], [F(12), {}]);
   /* trocaram as fotos no meio: valem as novas */
   await P.cortar('1'); banco[1].ext = F(6, 'nova'); assert.strictEqual((await P.devolver('1')).trocadas, true); assert.deepStrictEqual([banco[1].ext, guardado()], [F(6, 'nova'), {}]);
+  /* apagaram ou trocaram de ordem: também é escolha da pessoa (Codex #2402) */
+  for (const l of [F(9).slice(1), F(9).reverse()]) { banco[1].ext = F(12); await P.cortar('1'); banco[1].ext = l; assert.strictEqual((await P.devolver('1')).trocadas, true); assert.deepStrictEqual([banco[1].ext, guardado()], [l, {}]); }
+  /* a devolução que o Bling fez pela metade não é "trocaram": a vigia termina */
+  banco[1].ext = F(12); await P.cortar('1'); meia = true; await assert.rejects(P.devolver('1')); meia = false; assert.strictEqual(banco[1].ext.length, 10); agora += T.GUARDA_MS; assert.strictEqual(await P.ronda(), 1); assert.deepStrictEqual(banco[1].ext, F(12));
   /* o Bling reescreveu os links: não é "trocaram as fotos" — volta tudo na hora */
   banco[1].ext = F(12); muda = (l) => l + '?v=2'; assert.ok(/mudou os links/.test((await P.cortar('1')).erro)); assert.strictEqual(banco[1].ext.length, 12); muda = null;
   banco[1].ext = F(12); patches = []; muda = (l) => l + '?v=2'; cai = (n) => n === 2; await P.cortar('1'); assert.strictEqual(banco[1].ext.length, 9); cai = null; muda = null; agora += T.GUARDA_MS; assert.strictEqual(await P.ronda(), 1); assert.deepStrictEqual(banco[1].ext, F(12));
   /* caiu tudo logo depois do corte (nem conferir, nem desfazer): a vigia não confunde com "trocaram as fotos" (Codex #2402) */
   banco[1].ext = F(12); patches = []; muda = (l) => l + '?v=2'; cai = (n) => n === 2; semLer = true; await P.cortar('1'); semLer = false; cai = muda = null; assert.strictEqual(banco[1].ext.length, 9); agora += T.GUARDA_MS; assert.strictEqual(await P.ronda(), 1); assert.deepStrictEqual(banco[1].ext, F(12));
   /* duas abas: a 2ª não corta nem devolve o da 1ª; vencida a guarda, pode */
-  await P.cortar('1', 'aba1'); assert.deepStrictEqual([(await P.cortar('1', 'aba2')).intacto, await P.devolver('1', 'aba2'), banco[1].ext.length], [true, { ok: true, nada: true }, 9]); agora += T.GUARDA_MS; assert.strictEqual((await P.cortar('1', 'aba2')).fotos, 12); assert.strictEqual((await P.devolver('1', 'aba2')).fotos, 12);
+  await P.cortar('1', 'aba1'); assert.deepStrictEqual([(await P.cortar('1', 'aba2')).ocupado, await P.devolver('1', 'aba2'), banco[1].ext.length], [true, { ok: true, nada: true }, 9]); agora += T.GUARDA_MS; assert.strictEqual((await P.cortar('1', 'aba2')).fotos, 12); assert.strictEqual((await P.devolver('1', 'aba2')).fotos, 12);
   /* lote demorado: enquanto a mesma exportação corta, a vigia não devolve os primeiros; parou, devolve */
   banco[7] = { ext: F(12) }; banco[8] = { ext: F(3) }; await P.cortar('1', 'lote'); agora += T.GUARDA_MS - 1000; await P.cortar('7', 'lote'); agora += T.GUARDA_MS - 1000; await P.cortar('8', 'lote'); agora += 5000; assert.deepStrictEqual([await P.ronda(), banco[1].ext.length, banco[7].ext.length], [0, 9, 9]);
   agora += T.GUARDA_MS; assert.strictEqual(await P.ronda(), 2); assert.deepStrictEqual([banco[1].ext.length, banco[7].ext.length, guardado()], [12, 12, {}]);
@@ -74,6 +78,7 @@ const nova = () => T.criarPeca({ empresa: 'girassol', dir, bling: () => cliente,
   await est({ pedir: async (a, id) => { passo.push(a + id); return null; } }); assert.ok(passo.some((x) => /pode recusar/.test(x)) && passo.some((x) => /servidor devolve sozinho/.test(x))); assert.deepStrictEqual(so(), ['cortar1', 'cortar2', 'exportou', 'devolver1', 'devolver1', 'devolver1', 'devolver2', 'devolver2', 'devolver2'], 'sem resposta: exporta e pede a devolução assim mesmo');
   await est({ pedir: async (a) => (a === 'cortar' ? { ok: true, cortou: true } : null) }); assert.ok(passo.includes('presas K5G, E14'), 'as fotos não voltaram: quem chama para as outras lojas'); passo.length = 0;
   await est({ pedir: async (a, id) => { passo.push(a + id); return { ok: false, intacto: true, erro: 'x' }; } }); assert.deepStrictEqual([passo.some((x) => /^presas/.test(x)), so()], [false, ['cortar1', 'cortar2', 'exportou']], 'não mexeu: nada a devolver, e as outras lojas seguem');
+  await assert.rejects(est({ pedir: async (a, id) => { passo.push(a + id); return a === 'cortar' && id === 2 ? { ok: false, intacto: true, ocupado: true, erro: 'outra aba' } : { ok: true, cortou: true }; } }), /E14: outra aba/); assert.ok(passo.includes('presas E14')); assert.deepStrictEqual(so(), ['cortar1', 'cortar2', 'devolver1'], 'a outra aba está com ele: não exporta');
   const donos = new Set(); await est({ pedir: async (a, id, d) => { donos.add(d); return { ok: true, cortou: true }; } }); assert.ok(donos.size === 1 && [...donos][0].length > 8); passo.length = 0;
 
   /* o fundo: a chave vai no cabeçalho, e só pro servidor */

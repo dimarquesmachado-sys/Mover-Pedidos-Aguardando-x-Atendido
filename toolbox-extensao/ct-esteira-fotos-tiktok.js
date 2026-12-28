@@ -20,6 +20,8 @@
         /* sem resposta clara, o corte pode ter acontecido: tamb\u00e9m pede a devolu\u00e7\u00e3o */
         if (r.ok ? r.cortou : !r.intacto) mexidos.push(o.produtos[i]);
         if (r.ok && r.cortou) cortados.push(o.produtos[i]);
+        /* outra aba está com o produto em 9 fotos: nem o TikTok nem as outras lojas podem sair daqui agora (Codex #2402) */
+        if (r.ocupado) { if (o.presas) o.presas(o.produtos[i].rotulo); throw new Error(o.produtos[i].rotulo + ': ' + r.erro); }
         if (!r.ok) o.log('   ' + o.produtos[i].rotulo + ': vai com todas as fotos, e o TikTok pode recusar (' + r.erro + ')', 'aviso');
       }
       if (cortados.length) o.log('   ' + nomes(cortados) + ': s\u00f3 as 9 primeiras fotos v\u00e3o pro TikTok');

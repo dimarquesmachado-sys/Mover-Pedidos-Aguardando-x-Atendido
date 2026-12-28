@@ -16,7 +16,7 @@
     try { r = await amb.fetch(base + '/' + pasta + '/fotos-tiktok', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': chave }, body: JSON.stringify({ acao: msg.acao, id: String(msg.id), dono: String(msg.dono || '') }), signal: ctl.signal }); d = await r.json(); }
     catch (e) { return { ok: false, erro: 'o servidor n\u00e3o respondeu' }; } finally { clearTimeout(t); }
     if (r.status === 404) return { ok: false, intacto: true, erro: 'a ADMIN_KEY da Central n\u00e3o foi aceita' };
-    return d && d.ok === true ? { ok: true, cortou: d.cortou === true, nada: d.nada === true, fotos: d.fotos } : { ok: false, intacto: !!d && d.intacto === true, erro: String((d && d.erro) || 'o servidor respondeu ' + r.status).slice(0, 200) };
+    return d && d.ok === true ? { ok: true, cortou: d.cortou === true, nada: d.nada === true, fotos: d.fotos } : { ok: false, intacto: !!d && d.intacto === true, ocupado: !!d && d.ocupado === true, erro: String((d && d.erro) || 'o servidor respondeu ' + r.status).slice(0, 200) };
   }
   raiz.tbFotosTikTok = pedir;
   if (typeof module !== 'undefined' && module.exports) module.exports = { pedir: pedir };
