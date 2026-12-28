@@ -69,4 +69,9 @@ $('criar').onclick=async()=>{const cs=[...document.querySelectorAll('#lista .car
   $('fim').hidden=!document.querySelector('[data-marca]:not(:disabled)');
   msg(ok===kits.length?'Tudo criado e conferido.':'Veja o resultado em cada kit, aqui embaixo.',ok===kits.length?'ok':'av')}catch(e){msg('Não sei se foi criado ('+e.message+'). Aperte "Ver os kits" pra conferir antes de repetir.','err');$('fim').hidden=true}finally{trava(-1)}};
 if(!localStorage.getItem('{{SESSAO}}'))location.href='/{{PASTA}}/';
+</script>
+<script src="/comum/nav.js?v={{V:public/comum/nav.js}}" data-so-admin></script>
+<script>
+/* a barra dos sistemas, só pro admin */
+fetch('/{{PASTA}}/api/status',{headers:{'X-Session-Token':localStorage.getItem('{{SESSAO}}')||''}}).then(r=>r.ok?r.json():{}).then(s=>{if(s.perfil==='admin')window.navPaineisMostrar()}).catch(()=>{/* sem a barra */});
 </script></body></html>

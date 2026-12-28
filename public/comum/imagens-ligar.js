@@ -1,6 +1,9 @@
 /* Os botões ☁️ Drive e 🎨 Canva na tela de Imagens de cada empresa, dizendo se já estão ligados (28/12/2026, o dono: "não deveria ter um link de conectar o canva? talvez
    aqui por esta página … pra cada empresa"). Só o admin vê: é ele quem liga. */
 window.ligacoesImagens = async function (api, buscar, status) {
+  /* quem veio pela barra não passou pelo login daqui: o nome vem do servidor */
+  var nome = document.getElementById('usuarioNome'); if (nome && status && status.usuario) nome.textContent = status.usuario;
+  if (status && status.perfil === 'admin' && window.navPaineisMostrar) window.navPaineisMostrar();   /* a barra dos sistemas, só pro admin */
   var onde = document.getElementById('ligacoes');
   if (!onde || !status || status.perfil !== 'admin') return;
   function botao(nome, ligado, caminho) {
