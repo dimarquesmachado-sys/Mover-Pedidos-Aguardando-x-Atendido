@@ -261,6 +261,18 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "m[0].replace(/\\D/g, '').match(/\\d{12}/g).map((x) => x.slice(0, 11)).join('')",
    "para": "m[0].match(/\\d{11}(?=[\\s-]*\\d)/g).join('')"
+  },
+  {
+   "nome": "p44 a tela aberta nunca pergunta de novo",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "catch (e) { /* sem rede agora: pergunta na próxima */ } olharDeNovo(); }, 60000);",
+   "para": "catch (e) { /* sem rede agora: pergunta na próxima */ } }, 60000);"
+  },
+  {
+   "nome": "p45 recarrega por cima do que a pessoa está preenchendo",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (editando === null && !ocupado()) try { await abrir(J.ano); }",
+   "para": "try { await abrir(J.ano); }"
   }
  ]
 }

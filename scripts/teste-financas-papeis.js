@@ -86,8 +86,15 @@ const CARNE = ['Prefeitura Municipal de Cidade Inventada', 'CARNE GERAL 2026 TAX
   process.memoryUsage = mede;
   /* a tela aberta: a linha do envio acompanha o que foi lido, e também a leitura que desistiu (aí sim aparece o ✏️ — Codex #2346) */
   { const tela = fs.readFileSync(path.join(__dirname, '../lib/checkout/painel/financas.html'), 'utf8'), i = tela.indexOf('function pintarEnvio(){'), f = tela.indexOf('const conta = {', i); assert.ok(i > 0 && f > i);
-    const sincroniza = new Function('ENVIO', 'acha', tela.slice(i, f) + '} pintarEnvio(); return ENVIO[0].dentro[0];'), linha = () => [{ dentro: [{ id: 'F1', origem: 'outro', tipo: 'outro', de: null, avisos: ['espera'], vai_ler: true }] }], com = (k) => { const d = sincroniza(linha(), () => k); return [d.origem, d.avisos, d.vai_ler]; };
+    const sincroniza = new Function('ENVIO', 'acha', 'olharDeNovo = () => {}', tela.slice(i, f) + '} pintarEnvio(); return ENVIO[0].dentro[0];'), linha = () => [{ dentro: [{ id: 'F1', origem: 'outro', tipo: 'outro', de: null, avisos: ['espera'], vai_ler: true }] }], com = (k) => { const d = sincroniza(linha(), () => k); return [d.origem, d.avisos, d.vai_ler]; };
     assert.deepStrictEqual([com({ origem: 'contabilidade', avisos: [] }), com({ origem: 'outro', avisos: ['confira'] }), com({ origem: 'outro', avisos: ['espera'] }), com(undefined)], [['contabilidade', [], false], ['outro', ['confira'], false], ['outro', ['espera'], true], ['outro', ['espera'], true]]); }
+
+  /* e a tela aberta pergunta de novo até saber de todos: não pergunta com o ✏️ aberto, nem no meio de um envio, e para quando não falta nenhum */
+  { const tela = fs.readFileSync(path.join(__dirname, '../lib/checkout/painel/financas.html'), 'utf8'), i = tela.indexOf('let olhando = null;'), f = tela.indexOf('function pintarEnvio(){'); assert.ok(i > 0 && f > i);
+    const espera = [], c = { editando: null, ocupado: false, abriu: 0, cai: false }, d = { vai_ler: true }, ENVIO = [{ dentro: [{}, d] }], abrir = async (ano) => { assert.strictEqual(ano, '2026'); c.abriu++; if (c.cai) throw new Error('sem rede'); };
+    const olhar = new Function('ENVIO', 'abrir', 'J', 'ocupado', 'setTimeout', 'c', tela.slice(i, f).replace(/\beditando\b/g, 'c.editando') + ' return olharDeNovo;')(ENVIO, abrir, { ano: '2026' }, () => c.ocupado, (g, ms) => { espera.push(g); return ms; }, c), passa = async () => { await espera.shift()(); return [c.abriu, espera.length]; };
+    olhar(); olhar(); assert.strictEqual(espera.length, 1, 'uma espera só'); assert.deepStrictEqual(await passa(), [1, 1]); c.editando = 'F1'; assert.deepStrictEqual(await passa(), [1, 1]); c.editando = null; c.ocupado = true; assert.deepStrictEqual(await passa(), [1, 1]);
+    c.ocupado = false; c.cai = true; assert.deepStrictEqual(await passa(), [2, 1], 'sem rede não para de perguntar'); d.vai_ler = false; assert.deepStrictEqual(await passa(), [3, 0]); olhar(); assert.strictEqual(espera.length, 0); }
 
   /* a guia que ficou como "não é guia" porque o servidor estava cheio é lida de novo */
   { const FG = require('../lib/financas-guias'), sha = crypto.createHash('sha256').update('g').digest('hex'), p = path.join(dir, 'guias'); fs.mkdirSync(p); fs.writeFileSync(path.join(p, 'guia-' + sha.slice(0, 32) + '.json'), JSON.stringify({ v: 1, guias: [] }));
