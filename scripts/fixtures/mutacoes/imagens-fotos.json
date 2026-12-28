@@ -70,6 +70,12 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "async function remonta(){for(const i of cheias())",
    "para": "async function remonta(){for(const i in orig)"
+  },
+  {
+   "nome": "f12 medida gigante passa",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "w>=200&&w<=2500&&a>=200&&a<=2500",
+   "para": "w>=200&&a>=200"
   }
  ]
 }

@@ -36,6 +36,8 @@ const TELA = (() => { const c = require('vm').createContext({}); require('vm').r
     const g = await new Function('createImageBitmap', `const orig={},cfg={},vistos=[],desenha=()=>{},monta=async i=>{vistos.push(i)};${trecho('const cheias=', '\n')}\n${trecho('const lugar=', '\n')}\n${trecho('async function ponhaEm(', '\n')}\n${trecho('async function remonta(', '\n')}
       return (async()=>{await ponhaEm(1,'velha',{modo:'auto',logo:'cd',lt:.1});await ponhaEm(1,'nova',cfg[1]);vistos.length=0;await remonta();return{blob:cfg[1].blob,logo:cfg[1].logo,vistos}})()`)(async (b) => ({ b }));
     assert.deepStrictEqual(g, { blob: 'nova', logo: 'cd', vistos: [1] }, T + JSON.stringify(g));
+    const med = new Function(trecho('const medida=', '\n') + ';return medida')();
+    assert.deepStrictEqual(['1000 x 1500', '1000x1500px', ' 800 X 600 ', '1000 por 1500', '1000×1500', '100x150', '3000x3000', '1000', 'x', '', null, '1000x1500x2'].map(med), ['1000x1500', '1000x1500', '800x600', '1000x1500', '1000x1500', null, null, null, null, null, null, null], T + 'a medida livre');
     assert.ok(html.includes("CL='" + pasta + "_logo'"), T + 'o logo guardado é o desta empresa');
     const usa = /usaLogo\('([^']*)'\)/.exec(html)[1];
     assert.strictEqual(!!usa, logo, T + 'o logo');
