@@ -44,8 +44,8 @@
   {
    "nome": "o Ctrl+V cai em outra posição",
    "arquivo": "lib/drive-imagens-fotos-tela.html",
-   "de": "const pedido=p+kitRegras(i);sel=i;",
-   "para": "const pedido=p+kitRegras(i);"
+   "de": "const pedido=comMedida(p+kitRegras(i));sel=i;",
+   "para": "const pedido=comMedida(p+kitRegras(i));"
   },
   {
    "nome": "manda o kit de outro SKU",
@@ -184,6 +184,36 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "if(tem)await carrega(tem);else{",
    "para": "{"
+  },
+  {
+   "nome": "o pedido do kit vai sem a medida",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "const pedido=comMedida(p+kitRegras(i));",
+   "para": "const pedido=p+kitRegras(i);"
+  },
+  {
+   "nome": "a medida velha fica no pedido",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "replace(/\\n*- Tamanho da imagem: [^\\n]*/g,'')",
+   "para": "replace('','')"
+  },
+  {
+   "nome": "a medida da pessoa é contrariada",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": ".test(p))return p;const [w,h]",
+   "para": ".test(p))void 0;const [w,h]"
+  },
+  {
+   "nome": "copiar o prompt suja o campo",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "c.value=antes;return ok",
+   "para": "return ok"
+  },
+  {
+   "nome": "o tamanho escolhido no quadro se perde",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(tam)poeMedida(tam);kitPrompt(null);",
+   "para": "kitPrompt(null);"
   }
  ]
 }

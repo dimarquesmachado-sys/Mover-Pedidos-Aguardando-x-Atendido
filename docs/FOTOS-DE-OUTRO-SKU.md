@@ -9,8 +9,10 @@ fotos … ele puxa (do K5G), mas me deixando depois exportar como K15G".
 2. Quantos itens tem cada um sai do título no Bling, ou do próprio SKU (K5G → K15G), e dá pra corrigir na lista.
 3. A capa já vem marcada. A pessoa marca as outras que mostram ou escrevem a quantidade; o pedido de cada uma já vem escrito com a conta, e pode ser mudado.
 4. **Pro GPT**, **Pro Gemini** ou **Os dois**: a foto e o pedido vão pra janela (com a Toolbox, sozinhos). Quem envia é a pessoa.
+   Todo pedido (o do kit, o prompt solto e o Copiar o prompt) sai com o tamanho em pixels e a proporção; o Tamanho das fotos se escolhe já no quadro de abertura. A IA pode devolver
+   outro número de pixels: o painel acerta na medida escolhida.
 5. A foto nova volta com Ctrl+V, na posição dela. A lista mostra o que falta trocar.
-6. Salvar no Drive e Enviar pro Bling vão pro SKU de cima (K15G).
+6. Salvar no Drive e Salvar + enviar Bling vão pro SKU de cima (K15G).
 
 **Nada aqui é pago por uso** (o dono, 28/12: "quero gastar nao, isso do gemini, não rola não"). Houve uma versão, que não foi mergeada, em que o Claude lia as fotos e o
 Gemini as refazia pela API; não voltar a ela sem ele pedir.
