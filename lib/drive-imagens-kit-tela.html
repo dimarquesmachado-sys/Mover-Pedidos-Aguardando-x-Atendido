@@ -9,14 +9,15 @@ h1{font-size:18px;color:#0d47a1}.topo{display:flex;gap:12px;align-items:baseline
 input,textarea{font-size:16px;font-family:inherit;resize:vertical;padding:6px 8px;border:1px solid #bbb;border-radius:5px;width:100%;margin-top:2px}.c1{width:130px}.c2{width:96px}.c3{flex:1;min-width:150px}.c4{width:calc(25% - 6px);max-width:84px}.c5{width:100%}
 button{font-size:14px;padding:8px 12px;border:0;border-radius:5px;background:#0d47a1;color:#fff;cursor:pointer}button:disabled{background:#999}
 .tit{font-weight:600;display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}.tit input{width:18px;height:18px;margin:0}
-.ok{color:#176b2c}.err{color:#b3261e}.av{color:#7a4d00}.nota{font-size:12px;color:#555;margin-top:6px}#msg{min-height:18px;margin:6px 0}
+.ok{color:#176b2c}.err{color:#b3261e}.av{color:#7a4d00}.c6{flex:1;min-width:240px}.linha+.av{margin-top:6px}.vars{border-top:1px solid #e2e4ea;margin-top:8px}.var{border-bottom:1px solid #eef0f4;padding:6px 0}.var b{display:block;font-size:13px}
+.nota{font-size:12px;color:#555;margin-top:6px}#msg{min-height:18px;margin:6px 0}
 </style></head><body>
 <div class="topo"><h1>Criar kits no Bling — {{EMPRESA}}</h1><a href="/{{PASTA}}/">← Imagens</a></div>
 <div class="card"><div class="linha">
 <label class="c1">Produto pai (SKU)<input id="base" placeholder="K5G" autocapitalize="characters"></label>
 <label class="c3">Quantos dele em cada kit?<input id="qtds" placeholder="2, 3, 5"></label>
 <button id="ver">Ver os kits</button></div>
-<div class="nota">Exemplo: <b>2</b> cria um kit com 2 do produto pai. Pra criar vários de uma vez, separe por vírgula.</div>
+<div class="nota">Exemplo: <b>2</b> cria um kit com 2 do produto pai. Pra criar vários de uma vez, separe por vírgula. Se o pai tem variações, o kit sai com as mesmas.</div>
 <div id="msg" aria-live="polite"></div></div>
 <div class="card" id="todos" hidden><button id="corrigirTodos"></button> <span class="estado" id="andaTodos"></span></div>
 <div id="lista"></div>
@@ -28,6 +29,13 @@ const API='/{{PASTA}}/api/',$=(i)=>document.getElementById(i);let atual=null,fil
 const trava=(d)=>{ocupado+=d;for(const b of ['ver','criar','corrigirTodos'])$(b).disabled=ocupado>0};
 const semFila=()=>{fila=[];$('todos').hidden=true};
 const CAMPOS=[['nome','Título','c5'],['sku','SKU','c1'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['altura','Alt. cm','c4'],['largura','Larg. cm','c4'],['profundidade','Fundo cm','c4'],['ean','Código de barras (EAN), opcional','c3']];
+const CAMPOS_VAR=[['sku','SKU','c3'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['ean','Código de barras (EAN), opcional','c3']];
+const valor=(k,n)=>n==='preco'&&k[n]!=null?k[n].toFixed(2).replace('.',','):n==='sku'||n==='nome'?(k[n]||''):br(k[n]);
+function campos(f,k,lista,marca){lista.forEach(([n,r,w])=>{const l=el('label',w,r),x=el(n==='nome'?'textarea':'input');if(n==='nome')x.rows=innerWidth<600?3:2;x.dataset[marca]=n;x.value=valor(k,n);if(n!=='sku'&&n!=='nome')x.inputMode=n==='ean'?'numeric':'decimal';l.append(x);f.append(l)});return f}
+/* o pai com variações: uma linha por variação, com o SKU, o preço, o peso e o EAN dela */
+function variacoes(c,k){c.append(campos(el('div','linha'),k,CAMPOS.filter(x=>!['preco','peso','ean'].includes(x[0])).map(x=>x[0]==='sku'?['sku','SKU do kit','c6']:x),'c'));
+ c.append(el('div',k.semCaixa?'av':'nota',k.semCaixa?'Preencha a medida da caixa com os '+k.vezes+' dentro: empilhados, um em cima do outro, não dá pra calcular.':'A caixa vale pra todas as variações.'));const q=el('div','vars');
+ k.variacoes.forEach(v=>{const d=el('div','var');d.dataset.var=v.id;d.append(el('b','',v.nome+' = '+k.vezes+' x '+v.doPai+(v.custo==null?'':' · custo R$ '+v.custo.toFixed(2).replace('.',','))),campos(el('div','linha'),v,CAMPOS_VAR,'v'));q.append(d)});c.append(q)}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function msg(t,c){$('msg').className=c||'';$('msg').textContent=t||''}
 async function api(rota,corpo){const r=await fetch(API+rota,{method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':localStorage.getItem('{{SESSAO}}')||''},body:JSON.stringify(corpo)});
@@ -38,7 +46,7 @@ function desenhar(){const L=$('lista');L.textContent='';let algum=false;fila=[];
   if(k.erro){t.append(el('span','err','✖ '+k.erro));c.append(t);L.append(c);return}
   const m=el('input');m.type='checkbox';m.checked=!k.jaExiste;m.disabled=!!k.jaExiste;m.dataset.marca=1;t.append(m,el('span','',k.sku+' = '+k.vezes+' x '+atual.base.sku));
   t.append(el('span','estado '+(k.jaExiste?'av':''),k.jaExiste?'já existe no Bling':''));c.append(t);
-  if(!k.jaExiste){algum=true;const f=el('div','linha');CAMPOS.forEach(([n,r,w])=>{const l=el('label',w,r),x=el(n==='nome'?'textarea':'input');if(n==='nome')x.rows=innerWidth<600?3:2;x.dataset.c=n;x.value=n==='preco'&&k[n]!=null?k[n].toFixed(2).replace('.',','):n==='sku'||n==='nome'?(k[n]||''):br(k[n]);if(n!=='sku'&&n!=='nome')x.inputMode=n==='ean'?'numeric':'decimal';l.append(x);f.append(l)});c.append(f);c.append(el('div','nota',k.custo==null?'':'Fornecedor: o do '+atual.base.sku+' · custo e compra R$ '+k.custo.toFixed(2).replace('.',',')))}else acertar(c,k);
+  if(!k.jaExiste){algum=true;if(k.variacoes)variacoes(c,k);else{c.append(campos(el('div','linha'),k,CAMPOS,'c'));c.append(el('div','nota',k.custo==null?'':'Fornecedor: o do '+atual.base.sku+' · custo e compra R$ '+k.custo.toFixed(2).replace('.',',')))}}else acertar(c,k);
   L.append(c)});$('fim').hidden=!algum;$('todos').hidden=fila.length<2;$('corrigirTodos').textContent='Corrigir os '+fila.length+' no Bling';$('andaTodos').textContent=''}
 /* o kit que já existe: mostra o que está fora do padrão e acerta só isso */
 function acertar(c,k){const pai=atual.base.sku;if(k.naoAcerta)return c.append(el('div','av',k.naoAcerta));if(!k.acertar.length)c.append(el('div','ok',k.aviso?'Unidade, medida, volumes e quantidade no padrão.':'Unidade, medida, volumes, quantidade e fornecedor no padrão.'));else{c.append(el('div','nota','Dá pra acertar no Bling:'));k.acertar.forEach(t=>c.append(el('div','','• '+t)))}
@@ -56,16 +64,16 @@ $('ver').onclick=async()=>{const q=$('qtds').value.split(/[^0-9]+/).filter(Boole
  if(!$('base').value.trim()||!q.length)return msg('Preencha o SKU do produto pai e quantos dele vão no kit.','err');
  trava(1);semFila();$('fim').hidden=true;$('lista').textContent='';msg('Lendo no Bling…');
  try{const r=await api('kit-previa',{skuBase:$('base').value.trim(),vezes:q});
-  if(r.erro)return msg(r.erro,'err');atual=r;msg(r.base.nome+' — R$ '+br((r.base.preco||0).toFixed(2))+(r.base.fornecedor?' · custo R$ '+br(r.base.fornecedor.custo.toFixed(2))+(r.base.fornecedor.nome?' · fornecedor '+r.base.fornecedor.nome:''):'')+(r.base.semFornecedor?'. O kit vai ficar sem fornecedor: '+r.base.semFornecedor:''),r.base.semFornecedor?'av':'');desenhar()}catch(e){msg('Não deu: '+e.message,'err')}finally{trava(-1)}};
+  if(r.erro)return msg(r.erro,'err');atual=r;msg(r.base.nome+' — R$ '+br((r.base.preco||0).toFixed(2))+(r.base.variacoes?' · '+r.base.variacoes+' variações':'')+(r.base.fornecedor?' · custo R$ '+br(r.base.fornecedor.custo.toFixed(2))+(r.base.fornecedor.nome?' · fornecedor '+r.base.fornecedor.nome:''):'')+(r.base.semFornecedor?'. O kit vai ficar sem fornecedor: '+r.base.semFornecedor:''),r.base.semFornecedor?'av':'');desenhar()}catch(e){msg('Não deu: '+e.message,'err')}finally{trava(-1)}};
 $('criar').onclick=async()=>{const cs=[...document.querySelectorAll('#lista .card')].filter(c=>{const m=c.querySelector('[data-marca]');return m&&m.checked&&!m.disabled});
  if(!cs.length)return msg('Marque pelo menos um kit.','err');
- const kits=cs.map(c=>{const o={vezes:atual.kits[c.dataset.i].vezes};c.querySelectorAll('[data-c]').forEach(x=>o[x.dataset.c]=x.value.trim());return o});
- if(!confirm('Criar no Bling: '+kits.map(k=>k.sku+' (R$ '+k.preco+')').join(', ')+'?'))return;
+ const kits=cs.map(c=>{const o={vezes:atual.kits[c.dataset.i].vezes};c.querySelectorAll('[data-c]').forEach(x=>o[x.dataset.c]=x.value.trim());const vs=[...c.querySelectorAll('[data-var]')];if(vs.length)o.variacoes=vs.map(d=>{const v={id:d.dataset.var};d.querySelectorAll('[data-v]').forEach(x=>v[x.dataset.v]=x.value.trim());return v});return o});
+ if(!confirm('Criar no Bling: '+kits.map(k=>k.sku+(k.variacoes?' com '+k.variacoes.length+' variações':' (R$ '+k.preco+')')).join(', ')+'?'))return;
  trava(1);msg('Criando no Bling…');
  try{const r=await api('kit-criar',{skuBase:atual.base.sku,kits});if(r.erro)return msg(r.erro,'err');let ok=0;
   r.resultados.forEach((x,i)=>{const s=cs[i].querySelector('.estado'),m=cs[i].querySelector('[data-marca]');
    if(x.ok){ok++;s.className='estado ok';s.textContent='✔ criado e conferido'}else if(x.criado){s.className='estado av';s.textContent='⚠ criado, mas confira: '+x.faltas.join('; ')}else{s.className='estado err';s.textContent='✖ '+x.erro}
-   if(x.criado||x.jaExiste||x.incerto){m.checked=false;m.disabled=true;cs[i].querySelectorAll('[data-c]').forEach(e=>e.disabled=true)}});
+   if(x.criado||x.jaExiste||x.incerto){m.checked=false;m.disabled=true;cs[i].querySelectorAll('[data-c],[data-v]').forEach(e=>e.disabled=true)}});
   $('fim').hidden=!document.querySelector('[data-marca]:not(:disabled)');
   msg(ok===kits.length?'Tudo criado e conferido.':'Veja o resultado em cada kit, aqui embaixo.',ok===kits.length?'ok':'av')}catch(e){msg('Não sei se foi criado ('+e.message+'). Aperte "Ver os kits" pra conferir antes de repetir.','err');$('fim').hidden=true}finally{trava(-1)}};
 if(!localStorage.getItem('{{SESSAO}}'))location.href='/{{PASTA}}/';

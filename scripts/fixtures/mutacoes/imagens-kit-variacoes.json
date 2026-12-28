@@ -1,0 +1,74 @@
+{
+ "origem": "28/12/2026 — o kit de um pai com variações",
+ "testes": [
+  "scripts/teste-imagens-kit-variacoes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a variação do kit aponta pro pai",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "Object.assign({}, v, { nome: base.nome, tributacao",
+   "para": "Object.assign({}, v, { id: base.id, nome: base.nome, tributacao"
+  },
+  {
+   "nome": "as variações nascem simples, sem composição",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "{ variacao: { nome: nomeDaVariacao(v), ordem",
+   "para": "{ formato: 'S', variacao: { nome: nomeDaVariacao(v), ordem"
+  },
+  {
+   "nome": "cria com variação que já existe",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "for (const s of [k.sku, ...itens.map((i) => i.k.sku)]) if",
+   "para": "for (const s of [k.sku]) if"
+  },
+  {
+   "nome": "a variação inativa entra",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (v.situacao && v.situacao !== 'A') continue;",
+   "para": ""
+  },
+  {
+   "nome": "kit de kit",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (v.formato === 'E' || K.componentesDe(v).length) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "a caixa de metros vai como certa",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "> LADO_MAX ? {} : c",
+   "para": "> 1e9 ? {} : c"
+  },
+  {
+   "nome": "medida de uma variação vale pras outras",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "com.every((v) => chave(v) === chave(com[0]))",
+   "para": "true"
+  },
+  {
+   "nome": "resposta perdida dita como não criado",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "return { incerto: true, erro: 'o Bling não confirmou",
+   "para": "return { erro: 'o Bling não confirmou"
+  },
+  {
+   "nome": "não confere a composição de cada uma",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "faltas.push(...K.conferir(",
+   "para": "void (K.conferir("
+  },
+  {
+   "nome": "SKU repetido entre variações",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (skus.has(r.kit.sku.toUpperCase())) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "250x1x no SKU",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (pecasBase === 1 && /^1x(?!\\d)/i.test(skuBase))",
+   "para": "if (false)"
+  }
+ ]
+}
