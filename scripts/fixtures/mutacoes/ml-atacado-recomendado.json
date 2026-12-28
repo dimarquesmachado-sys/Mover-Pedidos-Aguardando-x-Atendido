@@ -56,8 +56,8 @@
   {
    "nome": "a9 sem moeda",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": ", currency: 'BRL' })",
-   "para": "})"
+   "de": ", currency: 'BRL' } })",
+   "para": " } })"
   },
   {
    "nome": "a10 o erro da conta não para",
@@ -130,6 +130,18 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(rec.some((f) => f.prejuizo) ? ' (dá prejuízo)' : '')",
    "para": "''"
+  },
+  {
+   "nome": "o preço solto, fora do price",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "price: { standard_amount: cheio, currency: 'BRL' } })",
+   "para": "standard_amount: cheio, currency: 'BRL' })"
+  },
+  {
+   "nome": "o formato estranho vira \"não recomenda nada\"",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "typeof r.corpo !== 'object' || estranha",
+   "para": "typeof r.corpo !== 'object'"
   }
  ]
 }

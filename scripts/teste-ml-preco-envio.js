@@ -11,7 +11,7 @@ const PROP = { chave: CHAVE, tipo: 'subir_preco', anuncio: ID, titulo: 'Carrinho
 /* uma pasta com a foto dos anúncios, a proposta e a resposta do dono */
 function pasta(o) {
   const x = Object.assign({ agora, resposta: 'sim', valor: '', pct: 10, custo: 50, prop: {} }, o), d = fs.mkdtempSync(path.join(os.tmpdir(), 'preco-envio-')), dia = diaDe(x.agora), em = new Date(x.agora - 3600000).toISOString(); dirs.push(d);
-  const a = { id: ID, titulo: 'Carrinho', categoria: 'MLB1', tipo: 'gold_pro', logistica: 'cross_docking', frete_gratis: true, flex: false, foto: null, skus: ['A'], sem_sku: 0, estoque: 9, preco: 100, preco_cheio: null };
+  const a = { id: ID, titulo: 'Carrinho', categoria: 'MLB1', tipo: 'gold_pro', logistica: 'cross_docking', frete_gratis: true, flex: !!x.flex, foto: null, skus: ['A'], sem_sku: 0, estoque: 9, preco: 100, preco_cheio: null };
   poe(d, path.join(LA.PASTA, dia + '.json'), { dia, lido_em: em, site: 'MLB', nivel: '5_green', anuncios: [a], tarifas: { [LA.chaveTarifa(a)]: tarifa(100, 16) }, pesos: { A: { peso_g: 1000, vendas: 3, de_acordo: 3, tabela: 'comum' } }, nao_lidos: [] });
   if (x.custo) poe(d, '_custos.json', { A: { custo: x.custo } }); poe(d, '_config-fiscal.json', { aliquotas: { [dia.slice(0, 7)]: 10 } }); if (x.pct != null) CF.gravarMinima(d, { empresa: 'ambtotal', pct: x.pct, rs: 0 });
   const p = Object.assign({}, PROP, x.prop); if (x.semPerfil) delete p.perfil; poe(d, path.join(V.PASTA, dia + '.json'), { dia, feito_em: em, analisados: 1, avisos: [], propostas: [p] });
@@ -53,6 +53,9 @@ const diario = (d) => fs.readFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), 'u
     le(120); assert.deepStrictEqual([linha(d).mudar, linha(d).mudanca.resultado], [null, 'confirmado'], 'a leitura nova achou o preço novo: continua feito'); le(100); assert.deepStrictEqual([linha(d).mudar, linha(d).mudanca], [120, null]); }
   /* já estava no preço: não escreve */
   d = pasta(); f = ml({ item: { price: 120 } }); a = await manda(d, f); assert.deepStrictEqual([a.resultado, /já estava nesse preço/.test(a.motivo), f.escritas.length], ['confirmado', true, 0]);
+  /* 27/12, o dono: "a gente tá acostumado a esperar 2 valores, o menor e o maior": o que o botão diz tem o Flex no mesmo modelo da proposta */
+  d = pasta({ flex: true }); a = await manda(d, ml()); assert.ok(/^lucro de R\$ [\d,]+ \([\d,]+%\)\. No Flex, (de R\$\s-?[\d,]+ a )?R\$\s-?[\d,]+$/.test(a.motivo), a.motivo);
+  a = await manda(pasta({ flex: true }), ml({ item: { price: 120 } })); assert.ok(/^já estava nesse preço, com lucro de .*\. No Flex, ainda não dá pra saber$/.test(a.motivo), a.motivo);
   /* sem promoção nenhuma, o ML pode responder 404: não é impedimento */
   d = pasta(); f = ml({ get: (c) => (/seller-promotions/.test(c) ? 404 : null) }); assert.strictEqual((await manda(d, f)).resultado, 'confirmado');
 
