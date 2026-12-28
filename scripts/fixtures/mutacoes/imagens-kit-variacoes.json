@@ -69,6 +69,18 @@
    "arquivo": "lib/drive-imagens-kit.js",
    "de": "if (pecasBase === 1 && /^1x(?!\\d)/i.test(skuBase))",
    "para": "if (false)"
+  },
+  {
+   "nome": "não ler o fornecedor vira o do pai",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "dela.motivo && !dela.naoLeu ?",
+   "para": "dela.motivo ?"
+  },
+  {
+   "nome": "kit incompleto com variação nova",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (itens.length !== vs.length) return",
+   "para": "if (false) return"
   }
  ]
 }
