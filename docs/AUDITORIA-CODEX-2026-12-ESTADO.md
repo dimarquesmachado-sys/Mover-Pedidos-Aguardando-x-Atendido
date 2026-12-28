@@ -22,12 +22,10 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 102 fichas
+## Sem PR ainda — 100 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
-| A061 | P1 | Mover | O F3 pode apagar o aviso da recusada sem criar a tarefa para cancelar a nota original |  |
-| A163 | P1 | Mover | A entrega de um pacote pode virar contestação pelo estorno de outro |  |
 | A196 | P1 | Expedição | Dois aparelhos fecham o mesmo bipe em dois lotes |  |
 | A241 | P1 | Shopee | A loja recebe XML de outro emitente no lote de saída |  |
 | A245 | P1 | Shopee | A instrução de recuperação manda desligar um campo obrigatório desde outubro |  |
@@ -129,7 +127,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 252 fichas
+## Tratadas — 254 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -192,6 +190,7 @@
 | A058 | P1 | Mover | A geração de NF aceita pedido com itens desconhecidos | [Mover #1912](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1912) (25/12) |
 | A059 | P1 | Mover | Reiniciar o processo apaga a espera de seis horas de uma geração ambígua | [Mover #1912](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1912) (25/12) |
 | A060 | P1 | Mover | O cron transmite até o rascunho de teste que a tela bloqueia | [Mover #1916](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1916) (25/12) |
+| A061 | P1 | Mover | O F3 pode apagar o aviso da recusada sem criar a tarefa para cancelar a nota original | [Mover #2361](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2361) (28/12) |
 | A062 | P1 | Mover | A conferência antes de emitir deixa passar itens e total desconhecidos | [Mover #1916](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1916) (25/12) |
 | A063 | P1 | Mover | O número informado para o conserto pode substituir o pedido existente da nota | [Mover #1916](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1916) (25/12) |
 | A064 | P1 | Mover | A correção de estado grava a inscrição estadual da UF anterior | [Mover #1931](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1931) (25/12) |
@@ -245,6 +244,7 @@
 | A158 | P1 | Mover | A purga apaga uma etiqueta sem conseguir determinar a idade | [Mover #1829](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1829) (25/12) |
 | A160 | P2 | Mover | A poda anuncia espaço liberado mesmo quando a remoção inteira falha | [Mover #1954](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1954) (26/12) |
 | A161 | P2 | Mover | A madrugada pode concluir todas as etapas apesar das falhas informadas | [Mover #1954](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1954) (26/12) |
+| A163 | P1 | Mover | A entrega de um pacote pode virar contestação pelo estorno de outro | [Mover #2373](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2373) (28/12) |
 | A164 | P1 | Mover | Resposta ilegível confirma 120 dias sem cancelamentos | [Mover #1862](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1862) (25/12) |
 | A165 | P1 | Mover | Erro temporário na leitura pode apagar o histórico de cancelamentos | [Mover #2092](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2092) (26/12) |
 | A166 | P1 | Mover | Duas coletas de cancelados podem apagar o resultado uma da outra | [Mover #2092](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2092) (26/12) |
