@@ -25,7 +25,7 @@ const corpo = (alertas, mais) => ({ ok: true, em: '2026-12-28T14:58:00.000Z', lo
     t += 6 * MIN; resp = r; const v = await ler(); assert.deepStrictEqual([v.tipo, v.motivo], [tipo, motivo]); assert.ok(!JSON.stringify([v, E.daLoja(v, 'amb', t + 3600000)]).includes('exemplo') && !JSON.stringify(v).includes(CHAVE), 'nem o endereço nem a chave saem');
   }
   resp = { status: 200, j: corpo([]) }; t += 6 * MIN; await ler(); resp = 'REDE'; t += 6 * MIN; const caiu = t; let v = await ler();
-  assert.deepStrictEqual([v.desde, E.daLoja(v, 'amb', t)], [caiu, { usa: true, nivel: 'ok', avisos: [] }], 'acabou de cair (pode ser um deploy): calado');
+  assert.deepStrictEqual([v.desde, E.daLoja(v, 'amb', t)], [caiu, { usa: true, nivel: 'ok', avisos: [], lendo: true }], 'acabou de cair (pode ser um deploy): calado');
   t += 61000; const n = idas.length; await ler(); assert.strictEqual(idas.length, n + 1, 'falhou: tenta de novo em 1 min'); t += 10 * MIN; v = await ler();
   assert.deepStrictEqual([v.desde, E.daLoja(v, 'amb', t).nivel, E.daLoja(v, 'amb', t).avisos[0].texto], [caiu, 'nao_sei', 'Não consegui ver se o envio da Shopee está andando: o serviço da Shopee não responde (não respondeu).']);
   resp = { status: 200, j: corpo([]) }; t += 2 * MIN; await ler(); resp = 'REDE'; t += 6 * MIN; assert.strictEqual((await ler()).desde, t, 'voltou e caiu outra vez: conta de novo');
@@ -99,6 +99,8 @@ const corpo = (alertas, mais) => ({ ok: true, em: '2026-12-28T14:58:00.000Z', lo
   /* ═══ 5 ═══ */
   const S = require('../lib/conector-leitura-consultas').criarSaude, nao = () => { throw new Error('x'); };
   const s = (await S({ shopeeEnvio: async (id) => { if (id === 'good') throw new Error('caiu'); return id === 'ambtotal' ? E.daLoja(est([alerta('pessoa', 'o pedido A1', ['A1'], 'nf_a_conferir')]), 'amb', T0) : { usa: false }; }, ritmo: nao, canario: nao, magalu: nao, mlFull: nao, backup: nao, coleta: nao, extensao: nao, backupDevolucoes: nao, memoria: nao, rotinasDoDeploy: nao })([{ id: 'ambtotal' }, { id: 'good' }, { id: 'girassol' }])).envio_da_shopee.por_empresa;
+  const caiu2 = (await S({ shopeeEnvio: async () => E.daLoja({ tipo: 'sem_resposta', desde: T0 - 1000, motivo: 'x' }, 'amb', T0), ritmo: nao, canario: nao, magalu: nao, mlFull: nao, backup: nao, coleta: nao, extensao: nao, backupDevolucoes: nao, memoria: nao, rotinasDoDeploy: nao })([{ id: 'ambtotal' }, { id: 'good' }, { id: 'girassol' }])).envio_da_shopee.por_empresa;
+  assert.deepStrictEqual([caiu2.ambtotal.situacao, caiu2.ambtotal.lido_em], ['nao_sei', null], 'o serviço reiniciando: o conector não diz ok sem ter lido');
   assert.deepStrictEqual(s.ambtotal, { situacao: 'alerta', lido_em: 'E', ultimo_ciclo_completo: '2026-12-28T14:50:00.000Z', pedidos_pra_tras: 3, avisos: [{ tipo: 'pessoa', texto: 'o pedido A1', pedidos: ['A1'] }] });
   assert.deepStrictEqual([s.good.disponivel, s.girassol.disponivel], [false, false]);
   console.log('ok — o envio da Shopee travado chega ao admin (checkout e dashboard das três) e ao conector; o estoquista não vê');

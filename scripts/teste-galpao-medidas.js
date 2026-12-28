@@ -278,7 +278,7 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   assert.ok(!x.html.includes('/galpao-aprovar"'), 'o estoquista não vê o ✅ Aprovar');
   assert.ok((await chamar('GET', '/galpao-medidas', 'chefe')).html.includes('/galpao-aprovar"'), 'o admin vê');
   /* o JS da tela compila (o que o navegador roda) */
-  for (const m of x.html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);   /* eslint-disable-line no-new-func */
+  for (const m of x.html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
 
   /* ═══ D — a tela rodando (Codex #1330) ═══ */
   {

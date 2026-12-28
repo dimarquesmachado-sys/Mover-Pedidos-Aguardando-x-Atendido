@@ -1,0 +1,75 @@
+{
+ "origem": "28/12/2026 — o <script> de toda página (Codex A342)",
+ "_nota": "scripts/_sintaxe-html.js e a etapa 2 do verifica",
+ "testes": [
+  "scripts/teste-sintaxe-html.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "1 só o primeiro script",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "re.lastIndex = ini + resto.index + resto[0].length;",
+   "para": "re.lastIndex = s.length;"
+  },
+  {
+   "nome": "2 a linha do script, não a da página",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "linha: linhaDe(ini) + e.linha - 1",
+   "para": "linha: e.linha"
+  },
+  {
+   "nome": "3 sem trocar o marcador",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "js.replace(/\\{\\{[^{}\\n]*\\}\\}/g, '0')",
+   "para": "js"
+  },
+  {
+   "nome": "4 o tipo desconhecido passa calado",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "{ r.outros.push(tipo); continue; }",
+   "para": "{ continue; }"
+  },
+  {
+   "nome": "5 o comentado conta",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "html.replace(/<!--[\\s\\S]*?-->/g, (x) => x.replace(/[^\\n]/g, ' '))",
+   "para": "html"
+  },
+  {
+   "nome": "6 o JSON não é lido",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "if (js.trim() && !/\\{\\{/.test(js))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "7 olha os pacotes",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "new Set(['node_modules', '.git'])",
+   "para": "new Set(['.git'])"
+  },
+  {
+   "nome": "8 só a primeira pasta",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "if (e.isDirectory()) paginas(p, saida); else if",
+   "para": "if (e.isDirectory()) continue; else if"
+  },
+  {
+   "nome": "9 o > dentro do atributo",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "((?:\"[^\"]*\"|'[^']*'|[^>\"'])*)>/gi",
+   "para": "([^>]*)>/gi"
+  },
+  {
+   "nome": "10 o verifica não reprova",
+   "arquivo": "scripts/verifica.js",
+   "de": "for (const r of h.ruins) falha(",
+   "para": "for (const r of []) falha("
+  },
+  {
+   "nome": "11 a varredura cega aprova",
+   "arquivo": "scripts/verifica.js",
+   "de": "if (!h.paginas || !h.scripts) falha(",
+   "para": "if (false) falha("
+  }
+ ]
+}

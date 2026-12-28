@@ -172,6 +172,12 @@
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
    "de": "    if (await _rotaShopeeEnvio(req, res, p, method, urlObj)) return true;\n",
    "para": ""
+  },
+  {
+   "nome": "29 reiniciando, o conector diz ok",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "situacao: v.lendo ? 'nao_sei' : v.nivel",
+   "para": "situacao: v.nivel"
   }
  ]
 }
