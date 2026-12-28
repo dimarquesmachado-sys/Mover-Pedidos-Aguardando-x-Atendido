@@ -12,14 +12,14 @@ function navegador(o = {}) {
   return { log, abas, passo: 1, storage: { local: { get: async (k) => ({ [k]: g[k] }), set: async (x) => { Object.assign(g, JSON.parse(JSON.stringify(x))); } } },
     tabs: { get: async (id) => { if (!abas[id]) throw new Error('No tab'); return abas[id]; }, query: async () => [] },
     windows: { update: async (id) => { log.foco.push(id); }, create: async (c) => { log.criou.push(c); const id = prox++; abas[id] = { id, windowId: id + 100, status: 'complete', url: o.login ? 'https://accounts.google.com/x' : c.url }; return { id: id + 100, tabs: [abas[id]] }; } },
-    scripting: { executeScript: async (x) => { log.inj.push(x); if (o.nega) throw new Error(o.nega); return [{ result: 'r' in o ? o.r : { foto: x.args[1] ? true : null, texto: true } }]; } } };
+    scripting: { executeScript: async (x) => { log.inj.push(x); if (o.nega) throw new Error(o.nega); return [{ result: 'r' in o ? o.r : { foto: x.args[1] ? 'sim' : null, texto: true } }]; } } };
 }
 const T = (t) => '[TOOLBOX-FOTOS] ' + t;
 
 /* a página: um campo que trata o Ctrl+V como o site, e o botão de enviar */
 async function pagina(o, ...args) {
-  const antes = {}, g = globalThis, reg = { colou: [], enviou: 0 };
-  const campo = { innerText: o.texto || '', focus() {}, dispatchEvent(ev) { const d = ev.clipboardData; if (d.arq.length) { reg.colou.push('foto:' + d.arq[0].type); return !!o.recusaFoto; } campo.innerText += d.txt; reg.colou.push('texto'); return false; }, click() { reg.enviou++; } };
+  const antes = {}, g = globalThis, reg = { colou: [], enviou: 0, mini: 2 };
+  const campo = { innerText: o.texto || '', focus() {}, closest: () => ({ querySelectorAll: () => ({ length: reg.mini }) }), dispatchEvent(ev) { const d = ev.clipboardData; if (d.arq.length) { reg.colou.push('foto:' + d.arq[0].type); if (!o.recusaFoto && !o.engole) reg.mini++; return !!o.recusaFoto; } campo.innerText += d.txt; reg.colou.push('texto'); return false; }, click() { reg.enviou++; } };
   const falsos = { setTimeout: (f) => setImmediate(f), document: { querySelector: (s) => (!o.semCampo && s.includes(o.sel) ? campo : null) },
     ClipboardEvent: class { constructor(t, x) { if (!o.ignora) this.clipboardData = x.clipboardData; } }, DataTransfer: class { constructor() { this.arq = []; this.txt = ''; this.items = { add: (f) => this.arq.push(f) }; } setData(t, v) { this.txt = v; } } };
   for (const k of Object.keys(falsos)) { antes[k] = g[k]; g[k] = falsos[k]; }
@@ -54,19 +54,20 @@ async function pagina(o, ...args) {
   n = navegador({ login: true }); r = await F.criar(n).atender({ ...ped, destinos: ['gemini'] }, DE);
   assert.ok(!r.ok && n.log.inj.length === 0 && /não respondeu/.test(r.textos[0]), T('login — ' + JSON.stringify(r)));
   /* cada falha tem a frase dela, nunca "no lugar" */
-  for (const [o, esp] of [[{ nega: 'Cannot access contents of the page' }, /permissão/], [{ nega: 'Frame with ID 0 is showing error page' }, /não abriu/], [{ r: { motivo: 'cheio' } }, /não enviado/], [{ r: { motivo: 'sem-campo' } }, /logado/], [{ r: { foto: false, texto: true } }, /a foto não/], [{ r: { foto: true, texto: false } }, /o pedido não/], [{ r: null }, /não respondeu/]]) {
+  for (const [o, esp] of [[{ nega: 'Cannot access contents of the page' }, /permissão/], [{ nega: 'Frame with ID 0 is showing error page' }, /não abriu/], [{ r: { motivo: 'cheio' } }, /não enviado/], [{ r: { motivo: 'sem-campo' } }, /logado/], [{ r: { foto: 'nao', texto: true } }, /a foto não/], [{ r: { foto: 'nao-vi', texto: true } }, /não vi a foto/], [{ r: { foto: 'sim', texto: false } }, /o pedido não/], [{ r: null }, /não respondeu/]]) {
     r = await F.criar(navegador(o)).atender({ ...ped, destinos: ['gpt'] }, DE); assert.ok(!r.ok && esp.test(r.textos[0]), T(JSON.stringify([o, r])));
   }
 
   /* dentro da página */
   for (const sel of ['#prompt-textarea', 'rich-textarea']) {
     const x = await pagina({ sel }, 'troca o fundo\npor branco', FOTO);
-    assert.deepStrictEqual([x.r, x.reg.colou, x.reg.enviou], [{ foto: true, texto: true }, ['foto:image/png', 'texto'], 0], T(sel + ' ' + JSON.stringify(x.r)));
+    assert.deepStrictEqual([x.r, x.reg.colou, x.reg.enviou], [{ foto: 'sim', texto: true }, ['foto:image/png', 'texto'], 0], T(sel + ' ' + JSON.stringify(x.r)));
   }
-  let x = await pagina({ sel: 'rich-textarea', ignora: true }, 'novo', FOTO); assert.deepStrictEqual(x.r, { foto: true, texto: true }, T('Firefox: o evento criado sem a foto dentro'));
+  let x = await pagina({ sel: 'rich-textarea', ignora: true }, 'novo', FOTO); assert.deepStrictEqual(x.r, { foto: 'sim', texto: true }, T('Firefox: o evento criado sem a foto dentro'));
   x = await pagina({ sel: '#prompt-textarea', texto: 'rascunho dele' }, 'novo', FOTO);
   assert.ok(x.r.motivo === 'cheio' && !x.reg.colou.length && x.campo.innerText === 'rascunho dele', T('não mexe no que ele já escreveu'));
-  x = await pagina({ sel: '#prompt-textarea', recusaFoto: true }, 'novo', FOTO); assert.ok(x.r.foto === false && x.r.texto, T('o site não pegou a foto'));
+  x = await pagina({ sel: '#prompt-textarea', recusaFoto: true }, 'novo', FOTO); assert.ok(x.r.foto === 'nao' && x.r.texto, T('o site não pegou a foto'));
+  x = await pagina({ sel: '#prompt-textarea', engole: true }, 'novo', FOTO); assert.ok(x.r.foto === 'nao-vi' && x.r.texto, T('o site aceitou o Ctrl+V e a foto não apareceu — ' + JSON.stringify(x.r)));
   x = await pagina({ sel: 'x', semCampo: true }, 'novo', null); assert.strictEqual(x.r.motivo, 'sem-campo', T('sem campo'));
 
   /* carregada nos dois navegadores, e sem script fixo nos sites (só na janela que ela abriu) */
