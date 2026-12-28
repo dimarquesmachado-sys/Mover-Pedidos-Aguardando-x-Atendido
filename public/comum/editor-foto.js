@@ -77,7 +77,7 @@
     return new Promise((pronto) => {
       const el = (t, p, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
       const e0 = Math.min(1, 2400 / Math.max(foto.width, foto.height));
-      let c = el('canvas', { width: Math.max(1, Math.round(foto.width * e0)), height: Math.max(1, Math.round(foto.height * e0)) }); c.getContext('2d', { willReadFrequently: true }).drawImage(foto, 0, 0, c.width, c.height);
+      let c = el('canvas', { width: Math.max(1, Math.round(foto.width * e0)), height: Math.max(1, Math.round(foto.height * e0)) }); { const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(foto, 0, 0, c.width, c.height); }   /* foto sem fundo: sobre branco, como na pastinha (Codex #2267) */
       const volta = []; let q = null, ini = null;
       const palco = el('div', { style: 'flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none' });
       const marca = el('div', { style: 'position:absolute;border:2px solid #fff;outline:2px solid #0d47a1;background:#0d47a133;pointer-events:none;display:none' });
