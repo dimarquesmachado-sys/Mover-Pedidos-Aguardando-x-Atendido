@@ -594,10 +594,10 @@ async function concordarMarcados(){
 }
 const visiveisP = () => (fProposta.ver === 'mudei' ? [] : naBuscaP().filter(VER_P.find((v) => v[0] === fProposta.ver)[2]));
 function barraP(){
-  const vistos = visiveisP().filter(marcavel).map(chaveP), m = [...marcadosP].map(propostaP).filter((p) => p && marcavel(p)), semResposta = m.filter((p) => !p.resposta).length, muda = m.filter((p) => p.mudar).length, fora = m.filter((p) => !vistos.includes(chaveP(p))).length, para = mudandoP || concordando ? ' disabled' : '';
+  const vistos = visiveisP().filter(marcavel).map(chaveP), m = [...marcadosP].map(propostaP).filter((p) => p && marcavel(p)), semResposta = m.filter((p) => !p.resposta).length, muda = m.filter((p) => p.mudar).length, escondidas = m.filter((p) => !vistos.includes(chaveP(p))).length, para = mudandoP || concordando ? ' disabled' : '';
   if (!vistos.length && !m.length && !mudandoP && !filaP) return '';
   return (vistos.some((k) => !marcadosP.has(k)) ? '<button type="button" id="marcarP"' + para + '>Marcar todas</button>' : '') + (semResposta ? '<button type="button" id="concordarP"' + para + '>Concordar com ' + semResposta + '</button>' : '') + (muda ? '<button type="button" id="mudarP" class="forte"' + para + '>Mudar ' + muda + ' no ML</button>' : '') + (m.length ? '<button type="button" id="desmarcarP" class="vale"' + para + '>Desmarcar</button>' : '') +
-    (fora ? '<span class="atencao">' + (fora === 1 ? '1 marcada está' : fora + ' marcadas estão') + ' fora do filtro</span>' : '') + (filaP && filaP.total > 1 && mudandoP ? '<span class="atencao vale">Mudando no Mercado Livre: ' + (filaP.total - filaP.faltam.length) + ' de ' + filaP.total + '. Deixe esta página aberta.</span>' : filaP && filaP.parou ? '<span class="ruim">' + esc(filaP.parou) + '</span>' : '');
+    (escondidas ? '<span class="atencao">' + (escondidas === 1 ? '1 marcada está' : escondidas + ' marcadas estão') + ' fora do filtro</span>' : '') + (filaP && filaP.total > 1 && mudandoP ? '<span class="atencao vale">Mudando no Mercado Livre: ' + (filaP.total - filaP.faltam.length) + ' de ' + filaP.total + '. Deixe esta página aberta.</span>' : filaP && filaP.parou ? '<span class="ruim">' + esc(filaP.parou) + '</span>' : '');
 }
 function pintarBarraP(){ if ($('barraP')) $('barraP').innerHTML = barraP(); }
 /* o preço de cada linha em destaque (Hoje, a… / A…), e o valor negativo em vermelho, como na aba Margem */
