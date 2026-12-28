@@ -13,6 +13,7 @@ let _fim = false;
 process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'freio-login-'));
 const LISTA = 'Diego:certa1,Lucas:certa2';
+process.env.AMBIMG_USUARIOS = LISTA;   /* a lista da AMB é lida pela peça comum (lib/drive-imagens-acesso) */
 Object.assign(process.env, { ADMIN_KEY: 'chave-de-teste-freio', ESTOQUE_USUARIOS: LISTA, ESTOQUE_GIRASSOL_USUARIOS: LISTA, LIXAS_COMBINAR_USUARIOS: LISTA, RESPOSTAS_USUARIOS: LISTA, FRAGIL_USUARIOS: LISTA,
   PONTO_DATA_DIR: TMP, PONTO_ADMIN_TOKEN: 'gestor-certo', PONTO_SESSION_SECRET: 's', PONTO_SUPABASE_URL: 'https://ponto.teste', PONTO_SUPABASE_SERVICE_KEY: 'k', DATA_DIR: TMP, CACHE_DIR: path.join(TMP, 'c') });
 /* o banco do Ponto de mentira: como o de verdade, o * do ilike acha qualquer um */
