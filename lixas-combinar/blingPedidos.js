@@ -364,11 +364,13 @@ const ehACombinar = (it, sku) => (!!sku && limpo(it.codigo) === limpo(sku))
 const ehDoProduto = (it, id, codigo) => (Number(it.produto?.id) > 0 ? Number(it.produto.id) === Number(id) : !!codigo && limpo(it.codigo) === limpo(codigo));
 const quantos = (itens, id, codigo) => itens.filter(it => ehDoProduto(it, id, codigo)).reduce((s, it) => s + Number(it.quantidade || 0), 0);
 
+/** Todos os graos desta lixa que o chamador conhece: os com saldo primeiro, e depois a familia inteira (zerados tambem). */
+const todosOsGraos = (k) => [...(k.graosDisponiveis || []), ...(k.graosDaFamilia || [])];
 /** A escolha em linhas de pedido: [{ id, codigo, quantidade }], um por produto. null = algum grao nao esta na lista. */
-function linhasDaEscolha({ graosEscolhidos, graosDisponiveis, unidadesPorPacote }) {
-  const mult = Number(unidadesPorPacote) || 10, out = new Map();
-  for (const g of Array.isArray(graosEscolhidos) ? graosEscolhidos : []) {
-    const f = (graosDisponiveis || []).find(x => String(x.grao) === String(g.grao));
+function linhasDaEscolha(k) {
+  const mult = Number(k.unidadesPorPacote) || 10, conhecidos = todosOsGraos(k), out = new Map();
+  for (const g of Array.isArray(k.graosEscolhidos) ? k.graosEscolhidos : []) {
+    const f = conhecidos.find(x => String(x.grao) === String(g.grao));
     if (!f || !f.id_bling || !(Number(g.quantidade) > 0)) return null;
     const l = out.get(Number(f.id_bling)) || { id: Number(f.id_bling), codigo: f.sku, quantidade: 0 };
     l.quantidade += Number(g.quantidade) / mult;
@@ -376,12 +378,35 @@ function linhasDaEscolha({ graosEscolhidos, graosDisponiveis, unidadesPorPacote 
   }
   return out.size ? [...out.values()] : null;
 }
-/** O pedido ja esta com ESTA escolha: cada grao na quantidade certa, e nenhum outro grao da mesma lixa. */
-function jaEstaComAEscolha(itens, linhas, familia) {
+/**
+ * O pedido ja esta com ESTA escolha: cada grao na quantidade certa, e nenhum outro grao da mesma lixa.
+ * Pra dizer que o item que sobra e de outro produto e preciso a familia INTEIRA (graosDaFamilia): o grao a mais pode ser
+ * justo um que esta zerado e nao aparece entre os disponiveis. Sem ela, item sobrando = nao da pra dizer que ja esta.
+ */
+function jaEstaComAEscolha(itens, linhas, kits) {
   if (!linhas || !linhas.every(l => centavos(quantos(itens, l.id, l.codigo)) === centavos(l.quantidade))) return false;
-  return !itens.some(it => !linhas.some(l => ehDoProduto(it, l.id, l.codigo)) && ehDaFamilia(it, familia));
+  const sobra = itens.filter(it => !linhas.some(l => ehDoProduto(it, l.id, l.codigo)));
+  if (sobra.length && !kits.every(k => Array.isArray(k.graosDaFamilia) && k.graosDaFamilia.length)) return false;
+  return !sobra.some(it => ehDaFamilia(it, kits.flatMap(todosOsGraos)));
 }
 const ehDaFamilia = (it, familia) => (familia || []).some(f => ehDoProduto(it, f.id_bling, f.sku));
+
+/**
+ * O total que o pedido tinha ANTES da edicao vai escrito na observacao interna dele: e o que diz, na proxima tentativa,
+ * se o pedido que ja esta com os graos ficou tambem com o valor certo. Sem isso, a edicao que a conferencia recusou
+ * (gravou os graos, mas o total saiu outro) era aceita na segunda tentativa.
+ */
+const escreverTotal = (total) => `total do pedido R$${arredondar2(Number(total) || 0).toFixed(2)}`;
+function totalEscrito(pedido) {
+  const m = [...String(pedido.observacoesInternas || '').matchAll(/total do pedido R\$(\d+\.\d{2})/g)].pop();
+  return m ? Number(m[1]) : null;
+}
+/** null, ou o erro: o pedido ja montado esta com outro total. */
+function totalMudou(pedido, pedidoId) {
+  const era = totalEscrito(pedido);
+  if (era === null || mesmoTotal(pedido.total, era)) return null;
+  return { ok: false, etapa: 'conferir', pedidoId, erro: `o pedido ja esta com os graos, mas o total e R$${pedido.total} e era R$${era} antes da edicao. Nao mexi — conferir o valor no Bling antes da nota` };
+}
 
 /** O rateio que o pedido ja tem, na forma do calcularRateio: a tela mostra o que esta la. */
 function rateioDoPedido(itens, linhas, unidadesPorPacote) {
@@ -397,12 +422,14 @@ function rateioDoPedido(itens, linhas, unidadesPorPacote) {
 // ── CONFERIR DEPOIS DE GRAVAR (Codex A171, A176, A177) ─────────────────────
 /**
  * Le o pedido ate ele estar `certo`, no maximo 4 vezes: a leitura pode falhar, ou vir de antes da gravacao.
- * → { pedido, certo }. pedido null = o Bling nao deixou ler nenhuma vez: nao saber nao e o mesmo que estar errado.
+ * → { pedido, certo }. Vale a ULTIMA leitura: se ela falhou, pedido null — nao se sabe como o pedido esta agora, e o que
+ * uma leitura anterior mostrou nao autoriza escrever nele.
  */
 async function lerAteEstar(pedidoId, certo) {
   let pedido = null;
   for (let i = 0; i < 4; i++) {
     if (i) await sleep(ESPERA_CONFERIR_MS * i);
+    pedido = null;
     try {
       const d = await obterPedidoCompleto(pedidoId);
       if (!d.ok || !Array.isArray(d.pedido?.itens) || !Number.isFinite(centavos(d.pedido.total))) continue;
@@ -443,8 +470,14 @@ async function conferirEdicao({ pedidoId, pedidoOriginal, body, rotulo }) {
   const difere = `Bling R$${lido.total} vs original R$${pedidoOriginal.total}`;
   if (!comoGravei(lido, body)) return erro('conferir', `o pedido nao esta como eu gravei (${difere}): pode ter sido mexido nesse meio-tempo. NAO desfiz nada, conferir no Bling`);
 
-  const volta = JSON.parse(JSON.stringify(pedidoOriginal));
+  // volta so o que a edicao trocou; o resto (situacao, anotacao de alguem) fica como esta agora. As parcelas ja somam o
+  // total de antes (montarBodyPUT)
+  const volta = JSON.parse(JSON.stringify(lido));
   delete volta.id;
+  for (const campo of ['itens', 'desconto', 'outrasDespesas']) {
+    if (pedidoOriginal[campo] === undefined) delete volta[campo]; else volta[campo] = pedidoOriginal[campo];
+  }
+  if (volta.observacoesInternas === body.observacoesInternas) volta.observacoesInternas = pedidoOriginal.observacoesInternas || '';
   const put = await atualizarPedido(pedidoId, volta);
   const { pedido: depois, certo: voltou } = put.ok ? await lerAteEstar(pedidoId, original) : { pedido: null, certo: false };
   return erro('validar_total', `total divergiu apos edicao (${difere}) — pedido ${voltou ? 'RESTAURADO ao estado original' : put.ok && !depois ? 'mandado de volta ao original, mas nao consegui conferir: olhar no Bling!' : 'NAO PODE SER RESTAURADO, conferir no Bling!'} — tratar manual`);
@@ -504,7 +537,7 @@ function montarBodyPUT({ pedidoOriginal, rateio, observacaoExtra, outrosItens = 
   // Anexa observacao interna marcando edicao automatica
   const obsAtual = body.observacoesInternas || '';
   const stamp = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-  const novaObs = `🤖 IA editou em ${stamp}: ${rateio.linhas.length} graos | total ${rateio.totalLixas} lixas | R$${rateio.valorTotalPedido}`;
+  const novaObs = `🤖 IA editou em ${stamp}: ${rateio.linhas.length} graos | total ${rateio.totalLixas} lixas | R$${rateio.valorTotalPedido} | ${escreverTotal(pedidoOriginal.total)}`;
   body.observacoesInternas = (obsAtual + '\n\n' + novaObs).slice(-1500);
 
   // SINCRONIZA AS PARCELAS COM O TOTAL.
@@ -561,8 +594,10 @@ async function acharUmaVenda(orderId, dataInicial, dataFinal) {
  *   unidadesPorPacote: 10 ou 1
  *   descricaoBase: opcional, usar pra descricao das linhas
  *   skuACombinar: o SKU do anuncio, que diz QUAL linha e a dos graos (tambem no pedido de um item so)
- *   trocaManual + graosDaFamilia: so nas rotas do painel, com gente clicando: um pedido de um item que ja esta com
- *     outro grao da mesma lixa pode ser trocado. O automatico nunca troca o que ja foi escolhido (Codex A171)
+ *   graosDaFamilia: TODOS os graos desta lixa, zerados tambem (graos_todos do lixasService). Todo chamador manda: e com
+ *     ela que se sabe se o item que sobra no pedido e outro grao da mesma lixa ou outro produto do carrinho
+ *   trocaManual: so nas rotas do painel, com gente clicando: um pedido de um item que ja esta com outro grao da mesma
+ *     lixa pode ser trocado. O automatico nunca troca o que ja foi escolhido (Codex A171)
  *
  * OUTPUT:
  *   { ok, pedidoId, rateio, raw } ou { ok:false, etapa, erro }
@@ -615,7 +650,7 @@ async function editarPedidoComGraos({
   //  - 1 item: rateia o valor dos PRODUTOS;
   //  - CARRINHO (2+ itens): rateia SO o valor da linha dela e preserva os demais itens intocados.
   const itensPedido = Array.isArray(pedido.itens) ? pedido.itens : [];
-  if (!itensPedido.length) return { ok: false, etapa: 'item', erro: 'o Bling nao mostrou os itens do pedido: nao mexi — tente de novo', pedidoId: buscar.pedidoId };
+  if (!itensPedido.length || !(centavos(pedido.total) > 0)) return { ok: false, etapa: 'item', erro: 'o Bling nao mostrou os itens ou o total do pedido: nao mexi — tente de novo', pedidoId: buscar.pedidoId };
   const alvos = itensPedido.filter(it => ehACombinar(it, skuACombinar));
   let alvo = alvos.length === 1 ? alvos[0] : null;
   if (alvos.length > 1) {
@@ -627,15 +662,19 @@ async function editarPedidoComGraos({
     };
   }
   if (!alvo) {
-    const linhas = linhasDaEscolha({ graosEscolhidos, graosDisponiveis, unidadesPorPacote }), familia = [...(graosDisponiveis || []), ...(graosDaFamilia || [])];
-    if (jaEstaComAEscolha(itensPedido, linhas, familia)) {
+    const kit = { graosEscolhidos, graosDisponiveis, unidadesPorPacote, graosDaFamilia }, linhas = linhasDaEscolha(kit);
+    const ja = jaEstaComAEscolha(itensPedido, linhas, [kit]);
+    const troca = !ja && trocaManual && itensPedido.length === 1 && ehDaFamilia(itensPedido[0], todosOsGraos(kit));
+    const outroTotal = (ja || troca) && totalMudou(pedido, buscar.pedidoId);
+    if (outroTotal) return outroTotal;
+    if (ja) {
       console.log(`[blingPedidos] Pedido ${buscar.pedidoId} ja esta com estes graos: nada a gravar`);
       return {
         ok: true, jaEstava: true, ...(dryRun ? { dryRun: true } : {}), pedidoId: buscar.pedidoId, numero: buscar.numero,
         rateio: rateioDoPedido(itensPedido, linhas, unidadesPorPacote), carrinho: itensPedido.length > linhas.length, raw: null
       };
     }
-    if (trocaManual && itensPedido.length === 1 && ehDaFamilia(itensPedido[0], familia)) alvo = itensPedido[0];
+    if (troca) alvo = itensPedido[0];
     else {
       return {
         ok: false,
@@ -717,6 +756,7 @@ async function editarPedidoComGraos({
  *     skuACombinar,        // codigo EXATO da linha no pedido (obrigatorio aqui)
  *     graosEscolhidos,     // [{grao, quantidade}] em LIXAS, ja validado pra ESTE kit
  *     graosDisponiveis,    // do lixasService pra ESTE kit
+ *     graosDaFamilia,      // graos_todos do lixasService (zerados tambem)
  *     unidadesPorPacote,
  *     descricaoBase
  *   }, ...]
@@ -760,12 +800,15 @@ async function editarPedidoComGraosMulti({ orderId, kits, dataVenda, dryRun }) {
   }
 
   const itensPedido = Array.isArray(pedido.itens) ? pedido.itens : [];
+  if (!itensPedido.length || !(centavos(pedido.total) > 0)) return { ok: false, etapa: 'item', erro: 'o Bling nao mostrou os itens ou o total do pedido: nao mexi — tente de novo', pedidoId: buscar.pedidoId };
 
   // Repetir a mesma resolucao nao grava de novo (Codex A171)
   if (!itensPedido.some(it => kits.some(k => limpo(it.codigo) === limpo(k.skuACombinar)))) {
-    const porKit = kits.map(k => linhasDaEscolha(k)), familia = kits.flatMap(k => [...(k.graosDisponiveis || []), ...(k.graosDaFamilia || [])]);
+    const porKit = kits.map(k => linhasDaEscolha(k));
     const juntas = porKit.every(Boolean) ? [...porKit.flat().reduce((m, l) => { const x = m.get(l.id) || { ...l, quantidade: 0 }; x.quantidade += l.quantidade; return m.set(l.id, x); }, new Map()).values()] : null;
-    if (jaEstaComAEscolha(itensPedido, juntas, familia)) {
+    if (jaEstaComAEscolha(itensPedido, juntas, kits)) {
+      const outroTotal = totalMudou(pedido, buscar.pedidoId);
+      if (outroTotal) return outroTotal;
       return { ok: true, jaEstava: true, ...(dryRun ? { dryRun: true } : {}), pedidoId: buscar.pedidoId, numero: buscar.numero, rateios: [], netAjuste: 0, multiKit: true, raw: null };
     }
   }
@@ -830,7 +873,7 @@ async function editarPedidoComGraosMulti({ orderId, kits, dataVenda, dryRun }) {
   body.itens = [...preservados, ...todasLinhasGraos];
   aplicarAjuste(body, pedido, netAjuste);
   const stamp = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-  body.observacoesInternas = ((body.observacoesInternas || '') + `\n\n🤖 IA multi-kit editou em ${stamp}: ${kits.length} kits | ajuste liquido R$${netAjuste}`).slice(-1500);
+  body.observacoesInternas = ((body.observacoesInternas || '') + `\n\n🤖 IA multi-kit editou em ${stamp}: ${kits.length} kits | ajuste liquido R$${netAjuste} | ${escreverTotal(pedido.total)}`).slice(-1500);
 
   if (dryRun) {
     return { ok: true, dryRun: true, pedidoId: buscar.pedidoId, rateios, netAjuste, preview_body: body };

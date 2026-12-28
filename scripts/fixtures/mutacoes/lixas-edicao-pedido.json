@@ -61,32 +61,32 @@
   {
    "nome": "a171 qualquer item serve",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "if (trocaManual && itensPedido.length === 1 && ehDaFamilia(itensPedido[0], familia)) alvo",
-   "para": "if (itensPedido.length === 1) alvo"
+   "de": "const troca = !ja && trocaManual && itensPedido.length === 1 && ehDaFamilia(itensPedido[0], todosOsGraos(kit));",
+   "para": "const troca = !ja && itensPedido.length === 1;"
   },
   {
    "nome": "a171 o automatico troca o grao montado",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "if (trocaManual && itensPedido.length === 1",
-   "para": "if (itensPedido.length === 1"
+   "de": "const troca = !ja && trocaManual && ",
+   "para": "const troca = !ja && "
   },
   {
    "nome": "a171 com gente troca qualquer produto",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": " && ehDaFamilia(itensPedido[0], familia)) alvo",
-   "para": ") alvo"
+   "de": " && itensPedido.length === 1 && ehDaFamilia(itensPedido[0], todosOsGraos(kit));",
+   "para": " && itensPedido.length === 1;"
   },
   {
    "nome": "a171 repetir grava de novo",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "    if (jaEstaComAEscolha(itensPedido, linhas, familia)) {\n      console",
-   "para": "    if (false) {\n      console"
+   "de": "    const ja = jaEstaComAEscolha(itensPedido, linhas, [kit]);",
+   "para": "    const ja = false;"
   },
   {
    "nome": "a171 a escolha menor passa por igual",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "  return !itens.some(it => !linhas.some(",
-   "para": "  return true || !itens.some(it => !linhas.some("
+   "de": "  return !sobra.some(it => ehDaFamilia(",
+   "para": "  return true || !sobra.some(it => ehDaFamilia("
   },
   {
    "nome": "a171 a quantidade diferente passa por igual",
@@ -107,12 +107,6 @@
    "para": ""
   },
   {
-   "nome": "a171 pedido sem itens e reescrito",
-   "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "  if (!itensPedido.length) return { ok: false, etapa: 'item'",
-   "para": "  if (false) return { ok: false, etapa: 'item'"
-  },
-  {
    "nome": "a171 o pedido de um item nao e conferido",
    "arquivo": "lixas-combinar/blingPedidos.js",
    "de": "  const ruim = await conferirEdicao({ pedidoId: buscar.pedidoId, pedidoOriginal: pedido, body, rotulo: outrosItens ? 'carrinho' : 'pedido' });",
@@ -127,7 +121,7 @@
   {
    "nome": "a171 o multi regrava",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "    if (jaEstaComAEscolha(itensPedido, juntas, familia)) {",
+   "de": "    if (jaEstaComAEscolha(itensPedido, juntas, kits)) {",
    "para": "    if (false) {"
   },
   {
@@ -231,6 +225,102 @@
    "arquivo": "lixas-combinar/blingPedidos.js",
    "de": "  if (original(lido)) return erro(",
    "para": "  if (false) return erro("
+  },
+  {
+   "nome": "a171 sem o total ele escreve",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (!itensPedido.length || !(centavos(pedido.total) > 0)) return { ok: false, etapa: 'item', erro: 'o Bling nao mostrou os itens ou o total do pedido: nao mexi — tente de novo', pedidoId: buscar.pedidoId };\n  const alvos",
+   "para": "  if (!itensPedido.length) return { ok: false, etapa: 'item', erro: 'o Bling nao mostrou os itens ou o total do pedido: nao mexi — tente de novo', pedidoId: buscar.pedidoId };\n  const alvos"
+  },
+  {
+   "nome": "a171 sem os itens ele escreve",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (!itensPedido.length || !(centavos(pedido.total) > 0)) return { ok: false, etapa: 'item', erro: 'o Bling nao mostrou os itens ou o total do pedido: nao mexi — tente de novo', pedidoId: buscar.pedidoId };\n  const alvos",
+   "para": "  if (!(centavos(pedido.total) > 0)) return { ok: false, etapa: 'item', erro: 'o Bling nao mostrou', pedidoId: buscar.pedidoId };\n  const alvos"
+  },
+  {
+   "nome": "r1 o grao zerado a mais passa por outro produto",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "const todosOsGraos = (k) => [...(k.graosDisponiveis || []), ...(k.graosDaFamilia || [])];",
+   "para": "const todosOsGraos = (k) => [...(k.graosDisponiveis || [])];"
+  },
+  {
+   "nome": "r1 sem a familia, o que sobra e outro produto",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (sobra.length && !kits.every(",
+   "para": "  if (false && !kits.every("
+  },
+  {
+   "nome": "r1 a familia faz falta mesmo sem sobra",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (sobra.length && !kits.every(",
+   "para": "  if (!kits.every("
+  },
+  {
+   "nome": "r2 os graos certos com o valor errado passam",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "    if (outroTotal) return outroTotal;\n    if (ja) {",
+   "para": "    if (ja) {"
+  },
+  {
+   "nome": "r2 a troca manual trava o valor errado",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "(ja || troca) && totalMudou(",
+   "para": "ja && totalMudou("
+  },
+  {
+   "nome": "r2 o multi aceita o valor errado",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "      const outroTotal = totalMudou(pedido, buscar.pedidoId);\n      if (outroTotal) return outroTotal;\n",
+   "para": ""
+  },
+  {
+   "nome": "r2 o total nao vai escrito no pedido",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": " | ${escreverTotal(pedidoOriginal.total)}`;",
+   "para": "`;"
+  },
+  {
+   "nome": "r2 o total nao vai escrito no multi",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": " | ${escreverTotal(pedido.total)}`).slice",
+   "para": "`).slice"
+  },
+  {
+   "nome": "r3 a leitura de antes autoriza desfazer",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "    pedido = null;\n    try {",
+   "para": "    try {"
+  },
+  {
+   "nome": "r3 a volta apaga a anotacao de alguem",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "JSON.parse(JSON.stringify(lido));",
+   "para": "JSON.parse(JSON.stringify(pedidoOriginal));"
+  },
+  {
+   "nome": "r3 a volta esquece o desconto",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "['itens', 'desconto', 'outrasDespesas']",
+   "para": "['itens', 'outrasDespesas']"
+  },
+  {
+   "nome": "r3 a volta deixa a anotacao do robo",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (volta.observacoesInternas === body.observacoesInternas) volta.observacoesInternas = pedidoOriginal.observacoesInternas || '';\n",
+   "para": ""
+  },
+  {
+   "nome": "r1 o automatico nao manda a familia",
+   "arquivo": "auto-mensagens/fluxos.js",
+   "de": "    skuACombinar: venda.sku_a_combinar || null,\n    graosDaFamilia: graosResult.graos_todos ",
+   "para": "    skuACombinar: venda.sku_a_combinar || null "
+  },
+  {
+   "nome": "r1 a escada nao manda a familia",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": " graosDaFamilia: graosResult.graos_todos, dryRun: false",
+   "para": " dryRun: false"
   }
  ]
 }
