@@ -55,7 +55,9 @@
   {"nome": "h8 a tela culpa o extrato", "arquivo": "lib/checkout/painel/financas.html", "de": "s.carteira ? 'ainda não dá", "para": "false ? 'ainda não dá"},
   {"nome": "e1 o extrato sem ler não conta", "arquivo": "lib/financas-carteira-shopee.js", "de": ".filter(Boolean).concat(fechados)", "para": ".filter(Boolean)"},
   {"nome": "e2 a rota não diz o que falta ler", "arquivo": "lib/checkout/rotas-financas.js", "de": "ano, semLer);", "para": "ano, []);"},
-  {"nome": "e3 o já lido por outro atrapalha", "arquivo": "lib/financas-carteira-shopee.js", "de": "!bancos.some((c) => c.conta === d.conta && !alcanca(c))", "para": "true"},
+  {"nome": "e3 o já lido por outro atrapalha", "arquivo": "lib/financas-carteira-shopee.js", "de": "!bancos.some((c) => c.conta === d.conta && !!d.numero && c.numero === d.numero && !alcanca(c))", "para": "true"},
+  {"nome": "e6 outra conta do mesmo banco dispensa", "arquivo": "lib/financas-carteira-shopee.js", "de": " && !!d.numero && c.numero === d.numero", "para": ""},
+  {"nome": "e7 a rota não diz o número da conta", "arquivo": "lib/checkout/rotas-financas.js", "de": "(x && x.r && x.r.numero) || null", "para": "null"},
   {"nome": "e4 a carteira atrapalha", "arquivo": "lib/financas-carteira-shopee.js", "de": "!CARTEIRAS.includes(d.conta) && !bancos", "para": "!bancos"},
   {"nome": "e5 só o mês do saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "meses = [s.dia.slice(0, 7), mais(s.dia, FOLGA).slice(0, 7)]", "para": "meses = [s.dia.slice(0, 7)]"}
  ]
