@@ -153,6 +153,18 @@
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": "if (o.atacado_min != null && !a.sem_sku && contas.length)",
    "para": "if (o.atacado_min != null && contas.length)"
+  },
+  {
+   "nome": "não refaz a conta no preço que vai",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": " fica = podar(fica);",
+   "para": ""
+  },
+  {
+   "nome": "sem saber no preço que vai, tira",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "if (fica.length && passa(fica).includes('nao_sei')) return { modo: 'nao_sei', falta: 'preco' };",
+   "para": ""
   }
  ]
 }

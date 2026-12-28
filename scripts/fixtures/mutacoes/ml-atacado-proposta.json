@@ -67,8 +67,8 @@
   {
    "nome": "a tentativa que falhou depois esconde a que entrou",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "u = feito || l[0] || null;",
-   "para": "u = l[0] || null;"
+   "de": "u = feito || (l[0] &&",
+   "para": "u = (l[0] &&"
   },
   {
    "nome": "a leitura nova não vale",
@@ -97,8 +97,8 @@
   {
    "nome": "não lido some sem aviso",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "{ naoLidos++; continue; }",
-   "para": "continue;"
+   "de": "else naoLidos++; continue; }",
+   "para": "continue; }"
   },
   {
    "nome": "mínima ilegível não é dita",
@@ -129,6 +129,18 @@
    "arquivo": "lib/vendedor-simulacao.js",
    "de": "SO_TEXTO = ['tirar_ads', 'por_ads', 'atacado']",
    "para": "SO_TEXTO = ['tirar_ads', 'por_ads']"
+  },
+  {
+   "nome": "o plano de antes vale como feito",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "feito = entrou && deste(entrou) ? entrou : null",
+   "para": "feito = entrou || null"
+  },
+  {
+   "nome": "o de antes aparece como o de agora",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "(l[0] && l[0].resultado !== 'confirmado' ? l[0] : null)",
+   "para": "(l[0] || null)"
   }
  ]
 }

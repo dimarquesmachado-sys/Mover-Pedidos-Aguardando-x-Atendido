@@ -25,6 +25,9 @@ assert.deepStrictEqual([esc({ atacado: AT, recomendado: RE, conta: por({}) }), e
 for (let hoje = 14.5; hoje < 420; hoje = cent(hoje * 1.07)) for (const q of [0.31, 0.1734, 0.05]) { const preco = cent(hoje * (1 - q)), p = G.escolher({ hoje, atacado: [f(2, preco), f(9, 1)], recomendado: [], conta: por({ 9: 'nao' }) }), v = cent(hoje * (1 - p.faixas[0].pct / 100)); assert.ok(hoje < 100 ? v === preco : v >= preco && v - preco < 0.06, hoje + ' ' + preco + ' ' + v); }
 assert.deepStrictEqual([esc({ atacado: [f(2, 60), f(3, 60), f(9, 1)], conta: por({ 9: 'nao' }) }), esc({ atacado: [f(2, 60), f(3, 59), f(4, 58), f(5, 57), f(6, 56), f(7, 55), f(9, 1)], conta: por({ 9: 'nao' }) })], [['tira|', [2, 3, 9]], ['tira|', [2, 3, 4, 5, 6, 7, 9]]], 'o que o ML não aceitaria não vai');
 
+/* o preço que vai é o da porcentagem: a conta é refeita nele, e onde não dá pra saber não mexe */
+{ const at = [f(2, 99.99), f(5, 1)], c = (m) => (l) => [l.map((x) => ({ passa: x.preco === 1 ? 'nao' : x.preco === 100 ? m : 'sim' }))]; assert.deepStrictEqual([esc({ hoje: 250, atacado: at, conta: c('sim') }), esc({ hoje: 250, atacado: at, conta: c('nao') }), G.escolher({ hoje: 250, atacado: at, recomendado: [], conta: c('nao_sei') })], [['fica|2:60', [5]], ['tira|', [2, 5]], { modo: 'nao_sei', falta: 'preco' }]); assert.strictEqual(G.escolher({ hoje: 250, atacado: at, recomendado: [], conta: c('sim') }).faixas[0].preco, 100, 'o preço mostrado é o que vai'); }
+
 /* ═══ C ═══ */
 const tar = (p, flex) => { const fixo = flex && p < 79 ? 6.65 : 0; return { listing_type_id: 'gold_special', sale_fee_amount: cent(p * 0.12 + fixo), sale_fee_details: { percentage_fee: 12, fixed_fee: fixo } }; };
 const an = (o) => Object.assign({ id: 'MLB10001', titulo: 'x', categoria: 'MLB1', tipo: 'gold_special', logistica: 'cross_docking', frete_gratis: false, flex: true, foto: null, skus: ['A'], sem_sku: 0, estoque: 60, preco: 45, preco_cheio: null }, o);

@@ -260,8 +260,8 @@
   {
    "nome": "b1 fica: não confere o que está lá",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (la !== tinha.map((f) => f.min).join())",
-   "para": "if (false)"
+   "de": "if (la.length !== tinha.length || !la.every(",
+   "para": "if (false && !la.every("
   },
   {
    "nome": "b2 recusou de verdade e tenta de novo",
@@ -328,6 +328,18 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "p.faixas.length ? 'fica '",
    "para": "false ? 'fica '"
+  },
+  {
+   "nome": "b13 as mesmas quantidades a outro preço passam",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "f.min === tinha[i].min && f.preco === tinha[i].preco",
+   "para": "f.min === tinha[i].min"
+  },
+  {
+   "nome": "b14 sem o preço por quantidade não vai",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "catch (e) { s = null; }   /* sem resposta",
+   "para": "catch (e) { throw e; }   /* sem resposta"
   }
  ]
 }
