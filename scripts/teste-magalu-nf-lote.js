@@ -32,6 +32,7 @@ async function chamar(method, caminho, corpo) {
     Promise.resolve(M.tratar(req, res, url)).then((t) => { if (!t) falha(new Error('a rota não tratou ' + caminho)); }, falha); });
 }
 const estado = async () => (await chamar('GET', '/magalu/nf-full/ext/estado?idEmpresa=4956030980')).j;
+require('../ml-full').notaNoBling = async () => ({ e: 'sim' });   /* 28/12: o Bling confirma todas (a conferência tem o teste dela: teste-magalu-nf-conciliar) */
 const recibo = (arquivo, tipo, empresa) => chamar('POST', '/magalu/nf-full/ext/registrar', { empresa: empresa || 'good', arquivo, tipo: tipo || 'S', resumo: {} });
 const chavesDo = async (url) => new AdmZip((await chamar('GET', url)).cru).getEntries().map((e) => P.separar(pacote([[e.entryName, e.getData()]])).saida[0].chave).sort();
 

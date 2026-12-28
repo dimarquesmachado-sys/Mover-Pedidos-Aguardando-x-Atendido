@@ -22,6 +22,7 @@ process.env.MAGALU_DATA_DIR = path.join(dir, 'dados');
 process.env.ADMIN_KEY = 'chave-de-teste-do-recibo-0123456789';
 process.env.BLING_EMPRESA_GOOD = '4956030980';
 const M = require('../magalu-oauth');
+require('../ml-full').notaNoBling = async () => ({ e: 'sim' });   /* 28/12: o Bling confirma todas (a conferência tem o teste dela: teste-magalu-nf-conciliar) */
 
 const chave = (i) => '3526091234567800019055001' + String(100000000 + i) + '1' + String(100000000 + i);
 const xml = (i, tp) => '<nfeProc><NFe><infNFe Id="NFe' + chave(i) + '"><ide><tpNF>' + tp + '</tpNF></ide></infNFe></NFe></nfeProc>';
