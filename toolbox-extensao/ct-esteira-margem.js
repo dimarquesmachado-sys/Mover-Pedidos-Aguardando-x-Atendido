@@ -62,11 +62,13 @@
       linha: 'No FLEX (nosso motoboy entrega): ' + de + ' (' + f.mc_pct.map(pct).join(' a ') + ') \u00b7 tarifa ' + brl(f.tarifa) + ' \u00b7 ' + f.explica + (f.aproximado ? ' \u00b7 \u2248 ' + f.aproximado : '') };
   }
   /* 2.1.56 (28/12) — o dono: "faz considerar o desconto de 50% na nossa esteira!". O Magalu dá metade do frete a quem passa de 97% no despacho no prazo: o
-     número de cima conta com ela. `s` = o `sem50` do servidor, que só vem quando a loja não tem o desconto (ou não se sabe): o lucro com o frete cheio */
+     número de cima conta com ela. `s` = o `sem50` do servidor, que só vem quando a loja não tem o desconto (ou não se sabe): o lucro com o frete que ela paga — cheio ou, se o Magalu disser que o nível é o de 25%, com ele (o dono:
+     "88% não é frete cheio, é reduzido. Atenção quanto a isso"; nas vendas de setembro a dezembro não apareceu nenhuma com 25%) */
   function freteCheio(s) {
     if (!s) return null;
-    return { texto: (s.aproximado ? '\u2248' : '') + brl(s.mc) + ' \u00b7 ' + pct(s.mc_pct), classe: classeDaMc(s.mc_pct),
-      linha: 'Com o FRETE CHEIO (' + brl(s.frete) + (s.sabido ? ', o que a loja paga hoje' : '') + '): ' + brl(s.mc) + ' (' + pct(s.mc_pct) + '). Os 50% s\u00f3 valem acima de 97% no despacho no prazo' };
+    var nome = s.nivel === '25' ? 'FRETE \u221225%' : 'FRETE CHEIO';
+    return { nome: nome, texto: (s.aproximado ? '\u2248' : '') + brl(s.mc) + ' \u00b7 ' + pct(s.mc_pct), classe: classeDaMc(s.mc_pct),
+      linha: 'Com o ' + nome + ' (' + brl(s.frete) + (s.sabido ? ', o que a loja paga hoje' : '') + '): ' + brl(s.mc) + ' (' + pct(s.mc_pct) + '). Os 50% s\u00f3 valem acima de 97% no despacho no prazo' };
   }
   /* escreve na célula: o lucro pelo envio do marketplace e, embaixo, o do frete cheio (Magalu) e o do FLEX, cada um com o nome. `base`: as classes que são do elemento */
   function esteiraEscreverMargem(el, t, base) {
@@ -74,7 +76,7 @@
     var doc = el.ownerDocument; if ((!t.flex && !t.cheio) || !doc || !el.insertBefore) return;
     var no = function (classe, texto) { var s = doc.createElement('span'); s.className = classe; s.textContent = texto; return s; };
     el.insertBefore(no('g-mc-r', t.cheio ? 'FRETE \u221250%' : 'MKTP'), el.firstChild);
-    [['FRETE CHEIO', t.cheio], ['FLEX', t.flex]].forEach(function (p) { if (!p[1]) return; var x = no('g-mc-flex ' + p[1].classe, p[1].texto); x.insertBefore(no('g-mc-r', p[0]), x.firstChild); el.appendChild(x); });
+    [[t.cheio && t.cheio.nome, t.cheio], ['FLEX', t.flex]].forEach(function (p) { if (!p[1]) return; var x = no('g-mc-flex ' + p[1].classe, p[1].texto); x.insertBefore(no('g-mc-r', p[0]), x.firstChild); el.appendChild(x); });
   }
 
   /* `tipo` ('gold_special' | 'gold_pro'), só no ML: mostra ESSE tipo, e não o do anúncio (a coluna do ML mostra os dois) */

@@ -63,7 +63,7 @@ valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
 **As janelas sem vão e o prompt comprido (2.1.52, 28/12/2026)**: na tela Criar fotos, a pastinha encosta na direita e o GPT e o Gemini dividem todo o resto da tela (sozinho, um ocupa tudo),
 mesmo com zoom na página. Só arruma quando abre janela nova. Prompt comprido vai em partes, porque o ChatGPT transforma um Ctrl+V grande em arquivo anexado.
 
-**O frete do Magalu com os 50% de desconto (2.1.56, 28/12/2026)**: na grade, nas margens abertas e no "Preço pelo lucro", o lucro do Magalu de R$ 79 pra cima conta com metade do frete ("FRETE −50%"). Esse desconto é de quem passa de 97% no despacho no prazo; enquanto a loja não o tem, a linha "FRETE CHEIO" mostra embaixo o lucro com o que ela paga hoje.
+**O frete do Magalu com os 50% de desconto (2.1.57, 28/12/2026)**: na grade, nas margens abertas e no "Preço pelo lucro", o lucro do Magalu de R$ 79 pra cima conta com metade do frete ("FRETE −50%"). Esse desconto é de quem passa de 97% no despacho no prazo; enquanto a loja não o tem, a linha "FRETE CHEIO" mostra embaixo o lucro com o que ela paga hoje ("FRETE −25%", se o Magalu disser que o nível dela é esse).
 
 **O quadro dos vínculos (2.1.55, 28/12/2026)**: o título ficava espremido entre três botões, e não dizia o que era. Agora vem o título sozinho, uma frase ("Conferidos antes de exportar: 1 SKU em 4
 marketplaces marcados"), a tabela, o que cada sinal quer dizer e os botões embaixo. E o SKU vinculado mas SEM CATEGORIA sai com ⚠ e um aviso no registro antes de exportar: o K5G tinha tudo

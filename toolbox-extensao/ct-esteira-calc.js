@@ -33,7 +33,8 @@
       var k = x.componentes || {}, f = x.flex || x.full, qual = x.flex ? 'FLEX' : 'FULL';   /* o FULL é o da Amazon (FBA): a mesma linha de baixo, com outro nome */
       if (!x.ok) out.push({ nome: nome, falta: (x.falta || ['dado']).join('; ') });
       else out.push({ nome: nome, preco: n2(x.preco), taxas: n2(k.tarifa), detalhe: detalhe || '', frete: n2(k.frete), freteNaTaxa: x.frete_na_taxa === true, freteTexto: x.frete_texto || '', imposto: n2(k.imposto), custo: n2(k.custo), sobra: n2(x.mc), pct: n2(x.mc_pct), aviso: aviso || '' });
-      if (x.ok && x.sem50) out.push({ nome: nome + ' \u00b7 CHEIO', flex: 'CHEIO', preco: n2(x.preco), taxas: n2(k.tarifa), detalhe: '', frete: n2(x.sem50.frete), freteTexto: '', imposto: n2(k.imposto), custo: n2(k.custo), sobra: n2(x.sem50.mc), pct: n2(x.sem50.mc_pct), aviso: x.sem50.aproximado ? '\u2248 ' + x.sem50.aproximado : '' });
+      var so = x.sem50 && x.sem50.nivel === '25' ? 'COM25' : 'CHEIO';
+      if (x.ok && x.sem50) out.push({ nome: nome + ' \u00b7 ' + so, flex: so, preco: n2(x.preco), taxas: n2(k.tarifa), detalhe: '', frete: n2(x.sem50.frete), freteTexto: '', imposto: n2(k.imposto), custo: n2(k.custo), sobra: n2(x.sem50.mc), pct: n2(x.sem50.mc_pct), aviso: x.sem50.aproximado ? '\u2248 ' + x.sem50.aproximado : '' });
       if (!f || (!x.ok && !f.ok)) return;   /* (Codex #1940) o anúncio só do Flex não tem a conta do marketplace, e tem a dele; faltando nos dois, a falta aparece uma vez */
       if (!f.ok) { out.push({ nome: nome + ' · ' + qual, flex: qual, falta: (f.falta || ['dado']).join('; ') }); return; }
       out.push({ nome: nome + ' · ' + qual, flex: qual, preco: n2(x.ok ? x.preco : f.preco), taxas: n2(f.tarifa), detalhe: '', frete: f.frete, freteTexto: f.explica || '', imposto: f.imposto, custo: n2(x.ok ? k.custo : f.custo), sobra: f.mc, pct: f.mc_pct, aviso: f.aproximado ? '\u2248 ' + f.aproximado : (x.flex && aviso) || '' });
@@ -57,7 +58,7 @@
     return !l.freteTexto ? t : curto ? '<span title="' + esc(l.freteTexto) + '">' + t + '</span>' : t + '<small>' + esc(l.freteTexto) + '</small>';
   }
   /* o nome na 1ª coluna: quem entrega vem escrito */
-  var DE_BAIXO = { FULL: ['no FULL', 'a Amazon guarda e entrega (FBA)'], FLEX: ['no FLEX', 'o nosso motoboy entrega'], CHEIO: ['frete cheio', 'sem os 50% de desconto no frete'] };
+  var DE_BAIXO = { FULL: ['no FULL', 'a Amazon guarda e entrega (FBA)'], FLEX: ['no FLEX', 'o nosso motoboy entrega'], CHEIO: ['frete cheio', 'sem os 50% de desconto no frete'], COM25: ['frete \u221225%', 'o desconto do n\u00edvel da loja, sem os 50%'] };
   function textoDoNome(l, temFlex) {
     return (l.flex ? '<span class="g-flex-nome">\u21b3 ' + DE_BAIXO[l.flex][0] + '</span><small class="g-quem">' + DE_BAIXO[l.flex][1] + '</small>' : esc(l.nome) + (temFlex ? '<small class="g-quem">o marketplace entrega (MKTP)</small>' : '')) + (l.aviso ? '<small>' + esc(l.aviso) + '</small>' : '');
   }

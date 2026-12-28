@@ -159,6 +159,9 @@ venda nossa mostra).
   dashboard avisa, com o botão que abre a página); 3º o mês anterior, com ≈. Se o cobrado e o lido não batem, o dashboard diz. `lib/magalu-apuracao.js`.
 - **Nível de despacho**: apurado no dia 21, com os pedidos do dia 21 do mês anterior ao dia 20; vale pro mês seguinte. O Full não conta. A AMBTotal, na apuração vigente em 25/12, estava em
   88%: sem o desconto de 50%.
+- **88% tem algum desconto?** (o dono, 28/12: "88% não é frete cheio, é reduzido") Conferido no que o Magalu cobrou, nas vendas por Agência de R$ 79 pra cima, de 30/08 a 18/12: das 188
+  que fecham com a tabela, nas três lojas, **nenhuma com 25%**; ou metade, ou a tabela cheia. A AMBTotal pagou a cheia em 27 de 27 de novembro (até o dia 27) e em 11 de 11 de dezembro. A faixa de 25% era de 87% a 97% (textos de
+  2025) ou de 92% a 97% (texto do Bling), e as páginas de hoje do Magalu só falam dos 50% acima de 97%. Se a página da reputação disser 25%, a conta usa 25% e a Esteira escreve "FRETE −25%".
 - **A Esteira conta com os 50%** (o dono, 28/12: "faz considerar o desconto de 50% na nossa esteira!"): na grade, nas margens abertas e no "Preço pelo lucro", o lucro de R$ 79 pra cima sai com metade
   do frete, e o do frete cheio vem junto enquanto a loja não tem o desconto (`lib/magalu-margem.js` › `com50` / `sem50`, pedido pela Toolbox com `&magalu50=1`). O dashboard segue com o que o Magalu cobra.
 - A tabela de coparticipação dessa página é a mesma do código, célula a célula.

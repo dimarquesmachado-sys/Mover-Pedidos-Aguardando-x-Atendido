@@ -1,5 +1,5 @@
 'use strict';
-/* 28/12/2026 — Toolbox 2.1.56: O MAGALU DA ESTEIRA COM OS 50% DE DESCONTO NO FRETE (o dono: "faz considerar o desconto de 50% na nossa esteira!").
+/* 28/12/2026 — Toolbox 2.1.57: O MAGALU DA ESTEIRA COM OS 50% DE DESCONTO NO FRETE (o dono: "faz considerar o desconto de 50% na nossa esteira!").
    O desconto é de quem passa de 97% no despacho no prazo. A conta principal conta com ele; enquanto a loja não o tem, o lucro com o frete cheio vem junto,
    na célula, nas margens abertas e no aviso do "Preço pelo lucro". O caminho inteiro: a conta, a rota nas três empresas, o fundo da extensão e a tela. */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
@@ -15,7 +15,7 @@ const M = (o, loja) => G.margemNoMagalu(Object.assign({}, BASE, { com50: true, l
   /* ═══ 1 — a conta, fechada à mão: 140 − 63,30 − (20,72 + 5) − 14 − o frete ═══ */
   let r = M();
   assert.deepStrictEqual([r.mc, r.mc_pct, r.componentes.frete, r.frete_texto], [16.53, 11.81, 20.45, 'com 50% de desconto']);
-  assert.deepStrictEqual(r.sem50, { mc: -3.92, mc_pct: -2.8, frete: 40.9, sabido: true, aproximado: 'tarifa de R$ 5,00 por item (é R$ 5,00 ou R$ 5,50, pela categoria no Magalu)' });
+  assert.deepStrictEqual(r.sem50, { mc: -3.92, mc_pct: -2.8, frete: 40.9, nivel: 'sem', sabido: true, aproximado: 'tarifa de R$ 5,00 por item (é R$ 5,00 ou R$ 5,50, pela categoria no Magalu)' });
   assert.match(r.aproximado, /^tarifa .*; frete contando com os 50% de desconto, que a loja não tem no nível de 12\/2026$/); assert.match(r.avisos[0], /com 50% de desconto$/);
   /* sem pedir, a conta é a de sempre: quem não é a Esteira nova não muda */
   for (const com50 of [undefined, false, 'true', 1]) { const y = M({ com50 }); assert.deepStrictEqual([y.mc, y.componentes.frete, y.sem50, y.frete_texto], [-3.92, 40.9, undefined, undefined], String(com50)); }
@@ -24,7 +24,8 @@ const M = (o, loja) => G.margemNoMagalu(Object.assign({}, BASE, { com50: true, l
   /* o nível desconhecido, ou de outro mês: diz, e não afirma que a loja paga assim hoje */
   r = M({}, { contrato: 14.8 }); assert.deepStrictEqual([r.mc, r.sem50.mc, r.sem50.sabido], [16.53, -3.92, false]); assert.match(r.aproximado, /sem saber se a loja os tem$/); assert.match(r.sem50.aproximado, /não sei o nível de Despacho no Prazo da loja$/);
   r = M({ cm3: null }, NIVEL('sem', '2026-11')); assert.strictEqual(r.sem50.sabido, false); assert.match(r.aproximado, /que a loja não tem no nível de 11\/2026; frete só pelo peso/); assert.match(r.sem50.aproximado, /; frete sem desconto, o nível de 11\/2026; frete só pelo peso/);
-  r = M({}, NIVEL('25')); assert.deepStrictEqual([r.mc, r.sem50.frete], [16.53, 30.68], 'o nível de 25%, que existiu até julho: a de baixo é o que a loja paga');
+  r = M({}, NIVEL('25')); assert.deepStrictEqual([r.mc, r.sem50.frete, r.sem50.mc, r.sem50.nivel], [16.53, 30.68, 6.3, '25'], 'o nível de 25%: a de baixo é o que a loja paga');
+  const com25 = r;
   /* abaixo de R$ 79 o Magalu cobra 4%, com ou sem desconto: nada muda */
   r = M({ preco: 78.9, custo: 20 }); assert.deepStrictEqual([r.componentes.frete, r.sem50, r.frete_texto, /50%/.test(r.aproximado)], [3.16, undefined, undefined, false]);
   /* o motoboy não paga esse frete: a conta do Flex é a mesma */
@@ -68,12 +69,15 @@ const M = (o, loja) => G.margemNoMagalu(Object.assign({}, BASE, { com50: true, l
   c = mostra({ sem50: undefined, flex: FX }); assert.deepStrictEqual([c.el.f[0].textContent, c.linhas.map((z) => z[0])], ['MKTP', ['FLEX']], 'a loja que tem o desconto: a célula de sempre');
   c = mostra({ sem50: undefined }); assert.deepStrictEqual([c.el.f.length, c.linhas], [1, []]);
   c = mostra({ sem50: { mc: 5, mc_pct: 3.6, frete: 40.9, sabido: false } }); assert.deepStrictEqual([c.linhas[0][2], /paga hoje/.test(c.t.titulo)], ['FRETE CHEIOR$ 5,00 \u00b7 3,6%', false], 'sem saber o nível, não diz que é o que ela paga');
+  /* o nível de 25%, se o Magalu disser: com o nome dele, nunca "cheio" */
+  c = mostra(Object.assign({}, com25, { flex: undefined })); assert.deepStrictEqual([c.linhas[0][0], c.linhas[0][2], /Com o FRETE \u221225% \(R\$ 30,68, o que a loja paga hoje\): R\$ 6,30/.test(c.t.titulo), /CHEIO/.test(c.el.textContent + c.t.titulo)], ['FRETE \u221225%', 'FRETE \u221225%\u2248R$ 6,30 \u00b7 4,5%', true, false]);
   assert.ok(/FRETE \u221250%<\/b>/.test(CT.ESTEIRA_MARGEM_LEGENDA) && /FRETE CHEIO<\/b>/.test(CT.ESTEIRA_MARGEM_LEGENDA));
 
   /* ═══ 4 — as margens abertas ═══ */
   const L = (o) => K.esteiraLinhasDaCalc(canal(o).dados), l = L({ flex: FX }); assert.deepStrictEqual(l.map((z) => [z.nome, z.flex, z.preco, z.taxas, z.frete, z.imposto, z.custo, z.sobra, z.pct]), [
     ['Magalu', undefined, 140, 25.72, 20.45, 14, 63.3, 16.53, 11.81], ['Magalu \u00b7 CHEIO', 'CHEIO', 140, 25.72, 40.9, 14, 63.3, -3.92, -2.8], ['Magalu \u00b7 FLEX', 'FLEX', 140, 25.72, [12], [14], 63.3, [24.98], [17.84]]]);
   const tr = K.esteiraTabelaDaCalc(l).split('<tr').slice(2); assert.ok(/com 50% de desconto<\/small>/.test(tr[0]) && /↳ frete cheio[\s\S]*sem os 50% de desconto no frete[\s\S]*R\$ 40,90[\s\S]*class="neg"><b>−R\$ 3,92/.test(tr[1]) && /↳ no FLEX[\s\S]*o nosso motoboy entrega/.test(tr[2]), tr.join('\n'));
+  { const v = K.esteiraLinhasDaCalc(canal(Object.assign({}, com25, { flex: undefined })).dados), h = K.esteiraTabelaDaCalc(v); assert.deepStrictEqual(v.map((q) => [q.nome, q.frete, q.sobra]), [['Magalu', 20.45, 16.53], ['Magalu \u00b7 COM25', 30.68, 6.3]]); assert.ok(/↳ frete −25%[\s\S]*o desconto do nível da loja, sem os 50%/.test(h) && !/frete cheio/.test(h)); }
   assert.deepStrictEqual(L({ sem50: undefined }).map((z) => z.nome), ['Magalu']); assert.deepStrictEqual(K.esteiraLinhasDaCalc({ canais: { magalu: { ok: false, falta: ['custo'], sem50: { mc: 1 } } } }).map((z) => z.nome), ['Magalu'], 'sem a conta, sem a de baixo');
   assert.ok(/↳ no FULL[\s\S]*a Amazon guarda/.test(K.esteiraTabelaDaCalc(K.esteiraLinhasDaCalc({ canais: { amazon: Object.assign({}, respostas.m.canais.magalu, { sem50: undefined, flex: undefined, full: FX }) } }))));
   assert.ok(/↳ frete cheio/.test(K.esteiraTabelaComparada(L(), L(), 'a', 'b')) && !/undefined|NaN/.test(K.esteiraTabelaComparada(L(), L({ sem50: undefined }), 'a', 'b')));
@@ -83,11 +87,11 @@ const M = (o, loja) => G.margemNoMagalu(Object.assign({}, BASE, { com50: true, l
   const preenche = async (lista) => { const linhas = lista.map((_, i) => lin('S' + i)); const x = await X.esteiraPreencherPeloLucro({ alvo: 5, em: 'pct', linhas, lojas: ['Magalu'], canalDe: CT.esteiraCanalDoMarketplace, comML: false, vale: () => true, andou: () => {}, pedir: async (row) => ({ ok: true, dados: { canais: { magalu: lista[Number(row.sku.slice(1))] } } }) }); return { x, linhas, texto: X.esteiraResumoDoLucro(x, 5, 'pct') }; };
   const doServidor = respostas.p.canais.magalu, bom = Object.assign({}, doServidor, { sem50: { mc: 0, mc_pct: 0, sabido: true } }), tem = Object.assign({}, doServidor); delete tem.sem50;
   let z = await preenche([doServidor, bom, tem]); assert.deepStrictEqual([z.linhas[0].p.Magalu.promo, z.x.magalu50], [126.9, { prejuizo: 1, sabido: true }]);
-  assert.match(z.texto, /^3 preço\(s\).* No Magalu contei com os 50% de desconto no frete, que a loja não tem hoje: com o frete cheio o lucro é menor, e em 1 produto\(s\) vira prejuízo\.$/);
-  z = await preenche([bom, Object.assign({}, bom, { sem50: { mc: 1, mc_pct: 1, sabido: false } })]); assert.match(z.texto, /no frete; não sei se a loja tem hoje: com o frete cheio o lucro é menor\.$/);
+  assert.match(z.texto, /^3 preço\(s\).* No Magalu contei com os 50% de desconto no frete, que a loja não tem hoje: sem esse desconto o lucro é menor, e em 1 produto\(s\) vira prejuízo\.$/);
+  z = await preenche([bom, Object.assign({}, bom, { sem50: { mc: 1, mc_pct: 1, sabido: false } })]); assert.match(z.texto, /no frete; não sei se a loja tem hoje: sem esse desconto o lucro é menor\.$/);
   z = await preenche([tem]); assert.ok(!('magalu50' in z.x) && !/50%/.test(z.texto), 'a loja que tem o desconto: nada a dizer');
   z = await preenche([{ ok: false, falta: ['custo'], sem50: { mc: -1 } }]); assert.ok(!('magalu50' in z.x));
 
   _fim = true;
-  console.log('ok — Toolbox 2.1.56: o Magalu da Esteira conta com os 50% de desconto no frete e, enquanto a loja não o tem, mostra junto o lucro com o frete cheio; a extensão antiga e o resto do sistema não mudam');
+  console.log('ok — Toolbox 2.1.57: o Magalu da Esteira conta com os 50% de desconto no frete e, enquanto a loja não o tem, mostra junto o lucro com o frete cheio; a extensão antiga e o resto do sistema não mudam');
 })().catch((e) => { console.error(e); process.exit(1); });

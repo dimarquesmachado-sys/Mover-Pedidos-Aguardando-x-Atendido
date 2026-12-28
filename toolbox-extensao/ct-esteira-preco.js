@@ -10,7 +10,7 @@
    existe em cada marketplace); e o DE nunca fica menor que o POR.
    2.1.45 (25/12) — "coloca tb opção de marcar quantos R$ de lucro, ao invés de só %. mas deixa o % primeiro lugar se fizer dropdown".
    2.1.56 (28/12) — "faz considerar o desconto de 50% na nossa esteira!": o preço do Magalu sai contando com metade do frete; a tela diz, e diz em quantos
-   produtos o frete cheio vira prejuízo. */
+   produtos vira prejuízo sem o desconto. */
 (function (raiz) {
   'use strict';
   /* em % (o padrão): "30" / "30,5" → número de 1 a 99 | null. Em reais (`em` 'rs'): "10" / "10,50" / "1.250,00" → de 0,01 a 9.999 | null */
@@ -90,7 +90,7 @@
     var m = Object.keys(r.maximos || {});
     if (m.length) t += ' ' + quanto + ' n\u00e3o existe em pre\u00e7o nenhum: tirando comiss\u00e3o e imposto, o m\u00e1ximo \u00e9 ' + m.map(function (k) { return r.maximos[k] + '% em ' + k; }).join(', ') + '. Digite um lucro menor.';
     var g = r.magalu50;
-    if (g) t += ' No Magalu contei com os 50% de desconto no frete' + (g.sabido ? ', que a loja n\u00e3o tem hoje' : '; n\u00e3o sei se a loja tem hoje') + ': com o frete cheio o lucro \u00e9 menor' + (g.prejuizo ? ', e em ' + g.prejuizo + ' produto(s) vira preju\u00edzo' : '') + '.';
+    if (g) t += ' No Magalu contei com os 50% de desconto no frete' + (g.sabido ? ', que a loja n\u00e3o tem hoje' : '; n\u00e3o sei se a loja tem hoje') + ': sem esse desconto o lucro \u00e9 menor' + (g.prejuizo ? ', e em ' + g.prejuizo + ' produto(s) vira preju\u00edzo' : '') + '.';
     if (r.semTabela.length) t += ' N\u00e3o mexi em ' + r.semTabela.join(', ') + ' (sem tabela de taxas).';
     if (r.fora.length) t += ' Ficaram de fora: ' + r.fora.slice(0, 4).join(' | ') + (r.fora.length > 4 ? ' | e mais ' + (r.fora.length - 4) : '') + '.';
     return t;

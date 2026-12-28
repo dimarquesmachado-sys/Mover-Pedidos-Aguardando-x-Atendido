@@ -1,5 +1,5 @@
 {
- "origem": "28/12/2026 — o Magalu da Esteira com os 50% de desconto no frete (Toolbox 2.1.56)",
+ "origem": "28/12/2026 — o Magalu da Esteira com os 50% de desconto no frete (Toolbox 2.1.57)",
  "testes": [
   "scripts/teste-esteira-magalu-50.js"
  ],
@@ -151,8 +151,8 @@
   {
    "nome": "o frete cheio com a cor da conta de cima",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "classe: classeDaMc(s.mc_pct),\n      linha: 'Com o FRETE CHEIO",
-   "para": "classe: 'mc-ok',\n      linha: 'Com o FRETE CHEIO"
+   "de": "classe: classeDaMc(s.mc_pct),\n      linha: 'Com o ' + nome",
+   "para": "classe: 'mc-ok',\n      linha: 'Com o ' + nome"
   },
   {
    "nome": "o frete cheio perde o ≈",
@@ -261,6 +261,36 @@
    "arquivo": "toolbox-extensao/ct-esteira-preco.js",
    "de": "    if (g) t += ' No Magalu",
    "para": "    if (false) t += ' No Magalu"
+  },
+  {
+   "nome": "não diz qual é o nível da loja",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "nivel: daLoja, sabido:",
+   "para": "sabido:"
+  },
+  {
+   "nome": "o de 25% chamado de cheio na célula",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "s.nivel === '25' ? 'FRETE \\u221225%' : 'FRETE CHEIO'",
+   "para": "'FRETE CHEIO'"
+  },
+  {
+   "nome": "o cheio chamado de 25% na célula",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "s.nivel === '25' ? 'FRETE \\u221225%' : 'FRETE CHEIO'",
+   "para": "'FRETE \\u221225%'"
+  },
+  {
+   "nome": "o de 25% chamado de cheio na tabela",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "x.sem50 && x.sem50.nivel === '25' ? 'COM25' : 'CHEIO'",
+   "para": "'CHEIO'"
+  },
+  {
+   "nome": "o cheio chamado de 25% na tabela",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "x.sem50 && x.sem50.nivel === '25' ? 'COM25' : 'CHEIO'",
+   "para": "'COM25'"
   }
  ]
 }
