@@ -124,6 +124,18 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "kitPrompt(pedido);",
    "para": ""
+  },
+  {
+   "nome": "a foto que voltou do navegador parece trocada",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(b&&x.como==='igual')f.c.blob=b;",
+   "para": "if(false)f.c.blob=b;"
+  },
+  {
+   "nome": "a lista não vai com a pastinha",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "kit:kitGuarda(),",
+   "para": ""
   }
  ]
 }
