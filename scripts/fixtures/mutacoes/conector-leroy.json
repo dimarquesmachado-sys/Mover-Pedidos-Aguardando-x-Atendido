@@ -42,10 +42,22 @@
    "para": " + n(p.comissao_devolvida))"
   },
   {
-   "nome": "a7 os que não couberam somem",
+   "nome": "a7 a página pedida não vale",
    "arquivo": "lib/conector-leitura-leroy.js",
-   "de": "Math.max(0, l.length - MAX)",
-   "para": "0"
+   "de": "l.slice((pag - 1) * POR_PAGINA, pag * POR_PAGINA)",
+   "para": "l.slice(0, POR_PAGINA)"
+  },
+  {
+   "nome": "a11 a página não chega na consulta",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "pagina: args && args.pagina, ",
+   "para": ""
+  },
+  {
+   "nome": "a12 a página que não existe vem vazia",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": "if (pag > paginas) return { ok: false, empresa: id, erro: 'não existe a página ' + pag + ': são ' + paginas };",
+   "para": ""
   },
   {
    "nome": "a8 a ordem é a do arquivo",

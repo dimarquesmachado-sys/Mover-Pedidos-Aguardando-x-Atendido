@@ -320,8 +320,20 @@
   {
    "nome": "h6 o texto não diz a falta",
    "arquivo": "lib/checkout/mirakl-extrato.js",
-   "de": "(n.falta ? ' (' + n.falta + ' que ela pagou e não está no dashboard)' : '')",
+   "de": "(n.falta ? ' (' + n.falta + ' fora do dashboard)' : '')",
    "para": "''"
+  },
+  {
+   "nome": "h8 o pedido a receber parece pago",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "onde === 'a_receber' ? onde : 'ja_pago'",
+   "para": "'ja_pago'"
+  },
+  {
+   "nome": "h9 o pago de cada pedido some",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (l.pedido) soma(doPedido(l), onde",
+   "para": "if (false) soma(doPedido(l), onde"
   },
   {
    "nome": "h7 a empresa sem a rotina parece só não lida",
