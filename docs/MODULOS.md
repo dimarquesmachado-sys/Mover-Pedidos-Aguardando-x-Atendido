@@ -241,6 +241,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/http/resposta-sempre.js` — (26/12) todo pedido tem resposta: endereço inválido vira 400 e o erro que escapa das rotas vira 500 (nunca fica pendurado).
 - `lib/http/freio-login.js` — (26/12) o limite de senhas erradas nos logins fora do checkout (estoque, Frágil, lixas, respostas, imagens, ponto), a mesma conta do checkout.
 - `lib/http/rotas-protegidas.js` — a regra única de que caminho é rota central de admin, callback de OAuth ou rota da Toolbox.
+- `lib/http/passe-admin.js` — (27/12) o login único do admin: o passe assinado (60 s, uma vez, um sistema) entre o Mover, o Devoluções e a Expedição; quem decide se a pessoa é admin é a lista do destino.
 - `lib/http/senhas-da-equipe.js` — (27/12) a senha de cada pessoa num lugar só (`EQUIPE_SENHAS`): entra no lugar da que está em cada lista nome:senha quando o serviço sobe; só troca senha, nunca dá acesso nem perfil.
 - `lib/http/saida-sem-segredo.js` — a rede da saída: nenhum segredo (valor de variável, token do disco, campo de token, a chave que a própria requisição trouxe) sai em resposta, e nenhum desses nem senha de usuário sai em log — vira asterisco; na resposta nada depende de o palpite ser segredo (sem oráculo), e a mensagem de erro de rede do node-fetch já nasce sem a chave.
 - `lib/http/sem-segredos.js` — tira pedaço de credencial de mensagem de erro antes de mostrar.
@@ -406,6 +407,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/pick-pedido.js` — o que o estoquista pega, com a quantidade (kit vira os componentes).
 - `lib/checkout/plano-compra-periodo.js` — o período em que o Plano de Compra mede o ritmo, e a última venda.
 - `lib/checkout/plano-compra-saldos.js` — o saldo de cada produto do Plano de Compra, lido em lote no Bling, com o produto conferido pelo código.
+- `lib/checkout/passe-rotas.js` — (27/12) o login único no checkout, dashboard, DRE e WMS das três: `<empresa>/entrar-em` (dá o passe a quem é admin) e `<empresa>/passe` (recebe e abre a sessão).
 - `lib/checkout/portao-sessao.js` — o portão de sessão do checkout e a lista das rotas públicas.
 - `lib/checkout/produto-ativo.js` — SKU → o produto certo no Bling (nunca o cadastro excluído). O `resolverProdutoPorSku` também sai do módulo (16/12), pra madrugada do WMS usar a mesma regra (`lib/galpao-kits`).
 - `lib/checkout/produtos.js` — leitura e cache de produtos do checkout.

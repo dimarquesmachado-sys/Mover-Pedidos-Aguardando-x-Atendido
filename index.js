@@ -159,6 +159,7 @@ const handlers = empresas.map(e => ({
 }));
 
 const autorizacaoConfirmada = require('./lib/http/autorizacao-confirmada').criar({ chave: () => process.env.ADMIN_KEY || '' });
+const passeAdmin = require('./lib/checkout/passe-rotas').criar();   /* 27/12: o login único do admin entre os sistemas */
 const _porta = require('./lib/encerramento').criarPorta();   /* 26/12 (Codex A154): os pedidos em aberto — o deploy espera por eles */
 const server = http.createServer(_porta.vigia(require('./lib/http/resposta-sempre').sempreResponde(async (req, res) => {   /* 26/12: endereço inválido e erro solto também têm resposta */
   saidaSemSegredo.protegerResposta(res, req);   /* 17/12: corpo e cabeçalho de TODA resposta passam pela rede dos segredos */
@@ -197,6 +198,7 @@ const server = http.createServer(_porta.vigia(require('./lib/http/resposta-sempr
 
   /* 26/12: a volta do OAuth só troca o login da empresa depois que o admin confirma (lib/http/autorizacao-confirmada) */
   if (await autorizacaoConfirmada(req, res, urlObj)) return;
+  if (await passeAdmin(req, res, urlObj)) return;
 
   /* 23/12 — CONECTOR DE LEITURA (lib/conector-leitura): o Claude consulta o dashboard, a fila do galpão e a saúde das
      rotinas, sem editar nada. O dono: "Nao é melhor criar um acesso ao dashboard checkout etc tudo nosso só com visao sem
