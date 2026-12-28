@@ -69,6 +69,8 @@ loja, copia o preço de cada linha naquela loja (DE e POR) pras outras lojas ati
 E o custo não fica mais guardado 24 horas no navegador: o K50G corrigido de R$ 12,70 pra R$ 63,30 no Bling continuava com o custo velho na coluna (e no piso do Salvar). A grade lê ao abrir,
 e o botão "↻ Ler custos de novo" relê a coluna e refaz o lucro.
 
+**Os avisos da Esteira no alto (2.1.55, 28/12/2026)**: ficam logo abaixo do título do quadro, sempre à vista, e o mais novo entra em cima. Pra ler os antigos, role dentro deles.
+
 **O custo do kit na grade (2.1.53, 28/12/2026)**: o kit sem fornecedor ficava com "—" na coluna Custo, e o aviso do Salvar abaixo do piso não enxergava. Agora a grade pergunta ao
 servidor (`/custo-do-produto`): mostra "soma do kit" ou "dashboard" embaixo do valor, e quando falta, o motivo ao passar o mouse. E a barra não acusa mais "Extensão QUEBRADA: esteira"
 porque alguém trocou de tela antes de a Esteira montar: o "carregou" espera 15 segundos na página.
