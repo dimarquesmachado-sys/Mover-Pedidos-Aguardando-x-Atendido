@@ -26,6 +26,8 @@ const linhas = (m) => m.logEl.filhos.map((x) => x.textContent);
   /* o quadro: título, avisos, e só depois o que rola */
   const ordem = ['painel.appendChild(cabecalho);', 'painel.appendChild(logEl);', 'painel.appendChild(corpo);'].map((x) => { assert.strictEqual(src.split(x).length, 2, x); return src.indexOf(x); });
   assert.ok(ordem[0] < ordem[1] && ordem[1] < ordem[2] && !/corpo\.appendChild\(logEl\)/.test(src) && /matrizEl\]\.forEach\(/.test(src), 'os avisos ficam logo abaixo do título, fora do que rola');
-  assert.ok(/logEl\.style\.cssText = 'flex:0 0 auto;height:110px;[^']*max-height:35%;/.test(src), 'no quadro pequeno os avisos não tomam o lugar dos botões');
+  /* 2.1.58 (o dono, 28/12: "toda essa área aí embaixo … totalmente desperdiçada, e em cima … os logs … esmagado"): a sobra do quadro é dos avisos; faltou lugar, encolhe primeiro o corpo, que rola */
+  assert.ok(/logEl\.style\.cssText = 'flex:1 1 110px;min-height:44px;[^']*overflow:auto;/.test(src) && !/logEl\.style\.cssText = '[^']*max-height/.test(src), 'os avisos crescem com o quadro');
+  assert.ok(/corpo\.style\.cssText = 'flex:0 1000 auto;min-height:45%;overflow:auto;/.test(src), 'no quadro pequeno os avisos não tomam o lugar dos botões');
   console.log('ok — Toolbox 2.1.55: os avisos da Esteira no alto, o mais novo em cima');
 })().catch((e) => { console.error('FALHOU', e.message); process.exit(1); });

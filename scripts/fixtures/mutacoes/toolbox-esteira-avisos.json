@@ -34,6 +34,18 @@
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": "    painel.appendChild(logEl);   /*",
    "para": "    corpo.appendChild(logEl);   /*"
+  },
+  {
+   "nome": "os avisos voltam a ter altura fixa",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "'flex:1 1 110px;min-height:44px;",
+   "para": "'flex:0 0 110px;min-height:44px;"
+  },
+  {
+   "nome": "no quadro pequeno os botões somem",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "'flex:0 1000 auto;min-height:45%;",
+   "para": "'flex:0 1000 auto;min-height:0;"
   }
  ]
 }

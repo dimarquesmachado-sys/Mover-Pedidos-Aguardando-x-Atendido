@@ -2078,14 +2078,16 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
     logEl = document.createElement('div');
     logEl.id = 'esteiraAvisos';
-    logEl.style.cssText = 'flex:0 0 auto;height:110px;min-height:44px;max-height:35%;box-sizing:border-box;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
+    /* 2.1.58 (o dono, 28/12: "toda essa area ai embaixo totalmente desperdicada, e em cima os logs esmagado ... se eu to esticando ela, essa parte dos logs possa ficar maior"):
+       os avisos ficam com TODA a sobra do quadro. Faltou lugar: quem encolhe primeiro e o corpo dos botoes (que rola), ate sobrar 45% pra ele */
+    logEl.style.cssText = 'flex:1 1 110px;min-height:44px;box-sizing:border-box;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
 
     /* Toolbox 2.1.36 (Angelica, 23/12: "precisa deixar encolher mais ... qdo diminui, some parte do text, dos botoes da esteira"):
        o cabecalho fica; TODO o resto mora num corpo que ROLA. Antes o quadro cortava (overflow:hidden) o que nao cabia e os
        botoes eram esmagados pelo flex — cada peca agora guarda o tamanho dela (flex-shrink:0) e a barra de rolar aparece. */
     var corpo = document.createElement('div');
     corpo.id = 'esteiraCorpo';
-    corpo.style.cssText = 'flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;';
+    corpo.style.cssText = 'flex:0 1000 auto;min-height:45%;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;';
     painel.appendChild(cabecalho);
     matrizEl = document.createElement('div');
     matrizEl.style.cssText = 'display:none;background:#161622;border-radius:6px;padding:6px;';
