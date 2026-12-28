@@ -18,70 +18,16 @@
    "para": ""
   },
   {
-   "nome": "a3 senha recusada tenta de novo na outra porta",
-   "arquivo": "lib/email-smtp.js",
-   "de": "if (!naoConectou(e)) throw e; ",
-   "para": ""
-  },
-  {
-   "nome": "a4 o servidor que respondeu com recusa conta como não atendeu",
-   "arquivo": "lib/email-smtp.js",
-   "de": " && !(Number(e.responseCode) > 0)",
-   "para": ""
-  },
-  {
-   "nome": "a5 caiu depois de conectar: manda de novo",
-   "arquivo": "lib/email-smtp.js",
-   "de": "e.command === 'CONN' && ",
-   "para": ""
-  },
-  {
-   "nome": "a6 esquece a porta que atendeu",
-   "arquivo": "lib/email-smtp.js",
-   "de": "_boa.set(chave, porta); return { porta };",
-   "para": "return { porta };"
-  },
-  {
    "nome": "a7 a lembrança de um servidor vale pra outro",
    "arquivo": "lib/email-smtp.js",
    "de": "chave = email.SMTP_HOST + '|' + conf",
    "para": "chave = '|' + conf"
   },
   {
-   "nome": "a8 sem prazo",
-   "arquivo": "lib/email-smtp.js",
-   "de": ", ...PRAZOS });",
-   "para": " });"
-  },
-  {
-   "nome": "a9 a conexão fica aberta",
-   "arquivo": "lib/email-smtp.js",
-   "de": "finally { try { t.close(); } catch (e) { /* já fechada */ } }",
-   "para": ""
-  },
-  {
    "nome": "a10 troca quem está barrando",
    "arquivo": "lib/email-smtp.js",
    "de": "? 'hospedagem' : 'servico' });",
    "para": "? 'servico' : 'hospedagem' });"
-  },
-  {
-   "nome": "a11 o erro da segunda porta esconde o da configurada",
-   "arquivo": "lib/email-smtp.js",
-   "de": "primeiro = primeiro || e;",
-   "para": "primeiro = e;"
-  },
-  {
-   "nome": "b1 bate no servidor de fora toda hora",
-   "arquivo": "lib/email-smtp.js",
-   "de": "if (_fora && agora - _fora.em < x.vale_ms) return Promise.resolve(_fora.atendeu);",
-   "para": ""
-  },
-  {
-   "nome": "b2 porta que não abre conta como atendida",
-   "arquivo": "lib/email-smtp.js",
-   "de": "s.once('error', () => acaba(false));",
-   "para": "s.once('error', () => acaba(true));"
   },
   {
    "nome": "c1 a Central não diz quem barra",
@@ -100,6 +46,66 @@
    "arquivo": "lib/email-smtp.js",
    "de": "e.portas.length > 1 ? 'portas '",
    "para": "false ? 'portas '"
+  },
+  {
+   "nome": "a3 manda sem ver se a porta abre",
+   "arquivo": "lib/email-smtp.js",
+   "de": "const e = await abrir(email.SMTP_HOST, p, ABRE_MS); if (!e)",
+   "para": "const e = null; if (!e)"
+  },
+  {
+   "nome": "a6 esquece a porta que abriu",
+   "arquivo": "lib/email-smtp.js",
+   "de": "  _boa.set(chave, porta);\n",
+   "para": ""
+  },
+  {
+   "nome": "a8 sem prazo pra mandar",
+   "arquivo": "lib/email-smtp.js",
+   "de": ", ...PRAZOS });",
+   "para": " });"
+  },
+  {
+   "nome": "a9 a conexão fica aberta",
+   "arquivo": "lib/email-smtp.js",
+   "de": " finally { try { t.close(); } catch (e) { /* já fechada */ } }",
+   "para": " finally { }"
+  },
+  {
+   "nome": "a11 o erro da outra porta esconde o da configurada",
+   "arquivo": "lib/email-smtp.js",
+   "de": "if (!erro || p === conf) erro = e;",
+   "para": "erro = e;"
+  },
+  {
+   "nome": "a12 repete o aviso no log toda vez",
+   "arquivo": "lib/email-smtp.js",
+   "de": "if (porta !== conf && _boa.get(chave) !== porta)",
+   "para": "if (porta !== conf)"
+  },
+  {
+   "nome": "a13 a que parou continua lembrada na frente",
+   "arquivo": "lib/email-smtp.js",
+   "de": "_boa.get(chave) === outra ? [outra, conf]",
+   "para": "_boa.get(chave) === outra ? [outra]"
+  },
+  {
+   "nome": "a14 sem prazo pra ver se abre",
+   "arquivo": "lib/email-smtp.js",
+   "de": "t = setTimeout(() => acaba(Object.assign(new Error('Connection timeout'), { code: 'ETIMEDOUT' })), ms);",
+   "para": "t = setTimeout(() => {}, ms);"
+  },
+  {
+   "nome": "b1 bate no servidor de fora toda hora",
+   "arquivo": "lib/email-smtp.js",
+   "de": "if (_fora && Date.now() - _fora.em < x.vale_ms) return _fora.atendeu;",
+   "para": ""
+  },
+  {
+   "nome": "b2 porta que não abre conta como aberta",
+   "arquivo": "lib/email-smtp.js",
+   "de": "s.on('error', acaba);",
+   "para": "s.on('error', () => acaba(null));"
   }
  ]
 }

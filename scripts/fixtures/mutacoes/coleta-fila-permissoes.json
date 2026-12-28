@@ -187,7 +187,7 @@
   {
    "nome": "e1 o e-mail espera pra sempre (o caso)",
    "arquivo": "lib/email-smtp.js",
-   "de": "greetingTimeout: 12000,",
+   "de": "greetingTimeout: 10000,",
    "para": "",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
