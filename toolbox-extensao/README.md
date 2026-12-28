@@ -60,6 +60,10 @@ máximo de cada marketplace.
 Salvar barra POR maior que o DE. Em 🧮 margens, "e comparar com" mostra dois preços lado a lado (taxas, frete, lucro e a diferença); a conta diz a faixa que
 valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
 
+**Criar fotos: o pedido e a foto já vão pro GPT e pro Gemini (2.1.50, 27/12/2026)**: na tela 📷 Criar fotos, os botões GPT, Gemini e Os dois abrem as janelas e já põem a
+foto e o pedido no campo de mensagem. Quem envia é a pessoa, e a foto pronta volta pra pastinha arrastando ou com Ctrl+V: a Toolbox não lê a resposta. Ela só mexe na janela
+que ela mesma abriu. O navegador pede a permissão dos dois sites (⚡ Central → Atualizar tudo).
+
 **Os sites que o navegador ainda não liberou (2.1.49, 27/12/2026)**: no Firefox cada site novo nasce sem permissão, e a Toolbox fica muda nele (uma bolinha aparece no ícone).
 A Central agora pede a permissão de todos os sites em que a Toolbox trabalha, inclusive o Magalu, e diz qual falta. Aceitou o pedido: recarregue (F5) a página do site. O
 código da coleta passa a mostrar o que o servidor sabe: se o e-mail não saiu, por quê, e a que horas ele tenta de novo sozinho.

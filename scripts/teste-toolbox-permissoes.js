@@ -26,7 +26,7 @@ const acha = (lista, p) => lista.some((o) => cobre(o, p));
   assert.ok(!cobre('https://*.shopee.com.br/*', 'https://shopee.com.br.golpe.com/*') && !cobre('https://x.com/*', 'https://y.x.com/*'));
 
   /* o que falta, pelo nome que a pessoa conhece, uma vez cada */
-  assert.deepStrictEqual([...await T.sitesSemPermissao()], ['Bling', 'Shopee', 'Madeira Madeira', 'Magalu', 'Mercado Livre', 'o servidor (Render)', 'Devoluções']);
+  assert.deepStrictEqual([...await T.sitesSemPermissao()], ['Bling', 'Shopee', 'Madeira Madeira', 'Magalu', 'Mercado Livre', 'o servidor (Render)', 'Devoluções', 'ChatGPT', 'Gemini']);
   for (const o of T.ORIGENS) if (!/magalu/.test(o)) concedidas.add(o);
   assert.deepStrictEqual([...await T.sitesSemPermissao()], ['Magalu']);
   concedidas.add('https://seller.magalu.com/*'); assert.deepStrictEqual([...await T.sitesSemPermissao()], []);

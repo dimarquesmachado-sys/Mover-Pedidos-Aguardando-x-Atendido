@@ -73,7 +73,14 @@ async function tornarPublico(fileId) {
   return true;
 }
 
+/** Os bytes de um arquivo (a tela Criar fotos reabre a pastinha). */
+async function baixar(fileId) {
+  const r = await getCliente().files.get({ fileId, alt: 'media' }, { responseType: 'arraybuffer' });
+  return Buffer.from(r.data);
+}
+
 module.exports = {
+  baixar,
   estaConfigurado,
   pastaMae,
   listarSubpastas,
