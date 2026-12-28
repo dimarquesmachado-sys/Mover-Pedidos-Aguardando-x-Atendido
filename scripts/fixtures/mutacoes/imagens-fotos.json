@@ -100,6 +100,24 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "refaz=[];agora=n}",
    "para": "agora=n}"
+  },
+  {
+   "nome": "Enviar pro Bling: o aviso volta a falar só do Drive",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "await salvaDrive(true)",
+   "para": "await salvaDrive()"
+  },
+  {
+   "nome": "Salvar no Drive: o aviso fala de Bling sem mandar nada",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "avisoTroca(p,ks.length,envio)",
+   "para": "avisoTroca(p,ks.length,true)"
+  },
+  {
+   "nome": "cancelar no envio não diz que o Bling ficou como estava",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "msg(envio?'Nada mudou no Drive e nada foi pro Bling.':",
+   "para": "msg(!envio?'Nada mudou no Drive e nada foi pro Bling.':"
   }
  ]
 }
