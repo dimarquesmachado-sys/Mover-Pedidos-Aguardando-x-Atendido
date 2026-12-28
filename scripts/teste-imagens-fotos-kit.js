@@ -57,7 +57,7 @@ const js = /<script>([\s\S]*)<\/script>/.exec(tela)[1], pedaco = (a, z) => { con
   assert.ok(/ponhaEm\(i,c\?c\.blob:f,c\|\|kitEscolhas\(i\)\|\|/.test(js) && ['function esvazia()', 'const sem=!de&&s,'].every((x) => pedaco(x, '\n').includes('kit=null')), T('o Ctrl+V usa as escolhas, e trocar de pastinha fecha o kit'));
 
   /* OS DOIS SKUS (o dono, 28/12: "lá no topo fica aparecendo K5G, se esqueço, já era" … "tem q vir em branco ou perguntar o novo nome") */
-  const El = `const cria=(n,p,...f)=>Object.assign({n,style:{},filhos:f,setAttribute(){},focus(){foco=this.id}},p),kp={hidden:false},cheias=()=>FOTOS,chaveDe=(x)=>x.trim().toUpperCase(),api=async()=>({pastas:[]});let foco='',kitLista=null;const foi=[],kitTraz=(a,b,m)=>()=>foi.push([a,b,m]),campoMedida=()=>({value:'1440x1920'});`;
+  const El = `const cria=(n,p,...f)=>Object.assign({n,style:{},filhos:f,setAttribute(){},focus(){foco=this.id}},p),kp={hidden:false},cheias=()=>FOTOS,chaveDe=(x)=>x.trim().toUpperCase(),leSkus=async()=>({pastas:[]});let foco='';const foi=[],kitTraz=(a,b,m)=>()=>foi.push([a,b,m]),campoMedida=()=>({value:'1440x1920'});`;
   const campos = (skuAtual, FOTOS, corpo) => new Function('skuAtual', 'FOTOS', El + pedaco('function kitCampos(', 'function kitForma') + `const [g,bt,e]=kitCampos(()=>{foi.push('fecha')}),de=g.filhos[1].filhos[0],para=g.filhos[3];` + corpo)(skuAtual, FOTOS);
   assert.deepStrictEqual([campos('K5G', [1], 'return [de.value,para.value]'), campos('K15G', [], 'return [de.value,para.value]')], [['K5G', ''], ['', '']], T('o SKU novo vem sempre em branco'));
   assert.deepStrictEqual(campos('K5G', [1], "const l=[];for(const v of ['','k5g ','K15G']){para.value=v;bt.onclick();l.push([foco,e.textContent,foi.length])}return [...l,foi]"),

@@ -22,6 +22,9 @@ console.warn = () => {};
     const pede = async (me, rota, corpo) => { const r = {}; await mod.routes(async () => corpo)({ method: me, headers: { 'x-session-token': auth.criarSessao('Diego') } }, { setHeader() {}, writeHead: (st) => { r.st = st; }, end: (b) => { r.b = String(b); } }, new URL('/' + nome + '/api/' + rota, 'http://x')); try { r.j = JSON.parse(r.b); } catch { r.j = {}; } return r; };
     const lista = async () => { const r = (await pede('GET', 'pastas')).j; return [r.pastas.map((x) => [x.sku, x.qtdImagens, !!x.antiga]), r.aviso]; };
     assert.deepStrictEqual(await lista(), [[['CAIU', 5, true], ['CORES', 0, false], ['NAS-DUAS', 3, false], ['SO-ANTIGA', 4, true], ['SO-NOVA', 2, false], ['VAZIA', 0, false]], undefined], T(p + ': cada SKU uma vez, a da principal na frente'));
+    /* só os nomes, pra busca de SKU: uma leitura por pasta-mãe, sem abrir cada uma */
+    G.leu.length = 0; const nm = (await pede('GET', 'pastas-nomes')).j; assert.deepStrictEqual([nm.pastas.map((x) => x.sku + (x.antiga ? '*' : '')).sort(), G.leu, nm.aviso], [['CAIU', 'CORES', 'NAS-DUAS', 'SO-ANTIGA*', 'SO-NOVA', 'VAZIA'], [NOVA, ANTIGA], undefined], T('os nomes'));
+    G.fora = ANTIGA; { const x = (await pede('GET', 'pastas-nomes')).j; assert.ok(x.pastas.length === 5 && /pasta antiga/.test(x.aviso), T('a antiga fora')); } G.fora = NOVA; assert.strictEqual((await pede('GET', 'pastas-nomes')).st, 500); G.fora = null;
     /* puxar pra tela */
     let r = await pede('GET', 'pastinha?sku=so-antiga'); assert.deepStrictEqual([r.j.antiga, r.j.total], [true, 4]); assert.strictEqual((await pede('GET', 'pastinha-foto?sku=SO-ANTIGA&id=a1a1a1a1a1f2')).b, 'foto a1a1a1a1a1f2');
     r = await pede('GET', 'pastinha?sku=NAS-DUAS'); assert.deepStrictEqual([r.j.antiga, r.j.total], [undefined, 3]); assert.strictEqual((await pede('GET', 'pastinha-foto?sku=NAS-DUAS&id=a2a2a2a2a2f1')).st, 404, T('a da antiga não vale quando a principal tem'));

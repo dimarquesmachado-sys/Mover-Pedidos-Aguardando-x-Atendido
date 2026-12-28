@@ -1,0 +1,75 @@
+{
+ "origem": "28/12/2026 — procurar um SKU do Drive na tela Criar fotos",
+ "testes": [
+  "scripts/teste-imagens-busca-sku.js",
+  "scripts/teste-imagens-pastas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o pedaço de SKU vira pastinha nova",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(leu&&achaSkus(itens,t,ordemSku).length){",
+   "para": "if(false){"
+  },
+  {
+   "nome": "não espera a lista chegar",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "await Promise.race([lendo,new Promise(k=>setTimeout(k,5000))]);",
+   "para": ""
+  },
+  {
+   "nome": "o SKU igual não abre",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(x)return vaiCom(x,t);if(leu",
+   "para": "if(leu"
+  },
+  {
+   "nome": "sem contar traço nem espaço, para de achar",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": ".replace(/[^\\p{L}\\p{N}]/gu,'')",
+   "para": ""
+  },
+  {
+   "nome": "o igual não vem na frente",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "(t?nota(a)-nota(b):0)||",
+   "para": ""
+  },
+  {
+   "nome": "saiu do campo: o pedaço renomeia a pastinha",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(chaveAtual&&(!t||",
+   "para": "if(false&&(!t||"
+  },
+  {
+   "nome": "abrir outro perde as fotos sem SKU",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "return volta('Nada mudou.');await separaSemSku();",
+   "para": "return volta('Nada mudou.');"
+  },
+  {
+   "nome": "a pastinha daqui é trocada pela do Drive",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(a&&temAlgo(a)){await carrega(a);if(tam)",
+   "para": "if(false){await carrega(a);if(tam)"
+  },
+  {
+   "nome": "o quadro dos prompts não fecha",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "},b,fechaPl())",
+   "para": "},b)"
+  },
+  {
+   "nome": "a lista abre cada pasta",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "const pastas = de(await drive.listarSubpastas(drive.pastaMae())), tem",
+   "para": "const pastas = de((await listar(drive)).pastas.map((p) => ({ name: p.sku }))), tem"
+  },
+  {
+   "nome": "o SKU das duas pastas aparece duas vezes",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": ".filter((p) => !tem.has(limpo(p.sku)))",
+   "para": ""
+  }
+ ]
+}

@@ -212,8 +212,8 @@
   {
    "nome": "o tamanho escolhido no quadro se perde",
    "arquivo": "lib/drive-imagens-fotos-tela.html",
-   "de": "if(tam)poeMedida(tam);",
-   "para": ""
+   "de": "if(tam)poeMedida(tam);kitPrompt(null);",
+   "para": "kitPrompt(null);"
   }
  ]
 }
