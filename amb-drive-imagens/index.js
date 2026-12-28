@@ -32,9 +32,11 @@ const imagensService = require('./imagensService');
 const lotes = require('../lib/drive-imagens-lotes');   /* 18/12 (Codex A338): os laços das rotas, comuns às duas empresas */
 
 const fotos = require('../lib/drive-imagens-fotos');   /* 27/12: a tela de criar as 12 fotos */
+const pastinha = require('../lib/drive-imagens-pastinha');   /* 27/12: a pastinha das 12 fotos no Drive */
 const kits = require('../lib/drive-imagens-kit');   /* 27/12: criar no Bling os kits de um produto base */
 const KITS = kits.criar({ bling: blingProdutos, rotulo: 'amb-drive-imagens' });
 
+const PASTINHA = pastinha.criar({ drive, rotulo: 'amb-drive-imagens', script: () => ({ url: process.env.AMBIMG_DRIVE_SCRIPT_URL, chave: process.env.AMBIMG_DRIVE_SCRIPT_CHAVE }) });
 const PUBLIC_DIR = path.join(__dirname, '..', 'public', 'amb-drive-imagens');
 
 // ── Helpers HTTP ─────────────────────────────────────────────────────
@@ -93,7 +95,7 @@ function routes(readBody) {
 
     // ── Criar fotos (só a tela: a foto é montada no navegador, nada passa por aqui) ──
     if (method === 'GET' && p === '/amb-drive-imagens/fotos') {
-      html(res, 200, fotos.tela({ pasta: 'amb-drive-imagens', empresa: 'AMBTotal', logo: '/amb-drive-imagens/logo-moldura.png' }));
+      html(res, 200, fotos.tela({ pasta: 'amb-drive-imagens', sessao: 'ambimg_token', empresa: 'AMBTotal', logo: '/amb-drive-imagens/logo-moldura.png' }));
       return true;
     }
 
@@ -238,6 +240,12 @@ function routes(readBody) {
         console.log(`[amb-drive-imagens DIRETO] ${quem}: ${items.length} item(s)`);
         json(res, 200, { resultados });
         return true;
+      }
+
+      // ── a pastinha das 12 fotos no Drive ──
+      if (p.startsWith('/amb-drive-imagens/api/pastinha')) {
+        const sub = p.slice('/amb-drive-imagens/api/'.length);
+        if (await PASTINHA.rota({ metodo: method, sub, query: urlObj.searchParams, lerCorpo: () => readBody(req), quem, json, res })) return true;
       }
 
       // ── kits (prévia e criação) ──

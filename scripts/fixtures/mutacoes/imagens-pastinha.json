@@ -1,0 +1,69 @@
+{
+ "origem": "27/12/2026 — a pastinha das 12 fotos no Drive (1, 2, 3 … 12) e de volta",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-imagens-pastinha.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 o id abre qualquer arquivo do Drive",
+   "arquivo": "lib/drive-imagens-pastinha.js",
+   "de": "if (!im) return null;",
+   "para": "if (!im) return { tipo: 'image/jpeg', bytes: await drive.baixar(id) };"
+  },
+  {
+   "nome": "p2 grava com endereço que não é do Google",
+   "arquivo": "lib/drive-imagens-pastinha.js",
+   "de": "return /^https:\\/\\/script\\.google\\.com\\/(?:a\\/)?[^?#\\s]+\\/exec$/.test(s.url || '') &&",
+   "para": "return !!s.url &&"
+  },
+  {
+   "nome": "p3 a foto vai com o nome errado",
+   "arquivo": "lib/drive-imagens-pastinha.js",
+   "de": "nome: i + '.jpg'",
+   "para": "nome: 'foto' + i + '.jpg'"
+  },
+  {
+   "nome": "p4 duas pastas iguais: pega a primeira",
+   "arquivo": "lib/drive-imagens-pastinha.js",
+   "de": "if (iguais.length > 1) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "p5 o script apaga as antigas sem conferir as novas",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "if (!novas.length || !novas.every((f) => estaEm(f, fila))) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "p6 o script mexe fora da pasta-mãe",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "if (!estaEm(pasta, mae)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "p7 o script joga fora o que não é imagem",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "if (String(f.getMimeType()).indexOf('image/') === 0) velhas",
+   "para": "velhas"
+  },
+  {
+   "nome": "p8 o script aceita qualquer senha",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "if (p.chave !== CHAVE) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "p9 a foto cai direto na pasta do SKU",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "id: espera().createFile(blob)",
+   "para": "id: pasta.createFile(blob)"
+  },
+  {
+   "nome": "p10 falhou ao mover e fica misturado",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "foram.forEach((f) => { f.moveTo(fila); });",
+   "para": ""
+  }
+ ]
+}

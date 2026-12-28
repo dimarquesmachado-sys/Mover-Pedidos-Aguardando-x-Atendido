@@ -1,0 +1,79 @@
+/* 27/12/2026 — Toolbox 2.1.50: a tela Criar fotos manda o pedido e a foto pro campo do GPT e do Gemini (o dono: "só abriu. A foto e o prompt não foram").
+   A peça de produção (bg-fotos.js) com o navegador e a página de mentira. Marcador estável [TOOLBOX-FOTOS]. */
+const assert = require('assert');
+const fs = require('fs'), path = require('path');
+const F = require('../toolbox-extensao/bg-fotos');
+const dir = path.join(__dirname, '..', 'toolbox-extensao');
+const DE = { url: 'https://mover-pedidos-aguardando-x-atendido.onrender.com/amb-drive-imagens/fotos#pastinha' };
+const FOTO = 'data:image/png;base64,' + Buffer.from('foto').toString('base64');
+
+function navegador(o = {}) {
+  const g = {}, abas = {}, log = { criou: [], inj: [], foco: [] }; let prox = 10;
+  return { log, abas, passo: 1, storage: { local: { get: async (k) => ({ [k]: g[k] }), set: async (x) => { Object.assign(g, JSON.parse(JSON.stringify(x))); } } },
+    tabs: { get: async (id) => { if (!abas[id]) throw new Error('No tab'); return abas[id]; }, query: async () => [] },
+    windows: { update: async (id) => { log.foco.push(id); }, create: async (c) => { log.criou.push(c); const id = prox++; abas[id] = { id, windowId: id + 100, status: 'complete', url: o.login ? 'https://accounts.google.com/x' : c.url }; return { id: id + 100, tabs: [abas[id]] }; } },
+    scripting: { executeScript: async (x) => { log.inj.push(x); if (o.nega) throw new Error(o.nega); return [{ result: 'r' in o ? o.r : { foto: x.args[1] ? 'sim' : null, texto: true } }]; } } };
+}
+const T = (t) => '[TOOLBOX-FOTOS] ' + t;
+
+/* a página: um campo que trata o Ctrl+V como o site, e o botão de enviar */
+async function pagina(o, ...args) {
+  const antes = {}, g = globalThis, reg = { colou: [], enviou: 0, mini: 2 };
+  const campo = { innerText: o.texto || '', focus() {}, closest: () => ({ querySelectorAll: (q) => ({ length: q.includes('blob:') ? (o.anexo ? 1 : 0) : reg.mini }) }), dispatchEvent(ev) { const d = ev.clipboardData; if (d.arq.length) { reg.colou.push('foto:' + d.arq[0].type); if (!o.recusaFoto && !o.engole) reg.mini++; return !!o.recusaFoto; } campo.innerText += d.txt; reg.colou.push('texto'); return false; }, click() { reg.enviou++; } };
+  const falsos = { setTimeout: (f) => setImmediate(f), document: { querySelector: (s) => (!o.semCampo && s.includes(o.sel) ? campo : null) },
+    ClipboardEvent: class { constructor(t, x) { if (!o.ignora) this.clipboardData = x.clipboardData; } }, DataTransfer: class { constructor() { this.arq = []; this.txt = ''; this.items = { add: (f) => this.arq.push(f) }; } setData(t, v) { this.txt = v; } } };
+  for (const k of Object.keys(falsos)) { antes[k] = g[k]; g[k] = falsos[k]; }
+  try { return { r: await F.preencher(...args), reg, campo }; } finally { for (const k of Object.keys(antes)) { if (antes[k] === undefined) delete g[k]; else g[k] = antes[k]; } }
+}
+
+(async () => {
+  /* os dois de uma vez, encaixados ao lado da pastinha */
+  let n = navegador(), p = F.criar(n);
+  const ped = { destinos: ['gpt', 'gemini'], pedido: 'troca o fundo', foto: FOTO, tela: { x: 0, y: 0, w: 2000, h: 1000 } };
+  let r = await p.atender(ped, DE);
+  assert.deepStrictEqual(r, { ok: true, textos: ['GPT: foto e pedido no lugar. É só enviar.', 'Gemini: foto e pedido no lugar. É só enviar.'] }, T(JSON.stringify(r)));
+  assert.deepStrictEqual(n.log.criou.map((c) => [c.url, c.left, c.width]), [['https://chatgpt.com/', 0, 740], ['https://gemini.google.com/app', 740, 740]], T('as janelas'));
+  assert.ok(n.log.inj.every((x) => x.world === 'MAIN' && x.args[0] === 'troca o fundo' && x.args[1] === FOTO), T('o que vai pra página'));
+
+  /* de novo: a mesma janela; saiu do site ou fechou: outra */
+  r = await p.atender({ ...ped, destinos: ['gpt'], foto: null }, DE);
+  assert.ok(r.ok && /GPT: pedido no lugar/.test(r.textos[0]) && n.log.criou.length === 2 && n.log.foco.length === 1, T('reaproveita — ' + JSON.stringify(r)));
+  await p.atender({ ...ped, destinos: ['gemini'] }, DE);
+  assert.strictEqual(n.log.criou.length, 2, T('a janela do Gemini também ficou anotada'));
+  n.abas[n.log.inj[0].target.tabId].url = 'https://outro.com/';
+  await p.atender({ ...ped, destinos: ['gpt'] }, DE);
+  assert.strictEqual(n.log.criou.length, 3, T('a aba que mudou de site não é usada'));
+
+  /* só a nossa tela manda, e só com pedido direito */
+  n = navegador(); p = F.criar(n);
+  for (const url of ['https://mover-pedidos-aguardando-x-atendido.onrender.com/fragil/', 'https://golpe.com/amb-drive-imagens/fotos', undefined]) assert.ok(/recusado/.test((await p.atender(ped, { url })).textos[0]), T('recusa ' + url));
+  for (const x of [{ destinos: ['outro'] }, { destinos: ['toString'] }, { pedido: ' ' }, { foto: 'https://x/y.png' }]) assert.strictEqual((await p.atender({ ...ped, ...x }, DE)).ok, false, T(JSON.stringify(x)));
+  assert.strictEqual(n.log.criou.length + n.log.inj.length, 0, T('e não abre nada'));
+
+  /* pediu login em outro endereço: nada é posto lá */
+  n = navegador({ login: true }); r = await F.criar(n).atender({ ...ped, destinos: ['gemini'] }, DE);
+  assert.ok(!r.ok && n.log.inj.length === 0 && /não respondeu/.test(r.textos[0]), T('login — ' + JSON.stringify(r)));
+  /* cada falha tem a frase dela, nunca "no lugar" */
+  for (const [o, esp] of [[{ nega: 'Cannot access contents of the page' }, /permissão/], [{ nega: 'Frame with ID 0 is showing error page' }, /não abriu/], [{ r: { motivo: 'cheio' } }, /não enviados/], [{ r: { motivo: 'sem-campo' } }, /logado/], [{ r: { foto: 'nao', texto: true } }, /a foto não/], [{ r: { foto: 'nao-vi', texto: true } }, /não vi a foto/], [{ r: { foto: 'sim', texto: false } }, /o pedido não/], [{ r: null }, /não respondeu/]]) {
+    r = await F.criar(navegador(o)).atender({ ...ped, destinos: ['gpt'] }, DE); assert.ok(!r.ok && esp.test(r.textos[0]), T(JSON.stringify([o, r])));
+  }
+
+  /* dentro da página */
+  for (const sel of ['#prompt-textarea', 'rich-textarea']) {
+    const x = await pagina({ sel }, 'troca o fundo\npor branco', FOTO);
+    assert.deepStrictEqual([x.r, x.reg.colou, x.reg.enviou], [{ foto: 'sim', texto: true }, ['foto:image/png', 'texto'], 0], T(sel + ' ' + JSON.stringify(x.r)));
+  }
+  let x = await pagina({ sel: 'rich-textarea', ignora: true }, 'novo', FOTO); assert.deepStrictEqual(x.r, { foto: 'sim', texto: true }, T('Firefox: o evento criado sem a foto dentro'));
+  x = await pagina({ sel: '#prompt-textarea', texto: 'rascunho dele' }, 'novo', FOTO);
+  assert.ok(x.r.motivo === 'cheio' && !x.reg.colou.length && x.campo.innerText === 'rascunho dele', T('não mexe no que ele já escreveu'));
+  x = await pagina({ sel: '#prompt-textarea', anexo: true }, 'novo', FOTO); assert.ok(x.r.motivo === 'cheio' && !x.reg.colou.length, T('foto antiga não enviada: não mistura'));
+  x = await pagina({ sel: '#prompt-textarea', recusaFoto: true }, 'novo', FOTO); assert.ok(x.r.foto === 'nao' && x.r.texto, T('o site não pegou a foto'));
+  x = await pagina({ sel: '#prompt-textarea', engole: true }, 'novo', FOTO); assert.ok(x.r.foto === 'nao-vi' && x.r.texto, T('o site aceitou o Ctrl+V e a foto não apareceu — ' + JSON.stringify(x.r)));
+  x = await pagina({ sel: 'x', semCampo: true }, 'novo', null); assert.strictEqual(x.r.motivo, 'sem-campo', T('sem campo'));
+
+  /* carregada nos dois navegadores, e sem script fixo nos sites (só na janela que ela abriu) */
+  const man = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  assert.ok(man.background.scripts.includes('bg-fotos.js') && /importScripts\([^)]*'bg-fotos\.js'/.test(fs.readFileSync(path.join(dir, 'bg-toolbox.js'), 'utf8')), T('o fundo'));
+  assert.ok(!man.content_scripts.some((c) => c.matches.some((s) => /chatgpt|gemini/.test(s))), T('nenhum script nas outras abas do GPT/Gemini'));
+  console.log('[TOOLBOX-FOTOS] ok — preenche os dois, reaproveita a janela, não envia, não apaga rascunho e diz cada falha');
+})().catch((e) => { console.error('FALHOU', e.message); process.exit(1); });
