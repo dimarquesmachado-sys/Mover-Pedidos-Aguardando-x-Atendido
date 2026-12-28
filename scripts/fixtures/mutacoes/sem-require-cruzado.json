@@ -37,8 +37,8 @@
   {
    "nome": "r5 conferir depois de rodar",
    "arquivo": "lib/checkout/backfill-rodar.js",
-   "de": "  conferirContexto(empresa, ctx);\n  return motor(de, ate, empresa, ctx);",
-   "para": "  const r = await motor(de, ate, empresa, ctx);\n  conferirContexto(empresa, ctx);\n  return r;"
+   "de": "  conferirContexto(empresa, ctx);\n  /* 28/12: na madrugada",
+   "para": "  await motor(de, ate, empresa, ctx); conferirContexto(empresa, ctx);\n  /* 28/12: na madrugada"
   },
   {
    "nome": "r6 motor com a Girassol de padrao",
