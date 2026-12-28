@@ -46,6 +46,9 @@ const nova = () => T.criarPeca({ empresa: 'girassol', dir, bling: () => cliente,
   banco[1].ext = F(12); patches = []; muda = (l) => l + '?v=2'; cai = (n) => n === 2; semLer = true; await P.cortar('1'); semLer = false; cai = muda = null; assert.strictEqual(banco[1].ext.length, 9); agora += T.GUARDA_MS; assert.strictEqual(await P.ronda(), 1); assert.deepStrictEqual(banco[1].ext, F(12));
   /* duas abas: a 2ª não corta nem devolve o da 1ª; vencida a guarda, pode */
   await P.cortar('1', 'aba1'); assert.deepStrictEqual([(await P.cortar('1', 'aba2')).intacto, await P.devolver('1', 'aba2'), banco[1].ext.length], [true, { ok: true, nada: true }, 9]); agora += T.GUARDA_MS; assert.strictEqual((await P.cortar('1', 'aba2')).fotos, 12); assert.strictEqual((await P.devolver('1', 'aba2')).fotos, 12);
+  /* lote demorado: enquanto a mesma exportação corta, a vigia não devolve os primeiros; parou, devolve */
+  banco[7] = { ext: F(12) }; banco[8] = { ext: F(3) }; await P.cortar('1', 'lote'); agora += T.GUARDA_MS - 1000; await P.cortar('7', 'lote'); agora += T.GUARDA_MS - 1000; await P.cortar('8', 'lote'); agora += 5000; assert.deepStrictEqual([await P.ronda(), banco[1].ext.length, banco[7].ext.length], [0, 9, 9]);
+  agora += T.GUARDA_MS; assert.strictEqual(await P.ronda(), 2); assert.deepStrictEqual([banco[1].ext.length, banco[7].ext.length, guardado()], [12, 12, {}]);
   /* a vigia do servidor: passa pelas empresas do contrato, sem depender de rota nenhuma */
   await P.cortar('1'); agora += T.GUARDA_MS; assert.strictEqual(await T.passada({ dirDe: (id) => (id === 'girassol' ? dir : path.join(dir, id)), bling: () => cliente, agora: () => agora }), 1); assert.strictEqual(banco[1].ext.length, 12);
   assert.ok(/require\('\.\/lib\/checkout\/rotas-fotos-tiktok'\)\.iniciarVigia\(\)/.test(fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8')));

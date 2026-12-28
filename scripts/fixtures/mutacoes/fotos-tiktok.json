@@ -105,6 +105,12 @@
    "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
    "de": "if (r.ok ? r.cortou : !r.intacto)",
    "para": "if (r.ok ? r.cortou : true)"
+  },
+  {
+   "nome": "o lote demorado perde os primeiros cortes",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "renovar(dono); const aberto",
+   "para": "const aberto"
   }
  ]
 }
