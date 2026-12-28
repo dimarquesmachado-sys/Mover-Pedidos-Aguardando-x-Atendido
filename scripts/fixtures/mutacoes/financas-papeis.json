@@ -255,6 +255,12 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "if (x.origem === 'fornecedor' && x.tipo === 'boleto' && p.origem === 'governo' && p.tipo === 'guia') return true;",
    "para": ""
+  },
+  {
+   "nome": "p43 a linha toda junta perde o vencimento da parcela",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "m[0].replace(/\\D/g, '').match(/\\d{12}/g).map((x) => x.slice(0, 11)).join('')",
+   "para": "m[0].match(/\\d{11}(?=[\\s-]*\\d)/g).join('')"
   }
  ]
 }
