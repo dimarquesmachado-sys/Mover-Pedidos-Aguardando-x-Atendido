@@ -20,8 +20,8 @@
   {
    "nome": "t3 preenche em outro site",
    "arquivo": "toolbox-extensao/bg-fotos.js",
-   "de": "if (a.status === 'complete' && a.url && new URL(a.url).host === s.host) {",
-   "para": "if (a.status === 'complete') {"
+   "de": "if ((a.status === 'complete' || i >= 8) && a.url && new URL(a.url).host === s.host) {",
+   "para": "if (a.status === 'complete' || i >= 8) {"
   },
   {
    "nome": "t4 a foto que não entrou passa por certa",
@@ -32,8 +32,8 @@
   {
    "nome": "t5 usa a aba que mudou de site",
    "arquivo": "toolbox-extensao/bg-fotos.js",
-   "de": "if (a && a.url && new URL(a.url).host === s.host) { try",
-   "para": "if (a) { try"
+   "de": "if (a && a.url && new URL(a.url).host === s.host) {\n            if",
+   "para": "if (a) {\n            if"
   },
   {
    "nome": "t6 uma janela apaga a anotação da outra",
@@ -52,6 +52,36 @@
    "arquivo": "toolbox-extensao/bg-fotos.js",
    "de": "if (texto(e) || anexos(e))",
    "para": "if (texto(e))"
+  },
+  {
+   "nome": "t9 o campo novo do ChatGPT não é achado",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": ", 'main .ProseMirror[contenteditable=\"true\"]', 'main [contenteditable=\"true\"][role=\"textbox\"]']",
+   "para": "]"
+  },
+  {
+   "nome": "t10 a conta escolhida não vale",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "k === 'gemini' && conta > 0 ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "t11 traz as janelas a cada troca dentro do grupo",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (!veioDeFora || l.length < 2) return false;",
+   "para": "if (l.length < 2) return false;"
+  },
+  {
+   "nome": "t12 responde ao foco que ela mesma causou",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (agora < foco.mudo) { foco.saiu = 0; return false; }",
+   "para": ""
+  },
+  {
+   "nome": "t13 a janela comum do navegador entra no grupo",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (w.type === 'popup' &&",
+   "para": "if ("
   }
  ]
 }

@@ -6,7 +6,7 @@
   'use strict';
   var SITES = {
     gpt: { nome: 'GPT', url: 'https://chatgpt.com/', host: 'chatgpt.com', ini: 0 },
-    gemini: { nome: 'Gemini', url: 'https://gemini.google.com/app', host: 'gemini.google.com', ini: 0.37 },
+    gemini: { nome: 'Gemini', url: 'https://gemini.google.com/app', host: 'gemini.google.com', ini: 0.36 },
   };
   var TELA = /^https:\/\/mover-pedidos-aguardando-x-atendido\.onrender\.com\/[a-z0-9-]+-drive-imagens\/fotos(?:[?#]|$)/;
   var GUARDA = 'tb_fotos_janelas';
@@ -15,7 +15,13 @@
   /* Roda DENTRO da página do GPT/Gemini: não pode usar nada de fora dela. */
   async function preencher(pedido, foto) {
     var pausa = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-    var campo = function () { return document.querySelector('#prompt-textarea[contenteditable="true"]') || document.querySelector('rich-textarea .ql-editor[contenteditable="true"]'); };
+    /* 27/12, 23h: o ChatGPT trocou o campo (sem o nome #prompt-textarea, dentro de um fieldset). A Toolbox esperava o antigo até desistir: "só abriu a telinha do GPT".
+       Agora vale o editor de texto da conversa, com ou sem nome. O <textarea> que aparece enquanto o ChatGPT carrega é provisório: não serve. */
+    var campo = function () {
+      var l = ['#prompt-textarea[contenteditable="true"]', 'rich-textarea .ql-editor[contenteditable="true"]', 'main .ProseMirror[contenteditable="true"]', 'main [contenteditable="true"][role="textbox"]'], j, e;
+      for (j = 0; j < l.length; j++) if ((e = document.querySelector(l[j]))) return e;
+      return null;
+    };
     var texto = function (e) { return String((e && (e.innerText || e.textContent)) || '').replace(/\s+/g, ' ').trim(); };
     var colar = function (e, d) {
       var ev = new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true });
@@ -24,11 +30,11 @@
       e.focus(); return !e.dispatchEvent(ev);
     };
     /* quantas miniaturas há em volta do campo: o site "aceitar" o Ctrl+V não prova que a foto entrou (Codex #2216) */
-    var miniaturas = function (e) { var c = e.closest('form, input-area-v2, main') || document.body; return c.querySelectorAll('img, canvas, [style*="background-image"]').length; };
+    var miniaturas = function (e) { var c = e.closest('fieldset, form, input-area-v2, main') || document.body; return c.querySelectorAll('img, canvas, [style*="background-image"]').length; };
     /* foto anexada e não enviada: na janela reaproveitada ela iria junto com o pedido novo (Codex #2216) */
-    var anexos = function (e) { var c = e.closest('form, input-area-v2, input-container'); return c ? c.querySelectorAll('img[src^="blob:"], img[src^="data:image/png"], img[src^="data:image/jpeg"], [style*="blob:"], button[aria-label*="emov" i], button[aria-label*="xcluir" i]').length : 0; };
+    var anexos = function (e) { var c = e.closest('fieldset, form, input-area-v2, input-container'); return c ? c.querySelectorAll('img[src^="blob:"], img[src^="data:image/png"], img[src^="data:image/jpeg"], [style*="blob:"], button[aria-label*="emov" i], button[aria-label*="xcluir" i]').length : 0; };
     var e = null, i;
-    for (i = 0; i < 50 && !(e = campo()); i++) await pausa(500);
+    for (i = 0; i < 90 && !(e = campo()); i++) await pausa(500);
     if (!e) return { motivo: 'sem-campo' };
     await pausa(800);   /* o site troca o campo enquanto termina de abrir */
     e = campo() || e;
@@ -72,18 +78,23 @@
     var fila = Promise.resolve();
     function anotar(k, id) { fila = fila.then(async function () { var j = await ler(); j[k] = id; var o = {}; o[GUARDA] = j; await guarda.set(o); }).catch(function () {}); return fila; }
 
+    /* a conta do Google no Gemini: 0 é a 1ª que entrou neste navegador, 1 a 2ª… ("tentando mudar de usuário … no painelzinho do gemini não muda") */
+    var contaDe = function (u) { var m = /\/u\/(\d+)(?:\/|$)/.exec(new URL(u).pathname); return m ? Number(m[1]) : 0; };
     /* a janela que a Toolbox já abriu, se ainda está no site; senão, uma nova encaixada ao lado da pastinha */
-    async function janela(k, tela) {
+    async function janela(k, tela, conta) {
       var s = SITES[k], id = (await ler())[k];
+      var url = k === 'gemini' && conta > 0 ? 'https://gemini.google.com/u/' + conta + '/app' : s.url;
       if (id != null) {
         try {
           var a = await api.tabs.get(id);
-          if (a && a.url && new URL(a.url).host === s.host) { try { await api.windows.update(a.windowId, { focused: true }); } catch (e) { /* a janela segue lá, só não veio pra frente */ } return id; }
+          if (a && a.url && new URL(a.url).host === s.host) {
+            if (k === 'gemini' && contaDe(a.url) !== conta) { await api.tabs.update(id, { url: url }); await espera(api.passo || 1500); }
+            try { await api.windows.update(a.windowId, { focused: true }); } catch (e) { /* a janela segue lá, só não veio pra frente */ } return id; }
         } catch (e) { /* foi fechada */ }
       }
       var n = function (v, p) { v = Number(v); return Number.isFinite(v) ? v : p; };
       var w = Math.max(600, n(tela.w, 1366)), h = Math.max(400, n(tela.h, 768));
-      var jan = await api.windows.create({ url: s.url, type: 'popup', left: Math.round(n(tela.x, 0) + w * s.ini), top: Math.round(n(tela.y, 0)), width: Math.round(w * 0.37), height: Math.round(h) });
+      var jan = await api.windows.create({ url: url, type: 'popup', left: Math.round(n(tela.x, 0) + w * s.ini), top: Math.round(n(tela.y, 0)), width: Math.round(w * 0.36), height: Math.round(h) });
       var aba = (jan.tabs && jan.tabs[0]) || (await api.tabs.query({ windowId: jan.id }))[0];
       await anotar(k, aba.id);
       return aba.id;
@@ -94,11 +105,12 @@
       if (emCurso[k]) return { ok: false, texto: s.nome + ': ainda estou preenchendo.' };
       emCurso[k] = true;
       try {
-        var id = await janela(k, m.tela || {}), r = null, i;
-        for (i = 0; i < 20 && !r; i++) {
+        var id = await janela(k, m.tela || {}, m.conta), r = null, i;
+        for (i = 0; i < 40 && !r; i++) {
           /* só injeta quando a aba está mesmo no site (login em outro endereço, página de erro: não) */
           var a = await api.tabs.get(id);
-          if (a.status === 'complete' && a.url && new URL(a.url).host === s.host) {
+          /* site pesado fica "carregando" muito depois de o campo aparecer: passados uns segundos, já tenta */
+          if ((a.status === 'complete' || i >= 8) && a.url && new URL(a.url).host === s.host) {
             var x = await api.scripting.executeScript({ target: { tabId: id }, world: 'MAIN', func: preencher, args: [m.pedido, m.foto || null] });
             r = x && x[0] && x[0].result;
             break;
@@ -119,10 +131,43 @@
       var ks = (Array.isArray(m.destinos) ? m.destinos : []).filter(function (k, i, l) { return Object.prototype.hasOwnProperty.call(SITES, k) && l.indexOf(k) === i; });
       if (!ks.length || typeof m.pedido !== 'string' || !m.pedido.trim()) return { ok: false, textos: ['Escreva o pedido primeiro.'] };
       if (m.foto != null && !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(m.foto)) return { ok: false, textos: ['A foto não veio direito. Ponha ela de novo no quadro.'] };
+      m = Object.assign({}, m, { conta: Number.isInteger(m.conta) && m.conta >= 0 && m.conta <= 9 ? m.conta : 0 });
       var rs = await Promise.all(ks.map(function (k) { return um(k, m); }));
       return { ok: rs.every(function (r) { return r.ok; }), textos: rs.map(function (r) { return r.texto; }) };
     }
-    return { atender: atender };
+
+    /* AS TRÊS JUNTAS: "eu clicar em qqer um dos 3, e os 3 já voltarem". Quando uma do grupo ganha o foco e a pessoa vinha de fora, as outras vêm pra frente e o foco volta
+       pra que ela clicou. Só janelas soltas (popup) que a Toolbox conhece; aba arrastada pra janela comum do navegador não entra. */
+    var foco = { dentro: false, saiu: 0, mudo: 0 };
+    async function grupo() {
+      var j = await ler(), l = [], k, a, w;
+      for (k of ['gpt', 'gemini', 'pastinha']) {
+        if (j[k] == null) continue;
+        try {
+          a = await api.tabs.get(j[k]); w = await api.windows.get(a.windowId);
+          if (k !== 'pastinha' && !(a.url && new URL(a.url).host === SITES[k].host)) continue;
+          if (k === 'pastinha' && !TELA.test(String(a.url || ''))) continue;
+          if (w.type === 'popup' && !l.some(function (x) { return x.id === w.id; })) l.push(w);
+        } catch (e) { /* foi fechada */ }
+      }
+      return l;
+    }
+    async function focou(id, agora) {
+      if (id === -1) { foco.saiu = agora; return false; }   /* saiu do navegador, ou só está passando de uma janela pra outra */
+      if (agora < foco.mudo) { foco.saiu = 0; return false; }   /* é a própria Toolbox trazendo as outras */
+      var l = await grupo();
+      if (!l.some(function (w) { return w.id === id; })) { foco.dentro = false; return false; }
+      var veioDeFora = !foco.dentro || (foco.saiu && agora - foco.saiu > 700);
+      foco.dentro = true; foco.saiu = 0;
+      if (!veioDeFora || l.length < 2) return false;
+      foco.mudo = agora + 1500;
+      for (var w of l) if (w.id !== id) try { await api.windows.update(w.id, w.state === 'minimized' ? { state: 'normal', focused: true } : { focused: true }); } catch (e) { /* fechou agora */ }
+      try { await api.windows.update(id, { focused: true }); } catch (e) { /* fechou agora */ }
+      return true;
+    }
+    /* a pastinha se apresenta quando abre */
+    async function ola(de) { if (de && de.tab && TELA.test(String(de.url || ''))) await anotar('pastinha', de.tab.id); }
+    return { atender: atender, focou: focou, ola: ola };
   }
 
   raiz.tbFotos = { criar: criar, preencher: preencher, SITES: SITES };
@@ -130,9 +175,12 @@
   if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
     var peca = criar(chrome);
     chrome.runtime.onMessage.addListener(function (m, de, responder) {
+      /* o "estou aqui" da tela: apresenta a janela e não deixa o Firefox adormecer o fundo no meio do preenchimento */
+      if (m && m.type === 'TB_FOTOS_OLA') { peca.ola(de); return; }
       if (!m || m.type !== 'TB_FOTOS_ENVIAR') return;
       peca.atender(m, de).then(responder, function () { responder({ ok: false, textos: ['A Toolbox falhou. Tente de novo.'] }); });
       return true;
     });
+    if (chrome.windows && chrome.windows.onFocusChanged) chrome.windows.onFocusChanged.addListener(function (id) { peca.focou(id, Date.now()).catch(function () {}); });
   }
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -10,8 +10,6 @@
  * Senhas ficam só no Render (env vars criptografadas), o sistema compara strings.
  */
 
-const crypto = require('crypto');
-
 function parseUsuarios() {
   const raw = process.env.GOODIMG_USUARIOS || '';
   if (!raw.trim()) return [];
@@ -34,33 +32,13 @@ function parseUsuarios() {
 
 const USUARIOS = parseUsuarios();
 
-// ── Sessões em memória ───────────────────────────────────────────────
-const sessoes = new Map();
+// ── Sessões (no disco, pra sobreviver ao deploy) ─────────────────────
+const path = require('path');
 const SESSAO_HORAS = 12;
-
-function criarSessao(usuario, perfil) {
-  const token = crypto.randomBytes(32).toString('hex');
-  const agora = Date.now();
-  sessoes.set(token, { usuario, perfil, criadoEm: agora, expiraEm: agora + SESSAO_HORAS * 3600 * 1000 });
-  return token;
-}
-
-function validarSessao(token) {
-  if (!token) return null;
-  const s = sessoes.get(token);
-  if (!s) return null;
-  if (s.expiraEm < Date.now()) { sessoes.delete(token); return null; }
-  return { usuario: s.usuario, perfil: s.perfil };
-}
-
-function removerSessao(token) { sessoes.delete(token); }
-
-setInterval(() => {
-  const agora = Date.now();
-  for (const [token, s] of sessoes) {
-    if (s.expiraEm < agora) sessoes.delete(token);
-  }
-}, 3600 * 1000);
+const { criarSessao, validarSessao, removerSessao } = require('../lib/drive-imagens-sessoes').criar({
+  arquivo: path.join(path.dirname(process.env.GOODIMG_TOKEN_FILE || '/data/good-drive-imagens/bling-tokens.json'), 'sessoes.json'),
+  horas: SESSAO_HORAS, usuarios: () => USUARIOS,
+});
 
 function autenticar(usuario, senha) {
   if (USUARIOS.length === 0) {

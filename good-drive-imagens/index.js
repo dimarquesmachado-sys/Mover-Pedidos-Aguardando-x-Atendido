@@ -36,7 +36,9 @@ const pastinha = require('../lib/drive-imagens-pastinha');   /* 27/12: a pastinh
 const kits = require('../lib/drive-imagens-kit');   /* 27/12: criar no Bling os kits de um produto base */
 const KITS = kits.criar({ bling: blingProdutos, rotulo: 'good-drive-imagens' });
 
-const PASTINHA = pastinha.criar({ drive, rotulo: 'good-drive-imagens', script: () => ({ url: process.env.GOODIMG_DRIVE_SCRIPT_URL, chave: process.env.GOODIMG_DRIVE_SCRIPT_CHAVE }) });
+const DISCO = path.dirname(process.env.GOODIMG_TOKEN_FILE || '/data/good-drive-imagens/bling-tokens.json');
+const PEDIDOS = require('../lib/drive-imagens-pedidos').criar({ arquivo: path.join(DISCO, 'pedidos-fotos.json') });   /* 27/12: os prompts salvos */
+const PASTINHA = pastinha.criar({ drive, rotulo: 'good-drive-imagens', arquivo: path.join(DISCO, 'drive-script.json'), script: () => ({ url: process.env.GOODIMG_DRIVE_SCRIPT_URL, chave: process.env.GOODIMG_DRIVE_SCRIPT_CHAVE }) });
 const PUBLIC_DIR = path.join(__dirname, '..', 'public', 'good-drive-imagens');
 
 // ── Helpers HTTP ─────────────────────────────────────────────────────
@@ -96,6 +98,11 @@ function routes(readBody) {
     // ── Criar fotos (só a tela: a foto é montada no navegador, nada passa por aqui) ──
     if (method === 'GET' && p === '/good-drive-imagens/fotos') {
       html(res, 200, fotos.tela({ pasta: 'good-drive-imagens', sessao: 'goodimg_token', empresa: 'GOOD Import', logo: '' }));
+      return true;
+    }
+
+    if (method === 'GET' && p === '/good-drive-imagens/fotos-drive') {
+      html(res, 200, fotos.telaLigar({ pasta: 'good-drive-imagens', sessao: 'goodimg_token', empresa: 'GOOD Import' }));
       return true;
     }
 
@@ -245,8 +252,10 @@ function routes(readBody) {
       // ── a pastinha das 12 fotos no Drive ──
       if (p.startsWith('/good-drive-imagens/api/pastinha')) {
         const sub = p.slice('/good-drive-imagens/api/'.length);
-        if (await PASTINHA.rota({ metodo: method, sub, query: urlObj.searchParams, lerCorpo: () => readBody(req), quem, json, res })) return true;
+        if (await PASTINHA.rota({ metodo: method, sub, query: urlObj.searchParams, lerCorpo: () => readBody(req), quem, perfil: sessao.perfil, json, res })) return true;
       }
+
+      if (p.startsWith('/good-drive-imagens/api/pedidos') && await PEDIDOS.rota({ metodo: method, sub: p.slice('/good-drive-imagens/api/'.length), lerCorpo: () => readBody(req), quem, json, res })) return true;
 
       // ── kits (prévia e criação) ──
       if (method === 'POST' && p.startsWith('/good-drive-imagens/api/kit-')) {
