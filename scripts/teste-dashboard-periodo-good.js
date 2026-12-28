@@ -5,7 +5,8 @@
    · de/até INVERTIDOS no período livre trocam de verdade (na busca, no estado e nos campos) — antes viravam busca vazia;
    · o servidor lê no máximo 60.000 linhas do período (das mais antigas pras mais novas) e AVISA o corte — a tela agora
      mostra (sem isso, os totais omitiam as vendas mais recentes em silêncio);
-   · imposto recalculado e margem reconstruída na leitura viram aviso (o número muda e a tela diz por quê).
+   · imposto recalculado e margem reconstruída na leitura viram aviso (o número muda e a tela diz por quê) — desde 28/12,
+     no balão do card de cada um (Impostos e Lucro Bruto), só no período longo.
    E o que a velha conferia e a única já tinha: o período livre com as duas datas. */
 const assert = require('assert');
 const fs = require('fs');
@@ -20,11 +21,11 @@ for (const emp of ['girassol', 'ambtotal', 'good']) {
   assert.ok(/else \{ de = pDe; ate = pAte; if\(de > ate\)\{ const t = de; de = ate; ate = t; \} \}/.test(js), emp + ': datas invertidas no período livre não são trocadas na busca');
   assert.ok(/if\(p === 'custom' && pDe && pAte && pDe > pAte\)\{ const t = pDe; pDe = pAte; pAte = t;/.test(js), emp + ': datas invertidas não são trocadas no estado (os campos seguiriam invertidos)');
   assert.ok(/if\(HIST\.truncado\) _av\.push\(/.test(js), emp + ': o aviso de período cortado (60.000 linhas) não chega na tela');
-  assert.ok(/Number\(_t\.impostos_recalculados\)>0/.test(js) && /Number\(_t\.margens_reconstruidas\)>0/.test(js), emp + ': os avisos de imposto recalculado / margem reconstruída não chegam na tela');
+  assert.ok(/const _tH = \(usaHist && HIST\.totais\) \|\| \{\};/.test(js) && /balao\('imposto', (true|false), 'Impostos', \[[^;]*_recImp\]\);/.test(js) && /concat\(_avMg, \[_recMg\]\)/.test(js), emp + ': os avisos de imposto recalculado / margem reconstruída não chegam na tela');
   /* Codex #761: o aviso vale SÓ pro período que está na tela — mora no render, amarrado ao usaHist (o HIST é do período
      exibido), e só apaga o que ele mesmo escreveu */
   const iU = js.indexOf('const usaHist = !!(HIST && HIST.de===de && HIST.ate===ate && HIST.totais);'), iA = js.indexOf('if(HIST.truncado) _av.push(');
-  assert.ok(iU > 0 && iA > iU && iA - iU < 1500 && /if\(usaHist\)\{\s*const _t = HIST\.totais/.test(js.slice(iU, iA)), emp + ': o aviso não está amarrado ao período da tela (usaHist)');
+  assert.ok(iU > 0 && iA > iU && iA - iU < 1500 && /if\(usaHist\)\{\s*$/.test(js.slice(iU, iA)), emp + ': o aviso não está amarrado ao período da tela (usaHist)');
   assert.ok(/else if\(_elA\.dataset\.avisosHist === '1'\)\{ _elA\.innerHTML = ''; _elA\.dataset\.avisosHist = ''; \}/.test(js), emp + ': trocar pra Hoje/Ontem não apaga o aviso do período anterior (ou apaga o que não é dele)');
   assert.ok(js.indexOf('if(d.truncado) _av.push(') < 0, emp + ': sobrou o aviso no carregarHistorico (não sabe qual período está na tela)');
 }
@@ -42,7 +43,7 @@ for (const emp of ['girassol', 'ambtotal', 'good']) {
   const N = (v) => String(v);
   const HIST = { de: '2026-01-01', ate: '2026-10-28', truncado: true, totais: { impostos_recalculados: 3 } };
   bloco(true, HIST, doc, N);
-  assert.ok(/período grande demais/.test(el.innerHTML) && /3 imposto/.test(el.innerHTML), 'período cortado não avisou: ' + el.innerHTML);
+  assert.ok(/período grande demais/.test(el.innerHTML) && !/imposto/.test(el.innerHTML), 'período cortado não avisou: ' + el.innerHTML);
   bloco(false, HIST, doc, N);   /* trocou pra Hoje: o HIST não é do período da tela */
   assert.strictEqual(el.innerHTML, '', 'o aviso do período anterior ficou na tela de Hoje');
   el.innerHTML = '⏳ carregando o histórico...'; el.dataset.avisosHist = '';

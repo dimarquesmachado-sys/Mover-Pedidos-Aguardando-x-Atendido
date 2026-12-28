@@ -32,8 +32,8 @@
   {
    "nome": "f5 o card não avisa os pedidos fora da conta",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "(foraN3?('<div class=\"tfDe\"><span class=\"warn\">",
-   "para": "(false?('<div class=\"tfDe\"><span class=\"warn\">"
+   "de": "               foraN3?('<span class=\"warn\">",
+   "para": "               false?('<span class=\"warn\">"
   },
   {
    "nome": "f6 no longo o custo conhecido de fora não é descontado",
@@ -82,6 +82,12 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "(foraN3?' (sem os pedidos fora da conta)':'')",
    "para": "''"
+  },
+  {
+   "nome": "f14 o balão não vira alerta com pedido fora da conta",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "!!(foraN3 || dp3.parcial)",
+   "para": "!!dp3.parcial"
   }
  ]
 }
