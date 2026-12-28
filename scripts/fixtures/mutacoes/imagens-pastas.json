@@ -6,16 +6,16 @@
  ],
  "mutacoes": [
   {
-   "nome": "d1 SKU repetido aparece duas vezes",
+   "nome": "d1 lê de novo na antiga o que a principal já resolveu",
    "arquivo": "lib/drive-imagens-pastas.js",
-   "de": "filter((s) => !cheias.has(limpo(s.name)))",
+   "de": "filter((s) => !resolvidos.has(limpo(s.name)))",
    "para": "filter(() => true)"
   },
   {
    "nome": "d2 a vazia esconde a cheia da antiga",
    "arquivo": "lib/drive-imagens-pastas.js",
-   "de": "if (p && (c.imagens.length || !antigaDe(drive))) return daqui;",
-   "para": "if (p) return daqui;"
+   "de": "if (daqui && (temAlgo(daqui) || !antigaDe(drive))) return daqui;",
+   "para": "if (daqui) return daqui;"
   },
   {
    "nome": "d3 grava na antiga",
@@ -26,7 +26,7 @@
   {
    "nome": "d4 antiga fora do ar some calada",
    "arquivo": "lib/drive-imagens-pastas.js",
-   "de": "return aviso ? { pastas, aviso } : { pastas };",
+   "de": "return avisos.length ? { pastas, aviso: avisos.join(' · ') } : { pastas };",
    "para": "return { pastas };"
   },
   {
@@ -40,6 +40,24 @@
    "arquivo": "lib/drive-imagens-google.js",
    "de": "return id && id !== pastaMae() ? id : null;",
    "para": "return id;"
+  },
+  {
+   "nome": "d7 a que não deu pra ler passa por vazia",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "!!(p.erro || p.qtdImagens",
+   "para": "!!(p.qtdImagens"
+  },
+  {
+   "nome": "d8 principal só com variações perde pra antiga",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "p.qtdImagens || p.qtdSubpastas);",
+   "para": "p.qtdImagens);"
+  },
+  {
+   "nome": "d9 SKU só da antiga some",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": ".concat(antigas.filter((p) => !nomes.has(limpo(p.sku))))",
+   "para": ""
   }
  ]
 }
