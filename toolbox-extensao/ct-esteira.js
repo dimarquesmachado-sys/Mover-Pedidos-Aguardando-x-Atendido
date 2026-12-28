@@ -1129,7 +1129,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       botoes.appendChild(btnNao);
       caixa.appendChild(texto);
       caixa.appendChild(botoes);
-      painel.insertBefore(caixa, logEl);
+      logEl.parentNode.insertBefore(caixa, logEl);   /* 2.1.55: com o log dentro do corpo que rola (2.1.36), o painel.insertBefore dava erro e o robo da planilha nem perguntava */
     });
   }
 
@@ -1847,6 +1847,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
   var pill, painel, listaEl, logEl, btnIniciar, btnParar, contadorSkuEl, resumoEl, configBox, matrizEl;
 
+  /* 2.1.55 (o dono, 28/12/2026: "cada acção q eu executo, o log vai lá embaixão e não consigo ler... o ideal é sempre vir aparecendo por cima"): os avisos moram no alto
+     do quadro, fora do que rola, e o mais novo entra em cima. O detalhe de um aviso ('detalhe', 'bruto') vem logo embaixo do dele, na ordem em que foi escrito.
+     Quem rolou pra ler os antigos nao e puxado de volta. */
+  var ultimoAviso = null;
   function log(m, tipo) {
     if (!logEl) return;
     var linha = document.createElement('div');
@@ -1856,8 +1860,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     else if (tipo === 'ok') linha.style.color = '#7ee787';
     else if (tipo === 'detalhe') { linha.style.color = '#ffa657'; linha.style.paddingLeft = '8px'; }
     else if (tipo === 'bruto') { linha.style.color = '#9da5b0'; linha.style.paddingLeft = '8px'; }
-    logEl.appendChild(linha);
-    logEl.scrollTop = logEl.scrollHeight;
+    var noAlto = logEl.scrollTop < 8, doMesmo = (tipo === 'detalhe' || tipo === 'bruto') && ultimoAviso && ultimoAviso.parentNode === logEl;
+    logEl.insertBefore(linha, doMesmo ? ultimoAviso.nextSibling : logEl.firstChild);
+    ultimoAviso = linha;
+    if (noAlto) logEl.scrollTop = 0;
   }
 
   function lojasEscolhidas() {
@@ -2125,7 +2131,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     linhaBtns4.appendChild(btnSyncEstoque);
 
     logEl = document.createElement('div');
-    logEl.style.cssText = 'flex:1 0 auto;min-height:100px;max-height:60vh;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
+    logEl.id = 'esteiraAvisos';
+    logEl.style.cssText = 'flex:0 0 auto;height:110px;min-height:44px;max-height:35%;box-sizing:border-box;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
 
     /* Toolbox 2.1.36 (Angelica, 23/12: "precisa deixar encolher mais ... qdo diminui, some parte do text, dos botoes da esteira"):
        o cabecalho fica; TODO o resto mora num corpo que ROLA. Antes o quadro cortava (overflow:hidden) o que nao cabia e os
@@ -2136,10 +2143,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     painel.appendChild(cabecalho);
     matrizEl = document.createElement('div');
     matrizEl.style.cssText = 'display:none;background:#161622;border-radius:6px;padding:6px;';
-    [contadorSkuEl, btnGrade, resumoEl, linhaAcao, configBox, linhaBtns2, linhaBtns3, linhaBtns4, matrizEl, logEl].forEach(function (el) {
+    [contadorSkuEl, btnGrade, resumoEl, linhaAcao, configBox, linhaBtns2, linhaBtns3, linhaBtns4, matrizEl].forEach(function (el) {
       el.style.flexShrink = '0';
       corpo.appendChild(el);
     });
+    painel.appendChild(logEl);   /* 2.1.55: logo abaixo do titulo, sempre a vista */
     painel.appendChild(corpo);
     criarAlcasResize();
     // rolagem do mouse sobre o painel NUNCA vaza para a pagina do Bling
