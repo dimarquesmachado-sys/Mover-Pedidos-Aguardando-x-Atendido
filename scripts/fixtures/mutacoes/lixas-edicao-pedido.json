@@ -1,0 +1,236 @@
+{
+ "origem": "Lixas a combinar: a edição do pedido no Bling (auditoria do Codex de dezembro: A170, A171, A174, A176, A177; 28/12/2026)",
+ "testes": [
+  "scripts/teste-lixas-edicao-pedido.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a170 para na primeira pagina",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "if (achados.length && !janelaInteira) break;",
+   "para": "if (achados.length) break;"
+  },
+  {
+   "nome": "a170 quem consulta le tudo",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "if (achados.length && !janelaInteira) break;",
+   "para": ""
+  },
+  {
+   "nome": "a170 escreve no primeiro de dois",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (b.aviso) return { ok: false, etapa: 'duplicado'",
+   "para": "  if (false) return { ok: false, etapa: 'duplicado'"
+  },
+  {
+   "nome": "a170 escreve sem ter lido tudo",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (b.incompleta) return { ok: false,",
+   "para": "  if (false) return { ok: false,"
+  },
+  {
+   "nome": "a170 a busca cortada vira ausencia",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (!completa) return { ok: false, incompleta: true,",
+   "para": "  if (false) return { ok: false, incompleta: true,"
+  },
+  {
+   "nome": "a170 a falha da lista vira ausencia",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (falha) return { ok: false, ...falha };",
+   "para": ""
+  },
+  {
+   "nome": "a170 a resposta sem lista vira ausencia",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "if (!Array.isArray(r.data?.data)) { falha =",
+   "para": "if (false) { falha ="
+  },
+  {
+   "nome": "a170 o cancelado disputa",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "if (vivos.length) achados = vivos;",
+   "para": ""
+  },
+  {
+   "nome": "a170 o mesmo pedido em duas paginas conta dois",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": " && !achados.some(a => a.id === p.id)",
+   "para": ""
+  },
+  {
+   "nome": "a171 qualquer item serve",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "if (trocaManual && itensPedido.length === 1 && ehDaFamilia(itensPedido[0], familia)) alvo",
+   "para": "if (itensPedido.length === 1) alvo"
+  },
+  {
+   "nome": "a171 o automatico troca o grao montado",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "if (trocaManual && itensPedido.length === 1",
+   "para": "if (itensPedido.length === 1"
+  },
+  {
+   "nome": "a171 com gente troca qualquer produto",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": " && ehDaFamilia(itensPedido[0], familia)) alvo",
+   "para": ") alvo"
+  },
+  {
+   "nome": "a171 repetir grava de novo",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "    if (jaEstaComAEscolha(itensPedido, linhas, familia)) {\n      console",
+   "para": "    if (false) {\n      console"
+  },
+  {
+   "nome": "a171 a escolha menor passa por igual",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  return !itens.some(it => !linhas.some(",
+   "para": "  return true || !itens.some(it => !linhas.some("
+  },
+  {
+   "nome": "a171 a quantidade diferente passa por igual",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "centavos(quantos(itens, l.id, l.codigo)) === centavos(l.quantidade)",
+   "para": "quantos(itens, l.id, l.codigo) > 0"
+  },
+  {
+   "nome": "a171 o sku nao identifica a linha",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "(!!sku && limpo(it.codigo) === limpo(sku))\n  || ",
+   "para": ""
+  },
+  {
+   "nome": "a171 o acento esconde a linha",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": ".normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')",
+   "para": ""
+  },
+  {
+   "nome": "a171 pedido sem itens e reescrito",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (!itensPedido.length) return { ok: false, etapa: 'item'",
+   "para": "  if (false) return { ok: false, etapa: 'item'"
+  },
+  {
+   "nome": "a171 o pedido de um item nao e conferido",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  const ruim = await conferirEdicao({ pedidoId: buscar.pedidoId, pedidoOriginal: pedido, body, rotulo: outrosItens ? 'carrinho' : 'pedido' });",
+   "para": "  const ruim = outrosItens && await conferirEdicao({ pedidoId: buscar.pedidoId, pedidoOriginal: pedido, body, rotulo: 'carrinho' });"
+  },
+  {
+   "nome": "a171 confere so o total",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "(p) => mesmoTotal(p.total, pedidoOriginal.total) && mesmosItens(p.itens, body.itens));",
+   "para": "(p) => mesmoTotal(p.total, pedidoOriginal.total));"
+  },
+  {
+   "nome": "a171 o multi regrava",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "    if (jaEstaComAEscolha(itensPedido, juntas, familia)) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "a171 o painel nao diz a linha",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "          skuACombinar: v.sku_a_combinar || null,\n          graosDaFamilia",
+   "para": "          graosDaFamilia"
+  },
+  {
+   "nome": "a174 o percentual vira real",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "String(body.desconto?.unidade || 'REAL').toUpperCase() === 'PERCENTUAL'",
+   "para": "false"
+  },
+  {
+   "nome": "a174 o percentual perde o arredondamento do Bling",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "atual = Math.abs(peloTotal - pelaConta) <= 0.02 ? peloTotal : pelaConta;",
+   "para": "atual = 0;"
+  },
+  {
+   "nome": "a174 mexe no desconto sem centavo",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (!centavos(liquido)) return;",
+   "para": ""
+  },
+  {
+   "nome": "a174 o centavo do desconto some",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "arredondar2(atual - liquido)",
+   "para": "arredondar2(atual)"
+  },
+  {
+   "nome": "a176 um centavo passa",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "centavos(a) === centavos(b);",
+   "para": "Math.abs(a - b) < 0.011;"
+  },
+  {
+   "nome": "a177 sem conferir, grava de novo",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (!lido) return erro('conferir'",
+   "para": "  if (false) return erro('conferir'"
+  },
+  {
+   "nome": "a177 uma leitura so",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "for (let i = 0; i < 4; i++) {\n    if (i) await sleep(ESPERA",
+   "para": "for (let i = 0; i < 1; i++) {\n    if (i) await sleep(ESPERA"
+  },
+  {
+   "nome": "a177 fica com a leitura velha",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "      if (certo(pedido)) return { pedido, certo: true };\n    } catch",
+   "para": "      return { pedido, certo: certo(pedido) };\n    } catch"
+  },
+  {
+   "nome": "a177 desfaz o que a pessoa fez",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (!comoGravei(lido, body)) return erro(",
+   "para": "  if (false) return erro("
+  },
+  {
+   "nome": "a177 nao ve o frete mudado",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "\n    && centavos(lido.transporte?.frete || 0) === centavos(body.transporte?.frete || 0)",
+   "para": ""
+  },
+  {
+   "nome": "a177 nao ve o desconto mudado",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "\n    && desc(lido) === desc(body)",
+   "para": "\n    && true"
+  },
+  {
+   "nome": "a177 nao ve as outras despesas mudadas",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "centavos(lido.outrasDespesas || 0) === centavos(body.outrasDespesas || 0)",
+   "para": "true"
+  },
+  {
+   "nome": "a177 nao ve o preco mudado",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": " && centavos(somaDosItens(lido.itens)) === centavos(somaDosItens(body.itens))",
+   "para": ""
+  },
+  {
+   "nome": "a177 nao ve o item a mais",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  return total(lidos) === total(gravados)\n    && gravados",
+   "para": "  return gravados"
+  },
+  {
+   "nome": "a177 diz que voltou sem conferir",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "{ pedido: depois, certo: voltou } = put.ok ? await lerAteEstar(pedidoId, original) : { pedido: null, certo: false };",
+   "para": "{ pedido: depois, certo: voltou } = { pedido: put.ok, certo: put.ok };"
+  },
+  {
+   "nome": "a177 o que nao pegou vira gente mexeu",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (original(lido)) return erro(",
+   "para": "  if (false) return erro("
+  }
+ ]
+}
