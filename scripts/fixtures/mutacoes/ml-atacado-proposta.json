@@ -5,150 +5,6 @@
  ],
  "mutacoes": [
   {
-   "nome": "a faixa que não bate vale como mínimo",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "at[i].min === f.min && at[i].preco != null &&",
-   "para": "at[i].preco != null &&"
-  },
-  {
-   "nome": "o que ele discordou tem botão",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "['sim', null].includes(p.resposta) && ",
-   "para": ""
-  },
-  {
-   "nome": "o preço mudou e o botão fica",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "a.preco === p.de && texto(rec) === p.faixas",
-   "para": "texto(rec) === p.faixas"
-  },
-  {
-   "nome": "o recomendado mudou e o botão fica",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "a.preco === p.de && texto(rec) === p.faixas",
-   "para": "a.preco === p.de"
-  },
-  {
-   "nome": "já está no mínimo e oferece trocar",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (!ja && at && autorizada",
-   "para": "if (at && autorizada"
-  },
-  {
-   "nome": "sem saber o atacado de hoje, oferece trocar",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (!ja && at && autorizada",
-   "para": "if (!ja && autorizada"
-  },
-  {
-   "nome": "desligado no servidor e o botão fica",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (!ja && at && autorizada(o.empresa) &&",
-   "para": "if (!ja && at &&"
-  },
-  {
-   "nome": "a tentativa que falhou depois esconde a que entrou",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "(ja && l.find((x) => x.resultado === 'confirmado')) || l[0]",
-   "para": "l[0]"
-  },
-  {
-   "nome": "a leitura nova não vale",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "x.anuncio === a.id && !(Date.parse(x.em) <= Date.parse(lida.lido_em))",
-   "para": "x.anuncio === a.id"
-  },
-  {
-   "nome": "registro ilegível mostra o botão",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "function naProposta(propostas, o) {\n  const minhas = propostas.filter((p) => p.tipo === 'atacado'); if (!minhas.length) return;\n  let h = null; try { h = historico(o.CACHE_DIR); } catch (e) { h = null; }",
-   "para": "function naProposta(propostas, o) {\n  const minhas = propostas.filter((p) => p.tipo === 'atacado'); if (!minhas.length) return;\n  let h = null; try { h = historico(o.CACHE_DIR); } catch (e) { h = []; }"
-  },
-  {
-   "nome": "o clique vale numa proposta que mudou",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "x.chave === o.chave && x.de === o.de); if (!p || !p.atacado_fazer)",
-   "para": "x.chave === o.chave); if (!p || !p.atacado_fazer)"
-  },
-  {
-   "nome": "troca sem guardar que concordou",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (!p.resposta) try { V.responder",
-   "para": "if (false) try { V.responder"
-  },
-  {
-   "nome": "204 na hora não é dito",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (q.status === 204) return fim(",
-   "para": "if (false) return fim("
-  },
-  {
-   "nome": "propõe mexer no atacado que dá lucro",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": "if (!c.atacado || (!perde && c.atacado.length)) continue;",
-   "para": "if (!c.atacado) continue;"
-  },
-  {
-   "nome": "propõe um mínimo que dá prejuízo",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": "todas.some((f) => !f.ok || f.prejuizo) || (",
-   "para": "todas.some((f) => !f.ok) || ("
-  },
-  {
-   "nome": "preenche sem saber o lucro",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": "&& !(perde && Math.min(",
-   "para": "&& !(Math.min("
-  },
-  {
-   "nome": "troca às cegas por um preço menor",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": ">= Math.max(...c.atacado.map((f) => f.preco || Infinity))",
-   "para": ">= 0"
-  },
-  {
-   "nome": "sem recomendação não é dito",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": "if (perde) semAjuda[rec ? 'nada' : 'nao_sei']++;",
-   "para": ""
-  },
-  {
-   "nome": "não lido vale como não recomenda",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": "semAjuda[rec ? 'nada' : 'nao_sei']++",
-   "para": "semAjuda.nada++"
-  },
-  {
-   "nome": "o mínimo que perde não é dito",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": "{ if (perde) semAjuda.ruim++; continue; }",
-   "para": "continue;"
-  },
-  {
-   "nome": "diz que todas dão lucro sem saber",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": "(rec.some(falta) ? '.' : ', também com lucro.')",
-   "para": "', também com lucro.'"
-  },
-  {
-   "nome": "o que não se sabe na Coleta some",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": "(e.falta ? onde + ', ' + naoSei : lucro(e))",
-   "para": "(e.falta ? '' : lucro(e))"
-  },
-  {
-   "nome": "o Flex some do atacado",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": "noFlex({ de: q.sobra, ate: q.sobra_ate })",
-   "para": "''"
-  },
-  {
-   "nome": "aceita preço como sugestão no atacado",
-   "arquivo": "lib/vendedor-simulacao.js",
-   "de": "SO_TEXTO = ['tirar_ads', 'por_ads', 'atacado']",
-   "para": "SO_TEXTO = ['tirar_ads', 'por_ads']"
-  },
-  {
    "nome": "a rota não acompanha o atacado",
    "arquivo": "lib/checkout/rotas-preco-envio.js",
    "de": " || AT.andamento(v('envio'))",
@@ -169,13 +25,13 @@
   {
    "nome": "a tela: já trocou e o botão fica",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(p.mudanca && p.mudanca.resultado === 'atacado') ? '' : botaoP",
+   "de": "(p.mudanca && /^atacado/.test(p.mudanca.resultado)) ? '' : botaoP",
    "para": "false ? '' : botaoP"
   },
   {
    "nome": "a tela: recusou um e insiste nos outros",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "|| (q === 'recusado' && v.fim === 'atacado')",
+   "de": "|| (q === 'recusado' && /^atacado/.test(v.fim))",
    "para": "|| false"
   },
   {
@@ -183,6 +39,96 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "/_ads$|^atacado$/",
    "para": "/_ads$/"
+  },
+  {
+   "nome": "a faixa que não bate vale como feita",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "at[i].min === f.min && at[i].preco != null &&",
+   "para": "at[i].preco != null &&"
+  },
+  {
+   "nome": "o que ele discordou tem botão",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "['sim', null].includes(p.resposta) && ",
+   "para": ""
+  },
+  {
+   "nome": "o preço mudou e o botão fica",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "x.preco === p.de && x.preencher === p.plano",
+   "para": "x.preencher === p.plano"
+  },
+  {
+   "nome": "o plano mudou e o botão fica",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "x.preco === p.de && x.preencher === p.plano",
+   "para": "x.preco === p.de"
+  },
+  {
+   "nome": "a tentativa que falhou depois esconde a que entrou",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "u = feito || l[0] || null;",
+   "para": "u = l[0] || null;"
+  },
+  {
+   "nome": "a leitura nova não vale",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "const M = margem(o); let h = null; try { h = historico(o.CACHE_DIR).filter((x) => !(Date.parse(x.em) <= Date.parse(M.lido_em)));",
+   "para": "const M = margem(o); let h = null; try { h = historico(o.CACHE_DIR);"
+  },
+  {
+   "nome": "o clique vale numa proposta que mudou",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "x.chave === o.chave && x.de === o.de); if (!p || !p.atacado_fazer)",
+   "para": "x.chave === o.chave); if (!p || !p.atacado_fazer)"
+  },
+  {
+   "nome": "troca sem guardar que concordou",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (!p.resposta) try { V.responder",
+   "para": "if (false) try { V.responder"
+  },
+  {
+   "nome": "204 na hora não é dito",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (q.status === 204) return fim(",
+   "para": "if (false) return fim("
+  },
+  {
+   "nome": "não lido some sem aviso",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "{ naoLidos++; continue; }",
+   "para": "continue;"
+  },
+  {
+   "nome": "mínima ilegível não é dita",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (minA == null) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "o que fica de fora não é dito",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "q0.fora.length ? 'Fica de fora: '",
+   "para": "false ? 'Fica de fora: '"
+  },
+  {
+   "nome": "diz a faixa boa como a de hoje",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": ".filter((y) => y.f.passa === 'nao'), ficam",
+   "para": ", ficam"
+  },
+  {
+   "nome": "o Flex some do atacado",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "noFlex({ de: q.sobra, ate: q.sobra_ate })",
+   "para": "''"
+  },
+  {
+   "nome": "aceita preço como sugestão no atacado",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "SO_TEXTO = ['tirar_ads', 'por_ads', 'atacado']",
+   "para": "SO_TEXTO = ['tirar_ads', 'por_ads']"
   }
  ]
 }
