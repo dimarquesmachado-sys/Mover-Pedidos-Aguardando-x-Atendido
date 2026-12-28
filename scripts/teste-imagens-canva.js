@@ -1,10 +1,11 @@
 'use strict';
 /* 28/12/2026 — o "Do Canva" da tela Criar fotos (o dono: "algo mais facil e rapido" que exportar; "qual, ou quais … Se 1, ou se 12 fotos"; "aonde ela vai ser colada?").
-   As rotas de produção das duas empresas contra um Canva de mentira que cobra o que o de verdade cobra (PKCE, refresh de uso único). Marcador estável [IMAGENS-CANVA]. */
+   As rotas de produção das três empresas contra um Canva de mentira que cobra o que o de verdade cobra (PKCE, refresh de uso único). Marcador estável [IMAGENS-CANVA]. */
 const assert = require('assert'), crypto = require('crypto'), fs = require('fs'), os = require('os'), path = require('path');
 const raiz = path.join(__dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cnv-')), T = (t) => '[IMAGENS-CANVA] ' + t;
-for (const e of ['AMB', 'GOOD']) { fs.mkdirSync(path.join(dir, e)); process.env[e + 'IMG_TOKEN_FILE'] = path.join(dir, e, 't.json'); process.env[e + 'IMG_USUARIOS'] = 'Diego:x,Lucas:z'; }
-delete process.env.RENDER_EXTERNAL_URL; for (const k of ['', 'AMBIMG_', 'GOODIMG_']) for (const n of ['ID', 'SECRET']) delete process.env[k + 'CANVA_CLIENT_' + n];
+process.env.GIRIMG_DISCO = path.join(dir, 'GIR');
+for (const e of ['AMB', 'GOOD', 'GIR']) { fs.mkdirSync(path.join(dir, e)); process.env[e + 'IMG_TOKEN_FILE'] = path.join(dir, e, 't.json'); process.env[e + 'IMG_USUARIOS'] = 'Diego:x,Lucas:z'; }
+delete process.env.RENDER_EXTERNAL_URL; for (const k of ['', 'AMBIMG_', 'GOODIMG_', 'GIRIMG_']) for (const n of ['ID', 'SECRET']) delete process.env[k + 'CANVA_CLIENT_' + n];
 
 const PNG = (n) => Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, n]);
 const C = { n: 0, chamadas: [], refresh: null, acesso: null, desafio: null, modo: {}, exportou: null };
@@ -32,7 +33,7 @@ global.fetch = async (url, op = {}) => {
 };
 
 (async () => {
-  for (const [pasta, E, nome] of [['amb-drive-imagens', 'AMB', 'AMBTotal'], ['good-drive-imagens', 'GOOD', 'GOOD Import']]) {
+  for (const [pasta, E, nome] of [['amb-drive-imagens', 'AMB', 'AMBTotal'], ['good-drive-imagens', 'GOOD', 'GOOD Import'], ['girassol-drive-imagens', 'GIR', 'Magazine Girassol']]) {
     for (const n of ['ID', 'SECRET']) delete process.env['CANVA_CLIENT_' + n]; Object.assign(C, { refresh: null, acesso: null, modo: {} });
     const mod = require('../' + pasta + '/index.js'), auth = require('../' + pasta + '/auth'), disco = path.join(dir, E, 'canva.json'), tk = auth.criarSessao('Diego', 'admin');
     const ir = async (me, rota, corpo, token = tk) => { const r = { cab: {}, setHeader(k, v) { r.cab[k] = v; }, writeHead: (st, c) => { r.st = st; Object.assign(r.cab, c); }, end: (b) => { r.b = b; } };
@@ -72,6 +73,15 @@ global.fetch = async (url, op = {}) => {
     C.acesso = 'y'; r = await ir('GET', '/api/canva-projetos'); assert.deepStrictEqual([r.j.erro, (await ir('GET', '/api/canva')).j], ['falta-canva', { temApp: true, ligado: false }], T('autorização cancelada'));
     assert.ok(!C.chamadas.some((x) => /segredo|ace\d|ref\d/.test(x)), T('nada de senha em endereço'));
   }
+  /* 28/12, o dono: "Uso o canva, o mesmo pra girassol, good e amb" — ligou na AMB, vale nas três, e quem renova é só a ligação da AMB */
+  { Object.assign(C, { acesso: 'ace', refresh: 'ref', modo: {} }); const arq = (e) => path.join(dir, e, 'canva.json'), pede = async (pasta, rota) => { const r = {}; await require('../' + pasta + '/index.js').routes(async () => ({}))({ method: 'GET', headers: { 'x-session-token': require('../' + pasta + '/auth').criarSessao('Diego') } }, { setHeader() {}, writeHead: (st) => { r.st = st; }, end: (b) => { r.j = JSON.parse(b); } }, new URL('/' + pasta + '/api/' + rota, 'http://x')); return r; };
+    const AM = 'amb-drive-imagens', GO = 'good-drive-imagens', GI = 'girassol-drive-imagens', liga = (e, acesso, refresh) => fs.writeFileSync(arq(e), JSON.stringify({ acesso, refresh, vence: Date.now() + 9e6 }));
+    assert.strictEqual((await pede(GI, 'canva')).j.ligado, false); liga('AMB', 'ace', 'ref');
+    assert.deepStrictEqual([(await pede(AM, 'canva')).j, (await pede(GO, 'canva')).j, (await pede(GI, 'canva')).j], [{ temApp: true, ligado: true }, { temApp: true, ligado: true, de: 'AMBTotal' }, { temApp: true, ligado: true, de: 'AMBTotal' }], T('ligado nas três'));
+    C.acesso = 'venceu'; const antes = C.n, l = await Promise.all([AM, GO, GI, GO, GI].map((p) => pede(p, 'canva-projetos'))); assert.ok(l.every((x) => x.st === 200) && C.n === antes + 1 && JSON.parse(fs.readFileSync(arq('AMB'))).refresh === C.refresh && !/ref/.test(fs.readFileSync(arq('GOOD'), 'utf8') + fs.readFileSync(arq('GIR'), 'utf8')), T('as três juntas renovam uma vez só, no arquivo da AMB'));
+    liga('GOOD', C.acesso, C.refresh); assert.ok(!('de' in (await pede(GO, 'canva')).j), T('ligou a dela: usa a dela')); fs.writeFileSync(arq('GOOD'), '{}');
+    const so = require('../lib/drive-imagens-canva').daEmpresa({ pasta: 'nova-drive-imagens', prefixo: 'NOVAIMG', disco: path.join(dir, 'nova'), empresa: 'Nova' }); let nova; await so.rota({ metodo: 'GET', sub: 'canva', query: new URLSearchParams(), json: (r, st, b) => { nova = b; }, res: {} }); assert.strictEqual(nova.ligado, false, T('empresa de fora do grupo não usa a conta das três'));
+    C.modo.token = () => resp(400, { error: 'invalid_grant' }); C.acesso = 'z'; assert.strictEqual((await pede(GI, 'canva-projetos')).j.erro, 'falta-canva'); assert.strictEqual((await pede(AM, 'canva')).j.ligado, false, T('cancelou no Canva: desliga nas três')); C.modo = {}; }
   /* onde cada página entra: por padrão no quadro vazio */
   const js = fs.readFileSync(path.join(raiz, 'lib', 'drive-imagens-fotos-tela.html'), 'utf8'), a = js.indexOf('function lugaresCanva('), onde = new Function(js.slice(a, js.indexOf('async function paginasCanva(')) + 'return lugaresCanva')();
   assert.deepStrictEqual(onde([3, 7], 'vazios', [1, 2, 4], 1), { 3: 3, 7: 5 }, T('vazios')); assert.deepStrictEqual(onde([9], 'vazios', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 6), { 9: 6 }, T('cheio: a selecionada'));

@@ -9,7 +9,13 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/` — peças gerais
 
-- `lib/drive-imagens-fotos.js` — a tela de criar as 12 fotos de um produto (AMB e GOOD), com o logo da empresa.
+- `lib/drive-imagens-empresa.js` — (28/12) o módulo de imagens de UMA empresa, montado das peças do lib (tela de Imagens, Criar fotos, kits, Drive e Canva): a Girassol nasceu daqui; AMB e GOOD passam pra cá depois (Codex A338).
+- `lib/drive-imagens-acesso.js` — quem entra na tela de Imagens: a lista `<PREFIXO>_USUARIOS` ou, sem ela, só os administradores do checkout da empresa.
+- `lib/drive-imagens-google.js` — o Google Drive pela conta de serviço: lê a pasta da empresa, confere se ela foi compartilhada como Editor e publica as fotos.
+- `lib/drive-imagens-bling.js` — o produto no Bling pelo acesso que a empresa já tem: acha pelo SKU, troca as fotos e confere, pedindo a vez ao porteiro.
+- `lib/drive-imagens-envio.js` — da pasta do SKU (e subpastas de variação) pro produto no Bling, até 12 fotos na ordem.
+- `lib/drive-imagens-tela.html` — a tela de Imagens (Drive → Bling) do módulo único.
+- `lib/drive-imagens-fotos.js` — a tela de criar as 12 fotos de um produto (as três empresas), com o logo da empresa.
 - `lib/drive-imagens-fotos-tela.html` — a tela Criar fotos (`/amb-drive-imagens/fotos` e `/good-drive-imagens/fotos`): GPT e Gemini em janelas ao lado, a pastinha de 12 posições (ajuste, ordem, ZIP do Canva), guardada no navegador por SKU, e salvar no Drive e enviar pro Bling.
 - `lib/drive-imagens-ligar-tela.html` — a página que liga o Google Drive da empresa, passo a passo (`/amb-drive-imagens/fotos-drive` e a da GOOD).
 - `lib/drive-imagens-canva.js` — (28/12) o Do Canva da tela Criar fotos: autoriza a conta do Canva por empresa, procura o projeto e traz só as páginas escolhidas (`docs/FOTOS-DO-CANVA.md`).

@@ -4,7 +4,7 @@
    Marcador estável [FOTOS-IA]. */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fia-'));
-Object.assign(process.env, { SESSION_SECRET_WMS: 'segredo-da-sessao-do-teste', GIRABKP_OPERADORES: 'Diego:a', GIRABKP_ADMIN: 'Diego',
+Object.assign(process.env, { SESSION_SECRET_WMS: 'segredo-da-sessao-do-teste', GIRABKP_OPERADORES: 'Diego:a,Lucas:c', GIRIMG_USUARIOS: 'Diego:x,Lucas:z', GIRIMG_DISCO: path.join(dir, 'gi'), GIRABKP_ADMIN: 'Diego',
   AMBBKP_OPERADORES: 'Diego:a,Bia:b,Lucas:c,Ana:e', AMBBKP_ADMIN: 'Diego,Bia', GOODBKP_OPERADORES: 'diego:d,Lucas:e', GOODBKP_ADMIN: 'diego',
   AMBIMG_USUARIOS: 'Diego:x,Bia:y,Ana:w:admin', GOODIMG_USUARIOS: 'Diego:x,Lucas:z', AMBIMG_TOKEN_FILE: path.join(dir, 'a', 't.json'), GOODIMG_TOKEN_FILE: path.join(dir, 'g', 't.json') });
 fs.mkdirSync(path.join(dir, 'a')); fs.mkdirSync(path.join(dir, 'g'));
@@ -15,7 +15,7 @@ const ir = async (rota, nome, tag, method = 'GET') => { const r = resposta(); r.
 const guardou = (r) => (/localStorage\.setItem\("([^"]+)","([^"]+)"\)/.exec(r.corpo) || []).slice(1);
 
 (async () => {
-  for (const [pre, tag, pasta, chave, nome] of [['/amb-checkout-offline', 'AMBBKP', 'amb-drive-imagens', 'ambimg_token', 'Diego'], ['/good-checkout-offline', 'GOODBKP', 'good-drive-imagens', 'goodimg_token', 'diego']]) {
+  for (const [pre, tag, pasta, chave, nome] of [['/amb-checkout-offline', 'AMBBKP', 'amb-drive-imagens', 'ambimg_token', 'Diego'], ['/good-checkout-offline', 'GOODBKP', 'good-drive-imagens', 'goodimg_token', 'diego'], ['/girassol-backup-offline', 'GIRABKP', 'girassol-drive-imagens', 'girimg_token', 'Diego']]) {
     const auth = require('../' + pasta + '/auth');
     /* o admin: abre a tela com a sessão dela, sem senha */
     let r = await ir(pre + '/fotos-ia', nome, tag); const [k, token] = guardou(r);
@@ -23,7 +23,7 @@ const guardou = (r) => (/localStorage\.setItem\("([^"]+)","([^"]+)"\)/.exec(r.co
     const s = auth.validarSessao(token); assert.ok(s && s.usuario === 'Diego' && s.perfil === 'admin', T('a sessão vale na tela de Imagens — ' + JSON.stringify(s)));
     const nonce = /script-src 'nonce-([^']+)'/.exec(r.cab['Content-Security-Policy'])[1]; assert.ok(r.corpo.includes('nonce="' + nonce + '"'), T('o script tem a licença da página'));
     /* quem não é admin aqui, quem não entrou, a sessão de outra empresa: a tela com o login de sempre, sem sessão nenhuma */
-    for (const [quem, q] of [['funcionário', [pre + '/fotos-ia', 'Lucas', tag]], ['sem login', [pre + '/fotos-ia']], ['outra empresa', [pre + '/fotos-ia', 'Diego', 'GIRABKP']]]) {
+    for (const [quem, q] of [['funcionário', [pre + '/fotos-ia', 'Lucas', tag]], ['sem login', [pre + '/fotos-ia']], ['outra empresa', [pre + '/fotos-ia', 'Diego', tag === 'GIRABKP' ? 'AMBBKP' : 'GIRABKP']]]) {
       r = await ir(...q); assert.ok(r.st === 302 && r.cab.Location === '/' + pasta + '/fotos' && !guardou(r).length, T(pasta + ' ' + quem + ' ' + JSON.stringify([r.st, r.cab]))); }
     assert.strictEqual((await ir(pre + '/fotos-ia', nome, tag, 'POST')).st, 405);
     /* o funcionário da tela de Imagens não usa as rotas da tela Criar fotos */
@@ -35,7 +35,7 @@ const guardou = (r) => (/localStorage\.setItem\("([^"]+)","([^"]+)"\)/.exec(r.co
   /* admin no checkout e funcionária nas imagens: quem decide é a lista do destino */
   const b = await ir('/amb-checkout-offline/fotos-ia', 'Bia', 'AMBBKP'); assert.ok(b.st === 302 && !guardou(b).length && avisos.some((x) => /não na lista das imagens/.test(x)), T('Bia'));
   const an = await ir('/amb-checkout-offline/fotos-ia', 'Ana', 'AMBBKP'); assert.ok(an.st === 302 && !guardou(an).length, T('admin nas imagens e funcionária no checkout: login de sempre'));
-  /* a Girassol ainda não tem o módulo; e nenhum outro caminho é dela */
-  for (const rota of ['/girassol-backup-offline/fotos-ia', '/amb-checkout-offline/painel', '/amb-checkout-offline/fotos-ia/x']) assert.strictEqual((await ir(rota, 'Diego', 'GIRABKP')).tratou, false, T(rota));
+  /* nenhum outro caminho é dela */
+  for (const rota of ['/amb-checkout-offline/painel', '/amb-checkout-offline/fotos-ia/x']) assert.strictEqual((await ir(rota, 'Diego', 'GIRABKP')).tratou, false, T(rota));
   console.log('[FOTOS-IA] ok — o admin entra direto, o resto cai no login, e o funcionário não usa a tela'); process.exit(0);
 })().catch((e) => { console.error('FALHOU', e.message); process.exit(1); });

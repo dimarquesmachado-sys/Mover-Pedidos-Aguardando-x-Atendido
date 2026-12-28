@@ -85,6 +85,7 @@
         <button class="btn btn-cinza" onclick="recarregarPastas()">🔄 Recarregar pastas do Drive</button>
         <a class="btn btn-azul" href="/good-drive-imagens/fotos">📷 Criar fotos</a>
         <a class="btn btn-azul" href="/good-drive-imagens/kits">➕ Criar kits</a>
+        <span id="ligacoes"></span>
       </div>
     </div>
 
@@ -122,6 +123,7 @@
     </div>
   </div>
   <div id="toast"></div>
+  <script src="/comum/imagens-ligar.js?v={{V:public/comum/imagens-ligar.js}}"></script>
   <script>
     const API = '/good-drive-imagens';
     let TOKEN = localStorage.getItem('goodimg_token') || '';
@@ -196,6 +198,7 @@
         if (d.pastaMae) h += `<div class="item" style="font-size:12px;color:#888;">Pasta-mãe: ${d.pastaMae.slice(0,12)}...</div>`;
         h += '</div>';
         div.innerHTML = h;
+        window.ligacoesImagens(API, apiFetch, d);
         return d;
       } catch (e) { div.innerHTML = `<div class="err">Erro: ${e.message}</div>`; return { drive:false, bling:false }; }
     }

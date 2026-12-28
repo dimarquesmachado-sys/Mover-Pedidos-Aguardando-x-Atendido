@@ -20,7 +20,7 @@ function rodar(env, codigo) {
   return JSON.parse(linha.slice(2));
 }
 const APPS = "const c=require('./config/empresas'); console.log('@@'+JSON.stringify({ lojas: c.lojas.map(l=>l.id), apps: c.aplicacoes.map(a=>a.id), donos: c.DONO_DA_APLICACAO })); process.exit(0);";
-const DE = { girassol: ['girassol-backup-offline', 'girassol-mm-etiquetas', 'estoque-girassol', 'auto-mensagens', 'lixas-combinar' /* 15/11 (Codex P1 nº 8): operam a Girassol — caem com ela */], good: ['good-checkout-offline', 'good-mm-diag', 'good-mm-etiquetas', 'good-drive-imagens'], ambtotal: ['amb-checkout-offline', 'amb-drive-imagens'] };
+const DE = { girassol: ['girassol-backup-offline', 'girassol-mm-etiquetas', 'estoque-girassol', 'girassol-drive-imagens', 'auto-mensagens', 'lixas-combinar' /* 15/11 (Codex P1 nº 8): operam a Girassol — caem com ela */], good: ['good-checkout-offline', 'good-mm-diag', 'good-mm-etiquetas', 'good-drive-imagens'], ambtotal: ['amb-checkout-offline', 'amb-drive-imagens'] };
 const casos = [
   [{}, ['girassol', 'good', 'ambtotal']],
   [{ EMPRESAS: 'good' }, ['good']],

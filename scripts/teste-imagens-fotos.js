@@ -8,7 +8,7 @@ const raiz = path.join(__dirname, '..');
 const TELA = (() => { const c = require('vm').createContext({}); require('vm').runInContext(fs.readFileSync(path.join(raiz, 'public', 'comum', 'editor-foto.js'), 'utf8'), c); return c; })();
 
 (async () => {
-  for (const [pasta, empresa, logo] of [['amb-drive-imagens', 'AMBTotal', true], ['good-drive-imagens', 'GOOD Import', false]]) {
+  for (const [pasta, empresa, logo] of [['amb-drive-imagens', 'AMBTotal', true], ['good-drive-imagens', 'GOOD Import', false], ['girassol-drive-imagens', 'Magazine Girassol', false]]) {
     const T = '[IMAGENS-FOTOS] ' + pasta + ': ';
     const mod = require(path.join(raiz, pasta, 'index.js'));
     const srv = http.createServer(async (q, s) => { if (!await mod.routes(async () => ({}))(q, s, new URL(q.url, 'http://x'))) { s.writeHead(404); s.end(); } });
@@ -45,8 +45,8 @@ const TELA = (() => { const c = require('vm').createContext({}); require('vm').r
       const l = await pedir(usa);
       assert.ok(l.st === 200 && /image\/png/.test(l.tipo) && l.corpo.subarray(1, 4).toString() === 'PNG', T + 'o endereço do logo entrega a imagem');
     }
-    assert.ok(fs.readFileSync(path.join(raiz, 'public', pasta, 'index.html'), 'utf8').includes('/' + pasta + '/fotos"'), T + 'o botão na tela de Imagens');
+    assert.ok(String((await pedir('/' + pasta + '/')).corpo).includes('/' + pasta + '/fotos"'), T + 'o botão na tela de Imagens');
   }
-  console.log('[IMAGENS-FOTOS] ok — a tela, o logo e o botão, nas duas empresas');
+  console.log('[IMAGENS-FOTOS] ok — a tela, o logo e o botão, nas três empresas');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU', e.message); process.exit(1); });
