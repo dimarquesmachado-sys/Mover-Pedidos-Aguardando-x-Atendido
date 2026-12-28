@@ -1564,7 +1564,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       var d3 = dialogoVisivelComTexto(RX_ERRO_GERAL);
       if (d3) return d3;
       return null;
-    }, TIMEOUT_RESULTADO_MS, 'resultado da exportacao ' + nomeLoja);
+    }, TIMEOUT_RESULTADO_MS, 'resultado da exportacao ' + nomeLoja).catch(function (e) { e.saiu = true; throw e; });   /* 2.1.60: o pedido ja foi pro Bling, e ele pode seguir exportando */
 
     var acordeons = resultadoDlg.querySelectorAll('.bling-accordion');
     for (var i = 0; i < acordeons.length; i++) {

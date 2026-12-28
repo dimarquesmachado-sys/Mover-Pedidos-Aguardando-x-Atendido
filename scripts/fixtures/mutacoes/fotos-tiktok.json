@@ -55,8 +55,8 @@
   {
    "nome": "não devolve quando a exportação falha",
    "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
-   "de": "return await o.exportar();\n    } finally {",
-   "para": "var saiu = await o.exportar();\n    } catch (e) { throw e; } {"
+   "de": "saiu = !!(e && e.saiu); throw e; } finally {",
+   "para": "saiu = !!(e && e.saiu); throw e; } {"
   },
   {
    "nome": "mexe nas fotos pras outras lojas",
@@ -129,6 +129,12 @@
    "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
    "de": "if (r.ocupado) {",
    "para": "if (false) {"
+  },
+  {
+   "nome": "devolve com o Bling ainda exportando",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (saiu && mexidos.length)",
+   "para": "if (false)"
   }
  ]
 }

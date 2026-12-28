@@ -1,6 +1,6 @@
 /* ESTEIRA — O TIKTOK SÓ ACEITA 9 FOTOS (Toolbox 2.1.60, 28/12/2026). O dono: "o tiktok só deixa 9 fotos. então tem isso de bolar um esquema pra exportar só 9 pro
    tiktok … seja excluindo e logo depois já reinserindo as imagens". A exportação do Bling manda todas as fotos. Aqui: antes do TikTok, o servidor deixa o produto com as
-   9 primeiras; a exportação roda; e as fotos voltam, tenha dado certo ou não. Quem guarda a lista é o servidor (lib/checkout/rotas-fotos-tiktok): se a aba fechar no meio,
+   9 primeiras; a exportação roda; e as fotos voltam, tenha dado certo ou não (se o Bling pode ainda estar exportando, `e.saiu`, quem devolve é o servidor, depois). Quem guarda a lista é o servidor (lib/checkout/rotas-fotos-tiktok): se a aba fechar no meio,
    ele devolve sozinho. Produto com até 9 fotos não é tocado.
    Se as fotos não voltarem (tenta 3 vezes), `presas` avisa quem chama: as próximas lojas sairiam com 9 fotos, então a Esteira para nelas (Codex #2402).
      esteiraComNoveFotos({ loja, produtos: [{ id, rotulo }], pedir(acao, id, dono) → resposta, log, parou(), exportar(), presas(rotulos), espera(ms) }) → o que exportar() devolver */
@@ -10,7 +10,7 @@
   function nomes(l) { return l.slice(0, 8).map(function (p) { return p.rotulo; }).join(', ') + (l.length > 8 ? ' +' + (l.length - 8) : ''); }
   async function esteiraComNoveFotos(o) {
     if (!esteiraEhTikTok(o.loja) || !o.produtos.length) return o.exportar();
-    var mexidos = [], cortados = [], i, r, dono = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    var mexidos = [], cortados = [], i, r, saiu = false, dono = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     async function pede(acao, p) { try { return (await o.pedir(acao, p.id, dono)) || { ok: false, erro: 'o servidor n\u00e3o respondeu' }; } catch (e) { return { ok: false, erro: String((e && e.message) || e) }; } }
     try {
       o.log('   TikTok aceita at\u00e9 9 fotos: conferindo ' + o.produtos.length + ' SKU(s)...');
@@ -26,7 +26,9 @@
       }
       if (cortados.length) o.log('   ' + nomes(cortados) + ': s\u00f3 as 9 primeiras fotos v\u00e3o pro TikTok');
       return await o.exportar();
-    } finally {
+    } catch (e) { saiu = !!(e && e.saiu); throw e; } finally {
+      /* PARAR ou tempo esgotado depois do pedido: o Bling pode seguir exportando sozinho, e devolver agora mandaria todas as fotos (Codex #2402). Quem devolve é a vigia do servidor */
+      if (saiu && mexidos.length) { if (o.presas) o.presas(nomes(mexidos)); o.log('   ' + nomes(mexidos) + ': o Bling pode ainda estar exportando, ent\u00e3o as fotos voltam sozinhas em at\u00e9 30 minutos.', 'aviso'); mexidos = []; }
       var faltou = [], voltou = [];
       for (i = 0; i < mexidos.length; i++) { r = await pede('devolver', mexidos[i]); for (var n = 0; n < 2 && !r.ok; n++) { await o.espera(5000); r = await pede('devolver', mexidos[i]); } if (!r.ok) faltou.push(mexidos[i]); else if (!r.nada && cortados.indexOf(mexidos[i]) >= 0) voltou.push(mexidos[i]); }
       if (voltou.length) o.log('   ' + nomes(voltou) + ': todas as fotos de volta no Bling', 'ok');
