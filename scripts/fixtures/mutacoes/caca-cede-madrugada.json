@@ -1,0 +1,75 @@
+{
+ "origem": "A caça da Magalu cede à madrugada, e a madrugada espera a que já começou (28/12/2026)",
+ "_nota": "lib/checkout/noturna-fila.js",
+ "testes": [
+  "scripts/teste-caca-cede-madrugada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a caca nao cede",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "if (require('./noturna-fila').naMadrugadaDe(EMPRESA)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "so acha a empresa pelo id",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "return quem === empresa || (!!nome && quem === nome);",
+   "para": "return quem === empresa;"
+  },
+  {
+   "nome": "so acha a empresa pelo nome",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "return quem === empresa || (!!nome && quem === nome);",
+   "para": "return !!nome && quem === nome;"
+  },
+  {
+   "nome": "a madrugada de qualquer empresa vale",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "return quem === empresa || (!!nome && quem === nome);",
+   "para": "return true;"
+  },
+  {
+   "nome": "a empresa fora do contrato derruba",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "try { nome = require('./config-empresa').configCheckout(empresa).nomeEmpresa; } catch (e) { /* fora do contrato: só pelo id */ }",
+   "para": "nome = require('./config-empresa').configCheckout(empresa).nomeEmpresa;"
+  },
+  {
+   "nome": "o backfill nao espera",
+   "arquivo": "lib/checkout/backfill-rodar.js",
+   "de": "await require('./noturna-fila').esperarCaca(empresa, ctx.cacaMagaluRodando);",
+   "para": ";"
+  },
+  {
+   "nome": "o resgate nao espera",
+   "arquivo": "lib/checkout/backfill-empresa.js",
+   "de": "if (c.cacaMagaluRodando()) await require('./noturna-fila').esperarCaca(empresa, c.cacaMagaluRodando);",
+   "para": ""
+  },
+  {
+   "nome": "espera tambem fora da madrugada",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "if (!naMadrugadaDe(empresa, fila)) return false;",
+   "para": ""
+  },
+  {
+   "nome": "espera sem teto",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "rodando() && ms < tetoMs &&",
+   "para": "rodando() && ms < tetoMs * 3 &&"
+  },
+  {
+   "nome": "espera com o servico saindo",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": " && !FUNDO.encerrando(); ms += passoMs",
+   "para": " ; ms += passoMs"
+  },
+  {
+   "nome": "diz que acabou sem ter acabado",
+   "arquivo": "lib/checkout/noturna-fila.js",
+   "de": "return !rodando();",
+   "para": "return true;"
+  }
+ ]
+}
