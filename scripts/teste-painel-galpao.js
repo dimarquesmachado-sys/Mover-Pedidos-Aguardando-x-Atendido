@@ -468,7 +468,13 @@ const SEP_WMS = [
   ["'abrir o pedido direto no seller da Magalu (admin)','Magalu');", "'abrir o pedido direto no seller da Magalu (admin)');"],
   ["'abrir a venda no seller center do TikTok (admin)','TikTok');", "'abrir a venda no seller center do TikTok (admin)');"],
   ["'abrir esta venda direto no seller center da Shopee (admin)','Shopee');", "'abrir esta venda direto no seller center da Shopee (admin)');"],
-  ["'abrir a venda no Mercado Livre (admin)','ML');", "'abrir a venda no Mercado Livre (admin)');"]
+  ["'abrir a venda no Mercado Livre (admin)','ML');", "'abrir a venda no Mercado Livre (admin)');"],
+  /* 28/12 — a janela que não cabia na tela (o dono, no 🔎 Produto: "ultrapassa a tela e não tem barrinha de subir descer"): a altura máxima das
+     janelas, a lista que rola e o "mostrando 30 de N" — provado em scripts/teste-janela-produto-rola.js */
+  [";max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}\n  /* 28/12 (o dono, no 🔎 Produto: \"ultrapassa a tela e não tem barrinha de subir descer\"): nenhuma janela passa da altura da tela — a que não\n     cabe rola por dentro. No 🔎 Produto quem rola é a lista: o campo da busca fica em cima e os botões embaixo, sempre à vista. Na tela muito\n     baixa (celular deitado, teclado aberto) rola a janela inteira, com o campo preso no alto */\n  .mbusca{display:flex;flex-direction:column;overflow:hidden}\n  .mbusca>*{flex:0 0 auto}\n  .mbusca>#buscaRes{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#64748b var(--card2)}\n  @media(max-height:520px){ .mbusca{display:block;overflow-y:auto} .mbusca>#buscaRes{overflow:visible} .mbusca>.mcampo{position:sticky;top:-22px;background:var(--card);padding:6px 0;z-index:2} }\n", "}\n"],
+  ["<div class=\"mbox mbusca\" style=\"max-width:460px;width:92vw\">", "<div class=\"mbox\" style=\"max-width:460px;width:92vw\">"],
+  ["'<div class=\"mcampo\" style=\"display:flex;gap:8px;margin-bottom:12px\">'+", "'<div style=\"display:flex;gap:8px;margin-bottom:12px\">'+"],
+  [" + (r.total > r.itens.length ? '<div class=\"sepempty\" style=\"padding:4px 10px 12px\">mostrando '+r.itens.length+' de '+Number(r.total)+' — escreva mais do nome</div>' : '');\n  $('buscaRes').scrollTop = 0;\n", ";\n"]
 ];
 /* 06/12 — o ⎋ Sair do painel também sai no servidor (o POST /logout: o login único no celular solta o celular) — a outra mudança
    de propósito; pro byte a byte, volta ao texto de antes */
