@@ -285,7 +285,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
           return mesmaLoja && vinculoReal(v);
         });
         p.tem[nomeMk] = achou;
-        p.semCategoria[nomeMk] = esteiraSituacaoDoVinculo(achou, p.categorias, idLoja) === 'sem_categoria';
+        p.semCategoria[nomeMk] = esteiraPedeCategoria(nomeMk) && esteiraSituacaoDoVinculo(achou, p.categorias, idLoja) === 'sem_categoria';
         if (achou) info.tem++;
         else { info.faltando.push(p.rotulo); info.idsFaltando.push(p.id); }
       });
@@ -1389,6 +1389,13 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       }
     });
   }
+  /* 2.1.58: o quadro acompanha a rodada (o que a pessoa fechou nao abre de novo). `como`: 'indo' ou o resultado do marketplace */
+  function andouNaMatriz(check, nome, como) {
+    if (!check || check.falhou) return;
+    check.andou = check.andou || {};
+    if (nome) check.andou[nome] = como === 'indo' ? 'indo' : esteiraResultadoPorSku(como);
+    if (matrizEl && matrizEl.style.display !== 'none') mostrarMatriz(check, true);
+  }
   function avisarSemCategoria(check, lojas) {
     lojas.forEach(function (nome) { var skus = esteiraSemCategoria(check, nome); if (skus.length) log(esteiraAvisoSemCategoria(nome, skus), 'aviso'); });
   }
@@ -1493,10 +1500,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var vistos = {};
     var saida = [];
     brutos.forEach(function (t) {
-      var sku = null;
-      for (var i = 0; i < rotulos.length; i++) {
-        if (rotulos[i] && t.indexOf(rotulos[i]) !== -1) { sku = rotulos[i]; break; }
-      }
+      var sku = esteiraSkuDoTexto(t, rotulos);   /* 2.1.58: "2xE14" nao e "E14" */
       var motivo = t;
       var pos = t.search(/Erro\s*:/);
       if (pos !== -1) motivo = t.slice(pos).replace(/^Erro\s*:\s*/, '');
@@ -1664,6 +1668,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       atualizarPill('\u23F3 ' + (i + 1) + '/' + marcadas.length + ' ' + nome);
       var idsDesmarcar = (!check.falhou && check.porMarketplace[nome]) ? check.porMarketplace[nome].idsFaltando : [];
       var skusEnviados = check.falhou ? [] : check.produtos.filter(function (p) { return p.tem[nome]; }).map(function (p) { return p.rotulo; });
+      andouNaMatriz(check, nome, 'indo');
       try {
         if (idsDesmarcar.length) {
           alternarSelecao(idsDesmarcar, false);
@@ -1672,6 +1677,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         }
         var r = await exportarPara(nome);
         r.skusEnviados = skusEnviados;
+        andouNaMatriz(check, nome, r);
         resultados.push(r);
         if (r.status === 'OK') {
           log('[OK] ' + r.marketplace + ' - ' + r.sucesso + ' sucesso (' + r.duracaoSeg + 's)', 'ok');
@@ -1692,6 +1698,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       } catch (e) {
         var msg = String(e && e.message || e);
         resultados.push({ marketplace: nome, status: 'FALHA', detalhe: msg });
+        andouNaMatriz(check, nome, { status: 'FALHA', detalhe: msg, skusEnviados: skusEnviados });
         log('[FALHA] ' + nome + ' - ' + msg, 'erro');
         try {
           fecharDialogoDoSelect();
@@ -1715,6 +1722,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
     rodando = false;
     atualizarBotoes();
+    check.acabou = true;
+    andouNaMatriz(check);
     resumoFinal();
   }
 
@@ -2078,14 +2087,16 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
     logEl = document.createElement('div');
     logEl.id = 'esteiraAvisos';
-    logEl.style.cssText = 'flex:0 0 auto;height:110px;min-height:44px;max-height:35%;box-sizing:border-box;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
+    /* 2.1.58 (o dono, 28/12: "toda essa area ai embaixo totalmente desperdicada, e em cima os logs esmagado ... se eu to esticando ela, essa parte dos logs possa ficar maior"):
+       os avisos ficam com TODA a sobra do quadro. Faltou lugar: quem encolhe primeiro e o corpo dos botoes (que rola), ate sobrar 45% pra ele */
+    logEl.style.cssText = 'flex:1 1 110px;min-height:44px;box-sizing:border-box;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
 
     /* Toolbox 2.1.36 (Angelica, 23/12: "precisa deixar encolher mais ... qdo diminui, some parte do text, dos botoes da esteira"):
        o cabecalho fica; TODO o resto mora num corpo que ROLA. Antes o quadro cortava (overflow:hidden) o que nao cabia e os
        botoes eram esmagados pelo flex — cada peca agora guarda o tamanho dela (flex-shrink:0) e a barra de rolar aparece. */
     var corpo = document.createElement('div');
     corpo.id = 'esteiraCorpo';
-    corpo.style.cssText = 'flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;';
+    corpo.style.cssText = 'flex:0 1000 auto;min-height:max(0px,min(45%,100% - 104px));overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;';
     painel.appendChild(cabecalho);
     matrizEl = document.createElement('div');
     matrizEl.style.cssText = 'display:none;background:#161622;border-radius:6px;padding:6px;';
