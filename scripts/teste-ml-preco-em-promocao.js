@@ -35,7 +35,7 @@ function ml(o) {
 
 (async () => {
   /* ═══ A ═══ */
-  let p = pensa(pasta())[0]; assert.deepStrictEqual([p.chave, p.para, p.confere, p.nivel, p.fazer], ['sair_promo|' + ID + '|P-MLB1', null, 17.3, 'ruim', 'Sair da promoção "Anittaço" antes que ela comece']);
+  let p = pensa(pasta())[0]; assert.deepStrictEqual([p.chave, p.para, p.nivel, p.fazer], ['sair_promo|' + ID + '|P-MLB1', null, 'ruim', 'Sair da promoção "Anittaço" antes que ela comece']);
   assert.ok(/^Hoje, a R\$ 24,90: .*\nNa promoção "Anittaço", a R\$ 17,30: .*lucro de R\$ [\d,]+ \([\d,]+%\), abaixo da mínima de 20%\. No Flex, de R\$ -[\d,]+ a R\$ -[\d,]+\.\nCada venda no Flex vai dar prejuízo\. A promoção começa em 05\/01 e acaba em 18\/01\.$/.test(nb(p.motivo)), p.motivo);
   const um = (o) => { const l = pensa(pasta(o)); return l.length ? [l[0].tipo, l[0].nivel] : null; }, PIOR = { flex: false, promos: [promo('P-MLB1', 'pending', 14)], lidas: [14] };
   assert.deepStrictEqual([um({ custo: 1.27, flex: false }), um({ custo: 3, flex: false }), um({ flex: false }), um(PIOR)], [null, null, ['sair_promo', 'atencao'], ['sair_promo', 'ruim']], 'paga: quieto; abaixo da mínima: atenção; prejuízo: ruim');
@@ -44,7 +44,15 @@ function ml(o) {
   { const N = { criado: '2026-12-20' }; assert.deepStrictEqual([um(Object.assign({ flex: false }, N)), um(N), um(Object.assign({}, PIOR, N))], [null, ['sair_promo', 'ruim'], ['sair_promo', 'ruim']]); }
   /* o Flex que não se sabe não é prejuízo: quem paga na Coleta fica quieto; e a tarifa desse preço é perguntada na próxima leitura */
   assert.deepStrictEqual([um({ custo: 1.27, lidas: [] }), um({ lidas: [] })], [null, ['sair_promo', 'atencao']]); assert.ok(/No Flex, ainda não dá pra saber/.test(pensa(pasta({ lidas: [] }))[0].motivo));
-  { const f = { site: 'MLB', tarifas: {}, anuncios: [{ id: ID, tipo: 'gold_special', categoria: 'MLB1', logistica: 'cross_docking', flex: true, preco: 24.9 }] }, pediu = []; await require('../lib/ml-tarifas-do-preco-novo').completar({ foto: f, gravar() {}, propostas: () => [{ anuncio: ID, para: null, confere: 17.3 }], garantirTokenML: async () => 't', dorme: async () => {}, fetch: async (u) => { pediu.push(new URL(u).searchParams.get('price')); return { status: 200, json: async () => tarifa(17.3) }; } }); assert.deepStrictEqual(pediu, ['17.3', '17.3']); }
+  /* o que paga na Coleta e perde no Flex: a tarifa se pergunta mesmo sem proposta nenhuma, e aí ela aparece (Codex #2351) */
+  { const d = pasta({ custo: 3, lidas: [] }), foto = path.join(d, LA.PASTA, DIA + '.json'), f = readJson(foto), pediu = []; assert.deepStrictEqual([pensa(d), V.pensar(ctx(d)).conferir], [[], [{ anuncio: ID, para: 17.3 }]]);
+    /* a chamada é a da leitura dos anúncios: o mesmo texto de lá, pra não testar uma cópia */
+    const chama = /propostas: (\(\) => \{ const s = V\.pensar\(ctx\); [^}]*\})/.exec(fs.readFileSync(require.resolve('../lib/ml-anuncios-leitura'), 'utf8'))[1], propostas = new Function('V', 'ctx', 'return ' + chama)(V, ctx(d));
+    await require('../lib/ml-tarifas-do-preco-novo').completar({ foto: f, gravar: () => poe(d, path.join(LA.PASTA, DIA + '.json'), f), propostas, garantirTokenML: async () => 't', dorme: async () => {}, fetch: async (u) => { const q = new URL(u).searchParams; pediu.push(q.get('price')); return { status: 200, json: async () => tarifa(+q.get('price'), q.get('logistic_type') === 'self_service') }; } });
+    assert.deepStrictEqual([pediu, pensa(d).map((q) => [q.tipo, q.nivel])], [['17.3', '17.3'], [['sair_promo', 'ruim']]]); assert.ok(!('conferir' in V.rodar(ctx(d)))); }
+  /* a de subir sem preço que pague, ou presa noutra promoção que não se tira por aqui, não tem botão: a de sair não some dentro dela (Codex #2351) */
+  { const q = linha(roda(pasta({ custo: 15 }))); assert.deepStrictEqual([q.tipo, q.promo_fazer, q.depois], ['sair_promo', { acao: 'sair', preco: null }, ['rever o preço']]);
+    const w = linha(roda(pasta({ preco: 19.9, promos: [promo('P-MLB1', 'pending', 17.3), promo('P-MLB2', 'pending', 17.3, { type: 'VOLUME' })] }))); assert.deepStrictEqual([w.tipo, w.promo, w.promo_fazer], ['sair_promo', 'P-MLB1', { acao: 'sair', preco: null }]); }
   /* a que já acabou não conta; na que já está valendo quem decide é o preço de hoje */
   assert.strictEqual(um({ promos: [promo('P-MLB1', 'started', 17.3)] }), null);
   assert.strictEqual(um({ promos: [promo('P-MLB1', 'pending', 17.3, { finish_date: '2026-12-20T20:00:00Z' })] }), null);

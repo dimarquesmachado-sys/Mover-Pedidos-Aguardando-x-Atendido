@@ -72,9 +72,9 @@
   },
   {
    "nome": "não pergunta a tarifa da promoção",
-   "arquivo": "lib/ml-tarifas-do-preco-novo.js",
-   "de": "[p.para, p.confere]",
-   "para": "[p.para]"
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "return s.propostas.concat(s.conferir);",
+   "para": "return s.propostas;"
   },
   {
    "nome": "mudar o preço ainda em promoção",
@@ -158,6 +158,30 @@
    "nome": "o botão não diz que muda o preço",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "p.depois_muda ? 'Sair da promoção e mudar pra ' + reais(p.depois_muda) : ",
+   "para": ""
+  },
+  {
+   "nome": "só pergunta a tarifa do que já é proposta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (x.situacao === 'vai' && x.preco > 0) saida.conferir.push({ anuncio: id, para: x.preco });",
+   "para": ""
+  },
+  {
+   "nome": "sem preço pra pôr, a de sair some",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "find((p) => p.para > 0 && (p.sai_de",
+   "para": "find((p) => (p.sai_de"
+  },
+  {
+   "nome": "com outra que não se tira, a de sair some",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " && p.sai_de.every((s) => s.da));",
+   "para": ");"
+  },
+  {
+   "nome": "o que é da leitura vai pro arquivo",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "delete s.conferir;",
    "para": ""
   }
  ]

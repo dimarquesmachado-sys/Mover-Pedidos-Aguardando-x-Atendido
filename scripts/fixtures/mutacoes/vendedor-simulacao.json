@@ -380,7 +380,7 @@
   {
    "nome": "tarifa: não pergunta a do preço proposto",
    "arquivo": "lib/ml-tarifas-do-preco-novo.js",
-   "de": "for (const v of [p.para, p.confere]) if (v > 0) novas += await ler(a, v);",
+   "de": "if (a && p.para > 0) novas += await ler(a, p.para);",
    "para": ";"
   },
   {
