@@ -133,8 +133,8 @@
   {
    "nome": "a escada fecha com o 74",
    "arquivo": "auto-mensagens/escada.js",
-   "de": "      if (!nf.ok) {\n        await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', nf_emitindo_em",
-   "para": "      if (!nf.ok && !nf.pendente) {\n        await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', nf_emitindo_em"
+   "de": "      if (!nf.ok) {\n        const _pNf = await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', nf_emitindo_em",
+   "para": "      if (!nf.ok && !nf.pendente) {\n        const _pNf = await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', nf_emitindo_em"
   },
   {
    "nome": "o fundo so confere o pedido concluido",
@@ -187,32 +187,68 @@
   {
    "nome": "a178 a troca com a nota pendente nao avisa a cliente",
    "arquivo": "auto-mensagens/escada.js",
-   "de": "...(nf.pendente ? { aviso_cliente: await avisarTroca() } : {})",
+   "de": "...(nf.pendente && _gravouNf ? { aviso_cliente: await avisarTroca() } : {})",
    "para": "...{}"
   },
   {
    "nome": "a178 a recusa do Bling tambem avisa da troca",
    "arquivo": "auto-mensagens/escada.js",
-   "de": "...(nf.pendente ? { aviso_cliente: await avisarTroca() } : {})",
+   "de": "...(nf.pendente && _gravouNf ? { aviso_cliente: await avisarTroca() } : {})",
    "para": "aviso_cliente: await avisarTroca()"
   },
   {
    "nome": "a178 emitir-nf pendente nao confirma o pedido",
    "arquivo": "lixas-combinar/index.js",
-   "de": "...(r.pendente ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {})",
+   "de": "...(r.pendente && _gravouErr ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {})",
    "para": "...{}"
   },
   {
    "nome": "a178 recuperar-nf pendente nao confirma o pedido",
    "arquivo": "lixas-combinar/index.js",
-   "de": "...(nf.pendente ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {})",
+   "de": "...(nf.pendente && _gravouErrR ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {})",
    "para": "...{}"
   },
   {
    "nome": "a178 emitir-nf recusada confirma o pedido",
    "arquivo": "lixas-combinar/index.js",
-   "de": "...(r.pendente ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {})",
+   "de": "...(r.pendente && _gravouErr ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {})",
    "para": "confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId)"
+  },
+  {
+   "nome": "a178 emitir-nf confirma com a venda nao gravada",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "...(r.pendente && _gravouErr ?",
+   "para": "...(r.pendente ?"
+  },
+  {
+   "nome": "a178 recuperar-nf confirma com a venda nao gravada",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "...(nf.pendente && _gravouErrR ?",
+   "para": "...(nf.pendente ?"
+  },
+  {
+   "nome": "a178 a escada avisa da troca com a venda nao gravada",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "...(nf.pendente && _gravouNf ?",
+   "para": "...(nf.pendente ?"
+  },
+  {
+   "nome": "a178 zero linhas gravadas vale como gravado (emitir)",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "const _gravouErr = !!(_pErr && _pErr.ok && !(Array.isArray(_pErr.data) && _pErr.data.length !== 1));",
+   "para": "const _gravouErr = !!(_pErr && _pErr.ok);"
+  },
+  {
+   "nome": "a178 zero linhas gravadas vale como gravado (recuperar)",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "const _gravouErrR = !!(_pErrR && _pErrR.ok && !(Array.isArray(_pErrR.data) && _pErrR.data.length !== 1));",
+   "para": "const _gravouErrR = !!(_pErrR && _pErrR.ok);"
+  },
+  {
+   "nome": "a178 zero linhas gravadas vale como gravado (escada)",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "const _gravouNf = !!(_pNf && _pNf.ok && !(Array.isArray(_pNf.data) && _pNf.data.length !== 1));",
+   "para": "const _gravouNf = !!(_pNf && _pNf.ok);"
   }
  ]
 }

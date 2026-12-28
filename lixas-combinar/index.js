@@ -1589,11 +1589,11 @@ function routes(readBody) {
           }, lcp.fecharLease(reserva.token));
           // Se o PATCH nao gravou, o lease continua ativo e bloquearia cancelamento e
           // novas tentativas por ate 10 min sem nada em curso — libera explicitamente.
-          if (!_pErr || !_pErr.ok || (Array.isArray(_pErr.data) && _pErr.data.length !== 1)) {
-            await lcp.liberarEmissao(orderId, reserva.token);
-          }
-          // nota pendente: quem fecha depois e o robo, que nao fala com a cliente — a confirmacao do pedido sai agora (Codex #2355)
-          json(res, 200, { ok: false, ...r, ...(r.pendente ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {}) });
+          const _gravouErr = !!(_pErr && _pErr.ok && !(Array.isArray(_pErr.data) && _pErr.data.length !== 1));
+          if (!_gravouErr) await lcp.liberarEmissao(orderId, reserva.token);
+          // nota pendente: quem fecha depois e o robo, que nao fala com a cliente — a confirmacao do pedido sai agora (Codex #2355).
+          // So com o estado GRAVADO: nenhuma linha gravada pode ser venda cancelada no meio da emissao, e ai "Pedido confirmado" seria mentira.
+          json(res, 200, { ok: false, ...r, ...(r.pendente && _gravouErr ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {}) });
           return true;
         }
 
@@ -1910,12 +1910,13 @@ function routes(readBody) {
             throw eNf;
           }
           if (!nf.ok) {
-            await lcp.atualizarVenda(orderId, {
+            const _pErrR = await lcp.atualizarVenda(orderId, {
               status: 'precisa_atencao_humano',
               nf_emitindo_em: null, nf_emitindo_por: null,
               nf_erro: `recuperar nf ${nf.status || ''}: ${nf.erro || JSON.stringify(nf.detalhe || {}).slice(0,200)}`.slice(0, 500)
             }, lcp.fecharLease(reservaR && reservaR.token));
-            json(res, 200, { ok: false, etapa: 'nf', ...nf, ...(nf.pendente ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {}) });
+            const _gravouErrR = !!(_pErrR && _pErrR.ok && !(Array.isArray(_pErrR.data) && _pErrR.data.length !== 1));
+            json(res, 200, { ok: false, etapa: 'nf', ...nf, ...(nf.pendente && _gravouErrR ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {}) });
             return true;
           }
 

@@ -424,8 +424,10 @@ async function rotinaEscadaIndisponivel(opts = {}) {
       };
       const nf = await bp.gerarNFe(edit.pedidoId);
       if (!nf.ok) {
-        await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', nf_emitindo_em: null, nf_emitindo_por: null, nf_erro: `${nf.status || ''}: ${nf.erro || JSON.stringify(nf.detalhe || {}).slice(0, 200)}`.slice(0, 500) }, lcp.fecharLease(resEsc.token));
-        stats.erros++; stats.lista.push({ order_id: orderId, acao: 'erro', motivo: nf.pendente ? 'nf_pendente' : 'nf_falhou', pedidoId: edit.pedidoId, ...(nf.pendente ? { aviso_cliente: await avisarTroca() } : {}) }); continue;
+        const _pNf = await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', nf_emitindo_em: null, nf_emitindo_por: null, nf_erro: `${nf.status || ''}: ${nf.erro || JSON.stringify(nf.detalhe || {}).slice(0, 200)}`.slice(0, 500) }, lcp.fecharLease(resEsc.token));
+        // so avisa com o estado gravado: nenhuma linha gravada pode ser venda cancelada no meio (Codex #2355, 2a rodada)
+        const _gravouNf = !!(_pNf && _pNf.ok && !(Array.isArray(_pNf.data) && _pNf.data.length !== 1));
+        stats.erros++; stats.lista.push({ order_id: orderId, acao: 'erro', motivo: nf.pendente ? 'nf_pendente' : 'nf_falhou', pedidoId: edit.pedidoId, ...(nf.pendente && _gravouNf ? { aviso_cliente: await avisarTroca() } : {}) }); continue;
       }
       // sucesso terminal fecha o lease na propria escrita
       const _persistE = await lcp.atualizarVenda(orderId, {
