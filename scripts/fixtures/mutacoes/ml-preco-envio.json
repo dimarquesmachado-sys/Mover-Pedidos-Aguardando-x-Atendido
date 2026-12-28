@@ -476,8 +476,8 @@
   {
    "nome": "q15 o frete não é conferido",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "leu = true; if (semGratis(x)) return fim",
-   "para": "leu = true; return fim"
+   "de": "leu = x; if (x.price === preco && semGratis(x)) return fim",
+   "para": "leu = x; return fim"
   },
   {
    "nome": "q16 com o preço já lá, manda o preço de novo",
@@ -598,6 +598,18 @@
    "arquivo": "lib/ml-preco-envio.js",
    "de": "era = !C.ja && !C.so_frete ? C.rapido :",
    "para": "era = !C.so_frete ? C.rapido :"
+  },
+  {
+   "nome": "q38 o preço que mudou no meio do frete passa por feito",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (x.price === preco && semGratis(x)) return fim",
+   "para": "if (semGratis(x)) return fim"
+  },
+  {
+   "nome": "q39 o preço que mudou no meio vira falta o frete",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (leu && leu.price !== preco) return",
+   "para": "if (false) return"
   }
  ]
 }
