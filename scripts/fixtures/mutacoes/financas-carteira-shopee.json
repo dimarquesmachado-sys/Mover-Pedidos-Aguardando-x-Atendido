@@ -1,20 +1,20 @@
 {
  "origem": "F6 do Financeiro (28/12/2026): o dinheiro da Shopee, da carteira até o banco",
- "testes": ["scripts/teste-financas-carteira-shopee.js", "scripts/teste-noturna-coleta-com-erro.js"],
+ "testes": ["scripts/teste-financas-carteira-shopee.js", "scripts/teste-noturna-coleta-com-erro.js", "scripts/teste-shopee-devolucoes-coleta.js"],
  "mutacoes": [
   {"nome": "l1 estragado vira vazio", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (!t || typeof t !== 'object' || Array.isArray(t)) return", "para": "if (false) return"},
   {"nome": "l2 o dia de Londres", "arquivo": "lib/financas-carteira-shopee.js", "de": "new Date(ms - 3 * 3600000)", "para": "new Date(ms)"},
-  {"nome": "s1 o zero conta", "arquivo": "lib/financas-carteira-shopee.js", "de": "transacoes.filter((x) => x.valor !== 0), ult", "para": "transacoes.slice(), ult"},
-  {"nome": "s2 saldo sem prova", "arquivo": "lib/financas-carteira-shopee.js", "de": "return serve.length === 1 ? { valor: serve[0],", "para": "return true ? { valor: ult.depois,"},
-  {"nome": "s3 o mesmo segundo, só um", "arquivo": "lib/financas-carteira-shopee.js", "de": "const grupo = mexe.filter((x) => x.quando === ult.quando)", "para": "const grupo = [ult]"},
+  {"nome": "s1 o zero conta", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (x.valor !== 0) { const u", "para": "if (true) { const u"},
+  {"nome": "s2 saldo sem prova", "arquivo": "lib/financas-carteira-shopee.js", "de": ".filter((v) => g[ult].depois.includes(v))", "para": ""},
+  {"nome": "s3 o mesmo segundo, só um", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (u && u.quando === x.quando) {", "para": "if (false) {"},
   {"nome": "b1 a transferência própria é Shopee", "arquivo": "lib/financas-carteira-shopee.js", "de": "x.valor > 0 && !x.t && QUEM_PAGA", "para": "x.valor > 0 && QUEM_PAGA"},
   {"nome": "b2 qualquer um é Shopee", "arquivo": "lib/financas-carteira-shopee.js", "de": "!x.t && QUEM_PAGA.test(x.detalhe)", "para": "!x.t"},
   {"nome": "b3 MAREENA é Shopee", "arquivo": "lib/financas-carteira-shopee.js", "de": "\\b(maree|shpp|shopee)\\b/i", "para": "(maree|shpp|shopee)/i"},
   {"nome": "b4 CNPJ com ponto", "arquivo": "lib/financas-carteira-shopee.js", "de": "38\\.?372\\.?267", "para": "38372267"},
   {"nome": "c1 a carteira prova", "arquivo": "lib/financas-carteira-shopee.js", "de": "contas.filter((c) => !CARTEIRAS.includes(c.conta))", "para": "contas"},
   {"nome": "c2 o que voltou segue como saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (s) s.que = 'voltou';", "para": ""},
-  {"nome": "c3 um depósito pra dois", "arquivo": "lib/financas-carteira-shopee.js", "de": "!usado.has(k) && k.x.valor === s.valor", "para": "k.x.valor === s.valor"},
-  {"nome": "c4 antes do saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "dias(s.dia, k.dia) === folga", "para": "Math.abs(dias(s.dia, k.dia)) === folga"},
+  {"nome": "c3 um depósito pra dois", "arquivo": "lib/financas-carteira-shopee.js", "de": "m[i - 1][k - 1].n + 1, d: m[i - 1][k - 1].d + d, par: [a[i - 1], b[k - 1], m[i - 1][k - 1]]", "para": "m[i - 1][k].n + 1, d: m[i - 1][k].d + d, par: [a[i - 1], b[k - 1], m[i - 1][k]]"},
+  {"nome": "c4 antes do saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (d >= 0 && d <= FOLGA)", "para": "if (Math.abs(d) <= FOLGA)"},
   {"nome": "c5 6 dias", "arquivo": "lib/financas-carteira-shopee.js", "de": "const FOLGA = 5", "para": "const FOLGA = 6"},
   {"nome": "c6 só no mesmo dia", "arquivo": "lib/financas-carteira-shopee.js", "de": "const FOLGA = 5", "para": "const FOLGA = 0"},
   {"nome": "c7 sem extrato, diz que não caiu", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (!bancos.length || faltam.length) {", "para": "if (false) {"},
@@ -33,6 +33,10 @@
   {"nome": "h3 diz que falta enquanto lê", "arquivo": "lib/checkout/painel/financas.html", "de": "(SP.faltam ? cor('calmo', 'lendo os extratos…')", "para": "(false ? cor('calmo', 'lendo os extratos…')"},
   {"nome": "h4 o filtro não filtra", "arquivo": "lib/checkout/painel/financas.html", "de": "SP.saques.filter((x) => !S2.ver || x.que === S2.ver)", "para": "SP.saques.filter(() => true)"},
   {"nome": "h5 não diz de quando é a leitura", "arquivo": "lib/checkout/painel/financas.html", "de": "!s.desde ? nota(", "para": "false ? nota("},
-  {"nome": "h6 no banco sem o nome dela", "arquivo": "lib/checkout/painel/financas.html", "de": "/\\b(maree|shpp)\\b/i, 'Shopee'", "para": "/\\bshopee\\b/i, 'Shopee'"}
+  {"nome": "h6 no banco sem o nome dela", "arquivo": "lib/checkout/painel/financas.html", "de": "/\\b(maree|shpp)\\b/i, 'Shopee'", "para": "/\\bshopee\\b/i, 'Shopee'"},
+  {"nome": "s4 o zero de quem não trouxe vale", "arquivo": "lib/financas-carteira-shopee.js", "de": "g[i].depois.filter(Boolean)", "para": "g[i].depois.filter((v) => v !== null)"},
+  {"nome": "s5 esquece um do meio", "arquivo": "lib/financas-carteira-shopee.js", "de": "g.slice(i + 1).reduce(", "para": "g.slice(ult).reduce("},
+  {"nome": "c9 o mais longe", "arquivo": "lib/financas-carteira-shopee.js", "de": "y.d < x.d", "para": "y.d > x.d"},
+  {"nome": "k1 a coleta guarda zero no que não veio", "arquivo": "lib/shopee-devolucoes.js", "de": "x.current_balance == null || x.current_balance === '' ? null : _num(x.current_balance)", "para": "_num(x.current_balance)"}
  ]
 }
