@@ -95,7 +95,7 @@ async function api(rota, op){
   const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (e) {}
   if (r.status === 404 || r.status === 401) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
 }
-async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); movimento(v); gastos(v); shopee(v); }
+async function abrir(ano){ const v = ++vez, faltam = ENVIO.flatMap((x) => x.dentro).filter((d) => d.vai_ler && d.id).map((d) => d.id), j = await api('/financas-ler?' + [ano && 'ano=' + ano, faltam.length && 'esperando=' + faltam.join(',')].filter(Boolean).join('&')); if (v !== vez) return; J = j; pintar(); movimento(v); gastos(v); shopee(v); }
 const cobre = (d, m) => d.de !== null && d.de <= m && m <= d.ate, mesDe = (i) => J.ano + '-' + String(i + 1).padStart(2, '0');
 /* (27/12) o que parece ser de OUTRA empresa: o dono: "se acontecer de subir um arquivo da girassol na amb, o sistema deixa eu apagar? ou até entende". Um quadro por empresa, em cima de tudo */
 const daCasa = (id) => (J.suspeitos || []).filter((d) => d.outra.id === id);
@@ -245,7 +245,7 @@ function olharDeNovo(){
 }
 function pintarEnvio(){
   /* o que o servidor não tinha lido na hora e já leu, ou desistiu de ler (28/12): a linha passa a dizer o que ficou guardado */
-  for (const x of ENVIO) for (const d of x.dentro) { const k = d.vai_ler && d.id && acha(d.id); if (k && !(k.avisos || []).includes(d.avisos[0])) Object.assign(d, { nome: k.nome, rev: k.rev, de: k.de, ate: k.ate, geral: k.geral, origem: k.origem, tipo: k.tipo, avisos: k.avisos, vai_ler: false }); }
+  for (const x of ENVIO) for (const d of x.dentro) { const k = d.vai_ler && d.id && ((J.esperados || []).find((y) => y.id === d.id) || acha(d.id)); if (k && !(k.avisos || []).includes(d.avisos[0])) Object.assign(d, { nome: k.nome, rev: k.rev, de: k.de, ate: k.ate, geral: k.geral, origem: k.origem, tipo: k.tipo, avisos: k.avisos, vai_ler: false }); }
   olharDeNovo();
   const conta = { ok: 0, ja: 0, ruim: 0 }, linhas = ENVIO.map((x) => { const antes = conta.ruim, h = linhaDoEnvio(x, conta); return { h, ruim: conta.ruim > antes }; }).sort((a, b) => b.ruim - a.ruim).map((l) => l.h);   /* o que deu problema vem primeiro, e nada é cortado (Codex #1926) */
   $('resultado').hidden = !linhas.length; $('resultado').innerHTML = '<summary>O que aconteceu com cada arquivo</summary><ul>' + linhas.join('') + '</ul>'; return conta;

@@ -273,6 +273,18 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "if (editando === null && !ocupado()) try { await abrir(J.ano); }",
    "para": "try { await abrir(J.ano); }"
+  },
+  {
+   "nome": "p46 o que é de outro ano nunca chega",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "l.docs.filter((d) => esperando.has(d.id))",
+   "para": "vivos.filter(doAno).filter((d) => esperando.has(d.id))"
+  },
+  {
+   "nome": "p47 a tela não olha os esperados",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "((J.esperados || []).find((y) => y.id === d.id) || acha(d.id))",
+   "para": "acha(d.id)"
   }
  ]
 }
