@@ -25,7 +25,7 @@
   {
    "nome": "pede outra logo depois",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "  if (Date.now() - (_pedidas.get(k) || 0) < PEDIDA_HA_POUCO_MS) return",
+   "de": "  if (Date.now() - ((_pedidas.get(k) || {}).em || 0) < PEDIDA_HA_POUCO_MS) return",
    "para": "  if (false) return"
   },
   {
@@ -37,7 +37,7 @@
   {
    "nome": "nao guarda que pediu",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "  _pedidas.set(k, Date.now());",
+   "de": "  _pedidas.set(k, { em: Date.now(), id: r.ok ? _acharIdNota(r.data) : null });",
    "para": ""
   },
   {
@@ -55,32 +55,32 @@
   {
    "nome": "a recusa vira pendente",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "  if (!r.ok && !ja && r.status && r.status < 500) return recusou;",
-   "para": ""
+   "de": "  if (!r.ok && !ja && r.status && r.status < 500 && r.status !== 408) return {",
+   "para": "  if (false) return {"
   },
   {
-   "nome": "sem resposta e sem nota vira pendente",
+   "nome": "sem resposta e sem a nota no pedido vira recusa",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "  if (!r.ok && !ja && achou.ok) return recusou; // li o pedido: a nota nao saiu",
-   "para": ""
+   "de": "  return pendente(ja ? 'o Bling diz",
+   "para": "  if (!r.ok && !ja && achou.ok) return { ok: false, status: r.status, erro: 'x' }; return pendente(ja ? 'o Bling diz"
   },
   {
    "nome": "sem resposta vira recusa sem olhar",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "r.status && r.status < 500) return recusou;",
-   "para": "true) return recusou;"
+   "de": "r.status && r.status < 500 && r.status !== 408) return {",
+   "para": "true) return {"
   },
   {
    "nome": "nao usa o id que veio",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "i === 0 && r.ok ? _acharIdNota(r.data) : null",
-   "para": "null"
+   "de": "id: r.ok ? _acharIdNota(r.data) : null });",
+   "para": "id: null });"
   },
   {
    "nome": "so o id que veio",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "i === 0 && r.ok ? _acharIdNota(r.data) : null",
-   "para": "r.ok ? _acharIdNota(r.data) : null"
+   "de": "const nfeId = noPedido || Number((_pedidas.get(String(pedidoId)) || {}).id) || 0;",
+   "para": "const nfeId = Number((_pedidas.get(String(pedidoId)) || {}).id) || noPedido || 0;"
   },
   {
    "nome": "uma leitura so",
@@ -103,8 +103,8 @@
   {
    "nome": "sem a situacao fecha",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "    if (!d || !/^\\d+$/.test(String(sit ?? ''))) {",
-   "para": "    if (!d) {"
+   "de": "if (d && /^\\d+$/.test(String(sit ?? ''))) return",
+   "para": "if (d) return"
   },
   {
    "nome": "a situacao em objeto nao e lida",
@@ -115,13 +115,13 @@
   {
    "nome": "sem ler o pedido vira nao tem nota",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "if (!det.ok || !det.pedido || !Array.isArray(det.pedido.itens)) return { ok: false };",
-   "para": "if (!det.ok || !det.pedido) return { ok: true, nota: null };"
+   "de": "const semNota = leu ? { ok: true, nota: null } : { ok: false };",
+   "para": "const semNota = { ok: true, nota: null };"
   },
   {
    "nome": "a leitura que falha sobe",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "    return nfeId ? { ok: false, nfeId } : { ok: false };",
+   "de": "    console.warn(`[blingPedidos] nao consegui ler o pedido ${pedidoId}: ${e.message}`);",
    "para": "    throw e;"
   },
   {
@@ -249,6 +249,48 @@
    "arquivo": "auto-mensagens/escada.js",
    "de": "const _gravouNf = !!(_pNf && _pNf.ok && !(Array.isArray(_pNf.data) && _pNf.data.length !== 1));",
    "para": "const _gravouNf = !!(_pNf && _pNf.ok);"
+  },
+  {
+   "nome": "o 408 vira recusa",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": " && r.status !== 408) return {",
+   "para": ") return {"
+  },
+  {
+   "nome": "o id que nao e de nota vira 'tem nota'",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  return l.naoExiste && !noPedido ? semNota : { ok: false, nfeId };",
+   "para": "  return { ok: false, nfeId };"
+  },
+  {
+   "nome": "a nota do pedido que deu 404 vira 'nao tem'",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  return l.naoExiste && !noPedido ? semNota : { ok: false, nfeId };",
+   "para": "  return l.naoExiste ? semNota : { ok: false, nfeId };"
+  },
+  {
+   "nome": "a falha de leitura do id vira 'nao existe'",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "return rn.status === 404 ? { naoExiste: true } : {};",
+   "para": "return { naoExiste: true };"
+  },
+  {
+   "nome": "a excecao ao ler a nota sobe",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "    console.warn(`[blingPedidos] nao consegui ler a nota ${nfeId}: ${e.message}`);",
+   "para": "    throw e;"
+  },
+  {
+   "nome": "achou e o id fica guardado",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "    if (achou.ok && achou.nota) { _pedidas.delete(k); return",
+   "para": "    if (achou.ok && achou.nota) { return"
+  },
+  {
+   "nome": "achou antes de pedir e o id fica guardado",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (antes.ok && antes.nota) { _pedidas.delete(k); return",
+   "para": "  if (antes.ok && antes.nota) { return"
   }
  ]
 }
