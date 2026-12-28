@@ -224,14 +224,14 @@
   {
    "nome": "t2 o nome sem escapar",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "esc(x.nome || x.sku) + '</div>' +\n    '<div class=\"ids\">' + (x.empresa_nome ? '<span class=\"selo\">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>'",
-   "para": "(x.nome || x.sku) + '</div>' +\n    '<div class=\"ids\">' + (x.empresa_nome ? '<span class=\"selo\">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>'"
+   "de": "esc(x.nome || x.sku) + '</div>' +\n    '<div class=\"ids\">' + (x.empresa_nome ? '<span class=\"selo\">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN&nbsp;' + esc(x.ean) : '') + '</div></div>'",
+   "para": "(x.nome || x.sku) + '</div>' +\n    '<div class=\"ids\">' + (x.empresa_nome ? '<span class=\"selo\">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN&nbsp;' + esc(x.ean) : '') + '</div></div>'"
   },
   {
    "nome": "t3 sem o selo da vizinha",
    "arquivo": "lib/checkout/painel/caixa-pendente.html",
-   "de": "(x.empresa_nome ? '<span class=\"selo\">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>'",
-   "para": "'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>'"
+   "de": "(x.empresa_nome ? '<span class=\"selo\">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN&nbsp;' + esc(x.ean) : '') + '</div></div>'",
+   "para": "'SKU ' + esc(x.sku) + (x.ean ? ' · EAN&nbsp;' + esc(x.ean) : '') + '</div></div>'"
   },
   {
    "nome": "t4 o Sim sem a última conhecida",

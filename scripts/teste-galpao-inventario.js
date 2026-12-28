@@ -384,6 +384,11 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     assert.deepStrictEqual(INV.gradeDoPai({ sku: 'KIT-100', kit: true, grade_total: 2, grade: [{ sku: '10-G40', qtd_no_kit: 10 }, { sku: 'LAMP', qtd_no_kit: 1 }, { sku: 'K2', kit: true }] }),
       { aviso: '⛔ KIT-100 É KIT — NÃO PODE TER LANÇAMENTO nem etiqueta. No kit: 10× 10-G40, 1× LAMP. Toque no produto:', grade: [{ sku: '10-G40', qtd_no_kit: 10, grade_de: 'KIT-100', grade_tipo: 'kit' }, { sku: 'LAMP', qtd_no_kit: 1, grade_de: 'KIT-100', grade_tipo: 'kit' }],
         skus: '10-G40, LAMP', ondeEsta: '⛔ KIT-100 É KIT — o estoque e a etiqueta são dos produtos dele: 10× 10-G40, 1× LAMP' }, 'o kit: os produtos dele com quantos vão no kit (o que também é kit, não)');
+    /* 28/12 — o kit que conta em pacotes: um produto só, com a quantidade dita */
+    { const g = (o) => ({ sku: '10-PA', nome: '10 Panos', ean: '1', ean_bling: '2', kit: true, empresa: 'good', empresa_nome: 'GOOD', grade_total: 1, grade: [Object.assign({ sku: '1x-PA', qtd_no_kit: 10 }, o)] });
+      assert.deepStrictEqual(INV.kitDeUm(g()), { sku: '1x-PA', qtd_no_kit: 10, empresa: 'good', empresa_nome: 'GOOD', grade_de: '10-PA', grade_tipo: 'kit', pacote: { sku: '10-PA', nome: '10 Panos', ean: '1', ean_bling: '2', pecas: 10 } });
+      assert.deepStrictEqual([g({ qtd_no_kit_nao_dita: true }), g({ qtd_no_kit: 2.5 }), g({ kit: true }), Object.assign(g(), { grade_total: 2 }), Object.assign(g(), { kit: false, pai: true }), { sku: 'X' }, null].map(INV.kitDeUm), [null, null, null, null, null, null, null], 'na dúvida, segue no toque');
+      assert.ok(INV.confirmaDoKit(INV.kitDeUm(g()), 1).html.startsWith('<p><b>1 pacote × 10 = 10 peças</b></p><p>O item a ser cadastrado é')); }
     /* o OK do produto do kit, na hora de lançar (o dono: "o item a ser cadastrado é o X, SKU tal, EAN tal. e nao o KIT") — só o que
        veio de um kit; o filho de um pai e o produto comum lançam como sempre */
     assert.deepStrictEqual(INV.confirmaDoKit({ sku: '10-G40', nome: '10 lixas <40>', ean: '111', ean_bling: '7890000000118', grade_de: 'KIT-100', grade_tipo: 'kit' }),
@@ -3019,7 +3024,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
          saldo leva a dona: o da GOOD é lido no Bling DELA */
       const ultSaldo = () => tv.pedidos.filter((p) => p.caminho === '/localizacao-saldo').pop().url.replace(/^\/[a-z-]+/, '');
       tv.caixa.escolher(Object.assign({ sku: 'DISCO-115', nome: 'Disco da GOOD', ean: '7890000000028', estoque: 31 }, GOODC)); await folga();
-      assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> SKU DISCO-115 · EAN 7890000000028 · ' +
+      assert.ok(/já contado AQUI: <b>4<\/b>/.test(tv.el('escolha').innerHTML) && tv.el('escolha').innerHTML.includes('<span class="selo-emp" data-emp="good" title="produto da GOOD">GOOD</span> SKU DISCO-115 · <span class="ean-cod">EAN 7890000000028</span> · ' +
         '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span><span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span><button type="button" class="etq-produto"'), tv.el('escolha').innerHTML);
       assert.ok(tv.el('escolha').innerHTML.startsWith('<div class="lancar-prod"><div class="foto vazia"></div><div class="info"><div class="nome">Disco da GOOD</div>') &&
         tv.el('escolha').innerHTML.endsWith('<div class="lancar-acao"><label class="quem">Qtd. nesta posição<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter"></label><button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button></div><div id="msgQtd" class="msg"></div></div>'), 'a quantidade, o Lançar e o Cancelar na linha do produto');
@@ -3163,7 +3168,7 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
     /* a lista do prédio: a foto pequena · o nome com SKU/EAN · a quantidade com a etiqueta EMBAIXO dela (03/12 — o dono:
        "Coloca a etiqueta debaixo do número e o numero um pouco maior. Assim sobra mais espaco pro texto") */
     const li = INV.listaItens(INV.indexar([{ sku: 'PM-1', nome: 'Perna', ean: '789', img: 'https://x.com/p.jpg', total: 3, locais: [{ endereco: 'D-03-04-01', qtd: 3 }] }, { sku: 'SEM', nome: 'Sem foto', total: 1, locais: [{ endereco: 'D-03-04-01', qtd: 1 }] }]), ['D-03-04-01']);
-    assert.ok(li.includes('<div class="rk-item"><div class="foto mini" style="background-image:url(&quot;https://x.com/p.jpg&quot;)"></div><span class="rk-nome">Perna<span class="ids">SKU PM-1 · EAN 789</span></span>' +
+    assert.ok(li.includes('<div class="rk-item"><div class="foto mini" style="background-image:url(&quot;https://x.com/p.jpg&quot;)"></div><span class="rk-nome">Perna<span class="ids">SKU PM-1 · <span class="ean-cod">EAN 789</span></span></span>' +
       '<span class="rk-lado"><span class="rk-qtd">3</span>' + INV.botaoEtiqueta({ sku: 'PM-1', ean: '789', nome: 'Perna' }) + '</span></div>'), li);
     { const b0 = HTML.indexOf('  /* 02/12 — SEM EXAGERO DE ESPAÇO'), b1 = HTML.indexOf('  /* 01/12 (11) — CELULAR MAIS ENXUTO.'), bloco = HTML.slice(b0, b1), cel = HTML.slice(b1, HTML.indexOf('</style>', b1));
       /* numa coluna (o número em cima, a etiqueta embaixo, centrada), o número maior que o 18 px de antes no celular (o

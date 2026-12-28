@@ -668,7 +668,7 @@ function guardarExtras(l){
 const extraDe = (ln) => extras[ln.chave || ln.sku] || {};
 function fotoHtml(ln){ const i = extraDe(ln).img; return i ? '<div class="foto" style="background-image:url(&quot;' + esc(i) + '&quot;)"></div>' : '<div class="foto vazia"></div>'; }
 /* `q` (o produto da posição): o ×N do lado do SKU, como no card do checkout */
-function idsHtml(ln, q){ return '<div class="ids">SKU ' + esc(ln.sku) + (q ? ' <span class="sqtd' + (q > 1 ? ' sqtd-mais' : '') + '">×' + q + '</span>' : '') + (ln.ean ? ' · EAN ' + esc(ln.ean) : '') + '</div>'; }
+function idsHtml(ln, q){ return '<div class="ids">SKU ' + esc(ln.sku) + (q ? ' <span class="sqtd' + (q > 1 ? ' sqtd-mais' : '') + '">×' + q + '</span>' : '') + (ln.ean ? ' · EAN&nbsp;' + esc(ln.ean) : '') + '</div>'; }
 /* 05/12 (passo 3b) — o que a lista diz da 📦 caixa master na posição, do que FALTA pegar nela (Codex #1147: depois de um bipe
    parcial, o que sobra; nunca o de quando a lista foi feita): as fechadas inteiras (falta ÷ peças por caixa) e o resto, de uma
    caixa a abrir */

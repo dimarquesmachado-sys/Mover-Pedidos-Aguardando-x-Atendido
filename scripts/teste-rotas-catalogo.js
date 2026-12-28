@@ -290,6 +290,9 @@ console.log('OK: rotas de catálogo — uma lib para as três, dependência ause
   assert.deepStrictEqual([r.produto.sku, r.produto.kit, 'pai' in r.produto, r.produto.grade_total], ['KIT-100', true, false, 5], 'o kit vem marcado: ' + JSON.stringify(r.produto));
   assert.deepStrictEqual(r.produto.grade.map((g) => [g.sku, g.qtd_no_kit, g.ean, 'kit' in g]), [['10-G40', 10, '7890000000118', false], ['LAMP', 1, '7890000000125', false]],
     'os produtos do kit com quantos vão nele (o que também é kit, o sem id e o que o Bling não devolveu ficam de fora)');
+  /* 28/12 — a quantidade que o Bling não disse (ou quebrada) vem marcada: a tela não multiplica o pacote por ela */
+  { const comp = DET[40].estrutura.componentes, antes = comp[0]; const marca = async (q) => { comp[0] = Object.assign({}, antes, { quantidade: q }); lidos.length = 0; const x = await buscar('q=KIT-100'); return x.produto.grade.map((g) => g.qtd_no_kit_nao_dita === true); };
+    assert.deepStrictEqual([await marca(10), await marca(undefined), await marca(0), await marca(2.5)], [[false, false], [true, false], [true, false], [true, false]]); comp[0] = antes; lidos.length = 0; r = await buscar('q=KIT-100'); }
   assert.deepStrictEqual(lidos, [40, 41, 42, 43, 44], 'o detalhe de cada produto do kit, pelo produto.id');
   lidos.length = 0; r = await buscar('sku=1&fresco=1&q=KIT-100');
   assert.deepStrictEqual([r.produto.kit, r.produto.grade, lidos], [true, undefined, [40]], 'a etiqueta confere só o produto (o kit, marcado)');
