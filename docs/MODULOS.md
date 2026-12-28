@@ -19,6 +19,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/drive-imagens-fotos.js` — a tela de criar as 12 fotos de um produto (as três empresas), com o logo da empresa.
 - `lib/drive-imagens-fotos-tela.html` — a tela Criar fotos (`/amb-drive-imagens/fotos` e `/good-drive-imagens/fotos`): GPT e Gemini em janelas ao lado, a pastinha de 12 posições (ajuste, ordem, ZIP do Canva), guardada no navegador por SKU, e salvar no Drive e enviar pro Bling.
 - `lib/drive-imagens-ligar-tela.html` — a página que liga o Google Drive da empresa, passo a passo (`/amb-drive-imagens/fotos-drive` e a da GOOD).
+- `lib/drive-imagens-fotos-kit.js` — (28/12) as fotos do kit a partir das do produto pai: o Claude lê as fotos e diz quais mudam, o Gemini refaz as escolhidas e o Claude conta os itens; pago por uso, com limite por mês nas três juntas (`docs/FOTOS-DO-KIT.md`).
 - `lib/drive-imagens-canva.js` — (28/12) o Do Canva da tela Criar fotos: autoriza a conta do Canva por empresa, procura o projeto e traz só as páginas escolhidas (`docs/FOTOS-DO-CANVA.md`).
 - `lib/drive-imagens-canva-tela.html` — a página que liga o Canva da empresa, passo a passo (`/amb-drive-imagens/fotos-canva` e a da GOOD).
 - `lib/drive-imagens-pedidos.js` — os pedidos (prompts) salvos da tela Criar fotos, por empresa, no disco.

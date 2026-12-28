@@ -1,0 +1,123 @@
+{
+ "origem": "28/12/2026 — as fotos do kit a partir das do produto pai",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-imagens-fotos-kit.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a capa pode ficar igual",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "decisao = i === 1 ? 'muda' : ",
+   "para": "decisao = "
+  },
+  {
+   "nome": "sem limite do mês",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "if (g.usd + usd > teto + 1e-9)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "limite escrito errado vira sem limite",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": ": LIMITE_PADRAO; }",
+   "para": ": Infinity; }"
+  },
+  {
+   "nome": "gasto ilegível vale zero",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "throw new Aviso('a anotação do gasto do mês está ilegível: nada foi pedido');",
+   "para": "return { mes, usd: 0, fotos: 0 };"
+  },
+  {
+   "nome": "o mês que passou conta no novo",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "return g.mes === mes ? g :",
+   "para": "return g ? g :"
+  },
+  {
+   "nome": "a recusa do serviço é cobrada",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "acerta(0); const m",
+   "para": "const m"
+  },
+  {
+   "nome": "a leitura fica com a reserva inteira",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "if (u && u.input_tokens > 0) acerta(",
+   "para": "if (false) acerta("
+  },
+  {
+   "nome": "resposta cortada passa",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "j.stop_reason !== 'end_turn' || !t",
+   "para": "!t"
+  },
+  {
+   "nome": "vai o rascunho do Gemini",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "&& !x.thought).pop();",
+   "para": ").shift();"
+  },
+  {
+   "nome": "a capa aceita texto",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "+ (i === 1 ? '\\n- Esta é a capa",
+   "para": "+ (i === 99 ? '\\n- Esta é a capa"
+  },
+  {
+   "nome": "conta errada passa por certa",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "certo: vistos === total && ",
+   "para": "certo: "
+  },
+  {
+   "nome": "o título do produto não manda na quantidade",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "itens || (doTitulo > 1 ? doTitulo : null)",
+   "para": "itens || null"
+  },
+  {
+   "nome": "chama sem a chave",
+   "arquivo": "lib/drive-imagens-fotos-kit.js",
+   "de": "if (!e.ligado) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "funcionário entra na AMB",
+   "arquivo": "amb-drive-imagens/index.js",
+   "de": "(pastinha|pedidos|canva|fotoskit)",
+   "para": "(pastinha|pedidos|canva)"
+  },
+  {
+   "nome": "funcionário entra na GOOD",
+   "arquivo": "good-drive-imagens/index.js",
+   "de": "(pastinha|pedidos|canva|fotoskit)",
+   "para": "(pastinha|pedidos|canva)"
+  },
+  {
+   "nome": "a Girassol fica sem as fotos do kit",
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "[PASTINHA, CANVA, PEDIDOS, FOTOS_KIT]",
+   "para": "[PASTINHA, CANVA, PEDIDOS]"
+  },
+  {
+   "nome": "tela: o limite não para as outras",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(e.st===409||e.st===401)para=e.message",
+   "para": "if(e.st===1)para=e.message"
+  },
+  {
+   "nome": "tela: o ajuste de zoom entra duas vezes",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "c={modo:'auto',logo:f.c.logo,",
+   "para": "c={...f.c,modo:'auto',logo:f.c.logo,"
+  },
+  {
+   "nome": "tela: conta diferente sai como certa",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "else if(v.vistos!==v.total)",
+   "para": "else if(false)"
+  }
+ ]
+}
