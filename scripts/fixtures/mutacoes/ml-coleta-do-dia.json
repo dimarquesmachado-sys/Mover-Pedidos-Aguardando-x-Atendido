@@ -1,0 +1,124 @@
+{
+ "origem": "27/12/2026 — o dono: \"não só mandar email, mas no checkout, dá pra deixar então ali num canto esse código do MLivre\". Até aí ele só aparecia quando o e-mail falhava.",
+ "_nota": "A peça, o trecho do painel numa página de mentira e, no servidor de verdade, a rota e a /lista.",
+ "testes": [
+  "scripts/teste-ml-coleta-do-dia.js",
+  "scripts/teste-coleta-ultima-tentativa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o que chegou ontem vale como o de hoje",
+   "arquivo": "lib/checkout/ml-coleta-do-dia.js",
+   "de": "if (!c || dia !== m.dia) return false;",
+   "para": "if (!c) return false;"
+  },
+  {
+   "nome": "a2 o código de ontem, da página aberta, vira o de hoje",
+   "arquivo": "lib/checkout/ml-coleta-do-dia.js",
+   "de": "m.antes.some((x) => x.codigos.includes(c)) || ",
+   "para": ""
+  },
+  {
+   "nome": "a3 o que o e-mail já mandou noutro dia vira o de hoje",
+   "arquivo": "lib/checkout/ml-coleta-do-dia.js",
+   "de": " || (d.deOutroDia && d.deOutroDia(c))",
+   "para": ""
+  },
+  {
+   "nome": "a4 o dia vira e o código velho continua",
+   "arquivo": "lib/checkout/ml-coleta-do-dia.js",
+   "de": "if (mem.dia !== hoje) mem =",
+   "para": "if (false) mem ="
+  },
+  {
+   "nome": "a5 esquece o de ontem na virada",
+   "arquivo": "lib/checkout/ml-coleta-do-dia.js",
+   "de": "(mem.codigos.length ? [{ dia: mem.dia, codigos: mem.codigos }] : [])",
+   "para": "[]"
+  },
+  {
+   "nome": "a6 a memória dos dias cresce sem fim",
+   "arquivo": "lib/checkout/ml-coleta-do-dia.js",
+   "de": ".slice(0, LEMBRA_DIAS)",
+   "para": ""
+  },
+  {
+   "nome": "a7 mostra o primeiro do dia, não o último",
+   "arquivo": "lib/checkout/ml-coleta-do-dia.js",
+   "de": "codigo: m.codigos[m.codigos.length - 1] || null",
+   "para": "codigo: m.codigos[0] || null"
+  },
+  {
+   "nome": "a8 a mesma leitura escreve no disco toda vez",
+   "arquivo": "lib/checkout/ml-coleta-do-dia.js",
+   "de": "if (m.codigos[m.codigos.length - 1] === c) return true;",
+   "para": ""
+  },
+  {
+   "nome": "a9 não grava: o reinício perde",
+   "arquivo": "lib/checkout/ml-coleta-do-dia.js",
+   "de": "if (d.writeJson(d.arquivo, m) === false)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a10 o código torto do disco aparece",
+   "arquivo": "lib/checkout/ml-coleta-do-dia.js",
+   "de": "x.map(validarCodigo).filter(Boolean)",
+   "para": "x"
+  },
+  {
+   "nome": "b1 espera o e-mail pra mostrar",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "_coleta().doDia.chegou(_corpo.codigo, _dia);",
+   "para": ""
+  },
+  {
+   "nome": "b2 a lista não leva o código",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "coleta_ml: _coleta().doDia.hoje(),",
+   "para": "coleta_ml: null,"
+  },
+  {
+   "nome": "b3 não reconhece o de outro dia que o e-mail levou",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "return (e.anteriores || []).some(",
+   "para": "return false && (e.anteriores || []).some("
+  },
+  {
+   "nome": "b4 na estreia mostra o primeiro que o e-mail levou, não o último",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "x.length ? x[x.length - 1].codigo : null",
+   "para": "x.length ? x[0].codigo : null"
+  },
+  {
+   "nome": "c1 o código sai sem escapar",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "'<b>' + esc(c.codigo) + '</b>'",
+   "para": "'<b>' + c.codigo + '</b>'"
+  },
+  {
+   "nome": "c2 sem código, a tela não diz nada",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "'<i>sem código ainda</i>'",
+   "para": "''"
+  },
+  {
+   "nome": "c3 o toque não explica como o código aparece",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "el.onclick = c.codigo ? null : () => toast(el.title, 6000);",
+   "para": ""
+  },
+  {
+   "nome": "c4 a data errada",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "String(c.dia).slice(8, 10) + '/' + String(c.dia).slice(5, 7)",
+   "para": "String(c.dia).slice(5, 7) + '/' + String(c.dia).slice(8, 10)"
+  },
+  {
+   "nome": "c5 o servidor antigo quebra a tela",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "if(!c || !c.dia){ if(el) el.remove(); return; }",
+   "para": ""
+  }
+ ]
+}

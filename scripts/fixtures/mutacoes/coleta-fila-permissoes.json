@@ -257,15 +257,6 @@
    ]
   },
   {
-   "nome": "r2 a /lista não mostra o código",
-   "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": "        coleta: ((x) => (x ? { codigo: x.codigo, desde: x.desde } : null))(_coleta().fila.pendente()),",
-   "para": "        coleta: null,",
-   "testes": [
-    "scripts/teste-coleta-ultima-tentativa.js"
-   ]
-  },
-  {
    "nome": "r3 a conferência da Central leva o código",
    "arquivo": "lib/checkout/rotas-comuns.js",
    "de": "esperando: _p ? { desde: _p.desde,",

@@ -957,14 +957,14 @@ async function carregarLista(){
         + (d.sem_etiqueta>0 ? ' \u00b7 <span style="color:#fbbf24" title="pedidos sem etiqueta \u2014 o servidor tenta de novo sozinho a cada 5 min">\u26a0 '+d.sem_etiqueta+' s/ etiqueta</span>' : '');
     })();
     guardarSemNF(d);   /* 24/12: o pedido sem nota não entra na fila (painel-sem-nf.js) */
-    codigoDaColeta(d.coleta);   /* 27/12: o código da coleta do ML que o e-mail não levou (painel-codigo-coleta.js) */
+    codigoDaColeta(d.coleta_ml);   /* 27/12: o código da coleta do ML de hoje, no canto de cima (painel-codigo-coleta.js) */
     const semN = d.sem_etiqueta||0;
     $('stats').innerHTML =
       '<span><b>'+d.prontos+'</b> a separar</span>'+
       '<span><b>'+(d.finalizados_hoje||0)+'</b> finalizados hoje</span>'+
       (semN
         ? '<span class="stwarn" onclick="setFiltroMkt(\'semetiqueta\')" title="ver pedidos sem etiqueta"><b>'+semN+'</b> sem etiqueta ⚠️</span>'
-        : '<span><b>0</b> sem etiqueta</span>') + avisoSemNF() + avisoColeta() + _avisoFullML(d) + _avisoDispML(d);
+        : '<span><b>0</b> sem etiqueta</span>') + avisoSemNF() + _avisoFullML(d) + _avisoDispML(d);
     listaCache = d.pedidos||[];
     semEtiqCache = d.sem_etiqueta_pedidos||[];
     aguardaMLCache = d.aguardando_disp_pedidos||[];

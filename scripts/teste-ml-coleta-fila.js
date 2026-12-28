@@ -153,30 +153,7 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
   Object.assign(p, antes); mudo.close();
   assert.ok(e && Date.now() - t0 < 5000 && cc.falhaDoEmail(e, email).insistir === true && /não atendeu/.test(cc.falhaDoEmail(e, email).erro), String(e));
 
-  /* 8) a linha no checkout: só com código pendente; some quando sai; o texto é escapado */
-  {
-    const vm = require('vm'), nos = {}; const cab = { nextSibling: 'depois', parentNode: { insertBefore: (n, d) => { assert.strictEqual(d, 'depois'); nos[n.id] = n; } } };
-    const ctx = { $: (id) => nos[id] || null, esc: (t) => String(t).replace(/</g, '&lt;'), document: { querySelector: (q) => (q === 'header' ? cab : null), createElement: () => ({ style: {}, setAttribute() {}, innerHTML: '', remove() { delete nos[this.id]; } }) } };
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/painel-codigo-coleta.js'), 'utf8'), ctx);
-    ctx.codigoDaColeta(null); ctx.codigoDaColeta({}); assert.deepStrictEqual(Object.keys(nos), []);
-    ctx.codigoDaColeta({ codigo: 'AB<12' }); assert.ok(/AB&lt;12/.test(nos.codColeta.innerHTML) && /hoje/.test(nos.codColeta.innerHTML) && /o e-mail não saiu/.test(nos.codColeta.innerHTML));
-    ctx.codigoDaColeta(undefined); assert.deepStrictEqual(Object.keys(nos), []);
-    /* 27/12 — o OK (o dono: "tem q ter um jeito de tirar isso da frente"): sai neste aparelho, fica o atalho na linha dos números, e o código de amanhã aparece */
-    {
-      const G = {}, abre = (guarda) => { const n = {}, c = { $: (id) => n[id] || null, esc: (t) => String(t), localStorage: guarda, document: { querySelector: () => ({ nextSibling: null, parentNode: { insertBefore: (x) => { n[x.id] = x; } } }), createElement: () => ({ style: {}, setAttribute() {}, innerHTML: '', remove() { delete n[this.id]; } }) } };
-        n.stats = { html: '', insertAdjacentHTML(_, h) { this.html += h; n.coletaChip = { remove() { delete n.coletaChip; } }; } }; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/painel-codigo-coleta.js'), 'utf8').split('{{PREFIXO}}').join('/amb'), c); return { n, c }; };
-      const disco = { getItem: (k) => (k in G ? G[k] : null), setItem: (k, v) => { G[k] = String(v); } }; let { n, c } = abre(disco);
-      c.codigoDaColeta({ codigo: 'B7646A75' }); assert.ok(/onclick="coletaOk\(\)"[^>]*>OK</.test(n.codColeta.innerHTML)); assert.strictEqual(c.avisoColeta(), '', 'com a faixa à vista, sem atalho');
-      c.coletaOk(); assert.ok(!n.codColeta && /onclick="coletaVer\(\)"/.test(n.stats.html) && n.coletaChip); c.coletaOk(); assert.strictEqual(n.stats.html.split('coletaChip').length, 2, 'um atalho só'); assert.deepStrictEqual(G, { 'coletaVista/amb': 'B7646A75' }, 'a marca é da empresa');
-      c.codigoDaColeta({ codigo: 'B7646A75' }); assert.ok(!n.codColeta && /código da coleta/.test(c.avisoColeta()), 'a lista que chega de 20 em 20 s não traz a faixa de volta');
-      ({ n, c } = abre(disco)); c.codigoDaColeta({ codigo: 'B7646A75' }); assert.ok(!n.codColeta, 'nem recarregar a página'); c.codigoDaColeta(null); assert.strictEqual(c.avisoColeta(), '', 'o e-mail saiu: nem o atalho'); c.coletaOk();
-      c.codigoDaColeta({ codigo: 'B7646A75' }); n.coletaChip = { remove() { delete n.coletaChip; } }; c.coletaVer(); assert.ok(n.codColeta && !n.coletaChip && c.avisoColeta() === '', 'o atalho traz a faixa de volta'); c.coletaOk();
-      c.codigoDaColeta({ codigo: 'C1111111' }); assert.ok(n.codColeta && c.avisoColeta() === '', 'o código de amanhã aparece');
-      for (const g of [undefined, { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } }]) { ({ n, c } = abre(g)); c.codigoDaColeta({ codigo: 'B7646A75' }); c.coletaOk(); c.codigoDaColeta({ codigo: 'B7646A75' }); assert.ok(!n.codColeta, 'sem guardar no navegador, vale na página aberta'); }
-    }
-    const html = require('../lib/checkout/painel/painel-galpao');
-    assert.ok(/codigoDaColeta\(d\.coleta\);/.test(fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/painel-galpao.html'), 'utf8')) && html);
-  }
-  console.log('✅ ml-coleta-fila: o código que o e-mail não levou fica guardado, vai de novo sozinho e aparece no checkout; senha recusada não insiste');
+  /* (o código no checkout: scripts/teste-ml-coleta-do-dia.js) */
+  console.log('✅ ml-coleta-fila: o código que o e-mail não levou fica guardado, vai de novo sozinho; senha recusada não insiste');
   process.exit(0);
 })().catch((e) => { console.log('FALHOU: ' + (e && e.stack)); process.exit(1); });

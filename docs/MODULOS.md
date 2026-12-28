@@ -377,6 +377,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/ml-billing-arquivo.js` — a fatura do ML guardada inteira em disco (sem dado do comprador): o período antigo é relido daqui, não do ML.
 - `lib/checkout/ml-billing-retomada.js` — a rodada da releitura da fatura do ML em disco: o que um deploy interrompeu continua (pula os períodos feitos, segue os que faltam).
 - `lib/checkout/ml-codigo-coleta.js` — recebe da Toolbox o código de autorização da coleta do ML e manda por e-mail pro estoque. Anota a última tentativa de cada empresa (chave aceita / recusada / no que deu a entrega — nunca a chave nem o código), que o GET da rota e o conferidor de chaves mostram.
+- `lib/checkout/ml-coleta-do-dia.js` — (27/12) o código da coleta do ML de hoje, com ou sem e-mail, pro checkout mostrar sempre no canto de cima; o de outro dia não entra.
 - `lib/checkout/ml-coleta-fila.js` — (27/12) o código da coleta que o e-mail não levou: guarda no disco, manda de novo sozinho (2, 5, 10, 15… min) até sair ou o dia virar, e a `/lista` do checkout mostra o código enquanto isso. Senha ou endereço recusado: guarda e mostra, sem insistir.
 - `lib/checkout/ml-fee-leve.js` — soma a tarifa (`sale_fee`) de uma venda do ML, quando o Bling não trouxe.
 - `lib/checkout/ml-nota-venda.js` — escreve "OK" nas observações da venda no ML depois de tratar a nota de uma cancelada.
