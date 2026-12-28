@@ -356,8 +356,8 @@
   {
    "nome": "tela: salvar a mínima não atualiza a aba Geral",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "minima = null; relerGeral(); }",
-   "para": "minima = null; }"
+   "de": "aviso = 'Margem mínima salva.'; } relerGeral(); }",
+   "para": "aviso = 'Margem mínima salva.'; } }"
   },
   {
    "nome": "u1 a venda mais velha vence",
