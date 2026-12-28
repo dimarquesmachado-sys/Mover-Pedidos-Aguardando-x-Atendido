@@ -20,7 +20,8 @@ function doPost(e) {
     if (CHAVE.length < 16 || CHAVE.indexOf('TROQUE') === 0) return volta({ ok: false, erro: 'troque a senha no script' });
     const p = JSON.parse(e.postData.contents);
     if (p.chave !== CHAVE) return volta({ ok: false, erro: 'senha errada' });
-    trava.waitLock(30000);
+    /* as fotos chegam três de cada vez: só espera a vez quem mexe na pasta do SKU (ou a 1ª foto de todas, que cria a espera) */
+    if (p.acao !== 'foto' || !PropertiesService.getScriptProperties().getProperty('espera')) trava.waitLock(30000);
     const mae = DriveApp.getFolderById(p.mae);
 
     if (p.acao === 'teste') {   /* prova que esta conta consegue mexer na pasta das imagens */

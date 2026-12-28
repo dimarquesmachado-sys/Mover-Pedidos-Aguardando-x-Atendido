@@ -34,6 +34,18 @@
    "arquivo": "lib/drive-imagens-pedidos.js",
    "de": "if (e.code === 'ENOENT') return []; throw e; }\n    const l = JSON.parse(t);",
    "para": "return []; }\n    let l; try { l = JSON.parse(t); } catch { l = []; }"
+  },
+  {
+   "nome": "l6 editar o nome engole outro prompt",
+   "arquivo": "lib/drive-imagens-pedidos.js",
+   "de": "if (id && igual && igual !== este) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "l7 editar cria outro em vez de mudar",
+   "arquivo": "lib/drive-imagens-pedidos.js",
+   "de": "const ja = este || igual;",
+   "para": "const ja = igual;"
   }
  ]
 }

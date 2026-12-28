@@ -22,7 +22,7 @@ function drive0() {
 }
 function appsScript(G, senha) {
   const cod = fs.readFileSync(path.join(raiz, 'docs', 'apps-script-fotos.gs'), 'utf8').replace(/const CHAVE = '[^']*'/, "const CHAVE = '" + senha + "'");
-  const c = vm.createContext({ DriveApp: G.DriveApp, PropertiesService: G.PropertiesService, Logger: { log() {} }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+  const c = vm.createContext({ DriveApp: G.DriveApp, PropertiesService: G.PropertiesService, Logger: { log() {} }, LockService: { getScriptLock: () => ({ waitLock() { G.travas = (G.travas || 0) + 1; }, releaseLock() {} }) },
     ContentService: { MimeType: { JSON: 1 }, createTextOutput: (t) => ({ setMimeType: () => t }) }, Utilities: { base64Decode: (b) => Buffer.from(b, 'base64'), newBlob: (bytes, tipo, nome) => ({ bytes, tipo, nome }) } });
   vm.runInContext(cod, c); return (corpo) => c.doPost({ postData: { contents: corpo } });
 }
@@ -55,6 +55,7 @@ const JPG = (t) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from('
     /* cria a pasta com o nome do SKU e sobe 1.jpg, 2.jpg … */
     const salvar = async (sku, n, tag) => { const c = await m.pedir('POST', 'pastinha-comecar', { sku }); const novas = []; for (let i = 1; i <= n; i++) { const f = await m.pedir('POST', 'pastinha-foto', { pastaId: c.j.pastaId, i, dados: JPG(tag + i) }); if (!f.j.ok) return f; novas.push(f.j.id); } return m.pedir('POST', 'pastinha-terminar', { pastaId: c.j.pastaId, novas }); };
     r = await salvar('K10G', 12, 'a'); assert.deepStrictEqual(r.j, { ok: true, antigas: 0 }, T(JSON.stringify(r.j)));
+    assert.strictEqual(m.G.travas, 3, T('12 fotos: esperam a vez só a pasta, a 1ª foto (cria a espera) e o fim — ' + m.G.travas));
     const pastas = m.G.filhos('mae0000000000', true); assert.deepStrictEqual(pastas.map((x) => x.name), ['K10G'], T('uma pasta só'));
     const nomes = () => m.G.filhos(pastas[0].id, false).map((x) => x.name);
     assert.deepStrictEqual(nomes(), Array.from({ length: 12 }, (_, i) => (i + 1) + '.jpg'), T('os nomes'));
