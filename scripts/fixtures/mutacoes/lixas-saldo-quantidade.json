@@ -1,0 +1,320 @@
+{
+ "origem": "Lixas a combinar: o saldo que não se leu não é zero, o produto é o do código igual, e a quantidade é a que o ML confirmou (auditoria do Codex de dezembro: A168, A169, A172; 28/12/2026)",
+ "testes": [
+  "scripts/teste-lixas-saldo-quantidade.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a169 serve o primeiro da lista",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "  if (iguais.length === 1) return { produto: iguais[0] };",
+   "para": "  if (iguais.length === 1 || data.data[0]) return { produto: iguais[0] || data.data[0] };"
+  },
+  {
+   "nome": "a169 dois iguais, pega um",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "  if (iguais.length) return { erro: `há",
+   "para": "  if (iguais.length) return { produto: iguais[0] }; if (iguais.length) return { erro: `há"
+  },
+  {
+   "nome": "a169 o inativo disputa",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "    if (ativos.length === 1) iguais = ativos;",
+   "para": ""
+  },
+  {
+   "nome": "a169 a resposta sem lista vira nao existe",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "  if (!Array.isArray(data?.data)) throw new Error('o Bling respondeu sem a lista de produtos');",
+   "para": "  if (!Array.isArray(data?.data)) return { erro: 'nao existe' };"
+  },
+  {
+   "nome": "a169 o detalhe de outro produto serve",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "  if (!detalhe || limpo(detalhe.codigo) !== limpo(codigoPai)) {",
+   "para": "  if (!detalhe) {"
+  },
+  {
+   "nome": "a169 maiuscula faz diferenca",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "const limpo = (v) => String(v == null ? '' : v).trim().toUpperCase();",
+   "para": "const limpo = (v) => String(v == null ? '' : v);"
+  },
+  {
+   "nome": "a168 a falha vira zero",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "    if (e.status === 404) v.estoque = 0;",
+   "para": "    v.estoque = 0;"
+  },
+  {
+   "nome": "a168 o 404 fica por ler",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "    if (e.status === 404) v.estoque = 0;",
+   "para": ""
+  },
+  {
+   "nome": "a168 o status do erro se perde",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "slice(0, 300)}`), { status: r.status });",
+   "para": "slice(0, 300)}`), {});"
+  },
+  {
+   "nome": "a168 sem o campo vira zero",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "  return v === undefined ? null : Number(v);",
+   "para": "  return Number(v || 0);"
+  },
+  {
+   "nome": "a168 nao tenta de novo",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "  if (faltam.length <= Math.max(1, lista.length / 2)) for (const v of faltam) await lerSaldo(v);",
+   "para": ""
+  },
+  {
+   "nome": "a168 insiste com o Bling fora",
+   "arquivo": "lixas-combinar/blingProdutos.js",
+   "de": "  if (faltam.length <= Math.max(1, lista.length / 2)) for",
+   "para": "  for"
+  },
+  {
+   "nome": "a168 o servico mostra zero",
+   "arquivo": "lixas-combinar/lixasService.js",
+   "de": "    estoque_lixas: v.lido === false ? null : ",
+   "para": "    estoque_lixas: "
+  },
+  {
+   "nome": "a168 o servico nao diz que nao leu",
+   "arquivo": "lixas-combinar/lixasService.js",
+   "de": "    estoque_lido: v.lido !== false,",
+   "para": "    estoque_lido: true,"
+  },
+  {
+   "nome": "a168 nada lido vira sem estoque",
+   "arquivo": "lixas-combinar/lixasService.js",
+   "de": "  if (!graos.length && semLer.length) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "a168 a conversa esconde o por ler",
+   "arquivo": "lixas-combinar/lixasService.js",
+   "de": "  return [...new Set([...comSaldo, ...semLer])]",
+   "para": "  return [...new Set([...comSaldo])]"
+  },
+  {
+   "nome": "a168 troca o grao por ler",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": "      if (semLer.tem(g)) return naoLido(`do g${g}`, '');",
+   "para": ""
+  },
+  {
+   "nome": "a168 pula o por ler mais perto",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": "      if (perto) return naoLido(perto, `",
+   "para": "      if (false) return naoLido(perto, `"
+  },
+  {
+   "nome": "a168 o por ler longe segura a troca",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": "numeros.filter(x => Math.abs(x - Number(g)) <= d)",
+   "para": "numeros.filter(x => true)"
+  },
+  {
+   "nome": "a168 o outro produto do mesmo grao nao conta",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": " && !lidoCom.has(Number(g.grao)));",
+   "para": ");"
+  },
+  {
+   "nome": "a168 a variacao sem nome e ignorada",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": "semNome = falta.length > numeros.length;",
+   "para": "semNome = false;"
+  },
+  {
+   "nome": "a168 a sem nome segura todo grao",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": "(semNome && !conhecido(g))",
+   "para": "semNome"
+  },
+  {
+   "nome": "a168 diz a cliente que falta o que nao leu",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": " || semLer.tem(g)) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "a168 a instrucao troca o por ler",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": "  if (pedidoSemLer.length) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "a168 a instrucao pula o mais perto",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": "      if (perto) return { pedido: itens,",
+   "para": "      if (false) return { pedido: itens,"
+  },
+  {
+   "nome": "a168 a instrucao diz falta com um por ler",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": "    if (semSaber) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "a168 o descontinuado apaga o saldo",
+   "arquivo": "lixas-combinar/substituicao.js",
+   "de": "= Math.max(cap[String(g.grao)] || 0, Number(g.estoque_lixas) || 0);",
+   "para": "= Math.max(0, Number(g.estoque_lixas) || 0);"
+  },
+  {
+   "nome": "a168 a previa troca sem saber",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "          graosResult.graos_todos,\n          graosResult.lixas_por_kit,",
+   "para": "          graosResult.graos,\n          graosResult.lixas_por_kit,"
+  },
+  {
+   "nome": "a168 a previa nao diz o porque",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "        if (resolvido.erro === 'saldo_nao_lido') {",
+   "para": "        if (false) {"
+  },
+  {
+   "nome": "a168 a IA do vendedor ve zero",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "g.estoque_lido === false ? 'estoque nao lido agora' : ",
+   "para": "false ? '' : "
+  },
+  {
+   "nome": "a168 a instrucao fica pronta sem saber",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "          if (re.naoLido) {",
+   "para": "          if (false) {"
+  },
+  {
+   "nome": "a168 o montar escreve sem saber",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "        const semLer = lixasService.saldoNaoLido(graosResult, graosEscolhidos);\n        if (semLer.length) {\n          json(",
+   "para": "        const semLer = lixasService.saldoNaoLido(graosResult, graosEscolhidos);\n        if (false) {\n          json("
+  },
+  {
+   "nome": "a168 o recuperar escreve sem saber",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "            if (semLer.length) {\n              await lcp.liberarEmissao",
+   "para": "            if (false) {\n              await lcp.liberarEmissao"
+  },
+  {
+   "nome": "a168 a emissao diz que falta",
+   "arquivo": "auto-mensagens/fluxos.js",
+   "de": "    if (semLer.length) {\n      return await _retry",
+   "para": "    if (false) {\n      return await _retry"
+  },
+  {
+   "nome": "a168 a emissao nao le de novo",
+   "arquivo": "auto-mensagens/fluxos.js",
+   "de": "    if (denovo.ok) graosResult = denovo;",
+   "para": ""
+  },
+  {
+   "nome": "a168 a escada troca sem saber",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "pedidoEstruturado, graosResult.graos_todos, totalLixas",
+   "para": "pedidoEstruturado, graosResult.graos, totalLixas"
+  },
+  {
+   "nome": "a168 a escada avisa sem saber",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "sub.graosIndisponiveisDoPedido(pedidoEstruturado, graosResult.graos_todos)",
+   "para": "sub.graosIndisponiveisDoPedido(pedidoEstruturado, graosResult.graos)"
+  },
+  {
+   "nome": "a168 a escada perde a venda",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "      if (resolvido.erro === 'saldo_nao_lido') {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "a172 sem ler vale 1",
+   "arquivo": "auto-mensagens/mlApi.js",
+   "de": "${e.message}`); return null; }",
+   "para": "${e.message}`); return 1; }"
+  },
+  {
+   "nome": "a172 sem a quantidade vale 1",
+   "arquivo": "auto-mensagens/mlApi.js",
+   "de": "!linhas.every(l => Number.isInteger(l.quantidade_ml) && l.quantidade_ml > 0)",
+   "para": "false"
+  },
+  {
+   "nome": "a172 a quantidade de outra lixa serve",
+   "arquivo": "auto-mensagens/mlApi.js",
+   "de": ".filter(l => !sku || igual(l.sku) === igual(sku));",
+   "para": ";"
+  },
+  {
+   "nome": "a172 so a primeira linha",
+   "arquivo": "auto-mensagens/mlApi.js",
+   "de": "  return linhas.reduce((s, l) => s + l.quantidade_ml, 0);",
+   "para": "  return linhas[0].quantidade_ml;"
+  },
+  {
+   "nome": "a172 a emissao segue sem saber",
+   "arquivo": "auto-mensagens/fluxos.js",
+   "de": "  if (qtdKits === null) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "a172 a escada confere com a propria escolha",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "      if (totalLixas !== comprado) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "a172 a escada segue sem saber",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "      if (kits === null) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "a172 a escada grava na simulacao",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "        if (!dryRun) await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', bling_erro: `escada: a escolha",
+   "para": "        await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', bling_erro: `escada: a escolha"
+  },
+  {
+   "nome": "a172 a conversa cobra o total errado",
+   "arquivo": "auto-mensagens/lerRespostas.js",
+   "de": "          if (vaiPraIA && kitsResp === null && _tsRespAtual &&",
+   "para": "          if (false && _tsRespAtual &&"
+  },
+  {
+   "nome": "a172 a conversa espera pra sempre",
+   "arquivo": "auto-mensagens/lerRespostas.js",
+   "de": " && _tsRespAtual && Date.now() - _tsRespAtual < 60 * 60 * 1000) {",
+   "para": ") {"
+  },
+  {
+   "nome": "a172 passou da hora e fala sem saber",
+   "arquivo": "auto-mensagens/lerRespostas.js",
+   "de": "          if (vaiPraIA && kitsResp === null) {",
+   "para": "          if (false) {"
+  },
+  {
+   "nome": "a172 a instrucao assume um kit",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "        if (qtdKits === null) {",
+   "para": "        if (false) {"
+  },
+  {
+   "nome": "a fila diz que falta o pedido",
+   "arquivo": "auto-mensagens/retryFila.js",
+   "de": "${motivo ? `esperando: ${motivo}` : 'aguardando Bling importar o pedido'}",
+   "para": "${'aguardando Bling importar o pedido'}"
+  },
+  {
+   "nome": "a fila desiste dizendo outra coisa",
+   "arquivo": "auto-mensagens/retryFila.js",
+   "de": "      bling_erro: motivo\n        ? `auto: ${motivo}, mesmo apos ${Math.round(idadeMin)} min — conferir e montar na mao`\n        : ",
+   "para": "      bling_erro: "
+  }
+ ]
+}

@@ -4,7 +4,7 @@
  * blingProdutos.js — Consulta produtos no Bling para o módulo /lixas-combinar
  *
  * Funções principais:
- *   buscarProdutoPorCodigo(codigo)  → retorna o produto que tem aquele SKU
+ *   acharProduto(codigo)            → o produto que tem EXATAMENTE aquele SKU
  *   buscarVariacoesDoPai(idPai)     → lista variações filhas com estoque
  *   listarGraosDisponiveisDoPai(codigoPai) → função de alto nível usada pelo serviço
  */
@@ -49,7 +49,7 @@ async function blingGet(path) {
     }
 
     // Outros erros: não vale tentar de novo (5xx pode valer, mas raro)
-    throw new Error(`Bling GET ${path} ${r.status}: ${JSON.stringify(data).slice(0, 300)}`);
+    throw Object.assign(new Error(`Bling GET ${path} ${r.status}: ${JSON.stringify(data).slice(0, 300)}`), { status: r.status });
   }
 
   // Esgotou retries
@@ -58,17 +58,26 @@ async function blingGet(path) {
 
 // ── Buscas ───────────────────────────────────────────────────────────
 
+const limpo = (v) => String(v == null ? '' : v).trim().toUpperCase();
+
 /**
- * Busca produto pelo código SKU. Retorna o primeiro match ou null.
- * Endpoint Bling: GET /produtos?codigo={sku}
+ * O produto com EXATAMENTE este código (Codex A169). Antes, sem código igual, servia o primeiro da lista: pedindo o pai
+ * de uma lixa vinham as variações de outra, e o pedido saía com elas.
+ * Dois com o mesmo código: só serve se um único está ativo.
+ * → { produto } ou { erro }. Falha de leitura sobe: não saber não é "não existe".
  */
-async function buscarProdutoPorCodigo(codigo) {
+async function acharProduto(codigo) {
   const data = await blingGet(`/produtos?codigo=${encodeURIComponent(codigo)}`);
-  const produtos = data?.data || [];
-  if (produtos.length === 0) return null;
-  // Bling pode retornar vários se o código for parcial — pegar o que bate exato
-  const exato = produtos.find(p => (p.codigo || '').toUpperCase() === codigo.toUpperCase());
-  return exato || produtos[0];
+  if (!Array.isArray(data?.data)) throw new Error('o Bling respondeu sem a lista de produtos');
+  let iguais = [...new Map(data.data.filter(p => p && limpo(p.codigo) === limpo(codigo)).map(p => [p.id, p])).values()];
+  if (iguais.length > 1) {
+    const ativos = iguais.filter(p => p.situacao === 'A');
+    if (ativos.length === 1) iguais = ativos;
+  }
+  if (iguais.length === 1) return { produto: iguais[0] };
+  if (iguais.length) return { erro: `há ${iguais.length} produtos com o código "${codigo}" no Bling (${iguais.map(p => p.id).join(', ')}): deixar um só` };
+  const parecido = data.data.map(p => String(p?.codigo || '').trim()).find(Boolean);
+  return { erro: `o código "${codigo}" não existe igual no Bling${parecido ? ` (tem "${parecido}")` : ''}: revisar o SKU` };
 }
 
 /**
@@ -78,6 +87,28 @@ async function buscarProdutoPorCodigo(codigo) {
 async function buscarProdutoPorId(id) {
   const data = await blingGet(`/produtos/${id}`);
   return data?.data || null;
+}
+
+/** O saldo que veio no produto; null = não veio (e não saber não é zero — Codex A168). */
+function saldoDe(p) {
+  const v = [p?.estoque?.saldoVirtualTotal, p?.estoque?.saldoFisicoTotal].find(x => x != null && x !== '' && Number.isFinite(Number(x)));
+  return v === undefined ? null : Number(v);
+}
+
+/** Lê o saldo da variação no detalhe dela. Falhou: fica null. Só o 404 é resposta: a variação não existe mais, não há o que vender. */
+async function lerSaldo(v) {
+  if (!v.id) return;
+  try {
+    await sleep(PAUSA_MS);
+    const det = await buscarProdutoPorId(v.id);
+    v.estoque = saldoDe(det);
+    v.ean = v.ean || det?.gtin || null;
+    v.codigo = v.codigo || det?.codigo || '';
+    v.nome = v.nome || det?.nome || '';
+  } catch (e) {
+    console.error(`[lixas-combinar blingProdutos] Erro detalhe variacao ${v.id}: ${e.message}`);
+    if (e.status === 404) v.estoque = 0;
+  }
 }
 
 /**
@@ -91,23 +122,26 @@ async function buscarProdutoPorId(id) {
  *     nome: "GRÃO:g24",
  *     grao: "24",
  *     estoque: 873,
+ *     lido: true,
  *     ean: "7908840119889"
  *   }
+ * `todas` traz também as zeradas e as que o Bling não deixou ler (lido: false, estoque: null).
  */
 async function listarVariacoesComEstoque(codigoPai) {
   // 1. Busca o produto pai
-  const pai = await buscarProdutoPorCodigo(codigoPai);
-  if (!pai) {
-    return { erro: `Produto pai "${codigoPai}" não encontrado no Bling`, variacoes: [] };
-  }
+  const { produto: pai, erro } = await acharProduto(codigoPai);
+  if (!pai) return { erro: `Produto pai: ${erro}`, variacoes: [] };
 
   await sleep(PAUSA_MS);
 
-  // 2. Busca os detalhes completos (incluindo variações)
+  // 2. Busca os detalhes completos (incluindo variações) — e confere que o detalhe é do mesmo produto
   const detalhe = await buscarProdutoPorId(pai.id);
+  if (!detalhe || limpo(detalhe.codigo) !== limpo(codigoPai)) {
+    return { erro: `o Bling ${detalhe ? `mostrou o produto "${detalhe.codigo}"` : 'não mostrou o detalhe'} no lugar do pai "${codigoPai}"`, pai_id: pai.id, variacoes: [] };
+  }
 
   // Variações podem vir em detalhe.variacoes ou similar
-  const variacoes = detalhe?.variacoes || [];
+  const variacoes = detalhe.variacoes || [];
 
   if (variacoes.length === 0) {
     return {
@@ -120,40 +154,21 @@ async function listarVariacoesComEstoque(codigoPai) {
 
   // 3. Para cada variação, precisa do estoque atual. Bling pode retornar inline ou em rota separada.
   //    Tentaremos primeiro inline (campo "estoque"). Se vier vazio, fazemos GET no produto da variação.
-  const lista = [];
-  for (const v of variacoes) {
-    // Tentar pegar dados inline primeiro
-    let estoque = v.estoque?.saldoVirtualTotal ?? v.estoque?.saldoFisicoTotal ?? null;
-    let ean = v.gtin || null;
-    let nome = v.nome || v.variacao?.nome || '';
-    let codigoV = v.codigo || '';
-
-    // Se faltou estoque inline, busca detalhes da variação por ID
-    if (estoque === null && v.id) {
-      try {
-        await sleep(PAUSA_MS);
-        const det = await buscarProdutoPorId(v.id);
-        estoque = det?.estoque?.saldoVirtualTotal ?? det?.estoque?.saldoFisicoTotal ?? 0;
-        ean = ean || det?.gtin || null;
-        codigoV = codigoV || det?.codigo || '';
-        nome = nome || det?.nome || '';
-      } catch (e) {
-        console.error(`[lixas-combinar blingProdutos] Erro detalhe variacao ${v.id}: ${e.message}`);
-        estoque = 0;
-      }
-    }
-
+  const lista = variacoes.map(v => ({
+    id: v.id,
+    codigo: v.codigo || '',
+    nome: v.nome || v.variacao?.nome || '',
+    estoque: saldoDe(v),
+    ean: v.gtin || null
+  }));
+  for (const v of lista) if (v.estoque === null) await lerSaldo(v);
+  // O que não deu pra ler ganha mais uma chance, no fim — se faltou a maioria, o Bling é que está fora: não insiste
+  const faltam = lista.filter(v => v.estoque === null);
+  if (faltam.length <= Math.max(1, lista.length / 2)) for (const v of faltam) await lerSaldo(v);
+  for (const v of lista) {
+    v.lido = v.estoque !== null;
     // Extrai o grão do nome da variação (ex: "GRÃO:g24" → "24")
-    const grao = extrairGrao(nome) || extrairGrao(codigoV);
-
-    lista.push({
-      id: v.id,
-      codigo: codigoV,
-      nome,
-      grao,
-      estoque: Number(estoque) || 0,
-      ean
-    });
+    v.grao = extrairGrao(v.nome) || extrairGrao(v.codigo);
   }
 
   // 4. Filtra com estoque > 0 e ordena por grão (numérico)
@@ -191,7 +206,7 @@ function extrairGrao(str) {
 }
 
 module.exports = {
-  buscarProdutoPorCodigo,
+  acharProduto,
   buscarProdutoPorId,
   listarVariacoesComEstoque
 };

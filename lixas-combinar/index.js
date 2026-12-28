@@ -423,62 +423,6 @@ function completarQuantidadesInstrucao(instrucao, totalLixas, mult) {
   };
 }
 
-/**
- * REALOCA pelo ESTOQUE, deterministico, depois que a IA respondeu.
- * A IA recebe o estoque e a regra, mas nao obedece de forma confiavel: devolvia
- * "50 do 80" com 20 em estoque, e o operador so descobria no Montar+NF.
- *   - com regra de substituicao na instrucao: o grao fica com o que ha; a sobra vai pro
- *     grao mais proximo (valor) que tenha capacidade; empate -> o de cima; repete ate zerar
- *   - sem regra: devolve a falta pra virar "ambiguo" ANTES do botao aparecer
- * @returns {{ pedido, notas:string[], faltou:null|string }}
- */
-function realocarPorEstoque(pedido, graos, temRegra, mult) {
-  const cap = {};   // capacidade restante por grao
-  for (const g of graos) cap[String(g.grao)] = Math.max(0, Number(g.estoque_lixas) || 0);
-  const itens = pedido.map(p => ({ grao: String(p.grao), quantidade: Number(p.quantidade) || 0 }));
-  const notas = [];
-  // 1) reserva o que cabe em cada grao pedido
-  const sobras = [];
-  for (const it of itens) {
-    const disp = cap[it.grao] != null ? cap[it.grao] : Infinity;   // grao sem info: nao barra
-    if (it.quantidade > disp) {
-      sobras.push({ de: it.grao, qtd: it.quantidade - disp });
-      it.quantidade = disp;
-    }
-    if (cap[it.grao] != null) cap[it.grao] -= it.quantidade;
-  }
-  if (!sobras.length) return { pedido: itens, notas, faltou: null };
-  if (!temRegra) {
-    const txt = sobras.map(s => `g${s.de}: faltam ${s.qtd} (tem ${Number(graos.find(g => String(g.grao) === s.de)?.estoque_lixas) || 0})`).join(' · ');
-    return { pedido: itens, notas, faltou: txt };
-  }
-  // 2) realoca cada sobra pro mais proximo com capacidade (em multiplos de `mult`)
-  for (const s of sobras) {
-    let resto = s.qtd;
-    const alvo = Number(s.de);
-    // Mesma regra do modo vendedor: o mais proximo que JA esta no pedido e pulado em favor
-    // do proximo disponivel (juntar dois itens num so nao e o que o vendedor pediu); so
-    // cai num grao ja presente se nao houver nenhum outro com saldo.
-    const jaNoPedido = new Set(itens.filter(i => i.quantidade > 0).map(i => i.grao));
-    const candidatos = Object.keys(cap)
-      .filter(g => cap[g] >= mult)
-      .sort((x, y) => (jaNoPedido.has(x) - jaNoPedido.has(y))
-                   || (Math.abs(Number(x) - alvo) - Math.abs(Number(y) - alvo))
-                   || (Number(y) - Number(x)));
-    for (const g of candidatos) {
-      if (resto <= 0) break;
-      const pode = Math.floor(Math.min(cap[g], resto) / mult) * mult;
-      if (pode <= 0) continue;
-      const ja = itens.find(i => i.grao === g);
-      if (ja) ja.quantidade += pode; else itens.push({ grao: g, quantidade: pode });
-      cap[g] -= pode; resto -= pode;
-      notas.push(`g${s.de} so tinha ${s.qtd === resto + pode ? '' : ''}${Number(graos.find(x => String(x.grao) === s.de)?.estoque_lixas) || 0}: ${pode} foram pro g${g} (o mais proximo com saldo)`);
-    }
-    if (resto > 0) return { pedido: itens, notas, faltou: `nao ha estoque suficiente em nenhum grao pra realocar ${resto} lixas do g${s.de}` };
-  }
-  return { pedido: itens.filter(i => i.quantidade > 0), notas, faltou: null };
-}
-
 function temRegraSubstituicao(txt) {
   return /mais\s+pr[oó]ximo|mais\s+perto|substitu|troca\s+pel|o\s+que\s+tiver|se\s+n[aã]o\s+tiver|completa\s+com\s+o\s+que/i.test(String(txt || ''));
 }
@@ -580,9 +524,9 @@ function routes(readBody) {
       const codigo = decodeURIComponent(p.replace('/lixas-combinar/debug/produto/', ''));
       try {
         const blingProdutos = require('./blingProdutos');
-        const produto = await blingProdutos.buscarProdutoPorCodigo(codigo);
+        const { produto, erro } = await blingProdutos.acharProduto(codigo);
         if (!produto) {
-          json(res, 404, { ok: false, erro: 'Produto não encontrado', codigo });
+          json(res, 404, { ok: false, erro: 'Produto não encontrado', detalhe: erro, codigo });
           return true;
         }
         const detalhe = await blingProdutos.buscarProdutoPorId(produto.id);
@@ -1104,17 +1048,15 @@ function routes(readBody) {
         // validacao estrutural aceita (grao existe) e o realocarPorEstoque move tudo pro
         // mais proximo com saldo.
         const graosDisponiveis = (graosResult.graos_todos || graosResult.graos)
-          .map(g => `${g.grao} (${Math.max(0, Number(g.estoque_lixas) || 0)} lixas em estoque)`);
+          .filter(g => g.grao != null)
+          .map(g => `${g.grao} (${g.estoque_lido === false ? 'estoque nao lido agora' : `${Math.max(0, Number(g.estoque_lixas) || 0)} lixas em estoque`})`);
         const unidadesPorPacote = graosResult.unidades_por_pacote || 10;
         const ml = require('../auto-mensagens/mlApi');
         // total REAL = lixas_por_kit x quantidade comprada (multi-kit: 4 kits de 100 = 400)
-        let qtdKits = 1;
-        try {
-          const det = await ml.getOrderDetalhe(orderId);
-          const info = ml.extrairSkuACombinar(det);
-          if (info && Number(info.quantidade) > 0) qtdKits = Number(info.quantidade);
-        } catch (e) {
-          console.warn(`[ia-instrucao] order ${orderId} nao li a quantidade do ML — assumindo 1 kit: ${e.message}`);
+        const qtdKits = await ml.kitsComprados(orderId, v.sku_a_combinar);
+        if (qtdKits === null) {
+          json(res, 503, { ok: false, erro: 'O Mercado Livre não disse quantos kits foram comprados', detalhe: 'sem isso não dá pra saber o total de lixas — tente de novo em instantes' });
+          return true;
         }
         const totalLixas = Number(graosResult.lixas_por_kit) * qtdKits;
 
@@ -1156,8 +1098,12 @@ function routes(readBody) {
         // ESTOQUE, deterministico, em cima do que a IA devolveu
         let notasEstoque = [];
         if (iaResult.categoria === 'claro' && Array.isArray(iaResult.pedido_estruturado) && iaResult.pedido_estruturado.length > 0) {
-          const re = realocarPorEstoque(iaResult.pedido_estruturado, graosResult.graos_todos || graosResult.graos, temRegraSubstituicao(instrucao), unidadesPorPacote);
-          if (re.faltou) {
+          const re = require('./substituicao').realocarPorEstoque(iaResult.pedido_estruturado, graosResult.graos_todos || graosResult.graos, temRegraSubstituicao(instrucao), unidadesPorPacote);
+          if (re.naoLido) {
+            iaResult.categoria = 'ambiguo';
+            iaResult.msg_pra_cliente = `Ainda não sei se tem estoque: ${re.naoLido}. Não é falta — tente de novo em um minuto.`;
+            iaResult.interpretacao = (iaResult.interpretacao || '') + ' [saldo nao lido]';
+          } else if (re.faltou) {
             iaResult.categoria = 'ambiguo';
             iaResult.msg_pra_cliente = `Estoque insuficiente — ${re.faltou}. Diga como redistribuir, ou escreva "se nao tiver, manda o mais proximo" que eu resolvo.`;
             iaResult.interpretacao = (iaResult.interpretacao || '') + ' [barrado pelo estoque]';
@@ -1249,10 +1195,15 @@ function routes(readBody) {
 
         const resolvido = sub.resolverPedidoComSubstituicao(
           parsed.itens,
-          graosResult.graos,
+          graosResult.graos_todos,
           graosResult.lixas_por_kit,
           graosResult.unidades_por_pacote || 10
         );
+
+        if (resolvido.erro === 'saldo_nao_lido') {
+          json(res, 503, { ok: false, erro: 'O Bling não mostrou o saldo agora', detalhe: resolvido.detalhe });
+          return true;
+        }
 
         json(res, 200, {
           ok: resolvido.ok,
@@ -1394,6 +1345,11 @@ function routes(readBody) {
         const graosResult = await lixasService.getGraosDisponiveisPorSkuACombinar(v.sku_a_combinar);
         if (!graosResult.ok) {
           json(res, 500, { ok: false, erro: 'erro_consultar_graos_bling', detalhe: graosResult.erro });
+          return true;
+        }
+        const semLer = lixasService.saldoNaoLido(graosResult, graosEscolhidos);
+        if (semLer.length) {
+          json(res, 503, { ok: false, erro: 'saldo_nao_lido', detalhe: `o Bling não mostrou o saldo do g${semLer.join(', g')} agora: tente de novo em instantes`, mensagem: `O Bling não mostrou o saldo do g${semLer.join(', g')} agora. NADA foi alterado — tente de novo em instantes.` });
           return true;
         }
 
@@ -1902,6 +1858,12 @@ function routes(readBody) {
             if (!graosResult.ok) {
               await lcp.liberarEmissao(orderId, reservaR && reservaR.token);
               json(res, 500, { ok: false, etapa: 'montar', erro: 'erro_consultar_graos_bling', detalhe: graosResult.erro });
+              return true;
+            }
+            const semLer = lixasService.saldoNaoLido(graosResult, graosEscolhidos);
+            if (semLer.length) {
+              await lcp.liberarEmissao(orderId, reservaR && reservaR.token);
+              json(res, 503, { ok: false, etapa: 'montar', erro: 'saldo_nao_lido', detalhe: `o Bling não mostrou o saldo do g${semLer.join(', g')} agora: tente de novo em instantes` });
               return true;
             }
             let dataVenda = null;
