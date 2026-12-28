@@ -167,6 +167,10 @@ montada por mês, os indicadores de equilíbrio e a exportação.
 | D9 | **Compras e estoque (CMV de verdade)** | decidir com a contabilidade: CMV pelo custo da venda (o de hoje) ou compras + variação de estoque; importação (o pedido do fornecedor da China) como lançamento | decisão escrita aqui antes do código | depende do D0 |
 | D10 | **Lembretes** | o que vence na semana, recorrente não confirmado, mês sem DAS lançada | aviso só pro admin | **entregue** (`lib/dre-lembretes.js`, no alto da tela do DRE) |
 
+**Sem boleto nem comprovante (28/12/2026).** O dono: "temos pagos recorrentes mas nao tenho boleto nem nada, pra facilitar, deixa eu lançar sem anexar boleto ou comprovante. E marco uma caixinha
+confirmando isso, só pra facilitar nosso ano de 2026". O lançamento leva a marca "Não tenho boleto nem comprovante" (sai sozinha quando chega um arquivo), e o filtro "Sem anexo" mostra só o que ainda
+falta. No que se repete, "Já paguei todos os que venceram até hoje" confirma os meses de trás de uma vez; o do mês que vem segue previsto e sem a marca.
+
 ### O que já é contado (e por isso não se lança à mão)
 
 O dono, 23/12: "Tem q ver tudo q o dashboard contabiliza e não deixar duplicar". Levantado no código do dashboard e conferido com os

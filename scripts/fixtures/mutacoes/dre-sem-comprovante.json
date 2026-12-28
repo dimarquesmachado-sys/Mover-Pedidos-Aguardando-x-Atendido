@@ -1,0 +1,30 @@
+{
+ "origem": "Lançar sem boleto nem comprovante, e confirmar de uma vez os meses já pagos (o dono, 28/12/2026)",
+ "testes": ["scripts/teste-dre-sem-comprovante.js", "scripts/teste-dre-exportar.js"],
+ "mutacoes": [
+  {"nome": "s1 o anexo não tira a marca", "arquivo": "lib/dre-lancamentos.js", "de": "l.anexos.push(a); marcar(l);", "para": "l.anexos.push(a);"},
+  {"nome": "s2 marca com arquivo", "arquivo": "lib/dre-lancamentos.js", "de": "if (fica && !x.anexos.length) x", "para": "if (fica) x"},
+  {"nome": "s3 mudar sem falar tira a marca", "arquivo": "lib/dre-lancamentos.js", "de": "fica = v === undefined ? era : v", "para": "fica = v === true"},
+  {"nome": "s4 marca que não é sim ou não", "arquivo": "lib/dre-lancamentos.js", "de": "if (v !== undefined && typeof v !== 'boolean') recusar('lançamento inválido');", "para": ""},
+  {"nome": "s5 arquivo com marca estranha", "arquivo": "lib/dre-lancamentos.js", "de": "(l.sem_comprovante === undefined || l.sem_comprovante === true) && ", "para": ""},
+  {"nome": "p1 confirma o que não venceu", "arquivo": "lib/dre-lancamentos.js", "de": "(v ? v <= dia : m <= dia.slice(0, 7))", "para": "true"},
+  {"nome": "p2 o de hoje não conta", "arquivo": "lib/dre-lancamentos.js", "de": "v ? v <= dia :", "para": "v ? v < dia :"},
+  {"nome": "p3 o apagado volta", "arquivo": "lib/dre-lancamentos.js", "de": "!x.apagado && x.status === 'previsto'", "para": "x.status === 'previsto'"},
+  {"nome": "p4 mexe no já confirmado", "arquivo": "lib/dre-lancamentos.js", "de": "x.status === 'previsto' && venceu", "para": "venceu"},
+  {"nome": "p5 passa do fim da série", "arquivo": "lib/dre-lancamentos.js", "de": ": vale(r, m) && venceu", "para": ": venceu"},
+  {"nome": "p6 mês fechado", "arquivo": "lib/dre-lancamentos.js", "de": "if (t) recusar(t.erro, t.status);", "para": ""},
+  {"nome": "p7 sem repetir", "arquivo": "lib/dre-lancamentos.js", "de": "if (!r) recusar('só o que se repete todo mês tem os outros meses pra confirmar');", "para": "if (!r) return;"},
+  {"nome": "p8 a marca não vai junto", "arquivo": "lib/dre-lancamentos.js", "de": "marcar(l, marca || undefined);", "para": ""},
+  {"nome": "p9 nada a confirmar passa calado", "arquivo": "lib/dre-lancamentos.js", "de": "if (!fazer.length) recusar(", "para": "if (false) recusar("},
+  {"nome": "p10 mudar não confirma", "arquivo": "lib/dre-lancamentos.js", "de": "if (p.acao === 'mudar' && p.pagos === true) confirmarPagos();", "para": ""},
+  {"nome": "p11 devolve o último, não o que ela lançou", "arquivo": "lib/dre-lancamentos.js", "de": "l = este; pagos", "para": "pagos"},
+  {"nome": "r1 a rota não diz o mês fechado", "arquivo": "lib/checkout/rotas-dre.js", "de": "quem, agora(), undefined, trancado);", "para": "quem, agora(), undefined, () => null);"},
+  {"nome": "t1 a caixinha aparece sempre", "arquivo": "lib/checkout/painel/dre-lancamentos.html", "de": "pg.hidden = !((f.repete", "para": "pg.hidden = false && !((f.repete"},
+  {"nome": "t2 no mês que ainda não começou", "arquivo": "lib/checkout/painel/dre-lancamentos.html", "de": " || f.aa.value + '-' + f.mm.value > hoje().slice(0, 7);", "para": ";"},
+  {"nome": "t3 escondida e marcada vai", "arquivo": "lib/checkout/painel/dre-lancamentos.html", "de": "if (pg.hidden && f.pagos) f.pagos.checked = false;", "para": ""},
+  {"nome": "t4 a marca vai com arquivo", "arquivo": "lib/checkout/painel/dre-lancamentos.html", "de": "f.sem_comprovante.checked && !$('campo-sem').hidden)", "para": "f.sem_comprovante.checked)"},
+  {"nome": "t5 o filtro não separa", "arquivo": "lib/checkout/painel/dre-lancamentos.html", "de": "st === 'sem' ? !l.anexos.length && !l.sem_comprovante", "para": "st === 'sem' ? !l.anexos.length"},
+  {"nome": "t6 não diz quantos meses", "arquivo": "lib/checkout/painel/dre-lancamentos.html", "de": "if (r && r.pagos) feito +=", "para": "if (false) feito +="},
+  {"nome": "x1 a planilha não diz", "arquivo": "lib/dre-exportar.js", "de": "(l.sem_comprovante ? 'sem boleto nem comprovante' : '')", "para": "''"}
+ ]
+}
