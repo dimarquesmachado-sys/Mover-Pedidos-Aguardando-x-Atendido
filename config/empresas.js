@@ -54,6 +54,7 @@ const APLICACOES = [
   require('../lixas-combinar'),
   require('../good-drive-imagens'),
   require('../amb-drive-imagens'),
+  require('../girassol-drive-imagens'),
   require('../ponto'),
   require('../girassol-backup-offline/gbo-app'),   // 05/08: era require('../girassol-backup-offline') e resolvia pro index.js da pasta.
                                                   // Renomeado pra gbo-app.js porque havia 21 index.js no repo e isso já causou upload na pasta errada.
@@ -144,7 +145,7 @@ const lojas = _lojasAtivas().map(id => LOJAS[id]()).concat(extras);
    de um CNPJ novo: tem que desligar TUDO dela. Ferramentas que atendem várias empresas (frágil, estoque, respostas,
    auto mensagens, lixas, ponto, backup) não têm dono aqui: elas filtram por empresa por dentro. */
 const DONO_DA_APLICACAO = {
-  'girassol-backup-offline': 'girassol', 'girassol-mm-etiquetas': 'girassol', 'estoque-girassol': 'girassol',
+  'girassol-backup-offline': 'girassol', 'girassol-mm-etiquetas': 'girassol', 'estoque-girassol': 'girassol', 'girassol-drive-imagens': 'girassol',
   /* 15/11 (auditoria do Codex, P1 nº 8): as auto-mensagens (A COMBINAR no ML) e o lixas-combinar operam a GIRASSOL (app de ML
      e Bling dela, textos "Magazine Girassol") mas eram tratados como ferramenta global — com a Girassol suspensa o robô
      seguia consultando as vendas dela. Com dono declarado, caem junto com ela (rotas, crons e callbacks das agendas). */

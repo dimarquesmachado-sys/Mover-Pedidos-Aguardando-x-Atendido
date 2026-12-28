@@ -5,11 +5,14 @@ O dono, 28/12/2026: "Isso exportando eu sei, queria algo mais facil e rapido" ·
 **Do Canva** procura o projeto pelo SKU (ou pelo link), mostra as páginas, e traz só as marcadas. Por padrão cada uma vai pro próximo quadro vazio; a pessoa pode
 trocar a posição, inclusive em cima de outra foto (com aviso). Só do admin, como a tela toda.
 
-## Ligar (uma vez por empresa)
+## Ligar (uma vez só)
 
-Passo a passo em `/amb-drive-imagens/fotos-canva` e `/good-drive-imagens/fotos-canva`. Envs no Render: `CANVA_CLIENT_ID` e `CANVA_CLIENT_SECRET` (um app pras duas
+As três usam a mesma conta do Canva (o dono, 28/12/2026): ligou numa, vale nas outras (`grupo` em `daEmpresa`). A empresa que ligar a dela passa a usar a dela. A tela de
+Imagens de cada uma tem o botão do Canva e o do Drive, dizendo se já está ligado.
+
+Passo a passo em `/amb-drive-imagens/fotos-canva`, `/good-drive-imagens/fotos-canva` e `/girassol-drive-imagens/fotos-canva`. Envs no Render: `CANVA_CLIENT_ID` e `CANVA_CLIENT_SECRET` (um app pras três
 empresas, com a Redirect URL de cada uma). Se o app em rascunho não aceitar a conta da outra empresa, ela ganha o app dela: `AMBIMG_CANVA_CLIENT_ID`/`_SECRET` ou
-`GOODIMG_CANVA_CLIENT_ID`/`_SECRET`, que valem sobre as comuns.
+`GOODIMG_…`/`GIRIMG_CANVA_CLIENT_ID`/`_SECRET`, que valem sobre as comuns.
 
 ## O que se sabe da API (canva.dev/docs/connect, lida em 28/12/2026)
 

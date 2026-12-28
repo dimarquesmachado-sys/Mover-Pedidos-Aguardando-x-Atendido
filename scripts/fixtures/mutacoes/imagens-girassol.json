@@ -1,0 +1,81 @@
+{
+ "origem": "28/12/2026 — as imagens da Girassol pelo módulo único",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-imagens-girassol.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 funcionário do checkout entra",
+   "arquivo": "lib/drive-imagens-acesso.js",
+   "de": ".filter((n) => adminDaqui(tag, n) === n)",
+   "para": ""
+  },
+  {
+   "nome": "g2 funcionário usa a tela Criar fotos",
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "if (s.perfil !== 'admin') return json(res, 403",
+   "para": "if (false) return json(res, 403"
+  },
+  {
+   "nome": "g3 pasta de fora vira pública",
+   "arquivo": "lib/drive-imagens-envio.js",
+   "de": ".some((p) => p.id === pastaId)",
+   "para": ".some(() => true)"
+  },
+  {
+   "nome": "g4 liga sem conferir o compartilhamento",
+   "arquivo": "lib/drive-imagens-pastinha.js",
+   "de": "try { await drive.conferirPasta(mae); }",
+   "para": "try { await null; }"
+  },
+  {
+   "nome": "g5 só pra ver passa por Editor",
+   "arquivo": "lib/drive-imagens-google.js",
+   "de": "if (!(f.capabilities && f.capabilities.canEdit))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "g6 só a 1ª página do Drive",
+   "arquivo": "lib/drive-imagens-google.js",
+   "de": "pageToken = r.data.nextPageToken;",
+   "para": "pageToken = null;"
+  },
+  {
+   "nome": "g7 as fotos velhas ficam no produto",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "while (externa.length < imagens(antes, 'externas').length)",
+   "para": "while (false)"
+  },
+  {
+   "nome": "g8 o kit perde a composição",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (antes.formato === 'E' && e)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "g9 não confere se gravou",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (depois !== urls.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "g10 gasta outra renovação",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "token = agora && agora !== token ? agora : await",
+   "para": "token = await"
+  },
+  {
+   "nome": "g11 mais de 12 fotos",
+   "arquivo": "lib/drive-imagens-envio.js",
+   "de": "const l = ordenar(imagens).slice(0, MAX);",
+   "para": "const l = ordenar(imagens);"
+  },
+  {
+   "nome": "g12 a pasta dita na página não vale",
+   "arquivo": "lib/drive-imagens-google.js",
+   "de": "const pastaMae = () => pasta() || ",
+   "para": "const pastaMae = () => "
+  }
+ ]
+}
