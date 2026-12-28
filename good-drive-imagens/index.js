@@ -38,6 +38,8 @@ const KITS = kits.criar({ bling: blingProdutos, rotulo: 'good-drive-imagens' });
 
 const DISCO = path.dirname(process.env.GOODIMG_TOKEN_FILE || '/data/good-drive-imagens/bling-tokens.json');
 const PEDIDOS = require('../lib/drive-imagens-pedidos').criar({ arquivo: path.join(DISCO, 'pedidos-fotos.json') });   /* 27/12: os prompts salvos */
+const canva = require('../lib/drive-imagens-canva');   /* 28/12: as páginas do Canva direto na tela Criar fotos */
+const CANVA = canva.daEmpresa({ pasta: 'good-drive-imagens', prefixo: 'GOODIMG', disco: DISCO });
 const PASTINHA = pastinha.criar({ drive, rotulo: 'good-drive-imagens', arquivo: path.join(DISCO, 'drive-script.json'), script: () => ({ url: process.env.GOODIMG_DRIVE_SCRIPT_URL, chave: process.env.GOODIMG_DRIVE_SCRIPT_CHAVE }) });
 const PUBLIC_DIR = path.join(__dirname, '..', 'public', 'good-drive-imagens');
 
@@ -103,6 +105,14 @@ function routes(readBody) {
 
     if (method === 'GET' && p === '/good-drive-imagens/fotos-drive') {
       html(res, 200, fotos.telaLigar({ pasta: 'good-drive-imagens', sessao: 'goodimg_token', empresa: 'GOOD Import' }));
+      return true;
+    }
+
+    // ── ligar o Canva, e a volta dele (a troca passa antes pela confirmação do admin: lib/http/autorizacao-confirmada) ──
+    if (method === 'GET' && (p === '/good-drive-imagens/fotos-canva' || p === '/good-drive-imagens/canva/callback')) {
+      const aviso = p.endsWith('/callback') ? await CANVA.voltou(urlObj.searchParams) : null;
+      res.setHeader('Referrer-Policy', 'no-referrer'); res.setHeader('Cache-Control', 'no-store');
+      html(res, 200, canva.telaLigar({ pasta: 'good-drive-imagens', sessao: 'goodimg_token', empresa: 'GOOD Import', volta: CANVA.volta, aviso }));
       return true;
     }
 
@@ -251,13 +261,15 @@ function routes(readBody) {
       }
 
       // ── a tela Criar fotos é só do admin (o dono, 28/12: "fotos IA só pra admin"); a tela de Imagens e os kits seguem como eram ──
-      if (/\/api\/(pastinha|pedidos)/.test(p) && sessao.perfil !== 'admin') { json(res, 403, { erro: 'a tela Criar fotos é só do administrador' }); return true; }
+      if (/\/api\/(pastinha|pedidos|canva)/.test(p) && sessao.perfil !== 'admin') { json(res, 403, { erro: 'a tela Criar fotos é só do administrador' }); return true; }
 
       // ── a pastinha das 12 fotos no Drive ──
       if (p.startsWith('/good-drive-imagens/api/pastinha')) {
         const sub = p.slice('/good-drive-imagens/api/'.length);
         if (await PASTINHA.rota({ metodo: method, sub, query: urlObj.searchParams, lerCorpo: () => readBody(req), quem, perfil: sessao.perfil, json, res })) return true;
       }
+
+      if (p.startsWith('/good-drive-imagens/api/canva') && await CANVA.rota({ metodo: method, sub: p.slice('/good-drive-imagens/api/'.length), query: urlObj.searchParams, lerCorpo: () => readBody(req), quem, json, res })) return true;
 
       if (p.startsWith('/good-drive-imagens/api/pedidos') && await PEDIDOS.rota({ metodo: method, sub: p.slice('/good-drive-imagens/api/'.length), lerCorpo: () => readBody(req), quem, json, res })) return true;
 
