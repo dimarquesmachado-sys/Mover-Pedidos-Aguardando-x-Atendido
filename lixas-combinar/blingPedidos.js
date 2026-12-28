@@ -895,6 +895,60 @@ async function editarPedidoComGraosMulti({ orderId, kits, dataVenda, dryRun }) {
   return { ok: true, pedidoId: buscar.pedidoId, numero: buscar.numero, rateios, netAjuste, multiKit: true, raw: upd.raw };
 }
 
+// ── A NOTA ──────────────────────────────────────────────────────────────────
+/** O comeco do aviso quando a nota foi pedida e ainda nao se sabe qual e: o revisarAtencaoHumana (retryFila) procura por ele. */
+const NF_PENDENTE = 'NF pendente de conferencia';
+const NF_MORTA = { 2: 'CANCELADA', 9: 'DENEGADA pela SEFAZ' };
+const ESPERA_NF_MS = Number(process.env.LIXAS_NF_ESPERA_MS || 1500);
+const PEDIDA_HA_POUCO_MS = 30 * 60 * 1000;
+const _pedidas = new Map(); // pedidoId -> { em, id }: quando a nota foi pedida e o id que o Bling disse (ou null), ate ela aparecer
+
+/** a nota pelo id → { nota } | { naoExiste: true } (404) | {} = nao deu pra saber */
+async function _lerNota(nfeId) {
+  try {
+    const rn = await fetchBling('GET', `/nfe/${nfeId}`), d = rn.ok ? (rn.data?.data || rn.data) : null;
+    const sit = (d && d.situacao && typeof d.situacao === 'object') ? d.situacao.valor : (d && d.situacao);
+    if (d && /^\d+$/.test(String(sit ?? ''))) return { nota: { nfeId, numero: d.numero ?? null, serie: d.serie ?? null, chave: d.chaveAcesso || d.chave || null, situacao: Number(sit) } };
+    console.warn(`[blingPedidos] GET /nfe/${nfeId} -> HTTP ${rn.status}, sem a situacao`);
+    return rn.status === 404 ? { naoExiste: true } : {};
+  } catch (e) {
+    console.warn(`[blingPedidos] nao consegui ler a nota ${nfeId}: ${e.message}`);
+    return {};
+  }
+}
+
+/**
+ * A nota do pedido, so lendo: a que o pedido mostra; enquanto ele nao mostra, a do id que o gerar-nfe disse.
+ * → { ok:true, nota:{ nfeId, numero, serie, chave, situacao } } · { ok:true, nota:null } = o pedido nao tem nota ·
+ *   { ok:false, nfeId? } = nao deu pra saber (com nfeId: tem nota, mas nao vi a situacao dela)
+ */
+async function notaDoPedido(pedidoId) {
+  let leu = false, noPedido = 0;
+  try {
+    const det = await obterPedidoCompleto(pedidoId);
+    if (det.ok && det.pedido && Array.isArray(det.pedido.itens)) {
+      leu = true;
+      const nf = det.pedido.notaFiscal;
+      noPedido = Number((nf && typeof nf === 'object') ? nf.id : nf) || 0;
+    }
+  } catch (e) {
+    console.warn(`[blingPedidos] nao consegui ler o pedido ${pedidoId}: ${e.message}`);
+  }
+  const nfeId = noPedido || Number((_pedidas.get(String(pedidoId)) || {}).id) || 0;
+  const semNota = leu ? { ok: true, nota: null } : { ok: false };
+  if (!(nfeId > 0)) return semNota;
+  const l = await _lerNota(nfeId);
+  if (l.nota) return { ok: true, nota: l.nota };
+  // o id dito pelo gerar-nfe que nao e de nota nenhuma nao prova nada: vale o que o pedido mostrou
+  return l.naoExiste && !noPedido ? semNota : { ok: false, nfeId };
+}
+
+/** A nota encontrada vale? Cancelada ou denegada nao fecha venda nenhuma. */
+function comNota(nota, mais) {
+  if (NF_MORTA[nota.situacao]) return { ok: false, notaMorta: true, nfeId: nota.nfeId, erro: `a nota ${nota.numero || nota.nfeId} deste pedido esta ${NF_MORTA[nota.situacao]} no Bling: resolver la antes de emitir outra` };
+  return { ok: true, ...nota, ...mais };
+}
+
 /**
  * Emite NF-e a partir de um pedido de venda.
  * Bling endpoint: POST /pedidos/vendas/{idPedidoVenda}/gerar-nfe
@@ -902,64 +956,46 @@ async function editarPedidoComGraosMulti({ orderId, kits, dataVenda, dryRun }) {
  * IMPORTANTE: requer scope adicional no app Bling = "Notas Fiscais Eletronicas".
  * Sem o scope retorna HTTP 403 insufficient_scope.
  *
+ * Codex A178: so devolve ok com a nota IDENTIFICADA e a situacao dela conferida. Antes, o Bling respondia 200 vazio e a
+ * venda era fechada como emitida, com id, numero e chave em branco.
+ *   - olha antes de pedir: se o pedido ja tem nota, e ela (`jaExistia`), e nada e emitido de novo;
+ *   - pediu e nao viu qual e (o Bling diz que ja existe — code 74 — e nao mostra; ou nao respondeu, e a nota pode ter saido e
+ *     ainda nao estar no pedido): `pendente`. Quem chama NAO fecha a
+ *     venda; o revisarAtencaoHumana confere sozinho, e pedir de novo antes de 30 min nao emite outra.
+ *
  * @param {number|string} pedidoId - ID do pedido Bling (NAO orderId)
- * @returns {object} { ok, status, nfeId, numero, serie, chave, raw }
+ * @returns {object} { ok, status, nfeId, numero, serie, chave, situacao, jaExistia, raw } ou { ok:false, erro, pendente? }
  */
 async function gerarNFe(pedidoId) {
   if (!pedidoId) return { ok: false, erro: 'pedidoId obrigatorio' };
+  const k = String(pedidoId);
+  const pendente = (porque, mais) => ({ ok: false, pendente: true, erro: `${NF_PENDENTE}: ${porque}. NAO emitir outra — o robo confere sozinho`, ...mais });
 
-  const r = await fetchBling('POST', `/pedidos/vendas/${pedidoId}/gerar-nfe`, {});
+  const antes = await notaDoPedido(pedidoId);
+  if (antes.ok && antes.nota) { _pedidas.delete(k); return comNota(antes.nota, { jaExistia: true }); }
+  if (antes.nfeId) return pendente('o pedido ja tem nota, mas o Bling nao mostrou a situacao dela', { nfeId: antes.nfeId });
+  if (Date.now() - ((_pedidas.get(k) || {}).em || 0) < PEDIDA_HA_POUCO_MS) return pendente('a nota foi pedida ha pouco e o Bling ainda nao mostrou qual e');
 
-  if (!r.ok) {
-    return {
-      ok: false,
-      status: r.status,
-      erro: `Bling HTTP ${r.status} gerando NFe`,
-      detalhe: r.data
-    };
+  let r;
+  try { r = await fetchBling('POST', `/pedidos/vendas/${pedidoId}/gerar-nfe`, {}); }
+  catch (e) { r = { ok: false, status: 0, data: { _rede: e.message } }; }
+  const campos = r.data?.error?.fields;
+  const ja = !r.ok && Array.isArray(campos) && campos.some(f => Number(f.code) === 74 || /nota fiscal referenciada/i.test(String(f.msg || '')));
+  // recusa de verdade (falta dado, sem saldo, sem permissao). Sem resposta, 408 ou erro do servidor: a nota pode ter saido
+  if (!r.ok && !ja && r.status && r.status < 500 && r.status !== 408) return { ok: false, status: r.status, erro: `Bling HTTP ${r.status} gerando NFe`, detalhe: r.data };
+
+  // O gerar-nfe do Bling v3 devolve pouco (na pratica so o id, e nem sempre no mesmo lugar), e a nota pode demorar a
+  // aparecer no pedido: guarda o id que veio (a conferencia de fundo tambem procura por ele) e olha ate 4 vezes. Nao
+  // apareceu: PENDENTE, mesmo que o pedido tenha sido lido — a nota que demora nao e a nota que nao saiu (Codex #2355)
+  console.log(`[blingPedidos] gerar-nfe pedido ${pedidoId} respondeu ${r.status}: ${JSON.stringify(r.data).slice(0, 400)}`);
+  _pedidas.set(k, { em: Date.now(), id: r.ok ? _acharIdNota(r.data) : null });
+  let achou = { ok: false };
+  for (let i = 0; i < 4; i++) {
+    if (i) await sleep(ESPERA_NF_MS * i);
+    achou = await notaDoPedido(pedidoId);
+    if (achou.ok && achou.nota) { _pedidas.delete(k); return comNota(achou.nota, { status: r.status, jaExistia: ja, raw: r.data }); }
   }
-
-  // O gerar-nfe do Bling v3 devolve pouco (na pratica so o id, e nem sempre no mesmo
-  // lugar) — numero/serie/chave so existem depois que a nota e processada. Entao:
-  // (1) acha o id em qualquer formato; (2) se nao veio, pega em notaFiscal.id do pedido;
-  // (3) consulta GET /nfe/{id} pra preencher numero, serie, chave e situacao.
-  const raw = r.data;
-  console.log(`[blingPedidos] gerar-nfe pedido ${pedidoId} respondeu: ${JSON.stringify(raw).slice(0, 400)}`);
-  let nfeId = _acharIdNota(raw);
-
-  if (!nfeId) {
-    try {
-      const det = await obterPedidoCompleto(pedidoId);
-      const nf = det.ok ? det.pedido?.notaFiscal : null;
-      nfeId = (nf && typeof nf === 'object') ? nf.id : nf;
-      if (nfeId) console.log(`[blingPedidos] id da NF veio do pedido: ${nfeId}`);
-    } catch (e) {
-      console.warn(`[blingPedidos] nao consegui ler notaFiscal.id do pedido ${pedidoId}: ${e.message}`);
-    }
-  }
-
-  let numero = null, serie = null, chave = null, situacao = null;
-  if (nfeId) {
-    try {
-      const rn = await fetchBling('GET', `/nfe/${nfeId}`);
-      const d = rn.ok ? (rn.data?.data || rn.data || {}) : {};
-      numero   = d.numero ?? null;
-      serie    = d.serie ?? null;
-      chave    = d.chaveAcesso || d.chave || null;
-      situacao = d.situacao ?? null;
-      if (!rn.ok) console.warn(`[blingPedidos] GET /nfe/${nfeId} -> HTTP ${rn.status}`);
-    } catch (e) {
-      console.warn(`[blingPedidos] nao consegui consultar a NF ${nfeId}: ${e.message}`);
-    }
-  }
-
-  return {
-    ok: true,
-    status: r.status,
-    nfeId: nfeId ? Number(nfeId) : null,
-    numero, serie, chave, situacao,
-    raw
-  };
+  return pendente(ja ? 'o Bling diz que o pedido ja tem nota, mas nao mostrou qual e' : r.ok ? 'pedi a nota e o Bling ainda nao mostrou qual e' : 'o Bling nao respondeu, e a nota pode ter saido', { status: r.status, nfeId: achou.nfeId || null });
 }
 
 /** Acha o id da nota em qualquer formato que o Bling ja devolveu ou possa devolver. */
@@ -983,5 +1019,8 @@ module.exports = {
   editarPedidoComGraos,
   editarPedidoComGraosMulti,
   gerarNFe,
+  notaDoPedido,
+  NF_PENDENTE,
+  NF_MORTA,
   truncarDecimais
 };
