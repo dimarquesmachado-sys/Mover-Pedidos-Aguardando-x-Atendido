@@ -128,7 +128,7 @@ const trocar = (b, novas, de, ate) => trocarPeriodoHistorico({ empresa: 'amb', d
     AG += 51 * 3600000; assert.strictEqual(v.estado().parado, true); b.op.falha = null; await v.rodar({}); assert.deepStrictEqual([v.estado().parado, v.estado().erro], [false, null]); AG = Date.parse('2026-12-25T09:20:00Z');
     const c2 = novo(b); b.op.falha = () => true; const v2 = fazer(b, c2); await v2.rodar({}); assert.strictEqual(v2.estado().parado, true, 'nunca conseguiu: avisa'); }
   { /* a rotina pergunta à peça da Leroy quais foram estornadas (a da própria empresa) */
-    const M = require('../lib/checkout/mirakl-extrato'), b = banco([L('1', '0036-A', 'leroy', D, { comissao: 352.82 })]), c = novo(b), v = fazer(b, c), leroy = (empresa) => { M._limpar(); M.registrar({ empresa, guardado: () => ({ portais: { leroy: { pedidos: { '0036-A': { situacao: 'estornada', estorno: 300 } } } } }) }); };
+    const M = require('../lib/checkout/mirakl-extrato'), b = banco([L('1', '0036-A', 'leroy', D, { comissao: 352.82 })]), c = novo(b), v = fazer(b, c), leroy = (empresa) => { M._limpar(); M.registrar({ empresa, guardado: () => ({ estornadas: { '0036-A': { portal: 'Leroy', estorno: 300, ficou: 352.82 } } }) }); };
     leroy('good'); assert.strictEqual((await v.rodar({})).casos.length, 1); leroy('amb'); assert.strictEqual((await v.rodar({})).casos.length, 0); M._limpar(); }
   { /* a que FICA sumiu entre ler e apagar (o período foi refeito): não apaga a única */
     const b = banco([L('MG-1563000000000001', '1563000000000001', 'magalu', E), L('7', '1563000000000001', 'magalu', D)]); let leu = 0;

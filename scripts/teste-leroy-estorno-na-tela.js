@@ -21,15 +21,28 @@ function conta(empresa, pedido) {
   const card = {}; new Function('window', '$', 'setaAberta', 'BRL', 'esc', html.slice(i, f) + '\nabrirPLHist("1");')({ _bhHist: { 1: pedido } }, () => card, () => {}, dinheiro, (x) => String(x == null ? '' : x).replace(/</g, '&lt;'));
   return (card.innerHTML.match(/<tr>[\s\S]*?<\/tr>/g) || []).map((l) => l.replace(/<\/td><td[^>]*>/, ' = ').replace(/<[^>]+>/g, ''));
 }
+/* quem a busca mostra saindo da conta da tela (calcPL) e quem sai do histórico — a _bqRender de produção, com o resto da tela de mentira */
+function quem(empresa, daTela, doHistorico) {
+  const html = T.telaDaEmpresa(empresa === 'amb' ? 'ambtotal' : empresa), i = html.indexOf('function _bqRender(q, hits, hh, erroH){'), f = html.indexOf('function abrirPLHist(num){', i); assert.ok(i > 0 && f > i);
+  const contas = [], win = {}, el = {}, fixo = { q: 'x', hits: daTela, hh: doHistorico, $: () => el, window: win, calcPL: (h) => { contas.push(h.id); return {}; }, SKUINFO: {}, abrirPL: () => {}, abrirPLHist: () => {} };
+  const G = new Proxy(fixo, { has: (o, k) => typeof k === 'string' && !(k in globalThis) || k in o, get: (o, k) => (k in o ? o[k] : k === Symbol.unscopables ? undefined : () => '') });
+  new Function('G', 'with (G) { ' + html.slice(i, f) + '\n_bqRender(q, hits, hh); }')(G); return { tela: contas, historico: Object.keys(win._bhHist) };
+}
 (async () => {
   for (const emp of ['girassol', 'good', 'amb']) {
-    M._limpar(); M.registrar({ empresa: emp, guardado: () => ({ portais: { leroy: { pedidos: { 'E1-A': { situacao: 'estornada', estorno: 352.82 }, 'E2-A': { situacao: 'conferida', estorno: 0 } } } } }) });
-    base = [venda()]; const [e] = await busca(emp, 'E1-A'); assert.deepStrictEqual([e.estornado, e.mc], [{ portal: 'Leroy', estorno: 352.82 }, -233.47], emp);
+    M._limpar(); M.registrar({ empresa: emp, guardado: () => ({ portais: { leroy: { pedidos: {} } }, estornadas: { 'E1-A': { portal: 'Leroy', estorno: 352.82, ficou: 352.82 } } }) });
+    base = [venda()]; const [e] = await busca(emp, 'E1-A'); assert.deepStrictEqual([e.estornado, e.mc], [{ portal: 'Leroy', estorno: 352.82, ficou: 352.82 }, -233.47], emp);
+    /* a venda recente também está na tela, com a conta de antes do estorno: na busca vale a do histórico, uma linha só; a sem estorno continua saindo da tela (Codex #2315) */
+    const daTela = { id: 9, numero: '1', numero_loja: 'E1-A', marketplace: 'leroy', itens: [{ sku: 'LUSTRE', qtd: 1 }] }, outra = Object.assign({}, daTela, { id: 8, numero: '2', numero_loja: 'X-A' });
+    assert.deepStrictEqual(quem(emp, [daTela, outra], [e]), { tela: [8], historico: ['1'] }); assert.deepStrictEqual(quem(emp, [daTela, outra], [Object.assign({}, e, { estornado: undefined })]), { tela: [9, 8], historico: [] }); assert.deepStrictEqual(quem(emp, [daTela], null), { tela: [9], historico: [] });
+    assert.deepStrictEqual(quem(emp, [Object.assign({}, daTela, { numero_loja: 'OUTRA' })], [e]).tela, [9], 'o mesmo número com outra venda não é ela');
     let l = conta(emp, e); assert.ok(l.includes('🏪 Tarifa (−) = R$ 0.00') && l.includes('↩️ Leroy devolveu ao cliente (−) = R$ 352.82') && l.includes('💎 M.C. = R$ -233.47'), emp + ': ' + l.join(' | '));
     /* a comissão que ela cobrou de volta à parte continua sendo tarifa */
     l = conta(emp, Object.assign({}, e, { comissao: 129.2, estornado: { portal: 'Leroy', estorno: 109.49 } })); assert.ok(l.includes('🏪 Tarifa (−) = R$ 19.71'), l.join(' | '));
     base = [venda({ numero_loja: 'E2-A', comissao: 63.51, margem: 55.84 })]; const [s] = await busca(emp, 'E2-A'); assert.ok(!('estornado' in s), emp + ': a venda sem estorno não ganha o aviso'); l = conta(emp, s); assert.ok(l.includes('🏪 Tarifa (−) = R$ 63.51') && !l.some((x) => /devolveu ao cliente/.test(x)));
-    M._limpar(); const [n] = await busca(emp, 'E2-A'); assert.ok(!('estornado' in n), 'a empresa sem a Leroy');
+    /* refeita pelo Bling, com a comissão pura, até a próxima leitura do extrato: a tela não separa o que não está lá dentro */
+    base = [venda({ comissao: 63.51, margem: 55.84 })]; const [r] = await busca(emp, 'E1-A'); assert.ok(!('estornado' in r), emp + ': refeita agora');
+    base = [venda({ numero_loja: 'E2-A' })]; M._limpar(); const [n] = await busca(emp, 'E2-A'); assert.ok(!('estornado' in n), 'a empresa sem a Leroy');
   }
   console.log('✓ a venda que a Leroy estornou: na conta aberta, a tarifa e o que foi devolvido ao cliente saem separados — nas três');
   process.exit(0);

@@ -368,8 +368,8 @@
   {
    "nome": "i1 a estornada segue como lucro",
    "arquivo": "lib/checkout/mirakl-extrato.js",
-   "de": "nao('estornada'); mudam.push(...novas(ls, ficou)); continue;",
-   "para": "nao('estornada'); continue;"
+   "de": "mudam.push(...novas(ls, ficou)); continue; }",
+   "para": "continue; }"
   },
   {
    "nome": "i2 o dinheiro devolvido ao cliente fica de fora",
@@ -434,14 +434,32 @@
   {
    "nome": "i12 toda venda do extrato é dada como estornada",
    "arquivo": "lib/checkout/mirakl-extrato.js",
-   "de": "if (p.situacao === 'estornada') m.set(",
-   "para": "if (p) m.set("
+   "de": "if (p.situacao === 'estornada') deEstorno[k] =",
+   "para": "if (p) deEstorno[k] ="
   },
   {
    "nome": "i13 a regra nova não refaz o que já rodou",
    "arquivo": "lib/checkout/mirakl-extrato.js",
    "de": "const REGRA = 3;",
    "para": "const REGRA = 2;"
+  },
+  {
+   "nome": "i14 a que saiu do extrato é esquecida",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "const deEstorno = Object.assign({}, (guardado() || {}).estornadas);",
+   "para": "const deEstorno = {};"
+  },
+  {
+   "nome": "i15 a que voltou sem estorno continua marcada",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "else if (p.situacao === 'conferida') delete deEstorno[k];",
+   "para": ""
+  },
+  {
+   "nome": "i16 a que o extrato só tem em parte é esquecida",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "else if (p.situacao === 'conferida') delete",
+   "para": "else delete"
   }
  ]
 }
