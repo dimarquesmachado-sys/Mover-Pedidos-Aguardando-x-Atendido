@@ -38,6 +38,17 @@ const B = pac(200, { shipping: entregue('2026-12-03'), invoices: nf('B') });   /
     const r = R(l), t = T(r); assert.deepStrictEqual([r.a_conferir, r.valor_pedido, r.comissao, r.frete, r.valor_do_pedido, r.tem_nf], [true, null, null, null, 300, true], q);
     assert.deepStrictEqual([t.a_descontar, t.valor_a_descontar, t.comissao_a_descontar, t.a_conferir, t.valor_a_conferir, t.por_classe], [0, 0, 0, 1, 300, {}], q);
     assert.strictEqual(cruzar([r], {}, {}).linhas[0].a_conferir, true, q); }
+  /* sem a nota do pacote que caiu, nada se afirma da nota do outro (Codex #2373): nem que é a mesma, nem que já foi cancelada, nem que se cancela */
+  const nunca = { status: 'cancelled', shipping: { cancelled_at: '2026-12-01' } };
+  for (const [q, l] of [['nunca saiu', [pac(100, nunca), B]], ['devolvido', [pac(100, { returns: A.returns }), B]], ['a nota do outro cancelada', [pac(100, nunca), Object.assign({}, B, { invoices: nf('B', 'cancelled') })]],
+    ['a nota dele sem a chave', [pac(100, Object.assign({ invoices: [{ issued_at: '2026-11-28' }] }, nunca)), B]], ['dois caíram, um sem nota', [pac(50, A), pac(50, nunca), B]]]) {
+    const r = R(l), t = T(r), x = cruzar([r], {}, {}).linhas[0]; assert.deepStrictEqual([r.nota_incerta, r.nota_dividida, r.a_conferir, t.a_conferir, t.nfs_ja_canceladas, t.a_descontar], [true, false, true, 1, 0, 0], q);
+    for (const a of [r.acao_sugerida, x.acao]) assert.ok(/conferir no portal antes de cancelar/.test(a) && !/MESMA/.test(a), q + ': ' + a); assert.notStrictEqual(x.situacao, 'nf_ja_cancelada', q); }
+  /* falta só o valor: a nota é a dele, e a sugestão vale */
+  { const r = R([pac(0, Object.assign({ invoices: nf('A') }, nunca)), B]); assert.ok(r.a_conferir && !r.nota_incerta && /cancelar a NF \(se no prazo\)/.test(r.acao_sugerida)); }
+  /* ninguém tem nota: não há o que conferir; e o não pago e o de teste seguem dizendo o que são */
+  { const semNota = [pac(100, nunca), pac(200, { shipping: entregue('2026-12-03') })], r = R(semNota); assert.deepStrictEqual([r.nota_incerta, r.a_conferir, r.classe], [false, false, 'pago_cancelado_sem_nf']);
+    assert.ok(/homologacao/.test(R([pac(100, nunca), B], { customer: { name: 'Pedido teste' } }).acao_sugerida)); }
   const t = T(R([pac(100, A), B]), R([pac(0, A), B])); assert.deepStrictEqual([t.pedidos_no_periodo, t.a_descontar, t.valor_a_descontar, t.a_conferir, t.valor_a_conferir], [2, 1, 100, 1, 300], 'os dois juntos'); }
 
 /* 4) o pedido cancelado por inteiro: todos os pacotes, o valor do pedido */
