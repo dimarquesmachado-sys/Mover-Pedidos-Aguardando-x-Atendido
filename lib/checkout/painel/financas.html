@@ -44,6 +44,7 @@
   .ln{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:0 8px;padding:4px 0;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums} .ln small{color:var(--calmo);overflow-wrap:anywhere} #linhas{max-height:520px;overflow:auto}
   #arqs{max-height:340px;overflow:auto}   /* (a lista do ano passa de 30 arquivos: o movimento das contas ficava lá embaixo) */
   /* 28/12 — o que é cada gasto: uma linha por quem recebeu, com o que é do lado */
+  .sq{display:grid;grid-template-columns:52px 104px minmax(0,1fr);gap:0 10px;padding:4px 6px;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums} .sq>:nth-child(2){text-align:right} #shopee .cab small{color:var(--calmo);font-weight:400} #sqlista{max-height:360px;overflow:auto}
   .gt{display:grid;grid-template-columns:minmax(0,1fr) 108px minmax(200px,310px) 86px;gap:2px 8px;align-items:center;padding:5px 0;border-top:1px solid var(--linha)} .gt>b{font-weight:500;overflow-wrap:anywhere} .gt small{color:var(--calmo);font-weight:400} .gt>.v{text-align:right;font-variant-numeric:tabular-nums}
   .gt select{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:6px;padding:4px 6px;min-height:32px;width:100%;min-width:0} .gt .esc{display:flex;gap:4px;min-width:0} .gt .esc select+select{flex:0 0 102px} .gt button{min-height:32px;padding:2px 10px} .gt.sug select:first-child{border-color:var(--girassol)} #glista{max-height:560px;overflow:auto}
   @media (max-width:700px){ .gt{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px} .gt small{display:block} .gt .oq small{display:inline} .gt>.v{align-self:start} .gt .esc{grid-column:1} .gt>button{grid-column:2;grid-row:2} .gt.dito>.oq{grid-column:1} }
@@ -72,6 +73,7 @@
   <section class="carta" id="suspeitos" hidden style="margin-bottom:10px;border-color:var(--difere)"></section>
   <details class="carta" id="resultado" hidden></details>
   <div class="lados"><section class="carta" id="quadro"></section><section class="carta" id="lista"></section></div>
+  <section class="carta" id="shopee" hidden style="margin-top:10px"></section>
   <section class="carta" id="gastos" hidden></section>
   <div class="lados" id="movimento" hidden><section class="carta" id="contas"></section><section class="carta" id="doMes"></section></div>
   <details class="carta" id="tirados" hidden style="margin-top:10px"></details>
@@ -93,7 +95,7 @@ async function api(rota, op){
   const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (e) {}
   if (r.status === 404 || r.status === 401) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
 }
-async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); movimento(v); gastos(v); }
+async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); movimento(v); gastos(v); shopee(v); }
 const cobre = (d, m) => d.de !== null && d.de <= m && m <= d.ate, mesDe = (i) => J.ano + '-' + String(i + 1).padStart(2, '0');
 /* (27/12) o que parece ser de OUTRA empresa: o dono: "se acontecer de subir um arquivo da girassol na amb, o sistema deixa eu apagar? ou até entende". Um quadro por empresa, em cima de tudo */
 const daCasa = (id) => (J.suspeitos || []).filter((d) => d.outra.id === id);
@@ -300,7 +302,9 @@ function pintarMovimento(){
 }
 async function abreMes(q){ const v = ++pedidoMes; qual = q; try { const j = await api('/financas-movimento?conta=' + encodeURIComponent(q.conta) + '&numero=' + encodeURIComponent(q.numero) + '&mes=' + q.mes); if (v !== pedidoMes) return; LM = j.linhas; } catch (e) { if (v !== pedidoMes) return; LM = { erro: e.message }; } pintarMes(true); }
 /* pra onde foi, ou de onde veio, o que é de uma conta sua pra outra */
-const vai1 = (x) => { const t = x.t; if (!t) return x.conta ? ' · ' + esc(contaNome(x.conta)) : ''; const cor = (c, s) => ' <span style="color:var(--' + c + ')">' + s + '</span>', quando2 = t.dia && t.dia !== x.dia ? ' em ' + dm(t.dia) : '';
+/* no banco, a Shopee e o TikTok aparecem com o nome da empresa de pagamento deles (o dono, 28/12: "Pix shopee no BB", e ninguém a achava) */
+const DE_QUEM = [[/\b(maree|shpp)\b/i, 'Shopee'], [/\bbytedance\b/i, 'TikTok']], canalDe = (x) => { const c = DE_QUEM.find(([r]) => r.test(x.detalhe)); return c ? ' <span style="color:var(--confere)">' + c[1] + '</span>' : ''; };
+const vai1 = (x) => { const t = x.t; if (!t) return canalDe(x) + (x.conta ? ' · ' + esc(contaNome(x.conta)) : ''); const cor = (c, s) => ' <span style="color:var(--' + c + ')">' + s + '</span>', quando2 = t.dia && t.dia !== x.dia ? ' em ' + dm(t.dia) : '';
   return t.que === 'entre' ? cor('confere', (x.valor < 0 ? '→ ' : '← ') + esc(contaNome(t.conta)) + quando2) : t.que === 'voltou' ? cor('calmo', (x.valor < 0 ? 'voltou' : 'devolvido') + quando2) : t.que === 'reserva' ? cor('calmo', 'Cofrinho, continua seu') : t.que === 'espera' ? cor('pedido', 'falta o extrato ' + (t.contas.length ? 'do ' + esc(nomesDe(t.contas)) : 'da outra conta')) : cor('difere', x.valor < 0 ? 'não achei onde caiu' : 'não achei de onde veio'); };
 const semAcento = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /* os tipos de lançamento do mês, do que move mais dinheiro pro que move menos: no Mercado Pago são mais de mil linhas */
@@ -318,6 +322,30 @@ function pintarMes(tudo){
   const t = (f) => rs(l.filter(f).reduce((a, x) => a + x.valor, 0));
   $('msoma').innerHTML = l.length.toLocaleString('pt-BR') + (l.length === 1 ? ' lançamento' : ' lançamentos') + ' · entrou <span class="ent">R$\u00a0' + t((x) => x.valor > 0) + '</span> · saiu <span class="sai">R$\u00a0' + t((x) => x.valor < 0) + '</span>';
   $('linhas').innerHTML = l.slice(0, F2.max).map((x) => '<div class="ln"><span>' + dm(x.dia) + '</span><span>' + esc(x.historico) + ' <small>' + esc(x.detalhe) + vai1(x) + '</small></span><span class="' + (x.valor < 0 ? 'sai">−' : 'ent">') + rs(x.valor) + '</span></div>').join('') + (l.length > F2.max ? '<button type="button" data-mais="1" style="width:100%;margin-top:6px">Ver os outros ' + (l.length - F2.max).toLocaleString('pt-BR') + '</button>' : '');
+}
+/* ── 28/12 (F6): o dinheiro da Shopee, da carteira dela até o banco (lib/financas-carteira-shopee) ── */
+let SP = null, S2 = { ver: '', ordem: 'dia' };
+async function shopee(v){ let j; try { j = await api('/financas-carteira-shopee?ano=' + J.ano); } catch (e) { if (v === vez) { SP = { erro: e.message }; pintarShopee(); } return; } if (v !== vez || !Array.isArray(j.saques)) return; SP = j; pintarShopee(); if (j.faltam) setTimeout(() => { if (v === vez) shopee(v); }, 4000); }
+const diaInteiro = (d) => d.split('-').reverse().join('/'), noBanco = (s) => { const cor = (c, t) => '<span style="color:var(--' + c + ')">' + t + '</span>';
+  return s.que === 'caiu' ? cor('confere', '✓ caiu no ' + esc(SP.contas[s.no.conta] || s.no.conta) + (s.no.dia === s.dia ? '' : ' em ' + dm(s.no.dia))) : s.que === 'voltou' ? cor('calmo', 'não saiu: voltou pra carteira') : s.que === 'espera' ? (SP.faltam ? cor('calmo', 'lendo os extratos…') : cor('pedido', s.carteira ? 'ainda não dá pra dizer: a leitura da carteira não cobre esses dias' : s.faltam.length ? 'falta o extrato do banco de ' + s.faltam.map(mesBR).join(' e ') : 'falta o extrato do banco')) : cor('difere', 'não achei no extrato do banco'); };
+function pintarShopee(){
+  const s = SP; $('shopee').hidden = !s || !(s.erro || s.tem); if (!s || $('shopee').hidden) return;
+  if (s.erro) { $('shopee').innerHTML = '<p class="nota" style="margin:0;color:var(--difere)">Não li a carteira da Shopee: ' + esc(s.erro) + '</p>'; return; }
+  const nota = (t, c) => '<p class="nota" style="margin:2px 0' + (c ? ';color:var(--' + c + ')' : '') + '">' + t + '</p>', u = s.ultimo_saque, R1 = 'R$\u00a0', faz = u ? Math.floor((Date.now() - 3 * 3600000 - Date.parse(u.dia)) / 864e5) : null, n = (que) => s.saques.filter((x) => x.que === que).length;
+  const val = (v) => (v ? rs(v) : '<i>' + rs(0) + '</i>'), linha = (extra, a, b, c, d) => '<div class="mv' + extra + '"><span>' + a + '</span><span class="ent">' + b + '</span><span class="sai">' + c + '</span><span>' + d + '</span></div>', soma = (k) => val(s.meses.reduce((t, m) => t + m[k], 0)), sinal = (v) => (v < 0 ? '−' : '') + val(v);   /* o saque desfeito num mês depois: naquele mês voltou mais do que saiu (Codex #2299) */
+  $('shopee').innerHTML = '<div class="cab"><b>O dinheiro da Shopee</b>' + (s.ate ? '<small>lido em ' + new Date(s.ate).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às') + '</small>' : '') + '</div>' +
+    (s.saldo ? '<div style="font-size:15px">Na carteira da Shopee: <b>' + (s.saldo.valor < 0 ? '−' : '') + R1 + rs(s.saldo.valor) + '</b></div>' : nota('Não consegui provar o saldo da carteira: veja no Seller Center, em Meu Saldo.', 'pedido')) +
+    (u ? nota('Último saque: ' + diaInteiro(u.dia) + ', ' + R1 + rs(u.valor) + ', ' + noBanco(u) + (s.faltam && u.que === 'espera' ? '' : '.') + (faz > 30 && s.saldo && s.saldo.valor > 0 ? ' <span style="color:var(--pedido)">Faz ' + faz.toLocaleString('pt-BR') + ' dias que ninguém saca.</span>' : '')) : nota('Nenhum saque na carteira' + (s.desde ? ' de ' + diaInteiro(s.desde) + ' pra cá' : '') + '.', 'pedido')) +
+    (s.meses.length ? linha('', 'Mês', 'Entrou', 'Saiu', 'Sacado') + s.meses.slice().reverse().map((m) => linha('', mesBR(m.mes).slice(0, 3), val(m.entrou), val(m.saiu), sinal(m.sacado))).join('') + linha(' soma', 'Ano', soma('entrou'), soma('saiu'), sinal(s.meses.reduce((t, m) => t + m.sacado, 0))) + nota('Entrou: vendas que a Shopee liberou, já sem a comissão. Saiu: anúncio, ajuste e devolução.') : '') +
+    (!s.desde ? nota('A leitura da carteira ainda não terminou: pode faltar lançamento.', 'pedido') : s.desde > s.ano + '-01-01' ? nota('A leitura é garantida de ' + diaInteiro(s.desde) + ' pra cá. Antes disso pode faltar lançamento.') : '') +
+    (s.soltos.length ? nota(s.soltos.length + (s.soltos.length === 1 ? ' depósito da Shopee no banco' : ' depósitos da Shopee no banco') + ' sem saque na carteira: ' + s.soltos.slice(0, 5).map((x) => dm(x.dia) + ' (' + R1 + rs(x.valor) + ')').join(', ') + (s.soltos.length > 5 ? '…' : '') + '.', 'pedido') : '') +
+    (s.saques.length ? '<details id="sqs"' + (S2.aberto || n('nao_caiu') ? ' open' : '') + '><summary>' + s.saques.length.toLocaleString('pt-BR') + (s.saques.length === 1 ? ' saque' : ' saques') + ' em ' + s.ano + [['caiu', 'no banco'], ['nao_caiu', 'sem achar'], ['espera', 'por conferir'], ['voltou', 'devolvido']].filter(([q]) => n(q)).map(([q, t]) => ' · ' + n(q) + ' ' + t).join('') + '</summary><div class="fl"><select id="sqver" aria-label="Quais saques"><option value="">Todos</option><option value="caiu">Caíram no banco</option><option value="nao_caiu">Não achei no banco</option><option value="espera">Por conferir</option><option value="voltou">Voltaram</option></select><select id="sqordem" aria-label="Ordem"><option value="dia">Mais novos</option><option value="-dia">Mais antigos</option><option value="valor">Maior valor</option><option value="-valor">Menor valor</option></select></div><div id="sqlista"></div></details>' : '') +
+    (s.faltam ? nota('lendo mais ' + s.faltam + (s.faltam === 1 ? ' extrato' : ' extratos') + ' do banco…') : '');
+  if (s.saques.length) { $('sqver').value = S2.ver; $('sqordem').value = S2.ordem; pintarSaques(); }
+}
+function pintarSaques(){
+  const o = S2.ordem.replace('-', ''), m = S2.ordem[0] === '-' ? -1 : 1, l = SP.saques.filter((x) => !S2.ver || x.que === S2.ver).sort((a, b) => (o === 'valor' ? b.valor - a.valor : b.dia.localeCompare(a.dia)) * m || b.dia.localeCompare(a.dia));
+  $('sqlista').innerHTML = l.map((x) => '<div class="sq"><span>' + dm(x.dia) + '</span><span>' + rs(x.valor) + '</span><span>' + noBanco(x) + '</span></div>').join('') || '<p class="nota">Nenhum saque assim.</p>';
 }
 /* ── 28/12 (F5): o que é cada gasto do extrato (lib/financas-gastos). Dito uma vez por quem recebeu, os de trás e os que vierem vão sozinhos pro DRE ── */
 let GT = null, GA = {}, G2 = { busca: '', ordem: 'valor', ver: 'falta' }, gravando = false;   /* GA: o que está escolhido e ainda não foi guardado, por chave */
@@ -364,7 +392,7 @@ async function guardaGastos(l){
   } } catch (e) { ruim = e.message; } finally { gravando = false; }
   await gastos(vez); dizG(ruim || bom, ruim ? 'erro' : 'bom');
 }
-document.addEventListener('change', (e) => { const t = e.target, d = t.closest && t.closest('[data-g]'); if (t.id === 'gver') { G2.ver = t.value; dizG(''); return pintarGastos(false); } if (t.id === 'gordem') { G2.ordem = t.value; return pintarGastos(false); }
+document.addEventListener('change', (e) => { const t = e.target, d = t.closest && t.closest('[data-g]'); if (t.id === 'sqver' || t.id === 'sqordem') { S2[t.id === 'sqver' ? 'ver' : 'ordem'] = t.value; S2.aberto = true; return pintarSaques(); } if (t.id === 'gver') { G2.ver = t.value; dizG(''); return pintarGastos(false); } if (t.id === 'gordem') { G2.ordem = t.value; return pintarGastos(false); }
   if (!d || !(t.dataset.gq || t.dataset.gm)) return; const g = GT.quem.find((x) => x.chave === d.dataset.g), a = GA[g.chave] || { q: escolhido(g), mes: mesDele(g), abre: true }; if (t.dataset.gq) a.q = t.value; else a.mes = +t.value; GA[g.chave] = a; pintarGastos(false); });
 function cliqueGastos(t){ if (!GT || !GT.quem) return; if (t.id === 'gconfirma') return void guardaGastos(GT.quem.filter((g) => porDizer(g) && escolhido(g))); const d = t.closest && t.closest('[data-g]'); if (!d) return; const g = GT.quem.find((x) => x.chave === d.dataset.g);
   if (t.dataset.gok) guardaGastos([g]); else if (t.dataset.gmuda) { GA[g.chave] = { q: escolhido(g), mes: mesDele(g), abre: true }; pintarGastos(false); }

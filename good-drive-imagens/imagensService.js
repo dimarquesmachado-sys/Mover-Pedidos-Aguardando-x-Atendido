@@ -36,30 +36,8 @@ function ordenarImagens(imagens) {
 
 // ── Listar pastas ────────────────────────────────────────────────────
 
-async function listarPastas() {
-  const mae = drive.pastaMae();
-  if (!mae) throw new Error('GOODIMG_DRIVE_FOLDER_ID não configurado');
-
-  const subpastas = await drive.listarSubpastas(mae);
-  const resultados = await Promise.all(subpastas.map(async (sub) => {
-    try {
-      const conteudo = await drive.listarConteudoCompleto(sub.id);
-      return {
-        sku: sub.name,
-        pastaId: sub.id,
-        qtdImagens: conteudo.imagens.length,
-        qtdSubpastas: conteudo.subpastas.length,
-        createdTime: sub.createdTime,
-        modifiedTime: sub.modifiedTime
-      };
-    } catch (e) {
-      return { sku: sub.name, pastaId: sub.id, qtdImagens: 0, qtdSubpastas: 0, erro: e.message,
-               createdTime: sub.createdTime, modifiedTime: sub.modifiedTime };
-    }
-  }));
-  resultados.sort((a, b) => a.sku.localeCompare(b.sku, 'pt-BR', { numeric: true, sensitivity: 'base' }));
-  return resultados;
-}
+/* 28/12: a lista é a peça das três (a pasta das imagens e a antiga): { pastas, aviso? } */
+const listarPastas = () => require('../lib/drive-imagens-pastas').listar(drive);
 
 // ── Processar imagens (torna públicas + gera URLs LH3) ───────────────
 

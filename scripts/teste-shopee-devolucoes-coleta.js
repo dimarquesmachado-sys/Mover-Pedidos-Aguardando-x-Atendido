@@ -61,6 +61,10 @@ function servico(o) {
     assert.ok(r.erro && /incompleta/.test(r.erro), 'A105: devoluções — 20 páginas e a Shopee diz que há mais: erro ' + JSON.stringify(r));
     assert.strictEqual(sv.chamadas.length, 20, 'e para no teto (20 páginas)');
   }
+  { /* 28/12 (Codex #2299): o saldo que a Shopee não mandou fica vazio, e não zero; e a coleta diz desde quando está inteira */
+    const c = ctxDe(), sv = servico({ transacoes: (p) => (Number(p.page) === 1 ? [{ transaction_id: 1, amount: 1 }, { transaction_id: 2, amount: 1, current_balance: 0 }, { transaction_id: 3, amount: 1, current_balance: '7.5' }] : []) }), r = await silencio(() => coletarCarteira(c, 15, sv.pedir)), d = JSON.parse(c.disco['car.json']);
+    assert.deepStrictEqual([[1, 2, 3].map((i) => d.transacoes[i].saldo_depois), r.desde], [[null, 0, 7.5], d.ok_desde]);
+  }
   { const c = ctxDe();
     let n = 0;
     const cheia = () => Array.from({ length: 100 }, () => ({ transaction_id: n++, amount: 1 }));

@@ -20,8 +20,8 @@
   {
    "nome": "g3 pasta de fora vira pública",
    "arquivo": "lib/drive-imagens-envio.js",
-   "de": ".some((p) => p.id === pastaId)",
-   "para": ".some(() => true)"
+   "de": "if (!await pastas.ehDaEmpresa(drive, pastaId))",
+   "para": "if (false)"
   },
   {
    "nome": "g4 liga sem conferir o compartilhamento",

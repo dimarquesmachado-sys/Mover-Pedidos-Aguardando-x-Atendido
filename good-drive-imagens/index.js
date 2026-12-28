@@ -212,8 +212,8 @@ function routes(readBody) {
       // ── pastas ──
       if (method === 'GET' && p === '/good-drive-imagens/api/pastas') {
         try {
-          const pastas = await imagensService.listarPastas();
-          json(res, 200, { total: pastas.length, pastas });
+          const r = await imagensService.listarPastas();
+          json(res, 200, Object.assign({ total: r.pastas.length }, r));
         } catch (e) { json(res, 500, { erro: e.message }); }
         return true;
       }
