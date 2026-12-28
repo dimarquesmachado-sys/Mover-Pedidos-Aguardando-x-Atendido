@@ -1,0 +1,63 @@
+{
+ "origem": "28/12/2026 — as duas pastas de fotos no Drive (GOOD)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-imagens-pastas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 lê de novo na antiga o que a principal já resolveu",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "filter((s) => !resolvidos.has(limpo(s.name)))",
+   "para": "filter(() => true)"
+  },
+  {
+   "nome": "d2 a vazia esconde a cheia da antiga",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "if (daqui && (temAlgo(daqui) || !antigaDe(drive))) return daqui;",
+   "para": "if (daqui) return daqui;"
+  },
+  {
+   "nome": "d3 grava na antiga",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "const paraGravar = async (drive, sku) => umaSo(await drive.listarSubpastas(drive.pastaMae()), sku);",
+   "para": "const paraGravar = async (drive, sku) => umaSo((await drive.listarSubpastas(drive.pastaMae())).concat(await lerAntiga(drive)), sku);"
+  },
+  {
+   "nome": "d4 antiga fora do ar some calada",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "return avisos.length ? { pastas, aviso: avisos.join(' · ') } : { pastas };",
+   "para": "return { pastas };"
+  },
+  {
+   "nome": "d5 pasta de fora serve",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "(await lerAntiga(drive)).some((p) => p.id === id);",
+   "para": "true;"
+  },
+  {
+   "nome": "d6 a mesma pasta nas duas variáveis lê em dobro",
+   "arquivo": "lib/drive-imagens-google.js",
+   "de": "return id && id !== pastaMae() ? id : null;",
+   "para": "return id;"
+  },
+  {
+   "nome": "d7 a que não deu pra ler passa por vazia",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "!!(p.erro || p.qtdImagens",
+   "para": "!!(p.qtdImagens"
+  },
+  {
+   "nome": "d8 principal só com variações perde pra antiga",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": "p.qtdImagens || p.qtdSubpastas);",
+   "para": "p.qtdImagens);"
+  },
+  {
+   "nome": "d9 SKU só da antiga some",
+   "arquivo": "lib/drive-imagens-pastas.js",
+   "de": ".concat(antigas.filter((p) => !nomes.has(limpo(p.sku))))",
+   "para": ""
+  }
+ ]
+}

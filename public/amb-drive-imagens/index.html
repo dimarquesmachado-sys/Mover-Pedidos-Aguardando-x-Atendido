@@ -212,7 +212,7 @@
         const d = await r.json();
         if (d.erro) { div.innerHTML = `<div class="vazio err">Erro: ${d.erro}</div>`; info.textContent = ''; return; }
         pastas = (d.pastas || []).map(p => ({ ...p, bling: null, urls: null, envio: null }));
-        info.textContent = `${pastas.length} pasta(s) no Drive`;
+        info.textContent = `${pastas.length} pasta(s) no Drive` + (d.aviso ? ' · ⚠ ' + d.aviso : '');
         renderizar();
       } catch (e) { div.innerHTML = `<div class="vazio err">Erro: ${e.message}</div>`; info.textContent = ''; }
     }
@@ -242,7 +242,7 @@
         const subInfo = qtdSub>0 ? ' <span style="color:#9b59b6;font-weight:700;" title="'+qtdSub+' subpasta(s) de variação">+ 🎨'+qtdSub+'</span>' : '';
         html += '<tr class="'+(sel?'selected':'')+'">';
         html += '<td class="checkbox-col"><input type="checkbox" '+(sel?'checked':'')+' onclick="toggleSel(\''+escapeAttr(p.sku)+'\', this.checked)"></td>';
-        html += '<td><strong>'+escapeHtml(p.sku)+'</strong></td>';
+        html += '<td><strong>'+escapeHtml(p.sku)+'</strong>'+(p.antiga?' <span class="badge badge-cinza" title="Está na pasta antiga do Drive. Se salvar de novo pela tela Criar fotos, vai pra pasta nova.">pasta antiga</span>':'')+'</td>';
         html += '<td class="num-col">'+baseImg+subInfo+'</td>';
         html += '<td>'+renderBling(p.bling)+'</td><td>'+renderUrls(p)+'</td><td>'+renderEnvio(p.envio)+'</td>';
         html += '<td class="acoes-col"><div class="acoes-cell">';

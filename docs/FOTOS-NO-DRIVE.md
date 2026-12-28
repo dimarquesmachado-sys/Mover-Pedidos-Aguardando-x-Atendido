@@ -13,6 +13,9 @@ quando nada foi ligado pela tela.
 Na Girassol a pasta das imagens também é dita nessa página (compartilhada como Editor com o e-mail que ela mostra): nada no Render. Ela entra com a senha de
 administrador do checkout, e o Bling é o acesso do Estoque da Girassol.
 
+**Duas pastas:** a empresa que tem fotos também numa pasta antiga põe o código ou o link dela em `<PREFIXO>_DRIVE_FOLDER_ID_ANTIGA` (GOOD, 28/12/2026). Dela só se lê; tudo o
+que se salva vai pra pasta das imagens, e o SKU que está nas duas é o da principal (`lib/drive-imagens-pastas.js`). Não apague foto da antiga: o Bling aponta pra elas.
+
 Mudou o script? Na mesma página: copie de novo (passo 1, vem com senha nova), cole no projeto que já existe, salve, **Implantar → Gerenciar implantações → ✏️ → Nova
 versão → Implantar**, e **Testar e ligar** com a mesma URL.
 
