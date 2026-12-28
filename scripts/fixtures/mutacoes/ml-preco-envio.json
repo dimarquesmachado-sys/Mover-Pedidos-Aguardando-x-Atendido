@@ -176,8 +176,8 @@
   {
    "nome": "p29 sem o botão Ver no ML",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "Ver no ML ↗</a></span>",
-   "para": "</a></span>"
+   "de": "JM\" target=\"_blank\" rel=\"noopener\">Ver no ML ↗</a>';",
+   "para": "JM\" target=\"_blank\" rel=\"noopener\"></a>';"
   },
   {
    "nome": "p30 o botão abre outro anúncio",
