@@ -20,14 +20,14 @@
   {
    "nome": "m2 o nome vale mais que as datas de dentro",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "vale = c.tipo === 'documento' ? [] : dentro.length ? dentro : doNome",
-   "para": "vale = c.tipo === 'documento' ? [] : doNome"
+   "de": ": daGuia.length ? daGuia : dentro.length ? dentro : doNome.length",
+   "para": ": daGuia.length ? daGuia : doNome.length"
   },
   {
    "nome": "m3 a troca de mês não é dita",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "(doNome[0] !== de || doNome[doNome.length - 1] !== ate)) avisos.push",
-   "para": "false) avisos.push"
+   "de": "if (dentro.length && doNome.length && !doPortal && (doNome[0] !== de",
+   "para": "if (false && (doNome[0] !== de"
   },
   {
    "nome": "m4 a guia vai pro mês do vencimento",
@@ -176,8 +176,8 @@
   {
    "nome": "m28 o boleto vai pro mês do vencimento",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const dentro = doPortal || (movimento ? mesesDoTexto(texto) : []), vale =",
-   "para": "const dentro = mesesDoTexto(texto), vale ="
+   "de": "const dentro = doPortal || (movimento ? mesesDoTexto(texto) : []),",
+   "para": "const dentro = mesesDoTexto(texto),"
   },
   {
    "nome": "m29 o nome repetido duas vezes troca um arquivo pelo outro no zip",

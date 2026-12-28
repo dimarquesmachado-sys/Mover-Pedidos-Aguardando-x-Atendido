@@ -146,8 +146,8 @@
   {
    "nome": "n25 a ficha que a pessoa escreveu é trocada",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "p: semDono(x) && p.ok",
-   "para": "p: p.ok"
+   "de": "p: semDono(x) && serve(x, p) ? p : null",
+   "para": "p: p.ok ? p : null"
   },
   {
    "nome": "n26 tira a que a pessoa mexeu",
@@ -182,7 +182,7 @@
   {
    "nome": "n31 a leitura nova não chega no que já foi lido",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const LEITURA = 4,",
+   "de": "const LEITURA = 5,",
    "para": "const LEITURA = 2,"
   },
   {

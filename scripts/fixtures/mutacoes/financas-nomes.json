@@ -1,0 +1,140 @@
+{
+ "origem": "27/12/2026: o nome com o acento quebrado do zip e os 40 arquivos com nao sei de quem e",
+ "testes": [
+  "scripts/teste-financas-nomes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 sem a tabela do DOS",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const DOS = [(c) => { const i = CP437.indexOf(c); return i < 0 ? null : 128 + i; }, ",
+   "para": "const DOS = ["
+  },
+  {
+   "nome": "n2 sem a tabela latina",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return i < 0 ? null : 128 + i; }, (c) => (c.charCodeAt(0) < 256 ? c.charCodeAt(0) : null)];",
+   "para": "return i < 0 ? null : 128 + i; }];"
+  },
+  {
+   "nome": "n3 aceita byte estragado",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "{ fatal: true }",
+   "para": "{ fatal: false }"
+  },
+  {
+   "nome": "n4 o nome não é consertado ao subir",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "  nome = acertaNome(nome);\n",
+   "para": ""
+  },
+  {
+   "nome": "n5 a guia fica no mês do pagamento",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "c.tipo === 'guia' ? mesesDaGuia(texto) : []",
+   "para": "[]"
+  },
+  {
+   "nome": "n6 extrato do Simples passa por guia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!/^\\s*documento de arrecadacao do simples nacional/.test(t)) return [];",
+   "para": ""
+  },
+  {
+   "nome": "n7 não diz que trocou o mês da guia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "avisos.push('o nome diz ' + entreBR(doNome[0], doNome[doNome.length - 1]) + ', mas a guia",
+   "para": "void ('o nome diz ' + entreBR(doNome[0], doNome[doNome.length - 1]) + ', mas a guia"
+  },
+  {
+   "nome": "n8 o vencimento vence o nome",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "vence = !doNome.length && !daGuia.length &&",
+   "para": "vence = !daGuia.length &&"
+  },
+  {
+   "nome": "n9 não diz que é pelo vencimento",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "  if (vence) avisos.push(",
+   "para": "  if (false) avisos.push("
+  },
+  {
+   "nome": "n10 o dia zero do boleto errado",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "Date.UTC(2025, 1, 22)",
+   "para": "Date.UTC(2025, 1, 21)"
+  },
+  {
+   "nome": "n11 o boleto velho vira 2049",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " && d < '2040' ? d : null",
+   "para": "  ? d : null"
+  },
+  {
+   "nome": "n12 boleto sem dono",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "galpao || tipo === 'boleto' ? 'fornecedor'",
+   "para": "galpao ? 'fornecedor'"
+  },
+  {
+   "nome": "n13 boleto de imposto é de fornecedor",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "guia ? 'governo' : galpao",
+   "para": "galpao"
+  },
+  {
+   "nome": "n14 a cobrança do galpão com uma palavra só",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "galpao = /armazenagem/.test(t) && /separacao de pedidos/.test(t)",
+   "para": "galpao = /armazenagem/.test(t)"
+  },
+  {
+   "nome": "n15 a declaração é guia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " && !/declaratorio/.test(t)",
+   "para": ""
+  },
+  {
+   "nome": "n16 a leitura nova desdiz o que se sabia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if ((x.origem !== 'outro' && x.origem !== p.origem) || (x.tipo !== 'outro' && x.tipo !== p.tipo)) return false; ",
+   "para": ""
+  },
+  {
+   "nome": "n17 o nome quebrado perde o que se sabia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return faltas(p) <= faltas(x);",
+   "para": "return true;"
+  },
+  {
+   "nome": "n18 o nome quebrado não é relido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " || quebrado(x) || guiaPdf(x));",
+   "para": " || guiaPdf(x));"
+  },
+  {
+   "nome": "n19 a guia guardada não muda de mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " || (guiaPdf(x) && faltas(p) === faltas(x) && (p.de !== x.de || p.ate !== x.ate))",
+   "para": ""
+  },
+  {
+   "nome": "n20 a guia certa muda à toa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " && (p.de !== x.de || p.ate !== x.ate)); };",
+   "para": "); };"
+  },
+  {
+   "nome": "n21 relê o que a pessoa mudou",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const semDono = (x) => !x.mudou && (faltas",
+   "para": "const semDono = (x) => (faltas"
+  },
+  {
+   "nome": "n22 falta uma parte e não relê",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "!x.mudou && (faltas(x) > 0",
+   "para": "!x.mudou && (faltas(x) > 1"
+  }
+ ]
+}
