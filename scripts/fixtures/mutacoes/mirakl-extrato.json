@@ -278,7 +278,7 @@
   {
    "nome": "g4 o pedido incompleto entra assim mesmo",
    "arquivo": "lib/checkout/mirakl-extrato.js",
-   "de": "if (e && e.incompleto) { n.incompleta++; continue; }",
+   "de": "if (e && e.incompleto) { nao('incompleta'); continue; }",
    "para": ""
   },
   {
@@ -286,6 +286,84 @@
    "arquivo": "lib/checkout/mirakl-extrato.js",
    "de": "if (l.pedido && (v == null",
    "para": "if ((v == null"
+  },
+  {
+   "nome": "h1 a que ela pagou e falta não é dita",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "else if (!vendas.has(k)) {",
+   "para": "else if (false) {"
+  },
+  {
+   "nome": "h2 a cancelada conta como falta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "const ficou = cent(p.venda + p.frete - p.estorno);",
+   "para": "const ficou = 1;"
+  },
+  {
+   "nome": "h3 o estorno de parte some da falta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "p.situacao = ficou > 0.01 ?",
+   "para": "p.situacao = !p.estorno ?"
+  },
+  {
+   "nome": "h4 a situação não é gravada",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "n[qual]++; if (e) e.situacao = qual;",
+   "para": "n[qual]++;"
+  },
+  {
+   "nome": "h5 a conferida sem situação",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "e.situacao = 'conferida'; ",
+   "para": ""
+  },
+  {
+   "nome": "h6 o texto não diz a falta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "(n.falta ? ' (' + n.falta + ' fora do dashboard)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "h8 o pedido a receber parece pago",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "onde === 'a_receber' ? onde : 'ja_pago'",
+   "para": "'ja_pago'"
+  },
+  {
+   "nome": "h9 o pago de cada pedido some",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (l.pedido) soma(doPedido(l), onde",
+   "para": "if (false) soma(doPedido(l), onde"
+  },
+  {
+   "nome": "h10 a venda antiga conta como falta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (achados.has(k)) { p.situacao = 'achada'; p.no_dashboard = achados.get(k); } else if",
+   "para": "if"
+  },
+  {
+   "nome": "h11 só o primeiro lote é procurado",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "for (let i = 0; i < l.length; i += 80) {",
+   "para": "for (let i = 0; i < 1; i += 80) {"
+  },
+  {
+   "nome": "h12 sem resposta, diz que falta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (!Array.isArray(x)) throw new Error('não li o histórico (' + ((r && r.status) || 'sem resposta') + ')');\n      for (const v of x)",
+   "para": "for (const v of x || [])"
+  },
+  {
+   "nome": "h13 o número estranho vai pra consulta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "numeros.filter((k) => /^[\\w.-]{1,60}$/.test(k))",
+   "para": "numeros"
+  },
+  {
+   "nome": "h7 a empresa sem a rotina parece só não lida",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": ": { ligado: false, extrato: null }",
+   "para": ": { ligado: true, extrato: null }"
   }
  ]
 }

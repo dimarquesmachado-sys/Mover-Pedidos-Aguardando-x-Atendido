@@ -16,6 +16,9 @@ const p = (n, sku, estoque, o) => Object.assign({ chave: 'subir_preco|MLB' + n, 
   const [cm6, kit] = cards(), corpo = (c) => c.split('</div>').slice(1).join(''); assert.ok(!/CM6|estoque/i.test(t(corpo(cm6))), t(corpo(cm6))); assert.ok(/estoque 7/.test(corpo(kit)) && /estoque 9/.test(corpo(kit)) && /Clássico/.test(cm6) && /MLB3/.test(cm6));
   /* a busca e o filtro valem dentro do card; nada vira "undefined" */
   api.filtro.busca = 'mlb3'; assert.deepStrictEqual(quais(), [['cm6 estoque 98', [3]]]); api.filtro.busca = 'zzz'; assert.ok(/Nenhuma aqui/.test(api.lista())); api.filtro.busca = ''; assert.ok(!/undefined|NaN|Infinity/.test(api.lista()));
+  /* 27/12, "tenta manter o modelinho": uma linha por preço, com o preço dela em destaque e o prejuízo em vermelho. O texto é escapado */
+  { const q = S.propostas[0], m = q.motivo; q.perfil = { diz: 'visto e vende' }; q.motivo = 'Hoje, a R$\u00a019,90: lucro de R$\u00a03,78 <i>. No Flex, de R$\u00a0-0,83 a R$\u00a00,97.\nA R$\u00a018,90: lucro de R$\u00a04,24.'; const h = api.lista().replace(/\u00a0/g, ' ');
+    assert.ok(h.includes('<b>Visto e vende.</b>\n<b>Hoje, a R$ 19,90</b>: lucro de R$ 3,78 &lt;i&gt;. No Flex, de <span class="ruim">R$ -0,83</span> a R$ 0,97.\n<b>A R$ 18,90</b>: lucro'), h.slice(0, 1500)); q.motivo = m; q.perfil = null; }
   /* o campo do valor abre vazio, sem número de exemplo, no preço e na margem */
   for (const f of ouve.click) f({ target: { closest: () => ({ dataset: { opina: 'outro', chave: S.propostas[0].chave, de: '11', para: '13' } }) } });
   const campo = () => /<input id="sugValor"[^>]*>/.exec(api.lista())[0]; assert.ok(/value=""/.test(campo()) && !/placeholder/.test(campo()), campo());

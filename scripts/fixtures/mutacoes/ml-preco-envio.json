@@ -30,9 +30,9 @@
    "para": " ? num("
   },
   {
-   "nome": "p5 sem resposta também vale",
+   "nome": "p5 o que ele discordou também vale",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "p.resposta === 'sim' ? p.para :",
+   "de": "p.resposta === 'sim' || !p.resposta ? p.para :",
    "para": "p.resposta !== 'outro' ? p.para :"
   },
   {
@@ -44,7 +44,7 @@
   {
    "nome": "p7 botão continua depois de feito",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": " && !(u && u.resultado === 'confirmado') ? preco",
+   "de": " && !(p.mudanca && p.mudanca.resultado === 'confirmado') ? preco",
    "para": " ? preco"
   },
   {
@@ -68,8 +68,8 @@
   {
    "nome": "p11 duas ao mesmo tempo",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (_mudando.has(pasta))",
-   "para": "if (false)"
+   "de": "if (_mudando.has(pasta)) return nao(409, 'já tem uma mudança em andamento: espere ela acabar');\n  const p =",
+   "para": "const p ="
   },
   {
    "nome": "p12 trava nunca solta",
@@ -86,8 +86,8 @@
   {
    "nome": "p14 em promoção vai",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "const emPromo = promos.length || num(x.original_price) > x.price;",
-   "para": "const emPromo = false;"
+   "de": "const emPromo = promos.length || num(x.original_price) > x.price,",
+   "para": "const emPromo = false,"
   },
   {
    "nome": "p15 só olha o preço cheio",
@@ -98,8 +98,8 @@
   {
    "nome": "p16 só olha a lista de promoções",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "const emPromo = promos.length || num(x.original_price) > x.price;",
-   "para": "const emPromo = promos.length > 0;"
+   "de": "const emPromo = promos.length || num(x.original_price) > x.price,",
+   "para": "const emPromo = promos.length > 0,"
   },
   {
    "nome": "p17 convite conta como dentro",
@@ -134,7 +134,7 @@
   {
    "nome": "p22 o preço de lá mudou e vai",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "else if (x.price !== p.de) impede",
+   "de": "else if (!la && x.price !== p.de) impede",
    "para": "else if (false) impede"
   },
   {
@@ -162,16 +162,16 @@
    "para": "MUDANCA_MAX = 50"
   },
   {
-   "nome": "p27 desce dos R$ 79 tem botão",
+   "nome": "p27 desce dos R$ 79 e esquece o frete",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (p.mudar_la) p.mudar = null;",
-   "para": ""
+   "de": "const desceDosRapidos = (de, para) => de >= RAPIDO && para < RAPIDO;",
+   "para": "const desceDosRapidos = () => false;"
   },
   {
-   "nome": "p28 a tela não diz que é lá no ML",
+   "nome": "p28 a tela não diz que desliga o frete grátis",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(p.mudar_la ? ",
-   "para": "(false ? "
+   "de": "(p.desliga_rapido && !q",
+   "para": "(false && !q"
   },
   {
    "nome": "p29 sem o botão Ver no ML",
@@ -242,8 +242,8 @@
   {
    "nome": "p40 já no preço escreve de novo",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (x.price === preco && !emPromo) return",
-   "para": "if (false) return"
+   "de": "if (la && (!desliga || semGratis(x))) {",
+   "para": "if (false) {"
   },
   {
    "nome": "p41 o impedido vai",
@@ -260,26 +260,26 @@
   {
    "nome": "p43 não anota antes",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "PE.anotar(o.CACHE_DIR, agoraDe(o), Object.assign({}, linha, { resultado: 'enviando', motivo: null, sobra: C.conta.sobra }), PASTA); st.resultado",
+   "de": "PE.anotar(o.CACHE_DIR, agoraDe(o), Object.assign({}, linha, { resultado: 'enviando', motivo: null, sobra: C.conta && C.conta.ok ? C.conta.sobra : null }), PASTA); st.resultado",
    "para": "st.resultado"
   },
   {
    "nome": "p44 408 e 429 são recusa",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "r.status < 500 && ![408, 429].includes(r.status)) return",
-   "para": "r.status < 500) return"
+   "de": "r.status < 500 && ![408, 429].includes(r.status)) return fim('recusado'",
+   "para": "r.status < 500) return fim('recusado'"
   },
   {
    "nome": "p45 aceito é feito, sem conferir",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (x.price === preco) return fim('confirmado', junto()); }",
-   "para": "return fim('confirmado', junto()); }"
+   "de": "if (x.price !== preco) continue;",
+   "para": ""
   },
   {
    "nome": "p46 sem ler de novo",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "for (const ms of ESPERAS) {",
-   "para": "for (const ms of []) {"
+   "de": "let x = null, entrouSem = false; for (const ms of ESPERAS) {",
+   "para": "let x = null, entrouSem = false; for (const ms of []) {"
   },
   {
    "nome": "p47 a recusa do automático fica em inglês",
@@ -302,8 +302,8 @@
   {
    "nome": "p50 manda mais que o preço",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "JSON.stringify({ price: preco })",
-   "para": "JSON.stringify({ price: preco, status: 'active' })"
+   "de": "escreve(o, token, id, { price: preco })",
+   "para": "escreve(o, token, id, { price: preco, status: 'active' })"
   },
   {
    "nome": "p51 a de hoje com a tarifa guardada",
@@ -332,8 +332,8 @@
   {
    "nome": "p55 a falha some da tela",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (n && n.mudanca && n.mudanca.resultado === a.resultado) {",
-   "para": "if (n) {"
+   "de": "if (r.simulacao.propostas.some((p) => chaveP(p) === k && p.mudanca && p.mudanca.resultado === fim)",
+   "para": "if (true || r.simulacao.propostas.some((p) => chaveP(p) === k && p.mudanca && p.mudanca.resultado === fim)"
   },
   {
    "nome": "p56 rota sem admin",
@@ -350,32 +350,266 @@
   {
    "nome": "p58 a tela pede confirmação de novo/fica livre pros outros",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(mudandoP && !mudandoP.fim ? ' disabled' : '')",
-   "para": "''"
+   "de": "data-mudar=\"' + esc(p.chave) + '\"' + (mudandoP ? ' disabled' : '')",
+   "para": "data-mudar=\"' + esc(p.chave) + '\"' + ''"
   },
   {
    "nome": "p59 dois cliques, dois envios",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (!p || !p.mudar || (mudandoP && !mudandoP.fim)) return;",
-   "para": "if (!p || !p.mudar) return;"
+   "de": "if (mudandoP || !chaves.length) return;",
+   "para": "if (!chaves.length) return;"
   },
   {
    "nome": "p60 motivo sem escapar",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "reais(q.preco) + (q.motivo ? ': ' + esc(q.motivo) : '')",
-   "para": "reais(q.preco) + (q.motivo ? ': ' + q.motivo : '')"
+   "de": "' + reais(q.preco) + (q.motivo ? ': ' + comPonto(q.motivo) : '.') + '</small>', voltou",
+   "para": "' + reais(q.preco) + (q.motivo ? ': ' + q.motivo + '.' : '.') + '</small>', voltou"
   },
   {
    "nome": "p61 desfaz a opinião do que já foi feito",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(p.mudanca && p.mudanca.resultado === 'confirmado' ? '' : botaoP(p, '', 'Desfazer'))",
+   "de": "(p.voltar ? '' : botaoP(p, '', 'Desfazer'))",
    "para": "botaoP(p, '', 'Desfazer')"
   },
   {
    "nome": "p62 a conexão que caiu vira 'não mudou'",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "'&preco=' + p.mudar, 'POST')).envio; } catch (e) { return acaba(e.passa ? 'nao_confirmado' : 'nao_enviado',",
-   "para": "'&preco=' + p.mudar, 'POST')).envio; } catch (e) { return acaba('nao_enviado',"
+   "de": "(await pedir(rota, 'POST')).envio; } catch (e) { return acaba(e.passa ? 'nao_confirmado' : 'nao_enviado',",
+   "para": "(await pedir(rota, 'POST')).envio; } catch (e) { return acaba('nao_enviado',"
+  },
+  {
+   "nome": "o botão não diz o Flex",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "    avisos.push(...flexDe(conta));",
+   "para": ""
+  },
+  {
+   "nome": "já estava no preço, e cala o Flex",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "ja: true, impede, avisos: flexDe(conta), conta",
+   "para": "ja: true, impede, avisos, conta"
+  },
+  {
+   "nome": "q1 muda sem guardar que concordou",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (!p.resposta) try {",
+   "para": "if (false) try {"
+  },
+  {
+   "nome": "q2 muda mesmo sem conseguir guardar a resposta",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "catch (e) { return nao(e.status || 500, e.status ? e.message : 'não consegui guardar a sua resposta: nada foi enviado'); }",
+   "para": "catch (e) { /* segue */ }"
+  },
+  {
+   "nome": "q3 volta uma mudança que não é a última",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": " || ultimaDe(h, x.anuncio) !== x || !num(x.de))",
+   "para": " || !num(x.de))"
+  },
+  {
+   "nome": "q4 volta a volta",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "!desfaz(x) || ultimaDe",
+   "para": "!entrou(x) || ultimaDe"
+  },
+  {
+   "nome": "q5 volta sem autorização",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "function comecarVolta(o) {\n  const nao = (status, erro) => ({ ok: false, status, erro }), pasta = path.resolve(o.CACHE_DIR); if (!autorizada(o.empresa))",
+   "para": "function comecarVolta(o) {\n  const nao = (status, erro) => ({ ok: false, status, erro }), pasta = path.resolve(o.CACHE_DIR); if (false)"
+  },
+  {
+   "nome": "q6 a volta não fica marcada como volta",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "...(volta ? { volta } : {}), ",
+   "para": ""
+  },
+  {
+   "nome": "q7 a volta que a tarifa segura",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "catch (e) { /* a conta é só informação: sem ela, volta igual */ }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "q8 a margem trava a volta",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "const C = await conferir(o, p, preco, !!linha.volta)",
+   "para": "const C = await conferir(o, p, preco, false)"
+  },
+  {
+   "nome": "q9 depois de voltar, segue dizendo feito",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (voltou && (!u || h.indexOf(ultima) < h.indexOf(u))) u = ultima;",
+   "para": ""
+  },
+  {
+   "nome": "q10 a lista mostra o que não entrou",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (!entrou(x) || vistos.has(x.anuncio)) continue;",
+   "para": "if (vistos.has(x.anuncio)) continue;"
+  },
+  {
+   "nome": "q11 a lista repete o anúncio",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (!entrou(x) || vistos.has(x.anuncio)) continue;",
+   "para": "if (!entrou(x)) continue;"
+  },
+  {
+   "nome": "q12 a lista guarda pra sempre",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (!(agora - Date.parse(x.em) < MUDADOS_MS)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "q13 registro ilegível vira lista vazia",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "try { h = valendo(o.CACHE_DIR); } catch (e) { return null; }",
+   "para": "try { h = valendo(o.CACHE_DIR); } catch (e) { return []; }"
+  },
+  {
+   "nome": "q14 só o preço entrou e diz feito",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "const falta = (t) => fim('falta_frete',",
+   "para": "const falta = (t) => fim('confirmado',"
+  },
+  {
+   "nome": "q15 o frete não é conferido",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "leu = x; if (x.price === preco && semGratis(x)) return fim",
+   "para": "leu = x; return fim"
+  },
+  {
+   "nome": "q16 com o preço já lá, manda o preço de novo",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (C.so_frete) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "q17 a conta esquece que o frete grátis sai",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "opc = { sem_rapido: desliga }",
+   "para": "opc = {}"
+  },
+  {
+   "nome": "q18 desliga o frete que o ML já desligou",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (freteGratis(x)) return desligaFrete(",
+   "para": "if (true) return desligaFrete("
+  },
+  {
+   "nome": "q19 mexe no frete sem saber como está",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (desliga && !(x.shipping && typeof x.shipping.free_shipping === 'boolean' && x.shipping.mode))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "q21 a recusa do frete é tratada como sem resposta",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "return falta(PE.recusaDoML(r));",
+   "para": "{ /* segue */ }"
+  },
+  {
+   "nome": "q23 a tela: a fila segue depois do sem confirmação",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (q === 'nao_confirmado' && eu.faltam.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "q24 a tela: a fila não espera um acabar",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "const q = await acompanharP(",
+   "para": "const q = acompanharP("
+  },
+  {
+   "nome": "q25 a tela: concorda de novo com quem já respondeu",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!p || p.resposta) continue; await mandarP",
+   "para": "if (!p) continue; await mandarP"
+  },
+  {
+   "nome": "q26 a tela: marca o que não tem o que fazer",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "const marcavel = (p) => !p.resposta || !!p.mudar;",
+   "para": "const marcavel = () => true;"
+  },
+  {
+   "nome": "q27 a tela: o que já mudou some",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (fProposta.ver === 'mudei') return vMudados();",
+   "para": ""
+  },
+  {
+   "nome": "q28 a tela: a recusa antes de enviar some",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "mudandoP = null; fimP.set(k, { resultado, motivo, preco });",
+   "para": "mudandoP = null;"
+  },
+  {
+   "nome": "q29 o frete que não veio vale desligado",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "semGratis = (x) => !!(x.shipping && x.shipping.free_shipping === false);",
+   "para": "semGratis = (x) => !freteGratis(x);"
+  },
+  {
+   "nome": "q30 a volta pra baixo dos R$ 79 deixa o frete grátis",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "desceDosRapidos(p.de, preco) && !(volta && p.rapido_era === true)",
+   "para": "desceDosRapidos(p.de, preco) && !volta"
+  },
+  {
+   "nome": "q31 a volta desliga o que era escolha dele",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": " && !(volta && p.rapido_era === true)",
+   "para": ""
+  },
+  {
+   "nome": "q32 a volta pela metade diz voltou",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "&& voltou && u.resultado === 'confirmado' ? 'voltou'",
+   "para": "&& voltou ? 'voltou'"
+  },
+  {
+   "nome": "q33 a volta pela metade não se completa",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "(!x.volta || x.resultado === 'falta_frete')",
+   "para": "!x.volta"
+  },
+  {
+   "nome": "q34 a tela: a fila manda o preço novo sem ele ver",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "'&de=' + v.de + '&preco=' + v.preco,",
+   "para": "'&de=' + v.de + '&preco=' + propostaP(k).mudar,"
+  },
+  {
+   "nome": "q35 a tela: feito sem registro oferece de novo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "p.mudar && !(q && q.resultado === 'confirmado')",
+   "para": "p.mudar"
+  },
+  {
+   "nome": "q36 com o preço já lá, esquece como era o frete",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "a && a.preco === p.de ? a.frete_gratis : null;",
+   "para": "null;"
+  },
+  {
+   "nome": "q37 com o preço já lá, o frete de agora vira o de antes",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "era = !C.ja && !C.so_frete ? C.rapido :",
+   "para": "era = !C.so_frete ? C.rapido :"
+  },
+  {
+   "nome": "q38 o preço que mudou no meio do frete passa por feito",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (x.price === preco && semGratis(x)) return fim",
+   "para": "if (semGratis(x)) return fim"
+  },
+  {
+   "nome": "q39 o preço que mudou no meio vira falta o frete",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (leu && leu.price !== preco) return",
+   "para": "if (false) return"
   }
  ]
 }

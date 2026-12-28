@@ -67,7 +67,7 @@ const pensar = (o) => V.pensar({ empresa: 'ambtotal', CACHE_DIR: mundo(o), readJ
 
   /* o novo com convite: entra, mesmo abaixo da mínima, dizendo; no prejuízo, não. O escondido só entra na que paga a mínima, e o Ads vem antes */
   s = pensar({ promos: PROMO([it(1, 'candidate', 190), it(2, 'candidate', 190), it(6, 'candidate', 190)]) }); assert.deepStrictEqual([de(s, 1), de(s, 2)[0], de(s, 6)], [['entrar_promo', 190], 'por_ads', ['entrar_promo', 190]]);
-  assert.ok(/^A promoção é pra ele ser visto e começar a vender\. Na oferta, lucro de R\$ [\d,]+ \([\d,]+%\), abaixo da mínima de 20%, só enquanto é novo; hoje, lucro de R\$ [\d,]+ \([\d,]+%\), também abaixo da mínima de 20%\..* Acaba em 10\/01\.$/.test(mot(s, 1)), mot(s, 1)); assert.ok(!/abaixo da mínima/.test(mot(s, 6)), mot(s, 6));
+  assert.ok(/^A promoção é pra ele ser visto e começar a vender\.\nHoje, a R\$ [\d,]+: .*lucro de R\$ [\d,]+ \([\d,]+%\), abaixo da mínima de 20%\..*\nNa oferta, a R\$ [\d,]+: .*lucro de R\$ [\d,]+ \([\d,]+%\), abaixo da mínima de 20%, só enquanto é novo\..*\nAcaba em 10\/01\.$/.test(mot(s, 1)), mot(s, 1)); assert.ok(!/abaixo da mínima/.test(mot(s, 6)), mot(s, 6));
   assert.strictEqual(de(pensar({ promos: PROMO([it(1, 'candidate', 150)]) }), 1)[0], 'por_ads', 'a oferta que dá prejuízo não serve nem no lançamento'); assert.strictEqual(de(pensar({ promos: PROMO([it(1, 'pending', 190)]) }), 1)[0], 'por_ads', 'já vai entrar numa');
   /* o preço livre: pelo maior preço que o ML aceita, não pelo sugerido */
   { const q = pensar({ promos: PROMO([it(6, 'candidate', 0, { suggested_discounted_price: 150, min_discounted_price: 100, max_discounted_price: 190 })], { type: 'DEAL' }) }); assert.deepStrictEqual(de(q, 6), ['entrar_promo', 190], JSON.stringify(q.propostas)); }
@@ -81,7 +81,7 @@ const pensar = (o) => V.pensar({ empresa: 'ambtotal', CACHE_DIR: mundo(o), readJ
   /* baixar o preço e lucrar mais continua valendo pra quem ninguém vê */
   { const q = pensar({ anuncios: [an(2, 82.9, { preco_cheio: null }), an(9, 200)], custo: { S2: 30, S9: 80 } }); assert.strictEqual(de(q, 2)[0], 'baixar_preco', JSON.stringify(q.propostas)); }
   /* visto e sem venda: entra na promoção que paga a mínima */
-  { const q = pensar({ promos: PROMO([it(5, 'candidate', 180)]) }); assert.deepStrictEqual(de(q, 5), ['entrar_promo', 180]); assert.ok(/^Tem visita e não vendeu, com 50 em estoque\. Na oferta/.test(mot(q, 5)), mot(q, 5)); }
+  { const q = pensar({ promos: PROMO([it(5, 'candidate', 180)]) }); assert.deepStrictEqual(de(q, 5), ['entrar_promo', 180]); assert.ok(/^Tem visita e não vendeu, com 50 em estoque\.\nHoje, .*\nNa oferta/.test(mot(q, 5)), mot(q, 5)); }
 
   /* a sugestão dele no Ads é só o texto */
   { const c = mundo(), q = V.rodar({ empresa: 'ambtotal', CACHE_DIR: c, readJson, agora }), p = q.propostas.find((x) => x.tipo === 'por_ads'), r = (o) => V.responder(Object.assign({ empresa: 'ambtotal', CACHE_DIR: c, readJson, agora, chave: p.chave, de: p.de, para: p.para, resposta: 'outro' }, o)); assert.throws(() => r({ valor: '100' }), /só o texto/); assert.strictEqual(r({ nota: 'com 10 reais por dia' }).propostas.find((x) => x.chave === p.chave).resposta, 'outro'); }
