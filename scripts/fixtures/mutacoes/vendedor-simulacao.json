@@ -164,8 +164,8 @@
   {
    "nome": "a tela não diz a falha",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (avisoSim) pintar(); else filtrarP();",
-   "para": "filtrarP();"
+   "de": "await mandarP('/agentes-proposta?chave=' + encodeURIComponent(b.dataset.chave) + '&de=' + (b.dataset.de || '') + '&para=' + (b.dataset.para || '') + '&resposta=' + b.dataset.opina); if (aba === 'propostas') { if (avisoSim) pintar(); else filtrarP(); }",
+   "para": "await mandarP('/agentes-proposta?chave=' + encodeURIComponent(b.dataset.chave) + '&de=' + (b.dataset.de || '') + '&para=' + (b.dataset.para || '') + '&resposta=' + b.dataset.opina); if (aba === 'propostas') { filtrarP(); }"
   },
   {
    "nome": "o filtro não filtra",
@@ -410,8 +410,8 @@
   {
    "nome": "tela: concordar parece que mudou o preço",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "FICOU_P[q.resultado](q) : '<small>Só anotado: no Mercado Livre '",
-   "para": "FICOU_P[q.resultado](q) : '<small>Feito: no Mercado Livre '"
+   "de": "p.resposta ? '<small>Só anotado: no Mercado Livre '",
+   "para": "p.resposta ? '<small>Feito: no Mercado Livre '"
   },
   {
    "nome": "tela: quem discordou também lê só anotado",
