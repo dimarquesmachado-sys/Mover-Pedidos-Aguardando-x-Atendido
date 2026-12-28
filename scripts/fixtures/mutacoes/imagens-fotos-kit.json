@@ -184,6 +184,12 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "if(g.chave==='')try{",
    "para": "if(false)try{"
+  },
+  {
+   "nome": "o prompt guardado do SKU novo se perde",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(tem)await carrega(tem);else{",
+   "para": "{"
   }
  ]
 }
