@@ -242,7 +242,7 @@
   {
    "nome": "p40 já no preço escreve de novo",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (la && !(desliga && freteGratis(x))) {",
+   "de": "if (la && (!desliga || semGratis(x))) {",
    "para": "if (false) {"
   },
   {
@@ -272,14 +272,14 @@
   {
    "nome": "p45 aceito é feito, sem conferir",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (x.price === preco) return C.frete",
-   "para": "return C.frete"
+   "de": "if (x.price !== preco) continue;",
+   "para": ""
   },
   {
    "nome": "p46 sem ler de novo",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "let x = null; for (const ms of ESPERAS) {",
-   "para": "let x = null; for (const ms of []) {"
+   "de": "let x = null, entrouSem = false; for (const ms of ESPERAS) {",
+   "para": "let x = null, entrouSem = false; for (const ms of []) {"
   },
   {
    "nome": "p47 a recusa do automático fica em inglês",
@@ -332,8 +332,8 @@
   {
    "nome": "p55 a falha some da tela",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (a.resultado === 'confirmado' || r.simulacao.propostas.some((p) => chaveP(p) === k && p.mudanca && p.mudanca.resultado === a.resultado)) {",
-   "para": "if (true) {"
+   "de": "if (r.simulacao.propostas.some((p) => chaveP(p) === k && p.mudanca && p.mudanca.resultado === fim)",
+   "para": "if (true || r.simulacao.propostas.some((p) => chaveP(p) === k && p.mudanca && p.mudanca.resultado === fim)"
   },
   {
    "nome": "p56 rota sem admin",
@@ -410,7 +410,7 @@
   {
    "nome": "q4 volta a volta",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "!entrou(x) || x.volta || ultimaDe",
+   "de": "!desfaz(x) || ultimaDe",
    "para": "!entrou(x) || ultimaDe"
   },
   {
@@ -422,8 +422,8 @@
   {
    "nome": "q6 a volta não fica marcada como volta",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "...(volta ? { volta } : {}) }",
-   "para": "}"
+   "de": "...(volta ? { volta } : {}), ",
+   "para": ""
   },
   {
    "nome": "q7 a volta que a tarifa segura",
@@ -476,8 +476,8 @@
   {
    "nome": "q15 o frete não é conferido",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (!freteGratis(x)) return fim('confirmado', junto('frete grátis rápido desligado')); }",
-   "para": "return fim('confirmado', junto('frete grátis rápido desligado')); }"
+   "de": "leu = true; if (semGratis(x)) return fim",
+   "para": "leu = true; return fim"
   },
   {
    "nome": "q16 com o preço já lá, manda o preço de novo",
@@ -494,8 +494,8 @@
   {
    "nome": "q18 desliga o frete que o ML já desligou",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "return C.frete && freteGratis(x) ?",
-   "para": "return C.frete ?"
+   "de": "if (freteGratis(x)) return desligaFrete(",
+   "para": "if (true) return desligaFrete("
   },
   {
    "nome": "q19 mexe no frete sem saber como está",
@@ -544,6 +544,48 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "mudandoP = null; fimP.set(k, { resultado, motivo, preco });",
    "para": "mudandoP = null;"
+  },
+  {
+   "nome": "q29 o frete que não veio vale desligado",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "semGratis = (x) => !!(x.shipping && x.shipping.free_shipping === false);",
+   "para": "semGratis = (x) => !freteGratis(x);"
+  },
+  {
+   "nome": "q30 a volta pra baixo dos R$ 79 deixa o frete grátis",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "desceDosRapidos(p.de, preco) && !(volta && p.rapido_era === true)",
+   "para": "desceDosRapidos(p.de, preco) && !volta"
+  },
+  {
+   "nome": "q31 a volta desliga o que era escolha dele",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": " && !(volta && p.rapido_era === true)",
+   "para": ""
+  },
+  {
+   "nome": "q32 a volta pela metade diz voltou",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "&& voltou && u.resultado === 'confirmado' ? 'voltou'",
+   "para": "&& voltou ? 'voltou'"
+  },
+  {
+   "nome": "q33 a volta pela metade não se completa",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "(!x.volta || x.resultado === 'falta_frete')",
+   "para": "!x.volta"
+  },
+  {
+   "nome": "q34 a tela: a fila manda o preço novo sem ele ver",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "'&de=' + v.de + '&preco=' + v.preco,",
+   "para": "'&de=' + v.de + '&preco=' + propostaP(k).mudar,"
+  },
+  {
+   "nome": "q35 a tela: feito sem registro oferece de novo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "p.mudar && !(q && q.resultado === 'confirmado')",
+   "para": "p.mudar"
   }
  ]
 }
