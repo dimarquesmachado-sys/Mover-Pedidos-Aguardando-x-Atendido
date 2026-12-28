@@ -73,7 +73,7 @@
   {
    "nome": "não ler o fornecedor vira o do pai",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "dela.motivo && !dela.naoLeu ?",
+   "de": "dela.semNenhum ?",
    "para": "dela.motivo ?"
   },
   {
@@ -81,6 +81,12 @@
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
    "de": "if (itens.length !== vs.length) return",
    "para": "if (false) return"
+  },
+  {
+   "nome": "medida pela metade é ignorada",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "const com = vs.filter(alguma)",
+   "para": "const com = vs.filter(cheia)"
   }
  ]
 }

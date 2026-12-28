@@ -50,6 +50,12 @@ const pedido = (k, o, vs) => Object.assign({ vezes: k.vezes, sku: k.sku, nome: k
   /* medidas diferentes entre as variações: a caixa vai em branco */
   { const m = faz('girassol-drive-imagens'); m.banco[302].dimensoes.largura = 20; assert.strictEqual((await m.pedir('/api/kit-previa', { skuBase: '1x-LIXA', vezes: [10] })).j.kits[0].semCaixa, true); }
 
+  { const m = faz('girassol-drive-imagens'); m.banco[302].dimensoes = { altura: 0.5, largura: 20, profundidade: 0, unidadeMedida: 1 }; assert.strictEqual((await m.pedir('/api/kit-previa', { skuBase: '1x-LIXA', vezes: [10] })).j.kits[0].semCaixa, true, 'medida pela metade'); m.banco[302].dimensoes = {}; assert.strictEqual((await m.pedir('/api/kit-previa', { skuBase: '1x-LIXA', vezes: [10] })).j.kits[0].altura, 5, 'sem medida nenhuma: vale a das outras'); }
+  /* a variação tem fornecedor, e falta o custo (ou o padrão): o do pai não entra no lugar */
+  for (const l of [[{ id: 8, produto: { id: 302 }, fornecedor: { id: 901 }, precoCusto: 0, padrao: true }], [{ id: 8, produto: { id: 302 }, fornecedor: { id: 901 }, precoCusto: 1 }, { id: 9, produto: { id: 302 }, fornecedor: { id: 902 }, precoCusto: 2 }]]) {
+    const m = faz('girassol-drive-imagens', { forn: [...FORN(), ...l] }), p = (await m.pedir('/api/kit-previa', { skuBase: '1x-LIXA', vezes: [10] })).j; assert.ok(p.kits[0].variacoes[1].custo === null && /1x-LIXA-60/.test(p.base.semFornecedor), JSON.stringify(p.base));
+    r = (await m.pedir('/api/kit-criar', { skuBase: '1x-LIXA', kits: [pedido(p.kits[0])] })).j.resultados[0]; assert.ok(!r.ok && r.faltas.length === 1 && /^Grão:60: Sem fornecedor/.test(r.faltas[0]) && m.gravou.length === 2, JSON.stringify(r)); }
+
   /* "1x" no começo do SKU troca o 1; medida e os outros SKUs, como antes */
   const K = require('../lib/drive-imagens-kit'), sku = (c, v) => K.sugerir({ codigo: c, nome: 'Esponja', preco: 1 }, [v])[0].sku; assert.deepStrictEqual([sku('1x-ESPJ-10x7x2,5', 250), sku('1x7CM', 2), sku('GAN', 2)], ['250x-ESPJ-10x7x2,5', '2x1x7CM', '2xGAN']);
   console.log = calado; console.log('✓ kit com variações: cada variação do kit é N da variação igual do pai; preço, peso, custo e EAN de cada uma; nada pela metade'); process.exit(0);
