@@ -177,6 +177,7 @@ function getStatus() {
 }
 
 module.exports = {
+  lerTokens,
   trocarCodePorTokens,
   refreshTokens,
   garantirAccessToken,

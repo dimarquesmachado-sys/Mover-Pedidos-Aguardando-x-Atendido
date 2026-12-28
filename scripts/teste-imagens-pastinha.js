@@ -30,10 +30,10 @@ function montar(pasta, EMP, o = {}) {
   const dir = path.join(raiz, pasta), G = o.G || drive0(), chamadas = [];
   for (const n of ['auth', 'driveApi', 'index']) delete require.cache[require.resolve(path.join(dir, n + '.js'))];
   const falso = (n, exp) => { const f = path.join(dir, n + '.js'); require.cache[f] = { id: f, filename: f, loaded: true, exports: exp }; };
-  falso('auth', { validarSessao: (t) => (t === 't' ? { usuario: 'diego', perfil: 'admin' } : t === 'f' ? { usuario: 'func', perfil: 'funcionario' } : null), SESSAO_HORAS: 1, listarUsuarios: () => [] });
+  const disco = o.disco || fs.mkdtempSync(path.join(require('os').tmpdir(), 'past-')); process.env[EMP + '_TOKEN_FILE'] = path.join(disco, 'bling-tokens.json');
+  falso('auth', { DISCO: disco, validarSessao: (t) => (t === 't' ? { usuario: 'diego', perfil: 'admin' } : t === 'f' ? { usuario: 'func', perfil: 'funcionario' } : null), SESSAO_HORAS: 1, listarUsuarios: () => [] });
   falso('driveApi', { estaConfigurado: () => true, pastaMae: () => 'mae0000000000', tornarPublico: async () => true, baixar: async (id) => G.d[id].bytes,
     listarSubpastas: async (id) => G.filhos(id, true), listarConteudoCompleto: async (id) => ({ imagens: G.filhos(id, false).filter((x) => /^image\//.test(x.mimeType)), subpastas: G.filhos(id, true) }) });
-  process.env[EMP + '_TOKEN_FILE'] = path.join(o.disco || fs.mkdtempSync(path.join(require('os').tmpdir(), 'past-')), 'bling-tokens.json');
   process.env[EMP + '_DRIVE_SCRIPT_URL'] = 'url' in o ? o.url : URLS; process.env[EMP + '_DRIVE_SCRIPT_CHAVE'] = o.chave || SENHA;
   const roda = appsScript(G, o.senhaDoScript || SENHA);
   globalThis.fetch = async (u, op) => { chamadas.push([u, op.body]); if (o.falha && o.falha(JSON.parse(op.body), chamadas)) return { status: 500, text: async () => '<html>erro</html>' }; return { status: 200, text: async () => roda(op.body) }; };

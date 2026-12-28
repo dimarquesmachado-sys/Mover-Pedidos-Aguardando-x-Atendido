@@ -9,11 +9,8 @@ const raiz = path.join(__dirname, '..');
 function montar(pasta, produtos, detalhes) {
   const dir = path.join(raiz, pasta);
   const chamadas = [];
-  for (const n of ['tokenManager', 'blingProdutos', 'imagensService', 'driveApi']) delete require.cache[require.resolve(path.join(dir, n + '.js'))];
   const fotos = {};
-  const f = path.join(dir, 'tokenManager.js');
-  require.cache[require.resolve(f)] = { id: f, filename: f, loaded: true, exports: {
-    fetchComRetry: async (url, o) => {
+  const rede = async (url, o) => {
       const u = new URL(url); const m = (o && o.method) || 'GET';
       chamadas.push(m + ' ' + u.pathname);
       const resp = (st, corpo) => ({ ok: st < 300, status: st, text: async () => JSON.stringify(corpo) });
@@ -22,13 +19,21 @@ function montar(pasta, produtos, detalhes) {
       if (m === 'PATCH') { fotos[id] = JSON.parse(o.body).midia.imagens.externa.filter((x) => x.link); return resp(200, {}); }
       if (detalhes[id] === 'FALHA') return resp(500, { erro: 'simulado' });
       return resp(200, { data: Object.assign({ id, formato: 'S', midia: { imagens: { externas: fotos[id] || [] } } }, detalhes[id]) });
-    } } };
+    };
+  /* a GOOD (e a Girassol) usa as peças do lib; a AMB ainda tem as dela */
+  if (pasta !== 'amb-drive-imagens') {
+    const bling = require('../lib/drive-imagens-bling').criar({ tokens: { garantirToken: async () => 'x' }, conta: 'good', rotulo: pasta, pausaMs: 1, buscar: rede, porteiro: { chamar: (fn) => fn() } });
+    return { servico: require('../lib/drive-imagens-envio').criar({ drive: {}, bling, rotulo: pasta }), bling, chamadas, fotos };
+  }
+  for (const n of ['tokenManager', 'blingProdutos', 'imagensService', 'driveApi']) delete require.cache[require.resolve(path.join(dir, n + '.js'))];
+  const f = path.join(dir, 'tokenManager.js');
+  require.cache[require.resolve(f)] = { id: f, filename: f, loaded: true, exports: { fetchComRetry: rede } };
   return { servico: require(path.join(dir, 'imagensService.js')), bling: require(path.join(dir, 'blingProdutos.js')), chamadas, fotos };
 }
 const urls = ['https://lh3.googleusercontent.com/d/a', 'https://lh3.googleusercontent.com/d/b'];
 
 (async () => {
-  process.env.AMBIMG_BLING_PAUSA_MS = process.env.GOODIMG_BLING_PAUSA_MS = '1';
+  process.env.AMBIMG_BLING_PAUSA_MS = '1';
   for (const pasta of ['amb-drive-imagens', 'good-drive-imagens']) {
     const T = '[IMAGENS-SKU] ' + pasta + ': ';
     /* o caso do conserto: a pasta é K10G e o Bling só devolve outro */

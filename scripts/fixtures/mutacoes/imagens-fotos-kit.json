@@ -78,8 +78,8 @@
    "para": "(pastinha|pedidos|canva)"
   },
   {
-   "nome": "funcionário entra na GOOD",
-   "arquivo": "good-drive-imagens/index.js",
+   "nome": "funcionário entra na GOOD e na Girassol",
+   "arquivo": "lib/drive-imagens-empresa.js",
    "de": "(pastinha|pedidos|canva|fotoskit)",
    "para": "(pastinha|pedidos|canva)"
   },

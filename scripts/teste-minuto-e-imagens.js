@@ -68,7 +68,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'minuto-e-imagens-'));
   } finally { if (antes == null) delete process.env.ALFALOJA_ME_LOJA_IDS; else process.env.ALFALOJA_ME_LOJA_IDS = antes; }
 }
 
-/* ── 2. as rotas das imagens, nas duas empresas ─────────────────────────────────────────────── */
+/* ── 2. as rotas das imagens da AMB (a GOOD, desde 28/12: teste-imagens-good.js) ─────────────────────────────────────────────── */
 function carregarModulo(pasta) {
   const dir = path.join(raiz, pasta);
   /* o que vai à rede ou ao disco é trocado por um falso DESTA empresa; a rota e o laço são os de produção */
@@ -111,8 +111,7 @@ async function chamar(mod, rota, corpo) {
 
 (async () => {
   const seis = ['SKU-1', 'SKU-2', 'SKU-3', 'SKU-4', 'SKU-5', 'SKU-6'];
-  const respostas = {};
-  for (const [pasta, pref] of [['amb-drive-imagens', '/amb-drive-imagens'], ['good-drive-imagens', '/good-drive-imagens']]) {
+  for (const [pasta, pref] of [['amb-drive-imagens', '/amb-drive-imagens']]) {
     const { mod, chamadas } = carregarModulo(pasta);
     const v = await chamar(mod, pref + '/api/verificar-bling', { skus: seis });
     assert.strictEqual(v.status, 200, '[MINUTO-E-IMAGENS] ' + pasta + ': verificar-bling não respondeu 200');
@@ -133,13 +132,11 @@ async function chamar(mod, rota, corpo) {
     const d = await chamar(mod, pref + '/api/processar-e-enviar', { items: [{ sku: 'C' }, { sku: 'QUEBRA' }] });
     assert.deepStrictEqual(d.corpo.resultados, { C: { direto: 'C' }, QUEBRA: { erro: 'direto falhou' } },
       '[MINUTO-E-IMAGENS] ' + pasta + ': processar-e-enviar segura a falha do item, como sempre');
-    respostas[pasta] = JSON.stringify(Object.fromEntries(Object.entries(r).map(([k, x]) => [k, x.erro ? 'erro' : 'ok'])));
   }
-  assert.strictEqual(respostas['amb-drive-imagens'], respostas['good-drive-imagens'], '[MINUTO-E-IMAGENS] as duas empresas respondem igual');
-  for (const pasta of ['amb-drive-imagens', 'good-drive-imagens']) {
+  for (const pasta of ['amb-drive-imagens']) {
     const fonte = fs.readFileSync(path.join(raiz, pasta, 'index.js'), 'utf8');
     assert.ok(!/for \(let i = 0; i < skus\.length; i \+= 5\)/.test(fonte), '[MINUTO-E-IMAGENS] ' + pasta + ' voltou a ter o laço copiado');
   }
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log('OK: empresas novas com minutos do F3 distintos, e as rotas de imagens das duas empresas pela peça comum, iguais a antes');
+  console.log('OK: empresas novas com minutos do F3 distintos, e as rotas de imagens da AMB pela peça comum, iguais a antes');
 })().catch((e) => { console.error(e); try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} process.exit(1); });

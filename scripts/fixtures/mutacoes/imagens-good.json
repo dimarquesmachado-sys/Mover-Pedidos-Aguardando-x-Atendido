@@ -1,0 +1,74 @@
+{
+ "origem": "28/12/2026 — as imagens da GOOD pelo módulo único (Codex A338)",
+ "testes": [
+  "scripts/teste-imagens-good.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "cada pedido renova por conta própria",
+   "arquivo": "lib/drive-imagens-app-bling.js",
+   "de": "(renovando = renovando || T.refreshTokens()",
+   "para": "(renovando = T.refreshTokens()"
+  },
+  {
+   "nome": "a renovação que falhou trava as seguintes",
+   "arquivo": "lib/drive-imagens-app-bling.js",
+   "de": ".finally(() => { renovando = null; })",
+   "para": ".then((x) => { renovando = null; return x; })"
+  },
+  {
+   "nome": "consulta todos os SKUs de uma vez",
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "bling.buscarProdutoPorCodigo(x), 5)",
+   "para": "bling.buscarProdutoPorCodigo(x), 50)"
+  },
+  {
+   "nome": "o erro do Bling vira página",
+   "arquivo": "lib/drive-imagens-app-bling.js",
+   "de": "'<h1>Erro</h1><pre>' + esc(e.message)",
+   "para": "'<h1>Erro</h1><pre>' + e.message"
+  },
+  {
+   "nome": "a volta do Bling não guarda o acesso",
+   "arquivo": "lib/drive-imagens-app-bling.js",
+   "de": "await T.trocarCodePorTokens(code); ",
+   "para": ""
+  },
+  {
+   "nome": "a rotina da madrugada não é marcada",
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "crons: app ? app.crons : {}",
+   "para": "crons: {}"
+  },
+  {
+   "nome": "a página de autorizar some",
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "if (app && await app.rota(r, urlObj, res)) return true;",
+   "para": ""
+  },
+  {
+   "nome": "a GOOD consulta com a cota de outra empresa",
+   "arquivo": "good-drive-imagens/index.js",
+   "de": "conta: 'good'",
+   "para": "conta: 'girassol'"
+  },
+  {
+   "nome": "os administradores vêm do checkout de outra empresa",
+   "arquivo": "good-drive-imagens/auth.js",
+   "de": "tag: 'GOODBKP'",
+   "para": "tag: 'GIRABKP'"
+  },
+  {
+   "nome": "o cadastro do produto sai sem login",
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "if (!s) return json(res, 401",
+   "para": "if (!s && !r.includes('debug')) return json(res, 401"
+  },
+  {
+   "nome": "a tela perde a marca da empresa",
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "(o.marca || o.icone)",
+   "para": "o.icone"
+  }
+ ]
+}
