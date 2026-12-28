@@ -1,6 +1,6 @@
 'use strict';
 /* 28/12/2026 — o kit nasce com o fornecedor do produto pai (o dono: "Clona o fornecedor do sku origem, o preco de custo e de compra clona o total da
-   estrutura, e código é o código do sku kit" … "Descrição deixa o mesmo do SKU. E garantia coloca sempre o valor: 3"), e o que já existe sem ele é corrigido pela mesma tela, um ou todos. Rotas de produção da AMB e da GOOD;
+   estrutura, e código é o código do sku kit" … "Descrição deixa o mesmo do SKU. E garantia coloca sempre o valor: 3"), e o que já existe sem ele é corrigido pela mesma tela, um ou todos. Rotas de produção das três;
    só a rede do Bling é falsa. */
 const assert = require('assert'), path = require('path'), fs = require('fs');
 const F = require('../lib/drive-imagens-kit-fornecedor'), { K5G, montar, kit } = require('./_kit-bling-falso');
@@ -10,7 +10,7 @@ const EXISTE = () => ({ id: 70, codigo: 'K40G', nome: 'Kit 40', formato: 'E', pr
 const calado = console.log; console.log = (t, ...r) => (/KIT\]/.test(String(t)) ? null : calado(t, ...r)); const erro = console.error; console.error = (t, ...r) => (/KIT\]/.test(String(t)) ? null : erro(t, ...r));
 
 (async () => {
-  for (const pasta of ['amb-drive-imagens', 'good-drive-imagens']) {
+  for (const pasta of ['amb-drive-imagens', 'good-drive-imagens', 'girassol-drive-imagens']) {
     const T = pasta + ': ', prev = async (m, v) => (await m.pedir('/api/kit-previa', { skuBase: 'K5G', vezes: v || [8] })).j, corr = async (m) => (await m.pedir('/api/kit-corrigir', { skuBase: 'K5G', sku: 'K40G', vezes: 8 })).j, cria = async (m, o) => (await m.pedir('/api/kit-criar', { skuBase: 'K5G', kits: [kit(Object.assign({ vezes: 8, sku: 'K40G', preco: '159,2' }, o))] })).j.resultados[0];
     const VAI = { fornecedor: { id: 900 }, codigo: 'K40G', descricao: 'K40G', garantia: 3, precoCusto: 10.16, precoCompra: 10.16, padrao: true };
 
@@ -86,5 +86,5 @@ const calado = console.log; console.log = (t, ...r) => (/KIT\]/.test(String(t)) 
     m = montar('amb-drive-imagens', { forn: [PAI()], banco: dois() }); t = await abrir(m); await t.ver('K5G', '8, 2'); m.forn.length = 0; await t.ids.corrigirTodos.onclick(); assert.match(t.ids.andaTodos.textContent, /^0 de 2/); assert.match(t.card(0), /⚠ nada foi gravado\. Sem fornecedor: o K5G não tem fornecedor/); }
   assert.deepStrictEqual(F.plano({ linhas: [], pai: { id: 1, nome: '', custo: 0.001 }, sku: 'A', skuPai: 'B', vezes: 2 }), { nada: true, aviso: 'Sem fornecedor: o custo do B é baixo demais pra somar' });
   const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'drive-imagens-kit-tela.html'), 'utf8'); assert.ok(!/fornecedor não vai/i.test(html), 'a tela não diz mais que o fornecedor não vai');
-  console.log = calado; console.log('✓ o fornecedor do kit: o do pai, custo e compra no total da estrutura, código e descrição do kit, garantia 3 — ao criar e ao corrigir, na AMB e na GOOD');
+  console.log = calado; console.log('✓ o fornecedor do kit: o do pai, custo e compra no total da estrutura, código e descrição do kit, garantia 3 — ao criar e ao corrigir, nas três');
 })().catch((e) => { console.error = erro; console.error(e); process.exit(1); });
