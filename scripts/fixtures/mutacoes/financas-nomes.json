@@ -135,6 +135,18 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "!x.mudou && (faltas(x) > 0",
    "para": "!x.mudou && (faltas(x) > 1"
+  },
+  {
+   "nome": "n23 a declaração avulsa falta todo mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " && !avulso) faltam.push",
+   "para": ") faltam.push"
+  },
+  {
+   "nome": "n24 a do contador não falta nunca",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const avulso = tipo === 'contabil' && origem !== 'contabilidade';",
+   "para": "const avulso = tipo === 'contabil';"
   }
  ]
 }
