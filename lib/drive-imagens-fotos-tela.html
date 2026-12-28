@@ -9,7 +9,7 @@ textarea,input[type=text],select{font:inherit;width:100%;padding:7px;border:1px 
 <div id="tela" hidden><h1>Pastinha das 12 fotos — {{EMPRESA}}</h1>
 <input type="text" id="sku" placeholder="SKU (ex.: K10G)" aria-label="SKU"><div class="l"><textarea id="ped" rows="3" placeholder="Escreva o pedido da foto" aria-label="Pedido"></textarea></div>
 <div class="l"><button class="p" id="ref"></button><div id="rb"><button class="b" id="cf">1. Copiar a foto</button><button class="b" id="cp">2. Copiar o pedido</button><button class="b" id="ed">Editar a foto da posição marcada</button></div></div>
-<div class="l"><button id="gpt">Copiar e abrir GPT</button><button id="gem">Copiar e abrir Gemini</button></div>
+<div class="l"><button id="gpt">Copiar e abrir GPT</button><button id="gem">Copiar e abrir Gemini</button><button id="dois" hidden>Os dois</button></div><div class="n" id="semtb">Com a Toolbox 2.1.50 neste navegador, a foto e o pedido já vão sozinhos pro campo de mensagem.</div>
 <div class="l"><select id="tam" aria-label="Tamanho" style="flex:1"><option value="1200x1200">Quadrada 1200 x 1200</option><option value="1440x1920">Em pé 1440 x 1920</option></select><label><input type="checkbox" id="logo" checked> Logo</label><label><input type="checkbox" id="clara"> Clarear</label></div>
 <div id="m" aria-live="polite">Clique numa posição e aperte Ctrl+V, ou arraste a foto pra ela.</div><div id="g"></div>
 <div class="l"><button class="b" id="arq">Escolher arquivo</button><button class="b" id="tira">Tirar</button><button id="bx">Baixar as fotos</button></div><input type="file" id="f" accept="image/*" hidden>
@@ -17,7 +17,7 @@ textarea,input[type=text],select{font:inherit;width:100%;padding:7px;border:1px 
 <script>
 /* 27/12/2026 (o dono): "embaixo eu tenho a tela dividida em duas, do lado esquerdo o GPT e do lado direito o" Gemini, usando os
    planos que ele já paga. Os dois sites não abrem dentro de outra página, então são janelas encaixadas ao lado desta; quem traz a
-   foto é a pessoa (arrastar ou colar): nada aqui lê nem comanda os sites deles. */
+   foto é a pessoa (arrastar ou colar). Com a Toolbox (bg-fotos.js) o pedido e a foto já chegam no campo; quem envia é a pessoa, e nada lê a resposta. */
 const $=i=>document.getElementById(i),LOGO=new Image(),CL='{{PASTA}}_logo';let temLogo=false;let sel=1,ref=null;const orig={},pronta={},vez={};
 const A=()=>({x:screen.availLeft||0,y:screen.availTop||0,w:screen.availWidth,h:screen.availHeight});
 function janela(url,nome,ini,parte){const a=A();return window.open(url,nome,`popup=yes,left=${Math.round(a.x+a.w*ini)},top=${a.y},width=${Math.round(a.w*parte)-16},height=${a.h-70}`)}
@@ -31,15 +31,25 @@ let abas=false;$('aqui').onclick=()=>{abas=true;$('ini').hidden=true;$('tela').h
 function aba(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.click()}
 function abrir(url,nome,ini){const t=$('ped').value.trim();if(!t)return msg('Escreva o pedido primeiro.');
  const ok=copiaPedido();let w=abas?null:janela(url,nome,ini,.37);if(!w&&!DENTRO){aba(url);w=true}
- msg(!w?BLOQ:ok?'Pedido copiado: dê Ctrl+V lá e envie. Depois traga a foto com botão direito → Copiar imagem.':'Abri, mas não consegui copiar: copie o pedido à mão.')}
-$('gpt').onclick=()=>abrir('https://chatgpt.com/','gpt',0);$('gem').onclick=()=>abrir('https://gemini.google.com/app','gemini',.37);
+ msg(!w?BLOQ:ok?ref?'Só o pedido foi copiado: dê Ctrl+V lá. Depois clique em 1. Copiar a foto e dê Ctrl+V de novo.':'Pedido copiado: agora dê Ctrl+V lá e envie.':'Abri, mas não consegui copiar: copie o pedido à mão.')}
+/* a Toolbox (ct-fotos.js) avisa que está aí: então ela abre as janelas e preenche; sem ela, copia e abre, como antes */
+let tb=false,nTb=0;const esperaTb={},paraTb=o=>window.postMessage({de:'criar-fotos',...o},location.origin);
+addEventListener('message',e=>{if(e.source!==window||!e.data||e.data.de!=='toolbox')return;const d=e.data;
+ if(d.tipo==='TB_FOTOS_VIVA'&&!tb){tb=true;$('gpt').textContent='Mandar pro GPT';$('gem').textContent='Pro Gemini';$('dois').hidden=false;$('semtb').hidden=true}
+ if(d.tipo==='TB_FOTOS_RESPOSTA'&&esperaTb[d.id]){esperaTb[d.id](d);delete esperaTb[d.id]}});
+if(location.protocol!=='file:')paraTb({tipo:'TB_FOTOS_OLA'});
+const dataUrl=b=>new Promise((k,x)=>{const l=new FileReader();l.onload=()=>k(l.result);l.onerror=x;l.readAsDataURL(b)});
+async function manda(ks){const pedido=$('ped').value.trim();if(!pedido)return msg('Escreva o pedido primeiro.');const bs=['gpt','gem','dois'];bs.forEach(b=>$(b).disabled=true);msg('Abrindo e preenchendo'+(ref?' com a foto':', sem foto')+'…');
+ try{const a=A(),id=++nTb,foto=ref?await dataUrl(ref.png):null;const r=await new Promise(k=>{esperaTb[id]=k;setTimeout(()=>{delete esperaTb[id];k({textos:['Demorou demais. Veja as janelas e tente de novo.']})},75000);paraTb({tipo:'TB_FOTOS_ENVIAR',id,destinos:ks,pedido,foto,tela:a})});msg(r.textos.join(' '))}
+ catch{msg('Não consegui preparar a foto. Ponha ela de novo no quadro.')}finally{bs.forEach(b=>$(b).disabled=false)}}
+$('gpt').onclick=()=>tb?manda(['gpt']):abrir('https://chatgpt.com/','gpt',0);$('gem').onclick=()=>tb?manda(['gemini']):abrir('https://gemini.google.com/app','gemini',.37);$('dois').onclick=()=>manda(['gpt','gemini']);
 function desenhaRef(){const b=$('ref');b.className='p'+(sel===0?' s':'');b.textContent='';b.setAttribute('aria-label',ref?'Foto pra editar':'Foto pra editar, vazia');
  if(ref){const i=new Image();i.src=ref.url;i.alt='';b.append(i)}else b.textContent='Foto pra editar'}
 $('ref').onclick=()=>{sel=0;desenha();msg('Foto pra editar: aperte Ctrl+V, arraste uma foto pra cá ou use Escolher arquivo.')};
 $('ref').ondragover=e=>e.preventDefault();$('ref').ondrop=e=>{e.preventDefault();e.stopPropagation();sel=0;recebe(e.dataTransfer)};
 /* a cópia de imagem do navegador só aceita PNG */
-async function poeRef(im){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);const png=await new Promise(k=>c.toBlob(k,'image/png'));if(!png)return msg('Não consegui preparar essa foto.');
- if(ref)URL.revokeObjectURL(ref.url);ref={png,url:URL.createObjectURL(png)};if(sel===0){sel=1;while(sel<12&&orig[sel])sel++}desenha();msg('Foto pronta. Clique em 1. Copiar a foto e dê Ctrl+V no GPT, no Gemini ou nos dois. Depois faça igual com o pedido.')}
+async function poeRef(im){const e=Math.min(1,2048/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*e));c.height=Math.max(1,Math.round(im.height*e));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const png=await new Promise(k=>c.toBlob(k,'image/png'));if(!png)return msg('Não consegui preparar essa foto.');
+ if(ref)URL.revokeObjectURL(ref.url);ref={png,url:URL.createObjectURL(png)};if(sel===0){sel=1;while(sel<12&&orig[sel])sel++}desenha();msg(tb?'Foto pronta. Escreva o pedido e mande pro GPT, pro Gemini ou pros dois.':'Foto pronta. Clique em 1. Copiar a foto e dê Ctrl+V no GPT, no Gemini ou nos dois. Depois faça igual com o pedido.')}
 $('cf').onclick=async()=>{if(!ref)return msg('Primeiro ponha a foto no quadro Foto pra editar.');try{await navigator.clipboard.write([new ClipboardItem({'image/png':ref.png})]);msg('Foto copiada: Ctrl+V no GPT, no Gemini ou nos dois. Depois clique em 2. Copiar o pedido.')}catch{msg('O navegador não deixou copiar. Arraste a foto do quadro até a conversa.')}};
 function copiaPedido(){$('ped').focus();$('ped').select();return document.execCommand('copy')}
 $('cp').onclick=()=>{if(!$('ped').value.trim())return msg('Escreva o pedido primeiro.');msg(copiaPedido()?'Pedido copiado: Ctrl+V no GPT, no Gemini ou nos dois, e envie.':'Não consegui copiar: copie o pedido à mão.')};

@@ -1,0 +1,128 @@
+/* CRIAR FOTOS → GPT e Gemini (Toolbox 2.1.50, 27/12/2026). O dono, na tela Criar fotos: "eu cliquei Copiar e Abrir as IA. Mas só abriu. A foto e o prompt não foram".
+   A tela manda o pedido e a foto; daqui abre (ou reaproveita) a janela de cada um e põe os dois no campo de mensagem, como um Ctrl+V.
+   LIMITES, de propósito: quem ENVIA é a pessoa; nada lê a resposta nem baixa a imagem (os termos da OpenAI proíbem extrair o resultado de forma automática); só mexe na
+   janela que a própria Toolbox abriu, nunca nas outras abas do GPT ou do Gemini; e só atende a tela Criar fotos do nosso servidor. */
+(function (raiz) {
+  'use strict';
+  var SITES = {
+    gpt: { nome: 'GPT', url: 'https://chatgpt.com/', host: 'chatgpt.com', ini: 0 },
+    gemini: { nome: 'Gemini', url: 'https://gemini.google.com/app', host: 'gemini.google.com', ini: 0.37 },
+  };
+  var TELA = /^https:\/\/mover-pedidos-aguardando-x-atendido\.onrender\.com\/[a-z0-9-]+-drive-imagens\/fotos(?:[?#]|$)/;
+  var GUARDA = 'tb_fotos_janelas';
+  var espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  /* Roda DENTRO da página do GPT/Gemini: não pode usar nada de fora dela. */
+  async function preencher(pedido, foto) {
+    var pausa = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var campo = function () { return document.querySelector('#prompt-textarea[contenteditable="true"]') || document.querySelector('rich-textarea .ql-editor[contenteditable="true"]'); };
+    var texto = function (e) { return String((e && (e.innerText || e.textContent)) || '').replace(/\s+/g, ' ').trim(); };
+    var colar = function (e, d) {
+      var ev = new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true });
+      /* navegador que ignora o clipboardData de quem cria o evento (Firefox): sem isto o site veria um Ctrl+V vazio */
+      if (ev.clipboardData !== d) Object.defineProperty(ev, 'clipboardData', { value: d });
+      e.focus(); return !e.dispatchEvent(ev);
+    };
+    var e = null, i;
+    for (i = 0; i < 50 && !(e = campo()); i++) await pausa(500);
+    if (!e) return { motivo: 'sem-campo' };
+    await pausa(800);   /* o site troca o campo enquanto termina de abrir */
+    e = campo() || e;
+    if (texto(e)) return { motivo: 'cheio' };
+    var saida = { foto: null, texto: false };
+    if (foto) {
+      var b = atob(foto.split(',')[1]), u = new Uint8Array(b.length);
+      for (i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      var d = new DataTransfer(); d.items.add(new File([u], 'foto.png', { type: 'image/png' }));
+      saida.foto = colar(e, d);
+      await pausa(1200);
+      e = campo() || e;
+    }
+    var t = new DataTransfer(); t.setData('text/plain', pedido);
+    colar(e, t);
+    var alvo = String(pedido).replace(/\s+/g, ' ').trim().slice(0, 40);
+    for (i = 0; i < 10 && !saida.texto; i++) { await pausa(200); saida.texto = texto(campo() || e).indexOf(alvo) !== -1; }
+    return saida;
+  }
+
+  function frase(nome, r, temFoto) {
+    if (r && r.motivo === 'cheio') return nome + ': já tem um texto não enviado lá. Envie ou apague, e clique de novo.';
+    if (r && r.motivo === 'sem-campo') return nome + ': não achei o campo de mensagem. Veja se está logado nessa janela e clique de novo.';
+    if (!r) return nome + ': a janela não respondeu. Espere ela terminar de abrir e clique de novo.';
+    if (!r.texto) return nome + ': ' + (r.foto ? 'a foto foi, mas o pedido não.' : 'não consegui preencher.') + ' Use Copiar o pedido e dê Ctrl+V lá.';
+    if (temFoto && !r.foto) return nome + ': o pedido foi, mas a foto não. Use Copiar a foto e dê Ctrl+V lá.';
+    return nome + ': ' + (temFoto ? 'foto e pedido' : 'pedido') + ' no lugar. É só enviar.';
+  }
+
+  function criar(api) {
+    var guarda = api.storage.session || api.storage.local;
+    var emCurso = {};
+    async function ler() { try { return (await guarda.get(GUARDA))[GUARDA] || {}; } catch (e) { return {}; } }
+    /* um por vez: os dois destinos rodam juntos e não podem apagar a janela um do outro */
+    var fila = Promise.resolve();
+    function anotar(k, id) { fila = fila.then(async function () { var j = await ler(); j[k] = id; var o = {}; o[GUARDA] = j; await guarda.set(o); }).catch(function () {}); return fila; }
+
+    /* a janela que a Toolbox já abriu, se ainda está no site; senão, uma nova encaixada ao lado da pastinha */
+    async function janela(k, tela) {
+      var s = SITES[k], id = (await ler())[k];
+      if (id != null) {
+        try {
+          var a = await api.tabs.get(id);
+          if (a && a.url && new URL(a.url).host === s.host) { try { await api.windows.update(a.windowId, { focused: true }); } catch (e) { /* a janela segue lá, só não veio pra frente */ } return id; }
+        } catch (e) { /* foi fechada */ }
+      }
+      var n = function (v, p) { v = Number(v); return Number.isFinite(v) ? v : p; };
+      var w = Math.max(600, n(tela.w, 1366)), h = Math.max(400, n(tela.h, 768));
+      var jan = await api.windows.create({ url: s.url, type: 'popup', left: Math.round(n(tela.x, 0) + w * s.ini), top: Math.round(n(tela.y, 0)), width: Math.round(w * 0.37), height: Math.round(h) });
+      var aba = (jan.tabs && jan.tabs[0]) || (await api.tabs.query({ windowId: jan.id }))[0];
+      await anotar(k, aba.id);
+      return aba.id;
+    }
+
+    async function um(k, m) {
+      var s = SITES[k];
+      if (emCurso[k]) return { ok: false, texto: s.nome + ': ainda estou preenchendo.' };
+      emCurso[k] = true;
+      try {
+        var id = await janela(k, m.tela || {}), r = null, i;
+        for (i = 0; i < 20 && !r; i++) {
+          /* só injeta quando a aba está mesmo no site (login em outro endereço, página de erro: não) */
+          var a = await api.tabs.get(id);
+          if (a.status === 'complete' && a.url && new URL(a.url).host === s.host) {
+            var x = await api.scripting.executeScript({ target: { tabId: id }, world: 'MAIN', func: preencher, args: [m.pedido, m.foto || null] });
+            r = x && x[0] && x[0].result;
+            break;
+          }
+          await espera(api.passo || 1000);
+        }
+        var ok = !!(r && r.texto && (!m.foto || r.foto));
+        return { ok: ok, texto: frase(s.nome, r, !!m.foto) };
+      } catch (e) {
+        console.warn('[Toolbox fotos] ' + s.nome + ': ' + (e && e.message));
+        if (/error page|No tab|closed|removed/i.test(String(e && e.message))) return { ok: false, texto: s.nome + ': a página não abriu, ou a janela foi fechada. Clique de novo.' };
+        return { ok: false, texto: s.nome + ': o navegador não deixou preencher. Na Toolbox, abra a ⚡ Central, clique em Atualizar tudo e aceite a permissão dos sites.' };
+      } finally { emCurso[k] = false; }
+    }
+
+    async function atender(m, de) {
+      if (!de || !TELA.test(String(de.url || ''))) return { ok: false, textos: ['Pedido recusado: não veio da tela Criar fotos.'] };
+      var ks = (Array.isArray(m.destinos) ? m.destinos : []).filter(function (k, i, l) { return Object.prototype.hasOwnProperty.call(SITES, k) && l.indexOf(k) === i; });
+      if (!ks.length || typeof m.pedido !== 'string' || !m.pedido.trim()) return { ok: false, textos: ['Escreva o pedido primeiro.'] };
+      if (m.foto != null && !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(m.foto)) return { ok: false, textos: ['A foto não veio direito. Ponha ela de novo no quadro.'] };
+      var rs = await Promise.all(ks.map(function (k) { return um(k, m); }));
+      return { ok: rs.every(function (r) { return r.ok; }), textos: rs.map(function (r) { return r.texto; }) };
+    }
+    return { atender: atender };
+  }
+
+  raiz.tbFotos = { criar: criar, preencher: preencher, SITES: SITES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = raiz.tbFotos;
+  if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+    var peca = criar(chrome);
+    chrome.runtime.onMessage.addListener(function (m, de, responder) {
+      if (!m || m.type !== 'TB_FOTOS_ENVIAR') return;
+      peca.atender(m, de).then(responder, function () { responder({ ok: false, textos: ['A Toolbox falhou. Tente de novo.'] }); });
+      return true;
+    });
+  }
+})(typeof self !== 'undefined' ? self : globalThis);
