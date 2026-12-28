@@ -28,6 +28,30 @@
    "arquivo": "public/comum/editor-foto.js",
    "de": " || q.w * q.h > W * H * 0.6) return false;",
    "para": ") return false;"
+  },
+  {
+   "nome": "e5 arrastar deixa vão",
+   "arquivo": "public/comum/editor-foto.js",
+   "de": "return f >= q ? Math.min(0, Math.max(q - f, v))",
+   "para": "return f >= q ? v"
+  },
+  {
+   "nome": "e6 a foto menor sai do quadro",
+   "arquivo": "public/comum/editor-foto.js",
+   "de": ": Math.max(0, Math.min(q - f, v)); };",
+   "para": ": v; };"
+  },
+  {
+   "nome": "e7 brancos mexe em tudo",
+   "arquivo": "public/comum/editor-foto.js",
+   "de": "0.3 * v * v; l[i]",
+   "para": "0.3; l[i]"
+  },
+  {
+   "nome": "e8 temperatura ao contrário",
+   "arquivo": "public/comum/editor-foto.js",
+   "de": "[1 + a.tem / 50 * 0.12, 1, 1 - a.tem / 50 * 0.12]",
+   "para": "[1 - a.tem / 50 * 0.12, 1, 1 + a.tem / 50 * 0.12]"
   }
  ]
 }

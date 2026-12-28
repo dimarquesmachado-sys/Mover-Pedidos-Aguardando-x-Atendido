@@ -5,6 +5,7 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const raiz = path.join(__dirname, '..');
+const TELA = (() => { const c = require('vm').createContext({}); require('vm').runInContext(fs.readFileSync(path.join(raiz, 'public', 'comum', 'editor-foto.js'), 'utf8'), c); return c; })();
 
 (async () => {
   for (const [pasta, empresa, logo] of [['amb-drive-imagens', 'AMBTotal', true], ['good-drive-imagens', 'GOOD Import', false]]) {
@@ -21,9 +22,9 @@ const raiz = path.join(__dirname, '..');
     const js = /<script>([\s\S]*)<\/script>/.exec(html)[1], trecho = (ini, fim) => js.slice(js.indexOf(ini), js.indexOf(fim, js.indexOf(ini)));
     const onde = async (cfg1, logoW, logoH, i = 2) => {
       const LOGO = { width: logoW, height: logoH }, d = [], ctx = { fillRect() {}, drawImage: (im, x, y, w, h) => { if (im === LOGO) d.push([x, y, w, h].map(Math.round)); } };
-      const f = new Function('LOGO', 'cfg1', 'ctx', `const temLogo=true,vez={},i=${i},orig={[i]:{width:1200,height:1920}},pronta={},cfg={},$=()=>({value:'1200x1920'}),document={createElement:()=>({getContext:()=>ctx,toDataURL:()=>'ok'})};
+      const f = new Function('LOGO', 'cfg1', 'ctx', 'window', `const temLogo=true,vez={},i=${i},orig={[i]:{width:1200,height:1920}},pronta={},cfg={},$=()=>({value:'1200x1920'}),document={createElement:()=>({getContext:()=>ctx,toDataURL:()=>'ok'})};
         ${trecho('const lugar=', '\n')}\n${trecho('const modoDe=', '\n')}\n${trecho('async function monta(', 'async function ponhaEm(')}\ncfg[i]=lugar(cfg1);return monta(i).then(()=>pronta[i])`);
-      assert.strictEqual(await f(LOGO, cfg1, ctx), 'ok'); return d;
+      assert.strictEqual(await f(LOGO, cfg1, ctx, TELA), 'ok'); return d;
     };
     const base = { modo: 'auto', clara: false };
     assert.deepStrictEqual(await onde({ ...base, logo: 'cd', lt: .1 }, 400, 400, 1), [], T + 'a foto 1 (a capa) nunca leva o logo');

@@ -16,4 +16,17 @@ for (const [nome, f] of Object.entries(fundos)) for (const q of [{ x: 70, y: 580
 /* quadro arrastado pra trás e passando da beirada; vazio e a foto quase toda: recusa sem mexer */
 assert.strictEqual(JSON.stringify(quadro({ x: 100, y: 90, w: -200, h: -40 }, W, H)), JSON.stringify({ x: 0, y: 50, w: 100, h: 40 }), T('quadro'));
 for (const q of [{ x: 10, y: 10, w: 0, h: 50 }, { x: 20, y: 20, w: W - 40, h: H - 40 }, { x: 0, y: 0, w: W, h: H }]) { const im = foto(fundos.painel), a = Buffer.from(im.data); assert.ok(apagar(im, q) === false && a.equals(Buffer.from(im.data)), T('recusa ' + JSON.stringify(q))); }
+/* ═══ o ajuste: o enquadramento ═══ */
+const { enquadra, cores, mudou, limpo } = c.editorFoto, j = (o) => JSON.parse(JSON.stringify(o)), q = (...a) => { const r = enquadra(...a); return [r.lx, r.ly, r.fw, r.fh].map(Math.round); };
+assert.deepStrictEqual(j(q(1200, 1920, 1200, 1200, true)), [0, -360, 1200, 1920], T('preencher, sem ajuste')); assert.deepStrictEqual(j(q(600, 1200, 1200, 1200, false)), [300, 0, 600, 1200], T('inteira, sem ajuste'));
+assert.deepStrictEqual(j(q(1000, 1000, 1200, 1200, true, { z: 1.5 })), [-300, -300, 1800, 1800], T('zoom em volta do meio')); assert.deepStrictEqual(j(q(1000, 1000, 1200, 1200, true, { z: 0.5 })), [300, 300, 600, 600], T('mais longe'));
+assert.deepStrictEqual(j(q(1000, 1000, 1200, 1200, true, { z: 1.5, px: 3, py: -3 })), [0, -600, 1800, 1800], T('arrastou demais: para na beirada, sem vão')); assert.deepStrictEqual(j(q(1000, 1000, 1200, 1200, true, { z: 0.5, px: 3, py: -3 })), [600, 0, 600, 600], T('menor que o quadro: não sai dele'));
+{ const a = enquadra(1000, 1000, 1200, 1200, true, { z: 1.5, px: 3, py: 0.1 }), b = enquadra(1000, 1000, 600, 600, true, { z: 1.5, px: a.px, py: a.py }); assert.ok(Math.abs(a.px - 0.25) < 1e-9 && Math.abs(b.lx * 2 - a.lx) < 1e-6 && Math.abs(b.ly * 2 - a.ly) < 1e-6, T('a prévia pequena mostra o mesmo pedaço')); }
+/* ═══ a cor ═══ */
+const cor = (px, aj) => j([...cores({ data: new Uint8ClampedArray([...px, 200]), width: 1, height: 1 }, aj).data]);
+assert.deepStrictEqual(cor([10, 128, 250], {}), [10, 128, 250, 200]); assert.ok(!mudou({ z: 1 }) && mudou({ luz: 1 }) && !mudou(undefined));
+{ const l = cor([0, 128, 255], { luz: 25 }); assert.ok(l[0] === 0 && l[1] > 150 && l[2] === 255, T('luz clareia o meio sem estourar — ' + l)); const m = cor([0, 128, 255], { luz: -25 }); assert.ok(m[1] < 105 && m[2] === 255, T('luz pra menos'));
+  const k = cor([60, 128, 200], { con: 40 }); assert.ok(k[0] < 45 && Math.abs(k[1] - 128) < 3 && k[2] > 215, T('contraste — ' + k)); const b = cor([40, 128, 220], { bra: 30 }); assert.ok(b[0] - 40 < 3 && b[2] > 245, T('brancos só no claro — ' + b));
+  const t = cor([128, 128, 128], { tem: 40 }); assert.ok(t[0] > 135 && t[1] === 128 && t[2] < 121 && t[3] === 200, T('mais quente — ' + t)); }
+assert.deepStrictEqual(j(limpo({ z: 99, px: 'x', luz: -900 })), { z: 4, px: 0, py: 0, luz: -50, con: 0, bra: 0, tem: 0 }, T('registro estragado não quebra a foto'));
 console.log('[EDITOR-FOTO] ok — apaga em fundo liso, degradê, painel furado e madeira, e não mexe fora do quadro');
