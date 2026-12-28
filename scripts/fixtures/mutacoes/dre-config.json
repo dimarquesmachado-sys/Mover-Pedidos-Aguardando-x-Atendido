@@ -102,7 +102,7 @@
    "para": "timeZone: 'UTC'"
   },
   {
-   "nome": "d17 a GOOD com DRE",
+   "nome": "d17 quem declara que não tem DRE fica com",
    "arquivo": "lib/checkout/config-empresa.js",
    "de": "    dre: h.dre !== false,",
    "para": "    dre: true,"

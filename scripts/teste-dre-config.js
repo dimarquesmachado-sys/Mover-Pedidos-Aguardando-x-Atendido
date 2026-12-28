@@ -8,7 +8,7 @@
         falha não apaga o que estava;
      F  as rotas: só admin (sessão ou chave); pra quem não é, 404 sem dizer o que é (a tela volta pro painel); a empresa sem DRE: 404
         até pro admin; de outro site não grava;
-     G  a ficha: a GOOD sem DRE, Girassol, AMBTotal e empresa nova com; a tela com a marca de cada uma, sem marcador sobrando. */
+     G  a ficha: as três e a empresa nova com DRE; a tela com a marca de cada uma, sem marcador sobrando. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -153,7 +153,8 @@ const trib = (o) => Object.assign({ nome: 'X', base: 'receita', presuncao: null,
 
   /* ═══ G ═══ */
   const CE = require('../lib/checkout/config-empresa');
-  assert.deepStrictEqual(['girassol', 'ambtotal', 'good'].map((e) => CE.configCheckout(e).dre), [true, true, false], 'o dono: só Girassol e AMBTotal');
+  assert.deepStrictEqual(['girassol', 'ambtotal', 'good'].map((e) => CE.configCheckout(e).dre), [true, true, true], 'as três (o dono, 28/12: "Pode criar o DRE da GOOD")');
+  { const h = CE.HISTORICO.good; h.dre = false; try { assert.strictEqual(CE.configCheckout('good').dre, false, 'quem declara que não tem fica sem'); } finally { delete h.dre; } }
   const tela = require('../lib/checkout/painel/dre-configuracao');
   assert.throws(() => tela.renderizar({ PREFIXO: '/g', NOME: 'G' }), /LOGO/);
   const html = tela.renderizar(marca);

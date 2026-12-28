@@ -247,17 +247,17 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
     assert.ok(Array.isArray(op.admins) && op.admins.length === 0 && /nenhum admin configurado/.test(op.aviso_admin || ''), 'lista vazia: o /operadores tinha que avisar: ' + JSON.stringify(op));
     const chefeGood = await pedir(porta, 'POST', '/good-checkout-offline/login', null, { nome: 'chefe', senha: '456' });
     assert.ok(!(await pedir(porta, 'GET', '/good-checkout-offline/localizacao', chefeGood.cookie)).corpo.includes('galpao-aprovar'), 'lista de admins VAZIA deu o atalho do Aprovar pelo login na GOOD');
-    for (const r of ['/dashboard', '/reaplicar-status', '/custos-manuais?lista=1']) {
+    for (const r of ['/dashboard', '/reaplicar-status', '/custos-manuais?lista=1', '/dre', '/dre-config-ler', '/financas-ler']) {
       const x = await pedir(porta, 'GET', '/good-checkout-offline' + r, chefeGood.cookie);
       assert.ok(x.st !== 200, 'lista de admins VAZIA deu admin pelo login na GOOD: ' + r + ' → HTTP ' + x.st);
     }
     assert.strictEqual((await pedir(porta, 'GET', '/good-checkout-offline/reaplicar-status?k=chave-ci')).st, 200, 'com a lista vazia a ADMIN_KEY tem que continuar entrando');
+    for (const r of ['/dre', '/dre-config-ler', '/financas', '/financas-ler']) assert.strictEqual((await pedir(porta, 'GET', '/good-checkout-offline' + r + '?k=chave-ci')).st, 200, 'a GOOD tem o DRE (o dono, 28/12): ' + r);
     /* 4) o admin de verdade continua entrando — pela sessão dele e pela chave */
     for (const emp of ['girassol', 'amb']) {
       const [pref] = EMP[emp];
       const ch = await pedir(porta, 'POST', pref + '/login', null, { nome: 'chefe', senha: '456' });
       for (const r of ['/dre', '/dre-configuracao', '/dre-config-ler', '/dre-lancamentos', '/dre-lancamentos-ler']) assert.strictEqual((await pedir(porta, 'GET', pref + r, ch.cookie)).st, 200, emp + ': o ADMIN não abriu ' + r);
-      assert.strictEqual((await pedir(porta, 'GET', '/good-checkout-offline/dre-config-ler?k=chave-ci')).st, 404, 'a GOOD não tem DRE (o dono, 23/12)');
       /* (01/12: na empresa com o WMS do galpão desligado — a AMB — nem o ADMIN abre as telas dele: "desligado", e pronto) */
       if (require('../lib/checkout/config-empresa').configCheckout(emp).galpao) {
         for (const t of ['/localizacao', '/enderecos']) assert.ok((await pedir(porta, 'GET', pref + t, ch.cookie)).corpo.includes('href="' + pref + '/galpao-aprovar"'), emp + ': ' + t + ' do ADMIN sem o atalho do ✅ Aprovar');
