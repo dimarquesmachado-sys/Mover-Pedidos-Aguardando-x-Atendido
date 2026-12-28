@@ -14,7 +14,7 @@
   {
    "nome": "t2 cola por cima do rascunho",
    "arquivo": "toolbox-extensao/bg-fotos.js",
-   "de": "if (texto(e)) return { motivo: 'cheio' };",
+   "de": "if (texto(e) || anexos(e)) return { motivo: 'cheio' };",
    "para": ""
   },
   {
@@ -46,6 +46,12 @@
    "arquivo": "toolbox-extensao/bg-fotos.js",
    "de": "if (ev.clipboardData !== d) Object",
    "para": "if (false) Object"
+  },
+  {
+   "nome": "t8 a foto antiga não enviada vai junto",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (texto(e) || anexos(e))",
+   "para": "if (texto(e))"
   }
  ]
 }
