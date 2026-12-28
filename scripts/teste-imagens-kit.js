@@ -23,7 +23,7 @@ function montar(pasta, o = {}) {
     const u = new URL(url); const m = (op && op.method) || 'GET';
     const resp = (st, c) => ({ ok: st < 300, status: st, text: async () => JSON.stringify(c) });
     if (o.antes) { const r = o.antes(m, u, posts); if (r) return resp(r[0], r[1]); }
-    if (m === 'PATCH') { const id = u.pathname.split('/').pop(), c = JSON.parse(op.body); posts.push(c); if (!o.naoGrava) Object.assign(banco[id], c); return resp(200, { data: { id } }); }
+    if (m === 'PATCH') { const id = u.pathname.split('/').pop(), c = JSON.parse(op.body); posts.push(c); if (!o.naoGrava) Object.assign(banco[id], c, o.torto ? o.torto(c) : {}); return resp(200, { data: { id } }); }
     if (m === 'POST') {
       const c = JSON.parse(op.body); posts.push(c);
       if (o.recusa) return resp(400, { error: 'campo inválido' });
@@ -105,6 +105,10 @@ const kit = (o) => Object.assign({ vezes: 2, sku: 'K10G', nome: 'Kit 10 Ganchos 
     r = await m.pedir('/api/kit-corrigir', { skuBase: 'K5G', sku: 'K10G', vezes: 2 }); assert.ok(r.j.ok && m.posts.length === 1, T + 'de novo: nada a fazer, a altura não dobra outra vez');
     m = montar(pasta, { banco: { 70: Object.assign(velho(), { dimensoes: { altura: 9, largura: 9, profundidade: 9, unidadeMedida: 1 } }) } }); r = await m.pedir('/api/kit-corrigir', { skuBase: 'K5G', sku: 'K10G', vezes: 2 }); assert.ok(!m.posts[0].dimensoes, T + 'medida que ele já pôs não muda');
     m = montar(pasta, { banco: { 70: velho() }, naoGrava: true }); r = await m.pedir('/api/kit-corrigir', { skuBase: 'K5G', sku: 'K10G', vezes: 2 }); assert.ok(!r.j.ok && r.j.resta.length === 4, T + 'o Bling não gravou: diz o que falta');
+    for (const torto of [{ dimensoes: { altura: 0, largura: 0, profundidade: 0 } }, { dimensoes: undefined }, { dimensoes: { altura: 6, largura: 9, profundidade: 12 } }, { unidade: 'UN' }, { itensPorCaixa: 0 }, { descricaoCurta: '' }]) {
+      m = montar(pasta, { banco: { 70: velho() }, torto: () => torto }); r = await m.pedir('/api/kit-corrigir', { skuBase: 'K5G', sku: 'K10G', vezes: 2 }); assert.ok(r.j.ok === false && r.j.resta.length, T + 'gravou outra coisa: ' + JSON.stringify([torto, r.j]));
+    }
+    m = montar(pasta, { deforma: () => ({ itensPorCaixa: 0 }) }); r = await m.pedir('/api/kit-criar', { skuBase: 'K5G', kits: [kit()] }); assert.deepStrictEqual(r.j.resultados[0].faltas, ['itens por caixa ficou 0, e não 1'], T + JSON.stringify(r.j));
     m = montar(pasta, { banco: { 70: Object.assign(velho(), { estrutura: { componentes: [{ produto: { id: 99 }, quantidade: 2 }] } }) } }); r = await m.pedir('/api/kit-corrigir', { skuBase: 'K5G', sku: 'K10G', vezes: 2 }); assert.ok(/não mexo nele/.test(r.j.erro) && !m.posts.length, T + 'produto que não é o kit deste pai');
 
     /* base que não serve */
