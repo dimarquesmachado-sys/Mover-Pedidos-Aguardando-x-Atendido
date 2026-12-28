@@ -325,6 +325,7 @@ function routes(readBody) {
           descricaoBase: graosResult.descricao,
           dataVenda,
           skuACombinar: v.sku_a_combinar || null,
+          graosDaFamilia: graosResult.graos_todos,
           dryRun: true
         });
 

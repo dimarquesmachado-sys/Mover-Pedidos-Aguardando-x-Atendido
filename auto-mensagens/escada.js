@@ -388,7 +388,7 @@ async function rotinaEscadaIndisponivel(opts = {}) {
       const edit = await bp.editarPedidoComGraos({
         orderId: idBuscaBling, graosEscolhidos: resolvido.pedidoFinal, graosDisponiveis: graosResult.graos,
         unidadesPorPacote: graosResult.unidades_por_pacote, descricaoBase: graosResult.descricao,
-        dataVenda, skuACombinar: v.sku_a_combinar || null, dryRun: false
+        dataVenda, skuACombinar: v.sku_a_combinar || null, graosDaFamilia: graosResult.graos_todos, dryRun: false
       });
       if (!edit.ok) {
         await lcp.atualizarVenda(orderId, { bling_erro: `escada edit ${edit.etapa || ''}: ${edit.erro || ''}`.slice(0, 500) });

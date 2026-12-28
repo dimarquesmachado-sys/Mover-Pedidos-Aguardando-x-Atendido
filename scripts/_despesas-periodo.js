@@ -25,7 +25,7 @@ function despesasDaTela(js) {
     else if (shp === 'sem_cobertura') shpCache[CK] = { ok: true, carteira: {}, atualizado: { carteira: null } };
     const janela = { __CAPAC: shp === 'nao_aplica' ? { shopeeResumo: false } : {} };
     return new Function('intervalo', '_mlbCache', '_mlbFalha', '_shpCache', '_shpFalha', 'window',
-      bloco + '\nreturn { despesasDoPeriodo, avisoDespParcial };')(() => ({ de: 'a', ate: 'b' }), mlbCache, mlbFalha, shpCache, shpFalha, janela);
+      bloco + '\nreturn { despesasDoPeriodo, avisoDespParcial, linhaParcial };')(() => ({ de: 'a', ate: 'b' }), mlbCache, mlbFalha, shpCache, shpFalha, janela);
   };
 }
 

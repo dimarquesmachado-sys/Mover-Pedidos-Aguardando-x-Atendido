@@ -62,14 +62,14 @@
   {
    "nome": "d10 — o card Taxas e Fretes não diz PARCIAL",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "a venda deles n\\u00e3o entra aqui</div>'):'')+avisoDespParcial(dp3)+'</div>';",
-   "para": "a venda deles n\\u00e3o entra aqui</div>'):'')+'</div>';"
+   "de": "               avisoDespParcial(dp3), deOndeVemTaxa(",
+   "para": "               deOndeVemTaxa("
   },
   {
    "nome": "d11 — o Lucro Bruto não diz PARCIAL",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "linhaAvisoMargem(_avMg)+avisoDespParcial(dp)+'</div></div>';",
-   "para": "linhaAvisoMargem(_avMg)+'</div></div>';"
+   "de": "[avisoDespParcial(dp)].concat(_avMg",
+   "para": "[].concat(_avMg"
   },
   {
    "nome": "d12 — 'histórico completo' com fonte faltando",
@@ -154,6 +154,30 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "ck==='magalu' && (h.mag_frete_fonte==='real' || h.mag_frete_fonte==='prov') && num(h.mag_frete_copart)===0",
    "para": "false"
+  },
+  {
+   "nome": "d25 — o PARCIAL some da vista no card das taxas",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "'</div>'+linhaParcial(dp3)+",
+   "para": "'</div>'+"
+  },
+  {
+   "nome": "d26 — o PARCIAL some da vista no Lucro Bruto",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "'</div>'+linhaParcial(dp)+",
+   "para": "'</div>'+"
+  },
+  {
+   "nome": "d27 — o balão das taxas sem alerta com fonte faltando",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "!!(foraN3 || dp3.parcial)",
+   "para": "!!foraN3"
+  },
+  {
+   "nome": "d28 — o balão do lucro sem alerta com fonte faltando",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "!!(_avMg.length || dp.parcial)",
+   "para": "!!_avMg.length"
   }
  ]
 }

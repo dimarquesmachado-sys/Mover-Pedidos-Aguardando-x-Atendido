@@ -43,11 +43,11 @@ const linha = (js, re, oQue) => { const m = re.exec(js); assert.ok(m, 'não ache
   for (const emp of ['girassol', 'good', 'ambtotal']) {
     const js = scriptDe(T.telaDaEmpresa(emp));
     const BASICO = [linha(js, /^const BRL = [^\n]+$/m, 'o BRL'), linha(js, /^const N = [^\n]+$/m, 'o N')].join('\n');
-    const util = new Function(BASICO + '\n' + recorte(js, 'function brlMeio(v){', '/* o render pede quando', 'a partição e a linha das taxas') + '\nreturn { BRL, N, brlMeio, separarTaxaFrete, deOndeVemTaxa };')();
+    const util = new Function(BASICO + '\n' + recorte(js, 'function brlMeio(v){', '/* o render pede quando', 'a partição e a linha das taxas') + '\nreturn { BRL, N, brlMeio, separarTaxaFrete, deOndeVemTaxa, balao };')();
     const card = recorte(js, '(function(){\n      const dp3=despesasDoPeriodo();', '\n    })() +', 'o card Taxas e Fretes') + '\n    })()';
     const DP = despesasDaTela(js)();   /* 15/12: as despesas do período de produção, lidas e zeradas */
-    const rodar = (usaHist, HIST, MC, fat) => new Function('despesasDoPeriodo', 'avisoDespParcial', 'usaHist', 'HIST', 'MC', 'fat', 'BRL', 'N', 'separarTaxaFrete', 'brlMeio', 'deOndeVemTaxa',
-      'return ' + card + ';')(DP.despesasDoPeriodo, DP.avisoDespParcial, usaHist, HIST, MC, fat, util.BRL, util.N, util.separarTaxaFrete, util.brlMeio, util.deOndeVemTaxa);
+    const rodar = (usaHist, HIST, MC, fat) => new Function('despesasDoPeriodo', 'avisoDespParcial', 'usaHist', 'HIST', 'MC', 'fat', 'BRL', 'N', 'separarTaxaFrete', 'brlMeio', 'deOndeVemTaxa', 'balao', 'linhaParcial',
+      'return ' + card + ';')(DP.despesasDoPeriodo, DP.avisoDespParcial, usaHist, HIST, MC, fat, util.BRL, util.N, util.separarTaxaFrete, util.brlMeio, util.deOndeVemTaxa, util.balao, DP.linhaParcial);
     const metades = (h) => { const m = /<i>taxas<\/i><b><small>R\$<\/small> ([^<]+)<\/b>[\s\S]*?<i>fretes<\/i><b><small>R\$<\/small> ([^<]+)<\/b>/.exec(h); return m ? [m[1], m[2]] : null; };
 
     /* ═══ A. período curto: o cálculo de produção dos cards + o card ═══ */
@@ -73,7 +73,7 @@ const linha = (js, re, oQue) => { const m = re.exec(js); assert.ok(m, 'não ache
       const h = rodar(false, null, MC, 350);
       assert.ok(h.includes('<div class="v bad"') && h.includes('>R$ 15,00<'), emp + ': a venda do pedido fora da conta entrou como taxa (o total tinha que ser R$ 15,00): ' + h);
       assert.strictEqual(String(metades(h)), '10,00,5,00', emp + ': as metades não são só o que ficou com as plataformas');
-      assert.ok(h.includes('<div class="tfDe"><span class="warn">⚠ 2 pedido(s) fora da conta</span> (sem custo ou taxa fechados) — a venda deles não entra aqui</div></div>'), emp + ': o card não avisa quantos pedidos ficaram fora da conta: ' + h);
+      assert.ok(/<button type="button" class="blB al" data-bl="taxas"/.test(h) && h.endsWith('<div class="blI"><span class="warn">⚠ 2 pedido(s) fora da conta</span> (sem custo ou taxa fechados) — a venda deles não entra aqui</div></div></div>'), emp + ': o card não avisa quantos pedidos ficaram fora da conta: ' + h);
       assert.ok(h.includes('(sem os pedidos fora da conta)'), emp + ': a explicação do total não diz que os pedidos fora da conta saíram');
     }
 

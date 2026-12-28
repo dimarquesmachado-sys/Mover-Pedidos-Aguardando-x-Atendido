@@ -1420,6 +1420,8 @@ function routes(readBody) {
           unidadesPorPacote: graosResult.unidades_por_pacote,
           descricaoBase: graosResult.descricao,
           dataVenda,
+          skuACombinar: v.sku_a_combinar || null,
+          graosDaFamilia: graosResult.graos_todos, trocaManual: true,   // gente clicando: pode trocar o grao ja montado
           dryRun
           });
         } catch (eEd) {
@@ -1898,6 +1900,8 @@ function routes(readBody) {
               unidadesPorPacote: graosResult.unidades_por_pacote,
               descricaoBase: graosResult.descricao,
               dataVenda,
+              skuACombinar: v.sku_a_combinar || null,
+              graosDaFamilia: graosResult.graos_todos, trocaManual: true,
               dryRun: false
             });
             if (!edit.ok) {
