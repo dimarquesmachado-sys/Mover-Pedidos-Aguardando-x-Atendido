@@ -62,8 +62,8 @@
   {
    "nome": "a já trocada continua faltando",
    "arquivo": "lib/drive-imagens-fotos-tela.html",
-   "de": "f=>f.marca&&!kitTrocada(f.i)",
-   "para": "f=>f.marca"
+   "de": "kitOnde(f)&&!kitTrocada(f))",
+   "para": "kitOnde(f))"
   },
   {
    "nome": "trocar de pastinha não fecha o kit",
@@ -100,6 +100,18 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "if(!m.startsWith(a)||!m.endsWith(b))return null;",
    "para": ""
+  },
+  {
+   "nome": "recortar a foto conta como trocar",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "(mesma&&!kitTrocada(f)?f.edit:f.nova)",
+   "para": "(f.nova)"
+  },
+  {
+   "nome": "a foto tirada continua faltando",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "kitMarcada(f)&&kitOnde(f)&&",
+   "para": "kitMarcada(f)&&"
   }
  ]
 }
