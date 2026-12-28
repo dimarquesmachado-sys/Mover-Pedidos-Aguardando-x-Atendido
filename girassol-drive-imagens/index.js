@@ -4,5 +4,5 @@
 const auth = require('./auth');
 module.exports = require('../lib/drive-imagens-empresa').criar({
   pasta: 'girassol-drive-imagens', prefixo: 'GIRIMG', empresa: 'Magazine Girassol', sessao: 'girimg_token', conta: 'girassol', disco: auth.DISCO, auth,
-  tokens: require('../estoque-girassol/tokenManager'), religar: 'autorize de novo o Estoque da Girassol no Bling', reservasGoogle: ['AMBIMG', 'GOODIMG'], icone: 'icone.png',
+  tokens: require('../estoque-girassol/tokenManager'), religar: 'autorize de novo o Estoque da Girassol no Bling', reservasGoogle: ['AMBIMG', 'GOODIMG'], icone: 'icone.png', grupoCanva: 'das-tres',
 });

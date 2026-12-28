@@ -29,6 +29,7 @@ const auth     = require('./auth');
 const drive    = require('./driveApi');
 const blingProdutos  = require('./blingProdutos');
 const imagensService = require('./imagensService');
+const versaoArquivo = require('../lib/versao-arquivo');
 const lotes = require('../lib/drive-imagens-lotes');   /* 18/12 (Codex A338): os laços das rotas, comuns às duas empresas */
 
 const fotos = require('../lib/drive-imagens-fotos');   /* 27/12: a tela de criar as 12 fotos */
@@ -39,7 +40,7 @@ const KITS = kits.criar({ bling: blingProdutos, rotulo: 'good-drive-imagens' });
 const DISCO = path.dirname(process.env.GOODIMG_TOKEN_FILE || '/data/good-drive-imagens/bling-tokens.json');
 const PEDIDOS = require('../lib/drive-imagens-pedidos').criar({ arquivo: path.join(DISCO, 'pedidos-fotos.json') });   /* 27/12: os prompts salvos */
 const canva = require('../lib/drive-imagens-canva');   /* 28/12: as páginas do Canva direto na tela Criar fotos */
-const CANVA = canva.daEmpresa({ pasta: 'good-drive-imagens', prefixo: 'GOODIMG', disco: DISCO });
+const CANVA = canva.daEmpresa({ pasta: 'good-drive-imagens', prefixo: 'GOODIMG', disco: DISCO, grupo: 'das-tres', empresa: 'GOOD Import' });   /* o dono, 28/12: o mesmo Canva nas três */
 const PASTINHA = pastinha.criar({ drive, rotulo: 'good-drive-imagens', arquivo: path.join(DISCO, 'drive-script.json'), script: () => ({ url: process.env.GOODIMG_DRIVE_SCRIPT_URL, chave: process.env.GOODIMG_DRIVE_SCRIPT_CHAVE }) });
 const PUBLIC_DIR = path.join(__dirname, '..', 'public', 'good-drive-imagens');
 
@@ -87,7 +88,7 @@ function routes(readBody) {
       return true;
     }
     if (method === 'GET' && (p === '/good-drive-imagens/' || p === '/good-drive-imagens/index.html')) {
-      servirArquivo(res, 'index.html');
+      html(res, 200, versaoArquivo.aplicar(fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8')));
       return true;
     }
 
@@ -202,6 +203,7 @@ function routes(readBody) {
           bling: st.tokens_ok,
           drive: drive.estaConfigurado(),
           pastaMae: drive.pastaMae(),
+          gravaDrive: PASTINHA.podeGravar(),
           perfil: sessao.perfil
         });
         return true;
