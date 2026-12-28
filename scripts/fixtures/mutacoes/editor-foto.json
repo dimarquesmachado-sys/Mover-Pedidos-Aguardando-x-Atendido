@@ -1,0 +1,33 @@
+{
+ "origem": "28/12/2026 — o mini editor da foto (apagar logo e escrito)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-editor-foto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 não procura o melhor pedaço",
+   "arquivo": "public/comum/editor-foto.js",
+   "de": "if (!m || c < m.c) m = { dx, dy, c };",
+   "para": "if (!m) m = { dx, dy, c };"
+  },
+  {
+   "nome": "e2 copia de cima do que é pra apagar",
+   "arquivo": "public/comum/editor-foto.js",
+   "de": "if (Math.abs(dx) < w + B && Math.abs(dy) < h + B) return;",
+   "para": ""
+  },
+  {
+   "nome": "e3 não acerta a cor da emenda",
+   "arquivo": "public/comum/editor-foto.js",
+   "de": "(o ? copia[b + c] : 0) + s / p;",
+   "para": "(o ? copia[b + c] : 0);"
+  },
+  {
+   "nome": "e4 aceita a foto toda",
+   "arquivo": "public/comum/editor-foto.js",
+   "de": " || q.w * q.h > W * H * 0.6) return false;",
+   "para": ") return false;"
+  }
+ ]
+}

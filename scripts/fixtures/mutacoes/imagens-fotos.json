@@ -52,6 +52,12 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "(o.larg?LOGO.width:",
    "para": "(false?LOGO.width:"
+  },
+  {
+   "nome": "f9 a capa leva o logo",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(o.logo&&temLogo&&i!==1){",
+   "para": "if(o.logo&&temLogo){"
   }
  ]
 }
