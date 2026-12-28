@@ -20,8 +20,8 @@
   {
    "nome": "k3 aceita kit de kit",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "if (p.formato === 'E' || componentesDe(p).length) return 'este SKU já é um kit: use o produto pai dele';\n  if (p.formato !== 'S') return",
-   "para": "if (p.formato === 'V') return"
+   "de": "if (p.formato === 'E' || componentesDe(p).length) return 'este SKU já é um kit: use o produto pai dele';\n",
+   "para": "\n"
   },
   {
    "nome": "k4 cria o que já existe",
