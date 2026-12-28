@@ -67,6 +67,8 @@ const TELA = (() => { const c = require('vm').createContext({}); require('vm').r
       assert.ok(e[0] === '' && /processar-e-enviar$/.test(e[2]), T + 'pasta vazia: não pergunta'); }
     const med = new Function(trecho('const medida=', '\n') + ';return medida')();
     assert.deepStrictEqual(['1000 x 1500', '1000x1500px', ' 800 X 600 ', '1000 por 1500', '1000×1500', '100x150', '3000x3000', '1000', 'x', '', null, '1000x1500x2'].map(med), ['1000x1500', '1000x1500', '800x600', '1000x1500', '1000x1500', null, null, null, null, null, null, null], T + 'a medida livre');
+    /* 28/12, o dono: "como ele também salva no Drive, você pode escrever salvar mais enviar Bling. Vai ficar mais claro o botão" */
+    assert.ok(/id="eb"[^>]*>Salvar \+ enviar Bling</.test(html) && !/Enviar pro Bling/.test(html), T + 'o botão diz que também salva');
     assert.ok(html.includes("CL='" + pasta + "_logo'"), T + 'o logo guardado é o desta empresa');
     const usa = /usaLogo\('([^']*)'\)/.exec(html)[1];
     assert.strictEqual(!!usa, logo, T + 'o logo');
