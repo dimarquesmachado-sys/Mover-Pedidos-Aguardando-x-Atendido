@@ -52,6 +52,11 @@
   {"nome": "g1 não caiu, com a carteira pela metade", "arquivo": "lib/financas-carteira-shopee.js", "de": "else if (!garante(s.dia, mais(s.dia, FOLGA))) {", "para": "else if (false) {"},
   {"nome": "g2 sem a folga da devolução", "arquivo": "lib/financas-carteira-shopee.js", "de": "garante(s.dia, mais(s.dia, FOLGA))", "para": "garante(s.dia, s.dia)"},
   {"nome": "g3 antes do começo da leitura", "arquivo": "lib/financas-carteira-shopee.js", "de": " && de > diaDe(Date.parse(c.desde))", "para": ""},
-  {"nome": "h8 a tela culpa o extrato", "arquivo": "lib/checkout/painel/financas.html", "de": "s.carteira ? 'ainda não dá", "para": "false ? 'ainda não dá"}
+  {"nome": "h8 a tela culpa o extrato", "arquivo": "lib/checkout/painel/financas.html", "de": "s.carteira ? 'ainda não dá", "para": "false ? 'ainda não dá"},
+  {"nome": "e1 o extrato sem ler não conta", "arquivo": "lib/financas-carteira-shopee.js", "de": ".filter(Boolean).concat(fechados)", "para": ".filter(Boolean)"},
+  {"nome": "e2 a rota não diz o que falta ler", "arquivo": "lib/checkout/rotas-financas.js", "de": "ano, semLer);", "para": "ano, []);"},
+  {"nome": "e3 o já lido por outro atrapalha", "arquivo": "lib/financas-carteira-shopee.js", "de": "!bancos.some((c) => c.conta === d.conta && !alcanca(c))", "para": "true"},
+  {"nome": "e4 a carteira atrapalha", "arquivo": "lib/financas-carteira-shopee.js", "de": "!CARTEIRAS.includes(d.conta) && !bancos", "para": "!bancos"},
+  {"nome": "e5 só o mês do saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "meses = [s.dia.slice(0, 7), mais(s.dia, FOLGA).slice(0, 7)]", "para": "meses = [s.dia.slice(0, 7)]"}
  ]
 }
