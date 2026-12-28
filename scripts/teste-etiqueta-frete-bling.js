@@ -80,6 +80,20 @@ function monta(linhas, b, extra) {
   /* a rodada completa guarda a resposta; a de antes disso roda de novo depois do deploy, pelo livro (sem o Bling), pra a resposta aparecer no conector */
   { const dir = pasta(), b = B(), t = monta(linhas(), b, { dir }), arq = path.join(dir, '_etiqueta-frete.json'), x = await t.p.rodar(), j = JSON.parse(fs.readFileSync(arq, 'utf8')); assert.strictEqual(j.resumo, x); assert.ok(t.p.jaRodou()); delete j.resumo; fs.writeFileSync(arq, JSON.stringify(j)); assert.ok(!t.p.jaRodou()); const n = b.idas.length; await t.p.rodar(); assert.strictEqual(b.idas.length, n); assert.ok(t.p.jaRodou()); }
 
+  /* 27/12, o extrato da Leroy que o dono colou: 395,80 + 106,26 de envio − 90,37 de comissão = o repasse. A regra de PRODUÇÃO: o frete do comprador volta, e os 18% são de tudo.
+     O que a regra anterior já leu (à espera da resposta) vale: as vendas entram no lucro sem gastar o Bling */
+  { const V = (n, vp, frete, com, o) => L(n, Object.assign({ valor_produto: vp, valor_nota: Math.round((vp + frete) * 100) / 100, comissao: com }, o)), dir = pasta(), arq = path.join(dir, '_etiqueta-frete.json');
+    const ls = [V(20, 395.8, 106.26, 71.24), V(21, 376.02, 52.08, 67.68, { custo: 133.28, imposto: 64.22 }), V(22, 157.9, 12.47, 28.42), V(23, 100, 20, 9, { comissao_fonte: 'estimado' }), V(23, 100, 0, 9, { sku: 'B', comissao_fonte: 'estimado' }), V(24, 100, 20, 19.5), V(25, 100, 20, null)]; ls[3].comissao = 18; ls[4].comissao = 19.8;
+    const b = bling(Object.fromEntries([20, 21, 22, 23, 24, 25].map((n) => [n, { id: n, loja: 'LM-' + n, frete: { 20: 106.26, 21: 52.08, 22: 12.47 }[n] || 20, volumes: [900 + n] }])), Object.fromEntries([20, 21, 22, 23, 24, 25].map((n) => [900 + n, OBJ(n, 30)])));
+    await monta(ls, b, { dir, criar: { canais: TALVEZ } }).p.rodar(); assert.ok(ls.every((l) => l.frete_vendedor === null)); const j = lerJson(arq); fs.writeFileSync(arq, JSON.stringify(Object.assign(j, { regra: 1 })));
+    const n = b.idas.length, t = monta(ls, b, { dir, criar: { canais: undefined } }), com = () => ls.map((l) => [l.comissao, l.comissao_fonte]); assert.ok(!t.p.jaRodou(), 'a regra mudou: roda depois do deploy'); const x = await t.p.rodar();
+    assert.strictEqual(b.idas.length, n, 'sem o Bling'); assert.ok(/7 linha\(s\) acertada/.test(x) && !/à espera/.test(x), x); assert.ok(t.p.jaRodou());
+    assert.deepStrictEqual(com(), [[90.37, 'estimado'], [77.06, 'estimado'], [30.67, 'estimado'], [19.8, 'estimado'], [19.8, 'estimado'], [19.5, 'real'], [21.6, 'estimado']], 'as três do portal ao centavo; a venda que parou no meio termina; a de outra regra (19,5%) não muda; a sem comissão ganha a da regra');
+    assert.deepStrictEqual([t.f(21), t.f(24)], [[[-22.08, 'estimado', 123.54]], [[10, 'estimado', 35.5]]], '376,02 − 133,28 − 77,06 − 64,22 − (30 − 52,08)');
+    const p = t.est.patches.length; await t.p.rodar(); assert.strictEqual(t.est.patches.length, p, 'rodar de novo não muda nada'); ls[1].comissao = 67.68; ls[1].comissao_fonte = 'real'; ls[1].margem = 132.92; await t.p.rodar(); assert.deepStrictEqual([ls[1].comissao, t.f(21)[0][2]], [77.06, 123.54], 'o dia refeito traz a do Bling: volta a certa');
+    const antes = fs.readFileSync(path.join(dir, '_etiqueta-frete-antes.jsonl'), 'utf8').trim().split('\n').map((s) => JSON.parse(s)); assert.deepStrictEqual([antes[1].antes.comissao, antes[1].depois.comissao], [67.68, 77.06]);
+    fs.writeFileSync(arq, JSON.stringify(Object.assign(lerJson(arq), { regra: 0 }))); await t.p.rodar(); assert.ok(b.idas.length > n, 'o que foi lido de outro jeito não vale'); }
+
   /* ═══ D — depois do deploy e a madrugada ═══ */
   { E._limpar(); const fundo = [], log = console.log, ver = (q) => { fundo.push(F.emCurso().map((x) => x.servico).join()); return null; }, b1 = bling({ 10: { id: 1, loja: 'LM-10', frete: 0, volumes: [900] } }, { 900: OBJ(1, 9) }, ver);
     const ruim = monta([], B(), { empresa: 'amb' }); ruim.est.quebra = () => null; ruim.est.quebra = () => ({ ok: false, status: 500 }); for (const t of [ruim, monta([L(10)], b1), monta([], B(), { empresa: 'girassol' })]) E.registrar(t.p);

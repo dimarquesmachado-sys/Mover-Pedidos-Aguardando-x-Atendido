@@ -342,7 +342,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/estado-rotinas.js` — estado das rotinas pesadas, por empresa.
 - `lib/checkout/estoque-entrada.js` — entrada e saída de estoque no Bling (o caminho já provado no Devoluções): acha o produto pelo código EXATO (busca cortada = incompleta, não "não encontrado") ou pela leitura de EAN — só com UM produto cujo cadastro traz esse EAN — e, com o id do cálculo (`produtoId`), só grava nele (auditoria A008).
 - `lib/checkout/etiqueta-madeira.js` — etiqueta do Madeira Madeira no ciclo do checkout.
-- `lib/checkout/etiqueta-frete-bling.js` — (27/12) o frete que a própria loja contrata (Leroy, pelo Melhor Envio do Bling): lê o `fretePrevisto` da etiqueta de cada venda e o põe como custo no histórico; `REGRA_DO_CANAL.repassa` diz se o marketplace devolve o frete do comprador.
+- `lib/checkout/etiqueta-frete-bling.js` — (27/12) o frete que a própria loja contrata (Leroy, pelo Melhor Envio do Bling): lê o `fretePrevisto` da etiqueta de cada venda e põe no histórico o custo (a etiqueta menos o frete que a Leroy repassa) e a comissão de 18% sobre produtos + frete, que o Bling traz sem o frete.
 - `lib/checkout/etiquetas.js` — etiquetas do checkout (leitura, gravação, estado).
 - `lib/checkout/etiqueta-valida.js` — a régua de "etiqueta disponível": PDF que abre com página, ZPL com cada ^XA fechado; o arquivo defeituoso sai do caminho (Codex A041).
 - `lib/checkout/expedicao-consulta.js` — pergunta ao app de Expedição se o pacote saiu do galpão: saiu, está bipado num lote ainda aberto, ou estava lá sem bipe.
