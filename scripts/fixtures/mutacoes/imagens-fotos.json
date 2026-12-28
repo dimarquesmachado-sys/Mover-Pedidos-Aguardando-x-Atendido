@@ -124,6 +124,30 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "<button id=\"eb\">Salvar + enviar Bling",
    "para": "<button id=\"eb\">Enviar pro Bling"
+  },
+  {
+   "nome": "a cópia usa a foto de antes da mudança",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(prontaCopia&&prontaCopia.k===k)return prontaCopia;",
+   "para": "if(prontaCopia)return prontaCopia;"
+  },
+  {
+   "nome": "a foto escolhida não fica pronta",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "$('g').append(b)}deixaPronta()}",
+   "para": "$('g').append(b)}}"
+  },
+  {
+   "nome": "saiu da janela: a cópia se perde calada",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(!document.hasFocus()){devendo=[p,i];",
+   "para": "if(!document.hasFocus()){"
+  },
+  {
+   "nome": "copiou sem sinal na foto",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "sinalNaFoto(i,'✔ copiada');",
+   "para": ""
   }
  ]
 }
