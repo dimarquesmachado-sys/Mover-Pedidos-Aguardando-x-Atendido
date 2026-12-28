@@ -32,8 +32,8 @@
   {
    "nome": "v5 nota já entregue ao ML é mandada de novo",
    "arquivo": "lib/checkout/rota-nf-conserto.js",
-   "de": "if (reg.no_ml_em) return sai(true, { etapa: 'no_ml', ja_estava: true,",
-   "para": "if (false) return sai(true, { etapa: 'no_ml', ja_estava: true,"
+   "de": "    if (reg.no_ml_em) { try {",
+   "para": "    if (false) { try {"
   },
   {
    "nome": "v6 venda encerrada ainda emite",
@@ -134,8 +134,8 @@
   {
    "nome": "v22 ML recusou e fica anotado como entregue",
    "arquivo": "lib/checkout/rota-nf-conserto.js",
-   "de": "          return falha(perm ? 'ml_recusou' : 'ml_erro',",
-   "para": "          anotar({ no_ml_em: 'x' }); return falha(perm ? 'ml_recusou' : 'ml_erro',"
+   "de": "          if (!jaTinha) return falha(perm ? 'ml_recusou' : 'ml_erro',",
+   "para": "          anotar({ no_ml_em: 'x' }); if (!jaTinha) return falha(perm ? 'ml_recusou' : 'ml_erro',"
   },
   {
    "nome": "v23 erro passageiro do ML dito como recusa",
@@ -152,7 +152,7 @@
   {
    "nome": "v25 ML não pedindo a nota vira recusa",
    "arquivo": "lib/checkout/rota-nf-conserto.js",
-   "de": "if (e && (e.mlStatus || e.mlSubstatus)) {",
+   "de": "if (!jaTinha && e && (e.mlStatus || e.mlSubstatus)) {",
    "para": "if (false) {"
   },
   {
@@ -164,8 +164,8 @@
   {
    "nome": "v27 aceita pelo ML e não anota",
    "arquivo": "lib/checkout/rota-nf-conserto.js",
-   "de": "const anotou = anotar({ no_ml_em: new Date().toISOString() });",
-   "para": "const anotou = true;"
+   "de": "let saiuDoAviso = null; try { saiuDoAviso = Trav.resolverPorPedido(dir, pedidoML, nova.id); }",
+   "para": "let saiuDoAviso = null; try { saiuDoAviso = Trav.resolverPorPedido(dir, pedidoML); }"
   },
   {
    "nome": "v28 aceita pelo ML e o aviso do checkout fica",
@@ -242,8 +242,8 @@
   {
    "nome": "v40 sem token do ML segue pro envio",
    "arquivo": "lib/checkout/rota-nf-conserto.js",
-   "de": "if (!tok) return falha('token_do_ml', 'sem token do ML', { nova, situacao: sit });\n        try { await enviarAoML",
-   "para": "if (false) return falha('token_do_ml', 'sem token do ML', { nova, situacao: sit });\n        try { await enviarAoML"
+   "de": "if (!tok) return falha('token_do_ml', 'sem token do ML', { nova, situacao: sit });\n        let jaTinha = false;\n        try { await enviarAoML",
+   "para": "if (false) return falha('token_do_ml', 'sem token do ML', { nova, situacao: sit });\n        let jaTinha = false;\n        try { await enviarAoML"
   },
   {
    "nome": "v41 o pedido de emissão conta como feito mesmo recusado",
