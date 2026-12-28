@@ -11,8 +11,8 @@ const K5G = { id: 50, codigo: 'K5G', nome: 'Kit 5 Ganchos Metálicos p/ Painel K
   midia: { imagens: { externas: [{ link: 'x' }] } } };
 
 function montar(pasta, o = {}) {
-  const dir = path.join(raiz, pasta), fabrica = pasta !== 'amb-drive-imagens';   /* as que são da fábrica (lib/drive-imagens-empresa): só a ficha na pasta */
-  for (const f of fabrica ? [path.join(dir, 'index.js'), ...['empresa', 'bling'].map((n) => path.join(raiz, 'lib', 'drive-imagens-' + n + '.js'))] : ['tokenManager', 'auth', 'blingProdutos', 'imagensService', 'driveApi', 'index'].map((n) => path.join(dir, n + '.js'))) delete require.cache[require.resolve(f)];
+  const dir = path.join(raiz, pasta);
+  for (const f of [path.join(dir, 'index.js'), ...['empresa', 'bling'].map((n) => path.join(raiz, 'lib', 'drive-imagens-' + n + '.js'))]) delete require.cache[require.resolve(f)];
   const banco = Object.assign({ 50: K5G }, o.banco); const posts = []; let prox = 100;
   /* a aba Fornecedores: o K5G a R$ 1,27 no fornecedor 900, e o K10G (id 70) já com o dele certo */
   const forn = o.forn || [{ id: 1, produto: { id: 50 }, fornecedor: { id: 900 }, codigo: 'XPTO', precoCusto: 1.27, precoCompra: 1.1, padrao: true }, { id: 2, produto: { id: 70 }, fornecedor: { id: 900 }, codigo: 'K10G', descricao: 'K10G', garantia: 3, precoCusto: 2.54, precoCompra: 2.54, padrao: true }], gravou = []; let proxF = 500;
@@ -41,7 +41,7 @@ function montar(pasta, o = {}) {
     if (/\/produtos$/.test(u.pathname)) { const q = u.searchParams.get('codigo').toUpperCase(); return resp(200, { data: Object.values(banco).filter((p) => p.codigo.toUpperCase() === q) }); }
     return resp(200, { data: banco[u.pathname.split('/').pop()] || null });
   };
-  if (fabrica) { process.env.IMAGENS_BLING_PAUSA_MS = '1'; falso(require.resolve('node-fetch'), rede); falso(path.join(raiz, 'lib', 'fiscal', 'porteiro-fiscal.js'), { criarPorteiroFiscal: () => ({ chamar: (f) => f() }) }); falso(path.join(raiz, 'estoque-girassol', 'tokenManager.js'), { lerTokens: () => ({ access_token: 'x' }), garantirToken: async () => 'x', renovarToken: async () => 'x' }); if (pasta === 'good-drive-imagens') falso('tokenManager', { lerTokens: () => ({ access_token: 'x' }), garantirAccessToken: async () => 'x', refreshTokens: async () => ({ access_token: 'x' }), getStatus: () => ({}) }); } else falso('tokenManager', { getStatus: () => ({}), fetchComRetry: rede });
+  process.env.IMAGENS_BLING_PAUSA_MS = '1'; falso(require.resolve('node-fetch'), rede); falso(path.join(raiz, 'lib', 'fiscal', 'porteiro-fiscal.js'), { criarPorteiroFiscal: () => ({ chamar: (f) => f() }) }); falso(path.join(raiz, 'estoque-girassol', 'tokenManager.js'), { lerTokens: () => ({ access_token: 'x' }), garantirToken: async () => 'x', renovarToken: async () => 'x' }); if (pasta !== 'girassol-drive-imagens') falso('tokenManager', { lerTokens: () => ({ access_token: 'x' }), garantirAccessToken: async () => 'x', refreshTokens: async () => ({ access_token: 'x' }), getStatus: () => ({}) });
   const mod = require(path.join(dir, 'index.js'));
   const pedir = async (rota, corpo, token = 't', method = 'POST') => {
     let st, txt = ''; const res = { writeHead: (c) => { st = c; }, end: (b) => { txt += b || ''; } };

@@ -59,7 +59,7 @@ Toda pasta da raiz está aqui (`scripts/teste-modulos-documentados.js` cobra): p
 | `auto-mensagens/` | Mensagens automáticas pós-venda no Mercado Livre. |
 | `respostas-rapidas/` | Respostas rápidas pro Mercado Livre (painel + extensão). |
 | `ponto/` | Ponto dos funcionários pelo celular (geolocalização, horas extras). |
-| `amb-drive-imagens/`, `good-drive-imagens/`, `girassol-drive-imagens/` | Imagens do Google Drive → Bling, Fotos IA e kits. As da Girassol e da GOOD são só a ficha delas: o código é `lib/drive-imagens-empresa.js`. |
+| `amb-drive-imagens/`, `good-drive-imagens/`, `girassol-drive-imagens/` | Imagens do Google Drive → Bling, Fotos IA e kits. Só a ficha de cada uma: o código é `lib/drive-imagens-empresa.js`. |
 | `girassol-mm-etiquetas/`, `good-mm-etiquetas/` | Entradas das etiquetas do Madeira Madeira (a peça é `lib/checkout/mm-etiquetas.js`). |
 | `good-mm-diag/` | Diagnóstico (só leitura) da API do Madeira Madeira. |
 | `backup-github/` | Backup diário do disco `/data` pro GitHub (cifrado por `lib/backup-cifra.js`). |

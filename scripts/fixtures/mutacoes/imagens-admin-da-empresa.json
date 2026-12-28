@@ -66,9 +66,9 @@
   },
   {
    "nome": "o health da AMB sem a conta",
-   "arquivo": "amb-drive-imagens/auth.js",
-   "de": "return acesso.listarUsuarios().length;",
-   "para": "return 0;"
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "usuariosCadastrados: auth.listarUsuarios().length",
+   "para": "usuariosCadastrados: 0"
   }
  ]
 }

@@ -69,6 +69,24 @@
    "arquivo": "lib/drive-imagens-empresa.js",
    "de": "(o.marca || o.icone)",
    "para": "o.icone"
+  },
+  {
+   "nome": "a AMB consulta com a cota de outra empresa",
+   "arquivo": "amb-drive-imagens/index.js",
+   "de": "conta: 'ambtotal'",
+   "para": "conta: 'good'"
+  },
+  {
+   "nome": "a AMB renova no minuto da GOOD",
+   "arquivo": "amb-drive-imagens/index.js",
+   "de": "'27 3 * * *'",
+   "para": "'17 3 * * *'"
+  },
+  {
+   "nome": "a AMB perde a marca dela",
+   "arquivo": "amb-drive-imagens/index.js",
+   "de": "marca: 'marca.png'",
+   "para": "marca: 'marcas.png'"
   }
  ]
 }

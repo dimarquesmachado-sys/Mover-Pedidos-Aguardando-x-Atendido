@@ -40,12 +40,6 @@
    "arquivo": "lib/drive-imagens-lotes.js",
    "de": "    if (o && o.segurarErro) {",
    "para": "    if (false) {"
-  },
-  {
-   "nome": "i5 a AMB com lote maior que a GOOD",
-   "arquivo": "amb-drive-imagens/index.js",
-   "de": "        const resultados = await lotes.consultarEmLotes(skus, (sku) => blingProdutos.buscarProdutoPorCodigo(sku), 5);",
-   "para": "        const resultados = await lotes.consultarEmLotes(skus, (sku) => blingProdutos.buscarProdutoPorCodigo(sku), 8);"
   }
  ]
 }

@@ -9,8 +9,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 
 ## `lib/` — peças gerais
 
-- `lib/drive-imagens-empresa.js` — (28/12) o módulo de imagens de UMA empresa, montado das peças do lib (tela de Imagens, Criar fotos, kits, Drive e Canva): a Girassol nasceu daqui e a GOOD passou pra cá; a AMB é a próxima (Codex A338).
-- `lib/drive-imagens-app-bling.js` — (28/12) o app do Bling só das imagens de uma empresa (a GOOD): a página de autorizar, a volta do Bling, o token com UMA renovação por vez e a renovação da madrugada.
+- `lib/drive-imagens-empresa.js` — (28/12) o módulo de imagens de UMA empresa, montado das peças do lib (tela de Imagens, Criar fotos, kits, Drive e Canva): as três são só a ficha delas (Codex A338).
+- `lib/drive-imagens-app-bling.js` — (28/12) o app do Bling só das imagens de uma empresa (a GOOD e a AMB): a página de autorizar, a volta do Bling, o token com UMA renovação por vez e a renovação da madrugada.
 - `lib/drive-imagens-acesso.js` — quem entra na tela de Imagens: a lista `<PREFIXO>_USUARIOS` ou, sem ela, só os administradores do checkout da empresa.
 - `lib/drive-imagens-google.js` — o Google Drive pela conta de serviço: lê a pasta da empresa, confere se ela foi compartilhada como Editor e publica as fotos.
 - `lib/drive-imagens-pastas.js` — (28/12) as pastinhas de SKU da empresa na pasta das imagens e na antiga (só leitura): a lista da tela, de onde se lê e onde se grava.
@@ -28,7 +28,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/drive-imagens-sessoes.js` — o login da tela de Imagens guardado no disco (o deploy não derruba); só a impressão do código e da senha.
 - `lib/drive-imagens-pastinha.js` — a pastinha das 12 fotos no Drive: reabre pela conta de serviço e grava pelo Apps Script da conta dona (`docs/FOTOS-NO-DRIVE.md`), trocando as antigas só no fim.
 - `lib/dia-operacional.js` — (22/12, auditoria A018) o DIA DO GALPÃO em `America/Sao_Paulo`: `diaSP(t)` e `finalizadosNoDia(conf, agora)` — o "finalizados hoje" do painel do checkout conta pelo mesmo dia do 🕘 Histórico (em UTC ele virava às 21h de Brasília).
-- `lib/drive-imagens-lotes.js` — os laços das rotas de imagens Drive → Bling (a consulta em lotes de cinco e o item a item), comuns à AMB e à GOOD, com o cliente de cada empresa (Codex A338).
+- `lib/drive-imagens-lotes.js` — os laços das rotas de imagens Drive → Bling (a consulta em lotes de cinco e o item a item), as três empresas, com o cliente de cada uma (Codex A338).
 - `lib/drive-imagens-kit.js` — cria no Bling os kits de um produto base (AMB e GOOD): composição de N do produto pai, preço × N, sem EAN, sem repetir SKU, e confere depois; acerta o kit que já existe (unidade KIT, medida, volumes, quantidade na descrição, EAN).
 - `lib/drive-imagens-kit-fornecedor.js` — (28/12) o fornecedor do kit no Bling: o padrão do produto pai, custo e compra = o total da estrutura, código e descrição = o SKU do kit, garantia 3; grava e confere. Usado por `drive-imagens-kit` ao criar e ao corrigir.
 - `lib/drive-imagens-kit-tela.html` — a tela Criar kits (`/amb-drive-imagens/kits` e `/good-drive-imagens/kits`): o produto pai, quantos dele em cada kit, o que conferir e o resultado de cada kit.

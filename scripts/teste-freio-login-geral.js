@@ -30,7 +30,7 @@ const PESSOAS = [{ id: 7, nome: 'Zé', email: 'Ze@Galpao.local', ativo: true, se
     if (!/\.autenticar\(|FREIO_LOGIN\.entrar\(|conferirSenha\(b\.senha/.test(s)) continue;
     logins++;
     assert.ok(/FREIO_LOGIN\.(entrar|espera)\(req/.test(s) && !/auth\.autenticar\(/.test(s), p + '/index.js confere senha sem o limite (lib/http/freio-login)'); }
-  assert.strictEqual(logins, 7, 'os logins conhecidos (os da fábrica lib/drive-imagens-empresa são provados abaixo, um a um)'); }
+  assert.strictEqual(logins, 6, 'os logins conhecidos (os da fábrica lib/drive-imagens-empresa são provados abaixo, um a um)'); }
 
 const HERDADOS = Object.getOwnPropertyNames(Object.prototype);
 const MODULOS = [['estoque', '/estoque/api/login'], ['estoque', '/estoque/login'], ['estoque-girassol', '/estoque-girassol/api/login'], ['fragil', '/fragil/api/login'], ['lixas-combinar', '/lixas-combinar/login'], ['respostas-rapidas', '/respostas-rapidas/api/login'],

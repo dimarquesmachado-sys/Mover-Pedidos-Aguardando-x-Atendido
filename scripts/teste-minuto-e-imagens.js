@@ -8,8 +8,7 @@
    O que este teste prova, rodando o código de produção:
      1. duas empresas novas no mesmo boot (config/empresas.js) ganham minutos DIFERENTES, fora dos das três; com todos os
         minutos de 0 a 9 ocupados, a montagem cai no 0 (definido);
-     2. as rotas das DUAS empresas, com seis SKUs e erro no segundo: lotes de 5 e 1, o erro anotado só no SKU dele, a mesma
-        resposta nas duas — cada uma com o próprio cliente; e os três laços item a item com o comportamento de antes.
+     2. os laços das imagens: seis SKUs em lotes de 5 e 1, o erro anotado só no SKU dele, e o item a item que segura ou não a falha.
 
    Marcador estável [MINUTO-E-IMAGENS]. */
 const assert = require('assert');
@@ -68,75 +67,16 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'minuto-e-imagens-'));
   } finally { if (antes == null) delete process.env.ALFALOJA_ME_LOJA_IDS; else process.env.ALFALOJA_ME_LOJA_IDS = antes; }
 }
 
-/* ── 2. as rotas das imagens da AMB (a GOOD, desde 28/12: teste-imagens-good.js) ─────────────────────────────────────────────── */
-function carregarModulo(pasta) {
-  const dir = path.join(raiz, pasta);
-  /* o que vai à rede ou ao disco é trocado por um falso DESTA empresa; a rota e o laço são os de produção */
-  const chamadas = { lotes: [], emVoo: 0, picoPorLote: [] };
-  const falsos = {
-    auth: { validarSessao: () => ({ usuario: 'teste' }), autenticar: () => ({ ok: false }), criarSessao: () => '', removerSessao: () => {}, SESSAO_HORAS: 1 },
-    tokenManager: { getStatus: () => ({ tokens_ok: true }), garantirToken: async () => 'x' },
-    driveApi: { estaConfigurado: () => true, pastaMae: () => null, listarPastas: async () => [] },
-    blingProdutos: { buscarProdutoPorCodigo: async (sku) => {
-      chamadas.emVoo++; chamadas.lotes.push(sku);
-      await new Promise(s => setTimeout(s, 5));
-      chamadas.picoPorLote.push(chamadas.emVoo); chamadas.emVoo--;
-      if (sku === 'SKU-2') throw new Error('falha simulada de ' + pasta);
-      return { id: 'p-' + sku, empresa: pasta };
-    } },
-    imagensService: {
-      processarUm: async (it) => ({ processado: it.sku || null }),
-      enviarUm: async (it) => { if (it.sku === 'QUEBRA') throw new Error('envio falhou'); return { enviado: it.sku }; },
-      processarEEnviarUm: async (it) => { if (it.sku === 'QUEBRA') throw new Error('direto falhou'); return { direto: it.sku }; },
-    },
-  };
-  for (const [nome, exp] of Object.entries(falsos)) {
-    const f = path.join(dir, nome + '.js');
-    require.cache[require.resolve(f)] = { id: f, filename: f, loaded: true, exports: exp };
-  }
-  const idx = path.join(dir, 'index.js');
-  delete require.cache[require.resolve(idx)];
-  const mod = require(idx);
-  return { mod, chamadas };
-}
-async function chamar(mod, rota, corpo) {
-  const handle = mod.routes(async () => corpo);
-  let status = null; let saida = '';
-  const res = { setHeader() {}, writeHead(c) { status = c; }, end(b) { saida += b || ''; }, statusCode: 200 };
-  const req = { method: 'POST', headers: { 'x-session-token': 't' }, url: rota };
-  let erro = null;
-  try { await handle(req, res, new URL('http://x' + rota)); } catch (e) { erro = e; }
-  return { status: status || res.statusCode, corpo: saida ? JSON.parse(saida) : null, erro };
-}
-
+/* ── 2. os laços das imagens (as rotas das empresas: teste-imagens-good.js e teste-imagens-girassol.js) ── */
 (async () => {
-  const seis = ['SKU-1', 'SKU-2', 'SKU-3', 'SKU-4', 'SKU-5', 'SKU-6'];
-  for (const [pasta, pref] of [['amb-drive-imagens', '/amb-drive-imagens']]) {
-    const { mod, chamadas } = carregarModulo(pasta);
-    const v = await chamar(mod, pref + '/api/verificar-bling', { skus: seis });
-    assert.strictEqual(v.status, 200, '[MINUTO-E-IMAGENS] ' + pasta + ': verificar-bling não respondeu 200');
-    const r = v.corpo.resultados;
-    assert.deepStrictEqual(Object.keys(r).sort(), seis, '[MINUTO-E-IMAGENS] ' + pasta + ': um resultado por SKU');
-    assert.ok(r['SKU-2'].erro && /falha simulada de/.test(r['SKU-2'].erro), '[MINUTO-E-IMAGENS] ' + pasta + ': o erro fica no SKU dele');
-    assert.ok(seis.filter(s => s !== 'SKU-2').every(s => r[s].id === 'p-' + s && r[s].empresa === pasta),
-      '[MINUTO-E-IMAGENS] ' + pasta + ': os outros cinco seguem, cada um pelo cliente DESTA empresa');
-    assert.ok(Math.max(...chamadas.picoPorLote) <= 5 && chamadas.picoPorLote.includes(5),
-      '[MINUTO-E-IMAGENS] ' + pasta + ': lotes de cinco em paralelo (pico ' + Math.max(...chamadas.picoPorLote) + ')');
-    assert.deepStrictEqual(chamadas.lotes, seis, '[MINUTO-E-IMAGENS] ' + pasta + ': o 6º só depois do 1º lote, na ordem');
-
-    const p = await chamar(mod, pref + '/api/processar', { items: [{ sku: 'A' }, {}] });
-    assert.deepStrictEqual(p.corpo.resultados, { A: { processado: 'A' }, '(sem nome)': { processado: null } },
-      '[MINUTO-E-IMAGENS] ' + pasta + ': processar — a chave "(sem nome)" de sempre');
-    const en = await chamar(mod, pref + '/api/enviar-bling', { items: [{ sku: 'B' }, { sku: 'QUEBRA' }] });
-    assert.ok(en.erro && /envio falhou/.test(en.erro.message), '[MINUTO-E-IMAGENS] ' + pasta + ': enviar-bling deixa a falha subir, como sempre');
-    const d = await chamar(mod, pref + '/api/processar-e-enviar', { items: [{ sku: 'C' }, { sku: 'QUEBRA' }] });
-    assert.deepStrictEqual(d.corpo.resultados, { C: { direto: 'C' }, QUEBRA: { erro: 'direto falhou' } },
-      '[MINUTO-E-IMAGENS] ' + pasta + ': processar-e-enviar segura a falha do item, como sempre');
-  }
-  for (const pasta of ['amb-drive-imagens']) {
-    const fonte = fs.readFileSync(path.join(raiz, pasta, 'index.js'), 'utf8');
-    assert.ok(!/for \(let i = 0; i < skus\.length; i \+= 5\)/.test(fonte), '[MINUTO-E-IMAGENS] ' + pasta + ' voltou a ter o laço copiado');
-  }
+  const T = (t) => '[MINUTO-E-IMAGENS] ' + t, lotes = require('../lib/drive-imagens-lotes'), seis = ['SKU-1', 'SKU-2', 'SKU-3', 'SKU-4', 'SKU-5', 'SKU-6'];
+  let emVoo = 0, pico = 0; const vistos = [];
+  const r = await lotes.consultarEmLotes(seis, async (sku) => { vistos.push(sku); pico = Math.max(pico, ++emVoo); await new Promise((s) => setTimeout(s, 5)); emVoo--; if (sku === 'SKU-2') throw new Error('falha simulada'); return { id: 'p-' + sku }; });
+  assert.deepStrictEqual([Object.keys(r).sort(), r['SKU-2'], r['SKU-6'].id, pico, vistos], [seis, { erro: 'falha simulada' }, 'p-SKU-6', 5, seis], T('lotes de cinco, e o erro fica no SKU dele'));
+  const faz = async (it) => { if (it.sku === 'QUEBRA') throw new Error('envio falhou'); return { feito: it.sku || null }; };
+  assert.deepStrictEqual(await lotes.porItem([{ sku: 'A' }, {}], faz, { chave: (i) => i.sku || '(sem nome)' }), { A: { feito: 'A' }, '(sem nome)': { feito: null } }, T('a chave de quem veio sem SKU'));
+  assert.deepStrictEqual(await lotes.porItem([{ sku: 'QUEBRA' }, { sku: 'C' }], faz, { segurarErro: true }), { QUEBRA: { erro: 'envio falhou' }, C: { feito: 'C' } }, T('segura a falha do item'));
+  await assert.rejects(lotes.porItem([{ sku: 'QUEBRA' }], faz), /envio falhou/, T('sem pedir pra segurar, a falha sobe'));
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log('OK: empresas novas com minutos do F3 distintos, e as rotas de imagens da AMB pela peça comum, iguais a antes');
+  console.log('OK: empresas novas com minutos do F3 distintos, e os laços das imagens numa peça só');
 })().catch((e) => { console.error(e); try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} process.exit(1); });

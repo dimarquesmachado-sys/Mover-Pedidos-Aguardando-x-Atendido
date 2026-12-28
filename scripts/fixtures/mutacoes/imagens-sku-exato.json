@@ -30,13 +30,7 @@
    "para": "lista.filter((x) => false)"
   },
   {
-   "nome": "s5 a AMB ignora o não encontrado",
-   "arquivo": "amb-drive-imagens/imagensService.js",
-   "de": "if (!produto.encontrado) return",
-   "para": "if (false) return"
-  },
-  {
-   "nome": "s6 a GOOD ignora o não encontrado",
+   "nome": "s6 ignora o não encontrado",
    "arquivo": "lib/drive-imagens-envio.js",
    "de": "if (!p.encontrado) return { erro: fraseNaoAchou(p) };",
    "para": ""
