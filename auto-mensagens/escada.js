@@ -178,7 +178,7 @@ async function rotinaEscadaIndisponivel(opts = {}) {
         }
 
         // monta o aviso escalonado (nivel = avisos+1) com graos indisponiveis + sugestoes
-        const indispo = sub.graosIndisponiveisDoPedido(pedidoEstruturado, graosResult.graos)
+        const indispo = sub.graosIndisponiveisDoPedido(pedidoEstruturado, graosResult.graos_todos)
           .map(x => ({ grao: x.grao, sugestoes: sub.sugerirGraosProximos(x.grao, graosResult.graos, 2) }));
         const nivel = avisos + 1;
         const msg = sub.montarMsgReengajamento(indispo, nivel);
@@ -225,9 +225,28 @@ async function rotinaEscadaIndisponivel(opts = {}) {
 
       // 5. PRAZO CHEGANDO -> resolve por substituicao (total = soma do pedido do cliente)
       const totalLixas = pedidoEstruturado.reduce((s, g) => s + Number(g.quantidade || 0), 0);
+      // O total esperado e o que foi COMPRADO, nao a soma da propria escolha (Codex A172)
+      const kits = await ml.kitsComprados(orderId, v.sku_a_combinar);
+      if (kits === null) {
+        stats.aguardando_prazo++; stats.lista.push({ order_id: orderId, acao: 'aguardando', motivo: 'quantidade_nao_lida', ..._reg });
+        continue;
+      }
+      const comprado = Number(graosResult.lixas_por_kit) * kits;
+      if (totalLixas !== comprado) {
+        if (!dryRun) await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', bling_erro: `escada: a escolha soma ${totalLixas} lixas e foram compradas ${comprado} (${kits} kit${kits > 1 ? 's' : ''}) — completar e montar na mao` });
+        stats.erros++; stats.lista.push({ order_id: orderId, acao: 'erro', motivo: 'soma_diverge', soma: totalLixas, comprado });
+        continue;
+      }
       const resolvido = sub.resolverPedidoComSubstituicao(
-        pedidoEstruturado, graosResult.graos, totalLixas, graosResult.unidades_por_pacote || 10
+        pedidoEstruturado, graosResult.graos_todos, totalLixas, graosResult.unidades_por_pacote || 10
       );
+      // O Bling nao mostrou o saldo de que a troca depende: espera a proxima passada (Codex A168). O bling_erro fica como
+      // esta — e o "indisponivel" dele que traz a venda de volta pra ca.
+      if (resolvido.erro === 'saldo_nao_lido') {
+        stats.aguardando_prazo++; stats.lista.push({ order_id: orderId, acao: 'aguardando', motivo: 'saldo_nao_lido', detalhe: resolvido.detalhe, ..._reg });
+        console.warn(`[escada] order ${orderId} ${resolvido.detalhe}`);
+        continue;
+      }
       if (!resolvido.ok || !Array.isArray(resolvido.pedidoFinal) || resolvido.pedidoFinal.length === 0) {
         if (!dryRun) await lcp.atualizarVenda(orderId, { bling_erro: `escada: nao resolvi por substituicao (${resolvido.erro || 'total nao fecha'})`.slice(0, 500) });
         stats.erros++; stats.lista.push({ order_id: orderId, acao: 'erro', motivo: 'substituicao_nao_resolveu', detalhe: resolvido.erro || resolvido.avisos });

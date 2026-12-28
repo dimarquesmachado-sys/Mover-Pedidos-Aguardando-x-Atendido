@@ -1087,6 +1087,7 @@ async function processarAutoEmissao(args) {
 async function _processarAutoEmissaoInner({ venda, iaResult, graosResult, lcp }) {
   const orderId = venda.order_id;
   const bp = require('../lixas-combinar/blingPedidos');
+  const lixasService = require('../lixas-combinar/lixasService');
 
   // Guarda 1 — confianca (defesa em profundidade; o chamador ja filtra)
   if (Number(iaResult.confianca) < LIMIAR_CONFIANCA_AUTO) {
@@ -1247,14 +1248,11 @@ async function _processarAutoEmissaoInner({ venda, iaResult, graosResult, lcp })
   // CRITICO: 1 unidade do anuncio A-COMBINAR = lixas_por_kit lixas. Se o cliente
   // comprou 2+ unidades (2 kits = 200 lixas) e nao multiplicarmos, a guarda passaria
   // achando que sao 100 e emitiria NF errada. Le a quantity do ML pelo MESMO helper
-  // que a montarMensagemInteligente usa (extrairSkuACombinar -> { quantidade }).
-  let qtdKits = 1;
-  try {
-    const detalhe = await ml.getOrderDetalhe(venda.order_id);
-    const info = ml.extrairSkuACombinar(detalhe);
-    if (info && Number(info.quantidade) > 0) qtdKits = Number(info.quantidade);
-  } catch (e) {
-    console.warn(`[auto-emissao] order ${orderId} nao li a quantidade do ML — assumindo 1 kit: ${e.message}`);
+  // que o lerRespostas e a escada usam (kitsComprados).
+  // Nao leu a quantidade: espera na fila (Codex A172). Assumir 1 kit passava a escolha de 100 de quem comprou 200.
+  const qtdKits = await ml.kitsComprados(venda.order_id, venda.sku_a_combinar);
+  if (qtdKits === null) {
+    return await _retry.agendarOuEscalarRetry({ orderId, venda, iaResult, graosResult, lcp, motivo: 'o Mercado Livre nao disse quantos kits foram comprados' });
   }
   const totalLixas = Number(graosResult.lixas_por_kit) * qtdKits;
   if (qtdKits !== 1) console.log(`[auto-emissao] order ${orderId} qtd_kits=${qtdKits} -> total_lixas=${totalLixas}`);
@@ -1264,6 +1262,17 @@ async function _processarAutoEmissaoInner({ venda, iaResult, graosResult, lcp })
     await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', bling_erro: `auto: soma ${somaPedido} != total ${totalLixas} (qtd_kits=${qtdKits})` });
     console.warn(`[auto-emissao] order ${orderId} soma ${somaPedido} != total ${totalLixas} (kits=${qtdKits}) — humano`);
     return { falha: true, motivo: 'soma_diverge' };
+  }
+
+  // Guarda 4a — saldo NAO LIDO nao e saldo zero (Codex A168). A leitura que chegou aqui pode ser velha (a fila guarda a
+  // dela): le de novo. Continua sem vir: espera, em vez de dizer que o grao da cliente falta (o que chama a escada, que troca).
+  if (lixasService.saldoNaoLido(graosResult, graosEscolhidos).length) {
+    const denovo = await lixasService.getGraosDisponiveisPorSkuACombinar(venda.sku_a_combinar);
+    if (denovo.ok) graosResult = denovo;
+    const semLer = lixasService.saldoNaoLido(graosResult, graosEscolhidos);
+    if (semLer.length) {
+      return await _retry.agendarOuEscalarRetry({ orderId, venda, iaResult, graosResult, lcp, motivo: `o Bling nao mostrou o saldo do g${semLer.join(', g')}` });
+    }
   }
 
   // Guarda 4 — cada grao existe nos disponiveis e tem estoque suficiente

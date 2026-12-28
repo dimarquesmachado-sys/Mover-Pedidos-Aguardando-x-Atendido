@@ -55,7 +55,9 @@ function _idadeEsperaBlingMin(venda, fallbackSince) {
   return (Date.now() - t) / 60000;
 }
 
-async function _agendarOuEscalarRetry({ orderId, venda, iaResult, graosResult, lcp, erro }) {
+// `motivo` = o que falta saber quando nao e o pedido que falta no Bling (o saldo que nao veio, a quantidade que o ML nao
+// disse): a venda espera na mesma fila, e o painel diz o que se espera.
+async function _agendarOuEscalarRetry({ orderId, venda, iaResult, graosResult, lcp, erro, motivo }) {
   const k = String(orderId);
   const ex = _retryBling.get(k);
   const since = ex ? ex.since : Date.now();
@@ -65,21 +67,23 @@ async function _agendarOuEscalarRetry({ orderId, venda, iaResult, graosResult, l
     _retryBling.delete(k);
     await lcp.atualizarVenda(orderId, {
       status: 'precisa_atencao_humano',
-      bling_erro: `auto: pedido nao encontrado no Bling apos ${Math.round(idadeMin)} min de espera (${(erro || '').slice(0, 130)})`
+      bling_erro: motivo
+        ? `auto: ${motivo}, mesmo apos ${Math.round(idadeMin)} min — conferir e montar na mao`
+        : `auto: pedido nao encontrado no Bling apos ${Math.round(idadeMin)} min de espera (${(erro || '').slice(0, 130)})`
     });
     console.warn(`[retry-bling] order ${orderId} desistiu apos ${Math.round(idadeMin)} min — humano`);
     return {
-    falha: true, motivo: 'pedido_nao_encontrado_max' };
+    falha: true, motivo: motivo ? 'dado_nao_veio_max' : 'pedido_nao_encontrado_max' };
   }
 
   const attempts = ex ? ex.attempts + 1 : 1;
   _retryBling.set(k, { venda, iaResult, graosResult, attempts, since });
   await lcp.atualizarVenda(orderId, {
     status: 'aguardando_bling',
-    bling_erro: `auto: aguardando Bling importar o pedido (${Math.round(idadeMin)} min de espera, tentativa ${attempts})`
+    bling_erro: `auto: ${motivo ? `esperando: ${motivo}` : 'aguardando Bling importar o pedido'} (${Math.round(idadeMin)} min de espera, tentativa ${attempts})`
   });
-  console.log(`[retry-bling] order ${orderId} aguardando Bling (${Math.round(idadeMin)}min / max ${AGUARDANDO_BLING_MAX_MIN})`);
-  return { retry: true, motivo: 'pedido_nao_encontrado' };
+  console.log(`[retry-bling] order ${orderId} ${motivo || 'aguardando Bling'} (${Math.round(idadeMin)}min / max ${AGUARDANDO_BLING_MAX_MIN})`);
+  return { retry: true, motivo: motivo ? 'dado_nao_veio' : 'pedido_nao_encontrado' };
 }
 
 // Reidrata a fila a partir do BANCO. Faz a fila SOBREVIVER a restart/deploy:
