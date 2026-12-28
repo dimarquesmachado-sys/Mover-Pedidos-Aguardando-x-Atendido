@@ -8,8 +8,8 @@
   {
    "nome": "aceita o produto que a busca trouxe por engano",
    "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
-   "de": "if (!igual(achou.produto.codigo, sku)) return",
-   "para": "if (false) return"
+   "de": "if (!igual(achou.produto.codigo, sku)) throw",
+   "para": "if (false) throw"
   },
   {
    "nome": "a busca que falhou vira nao achado",
@@ -18,46 +18,82 @@
    "para": ""
   },
   {
-   "nome": "o cadastro que nao veio vira nao e kit",
+   "nome": "o cadastro que nao veio vira falta",
    "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
-   "de": "if (!prod) throw new Passa(NAO_RESPONDEU);",
-   "para": "if (!prod) return null;"
+   "de": "if (!p) throw new Passa(NAO_RESPONDEU);\n    cadastros",
+   "para": "if (!p) throw new Falta('x');\n    cadastros"
   },
   {
    "nome": "nao confere o teto",
    "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
-   "de": "if (comps.length > COMP.TETO_COMPONENTES)",
+   "de": "if (comps.length > TETO_COMPONENTES)",
    "para": "if (false)"
   },
   {
-   "nome": "o custo a mao do componente nao entra",
+   "nome": "o custo do dashboard pelo SKU do cadastro nao entra",
    "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
-   "de": "cu != null ? { fornecedor: { precoCusto: cu } } : p",
-   "para": "p"
-  },
-  {
-   "nome": "a consulta do componente que falhou vira sem custo",
-   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
-   "de": "if (r.falhaConsulta) throw new Passa(NAO_RESPONDEU);",
+   "de": "if (c2 != null) return { custo: c2, nome };",
    "para": ""
   },
   {
-   "nome": "o componente sem custo e pulado",
+   "nome": "o SKU do mapa nao e usado: sempre pergunta ao Bling",
    "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
-   "de": "if (r.custo == null) return {",
-   "para": "if (r.custo == null) continue; if (r.custo == null) return {"
+   "de": "ks.length === 1 ? ks[0] : ''",
+   "para": "''"
+  },
+  {
+   "nome": "dois SKUs com o mesmo ID: fica o primeiro",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "ks.length === 1 ? ks[0] : ''",
+   "para": "ks[0] || ''"
+  },
+  {
+   "nome": "le as chaves internas do arquivo de custos",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "!k.startsWith('_') && ",
+   "para": ""
+  },
+  {
+   "nome": "o fornecedor do kit de dentro tapa o buraco",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (dele) { if (camada",
+   "para": "if (dele && !(p.fornecedor && p.fornecedor.precoCusto)) { if (camada"
+  },
+  {
+   "nome": "camadas sem fim",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (camada >= MAX_CAMADAS)",
+   "para": "if (camada >= 9)"
+  },
+  {
+   "nome": "consultas sem fim",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (++consultas > MAX_CONSULTAS)",
+   "para": "if (++consultas > 1e6)"
+  },
+  {
+   "nome": "le o mesmo cadastro duas vezes",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (cadastros.has(k)) return cadastros.get(k);",
+   "para": ""
+  },
+  {
+   "nome": "o componente sem custo vale zero",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (c3 == null) throw new Falta(",
+   "para": "if (c3 == null) return { custo: 0, nome }; if (c3 == null) throw new Falta("
   },
   {
    "nome": "quantidade zero passa",
    "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
-   "de": "if (!(qtd > 0)) return",
-   "para": "if (false) return"
+   "de": "if (qtd == null) throw",
+   "para": "if (false) throw"
   },
   {
    "nome": "esquece a quantidade",
    "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
-   "de": "soma += r.custo * qtd;",
-   "para": "soma += r.custo;"
+   "de": "soma += c.custo * qtd;",
+   "para": "soma += c.custo;"
   },
   {
    "nome": "lista de componentes sem fim",
@@ -98,8 +134,8 @@
   {
    "nome": "o Bling que nao respondeu fica guardado",
    "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
-   "de": "if (guardados.size >= MAX_GUARDADOS) guardados.clear(); guardados.set(k, { em: agora(), r }); return r; })\n      .catch((e) => ({ motivo: e instanceof Passa ? e.message : 'não consegui ler a composição do kit' }))",
-   "para": "return r; })\n      .catch((e) => ({ motivo: e instanceof Passa ? e.message : 'não consegui ler a composição do kit' })).then((r) => { guardados.set(k, { em: agora(), r }); return r; })"
+   "de": "if (e instanceof Falta) return",
+   "para": "if (e instanceof Falta || e instanceof Passa) return"
   },
   {
    "nome": "a rota nao pergunta do kit",
@@ -110,14 +146,20 @@
   {
    "nome": "a rota pergunta mesmo com custo",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "if (cad.custo.valor == null) { const c = await kit",
-   "para": "{ const c = await kit"
+   "de": "if (cad.custo.valor == null) { const mapa",
+   "para": "{ const mapa"
   },
   {
    "nome": "a rota nao manda os custos a mao",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "banco: mapaDeCustos(D) })",
-   "para": "banco: {} })"
+   "de": "const mapa = mapaDeCustos(D) || {}, c = await kit",
+   "para": "const mapa = (D.readJson(require('path').join(D.CACHE_DIR, '_custos.json'), {})), c = await kit"
+  },
+  {
+   "nome": "a rota ignora a vigencia do componente",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "custoDe: (s) => (custoDoDashboard(D, s, hoje, mapa) || {}).valor",
+   "para": "custoDe: (s) => (mapa[s] || mapa[s.toLowerCase()] || {}).custo"
   },
   {
    "nome": "a falta nao diz o porque",
