@@ -55,7 +55,7 @@ Quatro peças que se ligam, e que o mercado chama assim:
 | F4 | **Transferências entre contas próprias**: saque do Mercado Pago e do Magalu Pay × entrada no banco, um a um | bate no centavo nos meses já conferidos à mão; o que não casa aparece dos dois lados | **feito em 27/12** (`lib/financas-transferencias`) |
 | F5a | **A guia do Simples vai sozinha pro DRE** (o dono, 27/12: "subi os DAS, já disse q já tinha subido … senão pede coisas duplicado à toa"): a guia guardada aqui é lançada no mês das vendas, e o extrato do banco prova o pagamento | toda guia do ano com a saída do valor exato no banco entra como paga, com o dia; sem a prova, entra como prevista | **feito em 27/12** (`lib/financas-guias`) |
 | F5 | **O que é cada gasto do extrato** (o dono, 25/12: "um de-para do que é cada conta/lançamento do extrato"): por quem recebeu, dito uma vez. Galpão, contabilidade, motoboy, retirada de sócio viram lançamento no DRE; importação e compra de mercadoria ficam fora, porque já estão no custo | um mês inteiro do banco fica 100% explicado: cada saída é transferência, guia, desconto da venda, gasto dito ou "falta dizer" | **feito em 28/12** (`lib/financas-gastos`) |
-| F6 | **O repasse de cada canal × o que caiu**: Mercado Livre (extrato do Mercado Pago, já lido por `chat-extrato-mp`), Magalu (`magalu-financeiro-cofre`), Shopee (`shopee-escrow`), TikTok (`tiktok-financeiro`) × o banco e as carteiras | por canal e mês: devia pagar, pagou, falta, com a lista das vendas que não fecharam | a fazer |
+| F6 | **O repasse de cada canal × o que caiu**: Mercado Livre (extrato do Mercado Pago, já lido por `chat-extrato-mp`), Magalu (`magalu-financeiro-cofre`), Shopee (`shopee-escrow`), TikTok (`tiktok-financeiro`) × o banco e as carteiras | por canal e mês: devia pagar, pagou, falta, com a lista das vendas que não fecharam | **Shopee feito em 28/12** (`lib/financas-carteira-shopee`): saldo parado, saques e o banco. Faltam os outros |
 | F7 | **Área de cada marketplace**: faturas, notas e relatórios que o canal emite, puxados sozinhos onde há API (a fatura do ML já é guardada por `ml-billing-arquivo`) e subidos à mão onde não há; tudo aparece no mesmo quadro | o dono baixa a fatura e a NF do mês de cada canal num lugar só | a fazer |
 | F8 | **Fazer bater o DRE**: o mês do DRE mostra o que o banco confirma de cada linha, e a despesa do banco sem lançamento | o lucro do DRE e a variação do caixa do mês se explicam um pelo outro | a fazer |
 
@@ -145,7 +145,8 @@ O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar
 - **O Magalu paga no Magalu Pay** (o crédito vem como "HUB PAGAMENTOS"), e de lá sai por Pix pro banco. A conta do Magalu Pay está no nome ANTIGO
   da empresa (ela foi MEI até o começo de 2026), então no banco o remetente aparece com outro nome: o que identifica é o CNPJ.
 - **O saldo "comprometido" do Mercado Pago é o Cofrinho** (reserva): "Dinheiro reservado" e "Dinheiro retirado" no extrato.
-- **Da Shopee não há recebimento em nenhum extrato visto.** É a primeira pergunta do F6: em que conta cai, ou se está parado na carteira dela.
+- **A Shopee paga na carteira dela, e só o saque chega no banco** (o dono, 28/12: "Pix shopee no BB … mesma coisa girassol"). No extrato ela é "MAREE INSTI…" ou "SHPP BRASIL", a instituição de pagamento dela
+  (CNPJ 38.372.267, na lista do Banco Central). O Financeiro mostra o saldo parado, cada saque e se ele caiu; o saldo só aparece quando fecha com o lançamento de antes.
 - A guia do **MEI** (PGMEI) tem outro desenho: o leitor da DAS (`lib/dre-das.js`) a recusa em vez de ler errado.
 - O extrato do Banco do Brasil tem dois desenhos de PDF (o "Extrato de Conta Corrente" com `(+)`/`(-)` e o "Consultas - Extrato" com `C`/`D`), e
   um deles já chegou como IMAGEM (impresso do navegador): esse não se lê sem OCR, só se guarda.
@@ -163,6 +164,6 @@ O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar
   `lib/magalu-financeiro-cofre` (Magalu, pedido a pedido), `lib/checkout/ml-billing-arquivo` (a fatura do ML) e no histórico de vendas do Supabase.
   O F7 liga os dois: a planilha subida no Financeiro alimenta o cofre do canal dela, em vez de cada conversa pedir o arquivo de novo.
 
-- Em que conta cai o dinheiro da Shopee (e o extrato dela).
+- ~~Em que conta cai o dinheiro da Shopee.~~ Respondido em 28/12: no Banco do Brasil, nas duas empresas.
 - ~~Se as outras conversas podem ver o NOME dos arquivos pelo conector (F3).~~ Decidido em 26/12 (o dono: "Tem q dar um jeito pra vc entrar com o conector e ver tudo leitura 100%"): o nome e a observação saem, com CPF, e-mail e telefone cobertos.
 - Os meses que o quadro mostrar em vermelho depois do primeiro envio.

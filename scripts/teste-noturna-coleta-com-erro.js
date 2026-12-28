@@ -47,7 +47,7 @@ process.env.TIKTOK_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'noturna-co
       podarExpedicao: async () => ('poda' in o ? o.poda : { apagados: 110, mb: 14.4 }),
       resgatarHistorico: async () => ({ ok: true, faltando: 0, candidatos: 5, resgatados: [], adiados: [] }),
       coletarDevolucoes: async () => (o.devolucoes || { novas: 1, vistas: 2, guardadas: 3, erro: null }),
-      coletarCarteira: async () => (o.carteira || { novas: 0, vistas: 1, guardadas: 1, erro: null }),
+      coletarCarteira: async (d) => (typeof o.carteira === 'function' ? o.carteira(d) : o.carteira || { novas: 0, vistas: 1, guardadas: 1, erro: null }),
       coletarAds: async () => ({ ok: true, dias_novos: 1, dias_vistos: 36 }),
       conferirMarketplaces: async () => ({ ok: true, por_canal: { ml: { verificado: true, faltando_no_bling: 0, no_marketplace: 2 } }, alertas: [] }),
       consertarDoCanario: async () => ({ tentou: 0 }), coletarFinanceiroTikTok: async () => ({ ok: true, pedidos_novos: 1, guardados: 161 }),
@@ -88,6 +88,10 @@ process.env.TIKTOK_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'noturna-co
     e = m.etapa(CAR);
     assert.ok(e.estado === 'erro' && e.detalhe.includes('3 novas de 40 vistas · 1915 no total') && e.detalhe.includes('pagina 2: sem resposta'), 'carteira com erro tem que acusar, com o que leu: ' + JSON.stringify(e));
     assert.ok(m.st.resumo.includes('1 etapa(s) com erro: ' + CAR), m.st.resumo);
+    /* 28/12 (F6 do Financeiro) — a coleta ainda não garante os 6 meses: pergunta os 180 dias, até vir. O histórico que não veio é dito, mas os 30 dias estão certos: a etapa não reprova */
+    { const ha = (d) => new Date(Date.now() - d * 86400000).toISOString(), veio = { novas: 1, vistas: 2, guardadas: 3, erro: null }, roda = async (desde, h) => { const pediu = [], x = await madrugada({ carteira: async (d) => { pediu.push(d); return d === 30 ? Object.assign({ desde }, veio) : h(); } }); return [pediu, x.etapa(CAR).estado, x.etapa(CAR).detalhe, /^✅/.test(x.st.resumo)]; };
+      assert.deepStrictEqual(await roda(ha(30), async () => veio), [[30, 180], 'ok', '1 novas de 2 vistas · 3 no total · histórico de 180 dias lido', true]); assert.deepStrictEqual(await roda(ha(180), async () => veio), [[30], 'ok', '1 novas de 2 vistas · 3 no total', true]); assert.deepStrictEqual((await roda(ha(60), async () => veio))[0], [30, 180], 'os 30 dias de cada noite não valem pelo histórico que falhou'); assert.deepStrictEqual((await roda(null, async () => veio))[0], [30]);
+      assert.deepStrictEqual(await roda(ha(30), async () => Object.assign({}, veio, { erro: 'velho demais' })), [[30, 180], 'ok', '1 novas de 2 vistas · 3 no total · histórico: velho demais', true]); assert.deepStrictEqual((await roda(ha(30), async () => { throw new Error('caiu'); })).slice(1, 3), ['ok', '1 novas de 2 vistas · 3 no total · histórico: caiu']); }
     /* as duas juntas: as duas no resumo */
     m = await madrugada({ devolucoes: { novas: 0, vistas: 0, guardadas: 36, erro: SEM_RESPOSTA }, carteira: { novas: 0, vistas: 0, guardadas: 9, erro: 'x' } });
     assert.ok(m.st.resumo.includes('2 etapa(s) com erro: ') && m.st.resumo.includes(DEV) && m.st.resumo.includes(CAR), m.st.resumo);
