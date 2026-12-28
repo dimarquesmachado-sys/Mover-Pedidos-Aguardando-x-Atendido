@@ -1,0 +1,10 @@
+{
+  "testes": ["scripts/teste-conector-anuncios-bling.js"],
+  "mutacoes": [
+    { "nome": "o detalhe que não leu vira sem produto", "arquivo": "lib/conector-leitura-anuncios-bling.js", "de": "catch (e) { r.passos.push({ o_que: 'o detalhe do produto', erro: String((e && e.message) || e).slice(0, 300) }); return r; }", "para": "catch (e) { x = { encontrado: false }; }" },
+    { "nome": "o produto parecido no lugar do exato", "arquivo": "lib/conector-leitura-anuncios-bling.js", "de": "if (!x.encontrado) {", "para": "if (!x.encontrado && !(x = { id: p.data[0].id }).id) {" },
+    { "nome": "sem permissão vira sem anúncio", "arquivo": "lib/conector-leitura-anuncios-bling.js", "de": "&pagina=1&limite=100'); if (!l) continue;", "para": "&pagina=1&limite=100') || {};" },
+    { "nome": "sem teto de anúncios", "arquivo": "lib/conector-leitura-anuncios-bling.js", "de": "dados.slice(0, MAX_ANUNCIOS)", "para": "dados.slice(0)" },
+    { "nome": "vai ao Bling sem a loja do ML", "arquivo": "lib/conector-leitura-anuncios-bling.js", "de": "if (!lojas.length) return", "para": "if (false) return" }
+  ]
+}
