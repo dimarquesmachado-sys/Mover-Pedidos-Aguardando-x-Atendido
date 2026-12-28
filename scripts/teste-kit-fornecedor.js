@@ -1,18 +1,18 @@
 'use strict';
 /* 28/12/2026 — o kit nasce com o fornecedor do produto pai (o dono: "Clona o fornecedor do sku origem, o preco de custo e de compra clona o total da
-   estrutura, e código é o código do sku kit"), e o que já existe sem ele é corrigido pela mesma tela, um ou todos. Rotas de produção da AMB e da GOOD;
+   estrutura, e código é o código do sku kit" … "Descrição deixa o mesmo do SKU. E garantia coloca sempre o valor: 3"), e o que já existe sem ele é corrigido pela mesma tela, um ou todos. Rotas de produção da AMB e da GOOD;
    só a rede do Bling é falsa. */
 const assert = require('assert'), path = require('path'), fs = require('fs');
 const F = require('../lib/drive-imagens-kit-fornecedor'), { K5G, montar, kit } = require('./_kit-bling-falso');
 const PAI = (o) => Object.assign({ id: 1, produto: { id: 50 }, fornecedor: { id: 900 }, codigo: 'XPTO', precoCusto: 1.27, precoCompra: 1.1, padrao: true }, o);
-const DO_KIT = (o) => Object.assign({ id: 2, produto: { id: 70 }, fornecedor: { id: 900 }, codigo: 'K40G', precoCusto: 10.16, precoCompra: 10.16, padrao: true }, o);
+const DO_KIT = (o) => Object.assign({ id: 2, produto: { id: 70 }, fornecedor: { id: 900 }, codigo: 'K40G', descricao: 'K40G', garantia: 3, precoCusto: 10.16, precoCompra: 10.16, padrao: true }, o);
 const EXISTE = () => ({ id: 70, codigo: 'K40G', nome: 'Kit 40', formato: 'E', preco: 159.2, unidade: 'KIT', volumes: 1, itensPorCaixa: 1, dimensoes: { altura: 24, largura: 10, profundidade: 12, unidadeMedida: 1 }, descricaoCurta: '', estrutura: { tipoEstoque: 'V', componentes: [{ produto: { id: 50 }, quantidade: 8 }] } });
 const calado = console.log; console.log = (t, ...r) => (/KIT\]/.test(String(t)) ? null : calado(t, ...r)); const erro = console.error; console.error = (t, ...r) => (/KIT\]/.test(String(t)) ? null : erro(t, ...r));
 
 (async () => {
   for (const pasta of ['amb-drive-imagens', 'good-drive-imagens']) {
     const T = pasta + ': ', prev = async (m, v) => (await m.pedir('/api/kit-previa', { skuBase: 'K5G', vezes: v || [8] })).j, corr = async (m) => (await m.pedir('/api/kit-corrigir', { skuBase: 'K5G', sku: 'K40G', vezes: 8 })).j, cria = async (m, o) => (await m.pedir('/api/kit-criar', { skuBase: 'K5G', kits: [kit(Object.assign({ vezes: 8, sku: 'K40G', preco: '159,2' }, o))] })).j.resultados[0];
-    const VAI = { fornecedor: { id: 900 }, codigo: 'K40G', precoCusto: 10.16, precoCompra: 10.16, padrao: true };
+    const VAI = { fornecedor: { id: 900 }, codigo: 'K40G', descricao: 'K40G', garantia: 3, precoCusto: 10.16, precoCompra: 10.16, padrao: true };
 
     /* ═ criar ═ */
     let m = montar(pasta, { forn: [PAI()], banco: { 50: Object.assign({}, K5G, { fornecedor: { contato: { id: 900, nome: 'KaQi' } } }) } }), p = await prev(m, [8, 10]);
@@ -42,12 +42,19 @@ const calado = console.log; console.log = (t, ...r) => (/KIT\]/.test(String(t)) 
     { let n = 0; m = montar(pasta, { forn: [PAI()], antes: (me, u) => (me === 'GET' && u.pathname.includes('/fornecedores') && ++n === 3 ? [500, {}] : null) }); r = await cria(m); assert.ok(!r.ok && /não consegui ler o fornecedor de volta/.test(r.faltas[0]), T + JSON.stringify(r)); }
 
     /* ═ os que já existem (K10G a K50G) ═ */
-    m = montar(pasta, { forn: [PAI()], banco: { 70: EXISTE() } }); p = await prev(m); assert.deepStrictEqual([p.kits[0].acertar, p.kits[0].aviso], [['Fornecedor: vazio → o do K5G, custo e compra R$ 10,16 (8 × R$ 1,27), código K40G'], null], T); assert.strictEqual(m.gravou.length, 0);
+    m = montar(pasta, { forn: [PAI()], banco: { 70: EXISTE() } }); p = await prev(m); assert.deepStrictEqual([p.kits[0].acertar, p.kits[0].aviso], [['Fornecedor: vazio → o do K5G, custo e compra R$ 10,16 (8 × R$ 1,27), código e descrição K40G, garantia 3'], null], T); assert.strictEqual(m.gravou.length, 0);
     r = await corr(m); assert.ok(r.ok && r.mudou.length === 1 && !m.posts.length, T + 'só o fornecedor faltava: o cadastro não é regravado ' + JSON.stringify(r)); assert.deepStrictEqual(m.gravou, [['POST', null, Object.assign({ produto: { id: 70 } }, VAI)]]);
     r = await corr(m); assert.ok(r.ok && !r.mudou.length && m.gravou.length === 1, T + 'de novo: nada a fazer'); assert.deepStrictEqual((await prev(m)).kits[0].acertar, []);
-    /* o custo do pai mudou: a linha que existe é atualizada, com o que a pessoa escreveu */
-    m = montar(pasta, { forn: [PAI({ precoCusto: 2 }), DO_KIT({ descricao: 'nome na nota', codigo: 'VELHO', padrao: false })], banco: { 70: EXISTE() } }); assert.deepStrictEqual((await prev(m)).kits[0].acertar, ['Fornecedor, preço de custo: R$ 10,16 → R$ 16,00', 'Fornecedor, preço de compra: R$ 10,16 → R$ 16,00', 'Fornecedor, código: VELHO → K40G', 'Fornecedor, padrão: não → sim']);
-    r = await corr(m); assert.ok(r.ok && m.gravou.length === 1 && m.gravou[0][0] === 'PUT' && m.gravou[0][1] === 2 && m.gravou[0][2].descricao === 'nome na nota' && m.gravou[0][2].precoCompra === 16, T + JSON.stringify([r, m.gravou]));
+    /* o custo do pai mudou: a linha que existe é atualizada inteira */
+    m = montar(pasta, { forn: [PAI({ precoCusto: 2 }), DO_KIT({ descricao: 'nome na nota', codigo: 'VELHO', padrao: false, garantia: 12 })], banco: { 70: EXISTE() } }); assert.deepStrictEqual((await prev(m)).kits[0].acertar, ['Fornecedor, preço de custo: R$ 10,16 → R$ 16,00', 'Fornecedor, preço de compra: R$ 10,16 → R$ 16,00', 'Fornecedor, código: VELHO → K40G', 'Fornecedor, descrição: nome na nota → K40G', 'Fornecedor, garantia: 12 → 3', 'Fornecedor, padrão: não → sim']);
+    r = await corr(m); assert.ok(r.ok && m.gravou.length === 1 && m.gravou[0][0] === 'PUT' && m.gravou[0][1] === 2 && m.gravou[0][2].precoCompra === 16, T + JSON.stringify([r, m.gravou]));
+    /* ═ descrição = o SKU e garantia 3 (o dono, vendo o K50G gravado sem elas) ═ */
+    const SEM = () => DO_KIT({ descricao: '', garantia: 0 }); m = montar(pasta, { forn: [PAI(), SEM()], banco: { 70: EXISTE() } }); assert.deepStrictEqual((await prev(m)).kits[0].acertar, ['Fornecedor, descrição: vazio → K40G', 'Fornecedor, garantia: 0 → 3'], T + 'os que já ganharam fornecedor de manhã voltam pra lista');
+    r = await corr(m); assert.ok(r.ok && r.mudou.length === 2, T + JSON.stringify(r)); assert.deepStrictEqual(m.gravou, [['PUT', 2, Object.assign({ produto: { id: 70 } }, VAI)]], T + 'a linha dele, inteira'); assert.deepStrictEqual((await prev(m)).kits[0].acertar, [], T + 'de novo: nada a fazer');
+    m = montar(pasta, { forn: [PAI(), SEM()], banco: { 70: EXISTE() }, fornTorto: { garantia: 0, descricao: '' } }); r = await corr(m); assert.deepStrictEqual([r.ok, r.resta], [false, ['fornecedor, descrição ficou vazio, e não K40G', 'fornecedor, garantia ficou 0, e não 3']], T + 'o Bling não gravou: a tela diz');
+    /* a garantia não veio na leitura: não é zero, é não saber — nada gravado, e fica dito */
+    for (const veio of [[500, {}], [200, {}], [200, { data: null }]]) { m = montar(pasta, { forn: [PAI(), SEM()], banco: { 70: EXISTE() }, antes: (me, u) => (me === 'GET' && u.pathname.endsWith('/fornecedores/2') ? veio : null) }); r = await corr(m); assert.ok(!r.ok && /Não consegui ler o fornecedor dele/.test(r.resta.join()) && !m.gravou.length, T + JSON.stringify([veio, r])); }
+    { let n = 0; m = montar(pasta, { forn: [PAI(), SEM()], banco: { 70: EXISTE() }, antes: (me, u) => (me === 'GET' && u.pathname.endsWith('/fornecedores/2') && ++n === 2 ? [500, {}] : null) }); r = await corr(m); assert.ok(!r.ok && m.gravou.length === 1 && /não consegui ler o fornecedor de volta/.test(r.resta[0]), T + JSON.stringify(r)); }
     /* ligado a outro fornecedor: a escolha da pessoa fica; ao lado de outro padrão, não toma o lugar dele */
     m = montar(pasta, { forn: [PAI(), DO_KIT({ fornecedor: { id: 5 } })], banco: { 70: EXISTE() } }); p = await prev(m); assert.ok(!p.kits[0].acertar.length && /é outro, não o do K5G/.test(p.kits[0].aviso)); r = await corr(m); assert.ok(r.ok && /é outro/.test(r.aviso) && !m.gravou.length, T + JSON.stringify(r));
     m = montar(pasta, { forn: [PAI(), DO_KIT({ fornecedor: { id: 5 } }), DO_KIT({ id: 6, padrao: false, precoCusto: 1 })], banco: { 70: EXISTE() } }); r = await corr(m); assert.ok(r.ok && m.gravou[0][1] === 6 && m.gravou[0][2].padrao === false, T + JSON.stringify([r, m.gravou]));
@@ -79,5 +86,5 @@ const calado = console.log; console.log = (t, ...r) => (/KIT\]/.test(String(t)) 
     m = montar('amb-drive-imagens', { forn: [PAI()], banco: dois() }); t = await abrir(m); await t.ver('K5G', '8, 2'); m.forn.length = 0; await t.ids.corrigirTodos.onclick(); assert.match(t.ids.andaTodos.textContent, /^0 de 2/); assert.match(t.card(0), /⚠ nada foi gravado\. Sem fornecedor: o K5G não tem fornecedor/); }
   assert.deepStrictEqual(F.plano({ linhas: [], pai: { id: 1, nome: '', custo: 0.001 }, sku: 'A', skuPai: 'B', vezes: 2 }), { nada: true, aviso: 'Sem fornecedor: o custo do B é baixo demais pra somar' });
   const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'drive-imagens-kit-tela.html'), 'utf8'); assert.ok(!/fornecedor não vai/i.test(html), 'a tela não diz mais que o fornecedor não vai');
-  console.log = calado; console.log('✓ o fornecedor do kit: o do pai, custo e compra no total da estrutura, código do kit — ao criar e ao corrigir, na AMB e na GOOD');
+  console.log = calado; console.log('✓ o fornecedor do kit: o do pai, custo e compra no total da estrutura, código e descrição do kit, garantia 3 — ao criar e ao corrigir, na AMB e na GOOD');
 })().catch((e) => { console.error = erro; console.error(e); process.exit(1); });
