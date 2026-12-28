@@ -126,10 +126,10 @@
    "para": ""
   },
   {
-   "nome": "so o fornecedor faltando: corrigir nao faz nada",
+   "nome": "nao leu o fornecedor do kit e diz que deu certo",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "if (!a.mudar.length && !f.mudar) return",
-   "para": "if (!a.mudar.length) return"
+   "de": " else if (f.naoLeu) resta.push(f.aviso);",
+   "para": ""
   },
   {
    "nome": "regrava o cadastro sem precisar",
@@ -152,7 +152,7 @@
   {
    "nome": "a lista do kit que nao veio vira vazia",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "return { nada: true, aviso: 'Não consegui ler o fornecedor dele no Bling: aperte \"Ver os kits\" de novo.' };",
+   "de": "return { nada: true, naoLeu: true, aviso: 'Não consegui ler o fornecedor dele no Bling: aperte \"Ver os kits\" de novo.' };",
    "para": "linhas = [];"
   },
   {
@@ -160,6 +160,48 @@
    "arquivo": "lib/drive-imagens-kit.js",
    "de": "let resta = [];\n      if (a.mudar.length) resta = await gravarAcertos",
    "para": "let resta = [];\n      if (a.mudar.length) await gravarAcertos"
+  },
+  {
+   "nome": "nao leu o fornecedor do pai e diz que deu certo",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "naoLeu: !!pai.naoLeu",
+   "para": "naoLeu: false"
+  },
+  {
+   "nome": "a tela diz corrigido sem ter gravado nada",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "bom=q.ok&&(fez||!q.aviso)",
+   "para": "bom=q.ok"
+  },
+  {
+   "nome": "a tela esconde o aviso",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "+(q.ok&&q.aviso||'')",
+   "para": ""
+  },
+  {
+   "nome": "a fila velha fica depois de uma leitura que falhou",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "trava(1);semFila();",
+   "para": "trava(1);"
+  },
+  {
+   "nome": "o botao de todos fica na tela sem os kits",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "fila=[];$('todos').hidden=true};",
+   "para": "fila=[]};"
+  },
+  {
+   "nome": "o lote nao trava os outros botoes",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "let ok=0;trava(1);\n for",
+   "para": "let ok=0;trava(0);\n for"
+  },
+  {
+   "nome": "o lote refaz o que ja foi",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "fila.filter(x=>!x.b.disabled)",
+   "para": "fila.slice()"
   }
  ]
 }
