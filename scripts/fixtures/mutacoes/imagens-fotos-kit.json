@@ -118,6 +118,18 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "else if(v.vistos!==v.total)",
    "para": "else if(false)"
+  },
+  {
+   "nome": "tela: aceita a foto do kit em outro SKU",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "const kitAceita=(l)=>emFila(async()=>{if(!kitDaqui())return kitFora();",
+   "para": "const kitAceita=(l)=>emFila(async()=>{"
+  },
+  {
+   "nome": "tela: refaz (e paga) com outro SKU aberto",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "async()=>{if(!kitDaqui())return kitFora();const k=kit,falta",
+   "para": "async()=>{const k=kit,falta"
   }
  ]
 }
