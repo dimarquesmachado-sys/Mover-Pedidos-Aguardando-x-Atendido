@@ -22,12 +22,10 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 88 fichas
+## Sem PR ainda — 78 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
-| A275 | P1 | Shopee | Uma loja lenta segura o cron e as operações manuais das três |  |
-| A277 | P1 | Shopee | A espera local permite rajadas e ignora o prazo do Bling |  |
 | A042 | P2 | Mover | Dois PDFs no ZIP resultam em apenas um documento |  |
 | A098 | P2 | Mover | Atualização da tarifa do TikTok pode criar margem sem imposto |  |
 | A099 | P2 | Mover | TikTok conta pedido corrigido mesmo se nenhuma linha foi gravada |  |
@@ -85,11 +83,6 @@
 | A193 | P2 | Mover | Uma resposta atrasada pode recolocar no índice o produto da conta anterior |  |
 | A194 | P2 | Mover | Uma página inválida pode eliminar parte do índice persistente |  |
 | A236 | P2 | Expedição e Mover | Uma empresa nova exige adaptar o app de coleta e o destino das fotos |  |
-| A242 | P2 | Shopee | Dois XMLs de mesmo nome viram um só no pacote |  |
-| A243 | P2 | Shopee | O limite de cinco mil registros recria pendências antigas |  |
-| A244 | P2 | Mover e Shopee | O lote pode ultrapassar o limite que a extensão aceita |  |
-| A248 | P2 | Shopee | A consulta por pedido esconde a segunda nota vinculada |  |
-| A249 | P2 | Shopee | Falha de leitura pode apagar o histórico de vínculos ao gravar uma nota nova |  |
 | A261 | P2 | Shopee | Busca do Bling interrompida no teto vira pedido inexistente |  |
 | A262 | P2 | Shopee | Pedido antigo que se torna pronto sai da recuperação automática |  |
 | A263 | P2 | Shopee | Observação do vendedor pode ser substituída se o campo faltar no detalhe |  |
@@ -97,10 +90,7 @@
 | A270 | P2 | Shopee | Consulta curta serve de resposta para pesquisa de 120 dias |  |
 | A271 | P2 | Shopee | A consulta individual ignora a segunda página e a lista coletiva também pode ser cortada |  |
 | A274 | P2 | Shopee e Mover | A devolução seleciona o SKU pai mesmo com variação identificada |  |
-| A276 | P2 | Shopee | O ciclo sem acesso aos pedidos prontos declara zero erros |  |
-| A278 | P2 | Shopee | A deduplicação do Supabase ignora a empresa |  |
 | A279 | P2 | Shopee | Reinício perde a fila de correção de notas já postadas |  |
-| A281 | P2 | Shopee | Duas rotinas podem renovar a mesma conta em paralelo e perder continuidade |  |
 | A282 | P2 | Shopee | O teste da rota de devoluções pode passar com a rota real quebrada |  |
 | A283 | P2 | Shopee | Os testes do aviso de CNPJ exercitam cópias da decisão |  |
 | A284 | P2 | Shopee | O verificador pode aprovar sem executar o analisador de variáveis |  |
@@ -115,7 +105,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 266 fichas
+## Tratadas — 276 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -301,9 +291,14 @@
 | A239 | P1 | Mover e Shopee | Falha no disco é confirmada como importação registrada | [Shopee #38](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/38) (16/12) |
 | A240 | P1 | Shopee | Um ZIP ilegível vira zero notas para a extensão | [Shopee #38](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/38) (16/12) |
 | A241 | P1 | Shopee | A loja recebe XML de outro emitente no lote de saída | [Shopee #54](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/54) (28/12) |
+| A242 | P2 | Shopee | Dois XMLs de mesmo nome viram um só no pacote | [Shopee #59](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/59) (28/12) |
+| A243 | P2 | Shopee | O limite de cinco mil registros recria pendências antigas | [Shopee #59](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/59) (28/12) |
+| A244 | P2 | Mover e Shopee | O lote pode ultrapassar o limite que a extensão aceita | [Shopee #59](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/59) (28/12) |
 | A245 | P1 | Shopee | A instrução de recuperação manda desligar um campo obrigatório desde outubro | [Shopee #54](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/54) (28/12) |
 | A246 | P1 | Mover e Shopee | Falhas de geração, consulta ou download aparecem como rodada limpa | [Shopee #38](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/38) (16/12) |
 | A247 | P1 | Shopee | Raio-X declara que a nota está fora do Bling sem receber uma lista | [Shopee #54](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/54) (28/12) |
+| A248 | P2 | Shopee | A consulta por pedido esconde a segunda nota vinculada | [Shopee #60](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/60) (28/12) |
+| A249 | P2 | Shopee | Falha de leitura pode apagar o histórico de vínculos ao gravar uma nota nova | [Shopee #60](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/60) (28/12) |
 | A250 | P1 | Mover e Shopee | Resposta desconhecida do importador libera a baixa do ZIP inteiro | [Shopee #57](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/57) (28/12) · [Mover #2396](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2396) (28/12) |
 | A251 | P1 | Mover e Shopee | Nova loja Full herda a loja e a unidade da AMB na extensão | [Mover #2396](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2396) (28/12) |
 | A252 | P1 | Shopee | HTTP 503 pode registrar sucesso no envio da nota e na organização do envio | [Shopee #37](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/37) (15/12) |
@@ -322,7 +317,12 @@
 | A268 | P1 | Shopee | Um índice parcial substitui o índice de rastreio válido | [Shopee #55](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/55) (28/12) |
 | A272 | P1 | Shopee | O detalhe ignora a devolução escolhida quando a venda tem mais de uma | [Shopee #53](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/53) (28/12) |
 | A273 | P1 | Shopee | Falha de entrega pode virar a data física de chegada ao estoque | [Shopee #53](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/53) (28/12) |
+| A275 | P1 | Shopee | Uma loja lenta segura o cron e as operações manuais das três | [Shopee #58](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/58) (28/12) |
+| A276 | P2 | Shopee | O ciclo sem acesso aos pedidos prontos declara zero erros | [Shopee #61](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/61) (28/12) |
+| A277 | P1 | Shopee | A espera local permite rajadas e ignora o prazo do Bling | [Shopee #58](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/58) (28/12) |
+| A278 | P2 | Shopee | A deduplicação do Supabase ignora a empresa | [Shopee #61](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/61) (28/12) |
 | A280 | P2 | Shopee | Escritas podem ser repetidas automaticamente após perda de resposta | [Shopee #42](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/42) (17/12) |
+| A281 | P2 | Shopee | Duas rotinas podem renovar a mesma conta em paralelo e perder continuidade | [Shopee #61](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/61) (28/12) |
 | A286 | P1 | Devoluções | A quantidade corrigida pelo administrador é ignorada ao recuperar uma peça | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (17/12) |
 | A287 | P1 | Devoluções | Uma falha incerta repete a entrada de estoque como se fosse limite de cota | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (16/12) |
 | A288 | P1 | Devoluções | Falha na busca de SKU numérico desvia a recuperação para outro produto | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (17/12) |

@@ -120,6 +120,8 @@ const PAINEL_CODIGO_COLETA = "lib/checkout/painel/painel-codigo-coleta.js";
 const PAINEL_CONECTOR_CLAUDE = "lib/checkout/painel/painel-conector-claude.js";
 // 26/12: 📦 a saída foi registrada na Expedição? (só admin) — painel-galpao.js e dashboard-modelo.js põem no script de cada tela
 const PAINEL_SAIDA_EXPEDICAO = "lib/checkout/painel/painel-saida-expedicao.js";
+// 28/12: 🛍️ o que travou o envio da Shopee (só admin) — idem, junto da faixa de cima
+const PAINEL_SHOPEE_ENVIO = "lib/checkout/painel/painel-shopee-envio.js";
 // 11/12 (WMS v153): o 🏷️ Etiquetar as caixas master — localizacao.js põe no lugar do ETIQUETAR_JS, num <script> da tela (e os testes, no Node)
 const ETIQUETAR_GALPAO = "lib/checkout/painel/etiquetar-caixas-galpao.js";
 // 11/12 (WMS v155): o 🏷️ sem etiqueta EAN — localizacao.js põe no lugar do SEM_EAN_JS, num <script> da tela (e os testes, no Node)
@@ -149,14 +151,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -279,6 +281,10 @@ export default [
   },
   { // 26/12: o aviso da saída usa o esc() das duas telas e, no checkout, quem é admin (no dashboard ele confere com typeof)
     files: [PAINEL_SAIDA_EXPEDICAO],
+    languageOptions: { globals: { shopeeEnvioLer: "readonly", souAdmin: "readonly", esc: "readonly" } }
+  },
+  {
+    files: [PAINEL_SHOPEE_ENVIO],
     languageOptions: { globals: { souAdmin: "readonly", esc: "readonly" } }
   },
   { // 21/12: o bipe do produto em mais de um volume usa o que o painel declara (o pedido aberto, o campo, o código, o som, o aviso, o desenho)
