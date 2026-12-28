@@ -285,7 +285,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
           return mesmaLoja && vinculoReal(v);
         });
         p.tem[nomeMk] = achou;
-        p.semCategoria[nomeMk] = esteiraSituacaoDoVinculo(achou, p.categorias, idLoja) === 'sem_categoria';
+        p.semCategoria[nomeMk] = esteiraPedeCategoria(nomeMk) && esteiraSituacaoDoVinculo(achou, p.categorias, idLoja) === 'sem_categoria';
         if (achou) info.tem++;
         else { info.faltando.push(p.rotulo); info.idsFaltando.push(p.id); }
       });
@@ -1389,6 +1389,13 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       }
     });
   }
+  /* 2.1.58: o quadro acompanha a rodada (o que a pessoa fechou nao abre de novo). `como`: 'indo' ou o resultado do marketplace */
+  function andouNaMatriz(check, nome, como) {
+    if (!check || check.falhou) return;
+    check.andou = check.andou || {};
+    if (nome) check.andou[nome] = como === 'indo' ? 'indo' : esteiraResultadoPorSku(como);
+    if (matrizEl && matrizEl.style.display !== 'none') mostrarMatriz(check, true);
+  }
   function avisarSemCategoria(check, lojas) {
     lojas.forEach(function (nome) { var skus = esteiraSemCategoria(check, nome); if (skus.length) log(esteiraAvisoSemCategoria(nome, skus), 'aviso'); });
   }
@@ -1664,6 +1671,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       atualizarPill('\u23F3 ' + (i + 1) + '/' + marcadas.length + ' ' + nome);
       var idsDesmarcar = (!check.falhou && check.porMarketplace[nome]) ? check.porMarketplace[nome].idsFaltando : [];
       var skusEnviados = check.falhou ? [] : check.produtos.filter(function (p) { return p.tem[nome]; }).map(function (p) { return p.rotulo; });
+      andouNaMatriz(check, nome, 'indo');
       try {
         if (idsDesmarcar.length) {
           alternarSelecao(idsDesmarcar, false);
@@ -1672,6 +1680,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         }
         var r = await exportarPara(nome);
         r.skusEnviados = skusEnviados;
+        andouNaMatriz(check, nome, r);
         resultados.push(r);
         if (r.status === 'OK') {
           log('[OK] ' + r.marketplace + ' - ' + r.sucesso + ' sucesso (' + r.duracaoSeg + 's)', 'ok');
@@ -1692,6 +1701,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       } catch (e) {
         var msg = String(e && e.message || e);
         resultados.push({ marketplace: nome, status: 'FALHA', detalhe: msg });
+        andouNaMatriz(check, nome, { status: 'FALHA', detalhe: msg, skusEnviados: skusEnviados });
         log('[FALHA] ' + nome + ' - ' + msg, 'erro');
         try {
           fecharDialogoDoSelect();
@@ -1715,6 +1725,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
     rodando = false;
     atualizarBotoes();
+    check.acabou = true;
+    andouNaMatriz(check);
     resumoFinal();
   }
 

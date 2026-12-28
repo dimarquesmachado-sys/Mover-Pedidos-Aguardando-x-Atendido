@@ -47,12 +47,6 @@
    "para": "xx|"
   },
   {
-   "nome": "v08 a frase diz sempre a mesma coisa",
-   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
-   "de": "(exportando ? 'Conferidos antes de exportar: ' : 'Conferidos agora: ')",
-   "para": "'Conferidos agora: '"
-  },
-  {
    "nome": "v09 a legenda explica o que não aparece",
    "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
    "de": "concat(faltaCat ? [[",
@@ -71,21 +65,9 @@
    "para": "    topo.appendChild(botao('\\u2B07 Planilha'"
   },
   {
-   "nome": "v12 redesenhar empilha",
-   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
-   "de": "    caixa.textContent = '';\n",
-   "para": ""
-  },
-  {
-   "nome": "v13 o ⚠ não aparece na tabela",
-   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
-   "de": "p.semCategoria && p.semCategoria[mk] ? ['\\u26A0'",
-   "para": "false ? ['\\u26A0'"
-  },
-  {
    "nome": "v14 a conferência não lê a categoria",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "        p.semCategoria[nomeMk] = esteiraSituacaoDoVinculo(achou, p.categorias, idLoja) === 'sem_categoria';\n",
+   "de": "        p.semCategoria[nomeMk] = esteiraPedeCategoria(nomeMk) && esteiraSituacaoDoVinculo(achou, p.categorias, idLoja) === 'sem_categoria';\n",
    "para": ""
   },
   {
@@ -129,6 +111,54 @@
    "arquivo": "toolbox-extensao/manifest.json",
    "de": "        \"ct-esteira-vinculos.js\",\n        \"ct-esteira.js\"",
    "para": "        \"ct-esteira.js\",\n        \"ct-esteira-vinculos.js\""
+  },
+  {
+   "nome": "redesenha por cima do anterior",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "    caixa.textContent = '';\n",
+   "para": ""
+  },
+  {
+   "nome": "o quadro nasce todo verde",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "q ? q.e : semCat",
+   "para": "q ? q.e : !semCat ? 'foi' : semCat"
+  },
+  {
+   "nome": "sem resposta clara vira exportado",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "else saida[sku] = { e: 'nao_sei', motivo: geral };",
+   "para": "else saida[sku] = { e: 'foi', motivo: geral };"
+  },
+  {
+   "nome": "recusa sem o SKU dita como exportada",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "!soltos && ",
+   "para": ""
+  },
+  {
+   "nome": "o Magalu volta a pedir categoria",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "esteiraPedeCategoria(nomeMk) && ",
+   "para": ""
+  },
+  {
+   "nome": "a falha da Esteira não aparece no quadro",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "        andouNaMatriz(check, nome, { status: 'FALHA', detalhe: msg, skusEnviados: skusEnviados });\n",
+   "para": ""
+  },
+  {
+   "nome": "o quadro fechado abre sozinho",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (matrizEl && matrizEl.style.display !== 'none') mostrarMatriz(check, true);",
+   "para": "if (matrizEl) mostrarMatriz(check, true);"
+  },
+  {
+   "nome": "a conferência se diz exportação",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "if (!exportando) return !tem",
+   "para": "if (false) return !tem"
   }
  ]
 }
