@@ -80,8 +80,8 @@
   {
    "nome": "m13 cala o anexo que falhou",
    "arquivo": "lib/checkout/rotas-dre-das.js",
-   "de": "if (!a.ok) avisos.push",
-   "para": "if (false) avisos.push"
+   "de": "if (a.ok) l = a.lancamento; else avisos.push",
+   "para": "if (a.ok) l = a.lancamento; else [].push"
   },
   {
    "nome": "m14 sempre como paga",

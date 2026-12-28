@@ -37,20 +37,20 @@
   {
    "nome": "g6 prova na dúvida",
    "arquivo": "lib/financas-guias.js",
-   "de": "if (livres.length < gs.length && new Set(gs.map((g) => g.mes)).size > 1) continue;",
+   "de": "if (livres.size < juntas.length && new Set(juntas.map((g) => g.mes)).size > 1) continue;",
    "para": ""
   },
   {
    "nome": "g7 uma saída paga duas",
    "arquivo": "lib/financas-guias.js",
-   "de": "prova.set(g.numero, livres.splice(i, 1)[0])",
-   "para": "prova.set(g.numero, livres[i])"
+   "de": "prova.set(g.numero, l.splice(i, 1)[0]);",
+   "para": "prova.set(g.numero, l[i]);"
   },
   {
    "nome": "g8 a guia repetida conta duas",
    "arquivo": "lib/financas-guias.js",
-   "de": "new Map(guias.map((k) => [k.numero, k])).values()",
-   "para": "guias"
+   "de": "for (const g of new Map(guias.map((k) => [k.numero, k])).values()) if",
+   "para": "for (const g of guias) if"
   },
   {
    "nome": "g9 lê a tirada",
@@ -103,8 +103,8 @@
   {
    "nome": "g17 teima com quem voltou pra previsto",
    "arquivo": "lib/checkout/rotas-dre-das.js",
-   "de": " || l.historico.some((h) => h.acao === 'voltou pra previsto')",
-   "para": ""
+   "de": " || desdita(l) || trancado",
+   "para": " || trancado"
   },
   {
    "nome": "g18 mexe no mês fechado",
@@ -213,6 +213,72 @@
    "arquivo": "lib/checkout/rotas-dre.js",
    "de": "movimento: financas.movimento, ",
    "para": "movimento: null, "
+  },
+  {
+   "nome": "g36 confunde as que não disputam",
+   "arquivo": "lib/financas-guias.js",
+   "de": "if (!prova.has(g.numero) && (saidas.get(g.total) || []).some((s) => cabe(g, s)))",
+   "para": "if (!prova.has(g.numero))"
+  },
+  {
+   "nome": "g37 todas as do valor disputam juntas",
+   "arquivo": "lib/financas-guias.js",
+   "de": "if ([...livres].some((s) => cabe(gs[i], s))) juntas.push",
+   "para": "juntas.push"
+  },
+  {
+   "nome": "g38 a corrente para no primeiro elo",
+   "arquivo": "lib/financas-guias.js",
+   "de": "while (juntas.length + livres.size > antes);",
+   "para": "while (false);"
+  },
+  {
+   "nome": "g39 a saída da dona prova outra",
+   "arquivo": "lib/financas-guias.js",
+   "de": "for (const g of (donas || []).slice().sort(prazo)) pegar",
+   "para": "for (const g of []) pegar"
+  },
+  {
+   "nome": "g40 só o botão conta como volta",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "h.antes && h.antes.status === 'confirmado'",
+   "para": "h.acao === 'voltou pra previsto'"
+  },
+  {
+   "nome": "g41 confirma com a revisão velha",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (a.ok) l = a.lancamento; else avisos",
+   "para": "if (!a.ok) avisos"
+  },
+  {
+   "nome": "g42 a lançada à mão não é dona",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "&& deImposto.has(k.categoria))",
+   "para": "&& /^das-/.test(k.pedido || ''))"
+  },
+  {
+   "nome": "g43 a prevista é dona",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "(k.status === 'confirmado' || desdita(k)) && deImposto",
+   "para": "deImposto"
+  },
+  {
+   "nome": "g44 a multa fica fora do valor da dona",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "total: k.centavos + multaDe(k).centavos",
+   "para": "total: k.centavos"
+  },
+  {
+   "nome": "g45 a apagada segura a saída",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "const prova = FG.provar(valem,",
+   "para": "const prova = FG.provar(g0,"
+  },
+  {
+   "nome": "g46 a desdita solta a saída",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "(k.status === 'confirmado' || desdita(k))",
+   "para": "k.status === 'confirmado'"
   }
  ]
 }
