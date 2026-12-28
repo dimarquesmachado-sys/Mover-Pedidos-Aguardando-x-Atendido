@@ -122,7 +122,7 @@
   {
    "nome": "m20 a multa prevista não é dita",
    "arquivo": "lib/checkout/rotas-dre-das.js",
-   "de": "else if (dito.pago && jaMulta.status === 'previsto' && !confirmar(jaMulta, mes)) avisos",
+   "de": "else if (dito.pago && jaMulta.status === 'previsto' && !confirmar(jaMulta, mes, g.acrescimos)) avisos",
    "para": "else if (false) avisos"
   },
   {
