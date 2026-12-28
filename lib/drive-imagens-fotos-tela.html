@@ -147,7 +147,7 @@ async function ehCopia(f){if(!copia)return false;const im=await createImageBitma
 /* a foto do kit que volta da IA já traz o logo da foto do pai: leva as escolhas dela, senão o logo entrava duas vezes */
 const kitEscolhas=i=>{const f=kitEm(i);return f?{modo:'auto',logo:f.c.logo,lt:f.c.lt,larg:f.c.larg,clara:false}:null};
 async function poe(f){const i=sel;if(i===0){let im;try{im=await createImageBitmap(f)}catch{return msg('Não consegui abrir essa imagem.')}return poeRef(im)}
- let im;try{const c=await ehCopia(f)?copia.o:null;im=await ponhaEm(i,c?c.blob:f,c||kitEscolhas(i)||{...padrao})}catch{return msg('Não consegui abrir essa imagem.')}const [w,h]=$('tam').value.split('x').map(Number),m=modoDe(cfg[i].modo,im.width,im.height,w,h);
+ let im;try{const c=await ehCopia(f)?copia.o:null;im=await ponhaEm(i,c?c.blob:f,c||kitEscolhas(i)||{...padrao});kitPrompt(null)}catch{return msg('Não consegui abrir essa imagem.')}const [w,h]=$('tam').value.split('x').map(Number),m=modoDe(cfg[i].modo,im.width,im.height,w,h);
  guardaJa();msg('Foto na posição '+i+(Math.abs(im.width/im.height-w/h)<.01?'.':m==='preencher'?', cortando um pouco da beirada pra caber no tamanho. Pra mudar, clique nela e troque o encaixe.':', inteira, com borda. Pra preencher o quadro, clique nela e troque o encaixe.')+(kitEm(i)&&kitMarcada(kitEm(i))?kitFalta().length?' Falta trocar: '+kitFalta().join(', ')+'.':' As fotos marcadas estão trocadas.':''));if(sel===i&&i<12)sel++;desenha()}
 
 /* o ZIP do Canva: lido aqui mesmo, sem biblioteca. Só as imagens, pela ordem do número no nome (1.png, 2.png … 10.png) */
@@ -354,10 +354,12 @@ const kitTraz=(de)=>comDrive('Trazendo as fotos do '+de,async()=>{msg('Procurand
  passo();msg('Vendo no Bling quantos itens vêm em cada um…');let q={};try{q=await api('fotoskit?de='+encodeURIComponent(de)+'&para='+encodeURIComponent(skuAtual))}catch{/* a pessoa diz na lista */}
  const itens=q.itens||1;kit={sku:skuAtual,de,itens,total:q.total>1?q.total:totalDoSku(de,skuAtual,itens),item:q.item||'unidades',fotos:cheias().map(i=>({im:orig[i],c:{...cfg[i]},nova:new Set(),edit:new Set(),mini:retratoDe(orig[i],cfg[i],i,300)}))};
  mostraKit();msg('✔ '+l.length+' foto(s) do '+de+' na tela. Agora é o '+skuAtual+': o que você salvar vai pra pasta dele.')});
+/** O pedido vai pro campo do prompt (o Copiar o prompt e o mandar de novo usam ele); o que a pessoa tinha escrito volta quando a foto nova entra. */
+function kitPrompt(t){const c=$('ped');if(t!==null){if(c.value!==kit.noCampo)kit.antes=c.value;c.value=kit.noCampo=t}else if(kitDaqui()&&kit.noCampo!==undefined){if(c.value===kit.noCampo)c.value=kit.antes;kit.noCampo=undefined}}
 /** Manda uma foto do kit, com o pedido dela, pras janelas. A posição fica selecionada: o Ctrl+V da foto nova cai nela. */
 async function kitManda(i,ks){if(!kitDaqui())return;if(!kit.total)return msg('Diga primeiro quantos '+kit.item+' tem o '+kit.sku+', no alto da lista.');const f=kitEm(i);if(!f)return mostraKit();const p=(f.pedido??kitPedido(i)).trim();if(!p)return msg('Escreva o que mudar na foto '+i+'.');const pedido=p+kitRegras(i);sel=i;desenha();$('kp').hidden=true;let foto;try{foto=await retratoDe(f.im,{...f.c,logo:''},i,2048,'image/png')}catch{return msg('Não consegui preparar essa foto.')}
  /* no quadro de cima e na cópia, pra quando a janela não aceitar sozinha */
- if(ref)URL.revokeObjectURL(ref.url);ref={png:foto,url:URL.createObjectURL(foto)};guardaJa();desenha();let ok=true;try{await navigator.clipboard.writeText(pedido)}catch{ok=false}
+ if(ref)URL.revokeObjectURL(ref.url);ref={png:foto,url:URL.createObjectURL(foto)};kitPrompt(pedido);guardaJa();desenha();let ok=true;try{await navigator.clipboard.writeText(pedido)}catch{ok=false}
  if(tb){msg('Foto '+i+' indo com o pedido. Confira lá e envie. Ficou boa? Copie, clique aqui e aperte Ctrl+V: ela entra na posição '+i+'.');return ks.forEach(k=>manda(k,ks,{pedido,foto}))}
  for(const k of ks){const [u,ini]=k==='gpt'?['https://chatgpt.com/',0]:[urlGemini(),.36];if(!(abas?null:janela(u,k,ini,.36))&&!DENTRO)aba(u)}
  msg(ok?'Pedido da foto '+i+' copiado: Ctrl+V lá. Depois clique em Copiar a foto e dê Ctrl+V de novo. A foto nova entra na posição '+i+'.':'O navegador não deixou copiar o pedido. Com a Toolbox instalada, ele vai sozinho.')}

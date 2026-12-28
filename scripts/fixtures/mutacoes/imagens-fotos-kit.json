@@ -112,6 +112,18 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "kitMarcada(f)&&kitOnde(f)&&",
    "para": "kitMarcada(f)&&"
+  },
+  {
+   "nome": "o prompt da pessoa se perde",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(c.value!==kit.noCampo)kit.antes=c.value;",
+   "para": "kit.antes=c.value;"
+  },
+  {
+   "nome": "o campo fica com outro prompt",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "kitPrompt(pedido);",
+   "para": ""
   }
  ]
 }
