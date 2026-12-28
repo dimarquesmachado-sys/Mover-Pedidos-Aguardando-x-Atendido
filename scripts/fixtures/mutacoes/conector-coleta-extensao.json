@@ -1,0 +1,87 @@
+{
+ "origem": "27/12/2026 — o checkout da AMBTotal dizia \"o e-mail não saiu\" e \"Extensão QUEBRADA: esteira/amb\", e o porquê dos dois só aparecia no navegador do dono.",
+ "_nota": "A rota e a fila de produção gravam; o conector lê.",
+ "testes": [
+  "scripts/teste-conector-coleta-extensao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o endereço de e-mail sai",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": ".replace(/[^\\s<>\"'(),;:]+@[^\\s<>\"'(),;:]+/g, '(e-mail)')",
+   "para": ""
+  },
+  {
+   "nome": "a2 o link (que pode carregar chave) sai",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "t ? String(t).replace(/https?:\\/\\/\\S+/g, '(link)')",
+   "para": "t ? String(t)"
+  },
+  {
+   "nome": "a3 o código sai",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "esperando: hoje ? { desde:",
+   "para": "esperando: hoje ? { codigo: f.codigo, desde:"
+  },
+  {
+   "nome": "a4 o código de ontem aparece esperando",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": " && f.dia === diaBR(typeof o.agora === 'function' ? o.agora() : undefined)",
+   "para": ""
+  },
+  {
+   "nome": "a5 o recusado aparece como se tentasse sozinho",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "tenta_sozinho: f.insistir !== false",
+   "para": "tenta_sozinho: true"
+  },
+  {
+   "nome": "a6 lê outra fila, não a da rota",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "+ '-fila.json'",
+   "para": "+ '-fila2.json'"
+  },
+  {
+   "nome": "a7 o motivo da fila some",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "tenta_sozinho: f.insistir !== false, erro: _semContato(f.erro)",
+   "para": "tenta_sozinho: f.insistir !== false, erro: null"
+  },
+  {
+   "nome": "a8 o último dia em que o e-mail saiu some",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "ultimo_dia_com_email: u.ultimo_dia",
+   "para": "ultimo_dia_com_email: null"
+  },
+  {
+   "nome": "b1 a saúde não traz a coleta",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "P.coleta(ids).map(",
+   "para": "[].map("
+  },
+  {
+   "nome": "b2 o batimento da extensão conta como módulo",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "modulos: L.filter((x) => !/^_extensao:/.test(x.chave))",
+   "para": "modulos: L"
+  },
+  {
+   "nome": "b3 a versão que mandou o sinal some",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "empresa: x.empresa || null, versao: x.versao || null, dias_com_sinal",
+   "para": "empresa: x.empresa || null, versao: null, dias_com_sinal"
+  },
+  {
+   "nome": "b4 os avisos da barra somem",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "avisos_na_barra: (e.mudos || [])",
+   "para": "avisos_na_barra: []"
+  },
+  {
+   "nome": "b5 lê empresa que o conector não enxerga",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "modulos: ids.map((id) => require('./checkout/config-empresa').configCheckout(id).modulo)",
+   "para": "modulos: ['girassol-backup-offline', 'good-checkout-offline', 'amb-checkout-offline']"
+  }
+ ]
+}

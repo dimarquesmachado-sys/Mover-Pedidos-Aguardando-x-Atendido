@@ -140,8 +140,8 @@
   {
    "nome": "e9 (19/12) a rota do alerta não manda o tipo (a QUEBRADA sai como sem uso)",
    "arquivo": "index.js",
-   "de": "dias: x.dias, tipo: x.tipo })), some_em_dias",
-   "para": "dias: x.dias })), some_em_dias"
+   "de": "dias: x.dias, tipo: x.tipo }, x.desde",
+   "para": "dias: x.dias }, x.desde"
   },
   {
    "nome": "e10 (19/12) a rota do alerta não diz quando o aviso some",
@@ -218,13 +218,13 @@
   {
    "nome": "g7 (19/12) a barra chama o sem leitura de QUEBRADA",
    "arquivo": "public/comum/nav.js",
-   "de": "var quebras = j.mudos.filter(function (m) { return m.tipo === 'quebra'; });",
-   "para": "var quebras = j.mudos.filter(function (m) { return m.tipo === 'quebra' || m.tipo === 'sem_leitura'; });"
+   "de": "var quebras = mudos.filter(function (m) { return m.tipo === 'quebra'; });",
+   "para": "var quebras = mudos.filter(function (m) { return m.tipo === 'quebra' || m.tipo === 'sem_leitura'; });"
   },
   {
    "nome": "g8 (19/12) a barra não conhece o sem leitura (sai como sem uso)",
    "arquivo": "public/comum/nav.js",
-   "de": "var semLeitura = j.mudos.filter(function (m) { return m.tipo === 'sem_leitura'; });",
+   "de": "var semLeitura = mudos.filter(function (m) { return m.tipo === 'sem_leitura'; });",
    "para": "var semLeitura = [];"
   },
   {
@@ -236,14 +236,14 @@
   {
    "nome": "g10 (19/12) o sem leitura passa na frente da quebra de verdade",
    "arquivo": "public/comum/nav.js",
-   "de": "var lista = quebras.length ? quebras : (semLeitura.length ? semLeitura : j.mudos);",
-   "para": "var lista = semLeitura.length ? semLeitura : (quebras.length ? quebras : j.mudos);"
+   "de": "var lista = quebras.length ? quebras : (semLeitura.length ? semLeitura : mudos);",
+   "para": "var lista = semLeitura.length ? semLeitura : (quebras.length ? quebras : mudos);"
   },
   {
    "nome": "g11 (19/12) o sem uso passa na frente do sem leitura",
    "arquivo": "public/comum/nav.js",
-   "de": "var lista = quebras.length ? quebras : (semLeitura.length ? semLeitura : j.mudos);",
-   "para": "var lista = quebras.length ? quebras : j.mudos;"
+   "de": "var lista = quebras.length ? quebras : (semLeitura.length ? semLeitura : mudos);",
+   "para": "var lista = quebras.length ? quebras : mudos;"
   },
   {
    "nome": "g12 (19/12) o texto do sem leitura é \"QUEBRADA\"",
@@ -260,14 +260,14 @@
   {
    "nome": "g14 (26/12) a quebra de verdade também some no ⚠️ pequeno",
    "arquivo": "public/comum/nav.js",
-   "de": "if (quebras.length) { bar.appendChild(el); return; }",
-   "para": ""
+   "de": "      if (quebras.length) {\n        var ok = ",
+   "para": "      if (false) {\n        var ok = "
   },
   {
    "nome": "g15 (26/12) o aviso amarelo volta a ocupar a linha",
    "arquivo": "public/comum/nav.js",
-   "de": "if (quebras.length) { bar.appendChild(el); return; }",
-   "para": "{ bar.appendChild(el); return; }"
+   "de": "      if (quebras.length) {\n        var ok = ",
+   "para": "      if (true) {\n        var ok = "
   },
   {
    "nome": "v1 a Toolbox antiga acusa quebra do Devoluções",
