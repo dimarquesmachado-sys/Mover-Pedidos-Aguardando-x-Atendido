@@ -350,18 +350,17 @@ async function revisarAtencaoHumana({ lcp }) {
           console.log(`[revisar] order ${venda.order_id} cancelado no Bling (situacao ${sit}) — reconciliado`);
           continue;
         }
-        if (SIT_CONCLUIDAS.includes(sit)) {
+        // A nota foi pedida e o Bling nao mostrou qual e (Codex A178): confere ela em qualquer situacao do pedido
+        const _nfPendente = String(venda.nf_erro || '').includes(bp.NF_PENDENTE);
+        if (SIT_CONCLUIDAS.includes(sit) || _nfPendente) {
           // So fecha como 'processado' se houver NF DE VERDADE no Bling. A
           // integracao nativa bounceia o pedido pra situacao 9 (Atendido) MESMO
           // sem NF — marcar processado aqui mascarava a NF faltante (casos
           // Rangel/Danieli: ficavam "prontos" sem nota). Agora checa a NF real.
-          let temNF = false;
-          try {
-            const det = await bp.obterPedidoCompleto(busca.pedidoId);
-            const nf = (det && det.ok) ? det.pedido?.notaFiscal : null;
-            const nfId = (nf && typeof nf === 'object') ? nf.id : nf;
-            temNF = Number(nfId) > 0;
-          } catch (_) { /* na duvida, NAO fecha como processado */ }
+          // Cancelada ou denegada nao conta como nota; na duvida, NAO fecha como processado.
+          const _lida = await bp.notaDoPedido(busca.pedidoId);
+          const nota = (_lida.ok && _lida.nota && !bp.NF_MORTA[_lida.nota.situacao]) ? _lida.nota : null;
+          const temNF = !!nota;
 
           if (temNF) {
             // ESCALACAO POS-NF: a fase 2 do lerRespostas poe a venda em
@@ -389,6 +388,7 @@ async function revisarAtencaoHumana({ lcp }) {
               // ve 'processado' sem nf_emitida_em e mantem a venda em Pendentes como
               // "SEM NF" — e a reconciliacao de fundo nunca fecharia o caso.
               nf_emitida_em: new Date().toISOString(),
+              nf_id: nota.nfeId, nf_numero: nota.numero, nf_serie: nota.serie, nf_chave: nota.chave,
               bling_pedido_id: String(busca.pedidoId), bling_erro: null, nf_erro: null
             };
             if (!_escaladoPosNf) _camposRec.status = 'processado';
@@ -402,7 +402,7 @@ async function revisarAtencaoHumana({ lcp }) {
               const _rr = await lcp.buscar(venda.order_id);
               const _vv = (_rr && _rr.ok) ? _rr.data : null;
               if (_vv) {
-                const _c2 = { nf_emitida_em: new Date().toISOString(), bling_pedido_id: String(busca.pedidoId) };
+                const _c2 = { nf_emitida_em: new Date().toISOString(), nf_id: nota.nfeId, nf_numero: nota.numero, nf_serie: nota.serie, nf_chave: nota.chave, bling_pedido_id: String(busca.pedidoId) };
                 if (!_vv.alerta_pos_venda && !_vv.alerta_reconhecido_em) {
                   _c2.alerta_pos_venda = ('CANCELADA NO ML com NF CONFIRMADA no Bling. NAO DESPACHAR. ' +
                     'Conferir e cancelar/estornar a nota.').slice(0, 500);
@@ -417,6 +417,7 @@ async function revisarAtencaoHumana({ lcp }) {
             continue;
           }
 
+          if (SIT_CONCLUIDAS.includes(sit)) {
           // Situacao 9 mas SEM NF: NAO fecha. Se o pedido esta claro+estruturado, a
           // auto-emissao esta ligada, e NAO falhou antes (sem bling_erro), manda pra
           // 'cliente_confirmou_pedido' (a repesca monta+emite sozinha). Se ja tem
@@ -441,6 +442,7 @@ async function revisarAtencaoHumana({ lcp }) {
             // incondicional matava isso. So pula quando a linha foi re-roteada.
           }
           if (claroEstrut && AUTO_EMITIR_HABILITADO) continue;
+          }
         }
       }
 

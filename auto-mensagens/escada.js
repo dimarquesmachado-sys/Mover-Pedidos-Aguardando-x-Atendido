@@ -381,21 +381,16 @@ async function rotinaEscadaIndisponivel(opts = {}) {
         ia_pedido_estruturado: JSON.stringify(resolvido.pedidoFinal), bling_erro: null
       });
 
-      // 7. EMITE a NF (idempotente: code 74 = ja tem NF -> trata como emitida)
+      // 7. EMITE a NF (idempotente: se o pedido ja tem nota, o gerarNFe devolve ela). So fecha com a nota identificada
       if (!(await lcp.renovarEmissao(orderId, resEsc.token))) {
         console.warn(`[escada] order ${orderId} perdi a posse do lease — nao emito`);
         stats.erros++; stats.lista.push({ order_id: orderId, acao: 'erro', motivo: 'lease_perdido' });
         continue;
       }
       const nf = await bp.gerarNFe(edit.pedidoId);
-      let nfOk = nf.ok;
       if (!nf.ok) {
-        const campos = (nf.detalhe && nf.detalhe.error && nf.detalhe.error.fields) || [];
-        if (Array.isArray(campos) && campos.some(f => Number(f.code) === 74 || /nota fiscal referenciada/i.test(String(f.msg || '')))) nfOk = true;
-      }
-      if (!nfOk) {
         await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', nf_emitindo_em: null, nf_emitindo_por: null, nf_erro: `${nf.status || ''}: ${nf.erro || JSON.stringify(nf.detalhe || {}).slice(0, 200)}`.slice(0, 500) }, lcp.fecharLease(resEsc.token));
-        stats.erros++; stats.lista.push({ order_id: orderId, acao: 'erro', motivo: 'nf_falhou', pedidoId: edit.pedidoId }); continue;
+        stats.erros++; stats.lista.push({ order_id: orderId, acao: 'erro', motivo: nf.pendente ? 'nf_pendente' : 'nf_falhou', pedidoId: edit.pedidoId }); continue;
       }
       // sucesso terminal fecha o lease na propria escrita
       const _persistE = await lcp.atualizarVenda(orderId, {

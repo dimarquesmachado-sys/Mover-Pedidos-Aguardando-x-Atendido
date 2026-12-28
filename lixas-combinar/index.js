@@ -1623,41 +1623,9 @@ function routes(readBody) {
         }
 
         if (!r.ok) {
-          // NAO solta o lease ainda: o code 74 abaixo e um desfecho TERMINAL (a NF ja
-          // existe) e precisa gravar nf_emitida_em/status na MESMA escrita que libera a
-          // reserva. Soltar antes abriria uma janela pro cron gravar cancelamento e o
-          // ramo do 74 sobrescrever com 'processado' + confirmacao pro cliente.
-          // Bling code 74 = "Esta venda possui nota fiscal referenciada" → a NF JA EXISTE
-          // (saiu por fora do painel: emissao direta no Bling, F3, etc). Trata como
-          // JA-EMITIDA (idempotente): grava nf_emitida_em pra o botao sumir, em vez de
-          // mostrar erro ou tentar emitir de novo (o Bling nunca deixaria duplicar mesmo).
-          const campos = (r.detalhe && r.detalhe.error && r.detalhe.error.fields) || [];
-          const jaTemNF = Array.isArray(campos) && campos.some(f =>
-            Number(f.code) === 74 || /nota fiscal referenciada/i.test(String(f.msg || ''))
-          );
-          if (jaTemNF) {
-            const p74 = await lcp.atualizarVenda(orderId, {
-              nf_emitida_em: new Date().toISOString(),
-              nf_erro: null,
-              nf_emitindo_em: null, nf_emitindo_por: null,   // lease liberado com o terminal
-              status: 'processado'
-            }, lcp.fecharLease(reserva.token));
-            if (!p74.ok || (Array.isArray(p74.data) && p74.data.length !== 1)) {
-              // A NF ja existe e nada mais esta em curso: segurar o lease so faria
-              // cancelamento e reconciliacao adiarem a toa. O predicado de token
-              // preserva a reserva de um worker mais novo, se houver.
-              await lcp.liberarEmissao(orderId, reserva.token);
-              console.error(`[lixas-combinar emitir-nf] order ${orderId} 🚨 code 74 (NF ja existe) mas NAO gravei no banco`);
-              json(res, 207, { ok: false, emitida: true, erro: 'nf_existente_sem_registro',
-                mensagem: 'Esta venda JA POSSUI NF no Bling, mas nao consegui registrar isso no painel. Use o Verificar ML pra reconciliar.' });
-              return true;
-            }
-            console.log(`[lixas-combinar emitir-nf] orderId=${orderId} JA possuia NF referenciada (code 74) — marcado como emitida`);
-            const confJa = await enviarConfirmacaoPedido(v, orderId);
-            json(res, 200, { ok: true, jaEmitida: true, mensagem: 'Esta venda ja possui NF-e referenciada no Bling. Registrado como emitida.', confirmacao_cliente: confJa });
-            return true;
-          }
           const _pErr = await lcp.atualizarVenda(orderId, {
+            // pedida e ainda nao identificada: em atencao humana o robo confere sozinho e fecha (revisarAtencaoHumana)
+            ...(r.pendente ? { status: 'precisa_atencao_humano' } : {}),
             nf_erro: `${r.status || ''}: ${r.erro || JSON.stringify(r.detalhe || {}).slice(0,200)}`.slice(0,500),
             nf_emitindo_em: null, nf_emitindo_por: null   // falha nao-terminal: libera agora
           }, lcp.fecharLease(reserva.token));
@@ -1699,7 +1667,7 @@ function routes(readBody) {
         }
 
         const conf = await enviarConfirmacaoPedido(v, orderId);
-        json(res, 200, { ok: true, ...r, confirmacao_cliente: conf });
+        json(res, 200, { ok: true, ...r, ...(r.jaExistia ? { jaEmitida: true, mensagem: `Este pedido já tinha a NF ${r.numero || r.nfeId} no Bling.` } : {}), confirmacao_cliente: conf });
       } catch (e) {
         console.error('[lixas-combinar emitir-nf]', e);
         json(res, 500, { ok: false, erro: e.message });
@@ -1975,28 +1943,6 @@ function routes(readBody) {
             throw eNf;
           }
           if (!nf.ok) {
-            const campos = (nf.detalhe && nf.detalhe.error && nf.detalhe.error.fields) || [];
-            const jaTemNF = Array.isArray(campos) && campos.some(f =>
-              Number(f.code) === 74 || /nota fiscal referenciada/i.test(String(f.msg || ''))
-            );
-            if (jaTemNF) {
-              const p74r = await lcp.atualizarVenda(orderId, {
-                nf_emitida_em: new Date().toISOString(), nf_erro: null,
-                nf_emitindo_em: null, nf_emitindo_por: null, status: 'processado'
-              }, lcp.fecharLease(reservaR && reservaR.token));
-              if (!p74r.ok || (Array.isArray(p74r.data) && p74r.data.length !== 1)) {
-                await lcp.liberarEmissao(orderId, reservaR && reservaR.token);
-                _liberado = true;
-                console.error(`[lixas-combinar recuperar-nf] order ${orderId} 🚨 code 74 mas NAO gravei no banco`);
-                json(res, 207, { ok: false, emitida: true, erro: 'nf_existente_sem_registro',
-                  mensagem: 'Esta venda JA POSSUI NF no Bling, mas nao consegui registrar isso no painel. Use o Verificar ML pra reconciliar.' });
-                return true;
-              }
-              _liberado = true;
-            const confR1 = await enviarConfirmacaoPedido(v, orderId);
-              json(res, 200, { ok: true, jaEmitida: true, mensagem: 'Bling ja tinha NF referenciada — registrado como emitida.', confirmacao_cliente: confR1 });
-              return true;
-            }
             await lcp.atualizarVenda(orderId, {
               status: 'precisa_atencao_humano',
               nf_emitindo_em: null, nf_emitindo_por: null,
@@ -2026,7 +1972,7 @@ function routes(readBody) {
           }
           _liberado = true;
           const confR2 = await enviarConfirmacaoPedido(v, orderId);
-          json(res, 200, { ok: true, recuperado: true, pedidoId: pedidoBlingId, nfNumero: nf.numero, nfSerie: nf.serie, confirmacao_cliente: confR2 });
+          json(res, 200, { ok: true, recuperado: true, ...(nf.jaExistia ? { jaEmitida: true, mensagem: `Este pedido já tinha a NF ${nf.numero || nf.nfeId} no Bling — registrado como emitida.` } : {}), pedidoId: pedidoBlingId, nfNumero: nf.numero, nfSerie: nf.serie, confirmacao_cliente: confR2 });
 
         } finally {
           if (!_liberado) await lcp.liberarEmissao(orderId, reservaR && reservaR.token);
