@@ -183,6 +183,7 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
   rr = respostaDaRota(Object.assign({}, calado('mm', 'girassol', 9), { 'nf:amb': rotina({ modulo: 'nf', empresa: 'amb', ultimo: iso(agora - 20 * H), ultimoMontou: iso(agora - 20 * H), ultimoCarregouAlvo: iso(agora - H) }) }));
   bb = await barra(rr);
   assert.deepStrictEqual([bb.length, bb[0].texto, bb[0].cor, /não conseguiu aparecer/.test(bb[0].dica)], [1, '⚠️ Extensão QUEBRADA: nf/amb', '#c2410c', true], 'a quebra aparece com o nome dela (antes a rota não mandava o tipo: saía "sem sinal")');
+  assert.deepStrictEqual(rr.mudos.map((m) => m.desde), [undefined, iso(agora - H)], '27/12: a quebra leva a abertura que falhou (o OK da barra vale pra ela); o silêncio, não');
   /* nada a avisar: nada na barra */
   assert.deepStrictEqual(await barra(respostaDaRota(Object.assign({}, calado('devolucoes', 'amb', 12), calado('mm', 'girassol', 40)))), [], 'o caso do dono: a barra fica sem o aviso');
 
