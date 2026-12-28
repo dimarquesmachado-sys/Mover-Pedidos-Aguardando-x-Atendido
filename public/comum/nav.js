@@ -296,13 +296,20 @@
        dono passar semanas sem saber que o Respostas tinha parado. */
     fetch(HOST_NAV + '/diagnostico/modulos/alerta').then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.alerta || !j.mudos || !j.mudos.length) return;
+      /* 27/12 — o dono, com a faixa laranja na barra: "tem q ter um jeito de tirar isso da frente, um OK". O OK guarda, neste navegador, a abertura que falhou (`desde`): o
+         aviso sai da barra e só volta se o módulo falhar DE NOVO. */
+      var GUARDA = 'np-quebra-vista', vistas = {}, qual = function (m) { return m.modulo + '/' + (m.empresa || ''); };
+      try { vistas = JSON.parse(window.localStorage.getItem(GUARDA) || '{}') || {}; } catch (e) { vistas = {}; }
+      (function mostrar() {
+      var mudos = j.mudos.filter(function (m) { return !(m.visto || (m.tipo === 'quebra' && m.desde && vistas[qual(m)] === m.desde)); });
+      if (!mudos.length) return;
       /* quebra confirmada (a página abriu e o módulo não apareceu) pesa mais que silêncio. */
-      var quebras = j.mudos.filter(function (m) { return m.tipo === 'quebra'; });
+      var quebras = mudos.filter(function (m) { return m.tipo === 'quebra'; });
       /* 19/12 (o dono: "agora aparece assim: ⚠️ Extensão QUEBRADA: mm/girassol"): o painel do Madeira aberto SEM LOGIN (ou
          sem a VPN) não é extensão quebrada — o servidor manda 'sem_leitura' e a barra diz o que conferir. A quebra de
          verdade continua na frente; o silêncio ("sem uso") fica por último. */
-      var semLeitura = j.mudos.filter(function (m) { return m.tipo === 'sem_leitura'; });
-      var lista = quebras.length ? quebras : (semLeitura.length ? semLeitura : j.mudos);
+      var semLeitura = mudos.filter(function (m) { return m.tipo === 'sem_leitura'; });
+      var lista = quebras.length ? quebras : (semLeitura.length ? semLeitura : mudos);
       var soSilencio = !quebras.length && !semLeitura.length;
       /* 19/12 (o dono: "pq aparece isso de extensão sem sinal? será q é msg velha?"): o silêncio diz o que é — "sem uso" —
          e há quantos dias; a quebra continua com o nome dela. O servidor já não manda o que é velho nem o módulo do
@@ -316,11 +323,21 @@
         ? 'O painel do Madeira Madeira foi aberto no navegador dessa empresa e a Toolbox não conseguiu ler os lotes. Quase sempre é o painel sem login ou a VPN desligada: entre no painel e recarregue a página dele — o aviso some. Sem entrar, ele some sozinho em até 2 dias. Se o painel está logado e o aviso continua, o Madeira pode ter mudado: avise.'
         : 'Módulo que era usado todo dia e não aparece há esses dias no navegador dessa empresa. Se a loja parou de usar (férias), é só isso. Se alguém usa e ele não aparece, o site pode ter mudado de endereço. Some sozinho quando o módulo voltar a aparecer' + (j.some_em_dias ? ' — ou depois de ' + j.some_em_dias + ' dias sem uso.' : '.');
       el.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;color:#fff;font-weight:bold;background:#c2410c;';
-      if (quebras.length) { bar.appendChild(el); return; }
+      if (quebras.length) {
+        var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'np-ok'; ok.textContent = 'OK'; ok.title = 'Já vi: tirar da frente. Só volta se acontecer de novo.';
+        ok.style.cssText = 'margin-left:8px;padding:1px 9px;border:0;border-radius:5px;background:#fff;color:#c2410c;font:inherit;cursor:pointer;';
+        ok.onclick = function () {
+          quebras.forEach(function (m) { m.visto = true; if (m.desde) vistas[qual(m)] = m.desde; });
+          try { window.localStorage.setItem(GUARDA, JSON.stringify(vistas)); } catch (e) { /* sem guardar no navegador: sai só desta página */ }
+          bar.removeChild(el); mostrar();
+        };
+        el.appendChild(ok); bar.appendChild(el); return;
+      }
       /* 26/12, o dono: "esse aviso faixa laranja faz sentido? Nao seria melhor retirar tb pra ganhar espaço?" — o que não é quebra vira um ⚠️ pequeno, com o texto
          dentro (sem ele, o silêncio volta a passar semanas sem ninguém ver). A quebra de verdade continua escrita na barra */
       var av = menu('⚠️ ' + lista.length, 'np-aviso', [novo('b', '', el.textContent), novo('span', '', el.title)]);
       av.title = el.textContent; bar.appendChild(av); arrumar(bar);
+      })();
     }).catch(function () { /* silencioso */ });
     /* 27/10 -- A PARTNER KEY DA SHOPEE de cada empresa, BEM NA CARA (pedido do dono, depois que a da Girassol venceu sem
        ninguém ver): uma faixa larga por empresa, logo abaixo da barra — vermelha a partir de 5 dias antes, no dia em que
