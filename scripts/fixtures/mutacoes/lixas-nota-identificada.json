@@ -183,6 +183,36 @@
    "arquivo": "auto-mensagens/fluxos.js",
    "de": "motivo: nf.pendente ? 'nf_pendente' : 'nf_falhou', pedidoId",
    "para": "motivo: 'nf_falhou', pedidoId"
+  },
+  {
+   "nome": "a178 a troca com a nota pendente nao avisa a cliente",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "...(nf.pendente ? { aviso_cliente: await avisarTroca() } : {})",
+   "para": "...{}"
+  },
+  {
+   "nome": "a178 a recusa do Bling tambem avisa da troca",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "...(nf.pendente ? { aviso_cliente: await avisarTroca() } : {})",
+   "para": "aviso_cliente: await avisarTroca()"
+  },
+  {
+   "nome": "a178 emitir-nf pendente nao confirma o pedido",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "...(r.pendente ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {})",
+   "para": "...{}"
+  },
+  {
+   "nome": "a178 recuperar-nf pendente nao confirma o pedido",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "...(nf.pendente ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {})",
+   "para": "...{}"
+  },
+  {
+   "nome": "a178 emitir-nf recusada confirma o pedido",
+   "arquivo": "lixas-combinar/index.js",
+   "de": "...(r.pendente ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {})",
+   "para": "confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId)"
   }
  ]
 }

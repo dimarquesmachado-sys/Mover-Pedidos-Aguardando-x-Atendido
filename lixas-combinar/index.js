@@ -1636,7 +1636,8 @@ function routes(readBody) {
           if (!_pErr || !_pErr.ok || (Array.isArray(_pErr.data) && _pErr.data.length !== 1)) {
             await lcp.liberarEmissao(orderId, reserva.token);
           }
-          json(res, 200, { ok: false, ...r });
+          // nota pendente: quem fecha depois e o robo, que nao fala com a cliente — a confirmacao do pedido sai agora (Codex #2355)
+          json(res, 200, { ok: false, ...r, ...(r.pendente ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {}) });
           return true;
         }
 
@@ -1952,7 +1953,7 @@ function routes(readBody) {
               nf_emitindo_em: null, nf_emitindo_por: null,
               nf_erro: `recuperar nf ${nf.status || ''}: ${nf.erro || JSON.stringify(nf.detalhe || {}).slice(0,200)}`.slice(0, 500)
             }, lcp.fecharLease(reservaR && reservaR.token));
-            json(res, 200, { ok: false, etapa: 'nf', ...nf });
+            json(res, 200, { ok: false, etapa: 'nf', ...nf, ...(nf.pendente ? { confirmacao_cliente: await enviarConfirmacaoPedido(v, orderId) } : {}) });
             return true;
           }
 
