@@ -105,6 +105,8 @@ const trocar = (b, novas, de, ate) => trocarPeriodoHistorico({ empresa: 'amb', d
   assert.deepStrictEqual(plano([L('125', '2000000000000001', 'ml', D, { valor_produto: 0.1, comissao: 1224.63, frete_vendedor: 0 }), L('ML-2000000000000001', '2000000000000001', 'ml', D, { valor_produto: 8000, comissao: 1224 })]), { tira: [], casos: ['valor_diferente:125+ML-2000000000000001'] }, 'o Bling a R$ 0,10 não apaga a venda de verdade');
   assert.deepStrictEqual(plano([L('1', 'SHP0000001', 'shopee', D, { valor_produto: 12.9, comissao: 8.38, frete_vendedor: 12 }), L('3', 'SHP0000003', 'shopee', D, { valor_produto: 0, comissao: 0.5 })]).casos, [], 'taxa fixa em produto barato e frete caro não são erro');
   assert.deepStrictEqual(plano([L('1', '2000000000000001', 'ml', D, { valor_produto: 1, comissao: 51.19 })]).casos, ['taxa_maior:1']);
+  /* 28/12: a venda que a Leroy estornou ao cliente leva o dinheiro devolvido na comissão: é prejuízo sabido; a do lado, sem estorno, continua sendo dita */
+  assert.deepStrictEqual(V.planejar([L('1', '0036-A', 'leroy', D, { comissao: 352.82 }), L('2', '0037-A', 'leroy', D, { comissao: 352.82 })], new Map([['0036-A', { portal: 'Leroy', estorno: 300 }]])).casos.map((c) => c.pedidos[0].numero), ['2']);
 
   /* ═══ C. a rotina ═══ */
   const pasta = () => fs.mkdtempSync(path.join(os.tmpdir(), 'vigia-')); let AG = Date.parse('2026-12-25T09:20:00Z');
@@ -125,6 +127,9 @@ const trocar = (b, novas, de, ate) => trocarPeriodoHistorico({ empresa: 'amb', d
     b.op.falha = (m) => m === 'GET'; r = await v.rodar({ consertar: true }); assert.deepStrictEqual([r.ok, /não li/.test(r.erro)], [false, true]); e = v.estado(); assert.ok(/não li/.test(e.erro) && !e.parado, 'uma noite que falhou ainda não alarma');
     AG += 51 * 3600000; assert.strictEqual(v.estado().parado, true); b.op.falha = null; await v.rodar({}); assert.deepStrictEqual([v.estado().parado, v.estado().erro], [false, null]); AG = Date.parse('2026-12-25T09:20:00Z');
     const c2 = novo(b); b.op.falha = () => true; const v2 = fazer(b, c2); await v2.rodar({}); assert.strictEqual(v2.estado().parado, true, 'nunca conseguiu: avisa'); }
+  { /* a rotina pergunta à peça da Leroy quais foram estornadas (a da própria empresa) */
+    const M = require('../lib/checkout/mirakl-extrato'), b = banco([L('1', '0036-A', 'leroy', D, { comissao: 352.82 })]), c = novo(b), v = fazer(b, c), leroy = (empresa) => { M._limpar(); M.registrar({ empresa, guardado: () => ({ estornadas: { '0036-A': { portal: 'Leroy', estorno: 300, ficou: 352.82 } } }) }); };
+    leroy('good'); assert.strictEqual((await v.rodar({})).casos.length, 1); leroy('amb'); assert.strictEqual((await v.rodar({})).casos.length, 0); M._limpar(); }
   { /* a que FICA sumiu entre ler e apagar (o período foi refeito): não apaga a única */
     const b = banco([L('MG-1563000000000001', '1563000000000001', 'magalu', E), L('7', '1563000000000001', 'magalu', D)]); let leu = 0;
     b.op.antesDe = (m, cam, bb) => { if (m === 'GET' && !cam.includes('valor_produto=lte.') && ++leu === 1) bb.hist = bb.hist.filter((l) => l.numero_pedido !== '7'); };

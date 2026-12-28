@@ -163,8 +163,8 @@
   {
    "nome": "v27 frete caro vira erro",
    "arquivo": "lib/checkout/vigia-vendas.js",
-   "de": "g.comissao > g.valor && !jaMostra",
-   "para": "g.comissao + g.frete > g.valor && !jaMostra"
+   "de": "g.comissao > g.valor && !(estornadas",
+   "para": "g.comissao + g.frete > g.valor && !(estornadas"
   },
   {
    "nome": "v28 o mesmo pedido aparece em dois avisos",
@@ -279,6 +279,18 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "(!n && !pr && !d.parado)",
    "para": "(!n && !pr)"
+  },
+  {
+   "nome": "v47 a estornada da Leroy vira alarme",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "!(estornadas && estornadas.has(g.loja)) && ",
+   "para": ""
+  },
+  {
+   "nome": "v48 a rotina não pergunta quais foram estornadas",
+   "arquivo": "lib/checkout/vigia-vendas.js",
+   "de": "planejar(linhas, require('./mirakl-extrato').estornadas(o.empresa))",
+   "para": "planejar(linhas)"
   }
  ]
 }
