@@ -2542,7 +2542,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         return {
           idp: String(id), sku: sku, nome: nome, kit: isKit, foto: gradeFotos[String(id)] || '',
           custo: (cc && typeof cc.v === 'number') ? cc.v : null,
-          custoFonte: cc ? (cc.fonte || 'cache') : null,
+          custoFonte: cc ? (cc.fonte || 'cache') : null, custoMotivo: (cc && cc.m) || '',
           p: pmap,
           ml: gradeLojaML ? esteiraDadosML(vML, marc[gradeLojaML.idLoja], marcML[gradeLojaML.idLoja], precoNum) : null   /* 2.1.40: simulacao, FORA do p (nada daqui e salvo) */
         };
@@ -2919,9 +2919,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       if (row.custoErro) {
         custoCell = '<td class="g-custo" style="color:#ef4444;background:#2a1414"><span title="Tem fornecedor mas custo zerado/vazio - corrija no cadastro">\u26A0 SEM CUSTO</span><small style="color:#ef4444">erro cadastro</small></td>';
       } else if (row.custo == null) {
-        custoCell = '<td class="g-custo"><span style="color:#6b7280">—</span></td>';
+        var semC = esteiraCelulaDoCusto(row, fmtBRL);
+        custoCell = '<td class="g-custo" title="' + escId(semC.titulo) + '"><span style="color:#6b7280">' + semC.texto + '</span>' + (semC.embaixo ? '<small>' + semC.embaixo + '</small>' : '') + '</td>';
       } else {
-        custoCell = '<td class="g-custo">' + fmtBRL(row.custo) + '<small>' + (row.custoFonte === 'kit' ? 'kit' : 'simples') + '</small></td>';
+        var comC = esteiraCelulaDoCusto(row, fmtBRL);
+        custoCell = '<td class="g-custo" title="' + escId(comC.titulo) + '">' + comC.texto + '<small>' + comC.embaixo + '</small></td>';
       }
       rows += custoCell;
       if (comML) rows += esteiraColunaMLHtml(row.ml, ri, gradeCats[gradeLojaML.texto], escId, fmtNum);
@@ -2998,7 +3000,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   function mandarMargem(msg) {
     var row = gradeDados.filter(function (r) { return r.sku === msg.sku; })[0];
     return (row ? cadastroDaLinha(row, !!(msg.precos && (msg.precos.ml || msg.precos.amazon) && !msg.categoria_ml)) : Promise.resolve({})).then(function (c) {
-      msg.cadastro = { custo: (c.custo != null) ? c.custo : (row && row.custo), peso_g: c.peso_g, cm3: c.cm3, nome: c.nome || (row && row.nome) };
+      msg.cadastro = { custo: (c.custo != null) ? c.custo : (row && row.custoFonte !== 'servidor' ? row.custo : null), peso_g: c.peso_g, cm3: c.cm3, nome: c.nome || (row && row.nome) };
       if (c.catML) msg.categoria_ml = c.catML;   /* só vem quando foi pedida, ali em cima: conta do ML ou da Amazon sem categoria escolhida */
       return new Promise(function (ok) { try { chrome.runtime.sendMessage(msg, function (r) { void chrome.runtime.lastError; ok(r || null); }); } catch (e) { ok(null); } });
     });
@@ -3440,7 +3442,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         pedir: function (row, a, canais) {
           return cadastroDaLinha(row, (canais.indexOf('ml') >= 0 || canais.indexOf('amazon') >= 0) && !(row.ml && row.ml.catML)).then(function (c) {
             var msg = { tipo: 'TB_PRECO_PELA_MARGEM', sku: row.sku, alvo: a, em: em, canais: canais, categoria_ml: (row.ml && row.ml.catML) || c.catML || '',
-              cadastro: { custo: (c.custo != null) ? c.custo : row.custo, peso_g: c.peso_g, cm3: c.cm3, nome: c.nome || row.nome } };
+              cadastro: { custo: (c.custo != null) ? c.custo : (row.custoFonte !== 'servidor' ? row.custo : null), peso_g: c.peso_g, cm3: c.cm3, nome: c.nome || row.nome } };
             return new Promise(function (ok) { try { chrome.runtime.sendMessage(msg, function (x) { void chrome.runtime.lastError; ok(x || null); }); } catch (e) { ok(null); } });
           });
         } });
@@ -3557,23 +3559,25 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     if (!pendentes.length) { gradeAviso('Todos os custos j\u00e1 carregados.'); return; }
     if (btn) { btn.disabled = true; btn.style.opacity = '.6'; btn.style.cursor = 'default'; }
     gradeAviso('');
-    var total = pendentes.length, feitos = 0, semForn = 0, custoErro = 0, buscaFalhou = 0;
+    var total = pendentes.length, feitos = 0, semForn = 0, kitsSem = [], custoErro = 0, buscaFalhou = 0;
     _custosCarregando = true;
-    var cacheCusto = await lerCacheCusto();
+    var cacheCusto = await lerCacheCusto(), volta = {};
+    var pedirAoServidor = function (msg) { return new Promise(function (ok) { chrome.runtime.sendMessage(msg, function (r) { void chrome.runtime.lastError; ok(r || null); }); }); };
 
     await mapaComLimite(pendentes, 4, async function (row) {
       if (btn) btn.textContent = 'Carregando custos ' + (++feitos) + '/' + total + '...';
       try {
-        var res = await buscarCustoProduto(row.idp);
+        var res = await esteiraCustoQueFaltou(await buscarCustoProduto(row.idp), row, volta, pedirAoServidor);
         row.custoBuscaFalhou = false;
         row.custo = res.custo;
         row.custoErro = res.erro;
         row.temFornecedor = res.temFornecedor;
-        row.custoFonte = row.kit ? 'kit' : 'simples';
+        row.custoFonte = res.doServidor ? 'servidor' : row.kit ? 'kit' : 'simples';
+        row.custoMotivo = res.motivo || '';
         if (res.erro) custoErro++;
-        else if (!res.temFornecedor) semForn++;
-        if (res.temFornecedor && res.custo != null) {
-          cacheCusto[String(row.idp)] = { v: res.custo, fonte: row.custoFonte, t: Date.now() };
+        else if (res.custo == null) { if (row.kit) kitsSem.push(row.sku + ': ' + row.custoMotivo); else semForn++; }
+        if (res.custo != null) {
+          cacheCusto[String(row.idp)] = { v: res.custo, fonte: row.custoFonte, m: row.custoMotivo, t: Date.now() };
         }
       } catch (e) {
         /* ACERTO (Codex #238 r3): busca FALHADA (rede/HTTP) e diferente de produto SEM
@@ -3592,14 +3596,15 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
        aprende os custos (custo nao e coisa que o Desfazer deva desfazer). */
     if (gradeSnapshot) {
       var _custoPorIdp = {};
-      gradeDados.forEach(function (r2) { _custoPorIdp[r2.idp] = { c: r2.custo, f: r2.custoFonte, e: r2.custoErro, tf: r2.temFornecedor }; });
-      gradeSnapshot.forEach(function (r2) { var u = _custoPorIdp[r2.idp]; if (u) { r2.custo = u.c; r2.custoFonte = u.f; r2.custoErro = u.e; r2.temFornecedor = u.tf; } });
+      gradeDados.forEach(function (r2) { _custoPorIdp[r2.idp] = { c: r2.custo, f: r2.custoFonte, e: r2.custoErro, tf: r2.temFornecedor, m: r2.custoMotivo }; });
+      gradeSnapshot.forEach(function (r2) { var u = _custoPorIdp[r2.idp]; if (u) { r2.custo = u.c; r2.custoFonte = u.f; r2.custoErro = u.e; r2.temFornecedor = u.tf; r2.custoMotivo = u.m; } });
     }
     renderGrade();
     if (btn) { btn.textContent = 'Custos carregados \u2713'; }
     var avisos = [];
     if (buscaFalhou) avisos.push('\u26A0 ' + buscaFalhou + ' SKU(s) com FALHA ao buscar o custo (rede/Bling) - clique em Custos de novo; salvar fica bloqueado ate resolver');
     if (custoErro) avisos.push(custoErro + ' SKU(s) com FORNECEDOR mas SEM custo (erro de cadastro - vermelho na coluna Custo)');
+    if (kitsSem.length) avisos.push(kitsSem.length + ' kit(s) sem custo - ' + kitsSem.slice(0, 2).join('; ') + (kitsSem.length > 2 ? '; e mais ' + (kitsSem.length - 2) : ''));
     if (semForn) avisos.push(semForn + ' sem fornecedor (custo em branco - normal p/ pai de varia\u00e7\u00e3o)');
     gradeAviso(avisos.join(' \u00b7 '));
     _custosCarregando = false;

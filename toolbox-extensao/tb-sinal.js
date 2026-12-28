@@ -1,13 +1,22 @@
 /* Sinal de vida dos módulos da Toolbox (29/08). Chamado quando o módulo MONTA de verdade —
    não no load do script: o que interessa saber é se ele ainda consegue aparecer na página.
    Limitado a 1x por dia por módulo (storage local), pra não virar tráfego nem ruído. */
+/* 28/12 — o "carregou" espera 15 segundos na página, e só vai se o módulo não tiver montado. Ele ia no ato, e a Esteira só monta 1,2 s depois de a lista de
+   produtos do Bling abrir: quem trocava de tela nesse meio-tempo mandava "carregou" sozinho, e a barra dizia "Extensão QUEBRADA: esteira" sem nada quebrado.
+   Fechou a página antes: não prova nada, não vai. Montou depois dos 15 s: o "montou" vai mesmo já tendo ido um hoje, porque é ele que desfaz a acusação. */
+var TB_ESPERA_MONTAR_MS = 15000, tbMontou = {}, tbAcusou = {}, tbEsperando = {};
 window.tbSinalDeVida = function (modulo, fase) {
+  if (fase !== 'carregou') { tbMontou[modulo] = true; window.tbMandarSinal(modulo, 'montou', !!tbAcusou[modulo]); tbAcusou[modulo] = false; return; }
+  if (tbMontou[modulo] || tbEsperando[modulo]) return;
+  tbEsperando[modulo] = true;
+  setTimeout(function () { tbEsperando[modulo] = false; if (tbMontou[modulo]) return; tbAcusou[modulo] = true; window.tbMandarSinal(modulo, 'carregou'); }, TB_ESPERA_MONTAR_MS);
+};
+window.tbMandarSinal = function (modulo, fase, deNovo) {
   try {
-    fase = (fase === 'carregou') ? 'carregou' : 'montou';
     var chaveDia = 'tb_sinal_' + modulo + '_' + fase;
     var hoje = new Date().toISOString().slice(0, 10);
     chrome.storage.local.get([chaveDia, 'tb_empresa', 'tb_servidor'], function (cfg) {
-      if (cfg[chaveDia] === hoje) return;                       // já sinalizou hoje
+      if (cfg[chaveDia] === hoje && !deNovo) return;                       // já sinalizou hoje
       /* 29/08 (visto em produção): numa instalação nova o módulo pode montar ANTES de o dono
          escolher a empresa no popup — o sinal ia como "sem-empresa" e criava registro órfão.
          Sem empresa definida, não sinaliza: na próxima montagem, já configurado, sinaliza
