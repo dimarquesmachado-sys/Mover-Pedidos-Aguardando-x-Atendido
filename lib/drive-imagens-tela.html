@@ -60,7 +60,7 @@
   <!-- LOGIN -->
   <div id="login">
     <div class="box">
-      <img src="{{ICONE}}" alt="{{EMPRESA}}">
+      <img src="{{MARCA}}" alt="{{EMPRESA}}">
       <h2 style="color:#0d47a1;font-size:18px;margin-bottom:4px;">{{EMPRESA}} Imagens</h2>
       <p style="color:#888;font-size:13px;margin-bottom:14px;">Drive x Bling</p>
       <input type="text" id="loginUser" placeholder="Usuário" autocomplete="username">
@@ -73,7 +73,7 @@
   <!-- APP -->
   <div id="app">
     <div class="topbar">
-      <img src="{{ICONE}}" alt="{{EMPRESA}}" style="height:55px;">
+      <img src="{{MARCA}}" alt="{{EMPRESA}}" style="height:55px;">
       <h1 style="color:#0d47a1;margin:0;">Google Imagens x Bling SKU Imagens</h1>
       <span class="logout-link" onclick="fazerLogout()">sair (<span id="usuarioNome"></span>)</span>
     </div>
@@ -191,6 +191,7 @@
       try {
         const r = await apiFetch(API + '/api/status');
         const d = await r.json();
+        if (d.usuario) document.getElementById('usuarioNome').textContent = d.usuario;
         let h = '<div class="status-row">';
         h += `<div class="item">Drive: <span class="${d.drive ? 'ok' : 'err'}">${d.drive ? '✅ OK' : '❌ falta ligar'}</span></div>`;
         h += `<div class="item">Bling: <span class="${d.bling ? 'ok' : 'err'}">${d.bling ? '✅ autorizado' : '❌ não autorizado'}</span>`;
