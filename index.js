@@ -345,7 +345,7 @@ const server = http.createServer(_porta.vigia(require('./lib/http/resposta-sempr
     const m = canario.mudos();
     /* 19/12: + o `tipo` ('quebra' | 'sem_leitura' | 'silencio') — a barra (public/comum/nav.js) escolhe o texto por ele, e
        sem ele dizia "sem sinal" pra tudo (a "QUEBRADA" nunca aparecia com esse nome) */
-    return json(res, 200, { alerta: m.length > 0, mudos: m.map(x => ({ modulo: x.modulo, empresa: x.empresa, dias: x.dias, tipo: x.tipo })), some_em_dias: canario.DIAS_FORA_DE_USO });
+    return json(res, 200, { alerta: m.length > 0, mudos: m.map(x => Object.assign({ modulo: x.modulo, empresa: x.empresa, dias: x.dias, tipo: x.tipo }, x.desde ? { desde: x.desde } : {})), some_em_dias: canario.DIAS_FORA_DE_USO });
   }
 
   /* 15/09 — PÁGINA DE EMBARQUE: uma tela com o que falta autorizar em cada empresa. Antes
