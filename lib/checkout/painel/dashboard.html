@@ -104,6 +104,7 @@
      largo nada muda. Navegador sem a medida do card (cqi) fica com os 21px da regra acima. */
   .kpi{container-type:inline-size}
   .kpi .v{font-size:min(21px,11.5cqi)}
+  .kpi .v .nq{white-space:nowrap}   /* 28/12: quebra entre o valor e a %, nunca no meio de um dos dois */
   .kpi .s{font-size:10.5px;color:var(--dim);margin-top:2px}
   /* 17/11 (pedido do dono: "separa no cardzinho também o que é taxa e o que é frete. Lado a lado"): as duas metades do
      card Taxas e Fretes, uma ao lado da outra, cada uma com o valor e a fatia do faturamento.
@@ -112,18 +113,36 @@
   .kpi .tf2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
   .kpi .tf2>div{background:#ffffff0a;border:1px solid var(--line);border-radius:7px;padding:3px 5px;min-width:0}
   .kpi .tf2 i{display:block;font-style:normal;font-size:9.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-  .kpi .tf2 b{display:block;font-size:12px;font-weight:800;color:#fda4af;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .kpi .tf2 b{display:block;font-size:min(12px,6.1cqi);font-weight:800;color:#fda4af;white-space:nowrap;font-variant-numeric:tabular-nums}
   .kpi .tf2 b small{font-size:9.5px;font-weight:700;opacity:.85}
   .kpi .tf2 span{display:block;font-size:9.5px;color:var(--dim)}
-  /* 18/11 (o dono: "se eu quisesse saber de onde vem esses 138 reais"): de onde vêm as taxas, escrito embaixo das metades */
   .kpi .tfDe{font-size:10px;line-height:1.35;color:var(--mut);margin-top:5px}
-  .kpi .tfDe b{color:#fda4af;font-weight:700;white-space:nowrap}
-  /* 18/11 (o dono: "olha os dizeres laranjas abaixo do botão card lá superior, fica mto feio"): no card do lucro fica UMA
-     linha curta; o texto inteiro abre numa faixa embaixo da fileira de cards, na largura da página */
-  .kpi .avMg{font-size:10.5px;margin-top:4px;color:#fbbf24;cursor:pointer;white-space:nowrap}
-  .kpi .avMg u{text-underline-offset:2px}
-  .mgDet{display:none;margin:-8px 0 16px;padding:10px 14px;border:1px solid #f59e0b55;background:#f59e0b12;border-radius:10px;font-size:12px;line-height:1.55;color:#fbbf24}
-  .mgDet div+div{margin-top:4px}
+  /* 28/12 — O BALÃO (o dono, com o Ano da AMB na tela: "tenta criar um gifzinho de alerta ou de balão de mensagem, q qdo
+     clica, aí sim mostra a mensagem toda, senão ó como fica, totalmente desproporcional em relação ao restante dos demais
+     cards superiores"): a mensagem comprida sai de dentro do card. No canto dele fica o balãozinho — laranja e balançando
+     quando é alerta, azul e parado quando é só detalhe; o clique abre a mensagem inteira num balão por cima da página */
+  .kpi .blB{position:absolute;top:8px;right:7px;width:26px;height:26px;padding:2px;border:0;background:none;color:#60a5fa;cursor:pointer;line-height:0;border-radius:8px}
+  .kpi .blB svg{width:22px;height:22px;display:block}
+  .kpi .blB:hover,.kpi .blB:focus-visible{background:#ffffff14;outline:none}
+  .kpi .blB.al{color:#f59e0b}
+  .kpi .blB.al svg{animation:blBalanca 3.2s ease-in-out infinite;transform-origin:30% 85%}
+  .kpi:has(.blB) .l{padding-right:16px}
+  @keyframes blBalanca{0%,62%,100%{transform:none}67%{transform:rotate(-13deg) scale(1.14)}73%{transform:rotate(11deg) scale(1.14)}79%{transform:rotate(-8deg) scale(1.08)}85%{transform:rotate(5deg)}91%{transform:rotate(-2deg)}}
+  @media(prefers-reduced-motion:reduce){ .kpi .blB.al svg{animation:none} }
+  .balao{display:none;position:absolute;z-index:40;width:max-content;max-width:min(400px,calc(100vw - 20px));padding:11px 14px 12px;border:1px solid #3b82f688;border-radius:12px;
+       background:#1a2444;box-shadow:0 14px 34px #000a;font-size:12.5px;line-height:1.5;color:var(--tx)}
+  .balao.al{border-color:#f59e0b99}
+  .balao::before{content:'';position:absolute;top:-7px;left:calc(var(--seta,20px) - 6px);width:12px;height:12px;background:#1a2444;border:solid #3b82f688;border-width:1px 0 0 1px;transform:rotate(45deg)}
+  .balao.al::before{border-color:#f59e0b99}
+  .balao .blTit{font-weight:800;padding-right:26px;margin-bottom:5px}
+  .balao .blX{position:absolute;top:5px;right:6px;width:28px;height:28px;border:0;background:none;color:var(--mut);font-size:14px;cursor:pointer;border-radius:8px}
+  .balao .blX:hover{color:#fff;background:#ffffff14}
+  .balao .blI+.blI{margin-top:7px;padding-top:7px;border-top:1px solid var(--line2)}
+  .balao .blL{display:flex;justify-content:space-between;gap:22px} .balao .blL>:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .balao .blL.sub{color:var(--mut);padding-left:13px;font-size:12px;line-height:1.45} .balao .blL.tot{border-top:1px solid var(--line2);margin-top:4px;padding-top:4px;font-weight:800}
+  body.temBalao #navCards{visibility:hidden}   /* no celular os botões flutuantes ficavam por cima dos valores do balão */
+  /* o esfumado do alto grudado (.hdr::after, 16px) cobria a 1ª linha do aviso que fica logo abaixo dele ("esse texto fica meio cortado atrás", 28/12) */
+  #avisoAliq:not(:empty),#avisoMagalu:not(:empty),#mktAviso:not(:empty),#histAviso:not(:empty){margin-top:16px!important}
   /* o cabeçalho é fixo: reserva a altura dele pra o atalho parar no INÍCIO da seção, não em cima dela */
   .sec{scroll-margin-top:calc(var(--hdrH,104px) + 14px);background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);
        padding:18px;margin:14px 0}
@@ -1026,8 +1045,8 @@ function separarTaxaFrete(total, usaHist, totais, MC){
    plataformas tiraram das VENDAS (comissão e tarifas — por diferença, como o total do card) e as DESPESAS do período, que
    não são de pedido nenhum: as do ML (as mesmas categorias, com os mesmos nomes, do bloco "Despesas e Devoluções do
    Mercado Livre" — o crédito fica fora, como lá) e o que saiu da carteira da Shopee. Sem venda, a taxa é só despesa, e a
-   tela não dizia qual. Agora o card escreve cada parte com o valor; as partes somam exatamente a taxa (o que não é
-   despesa é das vendas). Sem despesa no período a taxa é toda das vendas, e a linha não aparece. */
+   tela não dizia qual. Agora o card diz cada parte com o valor (desde 28/12, no balão); as partes somam exatamente a taxa (o
+   que não é despesa é das vendas). Sem despesa no período a taxa é toda das vendas, e não há o que dizer. */
 const ROT_DESP_ML = [['ads', 'Ads'], ['full', 'armazenagem Full'], ['devolucao', 'devoluções'], ['assinatura', 'Minha página'], ['imposto', 'DIFAL'], ['decola', 'Decola']];
 /* 27/12: e as da Shopee também dizem o que são. O dono, com "despesas da Shopee R$ 300,00" no Ontem: "Por exemplo esses 300 reais Shopee, donde vieram?" — era a
    recarga de Ads, que sai da carteira de uma vez e é contada no dia em que sai (escolha dele, 22/12). Os tipos são os da carteira (os mesmos de lib/dre-mes);
@@ -1046,12 +1065,20 @@ function deOndeVemTaxa(taxa, cats, despSHP, tiposSHP){
   const shp = r2(despSHP);
   if(!totML && !shp) return '';
   const vendas = r2(r2(taxa) - totML - shp);
-  const itens = [];
-  if(vendas) itens.push('<span title="comiss\u00e3o e tarifas das vendas do per\u00edodo: a taxa menos as despesas">vendas <b>'+BRL(vendas)+'</b></span>');
-  const quais = function(l){ return !l.length ? '' : ' ('+(l.length > 1 ? l.map(function(p){ return p[0]+' '+BRL(p[1]); }).join(' + ') : l[0][0])+')'; };
-  if(totML) itens.push('despesas do ML <b>'+BRL(totML)+'</b>'+quais(ml));
-  if(shp) itens.push('despesas da Shopee <b>'+BRL(shp)+'</b>'+quais(partesSHP(tiposSHP, shp)));
-  return '<div class="tfDe">dentro das taxas: '+itens.join(' \u00b7 ')+'</div>';
+  /* 28/12: em linhas, uma embaixo da outra — era uma frase só de sete linhas dentro do card; agora é o que o balão mostra */
+  const linha = function(cl, nome, v){ return '<div class="blL'+cl+'"><span>'+nome+'</span><'+(cl === ' sub' ? 'span' : 'b')+'>'+BRL(v)+'</'+(cl === ' sub' ? 'span' : 'b')+'></div>'; };
+  const parte = function(nome, tot, l){ return linha('', nome, tot) + l.map(function(p){ return linha(' sub', p[0], p[1]); }).join(''); };
+  return (vendas ? linha('', 'comiss\u00e3o e tarifas das vendas', vendas) : '') + (totML ? parte('despesas do Mercado Livre', totML, ml) : '') +
+         (shp ? parte('despesas da Shopee', shp, partesSHP(tiposSHP, shp)) : '') + linha(' tot', 'taxas', taxa);
+}
+/* 28/12 — O BALÃO DOS CARDS (o pedido do dono está no estilo, .blB). O botão leva o texto escondido logo depois dele: o
+   que se lê é sempre o do período que está na tela. `alerta` = há o que conferir; senão é só detalhe. Sem texto, sem botão. */
+function balao(chave, alerta, titulo, textos){
+  const l = (textos || []).filter(Boolean); if(!l.length) return '';
+  return '<button type="button" class="blB'+(alerta ? ' al' : '')+'" data-bl="'+chave+'" onclick="balaoClique(this)" title="'+titulo+' \u2014 clique pra ler" aria-label="'+titulo+' \u2014 clique pra ler">'+
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6.6L7 21.4V17H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/>'+
+    (alerta ? '<path fill="#1a1204" d="M10.9 5.6h2.2l-.35 5.6h-1.5zM12 12.4a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z"/>' : '<g fill="#0a0e1a"><circle cx="7.6" cy="10" r="1.45"/><circle cx="12" cy="10" r="1.45"/><circle cx="16.4" cy="10" r="1.45"/></g>')+
+    '</svg></button><div class="blTxt" hidden data-tit="'+titulo+'">'+l.map(function(t){ return '<div class="blI">'+t+'</div>'; }).join('')+'</div>';
 }
 /* o render pede quando: nunca veio, o dia virou, ou a última falhou há mais de 2 min */
 function fatAnoPrecisaBuscar(){
@@ -1771,9 +1798,8 @@ function desenharDespesasML(d){
    Lucro Bruto — "N venda(s) fora deste total…" (Codex #689) e "margem NÃO fechada: N pedido(s)…" (P1-4, Codex #919) —
    em letra de 10px numa coluna estreita: o card ficava com o triplo da altura e esticava a fileira inteira.
    Os avisos continuam os mesmos, com o mesmo texto (e o "por canal", que só existia no balão do mouse, passa a ser lido):
-   no card fica UMA linha ("⚠ margem não fechada · ver por quê"); o clique abre o texto inteiro numa faixa embaixo da
-   fileira de cards, na largura da página, e fecha de novo. Sem aviso, nem a linha nem a faixa existem. */
-let _avisoMgAberto = false;
+   no card ficava UMA linha ("⚠ margem não fechada · ver por quê"), e o texto abria numa faixa embaixo dos cards. 28/12:
+   num card estreito a linha saía cortada ("ver por c"); agora é o balão do card, como os outros. */
 function avisosDaMargem(usaHist, hist){
   const itens = [];
   const t = (usaHist && hist && hist.totais) || null;
@@ -1800,20 +1826,33 @@ function avisosDaMargem(usaHist, hist){
   }
   return itens;
 }
-/* a linha curta do card (o texto inteiro fica na faixa) */
-function linhaAvisoMargem(itens){
-  if(!itens.length) return '';
-  return '<div class="avMg" onclick="alternarAvisoMargem()" title="clique pra '+(_avisoMgAberto?'fechar':'ler')+' o aviso inteiro, embaixo dos cards">\u26a0 margem n\u00e3o fechada \u00b7 <u>'+(_avisoMgAberto?'fechar':'ver por qu\u00ea')+'</u></div>';
+/* 28/12 — abrir, fechar e acompanhar o balão dos cards (o botão e o texto: `balao`, acima) */
+let _blAberto = '';
+function balaoClique(bt){ const k = bt.getAttribute('data-bl'); if(_blAberto === k) balaoFechar(); else { _blAberto = k; balaoPintar(); } }
+function balaoFechar(){ _blAberto = ''; document.body.classList.remove('temBalao'); const el = document.getElementById('balao'); if(el) el.style.display = 'none'; }
+/* desenha o aberto: no clique, e de novo depois que os cards são refeitos (o texto novo, no lugar do botão novo; se o
+   aviso deixou de existir — trocou o período —, fecha) */
+function balaoPintar(){
+  if(!_blAberto) return;
+  const bt = document.querySelector('.blB[data-bl="'+_blAberto+'"]');
+  if(!bt) return balaoFechar();
+  let el = document.getElementById('balao');
+  if(!el){ el = document.createElement('div'); el.id = 'balao'; el.setAttribute('role', 'dialog'); document.body.appendChild(el); }
+  const txt = bt.nextElementSibling;
+  el.className = 'balao' + (/ al$/.test(bt.className) ? ' al' : '');
+  el.innerHTML = '<button type="button" class="blX" onclick="balaoFechar()" aria-label="fechar">\u2715</button><div class="blTit">'+txt.getAttribute('data-tit')+'</div>'+txt.innerHTML;
+  el.style.display = 'block'; document.body.classList.add('temBalao');
+  const b = bt.getBoundingClientRect(), tela = document.documentElement.clientWidth, w = el.offsetWidth, meio = b.left + b.width / 2;
+  const x = Math.max(10, Math.min(meio - w / 2, tela - w - 10));
+  el.style.left = Math.round(x + window.scrollX) + 'px';
+  el.style.top = Math.round(b.bottom + window.scrollY + 8) + 'px';
+  el.style.setProperty('--seta', Math.round(Math.max(16, Math.min(meio - x, w - 16))) + 'px');
 }
-/* a faixa embaixo dos cards: aberta só enquanto há aviso E o dono abriu */
-function pintarAvisoMargem(itens){
-  const el = document.getElementById('margemDet'); if(!el) return;
-  const abre = !!(itens.length && _avisoMgAberto);
-  el.innerHTML = abre ? itens.map(function(i){ return '<div>'+i+'</div>'; }).join('') : '';
-  el.style.display = abre ? 'block' : 'none';
-}
-function alternarAvisoMargem(){ _avisoMgAberto = !_avisoMgAberto; try{ render(); }catch(e){} }
-
+/* clicou fora, Esc, ou a fileira de cards correu de lado: fecha. A janela mudou de tamanho: acompanha o botão */
+document.addEventListener('click', function(ev){ if(_blAberto && !(ev.target.closest && ev.target.closest('#balao,.blB'))) balaoFechar(); });
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && _blAberto) balaoFechar(); });
+document.addEventListener('scroll', function(ev){ if(_blAberto && ev.target && ev.target.id === 'kpis') balaoFechar(); }, true);
+window.addEventListener('resize', function(){ balaoPintar(); });
 /* 15/12 (Codex A092/A093 — "fonte indisponível mostra incompleto, não zero; voltar ao período dá o mesmo lucro"):
    AS DESPESAS DO PERÍODO, numa leitura só pro detalhe e pros dois cards de cima (Lucro Bruto e Taxas e Fretes). Antes o
    total lia uma cópia (MLB_PER/SHP_PER) que só a resposta da REDE trocava: voltar a um período já lido (cache) deixava a
@@ -1859,10 +1898,11 @@ function despesasDoPeriodo(){
   const pendentes = [ml, shp].filter(function(f){ return TXT[f.estado]; }).map(function(f){ return f.nome + ' ' + TXT[f.estado]; });
   return { ml:ml, shp:shp, pendentes:pendentes, parcial: pendentes.length > 0 };
 }
-/* a linha do aviso nos dois cards de cima: o total está sem uma fonte — diz qual e por quê */
+/* o aviso dos dois cards de cima: o total está sem uma fonte — diz qual e por quê. Vai no balão; no card fica à vista só o "total PARCIAL" */
 function avisoDespParcial(dp){
   return (dp && dp.parcial) ? ('<div class="tfDe"><span class="warn">\u26a0 total PARCIAL</span> \u2014 ' + dp.pendentes.join(' \u00b7 ') + '</div>') : '';
 }
+function linhaParcial(dp){ return (dp && dp.parcial) ? '<div class="tfDe"><span class="warn">\u26a0 total PARCIAL</span></div>' : ''; }
 function despesasMLper(){ return despesasDoPeriodo().ml.valor || 0; }
 function despesasSHPper(){ return despesasDoPeriodo().shp.valor || 0; }
 // d193 — a tabela dos SKUs que venderam sem custo. Só aparece quando existe algum.
@@ -2041,7 +2081,7 @@ function montar(){
          página, e o alerta só sai no clique manual — então quem trabalha no topo não via nada.
          Sobe pra junto dos avisos que já existem ANTES dos KPIs. */
       '<div id="mktAviso"></div>'+
-      '<div id="saidaExpedicao" style="display:none"></div>'+'<div id="histAviso" style="font-size:12px;color:var(--mut);margin:0 0 8px"></div>'+'<div class="kpis" id="kpis"></div>'+'<div class="mgDet" id="margemDet"></div>'+
+      '<div id="saidaExpedicao" style="display:none"></div>'+'<div id="histAviso" style="font-size:12px;color:var(--mut);margin:0 0 8px"></div>'+'<div class="kpis" id="kpis"></div>'+
     '<div class="sec" id="secSemCusto" style="display:none"><h2>\u26a0\ufe0f SKUs que venderam SEM custo <span class="hint">no per\u00edodo \u00b7 estes pedidos ficam FORA da margem</span></h2>'+
       '<div class="nota" style="margin-top:8px">S\u00f3 entram SKUs que <b>realmente venderam</b> no per\u00edodo e n\u00e3o t\u00eam pre\u00e7o de custo. Produto PAI, A-COMBINAR ou em meio de cadastro <b>n\u00e3o aparece aqui</b> \u2014 eles n\u00e3o faturam. Cadastre o custo no Bling e rode o custo-sync; o pedido volta pra margem sozinho.</div>'+
     '</div>'+
@@ -2447,6 +2487,7 @@ function render(){
   /* 28/10 (vieram da tela velha da GOOD — Codex #551 e #564): o servidor AVISA quando cortou o período (lê no máximo
      60.000 linhas, das mais antigas pras mais novas — as vendas recentes ficam de fora) e quando recalculou imposto ou
      reconstruiu margem na leitura. Sem dizer, o total fica parcial ou muda em silêncio: número errado é pior que ausente.
+     28/12: o corte segue aqui, à vista (vale pra todos os cards); os dois recálculos foram pro balão do card de cada um.
      Codex #761: os avisos valem SÓ pro período que está na tela (o do HIST) — trocou pra Hoje/Ontem (dado local), somem;
      e só se apaga o que ESTE bloco escreveu (o "carregando" e a falha do histórico são de quem busca). */
   try{
@@ -2454,10 +2495,7 @@ function render(){
     if(_elA){
       const _av = [];
       if(usaHist){
-        const _t = HIST.totais || {};
         if(HIST.truncado) _av.push('\u26a0\ufe0f per\u00edodo grande demais: os totais cobrem s\u00f3 <b>parte</b> das vendas (as mais recentes ficaram de fora) \u2014 escolha um intervalo menor');
-        if(Number(_t.impostos_recalculados)>0) _av.push(N(_t.impostos_recalculados)+' imposto(s) recalculado(s) com a al\u00edquota atual');
-        if(Number(_t.margens_reconstruidas)>0) _av.push(N(_t.margens_reconstruidas)+' linha(s) tiveram a <b>margem recalculada</b> agora que o custo foi cadastrado \u2014 o Lucro Bruto pode ter subido por isso');
       }
       if(_av.length){ _elA.innerHTML = _av.map(function(a){ return '<div class="warn">'+a+'</div>'; }).join(''); _elA.dataset.avisosHist = '1'; }
       else if(_elA.dataset.avisosHist === '1'){ _elA.innerHTML = ''; _elA.dataset.avisosHist = ''; }
@@ -2510,8 +2548,10 @@ function render(){
       av.style.display = 'flex';
     } else if(av){ av.style.display = 'none'; }
   })();
-  const _avMg = avisosDaMargem(usaHist, HIST);   /* 18/11: os avisos da margem — uma linha no card, o texto inteiro na faixa embaixo */
-  pintarAvisoMargem(_avMg);
+  const _avMg = avisosDaMargem(usaHist, HIST);   /* 18/11: os avisos da margem (28/12: no balão do Lucro Bruto) */
+  const _tH = (usaHist && HIST.totais) || {};
+  const _recImp = Number(_tH.impostos_recalculados) > 0 ? N(_tH.impostos_recalculados)+' imposto(s) recalculado(s) com a al\u00edquota atual.' : '';
+  const _recMg = Number(_tH.margens_reconstruidas) > 0 ? N(_tH.margens_reconstruidas)+' linha(s) tiveram a <b>margem recalculada</b> agora que o custo foi cadastrado. O Lucro Bruto pode ter subido por isso.' : '';
   $('kpis').innerHTML =
     kpi('#34d399','💰','Faturamento Total', BRL(usaHist?HIST.totais.faturamento:fat), (usaHist?'📚 histórico · ':'')+'vendas aprovadas no período · '+N(totPed)+' pedidos') +
     kpi('#f59e0b','🧾','Impostos', BRL(usaHist?HIST.totais.imposto:MC.imp), (MC.imp>0&&fat>0?('Simples · '+(Math.round(MC.imp/fat*10000)/100).toString().replace('.',',')+'% do faturamento'):'Simples nacional')+((function(){
@@ -2519,26 +2559,26 @@ function render(){
       // alíquota vinha dos dados LOCAIS (só ~6 dias) — a subtração dava um número absurdo
       // (17.351 de 21.018 no filtro Ano). Agora cada caminho usa a SUA própria contagem.
       const semAliq = usaHist ? (HIST.totais.pedidos_sem_imposto || 0) : (totPed - MC.pedImp);
-      if (!(semAliq > 0)) return '';
+      if (!(semAliq > 0)) return balao('imposto', false, 'Impostos', [_recImp]);
       const meses = usaHist ? '' : (MC.semAliqMeses||[]).map(esc).join(', ');
       // 01/08: quando é histórico, mostra QUAIS pedidos (com a data) — antes só dizia quantos,
       // e o Diego não tinha como achar no Bling.
       const lista = usaHist ? (HIST.totais.pedidos_sem_imposto_lista || []) : [];
       const quais = lista.length
-        ? ('<div style="margin-top:2px"><b style="font-family:ui-monospace,monospace;color:#fbbf24">'+
+        ? ('<div style="margin-top:3px"><b style="font-family:ui-monospace,monospace;color:#fbbf24">'+
            lista.slice(0,10).map(function(x){ return esc(x.pedido)+(x.data?(' <span style="opacity:.75;font-weight:400">('+dBR(x.data)+')</span>'):''); }).join(' \u00b7 ')+
            '</b>'+(semAliq>lista.length?(' <span style="opacity:.7">+'+N(semAliq-lista.length)+' outros</span>'):'')+'</div>')
         : '';
-      return '<div style="font-size:10px;margin-top:2px"><span class="warn">\u26a0 '+N(semAliq)+' pedido(s) sem al\u00edquota</span>'+
+      return balao('imposto', true, 'Impostos', ['<span class="warn">\u26a0 '+N(semAliq)+' pedido(s) sem al\u00edquota</span>'+
              (meses ? (' \u2014 falta cadastrar o m\u00eas <b style="color:#fbbf24">'+meses+'</b> na se\u00e7\u00e3o Impostos, l\u00e1 embaixo') :
-                      ' \u2014 entraram no hist\u00f3rico sem imposto calculado') + quais + '</div>';
+                      ' \u2014 entraram no hist\u00f3rico sem imposto calculado') + quais, _recImp]);
     })()) + (usaHist ? origemAliquota(HIST.aliquotas_usadas) : '')) +
     kpi('#a78bfa','📦','Custo de Produtos', BRL(usaHist?HIST.totais.custo:MC.cus),
-      usaHist ? (HIST.totais.un_sem_custo ? avisoCom(N(HIST.totais.un_sem_custo)+' un. sem custo no período', (HIST.totais.skus_sem_custo||[]), 'cadastre o preço de custo destes SKUs no Bling e rode o custo-sync') : (N(HIST.totais.unidades)+' unidades vendidas'))
-      : MC.semDados ? ('<span class="warn">⚠ '+N(MC.semDados)+' pedido(s) fora da conta (custo ainda não fechado)</span>')
-      : (!MC.unTot ? 'sem itens no período'
-      : (MC.cusUn>=MC.unTot ? (N(MC.unTot)+' unidades vendidas')
-      : avisoCom('sem custo em '+N(MC.unTot-MC.cusUn)+' de '+N(MC.unTot)+' un.', MC.semCustoSkus, 'cadastre o preço de custo destes SKUs no Bling e rode o custo-sync')))) +
+      (!(usaHist?HIST.totais.unidades:MC.unTot) ? 'sem itens no período' : (N(usaHist?HIST.totais.unidades:MC.unTot)+' unidades vendidas')) +
+      balao('custo', true, 'Custo de Produtos', [
+        usaHist ? (HIST.totais.un_sem_custo ? avisoCom(N(HIST.totais.un_sem_custo)+' un. sem custo no período', (HIST.totais.skus_sem_custo||[]), 'cadastre o preço de custo destes SKUs no Bling e rode o custo-sync') : '')
+        : MC.semDados ? ('<span class="warn">⚠ '+N(MC.semDados)+' pedido(s) fora da conta (custo ainda não fechado)</span>')
+        : (MC.unTot && MC.cusUn<MC.unTot) ? avisoCom('sem custo em '+N(MC.unTot-MC.cusUn)+' de '+N(MC.unTot)+' un.', MC.semCustoSkus, 'cadastre o preço de custo destes SKUs no Bling e rode o custo-sync') : ''])) +
     // ── d195 (pedido do Diego): o card que FECHA A CONTA ─────────────────────────
     // "Faturamento − Impostos − Custo − Taxas = M.C." Antes faltava essa parcela na
     // tela: dava pra ver o faturamento, o imposto e o custo, mas o pedaço que vai
@@ -2578,13 +2618,15 @@ function render(){
          vendedor do per\u00edodo (menos o que o comprador pagou, quando a tela tem esse dado) e a TAXA \u00e9 o resto: comiss\u00e3o,
          tarifas e as despesas das plataformas. Taxa + frete = o total, sempre. */
       return '<div class="kpi kTF" style="--kc:#fb7185"><span class="ic">\ud83c\udfea</span><div class="l">Taxas e Fretes</div>'+
-             '<div class="v bad" title="tudo que fica com as plataformas: '+det+'\u000aApurado por diferen\u00e7a: faturamento \u2212 impostos \u2212 custo \u2212 M.C.'+(foraN3?' (sem os pedidos fora da conta)':'')+(dp3.parcial?'\u000aPARCIAL: '+dp3.pendentes.join(' \u00b7 '):'')+'">'+BRL(taxas)+
-             (fat3>0?'<span style="font-size:13px;opacity:.8;font-weight:600"> \u00b7 '+(Math.round(taxas/fat3*1000)/10).toLocaleString('pt-BR')+'%</span>':'')+'</div>'+
+             '<div class="v bad" title="tudo que fica com as plataformas: '+det+'\u000aApurado por diferen\u00e7a: faturamento \u2212 impostos \u2212 custo \u2212 M.C.'+(foraN3?' (sem os pedidos fora da conta)':'')+(dp3.parcial?'\u000aPARCIAL: '+dp3.pendentes.join(' \u00b7 '):'')+'"><span class="nq">'+BRL(taxas)+'</span>'+
+             (fat3>0?' <span class="nq" style="font-size:13px;opacity:.8;font-weight:600">\u00b7 '+(Math.round(taxas/fat3*1000)/10).toLocaleString('pt-BR')+'%</span>':'')+'</div>'+
              '<div class="tf2">'+
                '<div title="comiss\u00e3o e tarifas das plataformas + as despesas delas no per\u00edodo (Ads, armazenagem, devolu\u00e7\u00f5es\u2026) \u2014 o total menos o frete"><i>taxas</i><b>'+brlMeio(tf.taxa)+'</b><span>'+pctF(tf.taxa)+'</span></div>'+
                '<div title="frete que o vendedor pagou no per\u00edodo'+(usaHist?'':' (menos o frete que o comprador pagou; inclui o que j\u00e1 vem descontado no repasse da Shopee e da Magalu)')+'"><i>fretes</i><b>'+brlMeio(tf.frete)+'</b><span>'+pctF(tf.frete)+'</span></div>'+
-             '</div>'+deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo)+
-             (foraN3?('<div class="tfDe"><span class="warn">\u26a0 '+N(foraN3)+' pedido(s) fora da conta</span> (sem custo ou taxa fechados) \u2014 a venda deles n\u00e3o entra aqui</div>'):'')+avisoDespParcial(dp3)+'</div>';
+             '</div>'+linhaParcial(dp3)+
+             balao('taxas', !!(foraN3 || dp3.parcial), 'O que tem dentro das taxas', [
+               avisoDespParcial(dp3), deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo),
+               foraN3?('<span class="warn">\u26a0 '+N(foraN3)+' pedido(s) fora da conta</span> (sem custo ou taxa fechados) \u2014 a venda deles n\u00e3o entra aqui'):''])+'</div>';
     })() +
     (MC.temCfg
       ? (function(){
@@ -2602,9 +2644,9 @@ function render(){
         const fat2=(usaHist?HIST.totais.faturamento:fat);
         return '<div class="kpi" style="--kc:#14b8a6"><span class="ic">\ud83d\udc8e</span><div class="l">Lucro Bruto (M.C.)</div><div class="v '+(mFin>=0?'ok':'bad')+'" '+
                'title="venda \u2212 imposto \u2212 comiss\u00e3o \u2212 frete \u2212 custo'+(desp?(' \u2212 despesas do per\u00edodo: ML '+BRL(despML)+' (Ads, armazenagem Full e devolu\u00e7\u00f5es, assinatura e impostos \u2014 as tarifas estornadas ficam de fora: s\u00e3o de venda cancelada, que j\u00e1 n\u00e3o conta no faturamento) + Shopee '+BRL(despSHP)+' (estorno de devolu\u00e7\u00e3o e ajustes tirados da carteira)'):'')+'">'+
-               BRL(mFin)+(fat2>0?'<span style="font-size:13px;opacity:.8;font-weight:600"> \u00b7 '+(Math.round(mFin/fat2*1000)/10).toLocaleString('pt-BR')+'%</span>':'')+'</div>'+
+               '<span class="nq">'+BRL(mFin)+'</span>'+(fat2>0?' <span class="nq" style="font-size:13px;opacity:.8;font-weight:600">\u00b7 '+(Math.round(mFin/fat2*1000)/10).toLocaleString('pt-BR')+'%</span>':'')+'</div>'+
                '<div class="s">venda \u2212 imposto \u2212 comiss\u00e3o \u2212 frete \u2212 custo'+(desp?(' \u2212 despesas ML'+(despSHP?' e Shopee':'')):'')+((usaHist&&!dp.parcial)?' \u00b7 \ud83d\udcda hist\u00f3rico completo':'')+
-               linhaAvisoMargem(_avMg)+avisoDespParcial(dp)+'</div></div>';
+               '</div>'+linhaParcial(dp)+balao('lucro', !!(_avMg.length || dp.parcial), 'Lucro Bruto', [avisoDespParcial(dp)].concat(_avMg, [_recMg]))+'</div>';
       })()
       : '<div class="kpi" style="--kc:#64748b;cursor:pointer" onclick="document.getElementById(\'cfgBox\').scrollIntoView({behavior:\'smooth\'})"><span class="ic">💎</span><div class="l">Lucro Bruto (M.C.)</div><div class="v dim">—</div><div class="s warn">⚙️ configure as taxas por canal abaixo</div></div>') +
     kpi('var(--ac)','📊','Pedidos', N(totPed), (!usaHist && MC.semItens)?(avisoCom(N(MC.semItens)+' sem detalhe', MC.semDetPed, 'o sistema busca sozinho; dá pra forçar no botão ao lado')+' <button onclick="completarDetalhes()" title="o dashboard já busca sozinho ao abrir o período — este botão é só pra tentar de novo" style="background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700;cursor:pointer">↻ tentar de novo</button><div id="avisoDet" style="font-size:10px;margin-top:2px"></div>'):(MC.unTot>0?('<b style="font-size:13px;color:var(--txt);opacity:1">'+N(usaHist?HIST.totais.unidades:MC.unTot)+' unidades vendidas</b>'):'sem itens no período')) +
@@ -2630,6 +2672,7 @@ function render(){
        continua existindo (escondido) porque outras funções escrevem nele. */
     (VENDAS.length?'<span id="ultAtualiz" style="display:none"></span>':'') +
     '<div class="kpi" id="kMargem" style="display:none"></div>';
+  balaoPintar();   /* 28/12: os cards foram refeitos — o balão aberto acompanha */
 
   // 03/08 (d184, pedido do Diego): periodo acima de ~35 dias agrupa os graficos POR MES
   // (por dia nao cabe na tela) — e no periodo longo eles passam a ler o HISTORICO (HIST.dias),

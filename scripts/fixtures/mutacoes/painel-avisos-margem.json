@@ -9,14 +9,14 @@
   {
    "nome": "a1 o card perde a linha do aviso",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "linhaAvisoMargem(_avMg)+avisoDespParcial(dp)+'</div></div>';",
-   "para": "avisoDespParcial(dp)+'</div></div>';"
+   "de": "[avisoDespParcial(dp)].concat(_avMg, [_recMg])",
+   "para": "[avisoDespParcial(dp)].concat([_recMg])"
   },
   {
    "nome": "a2 a faixa nasce aberta",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "let _avisoMgAberto = false;",
-   "para": "let _avisoMgAberto = true;"
+   "de": "let _blAberto = '';",
+   "para": "let _blAberto = 'lucro';"
   },
   {
    "nome": "a3 a venda fora do total deixa de avisar",
@@ -45,26 +45,26 @@
   {
    "nome": "a7 a faixa fica aberta sem aviso",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "const abre = !!(itens.length && _avisoMgAberto);",
-   "para": "const abre = !!_avisoMgAberto;"
+   "de": "  if(!bt) return balaoFechar();",
+   "para": "  if(!bt) return;"
   },
   {
    "nome": "a8 a faixa abre sem o clique",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "const abre = !!(itens.length && _avisoMgAberto);",
-   "para": "const abre = !!itens.length;"
+   "de": "function balaoPintar(){\n  if(!_blAberto) return;",
+   "para": "function balaoPintar(){\n  _blAberto = _blAberto || 'lucro';"
   },
   {
    "nome": "a9 o clique não redesenha",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "_avisoMgAberto = !_avisoMgAberto; try{ render(); }catch(e){} }",
-   "para": "_avisoMgAberto = !_avisoMgAberto; }"
+   "de": "else { _blAberto = k; balaoPintar(); } }",
+   "para": "else { _blAberto = k; } }"
   },
   {
    "nome": "a10 o clique não alterna",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "function alternarAvisoMargem(){ _avisoMgAberto = !_avisoMgAberto;",
-   "para": "function alternarAvisoMargem(){ _avisoMgAberto = true;"
+   "de": "if(_blAberto === k) balaoFechar(); else {",
+   "para": "{"
   },
   {
    "nome": "a11 o canal entra cru na faixa",
@@ -81,20 +81,14 @@
   {
    "nome": "a13 o render não pinta a faixa",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "  pintarAvisoMargem(_avMg);\n",
+   "de": "  balaoPintar();   /* 28/12: os cards foram refeitos — o balão aberto acompanha */\n",
    "para": ""
   },
   {
    "nome": "a14 a faixa sai da página",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "'<div class=\"mgDet\" id=\"margemDet\"></div>'+",
-   "para": ""
-  },
-  {
-   "nome": "a15 a linha do card volta a quebrar",
-   "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": ".kpi .avMg{font-size:10.5px;margin-top:4px;color:#fbbf24;cursor:pointer;white-space:nowrap}",
-   "para": ".kpi .avMg{font-size:10.5px;margin-top:4px;color:#fbbf24;cursor:pointer}"
+   "de": "if(el) el.style.display = 'none'; }",
+   "para": "}"
   },
   {
    "nome": "a13 o estimado não é dito",
@@ -143,6 +137,114 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "Math.max(Number(t.margens_sem_parcela) || 0, (f && Number(f.ausentes_fora_do_total)) || 0)",
    "para": "((f && Number(f.ausentes_fora_do_total)) || Number(t.margens_sem_parcela) || 0)"
+  },
+  {
+   "nome": "b1 o texto fica à vista no card",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "<div class=\"blTxt\" hidden data-tit=",
+   "para": "<div class=\"blTxt\" data-tit="
+  },
+  {
+   "nome": "b2 sem texto, o botão aparece vazio",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(!l.length) return '';\n  return '<button type=\"button\" class=\"blB'",
+   "para": "\n  return '<button type=\"button\" class=\"blB'"
+  },
+  {
+   "nome": "b3 a margem recalculada não é dita",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": ".concat(_avMg, [_recMg])",
+   "para": ".concat(_avMg)"
+  },
+  {
+   "nome": "b4 o recálculo do histórico vale no período curto",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const _tH = (usaHist && HIST.totais) || {};",
+   "para": "const _tH = (HIST && HIST.totais) || { margens_reconstruidas: 1 };"
+  },
+  {
+   "nome": "b5 o imposto recalculado some com alerta",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "+ quais, _recImp]);",
+   "para": "+ quais]);"
+  },
+  {
+   "nome": "b6 o imposto recalculado some sem alerta",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "return balao('imposto', false, 'Impostos', [_recImp]);",
+   "para": "return '';"
+  },
+  {
+   "nome": "b7 o custo que falta não é dito",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "      balao('custo', true, 'Custo de Produtos', [",
+   "para": "      balao('custo', true, 'Custo de Produtos', []) + (true ? '' : ["
+  },
+  {
+   "nome": "b8 sai da tela pela direita",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "Math.min(meio - w / 2, tela - w - 10)",
+   "para": "meio - w / 2"
+  },
+  {
+   "nome": "b9 sai da tela pela esquerda",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "Math.max(10, Math.min(meio",
+   "para": "Math.min(1e9, Math.min(meio"
+  },
+  {
+   "nome": "b10 não conta a rolagem da página",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "b.bottom + window.scrollY + 8",
+   "para": "b.bottom + 8"
+  },
+  {
+   "nome": "b11 clicar fora não fecha",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(_blAberto && !(ev.target.closest && ev.target.closest('#balao,.blB'))) balaoFechar();",
+   "para": ""
+  },
+  {
+   "nome": "b12 clicar no balão fecha",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "!(ev.target.closest && ev.target.closest('#balao,.blB'))",
+   "para": "true"
+  },
+  {
+   "nome": "b13 Esc não fecha",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(ev.key === 'Escape' && _blAberto) balaoFechar();",
+   "para": ""
+  },
+  {
+   "nome": "b14 a fileira corre e o balão fica solto",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "ev.target.id === 'kpis') balaoFechar();",
+   "para": "ev.target.id === 'x') balaoFechar();"
+  },
+  {
+   "nome": "b15 a janela muda e o balão não acompanha",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "window.addEventListener('resize', function(){ balaoPintar(); });",
+   "para": "window.addEventListener('resize', function(){});"
+  },
+  {
+   "nome": "b16 o aviso volta pra trás do alto grudado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "#histAviso:not(:empty){margin-top:16px!important}",
+   "para": "#histAviso:not(:empty){margin-top:8px!important}"
+  },
+  {
+   "nome": "b17 só detalhe vira alerta no lucro",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "balao('lucro', !!(_avMg.length || dp.parcial),",
+   "para": "balao('lucro', true,"
+  },
+  {
+   "nome": "b18 os botões flutuantes cobrem o balão",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "body.temBalao #navCards{visibility:hidden}",
+   "para": "body.temBalao #navCards{}"
   }
  ]
 }
