@@ -1,0 +1,141 @@
+{
+ "origem": "O custo do kit novo pela soma dos componentes (28/12/2026)",
+ "_nota": "lib/checkout/custo-do-kit-na-hora.js",
+ "testes": [
+  "scripts/teste-custo-do-kit-na-hora.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "aceita o produto que a busca trouxe por engano",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (!igual(achou.produto.codigo, sku)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "a busca que falhou vira nao achado",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (achou.inconclusivo) throw new Passa(NAO_RESPONDEU);",
+   "para": ""
+  },
+  {
+   "nome": "o cadastro que nao veio vira nao e kit",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (!prod) throw new Passa(NAO_RESPONDEU);",
+   "para": "if (!prod) return null;"
+  },
+  {
+   "nome": "nao confere o teto",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (comps.length > COMP.TETO_COMPONENTES)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "o custo a mao do componente nao entra",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "cu != null ? { fornecedor: { precoCusto: cu } } : p",
+   "para": "p"
+  },
+  {
+   "nome": "a consulta do componente que falhou vira sem custo",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (r.falhaConsulta) throw new Passa(NAO_RESPONDEU);",
+   "para": ""
+  },
+  {
+   "nome": "o componente sem custo e pulado",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (r.custo == null) return {",
+   "para": "if (r.custo == null) continue; if (r.custo == null) return {"
+  },
+  {
+   "nome": "quantidade zero passa",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (!(qtd > 0)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "esquece a quantidade",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "soma += r.custo * qtd;",
+   "para": "soma += r.custo;"
+  },
+  {
+   "nome": "lista de componentes sem fim",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "partes.slice(0, 4)",
+   "para": "partes"
+  },
+  {
+   "nome": "a soma nao e guardada",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "guardados.set(k, { em: agora(), r });",
+   "para": ""
+  },
+  {
+   "nome": "a falta fica guardada 10 minutos",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "(g.r && g.r.motivo ? FALTA_VALE_MS : VALE_MS)",
+   "para": "VALE_MS"
+  },
+  {
+   "nome": "a soma vale pra sempre",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "agora() - g.em < (g.r",
+   "para": "-1 < (g.r"
+  },
+  {
+   "nome": "duas perguntas juntas leem duas vezes",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (!voos.has(k)) voos.set",
+   "para": "voos.set"
+  },
+  {
+   "nome": "sem prazo",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "ok({ motivo: NAO_RESPONDEU }), prazo)",
+   "para": "ok({ motivo: NAO_RESPONDEU }), prazo + 1e6)"
+  },
+  {
+   "nome": "o Bling que nao respondeu fica guardado",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "if (guardados.size >= MAX_GUARDADOS) guardados.clear(); guardados.set(k, { em: agora(), r }); return r; })\n      .catch((e) => ({ motivo: e instanceof Passa ? e.message : 'não consegui ler a composição do kit' }))",
+   "para": "return r; })\n      .catch((e) => ({ motivo: e instanceof Passa ? e.message : 'não consegui ler a composição do kit' })).then((r) => { guardados.set(k, { em: agora(), r }); return r; })"
+  },
+  {
+   "nome": "a rota nao pergunta do kit",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (c && c.valor > 0) cad.custo = { valor: c.valor, fonte: c.fonte }; else if",
+   "para": "if"
+  },
+  {
+   "nome": "a rota pergunta mesmo com custo",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (cad.custo.valor == null) { const c = await kit",
+   "para": "{ const c = await kit"
+  },
+  {
+   "nome": "a rota nao manda os custos a mao",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "banco: mapaDeCustos(D) })",
+   "para": "banco: {} })"
+  },
+  {
+   "nome": "a falta nao diz o porque",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (cad.custo.do_kit) dizerPorque(r.canais, cad.custo.motivo);",
+   "para": ""
+  },
+  {
+   "nome": "so troca no primeiro nivel de fora",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "for (const k of Object.keys(x)) if (k !== 'falta') dizerPorque(x[k], motivo);",
+   "para": ""
+  },
+  {
+   "nome": "a marca interna sai na resposta",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "delete cad.custo.do_kit; ",
+   "para": ""
+  }
+ ]
+}
