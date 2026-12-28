@@ -38,6 +38,11 @@ async function serie(responde, ate, extra) {
   { const { st, idas, esperas } = await serie(() => R403, '20261202'); assert.deepStrictEqual([idas, esperas, !!st.recusada], [['01', '01'], [120000], true], 'um pedaço só: a 2ª recusa é a da passada seguinte'); }
   { const t = await serie(() => ({ ok: false, resultado: 'transitorio_tente_de_novo' }), '20261204'); assert.deepStrictEqual([t.idas.length, t.st.recusada], [2 * 3 * I.MAX_PASSADAS, null], 'o que passa sozinho continua insistindo'); }
 
+  /* 28/12: "completa" é toda nota conferida; se falta alguma no Bling, quem diz é a contagem — e ela vem do disco também */
+  { await serie((d) => Object.assign({}, OK, d === '03' ? { pendentes_novas: 2, ja_baixadas: 1, canceladas_ausentes: [{}], canceladas_vivas_no_bling: [{}, {}] } : { ja_no_bling: 5 })); const quer = { ja_no_bling: 16, faltam_no_bling: 3, nao_conferidas: 0, canceladas_que_faltam: 1, canceladas_que_valem_no_bling: 2 }, s = I.resumoSerie('girassol');
+    assert.deepStrictEqual([s.completa, s.notas], [true, quer]); delete I._serie.girassol; assert.deepStrictEqual(I.resumoSerie('girassol').notas, quer); I._serie.girassol = { resultados: [], total_ja_no_bling: 0 };
+    assert.deepStrictEqual(I.resumoSerie('girassol').notas, { ja_no_bling: 0, faltam_no_bling: null, nao_conferidas: null, canceladas_que_faltam: null, canceladas_que_valem_no_bling: null }, 'o que não foi contado não é zero'); delete I._serie.girassol; }
+
   /* ═══ C ═══ */
   const lerAviso = () => { const a = mf.alertaRecusa(); return [a.alerta, a.itens.map((x) => x.empresa), a.itens[0] && a.itens[0].desde]; };
   { await serie(() => OK); assert.deepStrictEqual(lerAviso(), [false, [], undefined]); const primeira = (await serie(() => R403)).st.recusada; await new Promise((r) => setTimeout(r, 5));
