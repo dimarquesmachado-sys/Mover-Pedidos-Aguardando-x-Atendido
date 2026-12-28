@@ -54,6 +54,17 @@ const TELA = (() => { const c = require('vm').createContext({}); require('vm').r
       assert.deepStrictEqual(await roda("poe(1,'a');poe(2,'b');guardaJa();poeMedida('20x30');guardaJa();montou.length=0;await desfaz();return [TAM.value,montou,ditos.pop()]"), ['10x10', [1, 2], 'Desfeito: medida 10 x 10.'], T + 'a medida volta em todas');
       assert.deepStrictEqual(await roda("ref={png:'r1',url:'x'};guardaJa();ref=null;guardaJa();await desfaz();return [ref.png,ve()]"), ['r1', '']);
       assert.deepStrictEqual(await roda("poe(1,'a');guardaJa();chaveAtual='K2';poe(1,'z');guardaJa();await desfaz();const x=ve();zeraPassos();for(let k=0;k<30;k++){poe(1,'n'+k);guardaJa()}return [x,ditos.pop(),passos.length]"), ['1z', 'Nada pra desfazer.', 10], T + 'a foto de um SKU não volta em outro'); }
+    /* 28/12, o dono, clicando em Enviar pro Bling: "aparece falando de lixeira Drive.. achei estranho" — os dois botões de verdade, cancelando o aviso */
+    { const roda = (botao, p, sim) => new Function('p', 'sim', `const B={sd:{},eb:{}},$=(i)=>B[i],ditos=[],idas=[],perguntas=[],msg=(t)=>ditos.push(t),passo=()=>{},comDrive=(t,f)=>f,skuAtual='K5G',versao=1,pronta={1:'x,a',2:'x,b'},cheias=()=>[1,2],chaveDe=(x)=>x,
+        confirm=(t)=>{perguntas.push(t);return sim},api=async(r)=>{idas.push(r.split('?')[0]);return r==='processar-e-enviar'?{resultados:{K5G:{envio:{qtdConfirmadas:2,qtdEnviadas:2}}}}:r.startsWith('pastinha?')?p:{sku:'K5G',pastaId:'P',id:'n'}};let noDrive=null;
+        ${trecho('const avisoTroca=', "$('pd').onclick")}\n${trecho("$('sd').onclick", "addEventListener('beforeunload'")}
+        return B.${botao}.onclick().then(()=>[perguntas.join(),ditos.pop(),idas.join()])`)(p, sim);
+      const tem = { sku: 'K5G', podeGravar: true, total: 12 }, [a, b, c, d, e] = [await roda('eb', tem), await roda('sd', tem), await roda('eb', { ...tem, antiga: true }), await roda('eb', tem, true), await roda('eb', { ...tem, total: 0 }, false)];
+      assert.ok(/^O Bling pega as fotos no Google Drive, então primeiro eu salvo lá\.\n\nA pasta K5G no Drive já tem 12 foto\(s\)\. Trocar por estas 2 e mandar pro Bling\?/.test(a[0]) && a[1] === 'Nada mudou no Drive e nada foi pro Bling.' && a[2] === 'pastinha', T + a);
+      assert.ok(/^A pasta K5G/.test(b[0]) && !/Bling/.test(b[0] + b[1]) && b[2] === 'pastinha', T + b);
+      assert.ok(/na pasta antiga do Drive\. Salvar estas 2 na pasta nova e mandar pro Bling\?/.test(c[0]), T + c);
+      assert.ok(/2 de 2 foto\(s\) confirmadas/.test(d[1]) && d[2] === 'pastinha,pastinha-comecar,pastinha-foto,pastinha-foto,pastinha-terminar,processar-e-enviar', T + d);
+      assert.ok(e[0] === '' && /processar-e-enviar$/.test(e[2]), T + 'pasta vazia: não pergunta'); }
     const med = new Function(trecho('const medida=', '\n') + ';return medida')();
     assert.deepStrictEqual(['1000 x 1500', '1000x1500px', ' 800 X 600 ', '1000 por 1500', '1000×1500', '100x150', '3000x3000', '1000', 'x', '', null, '1000x1500x2'].map(med), ['1000x1500', '1000x1500', '800x600', '1000x1500', '1000x1500', null, null, null, null, null, null, null], T + 'a medida livre');
     assert.ok(html.includes("CL='" + pasta + "_logo'"), T + 'o logo guardado é o desta empresa');
