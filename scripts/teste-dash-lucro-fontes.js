@@ -135,14 +135,14 @@ const espera = () => new Promise((r) => setImmediate(r));
     /* ═══ 2. A093 — os cards de cima em cada estado ═══ */
     {
       const DPm = despesasDaTela(js);
-      const util = new Function(BASICO + '\n' + recorte(js, 'function brlMeio(v){', '/* o render pede quando', 'a partição') + '\nreturn { BRL, N, brlMeio, separarTaxaFrete, deOndeVemTaxa };')();
+      const util = new Function(BASICO + '\n' + recorte(js, 'function brlMeio(v){', '/* o render pede quando', 'a partição') + '\nreturn { BRL, N, brlMeio, separarTaxaFrete, deOndeVemTaxa, balao };')();
       const cardTF = recorte(js, '(function(){\n      const dp3=despesasDoPeriodo();', '\n    })() +', 'o card Taxas e Fretes') + '\n    })()';
       const cardLB = recorte(js, "    (MC.temCfg\n      ? (function(){", "\n      : '<div class=\"kpi\" style=\"--kc:#64748b;cursor:pointer\"", 'o card do Lucro Bruto').replace("    (MC.temCfg\n      ? ", '');
       const MC = { imp: 10, cus: 40, mc: 40, tar: 10, frV: 0, fRecP: 0, credML: 0 };
-      const TF = (est) => { const D = DPm(est); return new Function('despesasDoPeriodo', 'avisoDespParcial', 'usaHist', 'HIST', 'MC', 'fat', 'BRL', 'N', 'separarTaxaFrete', 'brlMeio', 'deOndeVemTaxa',
-        'return ' + cardTF + ';')(D.despesasDoPeriodo, D.avisoDespParcial, false, null, MC, 100, util.BRL, util.N, util.separarTaxaFrete, util.brlMeio, util.deOndeVemTaxa); };
-      const LB = (est, usaHist) => { const D = DPm(est); return new Function('usaHist', 'HIST', 'MC', 'fat', 'despesasDoPeriodo', 'avisoDespParcial', 'BRL', '_avMg', 'linhaAvisoMargem',
-        'return ' + cardLB + ';')(!!usaHist, { totais: { margem: 40, faturamento: 100 } }, MC, 100, D.despesasDoPeriodo, D.avisoDespParcial, util.BRL, [], () => ''); };
+      const TF = (est) => { const D = DPm(est); return new Function('despesasDoPeriodo', 'avisoDespParcial', 'usaHist', 'HIST', 'MC', 'fat', 'BRL', 'N', 'separarTaxaFrete', 'brlMeio', 'deOndeVemTaxa', 'balao', 'linhaParcial',
+        'return ' + cardTF + ';')(D.despesasDoPeriodo, D.avisoDespParcial, false, null, MC, 100, util.BRL, util.N, util.separarTaxaFrete, util.brlMeio, util.deOndeVemTaxa, util.balao, D.linhaParcial); };
+      const LB = (est, usaHist) => { const D = DPm(est); return new Function('usaHist', 'HIST', 'MC', 'fat', 'despesasDoPeriodo', 'avisoDespParcial', 'BRL', '_avMg', '_recMg', 'balao', 'linhaParcial',
+        'return ' + cardLB + ';')(!!usaHist, { totais: { margem: 40, faturamento: 100 } }, MC, 100, D.despesasDoPeriodo, D.avisoDespParcial, util.BRL, [], '', util.balao, D.linhaParcial); };
       const casos = [
         [{ ml: { ads: 15 }, shp: 10 }, null, 'R$ 15,00'],
         [{ ml: {}, shp: 0 }, null, 'R$ 40,00'],                              // zero confirmado: sem aviso
@@ -154,7 +154,7 @@ const espera = () => new Promise((r) => setImmediate(r));
       ];
       for (const [est, aviso, lucro] of casos) {
         const tf = TF(est), lb = LB(est), lbH = LB(est, true);
-        const tem = (h) => h.includes('⚠ total PARCIAL</span> — ' + aviso + '</div>');
+        const tem = (h) => h.includes('⚠ total PARCIAL</span> — ' + aviso + '</div>') && h.split('<button')[0].includes('<div class="tfDe"><span class="warn">⚠ total PARCIAL</span></div>') && h.includes('class="blB al"');   /* 28/12: qual fonte falta vai no balão; o PARCIAL segue à vista no card */
         if (aviso) {
           assert.ok(tem(tf) && tem(lb), emp + ': A093 — os dois cards têm que dizer PARCIAL e qual fonte falta (' + JSON.stringify(est) + '):\n' + tf + '\n' + lb);
           assert.ok(!lbH.includes('histórico completo') && tem(lbH), emp + ': com fonte faltando o Lucro Bruto não diz "histórico completo": ' + lbH);

@@ -1292,7 +1292,8 @@ async function _processarAutoEmissaoInner({ venda, iaResult, graosResult, lcp })
     unidadesPorPacote: graosResult.unidades_por_pacote,
     descricaoBase: graosResult.descricao,
     dataVenda,
-    skuACombinar: venda.sku_a_combinar || null
+    skuACombinar: venda.sku_a_combinar || null,
+    graosDaFamilia: graosResult.graos_todos   // os zerados tambem: e como se ve um grao a mais num pedido ja montado
   };
 
   // ── Guarda 5 — CARRINHO / pedido multi-item ──────────────────────────

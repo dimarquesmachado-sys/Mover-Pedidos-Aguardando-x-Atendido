@@ -71,7 +71,7 @@ const espera = () => new Promise((r) => setImmediate(r));
         if (r === 'segura') return new Promise((ok) => { amb.soltar = (x) => ok({ json: () => Promise.resolve(x) }); });
         return r === 'cai' ? Promise.reject(new Error('rede')) : Promise.resolve({ json: () => Promise.resolve(r) }); };
       const f = new Function('MOD', 'fetch', 'hojeSP', 'render', BASICO + '\nlet HIST = null;\n' + BLOCO +
-        '\nreturn { carregarFatAno, carregarPrevisaoMes, cardFatAno, fatAnoPrecisaBuscar, fatAnoDe, separarTaxaFrete, brlMeio, deOndeVemTaxa,' +
+        '\nreturn { carregarFatAno, carregarPrevisaoMes, cardFatAno, fatAnoPrecisaBuscar, fatAnoDe, separarTaxaFrete, brlMeio, deOndeVemTaxa, balao,' +
         ' get FAT_ANO(){ return FAT_ANO; }, set FAT_ANO(v){ FAT_ANO = v; }, get PREV_MES(){ return PREV_MES; }, set HIST(v){ HIST = v; } };');
       amb.t = f('/loja', fetchFalso, () => amb.hoje, () => { amb.renders++; });
       return amb;
@@ -152,8 +152,8 @@ const espera = () => new Promise((r) => setImmediate(r));
       const card = recorte(js, '(function(){\n      const dp3=despesasDoPeriodo();', '\n    })() +', 'o card Taxas e Fretes') + '\n    })()';
       const DPm = despesasDaTela(js);   /* 15/12: as despesas do período de produção (o ML pelas categorias; a Shopee pelo que saiu da carteira) */
       const rodar = (usaHist, HIST, MC, fat, mlb, shp) => { const DP = DPm({ ml: (mlb && mlb.categorias) || {}, shp: shp || 0 });
-        return new Function('despesasDoPeriodo', 'avisoDespParcial', 'usaHist', 'HIST', 'MC', 'fat', 'BRL', 'separarTaxaFrete', 'brlMeio', 'deOndeVemTaxa',
-        'return ' + card + ';')(DP.despesasDoPeriodo, DP.avisoDespParcial, usaHist, HIST, MC, fat, new Function(BASICO + '\nreturn BRL;')(), t.separarTaxaFrete, t.brlMeio, t.deOndeVemTaxa); };
+        return new Function('despesasDoPeriodo', 'avisoDespParcial', 'usaHist', 'HIST', 'MC', 'fat', 'BRL', 'separarTaxaFrete', 'brlMeio', 'deOndeVemTaxa', 'balao', 'linhaParcial',
+        'return ' + card + ';')(DP.despesasDoPeriodo, DP.avisoDespParcial, usaHist, HIST, MC, fat, new Function(BASICO + '\nreturn BRL;')(), t.separarTaxaFrete, t.brlMeio, t.deOndeVemTaxa, t.balao, DP.linhaParcial); };
       const curto = rodar(false, null, { imp: 80, cus: 400, mc: 170, tar: 100, frV: 300, fRecP: 50, credML: 0 }, 1000);
       assert.ok(/class="kpi kTF"/.test(curto) && curto.includes('>R$ 350,00') && /<div class="tf2"><div[^>]*><i>taxas<\/i><b><small>R\$<\/small> 100,00<\/b><span>10% do fat\.<\/span><\/div><div[^>]*><i>fretes<\/i><b><small>R\$<\/small> 250,00<\/b><span>25% do fat\.<\/span><\/div><\/div>/.test(curto),
         emp + ': o card não mostra taxa e frete lado a lado (período curto): ' + curto);
@@ -161,27 +161,29 @@ const espera = () => new Promise((r) => setImmediate(r));
       assert.ok(longo.includes('>R$ 440,00') && longo.includes('<i>taxas</i><b><small>R$</small> 240,00</b><span>12% do fat.</span>') && longo.includes('<i>fretes</i><b><small>R$</small> 200,00</b><span>10% do fat.</span>'),
         emp + ': o card não mostra taxa e frete lado a lado (período longo): ' + longo);
       assert.ok(longo.includes('comissão/tarifa R$ 220,00') && longo.includes('frete do vendedor R$ 200,00'), emp + ': no período longo o detalhe do card tem que ser o do histórico, não o dos últimos dias da tela');
-      assert.ok(!curto.includes('tfDe') && !longo.includes('tfDe'), emp + ': sem despesa no período a taxa é toda das vendas — a linha "dentro das taxas" não tem o que dizer');
+      assert.ok(!/tfDe|blB/.test(curto) && !/tfDe|blB/.test(longo), emp + ': sem despesa no período a taxa é toda das vendas — o balão das taxas não tem o que dizer, e não existe');
+      /* 28/12: as partes saem em linhas, dentro do balão — ' ' = a parte, '-' = o que ela tem dentro, '=' = o total */
+      const lin = (h) => [...h.matchAll(/<div class="blL( sub| tot)?"><span>([^<]+)<\/span><(b|span)>([^<]+)<\/\3><\/div>/g)].map((m) => ({ ' sub': '-', ' tot': '=' }[m[1]] || ' ') + m[2] + ' ' + m[4]);
 
       /* D3. 18/11 — DE ONDE VÊM AS TAXAS (o dono, com R$ 138,00 no card num dia sem venda: "se eu quisesse saber de onde vem
          esses 138 reais, seria possível? exatamente"). O caso dele, pelo trecho de produção do card: nenhuma venda, Ads
          R$ 56,30 e devoluções R$ 81,70 no ML (e R$ 9,99 de tarifa devolvida, que fica FORA, como no bloco de despesas). */
       const semVenda = rodar(false, null, { imp: 0, cus: 0, mc: 0, tar: 0, frV: 0, fRecP: 0, credML: 0 }, 0, { categorias: { ads: 56.3, devolucao: 81.7, credito: 9.99, full: 0 } });
       assert.ok(semVenda.includes('>R$ 138,00') && semVenda.includes('<i>taxas</i><b><small>R$</small> 138,00</b>'), emp + ': o caso do dono mudou: ' + semVenda);
-      assert.ok(semVenda.includes('<div class="tfDe">dentro das taxas: despesas do ML <b>R$ 138,00</b> (Ads R$ 56,30 + devoluções R$ 81,70)</div></div>'),
-        emp + ': o card não diz de onde vêm os R$ 138,00: ' + semVenda);
+      assert.deepStrictEqual(lin(semVenda), [' despesas do Mercado Livre R$ 138,00', '-Ads R$ 56,30', '-devoluções R$ 81,70', '=taxas R$ 138,00'], emp + ': o card não diz de onde vêm os R$ 138,00: ' + semVenda);
+      assert.ok(/<button type="button" class="blB" data-bl="taxas"/.test(semVenda) && /<div class="blTxt" hidden data-tit="O que tem dentro das taxas">/.test(semVenda) && !/tfDe/.test(semVenda), emp + ': o texto fica no balão, fechado, e sem alerta: ' + semVenda);
       /* com venda e com as duas plataformas: vendas + ML + Shopee = a taxa do card, ao centavo */
       const misto = rodar(false, null, { imp: 80, cus: 400, mc: 170, tar: 100, frV: 300, fRecP: 50, credML: 0 }, 1000, { categorias: { ads: 30, full: 12.5, devolucao: 7.5, assinatura: 4, imposto: 3, decola: 2 } }, 20);
       assert.ok(misto.includes('>R$ 429,00') && misto.includes('<i>taxas</i><b><small>R$</small> 179,00</b>'), emp + ': a taxa com despesas mudou: ' + misto);
-      assert.ok(misto.includes('dentro das taxas: <span title="comissão e tarifas das vendas do período: a taxa menos as despesas">vendas <b>R$ 100,00</b></span> · despesas do ML <b>R$ 59,00</b> (Ads R$ 30,00 + armazenagem Full R$ 12,50 + devoluções R$ 7,50 + Minha página R$ 4,00 + DIFAL R$ 3,00 + Decola R$ 2,00) · despesas da Shopee <b>R$ 20,00</b></div>'),
+      assert.deepStrictEqual(lin(misto), [' comissão e tarifas das vendas R$ 100,00', ' despesas do Mercado Livre R$ 59,00', '-Ads R$ 30,00', '-armazenagem Full R$ 12,50', '-devoluções R$ 7,50', '-Minha página R$ 4,00', '-DIFAL R$ 3,00', '-Decola R$ 2,00', ' despesas da Shopee R$ 20,00', '=taxas R$ 179,00'],
         emp + ': as partes da taxa não saíram (vendas, ML por categoria, Shopee): ' + misto);
       /* a função: uma categoria só diz qual é; só a Shopee; nada de despesa = nada escrito; e as partes fecham a taxa */
-      assert.strictEqual(t.deOndeVemTaxa(56.3, { ads: 56.3 }, 0), '<div class="tfDe">dentro das taxas: despesas do ML <b>R$ 56,30</b> (Ads)</div>');
-      assert.strictEqual(t.deOndeVemTaxa(15, null, 15), '<div class="tfDe">dentro das taxas: despesas da Shopee <b>R$ 15,00</b></div>');
+      assert.deepStrictEqual(lin(t.deOndeVemTaxa(56.3, { ads: 56.3 }, 0)), [' despesas do Mercado Livre R$ 56,30', '-Ads R$ 56,30', '=taxas R$ 56,30']);
+      assert.deepStrictEqual(lin(t.deOndeVemTaxa(15, null, 15)), [' despesas da Shopee R$ 15,00', '=taxas R$ 15,00']);
       /* 27/12: a da Shopee diz o que é (o dono: "esses 300 reais Shopee, donde vieram?"); o que não fecha com o total não é mostrado */
-      assert.strictEqual(t.deOndeVemTaxa(300, null, 300, { SVS_PAYMENT_DEDUCT: 300 }), '<div class="tfDe">dentro das taxas: despesas da Shopee <b>R$ 300,00</b> (recarga de Ads)</div>', emp);
-      assert.strictEqual(t.deOndeVemTaxa(351.5, null, 351.5, { SVS_PAYMENT_DEDUCT: 200, SPM_DEDUCT: 100, ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED: 30, FBS_FEE: 20, ESCROW_VERIFIED_MINUS: 1.5, OUTRO: 0 }), '<div class="tfDe">dentro das taxas: despesas da Shopee <b>R$ 351,50</b> (recarga de Ads R$ 300,00 + devoluções R$ 30,00 + armazenagem Full R$ 20,00 + ajustes R$ 1,50)</div>', emp);
-      assert.strictEqual(t.deOndeVemTaxa(300, null, 300, { SVS_PAYMENT_DEDUCT: 100 }), '<div class="tfDe">dentro das taxas: despesas da Shopee <b>R$ 300,00</b></div>', emp + ': detalhe que não fecha com o total');
+      assert.deepStrictEqual(lin(t.deOndeVemTaxa(300, null, 300, { SVS_PAYMENT_DEDUCT: 300 })), [' despesas da Shopee R$ 300,00', '-recarga de Ads R$ 300,00', '=taxas R$ 300,00'], emp);
+      assert.deepStrictEqual(lin(t.deOndeVemTaxa(351.5, null, 351.5, { SVS_PAYMENT_DEDUCT: 200, SPM_DEDUCT: 100, ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED: 30, FBS_FEE: 20, ESCROW_VERIFIED_MINUS: 1.5, OUTRO: 0 })), [' despesas da Shopee R$ 351,50', '-recarga de Ads R$ 300,00', '-devoluções R$ 30,00', '-armazenagem Full R$ 20,00', '-ajustes R$ 1,50', '=taxas R$ 351,50'], emp);
+      assert.deepStrictEqual(lin(t.deOndeVemTaxa(300, null, 300, { SVS_PAYMENT_DEDUCT: 100 })), [' despesas da Shopee R$ 300,00', '=taxas R$ 300,00'], emp + ': detalhe que não fecha com o total');
       assert.ok(js.includes('deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo)'), emp + ': o card passa os tipos da carteira');
       assert.strictEqual(t.deOndeVemTaxa(500, { credito: 40 }, 0), '', emp + ': tarifa devolvida não é despesa (fica fora da soma, como no bloco do ML)');
       assert.strictEqual(t.deOndeVemTaxa(500, {}, 0), '');
@@ -189,7 +191,7 @@ const espera = () => new Promise((r) => setImmediate(r));
         const c = { ads: Math.round(Math.random() * 1e5) / 100, devolucao: Math.round(Math.random() * 1e5) / 100, full: i % 3 ? Math.round(Math.random() * 1e4) / 100 : 0 };
         const shp = i % 2 ? Math.round(Math.random() * 1e4) / 100 : 0, taxa = Math.round(Math.random() * 1e7) / 100;
         const h = t.deOndeVemTaxa(taxa, c, shp);
-        const soma = [...h.matchAll(/<b>R\$\s?(-?[\d.]+,\d\d)<\/b>/g)].reduce((a, m) => a + Number(m[1].replace(/\./g, '').replace(',', '.')), 0);
+        const soma = [...h.split('<div class="blL tot">')[0].matchAll(/<b>R\$\s?(-?[\d.]+,\d\d)<\/b>/g)].reduce((a, m) => a + Number(m[1].replace(/\./g, '').replace(',', '.')), 0);
         assert.ok(Math.abs(soma - taxa) < 0.005, emp + ': as partes não fecham a taxa (' + taxa + ' ≠ ' + soma + '): ' + h);
       }
     }
