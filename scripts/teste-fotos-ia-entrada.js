@@ -25,6 +25,9 @@ const guardou = (r) => (/localStorage\.setItem\("([^"]+)","([^"]+)"\)/.exec(r.co
     /* quem não é admin aqui, quem não entrou, a sessão de outra empresa: a tela com o login de sempre, sem sessão nenhuma */
     for (const [quem, q] of [['funcionário', [pre + '/fotos-ia', 'Lucas', tag]], ['sem login', [pre + '/fotos-ia']], ['outra empresa', [pre + '/fotos-ia', 'Diego', tag === 'GIRABKP' ? 'AMBBKP' : 'GIRABKP']]]) {
       r = await ir(...q); assert.ok(r.st === 302 && r.cab.Location === '/' + pasta + '/fotos' && !guardou(r).length, T(pasta + ' ' + quem + ' ' + JSON.stringify([r.st, r.cab]))); }
+    /* 28/12: o 📁 Imagens da barra — a mesma entrada, a outra tela; e só essas duas */
+    r = await ir(pre + '/fotos-ia?ir=imagens', nome, tag); assert.ok(r.corpo.includes('location.replace("/' + pasta + '/")') && auth.validarSessao(guardou(r)[1]), T(pasta + ' imagens')); assert.strictEqual((await ir(pre + '/fotos-ia?ir=imagens', 'Lucas', tag)).cab.Location, '/' + pasta + '/');
+    assert.ok((await ir(pre + '/fotos-ia?ir=//golpe.com', nome, tag)).corpo.includes('location.replace("/' + pasta + '/fotos")'));
     assert.strictEqual((await ir(pre + '/fotos-ia', nome, tag, 'POST')).st, 405);
     /* o funcionário da tela de Imagens não usa as rotas da tela Criar fotos */
     const mod = require('../' + pasta + '/index.js'), func = auth.listarUsuarios().find((u) => u.perfil !== 'admin').usuario;

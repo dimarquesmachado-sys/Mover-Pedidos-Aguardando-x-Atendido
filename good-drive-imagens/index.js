@@ -204,7 +204,7 @@ function routes(readBody) {
           drive: drive.estaConfigurado(),
           pastaMae: drive.pastaMae(),
           gravaDrive: PASTINHA.podeGravar(),
-          perfil: sessao.perfil
+          perfil: sessao.perfil, usuario: sessao.usuario
         });
         return true;
       }
