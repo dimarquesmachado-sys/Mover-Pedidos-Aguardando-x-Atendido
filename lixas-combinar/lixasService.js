@@ -14,6 +14,7 @@
 const fs   = require('fs');
 const path = require('path');
 const blingProdutos = require('./blingProdutos');
+const { graosSemLer } = require('./substituicao');
 
 const CATALOGO_PATH = path.join(__dirname, 'lixas-catalogo.json');
 
@@ -91,14 +92,21 @@ async function getGraosDisponiveisPorSkuACombinar(sku) {
   // TODAS as variacoes, inclusive as ZERADAS, na mesma forma de `graos`. Quem precisa
   // saber que um grao existe mas esta sem saldo (ex.: vendedor pede g80 zerado com regra
   // de substituicao -> o realocador troca) usa esta lista; `graos` segue so com saldo.
+  // `estoque_lido: false` = o Bling nao deixou ler o saldo deste (estoque null). Nao e zero: ninguem troca o grao do
+  // cliente nem diz a ele que falta por causa disso (Codex A168). Quem decide pergunta ao saldoNaoLido, abaixo.
   const graosTodos = (resultado.todas || resultado.variacoes || []).map(v => ({
     grao: v.grao,
-    estoque_pacotes: Math.max(0, Number(v.estoque) || 0),
-    estoque_lixas: Math.max(0, Number(v.estoque) || 0) * unidadesPorPacote,
+    estoque_lido: v.lido !== false,
+    estoque_pacotes: v.lido === false ? null : Math.max(0, Number(v.estoque) || 0),
+    estoque_lixas: v.lido === false ? null : Math.max(0, Number(v.estoque) || 0) * unidadesPorPacote,
     sku: v.codigo,
     id_bling: v.id,
     ean: v.ean
   }));
+  const semLer = graosTodos.filter(g => !g.estoque_lido);
+  if (!graos.length && semLer.length) {
+    return { ok: false, erro: `o Bling não deixou ler o saldo das lixas agora (${semLer.length} de ${graosTodos.length} sem leitura): tente de novo em instantes`, sku, entry };
+  }
 
   return {
     ok: true,
@@ -113,6 +121,20 @@ async function getGraosDisponiveisPorSkuACombinar(sku) {
   };
 }
 
+/** Dos graos escolhidos, quais estao com o saldo por ler: ['80', ...]. Vazio = da pra decidir. */
+function saldoNaoLido(graosResult, graosEscolhidos) {
+  const semLer = graosSemLer(graosResult && graosResult.graos_todos);
+  return [...new Set((graosEscolhidos || []).map(x => String(x.grao)).filter(g => semLer.tem(g)))];
+}
+/** Os graos que podem ser oferecidos numa CONVERSA ja aberta: os com saldo e os que nao deu pra ler. O zerado fica fora;
+ *  o nao lido fica dentro, senao a IA diz ao cliente que falta um grao que pode estar na prateleira. Antes de montar, a
+ *  auto-emissao le o saldo de novo. */
+function graosPraConversa(graosResult) {
+  const comSaldo = (graosResult.graos || []).filter(g => g.grao != null && Number(g.estoque_lixas) > 0).map(g => String(g.grao));
+  const semLer = saldoNaoLido(graosResult, (graosResult.graos_todos || []).filter(g => g.grao != null));
+  return [...new Set([...comSaldo, ...semLer])].sort((a, b) => Number(a) - Number(b));
+}
+
 /**
  * Monta string compacta dos grãos disponíveis (pra usar em mensagem ML — limite 350 chars).
  * Ex: "24, 40, 60, 80, 100, 120, 150"
@@ -124,6 +146,8 @@ function formatarGraosCompacto(graos) {
 
 module.exports = {
   getGraosDisponiveisPorSkuACombinar,
+  saldoNaoLido,
+  graosPraConversa,
   listarCatalogo,
   formatarGraosCompacto
 };

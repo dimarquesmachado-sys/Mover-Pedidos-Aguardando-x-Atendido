@@ -323,6 +323,15 @@ async function rotinaLerRespostas() {
             }
           }
 
+          // Quantos kits ela comprou, ANTES de marcar a resposta: sem isso o total que a IA cobra dela sai errado (Codex
+          // A172). O ML nao disse: a mensagem fica por tratar e volta na proxima passada; passou de 1 h, vai pra gente.
+          const vaiPraIA = !!(ia && ia.configurado() && venda.sku_a_combinar);
+          const kitsResp = vaiPraIA ? await ml.kitsComprados(venda.order_id, venda.sku_a_combinar) : null;
+          if (vaiPraIA && kitsResp === null && _tsRespAtual && Date.now() - _tsRespAtual < 60 * 60 * 1000) {
+            stats.semNovidade++;
+            continue;
+          }
+
           // Cliente respondeu - grava na tabela
           const _marc = await lcp.marcarRespostaCliente(venda.order_id, {
             texto: textoCliente,
@@ -351,7 +360,11 @@ async function rotinaLerRespostas() {
           // ════════════════════════════════════════════════════════
           // PROCESSAMENTO IA (Sessao 4)
           // ════════════════════════════════════════════════════════
-          if (ia && ia.configurado() && venda.sku_a_combinar) {
+          if (vaiPraIA && kitsResp === null) {
+            await lcp.atualizarVenda(venda.order_id, { status: 'precisa_atencao_humano', bling_erro: 'ia: o Mercado Livre nao disse quantos kits foram comprados — responder e montar na mao' });
+            continue;
+          }
+          if (vaiPraIA) {
             try {
               // Consulta graos disponiveis (lixasService)
               const lixasService = require('../lixas-combinar/lixasService');
@@ -363,20 +376,12 @@ async function rotinaLerRespostas() {
               }
 
               // So graos COM estoque (mesmo criterio da mensagem inicial): grao zerado
-              // na lista faz a IA aceitar um pedido que o Bling recusa no PUT.
-              let graosDisponiveis = graosResult.graos.filter(g => Number(g.estoque_lixas) > 0).map(g => g.grao);
-              if (graosDisponiveis.length === 0) graosDisponiveis = graosResult.graos.map(g => g.grao);
+              // na lista faz a IA aceitar um pedido que o Bling recusa no PUT. O que o Bling
+              // nao deixou ler entra: a IA nao diz que falta o que nao se sabe (Codex A168).
+              const graosDisponiveis = lixasService.graosPraConversa(graosResult);
               // total REAL = lixas_por_kit x quantidade comprada (1 unidade do anuncio = 1 kit).
               // CRITICO p/ multi-kit: se a cliente comprou 4 kits de 100, o total e 400, nao 100.
-              // Le a quantity do ML pelo MESMO helper da auto-emissao (extrairSkuACombinar).
-              let qtdKitsResp = 1;
-              try {
-                const detResp = await ml.getOrderDetalhe(venda.order_id);
-                const infoResp = ml.extrairSkuACombinar(detResp);
-                if (infoResp && Number(infoResp.quantidade) > 0) qtdKitsResp = Number(infoResp.quantidade);
-              } catch (e) {
-                console.warn(`[ia] order ${venda.order_id} nao li a quantidade do ML — assumindo 1 kit: ${e.message}`);
-              }
+              const qtdKitsResp = kitsResp;
               const totalLixas = Number(graosResult.lixas_por_kit) * qtdKitsResp;
               if (qtdKitsResp !== 1) console.log(`[ia] order ${venda.order_id} qtd_kits=${qtdKitsResp} -> total_lixas=${totalLixas}`);
               const unidadesPorPacote = graosResult.unidades_por_pacote || 10;
