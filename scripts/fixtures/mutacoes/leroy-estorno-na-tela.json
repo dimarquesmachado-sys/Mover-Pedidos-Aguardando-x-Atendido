@@ -1,0 +1,32 @@
+{
+ "origem": "A venda que a Leroy estornou, na conta aberta da busca de pedido (28/12/2026)",
+ "testes": [
+  "scripts/teste-leroy-estorno-na-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a busca não diz que foi estornada",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "(g.numero_loja && _estornadasB.get(String(g.numero_loja))) || undefined",
+   "para": "undefined"
+  },
+  {
+   "nome": "o estorno de outra empresa",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "require('./mirakl-extrato').estornadas(EMPRESA)",
+   "para": "require('./mirakl-extrato').estornadas('good')"
+  },
+  {
+   "nome": "a tela soma o devolvido na tarifa",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "Math.round((h.comissao-h.estornado.estorno)*100)/100",
+   "para": "h.comissao"
+  },
+  {
+   "nome": "a tela esconde o que foi devolvido",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "+linha('↩️ '+esc(h.estornado.portal)+' devolveu ao cliente (−)', h.estornado.estorno)",
+   "para": ""
+  }
+ ]
+}

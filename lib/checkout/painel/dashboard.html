@@ -3720,7 +3720,7 @@ function buscarPed(q){
         '<td class="num">'+(unid?N(unid):'<span class="dim">—</span>')+'</td>'+
         cel(nz(h.vnota))+cel(vPr,'ok')+
         '<td class="num'+(h.sem_custo?' warn':'')+'"'+(h.sem_custo?' title="há item SEM custo cadastrado — soma PARCIAL dos custos conhecidos, não o custo total do pedido"':'')+'>'+(nz(h.custo)?BRL(nz(h.custo)):'<span class="dim">—</span>')+(h.sem_custo?' ⚠':'')+'</td>'+cel(nz(h.imposto))+
-        '<td class="num">'+(vCom!=null?BRL(vCom)+(vPr>0?'<div class="desc">'+Math.round(vCom/vPr*100)+'%</div>':''):'<span class="dim">—</span>')+'</td>'+
+        '<td class="num">'+(vCom!=null?BRL(vCom)+(h.estornado?'<div class="desc bad">com estorno</div>':vPr>0?'<div class="desc">'+Math.round(vCom/vPr*100)+'%</div>':''):'<span class="dim">—</span>')+'</td>'+
         cel(nz(h.frete))+
         '<td class="num">'+(h.credito?('<span class="'+(Number(h.credito)>=0?'ok':'bad')+'">'+(Number(h.credito)>=0?'+':'')+BRL(Number(h.credito))+'</span>'):'<span class="dim">—</span>')+'</td>'+
         (h.mc==null
@@ -3756,7 +3756,8 @@ function abrirPLHist(num){
     linha('🧾 Venda (NF)', h.vnota)+
     linha('📦 Custo (−)', h.custo)+
     linha('🏛️ Imposto (−)', h.imposto)+
-    linha('🏪 Tarifa (−)', h.comissao)+
+    /* 28/12: a venda que o portal (Leroy) estornou: o histórico guarda junto o que ele devolveu ao cliente; aqui sai separado */
+    (h.estornado? linha('🏪 Tarifa (−)', Math.round((h.comissao-h.estornado.estorno)*100)/100)+linha('↩️ '+esc(h.estornado.portal)+' devolveu ao cliente (−)', h.estornado.estorno) : linha('🏪 Tarifa (−)', h.comissao))+
     linha('🚚 Frete vendedor (−)', h.frete)+
     (h.credito? linha('↩️ Estorno/crédito (+)', h.credito) : '')+
     linha('💎 M.C.', h.mc)+
