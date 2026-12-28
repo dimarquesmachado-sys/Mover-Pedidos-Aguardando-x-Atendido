@@ -43,6 +43,7 @@
   .lin.o{grid-template-columns:20px 40px minmax(0,1fr) 84px 160px 165px 160px;align-items:center} .lin.o .n{white-space:normal} .liga{text-align:right} .liga button{min-width:112px} .desliga{border-color:var(--difere);color:var(--difere)} .gruda{gap:6px;margin:0 0 6px} .gruda:has(.vale){position:sticky;top:0;z-index:5;background:var(--noite);padding:6px 0}
   /* 26/12, o dono: "Deixa melhor destacado os cards de cada produto, senao fica dificil distinguir" — cada produto num card, com a faixa dele em cima */
   #listaPromo,#listaP{background:none;border:0;padding:0} #listaP>.item{background:var(--carta);border:1px solid var(--linha);border-radius:10px;padding:8px 10px} #listaPromo .titulos{padding:2px 11px} .sku{background:var(--carta);border:1px solid #46557d;border-radius:10px;padding:0 10px 4px;margin:0 0 14px;overflow:hidden} .skut{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0 -10px;padding:7px 10px;background:#2b3858;font-size:13px} .skut b{font-size:15px;overflow-wrap:anywhere} .skut .nd{color:#b4bfd8} .skut+.lin.o,.skut+.lin.s{border-top:0} .lin small.bom{color:var(--bom)} .lin small.atencao{color:var(--pedido)} .lin small.uns .preco{width:58px} .marca{width:18px;height:18px;accent-color:var(--girassol);margin:0} .preco{width:92px;font:inherit;text-align:right;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:7px;padding:4px 6px;min-height:32px}
+  .verml{display:inline-block;border:1px solid #46557d;border-radius:7px;background:#22304a;color:#e8edf8;padding:1px 8px;margin:2px 0;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap} .verml:hover{border-color:var(--girassol);color:var(--girassol)}
   .abre{border:0;background:none;color:var(--girassol);padding:0;min-height:0;text-align:left;white-space:normal} .abre:hover{text-decoration:underline} .forte:not(:disabled){background:var(--girassol);color:#1b1300;border-color:var(--girassol)} button:disabled{opacity:.5;cursor:default}
   .lin.p{grid-template-columns:minmax(0,1fr) 190px 70px 70px 80px 90px} .lin.v{grid-template-columns:130px minmax(0,1fr) 96px 96px 100px} .lin.d{grid-template-columns:112px 120px minmax(0,1fr) 150px}
   .lin .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .lin .nome{overflow-wrap:anywhere} .lin small{color:var(--calmo);font-size:12px;display:block} .nums{display:contents} .lin i{display:none;font-style:normal;color:var(--calmo);font-size:12px}
@@ -68,6 +69,7 @@
     .lin.r{grid-template-columns:40px minmax(0,1fr);gap:2px 8px;align-items:start} .lin.r .foto{grid-row:1/3} .lin.r .nums{grid-column:2} .lin.r .n small{display:inline;margin-left:4px} .lin.r .n:last-child{flex:1 1 100%} #abas{gap:4px} #abas button{padding:4px 3px;font-size:12px} .perto{padding:6px 8px} .perto th,.perto td,.item th,.item td{padding-right:9px;font-size:12px}
     .sinal{min-width:0} .lin.m,.lin.a{grid-template-columns:40px minmax(0,1fr);gap:2px 8px;align-items:start} .lin.m .foto,.lin.a .foto{grid-row:1/3} .lin.m .nums,.lin.a .nums{display:flex;grid-column:2} .lin.m .falta,.lin.a .falta{grid-column:2} .lin.a .n small{display:inline} .lin.m .nome small{display:block} .lin s{display:inline;margin-right:4px}
   }
+  @media (max-width:640px){ .verml{padding:5px 9px} }
   @media (max-width:350px){ #abas{gap:2px} #abas button{padding:4px 1px;font-size:11px} .opina button:not(.abre){padding-left:6px;padding-right:6px;font-size:13px} .opina button+button{margin-left:4px} }
 </style>
 </head>
@@ -234,7 +236,8 @@ function comFoco(e, faz){ const a = document.activeElement, d = (a && e.contains
 const emOutroPreco = (id) => { const d = (document.activeElement || {}).dataset || {}, q = d.preco; return !!d.un || (!!q && q !== id); };   /* nas unidades, nem a conta do próprio anúncio refaz a lista: ele acabou de mudar o preço e já está digitando a quantidade (Codex #2059) */
 function reordenar(id){ if (emOutroPreco(id)) { repintarLinha(id); promo.refazer = true; } else filtrar(); }
 async function lerPromo(){ avisoPromo = ''; try { await pedir('/agentes-promo-ler', 'POST'); } catch (e) { avisoPromo = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; } relerGeral(); }
-const linkML = (id) => '<a href="https://produto.mercadolivre.com.br/MLB-' + esc(id.slice(3)) + '-_JM" target="_blank" rel="noopener">' + esc(id) + '</a>';
+/* 27/12, o dono: "Era legal ter uma forma de clicar num botão: Ver No MLivre" — o código sozinho já abria o anúncio, mas não parecia botão */
+const linkML = (id) => '<span class="junto">' + esc(id) + ' <a class="verml" href="https://produto.mercadolivre.com.br/MLB-' + esc(id.slice(3)) + '-_JM" target="_blank" rel="noopener">Ver no ML ↗</a></span>';
 const emTexto = (v) => (v == null ? '' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }));
 const lerPreco = (t) => { const x = String(t).trim().replace(/^R\$\s*/, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); return /^\d{1,6}(\.\d{1,2})?$/.test(x) && +x > 0 ? +x : null; };
 /* 26/12, o dono, duas vezes sobre "o ML aceita de R$ 33,58 a R$ 162,86": "o q é isso?" — é o limite pro preço que ELE digita; fora dele, em vermelho, já antes da revisão */
@@ -689,7 +692,7 @@ function vListaProblema(){
   return (l.length ? '' : '<div class="item nd">' + (D.itens.length ? 'Nenhum com essa busca.' : 'Nenhum agora: o Mercado Livre não lista mais nenhum assim.') + '</div>') + l.map((x) => '<div class="lin x">' + (x.foto ? '<img class="foto" loading="lazy" alt="" src="' + esc(x.foto) + '">' : '<span class="foto"></span>') +
     '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + [...x.skus, x.tipo, x.anuncio].filter(Boolean).map(esc).join(' · ') + (x.estoque == null ? '' : ' · <span class="junto">estoque ' + inteiro(x.estoque) + '</span>') + '</small></span><span class="n">' + (x.preco == null ? '' : reais(x.preco)) + '</span>' +
     '<span class="diz">' + (x.situacao && problema.qual === 'barrados' ? '<span class="atencao">' + esc(x.situacao.charAt(0).toUpperCase() + x.situacao.slice(1)) + '</span>. ' : '') + (x.motivo ? esc(x.motivo) : '') + (x.corrigir.length ? '<small><b>O que fazer:</b> ' + x.corrigir.map(esc).join(' · ') + '</small>' : x.motivo ? '' : '<small>O Mercado Livre não informou o motivo por aqui: abra o anúncio lá pra ver.</small>') + '</span>' +
-    '<a class="botao" href="' + esc(x.link) + '" target="_blank" rel="noopener">Abrir no ML</a></div>').join('');
+    '<a class="botao" href="' + esc(x.link) + '" target="_blank" rel="noopener">Ver no ML ↗</a></div>').join('');
 }
 function vProblema(){
   const D = problema.dados, t = PROBLEMA[problema.qual]; let h = '<div class="barra"><button type="button" id="fecharProblema">← Geral</button><b>' + t[0] + '</b>' + (D ? '<span class="nd">conferido no Mercado Livre às ' + hora(D.lido_em).split(' ').pop() + '</span>' : '') + '</div>';

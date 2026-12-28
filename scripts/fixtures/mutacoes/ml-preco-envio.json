@@ -174,193 +174,205 @@
    "para": "(false ? "
   },
   {
-   "nome": "p29 a frase corrida de novo",
+   "nome": "p29 sem o botão Ver no ML",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "Ver no ML ↗</a></span>",
+   "para": "</a></span>"
+  },
+  {
+   "nome": "p30 o botão abre outro anúncio",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "MLB-' + esc(id.slice(3)) + '",
+   "para": "MLB-' + esc(id) + '"
+  },
+  {
+   "nome": "p31 a frase corrida de novo",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "<span class=\"selo '",
    "para": "<span class=\"'"
   },
   {
-   "nome": "p30 foto velha vai",
+   "nome": "p32 foto velha vai",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "<= PM.VELHA_MS)) impede",
    "para": "<= 1e15)) impede"
   },
   {
-   "nome": "p31 sem mínima vai",
+   "nome": "p33 sem mínima vai",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "if (B.piso_pct == null) impede",
    "para": "if (false) impede"
   },
   {
-   "nome": "p32 sem conta vai",
+   "nome": "p34 sem conta vai",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "if (!conta.ok) impede.push('sem conta: falta ' + conta.falta.join(', '));",
    "para": "if (!conta.ok) avisos.push('sem conta');"
   },
   {
-   "nome": "p33 prejuízo vai",
+   "nome": "p35 prejuízo vai",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "if (conta.situacao === 'prejuizo') impede",
    "para": "if (conta.situacao === 'prejuizo') avisos"
   },
   {
-   "nome": "p34 abaixo da mínima vai",
+   "nome": "p36 abaixo da mínima vai",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "else if (conta.situacao === 'abaixo' && !(hoje.ok && conta.sobra > hoje.sobra)) impede",
    "para": "else if (false) impede"
   },
   {
-   "nome": "p35 melhorar sem chegar na mínima não vai",
+   "nome": "p37 melhorar sem chegar na mínima não vai",
    "arquivo": "lib/ml-preco-envio.js",
    "de": " && !(hoje.ok && conta.sobra > hoje.sobra)) impede",
    "para": ") impede"
   },
   {
-   "nome": "p36 sobra menos do que viu e vai",
+   "nome": "p38 sobra menos do que viu e vai",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "else if (visto != null && conta.sobra < visto - FOLGA) impede",
    "para": "else if (false) impede"
   },
   {
-   "nome": "p37 não pergunta a tarifa agora",
+   "nome": "p39 não pergunta a tarifa agora",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "if (a) await PM.tarifasVivas(B, a, v, pedir, vivas); return",
    "para": "return"
   },
   {
-   "nome": "p38 já no preço escreve de novo",
+   "nome": "p40 já no preço escreve de novo",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "if (x.price === preco && !emPromo) return",
    "para": "if (false) return"
   },
   {
-   "nome": "p39 o impedido vai",
+   "nome": "p41 o impedido vai",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "if (C.impede.length) return fim('nao_enviado', C.impede.join('; '));",
    "para": ""
   },
   {
-   "nome": "p40 sem token vai",
+   "nome": "p42 sem token vai",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "if (!token) return fim('nao_enviado', 'o Mercado Livre não liberou o acesso agora');",
    "para": ""
   },
   {
-   "nome": "p41 não anota antes",
+   "nome": "p43 não anota antes",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "PE.anotar(o.CACHE_DIR, agoraDe(o), Object.assign({}, linha, { resultado: 'enviando', motivo: null, sobra: C.conta.sobra }), PASTA); st.resultado",
    "para": "st.resultado"
   },
   {
-   "nome": "p42 408 e 429 são recusa",
+   "nome": "p44 408 e 429 são recusa",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "r.status < 500 && ![408, 429].includes(r.status)) return",
    "para": "r.status < 500) return"
   },
   {
-   "nome": "p43 aceito é feito, sem conferir",
+   "nome": "p45 aceito é feito, sem conferir",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "if (x.price === preco) return fim('confirmado', junto()); }",
    "para": "return fim('confirmado', junto()); }"
   },
   {
-   "nome": "p44 sem ler de novo",
+   "nome": "p46 sem ler de novo",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "for (const ms of ESPERAS) {",
    "para": "for (const ms of []) {"
   },
   {
-   "nome": "p45 a recusa do automático fica em inglês",
+   "nome": "p47 a recusa do automático fica em inglês",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "/not_modifiable/.test(",
    "para": "/nunca_isto/.test("
   },
   {
-   "nome": "p46 anúncio errado",
+   "nome": "p48 anúncio errado",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "if (x.id !== id || !num(x.price))",
    "para": "if (!num(x.price))"
   },
   {
-   "nome": "p47 caiu no meio do envio vira erro",
+   "nome": "p49 caiu no meio do envio vira erro",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "catch (e) { return { status: null, corpo: null }; }   /* caiu",
    "para": "catch (e) { throw e; }   /* caiu"
   },
   {
-   "nome": "p48 manda mais que o preço",
+   "nome": "p50 manda mais que o preço",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "JSON.stringify({ price: preco })",
    "para": "JSON.stringify({ price: preco, status: 'active' })"
   },
   {
-   "nome": "p49 a de hoje com a tarifa guardada",
+   "nome": "p51 a de hoje com a tarifa guardada",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "? await contaEm(p.de) : null",
    "para": "? B.conta(p.anuncio, p.de) : null"
   },
   {
-   "nome": "p50 a mudança velha vale pra sempre",
+   "nome": "p52 a mudança velha vale pra sempre",
    "arquivo": "lib/ml-preco-envio.js",
    "de": ".filter((x) => !(Date.parse(x.em) <= lido) || la.get(x.anuncio) === x.para)",
    "para": ""
   },
   {
-   "nome": "p51 a leitura que confirma apaga o feito",
+   "nome": "p53 a leitura que confirma apaga o feito",
    "arquivo": "lib/ml-preco-envio.js",
    "de": " || la.get(x.anuncio) === x.para)",
    "para": ")"
   },
   {
-   "nome": "p52 o fim sem registro vira dúvida",
+   "nome": "p54 o fim sem registro vira dúvida",
    "arquivo": "lib/ml-preco-envio.js",
    "de": "catch (e) { console.error('[preço no ML] não anotei como terminou:', e && e.message); }",
    "para": "catch (e) { throw e; }"
   },
   {
-   "nome": "p53 a falha some da tela",
+   "nome": "p55 a falha some da tela",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (n && n.mudanca && n.mudanca.resultado === a.resultado) {",
    "para": "if (n) {"
   },
   {
-   "nome": "p54 rota sem admin",
+   "nome": "p56 rota sem admin",
    "arquivo": "lib/checkout/rotas-preco-envio.js",
    "de": "if (!quem.adm) return nao(404, 'não encontrado');",
    "para": ""
   },
   {
-   "nome": "p55 rota aceita outro site",
+   "nome": "p57 rota aceita outro site",
    "arquivo": "lib/checkout/rotas-preco-envio.js",
    "de": "if (csrf) return nao(403, csrf);",
    "para": ""
   },
   {
-   "nome": "p56 a tela pede confirmação de novo/fica livre pros outros",
+   "nome": "p58 a tela pede confirmação de novo/fica livre pros outros",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(mudandoP && !mudandoP.fim ? ' disabled' : '')",
    "para": "''"
   },
   {
-   "nome": "p57 dois cliques, dois envios",
+   "nome": "p59 dois cliques, dois envios",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (!p || !p.mudar || (mudandoP && !mudandoP.fim)) return;",
    "para": "if (!p || !p.mudar) return;"
   },
   {
-   "nome": "p58 motivo sem escapar",
+   "nome": "p60 motivo sem escapar",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(q.motivo ? ': ' + esc(q.motivo) : '')",
    "para": "(q.motivo ? ': ' + q.motivo : '')"
   },
   {
-   "nome": "p59 desfaz a opinião do que já foi feito",
+   "nome": "p61 desfaz a opinião do que já foi feito",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(p.mudanca && p.mudanca.resultado === 'confirmado' ? '' : botaoP(p, '', 'Desfazer'))",
    "para": "botaoP(p, '', 'Desfazer')"
   },
   {
-   "nome": "p60 a conexão que caiu vira 'não mudou'",
+   "nome": "p62 a conexão que caiu vira 'não mudou'",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "acaba(e.passa ? 'nao_confirmado' : 'nao_enviado',",
    "para": "acaba('nao_enviado',"
