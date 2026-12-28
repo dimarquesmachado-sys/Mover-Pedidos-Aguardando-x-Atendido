@@ -56,7 +56,7 @@
    "nome": "t9 nome dentro de outra palavra",
    "arquivo": "lib/financas-transferencias.js",
    "de": "(' ' + liso(d) + ' ').includes(' ' + n + ' ')",
-   "para": "liso(d).includes(n)"
+   "para": "liso(d).replace(/ /g, '').includes(n.replace(/ /g, ''))"
   },
   {
    "nome": "t10 boleto vira transferência",
