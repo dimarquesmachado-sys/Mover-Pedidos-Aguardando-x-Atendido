@@ -38,6 +38,7 @@
       var n = Number(v);
       if (!isFinite(n) || !(n > 0) || n >= 1000000) return null;
       partes.push(CANAIS[i] + '=' + (Math.round(n * 100) / 100));
+      if (CANAIS[i] === 'magalu') partes.push('magalu50=1');   /* 2.1.56: o frete do Magalu com os 50% de desconto (e, junto, o que a loja paga) */
     }
     if (!partes.length) return null;
     /* 2.1.39 — a categoria do ML marcada no cadastro do Bling (pro produto SEM anúncio): só o código, no formato do ML;
@@ -89,7 +90,7 @@
     var u = tbMargemUrl(base, checkout, msg && msg.sku, { ml: 1 }, msg && msg.categoria_ml, msg && msg.cadastro), a = Number(msg && msg.alvo), rs = !!msg && msg.em === 'rs';
     var canais = (msg && Array.isArray(msg.canais) ? msg.canais : []).filter(function (c) { return CANAIS.indexOf(c) >= 0; });
     if (!u || !(rs ? a >= 0.01 && a <= 9999 : a >= 1 && a <= 99) || !canais.length) return null;
-    return u.replace('/margem-do-produto?', '/preco-pela-margem?').replace('&ml=1', '&alvo=' + a + (rs ? '&em=rs' : '') + '&canais=' + canais.join(','));
+    return u.replace('/margem-do-produto?', '/preco-pela-margem?').replace('&ml=1', '&alvo=' + a + (rs ? '&em=rs' : '') + '&canais=' + canais.join(',') + (canais.indexOf('magalu') >= 0 ? '&magalu50=1' : ''));
   }
   function tbPrecoPedir(msg, amb) { return pedir(amb, function (b, c) { return tbPrecoUrl(b, c, msg); }, 'SKU ou lucro inválido', 'o preço pelo lucro'); }
 

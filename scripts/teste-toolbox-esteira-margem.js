@@ -18,7 +18,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   /* ═══ A — o fundo ═══ */
   const H = 'https://mover-pedidos-aguardando-x-atendido.onrender.com';
   assert.strictEqual(BG.tbMargemUrl(H, 'girassol-backup-offline', '50-furo g800', { ml: 100, shopee: '89.9', tiktok: '', magalu: null }), H + '/girassol-backup-offline/margem-do-produto?sku=50-furo%20g800&ml=100&shopee=89.9', 'o endereço: o SKU escapado e só os canais com preço');
-  assert.strictEqual(BG.tbMargemUrl(H + '/', 'amb-checkout-offline', 'A', { tiktok: 10.005, magalu: 5, amazon: 7 }), H + '/amb-checkout-offline/margem-do-produto?sku=A&tiktok=10.01&magalu=5&amazon=7');
+  assert.strictEqual(BG.tbMargemUrl(H + '/', 'amb-checkout-offline', 'A', { tiktok: 10.005, magalu: 5, amazon: 7 }), H + '/amb-checkout-offline/margem-do-produto?sku=A&tiktok=10.01&magalu=5&magalu50=1&amazon=7');
   for (const [b, c, s, p, oQue] of [[H, 'x', '', { ml: 1 }, 'sem SKU'], [H, 'abc', 'A', {}, 'sem preço'], [H, 'abc', 'A', { ml: 'abc' }, 'preço que não é número'], [H, 'abc', 'A', { ml: -1 }, 'preço negativo'], [H, 'abc', 'A', { ml: 0 }, 'preço zero'],
     [H, '../x', 'A', { ml: 1 }, 'pasta torta'], ['http://inseguro.com', 'abc', 'A', { ml: 1 }, 'servidor sem https'], [H + '/x?k=1', 'abc', 'A', { ml: 1 }, 'servidor com caminho'], [H, 'abc', 'A'.repeat(81), { ml: 1 }, 'SKU gigante'], [H, 'abc', 'A', { ml: 1e6 }, 'preço absurdo'], [H, 'abc', 'A', { xyz: 10 }, 'canal desconhecido']]) {
     assert.strictEqual(BG.tbMargemUrl(b, c, s, p), null, oQue + ': sem endereço');

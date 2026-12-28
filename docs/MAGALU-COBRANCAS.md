@@ -159,6 +159,8 @@ venda nossa mostra).
   dashboard avisa, com o botão que abre a página); 3º o mês anterior, com ≈. Se o cobrado e o lido não batem, o dashboard diz. `lib/magalu-apuracao.js`.
 - **Nível de despacho**: apurado no dia 21, com os pedidos do dia 21 do mês anterior ao dia 20; vale pro mês seguinte. O Full não conta. A AMBTotal, na apuração vigente em 25/12, estava em
   88%: sem o desconto de 50%.
+- **A Esteira conta com os 50%** (o dono, 28/12: "faz considerar o desconto de 50% na nossa esteira!"): na grade, nas margens abertas e no "Preço pelo lucro", o lucro de R$ 79 pra cima sai com metade
+  do frete, e o do frete cheio vem junto enquanto a loja não tem o desconto (`lib/magalu-margem.js` › `com50` / `sem50`, pedido pela Toolbox com `&magalu50=1`). O dashboard segue com o que o Magalu cobra.
 - A tabela de coparticipação dessa página é a mesma do código, célula a célula.
 
 ## 3. O que o dashboard fazia de errado (o confronto de 24/12/2026)

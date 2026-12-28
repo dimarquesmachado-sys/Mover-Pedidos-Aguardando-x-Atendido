@@ -1,0 +1,266 @@
+{
+ "origem": "28/12/2026 — o Magalu da Esteira com os 50% de desconto no frete (Toolbox 2.1.56)",
+ "testes": [
+  "scripts/teste-esteira-magalu-50.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "os 50% ligados pra todo mundo",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "o.com50 === true && naTabela",
+   "para": "naTabela"
+  },
+  {
+   "nome": "qualquer valor liga os 50%",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "o.com50 === true && naTabela",
+   "para": "o.com50 && naTabela"
+  },
+  {
+   "nome": "abaixo de R$ 79 também muda",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "o.com50 === true && naTabela && daLoja",
+   "para": "o.com50 === true && daLoja"
+  },
+  {
+   "nome": "a loja que tem o desconto ganha a linha de baixo",
+   "arquivo": "lib/magalu-margem.js",
+   "de": " && daLoja !== '50', nivel",
+   "para": " , nivel"
+  },
+  {
+   "nome": "conta com o nível da loja, não com os 50%",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "nivel = contaCom50 ? '50' : daLoja",
+   "para": "nivel = daLoja"
+  },
+  {
+   "nome": "o frete cheio sai pela metade",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "freteDaLoja = freteNo(daLoja)",
+   "para": "freteDaLoja = freteNo(nivel)"
+  },
+  {
+   "nome": "o frete cheio ignora o nível de 25%",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "freteDaLoja = freteNo(daLoja)",
+   "para": "freteDaLoja = freteNo('sem')"
+  },
+  {
+   "nome": "não traz o frete cheio",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "const cheia = contaCom50 ? conta(freteDaLoja.valor) : null;",
+   "para": "const cheia = null;"
+  },
+  {
+   "nome": "afirma o nível que não sabe",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "sabido: !!loja.nivel && loja.nivel.mes === o.dia.slice(0, 7)",
+   "para": "sabido: true"
+  },
+  {
+   "nome": "nível de outro mês vira o de hoje",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "sabido: !!loja.nivel && loja.nivel.mes === o.dia.slice(0, 7)",
+   "para": "sabido: !!loja.nivel"
+  },
+  {
+   "nome": "a dúvida não diz que conta com os 50%",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "aproximado: comA(contaCom50 ? 'frete contando",
+   "para": "aproximado: comA(false ? 'frete contando"
+  },
+  {
+   "nome": "a dúvida do frete cheio some",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "aproximado: comA(doNivel) } };",
+   "para": "aproximado: comA(null) } };"
+  },
+  {
+   "nome": "a dúvida do peso some",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "incerto.slice(1)).join('; ')",
+   "para": "[]).join('; ')"
+  },
+  {
+   "nome": "não diz que o frete é com desconto",
+   "arquivo": "lib/magalu-margem.js",
+   "de": "frete_texto: 'com 50% de desconto', ",
+   "para": ""
+  },
+  {
+   "nome": "a calculadora não repassa (margem)",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "com50: x.magaluCom50 === true, motoboy",
+   "para": "motoboy"
+  },
+  {
+   "nome": "a calculadora não repassa (preço)",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "loja: x.lojaMagalu, com50: x.magaluCom50 === true })",
+   "para": "loja: x.lojaMagalu })"
+  },
+  {
+   "nome": "o preço não traz o lucro com o frete cheio",
+   "arquivo": "lib/preco-pela-margem.js",
+   "de": "c.sem50 ? { sem50:",
+   "para": "false ? { sem50:"
+  },
+  {
+   "nome": "a rota não lê o pedido",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "magaluCom50: q.get('magalu50') === '1'",
+   "para": "magaluCom50: false"
+  },
+  {
+   "nome": "a rota liga pra todos",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "magaluCom50: q.get('magalu50') === '1'",
+   "para": "magaluCom50: true"
+  },
+  {
+   "nome": "o fundo não pede na margem",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "if (CANAIS[i] === 'magalu') partes.push('magalu50=1');",
+   "para": ""
+  },
+  {
+   "nome": "o fundo pede em todo canal",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "if (CANAIS[i] === 'magalu') partes.push",
+   "para": "partes.push"
+  },
+  {
+   "nome": "o fundo não pede no preço",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "(canais.indexOf('magalu') >= 0 ? '&magalu50=1' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "o preço pede sem o Magalu",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "(canais.indexOf('magalu') >= 0 ? '&magalu50=1' : '')",
+   "para": "'&magalu50=1'"
+  },
+  {
+   "nome": "a célula não mostra o frete cheio",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "var ch = freteCheio(c.sem50);",
+   "para": "var ch = null;"
+  },
+  {
+   "nome": "o frete cheio com a cor da conta de cima",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "classe: classeDaMc(s.mc_pct),\n      linha: 'Com o FRETE CHEIO",
+   "para": "classe: 'mc-ok',\n      linha: 'Com o FRETE CHEIO"
+  },
+  {
+   "nome": "o frete cheio perde o ≈",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "texto: (s.aproximado ? '\\u2248' : '') + brl(s.mc)",
+   "para": "texto: brl(s.mc)"
+  },
+  {
+   "nome": "diz que a loja paga assim sem saber",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(s.sabido ? ', o que a loja paga hoje' : '')",
+   "para": "', o que a loja paga hoje'"
+  },
+  {
+   "nome": "sem Flex, a célula não abre as linhas",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "if ((!t.flex && !t.cheio) ||",
+   "para": "if (!t.flex ||"
+  },
+  {
+   "nome": "a de cima continua MKTP",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "t.cheio ? 'FRETE \\u221250%' : 'MKTP'",
+   "para": "'MKTP'"
+  },
+  {
+   "nome": "a de cima vira FRETE −50% em todos",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "t.cheio ? 'FRETE \\u221250%' : 'MKTP'",
+   "para": "'FRETE \\u221250%'"
+  },
+  {
+   "nome": "a conta do frete cheio some do mouse",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "ch ? [ch.linha] : [], fl ?",
+   "para": "fl ?"
+  },
+  {
+   "nome": "a legenda não explica",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "    '<b>FRETE \\u221250%</b> (Magalu): com o desconto do despacho no prazo \\u00b7 <b>FRETE CHEIO</b>: sem ele<br>' +\n",
+   "para": ""
+  },
+  {
+   "nome": "a tabela aberta sem o frete cheio",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (x.ok && x.sem50) out.push",
+   "para": "if (false) out.push"
+  },
+  {
+   "nome": "a linha do frete cheio numa conta que não fechou",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "if (x.ok && x.sem50) out.push",
+   "para": "if (x.sem50) out.push"
+  },
+  {
+   "nome": "a tabela repete o frete pela metade",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "frete: n2(x.sem50.frete)",
+   "para": "frete: n2(k.frete)"
+  },
+  {
+   "nome": "a tabela repete o lucro",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "sobra: n2(x.sem50.mc)",
+   "para": "sobra: n2(x.mc)"
+  },
+  {
+   "nome": "o frete cheio chamado de Flex",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "CHEIO: ['frete cheio', 'sem os 50% de desconto no frete']",
+   "para": "CHEIO: ['no FLEX', 'o nosso motoboy entrega']"
+  },
+  {
+   "nome": "o FULL chamado de Flex",
+   "arquivo": "toolbox-extensao/ct-esteira-calc.js",
+   "de": "FULL: ['no FULL', 'a Amazon guarda e entrega (FBA)']",
+   "para": "FULL: ['no FLEX', 'o nosso motoboy entrega']"
+  },
+  {
+   "nome": "o resumo não conta o Magalu",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (x.sem50) { var m",
+   "para": "if (false) { var m"
+  },
+  {
+   "nome": "zero vira prejuízo",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (x.sem50.mc < 0) m.prejuizo++;",
+   "para": "if (x.sem50.mc <= 0) m.prejuizo++;"
+  },
+  {
+   "nome": "não conta o prejuízo",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (x.sem50.mc < 0) m.prejuizo++;",
+   "para": ""
+  },
+  {
+   "nome": "o resumo afirma o que não sabe",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "if (!x.sem50.sabido) m.sabido = false;",
+   "para": ""
+  },
+  {
+   "nome": "o resumo não fala dos 50%",
+   "arquivo": "toolbox-extensao/ct-esteira-preco.js",
+   "de": "    if (g) t += ' No Magalu",
+   "para": "    if (false) t += ' No Magalu"
+  }
+ ]
+}

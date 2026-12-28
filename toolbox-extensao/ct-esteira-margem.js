@@ -61,13 +61,20 @@
     return { texto: (f.aproximado || previsto ? '\u2248' : '') + de + (dois ? '' : ' \u00b7 ' + pct(f.mc_pct[0])), classe: classeDaMc(f.mc_pct[0]),
       linha: 'No FLEX (nosso motoboy entrega): ' + de + ' (' + f.mc_pct.map(pct).join(' a ') + ') \u00b7 tarifa ' + brl(f.tarifa) + ' \u00b7 ' + f.explica + (f.aproximado ? ' \u00b7 \u2248 ' + f.aproximado : '') };
   }
-  /* escreve na célula: o lucro pelo envio do marketplace e, embaixo, o do FLEX, cada um com o nome. `base`: as classes que são do elemento */
+  /* 2.1.56 (28/12) — o dono: "faz considerar o desconto de 50% na nossa esteira!". O Magalu dá metade do frete a quem passa de 97% no despacho no prazo: o
+     número de cima conta com ela. `s` = o `sem50` do servidor, que só vem quando a loja não tem o desconto (ou não se sabe): o lucro com o frete cheio */
+  function freteCheio(s) {
+    if (!s) return null;
+    return { texto: (s.aproximado ? '\u2248' : '') + brl(s.mc) + ' \u00b7 ' + pct(s.mc_pct), classe: classeDaMc(s.mc_pct),
+      linha: 'Com o FRETE CHEIO (' + brl(s.frete) + (s.sabido ? ', o que a loja paga hoje' : '') + '): ' + brl(s.mc) + ' (' + pct(s.mc_pct) + '). Os 50% s\u00f3 valem acima de 97% no despacho no prazo' };
+  }
+  /* escreve na célula: o lucro pelo envio do marketplace e, embaixo, o do frete cheio (Magalu) e o do FLEX, cada um com o nome. `base`: as classes que são do elemento */
   function esteiraEscreverMargem(el, t, base) {
     el.textContent = t.texto; el.title = t.titulo; el.className = base + ' ' + t.classe;
-    var doc = el.ownerDocument; if (!t.flex || !doc || !el.insertBefore) return;
+    var doc = el.ownerDocument; if ((!t.flex && !t.cheio) || !doc || !el.insertBefore) return;
     var no = function (classe, texto) { var s = doc.createElement('span'); s.className = classe; s.textContent = texto; return s; };
-    el.insertBefore(no('g-mc-r', 'MKTP'), el.firstChild);
-    var x = no('g-mc-flex ' + t.flex.classe, t.flex.texto); x.insertBefore(no('g-mc-r', 'FLEX'), x.firstChild); el.appendChild(x);
+    el.insertBefore(no('g-mc-r', t.cheio ? 'FRETE \u221250%' : 'MKTP'), el.firstChild);
+    [['FRETE CHEIO', t.cheio], ['FLEX', t.flex]].forEach(function (p) { if (!p[1]) return; var x = no('g-mc-flex ' + p[1].classe, p[1].texto); x.insertBefore(no('g-mc-r', p[0]), x.firstChild); el.appendChild(x); });
   }
 
   /* `tipo` ('gold_special' | 'gold_pro'), só no ML: mostra ESSE tipo, e não o do anúncio (a coluna do ML mostra os dois) */
@@ -94,8 +101,9 @@
     }
     var fl = doFlex(c.flex, !c.ok);
     if (!c.ok) return { texto: 'MC ?' + motivoCurto(c.falta || ['dado']), titulo: ['Margem de contribuição: falta ' + (c.falta || ['dado']).join(', ')].concat(fl ? [fl.linha] : [], rodape).join('\n'), classe: 'mc-falta', flex: fl };
+    var ch = freteCheio(c.sem50);
     /* 2.1.42 — `aproximado` (texto do servidor): o número leva o ≈, e o porquê vem logo embaixo da conta */
-    return { texto: (c.aproximado ? '\u2248' : '') + brl(c.mc) + ' · ' + pct(c.mc_pct), titulo: [linhaDaConta('Margem de contribuição (1 unidade)', c)].concat(c.aproximado ? ['\u2248 ' + c.aproximado] : [], fl ? [fl.linha] : [], avisos, rodape, ['não inclui: ' + (c.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(c.mc_pct), flex: fl };
+    return { texto: (c.aproximado ? '\u2248' : '') + brl(c.mc) + ' · ' + pct(c.mc_pct), titulo: [linhaDaConta('Margem de contribuição (1 unidade)', c)].concat(c.aproximado ? ['\u2248 ' + c.aproximado] : [], ch ? [ch.linha] : [], fl ? [fl.linha] : [], avisos, rodape, ['não inclui: ' + (c.nao_inclui || []).join('; ')]).join('\n'), classe: classeDaMc(c.mc_pct), cheio: ch, flex: fl };
   }
 
   /* A FILA: uma consulta por (SKU, canal, preço), guardada; no máximo 2 ao mesmo tempo (cada uma do ML são ~5 chamadas
@@ -200,6 +208,7 @@
   /* a legenda no alto da grade: o que é o número e o que ele não desconta */
   var ESTEIRA_MARGEM_LEGENDA = '<b style="color:#4ade80">Lucro (MC)</b> = pre\u00e7o \u2212 custo \u2212 taxas \u2212 frete \u2212 imposto, por unidade. N\u00e3o desconta Ads, afiliado, cupom e campanha.<br>' +
     '<b>MKTP</b>: o marketplace entrega \u00b7 <b>FLEX</b>: o nosso motoboy entrega<br>' +
+    '<b>FRETE \u221250%</b> (Magalu): com o desconto do despacho no prazo \u00b7 <b>FRETE CHEIO</b>: sem ele<br>' +
     '<span style="color:#4ade80">verde</span>: acima de 10% \u00b7 <span style="color:#f0b429">amarelo</span>: at\u00e9 10% \u00b7 <span style="color:#ff6b6b">vermelho</span>: preju\u00edzo \u00b7 \u2248: aproximado (passe o mouse)';
 
   /* 28/12 (o dono, com sete kits novos na grade: "pq deu erro nessa esteira? é um produto KIT a maioria"): o kit recém-criado não tem fornecedor, e a coluna
