@@ -51,6 +51,18 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "esc(g[0].sku || 'Sem SKU')",
    "para": "esc(g[0].sku || '')"
+  },
+  {
+   "nome": "o prejuízo sem cor",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "'<span class=\"ruim\">$&</span>');",
+   "para": "'$&');"
+  },
+  {
+   "nome": "tudo emendado no perfil",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(/^Hoje/.test(p.motivo) ? '\\n' : ' ')",
+   "para": "' '"
   }
  ]
 }

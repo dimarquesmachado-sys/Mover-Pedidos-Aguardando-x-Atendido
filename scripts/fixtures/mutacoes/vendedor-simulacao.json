@@ -252,10 +252,10 @@
    "para": "(pares.some((x) => !(x.antes > 0)) ? [] : pares)"
   },
   {
-   "nome": "o Flex de hoje some",
+   "nome": "o Flex de um dos preços some",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "; no preço novo' : ' No Flex')",
-   "para": "' : ' No Flex')"
+   "de": " + (mais || '') + '.' + doFlex(x);",
+   "para": " + (mais || '') + '.';"
   },
   {
    "nome": "o parado promete crescimento",
@@ -314,7 +314,7 @@
   {
    "nome": "a nota vai crua pra tela",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "[p.sugestao.diz, p.sugestao.nota].filter(Boolean).map(esc)",
+   "de": "[p.sugestao.diz, p.sugestao.nota].filter(Boolean).map(comPrejuizo)",
    "para": "[p.sugestao.diz, p.sugestao.nota].filter(Boolean)"
   },
   {
@@ -324,9 +324,9 @@
    "para": "if (false) { eu.erro = avisoSim;"
   },
   {
-   "nome": "a sugestão cala o Flex sem conta",
+   "nome": "cala o Flex sem conta",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "c.flex_sem_conta ? ' No Flex, ainda não dá pra saber.' : ''",
+   "de": "x.flex || x.flex_sem_conta ? ' No Flex, ainda não dá pra saber.' : ''",
    "para": "''"
   },
   {
@@ -396,16 +396,16 @@
    "para": "(true ? ''"
   },
   {
-   "nome": "flex: o prejuízo passa por lucro",
+   "nome": "flex: só o menor valor",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "(f.de < 0 ? 'prejuízo' : 'lucro')",
-   "para": "'lucro'"
+   "de": "(f.ate == null || f.ate === f.de ? R(f.de) : 'de ' + R(f.de) + ' a ' + R(f.ate))",
+   "para": "R(f.de)"
   },
   {
-   "nome": "flex: só um lado no prejuízo vira prejuízo inteiro",
+   "nome": "o que só entrega pelo Flex diz a conta duas vezes",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": ": f.ate < 0 ? 'prejuízo de '",
-   "para": ": f.de < 0 ? 'prejuízo de '"
+   "de": "(x.logistica === 'Flex' ? '' : ",
+   "para": "("
   },
   {
    "nome": "tela: concordar parece que mudou o preço",

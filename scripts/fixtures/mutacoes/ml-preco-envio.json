@@ -242,8 +242,8 @@
   {
    "nome": "p40 já no preço escreve de novo",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "if (x.price === preco && !emPromo) return",
-   "para": "if (false) return"
+   "de": "if (x.price === preco && !emPromo) {",
+   "para": "if (false) {"
   },
   {
    "nome": "p41 o impedido vai",
@@ -376,6 +376,18 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "'&preco=' + p.mudar, 'POST')).envio; } catch (e) { return acaba(e.passa ? 'nao_confirmado' : 'nao_enviado',",
    "para": "'&preco=' + p.mudar, 'POST')).envio; } catch (e) { return acaba('nao_enviado',"
+  },
+  {
+   "nome": "o botão não diz o Flex",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "    avisos.push(...flexDe(conta));",
+   "para": ""
+  },
+  {
+   "nome": "já estava no preço, e cala o Flex",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "ja: true, impede, avisos: flexDe(conta), conta",
+   "para": "ja: true, impede, avisos, conta"
   }
  ]
 }
