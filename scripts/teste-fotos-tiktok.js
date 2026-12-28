@@ -4,7 +4,7 @@
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const T = require('../lib/checkout/rotas-fotos-tiktok'), X = require('../toolbox-extensao/ct-esteira-fotos-tiktok'), BG = require('../toolbox-extensao/bg-fotos-tiktok');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ft-')), arq = path.join(dir, T.ARQ), F = (n, p = 'f') => Array.from({ length: n }, (_, i) => 'https://x/' + p + (i + 1));
-const banco = {}; let cai = null, muda = null, patches = [], agora = 1e12;
+const banco = {}; let cai = null, muda = null, semLer = false, patches = [], agora = 1e12;
 const buscar = async (url, op) => {
   const id = /produtos\/(\d+)/.exec(url)[1], p = banco[id];
   if (op.method === 'PATCH') {
@@ -12,6 +12,7 @@ const buscar = async (url, op) => {
     if (cai && cai(patches.length)) return { ok: false, status: 500, text: async () => '{"error":"caiu"}' };
     p.ext = c.midia.imagens.externa.map((x) => x.link).filter(Boolean); if (muda) p.ext = p.ext.map(muda); return { ok: true, status: 200, text: async () => '{}' };
   }
+  if (semLer && patches.length) return { ok: false, status: 503, text: async () => '{}' };
   return { ok: true, status: 200, text: async () => JSON.stringify({ data: p ? { id, formato: p.kit ? 'E' : 'S', estrutura: p.kit, midia: { imagens: { externas: p.ext.map((link) => ({ link })), internas: Array(p.int || 0).fill({ link: 'i' }) } } } : null }) };
 };
 const cliente = require('../lib/drive-imagens-bling').criar({ tokens: { garantirToken: async () => 't', renovarToken: async () => 't', lerTokens: () => ({}) }, conta: 'girassol', rotulo: 'teste', pausaMs: 0, buscar, porteiro: { chamar: (f) => f() } });
@@ -41,6 +42,14 @@ const nova = () => T.criarPeca({ empresa: 'girassol', dir, bling: () => cliente,
   /* o Bling reescreveu os links: não é "trocaram as fotos" — volta tudo na hora */
   banco[1].ext = F(12); muda = (l) => l + '?v=2'; assert.ok(/mudou os links/.test((await P.cortar('1')).erro)); assert.strictEqual(banco[1].ext.length, 12); muda = null;
   banco[1].ext = F(12); patches = []; muda = (l) => l + '?v=2'; cai = (n) => n === 2; await P.cortar('1'); assert.strictEqual(banco[1].ext.length, 9); cai = null; muda = null; agora += T.GUARDA_MS; assert.strictEqual(await P.ronda(), 1); assert.deepStrictEqual(banco[1].ext, F(12));
+  /* caiu tudo logo depois do corte (nem conferir, nem desfazer): a vigia não confunde com "trocaram as fotos" (Codex #2402) */
+  banco[1].ext = F(12); patches = []; muda = (l) => l + '?v=2'; cai = (n) => n === 2; semLer = true; await P.cortar('1'); semLer = false; cai = muda = null; assert.strictEqual(banco[1].ext.length, 9); agora += T.GUARDA_MS; assert.strictEqual(await P.ronda(), 1); assert.deepStrictEqual(banco[1].ext, F(12));
+  /* duas abas: a 2ª não corta nem devolve o da 1ª; vencida a guarda, pode */
+  await P.cortar('1', 'aba1'); assert.deepStrictEqual([(await P.cortar('1', 'aba2')).intacto, await P.devolver('1', 'aba2'), banco[1].ext.length], [true, { ok: true, nada: true }, 9]); agora += T.GUARDA_MS; assert.strictEqual((await P.cortar('1', 'aba2')).fotos, 12); assert.strictEqual((await P.devolver('1', 'aba2')).fotos, 12);
+  /* a vigia do servidor: passa pelas empresas do contrato, sem depender de rota nenhuma */
+  await P.cortar('1'); agora += T.GUARDA_MS; assert.strictEqual(await T.passada({ dirDe: (id) => (id === 'girassol' ? dir : path.join(dir, id)), bling: () => cliente, agora: () => agora }), 1); assert.strictEqual(banco[1].ext.length, 12);
+  assert.ok(/require\('\.\/lib\/checkout\/rotas-fotos-tiktok'\)\.iniciarVigia\(\)/.test(fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8')));
+
   /* arquivo estragado não é "nada guardado": não corta */
   fs.writeFileSync(arq, '{"1":'); patches = []; await assert.rejects(P.cortar('1')); assert.strictEqual(patches.length, 0); fs.unlinkSync(arq);
 
@@ -54,17 +63,20 @@ const nova = () => T.criarPeca({ empresa: 'girassol', dir, bling: () => cliente,
   for (const e of ['girassol', 'good', 'ambtotal']) assert.strictEqual(typeof require('../lib/drive-imagens-da-empresa').blingDe(e).atualizarImagens, 'function'); assert.strictEqual(require('../lib/drive-imagens-da-empresa').blingDe('nova'), null);
 
   /* a Esteira: corta, exporta, devolve — também quando a exportação falha ou a pessoa para */
-  const passo = []; const est = (o) => X.esteiraComNoveFotos(Object.assign({ loja: 'TikTok Shop', produtos: [{ id: 1, rotulo: 'K5G' }, { id: 2, rotulo: 'E14' }], log: (t) => passo.push(t), pedir: async (a, id) => { passo.push(a + id); return { ok: true, cortou: id === 1 }; }, exportar: async () => { passo.push('exportou'); return 'r'; } }, o)), so = () => passo.splice(0).filter((x) => /^(cortar|devolver|exportou)/.test(x));
+  const passo = []; const est = (o) => X.esteiraComNoveFotos(Object.assign({ loja: 'TikTok Shop', produtos: [{ id: 1, rotulo: 'K5G' }, { id: 2, rotulo: 'E14' }], log: (t) => passo.push(t), espera: async () => {}, presas: (q) => passo.push('presas ' + q), pedir: async (a, id) => { passo.push(a + id); return { ok: true, cortou: id === 1 }; }, exportar: async () => { passo.push('exportou'); return 'r'; } }, o)), so = () => passo.splice(0).filter((x) => /^(cortar|devolver|exportou)/.test(x));
   assert.strictEqual(await est({}), 'r'); assert.ok(passo.some((x) => /K5G: todas as fotos de volta/.test(x))); assert.deepStrictEqual(so(), ['cortar1', 'cortar2', 'exportou', 'devolver1']);
   assert.strictEqual(await est({ loja: 'Shopee' }), 'r'); assert.deepStrictEqual(so(), ['exportou'], 'só o TikTok');
   await assert.rejects(est({ exportar: async () => { throw new Error('caiu'); } }), /caiu/); assert.deepStrictEqual(so(), ['cortar1', 'cortar2', 'devolver1']);
   let n = 0; await assert.rejects(est({ parou: () => n++ > 0 }), /interrompido/); assert.deepStrictEqual(so(), ['cortar1', 'devolver1']);
-  await est({ pedir: async (a, id) => { passo.push(a + id); return null; } }); assert.ok(passo.some((x) => /pode recusar/.test(x)) && passo.some((x) => /servidor devolve sozinho/.test(x))); assert.deepStrictEqual(so(), ['cortar1', 'cortar2', 'exportou', 'devolver1', 'devolver2'], 'sem resposta: exporta e pede a devolução assim mesmo');
+  await est({ pedir: async (a, id) => { passo.push(a + id); return null; } }); assert.ok(passo.some((x) => /pode recusar/.test(x)) && passo.some((x) => /servidor devolve sozinho/.test(x))); assert.deepStrictEqual(so(), ['cortar1', 'cortar2', 'exportou', 'devolver1', 'devolver1', 'devolver1', 'devolver2', 'devolver2', 'devolver2'], 'sem resposta: exporta e pede a devolução assim mesmo');
+  await est({ pedir: async (a) => (a === 'cortar' ? { ok: true, cortou: true } : null) }); assert.ok(passo.includes('presas K5G, E14'), 'as fotos não voltaram: quem chama para as outras lojas'); passo.length = 0;
+  await est({ pedir: async (a, id) => { passo.push(a + id); return { ok: false, intacto: true, erro: 'x' }; } }); assert.deepStrictEqual([passo.some((x) => /^presas/.test(x)), so()], [false, ['cortar1', 'cortar2', 'exportou']], 'não mexeu: nada a devolver, e as outras lojas seguem');
+  const donos = new Set(); await est({ pedir: async (a, id, d) => { donos.add(d); return { ok: true, cortou: true }; } }); assert.ok(donos.size === 1 && [...donos][0].length > 8); passo.length = 0;
 
   /* o fundo: a chave vai no cabeçalho, e só pro servidor */
   const feito = []; const amb = (r) => ({ ler: async () => ({ tb_empresa: 'amb', sceKey: 'CH' }), ficha: () => ({ checkout: 'amb-checkout-offline' }), fetch: async (u, o) => { feito.push([u, o.headers['X-Admin-Key'], o.body]); return r; } });
-  assert.deepStrictEqual(await BG.pedir({ acao: 'cortar', id: 7 }, amb({ status: 200, json: async () => ({ ok: true, cortou: true, fotos: 12 }) })), { ok: true, cortou: true, nada: false, fotos: 12 });
-  assert.deepStrictEqual(feito[0], ['https://mover-pedidos-aguardando-x-atendido.onrender.com/amb-checkout-offline/fotos-tiktok', 'CH', '{"acao":"cortar","id":"7"}']); assert.ok(/não foi aceita/.test((await BG.pedir({ acao: 'cortar', id: 7 }, amb({ status: 404, json: async () => ({}) }))).erro)); assert.strictEqual((await BG.pedir({ acao: 'x', id: 7 }, amb({}))).ok, false);
+  assert.deepStrictEqual(await BG.pedir({ acao: 'cortar', id: 7, dono: 'd1' }, amb({ status: 200, json: async () => ({ ok: true, cortou: true, fotos: 12 }) })), { ok: true, cortou: true, nada: false, fotos: 12 });
+  assert.deepStrictEqual(feito[0], ['https://mover-pedidos-aguardando-x-atendido.onrender.com/amb-checkout-offline/fotos-tiktok', 'CH', '{"acao":"cortar","id":"7","dono":"d1"}']); assert.ok(/não foi aceita/.test((await BG.pedir({ acao: 'cortar', id: 7 }, amb({ status: 404, json: async () => ({}) }))).erro)); assert.strictEqual((await BG.pedir({ acao: 'x', id: 7 }, amb({}))).ok, false);
   const m = JSON.parse(fs.readFileSync(path.join(__dirname, '../toolbox-extensao/manifest.json'), 'utf8')), js = m.content_scripts.map((c) => c.js).find((l) => l.includes('ct-esteira.js')); assert.ok(js.indexOf('ct-esteira-fotos-tiktok.js') >= 0 && js.indexOf('ct-esteira-fotos-tiktok.js') < js.indexOf('ct-esteira.js') && m.background.scripts.includes('bg-fotos-tiktok.js') && /'bg-fotos-tiktok\.js'/.test(fs.readFileSync(path.join(__dirname, '../toolbox-extensao/bg-toolbox.js'), 'utf8')));
   assert.ok(/await esteiraComNoveFotos\(\{ loja: nome/.test(fs.readFileSync(path.join(__dirname, '../toolbox-extensao/ct-esteira.js'), 'utf8')));
   fs.rmSync(dir, { recursive: true, force: true }); console.log('✓ TikTok com 9 fotos: tira, exporta e devolve; nada se perde se cair no meio'); process.exit(0);

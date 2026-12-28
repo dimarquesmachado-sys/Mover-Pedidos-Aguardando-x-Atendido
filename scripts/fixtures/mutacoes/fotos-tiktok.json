@@ -7,13 +7,13 @@
   {
    "nome": "tira as fotos antes de guardar",
    "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
-   "de": "    guardar(id, { links: l, em: agora(), tentativas: 0, proxima: agora() + GUARDA_MS });\n    try {\n      await B.atualizarImagens(id, l.slice(0, ficam));\n",
-   "para": "    try {\n      await B.atualizarImagens(id, l.slice(0, ficam));\n    guardar(id, { links: l, em: agora(), tentativas: 0, proxima: agora() + GUARDA_MS });\n"
+   "de": "    const g = { links: l, dono, em: agora(), forcar: true, tentativas: 0, proxima: agora() + GUARDA_MS }; guardar(id, g);\n    try {\n      await B.atualizarImagens(id, l.slice(0, ficam));\n",
+   "para": "    const g = { links: l, dono, em: agora(), forcar: true, tentativas: 0, proxima: agora() + GUARDA_MS };\n    try {\n      await B.atualizarImagens(id, l.slice(0, ficam));\n      guardar(id, g);\n"
   },
   {
    "nome": "o segundo corte guarda a lista de 9",
    "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
-   "de": "if (ler()[id]) await devolver(id);",
+   "de": "if (aberto) await devolver(id);",
    "para": ""
   },
   {
@@ -25,8 +25,8 @@
   {
    "nome": "o link reescrito passa por foto trocada",
    "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
-   "de": "if (q.length !== ficam || q.some((x) => !l.includes(x))) {",
-   "para": "if (false) {"
+   "de": "if (q.length !== ficam || q.some((x) => !l.includes(x))) throw",
+   "para": "if (false) throw"
   },
   {
    "nome": "a vigia desiste na primeira falha",
@@ -63,6 +63,48 @@
    "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
    "de": "if (!esteiraEhTikTok(o.loja) || !o.produtos.length)",
    "para": "if (!o.produtos.length)"
+  },
+  {
+   "nome": "a guarda nasce como conferida",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "em: agora(), forcar: true",
+   "para": "em: agora(), forcar: false"
+  },
+  {
+   "nome": "a guarda nunca vira conferida",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "guardar(id, Object.assign(g, { forcar: false }));",
+   "para": ""
+  },
+  {
+   "nome": "a 2ª aba corta por cima da 1ª",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (aberto && aberto.dono !== dono && agora() < aberto.em + GUARDA_MS)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a 2ª aba devolve o da 1ª",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "(dono != null && g.dono !== dono)",
+   "para": "false"
+  },
+  {
+   "nome": "a vigia não começa com o servidor",
+   "arquivo": "index.js",
+   "de": "require('./lib/checkout/rotas-fotos-tiktok').iniciarVigia();",
+   "para": ""
+  },
+  {
+   "nome": "as outras lojas saem com 9 fotos",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (faltou.length && o.presas) o.presas(nomes(faltou));",
+   "para": ""
+  },
+  {
+   "nome": "quem não foi mexido para as outras lojas",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (r.ok ? r.cortou : !r.intacto)",
+   "para": "if (r.ok ? r.cortou : true)"
   }
  ]
 }
