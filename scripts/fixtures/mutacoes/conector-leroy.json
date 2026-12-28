@@ -38,8 +38,8 @@
   {
    "nome": "a6 a taxa não desconta",
    "arquivo": "lib/conector-leitura-leroy.js",
-   "de": " + n(p.comissao_devolvida) - n(p.taxas))",
-   "para": " + n(p.comissao_devolvida))"
+   "de": " + n(p.comissao_devolvida) - n(p.taxas) - n(p.avulso))",
+   "para": " + n(p.comissao_devolvida) - n(p.avulso))"
   },
   {
    "nome": "a7 a página pedida não vale",
@@ -82,6 +82,12 @@
    "arquivo": "lib/conector-leitura-leroy.js",
    "de": "situacao: DIZ[p.situacao] || null",
    "para": "situacao: p.situacao || null"
+  },
+  {
+   "nome": "a14 a cobrança à parte não desconta",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": " - n(p.taxas) - n(p.avulso))",
+   "para": " - n(p.taxas))"
   }
  ]
 }

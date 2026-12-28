@@ -1,0 +1,56 @@
+{
+ "origem": "A venda que a Leroy estornou, na conta aberta da busca de pedido (28/12/2026)",
+ "testes": [
+  "scripts/teste-leroy-estorno-na-tela.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a busca não diz que foi estornada",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "{ estornado: _estornoB(g) }",
+   "para": "{ estornado: undefined }"
+  },
+  {
+   "nome": "o estorno de outra empresa",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "require('./mirakl-extrato').estornadas(EMPRESA)",
+   "para": "require('./mirakl-extrato').estornadas('good')"
+  },
+  {
+   "nome": "a tela soma o devolvido na tarifa",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "Math.round((h.comissao-h.estornado.estorno)*100)/100",
+   "para": "h.comissao"
+  },
+  {
+   "nome": "a tela esconde o que foi devolvido",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "+linha('↩️ '+esc(h.estornado.portal)+' devolveu ao cliente (−)', h.estornado.estorno)",
+   "para": ""
+  },
+  {
+   "nome": "a venda refeita sem o estorno sai separada",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "return e && Math.abs(g.comissao - e.ficou) <= 0.05 ? e : undefined;",
+   "para": "return e || undefined;"
+  },
+  {
+   "nome": "a venda recente sai com a conta de antes do estorno",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(estH.size) hits = hits.filter(",
+   "para": "if(false) hits = hits.filter("
+  },
+  {
+   "nome": "toda venda do histórico tira a da tela",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "(hh||[]).filter(h=>h.estornado&&h.numero_loja)",
+   "para": "(hh||[]).filter(h=>h.numero_loja)"
+  },
+  {
+   "nome": "o mesmo número com outra venda some da tela",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "hits.filter(h=>!estH.has(String(h.numero)+'|'+String(h.numero_loja)))",
+   "para": "hits.filter(h=>![...estH].some(k=>k.startsWith(String(h.numero)+'|')))"
+  }
+ ]
+}

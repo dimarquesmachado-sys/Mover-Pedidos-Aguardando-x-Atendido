@@ -161,6 +161,7 @@
     '#nav-paineis .np-cel,#nav-paineis .np-topo{display:none}#nav-paineis .np-aviso>summary{background:#b45309;color:#fff;font-weight:700}#nav-paineis .np-aviso>div{left:auto;right:0;width:min(330px,calc(100vw - 24px));box-sizing:border-box;padding:10px 12px;font-size:13px;color:#cfd6e4;gap:6px}#nav-paineis .np-aviso>div b{color:#fff}' +
     '@media (max-width:760px){#nav-paineis{position:relative;gap:5px;padding:6px 10px}#nav-paineis .np-larga{display:none}#nav-paineis .np-topo{display:block;flex:1 1 auto;text-align:center;font-size:13px;padding:7px 6px}#nav-paineis details.np-cel{display:block;flex:1 1 auto;text-align:center}#nav-paineis .np-cel>summary,#nav-paineis .np-aviso>summary{font-size:13px;padding:7px 6px}#nav-paineis details.np-cel,#nav-paineis details.np-aviso{position:static}' +
     '#nav-paineis .np-cel>div,#nav-paineis .np-aviso>div{top:auto;margin-top:4px;right:10px;text-align:left}#nav-paineis .np-cel>div{left:auto;width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 70px);overflow:auto}#nav-paineis .np-cel>div .np-b{padding:10px;font-size:15px}}' +
+    '@media (max-width:760px){#nav-paineis{gap:5px 4px}#nav-paineis .np-topo{padding:7px 5px}}@media (max-width:400px){#nav-paineis{padding:6px}#nav-paineis .np-topo,#nav-paineis .np-cel>summary{font-size:12px;padding:7px 2px}#nav-paineis{column-gap:3px}}@media (max-width:340px){#nav-paineis{padding:6px 4px}#nav-paineis .np-topo,#nav-paineis .np-cel>summary{font-size:11px;padding:7px 1px}}' +
     '@media print{#nav-paineis,#nav-no-titulo{display:none}}';
   /* 26/12, o dono, no celular: "Essa linha toda do MAIS e dos 2 alertas ali, dava pra vc descer e colocar menor ao lado do titulo Agentes Vendedores, assim
      economizava tb 1 linha de espaço" — na tela estreita, o ☰ Mais e o ⚠️ vão pra linha do título (o .top das telas do admin, ou o lugar que a tela marcar com
@@ -265,8 +266,10 @@
       sistemasDe(minha).forEach(function (p) { bar.appendChild(botao(p, 'np-larga', la)); });
       /* 26/12, o dono, no celular: "os principais botões tinham q ta mostrando. Checkout, Dashboard, wms, devolucoes, agentes" e "tem meio q 2 barras de inicio
          ambtotal" — os mesmos botões à vista também no celular, sem o nome da empresa (o alto da tela já diz); o resto no "☰ Mais" */
-      /* (28/12: o 📁 Imagens fica só no ☰ Mais do celular — com ele à vista, a Girassol gastava uma terceira linha) */
-      sistemasDe(minha).filter(function (p) { return p[2] !== 'imagens'; }).forEach(function (p) { bar.appendChild(botao([p[2] === 'wms' ? 'WMS' : p[0].replace(/^\S+ /, ''), p[1], p[2]], 'np-topo', la)); });   /* sem o desenho: os 7 da Girassol em duas linhas */
+      /* 28/12, a lista dita por ele, pras três, em UMA linha: "Checkout, Dash, WMS, Devoluções, Agentes, Mais. só 1 linha, o resto fica em Mais" */
+      ['checkout', 'dashboard', 'wms', 'devolucoes', 'agentes'].forEach(function (sis) {
+        sistemasDe(minha).filter(function (p) { return p[2] === sis; }).forEach(function (p) { bar.appendChild(botao([{ wms: 'WMS', dashboard: 'Dash' }[sis] || p[0].replace(/^\S+ /, ''), p[1], p[2]], 'np-topo', la)); });
+      });
       bar.appendChild(novo('i', 'np-div np-larga'));
     } else bar.appendChild(novo('b', 'np-emp', 'Painéis'));
     outras.forEach(function (e) { bar.appendChild(menu(rotulo(e), 'np-larga', sistemasDe(e).map(function (p) { return botao(p); }))); });
