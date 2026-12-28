@@ -79,7 +79,7 @@
   {
    "nome": "a 2ª aba corta por cima da 1ª",
    "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
-   "de": "if (aberto && aberto.dono !== dono && agora() < aberto.em + GUARDA_MS)",
+   "de": "if (aberto && aberto.dono !== dono && !aberto.acabou && agora() < aberto.em + GUARDA_MS)",
    "para": "if (false)"
   },
   {
@@ -133,8 +133,20 @@
   {
    "nome": "devolve com o Bling ainda exportando",
    "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
-   "de": "if (saiu && mexidos.length)",
-   "para": "if (false)"
+   "de": "if (saiu && mexidos.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "devolve no meio da exportação de outra aba",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (!g.acabou && g.proxima > agora()) { presas.push(id); return; }",
+   "para": ""
+  },
+  {
+   "nome": "a aba esquece o que ficou com 9 fotos",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (saiu && mexidos.length) { mexidos.forEach(function (p) { _presas[String(p.id)] = 1; });",
+   "para": "if (saiu && mexidos.length) {"
   }
  ]
 }

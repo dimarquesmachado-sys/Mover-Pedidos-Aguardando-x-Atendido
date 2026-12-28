@@ -8,6 +8,15 @@
   'use strict';
   function esteiraEhTikTok(loja) { return /tik\s*tok/i.test(String(loja || '')); }
   function nomes(l) { return l.slice(0, 8).map(function (p) { return p.rotulo; }).join(', ') + (l.length > 8 ? ' +' + (l.length - 8) : ''); }
+  /* antes de cada exportação, pra qualquer loja: os SKUs que ainda estão com 9 fotos (a anterior foi parada, ou as fotos não voltaram). O servidor sabe, mesmo com a página
+     aberta de novo (Codex #2402). Sem resposta dele, vale o que esta aba viu. pedir(ids) → { ok, presas } */
+  var _presas = {};
+  async function esteiraFotosPresas(o) {
+    var r = null, ids = o.produtos.map(function (p) { return String(p.id); }); if (!ids.length) return '';
+    try { r = await o.pedir(ids); } catch (e) { r = null; }
+    if (r && r.ok) ids.forEach(function (id) { delete _presas[id]; if (r.presas.indexOf(id) >= 0) _presas[id] = 1; });
+    return nomes(o.produtos.filter(function (p) { return _presas[String(p.id)]; }));
+  }
   async function esteiraComNoveFotos(o) {
     if (!esteiraEhTikTok(o.loja) || !o.produtos.length) return o.exportar();
     var mexidos = [], cortados = [], i, r, saiu = false, dono = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -28,14 +37,15 @@
       return await o.exportar();
     } catch (e) { saiu = !!(e && e.saiu); throw e; } finally {
       /* PARAR ou tempo esgotado depois do pedido: o Bling pode seguir exportando sozinho, e devolver agora mandaria todas as fotos (Codex #2402). Quem devolve é a vigia do servidor */
-      if (saiu && mexidos.length) { if (o.presas) o.presas(nomes(mexidos)); o.log('   ' + nomes(mexidos) + ': o Bling pode ainda estar exportando, ent\u00e3o as fotos voltam sozinhas em at\u00e9 30 minutos.', 'aviso'); mexidos = []; }
+      if (saiu && mexidos.length) { mexidos.forEach(function (p) { _presas[String(p.id)] = 1; }); if (o.presas) o.presas(nomes(mexidos)); o.log('   ' + nomes(mexidos) + ': o Bling pode ainda estar exportando, ent\u00e3o as fotos voltam sozinhas em at\u00e9 30 minutos.', 'aviso'); mexidos = []; }
       var faltou = [], voltou = [];
       for (i = 0; i < mexidos.length; i++) { r = await pede('devolver', mexidos[i]); for (var n = 0; n < 2 && !r.ok; n++) { await o.espera(5000); r = await pede('devolver', mexidos[i]); } if (!r.ok) faltou.push(mexidos[i]); else if (!r.nada && cortados.indexOf(mexidos[i]) >= 0) voltou.push(mexidos[i]); }
       if (voltou.length) o.log('   ' + nomes(voltou) + ': todas as fotos de volta no Bling', 'ok');
+      faltou.forEach(function (p) { _presas[String(p.id)] = 1; });
       if (faltou.length && o.presas) o.presas(nomes(faltou));
       if (faltou.length) o.log('   ' + nomes(faltou) + ': ainda n\u00e3o consegui devolver as fotos. Elas est\u00e3o guardadas, e o servidor devolve sozinho em at\u00e9 30 minutos.', 'aviso');
     }
   }
-  raiz.esteiraEhTikTok = esteiraEhTikTok; raiz.esteiraComNoveFotos = esteiraComNoveFotos;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraEhTikTok: esteiraEhTikTok, esteiraComNoveFotos: esteiraComNoveFotos };
+  raiz.esteiraEhTikTok = esteiraEhTikTok; raiz.esteiraComNoveFotos = esteiraComNoveFotos; raiz.esteiraFotosPresas = esteiraFotosPresas;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraEhTikTok: esteiraEhTikTok, esteiraComNoveFotos: esteiraComNoveFotos, esteiraFotosPresas: esteiraFotosPresas };
 })(typeof window !== 'undefined' ? window : globalThis);

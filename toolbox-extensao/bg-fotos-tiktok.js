@@ -11,11 +11,13 @@
     try { f = amb.ficha(emp); } catch (e) { f = null; }
     var base = String(c.tb_servidor || HOST_PADRAO).trim().replace(/\/+$/, ''), pasta = String((f && f.checkout) || '');
     if (!/^https:\/\/[a-z0-9.-]+$/i.test(base) || !/^[a-z0-9-]{3,60}$/.test(pasta)) return { ok: false, intacto: true, erro: 'a empresa ou o servidor da Central est\u00e3o errados' };
-    if (!/^\d+$/.test(String(msg.id)) || (msg.acao !== 'cortar' && msg.acao !== 'devolver')) return { ok: false, intacto: true, erro: 'pedido inv\u00e1lido' };
+    var conferir = msg.acao === 'conferir' && Array.isArray(msg.ids) && msg.ids.every(function (x) { return /^\d+$/.test(String(x)); });
+    if (!conferir && (!/^\d+$/.test(String(msg.id)) || (msg.acao !== 'cortar' && msg.acao !== 'devolver'))) return { ok: false, intacto: true, erro: 'pedido inv\u00e1lido' };
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, PRAZO_MS);
-    try { r = await amb.fetch(base + '/' + pasta + '/fotos-tiktok', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': chave }, body: JSON.stringify({ acao: msg.acao, id: String(msg.id), dono: String(msg.dono || '') }), signal: ctl.signal }); d = await r.json(); }
+    try { r = await amb.fetch(base + '/' + pasta + '/fotos-tiktok', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': chave }, body: JSON.stringify(conferir ? { acao: 'conferir', ids: msg.ids.map(String) } : { acao: msg.acao, id: String(msg.id), dono: String(msg.dono || '') }), signal: ctl.signal }); d = await r.json(); }
     catch (e) { return { ok: false, erro: 'o servidor n\u00e3o respondeu' }; } finally { clearTimeout(t); }
     if (r.status === 404) return { ok: false, intacto: true, erro: 'a ADMIN_KEY da Central n\u00e3o foi aceita' };
+    if (conferir && d && d.ok === true) return { ok: true, presas: Array.isArray(d.presas) ? d.presas.map(String) : [] };
     return d && d.ok === true ? { ok: true, cortou: d.cortou === true, nada: d.nada === true, fotos: d.fotos } : { ok: false, intacto: !!d && d.intacto === true, ocupado: !!d && d.ocupado === true, erro: String((d && d.erro) || 'o servidor respondeu ' + r.status).slice(0, 200) };
   }
   raiz.tbFotosTikTok = pedir;
