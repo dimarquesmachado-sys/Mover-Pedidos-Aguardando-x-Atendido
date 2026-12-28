@@ -1,0 +1,39 @@
+{
+ "origem": "28/12/2026 — os avisos da Esteira no alto do quadro (Toolbox 2.1.55)",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-toolbox-esteira-avisos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o mais novo volta pro fim",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "ultimoAviso.nextSibling : logEl.firstChild",
+   "para": "ultimoAviso.nextSibling : null"
+  },
+  {
+   "nome": "o detalhe sobe pra cima do aviso dele",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "(tipo === 'detalhe' || tipo === 'bruto') && ultimoAviso",
+   "para": "false && ultimoAviso"
+  },
+  {
+   "nome": "puxa quem está lendo os antigos",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (noAlto) logEl.scrollTop = 0;",
+   "para": "logEl.scrollTop = 0;"
+  },
+  {
+   "nome": "a pergunta do robô dá erro de novo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "logEl.parentNode.insertBefore(caixa, logEl);",
+   "para": "painel.insertBefore(caixa, logEl);"
+  },
+  {
+   "nome": "os avisos voltam pro fim do quadro",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    painel.appendChild(logEl);   /*",
+   "para": "    corpo.appendChild(logEl);   /*"
+  }
+ ]
+}
