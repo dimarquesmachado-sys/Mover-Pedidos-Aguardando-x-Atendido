@@ -58,6 +58,18 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "if(o.logo&&temLogo&&i!==1){",
    "para": "if(o.logo&&temLogo){"
+  },
+  {
+   "nome": "f10 a edição se perde ao reabrir",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "cfg[i]={...lugar(o),blob};",
+   "para": "cfg[i]={blob,...lugar(o)};"
+  },
+  {
+   "nome": "f11 trocar o tamanho põe logo na capa",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "async function remonta(){for(const i of cheias())",
+   "para": "async function remonta(){for(const i in orig)"
   }
  ]
 }
