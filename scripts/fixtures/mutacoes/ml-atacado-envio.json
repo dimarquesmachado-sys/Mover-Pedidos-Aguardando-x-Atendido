@@ -1,0 +1,297 @@
+{
+ "origem": "O botão que preenche o atacado mínimo no Mercado Livre, no clique do dono (27/12/2026)",
+ "_nota": "lib/ml-atacado-envio.js",
+ "testes": [
+  "scripts/teste-ml-atacado-envio.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 empresa não liberada",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "return !!c && AUTORIZADAS.includes(c) &&",
+   "para": "return !!c &&"
+  },
+  {
+   "nome": "a2 a chave do Render não desliga",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": " && process.env.ML_ATACADO_ENVIO !== 'desligada'; }",
+   "para": "; }"
+  },
+  {
+   "nome": "a3 botão no atacado que dá lucro",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "(!x.atacado.length || x.atacado.some((f) => f.prejuizo))",
+   "para": "true"
+  },
+  {
+   "nome": "a4 botão some no prejuízo do recomendado",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "h && autorizada(o.empresa) && !x.no_minimo",
+   "para": "h && autorizada(o.empresa) && !x.recomendado.some((f) => f.prejuizo) && !x.no_minimo"
+  },
+  {
+   "nome": "a5 troca o que já é o mínimo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "autorizada(o.empresa) && !x.no_minimo &&",
+   "para": "autorizada(o.empresa) &&"
+  },
+  {
+   "nome": "a6 qualquer atacado é o mínimo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": " && Math.abs(x.atacado[i].preco - f.preco) < 0.025",
+   "para": ""
+  },
+  {
+   "nome": "a7 o diário velho vale pra sempre",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": ".filter((x) => !(Date.parse(x.em) <= Date.parse(o.lido_em)))",
+   "para": ""
+  },
+  {
+   "nome": "a8 diário ilegível mostra o botão",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "x.preencher = h && autorizada",
+   "para": "x.preencher = autorizada"
+  },
+  {
+   "nome": "a9 as faixas da tela não são conferidas",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": " || texto(rec) !== o.faixas) return",
+   "para": ") return"
+  },
+  {
+   "nome": "a10 leitura velha",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "<= VELHA_MS)) return",
+   "para": "<= 1e15)) return"
+  },
+  {
+   "nome": "a11 dois ao mesmo tempo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (_mudando.has(pasta))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a12 trava nunca solta",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "st.rodando = false; _mudando.delete(pasta);",
+   "para": "st.rodando = false;"
+  },
+  {
+   "nome": "a13 pausado vai",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (x.status !== 'active')",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a14 outro anúncio",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (x.id !== a.id) throw new Error('o Mercado Livre respondeu outro anúncio');",
+   "para": ""
+  },
+  {
+   "nome": "a15 preço mudou e vai",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (v.amount !== a.preco)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a16 apaga o desconto de todo comprador",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (t.abertas)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a17 não conta o aberto em porcentagem",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "t.pct.push({ min: min(x), pct: x.percentage }); else t.abertas++;",
+   "para": "t.pct.push({ min: min(x), pct: x.percentage });"
+  },
+  {
+   "nome": "a18 não conta o aberto em valor fixo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "t.fixas.push({ min: min(x), preco: x.amount }); else t.abertas++;",
+   "para": "t.fixas.push({ min: min(x), preco: x.amount });"
+  },
+  {
+   "nome": "a19 sem versão vai",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (!c || !Number.isInteger(c.version)) throw new Error('o Mercado Livre não disse a versão dos preços deste anúncio');",
+   "para": ""
+  },
+  {
+   "nome": "a20 versão errada",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "'x-version': String(t.versao)",
+   "para": "'x-version': '1'"
+  },
+  {
+   "nome": "a21 sem trocar o valor fixo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "(t.fixas.length ? '?remove-absolute-pxq=true' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "a22 troca sempre",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "(t.fixas.length ? '?remove-absolute-pxq=true' : '')",
+   "para": "'?remove-absolute-pxq=true'"
+  },
+  {
+   "nome": "a23 aberto pra todo comprador",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "conditions: { context_restrictions: B2B,",
+   "para": "conditions: { context_restrictions: ['channel_marketplace'],"
+  },
+  {
+   "nome": "a24 sem token vai",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (!token) return fim('nao_enviado', 'o Mercado Livre não liberou o acesso agora');",
+   "para": ""
+  },
+  {
+   "nome": "a25 não pergunta de novo se respondeu",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (q.status !== 200) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "a26 o ML pede mais e vai",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "f.min === rec[i].min && f.pct <= rec[i].pct)",
+   "para": "f.min === rec[i].min)"
+  },
+  {
+   "nome": "a27 outras quantidades e vai",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "ja.length !== rec.length || !ja.every((f, i) => f.min === rec[i].min &&",
+   "para": "ja.length !== rec.length || !ja.every((f, i) =>"
+  },
+  {
+   "nome": "a28 faltou faixa e vai",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (ja.length !== rec.length || !ja",
+   "para": "if (!ja"
+  },
+  {
+   "nome": "a29 já estava e escreve",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (igual(t, ja)) return fim('confirmado', 'já estava no mínimo');",
+   "para": ""
+  },
+  {
+   "nome": "a30 não anota antes",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "PE.anotar(o.CACHE_DIR, agoraDe(o), Object.assign({}, linha, { resultado: 'enviando', motivo: null, era: { pct: t.pct, fixas: t.fixas } }), PASTA); st.resultado",
+   "para": "st.resultado"
+  },
+  {
+   "nome": "a31 não guarda como era",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": ", era: { pct: t.pct, fixas: t.fixas } }",
+   "para": " }"
+  },
+  {
+   "nome": "a32 408 e 429 são recusa",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "r.status < 500 && ![408, 429].includes(r.status)) return",
+   "para": "r.status < 500) return"
+  },
+  {
+   "nome": "a33 aceito é feito, sem conferir",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "leu = true; if (igual(d, ja)) return",
+   "para": "leu = true; return"
+  },
+  {
+   "nome": "a34 o fixo antigo ficou e diz feito",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "!t.fixas.length && t.pct.length",
+   "para": "t.pct.length"
+  },
+  {
+   "nome": "a35 caiu no meio vira erro",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "catch (e) { return { status: null, corpo: null }; }   /* caiu",
+   "para": "catch (e) { throw e; }   /* caiu"
+  },
+  {
+   "nome": "a36 rota sem admin",
+   "arquivo": "lib/checkout/rotas-atacado-envio.js",
+   "de": "if (!quem.adm) return nao(404, 'não encontrado');",
+   "para": ""
+  },
+  {
+   "nome": "a37 rota aceita outro site",
+   "arquivo": "lib/checkout/rotas-atacado-envio.js",
+   "de": "if (csrf) return nao(403, csrf);",
+   "para": ""
+  },
+  {
+   "nome": "a38 a tela segue com o atacado de antes",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "return mudou && foto.atacado && foto.recomendado ? f : foto;",
+   "para": "return foto;"
+  },
+  {
+   "nome": "a39 o feito vale depois da leitura nova",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (Date.parse(x.em) <= Date.parse(foto.lido_em) || vistos",
+   "para": "if (vistos"
+  },
+  {
+   "nome": "a40 a falha de depois desfaz o feito",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (x.resultado !== 'confirmado') continue;",
+   "para": "if (x.resultado !== 'confirmado') { vistos.add(x.anuncio); continue; }"
+  },
+  {
+   "nome": "a41 sem a tarifa do preço novo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "linha.tarifas = await tarifasNovas(o, a, ja);",
+   "para": ""
+  },
+  {
+   "nome": "a42 a tarifa que não veio trava",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "catch (e) { /* fica sem */ }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "a43 falta a conta do Flex e não avisa",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": " || (f.flex && f.flex.falta))",
+   "para": ")"
+  },
+  {
+   "nome": "a44 sem o alerta do prejuízo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(alerta ? ' <b class=\"'",
+   "para": "(false ? ' <b class=\"'"
+  },
+  {
+   "nome": "a45 alerta com o melhor caso",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(!pior || r.sobra < pior.sobra)",
+   "para": "(!pior || r.sobra > pior.sobra)"
+  },
+  {
+   "nome": "a46 dois cliques, dois envios",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (!x || (preenchendo && !preenchendo.fim)) return;",
+   "para": "if (!x) return;"
+  },
+  {
+   "nome": "a47 motivo sem escapar",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(q.motivo ? ': ' + esc(q.motivo) : '') + '.</small>' : '');\n}\nasync function preencherNoML",
+   "para": "(q.motivo ? ': ' + q.motivo : '') + '.</small>' : '');\n}\nasync function preencherNoML"
+  },
+  {
+   "nome": "a48 a conexão que caiu vira não preencheu",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "return acaba(e.passa ? 'nao_confirmado' : 'nao_enviado', e.passa ? 'a conexão caiu: atualize a página pra ver como ficou' : e.message); }\n  for (let falhas = 0; ;) {\n    let a; try { a = await pedir('/agentes-atacado-envio",
+   "para": "return acaba('nao_enviado', e.passa ? 'a conexão caiu: atualize a página pra ver como ficou' : e.message); }\n  for (let falhas = 0; ;) {\n    let a; try { a = await pedir('/agentes-atacado-envio"
+  }
+ ]
+}

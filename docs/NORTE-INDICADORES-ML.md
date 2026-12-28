@@ -111,6 +111,7 @@ por vez e por dia). Ordem — do que menos arrisca ao que mais arrisca:
 | C3 | tirar / pôr anúncio na campanha | Product Ads (Ad Group) | C1 |
 | C4 | aceitar / sair de convite de promoção | Promoções do vendedor | passos 6–7 (margem na oferta). **AUTORIZADO pelo dono em 25/12/2026, só na AMBTotal**, com o clique dele em cada envio; desde 26/12, um clique só (abaixo) |
 | C5 | preço do anúncio | Itens | passo 2 + a gaiola dos agentes de preço. **AUTORIZADO pelo dono em 27/12/2026, só na AMBTotal e só no clique dele**: à pergunta "posso construir o botão "Mudar no Mercado Livre", que altera o preço do anúncio na AMBTotal só quando você clicar?", "Sim". `lib/ml-preco-envio.js`. O agente mudar sozinho é outra autorização |
+| C6 | preço de atacado do anúncio | Preços por quantidade | o recomendado lido (`lib/ml-atacado-recomendado.js`). **AUTORIZADO pelo dono em 27/12/2026, só na AMBTotal e só no clique dele**: "Faz enbtão o mínimo q o MLivre pede. Pq isso ajuda na relevância do anúncio. Se for prejuízo algo assim, deixa um alerta ao lado." `lib/ml-atacado-envio.js`: um anúncio por clique, o prejuízo avisa e não trava. Preencher vários de uma vez ou sozinho é outra autorização |
 
 **A autorização do C4 (25/12/2026, no chat).** O dono: "no jodda dá pra fazer esses ajustes, entrar em campanha, selecionar vários anúncios, clicar em
 participar … nosso painel vai ser assim interativo, a gente mexe e altera lá no MLivre?". A pergunta: "Você autoriza o painel a colocar e tirar anúncios da
