@@ -706,6 +706,9 @@ server.listen(PORT, () => {
   /* 27/12: o valor da etiqueta nas vendas em que a loja contrata o frete (Leroy) — uma vez por regra (lib/checkout/etiqueta-frete-bling); poucas consultas ao Bling */
   setTimeout(() => { try { require('./lib/checkout/etiqueta-frete-bling').depoisDoDeploy().catch((e) => console.error('[frete da etiqueta]', e && e.message)); } catch (e) { console.error('[frete da etiqueta] não rodou:', e && e.message); } }, 6 * 60000).unref();
 
+  /* 27/12: o extrato do portal da Leroy (lib/checkout/mirakl-extrato) — na 1ª subida com a chave no Render; depois, toda madrugada */
+  setTimeout(() => { try { require('./lib/checkout/mirakl-extrato').depoisDoDeploy().catch((e) => console.error('[extrato da Leroy]', e && e.message)); } catch (e) { console.error('[extrato da Leroy] não rodou:', e && e.message); } }, 8 * 60000).unref();
+
   /* 27/12: a madrugada que o reinício cortou (ou que o serviço perdeu a hora de começar) continua — só de madrugada, uma empresa de cada vez (lib/checkout/noturna-fila) */
   const _retomarNoturnas = () => { try { const r = require('./lib/checkout/noturna-fila').depoisDoBoot(); if (Object.values(r).some(Boolean)) console.log('[NOTURNA] depois do reinício:', JSON.stringify(r)); } catch (e) { console.error('[NOTURNA] retomada:', e && e.message); } };
   setTimeout(_retomarNoturnas, 5 * 60000).unref(); setInterval(_retomarNoturnas, 10 * 60000).unref();
