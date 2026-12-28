@@ -1,0 +1,125 @@
+{
+ "origem": "27/12/2026 — o dono, no checkout da AMBTotal com a faixa do código da coleta e o aviso laranja da extensão: \"tem q ter um jeito de tirar isso da frente, um OK\".",
+ "_nota": "O trecho do painel e a barra de produção, executados numa página de mentira.",
+ "testes": [
+  "scripts/teste-ml-coleta-fila.js",
+  "scripts/teste-nav-no-titulo.js",
+  "scripts/teste-canario-modulos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a faixa volta na lista seguinte, 20 s depois",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "if(!_coletaAgora || coletaVista()){",
+   "para": "if(!_coletaAgora){"
+  },
+  {
+   "nome": "a2 o OK não sobrevive a recarregar a página",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "try{ localStorage.setItem(COLETA_VISTA, v); }catch(e){}",
+   "para": ""
+  },
+  {
+   "nome": "a3 o OK de uma empresa vale pras outras",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "'coletaVista{{PREFIXO}}'",
+   "para": "'coletaVista'"
+  },
+  {
+   "nome": "a4 o OK de hoje cala o código de amanhã",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "_coletaVista === String(_coletaAgora.codigo)",
+   "para": "!!_coletaVista"
+  },
+  {
+   "nome": "a5 o OK perde o código: sem o atalho",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "s.insertAdjacentHTML('beforeend', avisoColeta());",
+   "para": "s.insertAdjacentHTML('beforeend', '');"
+  },
+  {
+   "nome": "a6 dois atalhos",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "if(s && !$('coletaChip'))",
+   "para": "if(s)"
+  },
+  {
+   "nome": "a7 o atalho não traz a faixa de volta",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "function coletaVer(){ coletaMarcar('');",
+   "para": "function coletaVer(){"
+  },
+  {
+   "nome": "a8 o atalho fica depois de o e-mail sair",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "_coletaAgora = c && c.codigo ? c : null;",
+   "para": "if(c && c.codigo) _coletaAgora = c;"
+  },
+  {
+   "nome": "a9 navegador que não guarda quebra o OK",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "try{ localStorage.setItem(COLETA_VISTA, v); }catch(e){}",
+   "para": "localStorage.setItem(COLETA_VISTA, v);"
+  },
+  {
+   "nome": "a10 navegador que não deixa ler quebra a faixa",
+   "arquivo": "lib/checkout/painel/painel-codigo-coleta.js",
+   "de": "try{ _coletaVista = localStorage.getItem(COLETA_VISTA) || ''; }catch(e){ _coletaVista = ''; }",
+   "para": "_coletaVista = localStorage.getItem(COLETA_VISTA) || '';"
+  },
+  {
+   "nome": "b1 o OK não tira o aviso",
+   "arquivo": "public/comum/nav.js",
+   "de": "bar.removeChild(el); mostrar();",
+   "para": "mostrar();"
+  },
+  {
+   "nome": "b2 o OK esconde também o que faltava avisar",
+   "arquivo": "public/comum/nav.js",
+   "de": "bar.removeChild(el); mostrar();",
+   "para": "bar.removeChild(el);"
+  },
+  {
+   "nome": "b3 o aviso volta na tela seguinte",
+   "arquivo": "public/comum/nav.js",
+   "de": "try { window.localStorage.setItem(GUARDA, JSON.stringify(vistas)); } catch (e)",
+   "para": "try { } catch (e)"
+  },
+  {
+   "nome": "b4 a quebra nova não volta a avisar",
+   "arquivo": "public/comum/nav.js",
+   "de": "m.desde && vistas[qual(m)] === m.desde",
+   "para": "m.desde && vistas[qual(m)]"
+  },
+  {
+   "nome": "b5 o OK de um módulo cala todos",
+   "arquivo": "public/comum/nav.js",
+   "de": "qual = function (m) { return m.modulo + '/' + (m.empresa || ''); }",
+   "para": "qual = function (m) { return ''; }"
+  },
+  {
+   "nome": "b6 sem guardar no navegador o OK não faz nada",
+   "arquivo": "public/comum/nav.js",
+   "de": "!(m.visto || (",
+   "para": "!(("
+  },
+  {
+   "nome": "b7 lixo guardado derruba o aviso",
+   "arquivo": "public/comum/nav.js",
+   "de": "try { vistas = JSON.parse(window.localStorage.getItem(GUARDA) || '{}') || {}; } catch (e) { vistas = {}; }",
+   "para": "vistas = JSON.parse(window.localStorage.getItem(GUARDA) || '{}') || {};"
+  },
+  {
+   "nome": "c1 a quebra não diz qual abertura falhou",
+   "arquivo": "lib/canario-modulos.js",
+   "de": "semLeitura ? {} : { desde: carregou }",
+   "para": "{}"
+  },
+  {
+   "nome": "c2 a rota não manda qual abertura falhou",
+   "arquivo": "index.js",
+   "de": "x.desde ? { desde: x.desde } : {}",
+   "para": "{}"
+  }
+ ]
+}
