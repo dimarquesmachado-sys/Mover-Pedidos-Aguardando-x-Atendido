@@ -1,0 +1,182 @@
+{
+ "origem": "auditoria do Codex A061: o aceite do ML gravado antes de tirar o aviso da nota recusada",
+ "testes": [
+  "scripts/teste-nf-aceite-registrado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a01 o aceite não é gravado",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "todas[antiga] = Object.assign({}, todas[antiga], { no_ml_em: new Date().toISOString() }); gravar(dir, todas); }",
+   "para": " }"
+  },
+  {
+   "nome": "a02 nota de teste é dada como entregue",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "r.estado === 'criada' && !r.teste && String(r.nova_id) === id;",
+   "para": "r.estado === 'criada' && String(r.nova_id) === id;"
+  },
+  {
+   "nome": "a03 qualquer nota aceita fecha o conserto",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": " && String(r.nova_id) === id;",
+   "para": ";"
+  },
+  {
+   "nome": "a04 o aceite repetido troca a data",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "  if (!todas[antiga].no_ml_em) { todas",
+   "para": "  { todas"
+  },
+  {
+   "nome": "a05 o conserto terminado continua aberto",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "r && !r.teste && !r.no_ml_em ? {",
+   "para": "r && !r.teste ? {"
+  },
+  {
+   "nome": "a06 a nota de teste segura o aviso",
+   "arquivo": "lib/fiscal/nf-conserto-registro.js",
+   "de": "r && !r.teste && !r.no_ml_em ? {",
+   "para": "r && !r.no_ml_em ? {"
+  },
+  {
+   "nome": "a07 tira o aviso sem gravar o aceite",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "  if (aceitaId) { try { Reg.aceita(cacheDir, aceitaId); }",
+   "para": "  if (false) { try { Reg.aceita(cacheDir, aceitaId); }"
+  },
+  {
+   "nome": "a08 não gravou e o aviso sai",
+   "arquivo": "lib/nf-travadas.js",
+   "de": " && terminou(t.nfe_id || k)) { delete",
+   "para": ") { delete"
+  },
+  {
+   "nome": "a09 registro ilegível vira 'terminou'",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "catch (e) { return false; } };   /* registro ilegível",
+   "para": "catch (e) { return true; } };   /* registro ilegível"
+  },
+  {
+   "nome": "a10 envio que foi embora pergunta a cada ciclo",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "      if (n) { detalhes.push({ pedido_ml: ped, status: st, saiu: n }); continue; }",
+   "para": "      detalhes.push({ pedido_ml: ped, status: st, saiu: n }); continue;"
+  },
+  {
+   "nome": "a11 a lista não diz que o conserto está aberto",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "  if (!a) return {};\n",
+   "para": "  return {};\n"
+  },
+  {
+   "nome": "a12 a criação em dúvida manda terminar",
+   "arquivo": "lib/nf-travadas.js",
+   "de": "como_resolver: a.estado === 'criada'\n",
+   "para": "como_resolver: true\n"
+  },
+  {
+   "nome": "a13 a janela do F3 não conta o aceite",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "      _aceita(numeroPedidoLoja, nfeId);\n",
+   "para": ""
+  },
+  {
+   "nome": "a14 a lista de espera não conta o aceite",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "        _aceita(pedidoA, id);\n",
+   "para": ""
+  },
+  {
+   "nome": "a15 o reenvio à mão não conta o aceite",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "        _aceita(nf.numeroPedidoLoja, nfeId);\n",
+   "para": ""
+  },
+  {
+   "nome": "a16 o F3 não diz qual nota foi aceita",
+   "arquivo": "lib/fiscal/nfe-ml-fluxo.js",
+   "de": "_travadas.resolverPorPedido(_CACHE_TRAV, pedidoML, nfeId);",
+   "para": "_travadas.resolverPorPedido(_CACHE_TRAV, pedidoML);"
+  },
+  {
+   "nome": "a17 não gravou e a tela diz que gravou",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "try { anotou = !!(Reg.de(dir, nfId) || {}).no_ml_em; }",
+   "para": "try { anotou = true; }"
+  },
+  {
+   "nome": "a18 o ML já tem a nota nova e o conserto não termina",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "          jaTinha = qual === 'esta';\n",
+   "para": ""
+  },
+  {
+   "nome": "a19 a nota que o ML tem não é conferida pela chave",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "chaves.includes(chave) ? 'esta' : 'outra'",
+   "para": "'esta'"
+  },
+  {
+   "nome": "a20 pedaço de número maior vale como chave",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "/(?<!\\d)\\d{44}(?!\\d)/g",
+   "para": "/\\d{44}/g"
+  },
+  {
+   "nome": "a21 sem a chave da nota nova, segue assim mesmo",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "    if (chave.length !== 44) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "a22 o ML tem outra nota e a tela não diz",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "          if (qual === 'outra') return falha('ml_tem_outra_nota',",
+   "para": "          if (false) return falha('ml_tem_outra_nota',"
+  },
+  {
+   "nome": "a23 diz que mandou o XML sem mandar",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "        if (!jaTinha) feito.push('mandou_xml_ao_ml');",
+   "para": "        feito.push('mandou_xml_ao_ml');"
+  },
+  {
+   "nome": "a24 o aviso que ficou pra trás não sai",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "{ try { Trav.resolverPorPedido(dir, reg.pedido_ml, nova.id); } catch (e) {",
+   "para": "{ try { } catch (e) {"
+  },
+  {
+   "nome": "a25 a recusa do ML pergunta pela nota",
+   "arquivo": "lib/checkout/rota-nf-conserto.js",
+   "de": "const qual = e && (e.mlStatus || e.mlSubstatus) ? await notaNoML",
+   "para": "const qual = e ? await notaNoML"
+  },
+  {
+   "nome": "a26 o botão manda emitir outra com a nova pronta",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "(aberto ? 'Terminar o conserto' : 'Consertar: emitir nota nova com o endereço do ML')",
+   "para": "('Consertar: emitir nota nova com o endereço do ML')"
+  },
+  {
+   "nome": "a27 todo aviso ganha o 'já resolvi'",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "       + (aberto ? ' <button",
+   "para": "       + (true ? ' <button"
+  },
+  {
+   "nome": "a28 tira o aviso sem confirmar",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  if(!confirm('Tirar o aviso da NF '",
+   "para": "  if(false && !confirm('Tirar o aviso da NF '"
+  },
+  {
+   "nome": "a29 qualquer sessão tira o aviso",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "(sT && ehAdmin(sT)))) { json(res, 404, { error: 'not found' }); return true; }\n          const ok = trav.resolver",
+   "para": "(sT))) { json(res, 404, { error: 'not found' }); return true; }\n          const ok = trav.resolver"
+  }
+ ]
+}

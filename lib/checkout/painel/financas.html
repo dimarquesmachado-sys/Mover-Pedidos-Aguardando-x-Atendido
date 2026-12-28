@@ -95,7 +95,7 @@ async function api(rota, op){
   const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (e) {}
   if (r.status === 404 || r.status === 401) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
 }
-async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); movimento(v); gastos(v); shopee(v); }
+async function abrir(ano){ const v = ++vez, faltam = ENVIO.flatMap((x) => x.dentro).filter((d) => d.vai_ler && d.id).map((d) => d.id), j = await api('/financas-ler?' + [ano && 'ano=' + ano, faltam.length && 'esperando=' + faltam.join(',')].filter(Boolean).join('&')); if (v !== vez) return; J = j; pintar(); movimento(v); gastos(v); shopee(v); }
 const cobre = (d, m) => d.de !== null && d.de <= m && m <= d.ate, mesDe = (i) => J.ano + '-' + String(i + 1).padStart(2, '0');
 /* (27/12) o que parece ser de OUTRA empresa: o dono: "se acontecer de subir um arquivo da girassol na amb, o sistema deixa eu apagar? ou até entende". Um quadro por empresa, em cima de tudo */
 const daCasa = (id) => (J.suspeitos || []).filter((d) => d.outra.id === id);
@@ -116,7 +116,7 @@ function pintar(){
   let h = '<div class="cab"><b>' + (J.quadro.length ? 'O que chega todo mês' : 'Nada guardado em ' + J.ano) + '</b>' + (falta ? '<small style="color:var(--difere)">' + falta + (falta === 1 ? ' mês faltando' : ' meses faltando') + '</small>' : '') + '</div>';
   h += J.quadro.map((l, k) => '<div class="q"><span class="n">' + esc(J.origens[l.origem]) + '<small>' + esc(J.tipos[l.tipo]) + '</small></span><span class="ms">' + l.meses.map((ids, i) => { const f = l.faltam.includes(i + 1), a = filtro && filtro.origem === l.origem && filtro.tipo === l.tipo && filtro.mes === mesDe(i);
     return '<button type="button" data-l="' + k + '" data-m="' + i + '" class="' + (ids.length ? 'tem' : f ? 'falta' : '') + (a ? ' aqui' : '') + '" title="' + MESES[i] + ': ' + (ids.length ? ids.length + (ids.length === 1 ? ' arquivo' : ' arquivos') : f ? 'falta' : 'nada') + '" aria-label="' + esc(J.origens[l.origem] + ', ' + J.tipos[l.tipo] + ', ' + MESES[i] + ': ' + (ids.length ? ids.length + ' guardado' : f ? 'falta' : 'nada')) + '">' + LETRAS[i] + '</button>'; }).join('') + '</span></div>').join('');
-  if (!J.docs.length) h += '<p class="nota">Suba os extratos do banco e das contas dos marketplaces, as guias, as faturas e os relatórios da contabilidade. Pode mandar tudo junto, ou num .zip: cada arquivo vai pro mês dele.</p>';
+  if (!J.docs.length) h += '<p class="nota">Suba os extratos do banco e das contas dos marketplaces, as guias, as contas do mês, a folha de pagamento e os relatórios da contabilidade. Pode mandar tudo junto, ou num .zip: cada arquivo vai pro mês dele.</p>';
   else h += '<p class="nota">Verde: guardado. Vermelho: falta o mês. Toque num mês pra ver os arquivos dele.' + (soltos.length && !semMes ? ' <a href="#" id="versoltos">' + soltos.length + ' da empresa</a>' : '') + '</p>' +
     (semMes ? '<p class="nota" style="color:var(--pedido)">' + semMes + (semMes === 1 ? ' arquivo sem mês' : ' arquivos sem mês') + (semMes === 1 ? ': não aparece' : ': não aparecem') + ' no quadro. <a href="#" id="versoltos">Dizer de que mês é</a></p>' : '');
   $('quadro').innerHTML = h + doMagalu(J.magalu);
@@ -237,7 +237,16 @@ async function enviar(lista){
   diz((falha ? falha + (partes.length ? '. Antes disso: ' : '') : '') + partes.join(', '), falha || conta.ruim ? 'erro' : 'bom');
 }
 /* o resultado do último envio, refeito a cada mudança: a linha acompanha o que a pessoa disser no ✏️ dela */
+/* a tela aberta pergunta de novo, de minuto em minuto, enquanto houver arquivo do envio que o servidor ficou de ler (Codex #2346). Com o ✏️ aberto, ou no meio de um envio, espera a próxima */
+let olhando = null;
+function olharDeNovo(){
+  if (olhando || !ENVIO.some((x) => x.dentro.some((d) => d.vai_ler))) return;
+  olhando = setTimeout(async () => { olhando = null; if (editando === null && !ocupado()) try { await abrir(J.ano); } catch (e) { /* sem rede agora: pergunta na próxima */ } olharDeNovo(); }, 60000);
+}
 function pintarEnvio(){
+  /* o que o servidor não tinha lido na hora e já leu, ou desistiu de ler (28/12): a linha passa a dizer o que ficou guardado */
+  for (const x of ENVIO) for (const d of x.dentro) { const k = d.vai_ler && d.id && ((J.esperados || []).find((y) => y.id === d.id) || acha(d.id)); if (k && !(k.avisos || []).includes(d.avisos[0])) Object.assign(d, { nome: k.nome, rev: k.rev, de: k.de, ate: k.ate, geral: k.geral, origem: k.origem, tipo: k.tipo, avisos: k.avisos, vai_ler: false }); }
+  olharDeNovo();
   const conta = { ok: 0, ja: 0, ruim: 0 }, linhas = ENVIO.map((x) => { const antes = conta.ruim, h = linhaDoEnvio(x, conta); return { h, ruim: conta.ruim > antes }; }).sort((a, b) => b.ruim - a.ruim).map((l) => l.h);   /* o que deu problema vem primeiro, e nada é cortado (Codex #1926) */
   $('resultado').hidden = !linhas.length; $('resultado').innerHTML = '<summary>O que aconteceu com cada arquivo</summary><ul>' + linhas.join('') + '</ul>'; return conta;
 }
@@ -245,7 +254,7 @@ function pintarEnvio(){
 function faltaDizer(d){
   const doc = d.id && acha(d.id); if (doc && editando === d.id && emCima) return formulario(doc);
   if (d.outra) return '<span style="color:var(--difere)">parece ser da ' + esc(d.outra.nome) + ': resolva no quadro de cima</span>';
-  if (d.dito) return ''; const f = [d.origem === 'outro' && 'de quem é', d.tipo === 'outro' && 'o que é', d.de === null && !d.geral && d.tipo !== 'documento' && 'de que mês é'].filter(Boolean); if (!f.length) return '';
+  if (d.dito || d.vai_ler) return ''; const f = [d.origem === 'outro' && 'de quem é', d.tipo === 'outro' && 'o que é', d.de === null && !d.geral && d.tipo !== 'documento' && 'de que mês é'].filter(Boolean); if (!f.length) return '';
   return 'não sei ' + (f.length > 1 ? f.slice(0, -1).join(', ') + ' nem ' : '') + f[f.length - 1] + (doc ? ' <button type="button" data-ed="' + d.id + '" data-cima="1" style="min-height:28px;padding:2px 8px;font-weight:400" aria-label="Dizer sobre ' + esc(d.nome) + '">✏️ Dizer</button>' : '');
 }
 /* um arquivo que a pessoa subiu → a linha dele; `conta` soma por arquivo subido */

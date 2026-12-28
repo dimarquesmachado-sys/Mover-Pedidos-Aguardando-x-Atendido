@@ -11,6 +11,8 @@
    preços? e comparar com o q depois?" → uma frase diz o que a tabela é; um campo só, "E se eu vender por outro preço?", põe os preços da grade ao lado do
    preço digitado; o segundo preço só aparece pra quem pede. E cada canal com entrega própria ganhou a linha do FLEX (o nosso motoboy).
    2.1.46 (25/12) — a AMAZON, com as páginas oficiais que o dono mandou: a linha dela é pelo DBA (a gente embala, ela entrega) e, embaixo, a do FULL (FBA).
+   2.1.56 (28/12) — o dono: "faz considerar o desconto de 50% na nossa esteira!": a linha do Magalu conta com o frete pela metade e, embaixo, enquanto a loja
+   não tem o desconto, vem a do frete CHEIO.
    O scripts/teste-toolbox-esteira-calc.js roda as peças de verdade. */
 (function (raiz) {
   'use strict';
@@ -31,6 +33,8 @@
       var k = x.componentes || {}, f = x.flex || x.full, qual = x.flex ? 'FLEX' : 'FULL';   /* o FULL é o da Amazon (FBA): a mesma linha de baixo, com outro nome */
       if (!x.ok) out.push({ nome: nome, falta: (x.falta || ['dado']).join('; ') });
       else out.push({ nome: nome, preco: n2(x.preco), taxas: n2(k.tarifa), detalhe: detalhe || '', frete: n2(k.frete), freteNaTaxa: x.frete_na_taxa === true, freteTexto: x.frete_texto || '', imposto: n2(k.imposto), custo: n2(k.custo), sobra: n2(x.mc), pct: n2(x.mc_pct), aviso: aviso || '' });
+      var so = x.sem50 && x.sem50.nivel === '25' ? 'COM25' : 'CHEIO';
+      if (x.ok && x.sem50) out.push({ nome: nome + ' \u00b7 ' + so, flex: so, preco: n2(x.preco), taxas: n2(k.tarifa), detalhe: '', frete: n2(x.sem50.frete), freteTexto: '', imposto: n2(k.imposto), custo: n2(k.custo), sobra: n2(x.sem50.mc), pct: n2(x.sem50.mc_pct), aviso: x.sem50.aproximado ? '\u2248 ' + x.sem50.aproximado : '' });
       if (!f || (!x.ok && !f.ok)) return;   /* (Codex #1940) o anúncio só do Flex não tem a conta do marketplace, e tem a dele; faltando nos dois, a falta aparece uma vez */
       if (!f.ok) { out.push({ nome: nome + ' · ' + qual, flex: qual, falta: (f.falta || ['dado']).join('; ') }); return; }
       out.push({ nome: nome + ' · ' + qual, flex: qual, preco: n2(x.ok ? x.preco : f.preco), taxas: n2(f.tarifa), detalhe: '', frete: f.frete, freteTexto: f.explica || '', imposto: f.imposto, custo: n2(x.ok ? k.custo : f.custo), sobra: f.mc, pct: f.mc_pct, aviso: f.aproximado ? '\u2248 ' + f.aproximado : (x.flex && aviso) || '' });
@@ -54,8 +58,9 @@
     return !l.freteTexto ? t : curto ? '<span title="' + esc(l.freteTexto) + '">' + t + '</span>' : t + '<small>' + esc(l.freteTexto) + '</small>';
   }
   /* o nome na 1ª coluna: quem entrega vem escrito */
+  var DE_BAIXO = { FULL: ['no FULL', 'a Amazon guarda e entrega (FBA)'], FLEX: ['no FLEX', 'o nosso motoboy entrega'], CHEIO: ['frete cheio', 'sem os 50% de desconto no frete'], COM25: ['frete \u221225%', 'o desconto do n\u00edvel da loja, sem os 50%'] };
   function textoDoNome(l, temFlex) {
-    return (l.flex ? '<span class="g-flex-nome">\u21b3 no ' + l.flex + '</span><small class="g-quem">' + (l.flex === 'FULL' ? 'a Amazon guarda e entrega (FBA)' : 'o nosso motoboy entrega') + '</small>' : esc(l.nome) + (temFlex ? '<small class="g-quem">o marketplace entrega (MKTP)</small>' : '')) + (l.aviso ? '<small>' + esc(l.aviso) + '</small>' : '');
+    return (l.flex ? '<span class="g-flex-nome">\u21b3 ' + DE_BAIXO[l.flex][0] + '</span><small class="g-quem">' + DE_BAIXO[l.flex][1] + '</small>' : esc(l.nome) + (temFlex ? '<small class="g-quem">o marketplace entrega (MKTP)</small>' : '')) + (l.aviso ? '<small>' + esc(l.aviso) + '</small>' : '');
   }
   function temFlexEm(linhas, l) { return linhas.some(function (x) { return x.flex && x.nome.indexOf(l.nome + ' \u00b7 ') === 0; }); }
   function corDe(l) { var s = primeiro(l.sobra); return s == null ? '' : s < 0 ? 'neg' : (primeiro(l.pct) < 10 ? 'fina' : 'ok'); }

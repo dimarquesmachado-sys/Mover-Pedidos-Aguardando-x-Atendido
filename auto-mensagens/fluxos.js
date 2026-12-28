@@ -1533,8 +1533,8 @@ async function _processarAutoEmissaoInner({ venda, iaResult, graosResult, lcp })
     if (!_pNf || !_pNf.ok || (Array.isArray(_pNf.data) && _pNf.data.length !== 1)) {
       await lcp.liberarEmissao(orderId, _res.token);
     }
-    console.error(`[auto-emissao] order ${orderId} pedido ${edit.pedidoId} editado mas NF falhou: ${nf.status} ${nf.erro}`);
-    return { falha: true, motivo: 'nf_falhou', pedidoId: edit.pedidoId };
+    console.error(`[auto-emissao] order ${orderId} pedido ${edit.pedidoId} editado mas NF ${nf.pendente ? 'pendente' : 'falhou'}: ${nf.status} ${nf.erro}`);
+    return { falha: true, motivo: nf.pendente ? 'nf_pendente' : 'nf_falhou', pedidoId: edit.pedidoId };
   }
 
   // Sucesso total

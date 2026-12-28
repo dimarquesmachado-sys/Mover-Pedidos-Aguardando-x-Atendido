@@ -175,7 +175,7 @@ async function abrir(txt){
 function fotoHtml(img){ return img ? '<div class="foto" style="background-image:url(&quot;' + esc(img) + '&quot;)"></div>' : '<div class="foto vazia"></div>'; }
 function prodHtml(p){
   return '<div class="prod">' + fotoHtml(p.img) + '<div class="dados"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
-    '<div class="ids">' + (p.empresa_nome ? '<span class="selo">' + esc(p.empresa_nome) + '</span>' : '') + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</div></div></div>';
+    '<div class="ids">' + (p.empresa_nome ? '<span class="selo">' + esc(p.empresa_nome) + '</span>' : '') + 'SKU ' + esc(p.sku) + (p.ean ? ' · EAN&nbsp;' + esc(p.ean) : '') + '</div></div></div>';
 }
 /* as peças e a medida (pra caixa em branco, e o ✏️ corrigir) — já com o que se sabe */
 function camposConteudo(pecas){

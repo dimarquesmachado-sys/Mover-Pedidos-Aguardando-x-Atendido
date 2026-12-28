@@ -1043,8 +1043,19 @@ function botaoConsertoNF(t){
   if(!t || t.conserto !== 'endereco') return '';
   const st = _nfConserto[id] || {};
   const num = String((t && t.numero) || id).replace(/[^0-9A-Za-z.\-\/ ]/g, '');
-  return '<div style="margin-top:6px"><button class="btn sec" style="font-size:12px;padding:6px 10px" onclick="consertarNF(\'' + id + '\',\'' + num + '\')">🔧 Consertar: emitir nota nova com o endereço do ML</button>'
+  /* 28/12 (auditoria do Codex A061): a nota nova já existe e o conserto não terminou — o botão termina (não cria outra); quem tratou por fora tira o aviso */
+  const aberto = !!t.conserto_aberto;
+  return '<div style="margin-top:6px"><button class="btn sec" style="font-size:12px;padding:6px 10px" onclick="consertarNF(\'' + id + '\',\'' + num + '\')">🔧 ' + (aberto ? 'Terminar o conserto' : 'Consertar: emitir nota nova com o endereço do ML') + '</button>'
+       + (aberto ? ' <button class="btn sec" style="font-size:12px;padding:6px 10px" onclick="tirarNFTravada(\'' + id + '\',\'' + num + '\')">Já resolvi no Bling</button>' : '')
        + ' <span id="nfc_' + id + '" style="margin-left:8px">' + String(st.texto || '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) + '</span></div>';
+}
+async function tirarNFTravada(id, numero){
+  if(!souAdmin()) return;
+  if(!confirm('Tirar o aviso da NF ' + numero + '?\n\nSó confirme se você já conferiu no Bling e no Mercado Livre: a venda ficou com UMA nota só, e a outra foi cancelada ou devolvida. Isto só tira o aviso.')) return;
+  let d = null;
+  try{ const r = await fetch('{{PREFIXO}}/nf-travadas?resolver=' + encodeURIComponent(id), {credentials:'same-origin'}); d = await r.json().catch(() => null); }catch(e){ d = null; }
+  if(d && d.ok) toast('✓ aviso da NF ' + numero + ' retirado', 4000); else toast('não consegui tirar o aviso — tente de novo', 6000);
+  checarNFTravadas();
 }
 function _nfcMotivo(r){
   if(!r) return 'sem resposta do servidor';

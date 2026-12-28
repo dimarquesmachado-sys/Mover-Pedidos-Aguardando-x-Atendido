@@ -22,13 +22,12 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 103 fichas
+## Sem PR ainda — 102 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
 | A061 | P1 | Mover | O F3 pode apagar o aviso da recusada sem criar a tarefa para cancelar a nota original |  |
 | A163 | P1 | Mover | A entrega de um pacote pode virar contestação pelo estorno de outro |  |
-| A178 | P1 | Mover | NF sem identificação encerra a venda como processada |  |
 | A196 | P1 | Expedição | Dois aparelhos fecham o mesmo bipe em dois lotes |  |
 | A241 | P1 | Shopee | A loja recebe XML de outro emitente no lote de saída |  |
 | A245 | P1 | Shopee | A instrução de recuperação manda desligar um campo obrigatório desde outubro |  |
@@ -130,7 +129,7 @@
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 251 fichas
+## Tratadas — 252 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -258,6 +257,7 @@
 | A174 | P1 | Mover | Ajuste de centavos muda o valor de um desconto percentual | [Mover #2332](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2332) (28/12) |
 | A176 | P1 | Mover | Uma diferença de um centavo passa pela conferência do carrinho | [Mover #2332](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2332) (28/12) |
 | A177 | P1 | Mover | Falha ao conferir a edição dispara uma segunda escrita no pedido | [Mover #2332](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2332) (28/12) |
+| A178 | P1 | Mover | NF sem identificação encerra a venda como processada | [Mover #2355](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2355) (28/12) |
 | A181 | P1 | Mover | Uma entrada repetida pode registrar a saída para almoço | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A182 | P2 | Mover | O servidor repete inserções de ponto após resposta perdida | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A183 | P1 | Mover | Sinalização incompleta oculta a batida sem criar solicitação | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |

@@ -1387,7 +1387,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
     const posicao = elems.local.innerHTML;
     respostaFetch = _rf;
     janela.InventarioGalpao.casa(null);
-    assert.deepStrictEqual([SELO_FOTO.test(achado), /<div class="ids">SKU X1 · EAN 7890000000001<\/div>/.test(achado), /selo-emp|col-foto/.test(soCodigo), /<div class="ids">SKU 7908840144843<\/div>/.test(soCodigo), aviso],
+    assert.deepStrictEqual([SELO_FOTO.test(achado), /<div class="ids">SKU X1 · <span class="ean-cod">EAN 7890000000001<\/span><\/div>/.test(achado), /selo-emp|col-foto/.test(soCodigo), /<div class="ids">SKU 7908840144843<\/div>/.test(soCodigo), aviso],
       [true, true, false, true, '⚠️ não achei "7908840144843" no Bling — mostrando o que está contado com esse SKU'], 'o achado com o selo embaixo da foto; o não achado, só o código: ' + soCodigo.slice(0, 300));
     assert.deepStrictEqual([/<div class="item com-formas" data-i="0"><div class="col-foto"><div class="foto vazia"><\/div><span class="selo-emp" data-emp="girassol" title="produto da GIRASSOL">GIRASSOL<\/span><\/div><div class="info">/.test(posicao),
       (posicao.match(/selo-emp/g) || []).length, /<div class="ids">SKU X1&nbsp;·/.test(posicao), posicao.includes('<button class="bt-contar" data-acao="abrirc" title="Contagem Total" aria-label="Contagem Total">✏️ Total</button>')],
@@ -1479,7 +1479,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       assert.deepStrictEqual([elems.msgAdd.textContent, elems.msgAdd.className, (elems.escolha.resultados || []).map((x) => [x.sku, x.grade_de]), SONS],
         ['⛔ KIT-100 É KIT — NÃO PODE TER LANÇAMENTO nem etiqueta. No kit: 10× 10-G40, 1× LAMP. Toque no produto:', 'msg erro', [['10-G40', 'KIT-100'], ['LAMP', 'KIT-100']], [false]], 'o kit: o aviso, os produtos pra tocar e o som do com erro');
       assert.ok(!/data-acao="lancar"/.test(elems.escolha.innerHTML) && /data-sku="10-G40"/.test(elems.escolha.innerHTML) && !/data-sku="KIT-100"/.test(elems.escolha.innerHTML), 'os produtos pra tocar, sem o Lançar e sem a etiqueta do kit');
-      assert.ok(/^<div class="caixa-prod">.*SKU KIT-100 · EAN 7890000000101/.test(elems.escolha.innerHTML), 'o kit em cima, com a foto, o SKU e o EAN (o dono: "mostra do q é composto o kit, e seu SKU e EAN, imagem")');
+      assert.ok(/^<div class="caixa-prod">.*SKU KIT-100 · <span class="ean-cod">EAN 7890000000101<\/span>/.test(elems.escolha.innerHTML), 'o kit em cima, com a foto, o SKU e o EAN (o dono: "mostra do q é composto o kit, e seu SKU e EAN, imagem")');
       elems.fQtd = Object.assign(el(), { value: '1' }); await F.lancar(); await espera();
       assert.ok(!ped.some((u) => /localizacao-definir/.test(u)), 'o kit não é lançado: ' + ped.join(' '));
       F.escolherDaLista(0); await espera();
@@ -1487,7 +1487,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       /* o Lançar do produto do kit pede o OK: "o item a ser cadastrado é o X, SKU tal, EAN tal. e nao o KIT" — o Cancelar não manda nada */
       elems.fMasterN.checked = true; elems.fQtd.value = '5'; ped.length = 0; await F.lancar(); await espera();
       assert.deepStrictEqual([elems.caixa.hidden, elems.caixaTit.textContent, ped.some((u) => /localizacao-definir/.test(u))], [false, '📦 Confere o produto', false], 'o OK antes de lançar');
-      assert.ok(elems.caixaTxt.innerHTML.includes('SKU 10-G40 · EAN 7890000000118') &&
+      assert.ok(elems.caixaTxt.innerHTML.includes('SKU 10-G40 · <span class="ean-cod">EAN 7890000000118</span>') &&
         elems.caixaTxt.innerHTML.includes('<p>O item a ser cadastrado é <b>10 lixas grão 40</b> — SKU <b>10-G40</b>, EAN <b>7890000000118</b>. <b>Não o kit KIT-100.</b></p>'), elems.caixaTxt.innerHTML);
       F.fecharCaixa(false); await espera();
       assert.ok(!ped.some((u) => /localizacao-definir/.test(u)), 'Cancelar: nada lançado');
@@ -1496,6 +1496,30 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
       elems.fIr.value = 'KIT-100'; await F.ir(); await espera();
       assert.deepStrictEqual([elems.msgIr.textContent, elems.msgIr.className], ['⛔ KIT-100 É KIT — o estoque e a etiqueta são dos produtos dele: 10× 10-G40, 1× LAMP', 'msg erro'], 'Onde está: o aviso do kit');
       assert.ok(!/data-acao="etiqueta"/.test(elems.produto.innerHTML), 'Onde está: sem a etiqueta do kit');
+      /* 28/12 — O KIT DE UM PRODUTO SÓ CONTA EM PACOTES (o dono: "libera de poder bipar kit"; "tem caixas com 500 peças, Bipar 1 por 1 vai matar de
+         demorado"; "pra depois enviar pro BLING, precisa ser o produto origem pai, não pode ser o kit"): grava as PEÇAS do produto dele */
+      { const UM = { sku: '500-PA', nome: '500 Panos', ean: '7890000000500', ean_bling: '7890000000500', kit: true, grade_total: 1, grade: [{ sku: '1x-PA', nome: '1 Pano', ean: '7890000000001', ean_bling: '7890000000001', caixa: [], qtd_no_kit: 500 }] };
+        const corpos = []; let kit = UM; respostaFetch = async (u, o) => { if (/\/localizacao-definir/.test(String(u))) corpos.push(JSON.parse(o.body)); return /\/buscar-produto\?vizinha=1&(fresco=1&)?q=(7890000000500|500-PA)$/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, produto: kit }) } : _rf(u, o); };
+        const bipa = async () => { await F.abrirLocal('A-01-01-01'); await espera(); elems.fQtd = Object.assign(el(), { value: '', ouv: {}, addEventListener(tp, f) { this.ouv[tp] = f; } }); SONS.length = 0; elems.fAdd.value = '7890000000500'; await F.buscarProduto(); await espera(); };
+        await bipa();
+        assert.deepStrictEqual([elems.msgAdd.className, elems.msgAdd.textContent, SONS], ['msg ok', '📦 500-PA é um pacote com 500× 1x-PA. Conte os pacotes: o sistema grava as peças.', [true]], 'o kit bipado abre no produto dele');
+        assert.ok(/data-acao="lancar"/.test(elems.escolha.innerHTML) && elems.escolha.innerHTML.includes('Quantos <b>pacotes de 500</b> nesta posição') && /SKU 1x-PA/.test(elems.escolha.innerHTML) && /data-acao="kit-pecas"/.test(elems.escolha.innerHTML), elems.escolha.innerHTML);
+        /* cada bipe do pacote soma 1; o código da peça solta não conta como pacote */
+        const q = elems.fQtd, enter = async () => { q.ouv.keydown({ key: 'Enter', preventDefault() {} }); await espera(); };
+        q.value = '7890000000500'; await enter(); q.value += '7890000000500'; await enter(); assert.strictEqual(q.value, '2', 'dois bipes do pacote');
+        q.value = '7890000000001'; await enter(); assert.deepStrictEqual([q.value, /não é deste produto/.test(elems.msgQtd.textContent)], ['', true], 'a peça solta não vira pacote');
+        elems.fMasterN.checked = true; q.value = '2'; await F.lancar(); await espera();
+        assert.ok(!corpos.length && elems.caixaTxt.innerHTML.includes('<p><b>2 pacotes × 500 = 1000 peças</b></p>') && elems.caixaTxt.innerHTML.includes('Não o kit 500-PA.'), 'a conta à vista antes de gravar: ' + elems.caixaTxt.innerHTML);
+        await F.fecharCaixa(true); await espera();
+        assert.deepStrictEqual(corpos.map((c) => [c.sku, c.qtd, c.produto.ean_bling]), [['1x-PA', 1000, '7890000000001']], 'grava as peças do produto, nunca o kit');
+        /* o número absurdo de pacotes não vai */
+        await bipa(); elems.fMasterN.checked = true; elems.fQtd.value = '2001'; corpos.length = 0; await F.lancar(); await espera(); assert.deepStrictEqual([corpos.length, elems.msgQtd.textContent], [0, '⚠️ 2001 pacotes dão 1000500 peças: confira o número']);
+        /* 🔎 Onde está: mostra o produto dele, com a etiqueta do produto */
+        elems.fIr.value = '500-PA'; await F.ir(); await espera();
+        assert.deepStrictEqual([elems.msgIr.textContent, /data-sku="1x-PA"/.test(elems.produto.innerHTML), /data-sku="500-PA"/.test(elems.produto.innerHTML)], ['📦 500-PA é um pacote com 500× 1x-PA: aqui é onde está o 1x-PA, em peças.', true, false]);
+        /* sem o Bling dizer quantas vão nele: não multiplica, segue no toque */
+        kit = Object.assign({}, UM, { grade: [Object.assign({}, UM.grade[0], { qtd_no_kit: 1, qtd_no_kit_nao_dita: true })] }); await bipa();
+        assert.deepStrictEqual([elems.msgAdd.className, /data-acao="lancar"/.test(elems.escolha.innerHTML)], ['msg erro', false], 'a quantidade que o Bling não disse não vira conta'); }
       respostaFetch = _rf; }
     /* (v125, Codex #1193) A BUSCA PELO NOME COM O PAR DA OUTRA EMPRESA: o par (`contraparte` — o mesmo SKU lá, com outro nome) não
        tira o lugar de quem casou. 25 "Parafuso" daqui e o par de cada um na GOOD ("Arruela", que vem antes na ordem): a tela mostra

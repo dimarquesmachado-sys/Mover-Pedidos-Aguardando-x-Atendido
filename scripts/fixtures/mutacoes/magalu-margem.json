@@ -158,14 +158,14 @@
   {
    "nome": "não diz que não sabe o nível",
    "arquivo": "lib/magalu-margem.js",
-   "de": "if (!loja.nivel) incerto.push(",
-   "para": "if (!loja.nivel) avisos.push("
+   "de": "if (!loja.nivel) doNivel = 'frete",
+   "para": "if (!loja.nivel) avisos[9] = 'frete"
   },
   {
    "nome": "não diz que o nível é de outro mês",
    "arquivo": "lib/magalu-margem.js",
-   "de": "else if (loja.nivel.mes !== o.dia.slice(0, 7)) incerto",
-   "para": "else if (false) incerto"
+   "de": "else if (loja.nivel.mes !== o.dia.slice(0, 7)) doNivel",
+   "para": "else if (false) doNivel"
   },
   {
    "nome": "não diz que falta a caixa",

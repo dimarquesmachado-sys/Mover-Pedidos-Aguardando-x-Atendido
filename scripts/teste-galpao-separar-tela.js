@@ -458,7 +458,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   { const h = t.el('aqui').innerHTML;
     assert.ok(h.includes('📍 A-01-01-01 — separar daqui:') && (h.match(/<button type="button" class="nt-bt" data-acao="nao-tem" data-i="\d" title="Não tem aqui" aria-label="Não tem aqui">!<\/button>/g) || []).length === 2 && !h.includes('>Não tem aqui<'), 'os dois produtos dela, cada um com o ! (o "não tem aqui", pequeno)');
     /* (06/12) como o item da conferência do checkout: o 0/2 grande do lado da foto e o ×2 (laranja, mais de 1) do lado do SKU */
-    assert.ok(h.includes('<div class="prod"><div class="foto" style="background-image:url(&quot;https://img/p1.jpg&quot;)"></div><div class="cnt" title="bipados / o que a lista manda separar daqui"><span>0</span>/2</div><div class="dados"><div class="nome">Lixa 80</div><div class="ids">SKU P1 <span class="sqtd sqtd-mais">×2</span> · EAN 7891111111111</div></div>'), h.slice(0, 700));
+    assert.ok(h.includes('<div class="prod"><div class="foto" style="background-image:url(&quot;https://img/p1.jpg&quot;)"></div><div class="cnt" title="bipados / o que a lista manda separar daqui"><span>0</span>/2</div><div class="dados"><div class="nome">Lixa 80</div><div class="ids">SKU P1 <span class="sqtd sqtd-mais">×2</span> · EAN&nbsp;7891111111111</div></div>'), h.slice(0, 700));
     assert.ok(!h.includes('data-acao="escolher"') && !h.includes('data-acao="tirar"') && !HTML.includes('id="fQtd"') && !HTML.includes('id="confirma"'), 'sem o "É este", sem o ✓ Separar antes de bipar e sem a quantidade digitada'); }
   /* (Codex #1141) a etiqueta nova recusada: a posição de antes deixa de valer — o produto bipado depois não vai pra ela */
   t.enter('fPos', 'Z-99-99-99'); await folga();
@@ -967,7 +967,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
     /* (06/12) no produto da posição, embaixo do nome; e o código da 📦 caixa (o GTIN da embalagem) conta a caixa inteira */
     tc.enter('fPos', 'A-01-01-01'); await folga();
     { const h = tc.el('aqui').innerHTML;
-      assert.ok(h.includes('<span>0</span>/10</div><div class="dados"><div class="nome">Lixa 80</div><div class="ids">SKU P1 <span class="sqtd sqtd-mais">×10</span> · EAN 7891111111111</div><div class="cxq"><span class="cxi">📦</span>1 caixa fechada de 10</div></div>'), h.slice(0, 900));
+      assert.ok(h.includes('<span>0</span>/10</div><div class="dados"><div class="nome">Lixa 80</div><div class="ids">SKU P1 <span class="sqtd sqtd-mais">×10</span> · EAN&nbsp;7891111111111</div><div class="cxq"><span class="cxi">📦</span>1 caixa fechada de 10</div></div>'), h.slice(0, 900));
       assert.ok(h.includes('<div class="cxq"><span class="cxi">📦</span>2 fechadas de 10 + abrir 1 e separar 5</div>'), 'as fechadas e a aberta (a caixa em destaque)'); }
     tc.rotas['/separar-bipar'] = (p) => ({ ok: true, separado: p.corpo.qtd, lista: semExtras(LC) });
     tc.enter('fProd', '17895555555552'); await folga();

@@ -282,6 +282,12 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   → o aviso ("No kit: 10× …"), o kit em cima (foto, SKU, EAN) e os produtos pra tocar; o Lançar do produto tocado pede o OK
   ("📦 Confere o produto … Não o kit X"); no 🔎 Onde está, o aviso; sem a etiqueta do kit no WMS (no painel do checkout ela
   continua — o pacote montado pode precisar). A recusa do servidor no lançamento continua como a última trava.
+  **28/12 — o kit de UM produto se bipa e conta em pacotes.** O dono: "libera de poder bipar kit"; "tem caixas com 500 peças, Bipar 1 por 1
+  vai matar de demorado"; "pra depois enviar pro BLING, precisa ser o produto origem pai, não pode ser o kit". No 📍 Mapeamento, bipou o
+  kit → abre no produto dele e pergunta os pacotes (cada bipe do pacote soma 1; "Em peças" quando tem peça fora do pacote); o
+  OK mostra a conta ("2 pacotes × 500 = 1000 peças") e o que se grava são as peças do produto — nunca o kit. O kit de produtos
+  diferentes, ou sem o Bling dizer quantos vão nele (`qtd_no_kit_nao_dita`), continua no toque. No 🔎 Onde está, o kit mostra onde
+  está o produto dele (`inventario-galpao › kitDeUm`).
 - **A impressora da etiqueta de produto no 📍 Mapeamento** (10/12, v142). Num notebook com duas Zebras a de 4×2,5 "não saiu":
   a etiqueta foi pra uma ZD220 numa porta USB velha (a certa era a ZD230, escolhida depois no 🖨️ do Endereços), e o Mapeamento
   não tinha onde escolher — sem nenhuma escolhida, o produto caía na Zebra das etiquetas grandes. O dono: "Tinha q ver de conseguir escolher a impressora pro WMS". O 🖨️ no alto (só na tela larga: o

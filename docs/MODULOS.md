@@ -19,7 +19,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/drive-imagens-fotos.js` — a tela de criar as 12 fotos de um produto (as três empresas), com o logo da empresa.
 - `lib/drive-imagens-fotos-tela.html` — a tela Criar fotos (`/amb-drive-imagens/fotos` e `/good-drive-imagens/fotos`): GPT e Gemini em janelas ao lado, a pastinha de 12 posições (ajuste, ordem, ZIP do Canva), guardada no navegador por SKU, e salvar no Drive e enviar pro Bling.
 - `lib/drive-imagens-ligar-tela.html` — a página que liga o Google Drive da empresa, passo a passo (`/amb-drive-imagens/fotos-drive` e a da GOOD).
-- `lib/drive-imagens-fotos-kit.js` — (28/12) o que os títulos no Bling dizem (quantos itens vêm na origem e no kit) pro botão De outro SKU da tela Criar fotos, que copia as fotos de um SKU pra montar as de outro; nenhuma IA paga por uso (`docs/FOTOS-DE-OUTRO-SKU.md`).
+- `lib/drive-imagens-fotos-kit.js` — (28/12) o que os títulos no Bling dizem (quantos itens vêm na origem e no kit) pro botão Copiar de outro SKU da tela Criar fotos, que copia as fotos de um SKU pra montar as de outro; nenhuma IA paga por uso (`docs/FOTOS-DE-OUTRO-SKU.md`).
 - `lib/drive-imagens-canva.js` — (28/12) o Do Canva da tela Criar fotos: autoriza a conta do Canva por empresa, procura o projeto e traz só as páginas escolhidas (`docs/FOTOS-DO-CANVA.md`).
 - `lib/drive-imagens-canva-tela.html` — a página que liga o Canva da empresa, passo a passo (`/amb-drive-imagens/fotos-canva` e a da GOOD).
 - `lib/drive-imagens-pedidos.js` — os pedidos (prompts) salvos da tela Criar fotos, por empresa, no disco.
@@ -182,7 +182,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/pdf-texto-inteiro.js` — (27/12) o texto TODO de um PDF, seguindo a página comando por comando, ou o motivo de não dar (página de imagem, letra que não se entende, texto dentro de desenho). É de quem soma, como o movimento das contas; pra saber o mês e o dono, basta `financas-arquivo`.
 - `lib/financas-nota-pdf.js` — (27/12, "deu erro de quem é, data etc, mta dificuldade") o PDF das notas de serviço do Magalu diz sozinho o que é: o serviço, o mês das vendas, o valor cobrado e a marca que impede a mesma nota de entrar duas vezes. Usado por `lib/financas-arquivo.js`.
 - `lib/nfse-sp-imagem.js` — (27/12) lê a NFS-e da prefeitura de São Paulo, que é um PDF só com uma imagem: compara cada letra, ponto por ponto, com o molde dela. Só os dois CNPJs, o período e o valor; o que não casa com o molde fica sem dado.
-- `lib/leitor-isolado.js` — (26/12, revisão de segurança do DRE) lê o arquivo que veio de fora (PDF, Excel) numa linha separada, com prazo e teto de memória: o que foi montado pra travar é encerrado, e o servidor continua respondendo. Usado pelo Financeiro e pela guia do Simples.
+- `lib/leitor-isolado.js` — (26/12, revisão de segurança do DRE) lê o arquivo que veio de fora (PDF, Excel) numa linha separada, com prazo e teto de memória: o que foi montado pra travar é encerrado, e o servidor continua respondendo. (28/12) Com o servidor sem memória livre, limpa e, se não couber, responde "tente depois" em vez de culpar o arquivo. Usado pelo Financeiro e pela guia do Simples.
 - `lib/dre-das.js` — (25/12, D5) lê o PDF da guia do Simples (DAS): mês, número, imposto, multa e juros, conferidos com o código de barras.
 - `lib/dre-anexos.js` — (23/12) os arquivos dos lançamentos do DRE (D3): o tipo pelo conteúdo (PDF, JPG, PNG, WebP), até 10 MB, o nome no disco nosso, a pasta `dre-anexos` da empresa (entra no backup).
 - `lib/galpao-tarefas.js` — as 📋 tarefas do estoquista (passo 8 do WMS, 11/12): a fila única de cada empresa, num arquivo na pasta de cache dela — as que o admin cria (🔴 🟡 🟢, posição, produto, pra quem) e quem pegou as do sistema (que a rota monta a cada consulta); pegar, soltar, feito (a com posição pelo bipe dela), cancelar, o "visto" do sinal de novas; o arquivo que não lê nunca vira "nenhuma tarefa". (18/12, 8b1d2b) a 🔴 do sistema só da ⬇️ reposição urgente (D20); a do sistema sem data própria (a reposição) nasce quando a lista a vê (`nascidas`, `sumidas`). (18/12, 8b2b2) o 🧩 juntar também nasce quando a lista o vê (`NASCE_NA_LISTA`).
@@ -233,7 +233,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/ml-fatura-auditoria.js` — explica por que a fatura do ML no cartão não bate com o débito real (ciclos da fatura).
 - `lib/ml-fatura-cartao.js` — a fatura mensal do ML que vai pro cartão, por categoria (Ads, Full, Minha Página, impostos).
 - `lib/ml-pesca.js` — "pesca" os dados de uma venda do ML (tarifa, frete, envio) pelo número da venda.
-- `lib/nf-travadas.js` — NFs que o marketplace recusa e só mão humana resolve: classificar, registrar, avisar e dar baixa.
+- `lib/nf-travadas.js` — NFs que o marketplace recusa e só mão humana resolve: classificar, registrar, avisar e dar baixa. (28/12, A061) O aviso só sai com o aceite da nota nova gravado; a recusada com conserto aberto fica.
 - `lib/shopee-ads.js` — coleta e resumo do Shopee Ads.
 - `lib/shopee-conciliar.js` — concilia a carteira da Shopee com o escrow, pedido a pedido.
 - `lib/shopee-devolucoes.js` — devoluções e carteira da Shopee.
@@ -287,7 +287,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/fiscal/montar-empresa.js` — monta uma empresa a partir do registro, sem pasta própria (e entrega os gerenciadores de token dela ao checkout).
 - `lib/fiscal/nf-bling-api.js` — cliente da API de NF do Bling.
 - `lib/fiscal/nf-conserto-endereco.js` — conserto da NF que o ML recusa por endereço: o ensaio e a conferência da nota nova. Comparação que não deu pra fazer é `null`, e `null` não emite.
-- `lib/fiscal/nf-conserto-registro.js` — registro do conserto da NF, que impede a mesma nota de ser clonada duas vezes. (25/12, A060) É aqui que o Corrigir-NFs pergunta que nota NÃO transmitir: a de teste, a substituta sem conferência e a de criação em dúvida.
+- `lib/fiscal/nf-conserto-registro.js` — registro do conserto da NF, que impede a mesma nota de ser clonada duas vezes. (25/12, A060) É aqui que o Corrigir-NFs pergunta que nota NÃO transmitir: a de teste, a substituta sem conferência e a de criação em dúvida. (28/12, A061) `aceita` anota que o ML aceitou a substituta, venha de onde vier; `aberto` diz se o conserto ainda não terminou.
 - `lib/fiscal/nf-fluxos.js` — fluxo de correção de NF-e (Corrigir-NFs). (25/12, A064–A066) Corrige só o que precisa: a inscrição é a ativa do estado da nota já corrigida, e o intermediador e as parcelas ficam os da nota. (26/12, A068–A071) O que o ML confirmou continua segurado depois de reiniciar; à mão, só pendente ou rejeitada, e nunca junto com o robô.
 - `lib/fiscal/nf-seguradas.js` — as notas que o ML confirmou serem de venda Full ou com prazo de disponibilidade, em disco (`_nf_seguradas.json`): o Corrigir-NFs não as transmite nem depois de um reinício.
 - `lib/fiscal/nf-token-manager.js` — token do app fiscal do Bling (Corrigir-NFs), com o caminho de arquivo de cada empresa.
@@ -449,7 +449,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/rota-cancelados-tratar.js` — tratar a venda cancelada no marketplace antes da postagem (o aviso do checkout).
 - `lib/checkout/rota-depara-sku.js` — a rota do de-para de SKU.
 - `lib/checkout/rota-nf-conserto-antigas.js` — as notas antigas que ficaram pra trás depois do conserto da NF recusada.
-- `lib/checkout/rota-nf-conserto.js` — o ensaio do conserto da NF recusada pelo ML por endereço (só lê).
+- `lib/checkout/rota-nf-conserto.js` — o conserto da NF recusada pelo ML por endereço: o ensaio (só lê), criar a nota nova, emitir e mandar ao ML; (28/12, A061) quando o ML não pede mais a nota, confere pela chave de acesso se a que ele tem é a nova.
 - `lib/checkout/rota-plano-foto.js` — serve a foto de um produto do Plano de Compra pelo próprio servidor.
 - `lib/checkout/rotas-backfill.js` — rotas que completam o detalhe, a NF e os valores do histórico.
 - `lib/checkout/rotas-cancelados-mkt.js` — sonda do cancelado no marketplace antes da postagem.

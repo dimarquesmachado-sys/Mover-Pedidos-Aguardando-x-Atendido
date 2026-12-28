@@ -866,6 +866,9 @@ async function emitirNF(orderId) {
         mostrarModal('✅ NF emitida', texto, false);
       }
       await recarregar();
+    } else if (d.pendente) {
+      mostrarModal('⏳ NF pedida — ainda conferindo', 'O Bling recebeu o pedido da nota, mas ainda não mostrou qual é.\n\n⚠️ NÃO emita outra. O robô confere sozinho a cada 2 minutos e fecha a venda quando a nota aparecer. Se passar de meia hora assim, olhe o pedido no Bling.', false);
+      await recarregar();
     } else {
       const texto = `❌ ERRO ao emitir NF:\n\nStatus HTTP: ${d.status || '?'}\nErro: ${d.erro || '(sem msg)'}\n\nDetalhe:\n${JSON.stringify(d.detalhe || d, null, 2)}`;
       mostrarModal('❌ Erro NF', texto, true);

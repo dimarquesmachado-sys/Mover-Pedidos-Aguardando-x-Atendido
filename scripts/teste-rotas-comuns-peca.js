@@ -102,6 +102,10 @@ for (const [emp, pasta, tag, arq] of EMP) {
       const _a79 = "json(res, 500, { ok: false, ilegivel: !!(e && e.ilegivel) || undefined, erro: String(e.message || e).slice(0, 160) }); }";
       assert.strictEqual(_p.split(_a79).length, 2, emp + ': o `ilegivel` da /nf-travadas não está na peça como registrado');
       _p = _p.split(_a79).join("json(res, 500, { ok: false, erro: String(e.message || e).slice(0, 160) }); }").replace(/[ \t]*\/\* A079: `ilegivel` = [^\n]*\*\//, '');
+      /* 28/12 (auditoria A061): tirar o aviso vale também pra sessão de ADMIN (o botão "Já resolvi no Bling"; provado em scripts/teste-nf-aceite-registrado.js) */
+      const _a61 = /[ \t]*const sT = validarSessao\(req\.headers\['cookie'\]\);[^\n]*\n/, _g61 = "if (!((process.env.ADMIN_KEY && kT === process.env.ADMIN_KEY) || (sT && ehAdmin(sT)))) {";
+      assert.ok(_a61.test(_p) && _p.split(_g61).length === 2, emp + ': a trava de admin da /nf-travadas?resolver= não está na peça como registrado');
+      _p = _p.replace(_a61, '').split(_g61).join("if (!(process.env.ADMIN_KEY && kT === process.env.ADMIN_KEY)) {");
     }
     /* 24/12: ACRÉSCIMO de propósito nas três — o pedido sem nota fiscal sai da fila e vai pro sem_nf_pedidos (lib/checkout/pedido-sem-nf;
        comportamento provado em scripts/teste-pedido-sem-nf.js). Volta pro que a empresa tinha. */

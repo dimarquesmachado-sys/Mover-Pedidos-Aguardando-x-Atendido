@@ -15,13 +15,13 @@
   {
    "nome": "m2 as marcadas pela leitura antiga nao voltam",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const LEITURA = 6,",
+   "de": "const LEITURA = 7,",
    "para": "const LEITURA = 1,"
   },
   {
    "nome": "m3 o que entrou pelo nome nunca e lido por dentro",
    "arquivo": "lib/financas-arquivo.js",
-   "de": " || (x.avisos || []).includes(SEM_LER) || quebrado(x)",
+   "de": " || naoLido(x) || quebrado(x)",
    "para": " || quebrado(x)"
   },
   {
