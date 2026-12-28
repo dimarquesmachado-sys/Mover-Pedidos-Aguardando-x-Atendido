@@ -25,12 +25,14 @@
     };
     /* quantas miniaturas há em volta do campo: o site "aceitar" o Ctrl+V não prova que a foto entrou (Codex #2216) */
     var miniaturas = function (e) { var c = e.closest('form, input-area-v2, main') || document.body; return c.querySelectorAll('img, canvas, [style*="background-image"]').length; };
+    /* foto anexada e não enviada: na janela reaproveitada ela iria junto com o pedido novo (Codex #2216) */
+    var anexos = function (e) { var c = e.closest('form, input-area-v2, input-container'); return c ? c.querySelectorAll('img[src^="blob:"], img[src^="data:image/png"], img[src^="data:image/jpeg"], [style*="blob:"], button[aria-label*="emov" i], button[aria-label*="xcluir" i]').length : 0; };
     var e = null, i;
     for (i = 0; i < 50 && !(e = campo()); i++) await pausa(500);
     if (!e) return { motivo: 'sem-campo' };
     await pausa(800);   /* o site troca o campo enquanto termina de abrir */
     e = campo() || e;
-    if (texto(e)) return { motivo: 'cheio' };
+    if (texto(e) || anexos(e)) return { motivo: 'cheio' };
     var saida = { foto: null, texto: false };
     if (foto) {
       var b = atob(foto.split(',')[1]), u = new Uint8Array(b.length);
@@ -53,7 +55,7 @@
   }
 
   function frase(nome, r, temFoto) {
-    if (r && r.motivo === 'cheio') return nome + ': já tem um texto não enviado lá. Envie ou apague, e clique de novo.';
+    if (r && r.motivo === 'cheio') return nome + ': já tem um texto ou uma foto não enviados lá. Envie ou apague, e clique de novo.';
     if (r && r.motivo === 'sem-campo') return nome + ': não achei o campo de mensagem. Veja se está logado nessa janela e clique de novo.';
     if (!r) return nome + ': a janela não respondeu. Espere ela terminar de abrir e clique de novo.';
     if (!r.texto) return nome + ': ' + (r.foto === 'sim' ? 'a foto foi, mas o pedido não.' : 'não consegui preencher.') + ' Use Copiar o pedido e dê Ctrl+V lá.';
