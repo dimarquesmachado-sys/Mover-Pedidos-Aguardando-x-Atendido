@@ -272,7 +272,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       var d = dados[i] || {};
       var vinculos = d.vinculosLojas || [];
       var rotulo = (vinculos[0] && vinculos[0].sku) || (d.nomeProduto || ('produto ' + id)).slice(0, 40);
-      return { id: id, rotulo: rotulo, nome: d.nomeProduto || '', vinculos: vinculos, tem: {} };
+      return { id: id, rotulo: rotulo, nome: d.nomeProduto || '', vinculos: vinculos, categorias: esteiraCategoriasDoProduto(d), tem: {}, semCategoria: {} };
     });
     var porMarketplace = {};
     marcadas.forEach(function (nomeMk) {
@@ -285,6 +285,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
           return mesmaLoja && vinculoReal(v);
         });
         p.tem[nomeMk] = achou;
+        p.semCategoria[nomeMk] = esteiraSituacaoDoVinculo(achou, p.categorias, idLoja) === 'sem_categoria';
         if (achou) info.tem++;
         else { info.faltando.push(p.rotulo); info.idsFaltando.push(p.id); }
       });
@@ -308,7 +309,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     linhas.push(['SKU', 'Produto'].concat(check.marcadas).map(campo).join(';'));
     check.produtos.forEach(function (p) {
       var linha = [p.rotulo, p.nome];
-      check.marcadas.forEach(function (mk) { linha.push(p.tem[mk] ? 'SIM' : 'NAO'); });
+      check.marcadas.forEach(function (mk) { linha.push(!p.tem[mk] ? 'NAO' : p.semCategoria && p.semCategoria[mk] ? 'SIM (sem categoria)' : 'SIM'); });
       linhas.push(linha.map(campo).join(';'));
     });
     var csv = '\uFEFF' + linhas.join('\r\n');
@@ -1368,87 +1369,28 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     }
   }
 
-  function mostrarMatriz(check, contexto) {
+  /* o quadro dos vinculos (o desenho e os textos: ct-esteira-vinculos.js) */
+  function mostrarMatriz(check, exportando) {
     if (!matrizEl || check.falhou) return;
-    matrizEl.innerHTML = '';
-    matrizEl.style.display = 'block';
-
-    var topo = document.createElement('div');
-    topo.style.cssText = 'display:flex;align-items:center;margin-bottom:4px;';
-    var tituloM = document.createElement('span');
-    tituloM.textContent = 'V\u00ednculos \u00b7 ' + (contexto || 'SKU x marketplace');
-    tituloM.style.cssText = 'flex:1;font-weight:bold;font-size:11px;opacity:.85;';
-    var btnSoVinculados = document.createElement('button');
-    btnSoVinculados.textContent = '\u2714 Marcar s\u00f3 com v\u00ednculo';
-    btnSoVinculados.title = 'Deixa ticados apenas os marketplaces onde pelo menos 1 SKU selecionado tem vinculo';
-    btnSoVinculados.style.cssText = 'cursor:pointer;border:0;border-radius:4px;background:#2ea043;color:#fff;padding:2px 8px;font-size:10px;font-weight:bold;margin-right:6px;';
-    btnSoVinculados.addEventListener('click', function () {
-      var comVinculo = {};
-      Object.keys(check.porMarketplace || {}).forEach(function (nomeMk) {
-        if (check.porMarketplace[nomeMk].tem > 0) comVinculo[nomeMk] = true;
-      });
-      var marcados = [];
-      listaEl.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
-        cb.checked = !!comVinculo[cb.dataset.texto];
-        if (cb.checked) marcados.push(cb.dataset.texto);
-      });
-      salvarEscolhas();
-      log('Pre-selecao ajustada para os com vinculo (' + marcados.length + '): ' + marcados.join(', '), 'ok');
+    esteiraDesenharVinculos(matrizEl, check, {
+      exportando: exportando,
+      fechar: function () { matrizEl.style.display = 'none'; },
+      planilha: function () { exportarPlanilha(check); },
+      marcarSoComVinculo: function () {
+        var comVinculo = {};
+        Object.keys(check.porMarketplace || {}).forEach(function (nomeMk) { if (check.porMarketplace[nomeMk].tem > 0) comVinculo[nomeMk] = true; });
+        var marcados = [];
+        listaEl.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+          cb.checked = !!comVinculo[cb.dataset.texto];
+          if (cb.checked) marcados.push(cb.dataset.texto);
+        });
+        salvarEscolhas();
+        log('Pre-selecao ajustada para os com vinculo (' + marcados.length + '): ' + marcados.join(', '), 'ok');
+      }
     });
-    var btnPlanilha = document.createElement('button');
-    btnPlanilha.textContent = '\u2B07 Planilha';
-    btnPlanilha.title = 'Baixa a matriz em planilha (abre direto no Excel): SKU x marketplace, SIM/NAO';
-    btnPlanilha.style.cssText = 'cursor:pointer;border:0;border-radius:4px;background:#1f6feb;color:#fff;padding:2px 8px;font-size:10px;font-weight:bold;margin-right:6px;';
-    btnPlanilha.addEventListener('click', function () { exportarPlanilha(check); });
-    topo.appendChild(btnPlanilha);
-    var btnFecharM = document.createElement('button');
-    btnFecharM.textContent = '\u00d7';
-    btnFecharM.title = 'Fechar matriz';
-    btnFecharM.style.cssText = 'cursor:pointer;border:0;border-radius:4px;background:#30363d;color:#fff;padding:0 8px;font-weight:bold;';
-    btnFecharM.addEventListener('click', function () { matrizEl.style.display = 'none'; });
-    topo.appendChild(tituloM);
-    topo.appendChild(btnSoVinculados);
-    topo.appendChild(btnFecharM);
-    matrizEl.appendChild(topo);
-
-    var rolagem = document.createElement('div');
-    rolagem.style.cssText = 'max-height:260px;overflow:auto;';
-    var tabela = document.createElement('table');
-    tabela.style.cssText = 'border-collapse:collapse;font-size:10px;width:100%;';
-
-    var trCab = document.createElement('tr');
-    var thSku = document.createElement('th');
-    thSku.textContent = 'SKU';
-    thSku.style.cssText = 'text-align:left;padding:2px 6px;position:sticky;top:0;background:#161622;';
-    trCab.appendChild(thSku);
-    check.marcadas.forEach(function (nomeMk) {
-      var th = document.createElement('th');
-      th.textContent = nomeMk.length > 9 ? nomeMk.slice(0, 8) + '.' : nomeMk;
-      th.title = nomeMk;
-      th.style.cssText = 'padding:2px 4px;position:sticky;top:0;background:#161622;white-space:nowrap;text-align:center;';
-      trCab.appendChild(th);
-    });
-    tabela.appendChild(trCab);
-
-    check.produtos.forEach(function (p) {
-      var tr = document.createElement('tr');
-      var tdSku = document.createElement('td');
-      tdSku.textContent = p.rotulo;
-      tdSku.title = p.nome;
-      tdSku.style.cssText = 'padding:2px 6px;border-top:1px solid #262636;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis;';
-      tr.appendChild(tdSku);
-      check.marcadas.forEach(function (nomeMk) {
-        var td = document.createElement('td');
-        var ok = !!p.tem[nomeMk];
-        td.textContent = ok ? '\u2714' : '\u2716';
-        td.title = p.rotulo + (ok ? ' tem ' : ' NAO tem ') + nomeMk;
-        td.style.cssText = 'padding:2px 4px;text-align:center;border-top:1px solid #262636;color:' + (ok ? '#7ee787' : '#ff7b72') + ';font-weight:bold;';
-        tr.appendChild(td);
-      });
-      tabela.appendChild(tr);
-    });
-    rolagem.appendChild(tabela);
-    matrizEl.appendChild(rolagem);
+  }
+  function avisarSemCategoria(check, lojas) {
+    lojas.forEach(function (nome) { var skus = esteiraSemCategoria(check, nome); if (skus.length) log(esteiraAvisoSemCategoria(nome, skus), 'aviso'); });
   }
 
   async function conferirVinculos() {
@@ -1461,13 +1403,14 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     try {
       var check = await preChecarVinculos(marcadas);
       if (!check.falhou) {
-        mostrarMatriz(check, 'TODOS os marketplaces');
+        mostrarMatriz(check, false);
         marcadas.forEach(function (nomeMk) {
           var info = check.porMarketplace[nomeMk];
           var tipo = info.tem === info.total ? 'ok' : (info.tem === 0 ? 'erro' : 'aviso');
           var tag = info.tem === info.total ? '[OK] ' : (info.tem === 0 ? '[SEM VINCULO] ' : '[PARCIAL] ');
           log(tag + nomeMk + ' - ' + info.tem + '/' + info.total + ' SKU(s) com vinculo', tipo);
         });
+        avisarSemCategoria(check, marcadas);
       }
     } catch (e) {
       log('Conferencia interrompida.', 'aviso');
@@ -1682,7 +1625,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     }
     produtosRun = check.falhou ? [] : check.produtos;
     if (!check.falhou) {
-      mostrarMatriz(check, 'somente os marcados p/ exportar');
+      mostrarMatriz(check, true);
       var manter = [];
       marcadas.forEach(function (nome) {
         var info = check.porMarketplace[nome];
@@ -1708,6 +1651,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         return;
       }
       marcadas = manter;
+      avisarSemCategoria(check, marcadas);
     }
 
     log('=== Iniciando: ' + qtdSku + ' SKU(s) x ' + marcadas.length + ' marketplace(s), deposito Geral ===');
@@ -1742,6 +1686,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
           } else if (r.detalheLimpo) {
             log('     ' + r.detalheLimpo, 'detalhe');
           }
+          var dica = esteiraDicaDaRecusa(itensR.map(function (it) { return it.motivo; }).join(' ') + ' ' + (r.detalheLimpo || ''));
+          if (dica) log('     \uD83D\uDC49 ' + dica, 'aviso');
         }
       } catch (e) {
         var msg = String(e && e.message || e);
