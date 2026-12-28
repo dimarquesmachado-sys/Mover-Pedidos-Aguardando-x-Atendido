@@ -586,6 +586,18 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "p.mudar && !(q && q.resultado === 'confirmado')",
    "para": "p.mudar"
+  },
+  {
+   "nome": "q36 com o preço já lá, esquece como era o frete",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "a && a.preco === p.de ? a.frete_gratis : null;",
+   "para": "null;"
+  },
+  {
+   "nome": "q37 com o preço já lá, o frete de agora vira o de antes",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "era = !C.ja && !C.so_frete ? C.rapido :",
+   "para": "era = !C.so_frete ? C.rapido :"
   }
  ]
 }
