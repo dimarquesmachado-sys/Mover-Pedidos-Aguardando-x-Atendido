@@ -350,8 +350,8 @@
   {
    "nome": "p58 a tela pede confirmação de novo/fica livre pros outros",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "data-mudar=\"' + esc(p.chave) + '\"' + (mudandoP ? ' disabled' : '')",
-   "para": "data-mudar=\"' + esc(p.chave) + '\"' + ''"
+   "de": "data-mudar=\"' + esc(p.chave) + '\"' + (mudandoP ? ' disabled' : '') + '>Mudar no ML",
+   "para": "data-mudar=\"' + esc(p.chave) + '\"' + '' + '>Mudar no ML"
   },
   {
    "nome": "p59 dois cliques, dois envios",
@@ -368,8 +368,8 @@
   {
    "nome": "p61 desfaz a opinião do que já foi feito",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(p.voltar ? '' : botaoP(p, '', 'Desfazer'))",
-   "para": "botaoP(p, '', 'Desfazer')"
+   "de": "(p.voltar || p.promo_desfazer ? '' : botaoP(p, '', 'Desfazer'))",
+   "para": "(p.promo_desfazer ? '' : botaoP(p, '', 'Desfazer'))"
   },
   {
    "nome": "p62 a conexão que caiu vira 'não mudou'",
@@ -530,7 +530,7 @@
   {
    "nome": "q26 a tela: marca o que não tem o que fazer",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "const marcavel = (p) => !p.resposta || !!p.mudar;",
+   "de": "const marcavel = (p) => !p.resposta || !!acaoP(p);",
    "para": "const marcavel = () => true;"
   },
   {
@@ -578,8 +578,8 @@
   {
    "nome": "q34 a tela: a fila manda o preço novo sem ele ver",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "'&de=' + v.de + '&preco=' + v.preco,",
-   "para": "'&de=' + v.de + '&preco=' + propostaP(k).mudar,"
+   "de": "await acompanharP(k, v.rota, v.preco, v.fim);",
+   "para": "await acompanharP(k, acaoP(propostaP(k)).rota, v.preco, v.fim);"
   },
   {
    "nome": "q35 a tela: feito sem registro oferece de novo",

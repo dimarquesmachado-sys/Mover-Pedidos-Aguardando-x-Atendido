@@ -37,8 +37,8 @@
   {
    "nome": "a conferência na hora perde as unidades",
    "arquivo": "lib/ml-promocoes-envio.js",
-   "de": "x.unidades ? { unidades: x.unidades } : {}));",
-   "para": "{}));"
+   "de": "Object.assign({ anuncio: x.anuncio, preco: x.preco }, x.unidades ? { unidades: x.unidades } : {},",
+   "para": "Object.assign({ anuncio: x.anuncio, preco: x.preco }, {},"
   },
   {
    "nome": "sem unidades passa",
