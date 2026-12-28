@@ -86,10 +86,8 @@ const raiz = path.join(__dirname, '..');
   /* (o parser de endereço fica com o que está entre <>; o que importa é que NENHUM CRLF chega ao envelope SMTP) */
   assert.ok(info2.erro || (info2.envelope && info2.envelope.to.every((d) => !/[\r\n]/.test(d)) && !/[\r\n]/.test(info2.envelope.from)), 'CRLF do destinatário não pode chegar cru ao envelope: ' + JSON.stringify(info2.envelope || String(info2.erro)));
 
-  /* a produção não mudou de forma: email-docs e ml-codigo-coleta seguem chamando createTransport + sendMail */
-  for (const f of ['lib/checkout/email-docs.js', 'lib/checkout/ml-codigo-coleta.js']) {
-    const s = fs.readFileSync(path.join(raiz, f), 'utf8');
-    assert.ok(/nodemailer\.createTransport\(\{ host: /.test(s) && /\.sendMail\(/.test(s), f + ': a forma de uso do nodemailer mudou — rever este teste');
-  }
+  /* a produção não mudou de forma: createTransport + sendMail, num lugar só (27/12: lib/email-smtp), e quem manda e-mail passa por ele */
+  { const s = fs.readFileSync(path.join(raiz, 'lib/email-smtp.js'), 'utf8'); assert.ok(/require\('nodemailer'\)\)\.createTransport\(\{ host: /.test(s) && /\.sendMail\(/.test(s), 'lib/email-smtp.js: a forma de uso do nodemailer mudou — rever este teste'); }
+  for (const f of ['lib/checkout/email-docs.js', 'lib/checkout/ml-codigo-coleta.js']) { const s = fs.readFileSync(path.join(raiz, f), 'utf8'); assert.ok(/SMTP\.enviar\(/.test(s) && !/createTransport/.test(s), f + ': manda e-mail por fora da peça única'); }
   console.log('ok — adm-zip ' + vZip + ' e nodemailer ' + vMail + ': o ZIP das etiquetas lê igual (lib + API), ZIP forjado não aloca gigas; createTransport/sendMail com anexos e vários destinos iguais; CRLF no transporte e no destinatário não vira comando SMTP; lock fixado');
 })().catch((e) => { console.error('FALHOU:', e.stack || e.message); process.exit(1); });

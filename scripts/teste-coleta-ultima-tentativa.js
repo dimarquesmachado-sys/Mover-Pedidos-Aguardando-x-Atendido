@@ -303,6 +303,8 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     r = await chaves(); amb = daToolbox(r, 'AMBTotal');
     assert.ok(amb.estado === 'ok' && /mandou a chave certa em \d\d\/\d\d às \d\d:\d\d\./.test(amb.o_que_fazer), 'depois da conferência: ok (o código inválido não é "o e-mail não saiu"): ' + JSON.stringify(amb));
 
+    /* 27/12: o checkout mostra o código de hoje com ou sem e-mail; chave errada, conferência e código torto não põem nada lá */
+    let l = await lista(); assert.ok(l.coleta_ml && l.coleta_ml.codigo === null && l.coleta_ml.dia === new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }), JSON.stringify(l.coleta_ml));
     /* O E-MAIL FORA: a chave está certa e o código não sai — fica dito, com o motivo */
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { codigo: 'AB12CD34', origem: 'pagina_vendas' }));
     assert.ok(r.st === 502 && r.j.via === 'falha_envio', 'sem servidor de e-mail: ' + r.st + ' ' + r.b);
@@ -310,7 +312,7 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     assert.ok(e.tentativas.situacao === 'aceita' && e.tentativas.entrega.via === 'falha_envio' && /^o servidor de e-mail \(127\.0\.0\.1, porta \d+\) não atendeu: .* · o código ficou guardado aqui e eu tento de novo sozinho$/.test(e.tentativas.entrega.erro) && r.j.na_fila === true, JSON.stringify(e.tentativas));
     /* 27/12: o que não foi por e-mail fica na fila — a Central sabe por quê e a que horas volta (sem o código), e o checkout mostra o código */
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true })); assert.ok(r.j.entrega.ultimo_dia === null && r.j.entrega.esperando.tentativas === 1 && Date.parse(r.j.entrega.esperando.proxima_em) > Date.now() && !/AB12CD34/.test(r.b), r.b);
-    let l = await lista(); assert.ok(l.coleta && l.coleta.codigo === 'AB12CD34' && Object.keys(l.coleta).join() === 'codigo,desde', JSON.stringify(l.coleta));
+    l = await lista(); assert.ok(l.coleta_ml.codigo === 'AB12CD34' && Object.keys(l.coleta_ml).join() === 'dia,codigo', JSON.stringify(l.coleta_ml));
     r = await chaves(); vistas.push(JSON.stringify(r)); amb = daToolbox(r, 'AMBTotal');
     assert.ok(amb.estado === 'entrega_falhou' && /A chave está certa/.test(amb.o_que_fazer) && /não saiu: o servidor de e-mail \(127/.test(amb.o_que_fazer), 'chave certa, e-mail fora: ' + JSON.stringify(amb));
     assert.ok(r.tudo_certo === false && /Chave certa, mas o código da coleta NÃO saiu: TOOLBOX_KEY na Toolbox da AMBTotal — veja "o_que_fazer"\./.test(r.resumo), r.resumo);
@@ -321,7 +323,7 @@ const ARQ_PECA = require.resolve('../lib/checkout/ml-codigo-coleta');
     assert.ok(r.st === 200 && r.j.via === 'enviado' && caixa.length === 1 && /estoque@teste\.local/.test(caixa[0].para.join()), 'com o e-mail de pé: ' + r.st + ' ' + r.b);
     e = await estado(A);
     assert.ok(e.tentativas.entrega.via === 'enviado' && !('erro' in e.tentativas.entrega) && e.estado.enviados.length === 1);
-    l = await lista(); assert.strictEqual(l.coleta, null, 'saiu: a linha some do checkout');
+    l = await lista(); assert.strictEqual(l.coleta_ml.codigo, 'AB12CD34', 'saiu por e-mail: continua no checkout (o dono: "não só mandar email")');
     r = guarda(await pedir('POST', A, { 'X-Toolbox-Key': CERTA }, { conferir: true })); assert.ok(r.j.entrega.esperando === null && r.j.entrega.ultimo_dia === r.j.entrega.hoje && Math.abs(Date.now() - Date.parse(r.j.entrega.ultima_em)) < 60000, r.b);
     r = await chaves();
     assert.strictEqual(daToolbox(r, 'AMBTotal').estado, 'ok');

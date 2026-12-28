@@ -1,0 +1,320 @@
+{
+ "origem": "27/12/2026: a guia guardada no Financeiro vai sozinha pro DRE, e o extrato do banco prova que foi paga",
+ "testes": [
+  "scripts/teste-financas-guias.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g1 antes do fim do mês prova",
+   "arquivo": "lib/financas-guias.js",
+   "de": "s.dia.slice(0, 7) > g.mes && ",
+   "para": ""
+  },
+  {
+   "nome": "g2 depois do prazo prova",
+   "arquivo": "lib/financas-guias.js",
+   "de": " && s.dia <= maisDias(g.pagar_ate, FOLGA)",
+   "para": ""
+  },
+  {
+   "nome": "g3 sem folga do feriado",
+   "arquivo": "lib/financas-guias.js",
+   "de": "const FOLGA = 5;",
+   "para": "const FOLGA = 0;"
+  },
+  {
+   "nome": "g4 qualquer pagamento prova",
+   "arquivo": "lib/financas-guias.js",
+   "de": "if (x.valor < 0 && praReceita(x))",
+   "para": "if (x.valor < 0)"
+  },
+  {
+   "nome": "g5 entrada prova",
+   "arquivo": "lib/financas-guias.js",
+   "de": "if (x.valor < 0 && praReceita(x)) { const l = saidas.get(-x.valor) || []; l.push({ dia: x.dia, conta: c.conta }); saidas.set(-x.valor, l); }",
+   "para": "if (praReceita(x)) { const l = saidas.get(Math.abs(x.valor)) || []; l.push({ dia: x.dia, conta: c.conta }); saidas.set(Math.abs(x.valor), l); }"
+  },
+  {
+   "nome": "g6 a guia repetida conta duas",
+   "arquivo": "lib/financas-guias.js",
+   "de": "for (const g of new Map(guias.map((k) => [k.numero, k])).values()) if",
+   "para": "for (const g of guias) if"
+  },
+  {
+   "nome": "g7 lê a tirada",
+   "arquivo": "lib/financas-guias.js",
+   "de": " && !d.tirado && !d.outra;",
+   "para": " && !d.outra;"
+  },
+  {
+   "nome": "g8 lê a de outra empresa",
+   "arquivo": "lib/financas-guias.js",
+   "de": " && !d.tirado && !d.outra;",
+   "para": " && !d.tirado;"
+  },
+  {
+   "nome": "g9 lê qualquer pdf",
+   "arquivo": "lib/financas-guias.js",
+   "de": "d.tipo === 'guia' && d.ext",
+   "para": "d.ext"
+  },
+  {
+   "nome": "g10 ocupado vira sem guia",
+   "arquivo": "lib/financas-guias.js",
+   "de": "if (!l.ok && l.motivo === 'ocupado') { faltam++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "g11 lê toda vez",
+   "arquivo": "lib/financas-guias.js",
+   "de": "let g = guardado(d);",
+   "para": "let g = null;"
+  },
+  {
+   "nome": "g12 o que não abriu do disco some",
+   "arquivo": "lib/financas-guias.js",
+   "de": "if (!c.ok) { faltam++; continue; }",
+   "para": "if (!c.ok) continue;"
+  },
+  {
+   "nome": "g13 sem a prova entra paga",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "pago: !!p, pago_em",
+   "para": "pago: true, pago_em"
+  },
+  {
+   "nome": "g14 não confirma a prevista",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "const confirmou = !!ja && confirmar(l, l.mes, g.principal);",
+   "para": "const confirmou = false;"
+  },
+  {
+   "nome": "g15 teima com quem voltou pra previsto",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": " || desdita(l) || trancado",
+   "para": " || trancado"
+  },
+  {
+   "nome": "g16 mexe no mês fechado",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": " || trancado([l.mes, mes])) return false;",
+   "para": ") return false;"
+  },
+  {
+   "nome": "g17 a multa fica no mês do prazo",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "confirmar(jaMulta, mes, g.acrescimos)",
+   "para": "confirmar(jaMulta, jaMulta.mes, g.acrescimos)"
+  },
+  {
+   "nome": "g18 soma com a lançada à mão",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "doMes.every((l) => /^das-\\d+$/.test(l.pedido || ''))",
+   "para": "true"
+  },
+  {
+   "nome": "g19 a dúvida entra por cima",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "const pagas = !!dito.prova && ",
+   "para": "const pagas = "
+  },
+  {
+   "nome": "g20 duas pagas não somam",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (outra && !pagas) return",
+   "para": "if (outra) return"
+  },
+  {
+   "nome": "g21 a provada não vem primeiro",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "return p ? '0' + p.dia :",
+   "para": "return p ? '2' + p.dia :"
+  },
+  {
+   "nome": "g22 abre o arquivo toda vez",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "|| k.status === 'confirmado'))) continue;",
+   "para": "|| k.status === 'confirmado')) && false) continue;"
+  },
+  {
+   "nome": "g23 o que falta não é contado",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "return Object.assign(nada, { faltam: nada.faltam + faltam + m.faltam });",
+   "para": "return nada;"
+  },
+  {
+   "nome": "g24 sem o dia na observação",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "obs: 'Guia nº ' + g.numero + pagaEm }",
+   "para": "obs: 'Guia nº ' + g.numero }"
+  },
+  {
+   "nome": "g25 a confirmada não diz o dia",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "obs: (l.obs + pagaEm).slice(0, 500)",
+   "para": "obs: l.obs"
+  },
+  {
+   "nome": "g26 empresa sem DRE procura",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (!ligado || marcado) return;",
+   "para": "if (marcado) return;"
+  },
+  {
+   "nome": "g27 marca duas vezes",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (!ligado || marcado) return;",
+   "para": "if (!ligado) return;"
+  },
+  {
+   "nome": "g28 volta pra sempre",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (++vezes < MAX_VEZES) marcar",
+   "para": "if (true) marcar"
+  },
+  {
+   "nome": "g29 não roda depois do deploy",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "  marcar(ESPERA_BOOT);\n",
+   "para": ""
+  },
+  {
+   "nome": "g30 o erro derruba",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "catch (e) { console.log('[DRE] ' + prefixo + ': não trouxe",
+   "para": "catch (e) { throw e; console.log('[DRE] ' + prefixo + ': não trouxe"
+  },
+  {
+   "nome": "g31 o envio não avisa o DRE",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (novos || daqui || ficha) avisar();",
+   "para": "if (daqui || ficha) avisar();"
+  },
+  {
+   "nome": "g32 a mudança não avisa o DRE",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "      if (r.ok) avisar();\n",
+   "para": ""
+  },
+  {
+   "nome": "g33 o extrato não chega no DRE",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "movimento: financas.movimento, ",
+   "para": "movimento: null, "
+  },
+  {
+   "nome": "g34 a saída da dona prova outra",
+   "arquivo": "lib/financas-guias.js",
+   "de": "for (const g of (donas || []).slice().sort(prazo)) {",
+   "para": "for (const g of []) {"
+  },
+  {
+   "nome": "g35 só o botão conta como volta",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "h.antes && h.antes.status === 'confirmado'",
+   "para": "h.acao === 'voltou pra previsto'"
+  },
+  {
+   "nome": "g36 confirma com a revisão velha",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "if (a.ok) l = a.lancamento; else avisos",
+   "para": "if (!a.ok) avisos"
+  },
+  {
+   "nome": "g37 a lançada à mão não é dona",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "&& deImposto.has(k.categoria))",
+   "para": "&& /^das-/.test(k.pedido || ''))"
+  },
+  {
+   "nome": "g38 a prevista é dona",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "(k.status === 'confirmado' || desdita(k)) && deImposto",
+   "para": "deImposto"
+  },
+  {
+   "nome": "g39 a multa fica fora do valor da dona",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "total: k.centavos + multaDe(k).centavos",
+   "para": "total: k.centavos"
+  },
+  {
+   "nome": "g40 a apagada segura a saída",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "const prova = FG.provar(valem,",
+   "para": "const prova = FG.provar(g0,"
+  },
+  {
+   "nome": "g41 a desdita solta a saída",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "(k.status === 'confirmado' || desdita(k))",
+   "para": "k.status === 'confirmado'"
+  },
+  {
+   "nome": "g42 conta em vez de casar",
+   "arquivo": "lib/financas-guias.js",
+   "de": "pagam(gs, ss) - pagam(gs.filter((g) => g.mes !== mes), ss)",
+   "para": "ss.length >= gs.length ? gs.length : 0"
+  },
+  {
+   "nome": "g43 prova o mês em dúvida",
+   "arquivo": "lib/financas-guias.js",
+   "de": "let quantas = pagam(gs, ss) - pagam(gs.filter((g) => g.mes !== mes), ss)",
+   "para": "let quantas = pagam(gs, ss)"
+  },
+  {
+   "nome": "g44 a do mesmo mês fora do alcance leva",
+   "arquivo": "lib/financas-guias.js",
+   "de": " && pagam(certas.concat(g), ss) > certas.length",
+   "para": ""
+  },
+  {
+   "nome": "g45 prova as duas do mês com uma saída",
+   "arquivo": "lib/financas-guias.js",
+   "de": "{ certas.push(g); quantas--; }",
+   "para": "{ certas.push(g); }"
+  },
+  {
+   "nome": "g46 a saída mais antiga sem olhar as outras",
+   "arquivo": "lib/financas-guias.js",
+   "de": " && pagam(outras, sobra.filter((y) => y !== x)) === pagam(faltam, sobra) - 1",
+   "para": ""
+  },
+  {
+   "nome": "g47 a mesma saída pra duas",
+   "arquivo": "lib/financas-guias.js",
+   "de": " sobra = sobra.filter((y) => y !== s);",
+   "para": ""
+  },
+  {
+   "nome": "g48 a dona não gasta a saída",
+   "arquivo": "lib/financas-guias.js",
+   "de": "prova.set(g.numero, l.splice(i, 1)[0]); }",
+   "para": "prova.set(g.numero, l[i]); }"
+  },
+  {
+   "nome": "g49 a de outra empresa disputa",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": ".filter((g) => g.cnpj.slice(0, 8) === minha)",
+   "para": ""
+  },
+  {
+   "nome": "g50 confirma o valor mudado",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": " || l.centavos !== valor",
+   "para": ""
+  },
+  {
+   "nome": "g51 o que voltou a valer não avisa",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (novos || daqui || ficha) avisar();",
+   "para": "if (novos) avisar();"
+  },
+  {
+   "nome": "g52 a ordem do prazo não importa",
+   "arquivo": "lib/financas-guias.js",
+   "de": "for (const g of gs.slice().sort(prazo)) {",
+   "para": "for (const g of gs.slice().sort(prazo).reverse()) {"
+  }
+ ]
+}

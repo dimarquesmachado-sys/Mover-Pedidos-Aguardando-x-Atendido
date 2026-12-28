@@ -80,8 +80,8 @@
   {
    "nome": "m13 cala o anexo que falhou",
    "arquivo": "lib/checkout/rotas-dre-das.js",
-   "de": "if (!a.ok) avisos.push",
-   "para": "if (false) avisos.push"
+   "de": "if (a.ok) l = a.lancamento; else avisos.push",
+   "para": "if (a.ok) l = a.lancamento; else [].push"
   },
   {
    "nome": "m14 sempre como paga",
@@ -122,8 +122,8 @@
   {
    "nome": "m20 a multa prevista não é dita",
    "arquivo": "lib/checkout/rotas-dre-das.js",
-   "de": "else if (dito.pago && jaMulta.status === 'previsto') avisos.push",
-   "para": "else if (false) avisos.push"
+   "de": "else if (dito.pago && jaMulta.status === 'previsto' && !confirmar(jaMulta, mes, g.acrescimos)) avisos",
+   "para": "else if (false) avisos"
   },
   {
    "nome": "m21 a multa apagada não é dita",

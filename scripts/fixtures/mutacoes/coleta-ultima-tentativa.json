@@ -54,7 +54,7 @@
   {
    "nome": "a6 o erro da entrega não é guardado",
    "arquivo": "lib/checkout/ml-codigo-coleta.js",
-   "de": "const _entrega = (em, v, erro) => (erro ? { em, via: v, erro: String(erro).slice(0, 220) } : { em, via: v });",
+   "de": "const _entrega = (em, v, erro) => (erro ? { em, via: v, erro: String(erro).slice(0, 340) } : { em, via: v });",
    "para": "const _entrega = (em, v, erro) => ({ em, via: v });",
    "testes": [
     "scripts/teste-coleta-ultima-tentativa.js"
