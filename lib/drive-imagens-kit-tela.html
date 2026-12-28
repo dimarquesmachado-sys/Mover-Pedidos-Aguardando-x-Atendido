@@ -18,44 +18,55 @@ button{font-size:14px;padding:8px 12px;border:0;border-radius:5px;background:#0d
 <button id="ver">Ver os kits</button></div>
 <div class="nota">Exemplo: <b>2</b> cria um kit com 2 do produto pai. Pra criar vários de uma vez, separe por vírgula.</div>
 <div id="msg" aria-live="polite"></div></div>
+<div class="card" id="todos" hidden><button id="corrigirTodos"></button> <span class="estado" id="andaTodos"></span></div>
 <div id="lista"></div>
 <div class="card" id="fim" hidden><button id="criar">Criar no Bling</button>
-<div class="nota">Cria só no Bling, sem publicar em marketplace nenhum. Vai com unidade KIT, 1 volume e 1 item por caixa. A medida já vem com os produtos empilhados (a menor cresce): confira. O fornecedor não vai: quem você compra é o produto pai.</div></div>
+<div class="nota">Cria só no Bling, sem publicar em marketplace nenhum. Vai com unidade KIT, 1 volume e 1 item por caixa. A medida já vem com os produtos empilhados (a menor cresce): confira. O fornecedor vai junto: o mesmo do produto pai, com o preço de custo e o de compra no total do kit e o SKU do kit como código.</div></div>
 <script>
-const API='/{{PASTA}}/api/',$=(i)=>document.getElementById(i);let atual=null;
+const API='/{{PASTA}}/api/',$=(i)=>document.getElementById(i);let atual=null,fila=[],ocupado=0;
+/* enquanto grava, nenhum outro botão de lote responde; a fila é sempre a dos kits que estão na tela */
+const trava=(d)=>{ocupado+=d;for(const b of ['ver','criar','corrigirTodos'])$(b).disabled=ocupado>0};
+const semFila=()=>{fila=[];$('todos').hidden=true};
 const CAMPOS=[['nome','Título','c5'],['sku','SKU','c1'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['altura','Alt. cm','c4'],['largura','Larg. cm','c4'],['profundidade','Fundo cm','c4'],['ean','Código de barras (EAN), opcional','c3']];
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function msg(t,c){$('msg').className=c||'';$('msg').textContent=t||''}
 async function api(rota,corpo){const r=await fetch(API+rota,{method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':localStorage.getItem('{{SESSAO}}')||''},body:JSON.stringify(corpo)});
  if(r.status===401){location.href='/{{PASTA}}/';throw new Error('entre de novo na tela de Imagens')}return r.json()}
 const br=(v)=>v==null?'':String(v).replace('.',',');
-function desenhar(){const L=$('lista');L.textContent='';let algum=false;
+function desenhar(){const L=$('lista');L.textContent='';let algum=false;fila=[];
  atual.kits.forEach((k,i)=>{const c=el('div','card');c.dataset.i=i;const t=el('label','tit');
   if(k.erro){t.append(el('span','err','✖ '+k.erro));c.append(t);L.append(c);return}
   const m=el('input');m.type='checkbox';m.checked=!k.jaExiste;m.disabled=!!k.jaExiste;m.dataset.marca=1;t.append(m,el('span','',k.sku+' = '+k.vezes+' x '+atual.base.sku));
   t.append(el('span','estado '+(k.jaExiste?'av':''),k.jaExiste?'já existe no Bling':''));c.append(t);
-  if(!k.jaExiste){algum=true;const f=el('div','linha');CAMPOS.forEach(([n,r,w])=>{const l=el('label',w,r),x=el(n==='nome'?'textarea':'input');if(n==='nome')x.rows=innerWidth<600?3:2;x.dataset.c=n;x.value=n==='preco'&&k[n]!=null?k[n].toFixed(2).replace('.',','):n==='sku'||n==='nome'?(k[n]||''):br(k[n]);if(n!=='sku'&&n!=='nome')x.inputMode=n==='ean'?'numeric':'decimal';l.append(x);f.append(l)});c.append(f)}else acertar(c,k);
-  L.append(c)});$('fim').hidden=!algum}
+  if(!k.jaExiste){algum=true;const f=el('div','linha');CAMPOS.forEach(([n,r,w])=>{const l=el('label',w,r),x=el(n==='nome'?'textarea':'input');if(n==='nome')x.rows=innerWidth<600?3:2;x.dataset.c=n;x.value=n==='preco'&&k[n]!=null?k[n].toFixed(2).replace('.',','):n==='sku'||n==='nome'?(k[n]||''):br(k[n]);if(n!=='sku'&&n!=='nome')x.inputMode=n==='ean'?'numeric':'decimal';l.append(x);f.append(l)});c.append(f);c.append(el('div','nota',k.custo==null?'':'Fornecedor: o do '+atual.base.sku+' · custo e compra R$ '+k.custo.toFixed(2).replace('.',',')))}else acertar(c,k);
+  L.append(c)});$('fim').hidden=!algum;$('todos').hidden=fila.length<2;$('corrigirTodos').textContent='Corrigir os '+fila.length+' no Bling';$('andaTodos').textContent=''}
 /* o kit que já existe: mostra o que está fora do padrão e acerta só isso */
-function acertar(c,k){if(k.naoAcerta)return c.append(el('div','av',k.naoAcerta));if(!k.acertar.length)c.append(el('div','ok','Unidade, medida, volumes e quantidade no padrão.'));else{c.append(el('div','nota','Dá pra acertar no Bling:'));k.acertar.forEach(t=>c.append(el('div','','• '+t)))}
- const f=el('div','linha'),l=el('label','c3','Código de barras (EAN), opcional'),x=el('input'),b=el('button','','Corrigir no Bling'),r=el('div','estado');x.inputMode='numeric';x.dataset.ean=1;l.append(x);f.append(l,b);c.append(f,r);
- b.onclick=async()=>{if(!k.acertar.length&&!x.value.trim()){r.className='av';r.textContent='Nada pra corrigir. Preencha o EAN se quiser gravar um.';return}b.disabled=true;r.className='';r.textContent='Corrigindo…';
-  try{const q=await api('kit-corrigir',{skuBase:atual.base.sku,sku:k.sku,vezes:k.vezes,ean:x.value.trim()});r.className=q.ok?'ok':q.erro?'err':'av';r.textContent=q.erro?'✖ '+q.erro:q.ok?'✔ corrigido e conferido':'⚠ o Bling não gravou tudo. Ainda falta: '+q.resta.join('; ');b.disabled=!!q.ok}catch(e){r.className='err';r.textContent='Não sei se gravou ('+e.message+'). Aperte "Ver os kits" pra conferir.';b.disabled=false}}}
+function acertar(c,k){const pai=atual.base.sku;if(k.naoAcerta)return c.append(el('div','av',k.naoAcerta));if(!k.acertar.length)c.append(el('div','ok',k.aviso?'Unidade, medida, volumes e quantidade no padrão.':'Unidade, medida, volumes, quantidade e fornecedor no padrão.'));else{c.append(el('div','nota','Dá pra acertar no Bling:'));k.acertar.forEach(t=>c.append(el('div','','• '+t)))}
+ if(k.aviso)c.append(el('div','av',k.aviso));
+ const f=el('div','linha'),l=el('label','c3','EAN (opcional)'),x=el('input'),b=el('button','','Corrigir no Bling'),r=el('div','estado');x.inputMode='numeric';x.dataset.ean=1;l.append(x);f.append(l,b);c.append(f,r);
+ const faz=async()=>{if(!k.acertar.length&&!x.value.trim()){r.className='av';r.textContent='Nada pra corrigir. Preencha o EAN se quiser gravar um.';return}b.disabled=true;r.className='';r.textContent='Corrigindo…';
+  try{const q=await api('kit-corrigir',{skuBase:pai,sku:k.sku,vezes:k.vezes,ean:x.value.trim()});const fez=q.ok&&q.mudou.length>0,bom=q.ok&&(fez||!q.aviso);r.className=q.erro?'err':bom?'ok':'av';
+   r.textContent=(q.erro?'✖ '+q.erro:!q.ok?'⚠ não ficou tudo certo. Ainda falta: '+q.resta.join('; '):fez?'✔ corrigido e conferido. ':bom?'✔ já estava certo':'⚠ nada foi gravado. ')+(q.ok&&q.aviso||'');b.disabled=!!bom;return !!bom}catch(e){r.className='err';r.textContent='Não sei se gravou ('+e.message+'). Aperte "Ver os kits" pra conferir.';b.disabled=false}return false};
+ b.onclick=faz;if(k.acertar.length)fila.push({faz,b})}
+/* todos de uma vez, um depois do outro */
+$('corrigirTodos').onclick=async()=>{const n=fila.filter(x=>!x.b.disabled);if(!n.length)return;let ok=0;trava(1);
+ for(let i=0;i<n.length;i++){$('andaTodos').className='estado';$('andaTodos').textContent='Corrigindo '+(i+1)+' de '+n.length+'…';if(await n[i].faz())ok++}
+ $('andaTodos').className='estado '+(ok===n.length?'ok':'av');$('andaTodos').textContent=ok===n.length?'✔ '+ok+' corrigidos e conferidos':ok+' de '+n.length+' corrigidos: veja o motivo em cada um, aqui embaixo';trava(-1);$('corrigirTodos').disabled=ok===n.length};
 $('ver').onclick=async()=>{const q=$('qtds').value.split(/[^0-9]+/).filter(Boolean).map(Number);
  if(!$('base').value.trim()||!q.length)return msg('Preencha o SKU do produto pai e quantos dele vão no kit.','err');
- $('ver').disabled=true;$('fim').hidden=true;$('lista').textContent='';msg('Lendo no Bling…');
+ trava(1);semFila();$('fim').hidden=true;$('lista').textContent='';msg('Lendo no Bling…');
  try{const r=await api('kit-previa',{skuBase:$('base').value.trim(),vezes:q});
-  if(r.erro)return msg(r.erro,'err');atual=r;msg(r.base.nome+' — R$ '+br((r.base.preco||0).toFixed(2)));desenhar()}catch(e){msg('Não deu: '+e.message,'err')}finally{$('ver').disabled=false}};
+  if(r.erro)return msg(r.erro,'err');atual=r;msg(r.base.nome+' — R$ '+br((r.base.preco||0).toFixed(2))+(r.base.fornecedor?' · custo R$ '+br(r.base.fornecedor.custo.toFixed(2))+(r.base.fornecedor.nome?' · fornecedor '+r.base.fornecedor.nome:''):'')+(r.base.semFornecedor?'. O kit vai ficar sem fornecedor: '+r.base.semFornecedor:''),r.base.semFornecedor?'av':'');desenhar()}catch(e){msg('Não deu: '+e.message,'err')}finally{trava(-1)}};
 $('criar').onclick=async()=>{const cs=[...document.querySelectorAll('#lista .card')].filter(c=>{const m=c.querySelector('[data-marca]');return m&&m.checked&&!m.disabled});
  if(!cs.length)return msg('Marque pelo menos um kit.','err');
  const kits=cs.map(c=>{const o={vezes:atual.kits[c.dataset.i].vezes};c.querySelectorAll('[data-c]').forEach(x=>o[x.dataset.c]=x.value.trim());return o});
  if(!confirm('Criar no Bling: '+kits.map(k=>k.sku+' (R$ '+k.preco+')').join(', ')+'?'))return;
- $('criar').disabled=true;$('ver').disabled=true;msg('Criando no Bling…');
+ trava(1);msg('Criando no Bling…');
  try{const r=await api('kit-criar',{skuBase:atual.base.sku,kits});if(r.erro)return msg(r.erro,'err');let ok=0;
   r.resultados.forEach((x,i)=>{const s=cs[i].querySelector('.estado'),m=cs[i].querySelector('[data-marca]');
    if(x.ok){ok++;s.className='estado ok';s.textContent='✔ criado e conferido'}else if(x.criado){s.className='estado av';s.textContent='⚠ criado, mas confira: '+x.faltas.join('; ')}else{s.className='estado err';s.textContent='✖ '+x.erro}
    if(x.criado||x.jaExiste||x.incerto){m.checked=false;m.disabled=true;cs[i].querySelectorAll('[data-c]').forEach(e=>e.disabled=true)}});
   $('fim').hidden=!document.querySelector('[data-marca]:not(:disabled)');
-  msg(ok===kits.length?'Tudo criado e conferido.':'Veja o resultado em cada kit, aqui embaixo.',ok===kits.length?'ok':'av')}catch(e){msg('Não sei se foi criado ('+e.message+'). Aperte "Ver os kits" pra conferir antes de repetir.','err');$('fim').hidden=true}finally{$('criar').disabled=false;$('ver').disabled=false}};
+  msg(ok===kits.length?'Tudo criado e conferido.':'Veja o resultado em cada kit, aqui embaixo.',ok===kits.length?'ok':'av')}catch(e){msg('Não sei se foi criado ('+e.message+'). Aperte "Ver os kits" pra conferir antes de repetir.','err');$('fim').hidden=true}finally{trava(-1)}};
 if(!localStorage.getItem('{{SESSAO}}'))location.href='/{{PASTA}}/';
 </script></body></html>

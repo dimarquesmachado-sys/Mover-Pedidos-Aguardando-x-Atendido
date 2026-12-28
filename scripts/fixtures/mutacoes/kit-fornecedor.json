@@ -1,0 +1,207 @@
+{
+ "origem": "O fornecedor do kit, clonado do produto pai (28/12/2026)",
+ "_nota": "lib/drive-imagens-kit-fornecedor.js",
+ "testes": [
+  "scripts/teste-kit-fornecedor.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "aceita a linha de outro produto",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "l && (!l.produto || l.produto.id == null || mesmo(l.produto.id, idProduto))",
+   "para": "l"
+  },
+  {
+   "nome": "a lista que nao veio vira vazia",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (!r || !Array.isArray(r.data)) throw new Error('a lista de fornecedores não veio');\n  return r.data",
+   "para": "return ((r && r.data) || [])"
+  },
+  {
+   "nome": "o primeiro fornecedor em vez do padrao",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "linhas.find((x) => x.padrao === true) || (linhas.length === 1 ? linhas[0] : null)",
+   "para": "linhas[0]"
+  },
+  {
+   "nome": "sem a reserva do cadastro do pai",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (!l && num(contato.id) > 0) l =",
+   "para": "if (false) l ="
+  },
+  {
+   "nome": "grava custo zero",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (!(custo > 0)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "usa a compra do pai",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "precoCompra: total, padrao",
+   "para": "precoCompra: pai.compra, padrao"
+  },
+  {
+   "nome": "nao multiplica",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "cent(pai.custo * vezes)",
+   "para": "cent(pai.custo)"
+  },
+  {
+   "nome": "arredonda antes de multiplicar",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "cent(pai.custo * vezes)",
+   "para": "cent(cent(pai.custo) * vezes)"
+  },
+  {
+   "nome": "o codigo e o do pai",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "codigo: sku, precoCusto",
+   "para": "codigo: skuPai, precoCusto"
+  },
+  {
+   "nome": "toma o lugar do padrao que a pessoa escolheu",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "padrao: !outroPadrao",
+   "para": "padrao: true"
+  },
+  {
+   "nome": "mexe no kit de outro fornecedor",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (!dele && linhas.length) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "apaga o que a pessoa escreveu",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (dele.descricao) corpo.descricao = dele.descricao;",
+   "para": ""
+  },
+  {
+   "nome": "cria outra linha em vez de acertar",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "return { mudar, id: dele.id, corpo };",
+   "para": "return { mudar, corpo };"
+  },
+  {
+   "nome": "nao confere depois de gravar",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "return diferencas(l, p.corpo).map(",
+   "para": "return [].map("
+  },
+  {
+   "nome": "a recusa do Bling fica muda",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (falha && / 4(?!08)\\d\\d[: ]/.test(falha)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "nao avisa que o Bling nao mostrou",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (!l) return [",
+   "para": "if (!l) return []; if (!l) return ["
+  },
+  {
+   "nome": "a compra nao e conferida",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "[['precoCusto', 'preço de custo'], ['precoCompra', 'preço de compra']]",
+   "para": "[['precoCusto', 'preço de custo']]"
+  },
+  {
+   "nome": "o kit novo nasce sem fornecedor",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (f.mudar) faltas.push(...await FORN.gravar(bling, id, f)); else if",
+   "para": "if"
+  },
+  {
+   "nome": "o kit novo nao diz por que ficou sem",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": " else if (f.aviso) faltas.push(f.aviso);",
+   "para": ""
+  },
+  {
+   "nome": "corrigir nao poe o fornecedor",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "resta.push(...await FORN.gravar(bling, r.id, f));",
+   "para": ""
+  },
+  {
+   "nome": "nao leu o fornecedor do kit e diz que deu certo",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": " else if (f.naoLeu) resta.push(f.aviso);",
+   "para": ""
+  },
+  {
+   "nome": "regrava o cadastro sem precisar",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (a.mudar.length) resta = await",
+   "para": "resta = await"
+  },
+  {
+   "nome": "a previa nao mostra o que falta no fornecedor",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "k.acertar.push(...(f.mudar || []));",
+   "para": ""
+  },
+  {
+   "nome": "a previa nao mostra o aviso",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "k.aviso = f.aviso || null;",
+   "para": ""
+  },
+  {
+   "nome": "a lista do kit que nao veio vira vazia",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "return { nada: true, naoLeu: true, aviso: 'Não consegui ler o fornecedor dele no Bling: aperte \"Ver os kits\" de novo.' };",
+   "para": "linhas = [];"
+  },
+  {
+   "nome": "o acerto do fornecedor esconde o que o cadastro nao gravou",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "let resta = [];\n      if (a.mudar.length) resta = await gravarAcertos",
+   "para": "let resta = [];\n      if (a.mudar.length) await gravarAcertos"
+  },
+  {
+   "nome": "nao leu o fornecedor do pai e diz que deu certo",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "naoLeu: !!pai.naoLeu",
+   "para": "naoLeu: false"
+  },
+  {
+   "nome": "a tela diz corrigido sem ter gravado nada",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "bom=q.ok&&(fez||!q.aviso)",
+   "para": "bom=q.ok"
+  },
+  {
+   "nome": "a tela esconde o aviso",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "+(q.ok&&q.aviso||'')",
+   "para": ""
+  },
+  {
+   "nome": "a fila velha fica depois de uma leitura que falhou",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "trava(1);semFila();",
+   "para": "trava(1);"
+  },
+  {
+   "nome": "o botao de todos fica na tela sem os kits",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "fila=[];$('todos').hidden=true};",
+   "para": "fila=[]};"
+  },
+  {
+   "nome": "o lote nao trava os outros botoes",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "let ok=0;trava(1);\n for",
+   "para": "let ok=0;trava(0);\n for"
+  },
+  {
+   "nome": "o lote refaz o que ja foi",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "fila.filter(x=>!x.b.disabled)",
+   "para": "fila.slice()"
+  }
+ ]
+}
