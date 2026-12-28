@@ -51,8 +51,8 @@
   {
    "nome": "c8 a quantidade e os botões descem pra fora da linha do produto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "'<div class=\"lancar-acao\"><label class=\"quem\">Qtd. nesta posição<input",
-   "para": "'</div><div class=\"lancar-acao\"><label class=\"quem\">Qtd. nesta posição<input"
+   "de": "'<div class=\"lancar-acao\"><label class=\"quem\">' + (p.pacote ?",
+   "para": "'</div><div class=\"lancar-acao\"><label class=\"quem\">' + (p.pacote ?"
   },
   {
    "nome": "c9 o card de lançar volta pro saldo somado de todos os depósitos",

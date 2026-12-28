@@ -214,7 +214,7 @@ function desenhar(){
 function htmlDoProduto(x){
   const k = chaveDe(x), foto = x.img ? '<div class="foto" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></div>' : '<div class="foto vazia"></div>';
   return '<div class="prod">' + foto + '<div class="dados"><div class="nome">' + esc(x.nome || x.sku) + '</div>' +
-    '<div class="ids">' + (x.empresa_nome ? '<span class="selo">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div></div>' +
+    '<div class="ids">' + (x.empresa_nome ? '<span class="selo">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN&nbsp;' + esc(x.ean) : '') + '</div></div>' +
     '<div class="qtd">' + esc(x.qtd) + ' un.</div>' +
     '<div class="acoes"><button type="button" data-acao="sim" data-k="' + esc(k) + '">Sim</button><button type="button" data-acao="nao" data-k="' + esc(k) + '">Não</button></div></div>' +
     (aberto === k ? '<div class="sim"><label>📦 <input inputmode="numeric" autocomplete="off" maxlength="4" value="' + esc(x.por_caixa || '') + '"> peças por caixa</label>' + MedidaCaixa.html().replace(' hidden>', '>') +   /* (09/12, v138: e a 📏 da caixa — a última conhecida, preenchida abaixo) */
@@ -301,7 +301,7 @@ function desenharMed(){
 function htmlMed(x){
   const k = chaveDe(x), foto = x.img ? '<div class="foto" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></div>' : '<div class="foto vazia"></div>';
   return '<div class="prod">' + foto + '<div class="dados"><div class="nome">' + esc(x.nome || x.sku) + '</div>' +
-    '<div class="ids">' + (x.empresa_nome ? '<span class="selo">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' +
+    '<div class="ids">' + (x.empresa_nome ? '<span class="selo">' + esc(x.empresa_nome) + '</span>' : '') + 'SKU ' + esc(x.sku) + (x.ean ? ' · EAN&nbsp;' + esc(x.ean) : '') + '</div>' +
     '<div class="falta">📏 ' + faltaTxt(x.falta || []) + '</div></div>' +
     '<div class="qtd">' + esc(x.qtd) + ' un.</div>' +
     '<div class="acoes"><button type="button" data-acao="medir" data-k="' + esc(k) + '">📏 Medir</button></div></div>' +

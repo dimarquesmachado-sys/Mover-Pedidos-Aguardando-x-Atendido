@@ -47,7 +47,7 @@
   {
    "nome": "k7 sem quantos vão no kit",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "Object.assign(produtoDaResposta(det), { qtd_no_kit: Number(v.quantidade || v.qtd) || 1 })",
+   "de": "Object.assign(produtoDaResposta(det), { qtd_no_kit: Number(v.quantidade || v.qtd) || 1 }, qtdCerta(v) ? {} : { qtd_no_kit_nao_dita: true })",
    "para": "produtoDaResposta(det)"
   },
   {
@@ -101,13 +101,13 @@
   {
    "nome": "k16 sem o EAN no quadro do produto",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(comEan && (p.ean_bling || p.ean) ? ' · EAN ' + esc(p.ean_bling || p.ean) : '')",
+   "de": "(comEan && (p.ean_bling || p.ean) ? ' · <span class=\"ean-cod\">EAN ' + esc(p.ean_bling || p.ean) + '</span>' : '')",
    "para": "''"
   },
   {
    "nome": "k17 o produto do kit lança sem o OK",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "const ck = qtd > 0 ? INV.confirmaDoKit(p) : null;",
+   "de": "const ck = qtd > 0 ? INV.confirmaDoKit(p, Number(v)) : null;",
    "para": "const ck = null;"
   },
   {
@@ -133,6 +133,54 @@
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
    "de": "grade_tipo: p.pai ? 'pai' : 'kit' });",
    "para": "grade_tipo: 'kit' });"
+  },
+  {
+   "nome": "k22 grava os pacotes como se fossem peças",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "qtd = Number(v) * (p.pacote ? p.pacote.pecas : 1)",
+   "para": "qtd = Number(v)"
+  },
+  {
+   "nome": "k23 a quantidade que o Bling não disse multiplica",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "x.qtd_no_kit_nao_dita || ",
+   "para": ""
+  },
+  {
+   "nome": "k24 o Bling não disse, e ninguém avisa",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "qtdCerta(v) ? {} : { qtd_no_kit_nao_dita: true }",
+   "para": "{}"
+  },
+  {
+   "nome": "k25 o kit de produtos diferentes conta pelo primeiro",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "g.length !== 1 || Number(p.grade_total) !== 1 ||",
+   "para": "!x ||"
+  },
+  {
+   "nome": "k26 o bipe da peça solta vira pacote",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "campoQtd(q, p.pacote || p, $('msgQtd')",
+   "para": "campoQtd(q, p, $('msgQtd')"
+  },
+  {
+   "nome": "k27 a conta não aparece antes de gravar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "(p.pacote ? '<p><b>' + pacotes",
+   "para": "(false ? '<p><b>' + pacotes"
+  },
+  {
+   "nome": "k28 pacotes demais vão assim mesmo",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (qtd > 999999) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "k29 o Onde está procura o kit",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "kt = INV.kitDeUm(achou), p = kt || achou;",
+   "para": "kt = INV.kitDeUm(achou), p = achou;"
   }
  ]
 }

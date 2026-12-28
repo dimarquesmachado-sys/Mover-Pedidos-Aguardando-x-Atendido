@@ -214,7 +214,7 @@ function linha(x, i){
     acoes += x.delta === 0 ? '<button data-a="um" data-i="' + i + '">Confere ✓</button>' : '<button data-a="um" data-i="' + i + '">Aprovar ' + (x.delta > 0 ? '+' : '') + x.delta + '</button>';
   }
   return '<tr data-i="' + i + '"' + (acimas(x).length ? ' class="acima"' : '') + '><td>' + (marcavel(x) ? '<input type="checkbox" class="sel" data-i="' + i + '">' : '') + '</td><td>' + foto(x.img) + '</td>' +
-    '<td><div class="nome">' + esc(x.nome || x.sku) + '</div><div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN ' + esc(x.ean) : '') + '</div>' + tags +
+    '<td><div class="nome">' + esc(x.nome || x.sku) + '</div><div class="ids">SKU ' + esc(x.sku) + (x.ean ? ' · EAN&nbsp;' + esc(x.ean) : '') + '</div>' + tags +
     (x.ultima && x.ultima.erro ? '<div class="res menos">último: ' + esc(x.ultima.erro) + '</div>' : '') +
     (resultados[x.chave] ? '<div class="res menos">⚠️ não aprovado agora: ' + esc(resultados[x.chave]) + '</div>' : '') + '<div class="res" data-res></div></td>' +
     '<td class="col-loc loc">' + x.locais.map((l) => esc(l.endereco) + ': ' + l.qtd).join('<br>') + '<br><span class="ids">' + esc(quando(x.ultimo_em)) + '</span></td>' +
@@ -311,7 +311,7 @@ $('btTodos').addEventListener('click', () => {
   if (itens.length) aprovar(itens, $('btTodos'));
 });
 /* 🔁 o SKU/EAN igual nas duas empresas — as duas listas, e a planilha com a mesma conta */
-function ladoRep(x){ return '<b>' + esc(x.sku) + '</b>' + (x.kit ? ' <span class="tag bloq">kit</span>' : '') + '<div class="ids">' + esc(x.nome || '—') + (x.eans && x.eans.length ? ' · EAN ' + esc(x.eans.join(', ')) : '') + '</div>'; }
+function ladoRep(x){ return '<b>' + esc(x.sku) + '</b>' + (x.kit ? ' <span class="tag bloq">kit</span>' : '') + '<div class="ids">' + esc(x.nome || '—') + (x.eans && x.eans.length ? ' · EAN&nbsp;' + esc(x.eans.join(', ')) : '') + '</div>'; }
 async function conferirRepetidos(){
   const bt = $('btRepetidos'), m = $('msgRepetidos');
   bt.disabled = true; m.className = 'msg'; m.textContent = 'conferindo…'; $('repetidos').innerHTML = ''; $('lkRepetidos').hidden = true;
