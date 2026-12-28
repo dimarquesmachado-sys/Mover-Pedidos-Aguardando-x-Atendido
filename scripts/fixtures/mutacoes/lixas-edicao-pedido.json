@@ -169,8 +169,8 @@
   {
    "nome": "a177 uma leitura so",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": "for (let i = 0; i < 4; i++) {\n    if (i) await sleep(ESPERA",
-   "para": "for (let i = 0; i < 1; i++) {\n    if (i) await sleep(ESPERA"
+   "de": "for (let i = 0; i < 4; i++) {\n    if (i) await sleep(ESPERA_CONFERIR",
+   "para": "for (let i = 0; i < 1; i++) {\n    if (i) await sleep(ESPERA_CONFERIR"
   },
   {
    "nome": "a177 fica com a leitura velha",
