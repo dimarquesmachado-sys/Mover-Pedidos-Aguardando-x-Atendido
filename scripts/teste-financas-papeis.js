@@ -52,6 +52,8 @@ const CARNE = ['Prefeitura Municipal de Cidade Inventada', 'Lançamento 26/06/20
   /* ═══ B — só pelo nome ═══ */
   assert.deepStrictEqual([await v('férias Fulano setembro 2026.jpg', foto), await v('Holerite 10-2026.jpg', foto), await v('Relação FGTS 10.2026.jpg', foto), await v('Fatura_Sabesp16,9,26.pdf', nada), await v('Conta de luz 10-2026.jpg', foto), await v('INSS 10.2026.jpg', foto), await v('Investimentos B.Brasil Setembro 2026.pdf', nada), await v('Movimentação MercadoPago Setembro 2026.pdf', nada), await v('Movimentação Setembro 2026.pdf', nada), await v('Boleto 1.234,10.pdf', nada)],
     [folha('2026-09'), folha('2026-10'), folha('2026-10'), ['fornecedor', 'fatura', '2026-09', '2026-09'], ['fornecedor', 'fatura', '2026-10', '2026-10'], guia('2026-10'), ['banco-do-brasil', 'investimento', '2026-09', '2026-09'], ['mercado-pago', 'relatorio', '2026-09', '2026-09'], ['outro', 'outro', '2026-09', '2026-09'], ['fornecedor', 'boleto', null, null]]);
+  /* o nome do imposto não passa por cima do que o nome já diz: o comprovante sozinho não pode esconder a guia que falta */
+  assert.deepStrictEqual(['Comprovante FGTS 08.2026.pdf', 'Comprovante INSS 08.2026.jpg', 'Comprovante folha de pagamento 08.2026.pdf', 'NF 123 retenção ISS.pdf', 'GPS 08.2026.pdf', 'IPTU 2026.pdf', 'DAS 08.2026.pdf'].map((n) => F.classificar(n, '').tipo), ['comprovante', 'comprovante', 'comprovante', 'nf', 'guia', 'guia', 'guia']);
   /* todo mês tem folha: o mês sem ela aparece como falta */
   assert.deepStrictEqual(F.quadro([['F1', '2026-08'], ['F2', '2026-10']].map(([id, m]) => ({ id, origem: 'contabilidade', tipo: 'folha', de: m, ate: m })), '2026', '2026-11').map((x) => x.faltam), [[9]]);
 

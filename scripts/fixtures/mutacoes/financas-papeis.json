@@ -237,6 +237,18 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "if (k && !(k.avisos || []).includes(d.avisos[0]))",
    "para": "if (k && k.relido)"
+  },
+  {
+   "nome": "p40 o comprovante da folha vira folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "['comprovante', /comprovante/], ['folha', FOLHA]",
+   "para": "['folha', FOLHA]"
+  },
+  {
+   "nome": "p41 o comprovante do INSS vira guia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(das|dare|darf|gnre)([^a-z]|$)|dareicms)/], ['comprovante'",
+   "para": "(das|dare|darf|gnre|inss|fgts)([^a-z]|$)|dareicms)/], ['comprovante'"
   }
  ]
 }
