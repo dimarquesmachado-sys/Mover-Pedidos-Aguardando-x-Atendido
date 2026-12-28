@@ -297,7 +297,7 @@
   {
    "nome": "c49 aviso antigo (sem o campo) não vale pelo erro guardado",
    "arquivo": "lib/nf-travadas.js",
-   "de": "t && !t.tipo ? Object.assign({}, t, { conserto: (classificar(t.erro_do_ml) || {}).conserto || null }) : t",
+   "de": "t && !t.tipo ? Object.assign({}, t, { conserto: (classificar(t.erro_do_ml) || {}).conserto || null }, consertoAberto(cacheDir, t.nfe_id)) : t",
    "para": "t"
   },
   {
