@@ -1,87 +1,75 @@
 {
- "origem": "28/12/2026 — as fotos do kit a partir das do produto pai",
+ "origem": "28/12/2026 — as fotos de um SKU a partir das de outro, sem IA paga por uso",
  "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
  "testes": [
   "scripts/teste-imagens-fotos-kit.js"
  ],
  "mutacoes": [
   {
-   "nome": "a capa pode ficar igual",
+   "nome": "sem o título vira 'vem com 1'",
    "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "decisao = i === 1 ? 'muda' : ",
-   "para": "decisao = "
-  },
-  {
-   "nome": "sem limite do mês",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "if (g.usd + usd > teto + 1e-9)",
-   "para": "if (false)"
-  },
-  {
-   "nome": "limite escrito errado vira sem limite",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": ": LIMITE_PADRAO; }",
-   "para": ": Infinity; }"
-  },
-  {
-   "nome": "gasto ilegível vale zero",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "throw new Aviso('a anotação do gasto do mês está ilegível: nada foi pedido');",
-   "para": "return { mes, usd: 0, fotos: 0 };"
-  },
-  {
-   "nome": "o mês que passou conta no novo",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "return g.mes === mes ? g :",
-   "para": "return g ? g :"
-  },
-  {
-   "nome": "a recusa do serviço é cobrada",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "acerta(0); const m",
-   "para": "const m"
-  },
-  {
-   "nome": "a leitura fica com a reserva inteira",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "if (u && u.input_tokens > 0) acerta(",
-   "para": "if (false) acerta("
-  },
-  {
-   "nome": "resposta cortada passa",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "j.stop_reason !== 'end_turn' || !t",
-   "para": "!t"
-  },
-  {
-   "nome": "vai o rascunho do Gemini",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "&& !x.thought).pop();",
-   "para": ").shift();"
+   "de": "{ itens: null, item: null }",
+   "para": "{ itens: 1, item: null }"
   },
   {
    "nome": "a capa aceita texto",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "+ (i === 1 ? '\\n- Esta é a capa",
-   "para": "+ (i === 99 ? '\\n- Esta é a capa"
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "(i===1?'- É a capa do anúncio",
+   "para": "(i===99?'- É a capa do anúncio"
   },
   {
-   "nome": "conta errada passa por certa",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "certo: vistos === total && ",
-   "para": "certo: "
+   "nome": "o pedido sai com a conta da origem",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "const n=kit.total||'__'",
+   "para": "const n=kit.itens||'__'"
   },
   {
-   "nome": "o título do produto não manda na quantidade",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "itens || (doTitulo > 1 ? doTitulo : null)",
-   "para": "itens || null"
+   "nome": "a fileira não fecha a conta",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(n%a===0&&n/a<=10)",
+   "para": "if(n/a<=10)"
   },
   {
-   "nome": "chama sem a chave",
-   "arquivo": "lib/drive-imagens-fotos-kit.js",
-   "de": "if (!e.ligado) throw",
-   "para": "if (false) throw"
+   "nome": "o pedido mudado pela pessoa se perde",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "p=(f.pedido??kitPedido(i)).trim()",
+   "para": "p=kitPedido(i).trim()"
+  },
+  {
+   "nome": "vai com o nosso logo por cima",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "retratoDe(f.im,{...f.c,logo:''},i,2048",
+   "para": "retratoDe(f.im,f.c,i,2048"
+  },
+  {
+   "nome": "o Ctrl+V cai em outra posição",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "const pedido=p+kitRegras(i);sel=i;",
+   "para": "const pedido=p+kitRegras(i);"
+  },
+  {
+   "nome": "manda o kit de outro SKU",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "async function kitManda(i,ks){if(!kitDaqui())return;",
+   "para": "async function kitManda(i,ks){"
+  },
+  {
+   "nome": "a foto nova ganha um 2º logo",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "logo:f.c.logo,lt:f.c.lt,larg:f.c.larg,clara:false}:null",
+   "para": "logo:'be',lt:f.c.lt,larg:f.c.larg,clara:false}:null"
+  },
+  {
+   "nome": "a já trocada continua faltando",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "f=>f.marca&&!kitTrocada(f.i)",
+   "para": "f=>f.marca"
+  },
+  {
+   "nome": "trocar de pastinha não fecha o kit",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "$('kp').hidden=true;kit=null;versao++",
+   "para": "$('kp').hidden=true;versao++"
   },
   {
    "nome": "funcionário entra na AMB",
@@ -102,34 +90,16 @@
    "para": "[PASTINHA, CANVA, PEDIDOS]"
   },
   {
-   "nome": "tela: o limite não para as outras",
+   "nome": "sem a quantidade do kit, manda assim mesmo",
    "arquivo": "lib/drive-imagens-fotos-tela.html",
-   "de": "if(e.st===409||e.st===401)para=e.message",
-   "para": "if(e.st===1)para=e.message"
+   "de": "if(!kit.total)return msg('Diga primeiro",
+   "para": "if(false)return msg('Diga primeiro"
   },
   {
-   "nome": "tela: o ajuste de zoom entra duas vezes",
+   "nome": "a quantidade pelo SKU é chutada sem certeza",
    "arquivo": "lib/drive-imagens-fotos-tela.html",
-   "de": "c={modo:'auto',logo:f.c.logo,",
-   "para": "c={...f.c,modo:'auto',logo:f.c.logo,"
-  },
-  {
-   "nome": "tela: conta diferente sai como certa",
-   "arquivo": "lib/drive-imagens-fotos-tela.html",
-   "de": "else if(v.vistos!==v.total)",
-   "para": "else if(false)"
-  },
-  {
-   "nome": "tela: aceita a foto do kit em outro SKU",
-   "arquivo": "lib/drive-imagens-fotos-tela.html",
-   "de": "const kitAceita=(l)=>emFila(async()=>{if(!kitDaqui())return kitFora();",
-   "para": "const kitAceita=(l)=>emFila(async()=>{"
-  },
-  {
-   "nome": "tela: refaz (e paga) com outro SKU aberto",
-   "arquivo": "lib/drive-imagens-fotos-tela.html",
-   "de": "async()=>{if(!kitDaqui())return kitFora();const k=kit,falta",
-   "para": "async()=>{const k=kit,falta"
+   "de": "if(!m.startsWith(a)||!m.endsWith(b))return null;",
+   "para": ""
   }
  ]
 }

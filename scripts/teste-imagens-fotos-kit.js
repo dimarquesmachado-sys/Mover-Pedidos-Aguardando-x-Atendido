@@ -1,96 +1,49 @@
-/* 28/12/2026 — as fotos do kit a partir das do produto pai (o dono: "tentar ler as 12 imagens e gerar o kit … Seria mais a primeira e locais onde nas fotos estivesse
-   indicando 5 peças"). A peça de produção com o Claude e o Gemini de mentira, a trava do gasto e as rotas das três empresas. Marcador estável [IMAGENS-FOTOS-KIT]. */
-const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fkit-')), GASTO = path.join(dir, 'gasto.json');
-Object.assign(process.env, { FOTOS_KIT_GASTO_ARQUIVO: GASTO, GEMINI_API_KEY_FOTOS: 'chave-gemini', ANTHROPIC_API_KEY_FOTOS: 'chave-claude' });
-for (const n of ['FOTOS_KIT_LIMITE_USD', 'ANTHROPIC_API_KEY_DASHBOARD_CHAT', 'FOTOS_KIT_MODELO_FOTO', 'FOTOS_KIT_MODELO_LEITURA']) delete process.env[n];
-const P = require('../lib/drive-imagens-fotos-kit'), T = (t) => '[IMAGENS-FOTOS-KIT] ' + t, JPG = '/9j/AAAA', perto = (a, b) => Math.abs(a - b) < 1e-6;
-
-const claude = (o, mais) => ({ ok: true, status: 200, text: async () => JSON.stringify(Object.assign({ stop_reason: 'end_turn', usage: { input_tokens: 10000, output_tokens: 1000 }, content: [{ type: 'text', text: JSON.stringify(o) }] }, mais)) });
-const gemini = (parts, mais) => ({ ok: true, status: 200, text: async () => JSON.stringify(Object.assign({ candidates: [{ content: { parts }, finishReason: 'STOP' }] }, mais)) });
-const nega = (st, m) => ({ ok: false, status: st, text: async () => JSON.stringify({ error: { message: m } }) });
-const NOVA = [{ thought: true, inlineData: { mimeType: 'image/png', data: 'RASCUNHO' } }, { inlineData: { mimeType: 'image/png', data: 'NOVA' } }];
-function montar(resposta, nome = 'Kit 5 Ganchos Painel K5G') {
-  const idas = [], peca = P.criar({ rotulo: 'teste', bling: { buscarProdutoPorCodigo: async () => { if (nome === null) throw new Error('Bling fora'); return { encontrado: true, nome }; } },
-    buscar: async (u, op) => { idas.push({ u, cab: op.headers, corpo: JSON.parse(op.body), gasto: P.gasto().usd }); return resposta(idas.length); } });
-  const pedir = async (sub, corpo, metodo = 'POST') => { let st, j; const foi = await peca.rota({ metodo, sub, lerCorpo: async () => corpo, quem: 'Diego', json: (_, s, b) => { st = s; j = b; }, res: {} }); return { foi, st, j }; };
-  return { idas, pedir };
-}
-const zera = (g) => (g === undefined ? fs.rmSync(GASTO, { force: true }) : fs.writeFileSync(GASTO, g)), LER = { sku: 'K5G', vezes: 2, fotos: [1, 2, 3].map((i) => ({ i, dados: JPG })) }, FAZ = { i: 2, dados: JPG, pedido: 'Troque 5 por 10', total: 10, item: 'ganchos', w: 1440, h: 1920 };
-const mes = require('../lib/dia-operacional').diaSP(Date.now()).slice(0, 7);
+/* 28/12/2026 — as fotos de um SKU a partir das de outro (o dono: "eu seleciono de qual origem quero q venha as fotos … ele puxa (do K5G), mas me deixando depois exportar
+   como K15G" … "quero gastar nao, isso do gemini, não rola não"). O que os títulos no Bling dizem, nas três empresas, e o código da tela. Marcador estável [IMAGENS-FOTOS-KIT]. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const raiz = path.join(__dirname, '..'), T = (t) => '[IMAGENS-FOTOS-KIT] ' + t, tela = fs.readFileSync(path.join(raiz, 'lib', 'drive-imagens-fotos-tela.html'), 'utf8');
+const js = /<script>([\s\S]*)<\/script>/.exec(tela)[1], pedaco = (a, z) => { const i = js.indexOf(a), f = js.indexOf(z, i + 1); assert.ok(i >= 0 && f > i, T('sumiu: ' + a)); return js.slice(i, f); };
 
 (async () => {
-  /* LER: a capa sempre muda; o que faltou na resposta é da pessoa; a quantidade do título vale mais que a do Claude */
-  zera(); let m = montar(() => claude({ itens_no_pai: 4, item: 'ganchos de aço', fotos: [{ foto: 1, decisao: 'igual', motivo: 'x', pedido: '' }, { foto: 2, decisao: 'muda', motivo: 'Diz  5 ganchos', pedido: ' Troque 5 por 10 ' }] }));
-  let r = await m.pedir('fotoskit-ler', LER);
-  assert.deepStrictEqual([r.st, r.j.itensPai, r.j.total, r.j.item, r.j.fotos.map((f) => f.decisao)], [200, 5, 10, 'ganchos', ['muda', 'muda', 'pessoa']], T(JSON.stringify(r)));
-  assert.ok(/exatamente 10/.test(r.j.fotos[0].pedido) && /capa/i.test(r.j.fotos[0].motivo) && r.j.fotos[1].pedido === 'Troque 5 por 10' && r.j.fotos[1].motivo === 'Diz 5 ganchos' && /olhe você/.test(r.j.fotos[2].motivo), T('os textos'));
-  const c = m.idas[0].corpo, t = c.messages[0].content;
-  assert.ok(m.idas[0].cab['x-api-key'] === 'chave-claude' && c.output_config.format.type === 'json_schema' && t.filter((x) => x.type === 'image').length === 3 && t[0].text === 'Foto 1:' && /KIT com 2 unidades/.test(t.at(-1).text) && /o kit tem 10/.test(t.at(-1).text), T('o que foi perguntado'));
-  assert.ok(perto(m.idas[0].gasto, 0.15) && perto(P.gasto().usd, 0.03) && perto(r.j.conta.gasto, 0.03), T('reservou antes e acertou depois: ' + P.gasto().usd));
-  assert.ok(!/chave-/.test(JSON.stringify(r)), T('chave não sai'));
-  /* sem quantidade no título (lâmpada), vale a que a pessoa disse, e senão a do Claude; sem o Bling, segue */
-  m = montar(() => claude({ itens_no_pai: 1, item: 'lâmpadas', fotos: [] }), 'Lâmpada LED 9W'); assert.deepStrictEqual((({ itensPai, total, item }) => [itensPai, total, item])((await m.pedir('fotoskit-ler', { ...LER, vezes: 5 })).j), [1, 5, 'lâmpadas']);
-  m = montar(() => claude({ itens_no_pai: 1, item: '', fotos: [] }), null); r = await m.pedir('fotoskit-ler', { ...LER, itens: 3 }); assert.deepStrictEqual([r.st, r.j.total, r.j.item], [200, 6, 'unidades'], T('sem o Bling'));
-  for (const [mais, re] of [[{ vezes: 1 }, /quantos do produto pai/], [{ vezes: '2' }, /quantos do produto pai/], [{ sku: '' }, /SKU/], [{ itens: 0 }, /itens/], [{ fotos: [] }, /fotos/], [{ fotos: [{ i: 1, dados: JPG }, { i: 1, dados: JPG }] }, /fotos/], [{ fotos: [{ i: 1, dados: 'iVBOR' }] }, /fotos/], [{ fotos: [{ i: 13, dados: JPG }] }, /fotos/]]) {
-    m = montar(() => claude({})); r = await m.pedir('fotoskit-ler', { ...LER, ...mais }); assert.ok(r.st === 400 && re.test(r.j.erro) && !m.idas.length, T(JSON.stringify([mais, r])));
-  }
-  m = montar(() => claude({ itens_no_pai: 5, item: 'x', fotos: [] }, { stop_reason: 'max_tokens' })); r = await m.pedir('fotoskit-ler', LER); assert.ok(r.st === 502 && /não terminou/.test(r.j.erro), T('resposta cortada não vale'));
+  /* OS TÍTULOS */
+  const NOMES = { K5G: 'Kit 5 Ganchos Painel K5G', K10G: 'Kit 10 Ganchos Painel K10G', L9: 'Lâmpada LED 9W' };
+  const le = async (de, para) => { let st, j; await require('../lib/drive-imagens-fotos-kit').criar({ rotulo: 'teste', bling: { buscarProdutoPorCodigo: async (x) => { if (x === 'CAIU') throw new Error('fora'); return NOMES[x] ? { nome: NOMES[x] } : x === 'NADA' ? null : { encontrado: false }; } } })
+    .rota({ metodo: 'GET', sub: 'fotoskit', query: new URLSearchParams({ de, para }), json: (_, s, b) => { st = s; j = b; }, res: {} }); return st === 200 ? [j.itens, j.item, j.total] : st; };
+  assert.deepStrictEqual([await le('K5G', 'K10G'), await le('K5G', 'K15G'), await le('L9', 'NADA'), await le('CAIU', 'K10G'), await le(' ', 'K10G'), await le('K5G', '')],
+    [[5, 'ganchos', 10], [5, 'ganchos', null], [1, null, null], [null, 'ganchos', 10], 400, 400], T('o que os títulos dizem; sem o título não é "vem com 1"'));
+  /* o K15G ainda não está no Bling: a quantidade sai do SKU, só quando é certo */
+  const tot = new Function(pedaco('function totalDoSku', '\n') + ';return totalDoSku')();
+  assert.deepStrictEqual([['K5G', 'K15G', 5], ['K10G', 'k25g', 10], ['K5G', 'PM1', 5], ['K5G', 'K5G-AZUL', 5], ['K55G', 'K15G', 5], ['5K5G', '5K10G', 5], ['L9', 'L18', 1], ['K5G', 'K0G', 5], ['K5G', 'X15G', 5]].map((a) => tot(...a)), [15, 25, null, null, null, null, null, null, null], T('a quantidade pelo SKU'));
 
-  /* FAZER: a foto final (não o rascunho do Gemini), no formato do quadro; a capa sem texto nem logo */
-  zera(); m = montar(() => gemini(NOVA)); r = await m.pedir('fotoskit-fazer', FAZ);
-  const g = m.idas[0].corpo, regra = g.contents[0].parts[1].text;
-  assert.ok(r.st === 200 && r.j.dados === 'NOVA' && r.j.tipo === 'image/png' && m.idas[0].cab['x-goog-api-key'] === 'chave-gemini' && !/chave-/.test(m.idas[0].u + JSON.stringify(r)) && /gemini-3-pro-image:generateContent$/.test(m.idas[0].u), T(JSON.stringify(r)));
-  assert.ok(g.generationConfig.imageConfig.aspectRatio === '3:4' && g.contents[0].parts[0].inlineData.data === JPG && /^Troque 5 por 10/.test(regra) && /exatamente 10 ganchos/.test(regra) && /logotipo que já existe fica/.test(regra), T(regra));
-  assert.ok(perto(P.gasto().usd, 0.14) && P.gasto().fotos === 1, T('o preço da foto'));
-  await m.pedir('fotoskit-fazer', { ...FAZ, i: 1 }); assert.ok(/nenhum texto, número, selo ou logotipo/.test(m.idas[1].corpo.contents[0].parts[1].text), T('a capa'));
-  assert.deepStrictEqual([[1200, 1200], [1440, 1920], [1920, 1440], [800, 1000]].map(([w, h]) => P.proporcao(w, h)), ['1:1', '3:4', '4:3', '4:5']);
-  for (const [resp, re, usd] of [[() => nega(500, 'fora do ar'), /recusou \(HTTP 500\): fora do ar/, 0], [() => nega(400, 'API key not valid. Pass a valid API key.'), /chave do Gemini no Render não foi aceita/, 0], [() => nega(429, 'quota'), /esperar/, 0],
-    [() => { throw new Error('caiu'); }, /não consegui falar com o Gemini/, 0.14], [() => gemini([{ text: 'não' }]), /respondeu sem a foto/, 0.14], [() => gemini([], { promptFeedback: { blockReason: 'PROHIBITED_CONTENT' } }), /não quis fazer/, 0.14]]) {
-    zera(); m = montar(resp); r = await m.pedir('fotoskit-fazer', FAZ); assert.ok(r.st === 502 && re.test(r.j.erro) && perto(P.gasto().usd, usd) && P.gasto().fotos === (usd ? 1 : 0), T(JSON.stringify([re.source, r, P.gasto()])));
-  }
-  for (const mais of [{ pedido: ' ' }, { total: 1 }, { w: 10 }, { i: 0 }, { dados: 'xx' }]) { m = montar(() => gemini(NOVA)); assert.ok((await m.pedir('fotoskit-fazer', { ...FAZ, ...mais })).st === 400 && !m.idas.length, T(JSON.stringify(mais))); }
+  /* O PEDIDO de cada foto, já com a conta */
+  const texto = (kit, i) => new Function('kit', pedaco('/** Fileiras iguais', '/** A foto como vai pro anúncio') + `;return [kitPedido(${i}),kitRegras(${i})]`)(kit);
+  const G = { itens: 5, total: 10, item: 'ganchos', de: 'K5G' };
+  assert.ok(/capa de um kit com 10 ganchos\. Mostre exatamente 10 ganchos, em 2 fileiras de 5/.test(texto(G, 1)[0]) && /nenhum texto, número, selo ou logotipo/.test(texto(G, 1)[1]) && /exatamente 10 ganchos/.test(texto(G, 1)[1]), T(texto(G, 1).join()));
+  assert.ok(/pacote com 5 ganchos\. Agora o kit tem 10 ganchos\. Onde a quantidade estiver escrita, troque para 10/.test(texto(G, 2)[0]) && /logotipo que já existe fica igual/.test(texto(G, 2)[1]) && !/nenhum texto/.test(texto(G, 2)[1]), T(texto(G, 2).join()));
+  const fil = new Function(pedaco('function fileiras', '\n') + ';return fileiras')(); assert.deepStrictEqual([2, 4, 7, 10, 12, 25, 50, 26].map(fil), ['', '2 fileiras de 2', '', '2 fileiras de 5', '3 fileiras de 4', '5 fileiras de 5', '5 fileiras de 10', ''], T('fileiras'));
 
-  /* CONTAR: certo só com a conta exata, sem texto errado e sem defeito */
-  for (const [o, certo] of [[{ itens_vistos: 10, escritos_errados: [], defeito: '' }, true], [{ itens_vistos: 9, escritos_errados: [], defeito: '' }, false], [{ itens_vistos: 10, escritos_errados: ['KIT COM 5'], defeito: '' }, false], [{ itens_vistos: 10, escritos_errados: [], defeito: 'um torto' }, false], [{ escritos_errados: [], defeito: '' }, false]]) {
-    zera(); r = await montar(() => claude(o)).pedir('fotoskit-contar', { i: 2, dados: JPG, total: 10, item: 'ganchos' }); assert.ok(r.st === 200 && r.j.certo === certo, T(JSON.stringify([o, r])));
-  }
+  /* MANDAR: vai a foto do PAI (não a que já foi trocada), sem o nosso logo, com o pedido e as regras, e a posição fica escolhida pro Ctrl+V */
+  const base = (chave) => `let sel=9,ref=null;const chaveAtual='${chave}',skuAtual=chaveAtual,chaveDe=(x)=>x,cfg={1:{blob:'pai1'},2:{blob:'nova2'},3:{blob:'pai3'}};const foi=[],ditos=[],tb=TB,abas=false,DENTRO=false;
+    const kp={hidden:false},$=()=>kp,desenha=()=>{},guardaJa=()=>{},msg=(t)=>ditos.push(t),janela=(u,n)=>{foi.push(['abre',n]);return 1},aba=()=>{},urlGemini=()=>'g',URL={createObjectURL:()=>'u',revokeObjectURL(){}},navigator={clipboard:{writeText:async(t)=>{foi.push(['copia',t.length>200])}}},
+    retratoDe=async(im,c,i)=>im+(c.logo||''),manda=(k,j,d)=>foi.push([k,j.join('+'),d.foto,d.pedido]);
+    kit={sku:'K10G',de:'K5G',total:10,itens:5,item:'ganchos',fotos:{1:{i:1,marca:true,im:'P1',c:{blob:'pai1',logo:'cd'}},2:{i:2,marca:true,im:'P2',pedido:'só isto',c:{blob:'pai2',logo:'cd'}},3:{i:3,im:'P3',c:{blob:'pai3'}}}};`;
+  const roda = (corpo, chave = 'K10G', TB = true) => new Function('TB', 'let kit=null;' + base(chave) + pedaco('const kitDaqui=', "$('kt').onclick").replace(/(async )?function retratoDe[^\n]*/, '') + pedaco('async function kitManda', 'function mostraKit') + pedaco('const kitEscolhas=', '\n') + `;return (async()=>{${corpo}})()`)(TB);
+  let v = await roda("await kitManda(2,['gpt','gemini']);return {foi,sel,fim:ditos.pop(),kp:kp.hidden}");
+  assert.deepStrictEqual([v.foi.map((x) => x.slice(0, 3)), v.sel, v.kp], [[['copia', true], ['gpt', 'gpt+gemini', 'P2'], ['gemini', 'gpt+gemini', 'P2']], 2, true], T(JSON.stringify(v))); assert.ok(/^só isto\n\nRegras:/.test(v.foi[1][3]) && /posição 2/.test(v.fim), T('o pedido que a pessoa mudou vale'));
+  v = await roda("await kitManda(1,['gpt']);return foi", 'K10G', false); assert.deepStrictEqual(v, [['copia', true], ['abre', 'gpt']], T('sem a Toolbox: copia e abre'));
+  assert.deepStrictEqual(await roda("await kitManda(1,['gpt']);return [foi.length,kitFalta(),kitEscolhas(1)]", 'K15G'), [0, [], null], T('com outro SKU aberto, nada do kit vai nem vale'));
+  assert.deepStrictEqual(await roda("kit.total=null;await kitManda(1,['gpt']);return [foi.length,/quantos ganchos tem o K10G/.test(ditos[0])]"), [0, true], T('sem a quantidade, não manda pedido com conta errada'));
+  assert.deepStrictEqual(await roda('return [kitFalta(),kitEscolhas(1),kitEscolhas(7)]'), [[1], { modo: 'auto', logo: 'cd', lt: undefined, larg: undefined, clara: false }, null], T('falta só a marcada que ainda é a do pai; a nova leva as escolhas da do pai'));
+  assert.ok(/ponhaEm\(i,c\?c\.blob:f,c\|\|kitEscolhas\(i\)\|\|/.test(js) && ['function esvazia()', 'const sem=!de&&s;'].every((x) => pedaco(x, '\n').includes('kit=null')), T('o Ctrl+V usa as escolhas, e trocar de pastinha fecha o kit'));
 
-  /* O LIMITE: nada é chamado quando não cabe, quando o gasto não se lê, ou sem chave */
-  const barra = async (re, st) => { m = montar(() => gemini(NOVA)); r = await m.pedir('fotoskit-fazer', FAZ); assert.ok(r.st === st && re.test(r.j.erro) && !m.idas.length, T(re.source + ' ' + JSON.stringify(r))); };
-  zera(JSON.stringify({ mes, usd: 9.9, fotos: 70 })); await barra(/limite do mês \(US\$ 10,00\).*US\$ 9,90/, 409);
-  zera(JSON.stringify({ mes: '2026-01', usd: 9.9, fotos: 70 })); assert.strictEqual((await montar(() => gemini(NOVA)).pedir('fotoskit-fazer', FAZ)).st, 200, T('mês novo começa do zero')); assert.ok(perto(P.gasto().usd, 0.14));
-  zera('{"mes":'); await barra(/ilegível/, 502); zera(JSON.stringify({ mes, usd: '3' })); await barra(/ilegível/, 502);
-  for (const [v, n] of [['', 10], ['dez', 10], ['-5', 10], ['0', 0], ['2,5', 2.5], ['20', 20]]) { process.env.FOTOS_KIT_LIMITE_USD = v; assert.strictEqual(P.limite(), n, T('limite ' + v)); }
-  process.env.FOTOS_KIT_LIMITE_USD = '0.3'; zera(); m = montar(() => gemini(NOVA)); const juntos = await Promise.all([1, 2, 3, 4].map((i) => m.pedir('fotoskit-fazer', { ...FAZ, i })));
-  assert.deepStrictEqual([juntos.map((x) => x.st).sort(), m.idas.length], [[200, 200, 409, 409], 2], T('quatro juntos não furam o limite')); delete process.env.FOTOS_KIT_LIMITE_USD;
-  zera(); process.env.FOTOS_KIT_GASTO_ARQUIVO = path.join(dir, 'arq', 'g.json'); fs.writeFileSync(path.join(dir, 'arq'), 'x'); await barra(/não consegui (ler|anotar)/, 502); process.env.FOTOS_KIT_GASTO_ARQUIVO = GASTO;
-  delete process.env.GEMINI_API_KEY_FOTOS; await barra(/falta no Render: GEMINI_API_KEY_FOTOS/, 409); r = await montar(() => 0).pedir('fotoskit', null, 'GET'); assert.ok(r.j.ligado === false && r.j.falta.join() === 'GEMINI_API_KEY_FOTOS' && r.j.limite === 10, T('desligado'));
-  process.env.GEMINI_API_KEY_FOTOS = 'chave-gemini'; delete process.env.ANTHROPIC_API_KEY_FOTOS; process.env.ANTHROPIC_API_KEY_DASHBOARD_CHAT = 'do-chat'; assert.strictEqual((await montar(() => 0).pedir('fotoskit', null, 'GET')).j.ligado, true, T('sem uma só dela, a chave do chat do dashboard serve'));
-  assert.deepStrictEqual([(await montar(() => 0).pedir('fotoskit-apagar', {})).foi, (await montar(() => 0).pedir('fotoskit', {})).foi], [false, false]);
-
-  /* A TELA: o recado da contagem, e o que ficou pronto fica quando outra falha */
-  const js = /<script>([\s\S]*)<\/script>/.exec(fs.readFileSync(path.join(__dirname, '..', 'lib', 'drive-imagens-fotos-tela.html'), 'utf8'))[1], pedaco = (a, z) => js.slice(js.indexOf(a), js.indexOf(z, js.indexOf(a)));
-  const conta = new Function(pedaco('function kitConta', 'const kitAceita') + ';return kitConta')(), v0 = { vistos: 10, total: 10, errados: [], defeito: '' };
-  assert.deepStrictEqual([v0, { ...v0, vistos: 9 }, { ...v0, vistos: 0 }, { ...v0, errados: ['KIT COM 5'] }, null].map((v) => conta(v, 'ganchos').join(' ')), ['v ✔ Contei 10 ganchos.', 'r ⚠ Contei 9 ganchos, e o kit tem 10.', 'r ⚠ Não vi ganchos nesta foto.', 'r ⚠ Texto pra conferir: "KIT COM 5".', 'r ⚠ Não consegui contar: conte você antes de aceitar.'], T('o recado'));
-  const refaz = async (l, api, chave = 'K10G') => { const idas = [], ditos = [], kit = { sku: 'K10G', total: 10, item: 'ganchos', feitas: {}, erros: {}, fotos: Object.fromEntries(l.map((i) => [i, { im: 'pai' + i, pedido: 'p' + i, c: { logo: 'cd', aj: { z: 2 } } }])) };
-    await new Function('kit', 'api', 'ditos', 'retratoDe', `const chaveAtual='${chave}',skuAtual=chaveAtual,chaveDe=(x)=>x;${pedaco('const kitDaqui=', '\n')}\nconst comDrive=(t,f)=>f,msg=(t)=>ditos.push(t),passo=()=>{},mostraKit=()=>{},$=()=>({value:'1440x1920'}),createImageBitmap=async()=>'nova';${pedaco('const kitRefaz=', '/** O que a contagem')};return kitRefaz(${JSON.stringify(l)})()`)(kit, async (rota, b) => { idas.push(rota + b.i); return api(rota, b); }, ditos, (im, c) => im + (c.logo || ''));
-    return { kit, idas, fim: ditos.pop() }; };
-  let k = await refaz([1, 2, 7], async (rota, b) => { if (rota === 'fotoskit-contar') { if (b.i === 7) throw new Error('x'); return { certo: true }; } if (b.i === 2) throw Object.assign(new Error('fora do ar'), { st: 502 }); assert.ok(b.dados === 'pai' + b.i && b.pedido === 'p' + b.i, T('vai a foto do pai, sem o nosso logo')); return { tipo: 'image/png', dados: 'AAAA' }; });
-  assert.deepStrictEqual([Object.keys(k.kit.feitas), k.kit.feitas[1].conta.certo, k.kit.feitas[7].conta, k.kit.feitas[1].c.logo, k.kit.feitas[1].c.aj, k.fim], [['1', '7'], true, null, 'cd', undefined, '⚠ 2 fotos prontas pra você ver e aceitar. Não deu na 2: fora do ar.'], T(JSON.stringify(k)));
-  k = await refaz([1, 2, 3, 4, 5], async () => { throw Object.assign(new Error('o limite do mês'), { st: 409 }); }); assert.ok(k.idas.length <= 2 && Object.keys(k.kit.erros).length === 5 && /Nenhuma foto ficou pronta/.test(k.fim), T('o limite para as outras: ' + JSON.stringify(k)));
-  /* gerou pro K10G, trocou pro K15G levando as fotos: nada do K10G é refeito nem aceito ali (Codex #2345) */
-  k = await refaz([1], async () => assert.fail('chamou'), 'K15G'); assert.ok(!k.idas.length && /são do kit K10G, e a pastinha aberta é a do K15G/.test(k.fim), T(k.fim));
-  const aceita = (chave) => new Function(`const chaveAtual='${chave}',skuAtual=chaveAtual,chaveDe=(x)=>x,pai={},ditos=[],postas=[],cfg={1:{blob:pai}},kit={sku:'K10G',fotos:{1:{c:{blob:pai}}},feitas:{1:{blob:'nova',c:{}}}},msg=(t)=>ditos.push(t),emFila=(f)=>f(),confirm=()=>true,guardaJa=()=>{},desenha=()=>{},mostraKit=()=>{},ponhaEm=async(i,b)=>{postas.push(i+b);cfg[i]={blob:b}};
-    ${pedaco('const kitDaqui=', '\n')}\n${pedaco('const kitPende=', '\n')}\n${pedaco('const kitAceita=', 'function mostraKit')};return kitAceita([1]).then(()=>[postas.join(),ditos.pop()])`)();
-  assert.deepStrictEqual([await aceita('K10G'), (await aceita('K15G'))[0]], [['1nova', 'Foto nova na posição 1. Ctrl+Z desfaz. Agora é Salvar no Drive ou Enviar pro Bling.'], ''], T('aceitar'));
-  assert.ok(['function esvazia()', 'const sem=!de&&s;'].every((x) => pedaco(x, '\n').includes("$('kp').hidden=true")), T('trocar de pastinha fecha o painel'));
+  /* o dono, 28/12: "quero gastar nao" — nenhuma IA paga por uso na tela nem nas peças dela */
+  for (const f of fs.readdirSync(path.join(raiz, 'lib')).filter((x) => /^drive-imagens/.test(x))) assert.ok(!/generativelanguage\.googleapis|api\.anthropic\.com|api\.openai\.com/.test(fs.readFileSync(path.join(raiz, 'lib', f), 'utf8')), T(f + ' chama IA paga por uso'));
 
   /* AS TRÊS EMPRESAS: só o admin */
   for (const pasta of ['amb-drive-imagens', 'good-drive-imagens', 'girassol-drive-imagens']) {
-    const raiz = path.join(__dirname, '..'), auth = require(path.join(raiz, pasta, 'auth.js')), antes = auth.validarSessao; auth.validarSessao = (x) => (x === 't' ? { usuario: 'diego', perfil: 'admin' } : x === 'f' ? { usuario: 'f', perfil: 'funcionario' } : null);
-    const h = require(path.join(raiz, pasta, 'index.js')).routes(async () => ({})), pede = async (tk) => { let st, b; await h({ method: 'GET', headers: { 'x-session-token': tk } }, { writeHead: (s) => { st = s; }, end: (x) => { b = JSON.parse(x); } }, new URL('http://x/' + pasta + '/api/fotoskit')); return [st, b.ligado]; };
-    assert.deepStrictEqual([await pede('t'), await pede('f'), await pede('')], [[200, true], [403, undefined], [401, undefined]], T(pasta)); auth.validarSessao = antes;
+    const auth = require(path.join(raiz, pasta, 'auth.js')); auth.validarSessao = (x) => (x === 't' ? { usuario: 'diego', perfil: 'admin' } : x === 'f' ? { usuario: 'f', perfil: 'funcionario' } : null);
+    const h = require(path.join(raiz, pasta, 'index.js')).routes(async () => ({})), pede = async (tk) => { let st; await h({ method: 'GET', headers: { 'x-session-token': tk } }, { writeHead: (s) => { st = s; }, end() {} }, new URL('http://x/' + pasta + '/api/fotoskit')); return st; };
+    assert.deepStrictEqual([await pede('t'), await pede('f'), await pede('')], [400, 403, 401], T(pasta));
   }
-  console.log('[IMAGENS-FOTOS-KIT] ok — a capa sempre muda, o limite do mês segura, a chave não sai, só o admin, nas três'); process.exit(0);
+  console.log('[IMAGENS-FOTOS-KIT] ok — o pedido com a conta do kit, a foto do pai na posição certa, nada pago por uso, só o admin, nas três'); process.exit(0);
 })().catch((e) => { console.error('FALHOU', e.message); process.exit(1); });

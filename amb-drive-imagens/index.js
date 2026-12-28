@@ -274,7 +274,7 @@ function routes(readBody) {
 
       if (p.startsWith('/amb-drive-imagens/api/canva') && await CANVA.rota({ metodo: method, sub: p.slice('/amb-drive-imagens/api/'.length), query: urlObj.searchParams, lerCorpo: () => readBody(req), quem, json, res })) return true;
 
-      if (p.startsWith('/amb-drive-imagens/api/fotoskit') && await FOTOS_KIT.rota({ metodo: method, sub: p.slice('/amb-drive-imagens/api/'.length), lerCorpo: () => readBody(req), quem, json, res })) return true;
+      if (p.startsWith('/amb-drive-imagens/api/fotoskit') && await FOTOS_KIT.rota({ metodo: method, sub: p.slice('/amb-drive-imagens/api/'.length), query: urlObj.searchParams, json, res })) return true;
 
       if (p.startsWith('/amb-drive-imagens/api/pedidos') && await PEDIDOS.rota({ metodo: method, sub: p.slice('/amb-drive-imagens/api/'.length), lerCorpo: () => readBody(req), quem, json, res })) return true;
 
