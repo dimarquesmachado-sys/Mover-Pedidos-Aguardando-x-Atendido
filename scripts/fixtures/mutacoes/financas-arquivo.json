@@ -86,8 +86,8 @@
   {
    "nome": "m13 o mês de agora já falta",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "m > primeiro && m < hoje) faltam.push",
-   "para": "m > primeiro && m <= hoje) faltam.push"
+   "de": "m > primeiro && m < hoje && !avulso)",
+   "para": "m > primeiro && m <= hoje && !avulso)"
   },
   {
    "nome": "m14 boleto cobra mês",
@@ -260,8 +260,8 @@
   {
    "nome": "m42 a DAS some do roteador ao entrar o Financeiro",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "UF_GRAVAR, VENDA, das.ENVIAR, notas.LER",
-   "para": "UF_GRAVAR, VENDA, notas.LER"
+   "de": "UF_GRAVAR, VENDA, das.ENVIAR, gastos.LER",
+   "para": "UF_GRAVAR, VENDA, gastos.LER"
   },
   {
    "nome": "m43 o Financeiro some do roteador",

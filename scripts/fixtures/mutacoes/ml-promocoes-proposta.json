@@ -1,0 +1,242 @@
+{
+ "origem": "Entrar na promoção direto da proposta (28/12/2026)",
+ "testes": [
+  "scripts/teste-ml-promocoes-proposta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a que começa hoje é por vir",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "por_vir = de ? de > hoje :",
+   "para": "por_vir = de ? de >= hoje :"
+  },
+  {
+   "nome": "sem a data de início, não diz que não começou",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": ": !!p && p.status === 'pending';",
+   "para": ": false;"
+  },
+  {
+   "nome": "não diz quando começa",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "'A promoção começa em ' + br(de)",
+   "para": "'A promoção começou'"
+  },
+  {
+   "nome": "o que ele discordou tem botão",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (quer === SAIR || p.resposta === 'nao' ||",
+   "para": "if (quer === SAIR ||"
+  },
+  {
+   "nome": "a saída discordada tem botão",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "else if (vai && p.resposta !== 'nao')",
+   "para": "else if (vai)"
+  },
+  {
+   "nome": "a relâmpago vai sem as unidades",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (!vai || unidades) {",
+   "para": "if (!vai) {"
+  },
+  {
+   "nome": "o tipo que não se envia ganha botão",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (!vai || unidades) {",
+   "para": "if (unidades) {"
+  },
+  {
+   "nome": "o preço dele entra onde o preço é do ML",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "PM.PRECO_LIVRE.includes(q.type) && p.sugestao",
+   "para": "p.sugestao"
+  },
+  {
+   "nome": "registro ilegível mostra o botão",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "try { h = PE.historico(o.CACHE_DIR); } catch (e) { h = null; }",
+   "para": "try { h = PE.historico(o.CACHE_DIR); } catch (e) { h = []; }"
+  },
+  {
+   "nome": "a leitura nova não vale",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": " && !(Date.parse(x.em) <= lido)",
+   "para": ""
+  },
+  {
+   "nome": "saiu sem convite novo e oferece entrar",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": " || (c && c.ficou !== 'candidate')",
+   "para": ""
+  },
+  {
+   "nome": "a saída que falhou diz que está fora",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "c = l.find((x) => x.resultado === 'confirmado') || null",
+   "para": "c = u"
+  },
+  {
+   "nome": "desligado no servidor e o botão fica",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (!PE.autorizada(o.empresa)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "desligado no servidor e envia",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (!PE.autorizada(o.empresa)) return nao(403,",
+   "para": "if (false) return nao(403,"
+  },
+  {
+   "nome": "o preço vem da tela",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "f.acao === o.acao && f.preco === (o.preco == null ? null : o.preco)",
+   "para": "f.acao === o.acao"
+  },
+  {
+   "nome": "sai sem ter entrado por aqui",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "!(p && p.promo_desfazer && o.acao === SAIR)",
+   "para": "!(p && o.acao === SAIR)"
+  },
+  {
+   "nome": "duas ao mesmo tempo",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (_indo.has(pasta)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "entra sem guardar que concordou",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (faz && !p.resposta) try {",
+   "para": "if (false) try {"
+  },
+  {
+   "nome": "todo anúncio passa da mínima",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "const novo = !!p.perfil && p.perfil.id === 'novo'",
+   "para": "const novo = true"
+  },
+  {
+   "nome": "o novo fica preso na mínima",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "const novo = !!p.perfil && p.perfil.id === 'novo'",
+   "para": "const novo = false"
+  },
+  {
+   "nome": "já estava lá e manda de novo",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (!sair && la && Math.abs(x.preco_la - st.preco) < 0.01)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "dentro a outro preço passa por feito",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (!sair && la && Math.abs(x.preco_la - st.preco) < 0.01)",
+   "para": "if (!sair && la)"
+  },
+  {
+   "nome": "já estava fora e manda sair",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (sair && !la) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "o que a conferência barra não é dito",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (x.impede.length) return fim('nao_enviado', x.impede.join('; '));",
+   "para": ""
+  },
+  {
+   "nome": "já estava lá conta como o 1º que deu certo",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "x.resultado === 'confirmado' && !x.ja && (FORMATO",
+   "para": "x.resultado === 'confirmado' && (FORMATO"
+  },
+  {
+   "nome": "na hora de enviar volta a barrar o novo",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "x.abaixo_ok ? { abaixo_ok: true } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "o novo entra no prejuízo do Flex",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "if (q.flex_barra && conta.situacao !== 'prejuizo' &&",
+   "para": "if (false &&"
+  },
+  {
+   "nome": "a rota aceita outra ação",
+   "arquivo": "lib/checkout/rotas-preco-envio.js",
+   "de": "!['entrar', 'sair'].includes(acao) || ",
+   "para": ""
+  },
+  {
+   "nome": "a rota entra sem preço",
+   "arquivo": "lib/checkout/rotas-preco-envio.js",
+   "de": " || (acao === 'entrar' && !preco('preco'))",
+   "para": ""
+  },
+  {
+   "nome": "a tela: já entrou e ainda oferece desfazer a opinião",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(p.voltar || p.promo_desfazer ? '' : botaoP(p, '', 'Desfazer'))",
+   "para": "(p.voltar ? '' : botaoP(p, '', 'Desfazer'))"
+  },
+  {
+   "nome": "a tela: não entra no mudar vários",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": ": f ? { rota: '/agentes-promo-proposta'",
+   "para": ": false ? { rota: '/agentes-promo-proposta'"
+  },
+  {
+   "nome": "a tela: a relâmpago fica sem saída",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(p.promo_abrir ? ",
+   "para": "(false ? "
+  },
+  {
+   "nome": "a tela: a lista de promoções não diz quando começa",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(p.comeca ? '<small>começa em '",
+   "para": "(false ? '<small>começa em '"
+  },
+  {
+   "nome": "reler a promoção some com o Sair",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": ": y ? LA_DENTRO.includes(y.status) : quer === SAIR;",
+   "para": ": quer === SAIR;"
+  },
+  {
+   "nome": "a linha repetida que não está dentro vale",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "y = linhas.find((x) => LA_DENTRO.includes(x.status)) || linhas[0] || null",
+   "para": "y = linhas[0] || null"
+  },
+  {
+   "nome": "quem já estava dentro não é dito",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "else if (y && dentro === (quer === ENTRAR))",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "a proposta de sair ainda dentro diz que mudou",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "else if (y && dentro === (quer === ENTRAR))",
+   "para": "else if (y)"
+  },
+  {
+   "nome": "o prejuízo do Flex só barra o novo",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "preco: st.preco, flex_barra: true }",
+   "para": "preco: st.preco, flex_barra: !!p.perfil && p.perfil.id === 'novo' }"
+  },
+  {
+   "nome": "na hora de enviar o Flex não barra",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "x.flex_barra ? { flex_barra: true } : {}",
+   "para": "{}"
+  }
+ ]
+}

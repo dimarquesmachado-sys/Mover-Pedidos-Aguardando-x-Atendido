@@ -35,7 +35,7 @@ const rev = (d, f, promo, itens, o) => M.revisar(base(d, Object.assign({ promo, 
 
   /* ═══ B ═══ */
   const d = montada(); let L = M.listar(base(d, { promo: 'P-MLB1' })); const q = (id) => L.itens.find((x) => x.anuncio === id);
-  assert.deepStrictEqual([L.promocao, L.dia, L.itens.length], [{ id: 'P-MLB1', tipo: 'DEAL', nome: 'Férias', situacao: 'started', ate: '2027-01-10' }, '2026-12-25', 6]);
+  assert.deepStrictEqual([L.promocao, L.dia, L.itens.length], [{ id: 'P-MLB1', tipo: 'DEAL', nome: 'Férias', situacao: 'started', ate: '2027-01-10', quando: 'A promoção já está valendo e acaba em 10/01.' }, '2026-12-25', 6]);
   /* 27/12: o frete estimado pelos kits vizinhos vai dito também na oferta */
   { const k = montada(), arq = path.join(LA.PASTA, '2026-12-25.json'), f = readJson(path.join(k, arq)); f.anuncios.find((x) => x.id === 'MLB10001').skus = ['7xA']; f.pesos = { '6XA': f.pesos.A, '10XA': f.pesos.A, B: f.pesos.B }; poe(k, arq, f); poe(k, '_custos.json', { '7xA': { custo: 60 }, B: { custo: 40 } });
     const c = Object.fromEntries(M.listar(base(k, { promo: 'P-MLB1' })).itens.map((x) => [x.anuncio, x.conta])); assert.deepStrictEqual([c.MLB10001.ok, c.MLB10001.frete_kits, c.MLB10002.frete_kits], [true, [6, 10], null]); }

@@ -20,7 +20,7 @@ function subir(pasta, EMP, disco, usuarios) {
     assert.strictEqual(perfil, 'admin');
     const arq = path.join(disco, 'sessoes.json'), txt = fs.readFileSync(arq, 'utf8');
     assert.ok(!txt.includes(token) && !txt.includes('segredo') && (fs.statSync(arq).mode & 0o77) === 0, T('nem o código nem a senha no disco'));
-    const dentro = async (t) => (await p('GET', '/api/pedidos', null, t)).st;
+    const dentro = async (t) => (await p('GET', '/api/status', null, t)).st;
     p = subir(pasta, EMP, disco, U); assert.deepStrictEqual([await dentro(token), await dentro(ana), await dentro('x'), await dentro('')], [200, 200, 401, 401], T('o deploy não derruba'));
     p = subir(pasta, EMP, disco, 'Diego:novasenha'); assert.deepStrictEqual([await dentro(token), await dentro(ana)], [401, 401], T('trocou a senha ou saiu do Render: cai'));
     p = subir(pasta, EMP, disco, U); const t2 = (await p('POST', '/login', { usuario: 'Diego', senha: 'segredo1' })).j.token; await p('POST', '/logout', {}, t2); p = subir(pasta, EMP, disco, U); assert.strictEqual(await dentro(t2), 401, T('saiu, continua fora'));

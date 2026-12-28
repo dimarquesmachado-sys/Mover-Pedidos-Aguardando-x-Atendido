@@ -68,7 +68,7 @@
   {
    "nome": "v11 abaixo da mínima não impede",
    "arquivo": "lib/ml-promocoes-margem.js",
-   "de": "else if (conta.situacao === 'abaixo') impede",
+   "de": "else if (conta.situacao === 'abaixo' && !q.abaixo_ok) impede",
    "para": "else if (false) impede"
   },
   {

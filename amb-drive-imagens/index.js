@@ -191,7 +191,8 @@ function routes(readBody) {
         json(res, 200, {
           bling: st.tokens_ok,
           drive: drive.estaConfigurado(),
-          pastaMae: drive.pastaMae()
+          pastaMae: drive.pastaMae(),
+          perfil: sessao.perfil
         });
         return true;
       }
@@ -248,6 +249,9 @@ function routes(readBody) {
         json(res, 200, { resultados });
         return true;
       }
+
+      // ── a tela Criar fotos é só do admin (o dono, 28/12: "fotos IA só pra admin"); a tela de Imagens e os kits seguem como eram ──
+      if (/\/api\/(pastinha|pedidos)/.test(p) && sessao.perfil !== 'admin') { json(res, 403, { erro: 'a tela Criar fotos é só do administrador' }); return true; }
 
       // ── a pastinha das 12 fotos no Drive ──
       if (p.startsWith('/amb-drive-imagens/api/pastinha')) {

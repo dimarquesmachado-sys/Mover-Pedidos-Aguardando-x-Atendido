@@ -1,0 +1,39 @@
+{
+ "origem": "28/12/2026 — o Fotos IA na barra, com o login do checkout",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-fotos-ia-entrada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "i1 funcionário das imagens entra pela barra",
+   "arquivo": "lib/drive-imagens-entrada.js",
+   "de": ".filter((u) => u.perfil === 'admin')",
+   "para": ""
+  },
+  {
+   "nome": "i2 funcionário do checkout entra",
+   "arquivo": "lib/drive-imagens-entrada.js",
+   "de": "const admin = adminDaqui(e.c.tag, Sessao",
+   "para": "const admin = ((t, n) => n)(e.c.tag, Sessao"
+  },
+  {
+   "nome": "i3 a sessão de outra empresa vale",
+   "arquivo": "lib/drive-imagens-entrada.js",
+   "de": "undefined, e.c.tag));",
+   "para": "undefined));"
+  },
+  {
+   "nome": "i4 funcionário usa a tela na AMB",
+   "arquivo": "amb-drive-imagens/index.js",
+   "de": "/\\/api\\/(pastinha|pedidos)/.test(p) && sessao.perfil !== 'admin'",
+   "para": "false"
+  },
+  {
+   "nome": "i5 funcionário usa a tela na GOOD",
+   "arquivo": "good-drive-imagens/index.js",
+   "de": "/\\/api\\/(pastinha|pedidos)/.test(p) && sessao.perfil !== 'admin'",
+   "para": "false"
+  }
+ ]
+}
