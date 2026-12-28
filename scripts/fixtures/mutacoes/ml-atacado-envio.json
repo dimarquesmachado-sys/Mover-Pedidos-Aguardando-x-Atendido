@@ -18,24 +18,6 @@
    "para": "; }"
   },
   {
-   "nome": "a3 botão no atacado que dá lucro",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "(!x.atacado.length || x.atacado.some((f) => f.prejuizo))",
-   "para": "true"
-  },
-  {
-   "nome": "a4 botão some no prejuízo do recomendado",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "h && autorizada(o.empresa) && !x.no_minimo",
-   "para": "h && autorizada(o.empresa) && !x.recomendado.some((f) => f.prejuizo) && !x.no_minimo"
-  },
-  {
-   "nome": "a5 troca o que já é o mínimo",
-   "arquivo": "lib/ml-atacado-envio.js",
-   "de": "autorizada(o.empresa) && !x.no_minimo &&",
-   "para": "autorizada(o.empresa) &&"
-  },
-  {
    "nome": "a6 qualquer atacado é o mínimo",
    "arquivo": "lib/ml-atacado-envio.js",
    "de": " && Math.abs(at[i].preco - f.preco) < 0.025",
@@ -56,7 +38,7 @@
   {
    "nome": "a9 as faixas da tela não são conferidas",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": " || texto(rec) !== o.faixas) return",
+   "de": " || x.preencher !== o.faixas) return",
    "para": ") return"
   },
   {
@@ -152,31 +134,31 @@
   {
    "nome": "a25 não pergunta de novo se respondeu",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (q.status !== 200) throw",
-   "para": "if (false) throw"
+   "de": "if (q.status !== 200) throw new Error('o Mercado Livre não disse o recomendado",
+   "para": "if (false) throw new Error('o Mercado Livre não disse o recomendado"
   },
   {
    "nome": "a26 o ML pede mais e vai",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "f.min === rec[i].min && f.pct <= rec[i].pct)",
-   "para": "f.min === rec[i].min)"
+   "de": "g && g.pct <= rec[i].pct)",
+   "para": "g)"
   },
   {
    "nome": "a27 outras quantidades e vai",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "ja.length !== rec.length || !ja.every((f, i) => f.min === rec[i].min &&",
-   "para": "ja.length !== rec.length || !ja.every((f, i) =>"
+   "de": "!ja.every((g, i) => g && g.pct",
+   "para": "!ja.every((g, i) => !g || g.pct"
   },
   {
    "nome": "a28 faltou faixa e vai",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (ja.length !== rec.length || !ja",
-   "para": "if (!ja"
+   "de": "const agora = REC.faixasDe(q.corpo, a.preco, REC.cheioDe(a)); ja = rec.map((f) => agora.find((g) => g.min === f.min));",
+   "para": "const agora = REC.faixasDe(q.corpo, a.preco, REC.cheioDe(a)); ja = agora;"
   },
   {
    "nome": "a29 já estava e escreve",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (igual(t, ja)) return fim('confirmado', 'já estava no mínimo');",
+   "de": "if (igual(t, ja)) return fim('confirmado', ja.length ? 'já estava assim' : 'já estava sem atacado');",
    "para": ""
   },
   {
@@ -194,14 +176,14 @@
   {
    "nome": "a32 408 e 429 são recusa",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "r.status < 500 && ![408, 429].includes(r.status)) return",
-   "para": "r.status < 500) return"
+   "de": "y.status < 500 && ![408, 429].includes(y.status);",
+   "para": "y.status < 500;"
   },
   {
    "nome": "a33 aceito é feito, sem conferir",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "leu = true; if (igual(d, ja)) return",
-   "para": "leu = true; return"
+   "de": "if (igual(d, ja)) return fim",
+   "para": "if (true) return fim"
   },
   {
    "nome": "a34 o fixo antigo ficou e diz feito",
@@ -258,24 +240,6 @@
    "para": "catch (e) { throw e; }"
   },
   {
-   "nome": "a43 falta a conta do Flex e não avisa",
-   "arquivo": "lib/checkout/painel/agentes.html",
-   "de": " || (f.flex && f.flex.falta))",
-   "para": ")"
-  },
-  {
-   "nome": "a44 sem o alerta do prejuízo",
-   "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(alerta ? ' <b class=\"'",
-   "para": "(false ? ' <b class=\"'"
-  },
-  {
-   "nome": "a45 alerta com o melhor caso",
-   "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(!pior || r.sobra < pior.sobra)",
-   "para": "(!pior || r.sobra > pior.sobra)"
-  },
-  {
    "nome": "a46 dois cliques, dois envios",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (!x || (preenchendo && !preenchendo.fim)) return;",
@@ -292,6 +256,90 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "return acaba(e.passa ? 'nao_confirmado' : 'nao_enviado', e.passa ? 'a conexão caiu: atualize a página pra ver como ficou' : e.message); }\n  for (let falhas = 0; ;) {\n    let a; try { a = await pedir('/agentes-atacado-envio",
    "para": "return acaba('nao_enviado', e.passa ? 'a conexão caiu: atualize a página pra ver como ficou' : e.message); }\n  for (let falhas = 0; ;) {\n    let a; try { a = await pedir('/agentes-atacado-envio"
+  },
+  {
+   "nome": "b1 fica: não confere o que está lá",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (la.length !== tinha.length || !la.every(",
+   "para": "if (false && !la.every("
+  },
+  {
+   "nome": "b2 recusou de verdade e tenta de novo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "const antigo = recusou(r) && !ja.length && t.fixas.length && !t.pct.length &&",
+   "para": "const antigo = recusou(r) && !ja.length &&"
+  },
+  {
+   "nome": "b3 na dúvida vai pelo caminho antigo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "const antigo = recusou(r) && !ja.length",
+   "para": "const antigo = !(r.status >= 200 && r.status < 300) && !ja.length"
+  },
+  {
+   "nome": "b4 não tenta o caminho antigo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (antigo) r = await tiraFixas(o, token, a.id, t);",
+   "para": ""
+  },
+  {
+   "nome": "b5 preço sem id e apaga assim mesmo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "t.ficam = x.id == null ? null : t.ficam",
+   "para": "t.ficam = x.id == null ? t.ficam : t.ficam"
+  },
+  {
+   "nome": "b6 o preço normal mudou e não diz",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (antigo && d.normal !== t.normal) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "b7 tirar mexe no recomendado",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (x.modo !== 'fica' && x.modo !== 'tira') f.recomendado",
+   "para": "if (true) f.recomendado"
+  },
+  {
+   "nome": "b8 a rota da mínima aceita qualquer coisa",
+   "arquivo": "lib/checkout/rotas-atacado-envio.js",
+   "de": "if (pct == null || pct > 90) return",
+   "para": "if (pct == null) return"
+  },
+  {
+   "nome": "b9 a mínima não refaz as propostas",
+   "arquivo": "lib/checkout/rotas-atacado-envio.js",
+   "de": "V.rodar({ empresa, CACHE_DIR: ctx.cacheDir, readJson, agora: ctx.agora });",
+   "para": ""
+  },
+  {
+   "nome": "b10 a tela grava a mínima que ele não mudou",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "[mudou(v, margem && margem.piso_pct) || !mudou(w, margem && margem.atacado_min),",
+   "para": "[true,"
+  },
+  {
+   "nome": "b11 a faixa abaixo da mínima não é dita",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": ": f.passa === 'nao' && !f.prejuizo ?",
+   "para": ": false ?"
+  },
+  {
+   "nome": "b12 o botão não diz o que fica",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "p.faixas.length ? 'fica '",
+   "para": "false ? 'fica '"
+  },
+  {
+   "nome": "b13 as mesmas quantidades a outro preço passam",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "f.min === tinha[i].min && f.preco === tinha[i].preco",
+   "para": "f.min === tinha[i].min"
+  },
+  {
+   "nome": "b14 sem o preço por quantidade não vai",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "catch (e) { s = null; }   /* sem resposta",
+   "para": "catch (e) { throw e; }   /* sem resposta"
   }
  ]
 }

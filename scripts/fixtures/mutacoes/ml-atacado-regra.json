@@ -1,0 +1,170 @@
+{
+ "origem": "A regra do atacado: só onde compensa (28/12/2026)",
+ "testes": [
+  "scripts/teste-ml-atacado-regra.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "sem arquivo não há mínima",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "if (!fs.existsSync(a)) return PADRAO;",
+   "para": "if (!fs.existsSync(a)) return null;"
+  },
+  {
+   "nome": "arquivo ilegível vira o padrão",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "catch (e) { return null; }\n}\n/** Grava",
+   "para": "catch (e) { return PADRAO; }\n}\n/** Grava"
+  },
+  {
+   "nome": "mínima fora da faixa vale",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "v >= 0 && v <= 90 ? v : null",
+   "para": "true ? v : null"
+  },
+  {
+   "nome": "grava qualquer mínima",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "if (!(typeof o.pct === 'number' && o.pct >= 0 && o.pct <= 90)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "mexe no atacado que paga",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "if (atacado.length && !passa(atacado).includes('nao')) return null;",
+   "para": ""
+  },
+  {
+   "nome": "mexe sem saber",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "if (atacado.length && !passa(atacado).includes('nao')) return null;",
+   "para": "if (atacado.length && passa(atacado).every((x) => x === 'sim')) return null;"
+  },
+  {
+   "nome": "não lido vale como não recomenda",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "if (!recomendado) return atacado.length ? { modo: 'nao_sei', falta: 'recomendado' } : null;",
+   "para": "if (!recomendado) return { modo: 'tira', faixas: [], fora: [] };"
+  },
+  {
+   "nome": "entra faixa que não se sabe",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "n = l.filter((f, i) => p[i] === 'sim')",
+   "para": "n = l.filter((f, i) => p[i] !== 'nao')"
+  },
+  {
+   "nome": "não refaz a conta depois de tirar",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "if (n.length === l.length) return l; l = n; }",
+   "para": "return n; }"
+  },
+  {
+   "nome": "um SKU que paga basta",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "c.length && c.every((k) => k[i].passa === 'sim')",
+   "para": "c.some((k) => k[i].passa === 'sim')"
+  },
+  {
+   "nome": "cadastra o de 1 unidade",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "atacado.filter((f) => f.min >= 2 &&",
+   "para": "atacado.filter((f) => f.min >= 1 &&"
+  },
+  {
+   "nome": "perde o centavo",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "(hoje < 100 ? Math.round : Math.floor)",
+   "para": "Math.ceil"
+  },
+  {
+   "nome": "acima de 100 desconta a mais",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "(hoje < 100 ? Math.round : Math.floor)",
+   "para": "(hoje < 100 ? Math.round : Math.ceil)"
+  },
+  {
+   "nome": "manda desconto que não cresce",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "(!i || f.pct > fica[i - 1].pct)",
+   "para": "true"
+  },
+  {
+   "nome": "manda mais de 5",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "fica.length <= MAX_FAIXAS && ",
+   "para": ""
+  },
+  {
+   "nome": "diz fora o que ficou",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "de.filter((f) => !fica.some((g) => g.min === f.min))",
+   "para": "de"
+  },
+  {
+   "nome": "código aceita qualquer texto",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "if (!CODIGO.test(String(t || ''))) return null;",
+   "para": ""
+  },
+  {
+   "nome": "só o prejuízo conta",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "y.mc < 0 || Math.round(y.mc * 1e4) < Math.round(c.min_pct * n * f.preco * 100)",
+   "para": "y.mc < 0"
+  },
+  {
+   "nome": "só olha a quantidade mínima",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "abaixo(y, f.min) ? f.min : primeiraQuePerde(",
+   "para": "abaixo(y, f.min) ? f.min : (() => null)("
+  },
+  {
+   "nome": "só olha a Coleta",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "contas = [r && comum, q && flex].filter(Boolean)",
+   "para": "contas = [r && comum].filter(Boolean)"
+  },
+  {
+   "nome": "falta uma conta e diz que paga",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "cada.every(Boolean) ? 'sim' : 'nao_sei'",
+   "para": "'sim'"
+  },
+  {
+   "nome": "a margem é a melhor",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "Math.min(...cada.map((y) => y.pct))",
+   "para": "Math.max(...cada.map((y) => y.pct))"
+  },
+  {
+   "nome": "na dúvida da tabela, a mais barata",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "pior: y.mc < x.mc ? y : x",
+   "para": "pior: y.mc < x.mc ? x : y"
+  },
+  {
+   "nome": "a dúvida da tabela não tem conta",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "y.ok ? y : y.pior || null",
+   "para": "y.ok ? y : null"
+  },
+  {
+   "nome": "variação sem SKU e mexe",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "if (o.atacado_min != null && !a.sem_sku && contas.length)",
+   "para": "if (o.atacado_min != null && contas.length)"
+  },
+  {
+   "nome": "não refaz a conta no preço que vai",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": " fica = podar(fica);",
+   "para": ""
+  },
+  {
+   "nome": "sem saber no preço que vai, tira",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "if (fica.length && passa(fica).includes('nao_sei')) return { modo: 'nao_sei', falta: 'preco' };",
+   "para": ""
+  }
+ ]
+}

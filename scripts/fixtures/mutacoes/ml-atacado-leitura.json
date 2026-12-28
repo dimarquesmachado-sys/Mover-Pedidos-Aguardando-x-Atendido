@@ -97,7 +97,7 @@
   {
    "nome": "a tabela de frete é palpite",
    "arquivo": "lib/ml-anuncios-margem.js",
-   "de": "(x.mc !== y.mc || x.mc_ate !== y.mc_ate) ? { ok: false, falta: ['qual_tabela_de_frete'] } : x",
+   "de": "(x.mc !== y.mc || x.mc_ate !== y.mc_ate) ? { ok: false, falta: ['qual_tabela_de_frete'], pior: y.mc < x.mc ? y : x } : x",
    "para": "false ? null : x"
   },
   {
@@ -175,8 +175,8 @@
   {
    "nome": "confere além do estoque",
    "arquivo": "lib/ml-anuncios-margem.js",
-   "de": "Number.isInteger(a.estoque) ? a.estoque : ATACADO.MAX_UNIDADES), acha",
-   "para": "ATACADO.MAX_UNIDADES), acha"
+   "de": "Number.isInteger(a.estoque) ? a.estoque : ATACADO.MAX_UNIDADES);   /* ninguém",
+   "para": "ATACADO.MAX_UNIDADES);   /* ninguém"
   },
   {
    "nome": "não olha onde o valor troca de faixa",
