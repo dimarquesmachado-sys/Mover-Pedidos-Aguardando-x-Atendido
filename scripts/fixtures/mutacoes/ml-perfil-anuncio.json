@@ -175,7 +175,7 @@
   {
    "nome": "a tela pede preço no Ads",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "const soTextoP = (p) => /_ads$/.test(p.tipo);",
+   "de": "const soTextoP = (p) => /_ads$|^atacado$/.test(p.tipo);",
    "para": "const soTextoP = (p) => false;"
   },
   {
