@@ -368,8 +368,8 @@
   {
    "nome": "p61 desfaz a opinião do que já foi feito",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(p.voltar || p.promo_desfazer ? '' : botaoP(p, '', 'Desfazer'))",
-   "para": "(p.promo_desfazer ? '' : botaoP(p, '', 'Desfazer'))"
+   "de": "(p.voltar || p.promo_desfazer || (p.mudanca && p.mudanca.resultado === 'atacado') ? '' : botaoP(p, '', 'Desfazer'))",
+   "para": "(p.promo_desfazer || (p.mudanca && p.mudanca.resultado === 'atacado') ? '' : botaoP(p, '', 'Desfazer'))"
   },
   {
    "nome": "p62 a conexão que caiu vira 'não mudou'",
@@ -512,7 +512,7 @@
   {
    "nome": "q23 a tela: a fila segue depois do sem confirmação",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (q === 'nao_confirmado' && eu.faltam.length) {",
+   "de": "if ((q === 'nao_confirmado' || (q === 'recusado' && v.fim === 'atacado')) && eu.faltam.length) {",
    "para": "if (false) {"
   },
   {
