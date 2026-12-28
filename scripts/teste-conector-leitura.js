@@ -456,6 +456,7 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
         assert.deepStrictEqual((await ver({ situacao: 'prejuizo' })).anuncios.map((x) => x.sku), ['SK1']); assert.deepStrictEqual((await ver({ sku: ' sk2 ' })).anuncios.map((x) => x.sku), ['SK2']);
         /* o que faz o número não ser o de agora é dito */
         corpo = M({ dia: '2026-12-22', tentativa: { inicio: 'x', erro: 'respondeu 429' }, nao_lidos: 2, piso_pct: null, aliquota: { valor: 8, mes: '2026-11', de_outro_mes: true } });
+        { const sem = corpo, atr = (o) => { corpo = Object.assign({}, sem, o); return ver(); }; assert.ok((await atr({ recomendado_erro: 'o ML respondeu 429' })).avisos.some((x) => /recomenda não veio inteiro: o ML respondeu 429/.test(x)) && (await atr({ recomendado_nao_lidos: 2, recomendado_motivo: '400 x' })).avisos.some((x) => /não veio de 2 anúncio\(s\): 400 x/.test(x))); corpo = sem; }
         { const a = (await ver()).avisos; assert.strictEqual(a.length, 5); for (const [i, re] of [/dia 2026-12-22, não de hoje/, /última leitura falhou \(respondeu 429\)/, /^2 anúncio/, /usa o de 2026-11/, /Não há margem mínima/].entries()) assert.ok(re.test(a[i]), a[i]); }
         corpo = M({ rodando: true, tentativa: { inicio: 'x', erro: 'velho' } }); assert.deepStrictEqual((await ver()).avisos, [], 'com a leitura rodando, a falha antiga não é a última');
         /* sem foto: diz por quê, nunca lista vazia */

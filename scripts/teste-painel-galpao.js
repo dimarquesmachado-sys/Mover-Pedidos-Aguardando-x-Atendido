@@ -327,9 +327,9 @@ const SEP_WMS = [
   ["  if(!(await travaSeparacao(pedidoAtual))) return;   /* 07/12 — com o WMS, só o separado pelas listas; o pedido trocado enquanto ela respondia, não (painel-trava-separacao.js) */\n", ""],
   /* 24/12 — o pedido sem nota fiscal fora da fila (lib/checkout/painel/painel-sem-nf.js, que entra com o trecho da separação) — provado em
      scripts/teste-pedido-sem-nf.js */
-  [" + avisoSemNF() + avisoColeta() + _avisoFullML(d) + _avisoDispML(d);\n", " + _avisoFullML(d) + _avisoDispML(d);\n"],   /* 27/12: + o código da coleta de quem deu o OK (scripts/teste-ml-coleta-fila.js) */
-  /* 27/12 — o código da coleta do ML à vista quando o e-mail não saiu (lib/checkout/painel/painel-codigo-coleta.js) — provado em scripts/teste-ml-coleta-fila.js */
-  ["    codigoDaColeta(d.coleta);   /* 27/12: o código da coleta do ML que o e-mail não levou (painel-codigo-coleta.js) */\n", ""],
+  [" + avisoSemNF() + _avisoFullML(d) + _avisoDispML(d);\n", " + _avisoFullML(d) + _avisoDispML(d);\n"],
+  /* 27/12 — o código da coleta do ML de hoje no canto de cima (lib/checkout/painel/painel-codigo-coleta.js) — provado em scripts/teste-ml-coleta-do-dia.js */
+  ["    codigoDaColeta(d.coleta_ml);   /* 27/12: o código da coleta do ML de hoje, no canto de cima (painel-codigo-coleta.js) */\n", ""],
   ["    guardarSemNF(d);   /* 24/12: o pedido sem nota não entra na fila (painel-sem-nf.js) */\n", ""],
   ["  if(semNFCache.length) html += chipBtn('🧾 Sem NF', semNFCache.length, 'semnf');   /* 24/12 */\n", ""],
   ["  if(filtroMkt==='semnf'){ box.innerHTML = cardsSemNF(); return; }   /* 24/12 (painel-sem-nf.js) */\n", ""],

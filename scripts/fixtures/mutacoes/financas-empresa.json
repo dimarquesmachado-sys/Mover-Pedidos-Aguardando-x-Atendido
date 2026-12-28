@@ -158,8 +158,8 @@
   {
    "nome": "m26 reconheceu e so tira a venda quando abrem a tela",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "if (n) lerMagalu(); }",
-   "para": "}"
+   "de": "if (n) { avisar(); lerMagalu(); }",
+   "para": "if (n) { avisar(); }"
   },
   {
    "nome": "m27 o relatorio apaga que a API confirmou",
