@@ -158,7 +158,7 @@
   {
    "nome": "c10 a linha certa é regravada",
    "arquivo": "lib/checkout/etiqueta-frete-bling.js",
-   "de": "if (num(l.frete_vendedor) === d.frete_vendedor && l.frete_fonte === d.frete_fonte) return;",
+   "de": "      if (num(l.frete_vendedor) === d.frete_vendedor && l.frete_fonte === d.frete_fonte && !('comissao' in d)) return;\n",
    "para": ""
   },
   {
@@ -238,6 +238,84 @@
    "arquivo": "lib/checkout/etiqueta-frete-bling.js",
    "de": "salvar(true, texto);",
    "para": "salvar(true);"
+  },
+  {
+   "nome": "q3 o que já foi lido é jogado fora",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "guardado.regra >= LEITURA_DESDE",
+   "para": "guardado.regra === REGRA"
+  },
+  {
+   "nome": "q4 o que foi lido de outro jeito vale",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "guardado && guardado.regra >= LEITURA_DESDE && ",
+   "para": "guardado && "
+  },
+  {
+   "nome": "q5 a regra nova não roda depois do deploy",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "!!j && j.regra === REGRA && j.completo === true",
+   "para": "!!j && j.completo === true"
+  },
+  {
+   "nome": "q1 a Leroy volta a esperar a resposta",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "nome: 'Leroy', repassa: true",
+   "para": "nome: 'Leroy', repassa: null"
+  },
+  {
+   "nome": "q2 a Leroy fica com o frete que ela repassa",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "nome: 'Leroy', repassa: true",
+   "para": "nome: 'Leroy', repassa: false"
+  },
+  {
+   "nome": "q6 a comissão fica sem o frete",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "repassa: true, comissao: 0.18",
+   "para": "repassa: true"
+  },
+  {
+   "nome": "q7 a comissão só dos produtos",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "(num(l.valor_produto) || 0), 0) + comprador) * pct",
+   "para": "(num(l.valor_produto) || 0), 0)) * pct"
+  },
+  {
+   "nome": "q8 a comissão de outra regra é trocada",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "return ls.every((l, i) => {",
+   "para": "return true || ls.every((l, i) => {"
+  },
+  {
+   "nome": "q9 a gravação que parou no meio não termina",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": " || perto(c, p[i]); })",
+   "para": "; })"
+  },
+  {
+   "nome": "q10 a margem usa a comissão antiga",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "com = 'comissao' in d ? d.comissao : num(l.comissao)",
+   "para": "com = num(l.comissao)"
+  },
+  {
+   "nome": "q11 o frete já certo esconde a comissão errada",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": " && !('comissao' in d)) return;",
+   "para": ") return;"
+  },
+  {
+   "nome": "q12 a comissão corrigida sai como confirmada pelo marketplace",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "comissao: comissoes[i], comissao_fonte: 'estimado'",
+   "para": "comissao: comissoes[i]"
+  },
+  {
+   "nome": "q13 a venda sem comissão nenhuma fica sem margem",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "return c == null || perto(",
+   "para": "return c != null && perto("
   }
  ]
 }

@@ -124,7 +124,25 @@
   @media screen and (min-width:901px){ .tudo-ctl select{display:none} .bar-tudo:not([hidden]){display:flex} }
   /* no celular: o filtro na linha dele, os dois menus lado a lado embaixo (meio a meio, alinhados) */
   @media (max-width:560px){ .tudo-ctl{gap:6px} .tudo-ctl input.grande{flex:1 1 100%} .tudo-ctl select{flex:1 1 0;max-width:none;min-width:0;padding:7px 8px;font-size:14px} }
-  .rk-rs{display:block;font-size:12px;font-weight:400;opacity:.85;white-space:nowrap}
+  /* 27/12 — as colunas: o cabeçalho e as linhas com as MESMAS larguras (o número embaixo do nome da coluna dele). No celular, com o custo, o
+     produto fica na linha de cima e os três números embaixo, cada um na coluna dele */
+  .rt-cab,.rt .rk-item{display:grid;grid-template-columns:minmax(0,1fr) 90px;column-gap:10px;align-items:start}
+  .rt-cab.rs,.rt.rs .rk-item{grid-template-columns:minmax(0,1fr) 118px 118px 90px}
+  .rt-cab{border-bottom:1px solid var(--linha);padding:2px 0 4px;margin-top:4px}
+  .rt-cab button{background:none;border:0;padding:5px 0;font-size:13px;font-weight:600;color:var(--calmo);text-align:right;white-space:nowrap;line-height:1.3;border-radius:6px}
+  .rt-cab button:first-child{text-align:left}
+  .rt-cab button:hover,.rt-cab button:focus-visible{color:var(--texto)} .rt-cab button[aria-pressed="true"]{color:var(--girassol)}
+  .rt-cab i{font-style:normal;font-size:11px} .rt-cab .so-cel{display:none}
+  .rt .rk-item{padding:8px 0;border-bottom:1px solid var(--linha)}
+  .rt .rk-cu,.rt .rk-rs,.rt .rk-qtd{text-align:right;white-space:nowrap;line-height:26px;font-variant-numeric:tabular-nums}
+  .rt .rk-cu,.rt .rk-rs{font-size:15px}
+  @media (max-width:700px){
+    .rt-cab{column-gap:6px;grid-template-columns:minmax(0,1fr) 74px} .rt-cab.rs{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,.9fr)}
+    .rt-cab button{font-size:12.5px;padding:6px 0} .rt-cab .so-largo{display:none} .rt-cab .so-cel{display:inline} .rt .rk-item{column-gap:6px;grid-template-columns:minmax(0,1fr) 74px}
+    .rt.rs .rk-item{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,.9fr)}
+    .rt.rs .rk-nome{grid-column:1 / -1} .rt.rs .rk-cu{grid-column:2} .rt .rk-cu,.rt .rk-rs{font-size:13px}
+  }
+  @media (max-width:380px){ .rt-cab,.rt-cab.rs,.rt .rk-item,.rt.rs .rk-item{column-gap:3px} .rt-cab button{font-size:11.5px} .rt-cab i{font-size:9px} .rt .rk-cu,.rt .rk-rs{font-size:12px} .rt.rs .rk-qtd{font-size:16px;min-width:0} }
   button{font:inherit;font-weight:600;border-radius:9px;padding:10px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
   button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
   button.perigo{border-color:var(--difere);color:var(--difere)}
@@ -891,17 +909,14 @@
     <!-- 20/12 — o dono: "um filtro, menu, pra mostrar produto com mais qtdade, produto com maior valor em R$ … A a Z por prédios, R$ por
          prédio". Na mesma linha do filtro (sem exagero de espaço): a ordem e o recorte (galpão todo / rua / prédio) -->
     <div class="linha tudo-ctl"><input id="fTudo" class="grande" placeholder="Filtrar por nome, SKU ou EAN" autocomplete="off">
-      <select id="oTudo" aria-label="Ordem">
-        <option value="az">A → Z</option><option value="za">Z → A</option>
-        <option value="qtd-">Mais unidades</option><option value="qtd+">Menos unidades</option>
-        <option value="rs-" data-rs>Maior valor R$</option><option value="rs+" data-rs>Menor valor R$</option>
-      </select>
       <select id="pTudo" aria-label="Onde"><option value="">Galpão todo</option></select>
     </div>
     <!-- 20/12 (2) — o dono: "Faz barrinha de menu invés de selecionar no desktop". No notebook, os dois menus viram barrinhas de botões
-         (a ordem; o galpão / as ruas; e os prédios da rua escolhida). Os <select> continuam sendo o valor (e são o que o celular usa) -->
+         (o galpão / as ruas; e os prédios da rua escolhida). Os <select> continuam sendo o valor (e são o que o celular usa) -->
     <div id="barTudo" class="bar-tudo" hidden></div>
     <div id="resumoTudo" class="msg"></div>
+    <!-- 27/12 — as colunas clicáveis (Produto, Custo unitário, Custo total, Estoque) no lugar dos botões de ordem; o dono: "abaixo de Onde" -->
+    <div id="cabTudo"></div>
     <div id="tudo"></div>
   </div>
   <!-- 01/12 (10) — o dono: "é legal também criar um histórico, por quem lançou, quando, hora, qual item, quantidade, o que
@@ -2887,41 +2902,46 @@ function desenharGrupo(){
 }
 /* 20/12 (2) — as barrinhas do notebook, montadas das opções dos dois <select> (o valor mora neles): a ordem; o galpão todo e as ruas; e,
    com uma rua (ou um prédio dela) escolhida, os prédios dela. Tocar = escolher no <select> e redesenhar */
-function barrinhasTudo(oT, pT){
+let ordemTudo = 'az';   /* 27/12: a coluna escolhida no cabeçalho (INV.cabecaTudo) */
+function barrinhasTudo(pT){
   const b = $('barTudo');
-  if (!b || !oT || !pT || !oT.options || !pT.options) return;
+  if (!b || !pT || !pT.options) return;
   const ops = (sel) => Array.prototype.slice.call(sel.options).filter((o) => !o.hidden && !o.disabled);
   const bt = (alvo, v, t, ativo) => '<button type="button" data-tudo="' + alvo + '" data-v="' + INV.esc(v) + '" aria-pressed="' + (ativo ? 'true' : 'false') + '">' + INV.esc(t) + '</button>';
   const onde = pT.value, rua = onde ? onde.split('-')[0] : '';
   const todos = ops(pT), ruas = todos.filter((o) => o.value && o.value.indexOf('-') < 0), predios = todos.filter((o) => rua && o.value.split('-')[0] === rua && o.value.indexOf('-') > 0);
-  b.innerHTML = '<div class="bt-linha"><span class="bt-rot">Ordem</span>' + ops(oT).map((o) => bt('o', o.value, o.textContent, o.value === oT.value)).join('') + '</div>' +
-    '<div class="bt-linha"><span class="bt-rot">Onde</span>' + bt('p', '', 'Galpão todo', !onde) + ruas.map((o) => bt('p', o.value, 'Rua ' + o.value, o.value === rua)).join('') + '</div>' +
+  b.innerHTML = '<div class="bt-linha"><span class="bt-rot">Onde</span>' + bt('p', '', 'Galpão todo', !onde) + ruas.map((o) => bt('p', o.value, 'Rua ' + o.value, o.value === rua)).join('') + '</div>' +
     (predios.length ? '<div class="bt-linha"><span class="bt-rot">Prédio</span>' + predios.map((o) => bt('p', o.value, o.value, o.value === onde)).join('') + '</div>' : '');
   b.hidden = false;
 }
 $('barTudo').addEventListener('click', (e) => {
   const x = e.target && e.target.closest ? e.target.closest('button[data-tudo]') : null;
   if (!x) return;
-  const sel = x.dataset.tudo === 'o' ? $('oTudo') : $('pTudo');
+  const sel = $('pTudo');
   /* tocar de novo no prédio escolhido volta pra rua inteira */
-  sel.value = x.dataset.tudo === 'p' && x.getAttribute('aria-pressed') === 'true' && x.dataset.v.indexOf('-') > 0 ? x.dataset.v.split('-')[0] : x.dataset.v;
+  sel.value = x.getAttribute('aria-pressed') === 'true' && x.dataset.v.indexOf('-') > 0 ? x.dataset.v.split('-')[0] : x.dataset.v;
   desenharTudo();
+});
+$('cabTudo').addEventListener('click', (e) => {
+  const x = e.target && e.target.closest ? e.target.closest('button[data-ordem]') : null;
+  if (!x) return;
+  ordemTudo = x.dataset.ordem; desenharTudo();
 });
 function desenharTudo(){
   if (!indice) {
-    $('tudo').innerHTML = '';
+    $('tudo').innerHTML = ''; $('cabTudo').innerHTML = '';
     $('resumoTudo').textContent = erroTudo ? '' : 'carregando…';   /* o erro está no aviso de cima */
     return;
   }
   /* 20/12 — a ordem e o recorte (o prédio escolhido some da lista se ficou sem nada contado: volta pro galpão todo) */
-  const oT = $('oTudo'), pT = $('pTudo'), comRs = INV.temCusto(indice);
-  if (typeof oT.querySelectorAll === 'function') oT.querySelectorAll('option[data-rs]').forEach((o) => { o.hidden = !comRs; o.disabled = !comRs; });
-  if (!comRs && /^rs/.test(oT.value)) oT.value = 'az';
+  const pT = $('pTudo');
+  if (!INV.temCusto(indice) && /^(rs|cu)/.test(ordemTudo)) ordemTudo = 'az';   /* sem o custo (não é admin), a ordem por R$ não existe */
   const ondeAntes = pT.value;
   pT.innerHTML = INV.opcoesRecorte(indice, ondeAntes);
   if (pT.value !== ondeAntes) pT.value = '';
-  const r = INV.tudoHtml(indice, $('fTudo').value, 300, { ordem: oT.value, onde: pT.value });
-  barrinhasTudo(oT, pT);
+  const r = INV.tudoHtml(indice, $('fTudo').value, 300, { ordem: ordemTudo, onde: pT.value });
+  barrinhasTudo(pT);
+  $('cabTudo').innerHTML = r.total ? INV.cabecaTudo(indice, ordemTudo) : '';
   $('tudo').innerHTML = r.html;
   $('resumoTudo').textContent = r.total + (r.total === 1 ? ' produto contado' : ' produtos contados') + (pT.value ? ' em ' + pT.value + (r.totalRecorte ? ' · ' + r.totalRecorte : '') : '') + (r.mostrados < r.total ? ' (mostrando ' + r.mostrados + ' — filtre pra achar)' : '') + (r.porValor && r.semCusto ? ' · ' + r.semCusto + (r.semCusto === 1 ? ' sem custo (no fim)' : ' sem custo (no fim)') : '') + (ADMIN_TELA ? '\n📊 Contado (fora a área de defeito):\n' + INV.resumoEmpresas(indice, CASA_TELA, vizinhaTudo, '\n') : '');   /* (11/12: só o admin) */
 }
@@ -3097,7 +3117,7 @@ function acenderTopo(){
 window.addEventListener('scroll', acenderTopo, { passive: true });
 acenderTopo();
 $('fTudo').addEventListener('input', desenharTudo);
-$('oTudo').addEventListener('change', desenharTudo); $('pTudo').addEventListener('change', desenharTudo);   /* 20/12 — a ordem e o recorte */
+$('pTudo').addEventListener('change', desenharTudo);   /* 20/12 — o recorte */
 window.addEventListener('resize', ajustarPlanta);
 window.addEventListener('resize', folgaDaBarra);
 folgaDaBarra();

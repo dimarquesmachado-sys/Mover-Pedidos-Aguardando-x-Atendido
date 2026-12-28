@@ -1,0 +1,291 @@
+{
+ "origem": "27/12/2026 — o dono: \"consegue baixar o leroy merlin daí?\". O extrato do portal da Leroy (Mirakl) pela API, só leitura.",
+ "_nota": "A leitura com servidor HTTP e node-fetch de verdade; o Supabase de mentira.",
+ "testes": [
+  "scripts/teste-mirakl-extrato.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a chave vai pra qualquer endereço",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": " || !HOSTS.test(u.hostname)",
+   "para": ""
+  },
+  {
+   "nome": "a2 o endereço parecido passa",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "/(^|\\.)(mirakl\\.net|leroymerlin\\.com\\.br)$/i",
+   "para": "/(mirakl\\.net|leroymerlin\\.com\\.br)/i"
+  },
+  {
+   "nome": "a3 sem https passa",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "u.protocol !== 'https:' || ",
+   "para": ""
+  },
+  {
+   "nome": "a4 o usuário no endereço passa",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": " || u.username",
+   "para": ""
+  },
+  {
+   "nome": "a5 a porta passa",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": " || u.port",
+   "para": ""
+  },
+  {
+   "nome": "a6 a chave com espaço no meio passa",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (/[^\\x21-\\x7e]/.test(chave))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a7 o caminho colado junto vai na consulta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "return { base: u.origin, chave };",
+   "para": "return { base: u.href, chave };"
+  },
+  {
+   "nome": "a8 uma variável só não avisa",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (!url) return { falta:",
+   "para": "if (!url) return null; if (!url) return { falta:"
+  },
+  {
+   "nome": "b1 segue o redirecionamento com a chave",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "redirect: 'error'",
+   "para": "redirect: 'follow'"
+  },
+  {
+   "nome": "b2 guarda a linha crua",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "vistas.set(x.id, x);",
+   "para": "vistas.set(x.id, Object.assign(x, { cru: l }));"
+  },
+  {
+   "nome": "b3 só a primeira página",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (!prox) return",
+   "para": "if (true) return"
+  },
+  {
+   "nome": "b4 a página repetida gira",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (tokens.has(prox)) throw new Error('o extrato repetiu a página: nada foi usado');",
+   "para": ""
+  },
+  {
+   "nome": "b5 sem teto de páginas",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "pg >= MAX_PAGINAS",
+   "para": "pg >= 40"
+  },
+  {
+   "nome": "b6 a mensagem crua da rede sai",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "' + (txt(x && (x.code || x.type)) || 'rede') + '",
+   "para": "' + x.message + '"
+  },
+  {
+   "nome": "b7 a página de login vale como extrato vazio",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (!j || !Array.isArray(j.data)) throw new Error('a resposta do portal não é o extrato: confira o endereço');",
+   "para": "if (!j || !Array.isArray(j.data)) return [];"
+  },
+  {
+   "nome": "b8 a linha sem número passa",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (!x.id || !x.tipo) throw new Error('o extrato veio com linha sem número ou sem tipo: nada foi usado');",
+   "para": ""
+  },
+  {
+   "nome": "b9 a recusa da chave não é dita",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (r.status === 401)",
+   "para": "if (r.status === 499)"
+  },
+  {
+   "nome": "b10 o pedido de espera não é dito",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (r.status === 429)",
+   "para": "if (r.status === 499)"
+  },
+  {
+   "nome": "c1 o que saiu negativo vira entrada",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "s = Math.abs(l.saiu || 0)",
+   "para": "s = l.saiu || 0"
+  },
+  {
+   "nome": "c2 o repasse entra como ganho",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (grupo === 'pagamento') { soma(r, 'pago', -v); continue; }",
+   "para": "if (grupo === 'pagamento') soma(r, 'pago', -v);"
+  },
+  {
+   "nome": "c3 sem o lado, soma como entrada",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "return t ? cent(t[1] * Math.abs(l.valor)) : null;",
+   "para": "return cent((t ? t[1] : 1) * Math.abs(l.valor));"
+  },
+  {
+   "nome": "c4 o a receber perde o liberado",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "l.estado === 'PENDING' || l.estado === 'PAYABLE'",
+   "para": "l.estado === 'PENDING'"
+  },
+  {
+   "nome": "c5 a comissão sem pedido some",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (grupo && l.pedido)",
+   "para": "if (grupo && !l.pedido) continue; else if (grupo)"
+  },
+  {
+   "nome": "c6 o imposto da comissão fica de fora",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "COMMISSION_VAT: ['comissao', -1],",
+   "para": ""
+  },
+  {
+   "nome": "d1 o extrato de outro valor entra",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "Math.abs(e.venda - prod) > folga || ",
+   "para": ""
+  },
+  {
+   "nome": "d2 com estorno entra",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (e.estorno || e.comissao_devolvida)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "d3 o estorno só da comissão entra",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "e.estorno || e.comissao_devolvida",
+   "para": "e.estorno"
+  },
+  {
+   "nome": "d4 dois pedidos no Bling entram",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (new Set(ls.map((l) => txt(l.numero_pedido))).size > 1)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "d5 a comissão maior que a venda entra",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": " || e.comissao >= e.venda + e.frete",
+   "para": ""
+  },
+  {
+   "nome": "d6 a margem nasce com o frete do comprador",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "l.frete_fonte === 'estimado' && imp > 0",
+   "para": "imp > 0"
+  },
+  {
+   "nome": "d7 a margem nasce sem o imposto",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "l.frete_fonte === 'estimado' && imp > 0",
+   "para": "l.frete_fonte === 'estimado'"
+  },
+  {
+   "nome": "d8 a margem não acompanha",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "d.margem = cus != null && (",
+   "para": "d.margem = cus != null && l.margem != null ? l.margem : cus != null && ("
+  },
+  {
+   "nome": "d9 sem a folga do centavo",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "<= 0.03 && ['real'",
+   "para": "<= 0.001 && ['real'"
+  },
+  {
+   "nome": "d10 a fonte ausente fica",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "&& ['real', 'estimado'].includes(l.comissao_fonte)",
+   "para": ""
+  },
+  {
+   "nome": "d11 o frete diferente não é dito",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (Math.abs(e.frete - (nota - prod)) > folga) n.frete++;",
+   "para": ""
+  },
+  {
+   "nome": "d12 a comissão inteira em cada item",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "comissao: partes[i], comissao_fonte: 'real'",
+   "para": "comissao, comissao_fonte: 'real'"
+  },
+  {
+   "nome": "e1 muda antes de guardar",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "(o.guardarAntes || ((t) =>",
+   "para": "((() => {}) || ((t) =>"
+  },
+  {
+   "nome": "e2 a falha de gravação passa calada",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (falhas) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "e3 duas rodadas juntas",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (_rodando.has(o.empresa)) return 'PULADO: já está rodando nesta empresa';",
+   "para": ""
+  },
+  {
+   "nome": "e4 a regra nova não refaz",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "j.regra === REGRA && ",
+   "para": ""
+  },
+  {
+   "nome": "f1 a empresa sem a chave ganha a rotina",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (!canais.length) return null;",
+   "para": ""
+  },
+  {
+   "nome": "f2 a madrugada não lê o extrato",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "await etapa('extrato da Leroy', () => ctx.extratoMirakl.rodar());",
+   "para": ""
+  },
+  {
+   "nome": "g1 a linha sem valor não marca o pedido",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "(v == null || !DO_PEDIDO.includes(grupo) && grupo !== 'pagamento')",
+   "para": "(!DO_PEDIDO.includes(grupo) && grupo !== 'pagamento')"
+  },
+  {
+   "nome": "g2 o tipo novo não marca o pedido",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "(v == null || !DO_PEDIDO.includes(grupo) && grupo !== 'pagamento')",
+   "para": "(v == null)"
+  },
+  {
+   "nome": "g3 o repasse trava o pedido",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": " && grupo !== 'pagamento')) doPedido",
+   "para": ")) doPedido"
+  },
+  {
+   "nome": "g4 o pedido incompleto entra assim mesmo",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (e && e.incompleto) { n.incompleta++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "g5 a linha solta trava tudo",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (l.pedido && (v == null",
+   "para": "if ((v == null"
+  }
+ ]
+}

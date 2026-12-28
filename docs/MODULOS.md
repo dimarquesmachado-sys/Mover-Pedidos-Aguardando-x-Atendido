@@ -35,6 +35,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/amazon-margem.js` — (25/12) a Amazon na calculadora da Esteira: a margem num preço pelo DBA e, em `full`, pelo FBA; a categoria dela sai do caminho da categoria do Mercado Livre (com ≈).
 - `lib/magalu-apuracao.js` — (25/12) a apuração mensal do Despacho no Prazo do Magalu (o desconto do frete do mês seguinte), que a Toolbox lê na página da reputação: valida, guarda, diz o que falta ler e se bate com o cobrado nas vendas.
 - `lib/checkout/rotas-magalu-apuracao.js` — (25/12) a rota `magalu-apuracao` (só o admin): a Toolbox grava, o dashboard pergunta o que falta.
+- `lib/checkout/mirakl-extrato.js` — (27/12) o extrato do portal da Leroy (Mirakl) pela API, só leitura: a comissão cobrada de verdade entra na venda, e o texto da rotina diz o frete repassado, a mensalidade, o que foi pago e o que falta receber. Precisa de `<EMPRESA>_LEROY_TOKEN` e `<EMPRESA>_LEROY_URL` no Render; outro marketplace da Mirakl é uma linha em `PORTAIS`.
 - `lib/magalu-margem.js` — (25/12) o Magalu na calculadora da Esteira: a margem num preço pela tabela oficial de coparticipação (`lib/magalu-cobrancas`), com o percentual do contrato da empresa (`config-empresa` › `magaluPct`; sem ele, o medido) e a tarifa por item e o nível de Despacho no Prazo MEDIDOS nas vendas da própria loja (o cofre do financeiro).
 - `lib/margem-no-flex.js` — (25/12) o lucro de uma venda quando quem entrega é o motoboy da loja (Flex do ML, Entrega Direta da Shopee, envio próprio do Magalu): o motoboy da ⚙️ da empresa menos o que o marketplace paga pela entrega; no ML abaixo de R$ 79 são dois números ("de … a …", conforme a distância), nunca a média. Entra como `flex` em cada canal de `lib/margem-do-produto`.
 - `lib/preco-pela-margem.js` — (25/12) do lucro que se quer (em % ou em R$ por unidade) pro preço de venda: o menor preço final ,90 que dá pelo menos aquela margem, e o preço De (30% acima, terminando em 4,90 ou 9,90); no Mercado Livre, um preço pro Clássico e outro pro Premium, sempre confirmados por ele; lucro que não existe devolve o `maximo`. Rota `GET <prefixo>/preco-pela-margem` (só admin), em `rotas-margem-produto`; o card "3 · Preço pelo lucro" da grade da Esteira.
@@ -246,6 +247,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/http/resposta-sempre.js` — (26/12) todo pedido tem resposta: endereço inválido vira 400 e o erro que escapa das rotas vira 500 (nunca fica pendurado).
 - `lib/http/freio-login.js` — (26/12) o limite de senhas erradas nos logins fora do checkout (estoque, Frágil, lixas, respostas, imagens, ponto), a mesma conta do checkout.
 - `lib/http/rotas-protegidas.js` — a regra única de que caminho é rota central de admin, callback de OAuth ou rota da Toolbox.
+- `lib/http/passe-admin.js` — (27/12) o login único do admin: o passe assinado (60 s, uma vez, um sistema) entre o Mover, o Devoluções e a Expedição; quem decide se a pessoa é admin é a lista do destino.
 - `lib/http/senhas-da-equipe.js` — (27/12) a senha de cada pessoa num lugar só (`EQUIPE_SENHAS`): entra no lugar da que está em cada lista nome:senha quando o serviço sobe; só troca senha, nunca dá acesso nem perfil.
 - `lib/http/saida-sem-segredo.js` — a rede da saída: nenhum segredo (valor de variável, token do disco, campo de token, a chave que a própria requisição trouxe) sai em resposta, e nenhum desses nem senha de usuário sai em log — vira asterisco; na resposta nada depende de o palpite ser segredo (sem oráculo), e a mensagem de erro de rede do node-fetch já nasce sem a chave.
 - `lib/http/sem-segredos.js` — tira pedaço de credencial de mensagem de erro antes de mostrar.
@@ -347,7 +349,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/estado-rotinas.js` — estado das rotinas pesadas, por empresa.
 - `lib/checkout/estoque-entrada.js` — entrada e saída de estoque no Bling (o caminho já provado no Devoluções): acha o produto pelo código EXATO (busca cortada = incompleta, não "não encontrado") ou pela leitura de EAN — só com UM produto cujo cadastro traz esse EAN — e, com o id do cálculo (`produtoId`), só grava nele (auditoria A008).
 - `lib/checkout/etiqueta-madeira.js` — etiqueta do Madeira Madeira no ciclo do checkout.
-- `lib/checkout/etiqueta-frete-bling.js` — (27/12) o frete que a própria loja contrata (Leroy, pelo Melhor Envio do Bling): lê o `fretePrevisto` da etiqueta de cada venda e o põe como custo no histórico; `REGRA_DO_CANAL.repassa` diz se o marketplace devolve o frete do comprador.
+- `lib/checkout/etiqueta-frete-bling.js` — (27/12) o frete que a própria loja contrata (Leroy, pelo Melhor Envio do Bling): lê o `fretePrevisto` da etiqueta de cada venda e põe no histórico o custo (a etiqueta menos o frete que a Leroy repassa) e a comissão de 18% sobre produtos + frete, que o Bling traz sem o frete.
 - `lib/checkout/etiquetas.js` — etiquetas do checkout (leitura, gravação, estado).
 - `lib/checkout/etiqueta-valida.js` — a régua de "etiqueta disponível": PDF que abre com página, ZPL com cada ^XA fechado; o arquivo defeituoso sai do caminho (Codex A041).
 - `lib/checkout/expedicao-consulta.js` — pergunta ao app de Expedição se o pacote saiu do galpão: saiu, está bipado num lote ainda aberto, ou estava lá sem bipe.
@@ -412,6 +414,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/pick-pedido.js` — o que o estoquista pega, com a quantidade (kit vira os componentes).
 - `lib/checkout/plano-compra-periodo.js` — o período em que o Plano de Compra mede o ritmo, e a última venda.
 - `lib/checkout/plano-compra-saldos.js` — o saldo de cada produto do Plano de Compra, lido em lote no Bling, com o produto conferido pelo código.
+- `lib/checkout/passe-rotas.js` — (27/12) o login único no checkout, dashboard, DRE e WMS das três: `<empresa>/entrar-em` (dá o passe a quem é admin) e `<empresa>/passe` (recebe e abre a sessão).
 - `lib/checkout/portao-sessao.js` — o portão de sessão do checkout e a lista das rotas públicas.
 - `lib/checkout/produto-ativo.js` — SKU → o produto certo no Bling (nunca o cadastro excluído). O `resolverProdutoPorSku` também sai do módulo (16/12), pra madrugada do WMS usar a mesma regra (`lib/galpao-kits`).
 - `lib/checkout/produtos.js` — leitura e cache de produtos do checkout.

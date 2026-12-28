@@ -98,8 +98,8 @@
   {
    "nome": "o20 a tela não passa o recorte",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "300, { ordem: oT.value, onde: pT.value });",
-   "para": "300, { ordem: oT.value });"
+   "de": "300, { ordem: ordemTudo, onde: pT.value });",
+   "para": "300, { ordem: ordemTudo });"
   },
   {
    "nome": "o21 o menu de recorte não redesenha",
@@ -138,12 +138,6 @@
    "para": "('')"
   },
   {
-   "nome": "o27 a barrinha mostra a ordem escondida (R$ sem custo)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "Array.prototype.slice.call(sel.options).filter((o) => !o.hidden && !o.disabled)",
-   "para": "Array.prototype.slice.call(sel.options)"
-  },
-  {
    "nome": "o28 os prédios de todas as ruas",
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "predios = todos.filter((o) => rua && o.value.split('-')[0] === rua && o.value.indexOf('-') > 0)",
@@ -176,8 +170,50 @@
   {
    "nome": "o33 o desenho não monta as barrinhas",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  barrinhasTudo(oT, pT);",
+   "de": "  barrinhasTudo(pT);",
    "para": "  "
+  },
+  {
+   "nome": "o34 o estoquista vê as colunas de custo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "return comRs || !/^(cu|rs)/.test(c[2]);",
+   "para": "return true;"
+  },
+  {
+   "nome": "o35 tocar de novo não inverte",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "vai = ordem === c[2] ? c[3] : c[2]",
+   "para": "vai = c[2]"
+  },
+  {
+   "nome": "o36 a setinha ao contrário",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "=== produto ? '▲' : '▼'",
+   "para": "=== produto ? '▼' : '▲'"
+  },
+  {
+   "nome": "o37 sem custo primeiro no menor custo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'cu+': function (a, b) { return (a.custo == null) - (b.custo == null) || ",
+   "para": "'cu+': function (a, b) { return "
+  },
+  {
+   "nome": "o38 o custo pequeno arredondado",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "v < 0.1 ? 4 : 2",
+   "para": "2"
+  },
+  {
+   "nome": "o39 tocar na coluna não redesenha",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ordemTudo = x.dataset.ordem; desenharTudo();",
+   "para": "ordemTudo = x.dataset.ordem;"
+  },
+  {
+   "nome": "o40 sem o custo a ordem por R$ fica",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "if (!INV.temCusto(indice) && /^(rs|cu)/.test(ordemTudo)) ordemTudo = 'az';",
+   "para": ""
   }
  ]
 }

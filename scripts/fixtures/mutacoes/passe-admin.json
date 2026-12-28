@@ -1,0 +1,86 @@
+{
+ "origem": "O login único do admin (o dono, 27/12: \"muito cuidado com as permissões, essa é a parte mais importante\")",
+ "testes": [
+  "scripts/teste-passe-admin.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 funcionário ganha passe na origem e entra no destino",
+   "arquivo": "lib/checkout/passe-rotas.js",
+   "de": "&& admins.includes(escrito.toLowerCase()) ",
+   "para": ""
+  },
+  {
+   "nome": "p2 quem está sem senha na lista entra",
+   "arquivo": "lib/checkout/passe-rotas.js",
+   "de": "&& lista[escrito] &&",
+   "para": "&&"
+  },
+  {
+   "nome": "p3 o passe de um sistema vale em outro",
+   "arquivo": "lib/http/passe-admin.js",
+   "de": "d.p !== para",
+   "para": "false"
+  },
+  {
+   "nome": "p4 o passe vale mais de uma vez",
+   "arquivo": "lib/http/passe-admin.js",
+   "de": "usados.set(d.j, d.t + VALE_MS + FOLGA_MS);",
+   "para": ""
+  },
+  {
+   "nome": "p5 o passe não vence",
+   "arquivo": "lib/http/passe-admin.js",
+   "de": "t > d.t + VALE_MS || ",
+   "para": ""
+  },
+  {
+   "nome": "p6 o passe atravessa a meia-noite",
+   "arquivo": "lib/http/passe-admin.js",
+   "de": "if (_dia.format(new Date(d.t)) !== _dia.format(new Date(t))) return nao('passe de ontem');",
+   "para": ""
+  },
+  {
+   "nome": "p7 a assinatura não é conferida",
+   "arquivo": "lib/http/passe-admin.js",
+   "de": " || !crypto.timingSafeEqual(veio, certa)",
+   "para": ""
+  },
+  {
+   "nome": "p8 chave curta liga o login único",
+   "arquivo": "lib/http/passe-admin.js",
+   "de": "k.length >= 24 ? k : null",
+   "para": "k || null"
+  },
+  {
+   "nome": "p9 manda pra fora dos nossos endereços",
+   "arquivo": "lib/http/passe-admin.js",
+   "de": "x.host === u.origin && ",
+   "para": ""
+  },
+  {
+   "nome": "p10 a chave de admin segue no endereço",
+   "arquivo": "lib/http/passe-admin.js",
+   "de": "u.searchParams.delete('k');",
+   "para": ""
+  },
+  {
+   "nome": "p11 dois nomes que só mudam na maiúscula: entra no primeiro",
+   "arquivo": "lib/http/passe-admin.js",
+   "de": "iguais.length === 1",
+   "para": "iguais.length"
+  },
+  {
+   "nome": "p12 a sessão da empresa errada ganha passe",
+   "arquivo": "lib/checkout/passe-rotas.js",
+   "de": "Sessao.validarSessao(cookie, undefined, e.tag)",
+   "para": "Sessao.validarSessao(cookie)"
+  },
+  {
+   "nome": "p13 a sessão que abre vale em qualquer empresa",
+   "arquivo": "lib/checkout/passe-rotas.js",
+   "de": "Sessao.assinarSessao(nome, undefined, null, e.tag)",
+   "para": "Sessao.assinarSessao(nome)"
+  }
+ ]
+}
