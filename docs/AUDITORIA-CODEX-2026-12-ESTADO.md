@@ -22,7 +22,7 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 67 fichas
+## Sem PR ainda — 63 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -85,16 +85,12 @@
 | A236 | P2 | Expedição e Mover | Uma empresa nova exige adaptar o app de coleta e o destino das fotos |  |
 | A279 | P2 | Shopee | Reinício perde a fila de correção de notas já postadas |  |
 | A326 | P2 | Mover | A Toolbox aceita dados de devolução sem comprovar a NF original |  |
-| A340 | P2 | Mover | O teste das 600 listas oscila com a carga da máquina |  |
-| A341 | P2 | Mover | O executor perde o motivo da falha |  |
-| A342 | P2 | Mover | O verificador central não compila todos os scripts de tela na etapa de HTML |  |
 | A343 | P2 | Mover | Três arquivos excedem a referência de três mil linhas do Mover |  |
 | A147 | P3 | Mover | Arredondar a variação antes da comparação deixa passar um centavo acima do teto |  |
 | A153 | P3 | Mover | A consulta de cota mistura dois dias na virada |  |
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
-| A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 287 fichas
+## Tratadas — 291 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -376,6 +372,10 @@
 | A337 | P2 | Expedição | Uma segunda Expedição exigiria separar mapas, filas e leituras | [Expedição #55](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/55) (19/12) |
 | A338 | P2 | Mover | A sincronização de imagens repete o processamento para AMB e GOOD | [Mover #1405](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1405) (19/12), [Mover #2367](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2367) (28/12: a GOOD pelo módulo único), [Mover #2372](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2372) (28/12: a AMB) |
 | A339 | P3 | Devoluções | A verificação contra cópias ainda tolera pares que já desapareceram | [Devoluções #682](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/682) (19/12) |
+| A340 | P2 | Mover | O teste das 600 listas oscila com a carga da máquina | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
+| A341 | P2 | Mover | O executor perde o motivo da falha | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
+| A342 | P2 | Mover | O verificador central não compila todos os scripts de tela na etapa de HTML | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
+| A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
 | A346 | P2 | Expedição | O teste espera em dez segundos uma retirada que o código deixa para a próxima rodada | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (19/12) |
 | A347 | P2 | Expedição | O teste em dois navegadores leva um pacote de um cenário ao seguinte | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (18/12) |
 | A348 | P3 | Expedição | O exercício em navegador depende de uma ferramenta que a instalação comum não traz | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (19/12) |
