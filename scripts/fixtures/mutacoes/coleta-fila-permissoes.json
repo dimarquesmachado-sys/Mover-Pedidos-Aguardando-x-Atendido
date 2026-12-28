@@ -186,8 +186,8 @@
   },
   {
    "nome": "e1 o e-mail espera pra sempre (o caso)",
-   "arquivo": "lib/checkout/ml-codigo-coleta.js",
-   "de": "greetingTimeout: 15000,",
+   "arquivo": "lib/email-smtp.js",
+   "de": "greetingTimeout: 10000,",
    "para": "",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
@@ -195,8 +195,8 @@
   },
   {
    "nome": "e2 os prazos somam mais que a paciência da Toolbox",
-   "arquivo": "lib/checkout/ml-codigo-coleta.js",
-   "de": "connectionTimeout: 15000",
+   "arquivo": "lib/email-smtp.js",
+   "de": "connectionTimeout: 10000",
    "para": "connectionTimeout: 45000",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
@@ -204,8 +204,8 @@
   },
   {
    "nome": "e3 os prazos não chegam na biblioteca",
-   "arquivo": "lib/checkout/ml-codigo-coleta.js",
-   "de": ", ...PRAZOS_SMTP });",
+   "arquivo": "lib/email-smtp.js",
+   "de": ", ...PRAZOS });",
    "para": " });",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
@@ -214,7 +214,7 @@
   {
    "nome": "e4 servidor fora do ar vira \"não aceitou\", sem insistir",
    "arquivo": "lib/checkout/ml-codigo-coleta.js",
-   "de": "if (NAO_ATENDEU.includes(cod) && !(st >= 500))",
+   "de": "if ((quem || NAO_ATENDEU.includes(cod)) && !(st >= 500))",
    "para": "if (false)",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
@@ -223,8 +223,8 @@
   {
    "nome": "e5 recusa 5xx numa conexão caída volta a insistir",
    "arquivo": "lib/checkout/ml-codigo-coleta.js",
-   "de": "if (NAO_ATENDEU.includes(cod) && !(st >= 500))",
-   "para": "if (NAO_ATENDEU.includes(cod))",
+   "de": "if ((quem || NAO_ATENDEU.includes(cod)) && !(st >= 500))",
+   "para": "if (quem || NAO_ATENDEU.includes(cod))",
    "testes": [
     "scripts/teste-ml-coleta-fila.js"
    ]
