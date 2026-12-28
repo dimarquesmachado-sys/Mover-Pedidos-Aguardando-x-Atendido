@@ -44,8 +44,8 @@
   {
    "nome": "k7 dois cliques, dois produtos",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "if (emCurso.has(chave)) return",
-   "para": "if (false) return"
+   "de": "if (emCurso.has(chave)) return { erro: 'este SKU já está sendo criado",
+   "para": "if (false) return { erro: 'este SKU já está sendo criado"
   },
   {
    "nome": "k8 kit de 1 passa",
@@ -94,6 +94,54 @@
    "arquivo": "lib/drive-imagens-kit.js",
    "de": ": vezes + 'x' + skuBase;",
    "para": ": pecasBase * vezes + 'x' + skuBase;"
+  },
+  {
+   "nome": "k16 dobra a maior medida",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "(cm[k] < cm[m] ? k : m)",
+   "para": "(cm[k] > cm[m] ? k : m)"
+  },
+  {
+   "nome": "k17 a unidade volta a ser a do pai",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "unidade: 'KIT',",
+   "para": "unidade: base.unidade || 'UN',"
+  },
+  {
+   "nome": "k18 EAN errado passa",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (!eanServe(ean)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "k19 o EAN do pai vai pro kit",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": ".some((g) => zeros(g) === zeros(ean))",
+   "para": ".some(() => false)"
+  },
+  {
+   "nome": "k20 corrige produto que não é o kit deste pai",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "|| String(((c.produto || c.componente) || {}).id) !== String(base.id) || num(c.quantidade) !== vezes) return { erro: 'o '",
+   "para": ") return { erro: 'o '"
+  },
+  {
+   "nome": "k21 troca a medida que a pessoa já pôs",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "dele[e] === pai[e])",
+   "para": "true)"
+  },
+  {
+   "nome": "k22 a quantidade solta da descrição não muda",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "  t = trocarQuantidade(t, pecasBase, pecas);\n",
+   "para": ""
+  },
+  {
+   "nome": "k23 o que o Bling não gravou passa por certo",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "return { ok: !resta.length, mudou",
+   "para": "return { ok: true, mudou"
   }
  ]
 }
