@@ -339,6 +339,28 @@
       av.title = el.textContent; bar.appendChild(av); arrumar(bar);
       })();
     }).catch(function () { /* silencioso */ });
+    /* 27/12 - O MERCADO LIVRE NAO DEIXOU LER AS NOTAS DO FULL (ml-full.js): a conferencia da madrugada parou. O OK tira da frente neste navegador; so volta se comecar outra recusa
+       (`desde` e o comeco dela), e some sozinho quando o Mercado Livre deixar ler de novo. */
+    fetch(HOST_NAV + '/diagnostico/ml-full/alerta').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.alerta || !j.itens) return;
+      var ONDE = 'np-ml-notas-vista', jaVi = {};
+      try { jaVi = JSON.parse(window.localStorage.getItem(ONDE) || '{}') || {}; } catch (e) { jaVi = {}; }
+      var itens = j.itens.filter(function (x) { return jaVi[x.empresa] !== x.desde; });
+      if (!itens.length) return;
+      var dia = function (iso) { var d = new Date(iso); return isNaN(d) ? '' : ' (desde ' + d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ')'; };
+      var el = document.createElement('span'); el.className = 'aviso-ml-notas';
+      el.textContent = '⚠️ Mercado Livre recusou as notas do Full: ' + itens.map(function (x) { return x.empresa + dia(x.desde); }).join(', ');
+      el.title = 'O Mercado Livre não deixou o sistema ler as notas do Full dessa empresa. A conferência da madrugada parou e tenta de novo toda noite; o aviso some sozinho quando ele deixar.';
+      el.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;color:#fff;font-weight:bold;background:#c2410c;';
+      var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'np-ok'; ok.textContent = 'OK'; ok.title = 'Já vi: tirar da frente.';
+      ok.style.cssText = 'margin-left:8px;padding:1px 9px;border:0;border-radius:5px;background:#fff;color:#c2410c;font:inherit;cursor:pointer;';
+      ok.onclick = function () {
+        itens.forEach(function (x) { jaVi[x.empresa] = x.desde; });
+        try { window.localStorage.setItem(ONDE, JSON.stringify(jaVi)); } catch (e) { /* sem guardar no navegador: sai so desta pagina */ }
+        bar.removeChild(el);
+      };
+      el.appendChild(ok); bar.appendChild(el);
+    }).catch(function () { /* silencioso */ });
     /* 27/10 -- A PARTNER KEY DA SHOPEE de cada empresa, BEM NA CARA (pedido do dono, depois que a da Girassol venceu sem
        ninguém ver): uma faixa larga por empresa, logo abaixo da barra — vermelha a partir de 5 dias antes, no dia em que
        vence e quando a Shopee recusa a chave; amarela quando falta cadastrar a validade ou a data cadastrada ficou velha.
