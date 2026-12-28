@@ -1,0 +1,153 @@
+{
+ "origem": "O custo do kit novo na grade da Esteira e o sinal que nao acusa a toa (28/12/2026)",
+ "_nota": "toolbox-extensao/ct-esteira.js",
+ "testes": [
+  "scripts/teste-toolbox-custo-kit.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a rota do custo aceita sem ser admin",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "if (!admin) { json(res, 404, { error: 'not found' }); return true; }",
+   "para": ""
+  },
+  {
+   "nome": "a rota do custo nao soma o kit",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "await custoDoKit(D, sku, hoje, c);",
+   "para": ""
+  },
+  {
+   "nome": "o fundo nao atende o pedido do custo",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "msg.tipo !== 'TB_CUSTO_DO_PRODUTO' && ",
+   "para": ""
+  },
+  {
+   "nome": "o fundo manda pra margem",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "msg.tipo === 'TB_CUSTO_DO_PRODUTO' ? tbCustoPedir(msg, amb) : ",
+   "para": ""
+  },
+  {
+   "nome": "o preco de mentira vai na consulta do custo",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": ".replace('&ml=1', '') : null;",
+   "para": " : null;"
+  },
+  {
+   "nome": "pergunta mesmo com o custo do Bling",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "achado.custo != null || (achado.temFornecedor && !linha.kit)",
+   "para": "(achado.temFornecedor && !linha.kit)"
+  },
+  {
+   "nome": "o erro de cadastro do produto simples some",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "(achado.temFornecedor && !linha.kit) || ",
+   "para": ""
+  },
+  {
+   "nome": "insiste com o servidor fora",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "if (volta.fora) return Promise.resolve(sem(volta.fora));",
+   "para": ""
+  },
+  {
+   "nome": "a falta do servidor nao tem porque",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "volta.fora = (r && r.motivo) || SEM;",
+   "para": "volta.fora = SEM;"
+  },
+  {
+   "nome": "o kit com a soma continua em erro",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "temFornecedor: achado.temFornecedor, erro: false, doServidor",
+   "para": "temFornecedor: achado.temFornecedor, erro: achado.erro, doServidor"
+  },
+  {
+   "nome": "o custo do dashboard aparece como soma do kit",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "soma = servidor && /^a soma dos componentes/.test(linha.custoMotivo || '')",
+   "para": "soma = servidor"
+  },
+  {
+   "nome": "o pai de variacao ganha falta custo",
+   "arquivo": "toolbox-extensao/ct-esteira-margem.js",
+   "de": "linha.kit && linha.custoMotivo ? 'falta custo'",
+   "para": "linha.custoMotivo ? 'falta custo'"
+  },
+  {
+   "nome": "a grade nao pergunta ao servidor",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "await esteiraCustoQueFaltou(await buscarCustoProduto(row.idp), row, volta, pedirAoServidor)",
+   "para": "await buscarCustoProduto(row.idp)"
+  },
+  {
+   "nome": "o custo do servidor fica marcado como do Bling",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "res.doServidor ? 'servidor' : row.kit",
+   "para": "row.kit"
+  },
+  {
+   "nome": "a margem manda a soma como custo do fornecedor",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "(row && row.custoFonte !== 'servidor' ? row.custo : null)",
+   "para": "(row && row.custo)"
+  },
+  {
+   "nome": "o preco pelo lucro manda a soma como custo do fornecedor",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "(row.custoFonte !== 'servidor' ? row.custo : null)",
+   "para": "row.custo"
+  },
+  {
+   "nome": "o Desfazer perde de onde veio",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "r2.custoMotivo = u.m;",
+   "para": ""
+  },
+  {
+   "nome": "o aviso nao diz do kit",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (row.kit) kitsSem.push(row.sku + ': ' + row.custoMotivo); else semForn++;",
+   "para": "semForn++;"
+  },
+  {
+   "nome": "a guarda perde de onde veio",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "m: row.custoMotivo, t: Date.now()",
+   "para": "t: Date.now()"
+  },
+  {
+   "nome": "o carregou vai na hora",
+   "arquivo": "toolbox-extensao/tb-sinal.js",
+   "de": "TB_ESPERA_MONTAR_MS = 15000",
+   "para": "TB_ESPERA_MONTAR_MS = 0"
+  },
+  {
+   "nome": "acusa mesmo tendo montado",
+   "arquivo": "toolbox-extensao/tb-sinal.js",
+   "de": "tbEsperando[modulo] = false; if (tbMontou[modulo]) return;",
+   "para": "tbEsperando[modulo] = false;"
+  },
+  {
+   "nome": "o montou tarde nao desfaz a acusacao",
+   "arquivo": "toolbox-extensao/tb-sinal.js",
+   "de": "cfg[chaveDia] === hoje && !deNovo",
+   "para": "cfg[chaveDia] === hoje"
+  },
+  {
+   "nome": "o montou vai toda vez depois da acusacao",
+   "arquivo": "toolbox-extensao/tb-sinal.js",
+   "de": "tbAcusou[modulo] = false; return; }",
+   "para": "return; }"
+  },
+  {
+   "nome": "dois relogios na mesma pagina",
+   "arquivo": "toolbox-extensao/tb-sinal.js",
+   "de": "if (tbMontou[modulo] || tbEsperando[modulo]) return;",
+   "para": "if (tbMontou[modulo]) return;"
+  }
+ ]
+}
