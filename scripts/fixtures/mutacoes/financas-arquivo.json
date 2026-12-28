@@ -32,13 +32,13 @@
   {
    "nome": "m4 a guia vai pro mês do vencimento",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "(['csv', 'ofx', 'xlsx'].includes(ext) && !['guia', 'contabil', 'documento'].includes(c.tipo))",
+   "de": "(['csv', 'ofx', 'xlsx'].includes(ext) && !['guia', 'contabil', 'documento', 'investimento'].includes(c.tipo))",
    "para": "['csv', 'ofx', 'xlsx'].includes(ext)"
   },
   {
    "nome": "m5 a data solta vira mês do extrato",
    "arquivo": "lib/financas-arquivo.js",
-   "de": ".filter(([, n]) => n >= total * 0.05)",
+   "de": ".filter(([, n]) => todos || n >= total * 0.05)",
    "para": ".filter(([, n]) => n >= 0)"
   },
   {
@@ -176,7 +176,7 @@
   {
    "nome": "m28 o boleto vai pro mês do vencimento",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const dentro = doPortal || (movimento ? mesesDoTexto(texto) : []),",
+   "de": "const dentro = doPortal || (movimento ? mesesDoTexto(texto) : c.tipo === 'investimento' && !doNome.length ? umSo(mesesDoTexto(texto, true)) : []),",
    "para": "const dentro = mesesDoTexto(texto),"
   },
   {
@@ -412,6 +412,18 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "(le('xl/workbook.xml')) ? 1462 * 864e5 : 0)",
    "para": "(le('xl/workbook.xml')) ? 0 : 0)"
-  }
+  },
+  {"nome": "btg não é banco", "arquivo": "lib/financas-arquivo.js", "de": "['btg', /\\bbtg\\b/], ", "para": ""},
+  {"nome": "banco bling não é reconhecido", "arquivo": "lib/financas-arquivo.js", "de": "['banco-bling', /\\b(banco|conta)( digital)?( d[oe])? bling\\b|\\bbling (banco|conta)\\b|\\bextrato( d[oe])? bling\\b/], ", "para": ""},
+  {"nome": "todo arquivo do Bling é do banco Bling", "arquivo": "lib/financas-arquivo.js", "de": "/\\b(banco|conta)( digital)?( d[oe])? bling\\b|\\bbling (banco|conta)\\b|\\bextrato( d[oe])? bling\\b/", "para": "/\\bbling\\b/"},
+  {"nome": "investimento de anúncio vira aplicação", "arquivo": "lib/financas-arquivo.js", "de": "return DE_BANCO.has(c.origem) && ['extrato'", "para": "return ['extrato'"},
+  {"nome": "o boleto de investimento vira aplicação", "arquivo": "lib/financas-arquivo.js", "de": "['extrato', 'outro'].includes(c.tipo) && diz(", "para": "diz("},
+  {"nome": "a data da aplicação vira mês", "arquivo": "lib/financas-arquivo.js", "de": "umSo(mesesDoTexto(texto, true))", "para": "mesesDoTexto(texto, true)"},
+  {"nome": "a data de dentro manda mais que o nome no investimento", "arquivo": "lib/financas-arquivo.js", "de": "c.tipo === 'investimento' && !doNome.length ?", "para": "c.tipo === 'investimento' ?"},
+  {"nome": "o investimento guardado como extrato não se acerta", "arquivo": "lib/financas-arquivo.js", "de": "if (x.tipo === 'extrato' && p.tipo === 'investimento') return true; ", "para": ""},
+  {"nome": "o que já estava guardado não é relido", "arquivo": "lib/financas-arquivo.js", "de": "const LEITURA = 6,", "para": "const LEITURA = 5,"},
+  {"nome": "a data de vencimento solta não conta", "arquivo": "lib/financas-arquivo.js", "de": "todos || n >=", "para": "n >="},
+  {"nome": "o investimento já inteiro como extrato não é relido", "arquivo": "lib/financas-arquivo.js", "de": " || aplicado(x));", "para": ");"},
+  {"nome": "o quadro não mostra o investimento", "arquivo": "lib/financas-arquivo.js", "de": "new Set(['extrato', 'investimento', ", "para": "new Set(['extrato', "}
  ]
 }

@@ -97,7 +97,7 @@
   {
    "nome": "n16 a leitura nova desdiz o que se sabia",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "if ((x.origem !== 'outro' && x.origem !== p.origem) || (x.tipo !== 'outro' && x.tipo !== p.tipo)) return false; ",
+   "de": "if (x.origem !== 'outro' && x.origem !== p.origem) return false; if (x.tipo === 'extrato' && p.tipo === 'investimento') return true; if (x.tipo !== 'outro' && x.tipo !== p.tipo) return false; ",
    "para": ""
   },
   {
@@ -109,8 +109,8 @@
   {
    "nome": "n18 o nome quebrado não é relido",
    "arquivo": "lib/financas-arquivo.js",
-   "de": " || quebrado(x) || guiaPdf(x));",
-   "para": " || guiaPdf(x));"
+   "de": " || quebrado(x) || guiaPdf(x) || aplicado(x));",
+   "para": " || guiaPdf(x) || aplicado(x));"
   },
   {
    "nome": "n19 a guia guardada não muda de mês",
