@@ -159,6 +159,18 @@
    "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
    "de": "if (!exportando) return !tem",
    "para": "if (false) return !tem"
+  },
+  {
+   "nome": "a recusa do kit vai pro SKU que está dentro do nome dele",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "var sku = esteiraSkuDoTexto(t, rotulos);",
+   "para": "var sku = rotulos.filter(function (x) { return t.indexOf(x) !== -1; })[0] || null;"
+  },
+  {
+   "nome": "dois SKUs no texto: escolhe o primeiro",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "achou.length === 1 ? achou[0] : null",
+   "para": "achou[0] || null"
   }
  ]
 }

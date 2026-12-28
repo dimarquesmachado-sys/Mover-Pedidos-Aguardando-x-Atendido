@@ -1500,10 +1500,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var vistos = {};
     var saida = [];
     brutos.forEach(function (t) {
-      var sku = null;
-      for (var i = 0; i < rotulos.length; i++) {
-        if (rotulos[i] && t.indexOf(rotulos[i]) !== -1) { sku = rotulos[i]; break; }
-      }
+      var sku = esteiraSkuDoTexto(t, rotulos);   /* 2.1.58: "2xE14" nao e "E14" */
       var motivo = t;
       var pos = t.search(/Erro\s*:/);
       if (pos !== -1) motivo = t.slice(pos).replace(/^Erro\s*:\s*/, '');
@@ -2099,7 +2096,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
        botoes eram esmagados pelo flex — cada peca agora guarda o tamanho dela (flex-shrink:0) e a barra de rolar aparece. */
     var corpo = document.createElement('div');
     corpo.id = 'esteiraCorpo';
-    corpo.style.cssText = 'flex:0 1000 auto;min-height:45%;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;';
+    corpo.style.cssText = 'flex:0 1000 auto;min-height:max(0px,min(45%,100% - 104px));overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;';
     painel.appendChild(cabecalho);
     matrizEl = document.createElement('div');
     matrizEl.style.cssText = 'display:none;background:#161622;border-radius:6px;padding:6px;';

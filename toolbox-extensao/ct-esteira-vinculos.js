@@ -33,6 +33,16 @@
   }
   /* a loja usa a categoria do Bling? O Magalu, não */
   function esteiraPedeCategoria(loja) { return !/magalu|magazine\s*luiza/i.test(String(loja || '')); }
+  /* de qual destes SKUs o texto fala: o SKU inteiro, não um pedaço de outro ("E14-5W" está dentro de "2xE14-5W"). Nenhum ou mais de um → null (Codex #2385) */
+  function esteiraSkuDoTexto(texto, skus) {
+    var t = String(texto || ''), achou = [];
+    (skus || []).forEach(function (s) {
+      if (!s || achou.indexOf(s) >= 0) return;
+      var rx = new RegExp('(^|[^\\w\\-./])' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w\\-/]|\\.\\w)');
+      if (rx.test(t)) achou.push(s);
+    });
+    return achou.length === 1 ? achou[0] : null;
+  }
   /* o que aconteceu com cada SKU mandado, pelo resultado do marketplace → { sku: { e: 'foi' | 'erro' | 'nao_sei', motivo } } */
   function esteiraResultadoPorSku(r) {
     var saida = {}, enviados = (r && r.skusEnviados) || [], itens = (r && r.itensErro) || [], comErro = {}, soltos = 0;
@@ -119,7 +129,7 @@
     rola.scrollTop = rolou; rola.scrollLeft = deLado;
   }
 
-  var tudo = { esteiraCategoriasDoProduto: esteiraCategoriasDoProduto, esteiraSituacaoDoVinculo: esteiraSituacaoDoVinculo, esteiraSemCategoria: esteiraSemCategoria, esteiraPedeCategoria: esteiraPedeCategoria, esteiraResultadoPorSku: esteiraResultadoPorSku, esteiraSinalDaCelula: esteiraSinalDaCelula, esteiraAvisoSemCategoria: esteiraAvisoSemCategoria,
+  var tudo = { esteiraCategoriasDoProduto: esteiraCategoriasDoProduto, esteiraSituacaoDoVinculo: esteiraSituacaoDoVinculo, esteiraSemCategoria: esteiraSemCategoria, esteiraPedeCategoria: esteiraPedeCategoria, esteiraSkuDoTexto: esteiraSkuDoTexto, esteiraResultadoPorSku: esteiraResultadoPorSku, esteiraSinalDaCelula: esteiraSinalDaCelula, esteiraAvisoSemCategoria: esteiraAvisoSemCategoria,
     esteiraDicaDaRecusa: esteiraDicaDaRecusa, esteiraTextosDosVinculos: esteiraTextosDosVinculos, esteiraDesenharVinculos: esteiraDesenharVinculos };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;

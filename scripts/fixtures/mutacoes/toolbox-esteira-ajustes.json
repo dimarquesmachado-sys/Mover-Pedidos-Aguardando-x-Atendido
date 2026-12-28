@@ -97,8 +97,8 @@
   {
    "nome": "a16 o corpo corta em vez de rolar",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "corpo.style.cssText = 'flex:0 1000 auto;min-height:45%;overflow:auto;",
-   "para": "corpo.style.cssText = 'flex:0 1000 auto;min-height:45%;overflow:hidden;"
+   "de": "corpo.style.cssText = 'flex:0 1000 auto;min-height:max(0px,min(45%,100% - 104px));overflow:auto;",
+   "para": "corpo.style.cssText = 'flex:0 1000 auto;min-height:max(0px,min(45%,100% - 104px));overflow:hidden;"
   },
   {
    "nome": "a17 abrir a grade não minimiza o quadro",

@@ -44,7 +44,7 @@
   {
    "nome": "no quadro pequeno os botões somem",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "'flex:0 1000 auto;min-height:45%;",
+   "de": "'flex:0 1000 auto;min-height:max(0px,min(45%,100% - 104px));",
    "para": "'flex:0 1000 auto;min-height:0;"
   }
  ]
