@@ -20,10 +20,10 @@ button{font-size:14px;padding:8px 12px;border:0;border-radius:5px;background:#0d
 <div id="msg" aria-live="polite"></div></div>
 <div id="lista"></div>
 <div class="card" id="fim" hidden><button id="criar">Criar no Bling</button>
-<div class="nota">Cria só no Bling, sem publicar em marketplace nenhum. O código de barras fica vazio. Confira a medida da caixa: ela vem a do produto pai.</div></div>
+<div class="nota">Cria só no Bling, sem publicar em marketplace nenhum. Vai com unidade KIT, 1 volume e 1 item por caixa. A medida já vem com os produtos empilhados (a menor cresce): confira. O fornecedor não vai: quem você compra é o produto pai.</div></div>
 <script>
 const API='/{{PASTA}}/api/',$=(i)=>document.getElementById(i);let atual=null;
-const CAMPOS=[['nome','Título','c5'],['sku','SKU','c1'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['altura','Alt. cm','c4'],['largura','Larg. cm','c4'],['profundidade','Fundo cm','c4']];
+const CAMPOS=[['nome','Título','c5'],['sku','SKU','c1'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['altura','Alt. cm','c4'],['largura','Larg. cm','c4'],['profundidade','Fundo cm','c4'],['ean','Código de barras (EAN), opcional','c3']];
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function msg(t,c){$('msg').className=c||'';$('msg').textContent=t||''}
 async function api(rota,corpo){const r=await fetch(API+rota,{method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':localStorage.getItem('{{SESSAO}}')||''},body:JSON.stringify(corpo)});
@@ -34,8 +34,13 @@ function desenhar(){const L=$('lista');L.textContent='';let algum=false;
   if(k.erro){t.append(el('span','err','✖ '+k.erro));c.append(t);L.append(c);return}
   const m=el('input');m.type='checkbox';m.checked=!k.jaExiste;m.disabled=!!k.jaExiste;m.dataset.marca=1;t.append(m,el('span','',k.sku+' = '+k.vezes+' x '+atual.base.sku));
   t.append(el('span','estado '+(k.jaExiste?'av':''),k.jaExiste?'já existe no Bling':''));c.append(t);
-  if(!k.jaExiste){algum=true;const f=el('div','linha');CAMPOS.forEach(([n,r,w])=>{const l=el('label',w,r),x=el(n==='nome'?'textarea':'input');if(n==='nome')x.rows=innerWidth<600?3:2;x.dataset.c=n;x.value=n==='preco'&&k[n]!=null?k[n].toFixed(2).replace('.',','):n==='sku'||n==='nome'?(k[n]||''):br(k[n]);if(n!=='sku'&&n!=='nome')x.inputMode='decimal';l.append(x);f.append(l)});c.append(f)}
+  if(!k.jaExiste){algum=true;const f=el('div','linha');CAMPOS.forEach(([n,r,w])=>{const l=el('label',w,r),x=el(n==='nome'?'textarea':'input');if(n==='nome')x.rows=innerWidth<600?3:2;x.dataset.c=n;x.value=n==='preco'&&k[n]!=null?k[n].toFixed(2).replace('.',','):n==='sku'||n==='nome'?(k[n]||''):br(k[n]);if(n!=='sku'&&n!=='nome')x.inputMode=n==='ean'?'numeric':'decimal';l.append(x);f.append(l)});c.append(f)}else acertar(c,k);
   L.append(c)});$('fim').hidden=!algum}
+/* o kit que já existe: mostra o que está fora do padrão e acerta só isso */
+function acertar(c,k){if(k.naoAcerta)return c.append(el('div','av',k.naoAcerta));if(!k.acertar.length)c.append(el('div','ok','Unidade, medida, volumes e quantidade no padrão.'));else{c.append(el('div','nota','Dá pra acertar no Bling:'));k.acertar.forEach(t=>c.append(el('div','','• '+t)))}
+ const f=el('div','linha'),l=el('label','c3','Código de barras (EAN), opcional'),x=el('input'),b=el('button','','Corrigir no Bling'),r=el('div','estado');x.inputMode='numeric';x.dataset.ean=1;l.append(x);f.append(l,b);c.append(f,r);
+ b.onclick=async()=>{if(!k.acertar.length&&!x.value.trim()){r.className='av';r.textContent='Nada pra corrigir. Preencha o EAN se quiser gravar um.';return}b.disabled=true;r.className='';r.textContent='Corrigindo…';
+  try{const q=await api('kit-corrigir',{skuBase:atual.base.sku,sku:k.sku,vezes:k.vezes,ean:x.value.trim()});r.className=q.ok?'ok':q.erro?'err':'av';r.textContent=q.erro?'✖ '+q.erro:q.ok?'✔ corrigido e conferido':'⚠ o Bling não gravou tudo. Ainda falta: '+q.resta.join('; ');b.disabled=!!q.ok}catch(e){r.className='err';r.textContent='Não sei se gravou ('+e.message+'). Aperte "Ver os kits" pra conferir.';b.disabled=false}}}
 $('ver').onclick=async()=>{const q=$('qtds').value.split(/[^0-9]+/).filter(Boolean).map(Number);
  if(!$('base').value.trim()||!q.length)return msg('Preencha o SKU do produto pai e quantos dele vão no kit.','err');
  $('ver').disabled=true;$('fim').hidden=true;$('lista').textContent='';msg('Lendo no Bling…');
