@@ -97,6 +97,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/embarcar-empresa.js` — confere e liga uma empresa nova com um comando (Supabase, coletores do histórico); segue o contrato da empresa — o que não se aplica (TikTok, Magalu) é pulado e o Bling da empresa montada pelo contrato vale sem pasta (Codex A333).
 - `lib/empresas.js` — a lista de empresas, vinda de env, e os nomes de env/loja de cada uma.
 - `lib/estoque-celular-descontinuado.js` — o 📱 Estoque (celular) desligado (04/12): o aviso que fica no lugar da tela (leva pro 📍 Mapeamento de Estoque da empresa) e a recusa do salvar — nada mais vai pro campo Localização do Bling por ele.
+- `lib/email-smtp.js` — (27/12) o envio de e-mail pela conta de cada empresa, num lugar só: com prazo, tenta a outra porta (465 ↔ 587) quando a configurada não abre e diz quem está barrando (a hospedagem do e-mail ou o Render).
 - `lib/encerramento.js` — o desligamento do deploy: para as agendas, espera a rotina de fundo e o pedido em aberto terminarem (até o prazo) e registra o que cortou.
 - `lib/memoria-do-servico.js` — (27/12, o serviço caiu por falta de memória) recomeça o processo com a memória do `npm start` quando o Render o sobe por `node index.js`, anota o uso e o pico, e guarda cada queda com o que rodava. Usado por `index.js`; quem mostra é a `saude_do_sistema` do conector.
 - `lib/escrita-atomica.js` — grava arquivo sem risco de deixar o anterior truncado (arquivo temporário + troca).

@@ -1,0 +1,105 @@
+{
+ "origem": "27/12/2026 — o e-mail das três empresas parou junto em 25/12: a porta 465 \"não atende\". Parou o código da coleta, a etiqueta pra reimprimir e o aviso do WMS.",
+ "_nota": "A peça com o nodemailer de mentira e o de verdade na máquina; o texto da Central e o e-mail da etiqueta com as peças de produção.",
+ "testes": [
+  "scripts/teste-email-smtp.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 não tenta a outra porta",
+   "arquivo": "lib/email-smtp.js",
+   "de": "const portas = outra ? (",
+   "para": "const portas = false ? ("
+  },
+  {
+   "nome": "a2 a senha vai sem criptografia pela 587",
+   "arquivo": "lib/email-smtp.js",
+   "de": "...(porta === 587 ? { requireTLS: true } : {}), ",
+   "para": ""
+  },
+  {
+   "nome": "a3 senha recusada tenta de novo na outra porta",
+   "arquivo": "lib/email-smtp.js",
+   "de": "if (!naoConectou(e)) throw e; ",
+   "para": ""
+  },
+  {
+   "nome": "a4 o servidor que respondeu com recusa conta como não atendeu",
+   "arquivo": "lib/email-smtp.js",
+   "de": " && !(Number(e.responseCode) > 0)",
+   "para": ""
+  },
+  {
+   "nome": "a5 caiu depois de conectar: manda de novo",
+   "arquivo": "lib/email-smtp.js",
+   "de": "e.command === 'CONN' && ",
+   "para": ""
+  },
+  {
+   "nome": "a6 esquece a porta que atendeu",
+   "arquivo": "lib/email-smtp.js",
+   "de": "_boa.set(chave, porta); return { porta };",
+   "para": "return { porta };"
+  },
+  {
+   "nome": "a7 a lembrança de um servidor vale pra outro",
+   "arquivo": "lib/email-smtp.js",
+   "de": "chave = email.SMTP_HOST + '|' + conf",
+   "para": "chave = '|' + conf"
+  },
+  {
+   "nome": "a8 sem prazo",
+   "arquivo": "lib/email-smtp.js",
+   "de": ", ...PRAZOS });",
+   "para": " });"
+  },
+  {
+   "nome": "a9 a conexão fica aberta",
+   "arquivo": "lib/email-smtp.js",
+   "de": "finally { try { t.close(); } catch (e) { /* já fechada */ } }",
+   "para": ""
+  },
+  {
+   "nome": "a10 troca quem está barrando",
+   "arquivo": "lib/email-smtp.js",
+   "de": "? 'hospedagem' : 'servico' });",
+   "para": "? 'servico' : 'hospedagem' });"
+  },
+  {
+   "nome": "a11 o erro da segunda porta esconde o da configurada",
+   "arquivo": "lib/email-smtp.js",
+   "de": "primeiro = primeiro || e;",
+   "para": "primeiro = e;"
+  },
+  {
+   "nome": "b1 bate no servidor de fora toda hora",
+   "arquivo": "lib/email-smtp.js",
+   "de": "if (_fora && agora - _fora.em < x.vale_ms) return Promise.resolve(_fora.atendeu);",
+   "para": ""
+  },
+  {
+   "nome": "b2 porta que não abre conta como atendida",
+   "arquivo": "lib/email-smtp.js",
+   "de": "s.once('error', () => acaba(false));",
+   "para": "s.once('error', () => acaba(true));"
+  },
+  {
+   "nome": "c1 a Central não diz quem barra",
+   "arquivo": "lib/checkout/ml-codigo-coleta.js",
+   "de": "+ (quem ? '. ' + quem : '') };",
+   "para": "};"
+  },
+  {
+   "nome": "c2 a etiqueta não diz quem barra",
+   "arquivo": "lib/checkout/email-docs.js",
+   "de": "erro: quem ? ",
+   "para": "erro: false ? "
+  },
+  {
+   "nome": "c3 só a porta configurada aparece",
+   "arquivo": "lib/email-smtp.js",
+   "de": "e.portas.length > 1 ? 'portas '",
+   "para": "false ? 'portas '"
+  }
+ ]
+}

@@ -102,7 +102,7 @@ const cc = require('../lib/checkout/ml-codigo-coleta');
     cai = false; assert.strictEqual((await cc.receber({ codigo: 'AB12CD34' }, dd)).via, 'enviado'); cai = true; const rr = await cc.receber({ codigo: 'AB12CD34', forcar: true }, dd); assert.ok(rr.reenvio === true && rr.via === 'falha_envio');
     cc.anotarTentativa(dd, cc.VIA_CHAVE_ERRADA); cc.anotarEntrega(dd, 'enviado', null); let t = cc.lerTentativas(dd);
     assert.ok(t.situacao === 'recusada' && t.recusada.vezes === 1 && t.aceita === null && t.entrega.via === 'enviado' && !('erro' in t.entrega) && JSON.parse(D['c-tentativas.json']).entrega.via === 'enviado', JSON.stringify(t));
-    cc.anotarEntrega(dd, 'falha_envio', 'x'.repeat(400)); cc.anotarEntrega(dd, null); t = cc.lerTentativas(dd); assert.ok(t.entrega.via === 'falha_envio' && t.entrega.erro.length === 220 && t.situacao === 'recusada');
+    cc.anotarEntrega(dd, 'falha_envio', 'x'.repeat(400)); cc.anotarEntrega(dd, null); t = cc.lerTentativas(dd); assert.ok(t.entrega.via === 'falha_envio' && t.entrega.erro.length === 340 && t.situacao === 'recusada');
     assert.strictEqual(cc.lerTentativas(Object.assign({}, dd, { chave: 'NOVA' })).situacao, 'chave_trocada'); cc.anotarEntrega(Object.assign({}, dd, { chave: 'NOVA' }), 'enviado'); assert.strictEqual(cc.lerTentativas(Object.assign({}, dd, { chave: 'NOVA' })).situacao, 'chave_trocada', 'a fila não prova a chave nova');
   }
 
