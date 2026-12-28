@@ -8,8 +8,8 @@
   {
    "nome": "a1 arredonda pra baixo",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "Math.ceil(pct * 100 - 1e-6) / 100",
-   "para": "Math.floor(pct * 100) / 100"
+   "de": "Math.ceil(pct * 100 - 1e-6),",
+   "para": "Math.floor(pct * 100),"
   },
   {
    "nome": "a2 faixa de 1 unidade",
@@ -32,95 +32,101 @@
   {
    "nome": "a5 fora de ordem",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": ".sort((a, b) => a.min - b.min)",
-   "para": ""
+   "de": "[...porMin].sort((a, b) => a[0] - b[0])",
+   "para": "[...porMin]"
   },
   {
-   "nome": "a6 ignora o preço recomendado",
+   "nome": "a6 empate no arredondamento",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "Math.round(antes * 100) + 1)",
+   "para": "0)"
+  },
+  {
+   "nome": "a7 ignora o preço recomendado",
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": " || (valor && valor < cheio ? (1 - valor / cheio) * 100 : null)",
    "para": ""
   },
   {
-   "nome": "a7 pergunta com o preço da promoção",
+   "nome": "a8 pergunta com o preço da promoção",
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "(a.preco_cheio > a.preco ? a.preco_cheio : a.preco)",
    "para": "a.preco"
   },
   {
-   "nome": "a8 sem moeda",
+   "nome": "a9 sem moeda",
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": ", currency: 'BRL' })",
    "para": "})"
   },
   {
-   "nome": "a9 o erro da conta não para",
+   "nome": "a10 o erro da conta não para",
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "if (daConta(r.status)) throw",
    "para": "if (false) throw"
   },
   {
-   "nome": "a10 não respondeu vira sem recomendação",
+   "nome": "a11 não respondeu vira sem recomendação",
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "foto.recomendado_nao_lidos++;",
    "para": "foto.recomendado[a.id] = [];"
   },
   {
-   "nome": "a11 insiste em todos com a pergunta errada",
+   "nome": "a12 insiste em todos com a pergunta errada",
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "if (++seguidos >= SEGUIDOS",
    "para": "if (false"
   },
   {
-   "nome": "a12 sem o motivo do ML",
+   "nome": "a13 sem o motivo do ML",
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "(r.corpo.message || r.corpo.error)",
    "para": "''"
   },
   {
-   "nome": "a13 sem pausa",
+   "nome": "a14 sem pausa",
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "if (n > 1) await dorme(pausa);",
    "para": ""
   },
   {
-   "nome": "a14 sem teto",
+   "nome": "a15 sem teto",
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "if (++n > TETO)",
    "para": "if (++n > 1e9)"
   },
   {
-   "nome": "a15 não lê a tarifa das faixas",
+   "nome": "a16 não lê a tarifa das faixas",
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "for (const f of l) await umaTarifa({ get, foto, a, preco: f.preco, conta });",
    "para": ""
   },
   {
-   "nome": "a16 a leitura do dia não chama",
+   "nome": "a17 a leitura do dia não chama",
    "arquivo": "lib/ml-anuncios-leitura.js",
    "de": "    f.chamadas += await require('./ml-atacado-recomendado').completar(Object.assign({}, o, { foto: f, gravar: () => gravar(path.join(dir, f.dia + '.json'), f) }));\n",
    "para": ""
   },
   {
-   "nome": "a17 a margem não mostra",
+   "nome": "a18 a margem não mostra",
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": " if (rec) x.recomendado = faixas(",
    "para": " if (false) x.recomendado = faixas("
   },
   {
-   "nome": "a18 sem filtro dos sem atacado",
+   "nome": "a19 sem filtro dos sem atacado",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "k === 'sem_atacado' ? semAtacado(x) :",
    "para": ""
   },
   {
-   "nome": "a19 a tela não diz que parou",
+   "nome": "a20 a tela não diz que parou",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (M.recomendado_erro && !M.rodando)",
    "para": "if (false)"
   },
   {
-   "nome": "a20 prejuízo do recomendado sem aviso",
+   "nome": "a21 prejuízo do recomendado sem aviso",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(rec.some((f) => f.prejuizo) ? ' (dá prejuízo)' : '')",
    "para": "''"

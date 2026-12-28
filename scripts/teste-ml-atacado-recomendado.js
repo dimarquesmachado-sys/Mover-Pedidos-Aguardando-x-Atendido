@@ -5,6 +5,7 @@ const assert = require('assert'), fs = require('fs'), os = require('os'), path =
 const A = require('../lib/ml-atacado-recomendado'), M = require('../lib/ml-anuncios-margem'), L = require('../lib/ml-anuncios-leitura');
 const agora = Date.parse('2026-12-27T12:00:00-03:00'), rec = (quantity, amount, percentage) => ({ quantity, amount, discount: { percentage }, shipping: { discount: { percentage: 40 } }, profit: { amount: 1 } });
 
+assert.deepStrictEqual(A.faixasDe({ recommendations: [rec(2, 0, 5.001), rec(5, 0, 5.009), rec(10, 0, 5.009)] }, 100, 100), [{ min: 2, preco: 94.99, pct: 5.01 }, { min: 5, preco: 94.98, pct: 5.02 }, { min: 10, preco: 94.97, pct: 5.03 }], 'empatou no arredondamento: o ML exige desconto maior na quantidade maior (Codex #2236)');
 /* A) o exemplo da documentação: 185, 2 un. com 4,340541% */
 assert.deepStrictEqual(A.faixasDe({ recommendations: [rec(10, 168, 9.2), rec(2, 176.97, 4.340541), rec(5, 170.08, 8.064865)] }, 185, 185), [{ min: 2, preco: 176.95, pct: 4.35 }, { min: 5, preco: 170.07, pct: 8.07 }, { min: 10, preco: 167.98, pct: 9.2 }]);
 assert.deepStrictEqual(A.faixasDe({ recommendations: [rec(2, 90, 10)] }, 80, 100), [{ min: 2, preco: 72, pct: 10 }], 'a porcentagem vale sobre o preço de hoje, com a promoção');
