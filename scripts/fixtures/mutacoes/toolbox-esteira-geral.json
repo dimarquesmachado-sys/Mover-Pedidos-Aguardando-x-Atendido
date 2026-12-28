@@ -247,8 +247,8 @@
   {
    "nome": "g41 a peça carrega depois da Esteira",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "        \"ct-esteira-geral.js\",\n        \"ct-esteira.js\"",
-   "para": "        \"ct-esteira.js\",\n        \"ct-esteira-geral.js\""
+   "de": "        \"ct-esteira-geral.js\",\n        \"ct-esteira-vinculos.js\",\n        \"ct-esteira.js\"",
+   "para": "        \"ct-esteira-vinculos.js\",\n        \"ct-esteira.js\",\n        \"ct-esteira-geral.js\""
   },
   {
    "nome": "g42 o botão não se acerta quando digita preço",
