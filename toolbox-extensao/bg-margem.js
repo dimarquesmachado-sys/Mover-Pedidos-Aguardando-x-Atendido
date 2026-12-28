@@ -93,22 +93,30 @@
   }
   function tbPrecoPedir(msg, amb) { return pedir(amb, function (b, c) { return tbPrecoUrl(b, c, msg); }, 'SKU ou lucro inválido', 'o preço pelo lucro'); }
 
+  /* o custo do produto que a grade não acha no Bling (sem fornecedor): o do dashboard ou, no kit novo, a soma dos componentes. { sku } → GET <checkout>/custo-do-produto */
+  function tbCustoUrl(base, checkout, msg) {
+    var u = tbMargemUrl(base, checkout, msg && msg.sku, { ml: 1 });
+    return u ? u.replace('/margem-do-produto?', '/custo-do-produto?').replace('&ml=1', '') : null;
+  }
+  function tbCustoPedir(msg, amb) { return pedir(amb, function (b, c) { return tbCustoUrl(b, c, msg); }, 'SKU inválido', 'o custo do produto'); }
+
+  raiz.tbCustoUrl = tbCustoUrl; raiz.tbCustoPedir = tbCustoPedir;
   raiz.tbPrecoUrl = tbPrecoUrl; raiz.tbPrecoPedir = tbPrecoPedir;
   raiz.tbMargemUrl = tbMargemUrl;
   raiz.tbMargemPedir = tbMargemPedir;
   raiz.tbCategoriasPedir = tbCategoriasPedir;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { tbMargemUrl: tbMargemUrl, tbMargemPedir: tbMargemPedir, tbCategoriasPedir: tbCategoriasPedir, tbPrecoUrl: tbPrecoUrl, tbPrecoPedir: tbPrecoPedir, CANAIS: CANAIS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { tbMargemUrl: tbMargemUrl, tbMargemPedir: tbMargemPedir, tbCategoriasPedir: tbCategoriasPedir, tbPrecoUrl: tbPrecoUrl, tbPrecoPedir: tbPrecoPedir, tbCustoUrl: tbCustoUrl, tbCustoPedir: tbCustoPedir, CANAIS: CANAIS };
 
   /* no fundo da extensão: atende a página da Esteira */
   if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage && chrome.storage && chrome.storage.local) {
     chrome.runtime.onMessage.addListener(function (msg, quem, responder) {
-      if (!msg || (msg.tipo !== 'TB_MARGEM_PRODUTO' && msg.tipo !== 'TB_CATEGORIAS_ML' && msg.tipo !== 'TB_PRECO_PELA_MARGEM')) return false;
+      if (!msg || (msg.tipo !== 'TB_MARGEM_PRODUTO' && msg.tipo !== 'TB_CATEGORIAS_ML' && msg.tipo !== 'TB_CUSTO_DO_PRODUTO' && msg.tipo !== 'TB_PRECO_PELA_MARGEM')) return false;
       var amb = {
         ler: function (chaves) { return chrome.storage.local.get(chaves); },
         fetch: function (u, o) { return fetch(u, o); },
         ficha: function (emp) { return typeof tbFicha === 'function' ? tbFicha(emp) : null; }
       };
-      (msg.tipo === 'TB_CATEGORIAS_ML' ? tbCategoriasPedir(amb) : msg.tipo === 'TB_PRECO_PELA_MARGEM' ? tbPrecoPedir(msg, amb) : tbMargemPedir(msg, amb)).then(responder, function () { responder({ ok: false, motivo: 'a consulta falhou' }); });
+      (msg.tipo === 'TB_CUSTO_DO_PRODUTO' ? tbCustoPedir(msg, amb) : msg.tipo === 'TB_CATEGORIAS_ML' ? tbCategoriasPedir(amb) : msg.tipo === 'TB_PRECO_PELA_MARGEM' ? tbPrecoPedir(msg, amb) : tbMargemPedir(msg, amb)).then(responder, function () { responder({ ok: false, motivo: 'a consulta falhou' }); });
       return true;   /* a resposta vem depois */
     });
   }

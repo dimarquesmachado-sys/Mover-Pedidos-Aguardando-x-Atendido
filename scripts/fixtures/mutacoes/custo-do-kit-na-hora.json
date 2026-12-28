@@ -146,8 +146,8 @@
   {
    "nome": "a rota pergunta mesmo com custo",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "if (cad.custo.valor == null) { const mapa",
-   "para": "{ const mapa"
+   "de": "if (cad.custo.valor != null) return;",
+   "para": ""
   },
   {
    "nome": "a rota nao manda os custos a mao",

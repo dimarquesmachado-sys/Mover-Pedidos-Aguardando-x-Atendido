@@ -91,12 +91,13 @@ const rotina = (o) => Object.assign({ dias: ['2026-11-01', '2026-11-02', '2026-1
   const sinal = fs.readFileSync(path.join(raiz, 'toolbox-extensao', 'tb-sinal.js'), 'utf8');
   { const enviados = [];
     const win = {};
-    const env = { window: win, Blob, JSON, Date, console,
+    const espera = [];   /* 28/12: o "carregou" espera a página ficar aberta (teste-toolbox-custo-kit.js prova quando) */
+    const env = { window: win, Blob, JSON, Date, console, setTimeout: (f) => { espera.push(f); },
       navigator: { sendBeacon: (u, b) => { enviados.push(b); return true; } },
       fetch: async () => ({}),
       chrome: { runtime: { getManifest: () => ({ version: '2.1.26' }) }, storage: { local: { get: (k, cb) => cb({ tb_empresa: 'amb' }), set() {} } } } };
     vm.createContext(env); vm.runInContext(sinal, env);
-    win.tbSinalDeVida('nf', 'carregou'); win.tbSinalDeVida('nf');
+    win.tbSinalDeVida('nf', 'carregou'); espera.forEach((f) => f()); win.tbSinalDeVida('nf');
     const corpos = await Promise.all(enviados.map((b) => b.text().then(JSON.parse)));
     assert.deepStrictEqual(corpos, [{ modulo: 'nf', empresa: 'amb', fase: 'carregou', versao: '2.1.26', alvo: true }, { modulo: 'nf', empresa: 'amb', fase: 'montou', versao: '2.1.26' }], 'alvo só no carregou'); }
   /* o Respostas: na lista de vendas não sinaliza; na conversa e nas perguntas, sim */

@@ -202,6 +202,28 @@
     '<b>MKTP</b>: o marketplace entrega \u00b7 <b>FLEX</b>: o nosso motoboy entrega<br>' +
     '<span style="color:#4ade80">verde</span>: acima de 10% \u00b7 <span style="color:#f0b429">amarelo</span>: at\u00e9 10% \u00b7 <span style="color:#ff6b6b">vermelho</span>: preju\u00edzo \u00b7 \u2248: aproximado (passe o mouse)';
 
+  /* 28/12 (o dono, com sete kits novos na grade: "pq deu erro nessa esteira? é um produto KIT a maioria"): o kit recém-criado não tem fornecedor, e a coluna
+     Custo ficava em "—". O que o Bling não deu, pergunta ao servidor: o custo do dashboard ou a soma dos componentes do kit. Produto simples COM fornecedor
+     e sem custo continua "erro cadastro": quem corrige é a pessoa. `achado`: { custo, temFornecedor, erro }; `volta.fora`: o servidor não respondeu, não
+     insiste nas outras linhas → o mesmo achado, ou { custo, doServidor: true }; `motivo` diz de onde veio, ou por que não há */
+  function esteiraCustoQueFaltou(achado, linha, volta, pedir) {
+    var sem = function (motivo) { return Object.assign({}, achado, { motivo: motivo }); }, SEM = 'o servidor n\u00e3o respondeu';
+    if (achado.custo != null || (achado.temFornecedor && !linha.kit) || !linha.sku) return Promise.resolve(achado);
+    if (volta.fora) return Promise.resolve(sem(volta.fora));
+    return Promise.resolve().then(function () { return pedir({ tipo: 'TB_CUSTO_DO_PRODUTO', sku: linha.sku }); }).catch(function () { return null; }).then(function (r) {
+      var c = r && r.ok && r.dados && r.dados.custo, v = Number(c && c.valor);
+      if (!r || !r.ok) { volta.fora = (r && r.motivo) || SEM; return sem(volta.fora); }
+      return v > 0 ? { custo: v, temFornecedor: achado.temFornecedor, erro: false, doServidor: true, motivo: String(c.fonte || '') } : sem(String((c && c.motivo) || SEM));
+    });
+  }
+  /* a célula do custo → { texto, embaixo, titulo } (`linha`: custo, custoFonte, custoMotivo, kit) */
+  function esteiraCelulaDoCusto(linha, moeda) {
+    if (linha.custo == null) return { texto: '\u2014', embaixo: linha.kit && linha.custoMotivo ? 'falta custo' : '', titulo: linha.custoMotivo ? 'Sem custo: ' + linha.custoMotivo : '' };
+    var servidor = linha.custoFonte === 'servidor', soma = servidor && /^a soma dos componentes/.test(linha.custoMotivo || '');
+    return { texto: moeda(linha.custo), embaixo: soma ? 'soma do kit' : servidor ? 'dashboard' : linha.custoFonte === 'kit' ? 'kit' : 'simples', titulo: servidor ? 'O custo \u00e9 ' + (linha.custoMotivo || 'o do servidor') : '' };
+  }
+
+  raiz.esteiraCustoQueFaltou = esteiraCustoQueFaltou; raiz.esteiraCelulaDoCusto = esteiraCelulaDoCusto;
   raiz.esteiraCanalDoMarketplace = esteiraCanalDoMarketplace;
   raiz.esteiraTextoDaMargem = esteiraTextoDaMargem; raiz.esteiraEscreverMargem = esteiraEscreverMargem;
   raiz.criarEsteiraMargem = criarEsteiraMargem;
@@ -209,5 +231,5 @@
   raiz.esteiraMargemEspera = esteiraMargemEspera;
   raiz.esteiraCategoriaMLDoVinculo = esteiraCategoriaMLDoVinculo;
   raiz.ESTEIRA_MARGEM_CSS = ESTEIRA_MARGEM_CSS; raiz.ESTEIRA_MARGEM_LEGENDA = ESTEIRA_MARGEM_LEGENDA;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS, ESTEIRA_MARGEM_LEGENDA: ESTEIRA_MARGEM_LEGENDA, esteiraMargemEspera: esteiraMargemEspera, esteiraCategoriaMLDoVinculo: esteiraCategoriaMLDoVinculo, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, esteiraEscreverMargem: esteiraEscreverMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { esteiraCustoQueFaltou: esteiraCustoQueFaltou, esteiraCelulaDoCusto: esteiraCelulaDoCusto, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS, ESTEIRA_MARGEM_LEGENDA: ESTEIRA_MARGEM_LEGENDA, esteiraMargemEspera: esteiraMargemEspera, esteiraCategoriaMLDoVinculo: esteiraCategoriaMLDoVinculo, esteiraCanalDoMarketplace: esteiraCanalDoMarketplace, esteiraTextoDaMargem: esteiraTextoDaMargem, esteiraEscreverMargem: esteiraEscreverMargem, criarEsteiraMargem: criarEsteiraMargem, esteiraMargemNaCelula: esteiraMargemNaCelula, ESTEIRA_MARGEM_CSS: ESTEIRA_MARGEM_CSS };
 })(typeof window !== 'undefined' ? window : globalThis);
