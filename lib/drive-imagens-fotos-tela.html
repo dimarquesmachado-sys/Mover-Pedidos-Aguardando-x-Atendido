@@ -3,22 +3,24 @@
 button{font:inherit;padding:8px 10px;border:0;border-radius:6px;background:#0d47a1;color:#fff;cursor:pointer}button.b{background:#fff;color:#0d47a1;border:1px solid #0d47a1}
 textarea,input[type=text],select{font:inherit;width:100%;padding:7px;border:1px solid #bbb;border-radius:6px}.l{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center}.l>button{flex:1}
 #g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.p{position:relative;aspect-ratio:1;background:#fff;border:1px dashed #aaa;border-radius:6px;padding:0;color:#888;overflow:hidden}
-.p.s{outline:3px solid #0d47a1}.p img{width:100%;height:100%;object-fit:contain;display:block}.p b{position:absolute;left:4px;top:3px;background:#fff;color:#222;border-radius:4px;padding:0 5px;font-size:13px}#ref{flex:none;width:92px;height:92px;aspect-ratio:auto;font-size:12px}#rb{flex:1;display:grid;gap:5px;min-width:150px}#rb button{padding:6px}#m{min-height:36px;margin:6px 0;color:#333}.n{font-size:12px;color:#555}
+.p.s{outline:3px solid #0d47a1}.p img{width:100%;height:100%;object-fit:contain;display:block}.p b{position:absolute;left:4px;top:3px;background:#fff;color:#222;border-radius:4px;padding:0 5px;font-size:13px}#ref{flex:none;width:92px;height:92px;aspect-ratio:auto;font-size:12px}#rb{flex:1;display:grid;gap:5px;min-width:150px}#rb button{padding:6px}#m{min-height:36px;margin:6px 0;color:#333}.p.alvo{outline:3px dashed #e08a00}#g .p{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}#g .p.cheia{cursor:grab}#voa{position:fixed;width:90px;height:90px;object-fit:contain;pointer-events:none;opacity:.85;z-index:9;background:#fff;border:2px solid #e08a00;border-radius:6px}#gu{display:grid;gap:5px}#gu button{text-align:left}.n{font-size:12px;color:#555}
 </style></head><body>
 <div id="ini" hidden><h1>Criar fotos — {{EMPRESA}}</h1><p>Abra no computador. O botão abre a pastinha encostada na direita; de lá você abre o GPT e o Gemini, que se encaixam ao lado dela.</p><button id="montar">Montar minha tela</button> <a href="/{{PASTA}}/" style="color:#0d47a1">← Imagens</a><p id="mi" aria-live="polite"></p><button class="b" id="aqui" hidden>Continuar nesta aba, sem janelas</button></div>
 <div id="tela" hidden><h1>Pastinha das 12 fotos — {{EMPRESA}}</h1>
-<input type="text" id="sku" placeholder="SKU (ex.: K10G)" aria-label="SKU"><div class="l"><textarea id="ped" rows="3" placeholder="Escreva o pedido da foto" aria-label="Pedido"></textarea></div>
+<input type="text" id="sku" placeholder="SKU (ex.: K10G)" aria-label="SKU"><div class="l"><button class="b" id="abr">Abrir pastinha</button><button class="b" id="nova">Nova</button></div><div id="gu" hidden></div><div class="l"><textarea id="ped" rows="3" placeholder="Escreva o pedido da foto" aria-label="Pedido"></textarea></div>
 <div class="l"><button class="p" id="ref"></button><div id="rb"><button class="b" id="cf">1. Copiar a foto</button><button class="b" id="cp">2. Copiar o pedido</button><button class="b" id="ed">Editar a foto da posição marcada</button></div></div>
 <div class="l"><button id="gpt">Copiar e abrir GPT</button><button id="gem">Copiar e abrir Gemini</button><button id="dois" hidden>Os dois</button></div><div class="n" id="semtb">Com a Toolbox 2.1.50 neste navegador, a foto e o pedido já vão sozinhos pro campo de mensagem.</div>
-<div class="l"><select id="tam" aria-label="Tamanho" style="flex:1"><option value="1200x1200">Quadrada 1200 x 1200</option><option value="1440x1920">Em pé 1440 x 1920</option></select><label><input type="checkbox" id="logo" checked> Logo</label><label><input type="checkbox" id="clara"> Clarear</label></div>
-<div id="m" aria-live="polite">Clique numa posição e aperte Ctrl+V, ou arraste a foto pra ela.</div><div id="g"></div>
-<div class="l"><button class="b" id="arq">Escolher arquivo</button><button class="b" id="tira">Tirar</button><button id="bx">Baixar as fotos</button></div><input type="file" id="f" accept="image/*" hidden>
-<div class="n">As fotos ainda não vão sozinhas pro Drive nem pro Bling, e somem ao fechar esta janela: baixe antes. <button class="b" id="lg" style="padding:3px 7px;font-size:12px">Trocar o logo</button></div><input type="file" id="fl" accept="image/*" hidden></div>
+<div class="l"><select id="tam" aria-label="Tamanho" style="flex:1"><option value="1200x1200">Quadrada 1200 x 1200</option><option value="1440x1920">Em pé 1440 x 1920</option></select><select id="modo" aria-label="Encaixe da foto" style="flex:1"><option value="auto">Encaixe automático</option><option value="inteira">Inteira, com borda</option><option value="preencher">Preencher, corta a beirada</option></select><label><input type="checkbox" id="logo" checked> Logo</label><label><input type="checkbox" id="clara"> Clarear</label></div><div class="n" id="vale"></div>
+<div id="m" aria-live="polite">Clique numa posição e aperte Ctrl+V, ou arraste a foto ou o ZIP do Canva pra ela.</div><div id="g"></div>
+<div class="l"><button class="b" id="arq">Arquivo ou ZIP</button><button class="b" id="tira">Tirar</button><button class="b" id="bx">Baixar as fotos</button></div><div class="l"><button id="sd">Salvar no Drive</button><button id="eb">Enviar pro Bling</button></div><input type="file" id="f" accept="image/*,.zip" multiple hidden>
+<div class="n"><span id="gs"></span> <button class="b" id="lg" style="padding:3px 7px;font-size:12px">Trocar o logo</button></div><input type="file" id="fl" accept="image/*" hidden></div>
 <script>
 /* 27/12/2026 (o dono): "embaixo eu tenho a tela dividida em duas, do lado esquerdo o GPT e do lado direito o" Gemini, usando os
    planos que ele já paga. Os dois sites não abrem dentro de outra página, então são janelas encaixadas ao lado desta; quem traz a
    foto é a pessoa (arrastar ou colar). Com a Toolbox (bg-fotos.js) o pedido e a foto já chegam no campo; quem envia é a pessoa, e nada lê a resposta. */
-const $=i=>document.getElementById(i),LOGO=new Image(),CL='{{PASTA}}_logo';let temLogo=false;let sel=1,ref=null;const orig={},pronta={},vez={};
+const $=i=>document.getElementById(i),LOGO=new Image(),CL='{{PASTA}}_logo';let temLogo=false;
+/* cfg[i] = { blob (o arquivo original, que é o guardado), modo, logo, clara }. As três escolhas são de CADA foto; `padrao` é o das próximas. */
+const cfg={},padrao={modo:'auto',logo:true,clara:false};let sel=1,ref=null;const orig={},pronta={},vez={};
 const A=()=>({x:screen.availLeft||0,y:screen.availTop||0,w:screen.availWidth,h:screen.availHeight});
 function janela(url,nome,ini,parte){const a=A();return window.open(url,nome,`popup=yes,left=${Math.round(a.x+a.w*ini)},top=${a.y},width=${Math.round(a.w*parte)-16},height=${a.h-70}`)}
 const DENTRO=(()=>{try{return window.top!==window}catch{return true}})();
@@ -49,28 +51,110 @@ $('ref').onclick=()=>{sel=0;desenha();msg('Foto pra editar: aperte Ctrl+V, arras
 $('ref').ondragover=e=>e.preventDefault();$('ref').ondrop=e=>{e.preventDefault();e.stopPropagation();sel=0;recebe(e.dataTransfer)};
 /* a cópia de imagem do navegador só aceita PNG */
 async function poeRef(im){const e=Math.min(1,2048/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*e));c.height=Math.max(1,Math.round(im.height*e));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const png=await new Promise(k=>c.toBlob(k,'image/png'));if(!png)return msg('Não consegui preparar essa foto.');
- if(ref)URL.revokeObjectURL(ref.url);ref={png,url:URL.createObjectURL(png)};if(sel===0){sel=1;while(sel<12&&orig[sel])sel++}desenha();msg(tb?'Foto pronta. Escreva o pedido e mande pro GPT, pro Gemini ou pros dois.':'Foto pronta. Clique em 1. Copiar a foto e dê Ctrl+V no GPT, no Gemini ou nos dois. Depois faça igual com o pedido.')}
+ if(ref)URL.revokeObjectURL(ref.url);ref={png,url:URL.createObjectURL(png)};if(sel===0){sel=1;while(sel<12&&orig[sel])sel++}guardaJa();desenha();msg(tb?'Foto pronta. Escreva o pedido e mande pro GPT, pro Gemini ou pros dois.':'Foto pronta. Clique em 1. Copiar a foto e dê Ctrl+V no GPT, no Gemini ou nos dois. Depois faça igual com o pedido.')}
 $('cf').onclick=async()=>{if(!ref)return msg('Primeiro ponha a foto no quadro Foto pra editar.');try{await navigator.clipboard.write([new ClipboardItem({'image/png':ref.png})]);msg('Foto copiada: Ctrl+V no GPT, no Gemini ou nos dois. Depois clique em 2. Copiar o pedido.')}catch{msg('O navegador não deixou copiar. Arraste a foto do quadro até a conversa.')}};
 function copiaPedido(){$('ped').focus();$('ped').select();return document.execCommand('copy')}
 $('cp').onclick=()=>{if(!$('ped').value.trim())return msg('Escreva o pedido primeiro.');msg(copiaPedido()?'Pedido copiado: Ctrl+V no GPT, no Gemini ou nos dois, e envie.':'Não consegui copiar: copie o pedido à mão.')};
 $('ed').onclick=()=>sel&&orig[sel]?poeRef(orig[sel]):msg('Clique antes numa posição que tenha foto.');
-function desenha(){desenhaRef();$('g').textContent='';for(let i=1;i<=12;i++){const b=document.createElement('button');b.className='p'+(i===sel?' s':'');b.dataset.i=i;b.setAttribute('aria-label','Posição '+i+(pronta[i]?', com foto':', vazia'));const n=document.createElement('b');n.textContent=i;if(pronta[i]){const im=new Image();im.src=pronta[i];im.alt='';im.draggable=false;b.append(im)}b.append(n);
- b.onclick=()=>{sel=i;desenha();msg('Posição '+i+(pronta[i]?': Ctrl+V troca a foto.':': aperte Ctrl+V.'))};b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();e.stopPropagation();sel=i;recebe(e.dataTransfer)};$('g').append(b)}}
-async function monta(i){const v=vez[i]=(vez[i]||0)+1;const [w,h]=$('tam').value.split('x').map(Number),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=orig[i];x.fillStyle='#fff';x.fillRect(0,0,w,h);const e=Math.min(w/im.width,h/im.height);
- if($('clara').checked)x.filter='brightness(1.08)';x.drawImage(im,(w-im.width*e)/2,(h-im.height*e)/2,im.width*e,im.height*e);x.filter='none';
- if($('logo').checked&&temLogo){const l=w*.15;x.drawImage(LOGO,w-l-w*.02,w*.02,l,l*LOGO.height/LOGO.width)}if(vez[i]===v)pronta[i]=c.toDataURL('image/jpeg',.93)}
-async function poe(f){const i=sel;let im;try{im=await createImageBitmap(f)}catch{return msg('Não consegui abrir essa imagem.')}if(i===0)return poeRef(im);orig[i]=im;await monta(i);msg('Foto na posição '+i+'.');if(sel===i&&i<12)sel++;desenha()}
-function recebe(d){const f=[...d.files].find(a=>a.type.startsWith('image/'));f?poe(f):msg('Não veio a imagem. Use botão direito na foto → Copiar imagem, e aperte Ctrl+V aqui.')}
+const cheias=()=>{const l=[];for(let i=1;i<=12;i++)if(orig[i])l.push(i);return l};
+function desenha(){desenhaRef();$('g').textContent='';const c=sel&&cfg[sel]?cfg[sel]:padrao;$('modo').value=c.modo;$('logo').checked=c.logo;$('clara').checked=c.clara;
+ $('vale').textContent=sel&&cfg[sel]?'Encaixe, Logo e Clarear: só da foto '+sel+'.':'Encaixe, Logo e Clarear: das próximas fotos. Pra mudar uma, clique nela.';
+ for(let i=1;i<=12;i++){const b=document.createElement('button');b.className='p'+(i===sel?' s':'')+(pronta[i]?' cheia':'');b.dataset.i=i;b.setAttribute('aria-label','Posição '+i+(pronta[i]?', com foto':', vazia'));const n=document.createElement('b');n.textContent=i;if(pronta[i]){const im=new Image();im.src=pronta[i];im.alt='';im.draggable=false;b.append(im)}b.append(n);
+ b.onclick=()=>{if(soltou)return;sel=i;desenha();msg('Posição '+i+(pronta[i]?': Ctrl+V troca a foto. Segure e arraste pra mudar a ordem.':': aperte Ctrl+V.'))};b.onpointerdown=e=>pega(e,i);b.oncontextmenu=e=>{if(leva)e.preventDefault()};b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();e.stopPropagation();sel=i;recebe(e.dataTransfer)};$('g').append(b)}}
+
+/* mudar a ordem: no mouse, segurar e mover; no dedo, segurar um instante (mover logo continua rolando a tela) */
+let leva=null,soltou=false;
+function pega(e,i){if(!pronta[i]||e.button>0||leva)return;leva={i,id:e.pointerId,x:e.clientX,y:e.clientY,dedo:e.pointerType==='touch',vivo:false};if(leva.dedo)leva.t=setTimeout(levanta,300)}
+function levanta(){if(!leva)return;leva.vivo=true;leva.im=new Image();leva.im.id='voa';leva.im.src=pronta[leva.i];document.body.append(leva.im);segue(leva.x,leva.y)}
+function segue(x,y){leva.im.style.left=x-45+'px';leva.im.style.top=y-45+'px';const d=document.elementFromPoint(x,y),b=d&&d.closest('#g .p');leva.para=b?Number(b.dataset.i):null;document.querySelectorAll('#g .p').forEach(q=>q.classList.toggle('alvo',Number(q.dataset.i)===leva.para&&leva.para!==leva.i))}
+function larga(){if(!leva)return;clearTimeout(leva.t);const {i,para,vivo,im}=leva;leva=null;if(!vivo)return;im.remove();soltou=true;setTimeout(()=>soltou=false);if(para&&para!==i)muda(i,para);else desenha()}
+addEventListener('pointermove',e=>{if(!leva||e.pointerId!==leva.id)return;if(!leva.vivo){if(Math.hypot(e.clientX-leva.x,e.clientY-leva.y)<7)return;if(leva.dedo){clearTimeout(leva.t);leva=null;return}levanta()}segue(e.clientX,e.clientY)});
+addEventListener('pointerup',e=>{if(leva&&e.pointerId===leva.id)larga()});addEventListener('pointercancel',()=>{if(leva)leva.para=null;larga()});
+addEventListener('touchmove',e=>{if(leva&&leva.vivo)e.preventDefault()},{passive:false});
+/* lugar vago: só vai pra lá. Lugar ocupado: entra ali, e as do meio andam uma casa */
+function muda(de,para){const vago=!orig[para];for(const o of[orig,cfg,pronta]){const l=[];for(let i=1;i<=12;i++){l.push(o[i]);delete o[i]}
+  if(vago){l[para-1]=l[de-1];l[de-1]=undefined}else l.splice(para-1,0,l.splice(de-1,1)[0]);l.forEach((v,k)=>{if(v!==undefined)o[k+1]=v})}
+ sel=para;guardaJa();desenha();msg('A foto '+de+' foi pra posição '+para+'.')}
+
+/* o encaixe no tamanho escolhido. Automático: se a sobra é pequena, preenche (corta pouco); se é grande, vai inteira, com a borda na cor da própria foto */
+const modoDe=(m,iw,ih,w,h)=>{const a=iw/ih,b=w/h;return m!=='auto'?m:Math.min(a,b)/Math.max(a,b)>=.85?'preencher':'inteira'};
+function corDaBeira(im,x0,y0,w,h){const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1,1);x.drawImage(im,x0,y0,w,h,0,0,1,1);const d=x.getImageData(0,0,1,1).data;return`rgb(${d[0]},${d[1]},${d[2]})`}
+async function monta(i){const v=vez[i]=(vez[i]||0)+1,o=cfg[i],im=orig[i];if(!im)return;const [w,h]=$('tam').value.split('x').map(Number),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),W=im.width,H=im.height;
+ const cheio=modoDe(o.modo,W,H,w,h)==='preencher',e=(cheio?Math.max:Math.min)(w/W,h/H),lx=(w-W*e)/2,ly=(h-H*e)/2;x.fillStyle='#fff';x.fillRect(0,0,w,h);if(o.clara)x.filter='brightness(1.08)';
+ if(!cheio){const p=Math.max(1,Math.round(Math.min(W,H)*.01));if(lx>.5){x.fillStyle=corDaBeira(im,0,0,p,H);x.fillRect(0,0,lx+1,h);x.fillStyle=corDaBeira(im,W-p,0,p,H);x.fillRect(w-lx-1,0,lx+1,h)}if(ly>.5){x.fillStyle=corDaBeira(im,0,0,W,p);x.fillRect(0,0,w,ly+1);x.fillStyle=corDaBeira(im,0,H-p,W,p);x.fillRect(0,h-ly-1,w,ly+1)}}
+ x.drawImage(im,lx,ly,W*e,H*e);x.filter='none';if(o.logo&&temLogo){const l=w*.15;x.drawImage(LOGO,w-l-w*.02,w*.02,l,l*LOGO.height/LOGO.width)}if(vez[i]===v)pronta[i]=c.toDataURL('image/jpeg',.93)}
+async function ponhaEm(i,blob,o){const im=await createImageBitmap(blob);orig[i]=im;cfg[i]={blob,...o};await monta(i);return im}
+async function poe(f){const i=sel;if(i===0){let im;try{im=await createImageBitmap(f)}catch{return msg('Não consegui abrir essa imagem.')}return poeRef(im)}
+ let im;try{im=await ponhaEm(i,f,{...padrao})}catch{return msg('Não consegui abrir essa imagem.')}const [w,h]=$('tam').value.split('x').map(Number),m=modoDe(cfg[i].modo,im.width,im.height,w,h);
+ guardaJa();msg('Foto na posição '+i+(Math.abs(im.width/im.height-w/h)<.01?'.':m==='preencher'?', cortando um pouco da beirada pra caber no tamanho. Pra mudar, clique nela e troque o encaixe.':', inteira, com borda. Pra preencher o quadro, clique nela e troque o encaixe.'));if(sel===i&&i<12)sel++;desenha()}
+
+/* o ZIP do Canva: lido aqui mesmo, sem biblioteca. Só as imagens, pela ordem do número no nome (1.png, 2.png … 10.png) */
+async function abreZip(f){const b=await f.arrayBuffer(),d=new DataView(b),u=new Uint8Array(b),fim=(()=>{for(let i=b.byteLength-22;i>=Math.max(0,b.byteLength-65557);i--)if(d.getUint32(i,true)===0x06054b50)return i;throw new Error('zip')})();
+ const n=d.getUint16(fim+10,true),l=[];let p=d.getUint32(fim+16,true);for(let k=0;k<n&&d.getUint32(p,true)===0x02014b50;k++){const met=d.getUint16(p+10,true),tam=d.getUint32(p+20,true),nn=d.getUint16(p+28,true),nome=new TextDecoder().decode(u.subarray(p+46,p+46+nn)),loc=d.getUint32(p+42,true);p+=46+nn+d.getUint16(p+30,true)+d.getUint16(p+32,true);
+  const t=/\.(png|jpe?g|webp)$/i.exec(nome);if(!t||/(^|\/)(\.|__MACOSX)/.test(nome))continue;const ini=loc+30+d.getUint16(loc+26,true)+d.getUint16(loc+28,true);let bl=new Blob([u.subarray(ini,ini+tam)]);if(met===8)bl=await new Response(bl.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(met!==0)throw new Error('zip');
+  l.push(new File([bl],nome.split('/').pop(),{type:'image/'+t[1].toLowerCase().replace('jpg','jpeg')}))}return l}
+const num=n=>{const m=n.replace(/\.[^.]+$/,'').match(/\d+/g);return m?Number(m[m.length-1]):1e9};
+async function poeVarias(fs){let l=[],zip=false;try{for(const f of fs)if(/\.zip$/i.test(f.name)){zip=true;l.push(...await abreZip(f))}else if(f.type.startsWith('image/'))l.push(f)}catch{return msg('Não consegui abrir esse ZIP.')}
+ if(!l.length)return msg('Não achei imagem aí dentro.');l.sort((a,b)=>num(a.name)-num(b.name)||a.name.localeCompare(b.name));const ini=zip?1:sel||1,cabe=l.slice(0,13-ini),pisa=cabe.filter((_,k)=>orig[ini+k]).length;
+ if(pisa&&!confirm('Isso troca '+pisa+' foto(s) que já estão na pastinha. Continuar?'))return msg('Nada mudou.');msg('Colocando '+cabe.length+' foto(s)…');let ruins=0;for(let k=0;k<cabe.length;k++)try{await ponhaEm(ini+k,cabe[k],{...padrao,logo:zip?false:padrao.logo})}catch{ruins++}
+ sel=ini;guardaJa();desenha();msg((cabe.length-ruins)+' foto(s) na pastinha, a partir da posição '+ini+'.'+(zip?' Sem o logo, porque a arte do Canva costuma já ter: pra pôr, clique na foto e marque Logo.':'')+(l.length>cabe.length?' Ficaram de fora '+(l.length-cabe.length)+': só cabem 12.':'')+(ruins?' '+ruins+' não abriram.':''))}
+function recebe(d){const fs=[...d.files].filter(a=>a.type.startsWith('image/')||/\.zip$/i.test(a.name));if(!fs.length)return msg('Não veio a imagem. Use botão direito na foto → Copiar imagem, e aperte Ctrl+V aqui.');return fs.length>1||/\.zip$/i.test(fs[0].name)?poeVarias(fs):poe(fs[0])}
 addEventListener('paste',e=>{const f=[...e.clipboardData.files].some(a=>a.type.startsWith('image/'));if(!f&&/^(TEXTAREA|INPUT)$/.test(e.target.tagName))return;if($('tela').hidden)return;e.preventDefault();recebe(e.clipboardData)});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(!$('tela').hidden)recebe(e.dataTransfer)});
-for(const k of['tam','logo','clara'])$(k).onchange=remonta;
-$('arq').onclick=()=>$('f').click();$('f').onchange=()=>{if($('f').files[0])poe($('f').files[0]);$('f').value=''};
-$('tira').onclick=()=>{if(sel===0){if(ref)URL.revokeObjectURL(ref.url);ref=null;desenha();return msg('Quadro Foto pra editar vazio.')}vez[sel]=(vez[sel]||0)+1;delete orig[sel];delete pronta[sel];desenha();msg('Posição '+sel+' vazia.')};
+$('tam').onchange=async()=>{await remonta();guardaJa()};
+for(const k of['modo','logo','clara'])$(k).onchange=async()=>{const v=k==='modo'?$(k).value:$(k).checked,i=sel;if(i&&cfg[i]){cfg[i][k]=v;await monta(i);guardaJa()}else padrao[k]=v;desenha()};
+$('arq').onclick=()=>$('f').click();$('f').onchange=()=>{const l=[...$('f').files];$('f').value='';if(l.length)recebe({files:l})};
+$('tira').onclick=()=>{if(sel===0){if(ref)URL.revokeObjectURL(ref.url);ref=null;desenha();return msg('Quadro Foto pra editar vazio.')}vez[sel]=(vez[sel]||0)+1;delete orig[sel];delete cfg[sel];delete pronta[sel];guardaJa();desenha();msg('Posição '+sel+' vazia.')};
 $('bx').onclick=async()=>{const k=Object.keys(pronta);if(!k.length)return msg('Nenhuma foto ainda.');const s=$('sku').value.trim().replace(/[^\w.-]/g,'')||'foto';for(const i of k){const a=document.createElement('a');a.href=pronta[i];a.download=s+'-'+String(i).padStart(2,'0')+'.jpg';a.click();await new Promise(r=>setTimeout(r,400))}msg(k.length+' foto(s) baixada(s).')};
 async function usaLogo(src){if(!src)return false;LOGO.src=src;try{await LOGO.decode();return temLogo=true}catch{return false}}
 async function remonta(){for(const i in orig)await monta(i);desenha()}
 $('lg').onclick=()=>$('fl').click();
 $('fl').onchange=async()=>{const f=$('fl').files[0];$('fl').value='';if(!f)return;try{const b=await createImageBitmap(f),e=Math.min(1,400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*e));c.height=Math.max(1,Math.round(b.height*e));c.getContext('2d').drawImage(b,0,0,c.width,c.height);const u=c.toDataURL('image/png');await usaLogo(u);let g=true;try{localStorage.setItem(CL,u)}catch{g=false}await remonta();msg(g?'Logo trocado, e guardado neste navegador.':'Logo trocado só nesta janela.')}catch{msg('Não consegui abrir esse logo.')}};
 (async()=>{let g=null;try{g=localStorage.getItem(CL)}catch{}if(!await usaLogo(g)&&!await usaLogo('{{LOGO}}'))msg('Esta empresa ainda não tem logo aqui: clique em Trocar o logo, lá embaixo.');await remonta()})();
-addEventListener('beforeunload',e=>{if(Object.keys(pronta).length||ref)e.preventDefault()});desenha();
+
+/* GUARDAR SOZINHO: por SKU, neste navegador (IndexedDB), com o original de cada foto — dá pra fechar e continuar outro dia */
+let banco=null,chaveAtual='',sujo=0,tGuarda=null,filaG=Promise.resolve();const NOBD='{{PASTA}}_pastinhas',ULT='{{PASTA}}_ultima';
+const abreBd=()=>new Promise((k,x)=>{const q=indexedDB.open(NOBD,1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'chave'});q.onsuccess=()=>k(q.result);q.onerror=()=>x(q.error)});
+const bd=(modo,f)=>new Promise((k,x)=>{const t=banco.transaction('p',modo),q=f(t.objectStore('p'));t.oncomplete=()=>k(q.result);t.onerror=t.onabort=()=>x(t.error)});
+const skuDe=()=>$('sku').value.trim(),chaveDe=s=>s.toUpperCase();
+function avisa(t){$('gs').textContent=t}
+/* noDrive: a pastinha como está salva lá; qualquer mudança (versao) pede salvar de novo antes de enviar */
+let versao=0,noDrive=null;
+function guardaJa(){sujo++;versao++;clearTimeout(tGuarda);tGuarda=setTimeout(guarda,400)}
+function guarda(){clearTimeout(tGuarda);return filaG=filaG.then(async()=>{if(!sujo)return;const n=sujo;if(!banco){avisa('Este navegador não deixou guardar: baixe as fotos antes de fechar.');return}
+ const fotos=cheias().map(i=>({i,blob:cfg[i].blob,modo:cfg[i].modo,logo:cfg[i].logo,clara:cfg[i].clara}));
+ try{if(fotos.length||$('ped').value.trim()||chaveAtual)await bd('readwrite',o=>o.put({chave:chaveAtual,sku:skuDe(),ped:$('ped').value,tam:$('tam').value,fotos,ref:ref?ref.png:null,em:Date.now()}));if(sujo===n)sujo=0;localStorage.setItem(ULT,chaveAtual);avisa('Guardado neste navegador às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. Dá pra fechar e continuar depois.')}
+ catch{avisa('⚠ Não consegui guardar neste navegador: baixe as fotos antes de fechar.')}})}
+function esvazia(){versao++;for(let i=1;i<=12;i++){vez[i]=(vez[i]||0)+1;delete orig[i];delete cfg[i];delete pronta[i]}if(ref)URL.revokeObjectURL(ref.url);ref=null;sel=1}
+async function carrega(g){esvazia();chaveAtual=g.chave;$('sku').value=g.sku||'';$('ped').value=g.ped||'';if([...$('tam').options].some(o=>o.value===g.tam))$('tam').value=g.tam;let ruins=0;for(const f of g.fotos||[])try{await ponhaEm(f.i,f.blob,{modo:f.modo,logo:f.logo,clara:f.clara})}catch{ruins++}
+ if(g.ref)ref={png:g.ref,url:URL.createObjectURL(g.ref)};sel=1;desenha();return ruins}
+/* trocar o SKU com fotos na tela: ou é outro produto, ou é um kit que aproveita as fotos */
+$('sku').onchange=async()=>{const s=skuDe(),c=chaveDe(s);if(c===chaveAtual)return guardaJa();const de=chaveAtual;await guarda();let tem=null;try{tem=banco&&s?await bd('readonly',o=>o.get(c)):null}catch{}
+ if(tem&&(tem.fotos||[]).length){if(confirm('Já tem uma pastinha do '+s+' guardada aqui, com '+tem.fotos.length+' foto(s). Abrir ela?')){await carrega(tem);return msg('Pastinha do '+s+' aberta.')}$('sku').value=de;return msg('Continua na pastinha '+(de||'sem SKU')+'.')}
+ if(de&&cheias().length&&!confirm('Levar as fotos do '+de+' pra pastinha do '+s+'?\n\nOK = começar com uma cópia delas (bom pra kit)\nCancelar = começar vazia')){const t=$('ped').value;esvazia();$('ped').value=t;desenha()}
+ const sem=!de&&s;chaveAtual=c;sujo++;await guarda();if(sem&&banco)try{await bd('readwrite',o=>o.delete(''))}catch{}msg(s?'Pastinha do '+s+'.':'Pastinha sem SKU.')};
+$('ped').oninput=guardaJa;
+$('nova').onclick=async()=>{await guarda();if(sujo&&cheias().length&&!confirm('Não consegui guardar esta pastinha. Começar outra e perder as fotos?'))return;esvazia();chaveAtual='';$('sku').value='';$('ped').value='';$('gu').hidden=true;desenha();msg('Pastinha nova. Comece pelo SKU.')};
+$('abr').onclick=async()=>{const g=$('gu');if(!g.hidden)return g.hidden=true;await guarda();g.textContent='';let l=[];try{l=banco?await bd('readonly',o=>o.getAll()):[]}catch{}
+ const s=skuDe(),bt=(t,f)=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=async()=>{g.hidden=true;await f()};g.append(b)};if(s)bt('Puxar do Google Drive as fotos do '+s,puxa);
+ l.filter(x=>(x.fotos||[]).length&&x.chave!==chaveAtual).sort((a,b)=>b.em-a.em).slice(0,20).forEach(x=>bt((x.sku||'Sem SKU')+' — '+x.fotos.length+' foto(s), '+new Date(x.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),async()=>{await carrega(x);guardaJa();msg('Pastinha do '+(x.sku||'sem SKU')+' aberta.')}));
+ if(!g.children.length){const d=document.createElement('div');d.className='n';d.textContent='Nada guardado neste navegador ainda. Pra puxar do Google Drive, escreva o SKU primeiro.';g.append(d)}g.hidden=false};
+
+/* O DRIVE E O BLING (as rotas exigem o login da tela de Imagens) */
+async function api(rota,corpo){const h={'X-Session-Token':localStorage.getItem('{{SESSAO}}')||''};if(corpo)h['Content-Type']='application/json';const q=await fetch('/{{PASTA}}/api/'+rota,corpo?{method:'POST',headers:h,body:JSON.stringify(corpo)}:{headers:h});
+ if(q.status===401)throw new Error('entre primeiro na tela de Imagens (abra /{{PASTA}}/ em outra aba, faça o login e volte aqui)');if((q.headers.get('content-type')||'').startsWith('image/'))return q.blob();const j=await q.json().catch(()=>({erro:'o servidor não respondeu direito (HTTP '+q.status+')'}));if(!q.ok||j.erro)throw Object.assign(new Error(j.erro||'HTTP '+q.status),{j});return j}
+let ocupado=false;const comTrava=f=>async()=>{if(ocupado)return;ocupado=true;for(const b of['sd','eb','abr','nova'])$(b).disabled=true;try{return await f()}catch(e){msg(e.message==='falta-autorizar'?'Falta autorizar o Google Drive desta empresa (é uma vez só). Enquanto isso, use Baixar as fotos.':'Não deu: '+e.message)}finally{ocupado=false;for(const b of['sd','eb','abr','nova'])$(b).disabled=false}};
+const puxa=comTrava(async()=>{const s=skuDe();msg('Procurando a pasta '+s+' no Drive…');const p=await api('pastinha?sku='+encodeURIComponent(s));if(!p.fotos.length)return msg(p.existe?'A pasta '+s+' está no Drive, mas sem fotos.':'Não tem pasta '+s+' no Drive.');
+ if(cheias().length&&!confirm('Trocar as fotos da tela pelas '+p.fotos.length+' que estão no Drive?'))return msg('Nada mudou.');const l=[];for(const f of p.fotos){msg('Trazendo a foto '+(l.length+1)+' de '+p.fotos.length+'…');l.push([f.i,await api('pastinha-foto?sku='+encodeURIComponent(s)+'&id='+encodeURIComponent(f.id))])}
+ const t=$('ped').value,rf=ref;ref=null;esvazia();ref=rf;$('ped').value=t;for(const [i,b] of l)await ponhaEm(i,b,{modo:'auto',logo:false,clara:false});guardaJa();desenha();msg(l.length+' foto(s) do Drive na tela, do jeito que estão lá (já com o logo de antes).'+(p.total>l.length?' A pasta tem '+p.total+': só as 12 primeiras vieram.':''))});
+async function salvaDrive(){const s=skuDe(),ks=cheias(),v=versao;if(noDrive&&noDrive.v===v&&chaveDe(noDrive.sku)===chaveDe(s))return noDrive;if(!s){msg('Escreva o SKU primeiro.');return false}if(!ks.length){msg('Nenhuma foto na pastinha.');return false}
+ const p=await api('pastinha?sku='+encodeURIComponent(s));if(!p.podeGravar)throw new Error('falta-autorizar');if(p.total&&!confirm('A pasta '+p.sku+' no Drive já tem '+p.total+' foto(s). Trocar por estas '+ks.length+'?\n\nAs antigas vão pra lixeira do Drive.')){msg('Nada mudou no Drive.');return false}
+ const c=await api('pastinha-comecar',{sku:s}),novas=[];for(const i of ks){msg('Salvando no Drive: '+(novas.length+1)+' de '+ks.length+'…');novas.push((await api('pastinha-foto',{pastaId:c.pastaId,i,dados:pronta[i].split(',')[1]})).id)}await api('pastinha-terminar',{pastaId:c.pastaId,novas});return noDrive={sku:c.sku,pastaId:c.pastaId,n:ks.length,v}}
+$('sd').onclick=comTrava(async()=>{const r=await salvaDrive();if(r)msg('✔ '+r.n+' foto(s) salvas na pasta '+r.sku+' do Drive.')});
+$('eb').onclick=comTrava(async()=>{const r=await salvaDrive();if(!r)return;msg('Salvo no Drive. Enviando pro Bling…');const x=(await api('processar-e-enviar',{items:[{sku:r.sku,pastaId:r.pastaId}]})).resultados[r.sku]||{},e=x.envio||{};
+ if(x.erro||e.erro)return msg('As fotos estão no Drive, mas não foram pro Bling: '+(x.erro||e.erro));const v=Object.entries(e.variacoes||{}).filter(([,y])=>y.erro).map(([k])=>k);msg((e.qtdConfirmadas===e.qtdEnviadas&&!v.length?'✔ ':'⚠ ')+e.qtdConfirmadas+' de '+e.qtdEnviadas+' foto(s) confirmadas no Bling, no '+r.sku+'.'+(v.length?' Não foram nas variações: '+v.join(', ')+'.':''))});
+
+addEventListener('beforeunload',e=>{if(sujo&&cheias().length){guarda();e.preventDefault()}});addEventListener('visibilitychange',()=>{if(document.hidden)guarda()});
+(async()=>{desenha();if($('tela').hidden&&location.hash!=='#pastinha')await new Promise(k=>$('aqui').addEventListener('click',k,{once:true}));try{banco=await abreBd()}catch{avisa('Este navegador não deixou guardar: baixe as fotos antes de fechar.');return}
+ if(sujo||cheias().length)return;let g=null;try{const u=localStorage.getItem(ULT);g=u!=null?await bd('readonly',o=>o.get(u)):null}catch{}if(g&&!sujo&&((g.fotos||[]).length||g.ped)){await carrega(g);avisa('Guardado neste navegador.');msg('Continuando a pastinha '+(g.sku||'sem SKU')+'. Pra começar outra, clique em Nova.')}})();
 </script></body></html>
