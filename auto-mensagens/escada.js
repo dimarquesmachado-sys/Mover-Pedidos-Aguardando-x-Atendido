@@ -400,21 +400,34 @@ async function rotinaEscadaIndisponivel(opts = {}) {
         ia_pedido_estruturado: JSON.stringify(resolvido.pedidoFinal), bling_erro: null
       });
 
-      // 7. EMITE a NF (idempotente: code 74 = ja tem NF -> trata como emitida)
+      // 7. EMITE a NF (idempotente: se o pedido ja tem nota, o gerarNFe devolve ela). So fecha com a nota identificada
       if (!(await lcp.renovarEmissao(orderId, resEsc.token))) {
         console.warn(`[escada] order ${orderId} perdi a posse do lease — nao emito`);
         stats.erros++; stats.lista.push({ order_id: orderId, acao: 'erro', motivo: 'lease_perdido' });
         continue;
       }
+      // 8. AVISA a cliente da troca (best-effort, nao reverte se falhar). Vale tambem com a nota PENDENTE (Codex #2355): o pedido ja
+      // foi trocado e gravado, a escada nao pega esta venda de novo, e quem fecha depois (revisarAtencaoHumana) nao sabe da troca
+      const avisarTroca = async () => {
+        try {
+          const texto = sub.montarMsgSubstituicao(resolvido.trocas, resolvido.pedidoFinal, totalLixas);
+          if (!texto) return false;
+          let buyerId = null;
+          try { const od = await ml.getOrderDetalhe(orderId); buyerId = od && od.buyer ? od.buyer.id : null; } catch (_) {}
+          let r = buyerId ? await ml.enviarMensagemDireta({ packId: v.pack_id, orderId, buyerId, texto }) : { ok: false };
+          if (!r || !r.ok) r = await ml.enviarMensagem({ packId: v.pack_id, orderId, buyerId, texto });
+          return !!(r && r.ok);
+        } catch (e) {
+          console.warn(`[escada] order ${orderId} aviso ao cliente falhou (o pedido ja foi trocado): ${e.message}`);
+          return false;
+        }
+      };
       const nf = await bp.gerarNFe(edit.pedidoId);
-      let nfOk = nf.ok;
       if (!nf.ok) {
-        const campos = (nf.detalhe && nf.detalhe.error && nf.detalhe.error.fields) || [];
-        if (Array.isArray(campos) && campos.some(f => Number(f.code) === 74 || /nota fiscal referenciada/i.test(String(f.msg || '')))) nfOk = true;
-      }
-      if (!nfOk) {
-        await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', nf_emitindo_em: null, nf_emitindo_por: null, nf_erro: `${nf.status || ''}: ${nf.erro || JSON.stringify(nf.detalhe || {}).slice(0, 200)}`.slice(0, 500) }, lcp.fecharLease(resEsc.token));
-        stats.erros++; stats.lista.push({ order_id: orderId, acao: 'erro', motivo: 'nf_falhou', pedidoId: edit.pedidoId }); continue;
+        const _pNf = await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', nf_emitindo_em: null, nf_emitindo_por: null, nf_erro: `${nf.status || ''}: ${nf.erro || JSON.stringify(nf.detalhe || {}).slice(0, 200)}`.slice(0, 500) }, lcp.fecharLease(resEsc.token));
+        // so avisa com o estado gravado: nenhuma linha gravada pode ser venda cancelada no meio (Codex #2355, 2a rodada)
+        const _gravouNf = !!(_pNf && _pNf.ok && !(Array.isArray(_pNf.data) && _pNf.data.length !== 1));
+        stats.erros++; stats.lista.push({ order_id: orderId, acao: 'erro', motivo: nf.pendente ? 'nf_pendente' : 'nf_falhou', pedidoId: edit.pedidoId, ...(nf.pendente && _gravouNf ? { aviso_cliente: await avisarTroca() } : {}) }); continue;
       }
       // sucesso terminal fecha o lease na propria escrita
       const _persistE = await lcp.atualizarVenda(orderId, {
@@ -432,20 +445,7 @@ async function rotinaEscadaIndisponivel(opts = {}) {
         continue;
       }
 
-      // 8. AVISA a cliente da troca (best-effort; NF ja emitida, nao reverte se falhar)
-      let avisoEnviado = false;
-      try {
-        const texto = sub.montarMsgSubstituicao(resolvido.trocas, resolvido.pedidoFinal, totalLixas);
-        if (texto) {
-          let buyerId = null;
-          try { const od = await ml.getOrderDetalhe(orderId); buyerId = od && od.buyer ? od.buyer.id : null; } catch (_) {}
-          let r = buyerId ? await ml.enviarMensagemDireta({ packId: v.pack_id, orderId, buyerId, texto }) : { ok: false };
-          if (!r || !r.ok) r = await ml.enviarMensagem({ packId: v.pack_id, orderId, buyerId, texto });
-          avisoEnviado = !!(r && r.ok);
-        }
-      } catch (e) {
-        console.warn(`[escada] order ${orderId} aviso ao cliente falhou (NF ja emitida): ${e.message}`);
-      }
+      const avisoEnviado = await avisarTroca();
 
       stats.substituidos++;
       stats.lista.push({

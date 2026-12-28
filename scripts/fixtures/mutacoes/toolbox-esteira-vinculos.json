@@ -1,0 +1,134 @@
+{
+ "origem": "PR do quadro dos vínculos da Esteira (Toolbox 2.1.55)",
+ "testes": [
+  "scripts/teste-toolbox-esteira-vinculos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v01 a categoria não marcada (0) conta como marcada",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "if (id && id !== '0') marcadas",
+   "para": "if (id) marcadas"
+  },
+  {
+   "nome": "v02 não leu as categorias vira 'sem categoria'",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "    if (!Array.isArray(lista)) return null;\n",
+   "para": "    if (!Array.isArray(lista)) return {};\n"
+  },
+  {
+   "nome": "v03 o sem categoria não aparece",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "return categorias && idLoja && !categorias[idLoja] ? 'sem_categoria' : 'ok';",
+   "para": "return 'ok';"
+  },
+  {
+   "nome": "v04 o sem vínculo vira sem categoria",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "    if (!temVinculo) return 'nao';\n",
+   "para": ""
+  },
+  {
+   "nome": "v05 o aviso traz SKU sem vínculo",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "return p.tem[loja] && p.semCategoria && p.semCategoria[loja]; }",
+   "para": "return p.semCategoria && !p.semCategoria[loja]; }"
+  },
+  {
+   "nome": "v06 a dica sai em qualquer recusa",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "/(vincul\\w*|obrigat\\w*)[\\s\\S]{0,60}categoria|categoria multiloja/i.test(String(motivo || ''))",
+   "para": "true"
+  },
+  {
+   "nome": "v07 a dica não reconhece a frase do TikTok",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "(vincul\\w*|obrigat\\w*)[\\s\\S]{0,60}categoria|",
+   "para": "xx|"
+  },
+  {
+   "nome": "v08 a frase diz sempre a mesma coisa",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "(exportando ? 'Conferidos antes de exportar: ' : 'Conferidos agora: ')",
+   "para": "'Conferidos agora: '"
+  },
+  {
+   "nome": "v09 a legenda explica o que não aparece",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "concat(faltaCat ? [[",
+   "para": "concat(true ? [["
+  },
+  {
+   "nome": "v10 o botão volta a quebrar o texto",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "'flex:0 0 auto;white-space:nowrap;cursor:pointer;",
+   "para": "'flex:1;cursor:pointer;"
+  },
+  {
+   "nome": "v11 os botões voltam pra linha do título",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "    acoes.appendChild(botao('\\u2B07 Planilha'",
+   "para": "    topo.appendChild(botao('\\u2B07 Planilha'"
+  },
+  {
+   "nome": "v12 redesenhar empilha",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "    caixa.textContent = '';\n",
+   "para": ""
+  },
+  {
+   "nome": "v13 o ⚠ não aparece na tabela",
+   "arquivo": "toolbox-extensao/ct-esteira-vinculos.js",
+   "de": "p.semCategoria && p.semCategoria[mk] ? ['\\u26A0'",
+   "para": "false ? ['\\u26A0'"
+  },
+  {
+   "nome": "v14 a conferência não lê a categoria",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "        p.semCategoria[nomeMk] = esteiraSituacaoDoVinculo(achou, p.categorias, idLoja) === 'sem_categoria';\n",
+   "para": ""
+  },
+  {
+   "nome": "v15 não avisa antes de exportar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      marcadas = manter;\n      avisarSemCategoria(check, marcadas);\n",
+   "para": "      marcadas = manter;\n"
+  },
+  {
+   "nome": "v16 não avisa na conferência",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "com vinculo', tipo);\n        });\n        avisarSemCategoria(check, marcadas);\n",
+   "para": "com vinculo', tipo);\n        });\n"
+  },
+  {
+   "nome": "v17 a recusa sem dizer o que fazer",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "          if (dica) log('     \\uD83D\\uDC49 ' + dica, 'aviso');\n",
+   "para": ""
+  },
+  {
+   "nome": "v18 a conferência que falhou desenha o quadro",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (!matrizEl || check.falhou) return;\n    esteiraDesenharVinculos(",
+   "para": "    if (!matrizEl) return;\n    esteiraDesenharVinculos("
+  },
+  {
+   "nome": "v19 marcar só com vínculo marca todos",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "          cb.checked = !!comVinculo[cb.dataset.texto];",
+   "para": "          cb.checked = true;"
+  },
+  {
+   "nome": "v20 marcar só com vínculo não guarda a escolha",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "        salvarEscolhas();\n        log('Pre-selecao ajustada",
+   "para": "        log('Pre-selecao ajustada"
+  },
+  {
+   "nome": "v21 a peça carrega depois da Esteira",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "        \"ct-esteira-vinculos.js\",\n        \"ct-esteira.js\"",
+   "para": "        \"ct-esteira.js\",\n        \"ct-esteira-vinculos.js\""
+  }
+ ]
+}

@@ -130,7 +130,16 @@ function desfazUmLink(t) {
   assert.ok(i > 0 && f > i && t.split(UL_CHAMADA).length === 2, 'um link só pro WMS: a função ou a chamada não está no painel (uma vez)');
   return (t.slice(0, i) + t.slice(f + FIM.length)).replace(UL_CHAMADA, '');
 }
-function semDica(t) { t = desfazUmLink(t); const m = /emitir: true, empresa: '([^']+)', idsFiscais: prep\.ids_fiscais \|\| null \}\);/.exec(t.replace(cmBloco(t), '')); const emp = m ? m[1] : '\u0000';
+/* 28/12 (auditoria do Codex A061): o aviso da recusada com conserto aberto ganhou "Terminar o conserto" e "Já resolvi no Bling" — mudança de propósito, provada
+   em scripts/teste-nf-aceite-registrado.js. Pro byte a byte, volta ao que era. O {{PREFIXO}} já vem trocado no painel montado */
+const A61_BOTAO_NOVO = "  /* 28/12 (auditoria do Codex A061): a nota nova já existe e o conserto não terminou — o botão termina (não cria outra); quem tratou por fora tira o aviso */\n  const aberto = !!t.conserto_aberto;\n  return '<div style=\"margin-top:6px\"><button class=\"btn sec\" style=\"font-size:12px;padding:6px 10px\" onclick=\"consertarNF(\\'' + id + '\\',\\'' + num + '\\')\">🔧 ' + (aberto ? 'Terminar o conserto' : 'Consertar: emitir nota nova com o endereço do ML') + '</button>'\n       + (aberto ? ' <button class=\"btn sec\" style=\"font-size:12px;padding:6px 10px\" onclick=\"tirarNFTravada(\\'' + id + '\\',\\'' + num + '\\')\">Já resolvi no Bling</button>' : '')\n", A61_BOTAO_VELHO = "  return '<div style=\"margin-top:6px\"><button class=\"btn sec\" style=\"font-size:12px;padding:6px 10px\" onclick=\"consertarNF(\\'' + id + '\\',\\'' + num + '\\')\">🔧 Consertar: emitir nota nova com o endereço do ML</button>'\n";
+const A61_TIRAR = "async function tirarNFTravada(id, numero){\n  if(!souAdmin()) return;\n  if(!confirm('Tirar o aviso da NF ' + numero + '?\\n\\nSó confirme se você já conferiu no Bling e no Mercado Livre: a venda ficou com UMA nota só, e a outra foi cancelada ou devolvida. Isto só tira o aviso.')) return;\n  let d = null;\n  try{ const r = await fetch('{{PREFIXO}}/nf-travadas?resolver=' + encodeURIComponent(id), {credentials:'same-origin'}); d = await r.json().catch(() => null); }catch(e){ d = null; }\n  if(d && d.ok) toast('✓ aviso da NF ' + numero + ' retirado', 4000); else toast('não consegui tirar o aviso — tente de novo', 6000);\n  checarNFTravadas();\n}\n".split('{{PREFIXO}}');
+function desfazA061(t) {
+  const i = t.indexOf(A61_TIRAR[0]), j = t.indexOf(A61_TIRAR[1], i); assert.ok(i >= 0 && j > i && j - i < A61_TIRAR[0].length + 60, 'o "Já resolvi no Bling" não está no painel como registrado');
+  assert.strictEqual(t.split(A61_BOTAO_NOVO).length, 2, 'o "Terminar o conserto" não está no painel como registrado');
+  return (t.slice(0, i) + t.slice(j + A61_TIRAR[1].length)).replace(A61_BOTAO_NOVO, () => A61_BOTAO_VELHO);
+}
+function semDica(t) { t = desfazA061(desfazUmLink(t)); const m = /emitir: true, empresa: '([^']+)', idsFiscais: prep\.ids_fiscais \|\| null \}\);/.exec(t.replace(cmBloco(t), '')); const emp = m ? m[1] : '\u0000';
   return desfazEtqPdf(t.replace(dsBloco(t), '').replace(DS_CHAMADA, DS_SEM).replace(IF_COM.replace('{EMP}', emp), IF_SEM.replace('{EMP}', emp))); }
 /* 29/11: o aviso "⏳ aguardando o ML liberar" virou clicável e abre os cards — 7 acréscimos de propósito (provados em
    scripts/teste-ml-aguardando-disponibilidade.js), desfeitos aqui um a um e exatamente uma vez cada. */

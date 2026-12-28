@@ -134,6 +134,7 @@
         "ct-esteira-categorias.js",
         "ct-esteira-preco.js",
         "ct-esteira-geral.js",
+        "ct-esteira-vinculos.js",
         "ct-esteira.js"
       ],
       "run_at": "document_idle",

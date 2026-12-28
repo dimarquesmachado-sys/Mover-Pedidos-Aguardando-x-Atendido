@@ -106,7 +106,7 @@
       '3. Marque os marketplaces que quer e clique em "EXPORTAR MARKETPLACES". Ela faz um por um e escreve no quadro o que deu certo e o que deu erro.',
       '4. "PARAR" interrompe: o que já foi exportado fica; os próximos não vão.',
       'O depósito é sempre o "Geral" — o nome tem que ser exatamente esse. Se a conta não tiver, a Esteira para e avisa — não exporta o estoque de outro depósito.']],
-    ['Antes de exportar', ['"Conferir vínculos" mostra, sem exportar nada, quais produtos ainda não têm vínculo (preço e categoria) em cada marketplace.',
+    ['Antes de exportar', ['"Conferir vínculos" mostra, sem exportar nada, quais produtos ainda não têm vínculo (✖) em cada marketplace, e quais estão vinculados mas sem categoria (⚠): esses o marketplace costuma recusar. A categoria se escolhe na "GRADE DE PREÇOS".',
       '"Planilha preenchimento" baixa a planilha do que falta; preencha e use "Subir planilha preenchida" — o robô preenche os vínculos no Bling.']],
     ['Preços', ['"GRADE DE PREÇOS" abre em outra aba o custo, o preço e a margem de cada marketplace ("margens" mostra taxas, frete e imposto; MKTP é o lucro com o marketplace entregando, FLEX com o nosso motoboy): dá pra copiar o preço de uma loja pras outras e reajustar vários de uma vez.',
       'No "Salvar" da grade você escolhe: "Salvar" (só grava no Bling), "Salvar + Sincronizar Preços" (grava e empurra só o preço) ou "Salvar e listar p/ exportar".',
