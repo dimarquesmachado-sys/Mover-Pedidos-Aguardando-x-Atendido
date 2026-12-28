@@ -9,10 +9,11 @@ button,.bt{font:inherit;padding:8px 12px;border:0;border-radius:6px;background:#
 <li>Na barra de cima, escolha a função <b>autorizar</b> e clique em <b>Executar</b>. O Google pede permissão: aceite. Se avisar que o app não foi verificado, clique em <b>Avançado</b> e depois em <b>Acessar</b>. O script é seu.</li>
 <li>Clique em <b>Implantar</b> → <b>Nova implantação</b> → engrenagem → <b>App da Web</b>. Em "Executar como", deixe <b>Eu</b>. Em "Quem pode acessar", escolha <b>Qualquer pessoa</b>. Clique em <b>Implantar</b>.<div class="n">"Qualquer pessoa" vale pro endereço. Sem a senha do script, ninguém faz nada nele.</div></li>
 <li>Copie a <b>URL do app da Web</b> (termina em /exec) e cole aqui:<input id="u" placeholder="https://script.google.com/macros/s/…/exec" aria-label="URL do app da Web"><button id="ok">Testar e ligar</button><div id="r" aria-live="polite"></div></li></ol>
+<script type="application/json" id="gs">{{SCRIPT}}</script>
 <script>
 /* a senha do script nasce AQUI, no navegador do dono: vai pro script (que ele cola no Google) e pro nosso servidor. O servidor nunca a devolve. Fica guardada só
    até ligar, pra um F5 no meio não trocar a senha de um script já colado. */
-const $=i=>document.getElementById(i),K='{{PASTA}}_senha_script',GS={{SCRIPT}};
+const $=i=>document.getElementById(i),K='{{PASTA}}_senha_script',GS=JSON.parse($('gs').textContent);
 function senha(){let c=null;try{c=localStorage.getItem(K)}catch{}if(!c){const b=crypto.getRandomValues(new Uint8Array(24));c=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(K,c)}catch{}}return c}
 $('cp').onclick=async()=>{const t=GS.replace('TROQUE-POR-UMA-SENHA-COMPRIDA',senha());try{await navigator.clipboard.writeText(t);$('c1').textContent='Copiado. Siga pro passo 2.'}catch{$('c1').textContent='O navegador não deixou copiar. Tente pelo Chrome.'}};
 $('ok').onclick=async()=>{const r=$('r'),d=(c,t)=>{r.className=c;r.textContent=t},url=$('u').value.trim();if(!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(url))return d('err','Cole a URL do app da Web: começa com https://script.google.com/ e termina em /exec.');
