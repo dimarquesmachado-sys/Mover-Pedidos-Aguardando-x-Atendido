@@ -1258,7 +1258,7 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
   (async () => {
     try {
       // na retomada, os pedacos ja fechados nao voltam ao Bling
-      let alvo = pedacos.filter((pc) => !_pedacoFechado(st.resultados.find((x) => x.de === pc.de && x.ate === pc.ate))), recusas = [], leu = false;
+      let alvo = pedacos.filter((pc) => !_pedacoFechado(st.resultados.find((x) => x.de === pc.de && x.ate === pc.ate))), recusas = [], leu = st.resultados.some((r) => r && r.ok);   /* na retomada, o que já tinha sido lido conta (Codex #2253) */
       for (let passada = passadaInicial; passada <= MAX_PASSADAS && alvo.length; passada++) {
         if (st.parar || st.recusada) break;   // b7: o dono mandou parar (&parar=1); 27/12: ou o ML recusou de vez
         st.passada = passada;

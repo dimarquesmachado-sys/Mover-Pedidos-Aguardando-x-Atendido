@@ -136,6 +136,18 @@
    "arquivo": "public/comum/nav.js",
    "de": "timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ')'",
    "para": "timeZone: 'UTC', day: '2-digit', month: '2-digit' }) + ')'"
+  },
+  {
+   "nome": "b9 a retomada esquece o que já leu",
+   "arquivo": "ml-full.js",
+   "de": "leu = st.resultados.some((r) => r && r.ok);",
+   "para": "leu = false;"
+  },
+  {
+   "nome": "b10 o recusado de antes conta como lido",
+   "arquivo": "ml-full.js",
+   "de": "leu = st.resultados.some((r) => r && r.ok);",
+   "para": "leu = st.resultados.length > 0;"
   }
  ]
 }

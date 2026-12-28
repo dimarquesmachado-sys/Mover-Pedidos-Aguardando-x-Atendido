@@ -30,6 +30,11 @@ async function serie(responde, ate, extra) {
   { const { st, idas } = await serie((d) => (d === '03' ? R403 : OK)); assert.deepStrictEqual([idas.length, st.recusada, st.fechados], [4 + 5, null, 3], 'a recusa de um período só não para os outros; ele é tentado nas 6 passadas'); }
   { const { st, idas } = await serie((d, n) => (n === 1 && d !== '07' ? (d === '03' ? { ok: false, resultado: 'lote_falhou' } : R403) : OK)); assert.deepStrictEqual([idas.join(), st.completa, st.recusada], ['01,03,05,07,01,03,05', true, null], 'uma recusa, outro erro, outra recusa: não são seguidas'); }
   { const { st, idas } = await serie((d) => (d === '01' || d === '03' ? OK : R403)); assert.deepStrictEqual([idas.join(), !!st.recusada, st.fechados], ['01,03,05,07', true, 2], 'ele fechou a porta no meio da série: para igual'); }
+  /* Codex #2253: a retomada depois do reinício carrega o que já foi lido. Faltando só o período recusado, ele segue nas passadas dele; faltando dois recusados, é a conta */
+  { const lido = (de, ate) => ({ de: '202612' + de, ate: '202612' + ate, ok: true, nao_conferidas: 0 }), previos = [lido('01', '02'), lido('05', '06'), lido('07', '08')];
+    let t = await serie(() => R403, null, { retomada: 'reinício', resultadosPrevios: previos }); assert.deepStrictEqual([t.idas.length, t.st.recusada, t.st.fechados], [I.MAX_PASSADAS, null, 3]);
+    t = await serie(() => R403, null, { retomada: 'reinício', resultadosPrevios: previos.slice(1) }); assert.deepStrictEqual([t.idas, !!t.st.recusada], [['01', '03'], true]);
+    t = await serie(() => R403, '20261202', { retomada: 'reinício', resultadosPrevios: [{ de: '20261201', ate: '20261202', ok: false, resultado: 'sem_permissao_403' }] }); assert.deepStrictEqual([t.idas.length, !!t.st.recusada], [2, true], 'o recusado de antes não conta como lido'); }
   { const { st, idas, esperas } = await serie(() => R403, '20261202'); assert.deepStrictEqual([idas, esperas, !!st.recusada], [['01', '01'], [120000], true], 'um pedaço só: a 2ª recusa é a da passada seguinte'); }
   { const t = await serie(() => ({ ok: false, resultado: 'transitorio_tente_de_novo' }), '20261204'); assert.deepStrictEqual([t.idas.length, t.st.recusada], [2 * 3 * I.MAX_PASSADAS, null], 'o que passa sozinho continua insistindo'); }
 
