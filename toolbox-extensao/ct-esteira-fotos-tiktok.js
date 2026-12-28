@@ -2,8 +2,8 @@
    tiktok … seja excluindo e logo depois já reinserindo as imagens". A exportação do Bling manda todas as fotos. Aqui: antes do TikTok, o servidor deixa o produto com as
    9 primeiras; a exportação roda; e as fotos voltam, tenha dado certo ou não (se o Bling pode ainda estar exportando, `e.saiu`, quem devolve é o servidor, depois). Quem guarda a lista é o servidor (lib/checkout/rotas-fotos-tiktok): se a aba fechar no meio,
    ele devolve sozinho. Produto com até 9 fotos não é tocado.
-   Se as fotos não voltarem (tenta 3 vezes), `presas` avisa quem chama: as próximas lojas sairiam com 9 fotos, então a Esteira para nelas (Codex #2402).
-     esteiraComNoveFotos({ loja, produtos: [{ id, rotulo }], pedir(acao, id, dono) → resposta, log, parou(), exportar(), presas(rotulos), espera(ms) }) → o que exportar() devolver */
+   Se as fotos não voltarem (tenta 3 vezes), as próximas lojas sairiam com 9: a Esteira pergunta (esteiraFotosPresas) antes de cada uma e para (Codex #2402).
+     esteiraComNoveFotos({ loja, produtos: [{ id, rotulo }], pedir(acao, id, dono) → resposta, log, parou(), exportar(), espera(ms) }) → o que exportar() devolver */
 (function (raiz) {
   'use strict';
   function esteiraEhTikTok(loja) { return /tik\s*tok/i.test(String(loja || '')); }
@@ -30,19 +30,18 @@
         if (r.ok ? r.cortou : !r.intacto) mexidos.push(o.produtos[i]);
         if (r.ok && r.cortou) cortados.push(o.produtos[i]);
         /* outra aba está com o produto em 9 fotos: nem o TikTok nem as outras lojas podem sair daqui agora (Codex #2402) */
-        if (r.ocupado) { if (o.presas) o.presas(o.produtos[i].rotulo); throw new Error(o.produtos[i].rotulo + ': ' + r.erro); }
+        if (r.ocupado) { _presas[String(o.produtos[i].id)] = 1; throw new Error(o.produtos[i].rotulo + ': ' + r.erro); }
         if (!r.ok) o.log('   ' + o.produtos[i].rotulo + ': vai com todas as fotos, e o TikTok pode recusar (' + r.erro + ')', 'aviso');
       }
       if (cortados.length) o.log('   ' + nomes(cortados) + ': s\u00f3 as 9 primeiras fotos v\u00e3o pro TikTok');
       return await o.exportar();
     } catch (e) { saiu = !!(e && e.saiu); throw e; } finally {
       /* PARAR ou tempo esgotado depois do pedido: o Bling pode seguir exportando sozinho, e devolver agora mandaria todas as fotos (Codex #2402). Quem devolve é a vigia do servidor */
-      if (saiu && mexidos.length) { mexidos.forEach(function (p) { _presas[String(p.id)] = 1; }); if (o.presas) o.presas(nomes(mexidos)); o.log('   ' + nomes(mexidos) + ': o Bling pode ainda estar exportando, ent\u00e3o as fotos voltam sozinhas em at\u00e9 30 minutos.', 'aviso'); mexidos = []; }
+      if (saiu && mexidos.length) { mexidos.forEach(function (p) { _presas[String(p.id)] = 1; }); o.log('   ' + nomes(mexidos) + ': o Bling pode ainda estar exportando, ent\u00e3o as fotos voltam sozinhas em at\u00e9 30 minutos.', 'aviso'); mexidos = []; }
       var faltou = [], voltou = [];
       for (i = 0; i < mexidos.length; i++) { r = await pede('devolver', mexidos[i]); for (var n = 0; n < 2 && !r.ok; n++) { await o.espera(5000); r = await pede('devolver', mexidos[i]); } if (!r.ok) faltou.push(mexidos[i]); else if (!r.nada && cortados.indexOf(mexidos[i]) >= 0) voltou.push(mexidos[i]); }
       if (voltou.length) o.log('   ' + nomes(voltou) + ': todas as fotos de volta no Bling', 'ok');
       faltou.forEach(function (p) { _presas[String(p.id)] = 1; });
-      if (faltou.length && o.presas) o.presas(nomes(faltou));
       if (faltou.length) o.log('   ' + nomes(faltou) + ': ainda n\u00e3o consegui devolver as fotos. Elas est\u00e3o guardadas, e o servidor devolve sozinho em at\u00e9 30 minutos.', 'aviso');
     }
   }

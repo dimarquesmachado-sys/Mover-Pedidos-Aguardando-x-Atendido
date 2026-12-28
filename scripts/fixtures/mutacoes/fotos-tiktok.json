@@ -97,7 +97,7 @@
   {
    "nome": "as outras lojas saem com 9 fotos",
    "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
-   "de": "if (faltou.length && o.presas) o.presas(nomes(faltou));",
+   "de": "      faltou.forEach(function (p) { _presas[String(p.id)] = 1; });\n",
    "para": ""
   },
   {
