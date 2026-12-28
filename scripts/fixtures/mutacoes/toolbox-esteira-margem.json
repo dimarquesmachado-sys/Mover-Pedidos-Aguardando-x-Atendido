@@ -476,7 +476,7 @@
   {
    "nome": "t1 a linha do Flex some da célula",
    "arquivo": "toolbox-extensao/ct-esteira-margem.js",
-   "de": "x.insertBefore(no('g-mc-r', 'FLEX'), x.firstChild); el.appendChild(x);",
+   "de": "x.insertBefore(no('g-mc-r', p[0]), x.firstChild); el.appendChild(x);",
    "para": ""
   },
   {
