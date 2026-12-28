@@ -393,8 +393,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ empresa: pendente.empresa, arquivo: pendente.arquivo, tipo: tipo, resumo: res })
             });
-            if (!rReg.ok) _regFalhou = 'HTTP ' + rReg.status;   // Codex #236 r4: 401/500 aqui nao pode virar "Pronto" verde — o servidor NAO gravou e o lote reaparece
-          } catch (e) { _regFalhou = String(e.message || e); }
+            if (!rReg.ok) _regFalhou = await avisoDoRegistro(rReg);   // Codex #236 r4: 401/500 aqui nao pode virar "Pronto" verde — o servidor NAO gravou e o lote reaparece
+          } catch (e) { _regFalhou = await avisoDoRegistro(null, e); }
         }
       }
 
@@ -406,7 +406,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
 
       const _falhas = feito.reduce((s, f) => s + (f.res.falhas_reais || 0), 0);
       const _vazios = feito.reduce((s, f) => s + (f.res.corpo_vazio ? 1 : 0), 0);
-      if (_regFalhou) msg('⚠ Importadas no Bling, mas o REGISTRO no servidor falhou (' + _regFalhou + ') — o lote vai reaparecer na próxima checagem (re-importar é inofensivo: viram "já registrada").', '#fdd663');
+      if (_regFalhou) msg(_regFalhou, '#fdd663');
       else msg(((_falhas || _vazios) ? '⚠ Quase: ' : '✓ Pronto.') + '\n' + feito.map(f =>
             f.quantas + ' de ' + f.rotulo + ' enviadas' +
             (f.res.ja_registradas ? ' — ' + f.res.ja_registradas + ' já estavam no Bling (ok)' : '') +
@@ -743,8 +743,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         if (!res.falhas_reais && !res.corpo_vazio) {
           try {
             const nomeArq = decodeURIComponent((url.split('/fbs/zip/')[1] || '').split('?')[0]);
-            if (nomeArq) { const rReg = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/registrar?k=' + encodeURIComponent(cfg.sp_chave) + '&arquivo=' + encodeURIComponent(nomeArq)); if (!rReg.ok) { let _er = ''; try { _er = (await rReg.json()).erro || ''; } catch (eJ) {} _regFalhou = 'HTTP ' + rReg.status + (_er ? ': ' + _er : ''); } }   /* 16/12/2026: o 409 do lote expirado/ilegível diz o porquê */
-          } catch (e) { _regFalhou = String(e.message || e); }
+            if (nomeArq) { const rReg = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/registrar?k=' + encodeURIComponent(cfg.sp_chave) + '&arquivo=' + encodeURIComponent(nomeArq)); if (!rReg.ok) _regFalhou = await avisoDoRegistro(rReg); }   /* 16/12/2026: o 409 do lote expirado/ilegível diz o porquê */
+          } catch (e) { _regFalhou = await avisoDoRegistro(null, e); }
         }
       }
       await rodada('S', pendente.url_zip_saida, pendente.novas_saida, 'saída');
@@ -752,7 +752,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
 
       const _falhasS = feito.reduce((s, f) => s + (f.res.falhas_reais || 0), 0);
       const _vaziosS = feito.reduce((s, f) => s + (f.res.corpo_vazio ? 1 : 0), 0);
-      if (_regFalhou) { msgR('⚠ Importadas no Bling, mas o REGISTRO no servidor falhou (' + _regFalhou + ') — o lote vai reaparecer na próxima checagem.', '#fdd663'); elBtn.textContent = 'Importar de novo'; }
+      if (_regFalhou) { msgR(_regFalhou, '#fdd663'); elBtn.textContent = 'Importar de novo'; }
       else {
       msgR(((_falhasS || _vaziosS) ? '⚠ Quase: ' : '✓ Pronto.') + '\n' + feito.map(f => f.quantas + ' de ' + f.rotulo + ' enviadas' + (f.res.ja_registradas ? ' — ' + f.res.ja_registradas + ' já estavam no Bling (ok)' : '') + (f.res.falhas_reais ? ' — ' + f.res.falhas_reais + ' falharam DE VERDADE (vão re-tentar)' : '') + (f.res.corpo_vazio ? ' — resposta VAZIA do Bling (nada registrado)' : '')).join('\n'), (_falhasS || _vaziosS) ? '#fdd663' : '#81c995');
       elBtn.textContent = 'Importar de novo';

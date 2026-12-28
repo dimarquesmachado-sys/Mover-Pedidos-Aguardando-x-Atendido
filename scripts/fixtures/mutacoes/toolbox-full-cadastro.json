@@ -88,6 +88,30 @@
    "arquivo": "toolbox-extensao/ct-nf.js",
    "de": "      if (tbChave(j.empresa) !== tbChave(cfg.sp_loja)) throw",
    "para": "      if (false) throw"
+  },
+  {
+   "nome": "A250: a tela diz importadas quando não entraram",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "  if (j && Array.isArray(j.nao_estao) && j.nao_estao.length) return",
+   "para": "  if (false) return"
+  },
+  {
+   "nome": "o motivo do servidor some da tela",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "(j && j.erro ? ': ' + String(j.erro).slice(0, 300) : '')",
+   "para": "''"
+  },
+  {
+   "nome": "Magalu: a recusa vira Pronto",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "            if (!rReg.ok) _regFalhou = await avisoDoRegistro(rReg);   //",
+   "para": "            //"
+  },
+  {
+   "nome": "Shopee: a recusa vira Pronto",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "if (!rReg.ok) _regFalhou = await avisoDoRegistro(rReg); }",
+   "para": "}"
   }
  ]
 }

@@ -304,8 +304,8 @@
 | A245 | P1 | Shopee | A instrução de recuperação manda desligar um campo obrigatório desde outubro | [Shopee #54](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/54) (28/12) |
 | A246 | P1 | Mover e Shopee | Falhas de geração, consulta ou download aparecem como rodada limpa | [Shopee #38](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/38) (16/12) |
 | A247 | P1 | Shopee | Raio-X declara que a nota está fora do Bling sem receber uma lista | [Shopee #54](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/54) (28/12) |
-| A250 | P1 | Mover e Shopee | Resposta desconhecida do importador libera a baixa do ZIP inteiro | [Shopee #57](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/57) (28/12) |
-| A251 | P1 | Mover e Shopee | Nova loja Full herda a loja e a unidade da AMB na extensão | [Mover #2393](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2393) (28/12) |
+| A250 | P1 | Mover e Shopee | Resposta desconhecida do importador libera a baixa do ZIP inteiro | [Shopee #57](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/57) (28/12) · [Mover #2396](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2396) (28/12) |
+| A251 | P1 | Mover e Shopee | Nova loja Full herda a loja e a unidade da AMB na extensão | [Mover #2396](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2396) (28/12) |
 | A252 | P1 | Shopee | HTTP 503 pode registrar sucesso no envio da nota e na organização do envio | [Shopee #37](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/37) (15/12) |
 | A253 | P1 | Shopee | A checagem de prontidão libera o envio quando a consulta falha | [Shopee #37](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/37) (15/12) |
 | A254 | P1 | Shopee | Cancelamento durante a validação da NF vira sucesso ou libera organização | [Shopee #37](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/37) (15/12) |

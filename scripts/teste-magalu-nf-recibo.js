@@ -100,7 +100,7 @@ const LOTE1 = 'good-2026-12-22-0900.zip', LOTE2 = 'good-2026-12-23-0900.zip';
 
   /* a Toolbox: resposta que não é 2xx no registro vira o aviso de "REGISTRO falhou" (não "Pronto") */
   const EXT = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-nf.js'), 'utf8');
-  assert.ok(/if \(!rReg\.ok\) _regFalhou = 'HTTP ' \+ rReg\.status;/.test(EXT) && /if \(_regFalhou\) msg\('⚠ Importadas no Bling, mas o REGISTRO no servidor falhou/.test(EXT), 'a Toolbox distingue a falha do recibo da falha da importação');
+  assert.ok(/if \(!rReg\.ok\) _regFalhou = await avisoDoRegistro\(rReg\);/.test(EXT) && /if \(_regFalhou\) msg\(_regFalhou, '#fdd663'\);/.test(EXT), 'a Toolbox distingue a falha do recibo da falha da importação');
 
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('ok — notas da Magalu: o recibo da importação só sai depois de gravado (disco cheio, lista ilegível e lote ausente recusam; o histórico fica inteiro)');

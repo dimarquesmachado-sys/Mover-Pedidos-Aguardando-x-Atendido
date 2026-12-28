@@ -5,7 +5,8 @@
      A. a AMBTotal e a GOOD importam como sempre, com os números delas;
      B. empresa sem os números do Full na ficha: nada vai pro Bling, e a tela diz o que falta cadastrar;
      C. outra conta do Bling aberta — já na 1ª vez, num navegador novo, e também quando ela muda entre a checagem e o clique: nada vai;
-     D. o servidor respondendo por outra loja: nada vai.
+     D. o servidor respondendo por outra loja: nada vai;
+     E. (A250) o servidor não deu baixa: a tela diz quais notas não entraram, ou que foi o registro que falhou.
    Rodar: node scripts/teste-toolbox-full-cadastro.js */
 const assert = require('assert');
 const fs = require('fs'); const path = require('path'); const vm = require('vm');
@@ -14,7 +15,7 @@ const AMB = '14901993834', GOOD = '4956030980';
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function navegador(o) {
-  o = Object.assign({ tbEmpresa: 'amb', conta: AMB, storage: {}, ficha: null, shopee: {}, magalu: null, automatico: true }, o);
+  o = Object.assign({ tbEmpresa: 'amb', conta: AMB, storage: {}, ficha: null, shopee: {}, magalu: null, automatico: true, registro: [200, { ok: true }] }, o);
   const guardado = Object.assign({ tb_empresa: o.tbEmpresa, sp_automatico: o.automatico, automatico: o.automatico }, o.storage);
   const chamadas = []; let conta = o.conta;
   const paineis = {}; const teclas = [];
@@ -43,7 +44,8 @@ function navegador(o) {
       if (url.startsWith('/services/importador.notas.fiscais.lote.server.php')) return resp(200, 'Nota 1 importada com sucesso.');
       if (/\/fbs\/ext\/estado/.test(url)) return resp(200, Object.assign({ ok: true, empresa: decodeURIComponent(/onrender\.com\/([^/]+)\//.exec(url)[1]), precisa: true, novas_saida: 2, arquivo: 'fbs.zip', url_zip_saida: '/x/fbs/zip/saida.zip?t=1' }, o.shopee));
       if (/\/magalu\/nf-full\/ext\/estado/.test(url)) return o.magalu ? resp(200, Object.assign({ ok: true, precisa: true, novas_saida: 1, arquivo: 'mg.zip', url_zip_saida: '/magalu/zip', verificado_em: new Date().toISOString() }, o.magalu)) : resp(404, { ok: false, erro: 'idEmpresa não reconhecido' });
-      if (/zip|\/fbs\/ext\/(buscar|registrar)|\/magalu\/nf-full\/ext\/registrar/.test(url)) return resp(200, { ok: true });
+      if (/ext\/registrar/.test(url)) { if (!o.registro) throw new Error('sem rede'); return resp(...o.registro); }
+      if (/zip|\/fbs\/ext\/buscar/.test(url)) return resp(200, { ok: true });
       throw new Error('não previsto: ' + url);
     },
   };
@@ -111,6 +113,18 @@ const chaveSp = { tbSpKey: 'K', sp_chave: 'K', sceKey: 'K', tbBlingKey: 'K', cha
   /* ═══ D — o servidor respondendo por outra ═══ */
   n = navegador({ storage: chaveSp, shopee: { empresa: 'good' } }); await espera(80); n.chamarPainel('s'); await espera(80);
   assert.deepStrictEqual([n.noBling(), /respondeu pela loja "good"/.test(n.shopee().msg)], [[], true], n.shopee().msg);
+
+  /* ═══ E — a baixa que o servidor recusou ═══ */
+  const casos = [
+    [[409, { ok: false, nao_estao: ['NF 12/2'], erro: '1 de 2 nota(s) NÃO estão no Bling (NF 12/2): a importação não as gravou. Elas continuam pendentes' }], (t) => /^⚠ 1 de 2 nota\(s\) NÃO estão no Bling \(NF 12\/2\).*Importe de novo\.$/.test(t) && !/Importadas no Bling/.test(t)],
+    [[409, { ok: false, erro: 'o lote expirou' }], (t) => /Importadas no Bling, mas o REGISTRO no servidor falhou \(HTTP 409: o lote expirou\)/.test(t)],
+    [[500, 'página de erro'], (t) => /falhou \(HTTP 500\)/.test(t)],
+    [null, (t) => /falhou \(sem rede\)/.test(t)],
+  ];
+  for (const [registro, certo] of casos) {
+    n = navegador({ storage: chaveSp, magalu: { empresa: 'amb' }, registro }); await espera(150);
+    for (const canal of ['shopee', 'magalu']) { const t = n[canal](); assert.ok(certo(t.msg) && t.aberto && t.btn.textContent === 'Importar de novo', canal + ' ' + JSON.stringify(registro) + ' → ' + t.msg); }
+  }
 
   /* os números da ficha são os que o servidor já usa */
   const mg = fs.readFileSync(path.join(__dirname, '..', 'magalu-oauth', 'index.js'), 'utf8');
