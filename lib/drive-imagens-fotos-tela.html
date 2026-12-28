@@ -106,7 +106,7 @@ const cheias=()=>{const l=[];for(let i=1;i<=12;i++)if(orig[i])l.push(i);return l
 function desenha(){desenhaRef();$('g').textContent='';const c=sel&&cfg[sel]?cfg[sel]:padrao;$('modo').value=c.modo;$('logo').value=c.logo;$('lt').value=c.lt;const capa=sel===1&&!!cfg[1];$('lt').disabled=!c.logo||capa;$('logo').disabled=capa;if(capa)$('logo').value='';$('clara').checked=c.clara;
  $('vale').textContent=sel&&cfg[sel]?(sel===1?'Encaixe e Clarear da foto 1 (a capa vai sem logo):':'Encaixe, Clarear e Logo da foto '+sel+':'):'Encaixe, Clarear e Logo das próximas fotos:';
  for(let i=1;i<=12;i++){const b=document.createElement('button');b.className='p'+(i===sel?' s':'')+(pronta[i]?' cheia':'');b.dataset.i=i;b.setAttribute('aria-label','Posição '+i+(pronta[i]?', com foto':', vazia'));const n=document.createElement('b');n.textContent=i;if(pronta[i]){const im=new Image();im.src=pronta[i];im.alt='';im.draggable=false;b.append(im)}b.append(n);
- b.onclick=()=>{if(soltou)return;sel=i;desenha();msg('Posição '+i+(pronta[i]?': Ctrl+V troca a foto. Segure e arraste pra mudar a ordem; dois cliques pra dar zoom e ajustar a cor. Encaixe, Clarear e Logo agora valem só pra ela.':': aperte Ctrl+V.'));doisCliques(i)};b.onpointerdown=e=>pega(e,i);b.oncontextmenu=e=>{if(leva)e.preventDefault()};b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();e.stopPropagation();sel=i;recebe(e.dataTransfer)};$('g').append(b)}}
+ b.onclick=()=>{if(soltou)return;sel=i;desenha();msg('Posição '+i+(pronta[i]?': Ctrl+C copia, Ctrl+V troca, Ctrl+Z desfaz. Arraste pra mudar a ordem; dois cliques pra zoom e cor.':': aperte Ctrl+V.'));doisCliques(i)};b.onpointerdown=e=>pega(e,i);b.oncontextmenu=e=>{if(leva)e.preventDefault()};b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();e.stopPropagation();sel=i;recebe(e.dataTransfer)};$('g').append(b)}}
 
 /* mudar a ordem: no mouse, segurar e mover; no dedo, segurar um instante (mover logo continua rolando a tela) */
 let leva=null,soltou=false;
@@ -134,8 +134,16 @@ function pinta(x,w,h,im,o,i){const W=im.width,H=im.height,{lx,ly,fw,fh}=enquadra
  x.drawImage(im,lx,ly,fw,fh);x.filter='none';const a=o.aj;if(a&&(a.luz||a.con||a.bra||a.tem)){const d=x.getImageData(0,0,w,h);window.editorFoto.cores(d,a);x.putImageData(d,0,0)}
  if(o.logo&&temLogo&&i!==1){const k=w*o.lt/(o.larg?LOGO.width:Math.max(LOGO.width,LOGO.height)),lw=LOGO.width*k,lh=LOGO.height*k,b=w*.02;x.drawImage(LOGO,o.logo[1]==='d'?w-lw-b:b,o.logo[0]==='b'?h-lh-b:b,lw,lh)}}
 async function ponhaEm(i,blob,o){const im=await createImageBitmap(blob);orig[i]=im;cfg[i]={...lugar(o),blob};await monta(i);return im}
+/* Ctrl+C na foto selecionada (o dono, 28/12: "tem como deixa eu copiar 1 dessas fotos no CTRL C? pq só funciona o CTRL V"): vai como está na tela, com o logo e o ajuste.
+   Colada de volta aqui, é a MESMA foto com as escolhas dela, e não a imagem pronta: senão o logo entrava duas vezes. Só vale se for igual ponto por ponto (a que voltou mexida
+   do Canva é outra foto) */
+let copia=null;
+const pontos=(im,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);return new Uint32Array(x.getImageData(0,0,w,h).data.buffer)};
+async function copiaFoto(){const i=sel;if(i===0)return $('cf').click();if(!orig[i])return msg('A posição '+i+' está vazia: não tem o que copiar.');const [w,h]=$('tam').value.split('x').map(Number),c=document.createElement('canvas');c.width=w;c.height=h;pinta(c.getContext('2d'),w,h,orig[i],cfg[i],i);
+ const nova={o:{...cfg[i]},w,h,pt:pontos(c,w,h)};try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise((k,n)=>c.toBlob(b=>b?k(b):n(new Error('png')),'image/png'))})]);copia=nova;msg('Foto '+i+' copiada como está aqui. Dê Ctrl+V no Canva, no WhatsApp ou em outra posição.')}catch{msg('O navegador não deixou copiar. Use o botão direito na foto → Copiar imagem.')}}
+async function ehCopia(f){if(!copia)return false;const im=await createImageBitmap(f);if(im.width!==copia.w||im.height!==copia.h)return false;const p=pontos(im,copia.w,copia.h);return p.every((v,k)=>v===copia.pt[k])}
 async function poe(f){const i=sel;if(i===0){let im;try{im=await createImageBitmap(f)}catch{return msg('Não consegui abrir essa imagem.')}return poeRef(im)}
- let im;try{im=await ponhaEm(i,f,{...padrao})}catch{return msg('Não consegui abrir essa imagem.')}const [w,h]=$('tam').value.split('x').map(Number),m=modoDe(cfg[i].modo,im.width,im.height,w,h);
+ let im;try{const c=await ehCopia(f)?copia.o:null;im=await ponhaEm(i,c?c.blob:f,c||{...padrao})}catch{return msg('Não consegui abrir essa imagem.')}const [w,h]=$('tam').value.split('x').map(Number),m=modoDe(cfg[i].modo,im.width,im.height,w,h);
  guardaJa();msg('Foto na posição '+i+(Math.abs(im.width/im.height-w/h)<.01?'.':m==='preencher'?', cortando um pouco da beirada pra caber no tamanho. Pra mudar, clique nela e troque o encaixe.':', inteira, com borda. Pra preencher o quadro, clique nela e troque o encaixe.'));if(sel===i&&i<12)sel++;desenha()}
 
 /* o ZIP do Canva: lido aqui mesmo, sem biblioteca. Só as imagens, pela ordem do número no nome (1.png, 2.png … 10.png) */
@@ -163,11 +171,22 @@ for(const k of['modo','logo','lt','clara'])$(k).onchange=async()=>{const v=k==='
 $('lodas').onclick=()=>emFila(async()=>{if(sel===1&&cfg[1])return msg('A foto 1 vai sem logo. Clique em outra foto, escolha o lugar e o tamanho nela, e aí em Em todas.');const logo=$('logo').value,lt=Number($('lt').value),l=cheias().filter(i=>i!==1),sem=l.filter(i=>!cfg[i].logo&&i!==sel);const poeNelas=!logo||!sem.length||confirm(sem.length+' foto(s) estão sem logo (a arte do Canva costuma já ter). Pôr nelas também?');
  let n=0;for(const i of l){if(!poeNelas&&sem.includes(i))continue;cfg[i].logo=logo;cfg[i].lt=lt;cfg[i].larg=false;await monta(i);n++}if(n)guardaJa();padrao.logo=logo;padrao.lt=lt;lembra();desenha();msg(logo?'Logo no lugar e no tamanho escolhidos em '+n+' foto(s), e nas próximas. A foto 1 vai sem.':'Sem logo em '+n+' foto(s), e nas próximas.')});
 $('arq').onclick=()=>$('f').click();$('f').onchange=()=>{const l=[...$('f').files];$('f').value='';if(l.length)recebe({files:l})};
-/* tirar a foto, pelo botão ou pela tecla DEL ("se eu selecionar uma imagem no painel e bater DEL"), com volta */
-let tirada=null;
-function devolve(){const t=tirada;if(!t)return;tirada=null;let i=t.i;if(orig[i])for(i=1;i<=12&&orig[i];i++);if(i>12){tirada=t;return msg('Não tem lugar vago pra devolver a foto. Tire outra antes.')}orig[i]=t.im;cfg[i]=t.c;sel=i;return emFila(async()=>{await monta(i);guardaJa();desenha();msg('A foto voltou pra posição '+i+'.')})}
+/* Ctrl+Z ("CTRL Z consegue fazer funciuonar tb?", 28/12): volta a última mudança das fotos — colar, tirar (o DEL), arrastar, editar, logo, encaixe, medida, o que veio do Drive e
+   do Canva. Ctrl+Y refaz. Quem anota é o guardaJa, por onde toda mudança passa; dez passos, só da pastinha aberta: trocou de SKU, começa de novo. O texto do prompt tem o
+   Ctrl+Z do próprio campo */
+let passos=[],refaz=[],agora={chave:'',itens:{},ref:null,tam:$('tam').value};
+const copiaCfg=c=>({...c,aj:c.aj&&{...c.aj}}),semBlob=c=>JSON.stringify({...c,blob:0}),igualFoto=(a,b)=>a===b||!!a&&!!b&&a.im===b.im&&a.c.blob===b.c.blob&&semBlob(a.c)===semBlob(b.c);
+const estado=()=>{const itens={};for(const i of cheias())itens[i]={im:orig[i],c:copiaCfg(cfg[i])};return{chave:chaveAtual,itens,ref:ref?ref.png:null,tam:$('tam').value||tamAtual}};
+const mudaram=(a,b)=>Array.from({length:12},(_,k)=>k+1).filter(i=>!igualFoto(a.itens[i],b.itens[i]));
+function anota(){const n=estado();if(n.chave===agora.chave&&!mudaram(n,agora).length&&n.ref===agora.ref&&n.tam===agora.tam)return;if(n.chave===agora.chave){passos.push(agora);if(passos.length>10)passos.shift()}else passos=[];refaz=[];agora=n}
+function zeraPassos(){passos=[];refaz=[];agora=estado()}
+function volta(ida){const nada=()=>msg('Nada pra '+(ida?'refazer.':'desfazer.'));if(!(ida?refaz:passos).length)return nada();return emFila(async()=>{const p=(ida?refaz:passos).pop();if(!p)return nada();const tam=p.tam!==agora.tam,l=mudaram(p,agora);(ida?passos:refaz).push(agora);agora=p;if(tam)poeMedida(p.tam);
+ for(const i of l){vez[i]=(vez[i]||0)+1;delete pronta[i];if(p.itens[i]){orig[i]=p.itens[i].im;cfg[i]=copiaCfg(p.itens[i].c)}else{delete orig[i];delete cfg[i]}}
+ if((ref?ref.png:null)!==p.ref){if(ref)URL.revokeObjectURL(ref.url);ref=p.ref?{png:p.ref,url:URL.createObjectURL(p.ref)}:null}
+ for(const i of tam?cheias():l)if(orig[i])await monta(i);if(l.length)sel=l.find(i=>orig[i])||l[0];guardaJa();desenha();msg((ida?'Refeito':'Desfeito')+(l.length?l.length>1?': fotos '+l.join(', '):': foto '+l[0]:tam?': medida '+p.tam.replace('x',' x '):': a foto pra editar')+'.')})}
+const desfaz=()=>volta(false),refazer=()=>volta(true);
 const livre=()=>!$('tela').hidden&&!$('tela').inert&&['entra','gu','pl','cv','anda'].every(k=>$(k).hidden);
-addEventListener('keydown',e=>{if(!livre()||/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName))return;if((e.key==='Delete'||e.key==='Backspace')&&!e.repeat&&(sel?orig[sel]:ref)){e.preventDefault();$('tira').click()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&tirada){e.preventDefault();devolve()}});
+addEventListener('keydown',e=>{const q=e.target,lista=q.tagName==='SELECT'||q.type==='checkbox';if(!livre()||!lista&&/^(TEXTAREA|INPUT)$/.test(q.tagName))return;/* nas listas (Logo, tamanho) e no Clarear valem só os Ctrl */if(!lista&&(e.key==='Delete'||e.key==='Backspace')&&!e.repeat&&(sel?orig[sel]:ref)){e.preventDefault();$('tira').click()}else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&!e.repeat&&e.key.toLowerCase()==='c'&&!String(getSelection())){e.preventDefault();copiaFoto()}else if((e.ctrlKey||e.metaKey)&&!e.altKey&&/^[zy]$/i.test(e.key)){e.preventDefault();if(e.shiftKey||/y/i.test(e.key))refazer();else desfaz()}});
 /* o mini editor (public/comum/editor-foto.js): mexe no ORIGINAL da foto, sem o nosso logo, que entra depois por cima */
 const LIMPA='Remova o logo e todos os textos da imagem. Não mude o produto, a quantidade de peças, as cores nem o ângulo. Reconstrua o fundo no lugar do que foi removido.';
 /* tudo na fila, do abrir ao guardar: Ctrl+V ou foto arrastada com o editor aberto não troca a foto por trás dele (Codex #2267). PNG: editar de novo não vai perdendo qualidade */
@@ -180,7 +199,7 @@ function edita(i){const E=window.editorFoto;return emFila(async()=>{let foi=fals
   if(q.foto){const b=await new Promise(k=>q.foto.toBlob(k,'image/png'));if(!b)throw new Error('não consegui guardar a foto editada');const aj=q.recortou&&o.aj?{...o.aj,z:1,px:0,py:0}:o.aj;await ponhaEm(i,b,{...cfg[i],aj});foi=true;guardaJa();desenha()}
   if(!q.ia)continue;
   await poeRef(orig[i]);const t=$('ped').value.trim();if(t&&t!==LIMPA&&!confirm('Trocar o prompt que está escrito pelo de tirar logo e textos?'))return msg('A foto está no quadro de cima, e o prompt continua o seu.');$('ped').value=LIMPA;guardaJa();return msg('Foto e prompt prontos: mande pro GPT ou pro Gemini. Depois copie o resultado e dê Ctrl+V aqui, com a posição '+i+' selecionada. Confira se o produto não mudou.')}})}
-$('tira').onclick=()=>{if(sel===0){if(ref)URL.revokeObjectURL(ref.url);ref=null;guardaJa();desenha();return msg('Quadro Foto pra editar vazio.')}if(!orig[sel])return msg('A posição '+sel+' já está vazia.');vez[sel]=(vez[sel]||0)+1;tirada={i:sel,im:orig[sel],c:cfg[sel]};delete orig[sel];delete cfg[sel];delete pronta[sel];guardaJa();desenha();const b=document.createElement('button');b.className='b';b.style.padding='2px 8px';b.textContent='Desfazer';b.onclick=devolve;$('m').replaceChildren('Foto '+sel+' tirada. ',b)};
+$('tira').onclick=()=>{if(sel===0){if(ref)URL.revokeObjectURL(ref.url);ref=null;guardaJa();desenha();return msg('Quadro Foto pra editar vazio.')}if(!orig[sel])return msg('A posição '+sel+' já está vazia.');vez[sel]=(vez[sel]||0)+1;delete orig[sel];delete cfg[sel];delete pronta[sel];guardaJa();desenha();const b=document.createElement('button');b.className='b';b.style.padding='2px 8px';b.textContent='Desfazer';b.onclick=desfaz;$('m').replaceChildren('Foto '+sel+' tirada. ',b)};
 $('bx').onclick=async()=>{const k=Object.keys(pronta);if(!k.length)return msg('Nenhuma foto ainda.');const s=$('sku').value.trim().replace(/[^\w.-]/g,'')||'foto';for(const i of k){const a=document.createElement('a');a.href=pronta[i];a.download=s+'-'+String(i).padStart(2,'0')+'.jpg';a.click();await new Promise(r=>setTimeout(r,400))}msg(k.length+' foto(s) baixada(s).')};
 async function usaLogo(src){if(!src)return false;LOGO.src=src;try{await LOGO.decode();return temLogo=true}catch{return false}}
 async function remonta(){for(const i of cheias())await monta(i);desenha()}
@@ -202,7 +221,7 @@ const skuDe=()=>$('sku').value.trim(),chaveDe=s=>s.toUpperCase();
 function avisa(t){$('gs').textContent=t}
 /* noDrive: a pastinha como está salva lá; qualquer mudança (versao) pede salvar de novo antes de enviar */
 let versao=0,noDrive=null;
-function guardaJa(){sujo++;versao++;clearTimeout(tGuarda);tGuarda=setTimeout(guarda,400)}
+function guardaJa(){anota();sujo++;versao++;clearTimeout(tGuarda);tGuarda=setTimeout(guarda,400)}
 function guarda(){clearTimeout(tGuarda);return filaG=filaG.then(async()=>{if(!sujo)return;const n=sujo;if(!banco){avisa('Este navegador não deixou guardar: baixe as fotos antes de fechar.');return}
  const fotos=cheias().map(i=>({i,blob:cfg[i].blob,modo:cfg[i].modo,logo:cfg[i].logo,lt:cfg[i].lt,larg:cfg[i].larg,aj:cfg[i].aj,clara:cfg[i].clara}));
  try{/* vazia e sem SKU: some, senão o que a pessoa tirou voltaria ao reabrir */
@@ -211,18 +230,18 @@ function guarda(){clearTimeout(tGuarda);return filaG=filaG.then(async()=>{if(!su
 const naTela=()=>!!(cheias().length||ref||$('ped').value.trim());
 /* antes de trocar o que está na tela: guardou? se não deu, só com o sim da pessoa */
 const podeLargar=async()=>{await guarda();return!sujo||!naTela()||confirm('Não consegui guardar a pastinha aberta. Continuar e perder o que está nela?')};
-function esvazia(){versao++;tirada=null;for(let i=1;i<=12;i++){vez[i]=(vez[i]||0)+1;delete orig[i];delete cfg[i];delete pronta[i]}if(ref)URL.revokeObjectURL(ref.url);ref=null;sel=1}
+function esvazia(){versao++;for(let i=1;i<=12;i++){vez[i]=(vez[i]||0)+1;delete orig[i];delete cfg[i];delete pronta[i]}if(ref)URL.revokeObjectURL(ref.url);ref=null;sel=1}
 const temAlgo=x=>(x.fotos||[]).length||x.ref||(x.ped||'').trim();
 async function carrega(g){esvazia();chaveAtual=g.chave;skuAtual=g.sku||'';$('sku').value=g.sku||'';$('ped').value=g.ped||'';if(medida(g.tam))poeMedida(g.tam);let ruins=0;for(const f of g.fotos||[])try{await ponhaEm(f.i,f.blob,{modo:f.modo,logo:f.logo,lt:f.lt,larg:f.larg,aj:f.aj,clara:f.clara})}catch{ruins++}
- if(g.ref)ref={png:g.ref,url:URL.createObjectURL(g.ref)};sel=1;desenha();return ruins}
+ if(g.ref)ref={png:g.ref,url:URL.createObjectURL(g.ref)};sel=1;zeraPassos();desenha();return ruins}
 /* trocar o SKU com fotos na tela: ou é outro produto, ou é um kit que aproveita as fotos */
 $('sku').onchange=()=>emFila(trocaSku,()=>'Não consegui trocar de SKU. Recarregue a página: o que estava guardado continua.',true).then(ofereceDrive);
 async function trocaSku(){const s=skuDe(),c=chaveDe(s);if(c===chaveAtual){skuAtual=s;return guardaJa()}const de=skuAtual;if(!await podeLargar()){$('sku').value=de;return msg('Continua na pastinha '+(de||'sem SKU')+'.')}let tem=null;try{tem=banco?await bd('readonly',o=>o.get(c)):null}catch{}
  if(tem&&temAlgo(tem)){if(confirm('Já tem uma pastinha '+(s?'do '+s:'sem SKU')+' guardada aqui, com '+(tem.fotos||[]).length+' foto(s)'+(tem.ref?', a foto pra editar':'')+(tem.ped?' e o prompt':'')+'. Abrir ela?')){await carrega(tem);return msg('Pastinha '+(s?'do '+s:'sem SKU')+' aberta.')}$('sku').value=de;return msg('Continua na pastinha '+(de||'sem SKU')+'.')}
  if(de&&cheias().length&&!confirm('Levar as fotos do '+de+' pra pastinha do '+s+'?\n\nOK = começar com uma cópia delas (bom pra kit)\nCancelar = começar vazia')){const t=$('ped').value;esvazia();$('ped').value=t;desenha()}
- const sem=!de&&s;chaveAtual=c;skuAtual=s;versao++;sujo++;await guarda();if(sem&&banco&&!sujo)try{await bd('readwrite',o=>o.delete(''))}catch{}msg(s?'Pastinha do '+s+'.':'Pastinha sem SKU.')}
+ const sem=!de&&s;chaveAtual=c;skuAtual=s;zeraPassos();versao++;sujo++;await guarda();if(sem&&banco&&!sujo)try{await bd('readwrite',o=>o.delete(''))}catch{}msg(s?'Pastinha do '+s+'.':'Pastinha sem SKU.')}
 $('ped').oninput=guardaJa;
-$('nova').onclick=()=>emFila(async()=>{if(!await podeLargar())return msg('Nada mudou.');esvazia();chaveAtual='';skuAtual='';$('sku').value='';$('ped').value='';$('gu').hidden=true;desenha();msg('Pastinha nova. Comece pelo SKU.')});
+$('nova').onclick=()=>emFila(async()=>{if(!await podeLargar())return msg('Nada mudou.');esvazia();chaveAtual='';skuAtual='';$('sku').value='';$('ped').value='';zeraPassos();$('gu').hidden=true;desenha();msg('Pastinha nova. Comece pelo SKU.')});
 $('abr').onclick=async()=>{const g=$('gu');$('pl').hidden=$('cv').hidden=true;if(!g.hidden)return g.hidden=true;await filaOp;await guarda();g.textContent='';let l=[];try{l=banco?await bd('readonly',o=>o.getAll()):[]}catch{}
  const s=skuDe(),bt=(t,f)=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=async()=>{g.hidden=true;await f()};g.append(b)};if(s)bt('Puxar do Google Drive as fotos do '+s,puxa);
  l.filter(x=>temAlgo(x)&&x.chave!==chaveAtual).sort((a,b)=>b.em-a.em).slice(0,20).forEach(x=>bt((x.sku||'Sem SKU')+' — '+x.fotos.length+' foto(s), '+new Date(x.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),()=>emFila(async()=>{if(!await podeLargar())return msg('Nada mudou.');await carrega(x);guardaJa();msg('Pastinha do '+(x.sku||'sem SKU')+' aberta.')})));

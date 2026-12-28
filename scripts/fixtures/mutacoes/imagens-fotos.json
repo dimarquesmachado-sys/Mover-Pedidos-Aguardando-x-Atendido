@@ -76,6 +76,30 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "w>=200&&w<=2500&&a>=200&&a<=2500",
    "para": "w>=200&&a>=200"
+  },
+  {
+   "nome": "Ctrl+C: a foto mexida por fora passa pela copiada",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "return p.every((v,k)=>v===copia.pt[k])",
+   "para": "return true"
+  },
+  {
+   "nome": "Ctrl+Z: a foto de um SKU volta em outro",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "}else passos=[];refaz=[];agora=n}",
+   "para": "}refaz=[];agora=n}"
+  },
+  {
+   "nome": "Ctrl+Z: o ajuste anotado muda junto com o da tela",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "({...c,aj:c.aj&&{...c.aj}})",
+   "para": "({...c})"
+  },
+  {
+   "nome": "Ctrl+Z: refaz o que já ficou pra trás",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "refaz=[];agora=n}",
+   "para": "agora=n}"
   }
  ]
 }
