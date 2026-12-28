@@ -207,6 +207,12 @@
    "arquivo": "public/comum/nav.js",
    "de": "      if (u.origin !== MOVER_HOST) return null;\n",
    "para": ""
+  },
+  {
+   "nome": "celular: a ordem dita pelo dono se perde",
+   "arquivo": "public/comum/nav.js",
+   "de": "['checkout', 'dashboard', 'wms', 'devolucoes', 'agentes'].forEach",
+   "para": "['checkout', 'dashboard', 'agentes', 'wms', 'devolucoes'].forEach"
   }
  ]
 }
