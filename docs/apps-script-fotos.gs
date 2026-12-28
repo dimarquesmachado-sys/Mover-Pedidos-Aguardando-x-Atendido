@@ -23,6 +23,10 @@ function doPost(e) {
     trava.waitLock(30000);
     const mae = DriveApp.getFolderById(p.mae);
 
+    if (p.acao === 'teste') {   /* prova que esta conta consegue mexer na pasta das imagens */
+      mae.createFolder('teste da tela Criar fotos').setTrashed(true);
+      return volta({ ok: true, pasta: mae.getName() });
+    }
     if (p.acao === 'pasta') {
       const nome = String(p.sku || '').trim();
       if (!nome) return volta({ ok: false, erro: 'sem SKU' });

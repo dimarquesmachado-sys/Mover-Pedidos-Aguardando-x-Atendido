@@ -10,8 +10,8 @@ const FOTO = 'data:image/png;base64,' + Buffer.from('foto').toString('base64');
 function navegador(o = {}) {
   const g = {}, abas = {}, log = { criou: [], inj: [], foco: [] }; let prox = 10;
   return { log, abas, passo: 1, storage: { local: { get: async (k) => ({ [k]: g[k] }), set: async (x) => { Object.assign(g, JSON.parse(JSON.stringify(x))); } } },
-    tabs: { get: async (id) => { if (!abas[id]) throw new Error('No tab'); return abas[id]; }, query: async () => [] },
-    windows: { update: async (id) => { log.foco.push(id); }, create: async (c) => { log.criou.push(c); const id = prox++; abas[id] = { id, windowId: id + 100, status: 'complete', url: o.login ? 'https://accounts.google.com/x' : c.url }; return { id: id + 100, tabs: [abas[id]] }; } },
+    tabs: { update: async (id, c) => { log.foi = c.url; abas[id].url = c.url; }, get: async (id) => { if (!abas[id]) throw new Error('No tab'); return abas[id]; }, query: async () => [] },
+    windows: { get: async (id) => { if (!o.jan || !o.jan[id]) throw new Error('No window'); return Object.assign({ id }, o.jan[id]); }, update: async (id, c) => { log.foco.push(id); log.como = (log.como || []).concat([[id, c.state || '']]); }, create: async (c) => { log.criou.push(c); const id = prox++; abas[id] = { id, windowId: id + 100, status: o.carregando ? 'loading' : 'complete', url: o.login ? 'https://accounts.google.com/x' : c.url }; return { id: id + 100, tabs: [abas[id]] }; } },
     scripting: { executeScript: async (x) => { log.inj.push(x); if (o.nega) throw new Error(o.nega); return [{ result: 'r' in o ? o.r : { foto: x.args[1] ? 'sim' : null, texto: true } }]; } } };
 }
 const T = (t) => '[TOOLBOX-FOTOS] ' + t;
@@ -32,7 +32,7 @@ async function pagina(o, ...args) {
   const ped = { destinos: ['gpt', 'gemini'], pedido: 'troca o fundo', foto: FOTO, tela: { x: 0, y: 0, w: 2000, h: 1000 } };
   let r = await p.atender(ped, DE);
   assert.deepStrictEqual(r, { ok: true, textos: ['GPT: foto e pedido no lugar. É só enviar.', 'Gemini: foto e pedido no lugar. É só enviar.'] }, T(JSON.stringify(r)));
-  assert.deepStrictEqual(n.log.criou.map((c) => [c.url, c.left, c.width]), [['https://chatgpt.com/', 0, 740], ['https://gemini.google.com/app', 740, 740]], T('as janelas'));
+  assert.deepStrictEqual(n.log.criou.map((c) => [c.url, c.left, c.width]), [['https://chatgpt.com/', 0, 720], ['https://gemini.google.com/app', 720, 720]], T('as janelas'));
   assert.ok(n.log.inj.every((x) => x.world === 'MAIN' && x.args[0] === 'troca o fundo' && x.args[1] === FOTO), T('o que vai pra página'));
 
   /* de novo: a mesma janela; saiu do site ou fechou: outra */
@@ -43,6 +43,29 @@ async function pagina(o, ...args) {
   n.abas[n.log.inj[0].target.tabId].url = 'https://outro.com/';
   await p.atender({ ...ped, destinos: ['gpt'] }, DE);
   assert.strictEqual(n.log.criou.length, 3, T('a aba que mudou de site não é usada'));
+
+  /* a conta do Gemini: abre na escolhida, e troca na mesma janela */
+  n = navegador(); p = F.criar(n); await p.atender({ ...ped, destinos: ['gemini'], conta: 1 }, DE); assert.strictEqual(n.log.criou[0].url, 'https://gemini.google.com/u/1/app', T('2ª conta'));
+  await p.atender({ ...ped, destinos: ['gemini'], conta: 1 }, DE); assert.ok(!n.log.foi && n.log.criou.length === 1, T('mesma conta: não recarrega'));
+  await p.atender({ ...ped, destinos: ['gemini'], conta: 0 }, DE); assert.deepStrictEqual([n.log.foi, n.log.criou.length], ['https://gemini.google.com/app', 1], T('volta pra 1ª na mesma janela'));
+  for (const conta of ['x', -1, 99, undefined]) { n = navegador(); await F.criar(n).atender({ ...ped, destinos: ['gemini'], conta }, DE); assert.strictEqual(n.log.criou[0].url, 'https://gemini.google.com/app', T('conta ruim: a 1ª')); }
+  /* a página que nunca acaba de carregar também é preenchida */
+  n = navegador({ carregando: true }); r = await F.criar(n).atender({ ...ped, destinos: ['gpt'] }, DE); assert.ok(r.ok, T('carregando — ' + JSON.stringify(r)));
+
+  /* as três juntas */
+  { const jan = { 110: { type: 'popup' }, 111: { type: 'popup', state: 'minimized' }, 150: { type: 'popup' }, 900: { type: 'normal' } };
+    n = navegador({ jan }); p = F.criar(n); await p.atender(ped, DE); n.abas[50] = { id: 50, windowId: 150, url: DE.url }; await p.ola({ url: DE.url, tab: { id: 50 } });
+    n.log.foco.length = 0; n.log.como = [];
+    assert.strictEqual(await p.focou(900, 1000), false); assert.strictEqual(await p.focou(150, 5000), true, T('veio do navegador pra pastinha'));
+    assert.deepStrictEqual(n.log.como, [[110, ''], [111, 'normal'], [150, '']], T('traz as outras (a minimizada volta) e devolve o foco — ' + JSON.stringify(n.log.como)));
+    assert.strictEqual(await p.focou(110, 5100), false, T('o foco que ela mesma causou não conta'));
+    await p.focou(-1, 5150); assert.strictEqual(await p.focou(150, 5900), false, T('nem com a passada no meio'));
+    assert.strictEqual(await p.focou(111, 9000), false, T('de uma pra outra do grupo: não mexe'));
+    await p.focou(-1, 9100); assert.strictEqual(await p.focou(110, 9200), false, T('só passou de uma janela pra outra'));
+    await p.focou(-1, 9300); assert.strictEqual(await p.focou(110, 20000), true, T('voltou de outro programa'));
+    delete n.abas[50]; await p.focou(-1, 30000); n.log.como = []; await p.focou(111, 40000); assert.deepStrictEqual(n.log.como.map((x) => x[0]), [110, 111], T('a fechada sai do grupo'));
+    jan[110].type = 'normal'; await p.focou(-1, 50000); assert.strictEqual(await p.focou(111, 60000), false, T('aba arrastada pro navegador comum não vem'));
+    await p.ola({ url: 'https://golpe.com/', tab: { id: 77 } }); assert.strictEqual(await p.focou(900, 70000), false); }
 
   /* só a nossa tela manda, e só com pedido direito */
   n = navegador(); p = F.criar(n);
@@ -59,7 +82,7 @@ async function pagina(o, ...args) {
   }
 
   /* dentro da página */
-  for (const sel of ['#prompt-textarea', 'rich-textarea']) {
+  for (const sel of ['#prompt-textarea', 'rich-textarea', 'main .ProseMirror', 'main [contenteditable="true"][role="textbox"]']) {
     const x = await pagina({ sel }, 'troca o fundo\npor branco', FOTO);
     assert.deepStrictEqual([x.r, x.reg.colou, x.reg.enviou], [{ foto: 'sim', texto: true }, ['foto:image/png', 'texto'], 0], T(sel + ' ' + JSON.stringify(x.r)));
   }
