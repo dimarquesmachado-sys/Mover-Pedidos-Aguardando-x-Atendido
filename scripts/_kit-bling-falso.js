@@ -1,5 +1,5 @@
 'use strict';
-/* As rotas de produção da tela Criar kits (AMB e GOOD) com a rede do Bling falsa — usado por teste-imagens-kit.js e teste-kit-fornecedor.js. */
+/* As rotas de produção da tela Criar kits (AMB, GOOD e Girassol) com a rede do Bling falsa — usado por teste-imagens-kit.js e teste-kit-fornecedor.js. */
 const path = require('path');
 const raiz = path.join(__dirname, '..');
 
@@ -11,19 +11,21 @@ const K5G = { id: 50, codigo: 'K5G', nome: 'Kit 5 Ganchos Metálicos p/ Painel K
   midia: { imagens: { externas: [{ link: 'x' }] } } };
 
 function montar(pasta, o = {}) {
-  const dir = path.join(raiz, pasta);
-  for (const n of ['tokenManager', 'auth', 'blingProdutos', 'imagensService', 'driveApi', 'index']) delete require.cache[require.resolve(path.join(dir, n + '.js'))];
+  const dir = path.join(raiz, pasta), fabrica = pasta === 'girassol-drive-imagens';   /* a que nasceu da fábrica (lib/drive-imagens-empresa): só a ficha na pasta */
+  for (const f of fabrica ? [path.join(dir, 'index.js'), ...['empresa', 'bling'].map((n) => path.join(raiz, 'lib', 'drive-imagens-' + n + '.js'))] : ['tokenManager', 'auth', 'blingProdutos', 'imagensService', 'driveApi', 'index'].map((n) => path.join(dir, n + '.js'))) delete require.cache[require.resolve(f)];
   const banco = Object.assign({ 50: K5G }, o.banco); const posts = []; let prox = 100;
   /* a aba Fornecedores: o K5G a R$ 1,27 no fornecedor 900, e o K10G (id 70) já com o dele certo */
-  const forn = o.forn || [{ id: 1, produto: { id: 50 }, fornecedor: { id: 900 }, codigo: 'XPTO', precoCusto: 1.27, precoCompra: 1.1, padrao: true }, { id: 2, produto: { id: 70 }, fornecedor: { id: 900 }, codigo: 'K10G', precoCusto: 2.54, precoCompra: 2.54, padrao: true }], gravou = []; let proxF = 500;
-  const falso = (n, exp) => { const f = path.join(dir, n + '.js'); require.cache[f] = { id: f, filename: f, loaded: true, exports: exp }; };
-  falso('auth', { validarSessao: (t) => (t === 't' ? { usuario: 'diego', perfil: 'admin' } : null), SESSAO_HORAS: 1, listarUsuarios: () => [] });
-  falso('tokenManager', { getStatus: () => ({}), fetchComRetry: async (url, op) => {
+  const forn = o.forn || [{ id: 1, produto: { id: 50 }, fornecedor: { id: 900 }, codigo: 'XPTO', precoCusto: 1.27, precoCompra: 1.1, padrao: true }, { id: 2, produto: { id: 70 }, fornecedor: { id: 900 }, codigo: 'K10G', descricao: 'K10G', garantia: 3, precoCusto: 2.54, precoCompra: 2.54, padrao: true }], gravou = []; let proxF = 500;
+  const falso = (n, exp) => { const f = /^\//.test(n) ? n : path.join(dir, n + '.js'); require.cache[f] = { id: f, filename: f, loaded: true, exports: exp }; };
+  falso('auth', { DISCO: require('os').tmpdir(), validarSessao: (t) => (t === 't' ? { usuario: 'diego', perfil: 'admin' } : null), SESSAO_HORAS: 1, listarUsuarios: () => [] });
+  const rede = async (url, op) => {
     const u = new URL(url); const m = (op && op.method) || 'GET';
-    const resp = (st, c) => ({ ok: st < 300, status: st, text: async () => JSON.stringify(c) });
+    const resp = (st, c) => ({ ok: st < 300, status: st, headers: { get: () => null }, text: async () => JSON.stringify(c) });
     if (o.antes) { const r = o.antes(m, u, posts); if (r) return resp(r[0], r[1]); }
     if (u.pathname.includes('/produtos/fornecedores')) {
-      if (m === 'GET') return resp(200, { data: forn.filter((l) => String(l.produto.id) === u.searchParams.get('idProduto') || o.fornSemFiltro) });
+      const daLinha = u.pathname.split('/')[5]; if (m === 'GET' && daLinha) { const l = forn.find((x) => String(x.id) === daLinha); return resp(200, { data: l ? Object.assign({ garantia: 0 }, l) : null }); }
+      /* a lista do Bling não traz a garantia: só a leitura da linha */
+      if (m === 'GET') return resp(200, { data: forn.filter((l) => String(l.produto.id) === u.searchParams.get('idProduto') || o.fornSemFiltro).map((l) => Object.assign({}, l, { garantia: undefined })) });
       const c = JSON.parse(op.body), id = Number(u.pathname.split('/')[5]) || null; gravou.push([m, id, c]);
       if (o.fornRecusa) return resp(o.fornRecusa, { error: { type: 'VALIDATION_ERROR' } });
       if (!o.fornNaoGrava) { const nova = Object.assign({}, c, o.fornTorto); if (id) Object.assign(forn.find((l) => l.id === id), nova); else forn.push(Object.assign(nova, { id: proxF++ })); }
@@ -38,7 +40,8 @@ function montar(pasta, o = {}) {
     }
     if (/\/produtos$/.test(u.pathname)) { const q = u.searchParams.get('codigo').toUpperCase(); return resp(200, { data: Object.values(banco).filter((p) => p.codigo.toUpperCase() === q) }); }
     return resp(200, { data: banco[u.pathname.split('/').pop()] || null });
-  } });
+  };
+  if (fabrica) { process.env.IMAGENS_BLING_PAUSA_MS = '1'; falso(require.resolve('node-fetch'), rede); falso(path.join(raiz, 'lib', 'fiscal', 'porteiro-fiscal.js'), { criarPorteiroFiscal: () => ({ chamar: (f) => f() }) }); falso(path.join(raiz, 'estoque-girassol', 'tokenManager.js'), { lerTokens: () => ({ access_token: 'x' }), garantirToken: async () => 'x', renovarToken: async () => 'x' }); } else falso('tokenManager', { getStatus: () => ({}), fetchComRetry: rede });
   const mod = require(path.join(dir, 'index.js'));
   const pedir = async (rota, corpo, token = 't', method = 'POST') => {
     let st, txt = ''; const res = { writeHead: (c) => { st = c; }, end: (b) => { txt += b || ''; } };
