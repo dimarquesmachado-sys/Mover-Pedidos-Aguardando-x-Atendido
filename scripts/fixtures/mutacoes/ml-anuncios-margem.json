@@ -538,6 +538,24 @@
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": "pesoG: p ? p.peso_g : null, motoboy:",
    "para": "pesoG: null, motoboy:"
+  },
+  {
+   "nome": "a tarifa fixa conta duas vezes no preço de hoje",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "resposta: semFixo(o.foto.tarifas[LEITURA.chaveTarifa(a)], a.logistica) || null,",
+   "para": "resposta: o.foto.tarifas[LEITURA.chaveTarifa(a)] || null,"
+  },
+  {
+   "nome": "a tarifa fixa conta duas vezes no atacado",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "=> semFixo(c.tarifas[LEITURA.chaveTarifa(Object.assign({}, a, { preco }), log)], log || a.logistica), cent",
+   "para": "=> c.tarifas[LEITURA.chaveTarifa(Object.assign({}, a, { preco }), log)], cent"
+  },
+  {
+   "nome": "tira a fixa do Flex também",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "!MLM.LOGISTICAS_DA_TABELA[logistica] || ",
+   "para": ""
   }
  ]
 }
