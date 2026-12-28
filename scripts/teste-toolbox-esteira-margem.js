@@ -216,7 +216,11 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       assert.deepStrictEqual([msgs.length, msgs[2].categoria_ml], [3, 'MLB111']);
       /* as três trocas de categoria da grade atualizam o código, e o seletor refaz a margem da célula */
       assert.ok(/row\.p\[mk\]\.catML = catMLDaCategoria\(mk, sel\.value\);\n\s*margemDeVerdadeNaCelula\(sel\.closest \? sel\.closest\('\.g-cell'\) : null, 0\);/.test(ct));
-      assert.ok(ct.includes('c.cat = baseCat; c.catAlterada = true; c.catML = catMLDaCategoria(mk, baseCat);') && ct.includes('cd.cat = cm.cat; cd.catAlterada = true; cd.catML = catMLDaCategoria(mk, cm.cat);'));
+      { /* 2.1.54: o igualar virou peça (ct-esteira-geral.js) — roda de verdade; a grade manda a catMLDaCategoria */
+        const linha = { p: { A: { vinc: true, preco: 10, cat: 'X' }, B: { vinc: true, preco: 9, cat: 'Y', catML: 'MLB9' } } };
+        require('../toolbox-extensao/ct-esteira-geral.js').esteiraCopiarNaLinha(linha, { mk: 'A', preco: 10, promo: null, cat: 'X' }, ['A', 'B'], { geral: false, temCategoria: () => true, catML: (mk, nome) => mk + nome });
+        assert.deepStrictEqual([linha.p.B.cat, linha.p.B.catAlterada, linha.p.B.catML], ['X', true, 'BX']); assert.ok(ct.includes('catML: catMLDaCategoria, temCategoria:')); }
+      assert.ok(ct.includes('cd.cat = cm.cat; cd.catAlterada = true; cd.catML = catMLDaCategoria(mk, cm.cat);'));
       assert.ok(ct.includes("marcML[il] = typeof esteiraCategoriaMLDoVinculo === 'function' ? esteiraCategoriaMLDoVinculo(c) : ''; }") && /cat: marc\[idLoja\] \|\| '',\n\s*catML: marcML\[idLoja\] \|\| ''/.test(ct)); }
     /* o vínculo de categoria do Bling → o código do ML: só o que tem a cara de um código do ML */
     { const V = CT.esteiraCategoriaMLDoVinculo;

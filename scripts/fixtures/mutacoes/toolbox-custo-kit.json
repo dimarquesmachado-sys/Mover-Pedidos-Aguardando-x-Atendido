@@ -104,20 +104,14 @@
   {
    "nome": "o Desfazer perde de onde veio",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "r2.custoMotivo = u.m;",
-   "para": ""
+   "de": "'custoMotivo', 'custoBuscaFalhou', 'custoLendo'];",
+   "para": "'custoBuscaFalhou', 'custoLendo'];"
   },
   {
    "nome": "o aviso nao diz do kit",
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": "if (row.kit) kitsSem.push(row.sku + ': ' + row.custoMotivo); else semForn++;",
    "para": "semForn++;"
-  },
-  {
-   "nome": "a guarda perde de onde veio",
-   "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "m: row.custoMotivo, t: Date.now()",
-   "para": "t: Date.now()"
   },
   {
    "nome": "o carregou vai na hora",
@@ -154,6 +148,126 @@
    "arquivo": "toolbox-extensao/tb-sinal.js",
    "de": "tbPagina = window.tbSinalPagina || (window.tbSinalPagina = {",
    "para": "tbPagina = (window.tbSinalPagina = {"
+  },
+  {
+   "nome": "2.1.54 só lê o custo de quem não tem",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "ger = _gradeGen, linhas = gradeDados.slice();",
+   "para": "ger = _gradeGen, linhas = gradeDados.filter(function (r) { return r.custo == null; });"
+  },
+  {
+   "nome": "2.1.54 a grade nova não lê os custos",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      carregarCustosGrade();   // o custo de agora, direto do Bling (API v3)\n",
+   "para": ""
+  },
+  {
+   "nome": "2.1.54 o botão volta a não reler",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "btnCustos.addEventListener('click', relerCustosGrade);",
+   "para": "btnCustos.addEventListener('click', carregarCustosGrade);"
+  },
+  {
+   "nome": "2.1.54 reler deixa o lucro velho",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (_custosCarregando) return;\n    _cadastros = {}; _filaDaMargem = null;",
+   "para": "    if (_custosCarregando) return;\n    _cadastros = {};"
+  },
+  {
+   "nome": "2.1.54 reler usa o cadastro velho",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (_custosCarregando) return;\n    _cadastros = {}; _filaDaMargem = null;",
+   "para": "    if (_custosCarregando) return;\n    _filaDaMargem = null;"
+  },
+  {
+   "nome": "2.1.54 reler mostra o custo velho enquanto lê",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "gradeDados.forEach(function (row) { row.custo = null; row.custoErro = false;",
+   "para": "gradeDados.forEach(function (row) { row.custoErro = false;"
+  },
+  {
+   "nome": "2.1.54 a falha deixa o custo de antes",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "var falhou = function (row) { row.custo = null; ",
+   "para": "var falhou = function (row) { "
+  },
+  {
+   "nome": "2.1.54 a falha não trava o Salvar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "row.custoLendo = false; row.custoBuscaFalhou = true; buscaFalhou++;",
+   "para": "row.custoLendo = false; buscaFalhou++;"
+  },
+  {
+   "nome": "2.1.54 parou no meio e o Salvar não fica sabendo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    linhas.forEach(function (row) { if (row.custoLendo) falhou(row); });\n",
+   "para": ""
+  },
+  {
+   "nome": "2.1.54 parou no meio e a leitura nunca termina",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "catch (e) { await Promise.all(andando); }",
+   "para": "finally { /* */ }"
+  },
+  {
+   "nome": "2.1.54 a grade antiga mexe na nova",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (ger !== _gradeGen) return;   /* outra grade foi aberta: quem cuida dela e a leitura dela */\n",
+   "para": ""
+  },
+  {
+   "nome": "2.1.54 o cancelar tudo no meio perde o custo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "[gradeDados, gradeSnapshot || []].forEach(function (l) { l.forEach(function (r2) { var u",
+   "para": "[gradeSnapshot || []].forEach(function (l) { l.forEach(function (r2) { var u"
+  },
+  {
+   "nome": "2.1.54 o cancelar tudo depois perde o custo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "[gradeDados, gradeSnapshot || []].forEach(function (l) { l.forEach(function (r2) { var u",
+   "para": "[gradeDados].forEach(function (l) { l.forEach(function (r2) { var u"
+  },
+  {
+   "nome": "2.1.54 o cancelar tudo esquece que a leitura falhou",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "'custoMotivo', 'custoBuscaFalhou', 'custoLendo'];",
+   "para": "'custoMotivo', 'custoLendo'];"
+  },
+  {
+   "nome": "2.1.54 o piso não é refeito com o custo lido",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    atualizarBtnSalvarGrade();   /* o piso, agora com o custo lido */\n",
+   "para": ""
+  },
+  {
+   "nome": "2.1.54 o botão fica travado depois da leitura",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (btn) { btn.disabled = false; btn.style.opacity = '';",
+   "para": "if (btn) { btn.style.opacity = '';"
+  },
+  {
+   "nome": "2.1.54 a cor do piso fica a de antes",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      if (cl) cel.classList.add(cl);\n      if (marg && !",
+   "para": "      if (marg && !"
+  },
+  {
+   "nome": "2.1.54 pintar o custo apaga o lucro do servidor",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (marg && !esteiraCanalDoMarketplace(cel.dataset.cellmk)) marg.textContent",
+   "para": "if (marg) marg.textContent"
+  },
+  {
+   "nome": "2.1.54 a coluna não mostra que está lendo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (row.custoLendo) return '<td class=\"g-custo\" title=\"Lendo",
+   "para": "    if (false) return '<td class=\"g-custo\" title=\"Lendo"
+  },
+  {
+   "nome": "2.1.54 parou no meio e não espera as leituras em voo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "catch (e) { await Promise.all(andando); }",
+   "para": "catch (e) { /* */ }"
   }
  ]
 }

@@ -1129,7 +1129,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       botoes.appendChild(btnNao);
       caixa.appendChild(texto);
       caixa.appendChild(botoes);
-      painel.insertBefore(caixa, logEl);
+      logEl.parentNode.insertBefore(caixa, logEl);   /* 2.1.55: com o log dentro do corpo que rola (2.1.36), o painel.insertBefore dava erro e o robo da planilha nem perguntava */
     });
   }
 
@@ -1847,6 +1847,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
   var pill, painel, listaEl, logEl, btnIniciar, btnParar, contadorSkuEl, resumoEl, configBox, matrizEl;
 
+  /* 2.1.55 (o dono, 28/12/2026: "cada acção q eu executo, o log vai lá embaixão e não consigo ler... o ideal é sempre vir aparecendo por cima"): os avisos moram no alto
+     do quadro, fora do que rola, e o mais novo entra em cima. O detalhe de um aviso ('detalhe', 'bruto') vem logo embaixo do dele, na ordem em que foi escrito.
+     Quem rolou pra ler os antigos nao e puxado de volta. */
+  var ultimoAviso = null;
   function log(m, tipo) {
     if (!logEl) return;
     var linha = document.createElement('div');
@@ -1856,8 +1860,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     else if (tipo === 'ok') linha.style.color = '#7ee787';
     else if (tipo === 'detalhe') { linha.style.color = '#ffa657'; linha.style.paddingLeft = '8px'; }
     else if (tipo === 'bruto') { linha.style.color = '#9da5b0'; linha.style.paddingLeft = '8px'; }
-    logEl.appendChild(linha);
-    logEl.scrollTop = logEl.scrollHeight;
+    var noAlto = logEl.scrollTop < 8, doMesmo = (tipo === 'detalhe' || tipo === 'bruto') && ultimoAviso && ultimoAviso.parentNode === logEl;
+    logEl.insertBefore(linha, doMesmo ? ultimoAviso.nextSibling : logEl.firstChild);
+    ultimoAviso = linha;
+    if (noAlto) logEl.scrollTop = 0;
   }
 
   function lojasEscolhidas() {
@@ -2125,7 +2131,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     linhaBtns4.appendChild(btnSyncEstoque);
 
     logEl = document.createElement('div');
-    logEl.style.cssText = 'flex:1 0 auto;min-height:100px;max-height:60vh;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
+    logEl.id = 'esteiraAvisos';
+    logEl.style.cssText = 'flex:0 0 auto;height:110px;min-height:44px;max-height:35%;box-sizing:border-box;font:11px/1.6 Consolas,monospace;background:#0d1117;border-radius:6px;padding:8px;overflow:auto;white-space:pre-wrap;word-break:break-word;';
 
     /* Toolbox 2.1.36 (Angelica, 23/12: "precisa deixar encolher mais ... qdo diminui, some parte do text, dos botoes da esteira"):
        o cabecalho fica; TODO o resto mora num corpo que ROLA. Antes o quadro cortava (overflow:hidden) o que nao cabia e os
@@ -2136,10 +2143,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     painel.appendChild(cabecalho);
     matrizEl = document.createElement('div');
     matrizEl.style.cssText = 'display:none;background:#161622;border-radius:6px;padding:6px;';
-    [contadorSkuEl, btnGrade, resumoEl, linhaAcao, configBox, linhaBtns2, linhaBtns3, linhaBtns4, matrizEl, logEl].forEach(function (el) {
+    [contadorSkuEl, btnGrade, resumoEl, linhaAcao, configBox, linhaBtns2, linhaBtns3, linhaBtns4, matrizEl].forEach(function (el) {
       el.style.flexShrink = '0';
       corpo.appendChild(el);
     });
+    painel.appendChild(logEl);   /* 2.1.55: logo abaixo do titulo, sempre a vista */
     painel.appendChild(corpo);
     criarAlcasResize();
     // rolagem do mouse sobre o painel NUNCA vaza para a pagina do Bling
@@ -2362,15 +2370,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     return n == null ? '' : Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  // ---- cache de custo no storage (por idProduto) ----
-  function lerCacheCusto() {
-    return new Promise(function (res) {
-      chrome.storage.local.get(['esteira_custo_cache'], function (r) { void chrome.runtime.lastError; res((r && r.esteira_custo_cache) || {}); });
-    });
-  }
-  function salvarCacheCusto(mapa) {
-    chrome.storage.local.set({ esteira_custo_cache: mapa });
-  }
+  /* 2.1.54 — O CUSTO NAO FICA MAIS GUARDADO NO NAVEGADOR (o dono, 28/12/2026, com o K50G a R$ 12,70 na coluna depois de corrigido pra R$ 63,30 no Bling:
+     "o esteira ta calculando com erro o preco dos sku, esses q sao composicoes"). Ficava 24 horas, o botao dizia "Todos os custos ja carregados" e nao
+     relia, e o piso do Salvar comparava com o custo velho (o lucro ja lia o de agora). Agora a grade le do Bling ao abrir e a cada clique no botao. */
+  try { chrome.storage.local.remove('esteira_custo_cache'); } catch (e) { /* sobra do disco: nao e mais lida */ }
 
   var _gradeGen = 0;   /* ACERTO (Codex #238 r2): fechar e reabrir a grade com requests em voo
      misturava o carregamento antigo com o novo. Cada abertura tem seu token; resposta de
@@ -2438,7 +2441,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     gradeFotos = fotos || {};
     _categorias = null;
     gradeLojaML = (typeof esteiraLojaML === 'function') ? esteiraLojaML(cacheLojas) : null;   /* 2.1.40: a coluna do ML (simulacao) */
-    _cadastros = {};
+    _cadastros = {}; _filaDaMargem = null;   /* grade nova: custo e lucro de agora */
     gradeAbertas = {};
 
     GRADE_MK_TODOS = esteiraOrdemDasLojas(cacheLojas.filter(function (l) { return !RX_MK_FORA_GRADE.test(l.texto); }).map(function (l) { return l.texto; }));
@@ -2460,7 +2463,6 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     try {
       if (_meuGen !== _gradeGen) return;   // outra abertura começou: esta carga não vale mais
       var dados = await mapaComLimite(ids, 4, function (id) { return buscarVinculos(id); });
-      var cacheCusto = await lerCacheCusto();
 
       // arvore de categorias por marketplace (para os dropdowns)
       if (_meuGen !== _gradeGen) return;   /* Codex #269 r2: gradeCats era LIMPO e reconstruído
@@ -2534,15 +2536,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
           };
         });
         var vML = gradeLojaML ? vincs.filter(function (x) { return String(x.idLoja) === gradeLojaML.idLoja && vinculoReal(x); })[0] : null;
-        var cc = cacheCusto[String(id)];
-        /* Codex #238 (P1): custo em cache valia PRA SEMPRE e o piso custo+10% comparava com
-           fornecedor velho. O t ja era gravado e ninguem lia: vencido (>24h) volta a null e o
-           botao de custos re-busca (ele pega os null). */
-        if (cc && cc.t && (Date.now() - cc.t) > 86400000) cc = null;
         return {
           idp: String(id), sku: sku, nome: nome, kit: isKit, foto: gradeFotos[String(id)] || '',
-          custo: (cc && typeof cc.v === 'number') ? cc.v : null,
-          custoFonte: cc ? (cc.fonte || 'cache') : null, custoMotivo: (cc && cc.m) || '',
+          custo: null, custoFonte: null, custoMotivo: '', custoLendo: true,   /* le do Bling logo abaixo, sempre */
           p: pmap,
           ml: gradeLojaML ? esteiraDadosML(vML, marc[gradeLojaML.idLoja], marcML[gradeLojaML.idLoja], precoNum) : null   /* 2.1.40: simulacao, FORA do p (nada daqui e salvo) */
         };
@@ -2551,14 +2547,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       renderGrade();
       gradeSnapshot = JSON.parse(JSON.stringify(gradeDados)); // para desfazer
       gradeStatus('');
-      // custo carrega automaticamente (rapido via API v3, cacheado)
-      var faltamCusto = gradeDados.filter(function (r) { return r.custo == null; }).length;
-      if (faltamCusto) {
-        carregarCustosGrade();
-      } else {
-        var btn = document.getElementById('gradeBtnCustos');
-        if (btn) { btn.textContent = 'Custos (cache) \u2713'; }
-      }
+      carregarCustosGrade();   // o custo de agora, direto do Bling (API v3)
     } catch (e) {
       gradeStatus('Erro ao ler dados: ' + (e && e.message || e));
     }
@@ -2636,9 +2625,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     status.style.cssText = 'flex:1;color:#9aa2b1;font-size:12px';
     var btnCustos = document.createElement('button');
     btnCustos.id = 'gradeBtnCustos';
-    btnCustos.textContent = 'Carregar custos';
+    btnCustos.textContent = 'Lendo custos...';
     btnCustos.style.cssText = 'cursor:pointer;border:0;border-radius:6px;padding:7px 12px;background:#1f6feb;color:#fff;font-weight:600;font-size:12px';
-    btnCustos.addEventListener('click', carregarCustosGrade);
+    btnCustos.title = 'L\u00ea de novo no Bling o custo de cada produto da grade (se voc\u00ea corrigiu um custo com a grade aberta)';
+    btnCustos.addEventListener('click', relerCustosGrade);
     var btnCfg = document.createElement('button');
     btnCfg.textContent = '\u2699';
     btnCfg.title = 'Escolher quais marketplaces aparecem na grade';
@@ -2843,6 +2833,15 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     return 'sem tabela de taxas';   /* 2.1.40 (o dono: "o q é esse 73% verde"): so preco - custo */
   }
 
+  /* a coluna Custo de uma linha. 2.1.54: `custoLendo` = ainda lendo do Bling */
+  function celulaDoCusto(row) {
+    if (row.custoLendo) return '<td class="g-custo" title="Lendo o custo no Bling"><span style="color:#6b7280">\u2026</span></td>';
+    if (row.custoErro) return '<td class="g-custo" style="color:#ef4444;background:#2a1414"><span title="Tem fornecedor mas custo zerado/vazio - corrija no cadastro">\u26A0 SEM CUSTO</span><small style="color:#ef4444">erro cadastro</small></td>';
+    var c = esteiraCelulaDoCusto(row, fmtBRL);
+    if (row.custo == null) return '<td class="g-custo" title="' + escId(c.titulo) + '"><span style="color:#6b7280">' + c.texto + '</span>' + (c.embaixo ? '<small>' + c.embaixo + '</small>' : '') + '</td>';
+    return '<td class="g-custo" title="' + escId(c.titulo) + '">' + c.texto + '<small>' + c.embaixo + '</small></td>';
+  }
+
   function renderGrade() {
     var wrap = document.getElementById('gradeWrap');
     if (!wrap) return;
@@ -2886,7 +2885,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       '.g-catsel.vazia{border-color:#f0b429;color:#f0b429}' +
       '.g-copiar{cursor:pointer;border:1px solid #363c4a;border-radius:5px;background:#1e222c;color:#c9cdd6;font-size:11px;padding:5px 9px}' +
       '.g-copiar:hover{background:#2a2f3a}.g-acoes{display:flex;flex-direction:column;gap:5px;align-items:stretch}.g-copiar.g-todas{border-color:#2ea043;color:#4ade80}.g-copiar.g-calc{border-color:#3b82f6;color:#7fb2ff}' +
-      (typeof ESTEIRA_ML_CSS === 'string' ? ESTEIRA_ML_CSS : '') + (typeof ESTEIRA_CALC_CSS === 'string' ? ESTEIRA_CALC_CSS : '') +
+      (typeof ESTEIRA_GERAL_CSS === 'string' ? ESTEIRA_GERAL_CSS : '') + (typeof ESTEIRA_ML_CSS === 'string' ? ESTEIRA_ML_CSS : '') + (typeof ESTEIRA_CALC_CSS === 'string' ? ESTEIRA_CALC_CSS : '') +
       '.g-ativar{cursor:pointer;border:1px dashed #2ea043;border-radius:5px;background:#0f2a1a;color:#4ade80;font-size:10px;padding:4px 10px}' +
       '.g-ativar:hover{background:#123b1f}' +
       '.g-cell.g-novo{outline:1px solid #2ea043;outline-offset:-1px;border-radius:6px;padding:2px}' +
@@ -2901,9 +2900,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
     var thead = '<tr><th class="g-chk"><input type="checkbox" id="gChkTodos" title="Marcar/desmarcar todos"></th><th class="g-sku">SKU</th><th class="g-prod">Produto</th><th class="g-custo">Custo</th>';
     var comML = !!gradeLojaML && !gradeMkOcultos[gradeLojaML.texto] && typeof esteiraColunaMLHtml === 'function';   /* 2.1.40 */
-    if (comML) thead += ESTEIRA_ML_CABECALHO;
-    GRADE_MK.forEach(function (mk) { thead += '<th class="mk">' + escId(mk) + '<br><span style="font-weight:400;color:#6b7280;font-size:10px">pre\u00e7o \u00b7 lucro \u00b7 categoria</span></th>'; });
-    thead += '<th style="text-align:center">A\u00e7\u00f5es</th></tr>';
+    var geral = typeof esteiraBotaoDaLoja === 'function';   /* 2.1.54: os botões de todas as linhas (ct-esteira-geral.js) */
+    if (comML) thead += geral ? ESTEIRA_ML_CABECALHO.replace('</th>', esteiraBotoesDoML(escId) + '</th>') : ESTEIRA_ML_CABECALHO;
+    GRADE_MK.forEach(function (mk) { thead += '<th class="mk">' + escId(mk) + '<br><span style="font-weight:400;color:#6b7280;font-size:10px">pre\u00e7o \u00b7 lucro \u00b7 categoria</span>' + (geral ? esteiraBotaoDaLoja(mk, escId) : '') + '</th>'; });
+    thead += '<th style="text-align:center">A\u00e7\u00f5es' + (geral ? esteiraBotaoAtivarGeral() : '') + '</th></tr>';
 
     var rows = '';
     gradeDados.forEach(function (row, ri) {
@@ -2915,17 +2915,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       /* 2.1.36 (Angelica: "aparecer a imagem dos produtos tambem"): a miniatura que o Bling mostra na lista; sem ela, so o texto */
       var _fotoHtml = row.foto ? '<img class="g-foto" src="' + escId(row.foto) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '';
       rows += '<td class="g-prod" title="' + escId(row.nome) + '"><span class="g-prod-in">' + _fotoHtml + '<span class="g-prod-nome">' + escId(row.nome) + '</span>' + (row.kit ? '<span class="g-kit">KIT</span>' : '') + '</span></td>';
-      var custoCell;
-      if (row.custoErro) {
-        custoCell = '<td class="g-custo" style="color:#ef4444;background:#2a1414"><span title="Tem fornecedor mas custo zerado/vazio - corrija no cadastro">\u26A0 SEM CUSTO</span><small style="color:#ef4444">erro cadastro</small></td>';
-      } else if (row.custo == null) {
-        var semC = esteiraCelulaDoCusto(row, fmtBRL);
-        custoCell = '<td class="g-custo" title="' + escId(semC.titulo) + '"><span style="color:#6b7280">' + semC.texto + '</span>' + (semC.embaixo ? '<small>' + semC.embaixo + '</small>' : '') + '</td>';
-      } else {
-        var comC = esteiraCelulaDoCusto(row, fmtBRL);
-        custoCell = '<td class="g-custo" title="' + escId(comC.titulo) + '">' + comC.texto + '<small>' + comC.embaixo + '</small></td>';
-      }
-      rows += custoCell;
+      rows += celulaDoCusto(row);
       if (comML) rows += esteiraColunaMLHtml(row.ml, ri, gradeCats[gradeLojaML.texto], escId, fmtNum);
       GRADE_MK.forEach(function (mk) {
         var c = row.p[mk] || {};
@@ -3134,6 +3124,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         else copiarProdutoGrade(ri);
       });
     });
+    wrap.querySelectorAll('[data-geral]').forEach(function (btn) { btn.addEventListener('click', function () { igualarGeral(this.dataset.geral); }); });
+    var btGeral = document.getElementById('gGeralAtivar');
+    if (btGeral) btGeral.addEventListener('click', ativarGeral);
     // ativar vinculo novo
     wrap.querySelectorAll('.g-ativar').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -3275,26 +3268,56 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       }
     }
     if (basePreco == null) { gradeAviso('Clique no preco do marketplace que sera a base e preencha, depois clique igualar.'); return; }
-    GRADE_MK.forEach(function (mk) {
-      var c = row.p[mk];
-      if (c && (c.vinc || c.ativar)) {
-        c.preco = basePreco;
-        /* ACERTO (Codex #238 r4): origem SEM promo + destino COM promo mantinha a promo
-           antiga do destino — "igualar" deixava de igualar. Usa o promoLimpar criado no
-           #238 pra apagar de fato no Bling. */
-        if (basePromo != null) { c.promo = basePromo; c.promoLimpar = false; }
-        else if (c.promo != null) { c.promo = null; c.promoLimpar = true; }
-        if (c.vinc) c.alterado = true;
-        if (baseCat && (gradeCats[mk] || []).some(function (x) { return x.nome === baseCat; })) {
-          c.cat = baseCat; c.catAlterada = true; c.catML = catMLDaCategoria(mk, baseCat);
-        }
-      }
-    });
+    esteiraCopiarNaLinha(row, { mk: baseMk, preco: basePreco, promo: basePromo, cat: baseCat }, GRADE_MK, ambDoIgualar(false));
     if (row.ml) row.ml.precoC = row.ml.precoP = (basePromo != null) ? basePromo : basePreco;   /* 2.1.40: a simulacao do ML acompanha (nada dela e salvo) */
     marcarAlteracaoGrade();
     renderGrade();
     atualizarBtnSalvarGrade();
     gradeAviso('Igualado a partir de ' + (baseMk || 'base') + ' (R$ ' + fmtNum(basePreco) + ') em "' + (row.sku || 'produto') + '".');
+  }
+
+  /* 2.1.54 — TODAS AS LINHAS DE UMA VEZ (o dono: "senão eu tenho q ir linha por linha, clicando IGUALAR TODOS"): a conta e os textos sao do
+     ct-esteira-geral.js. Vale nos marcados (sem nenhum, em todas as linhas) e nas lojas de "marketplaces". */
+  function ambDoIgualar(geral) {
+    return { geral: geral, catML: catMLDaCategoria, temCategoria: function (mk, nome) { return (gradeCats[mk] || []).some(function (x) { return x.nome === nome; }); } };
+  }
+  function atualizarBtnGeral() {
+    var bt = document.getElementById('gGeralAtivar');
+    if (!bt) return;
+    var onde = esteiraLinhasDoGeral(gradeDados, gradeMarcados), r = esteiraRotuloAtivar(esteiraContarGeral(onde.linhas, mkAlvoLista()), onde.marcadas, onde.linhas.length);
+    bt.style.display = r ? '' : 'none';
+    if (!r) return;
+    bt.textContent = r.texto; bt.title = r.titulo;
+    bt.classList.toggle('g-geral-tira', r.tirar);
+  }
+  function ativarGeral() {
+    var onde = esteiraLinhasDoGeral(gradeDados, gradeMarcados), lojas = mkAlvoLista(), txt = '';
+    if (esteiraContarGeral(onde.linhas, lojas).faltam) {
+      var r = esteiraAtivarGeral(onde.linhas, lojas);
+      txt = r.lojas + ' loja(s) ativada(s) em ' + r.skus + ' SKU(s). Agora preencha o pre\u00e7o numa coluna e clique no "copiar pras outras" dela.';
+    } else {
+      var n = esteiraTirarVazias(onde.linhas, lojas);
+      if (!n) return;
+      txt = n + ' loja(s) nova(s) sem pre\u00e7o desativada(s).';
+    }
+    marcarAlteracaoGrade();
+    renderGrade();
+    atualizarBtnSalvarGrade();
+    gradeAviso(txt);
+  }
+  function igualarGeral(origem) {
+    var onde = esteiraLinhasDoGeral(gradeDados, gradeMarcados), lojas = mkAlvoLista(), p = esteiraPlanoIgualar(onde.linhas, origem, lojas, esteiraPrecoDe);
+    if (!p.precos) { gradeAviso(esteiraResumoIgualar(p, origem)); return; }
+    if (p.trocas && !confirm(esteiraPerguntaIgualar(p, origem))) return;
+    var daLoja = GRADE_MK.indexOf(origem) >= 0, simula = daLoja && lojas.length === GRADE_MK.length;   /* a simulacao do ML acompanha, como no igualar da linha */
+    p.itens.forEach(function (x) {
+      esteiraCopiarNaLinha(x.row, x.base, lojas, ambDoIgualar(true));
+      if (simula && x.row.ml) x.row.ml.precoC = x.row.ml.precoP = (x.base.promo != null) ? x.base.promo : x.base.preco;
+    });
+    marcarAlteracaoGrade();
+    renderGrade();
+    atualizarBtnSalvarGrade();
+    gradeAviso(esteiraResumoIgualar(p, origem));
   }
 
   function desfazerGrade() {
@@ -3339,6 +3362,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       btnColar.style.opacity = pode ? '1' : '.5';
       btnColar.style.cursor = pode ? 'pointer' : 'default';
     }
+    atualizarBtnGeral();
     var btnMk = document.getElementById('gAcMk');
     if (btnMk) {
       var escolhidos = Object.keys(gradeMkAlvo).filter(function (k) { return gradeMkAlvo[k]; });
@@ -3517,6 +3541,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     });
     var box = document.getElementById('gradeSalvarBox');
     if (box) box.style.display = gradeTemAlteracao ? 'block' : 'none';
+    atualizarBtnGeral();   /* digitou um preco: a loja nova deixou de estar vazia */
     if (nBelow > 0) {
       btn.disabled = true; btn.style.opacity = '.5'; btn.style.cursor = 'default';
       btn.textContent = '\u26A0 ' + nBelow + ' abaixo do piso';
@@ -3552,23 +3577,35 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
   var _custosCarregando = false;   /* Codex #238 r2 (P1): salvar durante o fetch de custos
      passava pelo piso com custo null — o salvar espera o carregamento terminar */
+  /* o botao "Ler custos de novo": o custo corrigido no Bling com a grade aberta entra na coluna, no piso do Salvar e no lucro de cada loja */
+  function relerCustosGrade() {
+    if (_custosCarregando) return;
+    _cadastros = {}; _filaDaMargem = null;
+    gradeDados.forEach(function (row) { row.custo = null; row.custoErro = false; row.custoMotivo = ''; row.custoLendo = true; });
+    renderGrade();
+    return carregarCustosGrade();
+  }
+  var CAMPOS_DO_CUSTO = ['custo', 'custoFonte', 'custoErro', 'temFornecedor', 'custoMotivo', 'custoBuscaFalhou', 'custoLendo'];
   async function carregarCustosGrade() {
     pararPedido = false;   /* ACERTO (Codex #238 r4): apos um Stop a flag ficava armada e o mapaComLimite rejeitava TUDO ate o F5 */
-    var btn = document.getElementById('gradeBtnCustos');
-    var pendentes = gradeDados.filter(function (r) { return r.custo == null; });
-    if (!pendentes.length) { gradeAviso('Todos os custos j\u00e1 carregados.'); return; }
+    var btn = document.getElementById('gradeBtnCustos'), ger = _gradeGen, linhas = gradeDados.slice();
+    if (!linhas.length) return;
     if (btn) { btn.disabled = true; btn.style.opacity = '.6'; btn.style.cursor = 'default'; }
     gradeAviso('');
-    var total = pendentes.length, feitos = 0, semForn = 0, kitsSem = [], custoErro = 0, buscaFalhou = 0;
+    var total = linhas.length, feitos = 0, semForn = 0, kitsSem = [], custoErro = 0, buscaFalhou = 0;
     _custosCarregando = true;
-    var cacheCusto = await lerCacheCusto(), volta = {};
+    var volta = {};
     var pedirAoServidor = function (msg) { return new Promise(function (ok) { chrome.runtime.sendMessage(msg, function (r) { void chrome.runtime.lastError; ok(r || null); }); }); };
+    /* ACERTO (Codex #238 r3): busca FALHADA (rede/HTTP) e diferente de produto SEM FORNECEDOR — a primeira deixa o piso custo+10% cego sem
+       ninguem saber. Marca a linha e o salvar trava enquanto houver falha (sem-fornecedor segue passando). */
+    var falhou = function (row) { row.custo = null; row.custoFonte = 'erro'; row.custoMotivo = 'n\u00e3o consegui ler no Bling agora'; row.custoLendo = false; row.custoBuscaFalhou = true; buscaFalhou++; };
 
-    await mapaComLimite(pendentes, 4, async function (row) {
-      if (btn) btn.textContent = 'Carregando custos ' + (++feitos) + '/' + total + '...';
+    var ler = async function (row) {
+      if (btn) btn.textContent = 'Lendo custos ' + (++feitos) + '/' + total + '...';
       try {
         var res = await esteiraCustoQueFaltou(await buscarCustoProduto(row.idp), row, volta, pedirAoServidor);
         row.custoBuscaFalhou = false;
+        row.custoLendo = false;
         row.custo = res.custo;
         row.custoErro = res.erro;
         row.temFornecedor = res.temFornecedor;
@@ -3576,44 +3613,43 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         row.custoMotivo = res.motivo || '';
         if (res.erro) custoErro++;
         else if (res.custo == null) { if (row.kit) kitsSem.push(row.sku + ': ' + row.custoMotivo); else semForn++; }
-        if (res.custo != null) {
-          cacheCusto[String(row.idp)] = { v: res.custo, fonte: row.custoFonte, m: row.custoMotivo, t: Date.now() };
-        }
-      } catch (e) {
-        /* ACERTO (Codex #238 r3): busca FALHADA (rede/HTTP) e diferente de produto SEM
-           FORNECEDOR — a primeira deixa o piso custo+10% cego sem ninguem saber. Marca a
-           linha e o salvar trava enquanto houver falha (sem-fornecedor segue passando). */
-        row.custoFonte = 'erro';
-        row.custoBuscaFalhou = true;
-        buscaFalhou++;
-      }
-      atualizarLinhaCusto(row);
-    });
+      } catch (e) { falhou(row); }
+      if (ger === _gradeGen) pintarCusto(row);
+    }, andando = [];
+    try { await mapaComLimite(linhas, 4, function (row) { var p = ler(row); andando.push(p); return p; }); }
+    catch (e) { await Promise.all(andando); }   /* PARAR no meio: (Codex #2348) as leituras que ja sairam terminam ANTES de fechar a conta e soltar o botao — senao
+         escreviam depois, por cima da leitura seguinte. O que nem saiu cai na linha de baixo */
+    if (ger !== _gradeGen) return;   /* outra grade foi aberta: quem cuida dela e a leitura dela */
+    linhas.forEach(function (row) { if (row.custoLendo) falhou(row); });
 
-    salvarCacheCusto(cacheCusto);
-    /* Codex #238 r3 (P1): o snapshot do Desfazer foi tirado com custo null — desfazer
-       depois dos custos carregados restaurava null e o piso voltava cego. O snapshot
-       aprende os custos (custo nao e coisa que o Desfazer deva desfazer). */
-    if (gradeSnapshot) {
-      var _custoPorIdp = {};
-      gradeDados.forEach(function (r2) { _custoPorIdp[r2.idp] = { c: r2.custo, f: r2.custoFonte, e: r2.custoErro, tf: r2.temFornecedor, m: r2.custoMotivo }; });
-      gradeSnapshot.forEach(function (r2) { var u = _custoPorIdp[r2.idp]; if (u) { r2.custo = u.c; r2.custoFonte = u.f; r2.custoErro = u.e; r2.temFornecedor = u.tf; r2.custoMotivo = u.m; } });
-    }
-    renderGrade();
-    if (btn) { btn.textContent = 'Custos carregados \u2713'; }
+    /* Codex #238 r3 (P1): custo nao e coisa que o Desfazer deva desfazer — a copia do "cancelar tudo" aprende o que foi lido, e tambem a grade que
+       ja voltou por ele no meio da leitura */
+    var lidos = {};
+    linhas.forEach(function (row) { lidos[row.idp] = row; });
+    [gradeDados, gradeSnapshot || []].forEach(function (l) { l.forEach(function (r2) { var u = lidos[r2.idp]; if (u && u !== r2) CAMPOS_DO_CUSTO.forEach(function (k) { r2[k] = u[k]; }); }); });
+    _custosCarregando = false;
+    gradeDados.forEach(pintarCusto);
+    atualizarBtnSalvarGrade();   /* o piso, agora com o custo lido */
+    if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = 'pointer'; btn.textContent = '\u21bb Ler custos de novo'; }
     var avisos = [];
-    if (buscaFalhou) avisos.push('\u26A0 ' + buscaFalhou + ' SKU(s) com FALHA ao buscar o custo (rede/Bling) - clique em Custos de novo; salvar fica bloqueado ate resolver');
+    if (buscaFalhou) avisos.push('\u26A0 ' + buscaFalhou + ' SKU(s) com FALHA ao buscar o custo (rede/Bling) - clique em "Ler custos de novo"; salvar fica bloqueado ate resolver');
     if (custoErro) avisos.push(custoErro + ' SKU(s) com FORNECEDOR mas SEM custo (erro de cadastro - vermelho na coluna Custo)');
     if (kitsSem.length) avisos.push(kitsSem.length + ' kit(s) sem custo - ' + kitsSem.slice(0, 2).join('; ') + (kitsSem.length > 2 ? '; e mais ' + (kitsSem.length - 2) : ''));
     if (semForn) avisos.push(semForn + ' sem fornecedor (custo em branco - normal p/ pai de varia\u00e7\u00e3o)');
-    gradeAviso(avisos.join(' \u00b7 '));
-    _custosCarregando = false;
+    if (avisos.length) gradeAviso(avisos.join(' \u00b7 '));
   }
 
-  // atualiza so a celula de custo + recalcula margens da linha (durante o carregamento)
-  function atualizarLinhaCusto(row) {
-    // durante o loop, o mais simples e re-render no fim; aqui so guardamos.
-    // (mantido leve; renderGrade no fim redesenha tudo com margens)
+  /* o custo chegou: pinta a celula dele e a cor do piso nas lojas da linha, sem redesenhar a grade (quem esta digitando nao perde o campo) */
+  function pintarCusto(row) {
+    var wrap = document.getElementById('gradeWrap'), ri = gradeDados.indexOf(row), tr = wrap && ri >= 0 && wrap.querySelector('tr[data-linha="' + ri + '"]');
+    if (!tr) return;
+    tr.querySelector('.g-custo').outerHTML = celulaDoCusto(row);
+    tr.querySelectorAll('.g-cell').forEach(function (cel) {
+      var c = row.p[cel.dataset.cellmk], venda = c ? (c.promo != null ? c.promo : c.preco) : null, cl = classeMargem(row.custo, venda), marg = cel.querySelector('.g-marg');
+      cel.classList.remove('ok', 'thin', 'below', 'semcusto');
+      if (cl) cel.classList.add(cl);
+      if (marg && !esteiraCanalDoMarketplace(cel.dataset.cellmk)) marg.textContent = textoMargem(row.custo, venda);   /* loja sem tabela de taxas: nao tem o lucro do servidor */
+    });
   }
 
   // sincroniza precos direto do painel: SKUs selecionados x marketplaces ticados
@@ -3827,7 +3863,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
   async function salvarGrade(modo) {
     if (_custosCarregando) { gradeAviso('Aguarde o carregamento dos custos terminar antes de salvar.'); return; }
     var _falhosCusto = gradeDados.filter(function (r2) { return r2.custoBuscaFalhou; });
-    if (_falhosCusto.length) { gradeAviso(_falhosCusto.length + ' SKU(s) com falha ao buscar o custo (' + _falhosCusto.slice(0, 3).map(function (r2) { return r2.sku; }).join(', ') + (_falhosCusto.length > 3 ? '...' : '') + ') - clique em Custos pra tentar de novo antes de salvar.'); return; }
+    if (_falhosCusto.length) { gradeAviso(_falhosCusto.length + ' SKU(s) com falha ao buscar o custo (' + _falhosCusto.slice(0, 3).map(function (r2) { return r2.sku; }).join(', ') + (_falhosCusto.length > 3 ? '...' : '') + ') - clique em "Ler custos de novo" antes de salvar.'); return; }
     // monta plano so com o que mudou
     var idLojaPorMk = {};
     (cacheLojas || []).forEach(function (l) { idLojaPorMk[l.texto] = String(l.valor || '').split(';')[0]; });
