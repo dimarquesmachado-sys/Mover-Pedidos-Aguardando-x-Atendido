@@ -109,7 +109,7 @@
   {
    "nome": "t28 junta sem saber quem é",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "euSou && contas.length > 1 ? TRANSF.todas(contas) : []",
+   "de": "eu && contas.length > 1 ? TRANSF.todas(contas) : []",
    "para": "contas.length > 0 ? TRANSF.todas(contas) : []"
   },
   {

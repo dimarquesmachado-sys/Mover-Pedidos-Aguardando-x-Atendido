@@ -43,6 +43,10 @@
   .fl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px} .fl input,.fl select{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:6px;padding:4px 6px;min-height:32px;min-width:0} .fl input{flex:2 1 150px} .fl select{flex:1 1 90px}
   .ln{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:0 8px;padding:4px 0;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums} .ln small{color:var(--calmo);overflow-wrap:anywhere} #linhas{max-height:520px;overflow:auto}
   #arqs{max-height:340px;overflow:auto}   /* (a lista do ano passa de 30 arquivos: o movimento das contas ficava lá embaixo) */
+  /* 28/12 — o que é cada gasto: uma linha por quem recebeu, com o que é do lado */
+  .gt{display:grid;grid-template-columns:minmax(0,1fr) 108px minmax(200px,310px) 86px;gap:2px 8px;align-items:center;padding:5px 0;border-top:1px solid var(--linha)} .gt>b{font-weight:500;overflow-wrap:anywhere} .gt small{color:var(--calmo);font-weight:400} .gt>.v{text-align:right;font-variant-numeric:tabular-nums}
+  .gt select{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:6px;padding:4px 6px;min-height:32px;width:100%;min-width:0} .gt .esc{display:flex;gap:4px;min-width:0} .gt .esc select+select{flex:0 0 102px} .gt button{min-height:32px;padding:2px 10px} .gt.sug select:first-child{border-color:var(--girassol)} #glista{max-height:560px;overflow:auto}
+  @media (max-width:700px){ .gt{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px} .gt small{display:block} .gt .oq small{display:inline} .gt>.v{align-self:start} .gt .esc{grid-column:1} .gt>button{grid-column:2;grid-row:2} .gt.dito>.oq{grid-column:1} }
   @media (max-width:480px){ .mv{grid-template-columns:44px 1fr 1fr 1fr;gap:0 5px;font-size:12.5px;padding:3px 2px} .mv.tres{grid-template-columns:44px 1fr 1fr} .mv small{display:block;font-size:11px;line-height:1} .fl input,#mtipo{flex:1 1 100%} .fl select{flex:1 1 0} }
   @media (max-width:340px){ div.mv.soma{font-size:11px} .mv{gap:0 3px;font-size:11.5px;grid-template-columns:36px 1fr 1fr 1fr} .mv.tres{grid-template-columns:36px 1fr 1fr} }
   @media (max-width:860px){
@@ -68,6 +72,7 @@
   <section class="carta" id="suspeitos" hidden style="margin-bottom:10px;border-color:var(--difere)"></section>
   <details class="carta" id="resultado" hidden></details>
   <div class="lados"><section class="carta" id="quadro"></section><section class="carta" id="lista"></section></div>
+  <section class="carta" id="gastos" hidden></section>
   <div class="lados" id="movimento" hidden><section class="carta" id="contas"></section><section class="carta" id="doMes"></section></div>
   <details class="carta" id="tirados" hidden style="margin-top:10px"></details>
 </div>
@@ -88,7 +93,7 @@ async function api(rota, op){
   const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (e) {}
   if (r.status === 404 || r.status === 401) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
 }
-async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); movimento(v); }
+async function abrir(ano){ const v = ++vez, j = await api('/financas-ler' + (ano ? '?ano=' + ano : '')); if (v !== vez) return; J = j; pintar(); movimento(v); gastos(v); }
 const cobre = (d, m) => d.de !== null && d.de <= m && m <= d.ate, mesDe = (i) => J.ano + '-' + String(i + 1).padStart(2, '0');
 /* (27/12) o que parece ser de OUTRA empresa: o dono: "se acontecer de subir um arquivo da girassol na amb, o sistema deixa eu apagar? ou até entende". Um quadro por empresa, em cima de tudo */
 const daCasa = (id) => (J.suspeitos || []).filter((d) => d.outra.id === id);
@@ -190,7 +195,8 @@ async function resolve(lista, acao, bom){
 const acha = (id) => J.docs.concat(J.tirados).find((d) => d.id === id) || ENVIO.flatMap((x) => x.dentro).filter((d) => d.id === id && d.situacao === 'guardado').map((d) => Object.assign({}, d, { rev: d.rev || 1, obs: d.obs || '', geral: d.geral === true }))[0];
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button,a'); if (!b || !J) return;
-  if (b.id === 'versoltos') { e.preventDefault(); filtro = 'soltos'; pintar(); }
+  if (b.id === 'gconfirma' || b.dataset.gok || b.dataset.gmuda) cliqueGastos(b);
+  else if (b.id === 'versoltos') { e.preventDefault(); filtro = 'soltos'; pintar(); }
   else if (b.id === 'limpar') { filtro = null; pintar(); }
   else if (b.id === 'desiste') { editando = null; pintar(); }
   else if (b.dataset.m !== undefined) { const m = mesDe(+b.dataset.m), l = J.quadro[+b.dataset.l]; if (!l) return; filtro = filtro && filtro.mes === m && filtro.origem === l.origem && filtro.tipo === l.tipo ? null : { mes: m, origem: l.origem, tipo: l.tipo }; pintar(); if (matchMedia('(max-width:860px)').matches && filtro) $('lista').scrollIntoView({ block: 'nearest' }); }
@@ -313,7 +319,53 @@ function pintarMes(tudo){
   $('msoma').innerHTML = l.length.toLocaleString('pt-BR') + (l.length === 1 ? ' lançamento' : ' lançamentos') + ' · entrou <span class="ent">R$\u00a0' + t((x) => x.valor > 0) + '</span> · saiu <span class="sai">R$\u00a0' + t((x) => x.valor < 0) + '</span>';
   $('linhas').innerHTML = l.slice(0, F2.max).map((x) => '<div class="ln"><span>' + dm(x.dia) + '</span><span>' + esc(x.historico) + ' <small>' + esc(x.detalhe) + vai1(x) + '</small></span><span class="' + (x.valor < 0 ? 'sai">−' : 'ent">') + rs(x.valor) + '</span></div>').join('') + (l.length > F2.max ? '<button type="button" data-mais="1" style="width:100%;margin-top:6px">Ver os outros ' + (l.length - F2.max).toLocaleString('pt-BR') + '</button>' : '');
 }
-document.addEventListener('input', (e) => { const i = e.target.id; const k = { mbusca: 'busca', mtipo: 'tipo', mlado: 'lado', mordem: 'ordem' }[i]; if (!k) return; F2[k] = e.target.value; F2.max = 300; pintarMes(false); });
+/* ── 28/12 (F5): o que é cada gasto do extrato (lib/financas-gastos). Dito uma vez por quem recebeu, os de trás e os que vierem vão sozinhos pro DRE ── */
+let GT = null, GA = {}, G2 = { busca: '', ordem: 'valor', ver: 'falta' }, gravando = false;   /* GA: o que está escolhido e ainda não foi guardado, por chave */
+async function gastos(v){ let j; try { j = await api('/financas-gastos?ano=' + J.ano); } catch (e) { if (v === vez) { GT = { erro: e.message }; pintarGastos(true); } return; } if (v !== vez || !Array.isArray(j.quem)) return; if (!GT || GT.ano !== j.ano) G2.ver = 'falta'; GT = j; pintarGastos(true); if (j.faltam) setTimeout(() => { if (v === vez) gastos(v); }, 4000); }
+/* a escolha numa palavra só: "dre|categoria|sócio" ou "fora|motivo" */
+const doQue = (r) => (!r ? '' : r.vai === 'fora' ? 'fora|' + r.porque : 'dre|' + r.categoria + (r.socio ? '|' + r.socio : '')), nomeDoQue = (q) => { const [a, b, c] = q.split('|'); return a === 'fora' ? GT.fora[b] || b : ((GT.categorias.find((x) => x.id === b) || {}).nome || b) + (c ? ': ' + ((GT.socios.find((x) => x.id === c) || {}).nome || c) : ''); };
+function opcoesDoQue(q){
+  const op = (v, t) => '<option value="' + esc(v) + '"' + (v === q ? ' selected' : '') + '>' + esc(t) + '</option>', cats = GT.categorias.flatMap((c) => (c.tipo === 'retirada' ? GT.socios.map((s) => ['dre|' + c.id + '|' + s.id, c.nome + ': ' + s.nome]) : [['dre|' + c.id, c.nome]])).sort((a, b) => a[1].localeCompare(b[1]));
+  return '<option value="">O que é?</option><optgroup label="Não vai pro DRE (já está no custo, ou não é gasto)">' + Object.keys(GT.fora).map((k) => op('fora|' + k, GT.fora[k])).join('') + '</optgroup><optgroup label="Vai pro DRE">' + cats.map((c) => op(c[0], c[1])).join('') + '</optgroup>' + (q && q[0] === 'd' && !cats.some((c) => c[0] === q) ? op(q, nomeDoQue(q)) : '');
+}
+const escolhido = (g) => (GA[g.chave] ? GA[g.chave].q : doQue(g.regra || g.sugestao)), mesDele = (g) => (GA[g.chave] ? GA[g.chave].mes : g.regra ? g.regra.mes : 0);
+function linhaGasto(g){
+  const q = escolhido(g), abrir = !g.regra || (GA[g.chave] && GA[g.chave].abre), n = g.quantas + (g.quantas === 1 ? ' vez' : ' vezes') + (g.quantas === 1 ? ', ' + dm(g.ultimo) : ', último ' + dm(g.ultimo)) + ' · ' + esc(g.contas.join(' e ')), d = g.dre, por = [];
+  const cab = '<b>' + esc(g.nome) + ' <small>' + n + '</small></b><span class="v">R$\u00a0' + rs(g.valor) + '</span>';
+  if (abrir) return '<div class="gt' + (!g.regra && g.sugestao && !GA[g.chave] ? ' sug' : '') + '" data-g="' + esc(g.chave) + '">' + cab + '<span class="esc"><select data-gq="1" aria-label="O que é ' + esc(g.nome) + '">' + opcoesDoQue(q) + '</select>' + (q[0] === 'd' ? '<select data-gm="1" aria-label="De que mês é o gasto" title="O pagamento é do gasto do próprio mês, ou do mês anterior?"><option value="0">do mês</option><option value="-1"' + (mesDele(g) === -1 ? ' selected' : '') + '>do anterior</option></select>' : '') + '</span><button type="button" data-gok="1"' + (q && !gravando ? '' : ' disabled') + '>✓ É isso</button></div>';
+  if (g.regra.vai === 'dre') { if (d.lancado) por.push(d.lancado + ' no DRE'); if (d.a_mao) por.push(d.a_mao + ' já ' + (d.a_mao === 1 ? 'estava lançado' : 'estavam lançados') + ' à mão'); if (d.mexido) por.push(d.mexido + ' que você mudou no DRE'); if (d.apagado) por.push(d.apagado + ' que você apagou'); if (d.fechado) por.push('<span style="color:var(--pedido)">' + d.fechado + ' em mês fechado, sem lançar</span>'); }
+  return '<div class="gt dito" data-g="' + esc(g.chave) + '">' + cab + '<span class="oq">' + esc(nomeDoQue(q)) + (g.regra.mes === -1 ? ' <small>do mês anterior</small>' : '') + (por.length ? ' <small>' + por.join(' · ') + '</small>' : '') + '</span><button type="button" data-gmuda="1">mudar</button></div>';
+}
+function pintarGastos(tudo){
+  const m = GT, s = $('gastos'); s.hidden = !m || !(m.erro || m.quem.length); if (s.hidden) return;
+  if (m.erro) { s.innerHTML = '<p class="nota" style="color:var(--difere);margin:0">Não li os gastos do extrato: ' + esc(m.erro) + '</p>'; return; }
+  const falta = m.quem.filter((g) => !g.regra), ditos = m.quem.filter((g) => g.regra), sug = falta.filter((g) => escolhido(g)), soma = (l) => rs(l.reduce((a, g) => a + g.valor, 0));
+  if (tudo) s.innerHTML = '<div class="cab"><b>O que é cada gasto de ' + m.ano + '</b></div><p class="nota" style="margin:-2px 0 6px">Diga uma vez o que é cada um: os pagamentos de trás e os próximos vão sozinhos pro DRE.' + (m.marketplace ? ' O que o Mercado Livre desconta das vendas (R$\u00a0' + rs(m.marketplace.valor) + ') não entra aqui.' : '') + '</p><div class="fl"><input type="search" id="gbusca" placeholder="Procurar nome" aria-label="Procurar nome" value="' + esc(G2.busca) + '"><select id="gver" aria-label="O que mostrar"></select><select id="gordem" aria-label="Ordem">' + [['valor', 'Maior valor'], ['-valor', 'Menor valor'], ['nome', 'Nome, A a Z'], ['dia', 'Mais recente'], ['quantas', 'Mais vezes']].map(([k, t]) => '<option value="' + k + '"' + (k === G2.ordem ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></div><div id="gmsg" class="msg" role="status" aria-live="polite"></div><div id="gtodos"></div><div id="glista"></div>';
+  $('gver').innerHTML = [['falta', 'Falta dizer (' + falta.length + ')'], ['dito', 'Já ditos (' + ditos.length + ')'], ['tudo', 'Todos (' + m.quem.length + ')']].map(([k, t]) => '<option value="' + k + '"' + (k === G2.ver ? ' selected' : '') + '>' + t + '</option>').join('');
+  $('gtodos').innerHTML = G2.ver === 'falta' && sug.length > 1 ? '<button type="button" class="principal" id="gconfirma"' + (gravando ? ' disabled' : '') + ' style="margin-bottom:6px">✓ Confirmar os ' + sug.length + ' já preenchidos</button>' : '';
+  const b = semAcento(G2.busca).trim(), o = G2.ordem, l = (G2.ver === 'falta' ? falta : G2.ver === 'dito' ? ditos : m.quem).filter((g) => !b || semAcento(g.nome).includes(b)).sort((x, y) => (o === 'nome' ? x.nome.localeCompare(y.nome) : o === 'dia' ? y.ultimo.localeCompare(x.ultimo) : o === 'quantas' ? y.quantas - x.quantas : o === '-valor' ? x.valor - y.valor : y.valor - x.valor) || y.valor - x.valor);
+  $('glista').innerHTML = l.length ? l.map(linhaGasto).join('') + '<p class="nota">' + l.length + (l.length === 1 ? ' nome' : ' nomes') + ', R$\u00a0' + soma(l) + '</p>' : '<p class="nota">' + (b ? 'Nenhum nome com isso.' : G2.ver === 'falta' ? '✓ Você já disse o que é cada um.' : 'Nada aqui ainda.') + '</p>';
+}
+const dizG = (t, c) => { const x = $('gmsg'); if (x) { x.textContent = t || ''; x.className = 'msg' + (c ? ' ' + c : ''); } };
+async function guardaGastos(l){
+  if (gravando) return; const regras = l.map((g) => { const [vai, b, c] = escolhido(g).split('|'); return vai === 'fora' ? { chave: g.chave, nome: g.nome, vai, porque: b, mes: 0 } : { chave: g.chave, nome: g.nome, vai, categoria: b, socio: c || null, mes: mesDele(g) }; });
+  gravando = true; dizG('guardando…'); pintarGastos(false); let bom = null, ruim = null;
+  try { for (;;) {
+    const r = await fetch(MOD + '/financas-gastos-dizer', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ 'Content-Type': 'application/json' }, COM_CHAVE), body: JSON.stringify({ rev: GT.rev, regras }) }); let j = null; try { j = await r.json(); } catch (e) {}
+    /* o que o sistema já conta sozinho: ele confirma, ou volta e escolhe outra coisa */
+    if (r.status === 409 && j && j.duplica) { const x = regras.find((k) => k.chave === j.chave); if (x && confirm(j.erro + '\n\nLançar assim mesmo?')) { x.ciente = j.duplica; continue; } ruim = 'Nada foi guardado. ' + j.erro; break; }
+    if (!r.ok || !j || !j.ok) { ruim = (j && j.erro) || 'o servidor não respondeu'; break; }
+    const f = j.feito, p = []; if (f.criados) p.push(f.criados + (f.criados === 1 ? ' pagamento foi' : ' pagamentos foram') + ' pro DRE'); if (f.mudados) p.push(f.mudados + (f.mudados === 1 ? ' mudou' : ' mudaram') + ' no DRE'); if (f.tirados) p.push(f.tirados + (f.tirados === 1 ? ' saiu' : ' saíram') + ' do DRE'); if (f.confirmados) p.push(f.confirmados + (f.confirmados === 1 ? ' previsto foi confirmado' : ' previstos foram confirmados')); if (f.fechados) p.push(f.fechados + ' em mês fechado, sem lançar');
+    bom = 'Guardado' + (p.length ? ': ' + p.join(', ') : '') + '.'; if (f.recusados.length) { ruim = bom + ' O DRE recusou ' + f.recusados.length + ': ' + f.recusados[0]; bom = null; } for (const g of l) delete GA[g.chave]; break;
+  } } catch (e) { ruim = e.message; } finally { gravando = false; }
+  await gastos(vez); dizG(ruim || bom, ruim ? 'erro' : 'bom');
+}
+document.addEventListener('change', (e) => { const t = e.target, d = t.closest && t.closest('[data-g]'); if (t.id === 'gver') { G2.ver = t.value; dizG(''); return pintarGastos(false); } if (t.id === 'gordem') { G2.ordem = t.value; return pintarGastos(false); }
+  if (!d || !(t.dataset.gq || t.dataset.gm)) return; const g = GT.quem.find((x) => x.chave === d.dataset.g), a = GA[g.chave] || { q: escolhido(g), mes: mesDele(g), abre: true }; if (t.dataset.gq) a.q = t.value; else a.mes = +t.value; GA[g.chave] = a; pintarGastos(false); });
+function cliqueGastos(t){ if (!GT || !GT.quem) return; if (t.id === 'gconfirma') return void guardaGastos(GT.quem.filter((g) => !g.regra && escolhido(g))); const d = t.closest && t.closest('[data-g]'); if (!d) return; const g = GT.quem.find((x) => x.chave === d.dataset.g);
+  if (t.dataset.gok) guardaGastos([g]); else if (t.dataset.gmuda) { GA[g.chave] = { q: escolhido(g), mes: mesDele(g), abre: true }; pintarGastos(false); }
+}
+document.addEventListener('input', (e) => { const i = e.target.id; if (i === 'gbusca') { G2.busca = e.target.value; return pintarGastos(false); } const k = { mbusca: 'busca', mtipo: 'tipo', mlado: 'lado', mordem: 'ordem' }[i]; if (!k) return; F2[k] = e.target.value; F2.max = 300; pintarMes(false); });
 const erro = (e) => diz(e.message, 'erro'), vai = (q) => { if (!J) return; diz(''); filtro = null; editando = null; abrir(String(+J.ano + q)).catch(erro); };
 $('antes').onclick = () => vai(-1); $('depois').onclick = () => vai(1); $('subir').onclick = $('soltar').onclick = () => $('arquivos').click(); $('arquivos').onchange = () => enviar($('arquivos').files);
 /* soltar arquivos: os soltos, e os de dentro das pastas (e das pastas delas). O navegador só entrega a lista na hora em que se solta, por isso ela é pega antes de qualquer espera */

@@ -31,8 +31,8 @@
   {
    "nome": "g5 entrada prova",
    "arquivo": "lib/financas-guias.js",
-   "de": "if (x.valor < 0 && praReceita(x)) { const l = saidas.get(-x.valor) || []; l.push({ dia: x.dia, conta: c.conta }); saidas.set(-x.valor, l); }",
-   "para": "if (praReceita(x)) { const l = saidas.get(Math.abs(x.valor)) || []; l.push({ dia: x.dia, conta: c.conta }); saidas.set(Math.abs(x.valor), l); }"
+   "de": "if (x.valor < 0 && praReceita(x)) { const l = saidas.get(-x.valor) || []; l.push({ dia: x.dia, conta: c.conta, linha: x }); saidas.set(-x.valor, l); }",
+   "para": "if (praReceita(x)) { const l = saidas.get(Math.abs(x.valor)) || []; l.push({ dia: x.dia, conta: c.conta, linha: x }); saidas.set(Math.abs(x.valor), l); }"
   },
   {
    "nome": "g6 a guia repetida conta duas",
@@ -139,7 +139,7 @@
   {
    "nome": "g23 o que falta não é contado",
    "arquivo": "lib/checkout/rotas-dre-das.js",
-   "de": "return Object.assign(nada, { faltam: nada.faltam + faltam + m.faltam });",
+   "de": "return Object.assign(nada, { faltam: nada.faltam + v.faltam });",
    "para": "return nada;"
   },
   {
@@ -241,8 +241,8 @@
   {
    "nome": "g40 a apagada segura a saída",
    "arquivo": "lib/checkout/rotas-dre-das.js",
-   "de": "const prova = FG.provar(valem,",
-   "para": "const prova = FG.provar(g0,"
+   "de": "prova: FG.provar(valem,",
+   "para": "prova: FG.provar(guias.map((x) => x.guia),"
   },
   {
    "nome": "g41 a desdita solta a saída",
