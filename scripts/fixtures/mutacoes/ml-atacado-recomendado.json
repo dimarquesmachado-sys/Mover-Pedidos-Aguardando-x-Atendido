@@ -142,6 +142,12 @@
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "typeof r.corpo !== 'object' || estranha",
    "para": "typeof r.corpo !== 'object'"
-  }
+  },
+{
+ "nome": "28/12 sem conteúdo vira não disse",
+ "arquivo": "lib/ml-atacado-recomendado.js",
+ "de": "if (r.status === 204) { foto.recomendado[a.id] = []; continue; }",
+ "para": ""
+}
  ]
 }
