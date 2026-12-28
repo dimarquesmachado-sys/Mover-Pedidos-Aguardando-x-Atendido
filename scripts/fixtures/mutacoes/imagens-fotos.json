@@ -8,7 +8,7 @@
   {
    "nome": "f1 a tela sai sem o nome da empresa",
    "arquivo": "lib/drive-imagens-fotos.js",
-   "de": ".split('{{EMPRESA}}').join(empresa)",
+   "de": ".split('{{EMPRESA}}').join(empresa).split('{{LOGO}}')",
    "para": ""
   },
   {
