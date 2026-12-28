@@ -26,8 +26,8 @@
   {
    "nome": "t4 a foto que não entrou passa por certa",
    "arquivo": "toolbox-extensao/bg-fotos.js",
-   "de": "saida.foto = colar(e, d);",
-   "para": "colar(e, d); saida.foto = true;"
+   "de": "saida.foto = 'nao-vi';",
+   "para": "saida.foto = 'sim';"
   },
   {
    "nome": "t5 usa a aba que mudou de site",

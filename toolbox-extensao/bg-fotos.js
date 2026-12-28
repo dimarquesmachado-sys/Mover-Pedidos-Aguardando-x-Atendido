@@ -23,6 +23,8 @@
       if (ev.clipboardData !== d) Object.defineProperty(ev, 'clipboardData', { value: d });
       e.focus(); return !e.dispatchEvent(ev);
     };
+    /* quantas miniaturas há em volta do campo: o site "aceitar" o Ctrl+V não prova que a foto entrou (Codex #2216) */
+    var miniaturas = function (e) { var c = e.closest('form, input-area-v2, main') || document.body; return c.querySelectorAll('img, canvas, [style*="background-image"]').length; };
     var e = null, i;
     for (i = 0; i < 50 && !(e = campo()); i++) await pausa(500);
     if (!e) return { motivo: 'sem-campo' };
@@ -34,9 +36,14 @@
       var b = atob(foto.split(',')[1]), u = new Uint8Array(b.length);
       for (i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
       var d = new DataTransfer(); d.items.add(new File([u], 'foto.png', { type: 'image/png' }));
-      saida.foto = colar(e, d);
-      await pausa(1200);
-      e = campo() || e;
+      var antes = miniaturas(e);
+      if (!colar(e, d)) saida.foto = 'nao';
+      else {
+        saida.foto = 'nao-vi';
+        for (i = 0; i < 25 && saida.foto !== 'sim'; i++) { await pausa(400); e = campo() || e; if (miniaturas(e) > antes) saida.foto = 'sim'; }
+        await pausa(600);
+        e = campo() || e;
+      }
     }
     var t = new DataTransfer(); t.setData('text/plain', pedido);
     colar(e, t);
@@ -49,8 +56,9 @@
     if (r && r.motivo === 'cheio') return nome + ': já tem um texto não enviado lá. Envie ou apague, e clique de novo.';
     if (r && r.motivo === 'sem-campo') return nome + ': não achei o campo de mensagem. Veja se está logado nessa janela e clique de novo.';
     if (!r) return nome + ': a janela não respondeu. Espere ela terminar de abrir e clique de novo.';
-    if (!r.texto) return nome + ': ' + (r.foto ? 'a foto foi, mas o pedido não.' : 'não consegui preencher.') + ' Use Copiar o pedido e dê Ctrl+V lá.';
-    if (temFoto && !r.foto) return nome + ': o pedido foi, mas a foto não. Use Copiar a foto e dê Ctrl+V lá.';
+    if (!r.texto) return nome + ': ' + (r.foto === 'sim' ? 'a foto foi, mas o pedido não.' : 'não consegui preencher.') + ' Use Copiar o pedido e dê Ctrl+V lá.';
+    if (temFoto && r.foto === 'nao-vi') return nome + ': o pedido foi, mas não vi a foto aparecer. Olhe lá antes de enviar; se não estiver, use Copiar a foto e dê Ctrl+V.';
+    if (temFoto && r.foto !== 'sim') return nome + ': o pedido foi, mas a foto não. Use Copiar a foto e dê Ctrl+V lá.';
     return nome + ': ' + (temFoto ? 'foto e pedido' : 'pedido') + ' no lugar. É só enviar.';
   }
 
@@ -95,7 +103,7 @@
           }
           await espera(api.passo || 1000);
         }
-        var ok = !!(r && r.texto && (!m.foto || r.foto));
+        var ok = !!(r && r.texto && (!m.foto || r.foto === 'sim'));
         return { ok: ok, texto: frase(s.nome, r, !!m.foto) };
       } catch (e) {
         console.warn('[Toolbox fotos] ' + s.nome + ': ' + (e && e.message));
