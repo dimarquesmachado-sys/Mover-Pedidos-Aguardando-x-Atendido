@@ -120,7 +120,7 @@
   {
    "nome": "t19 o campo sem a dica",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": " placeholder=\"bipe ou digite\" title=\"Bipe cada unidade do produto (cada bipe soma 1) ou digite a quantidade e Enter\">",
+   "de": " placeholder=\"bipe ou digite\" title=\"Bipe cada ' + (p.pacote ? 'pacote' : 'unidade do produto') + ' (cada bipe soma 1) ou digite a quantidade e Enter\">",
    "para": " placeholder=\"bipe ou digite\">"
   },
   {
