@@ -23,7 +23,10 @@ const DARF = ['Documento de Arrecadação', 'de Receitas Federais', ...EMPRESA, 
 const FGTS = ['CPF/CNPJ do Empregador', '08/2026 MENSAL', 'Pagar este documento até', '18/09/2026', 'GFD - Guia do FGTS Digital', '08/2026 2 160,00', 'Total da Guia: 160,00', 'x'.repeat(120)];
 const BOLETO = ['PORTO INVENTADO', 'Vencimento', '12345678901234567890112345678901715740000100000'.slice(0, 32) + '7' + '1574' + '0000100000'];
 const DE_CONTA = (n) => ['Conta do mês', '8' + n + '000000001 1 22222222222 2 33333333333 3 44444444444 4'];
-const CARNE = ['Prefeitura Municipal de Cidade Inventada', 'Lançamento 26/06/2026', 'CARNE GERAL 2026 TAXA DE LICENCA', ...['28/09/2026', '10/10/2026', '10/01/2027'].flatMap((d) => [d, d]), DE_CONTA(1)[1]];
+/* a parcela: 81, dígitos, valor (11), prefeitura (4), o vencimento (8) e o resto, em 4 blocos de 11 com o conferidor de cada um */
+const PARCELA = (dia) => ('8160' + '00000010000' + '9999' + dia.split('/').reverse().join('') + '0'.repeat(17)).match(/\d{11}/g).map((x) => x + ' 7').join(' ');
+/* (a data do lançamento sai em toda via, como o vencimento) */
+const CARNE = ['Prefeitura Municipal de Cidade Inventada', 'CARNE GERAL 2026 TAXA DE LICENCA', ...['28/09/2026', '10/10/2026', '10/01/2027'].flatMap((d) => ['Lançamento 26/06/2026', d, d, PARCELA(d)])];
 
 (async () => {
   const v = async (nome, b) => { const p = await F.preparar({ nome, conteudo: b }); return [p.origem, p.tipo, p.de, p.ate]; }, foto = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(20)]), nada = await pdf(['texto qualquer']);
@@ -42,7 +45,7 @@ const CARNE = ['Prefeitura Municipal de Cidade Inventada', 'Lançamento 26/06/20
   assert.deepStrictEqual((await v('x.pdf', await pdf(['Saldo Anterior 10,00', 'Folha Mensal empregados'])))[1], 'outro');
   /* a conta de consumo e a taxa: quem diz é o 2º número da linha digitável */
   assert.deepStrictEqual([await v('a.pdf', await pdf(DE_CONTA(2))), await v('a.pdf', await pdf(DE_CONTA(3))), await v('a.pdf', await pdf(DE_CONTA(4))), await v('Fatura.pdf', await pdf(DE_CONTA(2))), await v('a.pdf', await pdf(DE_CONTA(5))), await v('a.pdf', await pdf(DE_CONTA(1)))].map((x) => x.slice(0, 2)), [['fornecedor', 'fatura'], ['fornecedor', 'fatura'], ['fornecedor', 'fatura'], ['fornecedor', 'fatura'], ['outro', 'outro'], ['outro', 'outro']]);
-  /* o carnê: um vencimento por parcela (a data do lançamento, escrita uma vez só, não conta), com a letra própria dele, dos dois jeitos de escrever; e o nome "boleto" não o faz de fornecedor */
+  /* o carnê: um vencimento por parcela (a data do lançamento, escrita em cada via, não conta), com a letra própria dele, dos dois jeitos de escrever; e o nome "boleto" não o faz de fornecedor */
   for (const b of [await pdf(CARNE), await letraPropria(CARNE.join(' ')), await letraPropria(CARNE.join(' '), true)]) assert.deepStrictEqual(await v('cidadetaxaboleto_avista.pdf', b), guia('2026-09', '2027-01'));
   /* a conta de luz tem a leitura de antes, a de agora e a emissão: não vale por dois meses */
   { const luz = [...DE_CONTA(3), 'Leitura anterior 10/08/2026', 'Leitura atual 10/09/2026', 'Emissão 11/09/2026', 'Proxima leitura 10/10/2026', 'Vencimento 20/09/2026']; for (const n of ['Conta de luz 09.2026.pdf', 'x.pdf']) assert.deepStrictEqual(await v(n, await pdf(luz)), ['fornecedor', 'fatura', '2026-09', '2026-09'], n); }
@@ -59,10 +62,11 @@ const CARNE = ['Prefeitura Municipal de Cidade Inventada', 'Lançamento 26/06/20
 
   /* ═══ C — o que já estava guardado se acerta sozinho; o que a pessoa disse no ✏️ não muda ═══ */
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'papeis-')), velho = async (nome, b, x) => { const p = Object.assign(await F.preparar({ nome, conteudo: b }), { origem: 'outro', tipo: 'outro', de: null, ate: null, avisos: [] }, x); return F.guardar(dir, p, b, 'chefe', T0).doc.id; };
-  const ind = path.join(dir, 'financas', 'indice.json'), a = await velho('Extrato Mensal.pdf', await pdf(MENSAL), { tipo: 'extrato' }), b = await velho('Relatório de Líquidos.pdf', await pdf(LIQUIDOS), { tipo: 'relatorio' }), c = await velho('Recibos.pdf', await pdf(RECIBO('Agosto')), {}), e = await velho('Extrato Mensal set.pdf', await pdf(MENSAL.concat('x')), { tipo: 'extrato' });
+  const ind = path.join(dir, 'financas', 'indice.json'), a = await velho('Extrato Mensal.pdf', await pdf(MENSAL), { tipo: 'extrato' }), b = await velho('Relatório de Líquidos.pdf', await pdf(LIQUIDOS), { tipo: 'relatorio' }), c = await velho('Recibos.pdf', await pdf(RECIBO('Agosto')), {}), t = await velho('cidadetaxaboleto_avista.pdf', await pdf(CARNE), { origem: 'fornecedor', tipo: 'boleto' }), e = await velho('Extrato Mensal set.pdf', await pdf(MENSAL.concat('x')), { tipo: 'extrato' });
   const m = F.mudar(dir, { id: e, rev: 1, acao: 'mudar', origem: 'outro-banco', tipo: 'extrato', de: '2026-09' }, 'chefe', T0); assert.ok(m.ok, m.erro);
   { const j = JSON.parse(fs.readFileSync(ind, 'utf8')); for (const d of j.docs) d.leitura = 6; fs.writeFileSync(ind, JSON.stringify(j)); }
-  assert.strictEqual(await F.reler(dir, T0), 3); const doc = (id) => { const d = F.lista(dir).docs.find((x) => x.id === id); return [d.origem, d.tipo, d.de, d.ate]; };
+  assert.strictEqual(await F.reler(dir, T0), 4); const doc = (id) => { const d = F.lista(dir).docs.find((x) => x.id === id); return [d.origem, d.tipo, d.de, d.ate]; };
+  assert.deepStrictEqual(doc(t), guia('2026-09', '2027-01'));
   assert.deepStrictEqual([a, b, c, e].map(doc), [folha(AGO), folha(AGO), folha(AGO), ['outro-banco', 'extrato', '2026-09', '2026-09']]);
 
   /* ═══ D — o servidor cheio: guarda, diz que vai ler sozinho, não pede nada, e lê quando dá ═══ */

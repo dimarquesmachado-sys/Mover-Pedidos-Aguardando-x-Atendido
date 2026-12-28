@@ -107,10 +107,10 @@
    "para": "doNome"
   },
   {
-   "nome": "p18 a data do lançamento vira parcela",
+   "nome": "p18 o vencimento sai do lugar errado da linha",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "filter(([, n]) => n > 1)",
-   "para": "filter(([, n]) => n > 0)"
+   "de": "/^\\d{19}(20[2-9]\\d)",
+   "para": "/^\\d{18}(20[2-9]\\d)"
   },
   {
    "nome": "p19 a letra de um número só não é lida",
@@ -249,6 +249,12 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "(das|dare|darf|gnre)([^a-z]|$)|dareicms)/], ['comprovante'",
    "para": "(das|dare|darf|gnre|inss|fgts)([^a-z]|$)|dareicms)/], ['comprovante'"
+  },
+  {
+   "nome": "p42 o carnê já guardado como boleto não se acerta",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (x.origem === 'fornecedor' && x.tipo === 'boleto' && p.origem === 'governo' && p.tipo === 'guia') return true;",
+   "para": ""
   }
  ]
 }
