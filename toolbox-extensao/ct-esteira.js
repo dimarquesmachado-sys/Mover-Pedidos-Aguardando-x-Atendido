@@ -1675,7 +1675,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
           await espera(600);
           log('   (' + nome + ': exportando ' + contarSelecionados() + ' SKU(s) vinculados)');
         }
-        var r = await exportarPara(nome);
+        /* 2.1.60: o TikTok só aceita 9 fotos (ct-esteira-fotos-tiktok.js); nas outras lojas, exporta direto */
+        var r = await esteiraComNoveFotos({ loja: nome, log: log, parou: function () { return pararPedido; }, exportar: function () { return exportarPara(nome); },
+          produtos: idsProdutosSelecionados().map(function (id) { var pr = produtosRun.filter(function (x) { return String(x.id) === String(id); })[0]; return { id: id, rotulo: (pr && pr.rotulo) || 'produto ' + id }; }),
+          pedir: function (acao, id) { return new Promise(function (ok) { chrome.runtime.sendMessage({ tipo: 'TB_FOTOS_TIKTOK', acao: acao, id: String(id) }, function (x) { void chrome.runtime.lastError; ok(x || null); }); }); } });
         r.skusEnviados = skusEnviados;
         andouNaMatriz(check, nome, r);
         resultados.push(r);

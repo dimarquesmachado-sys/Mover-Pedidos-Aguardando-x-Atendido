@@ -1,0 +1,68 @@
+{
+ "origem": "28/12/2026 — o TikTok só aceita 9 fotos",
+ "testes": [
+  "scripts/teste-fotos-tiktok.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "tira as fotos antes de guardar",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "    guardar(id, { links: l, em: agora(), tentativas: 0, proxima: agora() + GUARDA_MS });\n    try {\n      await B.atualizarImagens(id, l.slice(0, ficam));\n",
+   "para": "    try {\n      await B.atualizarImagens(id, l.slice(0, ficam));\n    guardar(id, { links: l, em: agora(), tentativas: 0, proxima: agora() + GUARDA_MS });\n"
+  },
+  {
+   "nome": "o segundo corte guarda a lista de 9",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (ler()[id]) await devolver(id);",
+   "para": ""
+  },
+  {
+   "nome": "devolve por cima das fotos novas",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (!g.forcar && tem.some((l) => !g.links.includes(l))) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "o link reescrito passa por foto trocada",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (q.length !== ficam || q.some((x) => !l.includes(x))) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "a vigia desiste na primeira falha",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "catch (e) { const t = (g.tentativas || 0) + 1;",
+   "para": "catch (e) { tirar(id); return; const t = 1;"
+  },
+  {
+   "nome": "a vigia devolve no meio da exportação",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (!g || g.proxima > agora()) return;",
+   "para": "if (!g) return;"
+  },
+  {
+   "nome": "a rota sem a chave",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (!(daChave ||",
+   "para": "if (false && !(daChave ||"
+  },
+  {
+   "nome": "as fotos de dentro do Bling não contam",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "const ficam = MAX - dentro;",
+   "para": "const ficam = MAX;"
+  },
+  {
+   "nome": "não devolve quando a exportação falha",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "return await o.exportar();\n    } finally {",
+   "para": "var saiu = await o.exportar();\n    } catch (e) { throw e; } {"
+  },
+  {
+   "nome": "mexe nas fotos pras outras lojas",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (!esteiraEhTikTok(o.loja) || !o.produtos.length)",
+   "para": "if (!o.produtos.length)"
+  }
+ ]
+}
