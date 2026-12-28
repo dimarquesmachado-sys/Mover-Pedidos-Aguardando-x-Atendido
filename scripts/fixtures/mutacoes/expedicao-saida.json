@@ -439,8 +439,8 @@
   {
    "nome": "k15 o OK de um apaga o do outro",
    "arquivo": "lib/checkout/rotas-expedicao-saida.js",
-   "de": "const oks = lerOks(dir), novo = {};",
-   "para": "const oks = { [quem]: doAdmin(lerOks(dir), quem) }, novo = {};"
+   "de": "const oks = lerOks(dir, arq), novo = {};",
+   "para": "const oks = { [quem]: doAdmin(lerOks(dir, arq), quem) }, novo = {};"
   },
   {
    "nome": "k16 o OK nunca vence",

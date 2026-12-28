@@ -1,0 +1,63 @@
+{
+ "origem": "28/12/2026 — a janela do 🔎 Produto passava da tela",
+ "_nota": "o estilo das janelas do painel e a lista da busca por nome",
+ "testes": [
+  "scripts/teste-janela-produto-rola.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "1 sem altura máxima",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);",
+   "para": ""
+  },
+  {
+   "nome": "2 a janela não rola",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "max-height:calc(100dvh - 24px);overflow-y:auto;",
+   "para": "max-height:calc(100dvh - 24px);"
+  },
+  {
+   "nome": "3 a lista não encolhe",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color",
+   "para": "flex:0 0 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-color"
+  },
+  {
+   "nome": "4 a lista não rola",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "flex:0 1 auto;min-height:0;overflow-y:auto;",
+   "para": "flex:0 1 auto;min-height:0;"
+  },
+  {
+   "nome": "5 a janela sem o estilo",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "class=\"mbox mbusca\"",
+   "para": "class=\"mbox\""
+  },
+  {
+   "nome": "6 deitado",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": ".mbusca>#buscaRes{overflow:visible}",
+   "para": ""
+  },
+  {
+   "nome": "7 não diz que tem mais",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "r.total > r.itens.length ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "8 diz quando não sabe",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "r.total > r.itens.length ?",
+   "para": "r.total !== r.itens.length ?"
+  },
+  {
+   "nome": "9 a lista nova no meio",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "  $('buscaRes').scrollTop = 0;\n",
+   "para": ""
+  }
+ ]
+}
