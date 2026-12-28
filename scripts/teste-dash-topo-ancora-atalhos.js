@@ -105,7 +105,7 @@ const recorte = (js, ini, fim, oQue) => { const a = js.indexOf(ini), b = js.inde
       const atalhos = (c) => peca(c).atalhosDoTopo();
       const todos = (c) => peca(c).atalhosDoTopoCel();
       const h = atalhos(cap);
-      assert.deepStrictEqual([cap.dre, todos({ dre: 'sim' })], [emp !== 'good', ''], emp + ': o DRE é da Girassol e da AMBTotal (23/12)');
+      assert.deepStrictEqual([cap.dre, todos({ dre: 'sim' })], [true, ''], emp + ': o DRE é das três (28/12)');
       { const comChave = new Function('window', 'MOD', 'esc', 'irPra', 'ADMIN_K', ATALHOS + '\nreturn atalhosDoTopoCel();')({ __CAPAC: { dre: true } }, MOD, esc, null, 'a&b'); assert.ok(comChave.includes('value="abrir:' + MOD + '/dre?k=a%26b"'), 'aberto pela chave, o DRE abre com ela'); }
       const foto = '<a class="btnAtalho" href="' + MOD + '/estoque-foto" title="Foto do estoque de cada dia">📸 Estoque do dia</a>';   /* 24/12 e 25/12: as três */
       assert.strictEqual(h, foto, emp + ': os atalhos do alto');

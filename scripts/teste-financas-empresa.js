@@ -45,7 +45,7 @@ const COD = (n) => '15' + String(n).padStart(14, '0'), rel = (...ns) => Buffer.f
     const ext2 = Buffer.from('x;Magazine Girassol\n' + '11/11/2026;1,00\n'.repeat(5)); await sobe('ambtotal', 'extrato shopee.csv', ext2); assert.strictEqual((await ve('ambtotal')).suspeitos.length, 1); assert.strictEqual((await muda('ambtotal', { id: 'F2', rev: 1, acao: 'daqui' })).st, 200); await sobe('ambtotal', 'extrato shopee.csv', ext2); v = await ve('ambtotal'); assert.deepStrictEqual([v.suspeitos.length, v.quadro.length], [0, 1]);
     { const ind = path.join(cx.ambtotal, 'financas', 'indice.json'), j = JSON.parse(fs.readFileSync(ind, 'utf8')); j.docs.forEach((d) => { delete d.vista; }); fs.writeFileSync(ind, JSON.stringify(j)); }   /* (como fica quando o jeito de olhar melhora) */
     assert.strictEqual(await F.conferirEmpresa(cx.ambtotal, async () => ({ outra: { id: 'girassol', como: 'nome' } })), 0, 'o que a pessoa disse não é perguntado de novo');
-    /* da GOOD, que não tem Financeiro: avisa, e a tela só oferece tirar */
+    /* de uma empresa sem Financeiro (aqui, a GOOD não foi ligada): avisa, e a tela só oferece tirar */
     await sobe('ambtotal', 'fatura GOOD Import 11-2026.txt', Buffer.from('nada')); assert.deepStrictEqual((await ve('ambtotal')).suspeitos.map((d) => [d.outra.id, d.outra.como]), [['good', 'o nome do arquivo diz']]); assert.strictEqual((await muda('ambtotal', { id: 'F3', rev: 1, acao: 'tirar' })).st, 200);
 
     /* o relatório do Magalu. A API da Girassol já conhece o pedido 1: o arquivo dela na AMBTotal é reconhecido pelos pedidos e não vira venda daqui */

@@ -21,7 +21,7 @@
   var EXPEDICAO_GIRASSOL = 'https://checkout-coleta-transportadora-status.onrender.com/';
   var EMPRESAS = [
     { nome: 'Girassol', prefixo: '/girassol-backup-offline', dre: true, wms: true, expedicao: EXPEDICAO_GIRASSOL, fotos: '/girassol-drive-imagens' },
-    { nome: 'GOOD', prefixo: '/good-checkout-offline', dre: false, wms: true, fotos: '/good-drive-imagens' },
+    { nome: 'GOOD', prefixo: '/good-checkout-offline', dre: true, wms: true, fotos: '/good-drive-imagens' },
     { nome: 'AMB', prefixo: '/amb-checkout-offline', dre: true, wms: false, fotos: '/amb-drive-imagens' },
   ];
   /* 28/12/2026 — 🖼️ FOTOS IA (o dono: "poder aparecer tb no checkout, devolução, WMS, dashboard … só pra admin"): a tela Criar fotos, só de quem tem o módulo de imagens (a

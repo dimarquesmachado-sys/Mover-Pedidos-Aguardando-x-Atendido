@@ -17,7 +17,7 @@ passo 16 de `docs/NORTE-INDICADORES-ML.md`. Um PR por passo; o estado de cada pa
 - **Só admin.** Nenhuma rota, tela ou item de menu do DRE chega ao estoquista — nem o título. Quem decide é o servidor
   (a sessão de admin ou a chave no header), e o `scripts/teste-acesso-estoquista.js` tem que cobrir as rotas novas.
 - **Multiempresa desde o 1º PR:** peça única no `lib/`, a empresa como parâmetro (Girassol, GOOD, AMBTotal e as próximas).
-  A GOOD fica DESLIGADA na configuração (o dono, 23/12: só Girassol e AMBTotal). Cada empresa tem o DRE DELA; não existe DRE somado de empresas (são CNPJs independentes).
+  As três têm (a GOOD entrou em 28/12: "Pode criar o DRE da GOOD … ela vai ser incorporada à Girassol"). Cada empresa tem o DRE DELA; não existe DRE somado de empresas (são CNPJs independentes).
 - **Regra fiscal não mora no código.** O regime e os percentuais são CONFIGURAÇÃO da empresa, com vigência, conferida com a
   contabilidade (Blanco). A lei está mudando (ver "Os regimes"): número cravado no código envelhece calado.
 - **Número errado é pior que número ausente.** Fonte que falhou = "sem dado" com o motivo, nunca zero. Imposto estimado
@@ -238,7 +238,7 @@ Respondidas por ele nesta data, escolhendo entre as opções mostradas:
 
 1. **Plano de contas:** começa pelas categorias do Jodda (lista acima), **editáveis**. Cada categoria pode guardar também o
    nome que a contabilidade usa, pra exportação (D8).
-2. **GOOD:** **não entra** — só Girassol e AMBTotal. A peça continua multiempresa: a GOOD fica desligada na configuração (não
+2. **GOOD:** **não entra** — só Girassol e AMBTotal (mudou em 28/12: entrou, pra uso leve até a incorporação). A peça continua multiempresa: a GOOD fica desligada na configuração (não
    é código diferente), e ligar uma empresa nova é configurar.
 3. **Saque de sócio:** **separado por sócio** — a linha "Retirada de Lucro" mostra o total e abre por sócio.
 4. **Quem vê e lança:** **todo admin da empresa** (a sessão de admin de hoje, sem trava a mais). Estoquista: nada.

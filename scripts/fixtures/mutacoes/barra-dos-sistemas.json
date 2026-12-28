@@ -11,16 +11,16 @@
    "para": "    if (false) l.push("
   },
   {
-   "nome": "a GOOD ganha DRE sem ter",
+   "nome": "a GOOD perde o DRE",
    "arquivo": "public/comum/nav.js",
-   "de": "prefixo: '/good-checkout-offline', dre: false",
-   "para": "prefixo: '/good-checkout-offline', dre: true"
+   "de": "prefixo: '/good-checkout-offline', dre: true",
+   "para": "prefixo: '/good-checkout-offline', dre: false"
   },
   {
    "nome": "a ficha muda e a barra nao acompanha",
    "arquivo": "lib/checkout/config-empresa.js",
    "de": "dre: h.dre !== false,",
-   "para": "dre: true,"
+   "para": "dre: h.dre === true,"
   },
   {
    "nome": "as outras empresas somem",
@@ -121,8 +121,8 @@
   {
    "nome": "a GOOD ganha Expedicao sem ter",
    "arquivo": "public/comum/nav.js",
-   "de": "dre: false, wms: true, fotos",
-   "para": "dre: false, wms: true, expedicao: EXPEDICAO_GIRASSOL, fotos"
+   "de": "dre: true, wms: true, fotos",
+   "para": "dre: true, wms: true, expedicao: EXPEDICAO_GIRASSOL, fotos"
   },
   {
    "nome": "o endereco da Expedicao errado",

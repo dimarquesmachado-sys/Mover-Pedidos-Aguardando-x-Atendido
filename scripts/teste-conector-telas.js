@@ -68,8 +68,7 @@ const mudou = (a, b) => [...new Set(Object.keys(a).concat(Object.keys(b)))].filt
       const args = { empresa: id, tela }; for (const k of Object.keys(t.filtros)) if (t.filtros[k][2]) args[k] = OBRIGA[k];
       idas.length = 0; const r = await con.executar('ler_tela', args), rot = id + ' › ' + tela + ': ' + JSON.stringify(r).slice(0, 200); veio[id + '/' + tela] = r;
       assert.strictEqual(idas.length, 1, rot); assert.ok(idas[0].startsWith('GET ' + prefixo + '/' + t.rota), rot);
-      if (id === 'good' && /^(dre|financas)-/.test(t.rota)) assert.ok(r.ok === false && /não tem esta tela ligada/.test(r.erro), rot);
-      else if (id === 'ambtotal' && t.galpao) assert.ok(r.ok === false && /desligad|não tem esta tela ligada/.test(r.erro), 'a loja sem o galpão diz isso — ' + rot);
+      if (id === 'ambtotal' && t.galpao) assert.ok(r.ok === false && /desligad|não tem esta tela ligada/.test(r.erro), 'a loja sem o galpão diz isso — ' + rot);
       else if (tela === 'agentes_promocao') assert.ok(r.ok === false && /não está na última leitura/.test(r.erro), rot);
       else if (tela === 'agentes_vendas_anuncio') assert.ok(r.ok === false && /ainda não há dias lidos/.test(r.erro), rot);
       else if (tela === 'estoque_do_dia') assert.ok(r.ok === false && !/não tem esta tela/.test(r.erro), 'o dia sem foto é dito como a tela diz — ' + rot);
