@@ -267,7 +267,7 @@ export default [
   },
   {
     files: [PAINEL_CODIGO_COLETA],
-    languageOptions: { globals: { $: "readonly", esc: "readonly" } },
+    languageOptions: { globals: { $: "readonly", esc: "readonly", toast: "readonly" } },
   },
   { // 24/12: o pedido sem nota usa o que o painel declara (a lista, quem é admin, o link do Bling, as chamadas e o aviso)
     files: [PAINEL_SEM_NF],
