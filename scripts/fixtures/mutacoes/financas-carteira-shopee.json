@@ -22,7 +22,7 @@
   {"nome": "m1 o saque como saída", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (ehSaque(t)) x.sacado -= t.valor; else ", "para": ""},
   {"nome": "m2 os anos juntos", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (t.dia.slice(0, 4) !== ano || !t.valor) continue;", "para": ""},
   {"nome": "m3 o voltou é o último saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "saques.find((s) => s.que !== 'voltou')", "para": "saques[0]"},
-  {"nome": "m4 solto de antes", "arquivo": "lib/financas-carteira-shopee.js", "de": "s.dia.slice(0, 4) === ano && deveria(s.dia))", "para": "s.dia.slice(0, 4) === ano)"},
+  {"nome": "m4 solto de antes", "arquivo": "lib/financas-carteira-shopee.js", "de": "s.dia.slice(0, 4) === ano && garante(mais(s.dia, -FOLGA), s.dia))", "para": "s.dia.slice(0, 4) === ano)"},
   {"nome": "r1 ano solto", "arquivo": "lib/checkout/rotas-financas.js", "de": "q('ano') || mesDeAgora().slice(0, 4)", "para": "q('ano')"},
   {"nome": "r2 a leitura grava", "arquivo": "lib/checkout/rotas-financas.js", "de": "movimento.ler(l.docs, true)", "para": "movimento.ler(l.docs)"},
   {"nome": "n1 nunca pega o histórico", "arquivo": "lib/checkout/noturna-empresa.js", "de": "< 170 * 86400000)", "para": "< 0)"},
@@ -42,12 +42,16 @@
   {"nome": "k1 a coleta guarda zero no que não veio", "arquivo": "lib/shopee-devolucoes.js", "de": "x.current_balance == null || x.current_balance === '' ? null : _num(x.current_balance)", "para": "_num(x.current_balance)"},
   {"nome": "s6 o saldo do meio do grupo vale", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (g.some((x) => x.depois === null)) return null;", "para": "g = g.filter((x) => x.depois !== null);"},
   {"nome": "s7 foi e voltou", "arquivo": "lib/financas-carteira-shopee.js", "de": "return sobra.length === 2 &&", "para": "return !sobra.length ? g[0].depois : sobra.length === 2 &&"},
-  {"nome": "m5 a folga de antes não conta", "arquivo": "lib/financas-carteira-shopee.js", "de": "Date.parse(dia) - FOLGA * 864e5", "para": "Date.parse(dia)"},
-  {"nome": "m6 depois da leitura", "arquivo": "lib/financas-carteira-shopee.js", "de": " && dia < diaDe(Date.parse(c.ate));", "para": ";"},
+  {"nome": "m5 a folga de antes não conta", "arquivo": "lib/financas-carteira-shopee.js", "de": "garante(mais(s.dia, -FOLGA), s.dia)", "para": "garante(s.dia, s.dia)"},
+  {"nome": "m6 depois da leitura", "arquivo": "lib/financas-carteira-shopee.js", "de": " && ate < diaDe(Date.parse(c.ate)),", "para": ","},
   {"nome": "s8 pedaço solto passa", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (visto.size !== n.size) return null;", "para": ""},
   {"nome": "d1 não olha o banco pra saber qual foi desfeito", "arquivo": "lib/financas-carteira-shopee.js", "de": "y.c - x.c || y.n - x.n ||", "para": "y.c - x.c ||"},
   {"nome": "d2 a de antes do saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (s.quando <= v[c - 1]) melhor(", "para": "melhor("},
   {"nome": "d3 dando no mesmo, o mais velho", "arquivo": "lib/financas-carteira-shopee.js", "de": "|| y.novo - x.novo) > 0", "para": "|| x.novo - y.novo) > 0"},
-  {"nome": "d5 a devolução sobra", "arquivo": "lib/financas-carteira-shopee.js", "de": "y.c - x.c || y.n", "para": "y.n"}
+  {"nome": "d5 a devolução sobra", "arquivo": "lib/financas-carteira-shopee.js", "de": "y.c - x.c || y.n", "para": "y.n"},
+  {"nome": "g1 não caiu, com a carteira pela metade", "arquivo": "lib/financas-carteira-shopee.js", "de": "else if (!garante(s.dia, mais(s.dia, FOLGA))) {", "para": "else if (false) {"},
+  {"nome": "g2 sem a folga da devolução", "arquivo": "lib/financas-carteira-shopee.js", "de": "garante(s.dia, mais(s.dia, FOLGA))", "para": "garante(s.dia, s.dia)"},
+  {"nome": "g3 antes do começo da leitura", "arquivo": "lib/financas-carteira-shopee.js", "de": " && de > diaDe(Date.parse(c.desde))", "para": ""},
+  {"nome": "h8 a tela culpa o extrato", "arquivo": "lib/checkout/painel/financas.html", "de": "s.carteira ? 'ainda não dá", "para": "false ? 'ainda não dá"}
  ]
 }
