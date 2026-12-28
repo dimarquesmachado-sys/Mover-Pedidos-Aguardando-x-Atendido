@@ -290,8 +290,8 @@
   {
    "nome": "h1 a que ela pagou e falta não é dita",
    "arquivo": "lib/checkout/mirakl-extrato.js",
-   "de": "if (!vendas.has(k)) {",
-   "para": "if (false) {"
+   "de": "else if (!vendas.has(k)) {",
+   "para": "else if (false) {"
   },
   {
    "nome": "h2 a cancelada conta como falta",
@@ -334,6 +334,30 @@
    "arquivo": "lib/checkout/mirakl-extrato.js",
    "de": "if (l.pedido) soma(doPedido(l), onde",
    "para": "if (false) soma(doPedido(l), onde"
+  },
+  {
+   "nome": "h10 a venda antiga conta como falta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (achados.has(k)) { p.situacao = 'achada'; p.no_dashboard = achados.get(k); } else if",
+   "para": "if"
+  },
+  {
+   "nome": "h11 só o primeiro lote é procurado",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "for (let i = 0; i < l.length; i += 80) {",
+   "para": "for (let i = 0; i < 1; i += 80) {"
+  },
+  {
+   "nome": "h12 sem resposta, diz que falta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (!Array.isArray(x)) throw new Error('não li o histórico (' + ((r && r.status) || 'sem resposta') + ')');\n      for (const v of x)",
+   "para": "for (const v of x || [])"
+  },
+  {
+   "nome": "h13 o número estranho vai pra consulta",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "numeros.filter((k) => /^[\\w.-]{1,60}$/.test(k))",
+   "para": "numeros"
   },
   {
    "nome": "h7 a empresa sem a rotina parece só não lida",

@@ -72,6 +72,12 @@
    "para": "n(e.pago)"
   },
   {
+   "nome": "a13 não diz onde ela está",
+   "arquivo": "lib/conector-leitura-leroy.js",
+   "de": "p.no_dashboard ? { no_dashboard: p.no_dashboard } : {}",
+   "para": "{}"
+  },
+  {
    "nome": "a10 a situação sai como código",
    "arquivo": "lib/conector-leitura-leroy.js",
    "de": "situacao: DIZ[p.situacao] || null",
