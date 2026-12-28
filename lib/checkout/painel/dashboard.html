@@ -1653,6 +1653,7 @@ function desenharDespesasMagalu(d){
   const avisos = [];
   if(det) avisos.push(det);
   if(cls.entregue_apos_estorno) avisos.push('\u26a0 <b>'+cls.entregue_apos_estorno+'</b> pedido(s) foram ENTREGUES depois do estorno \u2014 cliente ficou com produto e dinheiro, vale contestar');
+  if(d.a_conferir) avisos.push('\u26a0 <b>'+d.a_conferir+'</b> pedido(s) em v\u00e1rios pacotes: s\u00f3 uma parte caiu, e o Magalu n\u00e3o diz o valor ou a nota dela. Fora do total; os pedidos inteiros somam '+BRL(d.valor_a_conferir||0)+'. Confira no portal qual pacote voltou');
   if(d.nao_pagos_ignorados) avisos.push(d.nao_pagos_ignorados+' cancelamento(s) de venda <b>n\u00e3o paga</b> ignorados ('+BRL(d.valor_nao_pago_ignorado||0)+') \u2014 nunca entraram no faturamento');
   /* Codex #304: o dashboard JÁ exclui do faturamento a venda marcada como cancelada pelo
      Bling (_cancelado / cancelado_mkt). Somar esta linha ao lucro seria descontar a mesma

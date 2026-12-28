@@ -1,0 +1,200 @@
+{
+ "origem": "28/12/2026 — Codex A163: cada pacote do Magalu com o que é dele",
+ "testes": [
+  "scripts/teste-magalu-cancelados-pacotes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a entrega de um pacote contra o estorno do outro",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "else if (queCairam.some(depoisDoEstorno)) {",
+   "para": "else if (devolucoes.length && maisRecente('delivered_at') && ships.map((s) => s.delivered_at).filter(Boolean).sort().pop() > estornoEm) {"
+  },
+  {
+   "nome": "o caso grave deixa de aparecer",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "else if (queCairam.some(depoisDoEstorno)) {",
+   "para": "else if (false) {"
+  },
+  {
+   "nome": "vale o último estorno do pacote",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": ".filter(Boolean).sort()[0], entrega",
+   "para": ".filter(Boolean).sort().pop(), entrega"
+  },
+  {
+   "nome": "todo pacote entra na conta do parcial",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "? entregas : entregas.filter(caiu), parcial",
+   "para": "? entregas : entregas, parcial"
+  },
+  {
+   "nome": "o pedido cancelado por inteiro vira parcial",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "CANCELADO.test(String(p.status || '')) ? entregas : entregas.filter(caiu)",
+   "para": "entregas.filter(caiu)"
+  },
+  {
+   "nome": "só a devolução derruba o pacote",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "CANCELADO.test(String((d && d.status) || '')) || (Array",
+   "para": "(Array"
+  },
+  {
+   "nome": "só o cancelamento derruba o pacote",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": " || (Array.isArray(d && d.returns) && d.returns.length > 0);",
+   "para": ";"
+  },
+  {
+   "nome": "o valor é o do pedido inteiro",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "doQueCaiu ? doQueCaiu.valor : cent(p.amounts)",
+   "para": "cent(p.amounts)"
+  },
+  {
+   "nome": "a comissão é a do pedido inteiro",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "doQueCaiu ? doQueCaiu.comissao : ",
+   "para": ""
+  },
+  {
+   "nome": "o frete é o do pedido inteiro",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "doQueCaiu ? doQueCaiu.frete : ",
+   "para": ""
+  },
+  {
+   "nome": "o pacote sem valor vira zero",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "if (!v.every((x) => x > 0) || soma",
+   "para": "if (soma"
+  },
+  {
+   "nome": "o pacote que vale mais que o pedido passa",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": " || soma(v) > cent(p.amounts) + 0.01) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "a nota do outro pacote serve pra este",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "(!doQueCaiu || notaIncerta)",
+   "para": "!doQueCaiu"
+  },
+  {
+   "nome": "as notas são as de todos os pacotes",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "notas = notasDosQueCairam.length ? notasDosQueCairam : notasDe(entregas)",
+   "para": "notas = notasDe(entregas)"
+  },
+  {
+   "nome": "sem a nota do pacote, some a do pedido",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "notasDosQueCairam.length ? notasDosQueCairam : notasDe(entregas)",
+   "para": "notasDosQueCairam"
+  },
+  {
+   "nome": "manda cancelar a nota que é dos dois",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": ": notaDividida ? 'a MESMA",
+   "para": ": false ? 'a MESMA"
+  },
+  {
+   "nome": "as datas são as de todos os pacotes",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "queCairam.map(d => d && d.shipping && d.shipping[campo])",
+   "para": "entregas.map(d => d && d.shipping && d.shipping[campo])"
+  },
+  {
+   "nome": "o entregue sem devolução passa por devolvido",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": " && !(queCairam.length > 1 && queCairam.some(entregueSemDevolucao))",
+   "para": ""
+  },
+  {
+   "nome": "o incerto soma no total",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "const contam = aTratar.filter(r => !r.a_conferir), conferir",
+   "para": "const contam = aTratar, conferir"
+  },
+  {
+   "nome": "o incerto some",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "conferir = aTratar.filter(r => r.a_conferir);",
+   "para": "conferir = [];"
+  },
+  {
+   "nome": "o incerto entra na quebra",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "(jaCancelada(r) || r.a_conferir)",
+   "para": "jaCancelada(r)"
+  },
+  {
+   "nome": "o cruzamento manda cancelar a nota dos dois",
+   "arquivo": "lib/magalu-cruzar.js",
+   "de": "if ((c.nota_dividida || c.nota_incerta) && c.acao_sugerida)",
+   "para": "if (c.nota_incerta && c.acao_sugerida)"
+  },
+  {
+   "nome": "o cruzamento não diz que é incerto",
+   "arquivo": "lib/magalu-cruzar.js",
+   "de": "a_conferir: !!c.a_conferir",
+   "para": "a_conferir: false"
+  },
+  {
+   "nome": "o dashboard cala o incerto",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(d.a_conferir) avisos.push",
+   "para": "if(false) avisos.push"
+  },
+  {
+   "nome": "sem a nota do pacote, sugere mexer na do outro",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": ": notaIncerta ? 'so uma parte",
+   "para": ": false ? 'so uma parte"
+  },
+  {
+   "nome": "o não pago vira conferir a nota",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "classe === 'pedido_teste' || classe === 'nao_pago' ? ACOES[classe] : ",
+   "para": ""
+  },
+  {
+   "nome": "basta um dos que caíram ter nota",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "queCairam.some((d) => !notasDe([d]).some((n) => n.chave))",
+   "para": "!queCairam.some((d) => notasDe([d]).some((n) => n.chave))"
+  },
+  {
+   "nome": "a nota sem chave conta como identificada",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "!notasDe([d]).some((n) => n.chave)",
+   "para": "!notasDe([d]).length"
+  },
+  {
+   "nome": "sem nota nenhuma vira conferir",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "notaIncerta = notasDeFora.length > 0 && ",
+   "para": "notaIncerta = parcial && "
+  },
+  {
+   "nome": "a nota incerta cancelada encerra o caso",
+   "arquivo": "lib/magalu-cancelados.js",
+   "de": "!r.nota_incerta && Array.isArray(r.notas)",
+   "para": "Array.isArray(r.notas)"
+  },
+  {
+   "nome": "o cruzamento encerra pela nota do outro",
+   "arquivo": "lib/magalu-cruzar.js",
+   "de": "!c.nota_incerta && notas.length > 0",
+   "para": "notas.length > 0"
+  },
+  {
+   "nome": "o cruzamento sugere mexer na nota incerta",
+   "arquivo": "lib/magalu-cruzar.js",
+   "de": "(c.nota_dividida || c.nota_incerta)",
+   "para": "c.nota_dividida"
+  }
+ ]
+}
