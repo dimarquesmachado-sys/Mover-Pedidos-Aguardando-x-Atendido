@@ -88,6 +88,18 @@
    "arquivo": "docs/apps-script-fotos.gs",
    "de": "novas.forEach((f) => { f.moveTo(fila); }); saiu.forEach((volta1) => { volta1(); });",
    "para": ""
+  },
+  {
+   "nome": "p15 cada foto espera a outra",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "if (p.acao !== 'foto' || !PropertiesService",
+   "para": "if (true || !PropertiesService"
+  },
+  {
+   "nome": "p16 ninguém espera a vez",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "if (p.acao !== 'foto' || !PropertiesService",
+   "para": "if (false && !PropertiesService"
   }
  ]
 }

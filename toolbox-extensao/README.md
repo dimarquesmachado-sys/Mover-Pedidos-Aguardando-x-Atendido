@@ -60,6 +60,9 @@ máximo de cada marketplace.
 Salvar barra POR maior que o DE. Em 🧮 margens, "e comparar com" mostra dois preços lado a lado (taxas, frete, lucro e a diferença); a conta diz a faixa que
 valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
 
+**As janelas sem vão e o prompt comprido (2.1.52, 28/12/2026)**: na tela Criar fotos, a pastinha encosta na direita e o GPT e o Gemini dividem todo o resto da tela (sozinho, um ocupa tudo),
+mesmo com zoom na página. Só arruma quando abre janela nova. Prompt comprido vai em partes, porque o ChatGPT transforma um Ctrl+V grande em arquivo anexado.
+
 **As três janelas juntas, o GPT novo e a conta do Gemini (2.1.51, 27/12/2026)**: clicou na pastinha, no GPT ou no Gemini vindo de outro programa, as três voltam pra frente. O
 ChatGPT mudou o campo de mensagem e a 2.1.50 não o achava. Na tela dá pra escolher com qual conta do Google o Gemini abre (1ª, 2ª…), porque trocar dentro da janelinha abre
 outra aba do navegador.

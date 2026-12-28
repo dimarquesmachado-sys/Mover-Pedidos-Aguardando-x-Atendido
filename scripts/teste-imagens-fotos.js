@@ -17,6 +17,18 @@ const raiz = path.join(__dirname, '..');
     const html = String(r.corpo);
     assert.ok(r.st === 200 && html.includes(empresa) && !html.includes('{{'), T + 'a tela abre preenchida');
     new Function(/<script>([\s\S]*)<\/script>/.exec(html)[1]);
+    /* 28/12, o dono: "o logo ficou mto grande … se eu quiser em baixo e à direita?" — o monta() da tela, com um canvas que anota onde desenhou */
+    const js = /<script>([\s\S]*)<\/script>/.exec(html)[1], trecho = (ini, fim) => js.slice(js.indexOf(ini), js.indexOf(fim, js.indexOf(ini)));
+    const onde = async (cfg1, logoW, logoH) => {
+      const LOGO = { width: logoW, height: logoH }, d = [], ctx = { fillRect() {}, drawImage: (im, x, y, w, h) => { if (im === LOGO) d.push([x, y, w, h].map(Math.round)); } };
+      const f = new Function('LOGO', 'cfg1', 'ctx', `const temLogo=true,vez={},orig={1:{width:1200,height:1920}},pronta={},cfg={},$=()=>({value:'1200x1920'}),document={createElement:()=>({getContext:()=>ctx,toDataURL:()=>'ok'})};
+        ${trecho('const lugar=', '\n')}\n${trecho('const modoDe=', '\n')}\n${trecho('async function monta(', 'async function ponhaEm(')}\ncfg[1]=lugar(cfg1);return monta(1).then(()=>pronta[1])`);
+      assert.strictEqual(await f(LOGO, cfg1, ctx), 'ok'); return d;
+    };
+    const base = { modo: 'auto', clara: false };
+    assert.deepStrictEqual([await onde({ ...base, logo: 'cd', lt: .1 }, 400, 400), await onde({ ...base, logo: 'ce', lt: .1 }, 400, 400), await onde({ ...base, logo: 'bd', lt: .2 }, 400, 200), await onde({ ...base, logo: 'be', lt: .1 }, 200, 400)],
+      [[[1056, 24, 120, 120]], [[24, 24, 120, 120]], [[936, 1776, 240, 120]], [[24, 1776, 60, 120]]], T + 'o canto e o tamanho do logo');
+    assert.deepStrictEqual([await onde({ ...base, logo: true }, 400, 400), await onde({ ...base, logo: false }, 400, 400), await onde({ ...base, logo: '', lt: .1 }, 400, 400), await onde({ ...base, logo: true }, 200, 400), await onde({ ...base, logo: 'cd', lt: .15, larg: true }, 200, 400)], [[[996, 24, 180, 180]], [], [], [[996, 24, 180, 360]], [[996, 24, 180, 360]]], T + 'pastinha guardada antes: o logo fica como estava');
     assert.ok(html.includes("CL='" + pasta + "_logo'"), T + 'o logo guardado é o desta empresa');
     const usa = /usaLogo\('([^']*)'\)/.exec(html)[1];
     assert.strictEqual(!!usa, logo, T + 'o logo');

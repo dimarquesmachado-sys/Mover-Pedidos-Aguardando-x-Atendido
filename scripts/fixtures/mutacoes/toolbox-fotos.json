@@ -82,6 +82,48 @@
    "arquivo": "toolbox-extensao/bg-fotos.js",
    "de": "if (w.type === 'popup' &&",
    "para": "if ("
+  },
+  {
+   "nome": "t14 o zoom da pastinha deixa vão",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "? p.width / n(tela.a, 0) : 1;",
+   "para": "? 1 : 1;"
+  },
+  {
+   "nome": "t15 mexe na janela comum do navegador",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (p.type !== 'popup') p = null;",
+   "para": ""
+  },
+  {
+   "nome": "t16 rearruma a cada envio",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (vivas[este] !== undefined) return vagas;",
+   "para": ""
+  },
+  {
+   "nome": "t17 o prompt comprido vira anexo no ChatGPT",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (corte > 3500)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "t18 prompt cortado passa por inteiro",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (r.fim === false) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "t19 os dois ao mesmo tempo se cobrem",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "var r = vez.then(f);",
+   "para": "var r = f();"
+  },
+  {
+   "nome": "t20 a pastinha alargada vira zoom",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (p && medida.chave === chave) esc",
+   "para": "if (false) esc"
   }
  ]
 }
