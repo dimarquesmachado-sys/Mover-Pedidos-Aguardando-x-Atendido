@@ -1,0 +1,63 @@
+{
+ "origem": "28/12/2026 — o Do Canva da tela Criar fotos",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-imagens-canva.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 a volta vale sem ter nascido aqui",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": "if (!p || !sp.get('code'))",
+   "para": "if (!sp.get('code'))"
+  },
+  {
+   "nome": "c2 a mesma volta vale duas vezes",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": " pedidos.delete(sp.get('state') || '');",
+   "para": ""
+  },
+  {
+   "nome": "c3 cada pedido renova por conta própria",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": "(renovando = renovando || renovar(usado)",
+   "para": "(renovando = renovar(usado)"
+  },
+  {
+   "nome": "c4 Canva fora do ar desliga a conta",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": "if (/invalid_grant/.test(r.erro))",
+   "para": "if (true)"
+  },
+  {
+   "nome": "c5 não aproveita o que o outro processo renovou",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": "if (novo && novo.refresh !== t.refresh) return novo.acesso;",
+   "para": ""
+  },
+  {
+   "nome": "c6 traz o projeto inteiro",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": "format: { type: 'png', pages: quais }",
+   "para": "format: { type: 'png' }"
+  },
+  {
+   "nome": "c7 capa de qualquer site",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": "(t && daCanva(t.url) ? t.url : '')",
+   "para": "(t ? t.url : '')"
+  },
+  {
+   "nome": "c8 página de erro vira foto",
+   "arquivo": "lib/drive-imagens-canva.js",
+   "de": " || b.readUInt32BE(0) !== 0x89504e47",
+   "para": ""
+  },
+  {
+   "nome": "c9 a página nova pisa numa foto",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(!ocupadas.includes(i))ordem.push(i);if(atual",
+   "para": "ordem.push(i);if(atual"
+  }
+ ]
+}
