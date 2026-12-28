@@ -1164,6 +1164,22 @@ const MAX_PASSADAS = 6;
 const ESPERA_ANTES_DA_PASSADA_MIN = [0, 2, 5, 10, 20, 30];   // indice = passada - 1
 const _serieDeps = { varrerLote: (...a) => varrerLote(...a), sleep: (ms) => sleep(ms), reconciliarSalvas: (...a) => reconciliarSalvas(...a) };
 const _pedacoFechado = (r) => !!(r && r.ok && !(Number(r.nao_conferidas) > 0));
+/* 27/12/2026 — A RECUSA QUE É DA CONTA, NÃO DO PERÍODO: o Mercado Livre não deixa ler (401/403, já com o login renovado), ou o endereço do pedido não existe mais. Na noite em que ele
+   desligou o download antigo, a vigia bateu nos 12 pedaços, 6 passadas seguidas (72 recusas), e o status só dizia "não fechou". Duas recusas SEGUIDAS param a série, e a barra dos painéis
+   avisa (alertaRecusa). Uma sozinha não: o pedaço seguinte pode passar. A vigia tenta de novo na outra noite, e o período que faltou continua faltando. */
+const RECUSAS_PRA_PARAR = 2;
+const _recusaDaConta = (r) => !!r && !r.ok && /^(sem_permissao_\d|erro_users_me_40[13]$|pedido_do_lote_40[45]$)/.test(String(r.resultado || ''));
+function _marcarRecusa(empresa, st, r) {
+  const em = new Date().toISOString();
+  st.recusada = { desde: st.recusada_antes || em, em, motivo: [r.resultado, r.detalhe].filter(Boolean).join(' · ').replace(/https?:\/\/\S+/g, '(link)').slice(0, 200) };
+  console.error('[ml-full] ' + empresa + ': o Mercado Livre recusou a leitura das notas ' + RECUSAS_PRA_PARAR + ' vezes seguidas — a serie parou (' + st.recusada.motivo + ')');
+}
+/* pra barra dos painéis (rota pública): só o nome da empresa e desde quando */
+function alertaRecusa() {
+  const itens = [];
+  for (const e of _empresasDoFull()) { const st = _serie[e] || _lerSerieDoDisco(e), r = st && st.recusada; if (r && r.desde) itens.push({ empresa: _nomeEmpresa(e), desde: r.desde }); }
+  return { alerta: itens.length > 0, itens };
+}
 
 /* opcoes.resultadosPrevios (Codex #565, P2): na RETOMADA apos reinicio a serie e relancada
    com a janela ORIGINAL inteira, carregando os pedacos ja fechados — so os nao fechados
@@ -1197,7 +1213,10 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
      fica como entrada ok:false (ou com nao_conferidas) e e substituido quando refeito. */
   const previos = (Array.isArray(opcoes.resultadosPrevios) ? opcoes.resultadosPrevios : [])
     .filter((r) => r && pedacos.some((pc) => pc.de === r.de && pc.ate === r.ate));
+  /* a recusa que já vinha da série anterior mantém a data em que começou: o aviso que o dono já viu não volta como novo a cada noite */
+  const _anterior = _serie[empresa] || _lerSerieDoDisco(empresa), recusadaAntes = (_anterior && ((_anterior.recusada && _anterior.recusada.desde) || (!_anterior.completa && _anterior.recusada_antes))) || null;
   const st = _serie[empresa] = {
+    recusada: null, recusada_antes: recusadaAntes,
     rodando: true, comecou: new Date().toISOString(), terminou: null,
     origem: opcoes.origem || 'manual',   // b8: 'vigia' quando vem do cron diario — o status diz quem rodou
     janela: { de, ate },   // b5 (Codex #563 r2): o `ate` ORIGINAL — sem ele a retomada nao tinha o fim da janela
@@ -1239,9 +1258,9 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
   (async () => {
     try {
       // na retomada, os pedacos ja fechados nao voltam ao Bling
-      let alvo = pedacos.filter((pc) => !_pedacoFechado(st.resultados.find((x) => x.de === pc.de && x.ate === pc.ate)));
+      let alvo = pedacos.filter((pc) => !_pedacoFechado(st.resultados.find((x) => x.de === pc.de && x.ate === pc.ate))), recusas = [], leu = st.resultados.some((r) => r && r.ok);   /* na retomada, o que já tinha sido lido conta (Codex #2253) */
       for (let passada = passadaInicial; passada <= MAX_PASSADAS && alvo.length; passada++) {
-        if (st.parar) break;   // b7: o dono mandou parar (&parar=1)
+        if (st.parar || st.recusada) break;   // b7: o dono mandou parar (&parar=1); 27/12: ou o ML recusou de vez
         st.passada = passada;
         // na 1a passada de uma retomada o backoff ja foi cumprido pelo boot (agendamento por proxima_passada_em)
         if (passada > 1 && !(passada === passadaInicial && opcoes.retomada)) {
@@ -1284,7 +1303,12 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
           const j = st.resultados.findIndex((x) => x.de === pc.de && x.ate === pc.ate);
           if (j >= 0) st.resultados[j] = entrada; else st.resultados.push(entrada);
           recontar();
+          if (r && r.ok) { leu = true; st.recusada_antes = null; }   /* leu uma: a recusa de antes acabou */
+          recusas = _recusaDaConta(r) ? [...recusas, pc.de] : [];
+          /* o mesmo período recusado de novo, com os outros lidos, é coisa daquele período: segue nas passadas dele */
+          if (recusas.length >= RECUSAS_PRA_PARAR && (!leu || new Set(recusas).size > 1)) _marcarRecusa(empresa, st, r);
           _salvarSerie(empresa, st);   // b5: checkpoint por pedaco — sobrevive ao reinicio
+          if (st.recusada) break;
           if (i < alvo.length - 1 && respiroS) await _serieDeps.sleep(respiroS * 1000);
         }
         alvo = pedacos.filter((pc) => !_pedacoFechado(st.resultados.find((x) => x.de === pc.de && x.ate === pc.ate)));
@@ -1351,7 +1375,7 @@ function resumoSerie(empresa) {
   const limpo = (t) => String(t == null ? '' : t).replace(/https?:\/\/\S+/g, '(link)').replace(/\d{11,}/g, '…').replace(/\s+/g, ' ').trim().slice(0, 160) || null;
   const abertos = (Array.isArray(st.resultados) ? st.resultados : []).filter((r) => !_pedacoFechado(r));
   return { origem: st.origem || null, de: (st.janela && st.janela.de) || null, ate: (st.janela && st.janela.ate) || null, comecou: st.comecou || null, terminou: st.terminou || null, rodando: st.rodando === true,
-    interrompida: st.interrompida === true, parada_pelo_dono: st.parada_pelo_dono === true, completa: st.completa == null ? null : st.completa === true, passada: st.passada || null, pedacos: st.pedacos == null ? null : st.pedacos, fechados: st.fechados == null ? null : st.fechados, erro: limpo(st.erro),
+    interrompida: st.interrompida === true, parada_pelo_dono: st.parada_pelo_dono === true, completa: st.completa == null ? null : st.completa === true, passada: st.passada || null, pedacos: st.pedacos == null ? null : st.pedacos, fechados: st.fechados == null ? null : st.fechados, erro: limpo(st.erro), recusada: st.recusada ? { desde: st.recusada.desde || null, motivo: limpo(st.recusada.motivo) } : null,
     nao_fecharam: abertos.slice(0, 8).map((r) => ({ de: r.de, ate: r.ate, motivo: limpo(r.ok ? r.nao_conferidas + ' nota(s) não conferida(s)' + (r.motivo_nao_conferida ? ': ' + r.motivo_nao_conferida : '') : [r.resultado, r.status_ml && 'HTTP ' + r.status_ml, r.detalhe].filter(Boolean).join(' · ')) })), nao_fecharam_total: abertos.length };
 }
 function vigiaJanela(agoraMs = Date.now(), cobrirDesde = null) {
@@ -2124,6 +2148,7 @@ async function notasDoPeriodo(empresaPedida, de, ate) {
 
 module.exports = {
   notasDoPeriodo, atendeML,   // 24/12: o DRE
+  alertaRecusa,   // 27/12: a barra dos painéis
   ultimoLote: (empresa) => _lote.ultimo(_empresaCanonica(empresa)),   // 27/12: quantas notas o último lote trouxe, e como o zip veio (a saúde do sistema)
   retomarSeriesInterrompidas,
   vigiaDiaria, vigiaEmpresas, vigiaSelecionar,   // b8: o index.js agenda a vigia diaria   // b6: o index.js chama alguns minutos apos o boot
@@ -2132,7 +2157,7 @@ module.exports = {
     sondarVenda, sondarUmaOrder, sondarNota, urlDoLote, mlGet, extrairChave, garantirToken, listarArquivos,
     varrerLote, classificarEntradaZip, lerTpNF, blingTemChave, dataValida,
     _salvarSerie, _lerSerieDoDisco, _arqSerie,   // b5: a serie persistida (teste)
-    iniciarSerie, retomarSeriesInterrompidas, pararSerie, _paradaPendente, _serieDeps, _serie, _pedacoFechado, MAX_PASSADAS,   // b6: serie automatica (teste)
+    iniciarSerie, retomarSeriesInterrompidas, pararSerie, _paradaPendente, _serieDeps, _serie, _pedacoFechado, _recusaDaConta, MAX_PASSADAS,   // b6: serie automatica (teste)
     EXC, _filaExt, _paraImportar, _resolverCancelada, resumoSerie,   // A082, A083 (teste) e a saúde do sistema
     vigiaDiaria, vigiaJanela, vigiaEmpresas, VIGIA_DIAS, reconciliarSalvas, _empresasDoFull, _empresaCanonica, garantirTokenBling, _reservaCanceladas, _arqRodizio, _proximaVezDoFundo, _fundoNegadoAte, _lerVigia, _salvarVigia,   // b8: vigia diaria (teste)
     _trocarBlingTokensParaTeste(m) { _blingTokensRef.map = m; },
