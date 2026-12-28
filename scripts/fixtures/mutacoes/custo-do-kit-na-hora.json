@@ -178,6 +178,30 @@
    "arquivo": "lib/checkout/rotas-margem-produto.js",
    "de": "delete cad.custo.do_kit; ",
    "para": ""
+  },
+  {
+   "nome": "a leitura presa nunca acaba",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "corte.abort(); acaba({ ok: false });",
+   "para": ""
+  },
+  {
+   "nome": "a leitura acaba mas a chamada nao e cancelada",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "corte.abort(); acaba(",
+   "para": "acaba("
+  },
+  {
+   "nome": "a chamada ao Bling vai sem o corte",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "blingGet(q, 3, corte.signal)",
+   "para": "blingGet(q, 3)"
+  },
+  {
+   "nome": "a leitura acaba junto com o prazo de quem espera",
+   "arquivo": "lib/checkout/custo-do-kit-na-hora.js",
+   "de": "vidaMs: prazo * 2",
+   "para": "vidaMs: prazo - 5"
   }
  ]
 }
