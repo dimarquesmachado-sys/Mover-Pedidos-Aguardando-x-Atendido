@@ -1,0 +1,177 @@
+{
+ "origem": "28/12/2026 — o envio da Shopee travado chega ao admin (Codex A276, A281, o lado do Mover)",
+ "_nota": "lib/checkout/shopee-envio, rotas-shopee-envio, a faixa das duas telas e o conector",
+ "testes": [
+  "scripts/teste-shopee-envio.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "1 uma ida por pedido",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "if (!emVoo.has(url)) emVoo.set(",
+   "para": "if (true) emVoo.set("
+  },
+  {
+   "nome": "2 não guarda",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "if (g && agora() - g.ts <",
+   "para": "if (false && agora() - g.ts <"
+  },
+  {
+   "nome": "3 serviço sem a rota vira aviso",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "if (r.status === 404) return { tipo: 'sem_rota' };",
+   "para": ""
+  },
+  {
+   "nome": "4 o erro leva o endereço",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "catch (e) { return { tipo: 'sem_resposta', motivo: 'não respondeu' }; }",
+   "para": "catch (e) { return { tipo: 'sem_resposta', motivo: e.message }; }"
+  },
+  {
+   "nome": "5 um deploy já vira aviso",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "agora - (e.desde || agora) < CALADO_MS",
+   "para": "false"
+  },
+  {
+   "nome": "6 o tempo fora do ar recomeça",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "if (!falhando.has(url)) falhando.set(url, agora());",
+   "para": "falhando.set(url, agora());"
+  },
+  {
+   "nome": "7 voltou e não esquece",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "falhando.delete(url);",
+   "para": "{}"
+  },
+  {
+   "nome": "8 loja errada",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "String(x.loja) === String(loja)",
+   "para": "true"
+  },
+  {
+   "nome": "9 pedido torto entra",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": ".filter((p) => /^[A-Za-z0-9]+$/.test(p))",
+   "para": ""
+  },
+  {
+   "nome": "10 nada é grave",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "new Set(['login', 'lista', 'sem_ciclo'])",
+   "para": "new Set([])"
+  },
+  {
+   "nome": "11 o OK da loja vale pra sempre",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "[[tipo, st, dia].join('|')]",
+   "para": "[[tipo, st].join('|')]"
+  },
+  {
+   "nome": "12 dia em Londres",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })",
+   "para": "toISOString().slice(0, 10)"
+  },
+  {
+   "nome": "13 pergunta sem chave",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "if (!a.url || !a.chave) return",
+   "para": "if (!a.url) return"
+  },
+  {
+   "nome": "14 o visto continua",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": "a.ids.filter((i) => !vistos.has(i))",
+   "para": "a.ids"
+  },
+  {
+   "nome": "15 o aviso sem OK some",
+   "arquivo": "lib/checkout/shopee-envio.js",
+   "de": ".filter((a) => a.ids.length || a.sem_ok)",
+   "para": ".filter((a) => a.ids.length)"
+  },
+  {
+   "nome": "16 o estoquista vê",
+   "arquivo": "lib/checkout/rotas-shopee-envio.js",
+   "de": "if (!((process.env.ADMIN_KEY && k === process.env.ADMIN_KEY) || admin))",
+   "para": "if (!s && !(process.env.ADMIN_KEY && k === process.env.ADMIN_KEY))"
+  },
+  {
+   "nome": "17 qualquer texto entra no arquivo",
+   "arquivo": "lib/checkout/rotas-shopee-envio.js",
+   "de": ".filter((id) => existem.has(id))",
+   "para": ""
+  },
+  {
+   "nome": "18 sem a trava de outro site",
+   "arquivo": "lib/checkout/rotas-shopee-envio.js",
+   "de": "if (csrf) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "19 no arquivo da Expedição",
+   "arquivo": "lib/checkout/rotas-shopee-envio.js",
+   "de": "gravarOk(D.CACHE_DIR, quem, ids, agora(), ARQ);",
+   "para": "gravarOk(D.CACHE_DIR, quem, ids, agora());"
+  },
+  {
+   "nome": "20 o OK é de todos",
+   "arquivo": "lib/checkout/rotas-shopee-envio.js",
+   "de": "gravarOk(D.CACHE_DIR, quem, ids,",
+   "para": "gravarOk(D.CACHE_DIR, 'outra', ids,"
+  },
+  {
+   "nome": "21 a tela não escapa",
+   "arquivo": "lib/checkout/painel/painel-shopee-envio.js",
+   "de": "esc(avisos[0].texto)",
+   "para": "avisos[0].texto"
+  },
+  {
+   "nome": "22 pergunta sem parar",
+   "arquivo": "lib/checkout/painel/painel-shopee-envio.js",
+   "de": "Date.now() - _shopeeEnvLidaEm < 10 * 60000",
+   "para": "false"
+  },
+  {
+   "nome": "23 a resposta velha volta",
+   "arquivo": "lib/checkout/painel/painel-shopee-envio.js",
+   "de": "if(vez !== _shopeeEnvVez) return;",
+   "para": ""
+  },
+  {
+   "nome": "24 dois OK",
+   "arquivo": "lib/checkout/painel/painel-shopee-envio.js",
+   "de": "if(!ids.length || _shopeeEnvGravando) return;",
+   "para": "if(!ids.length) return;"
+  },
+  {
+   "nome": "25 estoquista pergunta",
+   "arquivo": "lib/checkout/painel/painel-shopee-envio.js",
+   "de": "_shopeeEnv = null; _shopeeEnvLidaEm = 0; shopeeEnvioPintar(); return; }",
+   "para": "_shopeeEnv = null; shopeeEnvioPintar(); }"
+  },
+  {
+   "nome": "26 a Expedição não puxa",
+   "arquivo": "lib/checkout/painel/painel-saida-expedicao.js",
+   "de": "if(!naHora && typeof shopeeEnvioLer === 'function') shopeeEnvioLer();",
+   "para": ""
+  },
+  {
+   "nome": "27 a consulta de uma derruba as outras",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "try { daShopee[id] = await P.shopeeEnvio(id); } catch (e) {",
+   "para": "try { daShopee[id] = await P.shopeeEnvio(id); } catch (e) { throw e;"
+  },
+  {
+   "nome": "28 fora da fábrica",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "    if (await _rotaShopeeEnvio(req, res, p, method, urlObj)) return true;\n",
+   "para": ""
+  }
+ ]
+}
