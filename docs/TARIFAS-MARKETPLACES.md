@@ -246,13 +246,33 @@ Fonte: as páginas oficiais que o dono mandou em 25/12/2026: comissões (https:/
 
 Regra: `lib/amazon-cobrancas.js`. O plano do Vantagens de cada empresa: `lib/checkout/config-empresa.js` (`amazonVantagens`; hoje ninguém disse, então vale o que a Amazon liga sozinha).
 
-### SHEIN, Leroy Merlin e Madeira Madeira — sem regra conferida
+### Leroy Merlin
+Conferida em 27/12/2026 no portal (Mirakl), que o dono abriu: um ciclo de pagamento inteiro (Contabilidade › Transações) e a tela da comissão de dois pedidos.
+
+| no extrato | valor |
+|---|---|
+| valor do pedido | R$ 395,80 |
+| valor do envio (o comprador pagou) | + R$ 106,26 |
+| comissão: 18% de R$ 502,06 | − R$ 90,37 |
+| assinatura do mês | − R$ 49,00 |
+| **pago à loja** | **R$ 362,69** |
+
+- **Comissão**: 18% de **produtos + frete** ("base total comissionável"). O Bling traz só os 18% dos produtos: no pedido de R$ 376,02 + R$ 52,08 ele diz R$ 67,68 e a Leroy
+  cobrou R$ 77,06. Desde janeiro de 2026, +1,5% na Venda Assistida.
+- **Frete**: a Leroy repassa o que o comprador pagou; quem contrata e paga a etiqueta é a loja (Melhor Envio, pelo Bling). O custo é a etiqueta menos o frete repassado, e pode dar
+  negativo (sobrou).
+- **Mensalidade**: R$ 49,00, descontada no repasse. É por mês, não por venda: não entra na margem do pedido.
+- **Repasse**: dia 20 (pedidos recebidos de 10 a 24) e dia 5 (de 25 a 9), pela página oficial (https://www.leroymerlin.com.br/faq-marketplace, lida em 27/12/2026).
+
+No histórico: `lib/checkout/etiqueta-frete-bling.js`. A calculadora ainda não tem a Leroy: o frete depende da etiqueta, e não há tabela dele.
+
+### SHEIN e Madeira Madeira — sem regra conferida
 A calculadora não dá margem nesses: falta a tabela oficial de cada um. **Não use percentual de internet**: peça ao dono a página do portal, confira
 com vendas reais e só então escreva a regra.
 
 **No histórico e no dashboard, a Madeira Madeira tem conta** (`lib/checkout/madeira-comissao.js`, a tabela que o dono colou em 19/12): o percentual do grupo do
 produto + R$ 5,00 do Madeira Envios por pedido, sem outro frete. O Bling traz só o percentual (27/12: 17,6% exatos em 89 de 89 pedidos da GOOD), então os
-R$ 5,00 entram por cima. O pedido pesado (R$ 15,00) espera o critério do dono. Na Leroy, o Bling traz 18% exatos; falta saber se ela cobra frete.
+R$ 5,00 entram por cima. O pedido pesado (R$ 15,00) espera o critério do dono.
 
 ### Os degraus de preço: onde subir o preço dá MENOS lucro (27/12/2026)
 
