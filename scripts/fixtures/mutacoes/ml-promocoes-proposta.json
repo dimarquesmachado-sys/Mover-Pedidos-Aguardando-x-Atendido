@@ -163,7 +163,7 @@
   {
    "nome": "o novo entra no prejuízo do Flex",
    "arquivo": "lib/ml-promocoes-margem.js",
-   "de": "if (q.abaixo_ok && conta.situacao !== 'prejuizo' &&",
+   "de": "if (q.flex_barra && conta.situacao !== 'prejuizo' &&",
    "para": "if (false &&"
   },
   {
@@ -201,6 +201,42 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(p.comeca ? '<small>começa em '",
    "para": "(false ? '<small>começa em '"
+  },
+  {
+   "nome": "reler a promoção some com o Sair",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": ": y ? LA_DENTRO.includes(y.status) : quer === SAIR;",
+   "para": ": quer === SAIR;"
+  },
+  {
+   "nome": "a linha repetida que não está dentro vale",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "y = linhas.find((x) => LA_DENTRO.includes(x.status)) || linhas[0] || null",
+   "para": "y = linhas[0] || null"
+  },
+  {
+   "nome": "quem já estava dentro não é dito",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "else if (y && dentro === (quer === ENTRAR))",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "a proposta de sair ainda dentro diz que mudou",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "else if (y && dentro === (quer === ENTRAR))",
+   "para": "else if (y)"
+  },
+  {
+   "nome": "o prejuízo do Flex só barra o novo",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "preco: st.preco, flex_barra: true }",
+   "para": "preco: st.preco, flex_barra: !!p.perfil && p.perfil.id === 'novo' }"
+  },
+  {
+   "nome": "na hora de enviar o Flex não barra",
+   "arquivo": "lib/ml-promocoes-envio.js",
+   "de": "x.flex_barra ? { flex_barra: true } : {}",
+   "para": "{}"
   }
  ]
 }
