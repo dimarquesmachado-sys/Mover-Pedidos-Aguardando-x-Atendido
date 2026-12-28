@@ -14,7 +14,7 @@ function drive0() {
   let n = 0; const novo = (o) => { const id = 'id' + String(++n).padStart(10, '0'); d[id] = Object.assign({ id }, o); return d[id]; };
   const it = (l) => { let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; };
   const filhos = (id, pasta) => Object.values(d).filter((x) => x.pai === id && !!x.pasta === pasta && !x.lixo);
-  const arq = (x) => ({ getParents: () => it(d[x.pai] ? [pas(d[x.pai])] : []), moveTo: (p) => { if (falhar.mover && x.name === falhar.mover) throw new Error('quota'); x.pai = p.getId(); }, getDateCreated: () => new Date(x.criado || Date.now()), getId: () => x.id, getMimeType: () => x.mimeType, setTrashed: () => { x.lixo = true; } });
+  const arq = (x) => ({ getParents: () => it(d[x.pai] ? [pas(d[x.pai])] : []), moveTo: (p) => { if (x.dono === 'preso') throw new Error('Access denied: DriveApp'); if (falhar.mover && x.name === falhar.mover) throw new Error('quota'); x.pai = p.getId(); }, getDateCreated: () => new Date(x.criado || Date.now()), getId: () => x.id, getMimeType: () => x.mimeType, setTrashed: (v) => { if (x.dono) throw new Error('Access denied: DriveApp'); x.lixo = v; } });
   const pas = (x) => ({ getName: () => x.name, setTrashed: () => { x.lixo = true; }, isTrashed: () => !!x.lixo, getId: () => x.id, getFoldersByName: (nm) => it(filhos(x.id, true).filter((y) => y.name === nm).map(pas)), createFolder: (nm) => pas(novo({ name: nm, pasta: true, pai: x.id })),
     getParents: () => it(x.pai && d[x.pai] ? [pas(d[x.pai])] : []), getFiles: () => it(filhos(x.id, false).map(arq)), createFile: (b) => arq(novo({ name: b.nome, mimeType: b.tipo, bytes: b.bytes, pai: x.id })) });
   const falhar = {}, props = {};
@@ -80,6 +80,12 @@ const JPG = (t) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from('
     const fila = Object.values(G.d).find((x) => /enviando/.test(x.name)); assert.ok(fila.pai === 'raiz' && G.filhos(fila.id, false).length > 0, T('a espera fica fora das imagens'));
     for (const x of G.filhos(fila.id, false)) x.criado = Date.now() - 2 * 864e5;
     r = await salvar('K10G', 2, 'e'); assert.ok(r.j.ok && r.j.antigas === 3 && JSON.stringify(nomes()) === '["ficha.pdf","1.jpg","2.jpg"]' && !G.filhos(fila.id, false).length, T('e limpa a sobra — ' + JSON.stringify([r.j, nomes()])));
+
+    /* a foto antiga é da conta de outra pessoa: sai pra espera; se nem isso der, a pasta fica como estava */
+    G.filhos(id, false).find((x) => x.name === '2.jpg').dono = 'colega'; r = await salvar('K10G', 1, 'f'); assert.ok(r.j.ok && r.j.antigas === 2 && JSON.stringify(nomes()) === '["ficha.pdf","1.jpg"]', T('antiga de outra conta sai — ' + JSON.stringify([r.j, nomes()])));
+    for (const x of G.filhos(fila.id, false)) x.criado = Date.now() - 2 * 864e5; r = await salvar('K10G', 2, 'g'); assert.ok(r.j.ok, T('a de outra conta parada na espera não atrapalha — ' + JSON.stringify(r.j)));
+    G.filhos(id, false).find((x) => x.name === '2.jpg').dono = 'preso'; const eram = G.filhos(id, false).map((x) => x.id); r = await salvar('K10G', 3, 'h');
+    assert.ok(/outra conta/.test(r.j.erro) && JSON.stringify(G.filhos(id, false).map((x) => x.id)) === JSON.stringify(eram), T('não deu pra tirar: volta tudo — ' + JSON.stringify([r.j, nomes()])));
 
     /* fora da pasta-mãe não grava nem apaga; pedido ruim nem chega no Google */
     r = await m.pedir('POST', 'pastinha-foto', { pastaId: 'fora00000000', i: 1, dados: JPG('x') }); assert.ok(/não é das imagens/.test(r.j.erro), T(JSON.stringify(r.j)));

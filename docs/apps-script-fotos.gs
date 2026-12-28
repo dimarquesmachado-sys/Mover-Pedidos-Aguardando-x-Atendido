@@ -48,9 +48,15 @@ function doPost(e) {
       for (const fs = pasta.getFiles(); fs.hasNext();) { const f = fs.next(); if (String(f.getMimeType()).indexOf('image/') === 0) velhas.push(f); }
       try { novas.forEach((f) => { f.moveTo(pasta); foram.push(f); }); }
       catch (x) { foram.forEach((f) => { f.moveTo(fila); }); return volta({ ok: false, erro: 'não consegui pôr as fotos na pasta: as antigas foram mantidas' }); }
-      velhas.forEach((f) => { f.setTrashed(true); });
+      /* Foto antiga de OUTRA conta (pasta feita pela colega): o Google só deixa o dono jogar no lixo. Aí ela sai pra espera; se nem isso der, volta tudo. */
+      const saiu = [];
+      try { velhas.forEach((f) => { try { f.setTrashed(true); saiu.push(() => f.setTrashed(false)); } catch (x) { f.moveTo(fila); saiu.push(() => f.moveTo(pasta)); } }); }
+      catch (x) {
+        novas.forEach((f) => { f.moveTo(fila); }); saiu.forEach((volta1) => { volta1(); });
+        return volta({ ok: false, erro: 'as fotos antigas desta pasta são de outra conta do Google e ele não me deixa tirar: apague-as no Drive com a conta dona delas e salve de novo. Nada mudou na pasta' });
+      }
       const antigas = velhas.length, ontem = Date.now() - 864e5;
-      for (const fs = fila.getFiles(); fs.hasNext();) { const f = fs.next(); if (f.getDateCreated().getTime() < ontem) f.setTrashed(true); }   /* sobra de envio que caiu */
+      for (const fs = fila.getFiles(); fs.hasNext();) { const f = fs.next(); if (f.getDateCreated().getTime() < ontem) { try { f.setTrashed(true); } catch (x) { /* é de outra conta: fica na espera */ } } }   /* sobra de envio que caiu */
       return volta({ ok: true, antigas: antigas });
     }
     return volta({ ok: false, erro: 'ação desconhecida' });
