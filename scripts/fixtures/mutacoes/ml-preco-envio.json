@@ -518,8 +518,8 @@
   {
    "nome": "q24 a tela: a fila não espera um acabar",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "const q = await acompanharP(",
-   "para": "const q = acompanharP("
+   "de": "let q = await acompanharP(",
+   "para": "let q = acompanharP("
   },
   {
    "nome": "q25 a tela: concorda de novo com quem já respondeu",

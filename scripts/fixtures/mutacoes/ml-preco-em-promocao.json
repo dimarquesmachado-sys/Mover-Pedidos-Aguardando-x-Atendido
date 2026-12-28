@@ -1,0 +1,188 @@
+{
+ "origem": "A promoção marcada que não paga, e o preço de quem está em promoção (28/12/2026)",
+ "testes": [
+  "scripts/teste-ml-preco-em-promocao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a promoção que já vale entra como marcada",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (x.situacao !== 'vai' || !x.conta.ok",
+   "para": "if (!x.conta.ok"
+  },
+  {
+   "nome": "o prejuízo no Flex não conta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "noF = !!f && f.de < 0, perde",
+   "para": "noF = false, perde"
+  },
+  {
+   "nome": "o prejuízo na Coleta não é dito",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "naBase = x.conta.sobra <= 0, noF",
+   "para": "naBase = false, noF"
+  },
+  {
+   "nome": "o que paga a mínima vira proposta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (!perde && (paga(x.conta) || (novo && semPerda(x)))) continue;",
+   "para": "if (!perde && novo && semPerda(x)) continue;"
+  },
+  {
+   "nome": "o anúncio novo não pode ficar abaixo",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "(paga(x.conta) || (novo && semPerda(x)))",
+   "para": "paga(x.conta)"
+  },
+  {
+   "nome": "viram duas propostas",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (ja) { ja.motivo = emLinhas(ja.motivo, naPromo, fim); if (perde) ja.nivel = 'ruim'; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "a de subir não diz o prejuízo da promoção",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "ja.motivo = emLinhas(ja.motivo, naPromo, fim); ",
+   "para": ""
+  },
+  {
+   "nome": "a de subir não fica vermelha",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (perde) ja.nivel = 'ruim'; continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "não guarda em quais promoções ele está",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "...(onde.has(id) ? { sai_de: onde.get(id) } : {}),",
+   "para": ""
+  },
+  {
+   "nome": "a que não se tira por aqui passa por tirável",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "da: SAI.includes(p.type)",
+   "para": "da: true"
+  },
+  {
+   "nome": "a que já vale passa por marcada",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "vai: x.status === 'pending', da",
+   "para": "vai: true, da"
+  },
+  {
+   "nome": "não pergunta a tarifa da promoção",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "return s.propostas.concat(s.conferir);",
+   "para": "return s.propostas;"
+  },
+  {
+   "nome": "mudar o preço ainda em promoção",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "const preco = p.mudar; p.mudar = null;",
+   "para": "const preco = p.mudar;"
+  },
+  {
+   "nome": "não muda depois de sair",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (so_marcada) p.mudar = preco; return;",
+   "para": "return;"
+  },
+  {
+   "nome": "ao sair da que já vale, manda o preço velho",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (so_marcada) p.mudar = preco; return;",
+   "para": "p.mudar = preco; return;"
+  },
+  {
+   "nome": "na que já vale, muda em seguida",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "p.depois_muda = so_marcada ? preco : null;",
+   "para": "p.depois_muda = preco;"
+  },
+  {
+   "nome": "botão de sair onde não dá",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (!ficam.every((s) => s.da) || !PE.autorizada(o.empresa)) return;",
+   "para": "if (!PE.autorizada(o.empresa)) return;"
+  },
+  {
+   "nome": "a chave desligada das promoções não vale",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (!ficam.every((s) => s.da) || !PE.autorizada(o.empresa)) return;",
+   "para": "if (!ficam.every((s) => s.da)) return;"
+  },
+  {
+   "nome": "registro ilegível vira botão",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (!h || !foto) return;   /* não se sabe",
+   "para": "if (!foto) return; h = h || [];   /* não se sabe"
+  },
+  {
+   "nome": "a saída não aparece na linha",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (u && !(p.mudanca && p.mudanca.em >= u.em)) p.mudanca =",
+   "para": "if (false) p.mudanca ="
+  },
+  {
+   "nome": "a saída antiga cobre o preço que não foi",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "if (u && !(p.mudanca && p.mudanca.em >= u.em))",
+   "para": "if (u)"
+  },
+  {
+   "nome": "a que já valia não pede a leitura",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "(so_marcada ? null : LER_DE_NOVO)",
+   "para": "null"
+  },
+  {
+   "nome": "sai da promoção errada",
+   "arquivo": "lib/ml-promocoes-proposta.js",
+   "de": "promo: (faz && f.promo) || p.promo,",
+   "para": "promo: p.promo,"
+  },
+  {
+   "nome": "a tela para depois de sair",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "i = 0; v.depois && i < 5",
+   "para": "i = 0; false && i < 5"
+  },
+  {
+   "nome": "a tela muda o preço sem ter saído",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "v.depois && i < 5 && ['confirmado', 'saiu'].includes(q); i++",
+   "para": "v.depois && i < 5; i++"
+  },
+  {
+   "nome": "o botão não diz que muda o preço",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "p.depois_muda ? 'Sair da promoção e mudar pra ' + reais(p.depois_muda) : ",
+   "para": ""
+  },
+  {
+   "nome": "só pergunta a tarifa do que já é proposta",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "if (x.situacao === 'vai' && x.preco > 0) saida.conferir.push({ anuncio: id, para: x.preco });",
+   "para": ""
+  },
+  {
+   "nome": "sem preço pra pôr, a de sair some",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "find((p) => p.para > 0 && (p.sai_de",
+   "para": "find((p) => (p.sai_de"
+  },
+  {
+   "nome": "com outra que não se tira, a de sair some",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": " && p.sai_de.every((s) => s.da));",
+   "para": ");"
+  },
+  {
+   "nome": "o que é da leitura vai pro arquivo",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "delete s.conferir;",
+   "para": ""
+  }
+ ]
+}
