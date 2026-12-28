@@ -49,7 +49,7 @@
   {
    "nome": "p8 não lê de novo o que não abria",
    "arquivo": "lib/financas-movimento.js",
-   "de": "const VERSAO = 2;",
+   "de": "const VERSAO = 3;",
    "para": "const VERSAO = 1;"
   },
   {

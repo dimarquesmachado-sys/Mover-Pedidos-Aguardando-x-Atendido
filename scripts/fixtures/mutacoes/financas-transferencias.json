@@ -169,8 +169,8 @@
   {
    "nome": "u33 uma ponta qualquer entra",
    "arquivo": "lib/financas-transferencias.js",
-   "de": "if (x.valor && manda(x) && minha(x))",
-   "para": "if (x.valor && manda(x))"
+   "de": "manda(x) && (c.conta === 'btg' || minha(x))",
+   "para": "manda(x)"
   },
   {
    "nome": "u34 o nome igual vence o CNPJ",
