@@ -72,13 +72,7 @@
    "para": "$('kp').hidden=true;versao++"
   },
   {
-   "nome": "funcionário entra na AMB",
-   "arquivo": "amb-drive-imagens/index.js",
-   "de": "(pastinha|pedidos|canva|fotoskit)",
-   "para": "(pastinha|pedidos|canva)"
-  },
-  {
-   "nome": "funcionário entra na GOOD e na Girassol",
+   "nome": "funcionário entra, nas três",
    "arquivo": "lib/drive-imagens-empresa.js",
    "de": "(pastinha|pedidos|canva|fotoskit)",
    "para": "(pastinha|pedidos|canva)"

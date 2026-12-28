@@ -24,13 +24,7 @@
    "para": "undefined));"
   },
   {
-   "nome": "i4 funcionário usa a tela na AMB",
-   "arquivo": "amb-drive-imagens/index.js",
-   "de": "/\\/api\\/(pastinha|pedidos|canva|fotoskit)/.test(p) && sessao.perfil !== 'admin'",
-   "para": "false"
-  },
-  {
-   "nome": "i5 funcionário usa a tela na GOOD e na Girassol",
+   "nome": "i5 funcionário usa a tela, nas três",
    "arquivo": "lib/drive-imagens-empresa.js",
    "de": "if (s.perfil !== 'admin') return json(res, 403",
    "para": "if (false) return json(res, 403"
