@@ -1,0 +1,224 @@
+{
+ "origem": "28/12/2026 — os papéis do mês entram sozinhos",
+ "testes": [
+  "scripts/teste-financas-papeis.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 a folha não é reconhecida por dentro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (acha(O_QUE, n) !== 'documento' && ehFolha(t)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "p2 o extrato do banco vira folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "!/saldo (anterior|inicial|do dia)|extrato de conta/.test(t) && (/relacao geral",
+   "para": "(/relacao geral"
+  },
+  {
+   "nome": "p3 a relação do FGTS não é folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " || (/relacao de trabalhadores/.test(t) && /fgts/.test(t))",
+   "para": ""
+  },
+  {
+   "nome": "p4 o recibo não é folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " || (/folha mensal/.test(t) && /nome do funcionario|salario base|salario:|empregados/.test(t))",
+   "para": ""
+  },
+  {
+   "nome": "p5 a folha fica no mês do pagamento",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "c.tipo === 'folha' ? mesesDaFolha(texto) : []",
+   "para": "[]"
+  },
+  {
+   "nome": "p6 o mês por extenso não vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "m ? [m[2] + '-' +",
+   "para": "false ? [m[2] + '-' +"
+  },
+  {
+   "nome": "p7 no empate escolhe um mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "l.length && (l.length === 1 || l[0][1] > l[1][1])",
+   "para": "l.length"
+  },
+  {
+   "nome": "p8 a guia do FGTS não é guia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "de receitas)|guia do fgts digital/",
+   "para": "de receitas)/"
+  },
+  {
+   "nome": "p9 a guia do FGTS sem mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (/guia do fgts digital/.test(t)) return mesDaCompetencia(t);",
+   "para": ""
+  },
+  {
+   "nome": "p10 a do INSS sem o mês de dentro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(do simples nacional|de receitas federais)/.test(t)) return [];",
+   "para": "do simples nacional/.test(t)) return [];"
+  },
+  {
+   "nome": "p11 a folha é dita guia das vendas",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(c.tipo === 'folha' ? ', mas a folha é de ' :",
+   "para": "(false ? '' :"
+  },
+  {
+   "nome": "p12 a competência vira vendas",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "/arrecadacao do simples nacional/.test(liso(texto)) ?",
+   "para": "true ?"
+  },
+  {
+   "nome": "p13 a conta de consumo sem dono",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|| (tipo === 'fatura' && '234'.includes(conta || '-'))",
+   "para": ""
+  },
+  {
+   "nome": "p14 a conta de consumo sem tipo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "'234'.includes(conta || '-') ? 'fatura' : boleto",
+   "para": "boleto"
+  },
+  {
+   "nome": "p15 a taxa da prefeitura não é guia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " || (/prefeitura/.test(t) && conta === '1')",
+   "para": ""
+  },
+  {
+   "nome": "p16 qualquer conta 1 é da prefeitura",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "/prefeitura/.test(t) && conta === '1'",
+   "para": "conta === '1'"
+  },
+  {
+   "nome": "p17 o carnê chamado boleto é de fornecedor",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(doNome === 'boleto' && guia ? 'guia' : doNome)",
+   "para": "doNome"
+  },
+  {
+   "nome": "p18 a data do lançamento vira parcela",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "filter(([, n]) => n > 1)",
+   "para": "filter(([, n]) => n > 0)"
+  },
+  {
+   "nome": "p19 a letra de um número só não é lida",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "else if (!f.get(PDFName.of('Encoding')))",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "p20 a letra própria entre parênteses some",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return letra ? letra(Buffer.from(c, 'latin1').toString('hex')) : c; }",
+   "para": "return letra ? '' : c; }"
+  },
+  {
+   "nome": "p21 a linha toda junta não diz o vencimento",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "\\d{5}\\.?\\d{5}\\s*\\d{5}",
+   "para": "\\d{5}\\.?\\d{5}\\s+\\d{5}"
+  },
+  {
+   "nome": "p22 pedaço de um número maior vira boleto",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "LINHA_DO_BOLETO = /(?<!\\d)",
+   "para": "LINHA_DO_BOLETO = /"
+  },
+  {
+   "nome": "p23 a data com vírgula",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "[.,\\/-](0?[1-9]|1[0-2])[.,\\/-](2[4-9]|[3-9]\\d)(?!\\d)",
+   "para": "[.\\/-](0?[1-9]|1[0-2])[.\\/-](2[4-9]|[3-9]\\d)(?!\\d)"
+  },
+  {
+   "nome": "p24 férias pelo nome",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|(^|[^a-z])ferias([^a-z]|$)",
+   "para": ""
+  },
+  {
+   "nome": "p25 B.Brasil não é o banco",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|\\bb\\.? ?brasil\\b",
+   "para": ""
+  },
+  {
+   "nome": "p26 a movimentação do Mercado Pago sem tipo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "/movimentac/.test(liso(nome))",
+   "para": "false"
+  },
+  {
+   "nome": "p27 toda movimentação é relatório",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (c.origem === 'mercado-pago' && c.tipo === 'outro' && /movimentac/",
+   "para": "if (c.tipo === 'outro' && /movimentac/"
+  },
+  {
+   "nome": "p28 a folha que falta não aparece",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "'contabil', 'folha', 'nfs']);\nconst MIMES",
+   "para": "'contabil', 'nfs']);\nconst MIMES"
+  },
+  {
+   "nome": "p29 a guardada como extrato não vira folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (x.origem === 'outro' && p.tipo === 'folha') return true;",
+   "para": ""
+  },
+  {
+   "nome": "p30 o aviso do servidor cheio não muda no fim",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(a === VAI_LER ? SEM_LER : a)",
+   "para": "a"
+  },
+  {
+   "nome": "p31 o servidor cheio pede pra preencher",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "semLer === 'depois' ? VAI_LER : SEM_LER",
+   "para": "SEM_LER"
+  },
+  {
+   "nome": "p32 o servidor cheio recusa o arquivo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "if (p.cheio) p =",
+   "para": "if (false) p ="
+  },
+  {
+   "nome": "p33 a tela não sabe que vai ser lido",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "...(F.vaiLer(g.doc) ? { vai_ler: true } : {})",
+   "para": "...{}"
+  },
+  {
+   "nome": "p34 a DAS diz que o PDF é ruim",
+   "arquivo": "lib/checkout/rotas-dre-das.js",
+   "de": "json(res, lido.motivo === 'ocupado' ? 503 : 422, r)",
+   "para": "json(res, 422, r)"
+  },
+  {
+   "nome": "p35 a guia não lida fica como não é guia",
+   "arquivo": "lib/financas-guias.js",
+   "de": "const VERSAO = 2;",
+   "para": "const VERSAO = 1;"
+  },
+  {
+   "nome": "p36 conta de luz sem dono pelo nome",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "\\bconta de (agua|luz|energia|gas|telefone|internet)\\b|\\bsabesp",
+   "para": "\\bsabesp"
+  }
+ ]
+}

@@ -14,8 +14,8 @@
   {
    "nome": "m2 sem teto de memória de fora do V8",
    "arquivo": "lib/leitor-isolado.js",
-   "de": "if (m - antes > memoriaMB * 1048576 || m > tetoMB * 1048576)",
-   "para": "if (m > tetoMB * 1048576)"
+   "de": "if (m - antes > memoriaMB * MB || m > tetoMB * MB)",
+   "para": "if (m > tetoMB * MB)"
   },
   {
    "nome": "m3 as chaves do servidor vão junto",
@@ -50,7 +50,7 @@
   {
    "nome": "m9 o que não foi lido por dentro não avisa",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "avisos = semLer ? [SEM_LER] : []",
+   "de": "avisos = semLer ? [semLer === 'depois' ? VAI_LER : SEM_LER] : []",
    "para": "avisos = []"
   },
   {
@@ -92,7 +92,7 @@
   {
    "nome": "m16 o total do processo não conta",
    "arquivo": "lib/leitor-isolado.js",
-   "de": " || m > tetoMB * 1048576",
+   "de": " || m > tetoMB * MB",
    "para": ""
   },
   {
@@ -118,6 +118,24 @@
    "arquivo": "lib/checkout/rotas-dre-das.js",
    "de": "finally { lendo = false; }",
    "para": "finally { }"
+  },
+  {
+   "nome": "m21 o servidor cheio não limpa antes",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": "await limpar(); ",
+   "para": ""
+  },
+  {
+   "nome": "m22 o servidor cheio culpa o arquivo",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": "if (semFolga()) return CHEIO; }",
+   "para": "}"
+  },
+  {
+   "nome": "m23 limpa sem parar",
+   "arquivo": "lib/leitor-isolado.js",
+   "de": " || Date.now() - limpou < ENTRE_LIMPEZAS",
+   "para": ""
   }
  ]
 }

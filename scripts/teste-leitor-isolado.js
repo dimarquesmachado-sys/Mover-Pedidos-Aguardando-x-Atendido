@@ -33,7 +33,13 @@ async function pdf(conteudo) { const d = await PDFDocument.create(), p = d.addPa
     assert.deepStrictEqual([fora, Date.now() - t < 500], [{ ok: false, motivo: 'ocupado' }, true]); assert.deepStrictEqual((await Promise.all(ps)).map((x) => x.motivo || x.r.t), ['prazo', '1', '2']); assert.strictEqual((await f({ b: Buffer.from('4') })).r.t, '4', 'esvaziou: volta a aceitar'); }
   { let m = 100; const f = criar({ modulo, funcao: 'f', memoriaMB: 180, tetoMB: 470, memoria: () => m * 1048576 }), p = f({ a: 'trava' }); setTimeout(() => { m = 290; }, 60); assert.deepStrictEqual(await p, { ok: false, motivo: 'memoria' }, 'cresceu demais, mesmo longe do total'); }
   /* o total do processo também conta: com ele já no limite, a leitura nem segue */
-  { let m = 460; const f = criar({ modulo, funcao: 'f', memoriaMB: 180, tetoMB: 470, memoria: () => m * 1048576 }), p = f({ a: 'trava' }); setTimeout(() => { m = 471; }, 60); assert.deepStrictEqual(await p, { ok: false, motivo: 'memoria' }); }
+  { let m = 400; const f = criar({ modulo, funcao: 'f', memoriaMB: 180, tetoMB: 470, memoria: () => m * 1048576 }), p = f({ a: 'trava' }); setTimeout(() => { m = 471; }, 60); assert.deepStrictEqual(await p, { ok: false, motivo: 'memoria' }); }
+  /* (28/12) o servidor já cheio não é culpa do arquivo: limpa primeiro, e se não couber diz "depois" (os 8 papéis do dono, com o servidor em 459 MB) */
+  { const cheio = { ok: false, motivo: 'ocupado', cheio: true }; let m = 459, n = 0, desce = 459; const f = criar({ modulo, funcao: 'f', tetoMB: 470, folgaMB: 50, memoria: () => m * 1048576, limpar: async () => { n++; m = desce; } });
+    assert.deepStrictEqual([await f({ b: Buffer.from('x') }), n], [cheio, 1], 'limpou e não coube'); desce = 300; assert.deepStrictEqual([(await f({ b: Buffer.from('y') })).r.t, n], ['y', 2], 'limpou e coube: lê na hora');
+    m = 420; assert.deepStrictEqual([(await f({ b: Buffer.from('z') })).r.t, n], ['z', 2], 'com folga, nada de limpeza'); }
+  /* a limpeza de verdade: uma por minuto, por mais leitores que haja */
+  { let n = 0; const antes = global.gc; global.gc = () => { n++; }; const um = () => criar({ modulo, funcao: 'f', memoria: () => 459 * 1048576 })({}); await um(); await um(); global.gc = antes; assert.strictEqual(n, 1); }
   assert.deepStrictEqual(await L.criar({ modulo, funcao: 'b' })(Buffer.from('x')), { ok: true, r: true }, 'o Buffer sozinho também');
 
   /* ═══ B — o PDF de 1 KB que dobrava o tempo a cada letra (30 = mais de um minuto) lê na hora, e o texto certo continua saindo ═══ */
@@ -47,7 +53,9 @@ async function pdf(conteudo) { const d = await PDFDocument.create(), p = d.addPa
     souAdmin: (q) => q === 'chefe', CACHE_DIR: cache, ligado: true, cnpjDaEmpresa: () => '11222333000181', agora: () => Date.parse('2026-12-26T12:00:00Z') });
   const sobe = async (u, h, b) => { const req = Object.assign(Readable.from([b]), { headers: Object.assign({ cookie: 'chefe', host: 'x' }, h) }), res = { setHeader() {}, writeHead(s) { res.st = s; }, end() {} }; await rota(req, res, new URL('http://x/g' + u), 'POST'); return res; };
   const cab = (nome) => ({ 'x-financas': encodeURIComponent(JSON.stringify({ nome })) });
-  const bomba = await pdf(' '.repeat(330 * 1048576));   /* 330 KB que viram 330 MB */
+  /* 330 KB que viram 330 MB. (Montada noutro processo: aqui a memória de montar ficaria, e o teste mediria o servidor cheio, e não o arquivo) */
+  const arqBomba = path.join(dir, 'bomba.pdf'); require('child_process').execFileSync(process.execPath, ['-e', `const { PDFDocument, PDFName } = require('pdf-lib'); (async () => { const d = await PDFDocument.create(), p = d.addPage([100, 100]); p.node.set(PDFName.of('Contents'), d.context.register(d.context.flateStream(' '.repeat(330 * 1048576)))); require('fs').writeFileSync(${JSON.stringify(arqBomba)}, await d.save()); })()`], { cwd: path.join(__dirname, '..') });
+  const bomba = fs.readFileSync(arqBomba);
   let batidas = 0, pior = 0, ultima = Date.now(); const bate = setInterval(() => { pior = Math.max(pior, Date.now() - ultima); ultima = Date.now(); batidas++; }, 20);
   await new Promise((k) => setTimeout(k, 60)); pior = 0; ultima = Date.now();
   const r = await sobe('/financas-enviar', cab('DAS 11-2026.pdf'), bomba); clearInterval(bate);
