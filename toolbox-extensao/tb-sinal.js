@@ -3,13 +3,15 @@
    Limitado a 1x por dia por módulo (storage local), pra não virar tráfego nem ruído. */
 /* 28/12 — o "carregou" espera 15 segundos na página, e só vai se o módulo não tiver montado. Ele ia no ato, e a Esteira só monta 1,2 s depois de a lista de
    produtos do Bling abrir: quem trocava de tela nesse meio-tempo mandava "carregou" sozinho, e a barra dizia "Extensão QUEBRADA: esteira" sem nada quebrado.
-   Fechou a página antes: não prova nada, não vai. Montou depois dos 15 s: o "montou" vai mesmo já tendo ido um hoje, porque é ele que desfaz a acusação. */
-var TB_ESPERA_MONTAR_MS = 15000, tbMontou = {}, tbAcusou = {}, tbEsperando = {};
+   Fechou a página antes: não prova nada, não vai. Montou depois dos 15 s: o "montou" vai mesmo já tendo ido um hoje, porque é ele que desfaz a acusação.
+   (Codex, #2300) Este arquivo entra mais de uma vez na mesma página (na lista de produtos do Bling, pelo bloco geral e pelo da Esteira): o que já se sabe da
+   página mora no `window`, senão a 2ª entrada esquecia quem montou e o relógio da 1ª acusava. */
+var TB_ESPERA_MONTAR_MS = 15000, tbPagina = window.tbSinalPagina || (window.tbSinalPagina = { montou: {}, acusou: {}, esperando: {} });
 window.tbSinalDeVida = function (modulo, fase) {
-  if (fase !== 'carregou') { tbMontou[modulo] = true; window.tbMandarSinal(modulo, 'montou', !!tbAcusou[modulo]); tbAcusou[modulo] = false; return; }
-  if (tbMontou[modulo] || tbEsperando[modulo]) return;
-  tbEsperando[modulo] = true;
-  setTimeout(function () { tbEsperando[modulo] = false; if (tbMontou[modulo]) return; tbAcusou[modulo] = true; window.tbMandarSinal(modulo, 'carregou'); }, TB_ESPERA_MONTAR_MS);
+  if (fase !== 'carregou') { tbPagina.montou[modulo] = true; window.tbMandarSinal(modulo, 'montou', !!tbPagina.acusou[modulo]); tbPagina.acusou[modulo] = false; return; }
+  if (tbPagina.montou[modulo] || tbPagina.esperando[modulo]) return;
+  tbPagina.esperando[modulo] = true;
+  setTimeout(function () { tbPagina.esperando[modulo] = false; if (tbPagina.montou[modulo]) return; tbPagina.acusou[modulo] = true; window.tbMandarSinal(modulo, 'carregou'); }, TB_ESPERA_MONTAR_MS);
 };
 window.tbMandarSinal = function (modulo, fase, deNovo) {
   try {

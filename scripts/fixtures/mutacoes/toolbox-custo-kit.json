@@ -128,8 +128,8 @@
   {
    "nome": "acusa mesmo tendo montado",
    "arquivo": "toolbox-extensao/tb-sinal.js",
-   "de": "tbEsperando[modulo] = false; if (tbMontou[modulo]) return;",
-   "para": "tbEsperando[modulo] = false;"
+   "de": "tbPagina.esperando[modulo] = false; if (tbPagina.montou[modulo]) return;",
+   "para": "tbPagina.esperando[modulo] = false;"
   },
   {
    "nome": "o montou tarde nao desfaz a acusacao",
@@ -140,14 +140,20 @@
   {
    "nome": "o montou vai toda vez depois da acusacao",
    "arquivo": "toolbox-extensao/tb-sinal.js",
-   "de": "tbAcusou[modulo] = false; return; }",
+   "de": "tbPagina.acusou[modulo] = false; return; }",
    "para": "return; }"
   },
   {
    "nome": "dois relogios na mesma pagina",
    "arquivo": "toolbox-extensao/tb-sinal.js",
-   "de": "if (tbMontou[modulo] || tbEsperando[modulo]) return;",
-   "para": "if (tbMontou[modulo]) return;"
+   "de": "if (tbPagina.montou[modulo] || tbPagina.esperando[modulo]) return;",
+   "para": "if (tbPagina.montou[modulo]) return;"
+  },
+  {
+   "nome": "a 2a entrada do arquivo esquece quem montou",
+   "arquivo": "toolbox-extensao/tb-sinal.js",
+   "de": "tbPagina = window.tbSinalPagina || (window.tbSinalPagina = {",
+   "para": "tbPagina = (window.tbSinalPagina = {"
   }
  ]
 }
