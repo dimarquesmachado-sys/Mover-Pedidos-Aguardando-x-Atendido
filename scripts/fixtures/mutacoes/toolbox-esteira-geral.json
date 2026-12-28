@@ -1,0 +1,260 @@
+{
+ "origem": "PR da grade: ativar geral e copiar a coluna de um marketplace pras outras (Toolbox 2.1.54)",
+ "testes": [
+  "scripts/teste-toolbox-esteira-geral.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "g01 vale em todas mesmo com SKU marcado",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "return { linhas: m.length ? m : linhas.slice(), marcadas: m.length > 0 };",
+   "para": "return { linhas: linhas.slice(), marcadas: m.length > 0 };"
+  },
+  {
+   "nome": "g02 ativar geral mexe em quem já está ativado",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "if (ativa(c)) return false; if (!c) c = row.p[mk]",
+   "para": "if (!c) c = row.p[mk]"
+  },
+  {
+   "nome": "g03 a loja nova com o POR digitado é dada como vazia",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": " && c.preco == null && c.promo == null; }",
+   "para": " && c.preco == null; }"
+  },
+  {
+   "nome": "g04 a loja nova com o DE digitado é dada como vazia",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": " && c.preco == null && c.promo == null; }",
+   "para": " && c.promo == null; }"
+  },
+  {
+   "nome": "g05 o vínculo do Bling sem preço é 'desativado'",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "return !!c && !c.vinc && !!c.ativar && c.preco == null",
+   "para": "return !!c && !!c.ativar && c.preco == null || !!c && !!c.vinc && c.preco == null"
+  },
+  {
+   "nome": "g06 copia de loja não ativada",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "    if (!ativa(c)) return { motivo: 'loja n\\u00e3o ativada' };\n",
+   "para": "    if (!c) return { motivo: 'loja n\\u00e3o ativada' };\n"
+  },
+  {
+   "nome": "g07 copia POR maior que o DE",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "    if (c.promo != null && c.promo > c.preco) return { motivo: 'o POR est\\u00e1 maior que o DE' };\n",
+   "para": ""
+  },
+  {
+   "nome": "g08 copia sem o DE",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "    if (c.preco == null) return { motivo: c.promo == null ? 'sem pre\\u00e7o' : 'falta o DE' };\n",
+   "para": ""
+  },
+  {
+   "nome": "g09 o preço do ML vira o DE, sem a regra dos 30%",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "preco: precoDe(v), promo: v,",
+   "para": "preco: v, promo: v,"
+  },
+  {
+   "nome": "g10 o Premium copia o Clássico",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "ml_p: ['precoP',",
+   "para": "ml_p: ['precoC',"
+  },
+  {
+   "nome": "g11 copiar cria loja não ativada escondido",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "var c = row.p[mk]; if (!ativa(c)) return;",
+   "para": "var c = row.p[mk]; if (!c) return; if (!ativa(c)) c.ativar = true;"
+  },
+  {
+   "nome": "g12 regrava a loja que já tem o mesmo preço",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "if (c.vinc && !ja) c.alterado = true;",
+   "para": "if (c.vinc) c.alterado = true;"
+  },
+  {
+   "nome": "g13 a loja trocada não entra no Salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "if (c.vinc && !ja) c.alterado = true;",
+   "para": ""
+  },
+  {
+   "nome": "g14 a loja nova é marcada como alterada",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "if (c.vinc && !ja) c.alterado = true;",
+   "para": "if (!ja) c.alterado = true;"
+  },
+  {
+   "nome": "g15 a promoção antiga do destino fica",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "else if (c.promo != null) { c.promo = null; c.promoLimpar = true; }",
+   "para": ""
+  },
+  {
+   "nome": "g16 a promoção some na tela e fica no Bling",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "c.promo = null; c.promoLimpar = true;",
+   "para": "c.promo = null;"
+  },
+  {
+   "nome": "g17 com promoção nova continua mandando apagar",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "c.promo = base.promo; c.promoLimpar = false;",
+   "para": "c.promo = base.promo;"
+  },
+  {
+   "nome": "g18 o geral troca a categoria já escolhida",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "!(amb.geral && c.cat) && ",
+   "para": ""
+  },
+  {
+   "nome": "g19 inventa categoria que a loja não tem",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": " && amb.temCategoria(mk, base.cat)) {",
+   "para": ") {"
+  },
+  {
+   "nome": "g20 o igualar de uma linha deixa de trocar a categoria",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "!(amb.geral && c.cat)",
+   "para": "!c.cat"
+  },
+  {
+   "nome": "g21 a de origem é contada entre as que recebem",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "lojas.filter(function (mk) { return mk !== origem; })",
+   "para": "lojas.slice()"
+  },
+  {
+   "nome": "g22 troca de preço não é contada",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "if ((c.preco != null && c.preco !== base.preco) || (c.promo",
+   "para": "if ((c.promo"
+  },
+  {
+   "nome": "g23 perder a promoção não é contada",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": " || (c.promo != null && c.promo !== base.promo)) p.trocas++;",
+   "para": ") p.trocas++;"
+  },
+  {
+   "nome": "g24 a loja não ativada é contada como preço copiado",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "if (!ativa(c)) { p.desligadas++; return; }",
+   "para": "if (!ativa(c)) p.desligadas++;"
+  },
+  {
+   "nome": "g25 quem ficou de fora some do aviso",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "return t + (p.fora.length ? ' Ficaram de fora: ' + lista(p.fora) + '.' : '');",
+   "para": "return t;"
+  },
+  {
+   "nome": "g26 o nome da loja vai pro HTML sem escapar",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "data-geral=\"' + esc(origem) + '\"",
+   "para": "data-geral=\"' + origem + '\""
+  },
+  {
+   "nome": "g27 o botão de tirar as vazias não aparece",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "    if (cont.vazias) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "g28 copiar no geral sem perguntar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (p.trocas && !confirm(esteiraPerguntaIgualar(p, origem))) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "g29 pergunta à toa quando não troca nada",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (p.trocas && !confirm(esteiraPerguntaIgualar",
+   "para": "if (!confirm(esteiraPerguntaIgualar"
+  },
+  {
+   "nome": "g30 o geral ignora os marcados",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "var onde = esteiraLinhasDoGeral(gradeDados, gradeMarcados), lojas = mkAlvoLista(), p =",
+   "para": "var onde = esteiraLinhasDoGeral(gradeDados, {}), lojas = mkAlvoLista(), p ="
+  },
+  {
+   "nome": "g31 o geral ignora as lojas escolhidas",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "lojas = mkAlvoLista(), p =",
+   "para": "lojas = GRADE_MK.slice(), p ="
+  },
+  {
+   "nome": "g32 copiar do ML muda a simulação do ML",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "simula = daLoja && lojas.length === GRADE_MK.length;",
+   "para": "simula = true;"
+  },
+  {
+   "nome": "g33 a simulação do ML não acompanha",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      if (simula && x.row.ml) x.row.ml.precoC = x.row.ml.precoP = (x.base.promo != null) ? x.base.promo : x.base.preco;\n",
+   "para": ""
+  },
+  {
+   "nome": "g34 o copiar geral usa a regra de uma linha só",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "esteiraCopiarNaLinha(x.row, x.base, lojas, ambDoIgualar(true));",
+   "para": "esteiraCopiarNaLinha(x.row, x.base, lojas, ambDoIgualar(false));"
+  },
+  {
+   "nome": "g35 o igualar da linha usa a regra do geral",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "GRADE_MK, ambDoIgualar(false));",
+   "para": "GRADE_MK, ambDoIgualar(true));"
+  },
+  {
+   "nome": "g36 ativar geral não entra nas alterações",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "      txt = n + ' loja(s) nova(s) sem pre\\u00e7o desativada(s).';\n    }\n    marcarAlteracaoGrade();",
+   "para": "      txt = n + ' loja(s) nova(s) sem pre\\u00e7o desativada(s).';\n    }"
+  },
+  {
+   "nome": "g37 o botão de copiar não está ligado",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    wrap.querySelectorAll('[data-geral]').forEach(function (btn) { btn.addEventListener('click', function () { igualarGeral(this.dataset.geral); }); });\n",
+   "para": ""
+  },
+  {
+   "nome": "g38 o botão de ativar geral não está ligado",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    if (btGeral) btGeral.addEventListener('click', ativarGeral);\n",
+   "para": ""
+  },
+  {
+   "nome": "g39 o cabeçalho sem os botões das lojas",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": " + (geral ? esteiraBotaoDaLoja(mk, escId) : '') + '</th>'; });",
+   "para": " + '</th>'; });"
+  },
+  {
+   "nome": "g40 o cabeçalho sem os botões do ML",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "thead += geral ? ESTEIRA_ML_CABECALHO.replace('</th>', esteiraBotoesDoML(escId) + '</th>') : ESTEIRA_ML_CABECALHO;",
+   "para": "thead += ESTEIRA_ML_CABECALHO;"
+  },
+  {
+   "nome": "g41 a peça carrega depois da Esteira",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "        \"ct-esteira-geral.js\",\n        \"ct-esteira.js\"",
+   "para": "        \"ct-esteira.js\",\n        \"ct-esteira-geral.js\""
+  },
+  {
+   "nome": "g42 o botão não se acerta quando digita preço",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    atualizarBtnGeral();   /* digitou um preco: a loja nova deixou de estar vazia */\n",
+   "para": ""
+  }
+ ]
+}

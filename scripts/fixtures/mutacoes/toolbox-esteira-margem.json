@@ -409,8 +409,8 @@
   },
   {
    "nome": "2.1.39 igualar não atualiza o código",
-   "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": " c.catML = catMLDaCategoria(mk, baseCat);",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": " c.catML = amb.catML(mk, base.cat);",
    "para": ""
   },
   {
