@@ -724,6 +724,9 @@ server.listen(PORT, () => {
   try { require('./lib/checkout/rotas-estoque-foto').iniciarRelogio(); console.log('[foto do estoque] agendada (23h45)'); }
   catch (e) { console.error('[foto do estoque] nao iniciou:', e.message); }
 
+  /* 28/12: as fotos tiradas pra exportar pro TikTok voltam sozinhas, se a Esteira não devolveu — lib/checkout/rotas-fotos-tiktok */
+  try { require('./lib/checkout/rotas-fotos-tiktok').iniciarVigia(); } catch (e) { console.error('[fotos-tiktok] a vigia nao iniciou:', e.message); }
+
   // Bootstrap de módulos que precisam (ex: fragil carrega índice de produtos)
   for (const e of empresas) {
     if (typeof e.bootstrap === 'function') {

@@ -14,6 +14,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/drive-imagens-acesso.js` — quem entra na tela de Imagens: a lista `<PREFIXO>_USUARIOS` ou, sem ela, só os administradores do checkout da empresa.
 - `lib/drive-imagens-google.js` — o Google Drive pela conta de serviço: lê a pasta da empresa, confere se ela foi compartilhada como Editor e publica as fotos.
 - `lib/drive-imagens-pastas.js` — (28/12) as pastinhas de SKU da empresa na pasta das imagens e na antiga (só leitura): a lista da tela, só os nomes (a busca de SKU da Criar fotos), de onde se lê e onde se grava.
+- `lib/drive-imagens-da-empresa.js` — (28/12) o acesso ao Bling do módulo de imagens de cada empresa, pra quem está fora dele (Esteira, conector).
 - `lib/drive-imagens-bling.js` — o produto no Bling pelo acesso que a empresa já tem: acha pelo SKU, troca as fotos e confere, pedindo a vez ao porteiro.
 - `lib/drive-imagens-envio.js` — da pasta do SKU (e subpastas de variação) pro produto no Bling, até 12 fotos na ordem.
 - `lib/drive-imagens-tela.html` — a tela de Imagens (Drive → Bling) do módulo único.
@@ -51,6 +52,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/amazon-cobrancas.js` — (25/12) o que a Amazon cobra de uma venda, das páginas oficiais: a comissão por categoria, o Amazon Vantagens, o frete do DBA (a gente embala, ela entrega) e o do FBA (o Full dela), pelo peso, pelo preço e pela origem. Conta pura.
 - `lib/amazon-margem.js` — (25/12) a Amazon na calculadora da Esteira: a margem num preço pelo DBA e, em `full`, pelo FBA; a categoria dela sai do caminho da categoria do Mercado Livre (com ≈).
 - `lib/magalu-apuracao.js` — (25/12) a apuração mensal do Despacho no Prazo do Magalu (o desconto do frete do mês seguinte), que a Toolbox lê na página da reputação: valida, guarda, diz o que falta ler e se bate com o cobrado nas vendas.
+- `lib/checkout/rotas-fotos-tiktok.js` — (28/12) o TikTok só aceita 9 fotos: tira as outras antes de exportar, guarda a lista no disco e devolve logo depois (com vigia).
 - `lib/checkout/rotas-magalu-apuracao.js` — (25/12) a rota `magalu-apuracao` (só o admin): a Toolbox grava, o dashboard pergunta o que falta.
 - `lib/checkout/mirakl-extrato.js` — (27/12) o extrato do portal da Leroy (Mirakl) pela API, só leitura: a comissão cobrada de verdade entra na venda, e o texto da rotina diz o frete repassado, a mensalidade, o que foi pago e o que falta receber. 28/12: na venda que ela estornou ao cliente, o dinheiro devolvido entra junto da comissão e a venda vira o prejuízo (a peça conta como perdida); `estornadas(empresa)` diz quais. Precisa de `<EMPRESA>_LEROY_TOKEN` e `<EMPRESA>_LEROY_URL` no Render; outro marketplace da Mirakl é uma linha em `PORTAIS`.
 - `lib/magalu-margem.js` — (25/12) o Magalu na calculadora da Esteira: a margem num preço pela tabela oficial de coparticipação (`lib/magalu-cobrancas`), com o percentual do contrato da empresa (`config-empresa` › `magaluPct`; sem ele, o medido) e a tarifa por item e o nível de Despacho no Prazo MEDIDOS nas vendas da própria loja (o cofre do financeiro).

@@ -63,6 +63,9 @@ valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
 **As janelas sem vão e o prompt comprido (2.1.52, 28/12/2026)**: na tela Criar fotos, a pastinha encosta na direita e o GPT e o Gemini dividem todo o resto da tela (sozinho, um ocupa tudo),
 mesmo com zoom na página. Só arruma quando abre janela nova. Prompt comprido vai em partes, porque o ChatGPT transforma um Ctrl+V grande em arquivo anexado.
 
+**As 9 fotos do TikTok (2.1.60, 28/12/2026)**: o TikTok recusa produto com mais de 9 fotos, e a exportação do Bling manda todas. Na hora do TikTok, a Esteira deixa o produto com as 9
+primeiras, exporta e devolve todas em seguida. Quem guarda a lista é o servidor: se a aba fechar no meio, ele devolve sozinho em até 30 minutos.
+
 **A nota do Full só entra na empresa dela (2.1.59, 28/12/2026)**: antes de mandar uma nota do Magalu Full ou do Shopee Full pro Bling, a Toolbox confere
 a conta aberta na aba e o cadastro da empresa (`blingFull` em `tb-empresas.js`: conta, loja e unidade). Empresa nova sem esses números era importada com os da
 AMBTotal; agora ela é recusada, e o aviso diz o que falta cadastrar. A conta é conferida de novo na hora de enviar.
