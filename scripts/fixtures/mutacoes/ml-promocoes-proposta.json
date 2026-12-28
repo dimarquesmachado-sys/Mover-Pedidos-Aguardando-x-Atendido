@@ -73,8 +73,8 @@
   {
    "nome": "a saída que falhou diz que está fora",
    "arquivo": "lib/ml-promocoes-proposta.js",
-   "de": "c = l.find((x) => x.resultado === 'confirmado') || null",
-   "para": "c = u"
+   "de": "c: l.find((x) => x.resultado === 'confirmado') || null",
+   "para": "c: l[0] || null"
   },
   {
    "nome": "desligado no servidor e o botão fica",
@@ -211,8 +211,8 @@
   {
    "nome": "a linha repetida que não está dentro vale",
    "arquivo": "lib/ml-promocoes-proposta.js",
-   "de": "y = linhas.find((x) => LA_DENTRO.includes(x.status)) || linhas[0] || null",
-   "para": "y = linhas[0] || null"
+   "de": "y: linhas.find((x) => LA_DENTRO.includes(x.status)) || linhas[0] || null",
+   "para": "y: linhas[0] || null"
   },
   {
    "nome": "quem já estava dentro não é dito",
