@@ -362,8 +362,8 @@
   {
    "nome": "p60 motivo sem escapar",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(q.motivo ? ': ' + esc(q.motivo) : '')",
-   "para": "(q.motivo ? ': ' + q.motivo : '')"
+   "de": "reais(q.preco) + (q.motivo ? ': ' + esc(q.motivo) : '')",
+   "para": "reais(q.preco) + (q.motivo ? ': ' + q.motivo : '')"
   },
   {
    "nome": "p61 desfaz a opinião do que já foi feito",
@@ -374,8 +374,8 @@
   {
    "nome": "p62 a conexão que caiu vira 'não mudou'",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "acaba(e.passa ? 'nao_confirmado' : 'nao_enviado',",
-   "para": "acaba('nao_enviado',"
+   "de": "'&preco=' + p.mudar, 'POST')).envio; } catch (e) { return acaba(e.passa ? 'nao_confirmado' : 'nao_enviado',",
+   "para": "'&preco=' + p.mudar, 'POST')).envio; } catch (e) { return acaba('nao_enviado',"
   }
  ]
 }

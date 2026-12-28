@@ -127,8 +127,8 @@
   {
    "nome": "a tela não marca o preço calculado",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(f.conferido ? '' : ' (calculado)')",
-   "para": "''"
+   "de": ": f.conferido ? '' : ' (calculado)')",
+   "para": ": '')"
   },
   {
    "nome": "o filtro do prejuízo não filtra",
