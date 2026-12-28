@@ -38,7 +38,7 @@
   {
    "nome": "a6 qualquer atacado é o mínimo",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": " && Math.abs(x.atacado[i].preco - f.preco) < 0.025",
+   "de": " && Math.abs(at[i].preco - f.preco) < 0.025",
    "para": ""
   },
   {
