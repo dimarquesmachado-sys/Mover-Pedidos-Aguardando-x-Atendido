@@ -47,6 +47,9 @@ async function pagina(o, ...args) {
     /* "Os dois" manda dois recados ao mesmo tempo */
     for (const juntos of [undefined, ['gpt', 'gemini']]) { const J = jan(); k = navegador({ jan: J }); q = F.criar(k); await Promise.all(['gpt', 'gemini'].map((d) => q.atender({ ...ped, destinos: [d], tela: { ...tela, juntos } }, DEp)));
       assert.deepStrictEqual([110, 111].map((i) => [J[i].left, J[i].width]), [[0, 840], [840, 840]], T('ao mesmo tempo, dividem — ' + JSON.stringify(J))); if (juntos) assert.strictEqual(k.log.criou[0].width, 840, T('já abre na metade')); }
+    /* pastinha estreita, que a Toolbox alarga: o 2º recado traz a medida de antes, e isso não é zoom */
+    { const J = { 150: { type: 'popup', width: 280, left: 744 } }; k = navegador({ jan: J }); q = F.criar(k); await Promise.all(['gpt', 'gemini'].map((d) => q.atender({ ...ped, destinos: [d], tela: { a: 280, x: 0, y: 0, w: 1024, h: 768, juntos: ['gpt', 'gemini'] } }, DEp)));
+      assert.deepStrictEqual([J[150].left, J[150].width, J[150].height, k.log.criou.map((c) => c.height)], [694, 330, 768, [768, 768]], T('dentro da tela — ' + JSON.stringify(J))); }
     k = navegador({ jan: { 150: { type: 'normal', width: 1900 } } }); await F.criar(k).atender({ ...ped, tela }, DEp); assert.ok(!k.log.medidas && k.log.criou[1].left === 720, T('painel numa aba comum: não mexe na janela do navegador')); }
 
   /* de novo: a mesma janela; saiu do site ou fechou: outra */

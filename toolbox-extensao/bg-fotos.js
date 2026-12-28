@@ -115,13 +115,15 @@
     var n = function (v, p) { v = Number(v); return v !== null && Number.isFinite(v) ? v : p; };
     var sobra = api.sobra != null ? api.sobra : (typeof navigator !== 'undefined' && /Win/.test(navigator.platform || '') ? 8 : 0);
     /* uma janela por vez: "Os dois" chega em dois recados ao mesmo tempo, e cada um acharia que está sozinho, com a tela toda (Codex #2262) */
-    var vez = Promise.resolve();
+    var vez = Promise.resolve(), medida = {};
     function porVez(f) { var r = vez.then(f); vez = r.catch(function () {}); return r; }
     async function arrumar(este, tela, de, ks) {
       var p = null, j = await ler(), vivas = {}, k, a, w, juntos = ks.concat(Array.isArray(tela.juntos) ? tela.juntos : []);
       try { p = await api.windows.get(de.tab.windowId); if (p.type !== 'popup') p = null; } catch (e) { p = null; }
       for (k of ['gpt', 'gemini']) if (j[k] != null) try { a = await api.tabs.get(j[k]); if (a.url && new URL(a.url).host === SITES[k].host) { w = await api.windows.get(a.windowId); if (w.type === 'popup') vivas[k] = w; else vivas[k] = null; } } catch (e) { /* fechada */ }
       var esc = p && n(tela.a, 0) > 0 && p.width > 0 ? p.width / n(tela.a, 0) : 1; if (!(esc > 0.2 && esc < 6)) esc = 1;
+      /* o recado mediu a pastinha ANTES de ela ser acertada aqui: mesma medida, mesma escala (Codex #2262) */
+      var chave = p ? [p.id, tela.a, tela.w].join('|') : ''; if (p && medida.chave === chave) esc = medida.esc; else if (p) medida = { chave: chave, esc: esc };
       var X = n(tela.x, 0) * esc, Y = n(tela.y, 0) * esc, L = Math.max(600, n(tela.w, 1366) * esc), H = Math.max(400, n(tela.h, 768) * esc);
       var larg = p ? Math.min(Math.max(p.width, 330), L * 0.45) : L * 0.28;
       var lado = ['gpt', 'gemini'].filter(function (q) { return vivas[q] || (juntos.indexOf(q) !== -1 && vivas[q] === undefined); });

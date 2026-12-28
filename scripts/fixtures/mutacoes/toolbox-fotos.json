@@ -118,6 +118,12 @@
    "arquivo": "toolbox-extensao/bg-fotos.js",
    "de": "var r = vez.then(f);",
    "para": "var r = f();"
+  },
+  {
+   "nome": "t20 a pastinha alargada vira zoom",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (p && medida.chave === chave) esc",
+   "para": "if (false) esc"
   }
  ]
 }
