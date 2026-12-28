@@ -98,7 +98,7 @@
   <div class="barra">
     <div class="mes"><button type="button" data-acao="antes" aria-label="Mês anterior">‹</button><strong id="mes">…</strong><button type="button" data-acao="depois" aria-label="Mês seguinte">›</button></div>
     <div class="totais" id="totais"></div>
-    <div class="filtro"><input type="text" id="busca" placeholder="buscar…" aria-label="Buscar nos lançamentos do mês"><select id="status" aria-label="Status"><option value="">Todos</option><option value="previsto">Previstos</option><option value="confirmado">Confirmados</option></select><button type="button" data-acao="vista" id="vista" aria-pressed="false" disabled>↻ Repetem</button></div>
+    <div class="filtro"><input type="text" id="busca" placeholder="buscar…" aria-label="Buscar nos lançamentos do mês"><select id="status" aria-label="Status"><option value="">Todos</option><option value="previsto">Previstos</option><option value="confirmado">Confirmados</option><option value="sem">Sem anexo</option></select><button type="button" data-acao="vista" id="vista" aria-pressed="false" disabled>↻ Repetem</button></div>
     <button type="button" data-acao="das-escolher" id="b-das" title="Sobe o PDF da guia do Simples e ela se lança sozinha" hidden>⬆ DAS</button><input type="file" id="das-arquivos" accept="application/pdf" multiple hidden>
     <button type="button" class="principal" data-acao="novo" id="novo" aria-label="Novo lançamento" disabled>+ <span class="gr">Lançamento</span><span class="pq">Novo</span></button>
   </div>
@@ -166,7 +166,7 @@ const achar = (id) => (D.salvo ? [D.salvo] : []).concat(D.lancamentos, D.apagado
 
 function linha(l){
   const c = cat(l.categoria), atrasado = !l.apagado && l.status === 'previsto' && l.vencimento && l.vencimento < hoje();
-  const venc = l.vencimento ? diaBR(l.vencimento) : '', sub = [l.fornecedor, l.repete || (l.serie && l.serie.trocada) ? '↻\u00a0todo\u00a0mês' : '', l.anexos.length ? '📎\u00a0' + l.anexos.length : ''].filter(Boolean).join(' · ');
+  const venc = l.vencimento ? diaBR(l.vencimento) : '', sub = [l.fornecedor, l.repete || (l.serie && l.serie.trocada) ? '↻\u00a0todo\u00a0mês' : '', l.anexos.length ? '📎\u00a0' + l.anexos.length : l.sem_comprovante ? 'sem\u00a0comprovante' : ''].filter(Boolean).join(' · ');
   return '<div class="item' + (l.apagado ? ' riscado' : '') + (aberto && aberto.id === l.id ? ' sel' : '') + '" data-id="' + esc(l.id) + '" tabindex="0" role="button">' +
     '<div class="dia' + (atrasado ? ' vencido' : '') + '">' + venc + '</div>' +
     '<div><div class="nome">' + esc(l.descricao) + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' +
@@ -199,7 +199,7 @@ function desenhar(){
   const verApagados = $('lista').querySelector && $('lista').querySelector('details[open]');
   const q = simples($('busca').value), st = $('status').value;
   if (repetem) { desenharRepetem(q); $('lista').hidden = false; $('novo').disabled = false; return; }
-  const vistos = D.lancamentos.filter((l) => (!st || l.status === st) && (!q || simples([l.descricao, l.fornecedor, l.obs, cat(l.categoria).nome, l.socio ? socio(l.socio) : '', reais(l.centavos)].join(' ')).includes(q)));
+  const vistos = D.lancamentos.filter((l) => (!st || (st === 'sem' ? !l.anexos.length && !l.sem_comprovante : l.status === st)) && (!q || simples([l.descricao, l.fornecedor, l.obs, cat(l.categoria).nome, l.socio ? socio(l.socio) : '', reais(l.centavos)].join(' ')).includes(q)));
   $('lista').innerHTML = (GRUPOS.map(([tipo, nome]) => {
     const g = vistos.filter((l) => cat(l.categoria).tipo === tipo);
     return g.length ? '<div class="grupo">' + nome + ' <span>' + g.length + '</span><b>' + reais(g.reduce((s, l) => s + l.centavos, 0)) + '</b></div>' + g.map(linha).join('') : '';
@@ -212,7 +212,7 @@ const opcao = (x, v) => '<option value="' + esc(x.id) + '"' + (x.id === v ? ' se
 /* os anexos do formulário: os que já estão lá e os escolhidos que sobem no Salvar */
 const MAX_ANEXO = 10 * 1024 * 1024, ACEITOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 function desenharAnexos(l){
-  const tipos = D.tipos_anexo;
+  const tipos = D.tipos_anexo; $('campo-sem').hidden = !!(l.anexos.length || aberto.arquivos.length);   /* com arquivo, a marca não faz sentido (e o servidor a tira) */
   $('anexos').innerHTML = '<div class="cab-anexos">Anexos' + (l.apagado ? '' : '<label class="escolher">📎 Escolher<input type="file" id="arquivo" multiple accept="' + ACEITOS.join(',') + '"></label>') + '</div>' +
     l.anexos.map((a) => '<div class="anexo"><a href="' + MOD + '/dre-anexo?id=' + encodeURIComponent(l.id) + '&amp;anexo=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener">' + esc(a.nome) + '</a><span>' + esc(tipos[a.tipo]) + ' · ' + tamanho(a.bytes) + '</span>' +
       (l.apagado ? '' : '<button type="button" data-acao="desanexar" data-id="' + esc(a.id) + '" aria-label="Tirar o anexo" title="Tirar">✕</button>') + '</div>').join('') +
@@ -307,7 +307,9 @@ function abrir(o){
     '<label class="liga"><input type="checkbox" name="confirmado"' + (l.status === 'confirmado' ? ' checked' : '') + '>Confirmado</label>' +
     marca + (marca ? '<label class="toda" id="campo-ate">Repete até<span class="par"><select name="ate_m" aria-label="Repete até: mês"><option value="">sem fim</option>' + MESES.map((n, i) => '<option value="' + String(i + 1).padStart(2, '0') + '"' + (ate && i + 1 === +ate.slice(5) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
       '<select name="ate_a" aria-label="Repete até: ano">' + anosAte.map((a) => '<option' + (a === +ate.slice(0, 4) ? ' selected' : '') + '>' + a + '</option>').join('') + '</select></span></label>' : '') +
+    (l.apagado || (!marca && !serie) ? '' : '<label class="liga toda" id="campo-pagos"><input type="checkbox" name="pagos">Já paguei todos os que venceram até hoje</label>') +
     '<div class="toda" id="anexos"></div>' +
+    '<label class="liga toda" id="campo-sem"><input type="checkbox" name="sem_comprovante"' + (l.sem_comprovante ? ' checked' : '') + '>Não tenho boleto nem comprovante</label>' +
     '<div class="msg toda" id="msg-form" role="status" aria-live="polite"></div>' +
     '<div class="botoes">' + (l.apagado ? '<button type="button" class="principal" data-acao="restaurar">Restaurar</button>' : '<button type="submit" class="principal">Salvar</button>' +
       (o.novo ? '' : (l.repete || daqui ? '<button type="button" data-acao="parar">Parar de repetir</button>' : '') + (daqui ? '' : '<button type="button" class="perigo" data-acao="apagar">Apagar</button>'))) + '</div>' +
@@ -335,7 +337,10 @@ function socioAparece(){
   if (guia) for (const x of [f.repete, f.proximos]) if (x) x.checked = false;
   if ($('campo-repete')) $('campo-repete').hidden = guia;
 }
-function ateAparece(){ const f = $('form').elements, c = $('campo-ate'); if (!c || !f.ate_m) return; c.hidden = !((f.repete && f.repete.checked) || (f.proximos && f.proximos.checked)); f.ate_a.hidden = !f.ate_m.value; }
+function ateAparece(){ const f = $('form').elements, c = $('campo-ate'), pg = $('campo-pagos'), l1 = aberto && aberto.id && achar(aberto.id);
+  /* os meses já pagos: só no que se repete, e que já começou */
+  if (pg) { pg.hidden = !((f.repete && f.repete.checked) || (f.proximos && f.proximos.checked) || (l1 && l1.serie)) || f.aa.value + '-' + f.mm.value > hoje().slice(0, 7); if (pg.hidden && f.pagos) f.pagos.checked = false; }
+  if (!c || !f.ate_m) return; c.hidden = !((f.repete && f.repete.checked) || (f.proximos && f.proximos.checked)); f.ate_a.hidden = !f.ate_m.value; }
 function fechar(){ aberto = null; mexeu = false; guardarLado(); $('lado').hidden = true; $('lado').innerHTML = ''; $('corpo').className = 'corpo'; if (D) desenhar(); }
 const temNovidade = () => mexeu || !!(aberto && aberto.arquivos.length);
 const podeSair = () => !temNovidade() || confirm('Sair sem salvar o que você digitou?');
@@ -360,7 +365,7 @@ async function gravar(corpo, feito, arquivos, reabrir){
   diz('salvando…');
   try {
     const faltam = (arquivos || []).slice(); let falha = null;
-    let l = corpo ? (await gravarLancamento(corpo)).lancamento : achar(aberto.id);
+    const r = corpo ? await gravarLancamento(corpo) : null; let l = r ? r.lancamento : achar(aberto.id); if (r && r.pagos) feito += ', com ' + r.pagos + (r.pagos === 1 ? ' mês confirmado' : ' meses confirmados');
     while (faltam.length) {
       diz('enviando ' + faltam[0].arquivo.name + '…');
       try { l = await enviarAnexo(l, faltam[0]); faltam.shift(); } catch (e) { falha = e; break; }
@@ -380,12 +385,12 @@ function salvar(){
   const erro = !f.descricao.value.trim() ? 'escreva o que é' : c === null || c <= 0 ? 'confira o valor (ex.: 1.234,56)' : !f.categoria.value ? 'escolha a categoria' : '';
   if (erro) { $('msg-form').textContent = 'Falta: ' + erro; $('msg-form').className = 'msg toda erro'; return; }
   const dados = { categoria: f.categoria.value, socio: f.socio.value || null, fornecedor: f.fornecedor.value, descricao: f.descricao.value, centavos: c, mes: f.aa.value + '-' + f.mm.value,
-    vencimento: f.vencimento.value || null, status: f.confirmado.checked ? 'confirmado' : 'previsto', obs: f.obs.value };
+    vencimento: f.vencimento.value || null, status: f.confirmado.checked ? 'confirmado' : 'previsto', obs: f.obs.value, sem_comprovante: !!(f.sem_comprovante && f.sem_comprovante.checked && !$('campo-sem').hidden) }, pagos = f.pagos && f.pagos.checked ? { pagos: true } : {};
   const segue = !!((f.repete && f.repete.checked) || (f.proximos && f.proximos.checked)), fim = segue ? { ate: f.ate_m.value ? f.ate_a.value + '-' + f.ate_m.value : null } : {};
-  if (aberto.novo) { gravar(Object.assign({ acao: 'criar', pedido: aberto.pedido, dados, repete: f.repete.checked }, fim), 'lançado', aberto.arquivos); return; }
+  if (aberto.novo) { gravar(Object.assign({ acao: 'criar', pedido: aberto.pedido, dados, repete: f.repete.checked }, fim, pagos), 'lançado', aberto.arquivos); return; }
   const l = achar(aberto.id);
   if (!l) { $('msg-form').textContent = 'este lançamento não está mais na lista — recarregue a tela'; $('msg-form').className = 'msg toda erro'; return; }
-  gravar(Object.assign({ acao: 'mudar', id: l.id, rev: l.rev, dados, repete: !!(f.repete && f.repete.checked), proximos: !!(f.proximos && f.proximos.checked) }, fim, segue && l.serie ? { ate_lido: l.serie.ate } : {}), 'salvo', aberto.arquivos);
+  gravar(Object.assign({ acao: 'mudar', id: l.id, rev: l.rev, dados, repete: !!(f.repete && f.repete.checked), proximos: !!(f.proximos && f.proximos.checked) }, fim, segue && l.serie ? { ate_lido: l.serie.ate } : {}, pagos), 'salvo', aberto.arquivos);
 }
 const numeroDoPedido = () => Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join('');
 function acao(a, id){
@@ -434,7 +439,7 @@ document.addEventListener('input', (ev) => {
   if (ev.target.id === 'busca' || ev.target.id === 'status') { if (D && !ocupado) { guardarLado(); desenhar(); if (aberto) lugar(); } return; }
   if (ev.target.id === 'arquivo' || !aberto) return;   /* (o arquivo escolhido chega no change) */
   if (ev.target.dataset && ev.target.dataset.arquivo) { aberto.arquivos[+ev.target.dataset.arquivo].tipo = ev.target.value; return; }
-  if (ev.target.form) { mexeu = true; if (ev.target.name === 'categoria') { socioAparece(); ateAparece(); } if (['repete', 'proximos', 'ate_m'].includes(ev.target.name)) ateAparece(); } });
+  if (ev.target.form) { mexeu = true; if (ev.target.name === 'categoria') { socioAparece(); ateAparece(); } if (['repete', 'proximos', 'ate_m', 'mm', 'aa'].includes(ev.target.name)) ateAparece(); } });
 window.addEventListener('beforeunload', (ev) => { if (temNovidade()) { ev.preventDefault(); ev.returnValue = ''; } });
 if (estreito.addEventListener) estreito.addEventListener('change', () => { if (aberto) lugar(); });
 /* quem abriu pela chave, sem sessão: ela segue nos atalhos (a tela que abre a tira do endereço) */
