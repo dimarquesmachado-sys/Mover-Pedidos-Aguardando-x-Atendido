@@ -76,6 +76,18 @@
    "arquivo": "lib/drive-imagens-pastinha.js",
    "de": "const j = await chamar({ acao: 'teste' }, s);",
    "para": "const j = {}; chamar({ acao: 'teste' }, s).catch(() => {});"
+  },
+  {
+   "nome": "p13 foto de outra conta não sai da pasta",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "catch (x) { f.moveTo(fila); saiu.push(() => f.moveTo(pasta)); }",
+   "para": "catch (x) { throw x; }"
+  },
+  {
+   "nome": "p14 não deu pra tirar e fica misturado",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "novas.forEach((f) => { f.moveTo(fila); }); saiu.forEach((volta1) => { volta1(); });",
+   "para": ""
   }
  ]
 }

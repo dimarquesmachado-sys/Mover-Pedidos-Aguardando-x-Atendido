@@ -9,6 +9,10 @@ Ela copia o script (`docs/apps-script-fotos.gs`) já com uma senha criada no nav
 servidor (`drive-script.json`, na pasta da empresa); não precisa mexer no Render. As envs `AMBIMG_DRIVE_SCRIPT_URL` / `_CHAVE` e `GOODIMG_…` ainda valem
 quando nada foi ligado pela tela.
 
-Mudou o script? Cole o novo, com a mesma senha, e **Implantar → Gerenciar implantações → ✏️ → Nova versão** (a URL continua a mesma).
+Mudou o script? Na mesma página: copie de novo (passo 1, vem com senha nova), cole no projeto que já existe, salve, **Implantar → Gerenciar implantações → ✏️ → Nova
+versão → Implantar**, e **Testar e ligar** com a mesma URL.
 
 O script cria no Drive a pasta "Criar fotos - enviando (não mexer)": as fotos passam por ela e só entram na pasta do SKU quando todas chegaram.
+
+Foto antiga de OUTRA conta do Google (pasta feita por uma colega) não vai pra lixeira, porque só o dono pode: ela sai pra essa pasta de espera. Se o Google não
+deixar nem isso, a tela avisa e a pasta fica como estava.
