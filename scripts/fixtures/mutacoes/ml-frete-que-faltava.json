@@ -563,6 +563,18 @@
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
    "de": " || x.de === 'outra_linha') continue;",
    "para": ") continue;"
+  },
+  {
+   "nome": "p1 o tempo acabou e não sai como parcial",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(r.parou || r.sem_resposta ? 'PARCIAL: ' : '')",
+   "para": "(r.sem_resposta ? 'PARCIAL: ' : '')"
+  },
+  {
+   "nome": "p2 a venda sem resposta não sai como parcial",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(r.parou || r.sem_resposta ? 'PARCIAL: ' : '')",
+   "para": "(r.parou ? 'PARCIAL: ' : '')"
   }
  ]
 }

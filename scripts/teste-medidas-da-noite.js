@@ -37,11 +37,11 @@ function monta(linhas, extra) {
 
   /* ═══ C — sem resposta, teto, falhas ═══ */
   { const oito = Array.from({ length: 8 }, (_, i) => L('M' + (i + 1))), mudo = new Set(['M1', 'M2', 'M3', 'M4', 'M6', 'M7']); let n = 0;
-    let t = monta(oito, { medidaSku: async (s) => { n++; return mudo.has(s) ? '__transitorio__' : MED; } }), x = await t.p.rodar(); assert.strictEqual(n, 8, 'um que não responde não segura os outros'); assert.ok(/ · 2 com peso e medida .* · 6 sem resposta do Bling$/.test(x), x); assert.ok(!t.p.jaRodou());
-    n = 0; t = monta(oito, { medidaSku: async () => { n++; return '__transitorio__'; } }); x = await t.p.rodar(); assert.strictEqual(n, 5); assert.ok(/parou: o Bling não respondeu/.test(x), x); assert.ok(!t.p.jaRodou());
-    n = 0; t = monta(oito, { medidaSku: async () => (++n === 3 ? '__orcamento__' : MED) }); x = await t.p.rodar(); assert.strictEqual(n, 3); assert.ok(/2 com peso e medida .*parou: o teto de consultas/.test(x), x); assert.ok(!t.p.jaRodou(), 'a próxima continua');
+    let t = monta(oito, { medidaSku: async (s) => { n++; return mudo.has(s) ? '__transitorio__' : MED; } }), x = await t.p.rodar(); assert.strictEqual(n, 8, 'um que não responde não segura os outros'); assert.ok(/^PARCIAL: 8 produto.* · 2 com peso e medida .* · 6 sem resposta do Bling$/.test(x), x); assert.ok(!t.p.jaRodou());
+    n = 0; t = monta(oito, { medidaSku: async () => { n++; return '__transitorio__'; } }); x = await t.p.rodar(); assert.strictEqual(n, 5); assert.ok(/^PARCIAL: .*parou: o Bling não respondeu/.test(x), x); assert.ok(!t.p.jaRodou());
+    n = 0; t = monta(oito, { medidaSku: async () => (++n === 3 ? '__orcamento__' : MED) }); x = await t.p.rodar(); assert.strictEqual(n, 3); assert.ok(/^PARCIAL: .*2 com peso e medida .*parou: o teto de consultas/.test(x), x); assert.ok(!t.p.jaRodou(), 'a próxima continua');
     for (const r of [null, { ok: false, status: 503, body: '' }, { ok: true, status: 200, body: 'x' }, { ok: true, status: 200, body: '{}' }]) { t = monta([], { supaReq: async () => r }); await assert.rejects(t.p.rodar(), /não li o histórico/); assert.ok(!t.p.jaRodou()); await assert.rejects(t.p.rodar(), /não li o histórico/, 'a trava sai com o erro'); }
-    t = monta(oito); const [a, b] = await Promise.all([t.p.rodar(), t.p.rodar()]); assert.ok(/^8 produto/.test(a)); assert.strictEqual(b, 'já está rodando nesta empresa');
+    t = monta(oito); const [a, b] = await Promise.all([t.p.rodar(), t.p.rodar()]); assert.ok(/^8 produto/.test(a)); assert.strictEqual(b, 'PULADO: já está rodando nesta empresa');
     t = monta([]); assert.strictEqual(await t.p.rodar(), '0 produto(s) do Magalu de R$ 79 pra cima · 0 com peso e medida · 0 buscado(s) no Bling agora'); assert.throws(() => N.criar({ empresa: 'good' }), /falta CACHE_DIR/); }
 
   /* ═══ D — depois do deploy (uma empresa depois da outra, de fundo; a que falha não segura; só volta a que não fechou) e a madrugada ═══ */

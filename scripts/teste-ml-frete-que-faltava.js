@@ -164,16 +164,16 @@ const ANO = { de: '2026-01-01', ate: '2026-12-27' }, patches = (b) => b.idas.fil
     t = monta([linha(1)], R); t.b.quebra = (m) => (m === 'PATCH' ? { ok: true, status: 200, body: '[]' } : null); assert.strictEqual((await t.p.acertar(ANO)).sumiram, 1);
     /* 500 numa venda: fica sem resposta, sem parar as outras, e na próxima vai pro fim da fila */
     let cai = true; const RR = Object.assign({}, R, ordem(2, 2), envio(2, 'drop_off', 6)); t = monta([linha(1, { data_venda: '2026-01-20' }), linha(2)], (r) => (cai && r === '/orders/' + V(1) ? 500 : RR[r])); let r = await t.p.acertar(ANO);
-    assert.deepStrictEqual([r.sem_resposta, t.de(1)[0].frete_vendedor, t.de(2)[0].frete_vendedor], [1, null, 6]); t.b.linhas.push(linha(3)); Object.assign(RR, ordem(3, 3), envio(3, 'drop_off', 7)); cai = false; const n = t.m.idas.length; await t.p.acertar(ANO);
+    assert.deepStrictEqual([r.sem_resposta, t.de(1)[0].frete_vendedor, t.de(2)[0].frete_vendedor], [1, null, 6]); assert.ok(/^PARCIAL: .* · 1 sem resposta/.test(await t.p.rodar()), 'a madrugada mostra que faltou'); t.b.linhas.push(linha(3)); Object.assign(RR, ordem(3, 3), envio(3, 'drop_off', 7)); cai = false; const n = t.m.idas.length; await t.p.acertar(ANO);
     assert.strictEqual(t.m.idas[n], '/orders/' + V(3), 'a que falhou não segura a fila'); assert.strictEqual(t.de(1)[0].frete_vendedor, 5);
     /* 429 e 401: para na hora, grava o que já sabia e diz */
     for (const [st, txt] of [[429, /pediu pausa/], [401, /recusou o login/]]) { t = monta([linha(1, { data_venda: '2026-01-20' }), linha(2), linha(3)], (x) => (x === '/orders/' + V(2) || x === '/orders/' + V(3) ? st : R[x])); r = await t.p.acertar(ANO); assert.ok(txt.test(r.parou)); assert.deepStrictEqual([r.restam, t.de(1)[0].frete_vendedor, t.m.idas.filter((x) => /orders/.test(x)).length], [2, 5, 2]); await assert.rejects(t.p.rodar(), txt); assert.ok(!t.p.jaRodou()); }
     /* fora do ar: 10 seguidas e para */
     t = monta(Array.from({ length: 14 }, (_, i) => linha(i + 1)), () => 'cai'); await assert.rejects(t.p.rodar(), /10 vendas seguidas/); assert.ok(t.m.idas.length <= 10, String(t.m.idas.length));
     /* o tempo acabou: fecha direito, diz quantas faltam, e a próxima continua */
-    t = monta([linha(1, { data_venda: '2026-01-20' }), linha(2)], RR); const f = t.m.rotas; t.m.rotas = (x) => { if (x === '/shipments/1/costs') t.relogio.t += 21 * 60000; return f[x]; }; assert.ok(/faltam 1$/.test(await t.p.rodar())); assert.ok(!t.p.jaRodou() && t.de(1)[0].frete_vendedor === 5); await t.p.rodar(); assert.ok(t.p.jaRodou() && t.de(2)[0].frete_vendedor === 6);
+    t = monta([linha(1, { data_venda: '2026-01-20' }), linha(2)], RR); const f = t.m.rotas; t.m.rotas = (x) => { if (x === '/shipments/1/costs') t.relogio.t += 21 * 60000; return f[x]; }; assert.ok(/^PARCIAL: .*faltam 1$/.test(await t.p.rodar())); assert.ok(!t.p.jaRodou() && t.de(1)[0].frete_vendedor === 5); await t.p.rodar(); assert.ok(t.p.jaRodou() && t.de(2)[0].frete_vendedor === 6);
     /* duas ao mesmo tempo na mesma empresa */
-    t = monta([linha(1)], R); const [a, b] = await Promise.all([t.p.rodar(), t.p.rodar()]); assert.strictEqual(b, 'já está rodando nesta empresa'); assert.strictEqual(a, '1 venda(s) do ML sem frete · 1 com frete · 0 sem frete a pagar · 0 do Flex · 1 linha(s) de volta à conta (lucro R$ 25,00)');
+    t = monta([linha(1)], R); const [a, b] = await Promise.all([t.p.rodar(), t.p.rodar()]); assert.strictEqual(b, 'PULADO: já está rodando nesta empresa'); assert.strictEqual(a, '1 venda(s) do ML sem frete · 1 com frete · 0 sem frete a pagar · 0 do Flex · 1 linha(s) de volta à conta (lucro R$ 25,00)');
     await assert.rejects(t.p.acertar({ de: 'x', ate: '2026-01-01' }), /período inválido/); assert.throws(() => A.criar({ empresa: 'good' }), /falta CACHE_DIR/);
     /* livro ilegível: pergunta de novo */
     fs.writeFileSync(path.join(t.dir, '_ml_frete', '2026-01.json'), '{'); assert.strictEqual(t.livro().size, 0); }

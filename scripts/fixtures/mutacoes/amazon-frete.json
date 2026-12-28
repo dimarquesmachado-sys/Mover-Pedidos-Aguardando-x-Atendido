@@ -199,15 +199,15 @@
   },
   {
    "nome": "e1 a que fechou roda de novo",
-   "arquivo": "lib/checkout/amazon-frete.js",
-   "de": "if (p.jaRodou()) continue; ",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "if (p.jaRodou()) continue;",
    "para": ""
   },
   {
-   "nome": "e2 roda na frente da operação",
+   "nome": "e2 aparece com o nome de outra rotina na cota do Bling",
    "arquivo": "lib/checkout/amazon-frete.js",
-   "de": "await require('./contexto-fundo').emFundo(p.empresa + '.amazon', () => p.rodar());",
-   "para": "await p.rodar();"
+   "de": "servico: 'amazon'",
+   "para": "servico: 'agendador'"
   },
   {
    "nome": "e3 a madrugada não roda",
@@ -340,6 +340,12 @@
    "arquivo": "lib/checkout/amazon-frete.js",
    "de": "if (m === '__orcamento__') { res.parou = 'o teto de consultas ao Bling desta rodada'; break; }",
    "para": "if (m === '__orcamento__') { res.parou = 'o teto de consultas ao Bling desta rodada'; continue; }"
+  },
+  {
+   "nome": "p1 a rodada que parou não sai como parcial",
+   "arquivo": "lib/checkout/amazon-frete.js",
+   "de": "(r.parou || r.sem_resposta ? 'PARCIAL: ' : '')",
+   "para": "(r.sem_resposta ? 'PARCIAL: ' : '')"
   }
  ]
 }
