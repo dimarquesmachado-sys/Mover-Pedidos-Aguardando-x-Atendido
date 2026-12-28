@@ -1374,8 +1374,10 @@ function resumoSerie(empresa) {
   const st = _serie[empresa] || _lerSerieDoDisco(empresa); if (!st) return null;
   const limpo = (t) => String(t == null ? '' : t).replace(/https?:\/\/\S+/g, '(link)').replace(/\d{11,}/g, '…').replace(/\s+/g, ' ').trim().slice(0, 160) || null;
   const abertos = (Array.isArray(st.resultados) ? st.resultados : []).filter((r) => !_pedacoFechado(r));
+  /* 28/12: a série que fechou não dizia se faltava nota no Bling ("completa" é: todas conferidas), e o dono teve que abrir o console pra ver. A série gravada antes de uma contagem existir: null */
+  const conta = (v) => (Number.isFinite(v) ? v : null), notas = { ja_no_bling: conta(st.total_ja_no_bling), faltam_no_bling: conta(st.total_pendentes_novas), nao_conferidas: conta(st.total_nao_conferidas), canceladas_que_faltam: conta(st.total_canceladas_ausentes), canceladas_que_valem_no_bling: conta(st.total_canceladas_vivas) };
   return { origem: st.origem || null, de: (st.janela && st.janela.de) || null, ate: (st.janela && st.janela.ate) || null, comecou: st.comecou || null, terminou: st.terminou || null, rodando: st.rodando === true,
-    interrompida: st.interrompida === true, parada_pelo_dono: st.parada_pelo_dono === true, completa: st.completa == null ? null : st.completa === true, passada: st.passada || null, pedacos: st.pedacos == null ? null : st.pedacos, fechados: st.fechados == null ? null : st.fechados, erro: limpo(st.erro), recusada: st.recusada ? { desde: st.recusada.desde || null, motivo: limpo(st.recusada.motivo) } : null,
+    interrompida: st.interrompida === true, parada_pelo_dono: st.parada_pelo_dono === true, completa: st.completa == null ? null : st.completa === true, passada: st.passada || null, pedacos: st.pedacos == null ? null : st.pedacos, fechados: st.fechados == null ? null : st.fechados, erro: limpo(st.erro), recusada: st.recusada ? { desde: st.recusada.desde || null, motivo: limpo(st.recusada.motivo) } : null, notas,
     nao_fecharam: abertos.slice(0, 8).map((r) => ({ de: r.de, ate: r.ate, motivo: limpo(r.ok ? r.nao_conferidas + ' nota(s) não conferida(s)' + (r.motivo_nao_conferida ? ': ' + r.motivo_nao_conferida : '') : [r.resultado, r.status_ml && 'HTTP ' + r.status_ml, r.detalhe].filter(Boolean).join(' · ')) })), nao_fecharam_total: abertos.length };
 }
 function vigiaJanela(agoraMs = Date.now(), cobrirDesde = null) {

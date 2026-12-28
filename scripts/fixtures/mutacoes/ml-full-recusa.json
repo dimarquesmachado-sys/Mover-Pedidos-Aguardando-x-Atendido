@@ -148,6 +148,30 @@
    "arquivo": "ml-full.js",
    "de": "leu = st.resultados.some((r) => r && r.ok);",
    "para": "leu = st.resultados.length > 0;"
+  },
+  {
+   "nome": "e1 não diz quantas faltam no Bling",
+   "arquivo": "ml-full.js",
+   "de": "faltam_no_bling: conta(st.total_pendentes_novas)",
+   "para": "faltam_no_bling: null"
+  },
+  {
+   "nome": "e2 o que não foi contado vira zero",
+   "arquivo": "ml-full.js",
+   "de": "Number.isFinite(v) ? v : null",
+   "para": "Number(v) || 0"
+  },
+  {
+   "nome": "e3 a cancelada que vale no Bling conta como a que falta",
+   "arquivo": "ml-full.js",
+   "de": "canceladas_que_valem_no_bling: conta(st.total_canceladas_vivas)",
+   "para": "canceladas_que_valem_no_bling: conta(st.total_canceladas_ausentes)"
+  },
+  {
+   "nome": "e4 a contagem não sai",
+   "arquivo": "ml-full.js",
+   "de": ".recusada.motivo) } : null, notas,",
+   "para": ".recusada.motivo) } : null,"
   }
  ]
 }
