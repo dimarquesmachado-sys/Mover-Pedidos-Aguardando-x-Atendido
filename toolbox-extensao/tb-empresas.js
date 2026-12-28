@@ -20,7 +20,9 @@
    · fiscal            — o prefixo do módulo fiscal (NF em "Consultar situação") no Mover-Pedidos;
    · respostas         — { loja, instancia }: o id MAIÚSCULO que o servidor das Respostas Rápidas usa e o caminho do painel;
    · blingFull         — ids da tela "importar NF" do Bling usados pelo NF-e Fulfillment (ct-nf.js): loja e unidade
-                         de negócio do Magalu Full e do Shopee Full (lidos do HTML do Bling da empresa; medidos, não chutados).
+                         de negócio do Magalu Full e do Shopee Full (lidos do HTML do Bling da empresa; medidos, não chutados),
+                         e a `conta` (o número da empresa no Bling: o initForm(NÚMERO) da mesma tela). Faltando um deles, a
+                         importação daquele canal é RECUSADA, dizendo o que falta (28/12/2026, Codex A251);
                          Só quem tem o módulo 'mlfull'; Shopee Full só quem tem conta FBS;
    · sem               — módulos que esta empresa NÃO tem no servidor (lista curta; o padrão é ter tudo —
                          nivelar por cima: módulo novo entra pra todas, salvo quem declarar aqui que não tem).
@@ -30,8 +32,8 @@
 'use strict';
 const TB_EMPRESAS = {
   girassol: { nome: 'Magazine Girassol', curto: 'Girassol', emoji: '🌻', canonico: 'girassol', aliases: ['gira'], checkout: 'girassol-backup-offline', devolucoes: '/girassol', fiscal: '', respostas: { loja: 'GIRASSOL', instancia: 'girassol' }, sem: ['bling', 'mlfull'] },
-  good:     { nome: 'GOOD Import',       curto: 'GOOD',     emoji: '📦', canonico: 'good',     aliases: ['gimpo'], checkout: 'good-checkout-offline',    devolucoes: '',          fiscal: '/good', respostas: { loja: 'GIMPO',    instancia: 'gimpo' },    blingFull: { magalu: { loja: '203381869', unidade: '1726045' } }, sem: ['mm'] },   /* 23/12/2026 (o dono): "pode remover o madeira madeira da GOOD, a gente encerrou o contrato la" */
-  amb:      { nome: 'AMBTotal',          curto: 'AMBTotal', emoji: '🔧', canonico: 'ambtotal', aliases: ['ambtotal'], checkout: 'amb-checkout-offline',     devolucoes: '/amb',      fiscal: '/amb',  respostas: { loja: 'AMBTOTAL', instancia: 'ambtotal' }, blingFull: { magalu: { loja: '206018666', unidade: '2920232' }, shopee: { loja: '206017368', unidade: '2920348' } }, sem: ['mm'] },
+  good:     { nome: 'GOOD Import',       curto: 'GOOD',     emoji: '📦', canonico: 'good',     aliases: ['gimpo'], checkout: 'good-checkout-offline',    devolucoes: '',          fiscal: '/good', respostas: { loja: 'GIMPO',    instancia: 'gimpo' },    blingFull: { conta: '4956030980', magalu: { loja: '203381869', unidade: '1726045' } }, sem: ['mm'] },   /* 23/12/2026 (o dono): "pode remover o madeira madeira da GOOD, a gente encerrou o contrato la" */
+  amb:      { nome: 'AMBTotal',          curto: 'AMBTotal', emoji: '🔧', canonico: 'ambtotal', aliases: ['ambtotal'], checkout: 'amb-checkout-offline',     devolucoes: '/amb',      fiscal: '/amb',  respostas: { loja: 'AMBTOTAL', instancia: 'ambtotal' }, blingFull: { conta: '14901993834', magalu: { loja: '206018666', unidade: '2920232' }, shopee: { loja: '206017368', unidade: '2920348' } }, sem: ['mm'] },
 };
 /* a ordem em que aparecem nas telas */
 const TB_ORDEM = ['girassol', 'good', 'amb'];
@@ -54,4 +56,24 @@ function tbTem(emp, modulo) { const f = tbFicha(emp); return !!f && (f.sem || []
 /* as empresas que têm o módulo, na ordem das telas */
 function tbQuemTem(modulo) { return TB_ORDEM.filter((k) => tbTem(k, modulo)); }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { TB_EMPRESAS, TB_ORDEM, tbChave, tbFicha, tbEmpresas, tbTem, tbQuemTem };
+/* 28/12/2026 (Codex A251 — "Nova loja Full herda a loja e a unidade da AMB na extensão"): antes de mandar uma nota pro importador do Bling,
+   o cadastro da PRÓPRIA empresa (conta, loja e unidade, em blingFull) e a conta aberta nesta aba. `canal` = 'magalu' | 'shopee'.
+   → { ok:true, loja, unidade } | { ok:false, motivo:'sem_ficha'|'falta_cadastro'|'conta_errada', texto } */
+function tbConferirFull(emp, canal, idEmpresa) {
+  const nomeCanal = { magalu: 'Magalu Full', shopee: 'Shopee Full' }[canal] || canal;
+  const nada = '\nNada foi importado: as notas continuam esperando.';
+  const f = tbFicha(emp);
+  if (!f) return { ok: false, motivo: 'sem_ficha', texto: '⛔ A loja "' + String(emp || '') + '" não está no cadastro da Toolbox (tb-empresas.js).' + nada };
+  const num = (v) => (/^\d+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
+  const b = f.blingFull || {}, c = b[canal] || {};
+  const conta = num(b.conta), loja = num(c.loja), unidade = num(c.unidade), aberta = num(idEmpresa);
+  const falta = [[conta, 'o número da conta do Bling'], [loja, 'a loja'], [unidade, 'a unidade de negócio']].filter((x) => !x[0]).map((x) => x[1]);
+  if (falta.length) return { ok: false, motivo: 'falta_cadastro', texto: '⛔ ' + f.nome + ': falta cadastrar na Toolbox ' + falta.join(', ').replace(/, ([^,]*)$/, ' e $1') + ' do ' + nomeCanal + ' no Bling (tb-empresas.js › blingFull).' + nada };
+  if (aberta !== conta) {
+    const dona = TB_ORDEM.find((k) => TB_EMPRESAS[k].blingFull && num(TB_EMPRESAS[k].blingFull.conta) === aberta);
+    return { ok: false, motivo: 'conta_errada', texto: '⛔ As notas são da ' + f.nome + ' (conta ' + conta + ' do Bling), e esta aba está na ' + (dona ? TB_EMPRESAS[dona].nome + ' (' : 'conta ') + (aberta || '?') + (dona ? ')' : '') + '.\nEntre no Bling da ' + f.nome + ' e abra de novo.' + nada };
+  }
+  return { ok: true, loja, unidade };
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { TB_EMPRESAS, TB_ORDEM, tbChave, tbFicha, tbEmpresas, tbTem, tbQuemTem, tbConferirFull };

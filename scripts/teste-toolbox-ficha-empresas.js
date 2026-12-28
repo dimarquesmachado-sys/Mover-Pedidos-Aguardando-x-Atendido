@@ -180,12 +180,12 @@ function acoes(fichaExtra) {
 
 /* ── 5b. os ids do Bling do NF-e Fulfillment (ct-nf.js) saíram dos mapas e vivem na ficha — os MESMOS números medidos no HTML do Bling ── */
 {
-  assert.deepStrictEqual(ficha.TB_EMPRESAS.good.blingFull, { magalu: { loja: '203381869', unidade: '1726045' } }, 'GOOD: loja/unidade do Magalu Full no Bling');
-  assert.deepStrictEqual(ficha.TB_EMPRESAS.amb.blingFull, { magalu: { loja: '206018666', unidade: '2920232' }, shopee: { loja: '206017368', unidade: '2920348' } }, 'AMB: loja/unidade do Magalu Full e do Shopee Full no Bling');
+  assert.deepStrictEqual(ficha.TB_EMPRESAS.good.blingFull, { conta: '4956030980', magalu: { loja: '203381869', unidade: '1726045' } }, 'GOOD: a conta e a loja/unidade do Magalu Full no Bling');
+  assert.deepStrictEqual(ficha.TB_EMPRESAS.amb.blingFull, { conta: '14901993834', magalu: { loja: '206018666', unidade: '2920232' }, shopee: { loja: '206017368', unidade: '2920348' } }, 'AMB: loja/unidade do Magalu Full e do Shopee Full no Bling');
   assert.ok(!ficha.TB_EMPRESAS.girassol.blingFull, 'Girassol não tem NF-e Fulfillment (sem ids)');
   const nf = ler('ct-nf.js');
-  assert.ok(/LOJA\[_k\] = _f\.blingFull\.magalu\.loja; UNIDADE\[_k\] = _f\.blingFull\.magalu\.unidade;/.test(nf), 'ct-nf.js monta loja/unidade do Magalu da ficha');
-  assert.ok(/LOJA_BLING\[_k\] = _f\.blingFull\.shopee\.loja; UNIDADE_BLING\[_k\] = _f\.blingFull\.shopee\.unidade;/.test(nf), 'ct-nf.js monta loja/unidade da Shopee da ficha');
+  /* 2.1.59 (Codex A251): os números entram pela tbConferirFull, que recusa quem não os tem — scripts/teste-toolbox-full-cadastro.js */
+  assert.ok(/tbConferirFull\(pendente\.empresa, 'magalu', idAgora\)/.test(nf) && /tbConferirFull\(pendente\.empresa, 'shopee', idAgora\)/.test(nf), 'ct-nf.js lê a loja e a unidade da ficha, nos dois canais');
   assert.ok(!/\{ good: '203381869'|\{ amb: '206017368'/.test(nf), 'os ids não estão mais escritos no ct-nf.js');
 }
 
