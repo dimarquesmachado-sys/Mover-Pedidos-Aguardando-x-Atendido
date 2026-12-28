@@ -140,14 +140,14 @@
   {
    "nome": "c7 a rodada que parou vale como feita",
    "arquivo": "lib/checkout/etiqueta-frete-bling.js",
-   "de": "if (!parou && !mudos) salvar(true);",
-   "para": "if (!mudos) salvar(true);"
+   "de": "if (!parou && !mudos) salvar(true, texto);",
+   "para": "if (!mudos) salvar(true, texto);"
   },
   {
    "nome": "c8 a rodada com venda sem resposta vale como feita",
    "arquivo": "lib/checkout/etiqueta-frete-bling.js",
-   "de": "if (!parou && !mudos) salvar(true);",
-   "para": "if (!parou) salvar(true);"
+   "de": "if (!parou && !mudos) salvar(true, texto);",
+   "para": "if (!parou) salvar(true, texto);"
   },
   {
    "nome": "c9 linha não gravada passa calada",
@@ -181,15 +181,15 @@
   },
   {
    "nome": "d1 depois do deploy repete a terminada",
-   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
-   "de": "if (p.jaRodou()) continue; ",
+   "arquivo": "lib/checkout/rotinas-do-deploy.js",
+   "de": "if (p.jaRodou()) continue;",
    "para": ""
   },
   {
-   "nome": "d2 não é rotina de fundo",
+   "nome": "d2 aparece com o nome de outra rotina na cota do Bling",
    "arquivo": "lib/checkout/etiqueta-frete-bling.js",
-   "de": "await require('./contexto-fundo').emFundo(p.empresa + '.etiqueta', () => p.rodar());",
-   "para": "await p.rodar();"
+   "de": "servico: 'etiqueta'",
+   "para": "servico: 'agendador'"
   },
   {
    "nome": "d3 a madrugada não roda",
@@ -226,6 +226,18 @@
    "arquivo": "lib/checkout/etiqueta-frete-bling.js",
    "de": "!semCustoConfirmado(ls) || ",
    "para": "ls.some((l) => l.frete_fonte === 'real') || "
+  },
+  {
+   "nome": "p1 a de antes de guardar a resposta não roda de novo",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": " && !!j.resumo;",
+   "para": ";"
+  },
+  {
+   "nome": "p2 a resposta não é guardada",
+   "arquivo": "lib/checkout/etiqueta-frete-bling.js",
+   "de": "salvar(true, texto);",
+   "para": "salvar(true);"
   }
  ]
 }
