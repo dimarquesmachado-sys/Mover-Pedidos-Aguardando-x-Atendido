@@ -339,6 +339,11 @@ const server = http.createServer(_porta.vigia(require('./lib/http/resposta-sempr
         lerJson: (arq) => { try { return JSON.parse(fsA.readFileSync(arq, 'utf8')); } catch (e) { return null; } } }));
     } catch (e) { return json(res, 200, { alerta: false, itens: [], erro: e.message }); }
   }
+  /* 27/12 — o Mercado Livre recusou de vez a leitura das notas do Full (ml-full.js › alertaRecusa): a barra avisa. Só o nome da empresa e desde quando */
+  if (path === '/diagnostico/ml-full/alerta') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    try { return json(res, 200, require('./ml-full').alertaRecusa()); } catch (e) { return json(res, 200, { alerta: false, itens: [] }); }
+  }
   if (path === '/diagnostico/modulos/alerta') {
     res.setHeader('Access-Control-Allow-Origin', '*');   // 30/09 - idem tokens/alerta
     const canario = require('./lib/canario-modulos');

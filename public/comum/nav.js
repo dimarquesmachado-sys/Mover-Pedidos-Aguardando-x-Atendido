@@ -178,13 +178,33 @@
   /* a tela que monta o cabeçalho depois da barra (o Dashboard) chama isto quando ele fica pronto; sem a barra do admin, não faz nada */
   window.navPaineisNoTitulo = function () { var b = document.getElementById('nav-paineis'); if (b && b.getAttribute('data-papel') === 'admin') lugarNoTitulo(b); };
   function novo(tag, classe, texto) { var x = document.createElement(tag); if (classe) x.className = classe; if (texto) x.textContent = texto; return x; }
+  /* 27/12/2026 — O LOGIN ÚNICO DO ADMIN (o dono: "não tem como ser 1 único login não … pra não precisar fazer login ao acessar o devoluções, depois d novo pra
+     acessar o dashboard"). O sistema que tem outro login (o Devoluções, a Expedição, o painel de outra empresa) abre passando pelo /entrar-em de ONDE SE
+     ESTÁ: o servidor confere que é admin aqui, e o de lá confere na lista dele (lib/http/passe-admin). Quem não é cai no endereço de sempre. Fica direto:
+     o que é do mesmo login, a tela que não é de empresa nenhuma (Ponto, Frágil, Respostas), a aberta pela chave (a chave não é uma pessoa) e o que não
+     é um dos endereços de produção (o passe só conhece esses: SISTEMAS, no passe-admin — num servidor de teste o botão continua direto). */
+  var MOVER_HOST = 'https://mover-pedidos-aguardando-x-atendido.onrender.com';
+  function comLogin(url) {
+    var l = window.location, inteiro = url.indexOf('http') === 0 ? url : l.origin + url, d;
+    try { d = new URL(inteiro); } catch (e) { return url; }
+    if (window.__chaveNav) return url;
+    var raiz = function (u) {   /* o começo do endereço do sistema com login próprio; null: não tem */
+      if (u.origin === DEV_HOST) return (/^\/(amb|girassol)(?=\/|$)/.exec(u.pathname) || [''])[0];
+      if (u.href.indexOf(EXPEDICAO_GIRASSOL) === 0) return '';
+      if (u.origin !== MOVER_HOST) return null;
+      return (/^\/(girassol-backup|good-checkout|amb-checkout)-offline(?=\/|$)/.exec(u.pathname) || [null])[0];
+    };
+    var daqui = raiz(new URL(l.origin + l.pathname)), dela = raiz(d);
+    if (daqui === null || dela === null || (d.origin === l.origin && daqui === dela)) return url;
+    return l.origin + daqui + '/entrar-em?para=' + encodeURIComponent(d.href);
+  }
   /* um botão: aceso quando é onde se está; na página inicial do sistema, sem link; numa tela de dentro, o link leva pra inicial */
   function botao(p, classe, aqui) {
     var la = !!aqui && aqui.sistema === p[2], el = novo(la && !aqui.dentro ? 'span' : 'a', 'np-b' + (la ? ' np-aqui' : '') + (classe ? ' ' + classe : ''), p[0]);
     if (la) el.setAttribute('aria-current', aqui.dentro ? 'true' : 'page');
     if (!la || aqui.dentro) {
       /* 09/11 — a barra é carregada TAMBÉM pelo painel do Devoluções (outro host): caminho relativo ganha o HOST_NAV */
-      el.href = (p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1];
+      el.href = comLogin((p[1].indexOf('http') === 0) ? p[1] : HOST_NAV + p[1]);
       /* a tela aberta pela chave, sem login (o Dashboard, o DRE…), diz a chave em window.__chaveNav: só vai nos painéis de empresa deste servidor */
       if (window.__chaveNav && !HOST_NAV && /-offline\//.test(p[1]) && p[1].indexOf('http') !== 0) el.href += (p[1].indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(window.__chaveNav);
       if (p[1].indexOf('http') === 0 && p[1].indexOf(window.location.origin + '/') !== 0) { el.target = '_blank'; el.rel = 'noopener'; }
@@ -338,6 +358,28 @@
       var av = menu('⚠️ ' + lista.length, 'np-aviso', [novo('b', '', el.textContent), novo('span', '', el.title)]);
       av.title = el.textContent; bar.appendChild(av); arrumar(bar);
       })();
+    }).catch(function () { /* silencioso */ });
+    /* 27/12 - O MERCADO LIVRE NAO DEIXOU LER AS NOTAS DO FULL (ml-full.js): a conferencia da madrugada parou. O OK tira da frente neste navegador; so volta se comecar outra recusa
+       (`desde` e o comeco dela), e some sozinho quando o Mercado Livre deixar ler de novo. */
+    fetch(HOST_NAV + '/diagnostico/ml-full/alerta').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.alerta || !j.itens) return;
+      var ONDE = 'np-ml-notas-vista', jaVi = {};
+      try { jaVi = JSON.parse(window.localStorage.getItem(ONDE) || '{}') || {}; } catch (e) { jaVi = {}; }
+      var itens = j.itens.filter(function (x) { return jaVi[x.empresa] !== x.desde; });
+      if (!itens.length) return;
+      var dia = function (iso) { var d = new Date(iso); return isNaN(d) ? '' : ' (desde ' + d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ')'; };
+      var el = document.createElement('span'); el.className = 'aviso-ml-notas';
+      el.textContent = '⚠️ Mercado Livre recusou as notas do Full: ' + itens.map(function (x) { return x.empresa + dia(x.desde); }).join(', ');
+      el.title = 'O Mercado Livre não deixou o sistema ler as notas do Full dessa empresa. A conferência da madrugada parou e tenta de novo toda noite; o aviso some sozinho quando ele deixar.';
+      el.style.cssText = 'font-size:12px;padding:5px 10px;border-radius:6px;color:#fff;font-weight:bold;background:#c2410c;';
+      var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'np-ok'; ok.textContent = 'OK'; ok.title = 'Já vi: tirar da frente.';
+      ok.style.cssText = 'margin-left:8px;padding:1px 9px;border:0;border-radius:5px;background:#fff;color:#c2410c;font:inherit;cursor:pointer;';
+      ok.onclick = function () {
+        itens.forEach(function (x) { jaVi[x.empresa] = x.desde; });
+        try { window.localStorage.setItem(ONDE, JSON.stringify(jaVi)); } catch (e) { /* sem guardar no navegador: sai so desta pagina */ }
+        bar.removeChild(el);
+      };
+      el.appendChild(ok); bar.appendChild(el);
     }).catch(function () { /* silencioso */ });
     /* 27/10 -- A PARTNER KEY DA SHOPEE de cada empresa, BEM NA CARA (pedido do dono, depois que a da Girassol venceu sem
        ninguém ver): uma faixa larga por empresa, logo abaixo da barra — vermelha a partir de 5 dias antes, no dia em que

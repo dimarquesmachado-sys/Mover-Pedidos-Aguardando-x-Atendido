@@ -1,0 +1,153 @@
+{
+ "origem": "27/12/2026 — a vigia do Full da Girassol bateu 72 vezes numa recusa definitiva do Mercado Livre e o status só dizia \"não fechou\".",
+ "_nota": "A série de produção com a varredura de mentira; a barra executada numa página de mentira.",
+ "testes": [
+  "scripts/teste-ml-full-recusa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o erro do período também para",
+   "arquivo": "ml-full.js",
+   "de": "pedido_do_lote_40[45]$",
+   "para": "pedido_do_lote_4"
+  },
+  {
+   "nome": "a2 o login recusado não conta",
+   "arquivo": "ml-full.js",
+   "de": "|erro_users_me_40[13]$",
+   "para": ""
+  },
+  {
+   "nome": "a3 a permissão negada não conta",
+   "arquivo": "ml-full.js",
+   "de": "/^(sem_permissao_\\d|",
+   "para": "/^("
+  },
+  {
+   "nome": "a4 a resposta boa conta como recusa",
+   "arquivo": "ml-full.js",
+   "de": "!!r && !r.ok && /^(sem",
+   "para": "!!r && /^(sem"
+  },
+  {
+   "nome": "b1 para na primeira",
+   "arquivo": "ml-full.js",
+   "de": "const RECUSAS_PRA_PARAR = 2;",
+   "para": "const RECUSAS_PRA_PARAR = 1;"
+  },
+  {
+   "nome": "b2 nunca para",
+   "arquivo": "ml-full.js",
+   "de": "if (st.recusada) break;\n",
+   "para": ""
+  },
+  {
+   "nome": "b3 vai pra outra passada",
+   "arquivo": "ml-full.js",
+   "de": "if (st.parar || st.recusada) break;",
+   "para": "if (st.parar) break;"
+  },
+  {
+   "nome": "b4 a recusa de um período só para tudo",
+   "arquivo": "ml-full.js",
+   "de": " && (!leu || new Set(recusas).size > 1)",
+   "para": ""
+  },
+  {
+   "nome": "b5 com um período lido, nunca mais para",
+   "arquivo": "ml-full.js",
+   "de": "(!leu || new Set(recusas).size > 1)",
+   "para": "!leu"
+  },
+  {
+   "nome": "b6 as recusas somam mesmo separadas",
+   "arquivo": "ml-full.js",
+   "de": "? [...recusas, pc.de] : [];",
+   "para": "? [...recusas, pc.de] : recusas;"
+  },
+  {
+   "nome": "b7 o link sai no motivo",
+   "arquivo": "ml-full.js",
+   "de": ".join(' · ').replace(/https?:\\/\\/\\S+/g, '(link)').slice(0, 200)",
+   "para": ".join(' · ').slice(0, 200)"
+  },
+  {
+   "nome": "b8 a saúde do sistema não diz",
+   "arquivo": "ml-full.js",
+   "de": "recusada: st.recusada ? { desde: st.recusada.desde || null, motivo: limpo(st.recusada.motivo) } : null,",
+   "para": ""
+  },
+  {
+   "nome": "c1 cada noite é um aviso novo",
+   "arquivo": "ml-full.js",
+   "de": "desde: st.recusada_antes || em",
+   "para": "desde: em"
+  },
+  {
+   "nome": "c2 a noite com outro erro esquece a data",
+   "arquivo": "ml-full.js",
+   "de": " || (!_anterior.completa && _anterior.recusada_antes)",
+   "para": ""
+  },
+  {
+   "nome": "c3 leu e a data velha continua",
+   "arquivo": "ml-full.js",
+   "de": "leu = true; st.recusada_antes = null;",
+   "para": "leu = true;"
+  },
+  {
+   "nome": "c4 depois do reinício o aviso some",
+   "arquivo": "ml-full.js",
+   "de": "const st = _serie[e] || _lerSerieDoDisco(e), r = st",
+   "para": "const st = _serie[e], r = st"
+  },
+  {
+   "nome": "c5 o motivo sai na rota pública",
+   "arquivo": "ml-full.js",
+   "de": "itens.push({ empresa: _nomeEmpresa(e), desde: r.desde })",
+   "para": "itens.push(Object.assign({ empresa: _nomeEmpresa(e) }, r))"
+  },
+  {
+   "nome": "d1 a rota quebra com o motor fora",
+   "arquivo": "index.js",
+   "de": "try { return json(res, 200, require('./ml-full').alertaRecusa()); } catch (e) { return json(res, 200, { alerta: false, itens: [] }); }",
+   "para": "return json(res, 200, require('./ml-full').alertaRecusa());"
+  },
+  {
+   "nome": "d2 a já vista volta",
+   "arquivo": "public/comum/nav.js",
+   "de": "return jaVi[x.empresa] !== x.desde;",
+   "para": "return true;"
+  },
+  {
+   "nome": "d3 a recusa nova não aparece",
+   "arquivo": "public/comum/nav.js",
+   "de": "return jaVi[x.empresa] !== x.desde;",
+   "para": "return !jaVi[x.empresa];"
+  },
+  {
+   "nome": "d4 o OK não guarda",
+   "arquivo": "public/comum/nav.js",
+   "de": "itens.forEach(function (x) { jaVi[x.empresa] = x.desde; });",
+   "para": ""
+  },
+  {
+   "nome": "d5 o dia sai no fuso do navegador de fora",
+   "arquivo": "public/comum/nav.js",
+   "de": "timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' }) + ')'",
+   "para": "timeZone: 'UTC', day: '2-digit', month: '2-digit' }) + ')'"
+  },
+  {
+   "nome": "b9 a retomada esquece o que já leu",
+   "arquivo": "ml-full.js",
+   "de": "leu = st.resultados.some((r) => r && r.ok);",
+   "para": "leu = false;"
+  },
+  {
+   "nome": "b10 o recusado de antes conta como lido",
+   "arquivo": "ml-full.js",
+   "de": "leu = st.resultados.some((r) => r && r.ok);",
+   "para": "leu = st.resultados.length > 0;"
+  }
+ ]
+}
