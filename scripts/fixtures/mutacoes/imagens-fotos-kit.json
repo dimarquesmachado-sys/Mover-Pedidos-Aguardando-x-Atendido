@@ -136,6 +136,54 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "kit:kitGuarda(),",
    "para": ""
+  },
+  {
+   "nome": "o SKU novo já vem com o da tela",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "para=campo('kq','ex.: K15G')",
+   "para": "para=campo('kq','ex.: K15G',skuAtual)"
+  },
+  {
+   "nome": "copia sem o SKU novo",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "!b?['Escreva o SKU que você vai montar.',para]:",
+   "para": "false?['Escreva o SKU que você vai montar.',para]:"
+  },
+  {
+   "nome": "copia pro mesmo SKU",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "chaveDe(a)===chaveDe(b)?['Os dois",
+   "para": "false?['Os dois"
+  },
+  {
+   "nome": "o SKU de cima continua o da origem",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "skuAtual=para;$('sku').value=para;",
+   "para": "skuAtual=para;"
+  },
+  {
+   "nome": "salva na pasta da origem",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "chaveAtual=chaveDe(para);skuAtual=para;",
+   "para": "chaveAtual=chaveDe(para);"
+  },
+  {
+   "nome": "troca as fotos guardadas do SKU novo sem perguntar",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(ja&&!confirm('O '+para",
+   "para": "if(false&&!confirm('O '+para"
+  },
+  {
+   "nome": "a tela abre com a última",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(f5){await carrega(g)",
+   "para": "if(true){await carrega(g)"
+  },
+  {
+   "nome": "a última sem SKU é gravada por cima",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "if(g.chave==='')try{",
+   "para": "if(false)try{"
   }
  ]
 }
