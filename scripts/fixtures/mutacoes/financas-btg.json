@@ -159,6 +159,18 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "v = (n) => (n < 0 ? '−' : '') + 'R$",
    "para": "v = (n) => 'R$"
+  },
+  {
+   "nome": "b28 o resto que não se entendeu passa",
+   "arquivo": "lib/financas-btg.js",
+   "de": "&& !/R\\$|D[ée]bito|Cr[ée]dito/.test(resto) ? r",
+   "para": "? r"
+  },
+  {
+   "nome": "b29 qualquer texto pode vir depois",
+   "arquivo": "lib/financas-btg.js",
+   "de": "/^[^\\p{L}\\p{N}]*(Contaeextrato|©|$)/u.test(resto) && ",
+   "para": ""
   }
  ]
 }

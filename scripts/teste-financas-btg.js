@@ -32,6 +32,8 @@ const le = (t) => M.lerExtrato(t), curto = (r) => r.linhas.map((x) => [x.dia.sli
   { const r = le(TELA(NA_TELA)); assert.deepStrictEqual([r.conta, r.numero, r.de, r.ate, r.inicial, r.final, r.fecha, r.porque], ['btg', '111222', '2026-09-01', '2026-09-30', 1000, 1250, true, null]); assert.deepStrictEqual(curto(r), CERTO); assert.strictEqual(r.patrimonio.rendimento, 5025);
     const nao = (t, re) => { const x = le(t); assert.ok(x && !x.fecha && re.test(x.porque), JSON.stringify(x && x.porque)); };
     nao(TELA(NA_TELA, { quadro: '' }), /não diz de que mês é/); nao(TELA(NA_TELA.slice(0, 4)), /não bate/); nao(TELA(NA_TELA, { fim: 'R$ 13,50' }), /saldo do fim/); nao(TELA(NA_TELA.map((l) => l.replace('04/Setembro', '31/Agosto'))), /outro mês/); nao(TELA(NA_TELA, { conta: '12' }), /número da conta/);
+    /* o que não se entende, mesmo que se anule, não passa calado (Codex #2334) */
+    { const par = ['15/Set. Débito TAXA R$ - R$ 5,00 R$ 5,00', 'Crédito VOLTA R$ 5,00 R$ 10,00'], k = { ini: 'R$ 10,00', fim: 'R$ 10,00' }; nao(TELA(par, k), /^não entendi um lançamento$/); nao(TELA(['16/Setembro Crédito VOLTA R$ 5,00 R$ 10,00', 'Débito TAXA - R$ 5,00 R$ 5,00', '15/Set. Crédito A R$ 5,00 R$ 10,00', 'Débito B - R$ 5,00 R$ 5,00'], k), /depois do dia 16\/09\/2026/); nao(TELA(['Lançamento sem valor'], k), /não entendi/); nao(TELA(['© Estorno R$ 5,00'], k), /não entendi/); }
     assert.ok(le(TELA([], { ini: 'R$ 5,00', fim: 'R$ 5,00' })).fecha, 'mês sem movimento'); nao(TELA(NA_TELA.map((l) => l.replace('- R$ 1.000,00', '- R$ 1.000,01'))), /não bate/); }
 
   /* ═══ C ═══ */
