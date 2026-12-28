@@ -121,14 +121,14 @@
   {
    "nome": "a foto de antes diz que não há atacado",
    "arquivo": "lib/ml-anuncios-margem.js",
-   "de": "anuncios_atacado: e.foto.atacado ? ",
+   "de": "anuncios_atacado: foto.atacado ? ",
    "para": "anuncios_atacado: true ? "
   },
   {
    "nome": "a tela não marca o preço calculado",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(f.conferido ? '' : ' (calculado)')",
-   "para": "''"
+   "de": ": f.conferido ? '' : ' (calculado)')",
+   "para": ": '')"
   },
   {
    "nome": "o filtro do prejuízo não filtra",
