@@ -266,10 +266,29 @@ function extrairSkusACombinar(order) {
     out.push({
       sku: item.item?.seller_sku || item.item?.seller_custom_field || null,
       quantidade: Number(item.quantity) || 1,
+      quantidade_ml: item.quantity,
       titulo: item.item?.title
     });
   }
   return out;
+}
+
+/**
+ * Quantos kits desta lixa a cliente comprou, CONFIRMADO no pedido do ML (Codex A172). null = nao deu pra saber: o ML nao
+ * respondeu, ou o pedido nao mostra a linha dela com a quantidade. Quem monta o pedido, emite a nota ou diz o total pra
+ * cliente ESPERA — assumir 1 kit mandava 100 lixas pra quem pagou 200.
+ */
+async function kitsComprados(orderId, sku) {
+  let pedido;
+  try { pedido = await getOrderDetalhe(orderId); }
+  catch (e) { console.warn(`[lixas-combinar] order ${orderId} nao li a quantidade comprada no ML: ${e.message}`); return null; }
+  const igual = (x) => String(x || '').trim().toUpperCase();
+  const linhas = extrairSkusACombinar(pedido).filter(l => !sku || igual(l.sku) === igual(sku));
+  if (!linhas.length || !linhas.every(l => Number.isInteger(l.quantidade_ml) && l.quantidade_ml > 0)) {
+    console.warn(`[lixas-combinar] order ${orderId} o pedido do ML nao mostra a quantidade de ${sku || 'A COMBINAR'}`);
+    return null;
+  }
+  return linhas.reduce((s, l) => s + l.quantidade_ml, 0);
 }
 
 /**
@@ -686,6 +705,7 @@ module.exports = {
   temVariacaoACombinar,
   extrairSkuACombinar,
   extrairSkusACombinar,
+  kitsComprados,
   enviarMensagem,
   consultarConversa,
   enviarMensagemDireta,

@@ -66,6 +66,26 @@ function parsePedidoLiteral(texto) {
 }
 
 /**
+ * Os grãos com o saldo POR LER (Codex A168): o Bling não respondeu por eles, e isso não é estar zerado. Se outro produto
+ * do mesmo grão tem saldo, o grão está resolvido.
+ *   tem(g)              o saldo deste grão está por ler?
+ *   maisPertoQue(g, d)  há algum por ler a até `d` de distância de g (ou um que nem o grão se sabe)? → "do g60" ou null
+ */
+function graosSemLer(graos) {
+  const lista = graos || [], lidoCom = new Set(lista.filter(g => Number(g.estoque_pacotes ?? g.estoque_lixas) > 0).map(g => Number(g.grao)));
+  const falta = lista.filter(g => g.estoque_lido === false && !lidoCom.has(Number(g.grao)));
+  const numeros = falta.filter(g => g.grao != null).map(g => Number(g.grao)), semNome = falta.length > numeros.length;
+  const conhecido = (g) => lista.some(x => x.grao != null && Number(x.grao) === Number(g));
+  return {
+    tem: (g) => numeros.includes(Number(g)) || (semNome && !conhecido(g)),
+    maisPertoQue(g, d) {
+      const n = numeros.filter(x => Math.abs(x - Number(g)) <= d).sort((a, b) => Math.abs(a - g) - Math.abs(b - g))[0];
+      return n !== undefined ? `do g${n}` : semNome ? 'de uma variacao' : null;
+    }
+  };
+}
+
+/**
  * Dado um grão pedido (sem estoque), devolve o grão DISPONÍVEL mais próximo.
  * graosDisponiveis: [{ grao:Number, estoque_pacotes:Number }, ...]
  * Empate de distância → maior estoque → menor grão (desempate final estável).
@@ -86,7 +106,9 @@ function escolherGraoSubstituto(graoPedido, graosDisponiveis) {
  * e validando o total. NÃO emite nada.
  *
  * @param {Array}  pedidoCliente  [{grao, quantidade}] — o que o cliente pediu (literal)
- * @param {Array}  graosDisponiveis [{grao, estoque_pacotes}] — estoque real do Bling
+ * @param {Array}  graosDisponiveis [{grao, estoque_pacotes, estoque_lido}] — TODOS os grãos (graos_todos do lixasService):
+ *                 com os zerados e os que o Bling não deixou ler. Se a troca depende de um não lido, devolve
+ *                 erro 'saldo_nao_lido' e nada é trocado: tentar de novo quando o Bling responder
  * @param {Number} totalEsperado  lixas_por_kit (ex: 100)
  * @param {Number} unidadesPorPacote  (ex: 10) — pra checar múltiplos
  *
@@ -100,6 +122,8 @@ function resolverPedidoComSubstituicao(pedidoCliente, graosDisponiveis, totalEsp
   const disponiveis = new Set(
     (graosDisponiveis || []).filter(g => Number(g.estoque_pacotes) > 0).map(g => Number(g.grao))
   );
+  const semLer = graosSemLer(graosDisponiveis);
+  const naoLido = (qual, porque) => ({ ok: false, erro: 'saldo_nao_lido', detalhe: `nao li o saldo ${qual} no Bling${porque}: nao troco sem saber — tente de novo em instantes`, trocas: [], pedidoFinal: [] });
   const trocas = [];
   const avisos = [];
   const mapa = new Map(); // grao final -> quantidade somada
@@ -111,7 +135,10 @@ function resolverPedidoComSubstituicao(pedidoCliente, graosDisponiveis, totalEsp
 
     let finalGrao = g;
     if (!disponiveis.has(g)) {
+      if (semLer.tem(g)) return naoLido(`do g${g}`, '');
       const sub = escolherGraoSubstituto(g, graosDisponiveis);
+      const perto = semLer.maisPertoQue(g, sub ? sub.dist : Infinity);
+      if (perto) return naoLido(perto, `, e pode ser ele o mais proximo do g${g}`);
       if (!sub) return { ok: false, erro: 'sem_grao_disponivel', detalhe: `nenhum grão com estoque pra substituir ${g}`, trocas, pedidoFinal: [] };
       finalGrao = sub.grao;
       trocas.push({ de: g, para: sub.grao, qtd: q, dist: sub.dist });
@@ -178,16 +205,17 @@ function montarMsgSubstituicao(trocas, pedidoFinal, totalLixas) {
 }
 
 /**
- * Lista os grãos do pedido que estão INDISPONÍVEIS (sem estoque / inexistentes).
+ * Lista os grãos do pedido que estão INDISPONÍVEIS (sem estoque / inexistentes). O que está com o saldo por ler não entra:
+ * é o que vai na mensagem "está sem estoque" pro cliente.
  * @returns [{grao}]
  */
 function graosIndisponiveisDoPedido(pedidoCliente, graosDisponiveis) {
   const disp = new Set((graosDisponiveis || []).filter(g => Number(g.estoque_pacotes) > 0).map(g => Number(g.grao)));
-  const vistos = new Set();
+  const vistos = new Set(), semLer = graosSemLer(graosDisponiveis);
   const out = [];
   for (const item of (pedidoCliente || [])) {
     const g = Number(item.grao);
-    if (!Number.isFinite(g) || disp.has(g) || vistos.has(g)) continue;
+    if (!Number.isFinite(g) || disp.has(g) || vistos.has(g) || semLer.tem(g)) continue;
     vistos.add(g);
     out.push({ grao: g });
   }
@@ -249,4 +277,69 @@ function montarMsgReengajamento(indisponiveis, nivel = 1) {
   return msg;
 }
 
-module.exports = { parsePedidoLiteral, escolherGraoSubstituto, resolverPedidoComSubstituicao, montarMsgSubstituicao, graosIndisponiveisDoPedido, sugerirGraosProximos, montarMsgReengajamento };
+/**
+ * REALOCA pelo ESTOQUE, deterministico, depois que a IA respondeu.
+ * A IA recebe o estoque e a regra, mas nao obedece de forma confiavel: devolvia
+ * "50 do 80" com 20 em estoque, e o operador so descobria no Montar+NF.
+ *   - com regra de substituicao na instrucao: o grao fica com o que ha; a sobra vai pro
+ *     grao mais proximo (valor) que tenha capacidade; empate -> o de cima; repete ate zerar
+ *   - sem regra: devolve a falta pra virar "ambiguo" ANTES do botao aparecer
+ * Grao com o saldo por ler nao e grao zerado (Codex A168): se o pedido depende dele, volta `naoLido` e nada e trocado.
+ * @returns {{ pedido, notas:string[], faltou:null|string, naoLido?:string }}
+ */
+function realocarPorEstoque(pedido, graos, temRegra, mult) {
+  const cap = {};   // capacidade restante por grao
+  // dois produtos podem ter o mesmo grao (um descontinuado, zerado): vale o que tem mais
+  for (const g of graos) if (g.estoque_lido !== false) cap[String(g.grao)] = Math.max(cap[String(g.grao)] || 0, Number(g.estoque_lixas) || 0);
+  const semLer = graosSemLer(graos);
+  const itens = pedido.map(p => ({ grao: String(p.grao), quantidade: Number(p.quantidade) || 0 }));
+  const pedidoSemLer = itens.filter(it => semLer.tem(it.grao));
+  if (pedidoSemLer.length) return { pedido: itens, notas: [], faltou: null, naoLido: `nao li o saldo do g${pedidoSemLer.map(it => it.grao).join(', g')} no Bling` };
+  const notas = [];
+  // 1) reserva o que cabe em cada grao pedido
+  const sobras = [];
+  for (const it of itens) {
+    const disp = cap[it.grao] != null ? cap[it.grao] : Infinity;   // grao sem info: nao barra
+    if (it.quantidade > disp) {
+      sobras.push({ de: it.grao, qtd: it.quantidade - disp });
+      it.quantidade = disp;
+    }
+    if (cap[it.grao] != null) cap[it.grao] -= it.quantidade;
+  }
+  if (!sobras.length) return { pedido: itens, notas, faltou: null };
+  if (!temRegra) {
+    const txt = sobras.map(s => `g${s.de}: faltam ${s.qtd} (tem ${Number(graos.find(g => String(g.grao) === s.de)?.estoque_lixas) || 0})`).join(' · ');
+    return { pedido: itens, notas, faltou: txt };
+  }
+  // 2) realoca cada sobra pro mais proximo com capacidade (em multiplos de `mult`)
+  for (const s of sobras) {
+    let resto = s.qtd;
+    const alvo = Number(s.de);
+    // Mesma regra do modo vendedor: o mais proximo que JA esta no pedido e pulado em favor
+    // do proximo disponivel (juntar dois itens num so nao e o que o vendedor pediu); so
+    // cai num grao ja presente se nao houver nenhum outro com saldo.
+    const jaNoPedido = new Set(itens.filter(i => i.quantidade > 0).map(i => i.grao));
+    const candidatos = Object.keys(cap)
+      .filter(g => cap[g] >= mult)
+      .sort((x, y) => (jaNoPedido.has(x) - jaNoPedido.has(y))
+                   || (Math.abs(Number(x) - alvo) - Math.abs(Number(y) - alvo))
+                   || (Number(y) - Number(x)));
+    for (const g of candidatos) {
+      if (resto <= 0) break;
+      const pode = Math.floor(Math.min(cap[g], resto) / mult) * mult;
+      if (pode <= 0) continue;
+      const perto = semLer.maisPertoQue(alvo, Math.abs(Number(g) - alvo));
+      if (perto) return { pedido: itens, notas: [], faltou: null, naoLido: `nao li o saldo ${perto} no Bling, e pode ser ele o mais proximo do g${s.de}` };
+      const ja = itens.find(i => i.grao === g);
+      if (ja) ja.quantidade += pode; else itens.push({ grao: g, quantidade: pode });
+      cap[g] -= pode; resto -= pode;
+      notas.push(`g${s.de} so tinha ${s.qtd === resto + pode ? '' : ''}${Number(graos.find(x => String(x.grao) === s.de)?.estoque_lixas) || 0}: ${pode} foram pro g${g} (o mais proximo com saldo)`);
+    }
+    const semSaber = resto > 0 && semLer.maisPertoQue(alvo, Infinity);
+    if (semSaber) return { pedido: itens, notas: [], faltou: null, naoLido: `faltam ${resto} lixas do g${s.de}, e nao li o saldo ${semSaber} no Bling` };
+    if (resto > 0) return { pedido: itens, notas, faltou: `nao ha estoque suficiente em nenhum grao pra realocar ${resto} lixas do g${s.de}` };
+  }
+  return { pedido: itens.filter(i => i.quantidade > 0), notas, faltou: null };
+}
+
+module.exports = { graosSemLer, realocarPorEstoque, parsePedidoLiteral, escolherGraoSubstituto, resolverPedidoComSubstituicao, montarMsgSubstituicao, graosIndisponiveisDoPedido, sugerirGraosProximos, montarMsgReengajamento };
