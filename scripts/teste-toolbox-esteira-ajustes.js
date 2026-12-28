@@ -64,7 +64,7 @@ assert.deepStrictEqual(tela.esteiraCaberNaJanela(400, 400, 0, NaN), { w: 400, h:
 assert.deepStrictEqual(tela.esteiraCaberNaJanela(400, 400, 200, 100), { w: 220, h: 110 }, 'janela menor que o mínimo: fica no mínimo');
 assert.ok(src.includes("window.esteiraCaberNaJanela(r.esteira_tam.w, r.esteira_tam.h, window.innerWidth, window.innerHeight)"), 'o tamanho restaurado tem que passar pela janela');
 const corpo = trecho("corpo.id = 'esteiraCorpo';", 'painel.appendChild(corpo);');
-assert.ok(/overflow:auto/.test(corpo) && /min-height:0/.test(corpo), 'o corpo do quadro tem que rolar');
+assert.ok(/overflow:auto/.test(corpo) && /flex:0 1000 auto;min-height:max\(0px,min\(45%,100% - 104px\)\)/.test(corpo), 'o corpo do quadro tem que rolar (2.1.58: guarda 45% do quadro, o resto é dos avisos)');
 assert.ok(/\[contadorSkuEl, btnGrade, resumoEl, linhaAcao, configBox, linhaBtns2, linhaBtns3, linhaBtns4, matrizEl\]\.forEach\(function \(el\) \{\s*el\.style\.flexShrink = '0';\s*corpo\.appendChild\(el\);/.test(corpo), 'toda peça do quadro mora no corpo que rola, sem ser esmagada');
 assert.ok(/cabecalho\.style\.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:0 0 auto;'/.test(src), 'quadro estreito: os botões do cabeçalho quebram a linha, não somem');
 
