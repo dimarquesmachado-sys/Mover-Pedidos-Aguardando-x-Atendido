@@ -81,6 +81,10 @@ function bling(ruim) {
   { let solta; const b = bling(), k = KIT.criar({ prazoMs: 20 }), espera = new Promise((ok) => { solta = ok; }), get = async (q) => { await espera; return b.get(q); };
     let relogio; const r = await Promise.race([k.deSku({ sku: 'K40G', blingGet: get, banco: BANCO(), custoDe: custoDe(BANCO()) }), new Promise((ok) => { relogio = setTimeout(() => ok({ motivo: 'passou do prazo' }), 3000); })]); clearTimeout(relogio); assert.match(r.motivo, /não respondeu/); solta(); await new Promise((ok) => setTimeout(ok, 5)); assert.strictEqual((await k.deSku({ sku: 'K40G', blingGet: get, banco: BANCO(), custoDe: custoDe(BANCO()) })).valor, 10.16); assert.strictEqual(b.pediu.length, 2); }
 
+  /* (Codex, #2273) a consulta que nunca volta: é cancelada no dobro do prazo, e a próxima pergunta tenta de novo — em qualquer ponto da leitura */
+  for (const onde of [/codigo=/, /produtos\/40$/, /produtos\/61$/]) { const sku = onde.source.includes('61') ? 'MISTO' : 'K40G', b = bling(), k = KIT.criar({ prazoMs: 20 }); let preso = true, sinal = null; const get = async (q, n, s) => { assert.strictEqual(n, 3); if (preso && onde.test(q)) { sinal = s; return new Promise(() => {}); } return b.get(q); };
+    const pede = () => k.deSku({ sku, blingGet: get, banco: BANCO(), custoDe: custoDe(BANCO()) }); assert.match((await pede()).motivo, /não respondeu/); assert.ok(!sinal.aborted, 'dentro do dobro do prazo a leitura ainda segue'); await new Promise((ok) => setTimeout(ok, 60)); assert.ok(sinal.aborted, 'cancelou a chamada de verdade'); preso = false; assert.ok((await pede()).valor > 0, 'tentou de novo: ' + onde); }
+
   /* a rota, nas três empresas */
   const antes = process.env.ADMIN_KEY; process.env.ADMIN_KEY = 'chave-do-teste';
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-')); fs.writeFileSync(path.join(dir, '_config-fiscal.json'), JSON.stringify({ aliquotas: { '2026-12': 10 } })); fs.writeFileSync(path.join(dir, '_custos.json'), JSON.stringify({ K5G: { id: 5, custo: 1.27 }, COMCUSTO: { id: 40, custo: 7 } }));
