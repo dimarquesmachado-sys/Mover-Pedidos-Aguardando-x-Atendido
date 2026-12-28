@@ -181,7 +181,9 @@
   /* 27/12/2026 — O LOGIN ÚNICO DO ADMIN (o dono: "não tem como ser 1 único login não … pra não precisar fazer login ao acessar o devoluções, depois d novo pra
      acessar o dashboard"). O sistema que tem outro login (o Devoluções, a Expedição, o painel de outra empresa) abre passando pelo /entrar-em de ONDE SE
      ESTÁ: o servidor confere que é admin aqui, e o de lá confere na lista dele (lib/http/passe-admin). Quem não é cai no endereço de sempre. Fica direto:
-     o que é do mesmo login, a tela que não é de empresa nenhuma (Ponto, Frágil, Respostas) e a aberta pela chave (a chave não é uma pessoa). */
+     o que é do mesmo login, a tela que não é de empresa nenhuma (Ponto, Frágil, Respostas), a aberta pela chave (a chave não é uma pessoa) e o que não
+     é um dos endereços de produção (o passe só conhece esses: SISTEMAS, no passe-admin — num servidor de teste o botão continua direto). */
+  var MOVER_HOST = 'https://mover-pedidos-aguardando-x-atendido.onrender.com';
   function comLogin(url) {
     var l = window.location, inteiro = url.indexOf('http') === 0 ? url : l.origin + url, d;
     try { d = new URL(inteiro); } catch (e) { return url; }
@@ -189,6 +191,7 @@
     var raiz = function (u) {   /* o começo do endereço do sistema com login próprio; null: não tem */
       if (u.origin === DEV_HOST) return (/^\/(amb|girassol)(?=\/|$)/.exec(u.pathname) || [''])[0];
       if (u.href.indexOf(EXPEDICAO_GIRASSOL) === 0) return '';
+      if (u.origin !== MOVER_HOST) return null;
       return (/^\/(girassol-backup|good-checkout|amb-checkout)-offline(?=\/|$)/.exec(u.pathname) || [null])[0];
     };
     var daqui = raiz(new URL(l.origin + l.pathname)), dela = raiz(d);

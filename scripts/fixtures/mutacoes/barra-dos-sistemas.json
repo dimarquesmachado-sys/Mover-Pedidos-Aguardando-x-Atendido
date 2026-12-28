@@ -201,6 +201,12 @@
    "arquivo": "public/comum/nav.js",
    "de": "daqui === null || dela === null || ",
    "para": "daqui === null || "
+  },
+  {
+   "nome": "login5 servidor de teste passa pelo passe",
+   "arquivo": "public/comum/nav.js",
+   "de": "      if (u.origin !== MOVER_HOST) return null;\n",
+   "para": ""
   }
  ]
 }

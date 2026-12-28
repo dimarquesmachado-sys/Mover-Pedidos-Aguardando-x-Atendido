@@ -6,7 +6,7 @@
    B) no celular a mesma lista; C) onde se está fica aceso; D) o estoquista não ganha nada disso; E) o DRE inteiro nasce com a barra. */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const { configCheckout } = require('../lib/checkout/config-empresa'), NAV = fs.readFileSync(path.join(__dirname, '../public/comum/nav.js'), 'utf8');
-const EMP = [['girassol', 'Girassol', '/girassol-backup-offline', '/girassol/'], ['good', 'GOOD', '/good-checkout-offline', '/'], ['amb', 'AMBTotal', '/amb-checkout-offline', '/amb/']], M = 'https://mover.exemplo', DEV = /var DEV_HOST = '([^']+)'/.exec(NAV)[1];
+const EMP = [['girassol', 'Girassol', '/girassol-backup-offline', '/girassol/'], ['good', 'GOOD', '/good-checkout-offline', '/'], ['amb', 'AMBTotal', '/amb-checkout-offline', '/amb/']], M = require('../lib/http/passe-admin').sistema('mover-good').host, DEV = /var DEV_HOST = '([^']+)'/.exec(NAV)[1];
 
 function abre(pagina, qual, host, chave) {
   const el = (tag) => ({ tag, className: '', textContent: '', filhos: [], style: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; }, addEventListener() {}, appendChild(x) { this.filhos.push(x); } }), corpo = [], u = new URL(pagina);
@@ -58,6 +58,7 @@ for (const e of EMP) { const b = abre(M + e[2] + '/painel', 'navPaineisEstoquist
   const d = brutos(DEV + '/amb/painel', M); assert.deepStrictEqual([d[M + A + '/dashboard'], d[DEV + '/girassol/'], d[EXP], d[M + '/ponto/admin.html']], [P(DEV + '/amb', M + A + '/dashboard'), P(DEV + '/amb', DEV + '/girassol/'), P(DEV + '/amb', EXP), M + '/ponto/admin.html'], 'do Devoluções da AMB');
   assert.strictEqual(brutos(DEV + '/painel-devolucoes.html', M)[M + O + '/dashboard'], P(DEV, M + O + '/dashboard'), 'do Devoluções da GOOD (na raiz)');
   assert.ok(Object.values(brutos(M + '/ponto/admin.html')).every((x) => !/entrar-em/.test(x)), 'na tela que não é de empresa nenhuma: direto');
+  for (const h of ['http://localhost:3000', 'https://outro.exemplo']) assert.ok(Object.values(brutos(h + G + '/painel')).every((x) => !/entrar-em/.test(x)), h + ': fora da produção, direto (o servidor não conhece o destino)');
   assert.ok(Object.values(brutos(M + G + '/dre', null, 'abc')).every((x) => !/entrar-em/.test(x)), 'aberta pela chave: a chave não ganha passe');
   assert.ok(abre(M + G + '/painel', 'navPaineisEstoquista').every((x) => !/entrar-em/.test(x.bruto || '')), 'o funcionário: os links de sempre');
   /* todo destino da barra que passa pelo /entrar-em é um sistema que o servidor conhece, e chega na tela pedida */
