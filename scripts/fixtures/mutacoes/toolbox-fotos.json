@@ -1,0 +1,57 @@
+{
+ "origem": "27/12/2026 — Toolbox 2.1.50: Criar fotos preenche o pedido e a foto no GPT e no Gemini",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas) e versionado aqui (P3-1).",
+ "testes": [
+  "scripts/teste-toolbox-fotos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 qualquer página manda",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (!de || !TELA.test(String(de.url || '')))",
+   "para": "if (!de)"
+  },
+  {
+   "nome": "t2 cola por cima do rascunho",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (texto(e) || anexos(e)) return { motivo: 'cheio' };",
+   "para": ""
+  },
+  {
+   "nome": "t3 preenche em outro site",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (a.status === 'complete' && a.url && new URL(a.url).host === s.host) {",
+   "para": "if (a.status === 'complete') {"
+  },
+  {
+   "nome": "t4 a foto que não entrou passa por certa",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "saida.foto = 'nao-vi';",
+   "para": "saida.foto = 'sim';"
+  },
+  {
+   "nome": "t5 usa a aba que mudou de site",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (a && a.url && new URL(a.url).host === s.host) { try",
+   "para": "if (a) { try"
+  },
+  {
+   "nome": "t6 uma janela apaga a anotação da outra",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "var j = await ler(); j[k] = id;",
+   "para": "var j = {}; j[k] = id;"
+  },
+  {
+   "nome": "t7 no Firefox o Ctrl+V chega vazio",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (ev.clipboardData !== d) Object",
+   "para": "if (false) Object"
+  },
+  {
+   "nome": "t8 a foto antiga não enviada vai junto",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "if (texto(e) || anexos(e))",
+   "para": "if (texto(e))"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Toolbox — Girassol · GOOD · AMB",
-  "version": "2.1.49",
+  "version": "2.1.50",
   "description": "Todas as ferramentas de todas as empresas numa extensão só. Instale num navegador por empresa e escolha a empresa da instância na primeira configuração.",
   "permissions": [
     "storage",
@@ -16,6 +16,8 @@
     "https://www.bling.com.br/*",
     "https://*.bling.com.br/*",
     "https://*.onrender.com/*",
+    "https://chatgpt.com/*",
+    "https://gemini.google.com/*",
     "https://painelmarketplace.madeiramadeira.com.br/*",
     "https://www.mercadolivre.com.br/*",
     "https://mercadolivre.com.br/*",
@@ -146,6 +148,15 @@
       "run_at": "document_start",
       "all_frames": false,
       "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://mover-pedidos-aguardando-x-atendido.onrender.com/*-drive-imagens/fotos*"
+      ],
+      "js": [
+        "ct-fotos.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "background": {
@@ -159,7 +170,8 @@
       "bg-situacao.js",
       "bg-margem.js",
       "bg-esteira-aba.js",
-      "bg-magalu-apuracao.js"
+      "bg-magalu-apuracao.js",
+      "bg-fotos.js"
     ]
   },
   "options_page": "options.html",
