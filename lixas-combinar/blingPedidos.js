@@ -445,10 +445,15 @@ function mesmosItens(lidos, gravados) {
   return total(lidos) === total(gravados)
     && gravados.every(g => centavos(quantos(lidos, g.produto?.id, g.codigo)) === centavos(quantos(gravados, g.produto?.id, g.codigo)));
 }
+/** Cada linha com tudo que a volta trocaria nela: produto, quantidade, preco, desconto, IPI e a descricao detalhada. */
+const linhasPorExtenso = (itens) => (itens || []).map(it => [
+  Number(it.produto?.id) > 0 ? Number(it.produto.id) : limpo(it.codigo),
+  ...[it.quantidade, it.valor, it.desconto?.valor ?? it.desconto, it.aliquotaIPI].map(v => centavos(v || 0)), limpo(it.descricaoDetalhada)
+].join('|')).sort().join('\n');
 /** O pedido esta exatamente como eu gravei? Se nao, alguem mexeu depois, e o que ele fez nao se desfaz. */
 function comoGravei(lido, body) {
   const desc = (p) => [centavos(p.desconto?.valor || 0), Number(p.desconto?.valor) ? limpo(p.desconto?.unidade || 'REAL') : ''].join();
-  return mesmosItens(lido.itens, body.itens) && centavos(somaDosItens(lido.itens)) === centavos(somaDosItens(body.itens))
+  return linhasPorExtenso(lido.itens) === linhasPorExtenso(body.itens)
     && desc(lido) === desc(body) && centavos(lido.outrasDespesas || 0) === centavos(body.outrasDespesas || 0)
     && centavos(lido.transporte?.frete || 0) === centavos(body.transporte?.frete || 0);
 }

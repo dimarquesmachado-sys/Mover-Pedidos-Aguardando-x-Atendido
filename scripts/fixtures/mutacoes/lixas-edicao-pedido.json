@@ -205,8 +205,8 @@
   {
    "nome": "a177 nao ve o preco mudado",
    "arquivo": "lixas-combinar/blingPedidos.js",
-   "de": " && centavos(somaDosItens(lido.itens)) === centavos(somaDosItens(body.itens))",
-   "para": ""
+   "de": "[it.quantidade, it.valor, it.desconto?.valor",
+   "para": "[it.quantidade, 0, it.desconto?.valor"
   },
   {
    "nome": "a177 nao ve o item a mais",
@@ -321,6 +321,30 @@
    "arquivo": "auto-mensagens/escada.js",
    "de": " graosDaFamilia: graosResult.graos_todos, dryRun: false",
    "para": " dryRun: false"
+  },
+  {
+   "nome": "r4 nao ve o desconto posto na linha",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "it.desconto?.valor ?? it.desconto, it.aliquotaIPI]",
+   "para": "0, it.aliquotaIPI]"
+  },
+  {
+   "nome": "r4 nao ve o IPI posto na linha",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "it.desconto, it.aliquotaIPI].map",
+   "para": "it.desconto, 0].map"
+  },
+  {
+   "nome": "r4 nao ve a descricao posta na linha",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": ", limpo(it.descricaoDetalhada)\n",
+   "para": "\n"
+  },
+  {
+   "nome": "r4 nao ve a quantidade trocada na linha",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "...[it.quantidade, it.valor,",
+   "para": "...[0, it.valor,"
   }
  ]
 }
