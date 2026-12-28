@@ -73,7 +73,7 @@
   {
    "nome": "a guarda nunca vira conferida",
    "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
-   "de": "guardar(id, Object.assign(g, { forcar: false }));",
+   "de": "guardar(id, Object.assign(g, { forcar: false, ficou: q }));",
    "para": ""
   },
   {
