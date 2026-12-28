@@ -42,8 +42,8 @@ const $=i=>document.getElementById(i),LOGO=new Image(),CL='{{PASTA}}_logo';let t
 /* cfg[i] = { blob (o arquivo original, que é o guardado), modo, logo, lt, clara }. As escolhas são de CADA foto; `padrao` é o das próximas.
    logo: o canto ('cd' cima-direita, 'ce', 'bd' baixo-direita, 'be') ou '' sem; lt: o tamanho, em parte da largura (o dono, 28/12: "ficou mto grande … se eu quiser em baixo e à direita?") */
 const CD='{{PASTA}}_logo_onde',cfg={},padrao={modo:'auto',logo:'cd',lt:.1,clara:false};
-/* pastinha guardada antes de 28/12: logo era sim/não, em cima à direita, com 15% */
-const lugar=o=>({...o,logo:o.logo===true?'cd':o.logo||'',lt:o.lt||.15});
+/* pastinha guardada antes de 28/12: logo era sim/não, em cima à direita, com 15% da LARGURA (larg); agora o tamanho é do lado maior do logo, e a foto antiga fica como estava até mudarem o tamanho dela */
+const lugar=o=>({...o,logo:o.logo===true?'cd':o.logo||'',lt:o.lt||.15,larg:o.logo===true||!!o.larg});
 try{const g=JSON.parse(localStorage.getItem(CD));if(g&&/^([cb][de])?$/.test(g.logo)&&[.07,.1,.15,.2].includes(g.lt)){padrao.logo=g.logo;padrao.lt=g.lt}}catch{}
 const lembra=()=>{try{localStorage.setItem(CD,JSON.stringify({logo:padrao.logo,lt:padrao.lt}))}catch{}};
 let sel=1,ref=null;const orig={},pronta={},vez={};
@@ -73,11 +73,11 @@ addEventListener('message',e=>{if(e.source!==window||!e.data||e.data.de!=='toolb
  if(d.tipo==='TB_FOTOS_RESPOSTA'&&esperaTb[d.id]){esperaTb[d.id](d);delete esperaTb[d.id]}});
 if(location.protocol!=='file:')paraTb({tipo:'TB_FOTOS_OLA'});
 const dataUrl=b=>new Promise((k,x)=>{const l=new FileReader();l.onload=()=>k(l.result);l.onerror=x;l.readAsDataURL(b)});
-async function manda(k){const pedido=$('ped').value.trim(),N={gpt:'GPT',gemini:'Gemini'}[k];if(!pedido)return msg('Escreva o prompt primeiro.');if(indo[k])return;indo[k]=true;trava();recado(k,N+': abrindo e preenchendo'+(ref?' com a foto':', sem foto')+'…');
- try{const id=++nTb,foto=ref?await dataUrl(ref.png):null;const q=await new Promise(f=>{esperaTb[id]=f;setTimeout(()=>{delete esperaTb[id];f({textos:[N+': demorou demais. Veja a janela dele e tente de novo.']})},120000);paraTb({tipo:'TB_FOTOS_ENVIAR',id,destinos:[k],pedido,foto,tela:A(),conta:Number($('conta').value)})});recado(k,q.textos.join(' '))}
+async function manda(k,juntos){const pedido=$('ped').value.trim(),N={gpt:'GPT',gemini:'Gemini'}[k];if(!pedido)return msg('Escreva o prompt primeiro.');if(indo[k])return;indo[k]=true;trava();recado(k,N+': abrindo e preenchendo'+(ref?' com a foto':', sem foto')+'…');
+ try{const id=++nTb,foto=ref?await dataUrl(ref.png):null;const q=await new Promise(f=>{esperaTb[id]=f;setTimeout(()=>{delete esperaTb[id];f({textos:[N+': demorou demais. Veja a janela dele e tente de novo.']})},120000);paraTb({tipo:'TB_FOTOS_ENVIAR',id,destinos:[k],pedido,foto,tela:{...A(),juntos},conta:Number($('conta').value)})});recado(k,q.textos.join(' '))}
  catch{recado(k,N+': não consegui preparar a foto. Ponha ela de novo no quadro.')}finally{indo[k]=false;trava()}}
 function trava(){$('gpt').disabled=!!indo.gpt;$('gem').disabled=!!indo.gemini;$('dois').disabled=!!(indo.gpt||indo.gemini)}
-$('gpt').onclick=()=>tb?manda('gpt'):abrir('https://chatgpt.com/','gpt',0);$('gem').onclick=()=>tb?manda('gemini'):abrir(urlGemini(),'gemini',.36);$('dois').onclick=()=>{manda('gpt');manda('gemini')};
+$('gpt').onclick=()=>tb?manda('gpt'):abrir('https://chatgpt.com/','gpt',0);$('gem').onclick=()=>tb?manda('gemini'):abrir(urlGemini(),'gemini',.36);$('dois').onclick=()=>{const j=['gpt','gemini'];j.forEach(k=>manda(k,j))};
 function desenhaRef(){const b=$('ref');b.className='p'+(sel===0?' s':'');b.textContent='';b.setAttribute('aria-label',ref?'Foto pra editar':'Foto pra editar, vazia');
  if(ref){const i=new Image();i.src=ref.url;i.alt='';b.append(i)}else b.textContent='Foto pra editar'}
 $('ref').onclick=()=>{sel=0;desenha();msg('Foto pra editar: aperte Ctrl+V, arraste uma foto pra cá ou use Arquivo/ZIP.')};
@@ -117,7 +117,7 @@ function corDaBeira(im,x0,y0,w,h){const c=document.createElement('canvas');c.wid
 async function monta(i){const v=vez[i]=(vez[i]||0)+1,o=cfg[i],im=orig[i];if(!im)return;const [w,h]=$('tam').value.split('x').map(Number),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),W=im.width,H=im.height;
  const cheio=modoDe(o.modo,W,H,w,h)==='preencher',e=(cheio?Math.max:Math.min)(w/W,h/H),lx=(w-W*e)/2,ly=(h-H*e)/2;x.fillStyle='#fff';x.fillRect(0,0,w,h);if(o.clara)x.filter='brightness(1.08)';
  if(!cheio){const p=Math.max(1,Math.round(Math.min(W,H)*.01));if(lx>.5){x.fillStyle=corDaBeira(im,0,0,p,H);x.fillRect(0,0,lx+1,h);x.fillStyle=corDaBeira(im,W-p,0,p,H);x.fillRect(w-lx-1,0,lx+1,h)}if(ly>.5){x.fillStyle=corDaBeira(im,0,0,W,p);x.fillRect(0,0,w,ly+1);x.fillStyle=corDaBeira(im,0,H-p,W,p);x.fillRect(0,h-ly-1,w,ly+1)}}
- x.drawImage(im,lx,ly,W*e,H*e);x.filter='none';if(o.logo&&temLogo){const k=w*o.lt/Math.max(LOGO.width,LOGO.height),lw=LOGO.width*k,lh=LOGO.height*k,b=w*.02;x.drawImage(LOGO,o.logo[1]==='d'?w-lw-b:b,o.logo[0]==='b'?h-lh-b:b,lw,lh)}if(vez[i]===v)pronta[i]=c.toDataURL('image/jpeg',.93)}
+ x.drawImage(im,lx,ly,W*e,H*e);x.filter='none';if(o.logo&&temLogo){const k=w*o.lt/(o.larg?LOGO.width:Math.max(LOGO.width,LOGO.height)),lw=LOGO.width*k,lh=LOGO.height*k,b=w*.02;x.drawImage(LOGO,o.logo[1]==='d'?w-lw-b:b,o.logo[0]==='b'?h-lh-b:b,lw,lh)}if(vez[i]===v)pronta[i]=c.toDataURL('image/jpeg',.93)}
 async function ponhaEm(i,blob,o){const im=await createImageBitmap(blob);orig[i]=im;cfg[i]={blob,...lugar(o)};await monta(i);return im}
 async function poe(f){const i=sel;if(i===0){let im;try{im=await createImageBitmap(f)}catch{return msg('Não consegui abrir essa imagem.')}return poeRef(im)}
  let im;try{im=await ponhaEm(i,f,{...padrao})}catch{return msg('Não consegui abrir essa imagem.')}const [w,h]=$('tam').value.split('x').map(Number),m=modoDe(cfg[i].modo,im.width,im.height,w,h);
@@ -137,10 +137,10 @@ function recebe(d){if(ocupado)return msg('Espere terminar o que está rodando e 
 addEventListener('paste',e=>{const f=[...e.clipboardData.files].some(a=>a.type.startsWith('image/'));if(!f&&/^(TEXTAREA|INPUT)$/.test(e.target.tagName))return;if($('tela').hidden)return;e.preventDefault();recebe(e.clipboardData)});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(!$('tela').hidden)recebe(e.dataTransfer)});
 $('tam').onchange=async()=>{await remonta();guardaJa()};
-for(const k of['modo','logo','lt','clara'])$(k).onchange=async()=>{const v=k==='clara'?$(k).checked:k==='lt'?Number($(k).value):$(k).value,i=sel;if(i&&cfg[i]){cfg[i][k]=v;await monta(i);guardaJa()}else{padrao[k]=v;lembra()}desenha()};
+for(const k of['modo','logo','lt','clara'])$(k).onchange=async()=>{const v=k==='clara'?$(k).checked:k==='lt'?Number($(k).value):$(k).value,i=sel;if(i&&cfg[i]){cfg[i][k]=v;if(k==='lt')cfg[i].larg=false;await monta(i);guardaJa()}else{padrao[k]=v;lembra()}desenha()};
 /* o lugar e o tamanho que estão escolhidos, em todas (e nas próximas). Foto sem logo só ganha um com o sim: a arte do Canva costuma já ter */
 $('lodas').onclick=()=>emFila(async()=>{const logo=$('logo').value,lt=Number($('lt').value),l=cheias(),sem=l.filter(i=>!cfg[i].logo&&i!==sel);const poeNelas=!logo||!sem.length||confirm(sem.length+' foto(s) estão sem logo (a arte do Canva costuma já ter). Pôr nelas também?');
- let n=0;for(const i of l){if(!poeNelas&&sem.includes(i))continue;cfg[i].logo=logo;cfg[i].lt=lt;await monta(i);n++}if(n)guardaJa();padrao.logo=logo;padrao.lt=lt;lembra();desenha();msg(logo?'Logo no lugar e no tamanho escolhidos em '+n+' foto(s), e nas próximas.':'Sem logo em '+n+' foto(s), e nas próximas.')});
+ let n=0;for(const i of l){if(!poeNelas&&sem.includes(i))continue;cfg[i].logo=logo;cfg[i].lt=lt;cfg[i].larg=false;await monta(i);n++}if(n)guardaJa();padrao.logo=logo;padrao.lt=lt;lembra();desenha();msg(logo?'Logo no lugar e no tamanho escolhidos em '+n+' foto(s), e nas próximas.':'Sem logo em '+n+' foto(s), e nas próximas.')});
 $('arq').onclick=()=>$('f').click();$('f').onchange=()=>{const l=[...$('f').files];$('f').value='';if(l.length)recebe({files:l})};
 $('tira').onclick=()=>{if(sel===0){if(ref)URL.revokeObjectURL(ref.url);ref=null;guardaJa();desenha();return msg('Quadro Foto pra editar vazio.')}vez[sel]=(vez[sel]||0)+1;delete orig[sel];delete cfg[sel];delete pronta[sel];guardaJa();desenha();msg('Posição '+sel+' vazia.')};
 $('bx').onclick=async()=>{const k=Object.keys(pronta);if(!k.length)return msg('Nenhuma foto ainda.');const s=$('sku').value.trim().replace(/[^\w.-]/g,'')||'foto';for(const i of k){const a=document.createElement('a');a.href=pronta[i];a.download=s+'-'+String(i).padStart(2,'0')+'.jpg';a.click();await new Promise(r=>setTimeout(r,400))}msg(k.length+' foto(s) baixada(s).')};
@@ -166,7 +166,7 @@ function avisa(t){$('gs').textContent=t}
 let versao=0,noDrive=null;
 function guardaJa(){sujo++;versao++;clearTimeout(tGuarda);tGuarda=setTimeout(guarda,400)}
 function guarda(){clearTimeout(tGuarda);return filaG=filaG.then(async()=>{if(!sujo)return;const n=sujo;if(!banco){avisa('Este navegador não deixou guardar: baixe as fotos antes de fechar.');return}
- const fotos=cheias().map(i=>({i,blob:cfg[i].blob,modo:cfg[i].modo,logo:cfg[i].logo,lt:cfg[i].lt,clara:cfg[i].clara}));
+ const fotos=cheias().map(i=>({i,blob:cfg[i].blob,modo:cfg[i].modo,logo:cfg[i].logo,lt:cfg[i].lt,larg:cfg[i].larg,clara:cfg[i].clara}));
  try{/* vazia e sem SKU: some, senão o que a pessoa tirou voltaria ao reabrir */
  await bd('readwrite',o=>!chaveAtual&&!naTela()?o.delete(''):o.put({chave:chaveAtual,sku:skuAtual,ped:$('ped').value,tam:$('tam').value,fotos,ref:ref?ref.png:null,em:Date.now()}));if(sujo===n)sujo=0;localStorage.setItem(ULT,chaveAtual);avisa('Guardado neste navegador às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. Dá pra fechar e continuar depois.')}
  catch{avisa('⚠ Não consegui guardar neste navegador: baixe as fotos antes de fechar.')}})}
@@ -175,7 +175,7 @@ const naTela=()=>!!(cheias().length||ref||$('ped').value.trim());
 const podeLargar=async()=>{await guarda();return!sujo||!naTela()||confirm('Não consegui guardar a pastinha aberta. Continuar e perder o que está nela?')};
 function esvazia(){versao++;for(let i=1;i<=12;i++){vez[i]=(vez[i]||0)+1;delete orig[i];delete cfg[i];delete pronta[i]}if(ref)URL.revokeObjectURL(ref.url);ref=null;sel=1}
 const temAlgo=x=>(x.fotos||[]).length||x.ref||(x.ped||'').trim();
-async function carrega(g){esvazia();chaveAtual=g.chave;skuAtual=g.sku||'';$('sku').value=g.sku||'';$('ped').value=g.ped||'';if([...$('tam').options].some(o=>o.value===g.tam))$('tam').value=g.tam;let ruins=0;for(const f of g.fotos||[])try{await ponhaEm(f.i,f.blob,{modo:f.modo,logo:f.logo,lt:f.lt,clara:f.clara})}catch{ruins++}
+async function carrega(g){esvazia();chaveAtual=g.chave;skuAtual=g.sku||'';$('sku').value=g.sku||'';$('ped').value=g.ped||'';if([...$('tam').options].some(o=>o.value===g.tam))$('tam').value=g.tam;let ruins=0;for(const f of g.fotos||[])try{await ponhaEm(f.i,f.blob,{modo:f.modo,logo:f.logo,lt:f.lt,larg:f.larg,clara:f.clara})}catch{ruins++}
  if(g.ref)ref={png:g.ref,url:URL.createObjectURL(g.ref)};sel=1;desenha();return ruins}
 /* trocar o SKU com fotos na tela: ou é outro produto, ou é um kit que aproveita as fotos */
 $('sku').onchange=()=>emFila(trocaSku,()=>'Não consegui trocar de SKU. Recarregue a página: o que estava guardado continua.',true);

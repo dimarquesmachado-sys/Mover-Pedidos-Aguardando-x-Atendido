@@ -46,6 +46,12 @@
    "arquivo": "lib/drive-imagens-fotos-tela.html",
    "de": "o.logo===true?'cd':o.logo||''",
    "para": "o.logo===true?'':o.logo||''"
+  },
+  {
+   "nome": "f8 o logo em pé da pastinha antiga encolhe",
+   "arquivo": "lib/drive-imagens-fotos-tela.html",
+   "de": "(o.larg?LOGO.width:",
+   "para": "(false?LOGO.width:"
   }
  ]
 }

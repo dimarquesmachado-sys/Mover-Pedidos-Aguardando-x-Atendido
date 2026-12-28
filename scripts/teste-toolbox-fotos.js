@@ -11,7 +11,7 @@ function navegador(o = {}) {
   const g = {}, abas = {}, log = { criou: [], inj: [], foco: [] }; let prox = 10;
   return { log, abas, passo: 1, sobra: o.sobra || 0, storage: { local: { get: async (k) => ({ [k]: g[k] }), set: async (x) => { Object.assign(g, JSON.parse(JSON.stringify(x))); } } },
     tabs: { update: async (id, c) => { log.foi = c.url; abas[id].url = c.url; }, get: async (id) => { if (!abas[id]) throw new Error('No tab'); return abas[id]; }, query: async () => [] },
-    windows: { get: async (id) => { if (!o.jan || !o.jan[id]) throw new Error('No window'); return Object.assign({ id }, o.jan[id]); }, update: async (id, c) => { if (c.width) { log.medidas = (log.medidas || []).concat([[id, c.left, c.width, c.height]]); return; } log.foco.push(id); log.como = (log.como || []).concat([[id, c.state || '']]); }, create: async (c) => { log.criou.push(c); const id = prox++; if (o.jan && !o.semJanela) o.jan[id + 100] = o.jan[id + 100] || { type: 'popup', state: 'normal' }; abas[id] = { id, windowId: id + 100, status: o.carregando ? 'loading' : 'complete', url: o.login ? 'https://accounts.google.com/x' : c.url }; return { id: id + 100, left: o.torta ? 5 : c.left, width: c.width, tabs: [abas[id]] }; } },
+    windows: { get: async (id) => { if (!o.jan || !o.jan[id]) throw new Error('No window'); return Object.assign({ id }, o.jan[id]); }, update: async (id, c) => { if (c.width) { log.medidas = (log.medidas || []).concat([[id, c.left, c.width, c.height]]); if (o.jan && o.jan[id]) Object.assign(o.jan[id], c); return; } log.foco.push(id); log.como = (log.como || []).concat([[id, c.state || '']]); }, create: async (c) => { log.criou.push(c); const id = prox++; if (o.jan && !o.semJanela) o.jan[id + 100] = o.jan[id + 100] || { type: 'popup', state: 'normal', left: c.left, width: c.width }; abas[id] = { id, windowId: id + 100, status: o.carregando ? 'loading' : 'complete', url: o.login ? 'https://accounts.google.com/x' : c.url }; return { id: id + 100, left: o.torta ? 5 : c.left, width: c.width, tabs: [abas[id]] }; } },
     scripting: { executeScript: async (x) => { log.inj.push(x); if (o.nega) throw new Error(o.nega); return [{ result: 'r' in o ? o.r : { foto: x.args[1] ? 'sim' : null, texto: true } }]; } } };
 }
 const T = (t) => '[TOOLBOX-FOTOS] ' + t;
@@ -44,6 +44,9 @@ async function pagina(o, ...args) {
     k.log.medidas = []; await q.atender({ ...ped, tela }, DEp); assert.deepStrictEqual([k.log.criou.length, k.log.medidas], [2, []], T('nada novo: não mexe no lugar de ninguém'));
     k = navegador({ jan: jan(), sobra: 8, torta: true }); await F.criar(k).atender({ ...ped, tela: { ...tela, a: 720, x: -2000 } }, DEp);
     assert.deepStrictEqual(k.log.criou.map((c) => [c.left, c.width]), [[-2000, 648], [-1360, 648]], T('2º monitor, sem zoom, com a beirada do Windows')); assert.strictEqual(k.log.medidas.filter((x) => x[0] !== 150).length, 2, T('abriu fora da medida: acerta'));
+    /* "Os dois" manda dois recados ao mesmo tempo */
+    for (const juntos of [undefined, ['gpt', 'gemini']]) { const J = jan(); k = navegador({ jan: J }); q = F.criar(k); await Promise.all(['gpt', 'gemini'].map((d) => q.atender({ ...ped, destinos: [d], tela: { ...tela, juntos } }, DEp)));
+      assert.deepStrictEqual([110, 111].map((i) => [J[i].left, J[i].width]), [[0, 840], [840, 840]], T('ao mesmo tempo, dividem — ' + JSON.stringify(J))); if (juntos) assert.strictEqual(k.log.criou[0].width, 840, T('já abre na metade')); }
     k = navegador({ jan: { 150: { type: 'normal', width: 1900 } } }); await F.criar(k).atender({ ...ped, tela }, DEp); assert.ok(!k.log.medidas && k.log.criou[1].left === 720, T('painel numa aba comum: não mexe na janela do navegador')); }
 
   /* de novo: a mesma janela; saiu do site ou fechou: outra */

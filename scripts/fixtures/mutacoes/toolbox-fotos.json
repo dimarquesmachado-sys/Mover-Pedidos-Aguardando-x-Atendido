@@ -98,7 +98,7 @@
   {
    "nome": "t16 rearruma a cada envio",
    "arquivo": "toolbox-extensao/bg-fotos.js",
-   "de": "if (!ks.some(function (q) { return vivas[q] === undefined; })) return vagas;",
+   "de": "if (vivas[este] !== undefined) return vagas;",
    "para": ""
   },
   {
@@ -112,6 +112,12 @@
    "arquivo": "toolbox-extensao/bg-fotos.js",
    "de": "if (r.fim === false) return",
    "para": "if (false) return"
+  },
+  {
+   "nome": "t19 os dois ao mesmo tempo se cobrem",
+   "arquivo": "toolbox-extensao/bg-fotos.js",
+   "de": "var r = vez.then(f);",
+   "para": "var r = f();"
   }
  ]
 }
