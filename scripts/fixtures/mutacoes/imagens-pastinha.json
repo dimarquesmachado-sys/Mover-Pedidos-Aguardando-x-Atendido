@@ -14,8 +14,8 @@
   {
    "nome": "p2 grava com endereço que não é do Google",
    "arquivo": "lib/drive-imagens-pastinha.js",
-   "de": "return /^https:\\/\\/script\\.google\\.com\\/(?:a\\/)?[^?#\\s]+\\/exec$/.test(s.url || '') &&",
-   "para": "return !!s.url &&"
+   "de": "const scriptServe = (s) => /^https:\\/\\/script\\.google\\.com\\/(?:a\\/)?[^?#\\s]+\\/exec$/.test(s.url || '') &&",
+   "para": "const scriptServe = (s) => !!s.url &&"
   },
   {
    "nome": "p3 a foto vai com o nome errado",
@@ -64,6 +64,18 @@
    "arquivo": "docs/apps-script-fotos.gs",
    "de": "foram.forEach((f) => { f.moveTo(fila); });",
    "para": ""
+  },
+  {
+   "nome": "p11 funcionário liga o Drive",
+   "arquivo": "lib/drive-imagens-pastinha.js",
+   "de": "if (perfil !== 'admin') return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "p12 guarda sem provar",
+   "arquivo": "lib/drive-imagens-pastinha.js",
+   "de": "const j = await chamar({ acao: 'teste' }, s);",
+   "para": "const j = {}; chamar({ acao: 'teste' }, s).catch(() => {});"
   }
  ]
 }

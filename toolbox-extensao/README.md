@@ -60,6 +60,10 @@ máximo de cada marketplace.
 Salvar barra POR maior que o DE. Em 🧮 margens, "e comparar com" mostra dois preços lado a lado (taxas, frete, lucro e a diferença); a conta diz a faixa que
 valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
 
+**As três janelas juntas, o GPT novo e a conta do Gemini (2.1.51, 27/12/2026)**: clicou na pastinha, no GPT ou no Gemini vindo de outro programa, as três voltam pra frente. O
+ChatGPT mudou o campo de mensagem e a 2.1.50 não o achava. Na tela dá pra escolher com qual conta do Google o Gemini abre (1ª, 2ª…), porque trocar dentro da janelinha abre
+outra aba do navegador.
+
 **Criar fotos: o pedido e a foto já vão pro GPT e pro Gemini (2.1.50, 27/12/2026)**: na tela 📷 Criar fotos, os botões GPT, Gemini e Os dois abrem as janelas e já põem a
 foto e o pedido no campo de mensagem. Quem envia é a pessoa, e a foto pronta volta pra pastinha arrastando ou com Ctrl+V: a Toolbox não lê a resposta. Ela só mexe na janela
 que ela mesma abriu. O navegador pede a permissão dos dois sites (⚡ Central → Atualizar tudo).
