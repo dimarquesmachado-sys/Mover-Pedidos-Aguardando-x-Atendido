@@ -3,6 +3,16 @@
    Foto antiga vai pra LIXEIRA (dá pra recuperar por 30 dias); nada é apagado de vez. */
 const CHAVE = 'TROQUE-POR-UMA-SENHA-COMPRIDA';
 
+/* As fotos chegam primeiro numa pasta de espera, FORA das imagens: envio que cai no meio não mistura foto nova com antiga (Codex #2223). */
+function espera() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('espera');
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) { /* foi apagada: faz outra */ } }
+  const f = DriveApp.createFolder('Criar fotos - enviando (não mexer)');
+  p.setProperty('espera', f.getId());
+  return f;
+}
+function estaEm(arquivo, pasta) { for (const ps = arquivo.getParents(); ps.hasNext();) if (ps.next().getId() === pasta.getId()) return true; return false; }
+
 function doPost(e) {
   const volta = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
   const trava = LockService.getScriptLock();
@@ -21,22 +31,22 @@ function doPost(e) {
     }
 
     const pasta = DriveApp.getFolderById(p.pastaId);
-    let dentro = false;
-    for (const pais = pasta.getParents(); pais.hasNext();) if (pais.next().getId() === mae.getId()) dentro = true;
-    if (!dentro) return volta({ ok: false, erro: 'a pasta não é das imagens' });
+    if (!estaEm(pasta, mae)) return volta({ ok: false, erro: 'a pasta não é das imagens' });
 
     if (p.acao === 'foto') {
       const blob = Utilities.newBlob(Utilities.base64Decode(p.dados), 'image/jpeg', p.nome);
-      return volta({ ok: true, id: pasta.createFile(blob).getId() });
+      return volta({ ok: true, id: espera().createFile(blob).getId() });
     }
     if (p.acao === 'terminar') {
-      const novas = {}, lista = [];
-      p.novas.forEach((id) => { novas[id] = true; });
-      let achou = 0, antigas = 0;
-      for (const fs = pasta.getFiles(); fs.hasNext();) lista.push(fs.next());
-      lista.forEach((f) => { if (novas[f.getId()]) achou++; });
-      if (achou !== p.novas.length) return volta({ ok: false, erro: 'nem todas as fotos novas chegaram: as antigas foram mantidas' });
-      lista.forEach((f) => { if (!novas[f.getId()] && String(f.getMimeType()).indexOf('image/') === 0) { f.setTrashed(true); antigas++; } });
+      const fila = espera(), novas = p.novas.map((id) => DriveApp.getFileById(id));
+      if (!novas.length || !novas.every((f) => estaEm(f, fila))) return volta({ ok: false, erro: 'nem todas as fotos novas chegaram: as antigas foram mantidas' });
+      const velhas = [], foram = [];
+      for (const fs = pasta.getFiles(); fs.hasNext();) { const f = fs.next(); if (String(f.getMimeType()).indexOf('image/') === 0) velhas.push(f); }
+      try { novas.forEach((f) => { f.moveTo(pasta); foram.push(f); }); }
+      catch (x) { foram.forEach((f) => { f.moveTo(fila); }); return volta({ ok: false, erro: 'não consegui pôr as fotos na pasta: as antigas foram mantidas' }); }
+      velhas.forEach((f) => { f.setTrashed(true); });
+      const antigas = velhas.length, ontem = Date.now() - 864e5;
+      for (const fs = fila.getFiles(); fs.hasNext();) { const f = fs.next(); if (f.getDateCreated().getTime() < ontem) f.setTrashed(true); }   /* sobra de envio que caiu */
       return volta({ ok: true, antigas: antigas });
     }
     return volta({ ok: false, erro: 'ação desconhecida' });

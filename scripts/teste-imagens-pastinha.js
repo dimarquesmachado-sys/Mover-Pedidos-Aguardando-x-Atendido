@@ -14,14 +14,15 @@ function drive0() {
   let n = 0; const novo = (o) => { const id = 'id' + String(++n).padStart(10, '0'); d[id] = Object.assign({ id }, o); return d[id]; };
   const it = (l) => { let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; };
   const filhos = (id, pasta) => Object.values(d).filter((x) => x.pai === id && !!x.pasta === pasta && !x.lixo);
-  const arq = (x) => ({ getId: () => x.id, getMimeType: () => x.mimeType, setTrashed: () => { x.lixo = true; } });
-  const pas = (x) => ({ getId: () => x.id, getFoldersByName: (nm) => it(filhos(x.id, true).filter((y) => y.name === nm).map(pas)), createFolder: (nm) => pas(novo({ name: nm, pasta: true, pai: x.id })),
+  const arq = (x) => ({ getParents: () => it(d[x.pai] ? [pas(d[x.pai])] : []), moveTo: (p) => { if (falhar.mover && x.name === falhar.mover) throw new Error('quota'); x.pai = p.getId(); }, getDateCreated: () => new Date(x.criado || Date.now()), getId: () => x.id, getMimeType: () => x.mimeType, setTrashed: () => { x.lixo = true; } });
+  const pas = (x) => ({ isTrashed: () => !!x.lixo, getId: () => x.id, getFoldersByName: (nm) => it(filhos(x.id, true).filter((y) => y.name === nm).map(pas)), createFolder: (nm) => pas(novo({ name: nm, pasta: true, pai: x.id })),
     getParents: () => it(x.pai && d[x.pai] ? [pas(d[x.pai])] : []), getFiles: () => it(filhos(x.id, false).map(arq)), createFile: (b) => arq(novo({ name: b.nome, mimeType: b.tipo, bytes: b.bytes, pai: x.id })) });
-  return { d, novo, filhos, DriveApp: { getFolderById: (id) => { if (!d[id] || !d[id].pasta) throw new Error('No item with the given ID'); return pas(d[id]); }, getRootFolder: () => ({ getName: () => 'x' }) } };
+  const falhar = {}, props = {};
+  return { d, novo, filhos, falhar, PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) }, DriveApp: { createFolder: (nm) => pas(novo({ name: nm, pasta: true, pai: 'raiz' })), getFileById: (id) => { if (!d[id] || d[id].pasta) throw new Error('No item with the given ID'); return arq(d[id]); }, getFolderById: (id) => { if (!d[id] || !d[id].pasta) throw new Error('No item with the given ID'); return pas(d[id]); }, getRootFolder: () => ({ getName: () => 'x' }) } };
 }
 function appsScript(G, senha) {
   const cod = fs.readFileSync(path.join(raiz, 'docs', 'apps-script-fotos.gs'), 'utf8').replace(/const CHAVE = '[^']*'/, "const CHAVE = '" + senha + "'");
-  const c = vm.createContext({ DriveApp: G.DriveApp, Logger: { log() {} }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+  const c = vm.createContext({ DriveApp: G.DriveApp, PropertiesService: G.PropertiesService, Logger: { log() {} }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ContentService: { MimeType: { JSON: 1 }, createTextOutput: (t) => ({ setMimeType: () => t }) }, Utilities: { base64Decode: (b) => Buffer.from(b, 'base64'), newBlob: (bytes, tipo, nome) => ({ bytes, tipo, nome }) } });
   vm.runInContext(cod, c); return (corpo) => c.doPost({ postData: { contents: corpo } });
 }
@@ -70,9 +71,14 @@ const JPG = (t) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from('
 
     /* falhou no meio: as antigas continuam */
     const G = m.G; m = montar(pasta, EMP, { G, falha: (b, c) => b.acao === 'foto' && c.length > 2 });
-    r = await salvar('K10G', 3, 'c'); assert.ok(r.st === 502 && /não respondeu como devia/.test(r.j.erro) && ['1.jpg', '2.jpg', '3.jpg'].every((n) => nomes().includes(n)), T(JSON.stringify(r.j)));
+    r = await salvar('K10G', 3, 'c'); assert.ok(r.st === 502 && /não respondeu como devia/.test(r.j.erro) && JSON.stringify(nomes()) === '["ficha.pdf","1.jpg","2.jpg","3.jpg"]', T('envio que caiu não deixa foto na pasta — ' + JSON.stringify([r.j, nomes()])));
     m = montar(pasta, EMP, { G }); const id = G.filhos('mae0000000000', true)[0].id;
-    r = await m.pedir('POST', 'pastinha-terminar', { pastaId: id, novas: ['idinventado0'] }); assert.ok(/antigas foram mantidas/.test(r.j.erro) && nomes().length > 3, T(JSON.stringify(r.j)));
+    r = await m.pedir('POST', 'pastinha-terminar', { pastaId: id, novas: ['idinventado0'] }); assert.ok(r.j.erro && nomes().length === 4, T(JSON.stringify(r.j)));
+    r = await m.pedir('POST', 'pastinha-terminar', { pastaId: id, novas: ['seg000000000'] }); assert.ok(/antigas foram mantidas/.test(r.j.erro) && G.d.seg000000000.pai === 'fora00000000' && nomes().length === 4, T('só entra foto que passou pela espera — ' + JSON.stringify(r.j)));
+    G.falhar.mover = '3.jpg'; r = await salvar('K10G', 3, 'd'); G.falhar.mover = null; assert.ok(/antigas foram mantidas/.test(r.j.erro) && JSON.stringify(nomes()) === '["ficha.pdf","1.jpg","2.jpg","3.jpg"]', T('falhou ao mover: volta tudo — ' + JSON.stringify(nomes())));
+    const fila = Object.values(G.d).find((x) => /enviando/.test(x.name)); assert.ok(fila.pai === 'raiz' && G.filhos(fila.id, false).length > 0, T('a espera fica fora das imagens'));
+    for (const x of G.filhos(fila.id, false)) x.criado = Date.now() - 2 * 864e5;
+    r = await salvar('K10G', 2, 'e'); assert.ok(r.j.ok && r.j.antigas === 3 && JSON.stringify(nomes()) === '["ficha.pdf","1.jpg","2.jpg"]' && !G.filhos(fila.id, false).length, T('e limpa a sobra — ' + JSON.stringify([r.j, nomes()])));
 
     /* fora da pasta-mãe não grava nem apaga; pedido ruim nem chega no Google */
     r = await m.pedir('POST', 'pastinha-foto', { pastaId: 'fora00000000', i: 1, dados: JPG('x') }); assert.ok(/não é das imagens/.test(r.j.erro), T(JSON.stringify(r.j)));

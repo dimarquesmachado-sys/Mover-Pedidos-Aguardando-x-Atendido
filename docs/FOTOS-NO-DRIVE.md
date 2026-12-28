@@ -18,3 +18,5 @@ Serve pra conta Gmail comum e pra conta de empresa. Faça logado na conta **dona
 
 "Qualquer pessoa" é o endereço, não o acesso: sem a senha o script não faz nada. Mudou o script? **Implantar → Gerenciar implantações → ✏️ → Nova versão**
 (a URL continua a mesma).
+
+O script cria no seu Drive a pasta "Criar fotos - enviando (não mexer)": as fotos passam por ela e só entram na pasta do SKU quando todas chegaram.

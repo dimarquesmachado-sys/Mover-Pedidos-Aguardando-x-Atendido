@@ -32,26 +32,38 @@
   {
    "nome": "p5 o script apaga as antigas sem conferir as novas",
    "arquivo": "docs/apps-script-fotos.gs",
-   "de": "if (achou !== p.novas.length) return",
+   "de": "if (!novas.length || !novas.every((f) => estaEm(f, fila))) return",
    "para": "if (false) return"
   },
   {
    "nome": "p6 o script mexe fora da pasta-mãe",
    "arquivo": "docs/apps-script-fotos.gs",
-   "de": "if (!dentro) return",
+   "de": "if (!estaEm(pasta, mae)) return",
    "para": "if (false) return"
   },
   {
    "nome": "p7 o script joga fora o que não é imagem",
    "arquivo": "docs/apps-script-fotos.gs",
-   "de": " && String(f.getMimeType()).indexOf('image/') === 0",
-   "para": ""
+   "de": "if (String(f.getMimeType()).indexOf('image/') === 0) velhas",
+   "para": "velhas"
   },
   {
    "nome": "p8 o script aceita qualquer senha",
    "arquivo": "docs/apps-script-fotos.gs",
    "de": "if (p.chave !== CHAVE) return",
    "para": "if (false) return"
+  },
+  {
+   "nome": "p9 a foto cai direto na pasta do SKU",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "id: espera().createFile(blob)",
+   "para": "id: pasta.createFile(blob)"
+  },
+  {
+   "nome": "p10 falhou ao mover e fica misturado",
+   "arquivo": "docs/apps-script-fotos.gs",
+   "de": "foram.forEach((f) => { f.moveTo(fila); });",
+   "para": ""
   }
  ]
 }
