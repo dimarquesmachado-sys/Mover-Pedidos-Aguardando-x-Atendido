@@ -1,0 +1,152 @@
+{
+ "origem": "28/12/2026 — o TikTok só aceita 9 fotos",
+ "testes": [
+  "scripts/teste-fotos-tiktok.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "tira as fotos antes de guardar",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "    const g = { links: l, dono, em: agora(), forcar: true, tentativas: 0, proxima: agora() + GUARDA_MS }; guardar(id, g);\n    try {\n      await B.atualizarImagens(id, l.slice(0, ficam));\n",
+   "para": "    const g = { links: l, dono, em: agora(), forcar: true, tentativas: 0, proxima: agora() + GUARDA_MS };\n    try {\n      await B.atualizarImagens(id, l.slice(0, ficam));\n      guardar(id, g);\n"
+  },
+  {
+   "nome": "o segundo corte guarda a lista de 9",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (aberto) await devolver(id);",
+   "para": ""
+  },
+  {
+   "nome": "devolve por cima das fotos novas",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (!g.forcar && !iguais(tem, g.ficou || [])) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "o link reescrito passa por foto trocada",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (q.length !== ficam || q.some((x) => !l.includes(x))) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "a vigia desiste na primeira falha",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "catch (e) { const t = (g.tentativas || 0) + 1;",
+   "para": "catch (e) { tirar(id); return; const t = 1;"
+  },
+  {
+   "nome": "a vigia devolve no meio da exportação",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (!g || g.proxima > agora()) return;",
+   "para": "if (!g) return;"
+  },
+  {
+   "nome": "a rota sem a chave",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (!(daChave ||",
+   "para": "if (false && !(daChave ||"
+  },
+  {
+   "nome": "as fotos de dentro do Bling não contam",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "const ficam = MAX - dentro;",
+   "para": "const ficam = MAX;"
+  },
+  {
+   "nome": "não devolve quando a exportação falha",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "saiu = !!(e && e.saiu); throw e; } finally {",
+   "para": "saiu = !!(e && e.saiu); throw e; } {"
+  },
+  {
+   "nome": "mexe nas fotos pras outras lojas",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (!esteiraEhTikTok(o.loja) || !o.produtos.length)",
+   "para": "if (!o.produtos.length)"
+  },
+  {
+   "nome": "a guarda nasce como conferida",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "em: agora(), forcar: true",
+   "para": "em: agora(), forcar: false"
+  },
+  {
+   "nome": "a guarda nunca vira conferida",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "guardar(id, Object.assign(g, { forcar: false, ficou: q }));",
+   "para": ""
+  },
+  {
+   "nome": "a 2ª aba corta por cima da 1ª",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (aberto && aberto.dono !== dono && !aberto.acabou && agora() < aberto.em + GUARDA_MS)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a 2ª aba devolve o da 1ª",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "(dono != null && g.dono !== dono)",
+   "para": "false"
+  },
+  {
+   "nome": "a vigia não começa com o servidor",
+   "arquivo": "index.js",
+   "de": "require('./lib/checkout/rotas-fotos-tiktok').iniciarVigia();",
+   "para": ""
+  },
+  {
+   "nome": "as outras lojas saem com 9 fotos",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "      faltou.forEach(function (p) { _presas[String(p.id)] = 1; });\n",
+   "para": ""
+  },
+  {
+   "nome": "quem não foi mexido para as outras lojas",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (r.ok ? r.cortou : !r.intacto)",
+   "para": "if (r.ok ? r.cortou : true)"
+  },
+  {
+   "nome": "o lote demorado perde os primeiros cortes",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "renovar(dono); const aberto",
+   "para": "const aberto"
+  },
+  {
+   "nome": "quem apagou uma foto perde a escolha",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "!iguais(tem, g.ficou || [])",
+   "para": "tem.some((l) => !g.links.includes(l))"
+  },
+  {
+   "nome": "a devolução pela metade vira troca",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "guardar(id, Object.assign({}, g, { forcar: true })); await",
+   "para": "await"
+  },
+  {
+   "nome": "exporta o que outra aba cortou",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (r.ocupado) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "devolve com o Bling ainda exportando",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (saiu && mexidos.length) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "devolve no meio da exportação de outra aba",
+   "arquivo": "lib/checkout/rotas-fotos-tiktok.js",
+   "de": "if (!g.acabou && g.proxima > agora()) { presas.push(id); return; }",
+   "para": ""
+  },
+  {
+   "nome": "a aba esquece o que ficou com 9 fotos",
+   "arquivo": "toolbox-extensao/ct-esteira-fotos-tiktok.js",
+   "de": "if (saiu && mexidos.length) { mexidos.forEach(function (p) { _presas[String(p.id)] = 1; });",
+   "para": "if (saiu && mexidos.length) {"
+  }
+ ]
+}

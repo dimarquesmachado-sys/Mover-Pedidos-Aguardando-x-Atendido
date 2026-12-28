@@ -134,7 +134,7 @@ const { BOM, K5G, montar, kit } = require('./_kit-bling-falso');
   }
   /* a tela: o SKU e o título vão como estão (só número ganha vírgula) — o trecho que preenche os campos, executado */
   const html = require('fs').readFileSync(path.join(raiz, 'lib/drive-imagens-kit-tela.html'), 'utf8');
-  const expr = /x\.value=([^;]+);/.exec(html)[1];
+  const expr = /const valor=\(k,n\)=>([^;]+);/.exec(html)[1]; assert.ok(html.includes('x.value=valor(k,n);'));
   const valor = new Function('n', 'k', 'br', 'return ' + expr);
   const br = (v) => (v == null ? '' : String(v).replace('.', ','));
   assert.deepStrictEqual(['sku', 'nome', 'preco', 'peso'].map((n) => valor(n, { sku: 'A.10', nome: 'Fio 1.5', preco: 39.9, peso: 0.3 }, br)), ['A.10', 'Fio 1.5', '39,90', '0,3'], '[IMAGENS-KIT] os campos da tela');

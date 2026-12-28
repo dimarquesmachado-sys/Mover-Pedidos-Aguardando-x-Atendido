@@ -1564,7 +1564,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       var d3 = dialogoVisivelComTexto(RX_ERRO_GERAL);
       if (d3) return d3;
       return null;
-    }, TIMEOUT_RESULTADO_MS, 'resultado da exportacao ' + nomeLoja);
+    }, TIMEOUT_RESULTADO_MS, 'resultado da exportacao ' + nomeLoja).catch(function (e) { e.saiu = true; throw e; });   /* 2.1.60: o pedido ja foi pro Bling, e ele pode seguir exportando */
 
     var acordeons = resultadoDlg.querySelectorAll('.bling-accordion');
     for (var i = 0; i < acordeons.length; i++) {
@@ -1596,6 +1596,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
     return item;
   }
+
+  function produtosDaRodada() {
+    return idsProdutosSelecionados().map(function (id) { var pr = produtosRun.filter(function (x) { return String(x.id) === String(id); })[0]; return { id: id, rotulo: (pr && pr.rotulo) || 'produto ' + id }; });
+  }
+  function pedirAoServidor(msg) { return new Promise(function (ok) { chrome.runtime.sendMessage(msg, function (x) { void chrome.runtime.lastError; ok(x || null); }); }); }
 
   async function rodarEsteira() {
     if (rodando) return;
@@ -1664,6 +1669,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
     for (var i = 0; i < marcadas.length; i++) {
       if (pararPedido) { log('Esteira interrompida pelo usuario.', 'aviso'); break; }
+      /* 2.1.60: antes de CADA loja: SKU que esta com 9 fotos (o TikTok desta rodada, da anterior ou de outra aba) sairia assim */
+      var presas = await esteiraFotosPresas({ produtos: produtosDaRodada(), pedir: function (ids) { return pedirAoServidor({ tipo: 'TB_FOTOS_TIKTOK', acao: 'conferir', ids: ids }); } });
+      if (presas) { log('Parei antes de ' + marcadas.slice(i).join(', ') + ': ' + presas + ' ainda est\u00e1 s\u00f3 com 9 fotos no Bling, da exporta\u00e7\u00e3o pro TikTok. As fotos voltam sozinhas em at\u00e9 30 minutos; exporte essas lojas depois.', 'erro'); break; }
       var nome = marcadas[i];
       atualizarPill('\u23F3 ' + (i + 1) + '/' + marcadas.length + ' ' + nome);
       var idsDesmarcar = (!check.falhou && check.porMarketplace[nome]) ? check.porMarketplace[nome].idsFaltando : [];
@@ -1675,7 +1683,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
           await espera(600);
           log('   (' + nome + ': exportando ' + contarSelecionados() + ' SKU(s) vinculados)');
         }
-        var r = await exportarPara(nome);
+        /* 2.1.60: o TikTok só aceita 9 fotos (ct-esteira-fotos-tiktok.js); nas outras lojas, exporta direto */
+        var r = await esteiraComNoveFotos({ loja: nome, log: log, parou: function () { return pararPedido; }, exportar: function () { return exportarPara(nome); },
+          produtos: produtosDaRodada(),
+          espera: espera,
+          pedir: function (acao, id, dono) { return pedirAoServidor({ tipo: 'TB_FOTOS_TIKTOK', acao: acao, id: String(id), dono: dono }); } });
         r.skusEnviados = skusEnviados;
         andouNaMatriz(check, nome, r);
         resultados.push(r);
