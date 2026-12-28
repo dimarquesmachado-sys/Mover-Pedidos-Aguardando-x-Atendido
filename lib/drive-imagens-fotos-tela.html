@@ -37,6 +37,7 @@ textarea,input[type=text],input[type=password],input[type=search],select{font:in
 <div id="vg" hidden></div>
 <div id="anda" role="dialog" aria-labelledby="ah" hidden><div><div id="ai" aria-hidden="true" hidden></div><h1 id="ah"></h1><div id="ab"><i></i></div><div id="at" aria-live="polite"></div><div class="n" id="as"></div><button id="ao" hidden>OK</button></div></div>
 <div id="entra" hidden><form id="fe"><h1>Entrar — {{EMPRESA}}</h1><input type="text" id="eu" name="username" autocomplete="username" placeholder="Usuário" aria-label="Usuário"><input type="password" id="es" name="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha"><div id="ee" style="color:#b3261e" aria-live="polite"></div><div class="l"><button>Entrar</button><button type="button" class="b" id="ec">Agora não</button></div><div class="n">É o mesmo login da tela de Imagens. Serve pro Drive, pro Bling e pros prompts salvos.</div></form></div>
+<script src="/comum/nav.js?v={{V:public/comum/nav.js}}" data-so-admin></script>
 <script src="/comum/editor-foto.js?v={{V:public/comum/editor-foto.js}}"></script>
 <script>
 /* 27/12/2026 (o dono): "embaixo eu tenho a tela dividida em duas, do lado esquerdo o GPT e do lado direito o" Gemini, usando os
@@ -221,6 +222,8 @@ const TK='{{SESSAO}}',token=()=>{try{return localStorage.getItem(TK)||''}catch{r
 function entrar(){return entrando=entrando||new Promise(k=>{$('entra').hidden=false;$('ee').textContent='';$('eu').focus();
  const fim=v=>{$('entra').hidden=true;$('es').value='';entrando=null;k(v)};$('ec').onclick=()=>fim(false);
  $('fe').onsubmit=async e=>{e.preventDefault();$('ee').textContent='';const b=$('fe').querySelector('button');b.disabled=true;try{const q=await fetch('/{{PASTA}}/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:$('eu').value.trim(),senha:$('es').value})}),j=await q.json();if(!j.ok)$('ee').textContent=j.erro||'Não entrou.';else{localStorage.setItem(TK,j.token);fim(true)}}catch{$('ee').textContent='O servidor não respondeu. Tente de novo.'}finally{b.disabled=false}}})}
+/* a barra dos sistemas, só na tela de abertura (a pastinha é uma janela pequena) e só pro admin */
+async function barra(){if($('ini').hidden||!token())return;try{const q=await fetch('/{{PASTA}}/api/status',{headers:{'X-Session-Token':token()}});if(q.ok&&(await q.json()).perfil==='admin')window.navPaineisMostrar()}catch{/* sem a barra */}}
 async function checaLogin(){try{const q=await fetch('/{{PASTA}}/api/status',{headers:{'X-Session-Token':token()}});if(q.status===401)await entrar()}catch{}}
 async function api(rota,corpo){for(let vez=0;;vez++){const h={'X-Session-Token':token()};if(corpo)h['Content-Type']='application/json';const q=await fetch('/{{PASTA}}/api/'+rota,corpo?{method:'POST',headers:h,body:JSON.stringify(corpo)}:{headers:h});
  if(q.status===401){if(!vez&&await entrar())continue;throw new Error('precisa entrar com o login da tela de Imagens')}
@@ -257,6 +260,6 @@ $('eb').onclick=comDrive('Enviando pro Bling',async()=>{const r=await salvaDrive
  if(x.erro||e.erro)return msg('⚠ As fotos estão no Drive, mas não foram pro Bling: '+(x.erro||e.erro));const v=Object.entries(e.variacoes||{}).filter(([,y])=>y.erro).map(([k])=>k);msg((e.qtdConfirmadas===e.qtdEnviadas&&!v.length?'✔ ':'⚠ ')+e.qtdConfirmadas+' de '+e.qtdEnviadas+' foto(s) confirmadas no Bling, no '+r.sku+'.'+(v.length?' Não foram nas variações: '+v.join(', ')+'.':''))});
 
 addEventListener('beforeunload',e=>{if(ocupado||sujo&&naTela()){guarda();e.preventDefault()}});addEventListener('visibilitychange',()=>{if(document.hidden)guarda()});
-(async()=>{desenha();if(!$('tela').hidden&&location.protocol!=='file:')checaLogin();if($('tela').hidden&&location.hash!=='#pastinha')await new Promise(k=>$('aqui').addEventListener('click',k,{once:true}));try{banco=await abreBd()}catch{avisa('Este navegador não deixou guardar: baixe as fotos antes de fechar.');return}
+(async()=>{desenha();barra();if(!$('tela').hidden&&location.protocol!=='file:')checaLogin();if($('tela').hidden&&location.hash!=='#pastinha')await new Promise(k=>$('aqui').addEventListener('click',k,{once:true}));try{banco=await abreBd()}catch{avisa('Este navegador não deixou guardar: baixe as fotos antes de fechar.');return}
  if(sujo||cheias().length)return;let g=null;try{const u=localStorage.getItem(ULT);g=u!=null?await bd('readonly',o=>o.get(u)):null}catch{}if(g&&!sujo&&temAlgo(g)){await carrega(g);avisa('Guardado neste navegador.');msg('Continuando a pastinha '+(g.sku||'sem SKU')+'. Pra começar outra, clique em Nova.')}})();
 </script></body></html>

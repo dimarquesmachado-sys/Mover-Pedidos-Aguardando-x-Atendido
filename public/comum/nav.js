@@ -21,9 +21,12 @@
   var EXPEDICAO_GIRASSOL = 'https://checkout-coleta-transportadora-status.onrender.com/';
   var EMPRESAS = [
     { nome: 'Girassol', prefixo: '/girassol-backup-offline', dre: true, wms: true, expedicao: EXPEDICAO_GIRASSOL },
-    { nome: 'GOOD', prefixo: '/good-checkout-offline', dre: false, wms: true },
-    { nome: 'AMB', prefixo: '/amb-checkout-offline', dre: true, wms: false },
+    { nome: 'GOOD', prefixo: '/good-checkout-offline', dre: false, wms: true, fotos: '/good-drive-imagens' },
+    { nome: 'AMB', prefixo: '/amb-checkout-offline', dre: true, wms: false, fotos: '/amb-drive-imagens' },
   ];
+  /* 28/12/2026 — 🖼️ FOTOS IA (o dono: "poder aparecer tb no checkout, devolução, WMS, dashboard … só pra admin"): a tela Criar fotos, só de quem tem o módulo de imagens (a
+     ficha: fotosIa). O botão passa pelo /fotos-ia do checkout, que abre a tela já logada (lib/drive-imagens-entrada). */
+  function dasFotos(caminho) { return EMPRESAS.filter(function (e) { return e.fotos && (caminho + '/').indexOf(e.fotos + '/') === 0; })[0]; }
   var FAMILIA = {
     dashboard: /^\/(dashboard|estoque-foto)$/,
     agentes: /^\/agentes$/,
@@ -38,6 +41,7 @@
     l.push(['🤖 Agentes', e.prefixo + '/agentes', 'agentes']);
     if (e.dre) l.push(['📑 DRE', e.prefixo + '/dre', 'dre']);
     if (e.wms) l.push(['🏭 Gestão de Estoque (WMS)', e.prefixo + '/localizacao?aba=planta', 'wms']);
+    if (e.fotos) l.push(['🖼️ Fotos IA', e.prefixo + '/fotos-ia', 'fotos']);
     return l.concat(itensDevolucoes().filter(function (d) { return d[0].indexOf(e.nome) >= 0; }).map(function (d) { return ['📥 Devoluções', d[1], 'devolucoes']; }));
   }
 
@@ -134,7 +138,8 @@
   }
   /* onde se está, pra barra do admin: a empresa e o sistema (o Devoluções é outro servidor: /amb, /girassol e a raiz, da GOOD) */
   function ondeEstou() {
-    var aqui = window.location.pathname, nome = empresaDaTela();
+    var aqui = window.location.pathname, nome = empresaDaTela(), fotos = dasFotos(aqui);
+    if (fotos) return { empresa: fotos.nome, sistema: 'fotos', dentro: !/\/fotos\/?$/.test(aqui) };
     if (window.location.origin === DEV_HOST) return { empresa: /^\/amb(\/|$)/.test(aqui) ? 'AMB' : /^\/girassol(\/|$)/.test(aqui) ? 'Girassol' : 'GOOD', sistema: 'devolucoes', dentro: false };
     if (!nome) return { empresa: '', sistema: '', dentro: false };
     var resto = aqui.replace(/^\/[^/]+/, '').replace(/\/$/, ''), sis = 'checkout';
@@ -194,7 +199,8 @@
       if (u.origin !== MOVER_HOST) return null;
       return (/^\/(girassol-backup|good-checkout|amb-checkout)-offline(?=\/|$)/.exec(u.pathname) || [null])[0];
     };
-    var daqui = raiz(new URL(l.origin + l.pathname)), dela = raiz(d);
+    var fotos = l.origin === MOVER_HOST && dasFotos(l.pathname);   /* a tela de fotos não tem passe: usa o login do checkout da empresa dela */
+    var daqui = fotos ? fotos.prefixo : raiz(new URL(l.origin + l.pathname)), dela = raiz(d);
     if (daqui === null || dela === null || (d.origin === l.origin && daqui === dela)) return url;
     return l.origin + daqui + '/entrar-em?para=' + encodeURIComponent(d.href);
   }
