@@ -46,12 +46,6 @@
    "arquivo": "amb-drive-imagens/index.js",
    "de": "        const resultados = await lotes.consultarEmLotes(skus, (sku) => blingProdutos.buscarProdutoPorCodigo(sku), 5);",
    "para": "        const resultados = await lotes.consultarEmLotes(skus, (sku) => blingProdutos.buscarProdutoPorCodigo(sku), 8);"
-  },
-  {
-   "nome": "i6 a GOOD consulta pelo cliente errado",
-   "arquivo": "good-drive-imagens/index.js",
-   "de": "        const resultados = await lotes.consultarEmLotes(skus, (sku) => blingProdutos.buscarProdutoPorCodigo(sku), 5);",
-   "para": "        const resultados = await lotes.consultarEmLotes(skus, (sku) => require('../amb-drive-imagens/blingProdutos').buscarProdutoPorCodigo(sku), 5);"
   }
  ]
 }

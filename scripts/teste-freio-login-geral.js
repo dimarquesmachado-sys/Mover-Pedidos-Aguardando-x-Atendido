@@ -29,7 +29,7 @@ const PESSOAS = [{ id: 7, nome: 'Zé', email: 'Ze@Galpao.local', ativo: true, se
     if (!/\.autenticar\(|FREIO_LOGIN\.entrar\(|conferirSenha\(b\.senha/.test(s)) continue;
     logins++;
     assert.ok(/FREIO_LOGIN\.(entrar|espera)\(req/.test(s) && !/auth\.autenticar\(/.test(s), p + '/index.js confere senha sem o limite (lib/http/freio-login)'); }
-  assert.strictEqual(logins, 8, 'os logins conhecidos'); }
+  assert.strictEqual(logins, 7, 'os logins conhecidos (os da fábrica lib/drive-imagens-empresa são provados abaixo, um a um)'); }
 
 const HERDADOS = Object.getOwnPropertyNames(Object.prototype);
 const MODULOS = [['estoque', '/estoque/api/login'], ['estoque', '/estoque/login'], ['estoque-girassol', '/estoque-girassol/api/login'], ['fragil', '/fragil/api/login'], ['lixas-combinar', '/lixas-combinar/login'], ['respostas-rapidas', '/respostas-rapidas/api/login'],
@@ -43,7 +43,7 @@ function pedir(pasta, caminho, corpo, ip, cab, metodo) {
 }
 (async () => {
   for (const f of fs.readdirSync(raiz).filter((d) => /drive-imagens$/.test(d))) { const s = fs.readFileSync(path.join(raiz, f, 'auth.js'), 'utf8'), env = /process\.env\.([A-Z_]+USUARIOS)/.exec(s); if (env) process.env[env[1]] = LISTA; }
-  process.env.GIRIMG_USUARIOS = LISTA;
+  process.env.GIRIMG_USUARIOS = process.env.GOODIMG_USUARIOS = LISTA;
   let volta = 0;
   for (const [pasta, rota] of MODULOS) {
     volta++;   /* (as duas rotas do estoque têm a mesma conta: outros aparelhos em cada volta) */

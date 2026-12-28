@@ -37,9 +37,9 @@
   },
   {
    "nome": "s6 a GOOD ignora o não encontrado",
-   "arquivo": "good-drive-imagens/imagensService.js",
-   "de": "if (!produto.encontrado) return",
-   "para": "if (false) return"
+   "arquivo": "lib/drive-imagens-envio.js",
+   "de": "if (!p.encontrado) return { erro: fraseNaoAchou(p) };",
+   "para": ""
   }
  ]
 }

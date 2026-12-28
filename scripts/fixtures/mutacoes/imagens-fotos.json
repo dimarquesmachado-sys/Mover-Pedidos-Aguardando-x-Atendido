@@ -20,8 +20,8 @@
   {
    "nome": "f3 a GOOD abre com o logo guardado da AMB",
    "arquivo": "good-drive-imagens/index.js",
-   "de": "fotos.tela({ pasta: 'good-drive-imagens'",
-   "para": "fotos.tela({ pasta: 'amb-drive-imagens'"
+   "de": "E = { pasta: 'good-drive-imagens'",
+   "para": "E = { pasta: 'amb-drive-imagens'"
   },
   {
    "nome": "f4 embaixo vira em cima",
