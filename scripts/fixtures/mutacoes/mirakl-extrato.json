@@ -256,6 +256,36 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "await etapa('extrato da Leroy', () => ctx.extratoMirakl.rodar());",
    "para": ""
+  },
+  {
+   "nome": "g1 a linha sem valor não marca o pedido",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "(v == null || !DO_PEDIDO.includes(grupo) && grupo !== 'pagamento')",
+   "para": "(!DO_PEDIDO.includes(grupo) && grupo !== 'pagamento')"
+  },
+  {
+   "nome": "g2 o tipo novo não marca o pedido",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "(v == null || !DO_PEDIDO.includes(grupo) && grupo !== 'pagamento')",
+   "para": "(v == null)"
+  },
+  {
+   "nome": "g3 o repasse trava o pedido",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": " && grupo !== 'pagamento')) doPedido",
+   "para": ")) doPedido"
+  },
+  {
+   "nome": "g4 o pedido incompleto entra assim mesmo",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (e && e.incompleto) { n.incompleta++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "g5 a linha solta trava tudo",
+   "arquivo": "lib/checkout/mirakl-extrato.js",
+   "de": "if (l.pedido && (v == null",
+   "para": "if ((v == null"
   }
  ]
 }
