@@ -260,8 +260,8 @@
   {
    "nome": "m42 a DAS some do roteador ao entrar o Financeiro",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "UF_GRAVAR, VENDA, das.ENVIAR, notas.LER",
-   "para": "UF_GRAVAR, VENDA, notas.LER"
+   "de": "UF_GRAVAR, VENDA, das.ENVIAR, gastos.LER",
+   "para": "UF_GRAVAR, VENDA, gastos.LER"
   },
   {
    "nome": "m43 o Financeiro some do roteador",

@@ -247,8 +247,8 @@
   {
    "nome": "m42 não pergunta de novo",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "if (j.faltam) setTimeout(",
-   "para": "if (false) setTimeout("
+   "de": "if (j.faltam) setTimeout(() => { if (v === vez) movimento(v)",
+   "para": "if (false) setTimeout(() => { if (v === vez) movimento(v)"
   },
   {
    "nome": "m43 busca com acento",
