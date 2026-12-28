@@ -3592,24 +3592,25 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
        ninguem saber. Marca a linha e o salvar trava enquanto houver falha (sem-fornecedor segue passando). */
     var falhou = function (row) { row.custo = null; row.custoFonte = 'erro'; row.custoMotivo = 'n\u00e3o consegui ler no Bling agora'; row.custoLendo = false; row.custoBuscaFalhou = true; buscaFalhou++; };
 
-    try {
-      await mapaComLimite(linhas, 4, async function (row) {
-        if (btn) btn.textContent = 'Lendo custos ' + (++feitos) + '/' + total + '...';
-        try {
-          var res = await esteiraCustoQueFaltou(await buscarCustoProduto(row.idp), row, volta, pedirAoServidor);
-          row.custoBuscaFalhou = false;
-          row.custoLendo = false;
-          row.custo = res.custo;
-          row.custoErro = res.erro;
-          row.temFornecedor = res.temFornecedor;
-          row.custoFonte = res.doServidor ? 'servidor' : row.kit ? 'kit' : 'simples';
-          row.custoMotivo = res.motivo || '';
-          if (res.erro) custoErro++;
-          else if (res.custo == null) { if (row.kit) kitsSem.push(row.sku + ': ' + row.custoMotivo); else semForn++; }
-        } catch (e) { falhou(row); }
-        if (ger === _gradeGen) pintarCusto(row);
-      });
-    } catch (e) { /* PARAR no meio: o que nao foi lido cai na linha de baixo */ }
+    var ler = async function (row) {
+      if (btn) btn.textContent = 'Lendo custos ' + (++feitos) + '/' + total + '...';
+      try {
+        var res = await esteiraCustoQueFaltou(await buscarCustoProduto(row.idp), row, volta, pedirAoServidor);
+        row.custoBuscaFalhou = false;
+        row.custoLendo = false;
+        row.custo = res.custo;
+        row.custoErro = res.erro;
+        row.temFornecedor = res.temFornecedor;
+        row.custoFonte = res.doServidor ? 'servidor' : row.kit ? 'kit' : 'simples';
+        row.custoMotivo = res.motivo || '';
+        if (res.erro) custoErro++;
+        else if (res.custo == null) { if (row.kit) kitsSem.push(row.sku + ': ' + row.custoMotivo); else semForn++; }
+      } catch (e) { falhou(row); }
+      if (ger === _gradeGen) pintarCusto(row);
+    }, andando = [];
+    try { await mapaComLimite(linhas, 4, function (row) { var p = ler(row); andando.push(p); return p; }); }
+    catch (e) { await Promise.all(andando); }   /* PARAR no meio: (Codex #2348) as leituras que ja sairam terminam ANTES de fechar a conta e soltar o botao — senao
+         escreviam depois, por cima da leitura seguinte. O que nem saiu cai na linha de baixo */
     if (ger !== _gradeGen) return;   /* outra grade foi aberta: quem cuida dela e a leitura dela */
     linhas.forEach(function (row) { if (row.custoLendo) falhou(row); });
 

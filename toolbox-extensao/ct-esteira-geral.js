@@ -48,6 +48,8 @@
     if (c.promo != null && c.promo > c.preco) return { motivo: 'o POR est\u00e1 maior que o DE' };
     return { mk: origem, preco: c.preco, promo: c.promo == null ? null : c.promo, cat: c.cat || '' };
   }
+  /* o que o cliente paga: o POR, ou o DE quando não há POR */
+  function venda(c) { return c.promo != null ? c.promo : c.preco == null ? null : c.preco; }
   /* o que a loja já tem é igual ao da base? */
   function igual(c, base) { return c.preco === base.preco && (c.promo == null ? null : c.promo) === base.promo; }
   /* copia a base pras lojas ATIVADAS da linha. É a mesma peça do "igualar" de uma linha só; `amb.geral` = todas as linhas de uma vez: aí a loja que já
@@ -66,7 +68,7 @@
     });
   }
   /* o que vai acontecer, sem mexer em nada: { itens: [{ row, base }], fora: ['SKU (motivo)'], precos, trocas, desligadas, destinos } —
-     `trocas` = lojas que já têm outro preço e vão perder; `desligadas` = lojas não ativadas, que não recebem; `destinos` = as lojas fora a de origem */
+     `trocas` = lojas que já têm outro preço e vão perder (o DE, ou o que o cliente paga: ganhar um POR também muda o preço — Codex #2348); `desligadas` = lojas não ativadas, que não recebem; `destinos` = as lojas fora a de origem */
   function esteiraPlanoIgualar(linhas, origem, lojas, precoDe) {
     var outras = lojas.filter(function (mk) { return mk !== origem; }), p = { itens: [], fora: [], precos: 0, trocas: 0, desligadas: 0, destinos: outras.length };
     linhas.forEach(function (row) {
@@ -77,7 +79,7 @@
         var c = row.p[mk];
         if (!ativa(c)) { p.desligadas++; return; }
         p.precos++;
-        if ((c.preco != null && c.preco !== base.preco) || (c.promo != null && c.promo !== base.promo)) p.trocas++;
+        if ((c.preco != null && c.preco !== base.preco) || (venda(c) != null && venda(c) !== venda(base))) p.trocas++;
       });
     });
     return p;

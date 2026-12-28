@@ -206,8 +206,8 @@
   {
    "nome": "2.1.54 parou no meio e a leitura nunca termina",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "    } catch (e) { /* PARAR no meio: o que nao foi lido cai na linha de baixo */ }",
-   "para": "    } finally { /* */ }"
+   "de": "catch (e) { await Promise.all(andando); }",
+   "para": "finally { /* */ }"
   },
   {
    "nome": "2.1.54 a grade antiga mexe na nova",
@@ -262,6 +262,12 @@
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": "    if (row.custoLendo) return '<td class=\"g-custo\" title=\"Lendo",
    "para": "    if (false) return '<td class=\"g-custo\" title=\"Lendo"
+  },
+  {
+   "nome": "2.1.54 parou no meio e não espera as leituras em voo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "catch (e) { await Promise.all(andando); }",
+   "para": "catch (e) { /* */ }"
   }
  ]
 }

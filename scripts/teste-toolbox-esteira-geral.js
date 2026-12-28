@@ -78,6 +78,8 @@ const grade = () => [
   const promo = [{ sku: 'A', p: { SHOPEE: { vinc: true, preco: 50, promo: null }, TIKTOK: { vinc: true, preco: 50, promo: 45 } } }];
   assert.strictEqual(G.esteiraPlanoIgualar(promo, 'SHOPEE', LOJAS, P.esteiraPrecoDe).trocas, 1, 'perder a promoção também é trocar');
   const soDe = [{ sku: 'A', p: { SHOPEE: { vinc: true, preco: 50, promo: null }, TIKTOK: { vinc: true, preco: 60, promo: null } } }]; assert.strictEqual(G.esteiraPlanoIgualar(soDe, 'SHOPEE', LOJAS, P.esteiraPrecoDe).trocas, 1, 'trocar só o DE conta');
+  const ganha = (c) => G.esteiraPlanoIgualar([{ sku: 'A', p: { SHOPEE: { vinc: true, preco: 100, promo: 80 }, TIKTOK: Object.assign({ vinc: true }, c) } }], 'SHOPEE', LOJAS, P.esteiraPrecoDe).trocas;
+  assert.deepStrictEqual([ganha({ preco: 100, promo: null }), ganha({ preco: 100, promo: 80 }), ganha({ preco: null, promo: null }), ganha({ preco: null, promo: 80 }), ganha({ preco: null, promo: 90 }), ganha({ preco: 120, promo: 80 })], [1, 0, 0, 0, 1, 1], 'ganhar um POR baixa o preço de 100 pra 80: também pergunta (Codex #2348)');
   const pm = G.esteiraPlanoIgualar([{ sku: 'A', p: { SHOPEE: { ativar: true } }, ml: { precoC: 40 } }], 'ml_c', ['SHOPEE'], P.esteiraPrecoDe); assert.deepStrictEqual([pm.precos, pm.destinos], [1, 1]);
   assert.ok(G.esteiraResumoIgualar(pm, 'ml_c').startsWith('Mercado Livre Clássico copiado pras outras lojas em 1 SKU (1 preço).'));
   const nada = G.esteiraPlanoIgualar([g[2]], 'SHOPEE', LOJAS, P.esteiraPrecoDe); assert.strictEqual(G.esteiraResumoIgualar(nada, 'SHOPEE'), 'Nada pra copiar de SHOPEE. Ficaram de fora: K30G (loja não ativada).');

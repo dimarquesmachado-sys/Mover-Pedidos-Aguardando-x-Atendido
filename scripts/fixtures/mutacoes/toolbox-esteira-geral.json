@@ -133,13 +133,13 @@
   {
    "nome": "g22 troca de preço não é contada",
    "arquivo": "toolbox-extensao/ct-esteira-geral.js",
-   "de": "if ((c.preco != null && c.preco !== base.preco) || (c.promo",
-   "para": "if ((c.promo"
+   "de": "if ((c.preco != null && c.preco !== base.preco) || (venda(c)",
+   "para": "if ((venda(c)"
   },
   {
    "nome": "g23 perder a promoção não é contada",
    "arquivo": "toolbox-extensao/ct-esteira-geral.js",
-   "de": " || (c.promo != null && c.promo !== base.promo)) p.trocas++;",
+   "de": " || (venda(c) != null && venda(c) !== venda(base))) p.trocas++;",
    "para": ") p.trocas++;"
   },
   {
@@ -255,6 +255,18 @@
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": "    atualizarBtnGeral();   /* digitou um preco: a loja nova deixou de estar vazia */\n",
    "para": ""
+  },
+  {
+   "nome": "g43 a loja que ganha um POR não conta como troca",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "return c.promo != null ? c.promo : c.preco == null ? null : c.preco; }",
+   "para": "return c.promo != null ? c.promo : null; }"
+  },
+  {
+   "nome": "g44 a loja vazia conta como troca",
+   "arquivo": "toolbox-extensao/ct-esteira-geral.js",
+   "de": "(venda(c) != null && venda(c) !== venda(base))",
+   "para": "(venda(c) !== venda(base))"
   }
  ]
 }
