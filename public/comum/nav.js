@@ -41,7 +41,9 @@
     l.push(['🤖 Agentes', e.prefixo + '/agentes', 'agentes']);
     if (e.dre) l.push(['📑 DRE', e.prefixo + '/dre', 'dre']);
     if (e.wms) l.push(['🏭 Gestão de Estoque (WMS)', e.prefixo + '/localizacao?aba=planta', 'wms']);
-    if (e.fotos) l.push(['🖼️ Fotos IA', e.prefixo + '/fotos-ia', 'fotos']);
+    /* 28/12 — + a tela de Imagens (as pastinhas do Drive, com o envio pro Bling): o dono, com o endereço dela: "tem atalho rápido pra acessar essa tela, via Dashboard, ou WMS
+       … cada empresa com seu atalho". A mesma entrada, com o login do checkout */
+    if (e.fotos) l.push(['🖼️ Fotos IA', e.prefixo + '/fotos-ia', 'fotos'], ['📁 Imagens', e.prefixo + '/fotos-ia?ir=imagens', 'imagens']);
     return l.concat(itensDevolucoes().filter(function (d) { return d[0].indexOf(e.nome) >= 0; }).map(function (d) { return ['📥 Devoluções', d[1], 'devolucoes']; }));
   }
 
@@ -139,7 +141,7 @@
   /* onde se está, pra barra do admin: a empresa e o sistema (o Devoluções é outro servidor: /amb, /girassol e a raiz, da GOOD) */
   function ondeEstou() {
     var aqui = window.location.pathname, nome = empresaDaTela(), fotos = dasFotos(aqui);
-    if (fotos) return { empresa: fotos.nome, sistema: 'fotos', dentro: !/\/fotos\/?$/.test(aqui) };
+    if (fotos) return /\/fotos(-[a-z]+)?\/?$/.test(aqui) ? { empresa: fotos.nome, sistema: 'fotos', dentro: !/\/fotos\/?$/.test(aqui) } : { empresa: fotos.nome, sistema: 'imagens', dentro: aqui.replace(/\/$/, '') !== fotos.fotos };
     if (window.location.origin === DEV_HOST) return { empresa: /^\/amb(\/|$)/.test(aqui) ? 'AMB' : /^\/girassol(\/|$)/.test(aqui) ? 'Girassol' : 'GOOD', sistema: 'devolucoes', dentro: false };
     if (!nome) return { empresa: '', sistema: '', dentro: false };
     var resto = aqui.replace(/^\/[^/]+/, '').replace(/\/$/, ''), sis = 'checkout';
@@ -263,7 +265,8 @@
       sistemasDe(minha).forEach(function (p) { bar.appendChild(botao(p, 'np-larga', la)); });
       /* 26/12, o dono, no celular: "os principais botões tinham q ta mostrando. Checkout, Dashboard, wms, devolucoes, agentes" e "tem meio q 2 barras de inicio
          ambtotal" — os mesmos botões à vista também no celular, sem o nome da empresa (o alto da tela já diz); o resto no "☰ Mais" */
-      sistemasDe(minha).forEach(function (p) { bar.appendChild(botao([p[2] === 'wms' ? 'WMS' : p[0].replace(/^\S+ /, ''), p[1], p[2]], 'np-topo', la)); });   /* sem o desenho: os 7 da Girassol em duas linhas */
+      /* (28/12: o 📁 Imagens fica só no ☰ Mais do celular — com ele à vista, a Girassol gastava uma terceira linha) */
+      sistemasDe(minha).filter(function (p) { return p[2] !== 'imagens'; }).forEach(function (p) { bar.appendChild(botao([p[2] === 'wms' ? 'WMS' : p[0].replace(/^\S+ /, ''), p[1], p[2]], 'np-topo', la)); });   /* sem o desenho: os 7 da Girassol em duas linhas */
       bar.appendChild(novo('i', 'np-div np-larga'));
     } else bar.appendChild(novo('b', 'np-emp', 'Painéis'));
     outras.forEach(function (e) { bar.appendChild(menu(rotulo(e), 'np-larga', sistemasDe(e).map(function (p) { return botao(p); }))); });

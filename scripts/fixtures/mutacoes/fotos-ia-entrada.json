@@ -34,6 +34,12 @@
    "arquivo": "good-drive-imagens/index.js",
    "de": "/\\/api\\/(pastinha|pedidos|canva)/.test(p) && sessao.perfil !== 'admin'",
    "para": "false"
+  },
+  {
+   "nome": "i6 o atalho de Imagens cai na Criar fotos",
+   "arquivo": "lib/drive-imagens-entrada.js",
+   "de": "urlObj.searchParams.get('ir') === 'imagens' ? '/' : '/fotos'",
+   "para": "'/fotos'"
   }
  ]
 }
