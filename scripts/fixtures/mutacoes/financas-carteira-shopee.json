@@ -12,8 +12,8 @@
   {"nome": "b3 MAREENA é Shopee", "arquivo": "lib/financas-carteira-shopee.js", "de": "\\b(maree|shpp|shopee)\\b/i", "para": "(maree|shpp|shopee)/i"},
   {"nome": "b4 CNPJ com ponto", "arquivo": "lib/financas-carteira-shopee.js", "de": "38\\.?372\\.?267", "para": "38372267"},
   {"nome": "c1 a carteira prova", "arquivo": "lib/financas-carteira-shopee.js", "de": "contas.filter((c) => !CARTEIRAS.includes(c.conta))", "para": "contas"},
-  {"nome": "c2 o que voltou segue como saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (s) s.que = 'voltou';", "para": ""},
-  {"nome": "c3 um depósito pra dois", "arquivo": "lib/financas-carteira-shopee.js", "de": "m[i - 1][k - 1].n + 1, d: m[i - 1][k - 1].d + d, par: [a[i - 1], b[k - 1], m[i - 1][k - 1]]", "para": "m[i - 1][k].n + 1, d: m[i - 1][k].d + d, par: [a[i - 1], b[k - 1], m[i - 1][k]]"},
+  {"nome": "c2 o que voltou segue como saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "for (const s of fora) s.que = 'voltou';", "para": ""},
+  {"nome": "c3 um depósito pra dois", "arquivo": "lib/financas-carteira-shopee.js", "de": "{ n: p.n + 1, d: p.d + d, par: [a[i - 1], b[k - 1], p] }", "para": "{ n: m[i - 1][k].n + 1, d: m[i - 1][k].d + d, par: [a[i - 1], b[k - 1], m[i - 1][k]] }"},
   {"nome": "c4 antes do saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (d >= 0 && d <= FOLGA)", "para": "if (Math.abs(d) <= FOLGA)"},
   {"nome": "c5 6 dias", "arquivo": "lib/financas-carteira-shopee.js", "de": "const FOLGA = 5", "para": "const FOLGA = 6"},
   {"nome": "c6 só no mesmo dia", "arquivo": "lib/financas-carteira-shopee.js", "de": "const FOLGA = 5", "para": "const FOLGA = 0"},
@@ -41,6 +41,11 @@
   {"nome": "s6 o saldo do meio do grupo vale", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (g.some((x) => x.depois === null)) return null;", "para": "g = g.filter((x) => x.depois !== null);"},
   {"nome": "s7 foi e voltou", "arquivo": "lib/financas-carteira-shopee.js", "de": "return sobra.length === 2 &&", "para": "return !sobra.length ? g[0].depois : sobra.length === 2 &&"},
   {"nome": "m5 a folga de antes não conta", "arquivo": "lib/financas-carteira-shopee.js", "de": "Date.parse(dia) - FOLGA * 864e5", "para": "Date.parse(dia)"},
-  {"nome": "m6 depois da leitura", "arquivo": "lib/financas-carteira-shopee.js", "de": " && dia < diaDe(Date.parse(c.ate));", "para": ";"}
+  {"nome": "m6 depois da leitura", "arquivo": "lib/financas-carteira-shopee.js", "de": " && dia < diaDe(Date.parse(c.ate));", "para": ";"},
+  {"nome": "s8 pedaço solto passa", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (visto.size !== n.size) return null;", "para": ""},
+  {"nome": "d1 a devolução é sempre a do mais novo", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (!bom || melhor(bom.r, r) === r) bom =", "para": "if (!bom) bom ="},
+  {"nome": "d2 a de antes do saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "!fora.has(s) && s.quando <= voltas[k]", "para": "!fora.has(s)"},
+  {"nome": "d3 dando no mesmo, o mais velho", "arquivo": "lib/financas-carteira-shopee.js", "de": "s.quando <= voltas[k]).reverse()", "para": "s.quando <= voltas[k])"},
+  {"nome": "d4 sem teto", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (jeitos >= MAX_JEITOS && bom) return;", "para": ""}
  ]
 }
