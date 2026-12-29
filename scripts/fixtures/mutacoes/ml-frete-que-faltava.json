@@ -575,6 +575,54 @@
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
    "de": "(r.parou || r.sem_resposta ? 'PARCIAL: ' : '')",
    "para": "(r.parou ? 'PARCIAL: ' : '')"
+  },
+  {
+   "nome": "q1 o 403 e queda",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "    if (s >= 400 && s < 500 && s !== 408) throw new Negou('HTTP ' + s + disse(r.body));\n",
+   "para": ""
+  },
+  {
+   "nome": "q2 o 500 e resposta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "s >= 400 && s < 500 && s !== 408",
+   "para": "s >= 400"
+  },
+  {
+   "nome": "q3 o 408 e resposta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": " && s !== 408",
+   "para": ""
+  },
+  {
+   "nome": "q4 a negada segue como ressalva",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (negou) { res.motivos.negou = (res.motivos.negou || 0) + 1; res.esperam++; } else res.sem_resposta++;",
+   "para": "res.sem_resposta++;"
+  },
+  {
+   "nome": "q5 a negada e perguntada toda noite",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "negou ? { motivo: 'negou' } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "q6 o motivo nao vai no texto",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(Object.keys(r.recusas).length ? ' [' + Object.entries(r.recusas).map(([m, n]) => m + ': ' + n).join(', ') + ']' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "q7 negou todas e a madrugada nao acusa",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "          if (++seguidas >= 10)",
+   "para": "          if (!negou && ++seguidas >= 10)"
+  },
+  {
+   "nome": "q8 sem o que o ML disse",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "'HTTP ' + s + disse(r.body)",
+   "para": "'HTTP ' + s"
   }
  ]
 }
