@@ -75,39 +75,13 @@ const tmp = path.join(os.tmpdir(), 'indice-ean-teste-' + process.pid, 'sub', 'in
   disco.salvar(tmp, eans, verif);
   ok(disco.carregar(tmp).produtos.size === 0, '  sem enxutos (estoque-girassol): produtos vazio, sem erro');
 }
-// o fragil repovoa o cache de detalhes; o estoque-girassol NAO (estoque/localizacao mudam, busca sob demanda)
-{
-  const fr = fs.readFileSync(path.join(__dirname, '..', 'fragil', 'blingProdutos.js'), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
-  ok(/if \(!cacheDetalhes\.has\(id\)\) cacheDetalhes\.set\(id, pe\);/.test(fr), '⚠️ fragil: repovoa cacheDetalhes com os enxutos do disco (Codex #559)');
-  ok(/produtosEnxutos\.set\(String\(p\.id\), eanDisco\.enxugar\(p, extractImage\(p\), getEans\(p\)/.test(fr), '  fragil: buscarDetalhe guarda o enxuto pra persistir');
-  ok((fr.match(/eanDisco\.salvar\(INDICE_EAN_FILE, indiceEan, idsVerificados, produtosEnxutos\)/g) || []).length === 2, '  fragil: salva com os enxutos (fim e a cada 200)');
-  const eg = fs.readFileSync(path.join(__dirname, '..', 'estoque-girassol', 'blingProdutos.js'), 'utf8');
-  ok(!/produtosEnxutos/.test(eg), '  estoque-girassol: NAO persiste detalhes (estoque e localizacao mudam; busca sob demanda com o indice EAN)');
-}
-
-// ── os dois apps usam a lib e PULAM os verificados ──
-for (const [p, env] of [['estoque-girassol/blingProdutos.js', 'ESTOQUE_GIRASSOL_INDICE_EAN_FILE'], ['fragil/blingProdutos.js', 'FRAGIL_INDICE_EAN_FILE']]) {
-  const s = fs.readFileSync(path.join(__dirname, '..', p), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
-  const nome = p.split('/')[0];
-  ok(/require\('\.\.\/lib\/indice-ean-disco'\)/.test(s), `⚠️ ${nome}: usa a lib`);
+// ── 28/12/2026: os três usam a peça única lib/indice-produtos-bling (o comportamento é provado rodando, em scripts/teste-indice-produtos-bling.js) ──
+for (const [nome, env, extra] of [['estoque', 'ESTOQUE_INDICE_EAN_FILE', "validadeMs: 10 * 60 * 1000,"], ['estoque-girassol', 'ESTOQUE_GIRASSOL_INDICE_EAN_FILE', "validadeMs: 10 * 60 * 1000,"], ['fragil', 'FRAGIL_INDICE_EAN_FILE', "validadeMs: null,\n  resumo: true,"]]) {
+  const s = fs.readFileSync(path.join(__dirname, '..', nome, 'blingProdutos.js'), 'utf8');
+  ok(s.includes("require('../lib/indice-produtos-bling').criar({\n  nome: '" + nome + "',") && s.includes(extra), `⚠️ ${nome}: usa a peça, com o nome e a validade dele`);
   ok(new RegExp(`process\\.env\\.${env} \\|\\| '/data/${nome}/indice-ean\\.json'`).test(s), `  ${nome}: arquivo no disco persistente (/data/${nome}/), env ${env}`);
-  ok(/const disco = eanDisco\.carregar\(INDICE_EAN_FILE\);/.test(s), `  ${nome}: carrega do disco ANTES de qualquer chamada ao Bling`);
-  ok(/eanDisco\.selecionar\(\[\.\.\.new Set\(\[\.\.\.indiceSku\.values\(\)\]\)\], idsVerificados\)/.test(s) && /\[\.\.\.sel\.novos, \.\.\.sel\.revisoes\]/.test(s), `⚠️ ${nome}: so busca os NAO verificados ou VENCIDOS, com TETO de revisoes por boot (o 2o boot nao refaz as 9.000)`);
-  ok(/eanDisco\.podar\(idsListados, indiceEan, idsVerificados/.test(s) && /carregarEansBackground\(listagemCompleta \? idsListados : null\)/.test(s), `⚠️ ${nome}: poda do disco o que a listagem COMPLETA nao tem mais (apagado); listagem incompleta nao poda`);
-  ok((s.match(/listagemCompleta = true/g) || []).length === 2, `  ${nome}: listagem so e "completa" quando a ultima pagina veio normalmente`);
-  ok(/idsVerificados\.set\(String\(p\.id\), Date\.now\(\)\);/.test(s), `  ${nome}: buscarDetalhe marca o id como verificado AGORA (com ou sem EAN)`);
-  ok(/if \(!pDet && revisao && status === 404\) \{/.test(s) && /indiceEan\.delete\(e\)/.test(s), `⚠️ ${nome}: SO o 404 tira o id morto do indice (429/5xx/rede mantem o registro)`);
-  ok(/if \(forcar\) for \(const \[e, idE\] of indiceEan\) if \(idE === String\(p\.id\)\) indiceEan\.delete\(e\);/.test(s), `  ${nome}: EANs antigos so sao soltos DEPOIS de o Bling responder (EAN trocado; falha nao apaga EAN de produto vivo)`);
-  ok(/await buscarDetalheStatus\(id, revisao\);/.test(s), `⚠️ ${nome}: a revisao do vencido e busca FORCADA (o cache nao a pula)`);
-  ok(/eanDisco\.salvar\(INDICE_EAN_FILE, indiceEan, idsVerificados[^)]*\)/.test(s), `  ${nome}: salva ao terminar`);
-  ok(/desdeOUltimoSalvo >= 200/.test(s), `  ${nome}: e a cada 200 no meio (um reinicio em 2h nao perde tudo)`);
-  ok(!/ultimoStatusDetalhe/.test(s) && /return \{ produto: null, status: response\.status \}/.test(s), `⚠️ ${nome}: o status do detalhe volta COM a resposta (sem global que outra busca sobrescreva)`);
-  ok(/function invalidarIndice\(\)/.test(s) && /unlinkSync\(f\)/.test(s) && /if \(ger !== geracao\) return;/.test(s), `⚠️ ${nome}: reautorizar a conta descarta o indice (disco + memoria) e para o loop da conta antiga`);
   const ix = fs.readFileSync(path.join(__dirname, '..', nome, 'index.js'), 'utf8');
   ok(/gerarTokenInicial\(code\);\s*blingProdutos\.invalidarIndice\(\);/.test(ix), `  ${nome}: o callback do OAuth invalida o indice antes de recarregar`);
-  // Regra 12: os nomes existem
-  ok(/const idsVerificados = new Map\(\)/.test(s) && /const indiceEan\s+= new Map\(\)/.test(s), `  ${nome}: idsVerificados (Map id->ts) e indiceEan declarados`);
-  ok(s.indexOf('const idsVerificados') < s.indexOf('async function buscarDetalhe'), `  ${nome}: declarado antes de buscarDetalhe usar (sem TDZ)`);
 }
 
 // ── simulacao do 2o boot: o que o filtro faz com o disco cheio ──

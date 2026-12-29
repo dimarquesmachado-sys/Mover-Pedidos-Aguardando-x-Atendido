@@ -230,6 +230,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/importar-pedido-ml.js` — importa no Bling uma venda do ML que não chegou (usado pelo conserto do canário); só cria com o carrinho inteiro, os produtos, o CPF/CNPJ do cliente e o endereço confirmados.
 - `lib/imposto-cancelados.js` — reaplica a alíquota de imposto no histórico e varre as vendas canceladas, com o estado por empresa.
 - `lib/indice-ean-disco.js` — índice EAN → produto (estoque e frágil) guardado em disco, pra não varrer o catálogo do Bling a cada boot.
+- `lib/indice-produtos-bling.js` — o índice de produtos de uma conta do Bling (SKU e EAN → produto), peça única do Estoque, do Estoque Girassol e do Frágil: uma carga e um relógio por processo, e a resposta que não veio nunca vira "não existe" nem o valor velho.
 - `lib/magalu-cancelados-coleta.js` — (26/12) a coleta diária dos cancelados do Magalu: uma por vez em cada empresa, com prazo, e sem apagar o histórico que não conseguiu ler.
 - `lib/magalu-cancelados.js` — cancelamentos e devoluções da Magalu, que a API financeira não mostra; e quais pedidos saem do histórico de vendas (cancelado por inteiro, desta loja).
 - `lib/magalu-sem-comprador.js` — (26/12) a resposta crua da API do Magalu sem quem comprou: troca por "(omitido)" o valor de todo campo de pessoa ou endereço, em qualquer profundidade. Usada por todas as sondas do `magalu-oauth`.

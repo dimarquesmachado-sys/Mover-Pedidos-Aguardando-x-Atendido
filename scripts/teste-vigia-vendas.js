@@ -5,6 +5,7 @@
    B. o plano do vigia: o que ele tira sozinho e o que ele mostra;
    C. a rotina: guarda antes, confere de novo na hora, estado, "já conferi", e "não conferi" quando o banco não responde;
    D. a rota (só admin), as três empresas com a rotina ligada, e a tela.   Números de pedido inventados. */
+require('./_relogio-parado').em('2026-12-28T12:00:00-03:00');   /* 29/12: a cena tem data escrita, e o código olha o relógio — sem isto o teste vence sozinho */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const V = require('../lib/checkout/vigia-vendas');
 const { trocarPeriodoHistorico } = require('../lib/checkout/troca-periodo-historico');

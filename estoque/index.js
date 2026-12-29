@@ -243,6 +243,7 @@ function routes(readBody) {
       if (!code) { html(res, 400, '<h2>❌ Estoque: Código não recebido</h2>'); return true; }
       try {
         await tokenManager.gerarTokenInicial(code);
+        blingProdutos.invalidarIndice();   // outra conta pode ter sido autorizada: o indice guardado nao vale (28/12, Codex A193)
         // Dispara carregamento dos produtos em background
         setTimeout(() => blingProdutos.carregarIndiceListagem().catch(e => console.error(e)), 1500);
         html(res, 200, `
