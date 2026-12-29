@@ -62,8 +62,8 @@
   {
    "nome": "k10 a tabela torta vira vazia por cima",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "  try { d = fs.existsSync(arq) ? JSON.parse(fs.readFileSync(arq, 'utf8')) : vazia(); } catch (e) { d = null; }",
-   "para": "  try { d = fs.existsSync(arq) ? JSON.parse(fs.readFileSync(arq, 'utf8')) : vazia(); } catch (e) { d = vazia(); }"
+   "de": "  try { d = arquivoExiste(arq) ? JSON.parse(fs.readFileSync(arq, 'utf8')) : vazia(); } catch (e) { d = null; }",
+   "para": "  try { d = arquivoExiste(arq) ? JSON.parse(fs.readFileSync(arq, 'utf8')) : vazia(); } catch (e) { d = vazia(); }"
   },
   {
    "nome": "k11 a tabela com produtos em lista vale",

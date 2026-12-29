@@ -57,8 +57,8 @@
   {
    "nome": "t9 o arquivo ilegivel libera",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "  } catch (e) { return { ok: false, erro: 'não consegui ler as listas de separação' }; }\n  if (!d || !d.listas",
-   "para": "  } catch (e) { return { ok: true, separado: true, falta: [] }; }\n  if (!d || !d.listas"
+   "de": "  } catch (e) { return { ok: false, erro: 'não consegui ler as listas de separação' }; }\n  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const sairam",
+   "para": "  } catch (e) { return { ok: true, separado: true, falta: [] }; }\n  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const sairam"
   },
   {
    "nome": "t10 o liberado nao passa",
@@ -87,7 +87,7 @@
   {
    "nome": "t14 o arquivo da trava ilegivel e recriado (perde a hora e os liberados)",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    catch (e) { if (fs.existsSync(ARQ_TRAVA)) return { erro: 'não consegui ler a trava da separação (' + path.basename(ARQ_TRAVA) + ')' }; t = null; }",
+   "de": "    catch (e) { if (!e || e.code !== 'ENOENT') return { erro: 'não consegui ler a trava da separação (' + path.basename(ARQ_TRAVA) + ')' }; t = null; }",
    "para": "    catch (e) { t = null; }"
   },
   {
@@ -587,6 +587,12 @@
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": "      try { gravarAtomico(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { json(res, 500, { ok: false, erro: 'não consegui gravar a liberação' }); return true; }",
    "para": "      try { gravarAtomico(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { void 0; }"
+  },
+  {
+   "nome": "disco1 o disco que não respondeu recria a trava",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    catch (e) { if (!e || e.code !== 'ENOENT') return { erro: 'não consegui ler a trava da separação (' + path.basename(ARQ_TRAVA) + ')' }; t = null; }",
+   "para": "    catch (e) { if (fs.existsSync(ARQ_TRAVA)) return { erro: 'não consegui ler a trava da separação (' + path.basename(ARQ_TRAVA) + ')' }; t = null; }"
   }
  ]
 }

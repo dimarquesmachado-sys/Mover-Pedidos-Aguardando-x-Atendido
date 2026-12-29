@@ -166,6 +166,20 @@ const niv = (m, n) => m.niveis_med.find((x) => x.nivel === n);
   assert.deepStrictEqual([r.medida.situacao, /dá 737 cm — o galpão tem no máximo ~670 cm/.test(r.medida.conferir.join(' '))], ['conferir', true], 'a soma que passa do galpão (o caso da medição de 15/12)');
 
   /* (Codex #1330) A MEDIDA ZERO onde ela não pode ser zero: o prédio NÃO fica verde — sai pra conferir, e a largura de 0 cm fica sem número */
+  /* 29/12 — a medida no campo errado (o C-12 e o C-06 de verdade): sai pra conferir, dizendo qual, e a largura não entra na conta */
+  { const salvo = fs.readFileSync(GM.ARQUIVO(), 'utf8'), P9 = P.predio('C-12'), nv = (o) => Object.fromEntries(Array.from({ length: P9.niveis - 1 }, (_, k) => [k + 2, Object.assign({ altura: 200 * (k + 1), perfil: 14 }, o)]));
+    const v = (o, n) => GM.vista(P9, Object.assign({ vao: 230, montante: 9, folga: 200, niveis: nv(n) }, o));
+    assert.deepStrictEqual([v({}).situacao, v({}).conferir, v({}).niveis_med[0].carga.largura > 100], ['completo', [], true], 'a medida boa segue verde');
+    const c12 = v({ vao: 9, montante: 202 });
+    assert.deepStrictEqual([c12.situacao, c12.conferir, c12.niveis_med.map((n) => [n.largura, n.carga.largura, n.carga.cabe_largura])], ['conferir', ['vão livre de 9 cm — não cabe nem um palete (100 cm) — parece que o vão e a coluna estão trocados', 'coluna de 202 cm — a coluna do galpão tem menos de 10 — parece que o vão e a coluna estão trocados'], Array(P9.niveis).fill([null, null, null])]);
+    assert.deepStrictEqual([v({ montante: 229 }).conferir, v({ montante: 229 }).niveis_med[0].largura], [['coluna de 229 cm — a coluna do galpão tem menos de 10: é a medida do vão?'], 115], 'o C-06: o vão está certo e segue na conta');
+    assert.deepStrictEqual(v({ vao: 99.5 }).conferir, ['vão livre de 99,5 cm — não cabe nem um palete (100 cm): é a medida da coluna?']);
+    assert.deepStrictEqual([v({ vao: 100 }).conferir, v({ montante: 30 }).conferir, v({}, { perfil: 30 }).conferir], [[], [], []], 'no limite: vale');
+    assert.ok(/^nível 02: a longarina com 200 cm de altura — a longarina tem uns 14/.test(v({}, { altura: 230, perfil: 200 }).conferir[0]));
+    const est = P.ruas().flatMap((r) => r.impar.concat(r.par)).find((x) => x.tipo === 'estante' && !x.avulso);
+    assert.deepStrictEqual([GM.vista(est, { vao: 3 }).conferir, GM.vista(est, { vao: 84.5, montante: 3 }).conferir], [['vão livre de 3 cm — é menor que o de qualquer estante: é a medida da coluna?'], []]);
+    assert.deepStrictEqual(GM.vista(P.predio('C-00'), {}).conferir, [], 'a madeira do C-00 (47 cm) não é porta-palete');
+    assert.strictEqual(fs.readFileSync(GM.ARQUIVO(), 'utf8'), salvo); }
   { const tudo = [{ campo: 'montante', valor: 9 }, { campo: 'folga', valor: 200 }];
     for (let n = 2; n <= 4; n++) tudo.push({ campo: 'altura', nivel: n, valor: 80 * (n - 1) }, { campo: 'perfil', nivel: n, valor: 11 });
     r = ok(GM.salvar({ codigo: 'C-01', mudancas: tudo.concat([{ campo: 'vao', valor: 228 }]) }, 'x', T + 8));

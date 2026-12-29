@@ -40,6 +40,24 @@
    "arquivo": "lib/checkout/historico.js",
    "de": "const FIN9 = ['custo','margem','tarifa_ml',",
    "para": "const FIN9 = ['custo','margem',"
+  },
+  {
+   "nome": "v1 o visitante sabe quem é admin",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "admins: _dentro ? _adm : []",
+   "para": "admins: _adm"
+  },
+  {
+   "nome": "v2 as notas travadas sem login",
+   "arquivo": "lib/checkout/portao-sessao.js",
+   "de": "  '/dashboard',       /* Codex PR#38",
+   "para": "  '/nf-travadas', '/dashboard',       /* Codex PR#38"
+  },
+  {
+   "nome": "v3 todo login diz que é admin",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "admin: ehAdmin(nome) === true,",
+   "para": "admin: true,"
   }
  ]
 }

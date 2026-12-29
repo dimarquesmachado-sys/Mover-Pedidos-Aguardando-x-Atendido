@@ -32,8 +32,8 @@
   {
    "nome": "d5 o arquivo que não lê vira nenhuma caixa",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "  } catch (e) { return { ok: false, erro: 'não consegui ler as listas de separação' }; }\n  if (!d || typeof d.listas",
-   "para": "  } catch (e) { return { ok: true, caixas: [] }; }\n  if (!d || typeof d.listas"
+   "de": "  } catch (e) { return { ok: false, erro: 'não consegui ler as listas de separação' }; }\n  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const pid",
+   "para": "  } catch (e) { return { ok: true, caixas: [] }; }\n  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const pid"
   },
   {
    "nome": "d6 o id com espaço não acha",
@@ -44,8 +44,8 @@
   {
    "nome": "d7 a lista de array passa",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (!d || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const pid",
-   "para": "if (!d || typeof d.listas !== 'object') return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const pid"
+   "de": "  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const pid",
+   "para": "  if (!d || !d.listas || typeof d.listas !== 'object') return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const pid"
   },
   {
    "nome": "r1 a rota não existe",
