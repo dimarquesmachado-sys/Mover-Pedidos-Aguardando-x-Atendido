@@ -22,45 +22,11 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 45 fichas
+## Sem PR ainda — 9 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
 | A042 | P2 | Mover | Dois PDFs no ZIP resultam em apenas um documento |  |
-| A121 | P2 | Mover | O único produto vendido some das curvas A e A+B |  |
-| A122 | P2 | Mover | Pedido em trânsito sem situação ou quantidade desaparece da soma |  |
-| A123 | P2 | Mover | Pedido repetido entre páginas dobra o que está a caminho |  |
-| A124 | P2 | Mover | Dois SKUs que representam o mesmo produto podem consumir o mesmo saldo |  |
-| A125 | P2 | Mover | Página lenta do histórico pode manter o Plano de Compra travado |  |
-| A126 | P2 | Mover | O cartão mensal extrapola faturamento de histórico cortado |  |
-| A128 | P2 | Mover | Reposição do histórico durante o cálculo pode duplicar a demanda |  |
-| A129 | P2 | Mover | A empresa do plano pode divergir da empresa da reserva |  |
-| A130 | P2 | Mover | Uma liberação atrasada cancela a revisão mais recente da rodada |  |
-| A131 | P2 | Mover | Cortes propostos já financiam outras campanhas |  |
-| A132 | P2 | Mover | A decisão informa ausência de expansão mesmo com aumento reservado |  |
-| A133 | P2 | Mover | Uma proposta incompleta faz a carteira passar com exposição indefinida |  |
-| A134 | P2 | Mover | Consumos e orçamentos de fora podem contradizer os totais da empresa |  |
-| A135 | P2 | Mover | O livro aceita itens incompatíveis com o valor reservado |  |
-| A136 | P2 | Mover | A atribuição de Ads deixa menos unidades do que pedidos nas vendas restantes |  |
-| A137 | P2 | Mover | Data inexistente autoriza verba de lançamento |  |
-| A138 | P2 | Mover | O cartão pode recomendar manter uma campanha cujo orçamento final caiu a zero |  |
-| A139 | P2 | Mover | O limite de Ads pode reduzir o piso comercial da empresa |  |
-| A140 | P2 | Mover | A verba de produto novo ignora o teste que já está em andamento |  |
-| A141 | P2 | Mover | A empresa da ficha pode ser substituída pela empresa da rodada |  |
-| A142 | P2 | Mover | Falha de margem em um produto interrompe o restante da carteira |  |
-| A143 | P2 | Mover | A promoção pode recomendar um preço superior ao vigente e apresentar perda negativa |  |
-| A144 | P2 | Mover | Um anúncio pausado recebe recomendação de participar de promoção |  |
-| A145 | P2 | Mover | A gaiola de preço aceita margem sem valores |  |
-| A146 | P2 | Mover | O diário considera legíveis mudanças sem data e pode subestimar o teto diário |  |
-| A148 | P2 | Mover | Fotos e pesos disparados à mão ficam fora da cota de fundo |  |
-| A149 | P2 | Mover | A permissão pode vencer antes do envio ao Bling |  |
-| A150 | P2 | Mover | Erros do fundo levam a primeira falha da operação direto à espera máxima |  |
-| A151 | P2 | Mover | Uma data válida de nova tentativa vira espera curta |  |
-| A152 | P2 | Mover | Falha ao salvar uma pausa fica invisível até o reinício |  |
-| A155 | P2 | Mover | Parte das agendas pode disparar durante a parada |  |
-| A159 | P2 | Mover | A conferência pode perder a cópia destinada a reimpressão |  |
-| A162 | P2 | Mover | O histórico da última noite pode desaparecer no reinício |  |
-| A190 | P2 | Mover | O relatório mensal não detecta corte de linhas pelo banco |  |
 | A191 | P2 | Mover | A busca por código de barras devolve produto vencido até após um 404 |  |
 | A192 | P2 | Mover | Recarregar o índice multiplica as consultas periódicas ao Bling |  |
 | A193 | P2 | Mover | Uma resposta atrasada pode recolocar no índice o produto da conta anterior |  |
@@ -68,11 +34,9 @@
 | A236 | P2 | Expedição e Mover | Uma empresa nova exige adaptar o app de coleta e o destino das fotos |  |
 | A326 | P2 | Mover | A Toolbox aceita dados de devolução sem comprovar a NF original |  |
 | A343 | P2 | Mover | Três arquivos excedem a referência de três mil linhas do Mover |  |
-| A147 | P3 | Mover | Arredondar a variação antes da comparação deixa passar um centavo acima do teto |  |
-| A153 | P3 | Mover | A consulta de cota mistura dois dias na virada |  |
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 
-## Tratadas — 309 fichas
+## Tratadas — 345 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -195,13 +159,48 @@
 | A118 | P1 | Mover | Reinício esquece que o pedido de compra já foi criado | [Mover #2097](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2097) (26/12) |
 | A119 | P1 | Mover | Trinta dias de vendas viram 31 no Plano de Compra | [Mover #2100](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2100) (26/12) |
 | A120 | P1 | Mover | Risco de ruptura e margem unitária aparecem zerados sem margem conhecida | [Mover #2100](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2100) (26/12) |
+| A121 | P2 | Mover | O único produto vendido some das curvas A e A+B | [Mover #2434](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2434) (29/12) |
+| A122 | P2 | Mover | Pedido em trânsito sem situação ou quantidade desaparece da soma | [Mover #2434](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2434) (29/12) |
+| A123 | P2 | Mover | Pedido repetido entre páginas dobra o que está a caminho | [Mover #2434](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2434) (29/12) |
+| A124 | P2 | Mover | Dois SKUs que representam o mesmo produto podem consumir o mesmo saldo | [Mover #2434](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2434) (29/12) |
+| A125 | P2 | Mover | Página lenta do histórico pode manter o Plano de Compra travado | [Mover #2434](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2434) (29/12) |
+| A126 | P2 | Mover | O cartão mensal extrapola faturamento de histórico cortado | [Mover #2434](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2434) (29/12) |
 | A127 | P1 | Mover | A compra pode ser criada por valor diferente do conferido | [Mover #2097](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2097) (26/12) |
+| A128 | P2 | Mover | Reposição do histórico durante o cálculo pode duplicar a demanda | [Mover #2434](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2434) (29/12) |
+| A129 | P2 | Mover | A empresa do plano pode divergir da empresa da reserva | [Mover #1317](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1317) (15/12) |
+| A130 | P2 | Mover | Uma liberação atrasada cancela a revisão mais recente da rodada | [Mover #2436](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2436) (29/12) |
+| A131 | P2 | Mover | Cortes propostos já financiam outras campanhas | [Mover #1317](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1317) (15/12) |
+| A132 | P2 | Mover | A decisão informa ausência de expansão mesmo com aumento reservado | [Mover #2436](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2436) (29/12) |
+| A133 | P2 | Mover | Uma proposta incompleta faz a carteira passar com exposição indefinida | [Mover #2436](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2436) (29/12) |
+| A134 | P2 | Mover | Consumos e orçamentos de fora podem contradizer os totais da empresa | [Mover #2436](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2436) (29/12) |
+| A135 | P2 | Mover | O livro aceita itens incompatíveis com o valor reservado | [Mover #2436](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2436) (29/12) |
+| A136 | P2 | Mover | A atribuição de Ads deixa menos unidades do que pedidos nas vendas restantes | [Mover #2436](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2436) (29/12) |
+| A137 | P2 | Mover | Data inexistente autoriza verba de lançamento | [Mover #2436](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2436) (29/12) |
+| A138 | P2 | Mover | O cartão pode recomendar manter uma campanha cujo orçamento final caiu a zero | [Mover #1318](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1318) (15/12) |
+| A139 | P2 | Mover | O limite de Ads pode reduzir o piso comercial da empresa | [Mover #2437](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2437) (29/12) |
+| A140 | P2 | Mover | A verba de produto novo ignora o teste que já está em andamento | [Mover #2437](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2437) (29/12) |
+| A141 | P2 | Mover | A empresa da ficha pode ser substituída pela empresa da rodada | [Mover #2437](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2437) (29/12) |
+| A142 | P2 | Mover | Falha de margem em um produto interrompe o restante da carteira | [Mover #2437](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2437) (29/12) |
+| A143 | P2 | Mover | A promoção pode recomendar um preço superior ao vigente e apresentar perda negativa | [Mover #2437](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2437) (29/12) |
+| A144 | P2 | Mover | Um anúncio pausado recebe recomendação de participar de promoção | [Mover #1318](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1318) (15/12) |
+| A145 | P2 | Mover | A gaiola de preço aceita margem sem valores | [Mover #2437](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2437) (29/12) |
+| A146 | P2 | Mover | O diário considera legíveis mudanças sem data e pode subestimar o teto diário | [Mover #2437](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2437) (29/12) |
+| A147 | P3 | Mover | Arredondar a variação antes da comparação deixa passar um centavo acima do teto | [Mover #2437](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2437) (29/12) |
+| A148 | P2 | Mover | Fotos e pesos disparados à mão ficam fora da cota de fundo | [Mover #2442](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2442) (29/12) |
+| A149 | P2 | Mover | A permissão pode vencer antes do envio ao Bling | [Mover #2442](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2442) (29/12) |
+| A150 | P2 | Mover | Erros do fundo levam a primeira falha da operação direto à espera máxima | [Mover #2442](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2442) (29/12) |
+| A151 | P2 | Mover | Uma data válida de nova tentativa vira espera curta | [Mover #2442](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2442) (29/12) |
+| A152 | P2 | Mover | Falha ao salvar uma pausa fica invisível até o reinício | [Mover #2442](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2442) (29/12) |
+| A153 | P3 | Mover | A consulta de cota mistura dois dias na virada | [Mover #2442](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2442) (29/12) |
 | A154 | P1 | Mover | O deploy pode sair com uma operação HTTP ainda aberta | [Mover #2101](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2101) (26/12) |
+| A155 | P2 | Mover | Parte das agendas pode disparar durante a parada | [Mover #2446](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2446) (29/12) |
 | A156 | P1 | Mover | A retomada automática do Full pula a AMB ativa | [Mover #1404](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1404) (19/12) |
 | A157 | P1 | Mover | Cancelar a retomada pode devolver sucesso e deixar a série pronta para recomeçar | [Mover #2101](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2101) (26/12) |
 | A158 | P1 | Mover | A purga apaga uma etiqueta sem conseguir determinar a idade | [Mover #1829](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1829) (25/12) |
+| A159 | P2 | Mover | A conferência pode perder a cópia destinada a reimpressão | [Mover #2446](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2446) (29/12) |
 | A160 | P2 | Mover | A poda anuncia espaço liberado mesmo quando a remoção inteira falha | [Mover #1954](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1954) (26/12) |
 | A161 | P2 | Mover | A madrugada pode concluir todas as etapas apesar das falhas informadas | [Mover #1954](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1954) (26/12) |
+| A162 | P2 | Mover | O histórico da última noite pode desaparecer no reinício | [Mover #2446](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2446) (29/12) |
 | A163 | P1 | Mover | A entrega de um pacote pode virar contestação pelo estorno de outro | [Mover #2373](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2373) (28/12) |
 | A164 | P1 | Mover | Resposta ilegível confirma 120 dias sem cancelamentos | [Mover #1862](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1862) (25/12) |
 | A165 | P1 | Mover | Erro temporário na leitura pode apagar o histórico de cancelamentos | [Mover #2092](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2092) (26/12) |
@@ -229,6 +228,7 @@
 | A187 | P1 | Mover | A ordem de leitura de abonos pode mudar o feriado trabalhado | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A188 | P1 | Mover | Falha na edição diária pode perder o horário original | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A189 | P1 | Mover | Editar a escala atual recalcula meses anteriores | [Mover #2112](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2112) (26/12) |
+| A190 | P2 | Mover | O relatório mensal não detecta corte de linhas pelo banco | [Mover #2448](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2448) (29/12) |
 | A195 | P1 | Expedição e Mover | R07 parcial. Um bipe novo ainda aberto libera o despacho da coleta recusada | [Expedição #44](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/44) (15/12) · [Mover #1344](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1344) (16/12) |
 | A196 | P1 | Expedição | Dois aparelhos fecham o mesmo bipe em dois lotes | [Expedição #92](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/92) (28/12) |
 | A197 | P1 | Expedição | Cancelar uma bipagem deixa uma janela de até um ciclo de sincronização | [Expedição #57](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/57) (19/12) |
