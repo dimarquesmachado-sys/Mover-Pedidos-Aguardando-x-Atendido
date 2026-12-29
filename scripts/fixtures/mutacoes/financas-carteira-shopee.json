@@ -32,9 +32,9 @@
   {"nome": "n3 o histórico derruba a etapa", "arquivo": "lib/checkout/noturna-empresa.js", "de": "coletarCarteira(180).catch((e) => ({ erro: String((e && e.message) || e).slice(0, 120) }))", "para": "coletarCarteira(180)"},
   {"nome": "h1 não avisa o parado", "arquivo": "lib/checkout/painel/financas.html", "de": "faz > 30 && s.saldo", "para": "false && s.saldo"},
   {"nome": "h2 cala o saldo que não provou", "arquivo": "lib/checkout/painel/financas.html", "de": "nota('Não consegui provar o saldo da carteira: veja no Seller Center, em Meu Saldo.', 'pedido')", "para": "''"},
-  {"nome": "h3 diz que falta enquanto lê", "arquivo": "lib/checkout/painel/financas.html", "de": "(SP.faltam ? cor('calmo', 'lendo os extratos…')", "para": "(false ? cor('calmo', 'lendo os extratos…')"},
+  {"nome": "h3 diz que falta enquanto lê", "arquivo": "lib/checkout/painel/financas.html", "de": "(de.faltam ? cor('calmo', 'lendo os extratos…')", "para": "(false ? cor('calmo', 'lendo os extratos…')"},
   {"nome": "h4 o filtro não filtra", "arquivo": "lib/checkout/painel/financas.html", "de": "SP.saques.filter((x) => !S2.ver || x.que === S2.ver)", "para": "SP.saques.filter(() => true)"},
-  {"nome": "h5 não diz de quando é a leitura", "arquivo": "lib/checkout/painel/financas.html", "de": "!s.desde ? nota(", "para": "false ? nota("},
+  {"nome": "h5 não diz de quando é a leitura", "arquivo": "lib/checkout/painel/financas.html", "de": "!s.desde ? nota('A leitura da carteira", "para": "false ? nota('A leitura da carteira"},
   {"nome": "h6 no banco sem o nome dela", "arquivo": "lib/checkout/painel/financas.html", "de": "/\\b(maree|shpp)\\b/i, 'Shopee'", "para": "/\\bshopee\\b/i, 'Shopee'"},
   {"nome": "s4 o zero de quem não trouxe vale", "arquivo": "lib/financas-carteira-shopee.js", "de": "if (de) return", "para": "if (de !== null) return"},
   {"nome": "s5 esquece um do meio", "arquivo": "lib/financas-carteira-shopee.js", "de": "soma += g[i].reduce((s, x) => s + x.valor, 0);", "para": ""},
@@ -59,6 +59,6 @@
   {"nome": "e6 outra conta do mesmo banco dispensa", "arquivo": "lib/financas-carteira-shopee.js", "de": " && !!d.numero && c.numero === d.numero", "para": ""},
   {"nome": "e7 a rota não diz o número da conta", "arquivo": "lib/checkout/rotas-financas.js", "de": "(x && x.r && x.r.numero) || null", "para": "null"},
   {"nome": "e4 a carteira atrapalha", "arquivo": "lib/financas-carteira-shopee.js", "de": "!CARTEIRAS.includes(d.conta) && !bancos", "para": "!bancos"},
-  {"nome": "e5 só o mês do saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "meses = [s.dia.slice(0, 7), mais(s.dia, FOLGA).slice(0, 7)]", "para": "meses = [s.dia.slice(0, 7)]"}
+  {"nome": "e5 só o mês do saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "meses = [dia.slice(0, 7), mais(dia, FOLGA).slice(0, 7)]", "para": "meses = [dia.slice(0, 7)]"}
  ]
 }

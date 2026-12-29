@@ -1,0 +1,219 @@
+{
+  "origem": "F6 de docs/NORTE-FINANCAS.md: o que o TikTok diz que pagou × o banco",
+  "_nota": "A lista só é dada como inteira quando foi lida inteira; sem o extrato não se diz que não caiu.",
+  "testes": [
+    "scripts/teste-financas-repasse-tiktok.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "a1 outra moeda vira real",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "x.currency !== 'BRL' || ",
+      "para": "false || "
+    },
+    {
+      "nome": "a2 sem valor vira zero",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "x.value === '' || x.value == null",
+      "para": "false"
+    },
+    {
+      "nome": "a3 a página de erro garante a lista",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (acabou && !erro) {",
+      "para": "if (true) {"
+    },
+    {
+      "nome": "a4 o que falha some calado",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "return { ok: !erro,",
+      "para": "return { ok: true,"
+    },
+    {
+      "nome": "a5 sem a lista no meio é o fim",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (pag || d.payments != null || d.next_page_token) erro = 'pagamentos: resposta sem a lista'; else vazio = true; break;",
+      "para": "acabou = true; break;"
+    },
+    {
+      "nome": "a6 só a 1ª página",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (!proximo) { acabou = true; break; }",
+      "para": "acabou = true; break;"
+    },
+    {
+      "nome": "a7 a página repetida não é vista",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (deAntes.has(proximo)) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "a8 a volta curta deixa buraco",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "segue = seg(g.desde) && seg(g.ate) && g.ate >= curta",
+      "para": "segue = seg(g.desde) && seg(g.ate)"
+    },
+    {
+      "nome": "a9 o que não terminou não é relido",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "Math.min(agora - VOLTA * DIA, ...abertos)",
+      "para": "agora - VOLTA * DIA"
+    },
+    {
+      "nome": "a10 o começo garantido anda pra frente",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (!segue) g.desde = desde;",
+      "para": "g.desde = desde;"
+    },
+    {
+      "nome": "a11 o limite de chamadas derruba",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (!limitado(r) || t >= ESPERAS.length) break;",
+      "para": "break;"
+    },
+    {
+      "nome": "a12 passar de 40 páginas é o fim",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (!erro && !acabou && !vazio) erro =",
+      "para": "if (false) erro ="
+    },
+    {
+      "nome": "a13 o arquivo estragado recomeça do zero",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (!objeto(j) || !objeto(j.pagamentos)) throw new Error('os pagamentos do TikTok guardados estão estragados'); return j;",
+      "para": "return objeto(j) && objeto(j.pagamentos) ? j : { pagamentos: {}, desde: null, ate: null };"
+    },
+    {
+      "nome": "a14 duas coletas juntas",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (!coletando.has(empresa)) coletando.set(",
+      "para": "coletando.set("
+    },
+    {
+      "nome": "a15 o pagamento sem número passa",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (!id || !criado) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "a16 a que falhou não volta na próxima subida",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "!!g.ate || !!g.vazio",
+      "para": "!!g.em"
+    },
+    {
+      "nome": "b1 qualquer Pix é do TikTok",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "QUEM_PAGA.test(x.detalhe)",
+      "para": "true"
+    },
+    {
+      "nome": "b2 transferência própria é do TikTok",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "x.valor > 0 && !x.t &&",
+      "para": "x.valor > 0 &&"
+    },
+    {
+      "nome": "b3 depósito de antes de aberto",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "x.de <= b.dia && b.dia <= x.ate",
+      "para": "b.dia <= x.ate"
+    },
+    {
+      "nome": "b4 depósito tarde demais",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "x.de <= b.dia && b.dia <= x.ate",
+      "para": "x.de <= b.dia"
+    },
+    {
+      "nome": "b5 um depósito pra dois",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": ".filter((x) => x.que === null && x.de",
+      "para": ".filter((x) => x.de"
+    },
+    {
+      "nome": "b6 o que vence por último pega primeiro",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "x.ate.localeCompare(y.ate)",
+      "para": "y.ate.localeCompare(x.ate)"
+    },
+    {
+      "nome": "b7 sem extrato, diz que não caiu",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "if (!bancos.length || faltam.length) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "b8 o extrato sem ler não conta",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "extratosQueFaltam(bancos, semLer, p.dia)",
+      "para": "extratosQueFaltam(bancos, [], p.dia)"
+    },
+    {
+      "nome": "b9 solto fora dos dias garantidos",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "!usado.has(b) && garante(mais(b.dia, -FOLGA), b.dia)",
+      "para": "!usado.has(b)"
+    },
+    {
+      "nome": "b10 o que falhou vira pago",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "p.situacao === 'FAILED' ? 'falhou' : 'andando'",
+      "para": "'andando'"
+    },
+    {
+      "nome": "b11 o que está a caminho soma no mês",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "|| !PAGOU.includes(p.que)) continue;",
+      "para": ") continue;"
+    },
+    {
+      "nome": "b12 o mês é o de quando abriu",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "pago && p.pago_em ? diaDe(p.pago_em) : aberto",
+      "para": "aberto"
+    },
+    {
+      "nome": "b13 o ano errado",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "pagamentos: r.pagamentos.filter(doAno)",
+      "para": "pagamentos: r.pagamentos"
+    },
+    {
+      "nome": "c1 a rota do TikTok responde a da Shopee",
+      "arquivo": "lib/checkout/rotas-financas.js",
+      "de": "const P = p === TIKTOK ? RT : CS,",
+      "para": "const P = CS,"
+    },
+    {
+      "nome": "d1 o que falhou não abre a lista",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "T2.aberto || n('nao_caiu') || n('falhou')",
+      "para": "T2.aberto"
+    },
+    {
+      "nome": "d2 sem o aviso da lista incompleta",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "!s.desde ? nota('A leitura dos pagamentos",
+      "para": "false ? nota('A leitura dos pagamentos"
+    },
+    {
+      "nome": "d3 o nome do banco errado",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "'</span><span>' + noBanco(x, TK) +",
+      "para": "'</span><span>' + noBanco(x) +"
+    },
+    {
+      "nome": "d4 o filtro não filtra",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "TK.pagamentos.filter((x) => !T2.ver || x.que === T2.ver)",
+      "para": "TK.pagamentos.slice()"
+    },
+    {
+      "nome": "e1 a madrugada não busca",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "const r = await pagTk.coletar(EMP);",
+      "para": "const r = {};"
+    }
+  ]
+}

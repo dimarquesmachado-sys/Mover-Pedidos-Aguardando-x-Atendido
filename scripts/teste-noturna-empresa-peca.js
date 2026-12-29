@@ -62,8 +62,10 @@ const raiz = path.join(__dirname, '..');
     /* 29/12: a única diferença de propósito pra madrugada antiga — a tarifa do TikTok olha a janela da coleta (120 dias; eram 45) */
     const comTikTok120 = (v) => { const troca = (l) => l.map((x) => x.replace('completarTarifaTikTok(45)', 'completarTarifaTikTok(120)').replace('completar tarifa do TikTok (45 dias)', 'completar tarifa do TikTok (120 dias)'));
       const n = { log: troca(v.log), etapas: troca(v.etapas) }; assert.ok(n.log.filter((x, i) => x !== v.log[i]).length === 1 && n.etapas.filter((x, i) => x !== v.etapas[i]).length === 1, 'a madrugada antiga não tem a etapa do TikTok como era'); return n; };
+    /* 29/12: a etapa nova, de propósito: os pagamentos do TikTok, logo depois do financeiro dele (lib/tiktok-pagamentos) */
+    const comPagamentos = (v) => { const i = v.etapas.indexOf('financeiro do TikTok (120 dias) => ok '); assert.ok(i >= 0); v.etapas.splice(i + 1, 0, 'pagamentos do TikTok => ok '); return v; };
     // Girassol: idêntica
-    const gv = comTikTok120(await rodar(antigo('girassol-backup-offline', 'noturna-girassol-antes.js')));
+    const gv = comPagamentos(comTikTok120(await rodar(antigo('girassol-backup-offline', 'noturna-girassol-antes.js'))));
     const gn = await rodar(daEmpresa('girassol'));
     assert.ok(gn.log.length >= 10, 'a madrugada da Girassol não rodou as etapas: ' + gn.log.length);
     assert.deepStrictEqual(gn.log, gv.log, 'Girassol: as chamadas (ou a ordem) mudaram');
