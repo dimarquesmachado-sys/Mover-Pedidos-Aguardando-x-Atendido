@@ -312,6 +312,10 @@ for (const [emp, pasta, tag, arq] of EMP) {
       '(ped.itens || []).forEach(it => {', "if (it.tipo === 'kit' && Array.isArray(it.componentes) && it.componentes.length) it.componentes.forEach(marcar);",
       'else marcar(it);', '});', '}', 'json(res, 200, ped);'], ['json(res, 200, ped);']]]);
     if (k === 'GET /pedido/') r = _trocar(r, TROCAS_PEDIDO);
+    /* 29/12: TROCA de propósito nas três — o estoque ao vivo é o do produto DESTE código, nunca o 1º que o Bling devolver
+       (lib/checkout/cadastro-do-sku; provado em scripts/teste-cadastro-do-sku.js) */
+    if (k === 'GET /estoque-pedido/') r = _trocar(r, [[['const r = await blingGet(`/produtos?codigo=${encodeURIComponent(v)}&limite=${POR_BUSCA}`);', 'const it = escolher(r.ok && r.data && r.data.data, v).provavel;', 'if (it) {'],
+      ['const r = await blingGet(`/produtos?codigo=${encodeURIComponent(v)}&limite=1`);', 'const it = r.ok && r.data && r.data.data && r.data.data[0];', 'if (it && it.id) {']]]);
     /* 01/11 (auditoria Codex F02): o reenvio direto marca o pedido sobre a lista ATUAL de conferidos depois da espera do
        e-mail (antes regravava a lista lida antes do envio) — a troca de propósito, revisada, nas três */
     /* 03/12 (o dono: "sempre qdo der 0h, desconecta os usuários"): o cookie do login vai até a meia-noite de Brasília
