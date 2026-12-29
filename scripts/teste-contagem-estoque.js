@@ -823,7 +823,7 @@ for (const [emp, arq] of Object.entries({
        inteira já no `criar`. */
     produtoDetalhe: async () => null, localizacaoDeProduto: () => '', locCache: () => ({}),
     blingGet: async (u) => u.includes('/estoques/saldos')
-      ? { ok: true, data: { data: [{ saldoVirtualTotal: 3 }] } }
+      ? { ok: true, data: { data: [{ produto: { id: 1 }, saldoVirtualTotal: 3 }] } }
       : { ok: true, data: { data: [{ id: 1, codigo: 'A', formato: 'S' }] } },
   });
   const lancar2 = async (tipo) => {
