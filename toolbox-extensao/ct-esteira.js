@@ -1492,6 +1492,9 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       gradeSnapshot = JSON.parse(JSON.stringify(gradeDados)); // para desfazer
       gradeStatus('');
       carregarCustosGrade();   // o custo de agora, direto do Bling (API v3)
+      /* 2.1.70 — a categoria do ML escolhida na tela de anunciar (salva no servidor) entra na coluna do Mercado Livre (ct-esteira-ml.js). Nao respondeu: fica na automatica */
+      if (gradeLojaML) esteiraCategoriasDosAnuncios({ linhas: function () { return gradeDados; }, copias: function () { return gradeSnapshot; }, vale: (function (g) { return function () { return g === _gradeGen; }; })(_gradeGen),
+        pedir: function (ids) { return pedirAoServidor({ tipo: 'TB_ANUNCIO_NOVO', salvas: ids }); }, mostra: function (ri) { esteiraMostrarCategoriaDoAnuncio(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml, escId); } });
     } catch (e) {
       gradeStatus('Erro ao ler dados: ' + (e && e.message || e));
     }
@@ -1581,7 +1584,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     // container de salvar com 3 modos (dropdown)
     var salvarBox = document.createElement('div');
     salvarBox.id = 'gradeSalvarBox';
-    salvarBox.style.cssText = 'display:none;position:relative';
+    salvarBox.style.cssText = 'position:relative';   /* 2.1.70: SEMPRE a vista — o dono (29/12): "tinha um botao verde la no alto ... desapareceu" · "deixa o botao verde e as 3 opcoes q ele tinha de salvar la no topo". Antes ele so aparecia com mudanca na grade */
     var btnSalvar = document.createElement('button');
     btnSalvar.id = 'gradeBtnSalvar';
     btnSalvar.textContent = '\uD83D\uDCBE Salvar \u25be';
@@ -2502,8 +2505,6 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       });
     });
     esteiraMudancasML(gradeDados).forEach(function (m) { nAlt++; if (classeMargem(m.custo, m.preco) === 'below') nBelow++; });   /* 2.1.61 */
-    var box = document.getElementById('gradeSalvarBox');
-    if (box) box.style.display = gradeTemAlteracao ? 'block' : 'none';
     atualizarBtnGeral();   /* digitou um preco: a loja nova deixou de estar vazia */
     if (nBelow > 0) {
       btn.disabled = true; btn.style.opacity = '.5'; btn.style.cursor = 'default';
@@ -2511,7 +2512,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       btn.style.background = '#7f1d1d';
     } else {
       btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
-      var txt = '\uD83D\uDCBE Salvar ' + nAlt + (nNovo > 0 ? ' (' + nNovo + ' novo)' : '') + ' \u25be';
+      var txt = '\uD83D\uDCBE Salvar ' + (nAlt ? nAlt + ' ' : '') + (nNovo > 0 ? '(' + nNovo + ' novo) ' : '') + '\u25be';   /* 2.1.70: sem mudanca ele segue verde, so sem a conta (quem clica le o porque no aviso) */
       btn.textContent = txt;
       btn.style.background = '#2ea043';
     }
@@ -2737,6 +2738,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     esteiraAbrirNovoML({ doc: document, linhas: linhas, guarda: _novosML, loja: { id: gradeLojaML.idLoja, nome: gradeLojaML.texto }, esc: escId, num: precoNum, fmt: fmtNum, xlsx: { esc: xmlEsc, letra: colLetra },
       pedir: function (m) { return pedirAoServidor(Object.assign({ tipo: 'TB_ANUNCIO_NOVO' }, m)); }, cadastrar: function (p) { return pedirAoServidor({ tipo: 'TB_ANUNCIO_CADASTRO', pedido: p }); }, confirma: function (t) { return confirm(t); },
       categoriaDe: function (l) { return l.ml && l.ml.catML ? Promise.resolve(l.ml.catML) : cadastroDaLinha(l, true).then(function (c) { return c.catML || ''; }); },
+      /* 2.1.70 — o que a tela de anunciar CONFIRMOU no servidor vale na grade e na copia de desfazer (pelo id do produto): a categoria salva e o anuncio excluido */
+      categoriaSalva: function (l, cat) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp, function (ml) { esteiraPorCategoriaDoAnuncio(ml, cat); }); if (ri >= 0) esteiraMostrarCategoriaDoAnuncio(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml, escId); },
+      anuncioNovo: function (l, t) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp, function (ml) { (ml.novos = ml.novos || {})[t] = true; }); if (ri >= 0) esteiraRefazRotulosML(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml); },   /* entrou no ar um anuncio que a grade nao leu ao abrir */
+      anuncioExcluido: function (l, mlb) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp, function (ml) { esteiraTirarAnuncioML(ml, mlb); }); if (ri >= 0) { esteiraRefazRotulosML(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml); atualizarBtnSalvarGrade(); } },
       piso: function (it, preco) { var l = linhaDe[it.idp]; return l.custoLendo ? 'lendo' : l.custoBuscaFalhou ? 'erro' : classeMargem(l.custo, preco) === 'below' ? 'abaixo' : ''; },
       baixar: function (nome, arquivos) {
         var a = document.createElement('a'), u = URL.createObjectURL(zipSemCompressao(arquivos));
@@ -2808,7 +2813,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var totalItens = 0; plano.forEach(function (p) { totalItens += p.itens.length; });
     var mudML = esteiraMudancasML(gradeDados), abaixoML = mudML.filter(function (m) { return classeMargem(m.custo, m.preco) === 'below'; });
     if (abaixoML.length) { gradeAviso('Mercado Livre abaixo do piso custo+10% em ' + abaixoML.slice(0, 4).map(function (m) { return m.sku; }).join(', ') + ' - corrija antes de salvar.'); return; }
-    if (!totalItens && !mudML.length) { gradeAviso('Nada alterado para salvar.'); return; }
+    if (!totalItens && !mudML.length) { gradeAviso(esteiraNadaPraSalvarML(gradeDados)); return; }   /* 2.1.70: diz POR QUE, quando o que mudou foi o preco de um tipo sem anuncio no Mercado Livre */
     if (mudML.length && !(await salvarNoMercadoLivre(mudML, totalItens > 0))) return;
     if (!totalItens) return;
 

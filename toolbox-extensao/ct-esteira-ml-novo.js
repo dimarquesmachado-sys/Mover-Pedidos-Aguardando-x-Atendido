@@ -1,6 +1,11 @@
 /* ESTEIRA — ANÚNCIO NOVO NO MERCADO LIVRE PELA GRADE (Toolbox 2.1.64, 28/12/2026; sem planilha na 2.1.67, 29/12/2026).
-   O dono, 29/12: "tenta deixar o q precisa ali no painel, sem eu ter q cadastrar algo via planilha subir etc … Eu clico, e me abrisse os campos". Cada tipo tem o botão dele: CRIAR deixa um rascunho
-   no Bling e mostra o que não ficou igual; PUBLICAR só depois, no clique (o servidor faz: lib/ml-anuncio-bling). Mudou algo depois do rascunho, ele não publica mais: apaga e cria de novo.
+   O dono, 29/12: "tenta deixar o q precisa ali no painel, sem eu ter q cadastrar algo via planilha subir etc … Eu clico, e me abrisse os campos". Quem faz é o servidor (lib/ml-anuncio-bling).
+   2.1.70 (29/12), depois do 1º anúncio publicado por aqui (o K10G da AMBTotal). O dono: "a gente clica criar rascunho, depois publicar no Mercado Livre, aí aparece ainda mais um pop-up … pode ter só
+   um botão verde ali, ó, publicar no Mercado Livre e acabou" → UM BOTÃO por tipo: cria no Bling, confere e publica, sem pergunta; só para no meio se o Bling guardou diferente do que está na tela.
+   "Se a gente quiser deletar … excluir esse anúncio no Mercado Livre e … no Bling … você tem que liberar de novo para a gente … publicar novamente" → EXCLUIR em cada anúncio (este pergunta: não tem
+   volta), e o tipo fica livre. "Teria que … consultar, ver o que tem de anúncio linkado … e ele entender que esse clássico que ele está mostrando aqui na tela já foi excluído" · "continua mostrando
+   como pausado" → a tela PERGUNTA ao servidor o que existe agora (no Bling e no Mercado Livre) toda vez que abre e depois de cada ação, e o que acabou por fora sai dela. "Se a gente quiser … criar
+   mais um premium, tem que dar essa opção" → "+ Publicar outro" (este também pergunta: anúncio repetido é punido lá). A pergunta só ficou onde o clique errado custa caro.
    A planilha continua como reserva, escondida no rodapé. O dono: "tem como tb cadastrar usando a esteira, anúncio ml? Definindo titulo pro classico/premium,
    valor q ja pega da grade, categoria, ate exportação?". Marca os SKUs na grade, "Anunciar no ML", confere, e a Esteira monta a planilha que a tela "Criar anúncios" do Bling recebe
    (seta pra cima). QUEM PUBLICA É A PESSOA, lá. As leituras são do servidor (lib/ml-anuncio-novo).
@@ -210,9 +215,173 @@
     return { acao: 'criar', produto: String(it.idp), loja: String(loja), tipo: t, titulo: it.titulos[t].trim(), preco: it.precos[t] > 0 ? cent(it.precos[t]) : null, categoria: it.cat.id, campos: campos, medidas: Object.assign({}, it.medidas),
       variacoes: v ? marcadas(it).map(function (x) { var c = {}; x.opcoes.forEach(function (o) { var k = it.eixo[o.nome]; c[k || '?'] = comUnidade(campoDe(it.cat, k) || {}, o.valor); });   /* sem o campo escolhido o pedido n\u00e3o serve, e quem compara v\u00ea que mudou (Codex #2481) */ return { sku: x.sku, preco: it.vars[x.sku][t] > 0 ? cent(it.vars[x.sku][t]) : null, campos: c }; }) : [] };
   }
-  /* o que impede esta a\u00e7\u00e3o agora \u2192 texto ou ''. Conferir, apagar e acertar o que j\u00e1 est\u00e1 publicado n\u00e3o dependem do que est\u00e1 na tela */
+  /* o que impede esta a\u00e7\u00e3o agora \u2192 texto ou ''. Conferir, apagar o rascunho e acertar o que j\u00e1 est\u00e1 publicado n\u00e3o dependem do que est\u00e1 na tela; publicar depende sempre */
   function esteiraParaCadastro(it, t, acao, piso) {
-    if (acao === 'conferir' || acao === 'apagar' || (acao === 'publicar' && it.fez[t] && it.fez[t].mlb)) return ''; var f = esteiraFaltaNovo(it, t, piso); return f.length ? 'N\u00e3o fiz nada. Falta: ' + f.join('; ') + '.' : '';
+    if (acao === 'conferir' || acao === 'apagar' || acao === 'acertar') return ''; var f = esteiraFaltaNovo(it, t, piso); return f.length ? 'N\u00e3o fiz nada. Falta: ' + f.join('; ') + '.' : '';
+  }
+  /* 2.1.70 \u2014 O QUE EXISTE DE VERDADE. A tela lembra o que ELA fez (`it.fez`: uma vaga por tipo \u2014 o rascunho ou o an\u00fancio em que se est\u00e1 mexendo). Mas o an\u00fancio pode ter sido exclu\u00eddo
+     ou publicado por fora (foi o que houve com o Cl\u00e1ssico do K10G), e a situa\u00e7\u00e3o muda sozinha (nasce pausado enquanto o Mercado Livre baixa as fotos). Ent\u00e3o o servidor diz o que existe
+     AGORA (`it.tem`: [{ id no Bling, mlb, rascunho, tipo, titulo, preco, situacao, diz, fora, vendidos, erro }]) e a vaga \u00e9 acertada com isso. */
+  function limpo(a) {
+    var s = function (v) { return typeof v === 'string' ? v : ''; }, n = function (v) { return typeof v === 'number' && v >= 0 && isFinite(v) ? v : null; };
+    return { id: /^\d{1,20}$/.test(s(a.id)) ? a.id : '', mlb: MLB.test(s(a.mlb)) ? a.mlb : '', rascunho: a.rascunho === true, tipo: a.tipo === 'c' || a.tipo === 'p' ? a.tipo : '', titulo: s(a.titulo).slice(0, 120), preco: n(a.preco), situacao: s(a.situacao) || null, diz: s(a.diz).slice(0, 160), fora: a.fora === true, vendidos: n(a.vendidos), erro: s(a.erro).slice(0, 200) };
+  }
+  function daVaga(f, a) { return !!f && ((!!f.id && !!a.id && a.id === f.id) || (!!f.mlb && a.mlb === f.mlb)); }
+  /* acerta as vagas com o que o servidor acabou de ler \u2192 true se mudou algo que se salva. "N\u00e3o sei" n\u00e3o \u00e9 "n\u00e3o existe": o que n\u00e3o se leu (`erro`) fica como estava; o rascunho que n\u00e3o
+     veio na lista s\u00f3 \u00e9 dado por apagado se a lista veio inteira (`completo`); a vaga com uma a\u00e7\u00e3o em curso n\u00e3o \u00e9 mexida. Acabou no Mercado Livre (`fora`): a vaga fica livre */
+  function esteiraAcertar(it, lista, completo) {
+    var l = (Array.isArray(lista) ? lista : []).filter(function (a) { return a && typeof a === 'object'; }).map(limpo).filter(function (a) { return a.id || a.mlb; }), mudou = false; it.tem = l;
+    TIPOS.forEach(function (t) {
+      var k = t[0], f = it.fez[k]; if (!f || f.andando || !(f.id || f.mlb)) return;
+      var x = l.filter(function (a) { return daVaga(f, a); })[0];
+      if (!x) { if (!f.mlb && completo) { it.fez[k] = null; mudou = true; } return; }
+      if (x.erro) return;
+      if (x.mlb && x.fora) { it.fez[k] = null; mudou = true; return; }
+      if (x.mlb) { if (f.mlb !== x.mlb || f.aguardando || f.situacao !== x.situacao) mudou = true; f.mlb = x.mlb; f.aguardando = false; f.aviso = ''; f.situacao = x.situacao; f.diz = x.diz; return; }
+      if (x.rascunho && f.aguardando && f.situacao !== 2) { f.situacao = 2; mudou = true; }   /* foi mandado publicar e o Bling ainda o tem como rascunho: d\u00e1 pra mandar de novo */
+    });
+    return mudou;
+  }
+  /* os an\u00fancios deste tipo que est\u00e3o no ar (t\u00eam n\u00famero e n\u00e3o acabaram), o da vaga primeiro. O da vaga que o servidor ainda n\u00e3o mostrou entra como a tela o lembra (`naoVi`) */
+  function esteiraNoAr(it, t) {
+    var f = it.fez[t], outra = it.fez[t === 'c' ? 'p' : 'c'], tem = it.tem || [];
+    var l = tem.filter(function (a) { return a.mlb && !a.fora && (daVaga(f, a) || (a.tipo === t && !daVaga(outra, a))); }).map(function (a) { return Object.assign({}, a, { vaga: daVaga(f, a) }); });
+    if (f && f.mlb && !tem.some(function (a) { return daVaga(f, a); })) l.unshift({ id: String(f.id || ''), mlb: f.mlb, rascunho: false, tipo: t, titulo: '', preco: null, situacao: f.diz ? f.situacao : null, diz: f.diz || '', fora: false, vendidos: null, erro: '', vaga: true, naoVi: !f.diz });
+    return l.sort(function (a, b) { return (b.vaga ? 1 : 0) - (a.vaga ? 1 : 0); });
+  }
+  /* o resto do que o Bling tem deste produto: rascunho solto, registro de an\u00fancio que j\u00e1 acabou no Mercado Livre, an\u00fancio de tipo que n\u00e3o se sabe. O que \u00e9 de uma vaga n\u00e3o entra */
+  function esteiraOutros(it) {
+    return (it.tem || []).filter(function (a) { if (TIPOS.some(function (t) { return daVaga(it.fez[t[0]], a); })) return false; if (a.mlb && a.fora) return !!a.id; return !(a.mlb && a.tipo); });
+  }
+  /* mudou algo depois do rascunho? O que est\u00e1 no Bling j\u00e1 n\u00e3o \u00e9 o que est\u00e1 na tela */
+  function mudouDepois(it, t, loja) { return !it.cat || !it.cat.folha || marca(JSON.stringify(esteiraPedidoNovo(it, t, loja))) !== it.fez[t].pedido; }
+  /* quantos deste tipo PODEM estar no ar \u2014 \u00e9 a conta que decide se "publicar" pergunta antes (an\u00fancio repetido \u00e9 punido), ent\u00e3o na d\u00favida conta pra mais. Certos: os que o servidor
+     leu agora. Na d\u00favida (ele ainda n\u00e3o respondeu, a \u00faltima confer\u00eancia falhou, ou h\u00e1 an\u00fancio no ar cujo tipo n\u00e3o se leu \u2014 o Mercado Livre n\u00e3o respondeu por ele), entram tamb\u00e9m os
+     de tipo que n\u00e3o se sabe e vale o que a grade sabia ao abrir: "n\u00e3o li" n\u00e3o \u00e9 "n\u00e3o tem" (Codex #2513) */
+  function incertosNoAr(it) { return (it.tem || []).filter(function (a) { return a.mlb && !a.fora && !a.tipo && !TIPOS.some(function (t) { return daVaga(it.fez[t[0]], a); }); }).length; }
+  function naDuvida(it) { return !it.tem || !!incertosNoAr(it) || !!(it.ve && it.ve.erro); }
+  /* `outros`: sem o da vaga \u2014 mandar publicar de novo o an\u00fancio que j\u00e1 entrou n\u00e3o faz outro (o servidor s\u00f3 acerta e confere), ent\u00e3o ele n\u00e3o conta como repetido */
+  function quantosNoAr(it, t, outros) { var n = esteiraNoAr(it, t).filter(function (a) { return !outros || !a.vaga; }).length; return naDuvida(it) ? Math.max(n + incertosNoAr(it), it.ja[t] || 0) : n; }
+  /* O MOTOR \u2014 as a\u00e7\u00f5es da tela de anunciar, sem tela (a tela s\u00f3 chama e mostra; \u00e9 assim que d\u00e1 pra testar cada caminho).
+     o: { de(id) \u2192 o item (ou nada), loja, cadastrar(pedido) \u2192 Promise<{ ok, dados } | { ok: false, motivo, dados?, sem_resposta? }>, confirma(texto) \u2192 sim/n\u00e3o, piso(it, preco),
+          mudou(id) \u2192 redesenha, tocou(id, j\u00e1) \u2192 salva, excluido(it, mlb) \u2192 a grade tira o an\u00fancio exclu\u00eddo, novoNoAr(it, tipo) \u2192 a grade fica sabendo } \u2192 { ver, cadastra, excluir, apagarOutro } */
+  function esteiraMotor(o) {
+    var ZEROU = 'Este produto foi recome\u00e7ado do zero enquanto a a\u00e7\u00e3o esperava: parei, e nada do que tinha ficado pra tr\u00e1s foi pro ar. Preencha e clique de novo.';
+    /* a grade s\u00f3 grava pre\u00e7o nos an\u00fancios que ela leu do Bling ao abrir. O que entrou no ar depois (publicado aqui, ou achado na confer\u00eancia) ela n\u00e3o conhece: \u00e9 avisada, pra n\u00e3o
+       dizer que o tipo "ainda n\u00e3o tem an\u00fancio" (Codex #2513: o que a tela confirma vale na grade) */
+    function avisaAGrade(it) {
+      if (!o.novoNoAr) return; var an = (it.linha && it.linha.ml && it.linha.ml.an) || [];
+      TIPOS.forEach(function (t) { if (esteiraNoAr(it, t[0]).some(function (a) { return !an.some(function (g) { return g.id === a.mlb; }); })) o.novoNoAr(it, t[0]); });
+    }
+    /* pergunta ao servidor o que existe AGORA deste produto e acerta a tela. A leitura mais nova vence a mais velha (`it.vendo`): toda a\u00e7\u00e3o, ao acabar, pergunta de novo \u2014 ent\u00e3o a
+       resposta que saiu antes dela (de um mundo que j\u00e1 mudou: apagaria o rascunho rec\u00e9m-criado) \u00e9 jogada fora. Com a a\u00e7\u00e3o ainda em curso, a vaga dela n\u00e3o \u00e9 mexida (esteiraAcertar) */
+    async function ver(id) {
+      var it = o.de(id); if (!it || !it.prod) return; var eu = it.vendo = (it.vendo || 0) + 1, de = [], foi = {};
+      /* o servidor parte da lista do Bling. O que a tela conhece vai junto, pra ele ler no Mercado Livre o que o Bling N\u00c3O listar: as vagas, os que a \u00faltima confer\u00eancia viu no ar e os
+         que a grade leu ao abrir. Se o v\u00ednculo saiu do Bling e o an\u00fancio segue no ar, ele continua contando \u2014 sen\u00e3o a tela publicaria outro igual sem perguntar (Codex #2513) */
+      var poe = function (an, mlb) { an = String(an || ''); mlb = MLB.test(String(mlb || '')) ? String(mlb) : ''; if (!(an || mlb) || foi[mlb || 'r' + an] || de.length >= 60) return; foi[mlb || 'r' + an] = 1; de.push({ id: an, mlb: mlb }); };
+      TIPOS.forEach(function (t) { var f = it.fez[t[0]]; if (f) poe(f.id, f.mlb); });
+      (it.tem || []).forEach(function (a) { if (a.mlb && !a.fora) poe('', a.mlb); }); ((it.linha && it.linha.ml && it.linha.ml.an) || []).forEach(function (g) { if (g) poe('', g.id); });
+      it.ve = { lendo: true }; o.mudou(id); var r = null; try { r = await o.cadastrar({ acao: 'situacao', produto: String(it.idp), loja: String(o.loja), de: de }); } catch (z) { r = null; }
+      if (o.de(id) !== it || it.vendo !== eu) return;
+      if (!r || !r.ok || !r.dados || !Array.isArray(r.dados.anuncios)) { it.ve = { erro: (r && r.motivo) || 'o servidor n\u00e3o respondeu' }; o.mudou(id); return; }
+      it.ve = { quando: new Date().toISOString(), avisos: (Array.isArray(r.dados.avisos) ? r.dados.avisos : []).filter(function (x) { return typeof x === 'string'; }).slice(0, 5) };
+      if (esteiraAcertar(it, r.dados.anuncios, r.dados.completo !== false)) o.tocou(id, true); avisaAGrade(it); o.mudou(id);
+    }
+    /* uma a\u00e7\u00e3o por produto de cada vez (o servidor tamb\u00e9m s\u00f3 grava um an\u00fancio do produto por vez): a segunda espera a primeira acabar, d\u00ea ela certo ou n\u00e3o */
+    function naVez(it, faz) { var eu = (it.vez || Promise.resolve()).then(faz, faz); it.vez = eu.then(function () {}, function () {}); return eu; }
+    /* as a\u00e7\u00f5es da vaga de um tipo. 'publicar' \u00e9 o bot\u00e3o verde: cria o an\u00fancio no Bling (apagando antes o rascunho que ficou velho), confere e publica \u2014 sem pergunta. S\u00f3 PARA no meio
+       se o Bling guardou diferente do que foi pedido: a\u00ed a pessoa v\u00ea e decide ('assim'). Com outro do mesmo tipo j\u00e1 no ar ele pergunta antes: an\u00fancio repetido \u00e9 punido no Mercado Livre.
+       A janela pode fechar no meio: a resposta fica no item */
+    function cadastra(id, t, acao) {
+      var it = o.de(id); if (!it || !it.prod || !NOME[t]) return; var f = it.fez[t] || (it.fez[t] = {}), loja = String(o.loja), manda = function (x) { return o.cadastrar(Object.assign({ produto: String(it.idp), loja: loja }, x)); }; if (f.andando) return;
+      /* por qualquer caminho: com algo faltando ou abaixo do piso n\u00e3o vai, e nada \u00e9 apagado antes (Codex #2481) */
+      var parado = esteiraParaCadastro(it, t, acao, o.piso); if (parado) { f.erro = parado; o.mudou(id); return; }
+      /* p\u00f5e um an\u00fancio NOVO no ar? An\u00fancio repetido \u00e9 punido l\u00e1, ent\u00e3o pergunta se j\u00e1 tem deste tipo. O bot\u00e3o verde pergunta sempre; os outros ("assim mesmo", "trocar"), s\u00f3 se apareceu
+         mais do que a pessoa j\u00e1 aceitou no clique de antes (`sabia`) \u2014 e a conta \u00e9 refeita na hora de publicar, mais abaixo */
+      var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'mesmo' || acao === 'trocar';
+      if (poeNoAr) {
+        var ja = quantosNoAr(it, t);
+        if (ja && (acao === 'publicar' || ja > (f.sabia || 0)) && !o.confirma((naDuvida(it) ? 'N\u00e3o consegui conferir tudo agora, mas pode j\u00e1 ter ' : 'J\u00e1 tem ') + ja + ' an\u00fancio' + (ja > 1 ? 's' : '') + ' ' + NOME[t] + ' de ' + it.prod.sku + ' no ar.\n\nPublicar MAIS UM?\n\n' + it.titulos[t].trim() + '\n\nO Mercado Livre pode punir an\u00fancio repetido do mesmo produto: use um t\u00edtulo diferente.')) return;
+        if (acao === 'publicar' && f.mlb) it.fez[t] = f = {};   /* o que j\u00e1 est\u00e1 no ar segue na lista; a vaga \u00e9 do novo */
+        f.sabia = ja;
+      }
+      var anda = function (x) { f.andando = x; f.erro = ''; o.mudou(id); }, motivo = function (y) { return (y && y.motivo) || 'o servidor n\u00e3o respondeu'; };
+      (it.recado || (it.recado = {}))[t] = ''; anda('Esperando a outra a\u00e7\u00e3o deste produto acabar...');
+      return naVez(it, async function () {
+        var r;
+        try {
+          /* a a\u00e7\u00e3o esperou a vez dela, e a tela seguiu aberta: a pessoa pode ter mudado o pre\u00e7o ou o t\u00edtulo, o custo pode ter chegado, e "Come\u00e7ar do zero" troca o item. O que valia no
+             clique \u00e9 conferido de novo AGORA, antes de apagar ou criar qualquer coisa \u2014 e o pedido que vai \u00e9 exatamente o que acabou de ser conferido (Codex #2513) */
+          var zerou = poeNoAr && o.de(id) !== it, agora = zerou ? ZEROU : esteiraParaCadastro(it, t, acao, o.piso); if (agora) { f.erro = agora; return; }
+          var criarAntes = acao === 'trocar' || acao === 'mesmo' || (acao === 'publicar' && (!f.id || mudouDepois(it, t, o.loja))), p = criarAntes ? esteiraPedidoNovo(it, t, loja) : null;
+          if (acao === 'apagar' || acao === 'trocar' || (criarAntes && f.id)) {
+            anda('Apagando o rascunho...'); r = await manda({ acao: 'apagar', id: acao === 'trocar' ? f.rascunho : f.id });
+            if (!r || !r.ok) { f.erro = 'N\u00e3o apaguei: ' + motivo(r); return; } it.fez[t] = f = { andando: f.andando, sabia: f.sabia }; o.tocou(id, true); if (acao === 'apagar') return;   /* o rascunho apagado deixa de ser lembrado J\u00c1: o novo ainda vai ser criado, e isso pode levar um minuto */
+          }
+          if (criarAntes) {
+            var txt = JSON.stringify(p); f.rascunho = ''; anda('Criando o an\u00fancio no Bling... pode levar at\u00e9 um minuto.');
+            var pede = function () { return o.cadastrar(acao === 'mesmo' ? Object.assign({}, p, { mesmo_assim: true }) : p); }, sobras = []; r = await pede();
+            /* um rascunho IGUAL (mesmo t\u00edtulo e mesmo pre\u00e7o) j\u00e1 estava no Bling: \u00e9 sobra de outra tentativa (as da manh\u00e3 de 29/12 ficaram assim, do tempo em que o rascunho ia sem o
+               m\u00e9todo de envio). O bot\u00e3o \u00e9 "publicar": a sobra sai, este entra \u2014 e isso \u00e9 DITO. Rascunho n\u00e3o est\u00e1 no ar; se n\u00e3o der pra apagar, a pessoa decide nos dois bot\u00f5es */
+            while (r && !r.ok && r.dados && r.dados.rascunho && sobras.length < 3) {
+              anda('Apagando um rascunho igual que j\u00e1 estava no Bling...'); var ap = await manda({ acao: 'apagar', id: String(r.dados.rascunho) }); if (!ap || !ap.ok) break;
+              sobras.push(String(r.dados.rascunho)); anda('Criando o an\u00fancio no Bling... pode levar at\u00e9 um minuto.'); r = await pede();
+            }
+            if (!(r && r.ok && r.dados.id)) { f.erro = 'N\u00e3o criou: ' + motivo(r) + (sobras.length ? ' (apaguei ' + sobras.length + ' rascunho(s) igual(is) que j\u00e1 estava(m) no Bling)' : ''); f.rascunho = (r && r.dados && r.dados.rascunho) || ''; if (r && r.sem_resposta && !r.dados) f.erro = 'O servidor n\u00e3o respondeu, ent\u00e3o n\u00e3o sei se criou. Clique de novo: se o rascunho existir, ele avisa.'; return; }
+            f.id = r.dados.id; f.faltas = r.dados.faltas || []; f.pedido = marca(txt); o.tocou(id, true);
+            if (sobras.length) it.recado[t] = 'Tinha ' + (sobras.length > 1 ? sobras.length + ' rascunhos iguais a este' : 'um rascunho igual a este') + ' no Bling, de outra tentativa: apaguei e fiz o novo.';
+            if (f.faltas.length) return;   /* o Bling guardou diferente do que foi pedido: a pessoa v\u00ea antes de ir pro Mercado Livre */
+          }
+          var soVer = acao === 'conferir', acerta = acao === 'acertar';
+          /* A PORTA: nada vai pro ar sem valer AGORA. Criar pode levar um minuto, com a tela aberta \u2014 ent\u00e3o, antes de publicar: o item \u00e9 o mesmo (n\u00e3o foi recome\u00e7ado do zero); o que est\u00e1
+             no Bling \u00e9 o que est\u00e1 na tela (se a pessoa mexeu, o que ficou pra tr\u00e1s n\u00e3o vai: ela clica de novo, e o bot\u00e3o refaz); nada passou a faltar (o custo chegou e o pre\u00e7o est\u00e1 abaixo
+             do piso); e a confer\u00eancia n\u00e3o achou, enquanto isso, mais an\u00fancio deste tipo do que a pessoa aceitou no clique (Codex #2513) */
+          if (poeNoAr) {
+            var falta = esteiraFaltaNovo(it, t, o.piso), parou = o.de(id) !== it ? ZEROU : mudouDepois(it, t, o.loja) ? 'O que est\u00e1 na tela mudou depois que o an\u00fancio foi criado no Bling: n\u00e3o publiquei o que ficou pra tr\u00e1s. Clique em publicar de novo.'
+              : falta.length ? 'N\u00e3o publiquei, o rascunho ficou no Bling. Agora falta: ' + falta.join('; ') + '.'
+              : quantosNoAr(it, t, true) > (f.sabia || 0) ? 'N\u00e3o publiquei: enquanto isso a confer\u00eancia achou mais an\u00fancio ' + NOME[t] + ' deste produto no ar do que a tela sabia. Clique em publicar de novo, que ela pergunta antes.' : '';
+            if (parou) { f.erro = parou; return; }
+          }
+          anda(soVer ? 'Conferindo...' : acerta ? 'Acertando no Mercado Livre...' : 'Publicando no Mercado Livre... pode levar at\u00e9 um minuto.'); r = await manda({ acao: soVer ? 'conferir' : 'publicar', id: f.id });
+          if (soVer && r && r.ok && r.dados.mlb && r.dados.faltas && r.dados.faltas.length) r = await manda({ acao: 'publicar', id: f.id });   /* j\u00e1 entrou: n\u00e3o publica de novo, s\u00f3 acerta a garantia e a retirada */
+          if (!r || !r.ok) { f.erro = (soVer ? 'N\u00e3o consegui ver: ' : acerta ? 'N\u00e3o acertei: ' : 'N\u00e3o publicou: ') + motivo(r); if (r && r.sem_resposta && !f.mlb) { f.erro = ''; f.aguardando = true; f.aviso = 'o servidor n\u00e3o respondeu, ent\u00e3o n\u00e3o sei se foi'; } return; }
+          f.mlb = r.dados.mlb || ''; f.aguardando = !f.mlb; f.aviso = r.dados.aviso || ''; f.situacao = r.dados.situacao; f.diz = r.dados.diz || ''; f.faltas = r.dados.faltas || [];
+        } finally { f.andando = ''; avisaAGrade(it); o.mudou(id); o.tocou(id, true); ver(id); }
+      });
+    }
+    /* EXCLUIR um an\u00fancio que j\u00e1 tem n\u00famero: sai do Mercado Livre e do Bling (o servidor faz, nesta ordem, e diz o que ficou em cada um). N\u00e3o tem volta, ent\u00e3o pergunta \u2014 e diz quantas
+       unidades ele j\u00e1 vendeu. Deu certo: some da tela, a grade para de mandar pre\u00e7o pra ele, e o tipo que ficou sem an\u00fancio volta a ter o bot\u00e3o de publicar */
+    function excluir(id, an, mlb, t) {
+      var it = o.de(id); if (!it || !it.prod || !MLB.test(String(mlb || ''))) return; it.indo = it.indo || {}; it.naoFoi = it.naoFoi || {}; if (it.indo[mlb]) return;
+      var x = (it.tem || []).filter(function (a) { return a.mlb === mlb; })[0] || {}, morto = !!x.fora, n = NOME[t] || '';
+      if (!o.confirma(morto ? 'Tirar do Bling o registro do an\u00fancio ' + mlb + ' de ' + it.prod.sku + '?\n\nNo Mercado Livre ele j\u00e1 acabou.'
+        : 'EXCLUIR o an\u00fancio ' + (n ? n + ' ' : '') + mlb + ' de ' + it.prod.sku + '?\n\n' + (x.titulo ? x.titulo + '\n\n' : '') + 'Ele sai do Mercado Livre e do Bling, e n\u00e3o tem como desfazer. Pra voltar \u00e9 publicar de novo: nasce outro an\u00fancio, sem as vendas e as avalia\u00e7\u00f5es deste.' + (x.vendidos > 0 ? '\n\nEste j\u00e1 vendeu ' + x.vendidos + ' unidade(s).' : ''))) return;
+      it.indo[mlb] = morto ? 'Tirando do Bling...' : 'Excluindo do Mercado Livre e do Bling...'; it.naoFoi[mlb] = ''; if (n) (it.recado || (it.recado = {}))[t] = ''; o.mudou(id);
+      return naVez(it, async function () {
+        var r = null; try { r = await o.cadastrar({ acao: 'excluir', produto: String(it.idp), loja: String(o.loja), id: String(an || ''), mlb: mlb }); } catch (z) { r = null; }
+        it.indo[mlb] = '';
+        if (r && r.ok) {
+          it.tem = (it.tem || []).filter(function (a) { return a.mlb !== mlb; }); TIPOS.forEach(function (k) { var f = it.fez[k[0]]; if (f && f.mlb === mlb && !f.andando) it.fez[k[0]] = null; });
+          /* a grade (e a c\u00f3pia de desfazer dela) para de contar com ele e de mandar pre\u00e7o pra ele; e o que a grade sabia ao abrir passa a ser o de agora */
+          if (o.excluido) o.excluido(it, mlb); var daGrade = it.linha && it.linha.ml && it.linha.ml.an; if (Array.isArray(daGrade)) TIPOS.forEach(function (k) { it.ja[k[0]] = daGrade.filter(function (a) { return a.tipo === k[0]; }).length; });
+          if (n) { var livre = !quantosNoAr(it, t); if (livre) it.vai[t] = true; (it.recado || (it.recado = {}))[t] = morto ? '\u2714 O registro do ' + mlb + ' saiu do Bling.' : '\u2714 ' + mlb + ' exclu\u00eddo do Mercado Livre e do Bling.' + (livre ? ' O ' + n + ' est\u00e1 livre pra publicar de novo.' : ''); }
+          o.tocou(id, true);
+        } else it.naoFoi[mlb] = (r && r.dados && r.dados.parcial ? '' : 'N\u00e3o exclu\u00ed: ') + ((r && r.motivo) || 'o servidor n\u00e3o respondeu') + (r && r.sem_resposta ? '. N\u00e3o sei se excluiu: clique em "Conferir de novo"' : '');
+        o.mudou(id); ver(id);
+      });
+    }
+    /* apaga um rascunho solto deste produto (o que sobrou de outra tentativa): rascunho n\u00e3o est\u00e1 no ar, ent\u00e3o n\u00e3o pergunta */
+    function apagarOutro(id, an) {
+      var it = o.de(id), k = 'r' + an; if (!it || !it.prod || !/^\d{1,20}$/.test(String(an || ''))) return; it.indo = it.indo || {}; it.naoFoi = it.naoFoi || {}; if (it.indo[k]) return;
+      it.indo[k] = 'Apagando...'; it.naoFoi[k] = ''; o.mudou(id);
+      return naVez(it, async function () {
+        var r = null; try { r = await o.cadastrar({ acao: 'apagar', produto: String(it.idp), loja: String(o.loja), id: String(an) }); } catch (z) { r = null; }
+        it.indo[k] = ''; if (r && r.ok) it.tem = (it.tem || []).filter(function (a) { return a.id !== String(an); }); else it.naoFoi[k] = 'N\u00e3o apaguei: ' + ((r && r.motivo) || 'o servidor n\u00e3o respondeu');
+        o.mudou(id); ver(id);
+      });
+    }
+    return { ver: ver, cadastra: cadastra, excluir: excluir, apagarOutro: apagarOutro };
   }
   /* a aba de ajuda que o arquivo do Bling tamb\u00e9m traz: os valores que cada coluna aceita */
   function abaDeOpcoes(abas) {
@@ -246,7 +415,7 @@
     '#gNovo .n-c{overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:10px}#gNovo .n-p{background:#171a22;border:1px solid #2a2f3a;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}#gNovo .n-l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}' +
     '#gNovo input,#gNovo select{background:#0d1117;border:1px solid #363c4a;border-radius:5px;padding:5px 7px;color:#e7e9ee;font:inherit;font-size:12.5px}#gNovo input[type=checkbox]{padding:0;width:15px;height:15px}#gNovo .n-tit{flex:1 1 320px}#gNovo .n-pr{width:84px;text-align:right}#gNovo .n-md{width:62px}#gNovo label{display:inline-flex;gap:5px;align-items:center}' +
     '#gNovo .n-b{cursor:pointer;border:1px solid #363c4a;border-radius:6px;padding:6px 11px;background:#1e222c;color:#e7e9ee;font:inherit;font-size:12px}#gNovo .n-b.v{background:#2ea043;border-color:#2ea043;font-weight:700}#gNovo .n-b:disabled{opacity:.45;cursor:default}#gNovo .n-s{color:#9aa2b1;font-size:12px}#gNovo .n-x{color:#f0b429;font-size:12px}#gNovo .n-ok{color:#4ade80;font-size:12px}#gNovo .n-er{color:#f87171}#gNovo .n-tipo{min-width:92px;font-weight:600}' +
-    '#gNovo .n-at{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 10px}#gNovo .n-at label{flex-direction:column;align-items:stretch;gap:2px}#gNovo table{border-collapse:collapse;font-size:12px}#gNovo td,#gNovo th{padding:3px 8px;text-align:left;border-bottom:1px solid #232834}#gNovo .n-cat{display:flex;flex-direction:column;gap:3px;align-items:flex-start}#gNovo .n-cat .n-b{text-align:left}';
+    '#gNovo .n-at{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 10px}#gNovo .n-at label{flex-direction:column;align-items:stretch;gap:2px}#gNovo table{border-collapse:collapse;font-size:12px}#gNovo td,#gNovo th{padding:3px 8px;text-align:left;border-bottom:1px solid #232834}#gNovo .n-cat{display:flex;flex-direction:column;gap:3px;align-items:flex-start}#gNovo .n-cat .n-b{text-align:left}#gNovo .n-bl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}#gNovo .n-tb{display:flex;flex-direction:column;align-items:flex-start;gap:4px}#gNovo .n-bl:empty,#gNovo .n-tb:empty{display:none}';
   /* amb: { doc, linhas, guarda, loja: { id, nome }, pedir(msg) \u2192 { ok, dados } | { ok: false, motivo }, categoriaDe(linha) \u2192 Promise 'MLB\u2026' | '', piso(it, preco), esc, num(texto), fmt(n), cadastrar(pedido) \u2192 { ok, dados } | { ok: false, motivo, dados?, sem_resposta? }, confirma(texto), baixar(nome, arquivos), abrir(url), xlsx: { esc, letra } } */
   /* a janela que est\u00e1 na tela AGORA. A leitura que come\u00e7ou numa janela j\u00e1 fechada termina no mesmo item (`guarda`), e quem se redesenha \u00e9 a aberta (Codex #2439) */
   var naTela = null, naTelaSalvo = null, aoSair = null, SALVA_EM = 1500;   /* salva sozinho 1,5 s depois da \u00faltima mudan\u00e7a */
@@ -255,7 +424,7 @@
     var tela = d.createElement('div'); tela.id = 'gNovo';
     tela.innerHTML = '<style>' + CSS + '</style><div class="n-q"><div class="n-t"><b style="flex:1">Anunciar no Mercado Livre</b><button class="n-b" data-a="fechar">\u2715 Fechar</button></div><div class="n-c"></div><div class="n-r"></div></div>';
     var corpo = tela.querySelector('.n-c'), rod = tela.querySelector('.n-r');
-    amb.linhas.forEach(function (l) { var p = d.createElement('div'); p.className = 'n-p'; p.dataset.i = l.idp; corpo.appendChild(p); if (!itens[l.idp] || itens[l.idp].erro) itens[l.idp] = { lendo: true, linha: l }; else if (itens[l.idp].prod) { var ml = l.ml || {}; itens[l.idp].precos = { c: ml.precoC > 0 ? ml.precoC : null, p: ml.precoP > 0 ? ml.precoP : null }; } });
+    amb.linhas.forEach(function (l) { var p = d.createElement('div'); p.className = 'n-p'; p.dataset.i = l.idp; corpo.appendChild(p); if (!itens[l.idp] || itens[l.idp].erro) itens[l.idp] = { lendo: true, linha: l }; else if (itens[l.idp].prod) { var ml = l.ml || {}; itens[l.idp].precos = { c: ml.precoC > 0 ? ml.precoC : null, p: ml.precoP > 0 ? ml.precoP : null }; itens[l.idp].linha = l; } });   /* a linha \u00e9 a de AGORA: o "cancelar tudo" da grade troca as linhas por c\u00f3pias */
     function meus() { return amb.linhas.map(function (l) { return itens[l.idp]; }); }
     function falta(it, t) { return esteiraFaltaNovo(it, t, amb.piso); }
 
@@ -280,7 +449,7 @@
         '<input data-c="busca" placeholder="procurar, ex.: lixa" value="' + e(it.busca || '') + '" style="width:170px"><button class="n-b" data-a="buscar">Trocar</button></div>' + (it.achadas || []).filter(function (x) { return !cat || x.id !== cat.id; }).map(function (x) { return '<button class="n-b" data-a="cat" data-v="' + e(x.id) + '"' + (x.de ? ' title="' + e(x.de.nome || '') + '"' : '') + '>' + e(x.caminho.join(' > ')) + (x.origem === 'casa' && x.de ? ' \u2014 a mesma do ' + e(x.de.sku || x.de.nome) : '') + '</button>'; }).join('') + '</div>';
       TIPOS.forEach(function (t) {
         h += '<div class="n-l"><label class="n-tipo"><input type="checkbox" data-c="vai" data-t="' + t[0] + '"' + (it.vai[t[0]] ? ' checked' : '') + '>' + t[1] + '</label><input class="n-tit" data-c="titulo" data-t="' + t[0] + '" value="' + e(it.titulos[t[0]]) + '" placeholder="T\u00edtulo do ' + t[1] + '"><span class="n-s" data-conta="' + t[0] + '"></span>' +
-          '<span>R$ <b>' + (it.precos[t[0]] > 0 ? amb.fmt(it.precos[t[0]]) : '<span class="n-x">sem pre\u00e7o na grade</span>') + '</b></span>' + (it.ja[t[0]] ? '<span class="n-x">j\u00e1 tem ' + it.ja[t[0]] + ' an\u00fancio(s) ' + t[1] + '</span>' : '') + '</div><div class="n-l n-bl" data-bl="' + t[0] + '"></div>';
+          '<span>R$ <b>' + (it.precos[t[0]] > 0 ? amb.fmt(it.precos[t[0]]) : '<span class="n-x">sem pre\u00e7o na grade</span>') + '</b></span>' + (!it.tem && it.ja[t[0]] ? '<span class="n-x">j\u00e1 tem ' + it.ja[t[0]] + ' an\u00fancio(s) ' + t[1] + '</span>' : '') + '</div><div class="n-bl" data-bl="' + t[0] + '"></div>';
       });
       if (cat && cat.folha) {
         var eu = usados(it), pede = cat.campos.filter(function (x) { return (x.obrigatorio || x.pode_ser) && x.id !== 'GTIN' && x.id !== 'EMPTY_GTIN_REASON' && eu.indexOf(x.id) < 0; }), mais = cat.campos.filter(function (x) { return pede.indexOf(x) < 0 && x.id !== 'GTIN' && x.id !== 'EMPTY_GTIN_REASON' && eu.indexOf(x.id) < 0; });
@@ -297,7 +466,7 @@
         var x = it.vars[v.sku], cel = function (t) { return '<td><input class="n-pr" inputmode="decimal" data-c="vpreco" data-t="' + t + '" data-v="' + e(v.sku) + '" value="' + (x[t] > 0 ? amb.fmt(x[t]) : '') + '" placeholder="' + (it.precos[t] > 0 ? amb.fmt(it.precos[t]) : '') + '"></td>'; };
         return '<tr><td><input type="checkbox" data-c="var" data-v="' + e(v.sku) + '"' + (x.vai ? ' checked' : '') + '></td><td>' + e(v.sku) + '</td><td>' + e(v.opcoes.map(function (o) { return o.valor; }).join(' ')) + (v.estoque != null && v.estoque <= 0 ? ' <span class="n-x">sem estoque</span>' : '') + '</td><td>' + fotosDa(it, v).length + '</td>' + cel('c') + cel('p') + '</tr>';
       }).join('') + '</table></details>';
-      c.innerHTML = h + '<div data-falta></div>'; situacao(id);
+      c.innerHTML = h + '<div data-falta></div><div class="n-tb" data-tb></div>'; situacao(id);
     }
     /* s\u00f3 os textos que mudam enquanto a pessoa digita: redesenhar tiraria o cursor do campo */
     function situacao(id) {
@@ -305,50 +474,57 @@
       TIPOS.forEach(function (t) { var s = c.querySelector('[data-conta="' + t[0] + '"]'), n = it.titulos[t[0]].trim().length, m = limite(it.cat); s.textContent = n + '/' + m; s.className = n > m ? 'n-er' : 'n-s'; });
       var nv = c.querySelector('[data-nvar]'); if (nv) nv.textContent = marcadas(it).length + ' de ' + it.prod.variacoes.length + ' v\u00e3o';
       var f = []; TIPOS.forEach(function (t) { if (it.vai[t[0]]) falta(it, t[0]).forEach(function (x) { if (f.indexOf(x) < 0) f.push(x); }); });
-      var q = c.querySelector('[data-falta]'), nenhum = !it.vai.c && !it.vai.p; q.className = f.length || nenhum ? 'n-x' : 'n-ok'; q.textContent = nenhum ? 'Nenhum tipo marcado: este n\u00e3o vai.' : f.length ? 'Falta: ' + f.join('; ') + '.' : '\u2714 pronto'; noBling(id, 'c'); noBling(id, 'p'); rodape();
+      var q = c.querySelector('[data-falta]'), nenhum = !it.vai.c && !it.vai.p; q.className = f.length || nenhum ? 'n-x' : 'n-ok'; q.textContent = nenhum ? (quantosNoAr(it, 'c') || quantosNoAr(it, 'p') ? '' : 'Nenhum tipo marcado: este n\u00e3o vai.') : f.length ? 'Falta: ' + f.join('; ') + '.' : '\u2714 pronto'; noBling(id, 'c'); noBling(id, 'p'); resto(id); rodape();
     }
-    /* mudou algo depois do rascunho? O que est\u00e1 no Bling j\u00e1 n\u00e3o \u00e9 o que est\u00e1 na tela */
-    function mudouDepois(it, t) { return !it.cat || !it.cat.folha || marca(JSON.stringify(esteiraPedidoNovo(it, t, amb.loja.id))) !== it.fez[t].pedido; }
+    function bt(a, x, mais, verde) { return '<button class="n-b' + (verde ? ' v' : '') + '" data-a="' + a + '"' + (mais || '') + '>' + x + '</button>'; }
+    /* um an\u00fancio que j\u00e1 tem n\u00famero no Mercado Livre: o que ele \u00e9, como est\u00e1 AGORA, e os bot\u00f5es dele. t: o tipo do bloco em que aparece ('' = n\u00e3o se sabe) */
+    function doAnuncio(it, a, t) {
+      var k = a.mlb, indo = it.indo && it.indo[k], nao = it.naoFoi && it.naoFoi[k], f = t && a.vaga ? it.fez[t] : null, mais = ' data-mlb="' + e(k) + '" data-an="' + e(a.id) + '" data-t="' + (t || '') + '"';
+      var ativo = a.situacao === 'active' && !a.erro && !a.fora, diz = a.erro || (a.naoVi ? (it.ve && it.ve.lendo ? 'conferindo...' : 'n\u00e3o consegui conferir agora') : a.diz) || '';
+      var h = '<span class="' + (ativo ? 'n-ok' : 'n-x') + '">' + (ativo ? '\u2714 ' : '') + (NOME[t] ? NOME[t] + ' ' : '') + (ativo ? 'no ar: ' : '') + e(k) + (diz ? (ativo ? ' \u00b7 ' : ': ') + e(diz) : '') + (a.preco > 0 ? ' \u00b7 R$ ' + amb.fmt(a.preco) : '') + (!a.id && !a.fora && !a.naoVi ? ' \u00b7 saiu do Bling: o estoque dele n\u00e3o acompanha mais' : '') + '</span>';
+      if (indo) return h + '<span class="n-s">' + e(indo) + '</span>';
+      h += a.fora ? (a.id ? bt('excluir', 'Tirar do Bling', mais) : '') : bt('verml', '\u2197 Ver', mais) + bt('excluir', 'Excluir', mais);
+      if (f && f.faltas && f.faltas.length) h += '<span class="n-x">Confira: ' + e(f.faltas.join('; ')) + '.</span>' + (f.id ? bt('acertar', 'Acertar de novo', ' data-t="' + t + '"') : '');
+      return h + (nao ? '<span class="n-er">' + e(nao) + '</span>' : '');
+    }
+    /* o bloco de um tipo: os que est\u00e3o no ar, e a vaga (o rascunho, o que foi mandado e ainda n\u00e3o voltou, ou o bot\u00e3o de publicar) */
     function noBling(id, t) {
-      var it = itens[id], c = corpo.querySelector('[data-i="' + id + '"] [data-bl="' + t + '"]'), f = it.fez[t], n = NOME[t], b = function (a, x, v) { return '<button class="n-b' + (v ? ' v' : '') + '" data-a="' + a + '" data-t="' + t + '">' + x + '</button>'; }; if (!c) return;
-      var avisos = f && f.faltas && f.faltas.length ? '<span class="n-x">Confira: ' + e(f.faltas.join('; ')) + '.</span>' : '', erro = f && f.erro ? '<span class="n-er">' + e(f.erro) + '</span>' : '', h = '';
-      if (f && f.andando) h = '<span class="n-s">' + e(f.andando) + '</span>';
-      else if (f && f.id && !f.mlb && !it.cat && /\.\.\.$/.test(it.catMsg || '')) h = '<span class="n-s">lendo a categoria...</span>';
-      else if (f && f.mlb) h = '<span class="n-ok">\u2714 ' + n + ' publicado: ' + e(f.mlb) + (f.situacao && f.situacao !== 'active' ? ' (' + e(f.situacao) + ')' : '') + '</span>' + b('verml', '\u2197 Ver no Mercado Livre') + avisos + (f.faltas && f.faltas.length ? b('publicar', 'Acertar de novo') : '') + erro;
-      else if (f && f.id && f.aguardando) h = '<span class="n-x">' + n + ' enviado: ' + e(f.aviso || 'esperando o Mercado Livre') + '.</span>' + b('conferir', 'Ver se j\u00e1 entrou') + (f.situacao === 2 ? (mudouDepois(it, t) ? b('refazer', 'Voc\u00ea mudou algo: refazer o rascunho') : b('publicar', 'Publicar de novo')) : '') + erro;
-      else if (f && f.id) h = mudouDepois(it, t) ? '<span class="n-x">Voc\u00ea mudou algo depois do rascunho do ' + n + '.</span>' + b('refazer', 'Refazer o rascunho') + b('apagar', 'Apagar') + erro : '<span class="n-ok">\u2714 rascunho do ' + n + ' no Bling</span>' + avisos + b('publicar', 'Publicar no Mercado Livre', true) + b('apagar', 'Apagar') + erro;
-      else if (it.vai[t]) h = (falta(it, t).length ? '' : b('criar', 'Criar ' + n + ' no Bling', true)) + erro + (f && f.rascunho ? b('trocar', 'Apagar aquele e criar este') + b('mesmo', 'Criar mesmo assim') : '');
-      c.innerHTML = h;
+      var it = itens[id], c = corpo.querySelector('[data-i="' + id + '"] [data-bl="' + t + '"]'), f = it.fez[t], n = NOME[t], b = function (a, x, v) { return bt(a, x, ' data-t="' + t + '"', v); }; if (!c) return;
+      var noAr = esteiraNoAr(it, t), erro = f && f.erro ? '<span class="n-er">' + e(f.erro) + '</span>' : '', s = '', rec = it.recado && it.recado[t];
+      var rasc = !!f && !!f.id && !f.mlb;   /* a vaga tem um rascunho, ou um que foi mandado publicar e ainda n\u00e3o voltou com o n\u00famero */
+      if (f && f.andando) s = '<span class="n-s">' + e(f.andando) + '</span>';
+      else if (rasc && !it.cat && /\.\.\.$/.test(it.catMsg || '')) s = '<span class="n-s">lendo a categoria...</span>';
+      else if (rasc && f.aguardando) s = '<span class="n-x">' + n + ' enviado: ' + e(f.aviso || 'esperando o Mercado Livre') + '.</span>' + b('conferir', 'Ver se j\u00e1 entrou') + (f.situacao === 2 ? b('publicar', mudouDepois(it, t, amb.loja.id) ? 'Voc\u00ea mudou algo: publicar de novo' : 'Publicar de novo') : '') + erro;
+      else if (rasc && mudouDepois(it, t, amb.loja.id)) s = '<span class="n-x">O rascunho do ' + n + ' que est\u00e1 no Bling \u00e9 de antes do que voc\u00ea mudou aqui.</span>' + b('publicar', 'Publicar no Mercado Livre', true) + b('apagar', 'Apagar o rascunho') + erro;
+      else if (rasc && f.faltas && f.faltas.length) s = '<span class="n-x">Parei antes de publicar o ' + n + ': o Bling guardou diferente do que est\u00e1 aqui. ' + e(f.faltas.join('; ')) + '.</span>' + b('assim', 'Publicar assim mesmo') + b('apagar', 'Apagar o rascunho') + erro;
+      else if (rasc) s = '<span class="n-s">O ' + n + ' est\u00e1 como rascunho no Bling.</span>' + b('publicar', 'Publicar no Mercado Livre', true) + b('apagar', 'Apagar o rascunho') + erro;
+      else if (it.vai[t]) s = (falta(it, t).length ? '' : quantosNoAr(it, t) ? b('publicar', '+ Publicar outro ' + n) : b('publicar', 'Publicar o ' + n + ' no Mercado Livre', true)) + erro + (f && f.rascunho ? b('trocar', 'Apagar aquele rascunho e publicar este') + b('mesmo', 'Publicar mesmo assim') : '');
+      else s = erro;
+      c.innerHTML = noAr.map(function (a) { return '<div class="n-l">' + doAnuncio(it, a, t) + '</div>'; }).join('') + (s ? '<div class="n-l">' + s + '</div>' : '') + (rec ? '<div class="n-ok">' + e(rec) + '</div>' : '');
     }
-    /* uma a\u00e7\u00e3o por tipo de cada vez. A janela pode fechar no meio: a resposta fica no item */
-    async function cadastra(id, t, acao) {
-      var it = itens[id], f = it.fez[t] || (it.fez[t] = {}), loja = String(amb.loja.id), manda = function (x) { return amb.cadastrar(Object.assign({ produto: String(it.idp), loja: loja }, x)); }; if (f.andando) return;
-      /* por qualquer caminho (criar, mesmo assim, trocar, refazer, publicar): com algo faltando ou abaixo do piso n\u00e3o vai, e nada \u00e9 apagado antes (Codex #2481) */
-      var parado = esteiraParaCadastro(it, t, acao, amb.piso); if (parado) { f.erro = parado; mudou(id); return; }
-      if (acao === 'publicar' && !f.mlb && !amb.confirma('Publicar no Mercado Livre o ' + NOME[t] + ' de ' + it.prod.sku + '?\n\n' + it.titulos[t].trim() + '\nR$ ' + amb.fmt(it.precos[t] > 0 ? it.precos[t] : precoDa(it, marcadas(it)[0], t)) + (f.faltas && f.faltas.length ? '\n\nN\u00e3o deu pra confirmar no rascunho: ' + f.faltas.join('; ') : ''))) return;
-      var anda = function (x) { f.andando = x; f.erro = ''; mudou(id); }, r, motivo = function (y) { return (y && y.motivo) || 'o servidor n\u00e3o respondeu'; };
-      try {
-        if (acao === 'apagar' || acao === 'refazer' || acao === 'trocar') {
-          anda('Apagando o rascunho...'); r = await manda({ acao: 'apagar', id: acao === 'trocar' ? f.rascunho : f.id });
-          if (!r || !r.ok) { f.erro = 'N\u00e3o apaguei: ' + motivo(r); return; } it.fez[t] = f = { andando: f.andando }; tocou(id, true); if (acao === 'apagar') return;   /* o rascunho apagado deixa de ser lembrado J\u00c1: refazer ainda vai criar o novo, e isso pode levar um minuto */
-        }
-        if (acao === 'publicar' || acao === 'conferir') {
-          anda(acao === 'publicar' ? 'Publicando no Mercado Livre...' : 'Conferindo...'); r = await manda({ acao: acao, id: f.id });
-          if (r && r.ok && r.dados.mlb && acao === 'conferir' && r.dados.faltas && r.dados.faltas.length) r = await manda({ acao: 'publicar', id: f.id });   /* j\u00e1 entrou: n\u00e3o publica de novo, s\u00f3 acerta a garantia e a retirada */
-          if (!r || !r.ok) { f.erro = (acao === 'publicar' ? 'N\u00e3o publicou: ' : 'N\u00e3o consegui ver: ') + motivo(r); if (r && r.sem_resposta) { f.erro = ''; f.aguardando = true; f.aviso = 'o servidor n\u00e3o respondeu, ent\u00e3o n\u00e3o sei se foi'; } return; }
-          f.mlb = r.dados.mlb || ''; f.aguardando = !f.mlb; f.aviso = r.dados.aviso || ''; f.situacao = r.dados.situacao; f.faltas = r.dados.faltas || []; return;
-        }
-        var p = esteiraPedidoNovo(it, t, loja), txt = JSON.stringify(p); f.rascunho = ''; anda('Criando o rascunho no Bling... pode levar at\u00e9 um minuto.');
-        r = await amb.cadastrar(acao === 'mesmo' ? Object.assign({}, p, { mesmo_assim: true }) : p);
-        if (r && r.ok && r.dados.id) { f.id = r.dados.id; f.faltas = r.dados.faltas || []; f.pedido = marca(txt); return; }
-        f.erro = 'N\u00e3o criou: ' + motivo(r); f.rascunho = (r && r.dados && r.dados.rascunho) || ''; if (r && r.sem_resposta && !r.dados) f.erro = 'O servidor n\u00e3o respondeu, ent\u00e3o n\u00e3o sei se criou. Clique em criar de novo: se o rascunho existir, ele avisa.';
-      } finally { f.andando = ''; mudou(id); tocou(id, true); }
+    /* o que mais o Bling tem deste produto (esteiraOutros), e quando foi a \u00faltima confer\u00eancia */
+    function resto(id) {
+      var it = itens[id], c = corpo.querySelector('[data-i="' + id + '"] [data-tb]'); if (!c || !it.prod) return; var v = it.ve || {}, l = esteiraOutros(it);
+      var topo = v.lendo ? '<span class="n-s">Conferindo o que existe no Bling e no Mercado Livre...</span>' : v.erro ? '<span class="n-x">N\u00e3o consegui conferir o que existe no Bling e no Mercado Livre (' + e(v.erro) + ').</span>' + bt('ver', '\u21bb Conferir de novo')
+        : v.quando ? '<span class="n-s">' + (l.length ? '<b>Tamb\u00e9m no Bling deste produto</b> \u00b7 ' : '') + 'conferido no Bling e no Mercado Livre em ' + e(quandoFoi(v.quando)) + (v.avisos && v.avisos.length ? ' \u00b7 ' + e(v.avisos.join('; ')) : '') + '</span>' + bt('ver', '\u21bb Conferir de novo') : '';
+      c.innerHTML = (topo ? '<div class="n-l">' + topo + '</div>' : '') + l.map(function (a) {
+        if (a.mlb) return '<div class="n-l">' + doAnuncio(it, a.fora ? Object.assign({}, a, { diz: (a.diz || 'acabou no Mercado Livre') + ', e o registro ainda est\u00e1 no Bling' }) : a, a.tipo) + '</div>';
+        var k = 'r' + a.id, indo = it.indo && it.indo[k], nao = it.naoFoi && it.naoFoi[k];
+        return '<div class="n-l"><span class="n-s">' + (a.rascunho ? 'Rascunho' + (NOME[a.tipo] ? ' de ' + NOME[a.tipo] : '') : 'An\u00fancio') + ' no Bling: "' + e(a.titulo) + '"' + (a.preco > 0 ? ' \u00b7 R$ ' + amb.fmt(a.preco) : '') + (a.rascunho ? '' : ' \u00b7 ' + e(a.diz)) + '</span>' +
+          (indo ? '<span class="n-s">' + e(indo) + '</span>' : a.rascunho ? bt('apagarx', 'Apagar', ' data-an="' + e(a.id) + '"') : '') + (nao ? '<span class="n-er">' + e(nao) + '</span>' : '') + '</div>';
+      }).join('');
     }
     /* \u2500 salvar (2.1.69) \u2500 quem decide quando e o que dizer \u00e9 o `esteiraSalvador`; aqui s\u00f3 se liga ele \u00e0 tela */
     function fotoDe(it) { return JSON.stringify(esteiraGuardar(it)); }
     var S = esteiraSalvador({ espera: SALVA_EM, de: function (id) { var it = itens[id]; return it && it.prod && it.sv ? it.sv : null; }, foto: function (id) { return fotoDe(itens[id]); }, mudou: function () { if (naTelaSalvo) naTelaSalvo(); },   /* quem mostra \u00e9 a janela que est\u00e1 na tela AGORA: a que pediu o salvar pode j\u00e1 ter sido fechada e reaberta */
-      manda: function (id, foto) { var it = itens[id]; return amb.cadastrar({ acao: 'salvar', produto: String(it.idp), sku: it.prod.sku, nome: it.prod.nome, dados: JSON.parse(foto) }).then(function (r) { return r && r.ok ? { ok: true, quando: r.dados && r.dados.quando } : { ok: false, motivo: r && r.motivo }; }); } });
+      manda: function (id, foto) { var it = itens[id]; return amb.cadastrar({ acao: 'salvar', produto: String(it.idp), sku: it.prod.sku, nome: it.prod.nome, dados: JSON.parse(foto) }).then(function (r) {
+        /* 2.1.70: a categoria que acabou de ficar salva \u00e9 a que a coluna do Mercado Livre da grade mostra (o dono: "seria legal se ele mostrasse qual que \u00e9 a categoria que a gente selecionou") */
+        if (r && r.ok && amb.categoriaSalva && it.cat && it.cat.folha && JSON.parse(foto).cat === it.cat.id) amb.categoriaSalva(it.linha, { id: it.cat.id, nome: it.cat.nome || '' });
+        return r && r.ok ? { ok: true, quando: r.dados && r.dados.quando } : { ok: false, motivo: r && r.motivo }; }); } });
     function tocou(id, ja) { S.tocou(id, ja); }
+    /* 2.1.70 \u2014 as a\u00e7\u00f5es (publicar, excluir, conferir o que existe) s\u00e3o do motor; aqui s\u00f3 se liga ele \u00e0 tela */
+    var MT = esteiraMotor({ de: function (id) { return itens[id]; }, loja: amb.loja.id, cadastrar: amb.cadastrar, confirma: amb.confirma, piso: amb.piso, mudou: mudou, tocou: tocou, excluido: function (it, mlb) { if (amb.anuncioExcluido) amb.anuncioExcluido(it.linha, mlb); }, novoNoAr: function (it, t) { if (amb.anuncioNovo) amb.anuncioNovo(it.linha, t); } });
+    function ver(id) { return MT.ver(id); }
     function osIds() { return amb.linhas.map(function (l) { return l.idp; }); }
     /* fechou a tela ou saiu da p\u00e1gina: vai J\u00c1 o que est\u00e1 por salvar \u2014 de todo produto aberto nesta p\u00e1gina, n\u00e3o s\u00f3 os desta janela \u2014 mesmo com outro salvar no ar. Depois de fechar
        n\u00e3o sobra rel\u00f3gio de que dependa: o F5 logo em seguida n\u00e3o perde nada (Codex #2509) */
@@ -359,14 +535,14 @@
       /* nada deste item \u00e9 salvo enquanto o apagar n\u00e3o volta. O salvar que j\u00e1 estava no ar chega ANTES do apagar: o fundo manda os dois do mesmo produto na ordem */
       it.svAviso = ''; S.suspende(id); var r = null; try { r = await amb.cadastrar({ acao: 'esquecer', produto: String(it.idp) }); } catch (x) { r = null; }
       if (!r || !r.ok) { it.svAviso = 'N\u00e3o consegui apagar o que estava salvo (' + ((r && r.motivo) || 'o servidor n\u00e3o respondeu') + ').'; S.retoma(id); mudou(id); return; }
-      var novo = esteiraItemNovo(it.linha, it.prod); novo.linha = it.linha; novo.fez = it.fez; novo.sv = {}; itens[id] = novo; mudou(id);
+      var novo = esteiraItemNovo(it.linha, it.prod); novo.linha = it.linha; novo.fez = it.fez; novo.sv = {}; novo.tem = it.tem; novo.ve = it.ve && !it.ve.lendo ? it.ve : null; novo.vez = it.vez; itens[id] = novo; mudou(id); ver(id);
       if (novo.fez.c || novo.fez.p) tocou(id, true);   /* o rascunho e o an\u00fancio que existem seguem lembrados */
       await categoria(it.linha);
     }
     function prontos(t) { var vao = meus().filter(function (it) { return it.prod && it.vai[t]; }); return { vao: vao, ruins: vao.filter(function (it) { return falta(it, t).length; }) }; }
     function rodape() {
       var lendo = meus().filter(function (it) { return it.lendo; }).length;
-      rod.innerHTML = '<span class="n-s" style="flex:1 1 300px">' + (lendo ? 'Lendo os produtos...' : 'Criar deixa um rascunho no Bling e confere. S\u00f3 vai pro Mercado Livre quando voc\u00ea clicar em publicar.') + '</span><span data-sv></span><button class="n-b" data-a="salvar" title="Guarda o que voc\u00ea preencheu pra continuar depois, neste ou em outro computador. Tamb\u00e9m salva sozinho.">\ud83d\udcbe Salvar</button><details' + (rod.dataset.pl ? ' open' : '') + '><summary class="n-s" style="cursor:pointer">prefiro por planilha</summary><div class="n-l" style="margin-top:6px">' + TIPOS.map(function (t) { var p = prontos(t[0]); return '<button class="n-b v" data-a="gerar" data-t="' + t[0] + '"' + (lendo || !p.vao.length || p.ruins.length ? ' disabled' : '') + '>\u2B07 Planilha do ' + t[1] + ' (' + p.vao.length + ')</button>'; }).join('') + '<button class="n-b" data-a="bling">\u2197 Abrir a tela do Bling</button>' +
+      rod.innerHTML = '<span class="n-s" style="flex:1 1 300px">' + (lendo ? 'Lendo os produtos...' : 'O bot\u00e3o verde cria o an\u00fancio no Bling, confere e publica no Mercado Livre de uma vez. Excluir tira dos dois lugares.') + '</span><span data-sv></span><button class="n-b" data-a="salvar" title="Guarda o que voc\u00ea preencheu pra continuar depois, neste ou em outro computador. Tamb\u00e9m salva sozinho.">\ud83d\udcbe Salvar</button><details' + (rod.dataset.pl ? ' open' : '') + '><summary class="n-s" style="cursor:pointer">prefiro por planilha</summary><div class="n-l" style="margin-top:6px">' + TIPOS.map(function (t) { var p = prontos(t[0]); return '<button class="n-b v" data-a="gerar" data-t="' + t[0] + '"' + (lendo || !p.vao.length || p.ruins.length ? ' disabled' : '') + '>\u2B07 Planilha do ' + t[1] + ' (' + p.vao.length + ')</button>'; }).join('') + '<button class="n-b" data-a="bling">\u2197 Abrir a tela do Bling</button>' +
         '<span class="n-s" style="flex:1 1 300px">' + ('Baixe uma planilha, abra a tela do Bling, suba na setinha pra cima (\u2B06) e escolha ver a pr\u00e9via. Um tipo por vez: pro outro, abra a tela de novo. Quem publica \u00e9 voc\u00ea, l\u00e1.') + '</span></div></details>';
       estado();
     }
@@ -378,7 +554,7 @@
       var r = await amb.pedir({ produto: l.idp }), id = l.idp; if (!r || !r.ok || !r.dados.produto) { itens[id] = { erro: (r && r.motivo) || 'o servidor n\u00e3o respondeu', linha: l }; mudou(id); return; }
       var it = itens[id] = esteiraItemNovo(l, r.dados.produto), g = r.dados.guardado, tem = g && g.dados && g.dados.v === 1; it.linha = l; it.sv = {};
       if (tem) { esteiraVoltar(it, g.dados); it.voltou = g.quando || '?'; S.veio(id, g.quando); } else if (r.dados.guardado_erro) it.svAviso = 'N\u00e3o consegui ler se tinha algo salvo deste produto.';
-      it.catSalva = tem && CAT.test(g.dados.cat || '') ? g.dados.cat : ''; await categoria(l);
+      it.catSalva = tem && CAT.test(g.dados.cat || '') ? g.dados.cat : ''; ver(id); await categoria(l);
     }
     /* a categoria que ficou salva (`catSalva`) vale antes de todas \u2014 e \u00e9 ela que se tenta de novo se n\u00e3o carregou. Depois a do cadastro do Bling; sem ela, a sugerida */
     async function categoria(l) {
@@ -409,7 +585,8 @@
       if (a === 'fechar') { saindo(); naTela = null; naTelaSalvo = null; tela.remove(); } else if (a === 'buscar') buscar(id); else if (a === 'cat') { var pc = porCat(id, b.dataset.v); tocou(id); pc.then(function () { tocou(id); }); }   /* a escolha j\u00e1 fica por salvar NA HORA (quem sai da p\u00e1gina antes da categoria chegar n\u00e3o a perde); quando ela chega a ficha t\u00e9cnica muda, e vai de novo */ else if (a === 'gerar') gerar(b.dataset.t);
       else if (a === 'salvar') { S.tudo(osIds(), true); estado(true); }   /* pediu pra salvar: vai o que est\u00e1 na tela, mexido ou n\u00e3o */
       else if (a === 'zerar') zerar(id);
-      else if (a === 'verml') amb.abrir('https://www.mercadolivre.com.br/anuncios/lista?search=' + encodeURIComponent(itens[id].fez[b.dataset.t].mlb)); else if (['criar', 'mesmo', 'trocar', 'refazer', 'publicar', 'conferir', 'apagar'].indexOf(a) >= 0) cadastra(id, b.dataset.t, a);
+      else if (a === 'verml') amb.abrir('https://www.mercadolivre.com.br/anuncios/lista?search=' + encodeURIComponent(b.dataset.mlb)); else if (['publicar', 'assim', 'mesmo', 'trocar', 'conferir', 'apagar', 'acertar'].indexOf(a) >= 0) MT.cadastra(id, b.dataset.t, a);
+      else if (a === 'excluir') MT.excluir(id, b.dataset.an, b.dataset.mlb, b.dataset.t); else if (a === 'apagarx') MT.apagarOutro(id, b.dataset.an); else if (a === 'ver') ver(id);
       else if (a === 'bling') amb.abrir('https://novo.bling.com.br/ads/new-mass?storeId=' + encodeURIComponent(amb.loja.id));
     });
     tela.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.dataset.c === 'busca') buscar(ev.target.closest('.n-p').dataset.i); });
@@ -421,6 +598,8 @@
       situacao(c.dataset.i); tocou(c.dataset.i);
     });
     naTela = redesenha; naTelaSalvo = estado; d.body.appendChild(tela); amb.linhas.forEach(function (l) { cartao(l.idp); }); rodape();
+    /* 2.1.70: toda vez que abre, pergunta o que existe agora \u2014 um produto por vez, pra n\u00e3o despejar trinta consultas juntas no servidor (o produto que ainda est\u00e1 sendo lido pergunta quando chegar) */
+    (async function () { for (var i = 0; i < amb.linhas.length && aberta(); i++) if (itens[amb.linhas[i].idp].prod) await ver(amb.linhas[i].idp); })();
     /* saiu da p\u00e1gina (F5, fechou a aba) com algo por salvar: vai agora \u2014 quem manda ao servidor \u00e9 o fundo da extens\u00e3o, que n\u00e3o morre com a p\u00e1gina. Um ouvinte s\u00f3 por p\u00e1gina, que
        chama a janela mais nova; ele segue valendo com a tela fechada (o que falhou ao salvar ainda tem essa chance) */
     aoSair = saindo; var janela = d.defaultView && d.defaultView.addEventListener ? d.defaultView : null; if (janela && !janela.__esteiraSaida) { janela.__esteiraSaida = true; janela.addEventListener('pagehide', function () { if (aoSair) aoSair(); }); }
@@ -436,7 +615,7 @@
     })();
   }
 
-  var tudo = { esteiraItemNovo: esteiraItemNovo, esteiraPorCategoria: esteiraPorCategoria, esteiraFaltaNovo: esteiraFaltaNovo, esteiraAbasNovo: esteiraAbasNovo, esteiraXlsxNovo: esteiraXlsxNovo, esteiraPedidoNovo: esteiraPedidoNovo, esteiraParaCadastro: esteiraParaCadastro, esteiraAbrirNovoML: esteiraAbrirNovoML, esteiraGuardar: esteiraGuardar, esteiraVoltar: esteiraVoltar, esteiraQuandoFoi: quandoFoi, esteiraSalvador: esteiraSalvador };
+  var tudo = { esteiraItemNovo: esteiraItemNovo, esteiraPorCategoria: esteiraPorCategoria, esteiraFaltaNovo: esteiraFaltaNovo, esteiraAbasNovo: esteiraAbasNovo, esteiraXlsxNovo: esteiraXlsxNovo, esteiraPedidoNovo: esteiraPedidoNovo, esteiraParaCadastro: esteiraParaCadastro, esteiraAbrirNovoML: esteiraAbrirNovoML, esteiraGuardar: esteiraGuardar, esteiraVoltar: esteiraVoltar, esteiraQuandoFoi: quandoFoi, esteiraSalvador: esteiraSalvador, esteiraAcertar: esteiraAcertar, esteiraNoAr: esteiraNoAr, esteiraOutros: esteiraOutros, esteiraMotor: esteiraMotor };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;
 })(typeof window !== 'undefined' ? window : globalThis);

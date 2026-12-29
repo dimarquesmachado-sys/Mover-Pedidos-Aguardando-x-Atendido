@@ -211,8 +211,8 @@
   {
    "nome": "p7 sugerir junto com outro pedido passa",
    "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
-   "de": "['produto', 'categoria', 'buscar', 'sugerir'].filter(q).length !== 1",
-   "para": "['produto', 'categoria', 'buscar'].filter(q).length > 1"
+   "de": "['produto', 'categoria', 'buscar', 'sugerir', 'salvas'].filter(q).length !== 1",
+   "para": "['produto', 'categoria', 'buscar', 'salvas'].filter(q).length > 1"
   },
   {
    "nome": "p8 o que a casa não leu fica calado",
@@ -229,8 +229,8 @@
   {
    "nome": "b2 salvar e esquecer não são aceitos",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": "['criar', 'publicar', 'conferir', 'apagar', 'salvar', 'esquecer'].indexOf(p.acao)",
-   "para": "['criar', 'publicar', 'conferir', 'apagar'].indexOf(p.acao)"
+   "de": "['criar', 'publicar', 'conferir', 'apagar', 'situacao', 'excluir', 'salvar', 'esquecer'].indexOf(p.acao)",
+   "para": "['criar', 'publicar', 'conferir', 'apagar', 'situacao', 'excluir'].indexOf(p.acao)"
   },
   {
    "nome": "b3 o SKU não vai na sugestão",
@@ -403,8 +403,8 @@
   {
    "nome": "w1 depois de criar, publicar ou apagar não salva",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "finally { f.andando = ''; mudou(id); tocou(id, true); }",
-   "para": "finally { f.andando = ''; mudou(id); }"
+   "de": "finally { f.andando = ''; avisaAGrade(it); o.mudou(id); o.tocou(id, true); ver(id); }",
+   "para": "finally { f.andando = ''; avisaAGrade(it); o.mudou(id); ver(id); }"
   },
   {
    "nome": "w2 campo mudado não marca pra salvar",
@@ -601,8 +601,8 @@
   {
    "nome": "z4 o rascunho apagado segue lembrado enquanto o novo é criado",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "it.fez[t] = f = { andando: f.andando }; tocou(id, true); if (acao === 'apagar') return;",
-   "para": "it.fez[t] = f = { andando: f.andando }; if (acao === 'apagar') return;"
+   "de": "it.fez[t] = f = { andando: f.andando, sabia: f.sabia }; o.tocou(id, true); if (acao === 'apagar') return;",
+   "para": "it.fez[t] = f = { andando: f.andando, sabia: f.sabia }; if (acao === 'apagar') return;"
   },
   {
    "nome": "y5 o apagar não confirmou e o item fica suspenso pra sempre",

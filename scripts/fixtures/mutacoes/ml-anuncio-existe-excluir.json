@@ -1,0 +1,1437 @@
+{
+ "origem": "o que existe de verdade, excluir o publicado, publicar num clique, a categoria na grade e o botão de salvar sempre à vista (Toolbox 2.1.70, 29/12/2026)",
+ "testes": [
+  "scripts/teste-ml-anuncio-existe-excluir.js",
+  "scripts/teste-ml-anuncio-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 o ativo não é dito ativo",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (s === 'active') return 'ativo';",
+   "para": "if (s === 'activo') return 'ativo';"
+  },
+  {
+   "nome": "s2 o anúncio baixando as fotos é dito só pausado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "l.some((x) => /picture/.test(x)) ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "s3 o pausado sem estoque é dito só pausado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "l.includes('out_of_stock') ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "s4 o excluído é dito finalizado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "return l.includes('deleted') ? 'excluído' : 'finalizado';",
+   "para": "return 'finalizado';"
+  },
+  {
+   "nome": "s5 quem publica não recebe a situação dita",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "diz: dizSituacao(x.status, x.sub_status), preco: x.price,",
+   "para": "preco: x.price,"
+  },
+  {
+   "nome": "u1 o 404 vira erro de leitura",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (/respondeu 404$/.test(txt(e && e.message))) return { existe: false }; throw e; }",
+   "para": "throw e; }"
+  },
+  {
+   "nome": "u2 qualquer falha de leitura vira não existe",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (/respondeu 404$/.test(txt(e && e.message))) return { existe: false }; throw e; }",
+   "para": "return { existe: false }; }"
+  },
+  {
+   "nome": "u3 o finalizado não é dito fora",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "fora: x.status === 'closed', tipo:",
+   "para": "fora: false, tipo:"
+  },
+  {
+   "nome": "u4 o tipo não vem do Mercado Livre",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "tipo: LETRA[x.listing_type_id] || '', preco: temPreco",
+   "para": "tipo: '', preco: temPreco"
+  },
+  {
+   "nome": "u5 as vendas não vêm",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "vendidos: typeof n === 'number' && n >= 0 ? n : null",
+   "para": "vendidos: null"
+  },
+  {
+   "nome": "u6 o SKU das variações não conta",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "[...new Set([x].concat(Array.isArray(x.variations) ? x.variations.filter((v) => v && typeof v === 'object') : []).map(skuNoML).filter(Boolean))]",
+   "para": "[skuNoML(x)].filter(Boolean)"
+  },
+  {
+   "nome": "x1 a lista do Bling vai filtrada por situação",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "'&idProduto=' + txt(p.produto) + '&pagina=1&limite=100'",
+   "para": "'&idProduto=' + txt(p.produto) + '&situacao=1&pagina=1&limite=100'"
+  },
+  {
+   "nome": "x2 a lista que não veio não é dita",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!d || !Array.isArray(d.data)) throw falha('o Bling não disse os anúncios deste produto');",
+   "para": ""
+  },
+  {
+   "nome": "x3 a lista cheia é dada por inteira",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "completo: d.data.length < 100,",
+   "para": "completo: true,"
+  },
+  {
+   "nome": "x4 a lista cheia não avisa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (d.data.length >= 100) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "x5 o que saiu de rascunho sem número é dito rascunho",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "rascunho: !mlb && Number(a.situacao) === RASCUNHO,",
+   "para": "rascunho: !mlb,"
+  },
+  {
+   "nome": "x6 o tipo guardado do rascunho não é usado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "tipo: LETRA[(lembrado(guarda, id) || {}).tipo] || '', titulo:",
+   "para": "tipo: '', titulo:"
+  },
+  {
+   "nome": "x7 o que o Bling já mostrou repete na lista",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (mlb) { vistos.add(mlb); saida.push(await doML(base)); }",
+   "para": "if (mlb) { saida.push(await doML(base)); }"
+  },
+  {
+   "nome": "x8 da tela vêm quantos quiser (o pedido cresce sem fim)",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": ".slice(0, 60)) {",
+   "para": ".slice(0, 600)) {"
+  },
+  {
+   "nome": "x8b o que o Bling já listou tira a vez do que só a tela conhece",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": ".slice(0, 60)) {",
+   "para": ".slice(0, 10)) {"
+  },
+  {
+   "nome": "x8c o servidor lê no Mercado Livre sem limite",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "saida.push(lidos++ < 10 ? await doML(base)",
+   "para": "saida.push(true ? await doML(base)"
+  },
+  {
+   "nome": "x8d o que não foi lido some (vira \"não tem\")",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": ": Object.assign(base, { erro: 'não li no Mercado Livre: são muitos anúncios pra conferir de uma vez' }));",
+   "para": ": Object.assign(base, { fora: true }));"
+  },
+  {
+   "nome": "x9 o mesmo número da tela repete",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "|| vistos.has(m)) continue; vistos.add(m);",
+   "para": ") continue; vistos.add(m);"
+  },
+  {
+   "nome": "x10 o que não se leu é dado por acabado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "catch (e) { return Object.assign(base, { erro: 'não consegui ler no Mercado Livre (' + motivo(e).slice(0, 80) + ')' }); }",
+   "para": "catch (e) { return Object.assign(base, { fora: true }); }"
+  },
+  {
+   "nome": "x11 o que sumiu do Mercado Livre não é dito acabado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": ": Object.assign(base, { fora: true, diz: 'não existe mais no Mercado Livre' }); }",
+   "para": ": base; }"
+  },
+  {
+   "nome": "x12 o preço mostrado é o do Bling",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "vendidos: x.vendidos }, x.preco ? { preco: x.preco } : null)",
+   "para": "vendidos: x.vendidos }, null)"
+  },
+  {
+   "nome": "x13 a situação mostrada não é a do Mercado Livre",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "{ tipo: x.tipo || base.tipo, situacao: x.situacao, diz: x.diz,",
+   "para": "{ tipo: x.tipo || base.tipo, diz: x.diz,"
+  },
+  {
+   "nome": "x14 o título comprido vai inteiro",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "titulo: txt(a.titulo).slice(0, 120), preco: v > 0",
+   "para": "titulo: txt(a.titulo), preco: v > 0"
+  },
+  {
+   "nome": "e1 o rascunho é excluído como publicado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (a && !MLB_RE.test(doBling)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "e2 o número que não bate com o do Bling passa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (a && dito && dito !== doBling) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "e3 o número torto passa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (dito && !MLB_RE.test(dito)) throw falha(",
+   "para": "if (false) throw falha("
+  },
+  {
+   "nome": "e4 sem número nenhum segue adiante",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const mlb = doBling || dito; if (!mlb) throw falha(",
+   "para": "const mlb = doBling || dito; if (false) throw falha("
+  },
+  {
+   "nome": "e5 o anúncio de outro SKU é excluído",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!x.fora && !meu) throw falha(",
+   "para": "if (false) throw falha("
+  },
+  {
+   "nome": "e6 todo anúncio é dado por deste produto",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "meu = x.skus.some((s) => meus.skus.includes(s.toUpperCase()));",
+   "para": "meu = true;"
+  },
+  {
+   "nome": "e7 o SKU em outra caixa não é o mesmo",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "meus.skus.includes(s.toUpperCase())",
+   "para": "meus.skus.includes(s)"
+  },
+  {
+   "nome": "e7b o SKU do Bling em outra caixa não é o mesmo",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const skus = [txt(p.codigo).toUpperCase()]; let cegas = 0;",
+   "para": "const skus = [txt(p.codigo)]; let cegas = 0;"
+  },
+  {
+   "nome": "e7c a variação que não se leu é dada por lida",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (c) skus.push(c.toUpperCase()); else cegas++;",
+   "para": "if (c) skus.push(c.toUpperCase());"
+  },
+  {
+   "nome": "e7d o SKU das variações do Bling não conta",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (c) skus.push(c.toUpperCase()); else cegas++;",
+   "para": "cegas += 0;"
+  },
+  {
+   "nome": "e7e o produto sem SKU segue adiante",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!p || !txt(p.codigo)) throw falha('o Bling não devolveu o produto, ou ele está sem SKU');",
+   "para": "if (!p) throw falha('o Bling não devolveu o produto, ou ele está sem SKU');"
+  },
+  {
+   "nome": "e7f a variação que veio só com o id não é lida",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!c && v && v.id != null) try {",
+   "para": "if (false) try {"
+  },
+  {
+   "nome": "e8 o que já acabou é finalizado de novo",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "    if (x.existe && !x.fora) {\n      const r = await manda({ status: 'closed' });",
+   "para": "    if (x.existe) {\n      const r = await manda({ status: 'closed' });"
+  },
+  {
+   "nome": "e9 o que não finalizou sai do Bling mesmo assim",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (y.existe && !y.fora) return { ok: false, erro: 'o Mercado Livre não finalizou",
+   "para": "if (false) return { ok: false, erro: 'o Mercado Livre não finalizou"
+  },
+  {
+   "nome": "e10 sem ler se finalizou, segue",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!y) return { ok: false, erro: 'mandei finalizar",
+   "para": "if (false) return { ok: false, erro: 'mandei finalizar"
+  },
+  {
+   "nome": "e11 lê uma vez só se finalizou",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "for (let i = 0; i < vezes; i++) { y = await leDeNovo();",
+   "para": "for (let i = 0; i < 1; i++) { y = await leDeNovo();"
+  },
+  {
+   "nome": "e12 não espera entre as leituras",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (y && (!y.existe || y.fora)) break; await dorme(1500); }",
+   "para": "if (y && (!y.existe || y.fora)) break; await dorme(15); }"
+  },
+  {
+   "nome": "e13 a recusa do Bling não é dita com o motivo",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "catch (e) { if (recusou(e) && e.status !== 404) return { ok: false, parcial: true, mlb, erro: 'o anúncio saiu do Mercado Livre, mas o Bling não tirou",
+   "para": "catch (e) { if (false) return { ok: false, parcial: true, mlb, erro: 'o anúncio saiu do Mercado Livre, mas o Bling não tirou"
+  },
+  {
+   "nome": "e14 o registro que ficou no Bling é dado por tirado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!saiu) return { ok: false, parcial: true, mlb, erro: 'o anúncio saiu do Mercado Livre, mas não sei",
+   "para": "if (false) return { ok: false, parcial: true, mlb, erro: 'o anúncio saiu do Mercado Livre, mas não sei"
+  },
+  {
+   "nome": "e15 sem ler o Bling depois, dá por tirado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "try { saiu = !(await noBling()); } catch (e) { saiu = false; }",
+   "para": "try { saiu = !(await noBling()); } catch (e) { saiu = true; }"
+  },
+  {
+   "nome": "e16 a lembrança do anúncio excluído fica",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (txt(p.id) && guarda) try { guarda.tirar(p.id); }",
+   "para": "if (false) try { guarda.tirar(p.id); }"
+  },
+  {
+   "nome": "e17 o finalizado de outro SKU é excluído de vez",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (x.existe && meu) for (",
+   "para": "if (x.existe) for ("
+  },
+  {
+   "nome": "e18 o excluir de vez tenta uma vez só",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "i < 3 && x.existe && !x.sub.includes('deleted')",
+   "para": "i < 1 && x.existe && !x.sub.includes('deleted')"
+  },
+  {
+   "nome": "e19 o excluir de vez vai com o valor errado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "await manda({ deleted: 'true' });",
+   "para": "await manda({ deleted: true });"
+  },
+  {
+   "nome": "e20 o finalizado é dito excluído",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "x.sub.includes('deleted') ? 'excluído' : 'finalizado', no_bling",
+   "para": "x.sub.includes('deleted') ? 'finalizado' : 'excluído', no_bling"
+  },
+  {
+   "nome": "e21 o registro tirado não é dito tirado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "      noBlingDiz = 'tirado';\n",
+   "para": "\n"
+  },
+  {
+   "nome": "e22 dois cliques no mesmo anúncio correm juntos",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "return naVez(txt(p && p.id) ? 'publicar:' + txt(p.id) : 'excluir:' + txt(p && p.mlb), async () => {",
+   "para": "return naVez('x' + Math.random(), async () => {"
+  },
+  {
+   "nome": "e23 a escrita que cai derruba o excluir",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const manda = async (corpo) => { try { return (await muda(mlb, corpo)) || null; } catch (e) { return null; } };",
+   "para": "const manda = async (corpo) => (await muda(mlb, corpo)) || null;"
+  },
+  {
+   "nome": "e24 o anúncio que saiu do Bling não é procurado no Mercado Livre",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const noBling = async () => { if (!txt(p.id)) return null; try { return await ler(bling, p.id, q, p.produto); } catch (e) { if (e.status === 404) return null; throw e; } };",
+   "para": "const noBling = async () => { if (!txt(p.id)) return null; return ler(bling, p.id, q, p.produto); };"
+  },
+  {
+   "nome": "e25 o que saiu de rascunho sem número é dito rascunho",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "throw falha(a.status === RASCUNHO ? 'este ainda é um rascunho: use Apagar'",
+   "para": "throw falha(true ? 'este ainda é um rascunho: use Apagar'"
+  },
+  {
+   "nome": "e26 a primeira leitura que falha vira não existe",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "let x = await umNoML(pedir, mlb), meu = false;",
+   "para": "let x = await leDeNovoSeguro(), meu = false; async function leDeNovoSeguro() { try { return await umNoML(pedir, mlb); } catch (e) { return { existe: false }; } }"
+  },
+  {
+   "nome": "p1 o aviso do que ainda não tem número é trocado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "aviso: a.status === RASCUNHO ? 'o Mercado Livre ainda não devolveu o anúncio'",
+   "para": "aviso: a.status !== RASCUNHO ? 'o Mercado Livre ainda não devolveu o anúncio'"
+  },
+  {
+   "nome": "r1 a rota não conhece a situação",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "apagar: 'apagar', situacao: 'situacao', excluir: 'excluir' }",
+   "para": "apagar: 'apagar', excluir: 'excluir' }"
+  },
+  {
+   "nome": "r2 a rota não conhece o excluir",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "apagar: 'apagar', situacao: 'situacao', excluir: 'excluir' }",
+   "para": "apagar: 'apagar', situacao: 'situacao' }"
+  },
+  {
+   "nome": "r3 a situação enche o log",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "SO_LE = ['conferir', 'situacao']",
+   "para": "SO_LE = ['conferir']"
+  },
+  {
+   "nome": "r4 a resposta do Mercado Livre à escrita não volta",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "return { status: (r && r.status) || null, dito };",
+   "para": "return { status: null, dito: '' };"
+  },
+  {
+   "nome": "r5 o motivo do Mercado Livre não volta",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "dito = String((j && (j.message || j.error)) || '').slice(0, 160);",
+   "para": "dito = '';"
+  },
+  {
+   "nome": "c1 o anúncio antigo vence o que está salvo na tela",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (quero.has(k) && CAT.test(c)) escolha.set(k, { cat: c, salva: true });",
+   "para": "if (quero.has(k) && CAT.test(c) && !escolha.has(k)) escolha.set(k, { cat: c, salva: true });"
+  },
+  {
+   "nome": "c2 vale a categoria do anúncio mais velho",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "q > escolha.get(k).quando",
+   "para": "q < escolha.get(k).quando"
+  },
+  {
+   "nome": "c3 vem a categoria salva de produto que não foi pedido",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (quero.has(k) && CAT.test(c)) escolha.set(k, { cat: c, salva: true });",
+   "para": "if (CAT.test(c)) escolha.set(k, { cat: c, salva: true });"
+  },
+  {
+   "nome": "c4 vem a categoria do anúncio de produto que não foi pedido",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (quero.has(k) && CAT.test(c) && (!escolha.has(k)",
+   "para": "if (CAT.test(c) && (!escolha.has(k)"
+  },
+  {
+   "nome": "c5 a categoria torta salva na tela vale",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (quero.has(k) && CAT.test(c)) escolha.set(k, { cat: c, salva: true });",
+   "para": "if (quero.has(k)) escolha.set(k, { cat: c, salva: true });"
+  },
+  {
+   "nome": "c6 o nome é o do começo do caminho",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "nome: (caminho[caminho.length - 1] || '').slice(0, 80)",
+   "para": "nome: (caminho[0] || '').slice(0, 80)"
+  },
+  {
+   "nome": "c7 o nome de outra categoria é aceito",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "((c && c.id === x.cat && c.path_from_root) || [])",
+   "para": "((c && c.path_from_root) || [])"
+  },
+  {
+   "nome": "c8 a mesma categoria é lida de novo a cada produto",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (!nomes.has(x.cat)) { let c = null;",
+   "para": "if (true) { let c = null;"
+  },
+  {
+   "nome": "c9 a categoria sem nome não é avisada",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (semNome.size) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "c10 mais de 100 produtos passam",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "ids.length > MAX_SALVAS ||",
+   "para": "ids.length > 9999 ||"
+  },
+  {
+   "nome": "c11 o id torto de produto passa",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "!ids.every((x) => /^\\d{1,20}$/.test(x))) return nao(400, 'mande de 1 a ' + MAX_SALVAS + ' ids de produto');",
+   "para": "false) return nao(400, 'mande de 1 a ' + MAX_SALVAS + ' ids de produto');"
+  },
+  {
+   "nome": "c12 só cabem 99",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "MAX_SALVAS = 100,",
+   "para": "MAX_SALVAS = 99,"
+  },
+  {
+   "nome": "c13 sem o acesso ao Mercado Livre a categoria não vem",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "typeof D.garantirTokenML === 'function' ? doML() : null, D.CACHE_DIR, ids)",
+   "para": "doML(), D.CACHE_DIR, ids)"
+  },
+  {
+   "nome": "c14 o arquivo dos anúncios que não se lê é calado",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "catch (e) { avisos.push('não li o que já foi anunciado por aqui'); }",
+   "para": "catch (e) { /* calado */ }"
+  },
+  {
+   "nome": "c15 salvas junto com outro pedido passa",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "['produto', 'categoria', 'buscar', 'sugerir', 'salvas'].filter(q).length !== 1",
+   "para": "['produto', 'categoria', 'buscar', 'sugerir'].filter(q).length > 1"
+  },
+  {
+   "nome": "b1 o id torto vai pro servidor",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "ids.every(function (x) { return /^\\d{1,20}$/.test(x); }) ? naPasta(b, c, '/ml-anuncio-novo?salvas='",
+   "para": "true ? naPasta(b, c, '/ml-anuncio-novo?salvas='"
+  },
+  {
+   "nome": "b2 mais de 100 de uma vez",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "ids.length && ids.length <= 100 &&",
+   "para": "ids.length && ids.length <= 1000 &&"
+  },
+  {
+   "nome": "b3 a lista vazia vai pro servidor",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "return ids.length && ids.length <= 100 &&",
+   "para": "return ids.length <= 100 &&"
+  },
+  {
+   "nome": "b4 o fundo não aceita a situação nem o excluir",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "'apagar', 'situacao', 'excluir', 'salvar', 'esquecer'].indexOf(p.acao) < 0",
+   "para": "'apagar', 'salvar', 'esquecer'].indexOf(p.acao) < 0"
+  },
+  {
+   "nome": "t1 a lista que não veio inteira apaga o rascunho",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!x) { if (!f.mlb && completo) {",
+   "para": "if (!x) { if (!f.mlb) {"
+  },
+  {
+   "nome": "t2 o publicado de que o servidor não falou é solto",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!x) { if (!f.mlb && completo) {",
+   "para": "if (!x) { if (completo) {"
+  },
+  {
+   "nome": "t3 o que não se leu mexe na vaga",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "      if (x.erro) return;\n",
+   "para": "\n"
+  },
+  {
+   "nome": "t4 o que acabou por fora segue na vaga",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (x.mlb && x.fora) { it.fez[k] = null; mudou = true; return; }",
+   "para": "if (false) { it.fez[k] = null; mudou = true; return; }"
+  },
+  {
+   "nome": "t5 a vaga com ação em curso é mexida",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var k = t[0], f = it.fez[k]; if (!f || f.andando || !(f.id || f.mlb)) return;",
+   "para": "var k = t[0], f = it.fez[k]; if (!f || !(f.id || f.mlb)) return;"
+  },
+  {
+   "nome": "t6 o número chegou e a vaga segue esperando",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "f.mlb = x.mlb; f.aguardando = false; f.aviso = '';",
+   "para": "f.mlb = x.mlb; f.aviso = '';"
+  },
+  {
+   "nome": "t7 o mandado que segue rascunho não pode ser mandado de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (x.rascunho && f.aguardando && f.situacao !== 2) { f.situacao = 2; mudou = true; }",
+   "para": "if (false) { f.situacao = 2; mudou = true; }"
+  },
+  {
+   "nome": "t8 o tipo torto passa",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "tipo: a.tipo === 'c' || a.tipo === 'p' ? a.tipo : ''",
+   "para": "tipo: a.tipo"
+  },
+  {
+   "nome": "t9 o número torto passa",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "mlb: MLB.test(s(a.mlb)) ? a.mlb : '', rascunho",
+   "para": "mlb: s(a.mlb), rascunho"
+  },
+  {
+   "nome": "t10 o anúncio sem id nem número entra na lista",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": ".map(limpo).filter(function (a) { return a.id || a.mlb; })",
+   "para": ".map(limpo)"
+  },
+  {
+   "nome": "t11 a vaga não se reconhece pelo número",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(!!f.mlb && a.mlb === f.mlb)",
+   "para": "false"
+  },
+  {
+   "nome": "t12 o que acabou aparece como no ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return a.mlb && !a.fora && (daVaga(f, a) ||",
+   "para": "return a.mlb && (daVaga(f, a) ||"
+  },
+  {
+   "nome": "t13 o anúncio da outra vaga aparece nos dois blocos",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(a.tipo === t && !daVaga(outra, a))",
+   "para": "(a.tipo === t)"
+  },
+  {
+   "nome": "t14 a situação guardada de outro dia é mostrada como a de agora",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "situacao: f.diz ? f.situacao : null, diz: f.diz || '', fora: false, vendidos: null, erro: '', vaga: true, naoVi: !f.diz",
+   "para": "situacao: f.situacao, diz: f.diz || '', fora: false, vendidos: null, erro: '', vaga: true, naoVi: !f.diz"
+  },
+  {
+   "nome": "t15 o que acabou sem registro no Bling fica na lista de baixo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (a.mlb && a.fora) return !!a.id;",
+   "para": "if (a.mlb && a.fora) return true;"
+  },
+  {
+   "nome": "t16 o anúncio de tipo que não se sabe some",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return !(a.mlb && a.tipo); });",
+   "para": "return !a.mlb; });"
+  },
+  {
+   "nome": "t17 a mudança de situação não é salva",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (f.mlb !== x.mlb || f.aguardando || f.situacao !== x.situacao) mudou = true;",
+   "para": "if (f.mlb !== x.mlb || f.aguardando) mudou = true;"
+  },
+  {
+   "nome": "m1 publicar outro não pergunta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (ja && (acao === 'publicar' || ja > (f.sabia || 0)) && !o.confirma(",
+   "para": "if (false && !o.confirma("
+  },
+  {
+   "nome": "m1b o \"assim mesmo\" não pergunta quando apareceu mais anúncio no ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (ja && (acao === 'publicar' || ja > (f.sabia || 0)) && !o.confirma(",
+   "para": "if (ja && (acao === 'publicar') && !o.confirma("
+  },
+  {
+   "nome": "m1c o \"assim mesmo\" pergunta de novo o que já foi respondido",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (ja && (acao === 'publicar' || ja > (f.sabia || 0)) && !o.confirma(",
+   "para": "if (ja && !o.confirma("
+  },
+  {
+   "nome": "m1d o que a pessoa aceitou no clique não é guardado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "        f.sabia = ja;\n",
+   "para": "        f.sabia = 0;\n"
+  },
+  {
+   "nome": "m1e o rascunho apagado no caminho leva junto o que a pessoa aceitou",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.fez[t] = f = { andando: f.andando, sabia: f.sabia };",
+   "para": "it.fez[t] = f = { andando: f.andando };"
+  },
+  {
+   "nome": "m1f o \"assim mesmo\" passa sem a porta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'mesmo' || acao === 'trocar';",
+   "para": "var poeNoAr = acao === 'publicar' || acao === 'mesmo' || acao === 'trocar';"
+  },
+  {
+   "nome": "m1g o \"mesmo assim\" passa sem a porta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'mesmo' || acao === 'trocar';",
+   "para": "var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'trocar';"
+  },
+  {
+   "nome": "m1h o \"trocar\" passa sem a porta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'mesmo' || acao === 'trocar';",
+   "para": "var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'mesmo';"
+  },
+  {
+   "nome": "m1i na vez dela, a ação não confere de novo o que falta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "agora = zerou ? ZEROU : esteiraParaCadastro(it, t, acao, o.piso); if (agora)",
+   "para": "agora = zerou ? ZEROU : ''; if (agora)"
+  },
+  {
+   "nome": "m1j recomeçado do zero, a ação que esperava cria com o que ficou pra trás",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var zerou = poeNoAr && o.de(id) !== it, agora",
+   "para": "var zerou = false, agora"
+  },
+  {
+   "nome": "m1k recomeçar do zero segura até o apagar do rascunho",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var zerou = poeNoAr && o.de(id) !== it, agora",
+   "para": "var zerou = o.de(id) !== it, agora"
+  },
+  {
+   "nome": "m1l o pedido criado é lido da tela de novo, depois de apagar (ninguém o conferiu)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "            var txt = JSON.stringify(p); f.rascunho = '';",
+   "para": "            p = esteiraPedidoNovo(it, t, loja); var txt = JSON.stringify(p); f.rascunho = '';"
+  },
+  {
+   "nome": "m1m recomeçado do zero enquanto criava, o que ficou pra trás vai pro ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "parou = o.de(id) !== it ? ZEROU : mudouDepois",
+   "para": "parou = false ? ZEROU : mudouDepois"
+  },
+  {
+   "nome": "m1n o custo chegou enquanto criava e o preço abaixo do piso vai pro ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "              : falta.length ? 'N",
+   "para": "              : false ? 'N"
+  },
+  {
+   "nome": "m1o a conferência achou outro no ar enquanto criava e ele publica sem perguntar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "              : quantosNoAr(it, t, true) > (f.sabia || 0) ? 'N",
+   "para": "              : false ? 'N"
+  },
+  {
+   "nome": "m1p o anúncio da própria vaga conta como repetido",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "              : quantosNoAr(it, t, true) > (f.sabia || 0) ? 'N",
+   "para": "              : quantosNoAr(it, t) > (f.sabia || 0) ? 'N"
+  },
+  {
+   "nome": "m1r no clique, o anúncio da vaga não conta (o \"publicar outro\" não pergunta)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return !outros || !a.vaga; }).length;",
+   "para": "return !a.vaga; }).length;"
+  },
+  {
+   "nome": "m2 a vaga do que está no ar não é liberada pro novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "        if (acao === 'publicar' && f.mlb) it.fez[t] = f = {};",
+   "para": "        "
+  },
+  {
+   "nome": "m3 quantos no ar: sempre nenhum",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var ja = quantosNoAr(it, t);",
+   "para": "var ja = 0;"
+  },
+  {
+   "nome": "m4 na dúvida, o que a grade sabia não conta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return naDuvida(it) ? Math.max(n + incertosNoAr(it), it.ja[t] || 0) : n;",
+   "para": "return naDuvida(it) ? n + incertosNoAr(it) : n;"
+  },
+  {
+   "nome": "m4b o anúncio no ar de tipo que não se leu não conta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return naDuvida(it) ? Math.max(n + incertosNoAr(it), it.ja[t] || 0) : n;",
+   "para": "return naDuvida(it) ? Math.max(n, it.ja[t] || 0) : n;"
+  },
+  {
+   "nome": "m4c conferido e sem nenhum, o que a grade achava segura o botão",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return naDuvida(it) ? Math.max(n + incertosNoAr(it), it.ja[t] || 0) : n;",
+   "para": "return Math.max(n + incertosNoAr(it), it.ja[t] || 0);"
+  },
+  {
+   "nome": "m4d a conferência que falhou não é dúvida",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return !it.tem || !!incertosNoAr(it) || !!(it.ve && it.ve.erro); }",
+   "para": "return !it.tem || !!incertosNoAr(it); }"
+  },
+  {
+   "nome": "m4e o anúncio sem tipo que é de uma vaga põe o outro tipo em dúvida",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "!a.tipo && !TIPOS.some(function (t) { return daVaga(it.fez[t[0]], a); }); }).length; }",
+   "para": "!a.tipo; }).length; }"
+  },
+  {
+   "nome": "m4f a pergunta na dúvida afirma o que não conferiu",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(naDuvida(it) ? 'N",
+   "para": "(false ? 'N"
+  },
+  {
+   "nome": "m4g o que mudou enquanto criava vai pro ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "ZEROU : mudouDepois(it, t, o.loja) ? 'O que",
+   "para": "ZEROU : false ? 'O que"
+  },
+  {
+   "nome": "m4h acertar o que já está no ar depende de a tela não ter mudado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "          if (poeNoAr) {\n            var falta",
+   "para": "          if (true) {\n            var falta"
+  },
+  {
+   "nome": "m4i a grade não é avisada do anúncio excluído",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (o.excluido) o.excluido(it, mlb); var daGrade",
+   "para": "var daGrade"
+  },
+  {
+   "nome": "m4j o que a grade sabia ao abrir não é refeito depois de excluir",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.ja[k[0]] = daGrade.filter(function (a) { return a.tipo === k[0]; }).length;",
+   "para": "it.ja[k[0]] = it.ja[k[0]];"
+  },
+  {
+   "nome": "m4k a grade não é avisada do que entrou no ar ao publicar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "} finally { f.andando = ''; avisaAGrade(it); o.mudou(id);",
+   "para": "} finally { f.andando = ''; o.mudou(id);"
+  },
+  {
+   "nome": "m4l a grade não é avisada do que a conferência achou",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "o.tocou(id, true); avisaAGrade(it); o.mudou(id);",
+   "para": "o.tocou(id, true); o.mudou(id);"
+  },
+  {
+   "nome": "m4m o que a grade já conhece é dito novidade",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return !an.some(function (g) { return g.id === a.mlb; }); })) o.novoNoAr(it, t[0]);",
+   "para": "return true; })) o.novoNoAr(it, t[0]);"
+  },
+  {
+   "nome": "m5 o rascunho de antes de mudar a tela é publicado como está",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(acao === 'publicar' && (!f.id || mudouDepois(it, t, o.loja)))",
+   "para": "(acao === 'publicar' && !f.id)"
+  },
+  {
+   "nome": "m6 o rascunho velho não é apagado antes do novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (acao === 'apagar' || acao === 'trocar' || (criarAntes && f.id)) {",
+   "para": "if (acao === 'apagar' || acao === 'trocar') {"
+  },
+  {
+   "nome": "m7 publica o que o Bling guardou diferente",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "            if (f.faltas.length) return;",
+   "para": "            "
+  },
+  {
+   "nome": "m8 criar mesmo assim não diz mesmo assim",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "acao === 'mesmo' ? Object.assign({}, p, { mesmo_assim: true }) : p",
+   "para": "p"
+  },
+  {
+   "nome": "m8b o rascunho igual que sobrou trava o publicar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "while (r && !r.ok && r.dados && r.dados.rascunho && sobras.length < 3) {",
+   "para": "while (false) {"
+  },
+  {
+   "nome": "m8c apaga sobras sem fim",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "r.dados.rascunho && sobras.length < 3) {",
+   "para": "r.dados.rascunho && sobras.length < 99) {"
+  },
+  {
+   "nome": "m8d a sobra que não apagou é tentada de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!ap || !ap.ok) break;\n",
+   "para": "\n"
+  },
+  {
+   "nome": "m8e a sobra apagada não é dita",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (sobras.length) it.recado[t] = 'Tinha '",
+   "para": "if (false) it.recado[t] = 'Tinha '"
+  },
+  {
+   "nome": "m8g o que foi apagado antes de falhar não é dito",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "+ (sobras.length ? ' (apaguei ' + sobras.length",
+   "para": "+ (false ? ' (apaguei ' + sobras.length"
+  },
+  {
+   "nome": "m8f duas sobras são ditas como uma",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(sobras.length > 1 ? sobras.length + ' rascunhos iguais a este'",
+   "para": "(false ? sobras.length + ' rascunhos iguais a este'"
+  },
+  {
+   "nome": "m9 trocar apaga o rascunho errado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "id: acao === 'trocar' ? f.rascunho : f.id });",
+   "para": "id: f.id });"
+  },
+  {
+   "nome": "m10 conferir publica",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "r = await manda({ acao: soVer ? 'conferir' : 'publicar', id: f.id });",
+   "para": "r = await manda({ acao: 'publicar', id: f.id });"
+  },
+  {
+   "nome": "m11 conferiu e não acerta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (soVer && r && r.ok && r.dados.mlb && r.dados.faltas && r.dados.faltas.length) r = await",
+   "para": "if (false) r = await"
+  },
+  {
+   "nome": "m12 sem resposta ao publicar não fica esperando",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (r && r.sem_resposta && !f.mlb) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m13 a falha ao acertar tira o anúncio do ar na tela",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (r && r.sem_resposta && !f.mlb) {",
+   "para": "if (r) {"
+  },
+  {
+   "nome": "m14 as ações do mesmo produto correm juntas",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var eu = (it.vez || Promise.resolve()).then(faz, faz);",
+   "para": "var eu = Promise.resolve().then(faz, faz);"
+  },
+  {
+   "nome": "m15 o clique repetido manda de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "loja: loja }, x)); }; if (f.andando) return;",
+   "para": "loja: loja }, x)); };"
+  },
+  {
+   "nome": "m16 com algo faltando, vai",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var parado = esteiraParaCadastro(it, t, acao, o.piso); if (parado) {",
+   "para": "var parado = ''; if (parado) {"
+  },
+  {
+   "nome": "m17 acertar depende da tela",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (acao === 'conferir' || acao === 'apagar' || acao === 'acertar') return '';",
+   "para": "if (acao === 'conferir' || acao === 'apagar') return '';"
+  },
+  {
+   "nome": "m18 a ação acaba e não pergunta o que existe",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "avisaAGrade(it); o.mudou(id); o.tocou(id, true); ver(id); }",
+   "para": "avisaAGrade(it); o.mudou(id); o.tocou(id, true); }"
+  },
+  {
+   "nome": "m19 o produto que não existe quebra",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var it = o.de(id); if (!it || !it.prod || !NOME[t]) return; var f",
+   "para": "var it = o.de(id); var f"
+  },
+  {
+   "nome": "v1 a leitura velha vence a nova",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (o.de(id) !== it || it.vendo !== eu) return;",
+   "para": "if (o.de(id) !== it) return;"
+  },
+  {
+   "nome": "v2 o item trocado recebe a resposta do antigo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (o.de(id) !== it || it.vendo !== eu) return;",
+   "para": "if (it.vendo !== eu) return;"
+  },
+  {
+   "nome": "v3 a lista que não veio inteira é dada por inteira",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "r.dados.completo !== false)) o.tocou(id, true);",
+   "para": "true)) o.tocou(id, true);"
+  },
+  {
+   "nome": "v4 a resposta torta é dada por lista vazia",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!r || !r.ok || !r.dados || !Array.isArray(r.dados.anuncios)) {",
+   "para": "if (!r || !r.ok || !r.dados) {"
+  },
+  {
+   "nome": "v5 o que mudou na conferência não é salvo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (esteiraAcertar(it, r.dados.anuncios, r.dados.completo !== false)) o.tocou(id, true);",
+   "para": "esteiraAcertar(it, r.dados.anuncios, r.dados.completo !== false);"
+  },
+  {
+   "nome": "v6 a conferência não diz o que a tela lembra",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "TIPOS.forEach(function (t) { var f = it.fez[t[0]]; if (f) poe(f.id, f.mlb); });",
+   "para": "TIPOS.forEach(function () {});"
+  },
+  {
+   "nome": "v6b a conferência não leva o que a grade leu ao abrir (o que saiu do Bling e segue no ar some)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "((it.linha && it.linha.ml && it.linha.ml.an) || []).forEach(function (g) { if (g) poe('', g.id); });",
+   "para": ""
+  },
+  {
+   "nome": "v6c a conferência não leva o que ela mesma viu no ar da última vez",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(it.tem || []).forEach(function (a) { if (a.mlb && !a.fora) poe('', a.mlb); });",
+   "para": ""
+  },
+  {
+   "nome": "v6d a conferência pede de novo o que já acabou",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(it.tem || []).forEach(function (a) { if (a.mlb && !a.fora) poe('', a.mlb); });",
+   "para": "(it.tem || []).forEach(function (a) { if (a.mlb) poe('', a.mlb); });"
+  },
+  {
+   "nome": "v6e o mesmo anúncio vai duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!(an || mlb) || foi[mlb || 'r' + an] || de.length >= 60) return;",
+   "para": "if (!(an || mlb) || de.length >= 60) return;"
+  },
+  {
+   "nome": "v6f o pedido da conferência cresce sem fim",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!(an || mlb) || foi[mlb || 'r' + an] || de.length >= 60) return;",
+   "para": "if (!(an || mlb) || foi[mlb || 'r' + an]) return;"
+  },
+  {
+   "nome": "v6g o número torto vai pro servidor",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "mlb = MLB.test(String(mlb || '')) ? String(mlb) : '';",
+   "para": "mlb = String(mlb || '');"
+  },
+  {
+   "nome": "v7 o aviso que não é texto passa",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": ".filter(function (x) { return typeof x === 'string'; }).slice(0, 5) };",
+   "para": ".slice(0, 5) };"
+  },
+  {
+   "nome": "d1 excluir não pergunta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!o.confirma(morto ?",
+   "para": "if (false && !o.confirma(morto ?"
+  },
+  {
+   "nome": "d2 o clique repetido no excluir manda de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.naoFoi = it.naoFoi || {}; if (it.indo[mlb]) return;",
+   "para": "it.naoFoi = it.naoFoi || {};"
+  },
+  {
+   "nome": "d3 a vaga do excluído segue ocupada",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (f && f.mlb === mlb && !f.andando) it.fez[k[0]] = null;",
+   "para": "if (false) it.fez[k[0]] = null;"
+  },
+  {
+   "nome": "d4 a janela reaberta fica apontando pra linha velha da grade",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "itens[l.idp].linha = l; } });",
+   "para": "} });"
+  },
+  {
+   "nome": "d4b a tela não avisa a grade do excluído",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "excluido: function (it, mlb) { if (amb.anuncioExcluido) amb.anuncioExcluido(it.linha, mlb); }",
+   "para": "excluido: function () {}"
+  },
+  {
+   "nome": "d4c a tela não avisa a grade do que entrou no ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "novoNoAr: function (it, t) { if (amb.anuncioNovo) amb.anuncioNovo(it.linha, t); }",
+   "para": "novoNoAr: function () {}"
+  },
+  {
+   "nome": "d5 o tipo que ficou sem anúncio não volta a ter o botão",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (livre) it.vai[t] = true;",
+   "para": ""
+  },
+  {
+   "nome": "d6 o tipo é dado por livre com outro no ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var livre = !quantosNoAr(it, t);",
+   "para": "var livre = true;"
+  },
+  {
+   "nome": "d7 o que saiu só pela metade é dito não excluí",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(r && r.dados && r.dados.parcial ? '' :",
+   "para": "(false ? '' :"
+  },
+  {
+   "nome": "d8 o excluído segue na lista",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.tem = (it.tem || []).filter(function (a) { return a.mlb !== mlb; }); TIPOS.forEach",
+   "para": "TIPOS.forEach"
+  },
+  {
+   "nome": "d9 o rascunho apagado segue na lista",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (r && r.ok) it.tem = (it.tem || []).filter(function (a) { return a.id !== String(an); });",
+   "para": "if (false) it.tem = [];"
+  },
+  {
+   "nome": "d10 o excluir vai sem o id do Bling",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "id: String(an || ''), mlb: mlb });",
+   "para": "id: '', mlb: mlb });"
+  },
+  {
+   "nome": "d11 o registro do que acabou é perguntado como excluir",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "morto = !!x.fora,",
+   "para": "morto = false,"
+  },
+  {
+   "nome": "d12 as vendas do anúncio não são ditas",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(x.vendidos > 0 ?",
+   "para": "(false ?"
+  },
+  {
+   "nome": "d13 o número torto vai pro servidor",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!it || !it.prod || !MLB.test(String(mlb || ''))) return;",
+   "para": "if (!it || !it.prod) return;"
+  },
+  {
+   "nome": "d14 sem resposta não diz que não sabe",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "+ (r && r.sem_resposta ? '. N",
+   "para": "+ (false ? '. N"
+  },
+  {
+   "nome": "d15 o rascunho de id torto vai pro servidor",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!it || !it.prod || !/^\\d{1,20}$/.test(String(an || ''))) return;",
+   "para": "if (!it || !it.prod) return;"
+  },
+  {
+   "nome": "w1 o botão verde volta a criar rascunho",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "b('publicar', 'Publicar o ' + n + ' no Mercado Livre', true)",
+   "para": "b('publicar', 'Criar ' + n + ' no Bling', true)"
+  },
+  {
+   "nome": "w2 a tela não pergunta o que existe ao abrir",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (itens[amb.linhas[i].idp].prod) await ver(amb.linhas[i].idp);",
+   "para": "if (false) await ver(amb.linhas[i].idp);"
+  },
+  {
+   "nome": "w3 nem depois de ler o produto",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "ver(id); await categoria(l);",
+   "para": "await categoria(l);"
+  },
+  {
+   "nome": "w4 o anúncio no ar perde o Excluir",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": " + bt('excluir', 'Excluir', mais);",
+   "para": ";"
+  },
+  {
+   "nome": "w5 a grade não fica sabendo da categoria salva",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (r && r.ok && amb.categoriaSalva && it.cat && it.cat.folha && JSON.parse(foto).cat === it.cat.id) amb.categoriaSalva(",
+   "para": "if (false) amb.categoriaSalva("
+  },
+  {
+   "nome": "w6 os cliques de excluir não vão pro motor",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "else if (a === 'excluir') MT.excluir(id, b.dataset.an, b.dataset.mlb, b.dataset.t);",
+   "para": "else if (a === 'excluir') MT.ver(id);"
+  },
+  {
+   "nome": "g1 a conta não passa a usar a categoria do anúncio",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "ml.cat = ''; ml.catML = ml.doAnuncio.id; ml.semCodigo = false; ml.motivoCat = ''; if (!daAbertura)",
+   "para": "ml.cat = ''; ml.semCodigo = false; ml.motivoCat = ''; if (!daAbertura)"
+  },
+  {
+   "nome": "g2 a categoria torta entra na linha",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (!ml || !cat || !/^MLB\\d{1,12}$/.test(String(cat.id || '')) || (daAbertura && ml.catMexeu)) return false;",
+   "para": "if (!ml || !cat || (daAbertura && ml.catMexeu)) return false;"
+  },
+  {
+   "nome": "g2b a resposta da abertura passa por cima da categoria escolhida depois",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "|| (daAbertura && ml.catMexeu)) return false;",
+   "para": ") return false;"
+  },
+  {
+   "nome": "g2c a categoria que a tela de anunciar salvou não é marcada como mais nova",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (!daAbertura) ml.catMexeu = true; return true;",
+   "para": "return true;"
+  },
+  {
+   "nome": "g2d a troca no seletor não é marcada como mais nova",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "amb.cancelar(relogios.p); linha.ml.catMexeu = true;",
+   "para": "amb.cancelar(relogios.p);"
+  },
+  {
+   "nome": "g2e a pergunta da abertura entra como se fosse a mais nova (na linha e na cópia)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (esteiraPorCategoriaDoAnuncio(ml, c, true) && !naCopia) pos = true;",
+   "para": "if (esteiraPorCategoriaDoAnuncio(ml, c) && !naCopia) pos = true;"
+  },
+  {
+   "nome": "g2g a linha em que a pessoa mexeu é dita como trocada só porque a cópia ganhou",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (esteiraPorCategoriaDoAnuncio(ml, c, true) && !naCopia) pos = true;",
+   "para": "if (esteiraPorCategoriaDoAnuncio(ml, c, true)) pos = true;"
+  },
+  {
+   "nome": "g2h a resposta acerta as linhas de quando a pergunta saiu (o \"cancelar tudo\" trocou as da tela)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "var ids = [], ja = {}, n = 0, POR_VEZ = 100; (o.linhas() || []).forEach(",
+   "para": "var ids = [], ja = {}, n = 0, POR_VEZ = 100, L0 = o.linhas(); o.linhas = function () { return L0; }; (o.linhas() || []).forEach("
+  },
+  {
+   "nome": "g2i o mesmo produto em duas linhas é perguntado duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (/^\\d{1,20}$/.test(id) && !ja[id]) { ja[id] = 1; ids.push(id); }",
+   "para": "if (/^\\d{1,20}$/.test(id)) { ids.push(id); }"
+  },
+  {
+   "nome": "g2j quem acha as linhas não diz qual é a cópia",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "faz(r.ml, n > 0); if (!n) ri = i; }",
+   "para": "faz(r.ml, false); if (!n) ri = i; }"
+  },
+  {
+   "nome": "g3 a do anúncio aparece sempre escolhida",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "opcaoDoAnuncio(an, esc, !m.cat && m.catML === an.id)",
+   "para": "opcaoDoAnuncio(an, esc, true)"
+  },
+  {
+   "nome": "g4 a do anúncio nunca aparece escolhida",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "opcaoDoAnuncio(an, esc, !m.cat && m.catML === an.id)",
+   "para": "opcaoDoAnuncio(an, esc, false)"
+  },
+  {
+   "nome": "g5 escolher a do anúncio vai procurar o código no Bling",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (sel.value === DO_ANUNCIO && linha.ml.doAnuncio) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "g6 o lote é de mil",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "n = 0, POR_VEZ = 100;",
+   "para": "n = 0, POR_VEZ = 1000;"
+  },
+  {
+   "nome": "g7 a grade trocada recebe a categoria da antiga",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "      if (!o.vale()) return n; var s =",
+   "para": "      var s ="
+  },
+  {
+   "nome": "g8 a cópia de desfazer fica sem a categoria",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "esteiraNasLinhas([o.linhas(), o.copias ? o.copias() : null], id,",
+   "para": "esteiraNasLinhas([o.linhas(), null], id,"
+  },
+  {
+   "nome": "g9 a linha ganha a categoria e a tela não mostra",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "n++; o.mostra(ri);",
+   "para": "n++;"
+  },
+  {
+   "nome": "g10 a opção sem nome não diz por quê",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "(an.nome ? '' : ' (o Mercado Livre n",
+   "para": "(true ? '' : ' (o Mercado Livre n"
+  },
+  {
+   "nome": "g11 o nome com sinal de tag vai cru",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "esc('\\u2605 ' + (an.nome || an.id))",
+   "para": "('\\u2605 ' + (an.nome || an.id))"
+  },
+  {
+   "nome": "k1 o botão de salvar nasce escondido",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "salvarBox.style.cssText = 'position:relative';",
+   "para": "salvarBox.style.cssText = 'display:none;position:relative';"
+  },
+  {
+   "nome": "k2 o botão de salvar volta a sumir sem mudança",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "    atualizarBtnGeral();   /* digitou um preco: a loja nova deixou de estar vazia */",
+   "para": "    var box = document.getElementById('gradeSalvarBox'); if (box) box.style.display = gradeTemAlteracao ? 'block' : 'none';\n    atualizarBtnGeral();   /* digitou um preco: a loja nova deixou de estar vazia */"
+  },
+  {
+   "nome": "k3 sem mudança o botão mostra a conta zerada",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "(nAlt ? nAlt + ' ' : '')",
+   "para": "(nAlt + ' ')"
+  },
+  {
+   "nome": "k4 com mudança o botão não mostra a conta",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "(nAlt ? nAlt + ' ' : '')",
+   "para": "('')"
+  },
+  {
+   "nome": "k5 quem clica sem nada pra gravar não lê o porquê",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "gradeAviso(esteiraNadaPraSalvarML(gradeDados)); return; }",
+   "para": "gradeAviso('Nada alterado para salvar.'); return; }"
+  },
+  {
+   "nome": "k6 a grade não pergunta as categorias escolhidas",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (gradeLojaML) esteiraCategoriasDosAnuncios({",
+   "para": "if (false) esteiraCategoriasDosAnuncios({"
+  },
+  {
+   "nome": "k6b a grade entrega à pergunta as linhas de quando ela abriu",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "esteiraCategoriasDosAnuncios({ linhas: function () { return gradeDados; },",
+   "para": "esteiraCategoriasDosAnuncios({ linhas: (function (l) { return function () { return l; }; })(gradeDados),"
+  },
+  {
+   "nome": "k6c a pergunta não acerta a cópia de desfazer",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "copias: function () { return gradeSnapshot; }, vale:",
+   "para": "copias: function () { return null; }, vale:"
+  },
+  {
+   "nome": "k8 a categoria salva não vale na cópia de desfazer",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "categoriaSalva: function (l, cat) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp,",
+   "para": "categoriaSalva: function (l, cat) { var ri = esteiraNasLinhas([gradeDados], l.idp,"
+  },
+  {
+   "nome": "k9 o anúncio excluído segue na cópia de desfazer",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "anuncioExcluido: function (l, mlb) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp,",
+   "para": "anuncioExcluido: function (l, mlb) { var ri = esteiraNasLinhas([gradeDados], l.idp,"
+  },
+  {
+   "nome": "k10 excluiu e o botão de salvar segue contando com ele",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "esteiraRefazRotulosML(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml); atualizarBtnSalvarGrade(); } },",
+   "para": "esteiraRefazRotulosML(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml); } },"
+  },
+  {
+   "nome": "k11 o anúncio novo não é marcado na cópia de desfazer",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "anuncioNovo: function (l, t) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp,",
+   "para": "anuncioNovo: function (l, t) { var ri = esteiraNasLinhas([gradeDados], l.idp,"
+  },
+  {
+   "nome": "q1 o excluído segue na linha",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "ml.an = ml.an.filter(function (a) { return a.id !== id; }); if (ml.an.length === antes) return false;",
+   "para": "if (ml.an.length === antes) return false;"
+  },
+  {
+   "nome": "q2 o tipo que ficou sem anúncio segue por salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (!doTipo(ml, t).length && ml.mexeu) ml.mexeu[t] = false;",
+   "para": "if (false) ml.mexeu[t] = false;"
+  },
+  {
+   "nome": "q3 tirar um anúncio zera o por salvar do tipo que ainda tem outro",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (!doTipo(ml, t).length && ml.mexeu) ml.mexeu[t] = false;",
+   "para": "if (ml.mexeu) ml.mexeu[t] = false;"
+  },
+  {
+   "nome": "q4 a linha de outro produto perde o anúncio",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (r && r.ml && String(r.idp) === String(idp)) {",
+   "para": "if (r && r.ml) {"
+  },
+  {
+   "nome": "q5 o índice devolvido é o da cópia",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "faz(r.ml, n > 0); if (!n) ri = i; }",
+   "para": "faz(r.ml, n > 0); ri = i; }"
+  },
+  {
+   "nome": "q6 os rótulos não são refeitos",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "nomes[i].textContent = t[3] + r.conta + (novoNaGrade(ml, t) ? ' (novo)' : '');",
+   "para": "nomes[i].textContent = nomes[i].textContent;"
+  },
+  {
+   "nome": "q7 a dica do campo não é refeita",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (campos[i]) campos[i].title = dicaDoPreco(ml, t); }); return true;",
+   "para": "}); return true;"
+  },
+  {
+   "nome": "q8 o tipo que entrou no ar é dito sem anúncio",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": ": novoNaGrade(m, t) ? 'O an",
+   "para": ": false ? 'O an"
+  },
+  {
+   "nome": "q9 o tipo que a grade conhece é dito novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "return !!(m && m.novos && m.novos[t[0]]) && !esteiraRotulo(m, t[0]).conta; }",
+   "para": "return !!(m && m.novos && m.novos[t[0]]); }"
+  },
+  {
+   "nome": "q10 o aviso do salvar diz sem anúncio do que entrou no ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "(novoNaGrade(ml, t) ? novos : l).push(",
+   "para": "(l).push("
+  },
+  {
+   "nome": "q11 a grade redesenhada esquece o (novo)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "+ esteiraRotulo(m, t[0]).conta + (novoNaGrade(m, t) ? ' (novo)' : '') + '</span>",
+   "para": "+ esteiraRotulo(m, t[0]).conta + '</span>"
+  },
+  {
+   "nome": "n1 o aviso não diz por que não há o que gravar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (!l.length && !novos.length) return 'Nada alterado para salvar.';",
+   "para": "return 'Nada alterado para salvar.';"
+  },
+  {
+   "nome": "n2 o tipo que tem anúncio é dito simulação",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (s[t[0]] && !(ml.an || []).some(function (a) { return a.tipo === t[0]; })) (novoNaGrade",
+   "para": "if (s[t[0]]) (novoNaGrade"
+  },
+  {
+   "nome": "n3 o aviso lista todos os produtos",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "x.slice(0, 3).join(', do ')",
+   "para": "x.join(', do ')"
+  },
+  {
+   "nome": "n4 o campo do tipo sem anúncio não diz que é simulação",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "return esteiraRotulo(m, t[0]).conta ? 'Pre",
+   "para": "return true ? 'Pre"
+  },
+  {
+   "nome": "n5 o campo do tipo com anúncio é dito simulação",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "return esteiraRotulo(m, t[0]).conta ? 'Pre",
+   "para": "return false ? 'Pre"
+  },
+  {
+   "nome": "n6 digitar no tipo sem anúncio não marca que simulou",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "else { linha.ml.simulou = linha.ml.simulou || {}; linha.ml.simulou[t[0]] = true; }",
+   "para": "else { linha.ml.simulou = linha.ml.simulou || {}; }"
+  }
+ ]
+}

@@ -104,6 +104,7 @@
     return pedir(amb, function (b, c) {
       var m = msg || {};
       if (m.produto != null) return /^\d{1,20}$/.test(String(m.produto)) ? naPasta(b, c, '/ml-anuncio-novo?produto=' + m.produto) : null;
+      if (m.salvas != null) { var ids = (Array.isArray(m.salvas) ? m.salvas : []).map(String); return ids.length && ids.length <= 100 && ids.every(function (x) { return /^\d{1,20}$/.test(x); }) ? naPasta(b, c, '/ml-anuncio-novo?salvas=' + ids.join(',')) : null; }   /* 2.1.70: a categoria escolhida de cada produto da grade */
       if (m.categoria != null) return /^MLB\d{1,12}$/.test(String(m.categoria)) ? naPasta(b, c, '/ml-anuncio-novo?categoria=' + m.categoria) : null;
       if (m.sugerir != null) { var n = String(m.sugerir).trim().slice(0, 200); return n.length >= 3 ? naPasta(b, c, '/ml-anuncio-novo?sugerir=' + encodeURIComponent(n) + '&sku=' + encodeURIComponent(String(m.sku == null ? '' : m.sku).trim().slice(0, 80))) : null; }
       var t = String(m.buscar == null ? '' : m.buscar).trim().slice(0, 120); return t.length >= 3 ? naPasta(b, c, '/ml-anuncio-novo?buscar=' + encodeURIComponent(t)) : null;
@@ -121,7 +122,7 @@
     filaDoProduto[chave] = meu; meu.then(some, some); return meu;
   }
   function tbCadastroPedir(msg, amb) {
-    var p = msg && msg.pedido; if (!p || ['criar', 'publicar', 'conferir', 'apagar', 'salvar', 'esquecer'].indexOf(p.acao) < 0) return Promise.resolve({ ok: false, motivo: 'pedido inválido' });
+    var p = msg && msg.pedido; if (!p || ['criar', 'publicar', 'conferir', 'apagar', 'situacao', 'excluir', 'salvar', 'esquecer'].indexOf(p.acao) < 0) return Promise.resolve({ ok: false, motivo: 'pedido inválido' });
     if (p.acao !== 'salvar' && p.acao !== 'esquecer') return cadastroVai(p, amb);
     /* a empresa, o servidor e a chave são os de QUANDO o pedido chegou: se a empresa for trocada na Central com um salvar esperando a vez, ele não vai parar nos dados da outra */
     var cfg; try { cfg = Promise.resolve(amb.ler(CHAVES_CFG)); } catch (e) { cfg = Promise.reject(e); } cfg.catch(function () { /* quem espera na fila trata */ });
