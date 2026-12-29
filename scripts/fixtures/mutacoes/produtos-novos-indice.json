@@ -124,6 +124,18 @@
    "arquivo": "lib/checkout/produtos-novos-indice.js",
    "de": "if (postos.some((id) => !la.has(id)))",
    "para": "if (false)"
+  },
+  {
+   "nome": "pn21 o anotado sai da fila antes da gravação conferida",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "const poe = (det, sku) => { o.salvarNoIndiceEan",
+   "para": "const poe = (det, sku) => { p.falhas.delete(String(det.id)); o.salvarNoIndiceEan"
+  },
+  {
+   "nome": "pn22 o anotado que entrou nunca sai da fila",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "for (const id of postos) p.falhas.delete(id);",
+   "para": ""
   }
  ]
 }

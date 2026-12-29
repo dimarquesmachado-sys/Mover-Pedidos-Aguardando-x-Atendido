@@ -115,6 +115,12 @@ const detalhes = (b) => b.pedidos.filter((u) => /^\/produtos\/\d+$/.test(u)).len
   assert.strictEqual(G.b.pedidos.filter((u) => u === '/produtos/20').length, antes7, 'um pedido por dia');
   G.b.produtos = lista7; G.b.semDetalhe.clear(); religa(); hora += 86400000 + 1;
   assert.deepStrictEqual([(await PN.tocar('amb')).novos, Object.keys(readJson(arqG).falhas)], [['RUIM'], []], 'no dia em que o Bling responde, entra — sem a lista trazer');
+  /* (Codex #2514) o anotado que respondeu com o disco cheio: segue anotado, e entra quando o disco voltar — sem a lista trazer */
+  { G.b.falha = null; G.b.produtos = [prod(24, 'FILA', 'Fila')]; G.b.semDetalhe.add(24); for (let i = 0; i < 3; i++) await PN.tocar('amb');
+    G.b.falha = some; G.b.semDetalhe.delete(24); hora += 86400000 + 1;
+    PN.registrar('amb', Object.assign({ dorme: async () => {}, agora: () => hora }, G.deps, { salvarNoIndiceEan: (d) => { if (!G.cheio) return G.deps.salvarNoIndiceEan(d); } }));
+    G.cheio = true; assert.strictEqual((await PN.tocar('amb')).ok, false);
+    G.cheio = false; assert.deepStrictEqual([(await PN.tocar('amb')).novos, readJson(arqG).falhas], [['FILA'], {}]); religa(); }
   /* o que foi apagado do Bling não é pedido pra sempre */
   G.b.falha = null; G.b.produtos = [prod(22, 'SUMIU', 'Sumiu')]; G.b.semDetalhe.add(22); for (let i = 0; i < 3; i++) await PN.tocar('amb');
   G.b.falha = some; for (let i = 0; i < 12; i++) { hora += 86400000 + 1; await PN.tocar('amb'); }
