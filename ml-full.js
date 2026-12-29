@@ -1763,17 +1763,21 @@ function retomarSeriesInterrompidas() {
   return feitas;
 }
 
+/* as rotas que a TOOLBOX chama de dentro da aba do Bling (o index.js pergunta: a pré-consulta delas passa sem chave) */
+function rotaDaToolbox(p) { p = String(p || ''); return p.indexOf('/ml-full/ext/') === 0 || p === '/ml-full/zip'; }
+
 async function tratar(req, res, urlObj, json) {
   const p = urlObj.pathname;
 
   /* b10 — rotas que a TOOLBOX usa de dentro da aba do Bling: CORS so pro bling.com.br.
-     (A ADMIN_KEY ja foi conferida pelo index.js antes de chegar aqui — inclusive no OPTIONS,
-     que leva a mesma querystring.) */
-  if (p.indexOf('/ml-full/ext/') === 0 || p === '/ml-full/zip') {
+     29/12/2026 — a chave passa a vir no CABEÇALHO (X-Admin-Key), não mais no endereço: o navegador pergunta antes
+     (OPTIONS, sem a chave — o index.js deixa essa pergunta passar) e aqui se responde que o cabeçalho pode vir. O pedido
+     de verdade continua conferido pelo index.js (cabeçalho primeiro; `?k=` segue valendo pra Toolbox antiga). */
+  if (rotaDaToolbox(p)) {
     const origem = (req.headers && req.headers.origin) || '';
     if (/^https:\/\/(www\.)?bling\.com\.br$/.test(origem)) {
       res.setHeader('Access-Control-Allow-Origin', origem);
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Key');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
       res.setHeader('Vary', 'Origin');
     }
@@ -2172,6 +2176,7 @@ module.exports = {
   retomarSeriesInterrompidas,
   vigiaDiaria, vigiaEmpresas, vigiaSelecionar,   // b8: o index.js agenda a vigia diaria   // b6: o index.js chama alguns minutos apos o boot
   tratar, VERSAO,
+  rotaDaToolbox,   // 29/12: o index.js deixa a pré-consulta (OPTIONS) destas rotas passar sem chave
   _interno: {
     sondarVenda, sondarUmaOrder, sondarNota, urlDoLote, mlGet, extrairChave, garantirToken, listarArquivos,
     varrerLote, classificarEntradaZip, lerTpNF, blingTemChave, dataValida,

@@ -34,17 +34,19 @@ function atualizarResumo(dados, ultimaSync, servidorUrl) {
   const skus = (dados && dados.skus) ? Object.keys(dados.skus) : [];
   const cfg = (dados && dados.config) || {};
   const linhas = [];
-  linhas.push(`<b>Servidor configurado:</b> ${servidorUrl ? servidorUrl : "<i>nenhum</i>"}`);
+  /* 2.1.68: o endereço digitado e a mensagem que vem do servidor entram escapados (texto, não HTML) */
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  linhas.push(`<b>Servidor configurado:</b> ${servidorUrl ? esc(servidorUrl) : "<i>nenhum</i>"}`);
   linhas.push(`<b>Última sincronização:</b> ${ultimaSync ? new Date(ultimaSync).toLocaleString("pt-BR") : "<i>nunca</i>"}`);
   linhas.push(`<b>SKUs em cache:</b> ${skus.length}`);
   if (cfg.tempoMinimoSegundos != null) {
-    linhas.push(`<b>Tempo mínimo do botão OK:</b> ${cfg.tempoMinimoSegundos}s`);
+    linhas.push(`<b>Tempo mínimo do botão OK:</b> ${esc(cfg.tempoMinimoSegundos)}s`);
   }
   if (cfg.repetirVoz != null) {
     linhas.push(`<b>Repetir voz:</b> ${cfg.repetirVoz ? "Sim" : "Não"}`);
   }
   if (cfg.mensagemPadrao) {
-    linhas.push(`<b>Mensagem padrão:</b> "${cfg.mensagemPadrao}"`);
+    linhas.push(`<b>Mensagem padrão:</b> "${esc(cfg.mensagemPadrao)}"`);
   }
   $resumo.innerHTML = linhas.join("<br>");
 }

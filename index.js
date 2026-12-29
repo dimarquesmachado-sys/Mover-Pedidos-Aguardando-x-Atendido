@@ -624,7 +624,11 @@ const server = http.createServer(_porta.vigia(require('./lib/http/resposta-sempr
   // Fase sonda: provar o contrato da API de invoices com vendas reais antes do motor.
   // Tudo atrás da ADMIN_KEY (sem callback: usa os mlTokenManager que já existem).
   if (path.startsWith('/ml-full/')) {
-    if (!ADMIN_KEY || lerChaveAdmin(req, urlObj) !== ADMIN_KEY) {
+    /* 29/12 — a PRÉ-CONSULTA (OPTIONS) das rotas que a Toolbox chama de dentro do Bling passa sem chave: é o navegador
+       perguntando se pode mandar o cabeçalho X-Admin-Key (o navegador nunca põe a chave nessa pergunta). Ela não lê nem
+       grava nada — o ml-full.js responde 204 e pronto; o pedido de verdade, que vem depois, é conferido aqui como sempre. */
+    const _preConsulta = method === 'OPTIONS' && require('./ml-full').rotaDaToolbox(path);
+    if (!_preConsulta && (!ADMIN_KEY || lerChaveAdmin(req, urlObj) !== ADMIN_KEY)) {
       return json(res, 404, { error: 'not found', path });
     }
     try {
