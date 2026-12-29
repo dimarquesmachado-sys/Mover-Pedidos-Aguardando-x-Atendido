@@ -5,7 +5,7 @@
 
    No CABEÇALHO da tabela:
      · em cada loja, "⇄ copiar pras outras": cada linha copia o preço DELA naquela loja (DE e POR) pras outras lojas ativadas da mesma linha;
-       no Mercado Livre (que só simula, e tem um preço só) é o Clássico ou o Premium: vira o POR, e o DE sai pela regra da grade (30% acima);
+       o Mercado Livre também recebe, no Clássico e no Premium (2.1.63); como origem, ele tem um preço só: o do Clássico ou o do Premium vira o POR, e o DE sai pela regra da grade (30% acima);
      · em Ações, "+ ativar geral": ativa as lojas que faltam em todos os SKUs; com tudo ativado, vira "✕ tirar as vazias" (o Salvar não aceita loja
        nova sem preço, e antes só o "cancelar tudo" desfazia).
    Vale nos SKUs marcados, se há algum marcado, e nas lojas de "marketplaces". Copiar não ativa loja nenhuma (ativar cria vínculo no Salvar), e linha
@@ -68,13 +68,14 @@
     });
   }
   /* o que vai acontecer, sem mexer em nada: { itens: [{ row, base }], fora: ['SKU (motivo)'], precos, trocas, desligadas, destinos } —
-     `trocas` = lojas que já têm outro preço e vão perder (o DE, ou o que o cliente paga: ganhar um POR também muda o preço — Codex #2348); `desligadas` = lojas não ativadas, que não recebem; `destinos` = as lojas fora a de origem */
-  function esteiraPlanoIgualar(linhas, origem, lojas, precoDe) {
-    var outras = lojas.filter(function (mk) { return mk !== origem; }), p = { itens: [], fora: [], precos: 0, trocas: 0, desligadas: 0, destinos: outras.length };
+     `trocas` = lojas que já têm outro preço e vão perder (o DE, ou o que o cliente paga: ganhar um POR também muda o preço — Codex #2348); `desligadas` = lojas não ativadas, que não recebem; `destinos` = as lojas fora a de origem; `anunciosML` = anúncios do Mercado Livre que mudam (trocasNoML(ml, preco), quando ele está escolhido) */
+  function esteiraPlanoIgualar(linhas, origem, lojas, precoDe, trocasNoML) {
+    var outras = lojas.filter(function (mk) { return mk !== origem; }), ml = !ORIGENS_ML[origem] && trocasNoML, p = { itens: [], fora: [], precos: 0, trocas: 0, desligadas: 0, destinos: outras.length + (ml ? 1 : 0), anunciosML: 0 };
     linhas.forEach(function (row) {
       var base = esteiraBaseDaLinha(row, origem, precoDe);
       if (base.motivo) { p.fora.push(nomeDe(row) + ' (' + base.motivo + ')'); return; }
       p.itens.push({ row: row, base: base });
+      if (ml && row.ml) { p.precos += 2; p.anunciosML += ml(row.ml, venda(base)); }   /* o Clássico e o Premium */
       outras.forEach(function (mk) {
         var c = row.p[mk];
         if (!ativa(c)) { p.desligadas++; return; }
@@ -85,8 +86,10 @@
     return p;
   }
   function esteiraPerguntaIgualar(p, origem) {
-    return 'Copiar o pre\u00e7o de ' + esteiraNomeDaOrigem(origem) + ' pras outras lojas em ' + plural(p.itens.length, 'SKU', 'SKUs') + '?\n\n' +
-      plural(p.trocas, 'loja j\u00e1 tem outro pre\u00e7o e ele vai ser trocado', 'lojas j\u00e1 t\u00eam outro pre\u00e7o e ele vai ser trocado') + '. Nada vai pro Bling antes do Salvar.';
+    var l = [];
+    if (p.trocas) l.push(plural(p.trocas, 'loja j\u00e1 tem outro pre\u00e7o e ele vai ser trocado', 'lojas j\u00e1 t\u00eam outro pre\u00e7o e ele vai ser trocado') + '.');
+    if (p.anunciosML) l.push('No Mercado Livre, ' + plural(p.anunciosML, 'an\u00fancio vai', 'an\u00fancios v\u00e3o') + ' pro mesmo pre\u00e7o, no Cl\u00e1ssico e no Premium.');
+    return 'Copiar o pre\u00e7o de ' + esteiraNomeDaOrigem(origem) + ' pras outras lojas em ' + plural(p.itens.length, 'SKU', 'SKUs') + '?\n\n' + l.join(' ') + ' Nada vai pro Bling antes do Salvar.';
   }
   function esteiraResumoIgualar(p, origem) {
     var nome = esteiraNomeDaOrigem(origem), t;

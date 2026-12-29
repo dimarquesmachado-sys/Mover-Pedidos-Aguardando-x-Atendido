@@ -35,10 +35,10 @@
    "para": "> 1e9"
   },
   {
-   "nome": "igualar muda anúncio de verdade",
+   "nome": "igualar esquece o 2º anúncio do tipo",
    "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
-   "de": "if (!doTipo(ml, t).length) ml[CAMPO[t]] = preco;",
-   "para": "ml[CAMPO[t]] = preco;"
+   "de": "if (doTipo(ml, t).length) ml.mexeu[t] = true; n++;",
+   "para": "n++;"
   },
   {
    "nome": "ok do Bling basta",
@@ -93,6 +93,12 @@
    "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
    "de": "if (foi[a.id]) a.preco = foi[a.id]; }); esteiraPorAnunciosML",
    "para": "}); esteiraPorAnunciosML"
+  },
+  {
+   "nome": "reajustar junta anúncios de preços diferentes",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (misturado(ml, t))",
+   "para": "if (false)"
   }
  ]
 }
