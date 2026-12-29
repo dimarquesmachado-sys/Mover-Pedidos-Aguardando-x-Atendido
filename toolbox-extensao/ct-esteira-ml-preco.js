@@ -96,7 +96,10 @@
     var certos = [], falhas = [], falta = [], i, r, sabe;
     for (i = 0; i < itens.length; i++) {
       amb.andou(i + 1, itens.length); try { r = await amb.mudar(itens[i]); } catch (e) { r = { ok: false, erro: String((e && e.message) || e) }; }
-      falta.push({ item: itens[i], erro: r && r.ok ? '' : (r && r.erro) || 'o Bling n\u00e3o respondeu' });
+      var erro = r && r.ok ? '' : (r && r.erro) || 'o Bling n\u00e3o respondeu';
+      /* o Mercado Livre j\u00e1 estava nesse pre\u00e7o e s\u00f3 o Bling estava velho: a leitura do ML n\u00e3o prova nada, quem diz \u00e9 o Bling (Codex #2424) */
+      if (erro && itens[i].de === itens[i].para) { falhas.push(Object.assign({}, itens[i], { motivo: erro + '; no Mercado Livre j\u00e1 est\u00e1 a ' + reais(itens[i].para) + ', e o Bling segue com o pre\u00e7o antigo' })); continue; }
+      falta.push({ item: itens[i], erro: erro });
     }
     /* sem resposta ou com erro, tamb\u00e9m confere: pode ter entrado. O Mercado Livre pode levar uns segundos */
     for (var n = 0, esperas = [2000, 5000, 12000]; n < esperas.length && falta.length; n++) {
@@ -106,13 +109,18 @@
     falta.forEach(function (f) { falhas.push(Object.assign({}, f.item, { motivo: (f.erro ? f.erro + '; ' : '') + (f.la != null ? 'no Mercado Livre ele ainda est\u00e1 a ' + reais(f.la) : 'n\u00e3o deu pra conferir no Mercado Livre') })); });
     return { certos: certos, falhas: falhas };
   }
+  /* a foto do "cancelar tudo" recebe s\u00f3 os pre\u00e7os confirmados: cancelar n\u00e3o mostra de volta o pre\u00e7o que j\u00e1 mudou l\u00e1 (Codex #2424) */
+  function esteiraGravouNaFoto(foto, certos) {
+    var foi = {}; certos.forEach(function (x) { foi[x.id] = x.para; });
+    (foto || []).forEach(function (row) { var ml = row.ml; if (!ml || !ml.an || !ml.an.some(function (a) { return foi[a.id]; })) return; ml.an.forEach(function (a) { if (foi[a.id]) a.preco = foi[a.id]; }); esteiraPorAnunciosML(ml, ml.an, ml.idLoja); });
+  }
   /* o que gravou vira o ponto de partida: salvar de novo n\u00e3o manda outra vez */
   function esteiraGravouML(linhas, certos) {
     var foi = {}; certos.forEach(function (x) { foi[x.id] = x.para; });
     linhas.forEach(function (row) { var ml = row.ml; if (!ml || !ml.an) return; ml.an.forEach(function (a) { if (foi[a.id]) a.preco = foi[a.id]; }); ['c', 'p'].forEach(function (t) { var l = doTipo(ml, t); if (l.length && l.every(function (a) { return a.preco === cent(Number(ml[CAMPO[t]])); })) { ml.ini[t] = cent(Number(ml[CAMPO[t]])); ml.mexeu[t] = false; } }); });
   }
 
-  var tudo = { esteiraAnunciosML: esteiraAnunciosML, esteiraPorAnunciosML: esteiraPorAnunciosML, esteiraSimularML: esteiraSimularML, esteiraRotuloML: esteiraRotuloML, esteiraMudancasML: esteiraMudancasML, esteiraPlanoML: esteiraPlanoML, esteiraPerguntaML: esteiraPerguntaML, esteiraForaML: esteiraForaML, esteiraGravarML: esteiraGravarML, esteiraGravouML: esteiraGravouML };
+  var tudo = { esteiraAnunciosML: esteiraAnunciosML, esteiraPorAnunciosML: esteiraPorAnunciosML, esteiraSimularML: esteiraSimularML, esteiraRotuloML: esteiraRotuloML, esteiraMudancasML: esteiraMudancasML, esteiraPlanoML: esteiraPlanoML, esteiraPerguntaML: esteiraPerguntaML, esteiraForaML: esteiraForaML, esteiraGravarML: esteiraGravarML, esteiraGravouML: esteiraGravouML, esteiraGravouNaFoto: esteiraGravouNaFoto };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;
 })(typeof window !== 'undefined' ? window : globalThis);

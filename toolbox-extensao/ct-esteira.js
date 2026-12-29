@@ -3843,7 +3843,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       if (!p.vai.length) return temMais ? confirm('MERCADO LIVRE: nenhum an\u00fancio vai mudar.\n\n' + esteiraForaML(p.fora) + '\n\nSalvar os outros marketplaces assim mesmo?') : (alert('MERCADO LIVRE: nenhum an\u00fancio foi mudado.\n\n' + esteiraForaML(p.fora)), false);
       if (!confirm(esteiraPerguntaML(p))) { gradeAviso('Nada foi salvo.'); return false; }
       var r = await esteiraGravarML(p.vai, { mudar: mudarPrecoNoBling, consultar: consultar, espera: espera, andou: function (n, de) { gradeAviso('Mercado Livre: mudando ' + n + ' de ' + de + '...'); } });
-      esteiraGravouML(gradeDados, r.certos);
+      esteiraGravouML(gradeDados, r.certos); esteiraGravouNaFoto(gradeSnapshot, r.certos);
       if (!temMais && !esteiraMudancasML(gradeDados).length) gradeTemAlteracao = false;
       atualizarBtnSalvarGrade();
       gradeAviso('Mercado Livre: ' + r.certos.length + ' de ' + p.vai.length + ' com o pre\u00e7o novo, conferido l\u00e1.');

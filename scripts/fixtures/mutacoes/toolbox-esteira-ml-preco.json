@@ -49,8 +49,8 @@
   {
    "nome": "manda de novo o que já foi",
    "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
-   "de": "if (foi[a.id]) a.preco = foi[a.id];",
-   "para": ""
+   "de": "if (foi[a.id]) a.preco = foi[a.id]; }); ['c'",
+   "para": "}); ['c'"
   },
   {
    "nome": "a rota sem a chave",
@@ -81,6 +81,18 @@
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": "if (!confirm(esteiraPerguntaML(p)))",
    "para": "if (false)"
+  },
+  {
+   "nome": "só o Bling velho e recusado vira feito",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (erro && itens[i].de === itens[i].para)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "cancelar volta o preço que já mudou",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (foi[a.id]) a.preco = foi[a.id]; }); esteiraPorAnunciosML",
+   "para": "}); esteiraPorAnunciosML"
   }
  ]
 }
