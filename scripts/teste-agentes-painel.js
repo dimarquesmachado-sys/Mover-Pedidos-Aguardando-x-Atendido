@@ -65,7 +65,7 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
   require('../lib/agente-preco-diario').registrar(d, { empresa: 'ambtotal', estrategia: 'cobertura', sku: 'A1', anuncio: 'MLB1', preco_atual: 100, preco_novo: 95, decisao: 'sombra', codigo: 'OK', motivo: 'gira pouco', efeito: 'simulada' }, { agora });
   assert.deepStrictEqual(montar(d).decisoes.lista.map((e) => [e.agente, e.sku, e.de, e.para, e.resultado, e.motivo]), [['Agente de preço', 'A1', 100, 95, 'só simulada', 'gira pouco']]);
   { const v = pasta(), casos = [['executar', 'nenhum', 'não foi feita'], ['executar', 'executada', 'feita'], ['executar', 'falhou', 'tentou e falhou'], ['aprovar', 'pendente_aprovacao', 'espera o seu sim'], ['recusar', 'nenhum', 'barrada'], ['nada', 'nenhum', 'nada a fazer']];
-    casos.forEach(([decisao, efeito], i) => require('../lib/agente-preco-diario').registrar(v, { empresa: 'ambtotal', sku: 'S' + i, decisao, efeito, codigo: 'X' }, { agora: agora - i * 1000 }));
+    casos.forEach(([decisao, efeito], i) => require('../lib/agente-preco-diario').registrar(v, { empresa: 'ambtotal', sku: 'S' + i, anuncio: 'MLB' + i, decisao, efeito, codigo: 'X' }, { agora: agora - i * 1000 }));
     assert.deepStrictEqual(montar(v).decisoes.lista.map((e) => e.resultado), casos.map((c) => c[2]), 'autorizada não é feita: vale o efeito gravado'); }
 
   /* ═══ C ═══ */

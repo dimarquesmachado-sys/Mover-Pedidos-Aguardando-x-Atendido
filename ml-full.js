@@ -1171,6 +1171,9 @@ function _arquivarChaves(empresa, chaves) {
    ============================================================================ */
 const MAX_PASSADAS = 6;
 const ESPERA_ANTES_DA_PASSADA_MIN = [0, 2, 5, 10, 20, 30];   // indice = passada - 1
+/* 28/12 (Codex A155): no deploy a série não começa varredura nova. A que está rodando é esperada e dita no encerramento; a espera entre pedaços não segura
+   nada — a série para onde está, com o progresso no disco, e o serviço que sobe retoma sozinho (retomarSeriesInterrompidas). */
+const _fundo = require('./lib/checkout/contexto-fundo');
 const _serieDeps = { varrerLote: (...a) => varrerLote(...a), sleep: (ms) => sleep(ms), reconciliarSalvas: (...a) => reconciliarSalvas(...a) };
 const _pedacoFechado = (r) => !!(r && r.ok && !(Number(r.nao_conferidas) > 0));
 /* 27/12/2026 — A RECUSA QUE É DA CONTA, NÃO DO PERÍODO: o Mercado Livre não deixa ler (401/403, já com o login renovado), ou o endereço do pedido não existe mais. Na noite em que ele
@@ -1198,6 +1201,7 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
   /* Codex #1491: a série só nasce com o nome de uma empresa que o ML Full atende (as três, ou o id canônico da do contrato)
      — é esse nome que vira o estado, a trava e o arquivo de checkpoint; apelido ou nome solto não abre série */
   if (!_managerML(empresa)) return { ok: false, resultado: 'empresa_desconhecida', erro: 'empresa desconhecida: ' + String(empresa).slice(0, 40) };
+  if (_fundo.encerrando()) return { ok: false, resultado: 'reiniciando', erro: 'o serviço está reiniciando — tente de novo em alguns minutos' };
   const tDe = dataValida(de), tAte = dataValida(ate);
   const MAX_DIAS_SERIE = 366;
   if (!tDe || !tAte || tAte < tDe || (tAte - tDe) >= MAX_DIAS_SERIE * 86400000) {
@@ -1264,12 +1268,14 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
     await _serieDeps.sleep(_alvoExp - Date.now());
     st.proxima_passada_em = null; st.aguardando_expediente = false;
   };
+  let cortada = false;   /* o serviço está saindo: larga aqui, sem dizer que terminou (no disco segue "rodando" = a retomada pega) */
+  const saindo = () => (cortada = cortada || _fundo.encerrando());
   (async () => {
     try {
       // na retomada, os pedacos ja fechados nao voltam ao Bling
       let alvo = pedacos.filter((pc) => !_pedacoFechado(st.resultados.find((x) => x.de === pc.de && x.ate === pc.ate))), recusas = [], leu = st.resultados.some((r) => r && r.ok);   /* na retomada, o que já tinha sido lido conta (Codex #2253) */
       for (let passada = passadaInicial; passada <= MAX_PASSADAS && alvo.length; passada++) {
-        if (st.parar || st.recusada) break;   // b7: o dono mandou parar (&parar=1); 27/12: ou o ML recusou de vez
+        if (st.parar || st.recusada || saindo()) break;   // b7: o dono mandou parar (&parar=1); 27/12: ou o ML recusou de vez
         st.passada = passada;
         // na 1a passada de uma retomada o backoff ja foi cumprido pelo boot (agendamento por proxima_passada_em)
         if (passada > 1 && !(passada === passadaInicial && opcoes.retomada)) {
@@ -1282,10 +1288,10 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
           _salvarSerie(empresa, st);
           await _serieDeps.sleep(esperaMs);
           st.proxima_passada_em = null;
-          if (st.parar) break;   // b7: pedido de parada durante a espera entre passadas
+          if (st.parar || saindo()) break;   // b7: pedido de parada durante a espera entre passadas
         }
         for (let i = 0; i < alvo.length; i++) {
-          if (st.parar) break;   // b7: para ANTES do proximo pedaco (o atual ja terminou)
+          if (st.parar || saindo()) break;   // b7: para ANTES do proximo pedaco (o atual ja terminou)
           const pc = alvo[i];
           let r = null;
           /* Codex #370: so TRANSITORIO ganha nova tentativa aqui (ML limitando, ou outra varredura
@@ -1294,13 +1300,13 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
             /* Codex #1489: o expediente é conferido antes de CADA varredura — inclusive a nova tentativa depois da espera
                de um erro passageiro (a das 6h59 que falha não pode voltar às 7h01) */
             await _foraDoExpediente();
-            if (st.parar) break;
-            r = await _serieDeps.varrerLote(empresa, pc.de, pc.ate, teto, null);
+            if (st.parar || saindo()) break;
+            r = await _fundo.acompanhar('ml-full.serie.' + empresa, () => _serieDeps.varrerLote(empresa, pc.de, pc.ate, teto, null));
             const transiente = !r.ok && (r.resultado === 'transitorio_tente_de_novo' || r.resultado === 'ja_ha_varredura_em_andamento');
             if (r.ok || !transiente) break;
             if (t < 3) await _serieDeps.sleep(Math.max(t * 120000, (r.retryAfterS || 0) * 1000));
           }
-          if (st.parar && !r) break;   /* parada pedida durante a espera do expediente: o pedaço nem começou */
+          if ((st.parar || cortada) && !r) break;   /* parada pedida durante a espera do expediente: o pedaço nem começou */
           const entrada = (r && r.ok)
             ? { de: pc.de, ate: pc.ate, ok: true, ja_no_bling: r.ja_no_bling, pendentes_novas: r.pendentes_novas, ja_baixadas: Number(r.ja_baixadas || 0), nao_conferidas: r.nao_conferidas, novas: (r.novas || []).length, passada,
                 excecoes: Number(r.excecoes || 0), motivo_nao_conferida: (r.lista_nao_conferidas && r.lista_nao_conferidas[0] && r.lista_nao_conferidas[0].motivo) || undefined,   // A082
@@ -1322,15 +1328,16 @@ function iniciarSerie(empresa, de, ate, opcoes = {}) {
         }
         alvo = pedacos.filter((pc) => !_pedacoFechado(st.resultados.find((x) => x.de === pc.de && x.ate === pc.ate)));
       }
+      if (cortada) return;   /* sobrou pedaço (o que fecha o último nem passa por aqui: terminou de verdade) */
       st.completa = alvo.length === 0;
       /* Codex #570 (P2): a vigia tambem reconfere os XMLs ja salvos que sairam da janela (ver reconciliarSalvas) */
       if (st.origem === 'vigia' && !st.parar) await _foraDoExpediente();   /* a revisão dos salvos também é trabalho de fundo */
       if (st.origem === 'vigia' && !st.parar && !_varrendo.has(empresa)) {
-        try { st.reconciliadas = await _serieDeps.reconciliarSalvas(empresa, 60); } catch (e) { st.reconciliadas = { erro: String(e.message || e).slice(0, 120) }; }
+        try { st.reconciliadas = await _fundo.acompanhar('ml-full.serie.' + empresa, () => _serieDeps.reconciliarSalvas(empresa, 60)); } catch (e) { st.reconciliadas = { erro: String(e.message || e).slice(0, 120) }; }
       }
       if (st.parar) { st.parada_pelo_dono = true; st.parada_em = new Date().toISOString(); }
     } catch (e) { st.erro = String(e.message || e).slice(0, 200); }
-    finally { st.rodando = false; st.terminou = new Date().toISOString(); recontar(); if (st.completa === null) st.completa = pedacos.every((pc) => _pedacoFechado(st.resultados.find((x) => x.de === pc.de && x.ate === pc.ate))); _vigiaConcluida(empresa, st); _salvarSerie(empresa, st); }
+    finally { if (!cortada) { st.rodando = false; st.terminou = new Date().toISOString(); recontar(); if (st.completa === null) st.completa = pedacos.every((pc) => _pedacoFechado(st.resultados.find((x) => x.de === pc.de && x.ate === pc.ate))); _vigiaConcluida(empresa, st); _salvarSerie(empresa, st); } }
   })().catch(() => {});
   return {
     ok: true, iniciada: true,

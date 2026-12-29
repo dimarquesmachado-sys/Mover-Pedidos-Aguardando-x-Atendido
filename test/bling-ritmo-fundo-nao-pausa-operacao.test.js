@@ -69,15 +69,15 @@ let t = 5000000; _agoraRef.fn = () => t;
 // ── Codex #538: permissao no MESMO ms do 429 conta como posterior ───
 {
   t += 1000000;
-  aviso429('c6', 0, 'fundo');
+  aviso429('c6', 0, 'operacao'); _contas.get('c6').pausaAte = 0;   // (28/12, Codex A150: o degrau e de cada classe)
   const p = permissao('c6', 'operacao');
   avisoOk('c6', p.ficha);
-  ok(_contas.get('c6').degrau === 0, '⚠️ sucesso de permissao emitida no mesmo ms do 429 zera a escada');
+  ok(p.ok === true && _contas.get('c6').recuo.operacao.degrau === 0, '⚠️ sucesso de permissao emitida no mesmo ms do 429 zera a escada');
   t += 10000;
   const antes = permissao('c6', 'operacao');
   aviso429('c6', 0, 'operacao');
   avisoOk('c6', antes.ficha);
-  ok(_contas.get('c6').degrau > 0, '  e permissao emitida ANTES do 429 (mesmo ms) segue ignorada');
+  ok(_contas.get('c6').recuo.operacao.degrau > 0, '  e permissao emitida ANTES do 429 (mesmo ms) segue ignorada');
 }
 
 console.log('');

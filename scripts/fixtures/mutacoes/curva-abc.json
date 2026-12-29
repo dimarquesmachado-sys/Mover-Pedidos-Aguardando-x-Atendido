@@ -1,0 +1,51 @@
+{
+ "origem": "Codex A121",
+ "_nota": "a curva ABC, no servidor e na tela",
+ "testes": [
+  "scripts/teste-curva-abc.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a classe soma o próprio produto",
+   "arquivo": "lib/curva-abc.js",
+   "de": "parte = total > 0 ? antes / total : 1;",
+   "para": "parte = total > 0 ? (antes + valor(x)) / total : 1;"
+  },
+  {
+   "nome": "sem a folga do ponto flutuante",
+   "arquivo": "lib/curva-abc.js",
+   "de": "const FOLGA = 1e-9;",
+   "para": "const FOLGA = 0;"
+  },
+  {
+   "nome": "o B vai até 90%",
+   "arquivo": "lib/curva-abc.js",
+   "de": "LIMITE_B = 0.95",
+   "para": "LIMITE_B = 0.90"
+  },
+  {
+   "nome": "faturamento infinito entra no total",
+   "arquivo": "lib/curva-abc.js",
+   "de": "return v > 0 && isFinite(v) ? v : 0;",
+   "para": "return v > 0 ? v : 0;"
+  },
+  {
+   "nome": "a tela soma o próprio produto",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "pc2 = antes/ft;",
+   "para": "pc2 = (antes+v2)/ft;"
+  },
+  {
+   "nome": "a tela sem a folga",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "pc2<0.80-1e-9?'A':(pc2<0.95-1e-9?",
+   "para": "pc2<0.80?'A':(pc2<0.95?"
+  },
+  {
+   "nome": "a tela refaz a curva do servidor",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "p2.curva === 'C'; })) return;",
+   "para": "p2.curva === 'C'; })) {}"
+  }
+ ]
+}

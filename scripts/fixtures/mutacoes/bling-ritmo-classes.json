@@ -1,0 +1,292 @@
+{
+ "origem": "Codex A148 a A153 (28/12/2026)",
+ "_nota": "O porteiro do Bling: recuo de cada classe, a vez conferida na hora de enviar, Retry-After em data, o registro no disco que falha, o dia que vira junto e a varredura à mão na fila do fundo.",
+ "testes": [
+  "scripts/teste-bling-ritmo-classes.js",
+  "scripts/teste-conector-leitura.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "A150 o recuo da operacao usa o do fundo",
+   "arquivo": "bling-ritmo.js",
+   "de": "c.recuo[ehOperacao ? 'operacao' : prioridade === 'fundo' ? 'fundo' : 'antiga'];",
+   "para": "c.recuo.fundo;"
+  },
+  {
+   "nome": "A150 o aviso antigo cai no fundo",
+   "arquivo": "bling-ritmo.js",
+   "de": "prioridade === 'fundo' ? 'fundo' : 'antiga'];",
+   "para": "'fundo'];"
+  },
+  {
+   "nome": "A150 o sucesso zera todas as classes",
+   "arquivo": "bling-ritmo.js",
+   "de": "c.recuo[f.pri].degrau = 0; c.recuo.antiga.degrau = 0;",
+   "para": "for (const k of CLASSES) c.recuo[k].degrau = 0;"
+  },
+  {
+   "nome": "A150 o sucesso nao zera o aviso antigo",
+   "arquivo": "bling-ritmo.js",
+   "de": "c.recuo[f.pri].degrau = 0; c.recuo.antiga.degrau = 0;",
+   "para": "c.recuo[f.pri].degrau = 0;"
+  },
+  {
+   "nome": "A150 o sucesso de antes do 429 da classe conta",
+   "arquivo": "bling-ritmo.js",
+   "de": "if (!depois(f.pri) || !depois('antiga'))",
+   "para": "if (!depois('antiga'))"
+  },
+  {
+   "nome": "A150 o sucesso de antes do aviso antigo conta",
+   "arquivo": "bling-ritmo.js",
+   "de": "if (!depois(f.pri) || !depois('antiga'))",
+   "para": "if (!depois(f.pri))"
+  },
+  {
+   "nome": "A150 o sucesso do fundo solta a pausa da operacao",
+   "arquivo": "bling-ritmo.js",
+   "de": "if (depois('operacao')) c.pausaAte = 0;",
+   "para": "c.pausaAte = 0;"
+  },
+  {
+   "nome": "A150 o registro antigo perde o degrau",
+   "arquivo": "bling-ritmo.js",
+   "de": "_recuo(v.recuo || { fundo: { degrau: v.degrau, ts429: v.ts429, tsDesce: v.tsDesce } })",
+   "para": "_recuo(v.recuo)"
+  },
+  {
+   "nome": "A150 o recuo nao vai pro disco",
+   "arquivo": "bling-ritmo.js",
+   "de": "recuo: v.recuo, dia: v.dia, usadasDia: v.usadasDia, tsUltima",
+   "para": "dia: v.dia, usadasDia: v.usadasDia, tsUltima"
+  },
+  {
+   "nome": "A151 a data do Retry-After e jogada fora",
+   "arquivo": "bling-ritmo.js",
+   "de": "const ra = _segundosDoRetryAfter(retryAfterS, agora);",
+   "para": "const ra = Number(retryAfterS);"
+  },
+  {
+   "nome": "A151 a data conta em milissegundos",
+   "arquivo": "bling-ritmo.js",
+   "de": "return Math.ceil((data - agora) / 1000);",
+   "para": "return data - agora;"
+  },
+  {
+   "nome": "A151 texto qualquer vira data",
+   "arquivo": "bling-ritmo.js",
+   "de": "/[a-z]{3}/i.test(t) || /^\\d{4}-\\d{2}-\\d{2}T/.test(t) ? Date.parse(t) : NaN",
+   "para": "/[a-z]{3}/i.test(t) ? Date.parse(t) : NaN"
+  },
+  {
+   "nome": "A153 o total nao vira na leitura",
+   "arquivo": "bling-ritmo.js",
+   "de": "  if (c.dia !== dia) { c.dia = dia; c.usadasDia = 0; }\n  if (c.diaServicos",
+   "para": "  if (c.diaServicos"
+  },
+  {
+   "nome": "A153 sem dizer desde quando",
+   "arquivo": "bling-ritmo.js",
+   "de": "c.servicosDesde = new Date(agora).toISOString();",
+   "para": ""
+  },
+  {
+   "nome": "A149 a vez vencida vale",
+   "arquivo": "bling-ritmo.js",
+   "de": "venceu = agora - f.ts >= 1000 && !(opcoes && opcoes.soPausa);",
+   "para": "venceu = false;"
+  },
+  {
+   "nome": "A149 a vez vence antes da hora",
+   "arquivo": "bling-ritmo.js",
+   "de": "agora - f.ts >= 1000 &&",
+   "para": "agora - f.ts >= 999 &&"
+  },
+  {
+   "nome": "A149 a pausa nao barra a vez",
+   "arquivo": "bling-ritmo.js",
+   "de": "parada = pausa > agora, venceu",
+   "para": "parada = false, venceu"
+  },
+  {
+   "nome": "A149 a pausa do fundo barra a operacao",
+   "arquivo": "bling-ritmo.js",
+   "de": "(prioridade === 'operacao' ? c.pausaAte : Math.max(c.pausaAte, c.pausaFundoAte || 0))",
+   "para": "Math.max(c.pausaAte, c.pausaFundoAte || 0)"
+  },
+  {
+   "nome": "A149 a devolvida continua no total",
+   "arquivo": "bling-ritmo.js",
+   "de": "  if (c.dia === f.dia && c.usadasDia > 0) c.usadasDia--;\n",
+   "para": ""
+  },
+  {
+   "nome": "A149 a de ontem desconta de hoje",
+   "arquivo": "bling-ritmo.js",
+   "de": "if (c.dia === f.dia && c.usadasDia > 0)",
+   "para": "if (c.usadasDia > 0)"
+  },
+  {
+   "nome": "A149 a devolvida ocupa a janela",
+   "arquivo": "bling-ritmo.js",
+   "de": "  c.fichas = c.fichas.filter((x) => x.ficha !== id);\n",
+   "para": ""
+  },
+  {
+   "nome": "A149 a devolvida segue como permitida",
+   "arquivo": "bling-ritmo.js",
+   "de": "{ ps.permitidas--; ps.devolvidas",
+   "para": "{ ps.devolvidas"
+  },
+  {
+   "nome": "A149 quem demora sempre pede pra sempre",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "{ soPausa: k >= 5 }",
+   "para": "{ soPausa: k >= 50 }"
+  },
+  {
+   "nome": "A149 envia sem conferir a vez",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "if (v.ok) return { ficha, token };",
+   "para": "return { ficha, token };"
+  },
+  {
+   "nome": "A149 a vez some quando o token falha",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "catch (e) { larga(ficha); return { ficha: null, erro:",
+   "para": "catch (e) { return { ficha: null, erro:"
+  },
+  {
+   "nome": "A149 cancelada nao devolve a vez",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "if (signal && signal.aborted) { larga(ficha); return { ficha: null }; }",
+   "para": "if (signal && signal.aborted) { return { ficha: null }; }"
+  },
+  {
+   "nome": "A149 blingGet envia com o token velho",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "if (_v.token) token = _v.token;",
+   "para": ""
+  },
+  {
+   "nome": "A149 blingWrite envia com o token velho",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "if (_vW.token) { token = _vW.token; opts.headers.Authorization = `Bearer ${token}`; }",
+   "para": ""
+  },
+  {
+   "nome": "A149 blingGet segue sem token",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "if (_v.erro) return { ok: false, status: 401, data: null, erro: _v.erro };",
+   "para": ""
+  },
+  {
+   "nome": "A149 blingWrite segue sem token",
+   "arquivo": "lib/checkout/base-funcoes.js",
+   "de": "if (_vW.erro) return { ok: false, status: 401, data: null, erro: _vW.erro };",
+   "para": ""
+  },
+  {
+   "nome": "A152 a falha nao aparece",
+   "arquivo": "bling-ritmo.js",
+   "de": "_disco.ok = false; _disco.falhas++;",
+   "para": "_disco.falhas++;"
+  },
+  {
+   "nome": "A152 nao tenta de novo",
+   "arquivo": "bling-ritmo.js",
+   "de": "if (!_refazer) { _refazer = setTimeout(",
+   "para": "if (false) { _refazer = setTimeout("
+  },
+  {
+   "nome": "A152 empilha tentativas",
+   "arquivo": "bling-ritmo.js",
+   "de": "if (!_refazer) { _refazer = setTimeout(",
+   "para": "{ _refazer = setTimeout("
+  },
+  {
+   "nome": "A152 sem a copia",
+   "arquivo": "bling-ritmo.js",
+   "de": "fs.writeFileSync(ARQ_RESERVA + '.tmp', txt); fs.renameSync(ARQ_RESERVA + '.tmp', ARQ_RESERVA);",
+   "para": ""
+  },
+  {
+   "nome": "A152 a copia velha vale",
+   "arquivo": "bling-ritmo.js",
+   "de": "r.dump && quando(r) >= quando(p) ? r.dump : p.dump",
+   "para": "r.dump ? r.dump : p.dump"
+  },
+  {
+   "nome": "A152 a copia nunca vale",
+   "arquivo": "bling-ritmo.js",
+   "de": "r.dump && quando(r) >= quando(p) ? r.dump : p.dump",
+   "para": "p.dump"
+  },
+  {
+   "nome": "A152 a copia fica depois de voltar",
+   "arquivo": "bling-ritmo.js",
+   "de": "try { fs.unlinkSync(ARQ_RESERVA); } catch (e) { /* não havia */ }",
+   "para": ""
+  },
+  {
+   "nome": "A152 arquivo cortado vira sem pausa",
+   "arquivo": "bling-ritmo.js",
+   "de": "if (p.erro) for (const id of",
+   "para": "if (false) for (const id of"
+  },
+  {
+   "nome": "A152 lista vira registro",
+   "arquivo": "bling-ritmo.js",
+   "de": "&& !Array.isArray(d) ? { dump: d }",
+   "para": "? { dump: d }"
+  },
+  {
+   "nome": "A152 a marca do registro vira conta",
+   "arquivo": "bling-ritmo.js",
+   "de": "    if (k.startsWith('_') || !v || typeof v !== 'object') continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "A148 a varredura fora da fila",
+   "arquivo": "lib/checkout/varredura-a-mao.js",
+   "de": "F.emFundo(servico, o.rodar)",
+   "para": "o.rodar()"
+  },
+  {
+   "nome": "A148 roda com o galpao trabalhando",
+   "arquivo": "lib/checkout/varredura-a-mao.js",
+   "de": "if (!jan.ok && !o.mesmoNoGalpao)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "A148 o no_galpao nao vale",
+   "arquivo": "lib/checkout/varredura-a-mao.js",
+   "de": "if (!jan.ok && !o.mesmoNoGalpao)",
+   "para": "if (!jan.ok)"
+  },
+  {
+   "nome": "A148 a pausa nao e dita",
+   "arquivo": "lib/checkout/varredura-a-mao.js",
+   "de": "comeca: pausa ?",
+   "para": "comeca: false ?"
+  },
+  {
+   "nome": "A148 a falha derruba o processo",
+   "arquivo": "lib/checkout/varredura-a-mao.js",
+   "de": ".then((r) => o.texto(r), (e) => '✗ ' + ((e && e.message) || e))",
+   "para": ".then((r) => o.texto(r), (e) => '')"
+  },
+  {
+   "nome": "A148 encerrando comeca do mesmo jeito",
+   "arquivo": "lib/checkout/varredura-a-mao.js",
+   "de": "if (F.encerrando())",
+   "para": "if (false)"
+  },
+  {
+   "nome": "A152 o conector nao diz que nao grava",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "!e.disco.ok ? 'não grava (' + e.disco.erro + ')' :",
+   "para": ""
+  }
+ ]
+}

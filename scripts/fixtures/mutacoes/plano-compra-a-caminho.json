@@ -140,8 +140,8 @@
   {
    "nome": "a23 o detalhe de pedido fechado é lido",
    "arquivo": "lib/checkout/compras-a-caminho.js",
-   "de": "abertos = abertos.concat(lista.filter((p) => p && p.id != null && aCaminho(p.situacao)));",
-   "para": "abertos = abertos.concat(lista.filter((p) => p && p.id != null));"
+   "de": "if (p && encerrado(p.situacao)) continue;",
+   "para": "if (false) continue;"
   },
   {
    "nome": "a24 exceção do Bling derruba a leitura",
@@ -272,7 +272,7 @@
   {
    "nome": "b15 fora do plano conta todo mundo",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "Object.keys(caminho.porSku).filter((k) => !itens.some((i) => String(i.sku).trim() === k)).length",
+   "de": "Object.keys(caminho.porSku).filter((k) => !itens.some((i) => [i.sku].concat(i.junta || []).some((c) => String(c).trim() === k))).length",
    "para": "Object.keys(caminho.porSku).length"
   },
   {

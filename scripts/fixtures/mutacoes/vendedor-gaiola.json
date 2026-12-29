@@ -128,14 +128,38 @@
     {
       "nome": "u21 (GPT 03) o pedido de verba experimental entra na proposta",
       "arquivo": "lib/vendedor-gaiola.js",
-      "de": "  const itens = cartoes.filter((c) => c.estrategia !== 'VERBA_EXPERIMENTAL' && !SEM_PROPOSTA",
+      "de": "  const itens = cartoes.filter((c) => !pedeVerbaDeTeste(c) && !SEM_PROPOSTA",
       "para": "  const itens = cartoes.filter((c) => !SEM_PROPOSTA"
+    },
+    {
+      "nome": "u21b (28/12, Codex #2437) a redução do teste que roda some da proposta",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "c.estrategia === 'VERBA_EXPERIMENTAL' && (_n(c.ads.sugerido) || 0) >= (_n(c.ads.atual) || 0);",
+      "para": "c.estrategia === 'VERBA_EXPERIMENTAL';"
     },
     {
       "nome": "u22 (GPT 03) o diário perde o id da proposta",
       "arquivo": "lib/vendedor-diario.js",
-      "de": "reserva_id: x.reserva_id, proposta_id: x.proposta_id,",
-      "para": "reserva_id: x.reserva_id,"
+      "de": "reserva_versao: x.reserva_versao, proposta_id: x.proposta_id,",
+      "para": "reserva_versao: x.reserva_versao,"
+    },
+    {
+      "nome": "A130 a versão da reserva não chega ao diário",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "reserva_versao: x.reserva_versao, ",
+      "para": ""
+    },
+    {
+      "nome": "A130 a proposta não leva a versão",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": ", reserva_versao: verba && verba.reserva ? verba.reserva.versao : null, itens };",
+      "para": ", itens };"
+    },
+    {
+      "nome": "A130 a gaiola unificada não devolve a versão",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    reserva_versao: verba && verba.reserva ? verba.reserva.versao : null,   /*",
+      "para": "    /*"
     }
   ]
 }

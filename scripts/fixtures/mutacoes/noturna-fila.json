@@ -152,7 +152,7 @@
   {
    "nome": "f25 o serviço não chama a retomada",
    "arquivo": "index.js",
-   "de": "  setTimeout(_retomarNoturnas, 5 * 60000).unref(); ",
+   "de": "  agendas.depoisDe('madrugada.retomada', 5 * 60000, _retomarNoturnas, { unref: true });",
    "para": "  "
   },
   {

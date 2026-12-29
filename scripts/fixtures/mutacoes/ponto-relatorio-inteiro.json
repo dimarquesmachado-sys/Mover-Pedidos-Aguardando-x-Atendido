@@ -1,0 +1,123 @@
+{
+ "origem": "scripts/teste-ponto-relatorio-inteiro.js (Codex A190)",
+ "_nota": "29/12/2026 — o relatório do mês do ponto lê a lista inteira (sbTudo) ou dá erro.",
+ "testes": [
+  "scripts/teste-ponto-relatorio-inteiro.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "lê uma página só",
+   "arquivo": "ponto/index.js",
+   "de": "    if(faltavam!=null ? novas>=faltavam : !novas) return",
+   "para": "    if(true) return"
+  },
+  {
+   "nome": "sem contar, para na 1ª página curta",
+   "arquivo": "ponto/index.js",
+   "de": "novas>=faltavam : !novas) return",
+   "para": "novas>=faltavam : novas<_LOTE_SB) return"
+  },
+  {
+   "nome": "não confere a quantidade",
+   "arquivo": "ponto/index.js",
+   "de": "    if(!novas) throw new Error(`a lista do banco",
+   "para": "    if(!novas) return [...linhas.values()]; if(!novas) throw new Error(`a lista do banco"
+  },
+  {
+   "nome": "não pede a quantidade",
+   "arquivo": "ponto/index.js",
+   "de": "{ headers: sbHeaders({ Prefer:'count=exact' }) }",
+   "para": "{ headers: sbHeaders() }"
+  },
+  {
+   "nome": "a página que falha vira lista curta",
+   "arquivo": "ponto/index.js",
+   "de": "    if(!r.ok) throw new Error(`Supabase GET ${q}: ${r.status} ${await r.text()}`);\n    const pagina",
+   "para": "    if(!r.ok) return [...linhas.values()];\n    const pagina"
+  },
+  {
+   "nome": "pagina sem ordem fixa",
+   "arquivo": "ponto/index.js",
+   "de": "&order=id.asc&limit=",
+   "para": "&order=momento.asc&limit="
+  },
+  {
+   "nome": "batidas sem a ordem da hora",
+   "arquivo": "ponto/index.js",
+   "de": "fim}`)).sort(porMomento);   /* Codex A190",
+   "para": "fim}`));   /* Codex A190"
+  },
+  {
+   "nome": "batidas numa consulta só",
+   "arquivo": "ponto/index.js",
+   "de": "const bs=(await sbTudo(`batidas?select=*&correcao_pendente",
+   "para": "const bs=(await sbGet(`batidas?select=*&correcao_pendente"
+  },
+  {
+   "nome": "lançamentos numa consulta só",
+   "arquivo": "ponto/index.js",
+   "de": "const lancs=await sbTudo(`lancamentos?select=id,",
+   "para": "const lancs=await sbGet(`lancamentos?select=id,"
+  },
+  {
+   "nome": "lançamentos sem o id",
+   "arquivo": "ponto/index.js",
+   "de": "`lancamentos?select=id,funcionario_id",
+   "para": "`lancamentos?select=funcionario_id"
+  },
+  {
+   "nome": "pessoas numa consulta só",
+   "arquivo": "ponto/index.js",
+   "de": "const funcs=await sbTudo('funcionarios?",
+   "para": "const funcs=await sbGet('funcionarios?"
+  },
+  {
+   "nome": "escalas por pessoa numa consulta só",
+   "arquivo": "ponto/index.js",
+   "de": "const atrs=(await sbTudo(q))",
+   "para": "const atrs=(await sbGet(q))"
+  },
+  {
+   "nome": "escala sem a ordem da vigência",
+   "arquivo": "ponto/index.js",
+   "de": "const atrs=(await sbTudo(q)).sort((a,b)=>_txt(a.vigencia_inicio,b.vigencia_inicio));",
+   "para": "const atrs=(await sbTudo(q));"
+  },
+  {
+   "nome": "lista de batidas numa consulta só",
+   "arquivo": "ponto/index.js",
+   "de": "json(res,200,(await sbTudo(q)).sort((a,b)=>_txt(a.data",
+   "para": "json(res,200,(await sbGet(q)).sort((a,b)=>_txt(a.data"
+  },
+  {
+   "nome": "lista de batidas fora da ordem da hora",
+   "arquivo": "ponto/index.js",
+   "de": "_txt(a.data,b.data)||porMomento(a,b)",
+   "para": "_txt(a.data,b.data)"
+  },
+  {
+   "nome": "lista de lançamentos numa consulta só",
+   "arquivo": "ponto/index.js",
+   "de": "json(res,200,(await sbTudo(q)).sort((a,b)=>_txt(b.data",
+   "para": "json(res,200,(await sbGet(q)).sort((a,b)=>_txt(b.data"
+  },
+  {
+   "nome": "lista de lançamentos na ordem trocada",
+   "arquivo": "ponto/index.js",
+   "de": "_txt(b.data,a.data)",
+   "para": "_txt(a.data,b.data)"
+  },
+  {
+   "nome": "lista de atribuições numa consulta só",
+   "arquivo": "ponto/index.js",
+   "de": "json(res,200,(await sbTudo(q)).sort((a,b)=>_txt(b.vig",
+   "para": "json(res,200,(await sbGet(q)).sort((a,b)=>_txt(b.vig"
+  },
+  {
+   "nome": "lista de atribuições na ordem trocada",
+   "arquivo": "ponto/index.js",
+   "de": "_txt(b.vigencia_inicio,a.vigencia_inicio)",
+   "para": "_txt(a.vigencia_inicio,b.vigencia_inicio)"
+  }
+ ]
+}

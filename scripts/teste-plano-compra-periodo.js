@@ -105,7 +105,9 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
         const BANCO = { linhas: () => VENDAS, antes: null, torto: null };
         const idas = [], bling = [];
         global.fetch = async (url, op) => {
-          const u = new URL(url); idas.push(u.pathname + u.search);
+          const u = new URL(url);
+          if (/\/vendas_historico_trocas$/.test(u.pathname)) return { ok: true, status: 200, json: async () => [] };   /* 28/12: nenhuma troca do período (scripts/teste-plano-compra-conta-certa) */
+          idas.push(u.pathname + u.search);
           assert.ok(u.origin === 'https://supa.' + empresa && op.headers.apikey === 'chave-' + empresa && u.searchParams.get('empresa') === 'eq.' + empresa, 'a consulta tem que ir ao banco DA empresa: ' + url);
           const sku = u.searchParams.get('sku');
           if (sku) {   /* a última venda de UM SKU */
@@ -236,7 +238,7 @@ const perto = (a, b) => Math.abs(a - b) < 1e-9;
         /* 26/12 (Codex A119): uma venda por dia, nos últimos 60 dias — 30 dias pedem 274 peças (não 284), e a tendência é estável; inclusive às 22h30, quando o UTC já é amanhã */
         { const lin = (sku, n, margem) => ({ id: 0, sku, descricao: sku, quantidade: 1, valor_produto: 10, margem, data_venda: dia(n) }), numera = (l) => { l.forEach((v, n) => { v.id = n + 1; }); return l; }, agoraDeVerdade = Date.now;
           const bd = cacheProd.A1; for (const sk of ['K1', 'M0', 'M1', 'MP', 'N1', 'S0', 'R0']) cacheProd[sk] = { saldo: sk === 'S0' ? null : sk === 'N1' ? 9999 : sk === 'R0' ? 200 : 0, img: null, nome: sk, ts: agoraDeVerdade() };
-          try { for (const hora of [null, 'T01:30:00Z']) { if (hora) { const amanha = new Date(Date.parse(dia(0) + 'T12:00:00Z') + DIA).toISOString().slice(0, 10), fixo = Date.parse(amanha + hora); Date.now = () => fixo; }
+          try { for (const hora of [null, 'T15:00:00Z', 'T01:30:00Z']) { if (hora) { const quando = new Date(Date.parse(dia(0) + 'T12:00:00Z') + (hora === 'T01:30:00Z' ? DIA : 0)).toISOString().slice(0, 10), fixo = Date.parse(quando + hora); Date.now = () => fixo; }
               const RealD = Date, F = Date.now(); if (hora) { global.Date = class extends RealD { constructor(...a) { super(...(a.length ? a : [F])); } }; global.Date.now = () => F; }
               try { BANCO.linhas = () => numera(Array.from({ length: 70 }, (_, n) => lin('K1', n, 3)));
                 const k = item(await pedir('&base=30&lead=4&cob=5'), 'K1'), k60 = item(await pedir('&base=60'), 'K1');
