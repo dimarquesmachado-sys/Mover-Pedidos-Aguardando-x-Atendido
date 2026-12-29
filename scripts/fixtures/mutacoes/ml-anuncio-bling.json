@@ -261,6 +261,24 @@
       "arquivo": "lib/ml-anuncio-bling.js",
       "de": "a.n - b.n || a.i - b.i",
       "para": "a.i - b.i"
+    },
+    {
+      "nome": "descrição trocada calada",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "else if (soTexto(lido.descricao) !== soTexto(corpo.descricao)) f.push",
+      "para": "else if (false) f.push"
+    },
+    {
+      "nome": "um centavo passa",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "Math.round(precoLido(x) * 100) === Math.round(n * 100)",
+      "para": "Math.abs(precoLido(x) - n) < 0.011"
+    },
+    {
+      "nome": "título da variação calado",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "if (nome && nome !== v.nome) f.push",
+      "para": "if (false) f.push"
     }
   ]
 }
