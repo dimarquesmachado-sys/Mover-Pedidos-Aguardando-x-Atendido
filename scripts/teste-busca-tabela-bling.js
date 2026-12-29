@@ -61,7 +61,7 @@ const TABELA = [CAB,
       const d = /^\/produtos\/(\d+)$/.exec(p);
       if (d) { const x = porId(d[1]); return x ? { ok: true, data: { data: JSON.parse(JSON.stringify(x)) } } : { ok: false }; }
       const m = /^\/produtos\?codigo=([^&]+)/.exec(p);
-      if (m) return { ok: true, data: { data: BLING.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id })) } };
+      if (m) return { ok: true, data: { data: BLING.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id, codigo: x.codigo })) } };
       const g = /^\/produtos\?gtins\[\]=(\d+)/.exec(p);
       if (g) return { ok: true, data: { data: BLING.filter((x) => x.gtin === g[1]).map((x) => ({ id: x.id })) } };
       if (/^\/produtos\?/.test(p)) return { ok: true, data: { data: [] } };
@@ -88,7 +88,7 @@ const TABELA = [CAB,
   r = await b.pedir('disco-5');
   assert.deepStrictEqual([r.ok, r.produto.sku, b.log], [true, 'disco-5', ['/produtos/102']], 'o código pela tabela: sem as 3 caixas do ?codigo=');
   r = await b.pedir('DISCO-5');
-  assert.deepStrictEqual([r.ok, r.produto.sku, b.log[0]], [true, 'disco-5', '/produtos?codigo=DISCO-5&limite=1'], 'o código noutra caixa: a busca de sempre (as 3 caixas do Bling)');
+  assert.deepStrictEqual([r.ok, r.produto.sku, b.log[0]], [true, 'disco-5', '/produtos?codigo=DISCO-5&limite=100'], 'o código noutra caixa: a busca de sempre (as 3 caixas do Bling)');
   r = await b.pedir('CAIXA');
   assert.deepStrictEqual([r.ok, r.produto.sku, b.log[0]], [true, 'CAIXA', '/produtos/109'], 'o da tabela virou minúsculo no Bling: não é mais este — o CAIXA de agora, pelo Bling');
   r = await b.pedir('7890000000999');
@@ -114,10 +114,10 @@ const TABELA = [CAB,
   BLING[0].codigo = 'LIXA-120'; BLING[1].gtin = '7890000000102';
   /* sem a tabela (sem o CACHE_DIR, ou a tabela torta) e sem como ler o detalhe de agora (sem o esquecerDetalhe): a busca de sempre */
   { const se = montar(dB, true); r = await se.pedir('disco-5');
-    assert.deepStrictEqual([r.ok, r.produto.sku, se.log[0]], [true, 'disco-5', '/produtos?codigo=disco-5&limite=1'], 'sem o esquecerDetalhe: sem atalho (o guardado não confere nada)'); }
+    assert.deepStrictEqual([r.ok, r.produto.sku, se.log[0]], [true, 'disco-5', '/produtos?codigo=disco-5&limite=100'], 'sem o esquecerDetalhe: sem atalho (o guardado não confere nada)'); }
   for (const sem of [montar(undefined), montar(torto)]) {
     r = await sem.pedir('disco-5');
-    assert.deepStrictEqual([r.ok, r.produto.sku, sem.log[0]], [true, 'disco-5', '/produtos?codigo=disco-5&limite=1'], 'sem a tabela: pelo ?codigo= do Bling');
+    assert.deepStrictEqual([r.ok, r.produto.sku, sem.log[0]], [true, 'disco-5', '/produtos?codigo=disco-5&limite=100'], 'sem a tabela: pelo ?codigo= do Bling');
   }
   /* as três empresas passam a pasta delas (a tabela de cada uma) */
   for (const f of ['girassol-backup-offline/gbo-app.js', 'good-checkout-offline/index.js', 'amb-checkout-offline/index.js']) {

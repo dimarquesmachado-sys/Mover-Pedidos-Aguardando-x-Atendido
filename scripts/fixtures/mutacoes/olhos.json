@@ -133,7 +133,7 @@
   {
    "nome": "o8 saldo antigo nao vem marcado",
    "arquivo": "lib/checkout/chat-olhos.js",
-   "de": "itens.push(Object.assign(item(melhor.saldo, melhor.fonte, melhor.ts, melhor.nome), { desatualizado: true }));",
+   "de": "itens.push(Object.assign(item(melhor.saldo, melhor.fonte, melhor.ts, melhor.nome), { desatualizado: true }, incerto ? { motivo: incerto } : {}));",
    "para": "itens.push(item(melhor.saldo, melhor.fonte, melhor.ts, melhor.nome));"
   },
   {
@@ -433,8 +433,8 @@
   {
    "nome": "z24 o sinal nao vai pro Bling",
    "arquivo": "lib/checkout/chat-olhos.js",
-   "de": "'&criterio=5&limite=1', 3, sinal);",
-   "para": "'&criterio=5&limite=1');"
+   "de": "'&criterio=5&limite=' + POR_BUSCA, 3, sinal);",
+   "para": "'&criterio=5&limite=' + POR_BUSCA);"
   },
   {
    "nome": "z25 o detalhe do produto sem o sinal",
@@ -451,7 +451,7 @@
   {
    "nome": "z27 estouro do prazo contado como falha comum",
    "arquivo": "lib/checkout/chat-olhos.js",
-   "de": "if (estourou) semTempo++; else falhasAoVivo++;",
+   "de": "if (estourou) semTempo++; else if (!incerto) falhasAoVivo++;",
    "para": "falhasAoVivo++;"
   },
   {

@@ -457,6 +457,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/passe-rotas.js` — (27/12) o login único no checkout, dashboard, DRE e WMS das três: `<empresa>/entrar-em` (dá o passe a quem é admin) e `<empresa>/passe` (recebe e abre a sessão).
 - `lib/checkout/portao-sessao.js` — o portão de sessão do checkout e a lista das rotas públicas.
 - `lib/checkout/produto-ativo.js` — SKU → o produto certo no Bling (nunca o cadastro excluído). O `resolverProdutoPorSku` também sai do módulo (16/12), pra madrugada do WMS usar a mesma regra (`lib/galpao-kits`).
+- `lib/checkout/cadastro-do-sku.js` — qual é o produto deste código entre os que a busca do Bling devolveu: só o de MESMO código, nunca o excluído (29/12). Quem grava (localização) para sem certeza; quem só mostra nunca mostra o de outro.
 - `lib/checkout/produtos.js` — leitura e cache de produtos do checkout.
 - `lib/checkout/qz-pedido.js` — o que o servidor aceita assinar pro QZ Tray (impressão no PC do galpão).
 - `lib/checkout/render-despesas-shopee.js` — desenha as despesas da Shopee no painel.
