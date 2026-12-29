@@ -171,6 +171,18 @@
    "arquivo": "lib/financas-rendimentos.js",
    "de": "if (tipoDe(l.categoria) === 'receita' && !usados.has(l.id) && euConfirmei(l)) voltar.push({ l });",
    "para": ";"
+  },
+  {
+   "nome": "r29 o lançamento do gasto prova também o imposto",
+   "arquivo": "lib/checkout/rotas-dre-gastos.js",
+   "de": ", ocupados: plano.usados }",
+   "para": "}"
+  },
+  {
+   "nome": "r30 o que se repete não é olhado",
+   "arquivo": "lib/checkout/rotas-dre-gastos.js",
+   "de": ".concat(RD.itens(v.contas).map((x) => x.mes)).sort()",
+   "para": ".sort()"
   }
  ]
 }
