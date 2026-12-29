@@ -1,0 +1,135 @@
+{
+ "origem": "28/12/2026 — a tarifa do TikTok refeita no histórico (Codex A098, A099, A100)",
+ "_nota": "lib/tiktok-completar.js e a etapa da madrugada",
+ "testes": [
+  "scripts/teste-tiktok-completar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "1 sem o imposto, a margem sai como se fosse zero",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": " && _temImposto(l) ? _n(",
+   "para": " ? _n("
+  },
+  {
+   "nome": "2 imposto zero numa venda cheia é sabido",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "(Number(l.imposto) > 0 || Math.max(_n(l.valor_nota), _n(l.valor_produto)) <= 0.5)",
+   "para": "true"
+  },
+  {
+   "nome": "3 a linha de centavos perde a margem",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": " || Math.max(_n(l.valor_nota), _n(l.valor_produto)) <= 0.5)",
+   "para": ")"
+  },
+  {
+   "nome": "4 só olha o valor da nota",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "Math.max(_n(l.valor_nota), _n(l.valor_produto))",
+   "para": "_n(l.valor_nota)"
+  },
+  {
+   "nome": "5 sem o custo",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "_tem(l.custo) && _tem(l.valor_produto)",
+   "para": "_tem(l.valor_produto)"
+  },
+  {
+   "nome": "6 sem o valor do produto",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "_tem(l.custo) && _tem(l.valor_produto)",
+   "para": "_tem(l.custo)"
+  },
+  {
+   "nome": "7 a inflada de antes fica",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "fontesReais && !margemSemImposto && Math",
+   "para": "fontesReais && Math"
+  },
+  {
+   "nome": "8 o que falhou conta",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "if (volta && volta.length) { mexidas++; reconhecida += aMais; } else ruins++;",
+   "para": "if (volta && volta.length) mexidas++; else ruins++; reconhecida += aMais;"
+  },
+  {
+   "nome": "9 zero linhas gravadas é sucesso",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "if (volta && volta.length) {",
+   "para": "if (volta) {"
+  },
+  {
+   "nome": "10 a metade conta como pedido corrigido",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "if (ruins) { if (mexidas) metade++; continue; }",
+   "para": "if (ruins && mexidas) metade++;"
+  },
+  {
+   "nome": "11 a metade não é dita",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "if (mexidas) metade++; continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "12 a linha que já está certa é regravada",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "&& _igual(l.margem, campos2.margem)) continue;",
+   "para": "&& _igual(l.margem, campos2.margem) && false) continue;"
+  },
+  {
+   "nome": "13 a simulação diz que corrigiu",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "pedidos_corrigidos: seco ? 0 : atualizados",
+   "para": "pedidos_corrigidos: atualizados"
+  },
+  {
+   "nome": "14 a simulação não diz o que faria",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "...(seco ? {",
+   "para": "...(false ? {"
+  },
+  {
+   "nome": "15 a ordem que empata",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "'&select=' + campos + '&order=id.asc&limit=1000', null);",
+   "para": "'&select=' + campos + '&order=numero_loja&limit=1000&offset=' + linhas.length, null);"
+  },
+  {
+   "nome": "16 não confere se as linhas ainda são as mesmas",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "if (ids(la) !== ids(porPedido[sn])) { mudaram++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "17 não conferiu e segue",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "if (!la) { falhas += itens.length; continue; }",
+   "para": "if (!la) { mudaram++; continue; }"
+  },
+  {
+   "nome": "18 a lista cortada passa por inteira",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "let truncou = true,",
+   "para": "let truncou = false,"
+  },
+  {
+   "nome": "19 a linha sem id",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "if (arr.some(l => !l || l.id === null || l.id === undefined || l.id === '')) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "20 a madrugada não diz a metade",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "(r.pedidos_pela_metade ? ' (' + r.pedidos_pela_metade + ' pedido(s) pela metade)' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "21 a madrugada não diz o que mudou no meio",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "(r.mudaram_no_meio ? ' · '",
+   "para": "(false ? ' · '"
+  }
+ ]
+}

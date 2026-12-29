@@ -103,6 +103,28 @@ async function listarPendentes({ dias = 7, status = null, limit = 100, offset = 
 }
 
 /**
+ * TODAS as vendas de um status, pagina a pagina pelo cursor (Codex A180, 28/12/2026: quem lia so a primeira pagina nao
+ * via a venda 101 — justo a mais velha, a que esta mais perto do prazo). Cada venda uma vez, mesmo que outra entre na
+ * fila durante a leitura.
+ * → { data, completa, erro? }: `completa: false` = parou no meio; `data` traz o que deu pra ler. Nunca e "nao tem".
+ */
+async function listarTodas({ dias, status, pagina = 100, maxPaginas = 50 } = {}) {
+  const vistas = new Map(); let cursor = null;
+  const parou = (erro) => ({ data: [...vistas.values()], completa: false, erro });
+  for (let i = 0; i < maxPaginas; i++) {
+    let r = null;
+    try { r = await module.exports.listarPendentes({ dias, status, limit: pagina, antesDe: cursor }); } catch (e) { r = { ok: false, erro: e.message }; }
+    if (!r || !r.ok || !Array.isArray(r.data)) return parou(`nao li a lista ${status} (${(r && (r.erro || r.status)) || 'sem resposta'})`);
+    const antes = vistas.size;
+    for (const v of r.data) if (!vistas.has(String(v.order_id))) vistas.set(String(v.order_id), v);
+    if (r.data.length < pagina) return { data: [...vistas.values()], completa: true };
+    if (vistas.size === antes) return parou(`a lista ${status} repetiu a mesma pagina`);
+    const u = r.data[r.data.length - 1]; cursor = { data_venda: u.data_venda, order_id: u.order_id };
+  }
+  return parou(`a lista ${status} passou de ${maxPaginas * pagina} vendas`);
+}
+
+/**
  * Atualiza UMA venda (pra quando cliente responde, ou Diego marca como processado).
  */
 // Estados TERMINAIS de cancelamento. Uma vez que a venda entra num deles, nenhuma
@@ -327,6 +349,7 @@ module.exports = {
   configurado,
   upsertPendente,
   listarPendentes,
+  listarTodas,
   atualizarVenda,
   marcarRespostaCliente,
   buscar,

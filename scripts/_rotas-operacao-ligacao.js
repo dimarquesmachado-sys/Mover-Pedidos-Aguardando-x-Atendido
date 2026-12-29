@@ -66,7 +66,7 @@ function novoMundo(opts) {
       has: (t, k) => typeof k === 'string',
       get: (t, k) => (typeof k !== 'string' ? undefined : k === 'require' ? req : k === 'undefined' ? undefined : sent(k)),
     });
-    return new Function('S', 'with (S) { ' + codigo + '\n}')(S);   // eslint-disable-line no-new-func
+    return new Function('S', 'with (S) { ' + codigo + '\n}')(S);
   }
   async function chamar(handler, resp) {
     chamadas.length = 0;

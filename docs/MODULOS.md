@@ -242,13 +242,15 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/ml-fatura-cartao.js` — a fatura mensal do ML que vai pro cartão, por categoria (Ads, Full, Minha Página, impostos).
 - `lib/ml-pesca.js` — "pesca" os dados de uma venda do ML (tarifa, frete, envio) pelo número da venda.
 - `lib/nf-travadas.js` — NFs que o marketplace recusa e só mão humana resolve: classificar, registrar, avisar e dar baixa. (28/12, A061) O aviso só sai com o aceite da nota nova gravado; a recusada com conserto aberto fica.
-- `lib/shopee-ads.js` — coleta e resumo do Shopee Ads.
+- `lib/shopee-ads.js` — coleta e resumo do Shopee Ads (o dia que veio sem o gasto não vira zero).
+- `lib/dividir-centavos.js` — divide um valor pelos pesos, em centavos: a soma fecha e nenhuma parte fica negativa.
+- `lib/shopee-ads-repasse.js` — o Ads que a Shopee desconta do repasse, guardado por pedido, e desde quando se sabe.
 - `lib/shopee-conciliar.js` — concilia a carteira da Shopee com o escrow, pedido a pedido.
-- `lib/shopee-devolucoes.js` — devoluções e carteira da Shopee.
+- `lib/shopee-devolucoes.js` — devoluções e carteira da Shopee, e de qual devolução é cada débito.
 - `lib/shopee-escrow.js` — a fórmula do escrow (repasse) da Shopee.
 - `lib/supabase.js` — acesso ao histórico de vendas no Supabase, com as envs de cada empresa.
 - `lib/tarifa-canal-regra.js` — (24/12) a tarifa do canal pela REGRA OFICIAL num preço — Shopee (faixas por preço do item + fixo por item; o seguro de envio do vendedor, R$ 0,49 por pedido, só na loja que tem) e TikTok Shop (10% + R$ 4 / 6% + R$ 6 + 6% do programa de envio), com vigência, fonte e a conferência contra vendas reais; conta pura em centavos, `ok:false` quando não há número (ML e Magalu ficam fora de propósito). É a parcela "tarifa" da calculadora de margem da Esteira.
-- `lib/tiktok-completar.js` — completa as tarifas do TikTok Shop no histórico (e grava a fonte do número).
+- `lib/tiktok-completar.js` — completa as tarifas do TikTok Shop no histórico (e grava a fonte do número): sem imposto ou custo a margem fica nula, e só conta a linha que o banco confirmou.
 - `lib/tiktok-conciliar.js` — junta devoluções e financeiro do TikTok por pedido (sem contar duas vezes).
 - `lib/tiktok-custo-devolucoes.js` — o custo das devoluções do TikTok num período (o que o dashboard soma).
 - `lib/tiktok-desfecho.js` — o que aconteceu com cada venda do TikTok (reembolso parcial, débito, ajuste).
@@ -428,7 +430,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/noturna-fila.js` — (27/12, o servidor caiu às 4h02 com as três no passo mais pesado) a madrugada de uma empresa de cada vez, na ordem do horário, e a retomada: a que o reinício cortou continua da etapa em que parou, e a que não começou começa (só até 5h45). 28/12: a caça da Magalu de hora em hora cede enquanto a madrugada da empresa roda, e o backfill espera a que já começou. Usado por `noturna-empresa`, `backfill-rodar`, `backfill-empresa`, `magalu-caca` e pelo `index.js`.
 - `lib/checkout/packs-ml.js` — packs do ML (carrinho com vários itens).
 - `lib/checkout/painel-chat-analise.js` — o botão e a conversa do chat de análise no dashboard.
-- `lib/checkout/painel-devolucoes-ml.js` — seção de devoluções do ML no painel (13/12: diz as devoluções com item sem valor e as que ainda estão pela conta antiga; a tabela por SKU fecha com o total).
+- `lib/checkout/painel-devolucoes-ml.js` — seção de devoluções do ML no painel (13/12: diz as devoluções com item sem valor e as que ainda estão pela conta antiga; a tabela por SKU fecha com o total; 28/12: o que não se sabe é traço, e o botão sempre pergunta de novo).
 - `lib/checkout/painel-ferramentas-custo.js` — ferramentas de custo do painel (de-para de SKU, custo manual).
 - `lib/checkout/operadores.js` — (26/12) quem é operador da empresa: a lista da variável, a senha conferida e a sessão de quem saiu da lista cai na hora.
 - `lib/checkout/rotas-quem-mexeu.js` — (26/12) `GET <prefixo>/quem-mexeu` (só admin): os nomes gravados nos registros da empresa e quais não estão na lista de operadores.

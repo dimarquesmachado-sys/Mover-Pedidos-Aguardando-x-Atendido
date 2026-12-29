@@ -17,6 +17,7 @@
 
 const ml = require('./mlApi');
 const tracker = require('./supabaseTracker');
+const { mandarUmaVez } = require('./avisoUmaVez');
 
 // a escada EMITE NF -> respeita o mesmo portao da auto-emissao (mesma leitura do fluxos.js)
 const AUTO_EMITIR_HABILITADO = (process.env.LIXAS_AUTO_EMITIR_NF_HABILITADO || 'false').toLowerCase() === 'true';
@@ -58,15 +59,22 @@ async function rotinaEscadaIndisponivel(opts = {}) {
   // Busca em DOIS status: precisa_atencao_humano (acabou de travar, ainda nao avisado)
   // E aguardando_resposta (a escada ja avisou -> esperando a cliente escolher; o
   // lerRespostas trata a resposta dela, a escada so reforca o aviso e trava no prazo).
+  // As listas INTEIRAS (Codex A180): so as 100 mais novas deixava de fora a mais velha, a que esta perto do corte. A
+  // leitura que parou no meio e dita — "nao li" nao e "nao tem"; o que deu pra ler segue.
   const [listaHumano, listaAguard] = await Promise.all([
-    lcp.listarPendentes({ dias: DIAS, status: 'precisa_atencao_humano', limit: 100 }),
-    lcp.listarPendentes({ dias: DIAS, status: 'aguardando_resposta', limit: 100 })
+    lcp.listarTodas({ dias: DIAS, status: 'precisa_atencao_humano' }),
+    lcp.listarTodas({ dias: DIAS, status: 'aguardando_resposta' })
   ]);
+  const paradas = [listaHumano, listaAguard].filter(l => !l.completa).map(l => l.erro);
+  if (paradas.length) {
+    stats.leitura_incompleta = paradas; stats.erros++;
+    console.error(`[escada] 🚨 nao vi todas as vendas travadas: ${paradas.join(' · ')} — as que faltaram ficam pra proxima rodada`);
+  }
   const _vistos = new Set();
   const candidatos = [];
   for (const v of [
-    ...(listaHumano.ok && Array.isArray(listaHumano.data) ? listaHumano.data : []),
-    ...(listaAguard.ok && Array.isArray(listaAguard.data) ? listaAguard.data : [])
+    ...listaHumano.data,
+    ...listaAguard.data
   ]) {
     if (!/indispon/i.test(String(v.bling_erro || '')) || v.nf_emitida_em) continue;
     // Conclusao manual = NF emitida POR FORA do painel: editar e emitir aqui criaria
@@ -194,29 +202,36 @@ async function rotinaEscadaIndisponivel(opts = {}) {
           continue;
         }
 
-        // envia o aviso pra cliente
-        let buyerId = null;
-        try { const od = await ml.getOrderDetalhe(orderId); buyerId = od && od.buyer ? od.buyer.id : null; } catch (_) {}
-        let r = buyerId ? await ml.enviarMensagemDireta({ packId: v.pack_id, orderId, buyerId, texto: msg }) : { ok: false };
-        if (!r || !r.ok) r = await ml.enviarMensagem({ packId: v.pack_id, orderId, buyerId, texto: msg });
-
-        if (!r || !r.ok) {
+        // RESERVA O NIVEL ANTES DE MANDAR (Codex A179): o aviso saia e depois se gravava "avisei"; a gravacao que falhava
+        // fazia a proxima rodada repetir o mesmo aviso. Agora grava primeiro, so se o nivel ainda e o que eu li (outra
+        // rodada pode ter passado na frente) e a venda ainda esta viva. Sem a reserva, nao manda.
+        const reservadoEm = new Date().toISOString();
+        const eraAvisos = v.escada_avisos == null ? null : avisos, eraEm = v.escada_avisado_em || null;
+        const res = await lcp.atualizarVenda(orderId, { escada_avisos: nivel, escada_avisado_em: reservadoEm }, {
+          somenteSe: `escada_avisos=${eraAvisos === null ? 'is.null' : `eq.${eraAvisos}`}&venda_cancelada_em=is.null&nf_emitida_em=is.null&ml_etiqueta_em=is.null&processado_manual_em=is.null`
+        });
+        if (!res || !res.ok || res.bloqueada || (Array.isArray(res.data) && res.data.length !== 1)) {
           stats.erros++;
-          stats.lista.push({ order_id: orderId, acao: 'erro', motivo: 'falha_envio_aviso' });
+          stats.lista.push({ order_id: orderId, acao: 'erro', motivo: res && res.bloqueada ? 'a_venda_mudou' : 'nao_reservei_o_aviso', nivel });
+          console.warn(`[escada] order ${orderId} nao reservei o aviso nivel ${nivel} — nao mando`);
           continue;
         }
 
-        // aviso OK -> passa pra aguardando_resposta (lerRespostas trata a escolha da cliente)
-        // e registra o aviso. Defensivo: se escada_* falhar na escrita, grava so o status.
-        let upd = await lcp.atualizarVenda(orderId, {
-          status: 'aguardando_resposta',
-          escada_avisado_em: new Date().toISOString(),
-          escada_avisos: avisos + 1
-        });
-        if (!upd || !upd.ok) {
-          console.warn(`[escada] order ${orderId} aviso enviado mas nao gravei escada_* (colunas?). Gravando so status.`);
-          await lcp.atualizarVenda(orderId, { status: 'aguardando_resposta' });
+        const r = await mandarUmaVez({ ml, packId: v.pack_id, orderId, texto: msg, assinatura: msg.slice(0, msg.indexOf(':') + 1), desde: eraEm ? new Date(eraEm).getTime() : 0 });
+        if (!r.ok) {
+          // nada saiu (ou nao se sabe): devolve o nivel, e a proxima rodada comeca lendo a conversa. Se a devolucao
+          // falhar, o cliente fica com um aviso a menos — nunca com um repetido
+          const volta = await lcp.atualizarVenda(orderId, { escada_avisos: eraAvisos, escada_avisado_em: eraEm }, { somenteSe: `escada_avisos=eq.${nivel}&escada_avisado_em=eq.${encodeURIComponent(reservadoEm)}` });
+          if (!volta || !volta.ok) console.warn(`[escada] order ${orderId} nao devolvi o nivel ${nivel}: fica um aviso a menos`);
+          stats.erros++;
+          stats.lista.push({ order_id: orderId, acao: 'erro', motivo: r.incerto ? 'aviso_incerto' : 'falha_envio_aviso', nivel, detalhe: String(r.erro || '').slice(0, 160) });
+          continue;
         }
+
+        // aviso OK -> passa pra aguardando_resposta (lerRespostas trata a escolha da cliente). O nivel ja esta gravado:
+        // se esta escrita falhar, o aviso nao se repete
+        const upd = await lcp.atualizarVenda(orderId, { status: 'aguardando_resposta', escada_avisado_em: new Date().toISOString() });
+        if (!upd || !upd.ok) console.warn(`[escada] order ${orderId} aviso enviado, mas nao gravei o status (o nivel ${nivel} ja estava gravado)`);
         stats.avisados++;
         stats.lista.push({ order_id: orderId, acao: 'avisado', nivel, horas_ate_prazo: Math.round(horas * 10) / 10 });
         console.log(`[escada] order ${orderId} aviso nivel ${nivel} enviado (grãos ${indispo.map(i => i.grao).join(',')}), faltavam ${Math.round(horas)}h`);
@@ -412,11 +427,7 @@ async function rotinaEscadaIndisponivel(opts = {}) {
         try {
           const texto = sub.montarMsgSubstituicao(resolvido.trocas, resolvido.pedidoFinal, totalLixas);
           if (!texto) return false;
-          let buyerId = null;
-          try { const od = await ml.getOrderDetalhe(orderId); buyerId = od && od.buyer ? od.buyer.id : null; } catch (_) {}
-          let r = buyerId ? await ml.enviarMensagemDireta({ packId: v.pack_id, orderId, buyerId, texto }) : { ok: false };
-          if (!r || !r.ok) r = await ml.enviarMensagem({ packId: v.pack_id, orderId, buyerId, texto });
-          return !!(r && r.ok);
+          return (await mandarUmaVez({ ml, packId: v.pack_id, orderId, texto, naDuvidaManda: true })).ok;   // (Codex A179) so tem esta chance: sem ler a conversa, manda
         } catch (e) {
           console.warn(`[escada] order ${orderId} aviso ao cliente falhou (o pedido ja foi trocado): ${e.message}`);
           return false;
@@ -464,7 +475,7 @@ async function rotinaEscadaIndisponivel(opts = {}) {
     }
   }
 
-  if (stats.verificados > 0) {
+  if (stats.verificados > 0 || paradas.length) {
     console.log(`[escada]${dryRun ? ' (dryRun)' : ''} verificados=${stats.verificados} ${dryRun ? 'avisaria' : 'avisados'}=${stats.avisados} aguardando=${stats.aguardando_prazo} ${dryRun ? 'substituiria' : 'substituidos'}=${stats.substituidos} erros=${stats.erros} pulados=${stats.pulados}`);
   }
   return stats;

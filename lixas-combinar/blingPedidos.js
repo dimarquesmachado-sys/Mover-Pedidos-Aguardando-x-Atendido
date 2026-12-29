@@ -216,6 +216,33 @@ function arredondar2(num) {
 }
 
 /**
+ * O saldo da a conta de TUDO que se escolheu? null = da; senao o erro, dizendo de qual grao falta e quanto.
+ * Codex A173 (28/12/2026): a conferencia era linha por linha. Com 100 lixas do g80, duas linhas de 60 passavam, e dois
+ * kits do carrinho com o mesmo pai olhavam o mesmo saldo cada um por si. Aqui soma pelo PRODUTO do Bling, em todos os
+ * kits; se dois kits leram saldos diferentes dele, vale o menor.
+ * kits: [{ graosEscolhidos, graosDisponiveis }]
+ */
+function faltaDeSaldo(kits) {
+  const porProduto = new Map();
+  for (const k of kits) for (const g of Array.isArray(k.graosEscolhidos) ? k.graosEscolhidos : []) {
+    const filho = k.graosDisponiveis.find(x => String(x.grao) === String(g.grao));
+    if (!filho || filho.estoque_lixas == null || !Number.isFinite(Number(filho.estoque_lixas))) continue;
+    const id = filho.id_bling ? `id ${Number(filho.id_bling)}` : `g${g.grao}`, disp = Number(filho.estoque_lixas);
+    const x = porProduto.get(id) || { grao: String(g.grao), pedido: 0, disponivel: disp };
+    x.pedido += Number(g.quantidade) || 0; x.disponivel = Math.min(x.disponivel, disp);
+    porProduto.set(id, x);
+  }
+  const semSaldo = [...porProduto.values()].filter(x => x.pedido > x.disponivel);
+  if (!semSaldo.length) return null;
+  return {
+    ok: false, etapa: 'estoque', faltam: semSaldo,
+    erro: `Estoque insuficiente — ${semSaldo.map(x => `g${x.grao}: pedido ${x.pedido}, em estoque ${x.disponivel} (faltam ${x.pedido - x.disponivel})`).join(' · ')}`,
+    graos_com_saldo: kits.flatMap(k => k.graosDisponiveis).filter(x => Number(x.estoque_lixas) > 0).map(x => ({ grao: String(x.grao), disponivel: Number(x.estoque_lixas) }))
+      .filter((x, i, l) => l.findIndex(y => y.grao === x.grao && y.disponivel === x.disponivel) === i)
+  };
+}
+
+/**
  * Calcula o rateio fiscal pros itens do pedido.
  *
  * INPUT:
@@ -262,22 +289,8 @@ function calcularRateio({ valorTotalPedido, graosEscolhidos, graosDisponiveis, u
   // Bling recusava com code 67 ("saldo insuficiente") so na hora do PUT, depois de a IA
   // ter escolhido e o operador ter clicado. Aqui a falta aparece ANTES, dizendo QUAL grao
   // e QUANTO ha, pra ele redistribuir. Grao sem o campo (chamador antigo) nao e barrado.
-  const semSaldo = [];
-  for (const g of graosEscolhidos) {
-    const filho = graosDisponiveis.find(x => String(x.grao) === String(g.grao));
-    if (!filho || filho.estoque_lixas == null) continue;
-    const disp = Number(filho.estoque_lixas);
-    if (Number.isFinite(disp) && Number(g.quantidade) > disp) {
-      semSaldo.push({ grao: String(g.grao), pedido: Number(g.quantidade), disponivel: disp });
-    }
-  }
-  if (semSaldo.length) {
-    const txt = semSaldo.map(s => `g${s.grao}: pedido ${s.pedido}, em estoque ${s.disponivel}`).join(' · ');
-    return { ok: false, etapa: 'estoque', erro: `Estoque insuficiente — ${txt}`, faltam: semSaldo,
-             graos_com_saldo: graosDisponiveis
-               .filter(x => Number(x.estoque_lixas) > 0)
-               .map(x => ({ grao: String(x.grao), disponivel: Number(x.estoque_lixas) })) };
-  }
+  const falta = faltaDeSaldo([{ graosEscolhidos, graosDisponiveis }]);
+  if (falta) return falta;
 
   for (const g of graosEscolhidos) {
     const filho = graosDisponiveis.find(x => String(x.grao) === String(g.grao));
@@ -545,23 +558,27 @@ function montarBodyPUT({ pedidoOriginal, rateio, observacaoExtra, outrosItens = 
   const novaObs = `🤖 IA editou em ${stamp}: ${rateio.linhas.length} graos | total ${rateio.totalLixas} lixas | R$${rateio.valorTotalPedido} | ${escreverTotal(pedidoOriginal.total)}`;
   body.observacoesInternas = (obsAtual + '\n\n' + novaObs).slice(-1500);
 
-  // SINCRONIZA AS PARCELAS COM O TOTAL.
-  // O Bling valida que soma(parcelas) == total da venda (code 22). Como a edicao
-  // PRESERVA o total original (itens rateados somam o total; o frete/desconto nao
-  // muda o total liquido), o alvo das parcelas e o total ORIGINAL do pedido.
-  // Ajusta a ULTIMA parcela pra absorver qualquer centavo, sem mexer no resto.
-  const totalAlvoParc = arredondar2(Number(pedidoOriginal.total) || 0);
-  if (totalAlvoParc > 0 && Array.isArray(body.parcelas) && body.parcelas.length > 0) {
-    const somaParc = arredondar2(body.parcelas.reduce((s, p) => s + Number(p.valor || 0), 0));
-    const diffParc = arredondar2(totalAlvoParc - somaParc);
-    if (Math.abs(diffParc) >= 0.01) {
-      const ult = body.parcelas[body.parcelas.length - 1];
-      ult.valor = arredondar2(Number(ult.valor || 0) + diffParc);
-      console.log(`[blingPedidos] parcelas ajustadas: soma ${somaParc} -> ${totalAlvoParc} (diff ${diffParc} na ultima)`);
-    }
-  }
-
   return body;
+}
+
+/**
+ * AS PARCELAS FECHAM COM O TOTAL. O Bling exige soma(parcelas) == total da venda (code 22), e a edicao mantem o total
+ * original: so sobra acertar o centavo da divisao, na ULTIMA parcela.
+ * Codex A175 (28/12/2026): qualquer diferenca ia pra ultima. Com R$ 110 + R$ 1 num pedido de R$ 100, ela virava R$ -10.
+ * Agora so entra a sobra da divisao (ate 1 centavo por parcela); parcela sem valor ou negativa, ou uma diferenca maior,
+ * ja estava errada antes de mim: nada e gravado. → null, ou o erro.
+ */
+function acertarParcelas(body, total, pedidoId) {
+  const lista = body.parcelas;
+  if (!Array.isArray(lista) || !lista.length) return null;
+  const erro = (txt) => ({ ok: false, etapa: 'parcelas', pedidoId, erro: `${txt}. Nao mexi — acertar as parcelas no Bling e montar de novo` });
+  if (lista.some(p => !(centavos(p && p.valor) >= 0))) return erro(`o pedido tem parcela sem valor ou negativa (${lista.map(p => p && p.valor).join(' · ')})`);
+  const soma = lista.reduce((s, p) => s + centavos(p.valor), 0), diff = centavos(total) - soma, ult = lista[lista.length - 1];
+  if (!diff) return null;
+  if (Math.abs(diff) > lista.length || centavos(ult.valor) + diff < 0) return erro(`as parcelas do pedido somam R$${(soma / 100).toFixed(2)} e o total e R$${arredondar2(Number(total)).toFixed(2)}`);
+  ult.valor = (centavos(ult.valor) + diff) / 100;
+  console.log(`[blingPedidos] parcelas ajustadas: soma ${soma / 100} -> ${total} (${diff} centavo(s) na ultima)`);
+  return null;
 }
 
 /**
@@ -719,6 +736,8 @@ async function editarPedidoComGraos({
     observacaoExtra: null,
     outrosItens
   });
+  const parcelas = acertarParcelas(body, pedido.total, buscar.pedidoId);
+  if (parcelas) return parcelas;
 
   // 6. Dry run: nao envia, apenas retorna preview
   if (dryRun) {
@@ -837,7 +856,9 @@ async function editarPedidoComGraosMulti({ orderId, kits, dataVenda, dryRun }) {
   }
   const outrosItens = itensPedido.filter(it => !usados.has(it));
 
-  // 3. Rateio por kit, sobre o valor DA SUA linha
+  // 3. O saldo de TODOS os kits juntos (Codex A173), e o rateio por kit, sobre o valor DA SUA linha
+  const falta = faltaDeSaldo(planos.map(p => p.kit));
+  if (falta) return { ...falta, pedidoId: buscar.pedidoId };
   const todasLinhasGraos = [];
   const rateios = [];
   let netAjuste = 0; // >0 = acrescimo liquido, <0 = desconto liquido
@@ -879,6 +900,9 @@ async function editarPedidoComGraosMulti({ orderId, kits, dataVenda, dryRun }) {
   aplicarAjuste(body, pedido, netAjuste);
   const stamp = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   body.observacoesInternas = ((body.observacoesInternas || '') + `\n\n🤖 IA multi-kit editou em ${stamp}: ${kits.length} kits | ajuste liquido R$${netAjuste} | ${escreverTotal(pedido.total)}`).slice(-1500);
+
+  const parcelas = acertarParcelas(body, pedido.total, buscar.pedidoId);
+  if (parcelas) return parcelas;
 
   if (dryRun) {
     return { ok: true, dryRun: true, pedidoId: buscar.pedidoId, rateios, netAjuste, preview_body: body };

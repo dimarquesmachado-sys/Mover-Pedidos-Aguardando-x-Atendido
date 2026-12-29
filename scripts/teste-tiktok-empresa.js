@@ -22,7 +22,7 @@ const { criarCompletadorDaEmpresa } = require('../lib/tiktok-completar');
   const linha = { id: 7, numero_pedido: '1', numero_loja: 'TK1', data_venda: '2026-10-01', valor_nota: 100, valor_produto: 100, custo: 40, comissao: 11, frete_vendedor: 0, imposto: 5, margem: 44 };
   const supaReq = async (emp, metodo, caminho, corpo) => {
     log.push([emp, metodo, caminho.slice(0, 40), corpo || null]);
-    if (metodo === 'GET') return { ok: true, status: 200, body: JSON.stringify(/offset=0\b/.test(caminho) ? [linha] : []) };
+    if (metodo === 'GET') return { ok: true, status: 200, body: JSON.stringify(/id=gt/.test(caminho) ? [] : [linha]) };
     return { ok: true, status: 200, body: JSON.stringify([{ id: 7 }]) };   /* como o PostgREST com select=id: devolve a linha mexida */
   };
   let limpou = 0;

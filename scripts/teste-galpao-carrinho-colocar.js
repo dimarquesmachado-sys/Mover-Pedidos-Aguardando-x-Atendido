@@ -263,13 +263,20 @@ const env = () => 'col-teste-' + String(++n).padStart(4, '0');
       dj.listas['perf-' + i] = Object.assign(c, { id: 'perf-' + i, estado: 'concluida', fechada_em: c.criada_em });
     }
     fs.writeFileSync(arqP, JSON.stringify(dj));
-    let t0 = Date.now(); r = ok(sp.listas()); let levou = Date.now() - t0;
+    /* 28/12/2026 (Codex A340: "O teste das 600 listas oscila com a carga da máquina"): o relógio de parede contava a máquina ocupada pelos outros testes
+       (3,3 s num dia cheio, com a conta certa). O limite continua o mesmo, agora no tempo de PROCESSADOR, e só a lentidão que se REPETE reprova: a melhor
+       de três. O conteúdo é conferido à parte, uma vez */
+    const cpu = (fn) => { const c = process.cpuUsage(); const v = fn(), u = process.cpuUsage(c); return [v, Math.round((u.user + u.system) / 1000)]; };
+    const naMeta = (oque, medidas) => assert.ok(Math.min(...medidas) < 2000, oque + ' com ' + N + ' listas de carrinho guardadas tem que ser rápido — levou ' + medidas.join(', ') + ' ms de processador');
+    let ms; [r, ms] = cpu(() => ok(sp.listas()));
     assert.deepStrictEqual([r.listas.length, r.listas.filter((l) => l.aberta).map((l) => l.linhas[0].caixas.length)], [N + 3, [Q, Q, Q]], 'as listas e as caixas das abertas');
-    assert.ok(levou < 2000, 'a tela das listas com ' + N + ' listas de carrinho guardadas tem que ser rápida — levou ' + levou + ' ms');
+    const tela = [ms]; while (tela.length < 3 && Math.min(...tela) >= 2000) tela.push(cpu(() => ok(sp.listas()))[1]);
+    naMeta('a tela das listas', tela);
     ok(sp.bipar({ id: abertas[1].id, endereco: 'B-01-01-01', sku: 'Q0', qtd: Q, envio: 'bip-col-0901', quem: 'ana', agora: agora() }));
-    t0 = Date.now(); r = ok(sp.colocar({ id: abertas[1].id, sku: 'Q0', caixa: 'CAR-8-03', envio: env(), quem: 'ana', agora: agora() })); levou = Date.now() - t0;
+    [r, ms] = cpu(() => ok(sp.colocar({ id: abertas[1].id, sku: 'Q0', caixa: 'CAR-8-03', envio: env(), quem: 'ana', agora: agora() })));
     assert.deepStrictEqual([r.colocou, linha(r.lista, 'Q0').a_colocar], [{ caixa: 'CAR-8-03', pedido: '8002', numero: 'N8002', qtd: 1 }, Q - 1]);
-    assert.ok(levou < 2000, 'o pôr na caixa com ' + N + ' listas guardadas tem que ser rápido — levou ' + levou + ' ms'); }
+    const por = [ms]; for (const caixa of ['CAR-8-01', 'CAR-8-02']) if (Math.min(...por) >= 2000) por.push(cpu(() => ok(sp.colocar({ id: abertas[1].id, sku: 'Q0', caixa, envio: env(), quem: 'ana', agora: agora() })))[1]);
+    naMeta('o pôr na caixa', por); }
 
   /* ═══ B — a rota ═══ */
   const json = (res, st, corpo) => { res.st = st; res.corpo = JSON.parse(JSON.stringify(corpo)); };

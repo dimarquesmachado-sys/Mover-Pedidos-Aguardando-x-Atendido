@@ -22,7 +22,7 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 78 fichas
+## Sem PR ainda — 63 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
@@ -83,29 +83,14 @@
 | A193 | P2 | Mover | Uma resposta atrasada pode recolocar no índice o produto da conta anterior |  |
 | A194 | P2 | Mover | Uma página inválida pode eliminar parte do índice persistente |  |
 | A236 | P2 | Expedição e Mover | Uma empresa nova exige adaptar o app de coleta e o destino das fotos |  |
-| A261 | P2 | Shopee | Busca do Bling interrompida no teto vira pedido inexistente |  |
-| A262 | P2 | Shopee | Pedido antigo que se torna pronto sai da recuperação automática |  |
-| A263 | P2 | Shopee | Observação do vendedor pode ser substituída se o campo faltar no detalhe |  |
-| A269 | P2 | Shopee | Índice de insucesso usa outra data e outro teto para os mesmos cancelamentos |  |
-| A270 | P2 | Shopee | Consulta curta serve de resposta para pesquisa de 120 dias |  |
-| A271 | P2 | Shopee | A consulta individual ignora a segunda página e a lista coletiva também pode ser cortada |  |
-| A274 | P2 | Shopee e Mover | A devolução seleciona o SKU pai mesmo com variação identificada |  |
 | A279 | P2 | Shopee | Reinício perde a fila de correção de notas já postadas |  |
-| A282 | P2 | Shopee | O teste da rota de devoluções pode passar com a rota real quebrada |  |
-| A283 | P2 | Shopee | Os testes do aviso de CNPJ exercitam cópias da decisão |  |
-| A284 | P2 | Shopee | O verificador pode aprovar sem executar o analisador de variáveis |  |
-| A285 | P2 | Shopee | O modo de testes ainda inicia a atualização de rastreios |  |
 | A326 | P2 | Mover | A Toolbox aceita dados de devolução sem comprovar a NF original |  |
-| A340 | P2 | Mover | O teste das 600 listas oscila com a carga da máquina |  |
-| A341 | P2 | Mover | O executor perde o motivo da falha |  |
-| A342 | P2 | Mover | O verificador central não compila todos os scripts de tela na etapa de HTML |  |
 | A343 | P2 | Mover | Três arquivos excedem a referência de três mil linhas do Mover |  |
 | A147 | P3 | Mover | Arredondar a variação antes da comparação deixa passar um centavo acima do teto |  |
 | A153 | P3 | Mover | A consulta de cota mistura dois dias na virada |  |
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
-| A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito |  |
 
-## Tratadas — 276 fichas
+## Tratadas — 291 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -310,19 +295,30 @@
 | A258 | P1 | Shopee e Mover | Mesmo número de loja em dois pedidos do Bling seleciona o primeiro sem conferência | [Shopee #41](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/41) (17/12) |
 | A259 | P1 | Shopee | XML divergente dos dados da NF é encaminhado à Shopee | [Shopee #56](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/56) (28/12) |
 | A260 | P2 | Shopee | Etiqueta interrompida é entregue ao checkout como documento válido | [Shopee #39](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/39) (16/12) |
+| A261 | P2 | Shopee | Busca do Bling interrompida no teto vira pedido inexistente | [Shopee #64](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/64) (28/12) |
+| A262 | P2 | Shopee | Pedido antigo que se torna pronto sai da recuperação automática | [Shopee #64](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/64) (28/12) |
+| A263 | P2 | Shopee | Observação do vendedor pode ser substituída se o campo faltar no detalhe | [Shopee #63](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/63) (28/12) |
 | A264 | P1 | Shopee e Mover | A margem pode receber o repasse de outra venda | [Shopee #43](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/43) (18/12) |
 | A265 | P1 | Shopee e Mover | Lista incompleta de vendas chega como completa, com valores inventados | [Mover #1382](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1382) (17/12) · [Shopee #44](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/44) (18/12) |
 | A266 | P1 | Shopee e Mover | Varredura de cancelados pode encerrar sem cobrir a janela | [Mover #1384](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1384) (18/12) · [Shopee #45](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/45) (18/12) |
 | A267 | P1 | Shopee e Devoluções | Consulta recusada vira pedido inexistente ou retorno ainda em trânsito | [Shopee #49](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/49) (23/12) · [Devoluções #712](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/712) (23/12) |
 | A268 | P1 | Shopee | Um índice parcial substitui o índice de rastreio válido | [Shopee #55](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/55) (28/12) |
+| A269 | P2 | Shopee | Índice de insucesso usa outra data e outro teto para os mesmos cancelamentos | [Shopee #63](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/63) (28/12) |
+| A270 | P2 | Shopee | Consulta curta serve de resposta para pesquisa de 120 dias | [Shopee #63](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/63) (28/12) |
+| A271 | P2 | Shopee | A consulta individual ignora a segunda página e a lista coletiva também pode ser cortada | [Shopee #63](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/63) (28/12) |
 | A272 | P1 | Shopee | O detalhe ignora a devolução escolhida quando a venda tem mais de uma | [Shopee #53](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/53) (28/12) |
 | A273 | P1 | Shopee | Falha de entrega pode virar a data física de chegada ao estoque | [Shopee #53](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/53) (28/12) |
+| A274 | P2 | Shopee e Mover | A devolução seleciona o SKU pai mesmo com variação identificada | [Shopee #63](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/63) (28/12) |
 | A275 | P1 | Shopee | Uma loja lenta segura o cron e as operações manuais das três | [Shopee #58](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/58) (28/12) |
 | A276 | P2 | Shopee | O ciclo sem acesso aos pedidos prontos declara zero erros | [Shopee #61](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/61) (28/12) |
 | A277 | P1 | Shopee | A espera local permite rajadas e ignora o prazo do Bling | [Shopee #58](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/58) (28/12) |
 | A278 | P2 | Shopee | A deduplicação do Supabase ignora a empresa | [Shopee #61](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/61) (28/12) |
 | A280 | P2 | Shopee | Escritas podem ser repetidas automaticamente após perda de resposta | [Shopee #42](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/42) (17/12) |
 | A281 | P2 | Shopee | Duas rotinas podem renovar a mesma conta em paralelo e perder continuidade | [Shopee #61](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/61) (28/12) |
+| A282 | P2 | Shopee | O teste da rota de devoluções pode passar com a rota real quebrada | [Shopee #62](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/62) (28/12) |
+| A283 | P2 | Shopee | Os testes do aviso de CNPJ exercitam cópias da decisão | [Shopee #62](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/62) (28/12) |
+| A284 | P2 | Shopee | O verificador pode aprovar sem executar o analisador de variáveis | [Shopee #62](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/62) (28/12) |
+| A285 | P2 | Shopee | O modo de testes ainda inicia a atualização de rastreios | [Shopee #62](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/62) (28/12) |
 | A286 | P1 | Devoluções | A quantidade corrigida pelo administrador é ignorada ao recuperar uma peça | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (17/12) |
 | A287 | P1 | Devoluções | Uma falha incerta repete a entrada de estoque como se fosse limite de cota | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (16/12) |
 | A288 | P1 | Devoluções | Falha na busca de SKU numérico desvia a recuperação para outro produto | [Devoluções #672](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/672) (17/12) |
@@ -376,6 +372,10 @@
 | A337 | P2 | Expedição | Uma segunda Expedição exigiria separar mapas, filas e leituras | [Expedição #55](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/55) (19/12) |
 | A338 | P2 | Mover | A sincronização de imagens repete o processamento para AMB e GOOD | [Mover #1405](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1405) (19/12), [Mover #2367](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2367) (28/12: a GOOD pelo módulo único), [Mover #2372](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2372) (28/12: a AMB) |
 | A339 | P3 | Devoluções | A verificação contra cópias ainda tolera pares que já desapareceram | [Devoluções #682](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/682) (19/12) |
+| A340 | P2 | Mover | O teste das 600 listas oscila com a carga da máquina | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
+| A341 | P2 | Mover | O executor perde o motivo da falha | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
+| A342 | P2 | Mover | O verificador central não compila todos os scripts de tela na etapa de HTML | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
+| A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
 | A346 | P2 | Expedição | O teste espera em dez segundos uma retirada que o código deixa para a próxima rodada | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (19/12) |
 | A347 | P2 | Expedição | O teste em dois navegadores leva um pacote de um cenário ao seguinte | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (18/12) |
 | A348 | P3 | Expedição | O exercício em navegador depende de uma ferramenta que a instalação comum não traz | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (19/12) |

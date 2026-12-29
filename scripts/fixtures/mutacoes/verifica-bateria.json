@@ -43,7 +43,7 @@
   {
    "nome": "o vermelho sem a saída",
    "arquivo": "scripts/verifica-bateria.js",
-   "de": "else falha('teste VERMELHO: ' + t + ' — ' + r.saida.slice(-300));",
+   "de": "else falha('teste VERMELHO: ' + t + ' — ' + resumoDaFalha(r.saida));",
    "para": "else falha('teste VERMELHO: ' + t);"
   },
   {
@@ -177,6 +177,30 @@
    "arquivo": "scripts/_repo-so-leitura.js",
    "de": "barra('rename', a[1]);",
    "para": ""
+  },
+  {
+   "nome": "A341: só o fim da saída",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "if (s.length <= 700) return String(saida);",
+   "para": "return s.slice(-300);"
+  },
+  {
+   "nome": "A341: sem o onde",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "onde && 'em ' + onde, ",
+   "para": ""
+  },
+  {
+   "nome": "A341: o onde do pacote",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "if (m && !/node_modules/.test(m[1]))",
+   "para": "if (m)"
+  },
+  {
+   "nome": "A341: a 1ª falha some na saída enorme",
+   "arquivo": "scripts/verifica-bateria.js",
+   "de": "saida = (m ? m + '\\n' : '') + saida.slice(-100000);",
+   "para": "saida = saida.slice(-100000);"
   }
  ]
 }

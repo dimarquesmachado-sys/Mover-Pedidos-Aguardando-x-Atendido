@@ -155,12 +155,12 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
   /* ═══ D (com o que a coleta gravou) — O RESUMO: o total é a soma por SKU; o sem valor fica fora, e é contado ═══ */
   let s = await resumoDe(w);
   const porSku = (x) => x.por_sku.map((k) => [k.sku, k.qtd, k.valor]).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
-  assert.deepStrictEqual(porSku(s), [[ML.SEM_SKU, 1, 12], ['SKU-A', 1, 100], ['SKU-B', 1, 100], ['SKU-Q', 0, 0], ['SKU-R', 1, 15], ['SKU-S', 1, 25], ['SKU-T', 2, 20], ['SKU-X', 2, 40], ['SKU-Y', 1, 30], ['SKU-Z', 1, 33], ['V-22', 1, 70]].sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+  assert.deepStrictEqual(porSku(s), [[ML.SEM_SKU, 1, 12], ['SKU-A', 1, 100], ['SKU-B', 1, 100], ['SKU-Q', null, null], ['SKU-R', 1, 15], ['SKU-S', 1, 25], ['SKU-T', 2, 20], ['SKU-X', 2, 40], ['SKU-Y', 1, 30], ['SKU-Z', 1, 33], ['V-22', 1, 70]].sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
     'cada item no SKU DELE, com o que voltou; o item com valor e sem SKU tem a linha dele');
   assert.deepStrictEqual([s.quantidade, s.valor_devolvido, s.sem_valor, s.na_regra_antiga, s.reclamacoes_sem_devolucao, s.ainda_com_dinheiro_retido, s.custo_retorno_informado, s.demais_skus],
-    [13, 445, 4, 0, 1, 1, 39.08, { skus: 0, qtd: 0, valor: 0 }], 'o total (antes: R$ 300 só no 1º caso); 4 devoluções com item sem valor (C5, C6, C12, C14)');
+    [13, 445, 4, 0, 1, 1, 39.08, { skus: 0, qtd: 0, valor: 0, sem_qtd: 0, sem_valor: 0 }], 'o total (antes: R$ 300 só no 1º caso); 4 devoluções com item sem valor (C5, C6, C12, C14)');
   assert.strictEqual(s.valor_devolvido, Math.round(s.por_sku.reduce((a, k) => a + k.valor, 0) * 100) / 100, 'o total é a soma do detalhamento');
-  assert.deepStrictEqual(['SKU-A', 'SKU-X', 'SKU-Y'].map((k) => s.por_sku.find((x) => x.sku === k).custo_retorno), [34.08, 5, 0], 'o custo de retorno é da DEVOLUÇÃO: fica no SKU do 1º item dela, uma vez');
+  assert.deepStrictEqual(['SKU-A', 'SKU-X', 'SKU-Y'].map((k) => s.por_sku.find((x) => x.sku === k).custo_retorno), [34.08, 2.86, 2.14], 'o custo de retorno é da DEVOLUÇÃO: dividido entre os itens dela (28/12, A112), e soma uma vez');
 
   /* ═══ B — A LEITURA QUE FALHA NÃO CARIMBA ═══ */
   for (const [como, onde] of [[500, 'retornos'], ['rede', 'retornos'], ['ilegivel', 'retornos'], ['torto', 'retornos'], [503, 'pedidos'], ['rede', 'pedidos'], ['ilegivel', 'pedidos'], ['torto', 'pedidos']]) {
@@ -347,13 +347,13 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
     assert.deepStrictEqual(pediu, ['OH1'], 'o histórico só do que é do período e ainda não tem o SKU do pedido (antes: de todas as guardadas, a cada abertura)');
     const lista = s.por_sku.reduce((a, k) => a + k.valor, 0), total = (34 * 35) / 2 + 50 + 7;
     assert.deepStrictEqual([s.por_sku.length, s.demais_skus, s.valor_devolvido, Math.round((lista + s.demais_skus.valor) * 100) / 100, s.quantidade, s.na_regra_antiga, s.nao_concretizadas, s.sem_valor],
-      [30, { skus: 6, qtd: 6 + 7 + 8 + 9 + 1 + 1, valor: 31 + 32 + 33 + 34 + 50 + 7 }, total, total, 37, 2, 1, 1], 'a lista de 30 + os demais somados = o total (antes: o corte sumia com o resto sem dizer)'); }
+      [30, { skus: 6, qtd: 6 + 7 + 8 + 9 + 1 + 1, valor: 31 + 32 + 33 + 34 + 50 + 7, sem_qtd: 0, sem_valor: 0 }, total, total, 37, 2, 1, 1], 'a lista de 30 + os demais somados = o total (antes: o corte sumia com o resto sem dizer)'); }
 
   /* o item com SKU e quantidade, mas SEM valor (o pedido veio sem o preço): as unidades entram na linha do SKU (é fato), o valor não —
      e a devolução conta como sem valor */
   { w = mundo({}, { devolucoes: { U1: { claim_id: 'U1', order_id: 'OU', criado_em: AGORA, status: 'closed', regra: 2, detalhe_em: 'x', itens: [{ sku: 'SKU-U', qtd_devolvida: 2, valor: null }, { sku: 'SKU-W', qtd_devolvida: 1, valor: 9 }] } }, atualizado: AGORA, ok_em: AGORA });
     s = await resumoDe(w);
-    assert.deepStrictEqual([porSku(s), s.valor_devolvido, s.sem_valor, s.quantidade], [[['SKU-U', 2, 0], ['SKU-W', 1, 9]], 9, 1, 1]); }
+    assert.deepStrictEqual([porSku(s), s.valor_devolvido, s.sem_valor, s.quantidade], [[['SKU-U', 2, null], ['SKU-W', 1, 9]], 9, 1, 1]); }
 
   /* ═══ F — (14/12, revisão do Codex de 14/12, R13) O DESFECHO DA DEVOLUÇÃO: o detalhe era lido uma vez só. O caso dele: reclamação
      aberta, etiqueta gerada e R$ 100 retidos; depois o ML encerra a reclamação, cancela o retorno e libera o dinheiro — a coleta
@@ -545,6 +545,45 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
   { const h = mundo({ reclamacoes: [reclamacao('H3', 'OH3')], retornos: {}, pedidos: {} });
     const rh = await ML.coletarDevolucoesML(h.ctx, 60);
     assert.deepStrictEqual([rh.ok, rh.detalhados_agora, h.dev('H3').sem_retorno], [true, 1, true], '[A114] o 404 do retorno (reclamação sem devolução) e o do pedido continuam sendo resposta, não falha'); }
+
+  /* ═══ F ═══ 28/12 (Codex A109, A110, A111, A112, A115, A116) */
+  { /* A109: a reclamação encerrada, o dinheiro já devolvido e o retorno ainda no caminho: relido até chegar, e só até chegar */
+    const m = { reclamacoes: [reclamacao('T1', 'OT1')], retornos: { T1: retorno([linha('OT1', 'MLB-T1', 1, 1)], { status: 'shipped' }) }, pedidos: { OT1: pedido('OT1', [item('MLB-T1', 60, 1, 'SKU-T1')]) } }, h = mundo(m), leu = async () => { const k = h.idas.length; await ML.coletarDevolucoesML(h.ctx, 60); return h.idas.slice(k).filter((u) => /returns$/.test(u)).length; };
+    assert.deepStrictEqual([await leu(), await leu()], [1, 1], '[A109] no caminho: relê');
+    m.retornos.T1 = retorno([linha('OT1', 'MLB-T1', 1, 1)]); assert.deepStrictEqual([await leu(), h.dev('T1').status_retorno, (await resumoDe(h)).por_status, await leu()], [1, 'delivered', { delivered: 1 }, 0], '[A109] chegou: o painel sabe, e para de perguntar');
+    for (const [st, vezes] of [['label_generated', 1], ['pending_delivered', 1], ['cancelled', 0], ['closed', 0], ['not_delivered', 0], ['failed', 0], ['expired', 0]]) { m.retornos.T1.status = st; h.arquivo.v.devolucoes.T1.status_retorno = st; assert.strictEqual(await leu(), vezes, '[A109] ' + st); }
+    m.retornos.T1.status = 'delivered'; m.reclamacoes = [reclamacao('T1', 'OT1', { status: 'opened' })]; assert.deepStrictEqual([await leu(), await leu()], [1, 1], '[R13] a reclamação aberta é relida mesmo com o produto já entregue');
+    m.retornos.T1.status = 'shipped'; Object.assign(h.arquivo.v.devolucoes.T1, { status_retorno: 'shipped', criado_em: new Date(Date.now() - 130 * 86400000).toISOString() }); m.reclamacoes = []; assert.strictEqual(await leu(), 0, '[A109] quatro meses depois: não pergunta mais'); }
+  { /* A110: a variação 9 não é a 1, mesmo sem o anúncio e num pedido de um item só */
+    const P = pedido('OV', [item('MLB-V', 100, 1, 'V-1', 1)]), L = (v) => ({ order_id: 'OV', variation_id: v, return_quantity: 1 }), I = (v) => { const x = ML.itensDaDevolucao([L(v)], { OV: P }, 'OV')[0]; return [x.sku, x.preco_unitario, x.valor, x.variacao_id]; };
+    assert.deepStrictEqual([I(9), I(1), I(undefined)], [[null, null, null, '9'], ['V-1', 100, 100, '1'], ['V-1', 100, 100, '1']], '[A110]');
+    assert.strictEqual(ML.itensDaDevolucao([L(9)], { OV: pedido('OV', [item('MLB-V', 100, 1, 'V-1')]) }, 'OV')[0].valor, 100, '[A110] o pedido não diz a variação: não há conflito');
+    /* o guardado antes da conferência é relido UMA vez, e depois das que esperam */
+    const h = mundo({ reclamacoes: [reclamacao('V1', 'OV'), reclamacao('V2', 'OV2')], retornos: { V1: retorno([L(9)]), V2: retorno([linha('OV2', 'MLB-V2', 1, 1)]) }, pedidos: { OV: P, OV2: pedido('OV2', [item('MLB-V2', 10, 1, 'S2')]) } });
+    await ML.coletarDevolucoesML(h.ctx, 60); const g = h.arquivo.v.devolucoes; delete g.V1.casamento; Object.assign(g.V1.itens[0], { sku: 'V-1', valor: 100 }); delete g.V2.casamento; delete g.V2.detalhe_em;
+    let k = h.idas.length; await ML.coletarDevolucoesML(h.ctx, 60, { lote: 1 }); const vias = () => h.idas.slice(k).filter((u) => /returns$/.test(u)).map((u) => /claims\/(\w+)/.exec(u)[1]);
+    assert.deepStrictEqual(vias(), ['V2'], '[A110] a que não tem detalhe vai na frente'); k = h.idas.length; await ML.coletarDevolucoesML(h.ctx, 60); await ML.coletarDevolucoesML(h.ctx, 60);
+    assert.deepStrictEqual([vias(), h.dev('V1').itens[0].valor, h.dev('V1').sku, (await resumoDe(h)).sem_valor], [['V1'], null, null, 1], '[A110] relida uma vez: o preço da outra variação sai'); }
+  { /* A111 e A112: o que não se sabe é null; a devolução de vários produtos diz cada um, em qualquer ordem */
+    const D = (id, itens, o) => ({ [id]: Object.assign({ claim_id: id, order_id: 'O' + id, status: 'closed', status_retorno: 'delivered', criado_em: AGORA, regra: 2, casamento: 2, detalhe_em: AGORA, itens, custo_retorno: 0 }, o) }), X = (sku, q, v) => ({ sku, nome: 'n ' + sku, qtd_devolvida: q, valor: v, item_id: 'i' + sku });
+    const res = (...l) => resumoDe(mundo({}, { devolucoes: Object.assign({}, ...l), ok_em: AGORA })), linhaDe = (s, k) => { const x = s.por_sku.find((y) => y.sku === k); return [x.qtd, x.valor, x.sem_qtd, x.sem_valor]; };
+    let s = await res(D('1', [X('A', null, null)]), D('2', [X('B', 1, 50)]), D('3', [X('B', null, null)])); assert.deepStrictEqual([linhaDe(s, 'A'), linhaDe(s, 'B'), s.sem_valor, s.valor_devolvido], [[null, null, 1, 1], [1, 50, 1, 1], 2, 50], '[A111]');
+    s = await res(...Array.from({ length: 32 }, (_, i) => D('m' + i, [X('S' + i, i < 30 ? 5 : null, i < 31 ? 10 : null)]))); assert.deepStrictEqual(s.demais_skus, { skus: 2, qtd: 0, valor: 10, sem_qtd: 2, sem_valor: 1 }, '[A111] fora das 30');
+    const c = { custo_retorno: 10, qtd_devolvida: 3 }, ida = await res(D('1', [X('A', 1, 30), X('B', 2, 60)], c)), volta = await res(D('1', [X('B', 2, 60), X('A', 1, 30)], c));
+    assert.deepStrictEqual(ida, volta, '[A112] a ordem das linhas não muda nada'); assert.deepStrictEqual([ida.maiores[0].sku, ida.maiores[0].produtos, ida.maiores[0].itens, ida.por_sku.map((x) => [x.sku, x.qtd, x.custo_retorno])], [null, 2, [{ sku: 'A', nome: 'n A', qtd: 1, valor: 30 }, { sku: 'B', nome: 'n B', qtd: 2, valor: 60 }], [['B', 2, 6.67], ['A', 1, 3.33]]], '[A112] uma de A e duas de B, e não três de A');
+    s = await res(D('1', [X('A', 1, 30), X('A', 1, 30)], c)); assert.deepStrictEqual([s.maiores[0].sku, s.maiores[0].produtos, linhaDe(s, 'A')], ['A', 1, [2, 60, 0, 0]], '[A112] duas linhas do mesmo produto é um produto'); }
+  { /* A115: cada devolução num dia só, até o último milésimo */
+    const em = async (hora, de) => (await ML.resumoDevolucoesML(mundo({}, { devolucoes: { a: { claim_id: 'a', order_id: 'O', status_retorno: 'delivered', criado_em: hora, regra: 2, itens: [] } } }).ctx, de, de)).quantidade;
+    for (const ms of ['59.000', '59.500', '59.999']) assert.deepStrictEqual([await em('2026-12-10T23:59:' + ms + '-03:00', '2026-12-10'), await em('2026-12-10T23:59:' + ms + '-03:00', '2026-12-11')], [1, 0], '[A115] ' + ms);
+    assert.deepStrictEqual([await em('2026-12-11T00:00:00.000-03:00', '2026-12-10'), await em('2026-12-11T00:00:00.000-03:00', '2026-12-11')], [0, 1], '[A115] a meia-noite é do dia seguinte'); }
+  { /* A116: duas coletas da mesma empresa não se apagam; as de empresas diferentes não se esperam */
+    const h = mundo({ reclamacoes: [reclamacao('S1', 'OS1'), reclamacao('S2', 'OS2')], retornos: { S1: retorno([linha('OS1', 'M', 1, 1)]), S2: retorno([linha('OS2', 'M', 1, 1)]) }, pedidos: { OS1: pedido('OS1', [item('M', 1, 1, 'S')]), OS2: pedido('OS2', [item('M', 1, 1, 'S')]) } });
+    let solta, buscas = 0; const porta = new Promise((ok2) => { solta = ok2; }); h.m.busca = (st) => { if (st === 'opened') buscas++; return undefined; }; const deVerdade = global.fetch; global.fetch = async (u, o) => { if (/users\/me/.test(u) && buscas === 0) await porta; return deVerdade(u, o); };
+    const a = ML.coletarDevolucoesML(h.ctx, 60), b = await ML.coletarDevolucoesML(h.ctx, 60), c = ML.coletarDevolucoesML(h.ctx, 60, { esperar: true });
+    assert.deepStrictEqual([b.ok, b.ocupado, /já tem uma coleta.*rodando \(começou às \d\d:\d\d\)/.test(b.erro), buscas], [false, true, true, 0], '[A116] a da tela não começa por cima');
+    const outra = await Promise.race([ML.coletarDevolucoesML(Object.assign({}, h.ctx, { CACHE_DIR: '/outra', readJson: () => ({}), writeJson: () => {}, token: 'token-do-teste' }), 60, { x: solta() }).then((x) => (x.ocupado ? 'recusada' : 'andou')), new Promise((ok2) => _st(() => ok2('presa'), 3000))]); assert.strictEqual(outra, 'andou', '[A116] a outra empresa não espera');
+    const [ra, rc] = [await a, await c]; assert.deepStrictEqual([ra.ok, ra.novas, rc.ok, rc.novas, Object.keys(h.arquivo.v.devolucoes).length], [true, 2, true, 0, 2], '[A116] a da madrugada espera e parte do que a outra gravou'); global.fetch = deVerdade;
+    await assert.rejects(ML.coletarDevolucoesML(Object.assign({}, h.ctx, { readJson: () => { throw new Error('disco'); } }), 60), /disco/); h.usar(); delete h.m.busca; assert.strictEqual((await ML.coletarDevolucoesML(h.ctx, 60)).ok, true, '[A116] a que falhou solta a vez'); }
 
   assert.strictEqual(ML.textoDaColeta(null), 'sem resposta');
 

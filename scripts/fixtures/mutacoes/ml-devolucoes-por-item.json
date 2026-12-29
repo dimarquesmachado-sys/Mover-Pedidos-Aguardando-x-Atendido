@@ -38,8 +38,8 @@
   {
    "nome": "i6 a linha sem anúncio casa com o 1º item de um pedido de dois",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "  if (!anuncio) return itens.length === 1 ? itens[0] : null;",
-   "para": "  if (!anuncio) return itens[0] || null;"
+   "de": "    const so = itens.length === 1 ? itens[0] : null;",
+   "para": "    const so = itens[0] || null;"
   },
   {
    "nome": "i7 sem a quantidade devolvida, vale a comprada",
@@ -86,8 +86,8 @@
   {
    "nome": "i14 o detalhe novo não leva a marca da regra",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      d.regra = REGRA;\n",
-   "para": ""
+   "de": "      d.regra = REGRA; d.casamento = CASAMENTO;\n",
+   "para": "      d.casamento = CASAMENTO;\n"
   },
   {
    "nome": "f1 o 404 do retorno conta como falha (nunca detalha)",
@@ -248,26 +248,26 @@
   {
    "nome": "s1 o valor do item não entra no total (só na linha do SKU)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "if (x.valor != null) { porSku[chave].valor = _c2(porSku[chave].valor + x.valor); valorTotal = _c2(valorTotal + x.valor); }",
-   "para": "if (x.valor != null) { porSku[chave].valor = _c2(porSku[chave].valor + x.valor); }"
+   "de": "        if (x.valor != null) valorTotal = _c2(valorTotal + x.valor);",
+   "para": ""
   },
   {
    "nome": "s2 o item com valor e sem SKU fica fora (o total não fecha com a lista)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        if (x.valor == null && !x.sku) return;",
-   "para": "        if (!x.sku) return;"
+   "de": "itens.filter(x => x.valor != null || x.sku)",
+   "para": "itens.filter(x => x.sku)"
   },
   {
    "nome": "s3 a devolução com item sem valor não é contada",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      if (!itens.length || itens.some(x => x.valor == null)) semValor++;",
-   "para": "      if (!itens.length) semValor++;"
+   "de": "if (!dela.length || dela.some(x => x.valor == null)) semValor++;",
+   "para": "if (!dela.length) semValor++;"
   },
   {
    "nome": "s4 a devolução da regra nova sem itens não conta como sem valor",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      if (!itens.length || itens.some(x => x.valor == null)) semValor++;",
-   "para": "      if (itens.some(x => x.valor == null)) semValor++;"
+   "de": "if (!dela.length || dela.some(x => x.valor == null)) semValor++;",
+   "para": "if (dela.some(x => x.valor == null)) semValor++;"
   },
   {
    "nome": "s5 as que ainda estão pela regra antiga não são contadas",
@@ -302,8 +302,8 @@
   {
    "nome": "s10 os SKUs além dos 30 somem sem dizer (o corte de antes)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "demais_skus: { skus: resto.length, qtd: resto.reduce((a, x) => a + x.qtd, 0), valor: _c2(resto.reduce((a, x) => a + x.valor, 0)) },",
-   "para": "demais_skus: { skus: 0, qtd: 0, valor: 0 },"
+   "de": "demais_skus: { skus: resto.length,",
+   "para": "demais_skus: { skus: 0,"
   },
   {
    "nome": "s11 a lista por SKU vai inteira (sem o teto de 30)",
@@ -314,20 +314,20 @@
   {
    "nome": "s12 o custo de retorno entra em todos os itens da devolução",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "if (i === 0) porSku[chave].custo_retorno",
-   "para": "if (true) porSku[chave].custo_retorno"
+   "de": "x.qtd_devolvida, x.valor, partes[i]);",
+   "para": "x.qtd_devolvida, x.valor, _num(d.custo_retorno));"
   },
   {
    "nome": "s13 a devolução de outro período entra no resumo",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "return isFinite(t) && t >= ini && t <= fim; };",
+   "de": "return isFinite(t) && t >= ini && t < fim; };",
    "para": "return isFinite(t); };"
   },
   {
    "nome": "s14 a unidade do item sem valor não entra na linha do SKU",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        if (x.qtd_devolvida != null) porSku[chave].qtd += x.qtd_devolvida;",
-   "para": "        if (x.qtd_devolvida != null && x.valor != null) porSku[chave].qtd += x.qtd_devolvida;"
+   "de": "x.sku ? x.nome : null, x.qtd_devolvida, x.valor,",
+   "para": "x.sku ? x.nome : null, x.valor == null ? null : x.qtd_devolvida, x.valor,"
   },
   {
    "nome": "s15 a regra nova é lida pela conta de antes (o 1º SKU × o valor guardado)",
@@ -377,8 +377,8 @@
   {
    "nome": "n4 a madrugada montada coleta sem o token da empresa",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "token: await c.garantirTokenML() }, d || 60, { lote: 400 }),",
-   "para": "token: 'x' }, d || 60, { lote: 400 }),",
+   "de": "token: await c.garantirTokenML() }, d || 60, { lote: 400, esperar: true }),",
+   "para": "token: 'x' }, d || 60, { lote: 400, esperar: true }),",
    "testes": [
     "scripts/teste-noturna-devolucoes-ml.js"
    ]
@@ -386,8 +386,8 @@
   {
    "nome": "n5 a madrugada montada ignora os dias pedidos",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "token: await c.garantirTokenML() }, d || 60, { lote: 400 }),",
-   "para": "token: await c.garantirTokenML() }, 60, { lote: 400 }),",
+   "de": "token: await c.garantirTokenML() }, d || 60, { lote: 400, esperar: true }),",
+   "para": "token: await c.garantirTokenML() }, 60, { lote: 400, esperar: true }),",
    "testes": [
     "scripts/teste-noturna-devolucoes-ml.js"
    ]
@@ -404,8 +404,8 @@
   {
    "nome": "n8 a madrugada não pede o lote maior (fica nos 120 da rota)",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "d || 60, { lote: 400 }),",
-   "para": "d || 60),",
+   "de": "d || 60, { lote: 400, esperar: true }),",
+   "para": "d || 60, { esperar: true }),",
    "testes": [
     "scripts/teste-noturna-devolucoes-ml.js"
    ]
@@ -494,8 +494,8 @@
   {
    "nome": "p9 a tela não passa os demais pra tabela",
    "arquivo": "lib/checkout/painel-devolucoes-ml.js",
-   "de": "blocoSku(d.por_sku, d.valor_devolvido, d.demais_skus);",
-   "para": "blocoSku(d.por_sku, d.valor_devolvido);",
+   "de": "blocoSku(d.por_sku, d.valor_devolvido, d.demais_skus, d.sem_valor)",
+   "para": "blocoSku(d.por_sku, d.valor_devolvido, null, d.sem_valor)",
    "testes": [
     "scripts/teste-devolucoes-ml-painel.js"
    ]
@@ -728,8 +728,8 @@
   {
    "nome": "d6 a marca de reler some sem reler",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "const falta = d => d && (semDetalhe(d) || d.reconsultar === true || emAberto(d));",
-   "para": "const falta = d => d && (semDetalhe(d) || emAberto(d));",
+   "de": "(semDetalhe(d) || d.reconsultar === true || emAberto(d) || semConferir(d));",
+   "para": "(semDetalhe(d) || emAberto(d) || semConferir(d));",
    "testes": [
     "scripts/teste-ml-devolucoes-por-item.js"
    ]
@@ -737,7 +737,7 @@
   {
    "nome": "d7 a relida toma a vez da nova",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "semDetalhe(d) ? 0 : d.reconsultar === true ? 1 : 2);",
+   "de": "semDetalhe(d) ? 0 : d.reconsultar === true ? 1 : emAberto(d) ? 2 : 3);",
    "para": "0);",
    "testes": [
     "scripts/teste-ml-devolucoes-por-item.js"

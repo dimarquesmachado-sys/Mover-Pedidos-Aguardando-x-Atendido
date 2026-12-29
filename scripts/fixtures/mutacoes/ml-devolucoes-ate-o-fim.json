@@ -1,0 +1,167 @@
+{
+ "origem": "28/12/2026 — as devoluções do Mercado Livre (Codex A109 a A113, A115, A116)",
+ "_nota": "lib/ml-devolucoes, o painel dela e a etapa da madrugada",
+ "testes": [
+  "scripts/teste-ml-devolucoes-por-item.js",
+  "scripts/teste-devolucoes-ml-painel.js",
+  "scripts/teste-noturna-devolucoes-ml.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "1 o retorno no caminho para de ser lido",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": " || noCaminho(d)));",
+   "para": "));"
+  },
+  {
+   "nome": "2 o que já chegou é relido pra sempre",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "RETORNO_ACABOU.indexOf(st) < 0 && Date.now()",
+   "para": "Date.now()"
+  },
+  {
+   "nome": "3 pergunta pra sempre do que nunca chegou",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": " && Date.now() - Date.parse(d.criado_em) < DIAS_NO_CAMINHO * 86400000; };",
+   "para": "; };"
+  },
+  {
+   "nome": "4 a variação errada casa sem o anúncio",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "return so && variacao && so.item.variation_id != null && String(so.item.variation_id) !== variacao ? null : so;",
+   "para": "return so;"
+  },
+  {
+   "nome": "5 o pedido sem variação deixa de casar",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "so && variacao && so.item.variation_id != null && String",
+   "para": "so && variacao && String"
+  },
+  {
+   "nome": "6 o guardado sem a conferência fica",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": " || emAberto(d) || semConferir(d));",
+   "para": " || emAberto(d));"
+  },
+  {
+   "nome": "7 relê a conferida toda noite",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "d && d.casamento !== CASAMENTO && Array",
+   "para": "d && Array"
+  },
+  {
+   "nome": "8 a conferência toma a vez das em aberto",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "emAberto(d) ? 2 : 3);",
+   "para": "0);"
+  },
+  {
+   "nome": "9 a quantidade desconhecida vira zero",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (q != null) x.qtd = (x.qtd || 0) + q; else x.sem_qtd++;",
+   "para": "x.qtd = (x.qtd || 0) + (q || 0);"
+  },
+  {
+   "nome": "10 o valor desconhecido vira zero",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (v != null) x.valor = _c2((x.valor || 0) + v); else x.sem_valor++;",
+   "para": "x.valor = _c2((x.valor || 0) + (v || 0));"
+  },
+  {
+   "nome": "11 os demais não dizem o que falta",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "sem_qtd: resto.reduce((a, x) => a + x.sem_qtd, 0), sem_valor: resto.reduce((a, x) => a + x.sem_valor, 0) },",
+   "para": "sem_qtd: 0, sem_valor: 0 },"
+  },
+  {
+   "nome": "12 a lista mostra o primeiro SKU com a soma",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "sku: skus.length === 1 && itens[0].sku ? itens[0].sku : null,",
+   "para": "sku: (itens[0] && itens[0].sku) || null,"
+  },
+  {
+   "nome": "13 a ordem das linhas muda o resumo",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "itens = dela.slice().sort((a, b) => [a.sku || SEM_SKU, a.item_id, a.variacao_id].join('|').localeCompare([b.sku || SEM_SKU, b.item_id, b.variacao_id].join('|')));",
+   "para": "itens = dela;"
+  },
+  {
+   "nome": "14 o fim do dia corta o último segundo",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "Date.parse(ate + 'T00:00:00-03:00') + 86400000;",
+   "para": "Date.parse(ate + 'T23:59:59-03:00');"
+  },
+  {
+   "nome": "15 a meia-noite cai em dois dias",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "t >= ini && t < fim; };",
+   "para": "t >= ini && t <= fim; };"
+  },
+  {
+   "nome": "16 duas coletas ao mesmo tempo",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "  while (_coletas.has(chave)) {",
+   "para": "  while (false) {"
+  },
+  {
+   "nome": "17 a trava é de todas as empresas",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "  const chave = arqDev(ctx);\n",
+   "para": "  const chave = 'uma';\n"
+  },
+  {
+   "nome": "18 a que falhou não solta a vez",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "try { return await _coletar(ctx, dias, opts); } finally { _coletas.delete(chave); soltar(); }",
+   "para": "const r = await _coletar(ctx, dias, opts); _coletas.delete(chave); soltar(); return r;"
+  },
+  {
+   "nome": "19 a da tela espera calada",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (!(opts && opts.esperar === true)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "20 a madrugada desiste",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "{ lote: 400, esperar: true }",
+   "para": "{ lote: 400 }"
+  },
+  {
+   "nome": "21 o clique usa o guardado",
+   "arquivo": "lib/checkout/painel-devolucoes-ml.js",
+   "de": "if (auto && cache[ck] && Date.now()",
+   "para": "if (cache[ck] && Date.now()"
+  },
+  {
+   "nome": "22 o guardado não vence",
+   "arquivo": "lib/checkout/painel-devolucoes-ml.js",
+   "de": " && Date.now() - cache[ck].em < VALE) {",
+   "para": ") {"
+  },
+  {
+   "nome": "23 a tela mostra zero no desconhecido",
+   "arquivo": "lib/checkout/painel-devolucoes-ml.js",
+   "de": "if (v == null || (!v && faltam)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "24 não diz que falta",
+   "arquivo": "lib/checkout/painel-devolucoes-ml.js",
+   "de": "return mostra(v) + (faltam ?",
+   "para": "return mostra(v) + (false ?"
+  },
+  {
+   "nome": "25 a porcentagem do que falta",
+   "arquivo": "lib/checkout/painel-devolucoes-ml.js",
+   "de": "return v == null || faltam ? '—' :",
+   "para": "return false ? '—' :"
+  },
+  {
+   "nome": "26 o desconhecido fora das dez linhas",
+   "arquivo": "lib/checkout/painel-devolucoes-ml.js",
+   "de": "fora.forEach(function (x) { rSq += Number(x.sem_qtd) || 0; rSv += Number(x.sem_valor) || 0; });",
+   "para": ""
+  }
+ ]
+}

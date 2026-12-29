@@ -17,6 +17,9 @@
    sai só o grupo do teste.)
    26/12/2026 (Codex, no Devoluções #734): na bateria o repositório é SÓ LEITURA (scripts/_repo-so-leitura.js, antes de cada teste) —
    o que um teste escrevesse nele, outro leria no meio.
+   28/12/2026 (Codex A341: "O executor perde o motivo da falha"): a falha mostrava só os últimos 300 caracteres da saída — de uma
+   comparação longa sobrava o fim do rastreamento e dois booleanos. Agora vai o MOTIVO (a 1ª linha do erro, inteira até 400), ONDE (a 1ª
+   linha do projeto no rastreamento) e o fim da saída.
    rodarBateria(testes: [{ dir, nome }], { log, falha, n?, prazoMs? }) → promessa que resolve quando todos terminaram, com
    { descobertos, executados } (o verifica confere que são iguais) */
 const fs = require('fs');
@@ -64,7 +67,8 @@ function rodarUm(item, prazoMs) {
     const filho = cp.spawn(process.execPath, [path.join(item.dir, path.basename(item.nome))], { stdio: ['ignore', 'pipe', 'pipe'], env, detached: GRUPO });
     filho.marca = marca; vivos.add(filho);
     let saida = '', estourou = false;
-    const junta = (b) => { saida += b; if (saida.length > 200000) saida = saida.slice(-100000); };   /* (só o fim interessa: a falha mostra os últimos 300) */
+    /* (da saída enorme ficam o fim e a 1ª linha de erro que passou — é ela que diz o motivo) */
+    const junta = (b) => { saida += b; if (saida.length > 200000) { const m = motivoDaFalha(saida); saida = (m ? m + '\n' : '') + saida.slice(-100000); } };
     filho.stdout.on('data', junta); filho.stderr.on('data', junta);
     const prazo = setTimeout(() => { estourou = true; filho.kill('SIGKILL'); }, prazoMs);
     /* a pasta do teste sai com ele; se não sair, o aviso vai junto da saída (o veredito do teste não muda) */
@@ -74,6 +78,20 @@ function rodarUm(item, prazoMs) {
     filho.on('error', (e) => { clearTimeout(prazo); vivos.delete(filho); pronto({ ok: false, saida: saida + '\n' + e.message + limpa() }); });
     filho.on('close', (codigo) => { clearTimeout(prazo); pronto({ ok: codigo === 0 && !estourou, saida: saida + (estourou ? '\n(passou de ' + Math.round(prazoMs / 1000) + ' s — parado)' : '') + limpa() }); });
   });
+}
+
+/* a 1ª linha que diz o que falhou. O `assert` põe a mensagem na linha do nome do erro; os testes de casos marcam FALHA/FALHOU/✗ */
+const DIZ_O_MOTIVO = /^(?:Uncaught\s+)?(?:\w*Error(?:\s\[\w+\])?:\s|FALHOU\b|FALHA\b|\s*✗\s)/;
+function motivoDaFalha(saida) { const l = String(saida).split('\n').find((x) => DIZ_O_MOTIVO.test(x.trim())); return l ? l.trim() : null; }
+/* a 1ª linha do rastreamento que é do projeto (nem do Node, nem de pacote) */
+function ondeFalhou(saida) {
+  for (const l of String(saida).split('\n')) { const m = /^\s+at .*?\(?((?:\/|[A-Za-z]:\\)[^():]*\.js:\d+)(?::\d+)?\)?$/.exec(l); if (m && !/node_modules/.test(m[1])) return path.relative(path.join(__dirname, '..'), m[1].replace(/:\d+$/, '')) + m[1].slice(m[1].lastIndexOf(':')); }
+  return null;
+}
+function resumoDaFalha(saida) {
+  const s = String(saida).trim(), m = motivoDaFalha(s), onde = ondeFalhou(s), fim = s.slice(-300);
+  if (s.length <= 700) return String(saida);
+  return [m && m.slice(0, 400), onde && 'em ' + onde, 'fim da saída: …' + fim].filter(Boolean).join('\n      ');
 }
 
 function rodarBateria(testes, o) {
@@ -89,7 +107,7 @@ function rodarBateria(testes, o) {
          nosso) — isso é ambiente, não código, e vira "teste vermelho" enigmático. A falha NOMEIA a dependência e diz o que fazer */
       const m = r.saida.match(/Cannot find module '([^'.][^']*)'/);
       if (m) falha('teste ' + t + ' não rodou: falta a dependência "' + m[1] + '" — o CI precisa de `npm install` antes do verifica');
-      else falha('teste VERMELHO: ' + t + ' — ' + r.saida.slice(-300));
+      else falha('teste VERMELHO: ' + t + ' — ' + resumoDaFalha(r.saida));
     }
   };
   const trabalhador = async () => { while (proximo < testes.length) { const i = proximo++; res[i] = await rodarUm(testes[i], prazoMs); imprimir(); } };
@@ -99,4 +117,4 @@ function rodarBateria(testes, o) {
     .finally(() => { process.off('SIGINT', aoInterromper); process.off('SIGTERM', aoInterromper); });
 }
 
-module.exports = { rodarBateria, quantos, gruposDaMarca, PRAZO_MS };
+module.exports = { rodarBateria, resumoDaFalha, quantos, gruposDaMarca, PRAZO_MS };

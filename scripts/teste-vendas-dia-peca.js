@@ -96,7 +96,12 @@ let viuFonte = false;
 /* 26/12: a peça também deixa escrito quando leu a lista do Bling até o fim (lib/checkout/cancelamentos-aviso; o comportamento é provado em
    scripts/teste-cancelamentos-aviso.js): essa gravação sai da comparação — e tem que ter aparecido, com o nº de vendas certo */
 const LIDA = '/c/_vendas_dia_lida.json'; const viuLida = new Set();
-const semLida = (r) => { const l = r.disco[LIDA]; if (l) viuLida.add(l.vendas); delete r.disco[LIDA]; r.log = r.log.filter((x) => !(x[0] === 'grava' && x[1] === LIDA)); return r; };
+/* 28/12 (Codex A108): a peça também guarda, por pedido, o Ads que a Shopee desconta do repasse — acréscimo de propósito; o valor dele é provado em
+   teste-shopee-custo-certo, e aqui só que ela guarda, e ANTES da última gravação (a que já saiu podada) */
+const REPASSE = '/c/_shopee_ads_repasse.json'; let guardouRepasse = 0;
+const semLida = (r) => { const l = r.disco[LIDA]; if (l) viuLida.add(l.vendas); delete r.disco[LIDA];
+  if (r.disco[REPASSE]) { const g = r.log.filter((x) => x[0] === 'grava'), i = g.findIndex((x) => x[1] === REPASSE); assert.ok(i >= 0 && g.slice(i + 1).some((x) => /_vendas_dia\.json$/.test(x[1])), 'o Ads do repasse é guardado antes da poda'); guardouRepasse++; delete r.disco[REPASSE]; }
+  r.log = r.log.filter((x) => !(x[0] === 'grava' && (x[1] === LIDA || x[1] === REPASSE))); return r; };
 const semFonte = (d) => JSON.parse(JSON.stringify(d), (k, v) => { if (k === 'canal_fonte') { viuFonte = true; return undefined; } return v; });
 
 (async () => {
@@ -147,6 +152,7 @@ const semFonte = (d) => JSON.parse(JSON.stringify(d), (k, v) => { if (k === 'can
     }
   }
   assert.ok(viuMelhoria, 'o cenário com pedido do ML não mostrou a melhoria do custo real (ml_real 2)');
+  assert.ok(guardouRepasse > 0, 'a peça não guardou o Ads do repasse da Shopee');
   assert.deepStrictEqual([...viuLida].sort(), [0, 3], 'a peça não marcou a leitura da lista do Bling (dia vazio e dia com 3 vendas)');
   assert.ok(viuFonte, 'a peça não gravou a origem do canal (canal_fonte) — auditoria A043');
   const am = fs.readFileSync(path.join(raiz, 'amb-checkout-offline', 'index.js'), 'utf8');
