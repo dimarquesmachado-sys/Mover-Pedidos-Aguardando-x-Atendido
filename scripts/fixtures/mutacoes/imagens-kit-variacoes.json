@@ -87,6 +87,42 @@
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
    "de": "const com = vs.filter(alguma)",
    "para": "const com = vs.filter(cheia)"
+  },
+  {
+   "nome": "corrige variação com outra quantidade",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (!v || K.num(c.quantidade) !== vezes)",
+   "para": "if (!v)"
+  },
+  {
+   "nome": "não leu o fornecedor e diz que está certo",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "resta = a.naoLeu ? [a.naoLeu] : []",
+   "para": "resta = []"
+  },
+  {
+   "nome": "corrige produto que não é kit com variações",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (!filhas(kit).length) return { erro:",
+   "para": "if (false) return { erro:"
+  },
+  {
+   "nome": "a prévia não mostra o que corrigir",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "acertar: a.mudar || []",
+   "para": "acertar: []"
+  },
+  {
+   "nome": "grava só na primeira variação",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "for (const p of a.planos) resta",
+   "para": "for (const p of a.planos.slice(0, 1)) resta"
+  },
+  {
+   "nome": "EAN no kit com variações passa calado",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (base.formato === 'V' && e) return",
+   "para": "if (false) return"
   }
  ]
 }
