@@ -114,6 +114,7 @@ const montar = (d, o) => P.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR
     for (const q of ['per=x', 'de=2026-12-05', 'de=2026-12-05&ate=2026-12-01', 'per=hoje&de=2026-12-01&ate=2026-12-02']) for (const c of ['/agentes-ler?', '/agentes-fatura?']) assert.strictEqual((await pede(c + q, { cookie: 'diego' })).st, 400, c + q);
     assert.strictEqual((await pede('/agentes-fatura?de=2026-12-18&ate=2026-12-18', { cookie: 'diego' })).o.linhas.length, 1);
     assert.deepStrictEqual([(await pede('/agentes-ler', { cookie: 'diego' }, 'POST')).foi, (await pede('/outra', { cookie: 'diego' })).foi], [false, false]);
+    for (const [c, m] of [['/agentes', 'POST'], ['/agentes-ler', 'PUT'], ['/agentes-fatura', 'DELETE']]) assert.strictEqual((await pede(c, { cookie: 'diego' }, m)).foi, false, m + ' ' + c + ': as telas só respondem a GET');
     assert.strictEqual((await pede('/agentes-fatura?dias=7', { cookie: 'diego' })).o.linhas.length, 3);
     assert.deepStrictEqual([arvore(), rede], [disco, []], 'abrir o painel não grava nem chama a rede');
     /* ═══ G ═══ */
