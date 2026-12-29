@@ -11,6 +11,7 @@
       a chave da tela impede dois pedidos; recusa clara libera a chave; "não sei" e "criado" a deixam gasta;
    D. as ROTAS na fábrica de verdade, nas três empresas: só admin; o ensaio não escreve no Bling; pedido criado derruba
       a leitura guardada do "a caminho". */
+require('./_relogio-parado').em('2026-12-28T12:00:00-03:00');   /* 29/12: a cena tem data escrita, e o código olha o relógio — sem isto o teste vence sozinho */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

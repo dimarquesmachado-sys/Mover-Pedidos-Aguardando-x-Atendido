@@ -1,5 +1,6 @@
 'use strict';
 require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do docs/OTIMIZACAO-ACTIONS.md) */
+require('./_relogio-parado').em('2026-12-28T12:00:00-03:00');   /* 29/12: a cena tem data escrita, e o código olha o relógio — sem isto o teste vence sozinho */
 /* 15/11 — OS LEITORES DA CONTA: os anúncios da conta no Mercado Livre (lib/checkout/anuncios-ml.js) e a saúde da conta
    na Shopee (lib/checkout/saude-shopee.js), ligados ao chat de análise (lib/checkout/chat-olhos.js).
 

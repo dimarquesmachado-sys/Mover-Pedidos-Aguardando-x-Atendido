@@ -10,6 +10,7 @@
      3. o que o cenário espera, dito com todas as letras (pra quem ler saber o que a regra faz);
      4. pelos módulos reais: o `arquivo.js` de cada pasta é a fachada da peça com a empresa e o base DELA (as pastas que o
         base dela lê das envs dela), o ciclo da pasta usa o mesmo objeto, e a falha sai no log com a tag do contrato. */
+require('./_relogio-parado').em('2026-12-28T12:00:00-03:00');   /* 29/12: a cena tem data escrita, e o código olha o relógio — sem isto o teste vence sozinho */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
