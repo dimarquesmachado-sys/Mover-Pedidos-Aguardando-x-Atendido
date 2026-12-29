@@ -321,5 +321,79 @@ for (const c of FIX.cenarios) {
   }
 }
 
+/* ═══ 28/12/2026 — a auditoria do Codex de dezembro (A139 a A143) ═══ */
+{
+  const C = (i, m) => Object.assign(copia(FIX.cenarios[i].ficha), m || {});
+  const um = (f, extra) => roda([f], extra).cartoes[0];
+  const comPiso = (pct) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'vp-a139-')); fs.writeFileSync(path.join(d, CFG.ARQUIVO), JSON.stringify({ modo: 'sombra', empresa: 'girassol', regime: 'simples', piso_margem_pct: pct, piso_margem_rs: 5, skus: SKUS, prazo_dias_padrao: 60 })); const c = CFG.carregar(d, { empresa: 'girassol', env: {} }); fs.rmSync(d, { recursive: true, force: true }); assert.ok(c.ok); return c; };
+  /* A139 — o limite da verba não afrouxa o piso da empresa (nem troca o agente); se trouxer piso, só aperta */
+  {
+    const p40 = comPiso(40), ref = um(C(0), { config: p40 });
+    assert.deepStrictEqual([ref.estrategia, ref.ads.sugerido], ['CORTAR_DESPERDICIO', 0]);
+    for (const extra of [{ margem_pct: 0.10 }, { piso_reais: 1 }, { margem_pct: 0.10, piso_reais: 1, agente: 'Alfa' }]) { const k = um(C(0), { config: p40, ads_limite: Object.assign({}, ADS, extra) }); assert.deepStrictEqual([k.estrategia, k.ads.sugerido], ['CORTAR_DESPERDICIO', 0], JSON.stringify(extra)); }
+    assert.strictEqual(um(C(0)).estrategia, 'AUMENTAR_ADS');
+    for (const aperta of [{ margem_pct: 0.40 }, { piso_reais: 40 }]) assert.deepStrictEqual([um(C(0), { ads_limite: Object.assign({}, ADS, aperta) }).ads.sugerido], [0], 'o limite mais apertado vale: ' + JSON.stringify(aperta));
+    /* os valores da verba, o teto do agente entre eles, continuam chegando */
+    assert.strictEqual(um(C(0), { ads_limite: Object.assign({}, ADS, { teto_dia: 6 }) }).ads.sugerido, 6);
+  }
+  /* A140 — o produto novo com o teste rodando (C10: teto de R$ 150, 300 cliques, R$ 10 por dia) */
+  {
+    const ads = (m) => ({ ads: Object.assign({ orcamento_dia: 15, gasto: 140, cliques: 200, pedidos: 0, receita: 0, unidades: 0 }, m || {}) });
+    const T = (m, extra) => um(C(9, ads(m)), extra), E20 = { experimental: Object.assign({}, EXP, { teto_dia: 20 }) };
+    const v = (k) => [k.estrategia, k.ads.atual + '→' + k.ads.sugerido, k.acoes.ads, k.acoes.experimental, k.gaiola.experimental.codigo, k.risco.perda_maxima_mes];
+    assert.deepStrictEqual(v(T({ cliques: 400 }, E20)), ['CORTAR_DESPERDICIO', '15→0', 'PAUSAR', 'PARAR', 'TESTE_SEM_VENDA', null], '400 cliques sem venda: para');
+    assert.deepStrictEqual(v(T({ cliques: 300 }, E20)).slice(0, 2), ['CORTAR_DESPERDICIO', '15→0'], 'no limite exato também');
+    assert.deepStrictEqual(v(T({ cliques: 400, pedidos: 2 }, E20)), ['VERBA_EXPERIMENTAL', '15→10', 'REDUZIR', 'CONTINUAR', 'TESTE_EM_ANDAMENTO', 10], 'já vendeu: a parada dos cliques sem venda não vale, a do dinheiro sim');
+    const cont = T({}, E20); assert.deepStrictEqual(v(cont), ['VERBA_EXPERIMENTAL', '15→10', 'REDUZIR', 'CONTINUAR', 'TESTE_EM_ANDAMENTO', 10], 'gastou 140 de 150: restam R$ 10, não um pedido novo de R$ 150');
+    assert.ok(/já gastou R\$ 140 de R\$ 150, restam R\$ 10/.test(cont.estrategia_texto) && /já tem 200/.test(cont.condicao_parada), cont.estrategia_texto);
+    assert.deepStrictEqual(v(T({ gasto: 20, orcamento_dia: 5 }, E20)), ['VERBA_EXPERIMENTAL', '5→5', 'MANTER', 'CONTINUAR', 'TESTE_EM_ANDAMENTO', 130], 'rodando com menos que o teto: não sobe sozinho');
+    for (const gasto of [150, 151]) assert.deepStrictEqual(v(T({ gasto }))[4], 'TESTE_PERDA_MAXIMA', 'R$ ' + gasto);
+    /* parada com saldo: retomar é pedido ao dono, só com o que resta; esgotada: não retomar */
+    assert.deepStrictEqual(v(T({ orcamento_dia: 0, gasto: 145 })), ['VERBA_EXPERIMENTAL', '0→5', 'AUMENTAR', 'PEDIR_AO_DONO', 'PRECISA_APROVACAO_DO_DONO', 5]);
+    assert.deepStrictEqual([T({ orcamento_dia: 0, gasto: 150 }).estrategia, T({ orcamento_dia: 0, gasto: 150 }).ads.sugerido], ['NADA_A_FAZER', 0]);
+    /* anúncio pausado não retoma nem sobe; sem estoque ou sem margem, a campanha que roda para */
+    const inativo = um(C(9, Object.assign(ads({ orcamento_dia: 0 }), { anuncio_info: { status: 'paused' } }))); assert.deepStrictEqual([inativo.ads.sugerido, inativo.problemas.some((t) => /o anúncio está paused/.test(t))], [0, true]);
+    assert.deepStrictEqual(v(um(C(9, Object.assign(ads(), { estoque: { galpao: 0, full: 0 } })))).slice(0, 5), ['CORTAR_DESPERDICIO', '15→0', 'PAUSAR', 'PARAR', 'SEM_ESTOQUE']);
+    assert.strictEqual(v(um(C(9, Object.assign(ads(), { custo_un: 110 }))))[4], 'ABAIXO_DO_PISO');
+    /* sem os limites definidos o vendedor não inventa valor: diz que roda sem limite */
+    const sem = T({}, { experimental: null }); assert.deepStrictEqual([sem.gaiola.experimental.codigo, sem.ads.sugerido, sem.risco.perda_maxima_mes], ['SEM_LIMITES_DEFINIDOS', 15, 450]); assert.ok(/sem limites definidos/.test(sem.estrategia_texto));
+    /* falta número da campanha: não decidir */
+    for (const k of ['orcamento_dia', 'gasto', 'cliques', 'pedidos']) { const f = T({ [k]: null }); assert.deepStrictEqual([f.estrategia, /Ads: /.test(f.problemas[0])], ['FALTAM_DADOS', true], k); }
+    /* campanha criada e nunca ligada (tudo zero) é pedido novo, como sempre */
+    assert.deepStrictEqual(v(T({ orcamento_dia: 0, gasto: 0, cliques: 0 })), ['VERBA_EXPERIMENTAL', '0→10', 'MANTER', 'PEDIR_AO_DONO', 'PRECISA_APROVACAO_DO_DONO', 150]);
+    /* o pote (R$ 300 = dois testes): o que já roda ocupa primeiro, mesmo vindo depois na ordem do SKU */
+    const novo = (sku, m) => Object.assign(C(9, m), { sku, anuncio: 'MLB' + sku });
+    const r = roda([novo('C10'), novo('N8'), novo('N9', ads({ gasto: 20, orcamento_dia: 10 }))]);
+    assert.deepStrictEqual(r.cartoes.map((k) => [k.sku, k.gaiola.experimental.codigo, k.ads.sugerido]), [['C10', 'PRECISA_APROVACAO_DO_DONO', 10], ['N8', 'POTE_ESGOTADO', 0], ['N9', 'TESTE_EM_ANDAMENTO', 10]]);
+    assert.strictEqual(r.experimental.comprometido, 300);
+    const cheio = roda([novo('N8', ads({ gasto: 20, orcamento_dia: 0 }))], { experimental: Object.assign({}, EXP, { teto_carteira: 100 }) }).cartoes[0]; assert.deepStrictEqual([cheio.gaiola.experimental.codigo, cheio.ads.sugerido], ['POTE_ESGOTADO', 0], 'sem pote não retoma');
+  }
+  /* A141 — ficha que diz ser de outra empresa fica fora do cartão, da verba e dos totais; o apelido da mesma empresa vale */
+  {
+    const r = roda([C(0, { empresa: 'amb' }), C(4)]);
+    assert.deepStrictEqual([r.cartoes.map((k) => k.sku), r.recusadas, r.ads.atual], [['C05'], [{ sku: 'C01', empresa: 'amb' }], roda([C(4)]).ads.atual]);
+    assert.strictEqual(r.ads.plano_otimizador ? r.ads.plano_otimizador.propostas.some((p) => p.sku === 'C01') : false, false);
+    assert.deepStrictEqual([roda([C(0, { empresa: 'gira' })]).cartoes.length, roda([C(0, { empresa: 'girassol' })]).recusadas, roda([C(0)]).recusadas, roda([C(0, { empresa: 'nao-existe' })]).cartoes.length], [1, [], [], 0]);
+  }
+  /* A142 — a medição que falha num produto (ou num preço) é daquele cartão; margem "ok" sem valor também não é margem */
+  for (const [como, ruim] of [['lança', () => { throw new Error('caiu'); }], ['nulo', () => null], ['ok sem valor', (f, p) => ({ ok: true, preco: p })], ['promessa', () => Promise.resolve({})], ['recusa sem dizer', () => ({ ok: false })]]) {
+    const r = roda([C(0), C(9)], { medirMargem: (f, p) => (f.sku === 'C10' ? ruim(f, p) : medirMargem(f, p)) });
+    assert.deepStrictEqual(r.cartoes.map((k) => [k.sku, k.estrategia]), [['C01', 'AUMENTAR_ADS'], ['C10', 'FALTAM_DADOS']], como); assert.ok(/margem: /.test(r.cartoes[1].problemas[0]), como);
+    /* só o preço da OFERTA não mede: o cartão sai, sem participar */
+    const k = roda([C(6)], { medirMargem: (f, p) => (p === 110 ? ruim(f, p) : medirMargem(f, p)) }).cartoes[0]; assert.deepStrictEqual([k.estrategia === 'PARTICIPAR_PROMOCAO', k.gaiola.promocao.codigo, k.margem.atual.un], [false, 'MARGEM_DESCONHECIDA', 29.2], como);
+    /* só o preço PROPOSTO não mede: a mudança de preço é adiada, o resto do cartão fica */
+    const s = roda([C(4)], { medirMargem: (f, p) => (p === 123.6 ? ruim(f, p) : medirMargem(f, p)) }).cartoes[0]; assert.deepStrictEqual([s.preco.sugerido, s.gaiola.preco.codigo], [120, 'MARGEM_DESCONHECIDA'], como);
+  }
+  /* A143 — oferta que não baixa o preço de hoje não é desconto; e perda máxima nunca é negativa */
+  {
+    for (const preco of [140, 120]) { const k = um(C(6, { promocao: { preco, dias: 7 } })); assert.deepStrictEqual([k.estrategia === 'PARTICIPAR_PROMOCAO', k.gaiola.promocao.codigo, k.preco.sugerido, k.risco.perda_maxima_mes >= 0], [false, 'OFERTA_NAO_BAIXA_O_PRECO', 120, true], String(preco)); assert.ok(k.problemas.some((t) => /não é menor que o preço de hoje/.test(t))); }
+    assert.strictEqual(um(C(6, { promocao: { preco: 119.99, dias: 7 } })).estrategia, 'PARTICIPAR_PROMOCAO');
+    /* a oferta (R$ 110) que deixa MAIS margem que o preço de hoje (a tarifa mudou de faixa): perda zero, não negativa */
+    const melhor = um(C(6), { medirMargem: (f, p) => (p === 110 ? { ok: true, preco: p, mc: 35, mc_pct: 31.8 } : medirMargem(f, p)) }); assert.deepStrictEqual([melhor.estrategia, melhor.risco.perda_maxima_mes], ['PARTICIPAR_PROMOCAO', 0]);
+    const lento = FIX.cenarios.findIndex((c) => c.esperado.estrategia === 'ACELERAR_GIRO'); assert.ok(lento >= 0);
+    const baixa = um(C(lento), { medirMargem: (f, p) => (p < f.preco ? { ok: true, preco: p, mc: 40, mc_pct: 34 } : medirMargem(f, p)) }); assert.deepStrictEqual([baixa.estrategia, baixa.risco.perda_maxima_mes], ['ACELERAR_GIRO', 0]);
+  }
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('ok — vendedor piloto: os 12 cenários do dono com a decisão esperada, a carteira de 10 com os 14 campos, "não é possível estimar" onde não há como, a mesma resposta em 50 ordens, Ads sem gasto em dobro e o pote experimental pela ordem do SKU');
