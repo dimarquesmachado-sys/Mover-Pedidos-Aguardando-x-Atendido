@@ -101,6 +101,12 @@ const base = (o) => Object.assign({ empresa: 'ambtotal', garantirTokenML: async 
     const mesmo = { results: [DEAL2.results[0]], paging: { total: 3, searchAfter: 'abc123' } };
     await erro(P.lerDia(base({ CACHE_DIR: pasta(), fetch: mlFalso((c) => (c.includes('search_after=abc123') ? [200, mesmo] : null)) })), /parou em 2 de 3/);
   }
+  /* 4d. (29/12) o 403 diz o que o ML respondeu — sem nada que pareça token */
+  { const recusa = (corpo) => P.lerDia(base({ CACHE_DIR: pasta(), fetch: mlFalso((c) => (c.startsWith('/seller-promotions/users/') ? [403, corpo] : null)) })).then(() => '', (e) => e.message);
+    const inicio = 'NAO_SEI: GET /seller-promotions/users/', fim = async (corpo) => (await recusa(corpo)).split('respondeu 403')[1];
+    assert.ok((await recusa({ message: 'x' })).startsWith(inicio));
+    assert.deepStrictEqual([await fim({ message: 'caller is not\n authorized', error: 'forbidden' }), await fim({ error: 'forbidden' }), await fim({ message: 7 }), await fim(null), await fim({ message: '  ' })], [' (o ML disse: caller is not authorized)', ' (o ML disse: forbidden)', '', '', '']);
+    const t = await fim({ message: 'invalid token APP_USR-1234567890-122911-abcdefabcdef0123456789-397644542 ' + 'z '.repeat(200) }); assert.ok(!/APP_USR|abcdef|397644542/.test(t) && t.length <= 136, t); }
   /* 4c. (29/12) UMA promoção sem a lista: com o total zero, o ML respondeu — ela entra vazia e as outras ficam; sem o total, é "não sei", com o formato */
   {
     const d = pasta(), foto = await P.lerDia(base({ CACHE_DIR: d, fetch: mlFalso((c) => (c.includes('P-MLB17937044') ? [200, { paging: { total: 0 } }] : null)) }));

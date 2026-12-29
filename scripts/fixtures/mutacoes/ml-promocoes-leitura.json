@@ -148,6 +148,30 @@
       "arquivo": "lib/ml-promocoes-leitura.js",
       "de": " + ' vieram sem results — o ML mandou ' + formato(pg)",
       "para": " + ' vieram sem results'"
+    },
+    {
+      "nome": "p23 a recusa sem o que o ML disse",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "'sem resposta' : r.status) + disse(r.body));",
+      "para": "'sem resposta' : r.status));"
+    },
+    {
+      "nome": "p24 a mensagem com o token",
+      "arquivo": "lib/ads-coleta.js",
+      "de": ".replace(/[\\w.-]{20,}/g, '…')",
+      "para": ""
+    },
+    {
+      "nome": "p25 a mensagem inteira",
+      "arquivo": "lib/ads-coleta.js",
+      "de": ".trim().slice(0, 120) + ')'",
+      "para": ".trim() + ')'"
+    },
+    {
+      "nome": "p26 o numero vira mensagem",
+      "arquivo": "lib/ads-coleta.js",
+      "de": "typeof x === 'string' && x.trim()",
+      "para": "x"
     }
   ]
 }
