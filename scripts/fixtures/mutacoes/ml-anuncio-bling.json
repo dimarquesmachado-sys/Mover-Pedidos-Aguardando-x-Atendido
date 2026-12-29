@@ -243,6 +243,24 @@
       "arquivo": "lib/ml-anuncio-bling.js",
       "de": "else if (g !== corpo.mercadoLivre.frete.gratis) f.push",
       "para": "else if (false) f.push"
+    },
+    {
+      "nome": "foto trocada calada",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "l.some((x, i) => x.url !== mandou[i].url)",
+      "para": "false"
+    },
+    {
+      "nome": "foto da variação calada",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "if (ft) f.push(quem + ft);",
+      "para": ""
+    },
+    {
+      "nome": "a ordem dita pelo Bling é ignorada",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "a.n - b.n || a.i - b.i",
+      "para": "a.i - b.i"
     }
   ]
 }
