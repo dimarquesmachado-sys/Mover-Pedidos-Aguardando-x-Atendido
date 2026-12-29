@@ -101,6 +101,15 @@ const base = (o) => Object.assign({ empresa: 'ambtotal', garantirTokenML: async 
     const mesmo = { results: [DEAL2.results[0]], paging: { total: 3, searchAfter: 'abc123' } };
     await erro(P.lerDia(base({ CACHE_DIR: pasta(), fetch: mlFalso((c) => (c.includes('search_after=abc123') ? [200, mesmo] : null)) })), /parou em 2 de 3/);
   }
+  /* 4c. (29/12) UMA promoção sem a lista: com o total zero, o ML respondeu — ela entra vazia e as outras ficam; sem o total, é "não sei", com o formato */
+  {
+    const d = pasta(), foto = await P.lerDia(base({ CACHE_DIR: d, fetch: mlFalso((c) => (c.includes('P-MLB17937044') ? [200, { paging: { total: 0 } }] : null)) }));
+    assert.deepStrictEqual(foto.promocoes.map((p) => [p.id, p.total_anuncios, p.anuncios.length]).filter((x) => x[0] === 'P-MLB17937044'), [['P-MLB17937044', 0, 0]]);
+    assert.ok(foto.promocoes.length === 3 && foto.promocoes.some((p) => p.anuncios.length > 1), 'as outras promoções não podem se perder');
+    for (const [veio, re] of [[{ paging: { total: 4 } }, /sem results — o ML mandou os campos paging$/], [{ message: 'x', status: 1 }, /os campos message,status$/], [{ results: 'x', paging: { total: 0 } }, /os campos results,paging$/], [{ paging: { total: '0' } }, /os campos paging$/]]) {
+      const d2 = pasta(); await erro(P.lerDia(base({ CACHE_DIR: d2, fetch: mlFalso((c) => (c.includes('P-MLB17937044') ? [200, veio] : null)) })), re);
+      assert.ok(!fs.existsSync(path.join(d2, P.PASTA, '2026-12-23.json')), 'foto gravada sem saber'); }
+  }
   /* 5. lista sem results e desligada: recusa */
   {
     const f = mlFalso((c) => (c.startsWith('/seller-promotions/users/') ? [200, { paging: {} }] : null));
