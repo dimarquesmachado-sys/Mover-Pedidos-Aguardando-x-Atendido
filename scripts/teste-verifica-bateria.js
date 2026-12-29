@@ -34,9 +34,20 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   const r2 = await rodar(2);
   assert.deepStrictEqual(r2.saida.map((l) => (/^  \(/.test(l) ? 'dois' : (l.startsWith('  ✓') ? '✓ ' : '✗ ') + /teste-[a-e]\.js/.exec(l)[0])),
     ['dois', '✓ teste-a.js', '✗ teste-b.js', '✓ teste-c.js', '✗ teste-d.js', '✗ teste-e.js'], 'na ordem da lista (o c termina antes do a, e sai depois dele): ' + JSON.stringify(r2.saida));
-  assert.ok(r2.falhas[0].endsWith('linha 1\nquebrou-b\n') && /falta a dependência "pacote-que-nao-existe"/.test(r2.falhas[1]) && /passou de 2 s — parado/.test(r2.falhas[2]), JSON.stringify(r2.falhas));
+  assert.ok(r2.falhas[0].endsWith('linha 1\nquebrou-b\n') && /falta a dependência "pacote-que-nao-existe"/.test(r2.falhas[1]) && /passou de 2 s — parado/.test(r2.falhas[2]), JSON.stringify(r2.falhas).replace(/Cannot find module/g, 'sem o módulo')); /* (a frase do Node aqui pareceria um teste que não carregou) */
   assert.strictEqual(r2.max, 2, 'dois juntos, nunca mais');
   assert.deepStrictEqual(r2.feitos, { descobertos: 5, executados: 5 }, 'conta todos: o verde, o vermelho, o sem dependência e o parado no prazo');
+  /* 28/12/2026 (Codex A341): a falha diz o MOTIVO e ONDE, e não só o fim da saída */
+  { const longo = "const assert=require('assert');" + "console.log('caminho: '+'x'.repeat(5000));" + "assert.deepStrictEqual([false,false],[true,true],'o carrinho perdeu a caixa CAR-3-01 — '+'y'.repeat(900));";
+    fs.writeFileSync(path.join(tmp, 'teste-l.js'), longo);
+    fs.writeFileSync(path.join(tmp, 'teste-m.js'), "console.log('FALHA o caso 7: esperava 3, veio 2');for(let i=0;i<60000;i++)console.log('ok caso '+i);process.exitCode=1;");
+    fs.writeFileSync(path.join(tmp, 'teste-n.js'), "console.log('comecei');console.log('z'.repeat(3000));setInterval(()=>{},1000);");
+    const f = []; await B.rodarBateria(['teste-l.js', 'teste-m.js', 'teste-n.js'].map((nome) => ({ dir: tmp, nome })), { n: 1, prazoMs: 2500, log: () => {}, falha: (m) => f.push(m) });
+    assert.ok(/teste-l\.js — AssertionError \[ERR_ASSERTION\]: o carrinho perdeu a caixa CAR-3-01/.test(f[0]) && /\n      em \S*teste-l\.js:1\n/.test(f[0]) && /fim da saída: …/.test(f[0]) && f[0].length < 1100, 'A341: a comparação longa: ' + f[0]);
+    assert.ok(/teste-m\.js — FALHA o caso 7: esperava 3, veio 2/.test(f[1]), 'A341: a 1ª falha no meio de uma saída enorme: ' + f[1].slice(0, 200));
+    assert.ok(/passou de 3 s — parado/.test(f[2]) && f[2].length < 700, 'o parado no prazo: ' + f[2]);
+    const E = "x\n".repeat(400) + "TypeError: Cannot read properties of undefined (reading 'sku')\n    at Object.<anonymous> (node:internal/x:1:2)\n    at f (/r/node_modules/p/i.js:3:4)\n    at colocar (" + path.join(__dirname, '..', 'lib', 'galpao-separacao.js') + ":77:9)\n    at g (" + __filename + ":5:1)\n" + "w\n".repeat(300);
+    assert.ok(/^TypeError: Cannot read .*\n      em lib\/galpao-separacao\.js:77\n/.test(B.resumoDaFalha(E)), 'a 1ª linha do projeto (nem do Node, nem de pacote): ' + B.resumoDaFalha(E).slice(0, 200)); }
   const r1 = await rodar(1);
   assert.deepStrictEqual([r1.max, r1.falhas.length, r1.saida[0]], [1, 3, '  ✓ teste-a.js'], 'n=1: um por vez, como antes (sem a linha dos dois)');
   /* o padrão: VERIFICA_PARALELO, senão os núcleos (no máximo 2); entre 1 e 8 */

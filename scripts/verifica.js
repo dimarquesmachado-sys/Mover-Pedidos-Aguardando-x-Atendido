@@ -79,6 +79,14 @@ for (const m of cfg.modulos) {
   else ok(m + '/painel.html JS válido');
 }
 
+/* 28/12/2026 (Codex A342): e o <script> de TODA página do repositório (scripts/_sintaxe-html.js) — a tela avulsa ficava de fora */
+{
+  const h = require('./_sintaxe-html').conferir(RAIZ);
+  for (const r of h.ruins) falha(r.arquivo + ':' + r.linha + ' — JS DA PÁGINA QUEBRADO: ' + r.erro);
+  if (!h.paginas || !h.scripts) falha('nenhuma página .html com <script> encontrada — a varredura das telas está cega');
+  else if (!h.ruins.length) ok(h.scripts + ' <script> em ' + h.paginas + ' páginas .html compilam (' + h.deFora + ' carregam arquivo .js, já conferido na etapa 1)' + (h.outros.length ? '; não são JavaScript: ' + h.outros.map((x) => x.arquivo + ' (' + x.tipo + ')').join(', ') : ''));
+}
+
 // ── 3) espelhos ──
 console.log('\n═ 3. Módulos espelhados ═');
 function norm(m, f) {
