@@ -35,7 +35,7 @@ for (const base of PREFIXOS) {
     mesant: { de: '2026-09-01', ate: '2026-09-30' }, hoje: { de: '2026-10-03', ate: '2026-10-03' },
     sem: { de: '2026-09-26', ate: '2026-10-02' }, ano: { de: '2026-01-01', ate: '2026-10-03' },
     novo: { de: '2025-01-01', ate: '2025-01-31' },
-    a: { de: '2024-01-01', ate: '2024-01-31' }, b: { de: '2024-02-01', ate: '2024-02-29' } };
+    a: { de: '2024-01-01', ate: '2024-01-31' }, b: { de: '2024-02-01', ate: '2024-02-29' }, c: { de: '2022-02-01', ate: '2022-02-28' } };
   global.PERIODO = 'mesant';
   global.janela = (p) => JANELAS[p];
   global.document = { getElementById: (id) => els[id] || (els[id] = novo(id)) };
@@ -85,11 +85,16 @@ for (const base of PREFIXOS) {
     /* (13/12) sem nada sem valor, nada pela conta antiga e tudo cabendo na tabela: nenhum aviso, nenhuma linha "demais" */
     assert.ok(!/sem valor|conta antiga/.test(info) && !/dvDemais/.test(t), 'aviso ou linha "demais" sem motivo');
 
-    /* CACHE: clicar de novo no mesmo período não vai à rede e desenha igual */
-    els['dvCalc'].click();
-    await pausa();
-    assert.strictEqual(urls.length, 1, 'o mesmo período foi consultado de novo — cache não funcionou');
-    assert.ok(/7 devolução/.test(els['dvInfo'].textContent) && /SKU-A/.test(els['dvTab'].innerHTML), 'o cache desenhou diferente');
+    /* 28/12 (Codex A113): o clique no mesmo período PERGUNTA de novo — a retida que a madrugada viu cancelada some da tela */
+    { const antes = global.fetch; global.fetch = async (u) => { urls.push(u); return resp({ quantidade: 6, ainda_com_dinheiro_retido: 0, nao_concretizadas: 4, por_sku: [{ sku: 'SKU-A', qtd: 6, valor: 0 }] }); };
+      els['dvCalc'].click(); await pausa();
+      assert.strictEqual(urls.length, 2, 'o clique redesenhou o dado velho');
+      assert.ok(/6 devolução/.test(els['dvInfo'].textContent) && /4 não concretizada/.test(els['dvInfo'].textContent) && !/dinheiro ainda retido/.test(els['dvInfo'].textContent), 'o clique não mostrou o cancelamento');
+      /* voltar sozinho a um período já visto usa o guardado — por 10 minutos */
+      const DN = Date.now, vai = async (per) => { global.PERIODO = per; const k = urls.length; olhar(); await pausa(); return urls.length - k; }, era = global.PERIODO;
+      assert.deepStrictEqual([await vai('c'), await vai(era)], [1, 0], 'o guardado não foi usado'); assert.ok(/01\/09\/2026 → 30\/09\/2026: 6 devolução/.test(els['dvInfo'].textContent) && /SKU-A/.test(els['dvTab'].innerHTML), 'o guardado desenhou diferente');
+      const t0 = DN(); Date.now = () => t0 + 11 * 60000; try { assert.deepStrictEqual([await vai('c'), await vai(era)], [1, 1], 'depois de 10 minutos, pergunta'); } finally { Date.now = DN; }
+      global.fetch = antes; }
 
     /* cache nunca coletado: zero NÃO pode parecer "sem devolução" */
     global.PERIODO = 'hoje';
@@ -114,7 +119,7 @@ for (const base of PREFIXOS) {
     solta1(); await pausa();
     global.PERIODO = 'ano';
     global.fetch = async (u) => { urls.push(u); return resp({ quantidade: 5 }); };
-    els['dvCalc'].click(); await pausa();
+    olhar(); await pausa();
     assert.strictEqual(urls.length, 1, 'a resposta de "ano" não foi guardada sob "ano"');
     assert.ok(/99 devolução/.test(els['dvInfo'].textContent), 'cache de "ano" servido errado');
     global.PERIODO = 'hoje'; els['dvCalc'].click(); await pausa();
@@ -158,6 +163,16 @@ for (const base of PREFIXOS) {
         'as 10 primeiras e a linha dos demais (S11 + S12 + os 4 da rota: 9 + 8 + 9 un. e R$ 110 + 120 + 100): ' + JSON.stringify(linhas[10]));
       const brl = (txt) => Number(String(txt).replace(/[^0-9,]/g, '').replace(',', '.'));
       assert.strictEqual(linhas.reduce((a, l) => a + brl(l[2]), 0), 880, 'a soma da tabela não bate com o total');
+    }
+
+    /* 28/12 (Codex A111): o que não se sabe é traço, o que se sabe em parte diz que falta, e sem o valor não há porcentagem */
+    {
+      const por_sku = [{ sku: 'K1', qtd: 3, valor: 50, sem_qtd: 1, sem_valor: 1 }, { sku: 'K2', qtd: 1, valor: 50, sem_qtd: 0, sem_valor: 0 }, { sku: 'K3', qtd: null, valor: null, sem_qtd: 2, sem_valor: 2 }];
+      const celulas = async (o) => { global.fetch = async () => resp(Object.assign({ quantidade: 5, valor_devolvido: 100, sem_valor: 3, por_sku }, o)); els['dvCalc'].click(); await pausa(); const tab = els['dvTab'].innerHTML; return tab.slice(tab.indexOf('SKU que mais voltou')).split('<tr').slice(1).map((l) => ('<tr' + l).replace(/<[^>]+>/g, '|').split('|').map((x) => x.trim()).filter(Boolean)); };
+      assert.deepStrictEqual(await celulas({ demais_skus: { skus: 2, qtd: 0, valor: 0, sem_qtd: 2, sem_valor: 2 } }), [['K1', '3', '+?', 'R$ 50,00', '+?', '—'], ['K2', '1', 'R$ 50,00', '50%'], ['K3', '—', '—', '—'], ['demais 2 SKU(s)', '—', '—', '—']]);
+      assert.ok(/title="do que tem valor: 3 devolução[^"]*">% valor</.test(els['dvTab'].innerHTML), 'a porcentagem é do que tem valor'); assert.ok(/title="1 devolução\(ões\) sem a quantidade"/.test(els['dvTab'].innerHTML));
+      const l12 = Array.from({ length: 12 }, (_, i) => (i === 11 ? { sku: 'Z', qtd: null, valor: null, sem_qtd: 1, sem_valor: 1 } : { sku: 'S' + i, qtd: 2, valor: 10, sem_qtd: 0, sem_valor: 0 }));
+      assert.deepStrictEqual((await celulas({ por_sku: l12, demais_skus: null })).pop(), ['demais 2 SKU(s)', '2', '+?', 'R$ 10,00', '+?', '—'], 'o desconhecido fora das dez linhas também é dito');
     }
 
     /* AMB/Girassol expõem o período em intervalo(), não em janela(PERIODO) */

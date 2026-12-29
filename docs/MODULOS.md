@@ -428,7 +428,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/noturna-fila.js` — (27/12, o servidor caiu às 4h02 com as três no passo mais pesado) a madrugada de uma empresa de cada vez, na ordem do horário, e a retomada: a que o reinício cortou continua da etapa em que parou, e a que não começou começa (só até 5h45). 28/12: a caça da Magalu de hora em hora cede enquanto a madrugada da empresa roda, e o backfill espera a que já começou. Usado por `noturna-empresa`, `backfill-rodar`, `backfill-empresa`, `magalu-caca` e pelo `index.js`.
 - `lib/checkout/packs-ml.js` — packs do ML (carrinho com vários itens).
 - `lib/checkout/painel-chat-analise.js` — o botão e a conversa do chat de análise no dashboard.
-- `lib/checkout/painel-devolucoes-ml.js` — seção de devoluções do ML no painel (13/12: diz as devoluções com item sem valor e as que ainda estão pela conta antiga; a tabela por SKU fecha com o total).
+- `lib/checkout/painel-devolucoes-ml.js` — seção de devoluções do ML no painel (13/12: diz as devoluções com item sem valor e as que ainda estão pela conta antiga; a tabela por SKU fecha com o total; 28/12: o que não se sabe é traço, e o botão sempre pergunta de novo).
 - `lib/checkout/painel-ferramentas-custo.js` — ferramentas de custo do painel (de-para de SKU, custo manual).
 - `lib/checkout/operadores.js` — (26/12) quem é operador da empresa: a lista da variável, a senha conferida e a sessão de quem saiu da lista cai na hora.
 - `lib/checkout/rotas-quem-mexeu.js` — (26/12) `GET <prefixo>/quem-mexeu` (só admin): os nomes gravados nos registros da empresa e quais não estão na lista de operadores.
