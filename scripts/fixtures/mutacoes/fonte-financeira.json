@@ -247,7 +247,7 @@
   {
    "nome": "t2 tiktok: valor igual com fonte velha nao repara",
    "arquivo": "lib/tiktok-completar.js",
-   "de": "    if (fontesReais && Math.abs(tarifaNova - tarifaAtual) < 0.01",
+   "de": "    if (fontesReais && !margemSemImposto && Math.abs(tarifaNova - tarifaAtual) < 0.01",
    "para": "    if (Math.abs(tarifaNova - tarifaAtual) < 0.01"
   },
   {
