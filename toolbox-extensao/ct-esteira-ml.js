@@ -4,7 +4,7 @@
    A grade sempre deixou o Mercado Livre de FORA (a gestão dos anúncios dele é à parte: preço de anúncio não se empurra pelo Bling)
    — então a margem do ML da 2.1.38 e da 2.1.39 não aparecia em lugar nenhum. Aqui ele entra como SIMULAÇÃO: um preço, a margem no
    Clássico e no Premium, e a categoria. Mora em `linha.ml`, FORA de `linha.p`: salvar, reajustar, igualar e copiar só enxergam
-   `linha.p` — nada desta coluna é gravado no Bling nem no Mercado Livre.
+   `linha.p`. 2.1.61 (28/12): o tipo que TEM anúncio passou a ir pro Mercado Livre ao salvar (ct-esteira-ml-preco.js); sem anúncio, segue simulação.
    2.1.44 — o dono: "o mlivre você tem q deixar 2 caixinhas de preço, pra eu saber a quanto vender no clássico, e a qto vender no PRemium": cada
    tipo tem o preço dele (`precoC`, `precoP`) e a margem dele. */
 (function (raiz) {
@@ -23,17 +23,19 @@
     var v = ok(promo) != null ? promo : ok(preco);   /* o vínculo não diz de que tipo é o anúncio: os dois começam nele */
     return { precoC: v, precoP: v, cat: categoria || '', catML: codigo || '' };
   }
-  var CABECALHO = '<th class="mk g-ml-col">Mercado Livre<br><span style="font-weight:400;color:#f0b429;font-size:10px" title="Muda o preço pra ver a margem. Nada desta coluna é gravado no Bling nem no Mercado Livre.">simulação · não salva</span></th>';
+  var CABECALHO = '<th class="mk g-ml-col">Mercado Livre<br><span style="font-weight:400;color:#f0b429;font-size:10px" title="O preço do Clássico e do Premium vai pra todos os anúncios daquele tipo do SKU, no Bling e no Mercado Livre, quando você salvar e confirmar. Tipo sem anúncio só simula.">salvar muda os anúncios</span></th>';
 
   /* [letra, tipo no ML, campo da linha, nome] */
   var TIPOS = [['c', 'gold_special', 'precoC', 'Cl\u00e1ssico'], ['p', 'gold_pro', 'precoP', 'Premium']];
+  /* quantos anúncios deste tipo o SKU tem (ct-esteira-ml-preco.js) */
+  function esteiraRotulo(m, t) { return typeof raiz.esteiraRotuloML === 'function' ? raiz.esteiraRotuloML(m, t) : { conta: '', titulo: '' }; }
   function esteiraColunaMLHtml(ml, ri, cats, esc, fmt) {
     var m = ml || {}, achou = false;
     var op = (cats || []).map(function (c) { var s = c.nome === m.cat; if (s) achou = true; return '<option' + (s ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('');
     if (m.cat && !achou) op += '<option selected>' + esc(m.cat) + '</option>';
     return '<td class="mk g-ml-col"><div class="g-ml" data-mlr="' + ri + '">' +
       TIPOS.map(function (t) {
-        return '<div class="g-ml-linha"><span class="g-ml-nome">' + t[3] + '</span><input class="g-preco-inp g-ml-preco" data-r="' + ri + '" data-tipo="' + t[0] + '" value="' + (m[t[2]] != null ? fmt(m[t[2]]) : '') + '" placeholder="simular" inputmode="decimal" title="Pre\u00e7o no an\u00fancio ' + t[3] + ', pra simular (n\u00e3o salva)"></div>' +
+        return '<div class="g-ml-linha"><span class="g-ml-nome" title="' + esc(esteiraRotulo(m, t[0]).titulo) + '">' + t[3] + esteiraRotulo(m, t[0]).conta + '</span><input class="g-preco-inp g-ml-preco" data-r="' + ri + '" data-tipo="' + t[0] + '" value="' + (m[t[2]] != null ? fmt(m[t[2]]) : '') + '" placeholder="simular" inputmode="decimal" title="Pre\u00e7o no an\u00fancio ' + t[3] + ', pra simular (n\u00e3o salva)"></div>' +
           '<span class="g-marg g-mc g-ml-' + t[0] + '"></span>';
       }).join('') +
       '<select class="g-catsel g-ml-cat" data-r="' + ri + '" title="Categoria do Mercado Livre usada na conta (não salva)"><option value="">(categoria automática)</option>' + op + '</select></div></td>';
@@ -93,6 +95,7 @@
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') inp.blur(); });
         inp.addEventListener('input', function () {
           linha.ml[t[2]] = amb.precoNum(inp.value);
+          if (linha.ml.an && linha.ml.an.some(function (a) { return a.tipo === t[0]; })) { linha.ml.mexeu[t[0]] = true; if (amb.vaiSalvar) amb.vaiSalvar(); }   /* 2.1.61 */
           esteiraMargemMLNaCelula(null, caixa, linha.sku, linha.ml, amb.textoDaMargem, t[0]);
           amb.cancelar(relogios[t[0]]); relogios[t[0]] = amb.depois(function () { ja(t[0]); }, 700);
           amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10));

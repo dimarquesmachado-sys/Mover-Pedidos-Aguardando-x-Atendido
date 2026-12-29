@@ -5,7 +5,7 @@
    com uma grade de mentira). A tela inteira foi rodada no Chromium — o roteiro está no PR. */
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const T = path.join(__dirname, '..', 'toolbox-extensao');
-const G = require(path.join(T, 'ct-esteira-geral.js')), P = require(path.join(T, 'ct-esteira-preco.js'));
+const G = Object.assign({ esteiraSimularML: require(path.join(T, 'ct-esteira-ml-preco.js')).esteiraSimularML }, require(path.join(T, 'ct-esteira-geral.js'))), P = require(path.join(T, 'ct-esteira-preco.js'));
 const src = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8');
 const LOJAS = ['SHOPEE', 'TIKTOK', 'MAGALU'];
 const copia = (x) => JSON.parse(JSON.stringify(x));

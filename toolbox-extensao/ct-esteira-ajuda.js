@@ -113,7 +113,7 @@
       'O "Salvar e listar p/ exportar" NÃO exporta sozinho: ele grava e escreve no quadro os SKUs — marque-os na lista de produtos e clique em "EXPORTAR MARKETPLACES".',
       '"Sincronizar estoque" manda pros marketplaces marcados o estoque que está no Bling, sempre do depósito Geral. O Bling processa em segundo plano: o resultado sai no quadro de processos dele, no canto da tela.',
       '"Sincronizar preços" empurra pros marketplaces marcados o preço que JÁ está salvo no Bling, sem reexportar foto nem atributo.',
-      'Mercado Livre e MercadoShops ficam fora da grade e da sincronização de preço: lá o anúncio é gerido à parte.']],
+      'No Mercado Livre, o preço do Clássico e do Premium vai pra todos os anúncios daquele tipo do SKU ao salvar, depois de você confirmar a lista. MercadoShops fica fora.']],
     ['Na grade', ['Abrir a grade minimiza este quadro sozinho. "Ver a lista do Bling" recolhe a grade sem perder nada (preços digitados, marcados, origem) e um botão no canto a traz de volta.',
       'Marque os produtos (as caixinhas) e use "1 · Reajustar": digite o valor, escolha R$ ou % e clique em "aplicar". Em "marketplaces" você escolhe em quais lojas a ação vale.',
       'Todas as linhas de uma vez, no alto da tabela: "+ ativar geral" ativa as lojas que faltam em todos os SKUs, e "copiar pras outras", em cima de cada loja, copia o preço de cada linha naquela loja pras outras lojas ativadas da mesma linha. Se houver SKU marcado, vale só nos marcados.',

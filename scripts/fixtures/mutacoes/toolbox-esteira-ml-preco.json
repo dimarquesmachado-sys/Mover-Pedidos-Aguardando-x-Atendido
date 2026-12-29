@@ -1,0 +1,86 @@
+{
+ "origem": "28/12/2026 — o preço do Mercado Livre pela grade",
+ "testes": [
+  "scripts/teste-toolbox-esteira-ml-preco.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "muda o anúncio de outro SKU",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "else if (x.sku && !igual(x.sku, m.sku))",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "não conferir vira pode",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (!x || !x.ok) motivo =",
+   "para": "if (false) motivo ="
+  },
+  {
+   "nome": "promoção passa",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "else if (x.impede && x.impede.length)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "Clássico no Premium",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "else if (TIPO[x.tipo] !== m.tipo)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "erro de digitação passa",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "> x.preco * MUDANCA_MAX",
+   "para": "> 1e9"
+  },
+  {
+   "nome": "igualar muda anúncio de verdade",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (!doTipo(ml, t).length) ml[CAMPO[t]] = preco;",
+   "para": "ml[CAMPO[t]] = preco;"
+  },
+  {
+   "nome": "ok do Bling basta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (x && x.ok && cent(x.preco) === f.item.para)",
+   "para": "if (!f.erro)"
+  },
+  {
+   "nome": "manda de novo o que já foi",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (foi[a.id]) a.preco = foi[a.id];",
+   "para": ""
+  },
+  {
+   "nome": "a rota sem a chave",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (!((process.env.ADMIN_KEY &&",
+   "para": "if (false && !((process.env.ADMIN_KEY &&"
+  },
+  {
+   "nome": "promoção não lida vira sem promoção",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (!/respondeu 404$/.test(e.message)) throw e;",
+   "para": ""
+  },
+  {
+   "nome": "o gancho atende dormindo",
+   "arquivo": "toolbox-extensao/esteira-hook.js",
+   "de": "!d.__esteiraPrecoML || !_patchesAplicados) return;",
+   "para": "!d.__esteiraPrecoML) return;"
+  },
+  {
+   "nome": "o gancho aceita qualquer preço",
+   "arquivo": "toolbox-extensao/esteira-hook.js",
+   "de": "!(typeof d.preco === 'number'",
+   "para": "false && !(typeof d.preco === 'number'"
+  },
+  {
+   "nome": "grava sem perguntar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (!confirm(esteiraPerguntaML(p)))",
+   "para": "if (false)"
+  }
+ ]
+}

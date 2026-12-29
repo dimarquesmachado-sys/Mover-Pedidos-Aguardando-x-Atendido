@@ -109,8 +109,8 @@
   {
    "nome": "v21 a peça carrega depois da Esteira",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "        \"ct-esteira-vinculos.js\",\n        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira.js\"",
-   "para": "        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira.js\",\n        \"ct-esteira-vinculos.js\""
+   "de": "        \"ct-esteira-vinculos.js\",\n        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira-ml-preco.js\",\n        \"ct-esteira.js\"",
+   "para": "        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira-ml-preco.js\",\n        \"ct-esteira.js\",\n        \"ct-esteira-vinculos.js\""
   },
   {
    "nome": "redesenha por cima do anterior",

@@ -199,7 +199,7 @@
   {
    "nome": "g33 a simulação do ML não acompanha",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "      if (simula && x.row.ml) x.row.ml.precoC = x.row.ml.precoP = (x.base.promo != null) ? x.base.promo : x.base.preco;\n",
+   "de": "      if (simula) esteiraSimularML(x.row.ml, (x.base.promo != null) ? x.base.promo : x.base.preco);\n",
    "para": ""
   },
   {
@@ -247,8 +247,8 @@
   {
    "nome": "g41 a peça carrega depois da Esteira",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "        \"ct-esteira-geral.js\",\n        \"ct-esteira-vinculos.js\",\n        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira.js\"",
-   "para": "        \"ct-esteira-vinculos.js\",\n        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira.js\",\n        \"ct-esteira-geral.js\""
+   "de": "        \"ct-esteira-geral.js\",\n        \"ct-esteira-vinculos.js\",\n        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira-ml-preco.js\",\n        \"ct-esteira.js\"",
+   "para": "        \"ct-esteira-vinculos.js\",\n        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira-ml-preco.js\",\n        \"ct-esteira.js\",\n        \"ct-esteira-geral.js\""
   },
   {
    "nome": "g42 o botão não se acerta quando digita preço",
