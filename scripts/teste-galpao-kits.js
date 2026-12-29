@@ -315,7 +315,13 @@ process.on('exit', (c) => { if (!c && !_fim) { console.error('✗ teste-galpao-k
     x = await cena('outros-com-um-no-meio', Array.from({ length: N + 5 }, (_, i) => nome(i)), todos(N + 5, 10));
     assert.deepStrictEqual([x.r.parou, x.r.sem_certeza, x.r.nao_achados], [undefined, N + 4, 1], 'o que não existe (lista vazia) recomeça a conta');
     x = await cena('outros-com-um-lido', Array.from({ length: N + 5 }, (_, i) => nome(i)), Object.assign(todos(N + 5, 10), { [L(nome(10))]: lista({ id: 660, situacao: 'A' }), '/produtos/660': det({ id: 660, codigo: nome(10), formato: 'S' }) }));
-    assert.deepStrictEqual([x.r.parou, x.r.sem_certeza, x.r.lidos], [undefined, N + 4, 1], 'e o que foi lido também'); }
+    assert.deepStrictEqual([x.r.parou, x.r.sem_certeza, x.r.lidos], [undefined, N + 4, 1], 'e o que foi lido também');
+    /* (Codex, #2496) e o que foi lido pelo ID que já se sabia (a tabela de produtos), sem busca: 21 ruins, um bom entre cada dois */
+    { const d = path.join(tmp, 'outros-com-id'); fs.mkdirSync(d, { recursive: true }); const bom = (i) => nome(i) + '-B', n = N + 1, mm = todos(n);
+      assert.ok(GCAT.importar(d, [['ID', 'Código', 'Descrição']].concat(Array.from({ length: n }, (_, i) => [String(5000 + i), bom(i), 'Bom'])), { quando: AG - 1000 }).ok);
+      for (let i = 0; i < n; i++) mm['/produtos/' + (5000 + i)] = det({ id: 5000 + i, codigo: bom(i), formato: 'S' });
+      x = await cena('outros-com-id', [].concat(...Array.from({ length: n }, (_, i) => [nome(i), bom(i)])), mm);
+      assert.deepStrictEqual([x.r.parou, x.r.sem_certeza, x.r.lidos, x.ch.filter((c) => /codigo=.*-B/i.test(c))], [undefined, n, n, []]); } }
   /* O QUE NÃO LÊ não vira "nada é kit" */
   { const d5 = path.join(tmp, 'nao-le'); fs.mkdirSync(d5, { recursive: true });
     const base5 = { CACHE_DIR: d5, blingGet, empresa: 'girassol', estoque, agora: () => AG, dorme: async () => {} };

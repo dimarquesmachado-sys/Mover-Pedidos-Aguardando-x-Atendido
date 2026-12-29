@@ -58,32 +58,32 @@
   {
    "nome": "g1 um codigo prende a fila",
    "arquivo": "lib/galpao-kits.js",
-   "de": "if (rp.soOutros && ++outrosSeguidos < MAX_OUTROS_SEGUIDOS) { r.sem_certeza++; continue filaToda; }",
+   "de": "              if (++outrosSeguidos < MAX_OUTROS_SEGUIDOS) { r.sem_certeza++; continue filaToda; }\n",
    "para": ""
   },
   {
    "nome": "g2 a noite nunca para",
    "arquivo": "lib/galpao-kits.js",
-   "de": "if (rp.soOutros && ++outrosSeguidos < MAX_OUTROS_SEGUIDOS) {",
-   "para": "if (rp.soOutros) {"
+   "de": "if (++outrosSeguidos < MAX_OUTROS_SEGUIDOS) {",
+   "para": "if (true) {"
   },
   {
-   "nome": "g3 o nao achado nao recomeca a conta",
+   "nome": "g3 o lido no meio nao recomeca a conta",
    "arquivo": "lib/galpao-kits.js",
-   "de": "            outrosSeguidos = 0; por(it.k, { nao_achado",
-   "para": "            por(it.k, { nao_achado"
-  },
-  {
-   "nome": "g4 o lido nao recomeca a conta",
-   "arquivo": "lib/galpao-kits.js",
-   "de": "          outrosSeguidos = 0;\n",
+   "de": "if (r.lidos !== lidosAteAqui) { outrosSeguidos = 0; lidosAteAqui = r.lidos; }",
    "para": ""
+  },
+  {
+   "nome": "g4 a conta recomeca sempre",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (r.lidos !== lidosAteAqui) { outrosSeguidos = 0; lidosAteAqui = r.lidos; }",
+   "para": "outrosSeguidos = 0;"
   },
   {
    "nome": "g5 a busca que caiu tambem pula",
    "arquivo": "lib/galpao-kits.js",
-   "de": "if (rp.soOutros && ++outrosSeguidos",
-   "para": "if (rp.inconclusivo && ++outrosSeguidos"
+   "de": "            if (rp.soOutros) {\n",
+   "para": "            if (rp.inconclusivo) {\n"
   },
   {
    "nome": "g6 o texto sem os pulados",
