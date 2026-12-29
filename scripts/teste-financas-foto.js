@@ -19,9 +19,15 @@ const RECIBO = 'AVISO E RECIBO DE FERIAS\nNOTIFICAÇÃO nome do empregado FULANO
   assert.ok(FOTO.boletoConfere(boleto('1574')) && FOTO.contaConfere(conta('3').replace(/ /g, '')) && FOTO.contaConfere(conta11('2').replace(/ /g, '')));
   /* um número trocado em qualquer lugar do boleto ou da conta é pego */
   for (const [certo, confere] of [[boleto('1574'), FOTO.boletoConfere], [conta('3').replace(/ /g, ''), FOTO.contaConfere]]) for (let i = 1; i < certo.length; i++) assert.ok(!confere(certo.slice(0, i) + ((+certo[i] + 1) % 10) + certo.slice(i + 1)), 'passou com o ' + i + 'º trocado');
-  assert.deepStrictEqual([FOTO.limpar('pague ' + boleto('1574') + ' já', HOJE), FOTO.limpar('pague ' + boleto('1574').replace('1574', '1674') + ' já', HOJE), FOTO.limpar('pague ' + conta('3') + ' já', HOJE)], ['pague ' + boleto('1574') + ' já', 'pague já', 'pague ' + conta('3') + ' já']);
+  assert.deepStrictEqual([FOTO.limpar('pague ' + boleto('1574') + ' já', HOJE), FOTO.limpar('pague ' + boleto('1574').replace('1574', '1674') + ' já', HOJE), FOTO.limpar('pague ' + conta('3') + ' já', HOJE)], ['pague ' + boleto('1574') + ' já', 'pague  …  já', 'pague ' + conta('3') + ' já']);
+  /* o errado sai venha como vier (quebrado em linhas, com tabulação, com os pontos, com traço): o que a classificação aceitaria, aqui é conferido */
+  { const e = boleto('1574').replace('1574', '1674'), q = [[0, 5], [5, 10], [10, 15], [15, 21], [21, 26], [26, 32], [32, 33], [33, 47]].map(([a, b]) => e.slice(a, b)); for (const x of [e, q.join(' ').replace(/^(\d+) (\d+) (\d+) (\d+) (\d+) (\d+)/, '$1.$2 $3.$4 $5.$6'), q.join('\n').replace(/^(\d+)\n(\d+)\n(\d+)\n(\d+)\n(\d+)\n(\d+)/, '$1.$2\n$3.$4\t$5.$6')]) { assert.ok(F.vencimentoDe(x), 'sem a conferência, este valeria'); assert.strictEqual(F.vencimentoDe(FOTO.limpar(x, HOJE)), null, x); } }
+  { const e = conta('1').replace(/7777/, '7778'); for (const x of [e, e.replace(/ /g, '\n'), e.replace(/ /g, '')]) assert.ok(!/\d{11}/.test(FOTO.limpar(x, HOJE)), x); }
   /* a data que não existe, e a de um ano longe daqui, saem; a boa fica */
-  assert.strictEqual(FOTO.limpar('a 31/02/2026 b 10/13/2026 c 10/10/2062 d 13/2026 e 08/2015 f 10/10/2026 g 08/2026 h 05/2027', HOJE), 'a b c d e f 10/10/2026 g 08/2026 h 05/2027');
+  assert.strictEqual(FOTO.limpar('a 31/02/2026 b 10/13/2026 c 10/10/2062 d 13/2026 e 08/2015 f 10/10/2026 g 08/2026 h 05/2027', HOJE), 'a … b … c 10/10/… d 13/2026 e 08/… f 10/10/2026 g 08/2026 h 05/2027');
+  assert.strictEqual(FOTO.limpar('01-09-2062 2062-09-01 2026-02-31 31-02-2026 agosto de 2062 08 / 2062 | 2026-02-28 01-09-2026 agosto de 2026', HOJE), '01-09-… …-09-01 … … agosto de … 08 / … | 2026-02-28 01-09-2026 agosto de 2026');
+  /* o extrato fotografado, com o ano lido errado: sem mês */
+  { const p = async (a) => (await F.preparar({ nome: 'extrato Banco do Brasil.jpg', conteudo: foto('e'), daFoto: FOTO.limpar([1, 2, 3, 4].map((d) => '0' + d + '-09-' + a).join(' '), HOJE) })).de; assert.deepStrictEqual([await p('2062'), await p('2026')], [null, '2026-09']); }
   assert.deepStrictEqual([FOTO.legivel(AVISO, 92), FOTO.legivel(AVISO, 59), FOTO.legivel('ab cde 12 fgh', 95), FOTO.legivel(AVISO, NaN)], [true, false, false, false]);
   assert.deepStrictEqual([CEL, 'IMG_2026.jpg', 'IMG-20260901-WA0001.jpg', '20260901_101112.jpg', 'Screenshot 2026-09-01.png', 'image.png', 'férias setembro 2026.jpg', 'Imagem da conta 09-2026.jpg'].map(FOTO.nomeDeCelular), [true, true, true, true, true, true, false, false]);
 
@@ -48,6 +54,8 @@ const RECIBO = 'AVISO E RECIBO DE FERIAS\nNOTIFICAÇÃO nome do empregado FULANO
   { const x = await sobe('a', CEL), r = await le('a', x.id, 'Banco Inventado pagador loja beneficiário fornecedor vencimento valor autenticação mecânica documento ' + boleto('1574').replace('1574', '1674')); assert.deepStrictEqual(ficha(r.doc), ['outro', 'outro', null, null]); }
   /* a foto de papel de outra empresa fica à parte, como o PDF */
   { const x = await sobe('a', CEL), casa = { eu: 'a', empresas: [{ id: 'a', raiz: '11222333', nomes: ['Loja Aaa'], curtos: ['aaa'] }, { id: 'b', raiz: '44555666', nomes: ['Loja Bbb'], curtos: ['bbb'] }] }, r = await le('a', x.id, AVISO + '\nCNPJ 44.555.666/0001-81', 92, casa); assert.deepStrictEqual([r.doc.outra, r.doc.vista], [{ id: 'b', como: 'cnpj' }, F.VISTA]); }
+  /* o nome dizia que era da outra, e o CNPJ de dentro diz que é daqui: volta a contar */
+  { const casa = { eu: 'a', empresas: [{ id: 'a', raiz: '11222333', nomes: ['Loja Aaa'], curtos: ['aaa'] }, { id: 'b', raiz: '44555666', nomes: ['Loja Bbb'], curtos: ['bbb'] }] }, b = foto(++k), p = await F.preparar({ nome: 'bbb férias.jpg', conteudo: b, eu: casa.eu, empresas: casa.empresas }), x = F.guardar(D('a'), p, b, 'chefe', T0).doc; assert.strictEqual(x.outra.id, 'b'); const r = await le('a', x.id, AVISO + '\nCNPJ 11.222.333/0001-81', 92, casa); assert.deepStrictEqual([r.doc.outra, ficha(r.doc)], [undefined, ['contabilidade', 'folha', '2026-09', '2026-09']]); }
   /* a releitura de tempo em tempo não apaga o que a foto disse */
   { const antes = JSON.stringify(F.lista(D('a')).docs.map(ficha)); await F.reler(D('a'), T0); assert.strictEqual(JSON.stringify(F.lista(D('a')).docs.map(ficha)), antes); }
 

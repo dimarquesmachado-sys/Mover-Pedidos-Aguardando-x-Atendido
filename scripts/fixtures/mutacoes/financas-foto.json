@@ -7,7 +7,7 @@
   {
    "nome": "f1 o boleto lido errado vale",
    "arquivo": "lib/financas-foto.js",
-   "de": "return boletoConfere(d) || contaConfere(d) ? x : ' ';",
+   "de": "return boletoConfere(d) || contaConfere(d) ? x : ' … ';",
    "para": "return x;"
   },
   {
@@ -31,14 +31,14 @@
   {
    "nome": "f5 a data que não existe vale",
    "arquivo": "lib/financas-foto.js",
-   "de": "t.getUTCDate() === +d && t.getUTCMonth() === +m - 1",
+   "de": "x.getUTCDate() === +d && x.getUTCMonth() === +m - 1",
    "para": "true"
   },
   {
    "nome": "f6 o ano longe vale",
    "arquivo": "lib/financas-foto.js",
-   "de": "vale = (a) => +a >= ano - 6 && +a <= ano + 1",
-   "para": "vale = () => true"
+   "de": "(+a >= ano - 6 && +a <= ano + 1 ? a : '…')",
+   "para": "a"
   },
   {
    "nome": "f7 a leitura ruim vale",
@@ -189,6 +189,18 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "  LeitorDeFoto.fechar(); lendoFotos = false;",
    "para": "  lendoFotos = false;"
+  },
+  {
+   "nome": "f33 a data ao contrário não é conferida",
+   "arquivo": "lib/financas-foto.js",
+   "de": "(x, a, m, d) => (existe(a, m, d) ? x : '…')",
+   "para": "(x) => x"
+  },
+  {
+   "nome": "f34 o nome errado continua dizendo que é da outra",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "else delete doc.outra; }",
+   "para": "}"
   }
  ]
 }
