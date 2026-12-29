@@ -164,25 +164,25 @@
   },
   {
    "nome": "v27 o botão do Mover sem contorno (a linha fina dos cards)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .formas>button.bt-mover,.formas>button.bt-contar{border-color:var(--girassol);color:var(--girassol);background:transparent}\n",
    "para": ""
   },
   {
    "nome": "v28 celular: os seletores da lista espremidos",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}\n",
    "para": ""
   },
   {
    "nome": "v29 celular: os botões de fora dos quadros na largura do texto",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .formas>button{flex:1 1 100%}\n",
    "para": ""
   },
   {
    "nome": "v30 o Fechar com a linha fina dos cards",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .forma button:not(.principal){border-color:var(--campo-borda)}\n",
    "para": ""
   },

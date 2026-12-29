@@ -75,7 +75,7 @@ assert.ok(INV.opcoesRecorte(null, '').startsWith('<option value="" selected>Galp
 const ix2 = INV.indexar([prod('S9', 'X', [['AA-01-01-01', 1], ['B-02-01-01', 1], ['Z-01-01-01', 1]])]);
 assert.deepStrictEqual([...INV.opcoesRecorte(ix2, '').matchAll(/<option value="([A-Z]+)"/g)].map((m) => m[1]), ['B', 'Z', 'AA'], 'rua de duas letras depois das de uma');
 /* ═══ 6 — a tela ═══ */
-const tela = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8');
+const tela = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
 assert.ok(/<div class="linha tudo-ctl"><input id="fTudo"[^>]*>\s*<select id="pTudo"/.test(tela), 'o recorte na linha do filtro');
 assert.ok(tela.includes("INV.tudoHtml(indice, $('fTudo').value, 300, { ordem: ordemTudo, onde: pT.value })"), 'a tela passa a ordem e o recorte');
 assert.ok(tela.includes("(pT.value ? ' em ' + pT.value + (r.totalRecorte ? ' · ' + r.totalRecorte : '') : '')"), 'a tela mostra o total do recorte');

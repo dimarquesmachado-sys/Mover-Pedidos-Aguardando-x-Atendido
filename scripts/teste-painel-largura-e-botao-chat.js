@@ -34,7 +34,7 @@ let _chegouAoFim = false;
 process.on('exit', (code) => { if (!_chegouAoFim && code === 0) { console.error('FALHOU: o teste acabou SEM chegar ao fim'); process.exitCode = 1; } });
 
 const raiz = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/dashboard.html'), 'utf8');
+const html = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
 const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1];
 const { scriptDoChatAnalise, POSICAO_DO_BOTAO, BALAO } = require('../lib/checkout/painel-chat-analise');
 

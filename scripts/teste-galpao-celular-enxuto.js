@@ -14,7 +14,7 @@ const assert = require('assert');
 const M = require('../lib/checkout/painel/mapa-galpao');
 
 const HTML = require('../lib/checkout/painel/localizacao').renderizar({ LOGO: 'x.png', PREFIXO: '/girassol', NOME: 'Girassol' });
-const fonte = require('fs').readFileSync(require('path').join(__dirname, '../lib/checkout/painel/localizacao.html'), 'utf8');
+const fonte = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
 
 /* ── 1. a dica do Mapa e a da Locais: fora dos cards, dentro das 📖 Instruções ── */
 { const card = (p) => { const i = HTML.indexOf('<div class="carta" data-painel="' + p + '" hidden>'); return HTML.slice(i, HTML.indexOf('<div class="carta" data-painel="', i + 10)); };

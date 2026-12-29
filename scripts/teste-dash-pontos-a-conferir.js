@@ -3,7 +3,7 @@
    A UF e a nota só existem no pedido já bipado; sem nenhum, a conta dava 0%. Prova com os pedaços DE PRODUÇÃO do lib/checkout/painel/dashboard.html: sem bipado, os dois selos somem
    e não contam; com bipado, continuam contando; os outros três não mudam. */
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8');
+const HTML = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
 const entre = (a, b) => { const i = HTML.indexOf(a), j = HTML.indexOf(b, i); assert.ok(i >= 0 && j > i && HTML.indexOf(a, i + 1) < 0, 'marcador: ' + a); return HTML.slice(i, j); };
 const conta = entre('  const pc = (a,b)=> b? Math.round(a/b*100) : 0;', '  // 28/07: o indicador vive ao lado'), topo = entre("    if(cd) cd.innerHTML = '<div style=", '// no celular ele aparece aqui').replace(/\}\s*$/, '');
 const cover = entre('    resumo+\n    \'<span class="dim covItem">', "    ((cVal<90||cItem<90)?").replace(/\+\s*$/, '');
