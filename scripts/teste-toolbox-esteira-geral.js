@@ -149,5 +149,5 @@ const cab = trecho("    var thead = '<tr>", "    var rows = '';"), cabecalho = (
 assert.deepStrictEqual((cabecalho(true).match(/data-geral="[^"]+"/g)), ['data-geral="ml_c"', 'data-geral="ml_p"', 'data-geral="SHOPEE"', 'data-geral="TIKTOK"', 'data-geral="MAGALU"']);
 assert.ok(cabecalho(true).includes('id="gGeralAtivar"') && !cabecalho(false).includes('ml_c')); assert.strictEqual((cabecalho(true).match(/<th/g) || []).length, (cabecalho(true).match(/<\/th>/g) || []).length);
 assert.ok(src.includes("wrap.querySelectorAll('[data-geral]').forEach(function (btn) { btn.addEventListener('click', function () { igualarGeral(this.dataset.geral); }); });") && src.includes("if (btGeral) btGeral.addEventListener('click', ativarGeral);"));
-assert.ok(/atualizarBtnGeral\(\);\n\s*var btnMk/.test(src) && /'none';\n\s*atualizarBtnGeral\(\);/.test(src), 'o botão se acerta ao marcar SKU, trocar as lojas e digitar preço');
+assert.ok(/atualizarBtnGeral\(\);\n\s*var btnMk/.test(src) && /\/\* 2\.1\.61 \*\/\n\s*atualizarBtnGeral\(\);/.test(src), 'o botão se acerta ao marcar SKU, trocar as lojas e digitar preço');
 console.log('ok — Toolbox 2.1.54: ativar todas as lojas em todos os SKUs, e copiar a coluna de um marketplace pras outras lojas, cada linha com o preço dela; só nos marcados se houver, sem ativar nada escondido, perguntando antes de trocar preço');

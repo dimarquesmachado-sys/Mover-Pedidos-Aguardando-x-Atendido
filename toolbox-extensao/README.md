@@ -78,6 +78,15 @@ a 1ª leitura é barrada pelo navegador e a chave vai como ia — nenhuma import
 `bg-toolbox.js` (que o Firefox não roda) pro `bg-vivo.js`, nas duas listas do fundo: **o que o fundo faz mora nos arquivos da lista
 `background.scripts`; o `bg-toolbox.js` só junta**. O texto que vem do servidor entra como texto nas telas da Shopee, do Frágil e das respostas.
 
+**Um botão pra publicar, excluir o publicado, e a tela que confere o que existe (2.1.70, 29/12/2026)**: na tela "Anunciar no Mercado Livre", o botão verde de cada
+tipo cria o anúncio no Bling, confere e publica no Mercado Livre de uma vez, sem pergunta (só para no meio se o Bling guardou diferente do que está na tela). Toda vez
+que abre, e depois de cada ação, a tela pergunta ao servidor o que existe AGORA deste produto no Bling e no Mercado Livre: mostra cada anúncio com a situação de
+verdade (ativo, pausado, "baixando as fotos"), solta o que foi excluído por fora e lista embaixo o rascunho solto e o registro que sobrou. "Excluir" tira o anúncio
+do Mercado Livre e do Bling (pergunta antes: não tem volta) e libera o tipo; "+ Publicar outro" faz mais um do mesmo tipo (também pergunta: anúncio repetido é punido
+lá). Na grade, a coluna do Mercado Livre mostra a categoria escolhida nessa tela ("★ nome") no lugar de "categoria automática", e a conta do lucro usa ela; o botão
+verde "💾 Salvar ▾" de cima, com as três opções, fica sempre à vista (antes só aparecia com mudança na grade). O preço do tipo que ainda não tem anúncio é só
+simulação: o campo diz isso, e quem clica em salvar só com isso mexido lê o porquê.
+
 **Salvar e continuar, e a categoria sugerida (2.1.69, 29/12/2026)**: na tela "Anunciar no Mercado Livre", o que a pessoa preenche (categoria, tipos, títulos, ficha
 técnica, variações e o rascunho ou anúncio que já existe) fica salvo no servidor, por empresa e por produto — sozinho, 1,5 s depois da última mudança, e no botão
 "💾 Salvar". Reabrindo o produto (depois do F5, ou em outro computador) a tela continua de onde parou e diz de quando é o que foi salvo; "Começar do zero" apaga. O

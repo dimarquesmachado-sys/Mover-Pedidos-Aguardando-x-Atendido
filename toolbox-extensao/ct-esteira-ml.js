@@ -6,7 +6,10 @@
    Clássico e no Premium, e a categoria. Mora em `linha.ml`, FORA de `linha.p`: salvar, reajustar, igualar e copiar só enxergam
    `linha.p`. 2.1.61 (28/12): o tipo que TEM anúncio passou a ir pro Mercado Livre ao salvar (ct-esteira-ml-preco.js); sem anúncio, segue simulação.
    2.1.44 — o dono: "o mlivre você tem q deixar 2 caixinhas de preço, pra eu saber a quanto vender no clássico, e a qto vender no PRemium": cada
-   tipo tem o preço dele (`precoC`, `precoP`) e a margem dele. */
+   tipo tem o preço dele (`precoC`, `precoP`) e a margem dele.
+   2.1.70 (29/12) — o dono, com o 1º anúncio publicado pela tela de anunciar: "quando a gente abre de novo o esteira aqui na aba de Mercado Livre, ele não está salvando a categoria, ele mostra a
+   categoria automática. Seria legal se ele mostrasse qual que é a categoria que a gente selecionou, né, e ficar com isso salvo". A categoria escolhida lá fica salva no servidor; aqui a grade
+   pergunta por ela ao abrir (`esteiraCategoriasDosAnuncios`) e ela vira uma opção do seletor, já escolhida: "★ nome" (`linha.ml.doAnuncio`). A conta do lucro passa a usar ela. */
 (function (raiz) {
   'use strict';
   var esteiraEscreverMargem = function (el, t, base) { return raiz.esteiraEscreverMargem(el, t, base); };
@@ -29,16 +32,52 @@
   var TIPOS = [['c', 'gold_special', 'precoC', 'Cl\u00e1ssico'], ['p', 'gold_pro', 'precoP', 'Premium']];
   /* quantos anúncios deste tipo o SKU tem (ct-esteira-ml-preco.js) */
   function esteiraRotulo(m, t) { return typeof raiz.esteiraRotuloML === 'function' ? raiz.esteiraRotuloML(m, t) : { conta: '', titulo: '' }; }
+  /* 2.1.70 \u2014 a categoria escolhida na tela de anunciar, como op\u00e7\u00e3o do seletor. O valor \u00e9 um c\u00f3digo que nenhum nome de categoria tem */
+  var DO_ANUNCIO = '__anuncio__';
+  function opcaoDoAnuncio(an, esc, escolhida) { return '<option value="' + DO_ANUNCIO + '" data-an="1"' + (escolhida ? ' selected' : '') + ' title="' + esc('A categoria escolhida na tela de anunciar' + (an.nome ? '' : ' (o Mercado Livre n\u00e3o disse o nome dela agora)')) + '">' + esc('\u2605 ' + (an.nome || an.id)) + '</option>'; }
+  /* p\u00f5e na linha a categoria escolhida na tela de anunciar, e a conta passa a usar ela \u2192 true se p\u00f4s. cat: { id: 'MLB\u2026', nome } */
+  function esteiraPorCategoriaDoAnuncio(ml, cat) {
+    if (!ml || !cat || !/^MLB\d{1,12}$/.test(String(cat.id || ''))) return false;
+    ml.doAnuncio = { id: String(cat.id), nome: String(cat.nome || '').slice(0, 80) }; ml.cat = ''; ml.catML = ml.doAnuncio.id; ml.semCodigo = false; ml.motivoCat = ''; return true;
+  }
+  /* a grade j\u00e1 est\u00e1 na tela: acerta o seletor da linha e manda refazer a conta (o pr\u00f3prio seletor faz, ao mudar) \u2192 true se achou o seletor */
+  function esteiraMostrarCategoriaDoAnuncio(wrap, ri, ml, esc) {
+    var sel = wrap && wrap.querySelector('.g-ml[data-mlr="' + ri + '"] .g-ml-cat'); if (!sel || !ml || !ml.doAnuncio) return false;
+    var velha = sel.querySelector('option[data-an]'), molde = sel.ownerDocument.createElement('select'); molde.innerHTML = opcaoDoAnuncio(ml.doAnuncio, esc, false); var nova = molde.firstChild;
+    if (velha) sel.replaceChild(nova, velha); else sel.insertBefore(nova, sel.options[1] || null);
+    sel.value = DO_ANUNCIO; sel.dispatchEvent(new (sel.ownerDocument.defaultView.Event)('change')); return true;
+  }
+  /* pergunta ao servidor a categoria escolhida de cada produto da grade (em lotes) e p\u00f5e nas linhas.
+     o: { linhas, pedir(ids) \u2192 Promise<{ ok, dados: { salvas } }>, vale() \u2192 a grade ainda \u00e9 a mesma?, copia(ri) \u2192 o `ml` da mesma linha na c\u00f3pia de desfazer, mostra(ri) } \u2192 quantas linhas ganharam */
+  async function esteiraCategoriasDosAnuncios(o) {
+    var linhas = (o.linhas || []).filter(function (l) { return l && l.ml && /^\d{1,20}$/.test(String(l.idp || '')); }), n = 0, POR_VEZ = 100;
+    for (var i = 0; i < linhas.length; i += POR_VEZ) {
+      var parte = linhas.slice(i, i + POR_VEZ), r = null; try { r = await o.pedir(parte.map(function (l) { return String(l.idp); })); } catch (e) { r = null; }
+      if (!o.vale()) return n; var s = r && r.ok && r.dados && r.dados.salvas; if (!s || typeof s !== 'object') continue;   /* n\u00e3o respondeu: a grade fica como estava (autom\u00e1tica), sem inventar */
+      parte.forEach(function (l) {
+        var c = Object.prototype.hasOwnProperty.call(s, l.idp) ? s[l.idp] : null, ri = o.linhas.indexOf(l); if (!c || ri < 0 || !esteiraPorCategoriaDoAnuncio(l.ml, c)) return;
+        var copia = o.copia && o.copia(ri); if (copia) esteiraPorCategoriaDoAnuncio(copia, c); n++; o.mostra(ri);
+      });
+    }
+    return n;
+  }
+  /* 2.1.70 \u2014 o dono (29/12): "eu alterei o pre\u00e7o do an\u00fancio cl\u00e1ssico no MLivre e o bot\u00e3o continua sem aparecer pra salvar". O Cl\u00e1ssico tinha sido exclu\u00eddo: sem an\u00fancio, o pre\u00e7o
+     digitado \u00e9 s\u00f3 simula\u00e7\u00e3o. O bot\u00e3o de salvar agora fica sempre \u00e0 vista; quando n\u00e3o h\u00e1 o que gravar, este \u00e9 o texto do aviso \u2014 com o porqu\u00ea, se o que a pessoa mexeu foi isso */
+  function esteiraNadaPraSalvarML(linhas) {
+    var l = []; (linhas || []).forEach(function (row) { var ml = row && row.ml, s = ml && ml.simulou; if (!s) return; TIPOS.forEach(function (t) { if (s[t[0]] && !(ml.an || []).some(function (a) { return a.tipo === t[0]; })) l.push(t[3] + ' de ' + (row.sku || row.nome || '?')); }); });
+    if (!l.length) return 'Nada alterado para salvar.';
+    return 'Nada pra gravar. O pre\u00e7o do ' + l.slice(0, 3).join(', do ') + (l.length > 3 ? ' e de mais ' + (l.length - 3) : '') + ' \u00e9 s\u00f3 simula\u00e7\u00e3o: ' + (l.length > 1 ? 'esses tipos ainda n\u00e3o t\u00eam' : 'esse tipo ainda n\u00e3o tem') + ' an\u00fancio no Mercado Livre. Quem usa esse pre\u00e7o \u00e9 o bot\u00e3o Anunciar, na hora de publicar.';
+  }
   function esteiraColunaMLHtml(ml, ri, cats, esc, fmt) {
-    var m = ml || {}, achou = false;
+    var m = ml || {}, achou = false, an = m.doAnuncio && m.doAnuncio.id ? m.doAnuncio : null;
     var op = (cats || []).map(function (c) { var s = c.nome === m.cat; if (s) achou = true; return '<option' + (s ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('');
     if (m.cat && !achou) op += '<option selected>' + esc(m.cat) + '</option>';
     return '<td class="mk g-ml-col"><div class="g-ml" data-mlr="' + ri + '">' +
       TIPOS.map(function (t) {
-        return '<div class="g-ml-linha"><span class="g-ml-nome" title="' + esc(esteiraRotulo(m, t[0]).titulo) + '">' + t[3] + esteiraRotulo(m, t[0]).conta + '</span><input class="g-preco-inp g-ml-preco" data-r="' + ri + '" data-tipo="' + t[0] + '" value="' + (m[t[2]] != null ? fmt(m[t[2]]) : '') + '" placeholder="simular" inputmode="decimal" title="Pre\u00e7o no an\u00fancio ' + t[3] + ', pra simular (n\u00e3o salva)"></div>' +
+        return '<div class="g-ml-linha"><span class="g-ml-nome" title="' + esc(esteiraRotulo(m, t[0]).titulo) + '">' + t[3] + esteiraRotulo(m, t[0]).conta + '</span><input class="g-preco-inp g-ml-preco" data-r="' + ri + '" data-tipo="' + t[0] + '" value="' + (m[t[2]] != null ? fmt(m[t[2]]) : '') + '" placeholder="simular" inputmode="decimal" title="' + esc(esteiraRotulo(m, t[0]).conta ? 'Pre\u00e7o dos an\u00fancios ' + t[3] + ' deste SKU: vai pro Bling e pro Mercado Livre quando voc\u00ea salvar' : 'Este SKU ainda n\u00e3o tem an\u00fancio ' + t[3] + ': aqui \u00e9 s\u00f3 simula\u00e7\u00e3o, e n\u00e3o h\u00e1 o que salvar. Quem usa este pre\u00e7o \u00e9 o bot\u00e3o Anunciar, na hora de publicar') + '"></div>' +
           '<span class="g-marg g-mc g-ml-' + t[0] + '"></span>';
       }).join('') +
-      '<select class="g-catsel g-ml-cat" data-r="' + ri + '" title="Categoria do Mercado Livre usada na conta (não salva)"><option value="">(categoria automática)</option>' + op + '</select><button type="button" class="g-ml-anunciar" title="Cadastra um anúncio novo deste produto no Mercado Livre, por aqui mesmo" style="cursor:pointer;border:0;border-radius:5px;padding:3px 8px;margin-top:4px;background:#ffe600;color:#14100a;font-weight:700;font-size:11px">\uD83D\uDCE2 Anunciar</button></div></td>';
+      '<select class="g-catsel g-ml-cat" data-r="' + ri + '" title="Categoria do Mercado Livre usada na conta (não salva)"><option value="">(categoria automática)</option>' + (an ? opcaoDoAnuncio(an, esc, !m.cat && m.catML === an.id) : '') + op + '</select><button type="button" class="g-ml-anunciar" title="Cadastra um anúncio novo deste produto no Mercado Livre, por aqui mesmo" style="cursor:pointer;border:0;border-radius:5px;padding:3px 8px;margin-top:4px;background:#ffe600;color:#14100a;font-weight:700;font-size:11px">\uD83D\uDCE2 Anunciar</button></div></td>';
   }
 
   /* 2.1.42 — o dono (25/12): "Ajusta a ordem pra MLivre, Shopee, TikTok, Magalu, Amazon, Madeira Madeira, Leroy Merlin e Shein q aparece no
@@ -97,6 +136,7 @@
         inp.addEventListener('input', function () {
           linha.ml[t[2]] = amb.precoNum(inp.value);
           if (linha.ml.an && linha.ml.an.some(function (a) { return a.tipo === t[0]; })) { linha.ml.mexeu[t[0]] = true; if (amb.vaiSalvar) amb.vaiSalvar(); }   /* 2.1.61 */
+          else { linha.ml.simulou = linha.ml.simulou || {}; linha.ml.simulou[t[0]] = true; }   /* 2.1.70: o tipo sem an\u00fancio s\u00f3 simula \u2014 o salvar diz isso quando \u00e9 s\u00f3 o que mudou */
           esteiraMargemMLNaCelula(null, caixa, linha.sku, linha.ml, amb.textoDaMargem, t[0]);
           amb.cancelar(relogios[t[0]]); relogios[t[0]] = amb.depois(function () { ja(t[0]); }, 700);
           amb.mudou(parseInt(caixa.getAttribute('data-mlr'), 10));
@@ -118,7 +158,9 @@
         });
       };
       sel.addEventListener('change', function () {
-        amb.cancelar(relogios.c); amb.cancelar(relogios.p); linha.ml.cat = sel.value;
+        amb.cancelar(relogios.c); amb.cancelar(relogios.p);
+        if (sel.value === DO_ANUNCIO && linha.ml.doAnuncio) { linha.ml.cat = ''; linha.ml.catML = linha.ml.doAnuncio.id; linha.ml.semCodigo = false; linha.ml.motivoCat = ''; ja(); avisar(); return; }   /* 2.1.70: a do an\u00fancio j\u00e1 \u00c9 um c\u00f3digo do Mercado Livre */
+        linha.ml.cat = sel.value;
         if (sel.value) { resolver(true); return; }
         linha.ml.catML = ''; linha.ml.semCodigo = false; ja(); avisar();
       });
@@ -128,7 +170,7 @@
   var CSS = '.g-ml{display:flex;flex-direction:column;align-items:center;gap:2px}#gradeTbl .g-ml-col{background:rgba(240,180,41,.05)}#gradeTbl thead th.g-ml-col{background:#201e1c}'   /* o cabeçalho fica parado enquanto a tela rola: opaco, senão o texto de baixo aparece nele */
     + '.g-ml-linha{display:flex;align-items:center;gap:5px;justify-content:flex-end;width:132px}.g-ml-nome{font-size:11px;font-weight:700;color:#e7e9ee}.g-ml-linha:not(:first-child){margin-top:4px;padding-top:5px;border-top:1px solid #363c4a}';
 
-  var tudo = { esteiraLojaML: esteiraLojaML, esteiraOrdemDasLojas: esteiraOrdemDasLojas, esteiraDadosML: esteiraDadosML, ESTEIRA_ML_CABECALHO: CABECALHO, esteiraColunaMLHtml: esteiraColunaMLHtml, esteiraMargemMLNaCelula: esteiraMargemMLNaCelula, esteiraFaltaDaCategoria: esteiraFaltaDaCategoria, esteiraLigarColunaML: esteiraLigarColunaML, ESTEIRA_ML_CSS: CSS };
+  var tudo = { esteiraLojaML: esteiraLojaML, esteiraOrdemDasLojas: esteiraOrdemDasLojas, esteiraDadosML: esteiraDadosML, ESTEIRA_ML_CABECALHO: CABECALHO, esteiraColunaMLHtml: esteiraColunaMLHtml, esteiraMargemMLNaCelula: esteiraMargemMLNaCelula, esteiraFaltaDaCategoria: esteiraFaltaDaCategoria, esteiraLigarColunaML: esteiraLigarColunaML, ESTEIRA_ML_CSS: CSS, esteiraPorCategoriaDoAnuncio: esteiraPorCategoriaDoAnuncio, esteiraMostrarCategoriaDoAnuncio: esteiraMostrarCategoriaDoAnuncio, esteiraCategoriasDosAnuncios: esteiraCategoriasDosAnuncios, ESTEIRA_ML_DO_ANUNCIO: DO_ANUNCIO, esteiraNadaPraSalvarML: esteiraNadaPraSalvarML };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;
 })(typeof window !== 'undefined' ? window : globalThis);
