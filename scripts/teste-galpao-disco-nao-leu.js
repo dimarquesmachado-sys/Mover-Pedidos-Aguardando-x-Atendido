@@ -62,6 +62,14 @@ const intacto = (nome, arq, f) => { const antes = fs.readFileSync(arq, 'utf8'); 
     assert.ok(r && r.ok === false, f + '(' + id + '): ' + JSON.stringify(r));
   }
   assert.deepStrictEqual(Object.keys(JSON.parse(fs.readFileSync(arqS, 'utf8')).listas), ['L1']);
+  /* (Codex #2474) o arquivo com a coleção nula é ilegível, nunca "nenhuma lista": a reserva e o carrinho ocupado sumiriam */
+  { const certo = fs.readFileSync(arqS, 'utf8');
+    for (const ruim of ['{"listas":null}', '{"listas":[]}', '{"listas":1}', '{}', 'null']) {
+      fs.writeFileSync(arqS, ruim);
+      const r = [s.listas(), s.reservas(), s.carrinhosEmUso(), SEP.separacaoDoPedido(arqS, '9', [], {}), SEP.caixasDoPedido(arqS, '9'), SEP.pedidosDaCaixa(arqS, 'CAR-1-01')];
+      assert.deepStrictEqual([r.map((x) => (x && x.ok === false) || x === null), fs.readFileSync(arqS, 'utf8')], [[true, true, true, true, true, true], ruim], ruim + ': ' + JSON.stringify(r).slice(0, 300));
+    }
+    fs.writeFileSync(arqS, certo); }
   const indice = () => SEP.separadoDaFila(arqS, { chave: 'P1', naFila: ['9'] });
   assert.doesNotThrow(() => semDisco(arqS, indice));
 
@@ -78,6 +86,8 @@ const intacto = (nome, arq, f) => { const antes = fs.readFileSync(arq, 'utf8'); 
   assert.strictEqual(pes.pesos().pesos.P1.bruto, 2);
   assert.strictEqual(intacto('os pesos', arqP, () => pes.importar([{ chave: 'P9', id: '9', bruto: 1, liquido: 1 }], { quando: T + 500, quem: 'Ana' })).ok, false);
   assert.strictEqual(semDisco(arqP, () => pes.pesos()).ok, false);
+  fs.writeFileSync(arqP, '{"skus":null}');
+  assert.strictEqual(pes.pesos().ok, false, 'os pesos nulos: ilegível');
 
   /* as rotas: a aprovação no Bling e a contagem de antes */
   const json = (res, st, b) => { res.st = st; res.b = b; };

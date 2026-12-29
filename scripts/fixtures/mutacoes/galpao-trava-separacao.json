@@ -57,8 +57,8 @@
   {
    "nome": "t9 o arquivo ilegivel libera",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "  } catch (e) { return { ok: false, erro: 'não consegui ler as listas de separação' }; }\n  if (!d || !d.listas",
-   "para": "  } catch (e) { return { ok: true, separado: true, falta: [] }; }\n  if (!d || !d.listas"
+   "de": "  } catch (e) { return { ok: false, erro: 'não consegui ler as listas de separação' }; }\n  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const sairam",
+   "para": "  } catch (e) { return { ok: true, separado: true, falta: [] }; }\n  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const sairam"
   },
   {
    "nome": "t10 o liberado nao passa",

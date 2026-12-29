@@ -517,6 +517,8 @@ function blingFalso() {
       assert.deepStrictEqual([x.st, /registro das aprovações/.test(x.o.erro)], [500, true]);
       x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'P1', contado: 1, bling: 0 }] });
       assert.ok(/registro das aprovações/.test(x.o.itens[0].erro) && M.B.lancados.length === n0 && fs.readFileSync(arq, 'utf8') === '{x');
+      fs.writeFileSync(arq, '{"aprovacoes":[]}');   /* (29/12: como lista, o registro novo não seria guardado no arquivo) */
+      assert.strictEqual((await M.chama('GET', P + '/galpao-aprovar-lista')).st, 500);
       fs.writeFileSync(arq, salvo);
       /* 29/12: o disco que não respondeu (o existsSync diz false pra qualquer erro) é "não li", nunca "nada foi lançado" */
       const st0 = fs.statSync, ex0 = fs.existsSync;

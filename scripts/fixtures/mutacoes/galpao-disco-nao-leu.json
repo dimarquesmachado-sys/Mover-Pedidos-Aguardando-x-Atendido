@@ -88,6 +88,30 @@
    "arquivo": "lib/galpao-separacao.js",
    "de": "d.listas = Object.assign(Object.create(null), d.listas);",
    "para": "d.listas = Object.assign({}, d.listas);"
+  },
+  {
+   "nome": "d15 a coleção nula passa: a lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return null;\n      d.listas =",
+   "para": "      if (!d || typeof d.listas !== 'object' || Array.isArray(d.listas)) return null;\n      d.listas ="
+  },
+  {
+   "nome": "d16 a coleção nula passa: as caixas do pedido",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const pid",
+   "para": "  if (!d || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const pid"
+  },
+  {
+   "nome": "d17 a coleção nula passa: os pedidos da caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, st: 500",
+   "para": "!d || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, st: 500"
+  },
+  {
+   "nome": "d18 os pesos nulos passam",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "!d || !d.skus || typeof d.skus !== 'object' || Array.isArray(d.skus)) return null;",
+   "para": "!d || typeof d.skus !== 'object' || Array.isArray(d.skus)) return null;"
   }
  ]
 }
