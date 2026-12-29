@@ -22,21 +22,14 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 9 fichas
+## Sem PR ainda — 2 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
-| A042 | P2 | Mover | Dois PDFs no ZIP resultam em apenas um documento |  |
-| A191 | P2 | Mover | A busca por código de barras devolve produto vencido até após um 404 |  |
-| A192 | P2 | Mover | Recarregar o índice multiplica as consultas periódicas ao Bling |  |
-| A193 | P2 | Mover | Uma resposta atrasada pode recolocar no índice o produto da conta anterior |  |
-| A194 | P2 | Mover | Uma página inválida pode eliminar parte do índice persistente |  |
-| A236 | P2 | Expedição e Mover | Uma empresa nova exige adaptar o app de coleta e o destino das fotos |  |
-| A326 | P2 | Mover | A Toolbox aceita dados de devolução sem comprovar a NF original |  |
-| A343 | P2 | Mover | Três arquivos excedem a referência de três mil linhas do Mover |  |
-| A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
+| A042 | P2 | Mover | Dois PDFs no ZIP resultam em apenas um documento | 1ª parte: [#2452](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2452) anota quando acontece (`etiquetas_em_zip` na saúde do sistema). A 2ª espera um arquivo de verdade: sem ele, juntar pode sair errado |
+| A236 | P2 | Expedição e Mover | Uma empresa nova exige adaptar o app de coleta e o destino das fotos | Decisão documentada: a Expedição é só da Girassol (`contrato-empresas.json`). Vira trabalho quando outra empresa for usar |
 
-## Tratadas — 345 fichas
+## Tratadas — 352 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -229,6 +222,10 @@
 | A188 | P1 | Mover | Falha na edição diária pode perder o horário original | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A189 | P1 | Mover | Editar a escala atual recalcula meses anteriores | [Mover #2112](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2112) (26/12) |
 | A190 | P2 | Mover | O relatório mensal não detecta corte de linhas pelo banco | [Mover #2448](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2448) (29/12) |
+| A191 | P2 | Mover | A busca por código de barras devolve produto vencido até após um 404 | [Mover #2465](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2465) (29/12) |
+| A192 | P2 | Mover | Recarregar o índice multiplica as consultas periódicas ao Bling | [Mover #2465](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2465) (29/12) |
+| A193 | P2 | Mover | Uma resposta atrasada pode recolocar no índice o produto da conta anterior | [Mover #2465](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2465) (29/12) |
+| A194 | P2 | Mover | Uma página inválida pode eliminar parte do índice persistente | [Mover #2465](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2465) (29/12) |
 | A195 | P1 | Expedição e Mover | R07 parcial. Um bipe novo ainda aberto libera o despacho da coleta recusada | [Expedição #44](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/44) (15/12) · [Mover #1344](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1344) (16/12) |
 | A196 | P1 | Expedição | Dois aparelhos fecham o mesmo bipe em dois lotes | [Expedição #92](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/92) (28/12) |
 | A197 | P1 | Expedição | Cancelar uma bipagem deixa uma janela de até um ciclo de sincronização | [Expedição #57](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/57) (19/12) |
@@ -359,6 +356,7 @@
 | A323 | P2 | Devoluções | Os testes de paridade aceitam contratos incompatíveis entre a GOOD e a fábrica | [Devoluções #722](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/722) (23/12) |
 | A324 | P1 | Mover e Devoluções | A Toolbox remove um registro pendente mesmo quando a empresa informa falha | [Mover #1500](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1500) (23/12) |
 | A325 | P1 | Mover | A fila da extensão descarta vínculos fiscais ainda pendentes | [Devoluções #711](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/711) (23/12) · [Mover #1500](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1500) (23/12) |
+| A326 | P2 | Mover | A Toolbox aceita dados de devolução sem comprovar a NF original | [Mover #2466](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2466) (29/12) |
 | A327 | P2 | Devoluções | Atualizar a lista durante a consulta repete a leitura de uma retirada já resolvida | [Devoluções #684](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/684) (19/12) |
 | A328 | P1 | Mover e Devoluções | O cadastro em preparação pode impedir a próxima inicialização do Mover | [Devoluções #681](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/681) (19/12) · [Mover #1402](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1402) (19/12) |
 | A329 | P2 | Devoluções e Mover | O gerador aceita como nova empresa um apelido reservado por outra | [Devoluções #681](https://github.com/dimarquesmachado-sys/GOOD-Devolucoes-x-Marketplaces-x-NFsBLING/pull/681) (19/12) |
@@ -375,6 +373,8 @@
 | A340 | P2 | Mover | O teste das 600 listas oscila com a carga da máquina | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
 | A341 | P2 | Mover | O executor perde o motivo da falha | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
 | A342 | P2 | Mover | O verificador central não compila todos os scripts de tela na etapa de HTML | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
+| A343 | P2 | Mover | Três arquivos excedem a referência de três mil linhas do Mover | [Mover #2467](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2467) (29/12) · [Mover #2470](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2470) (29/12) |
+| A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome | [Mover #2466](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2466) (29/12) |
 | A345 | P3 | Mover | O lint da ferramenta de rotas deixa uma supressão sem efeito | [Mover #2414](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2414) (28/12) |
 | A346 | P2 | Expedição | O teste espera em dez segundos uma retirada que o código deixa para a próxima rodada | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (19/12) |
 | A347 | P2 | Expedição | O teste em dois navegadores leva um pacote de um cenário ao seguinte | [Expedição #53](https://github.com/dimarquesmachado-sys/GIRASSOL-Checkout-Coleta-Transportadora-Status-Bling/pull/53) (18/12) |
