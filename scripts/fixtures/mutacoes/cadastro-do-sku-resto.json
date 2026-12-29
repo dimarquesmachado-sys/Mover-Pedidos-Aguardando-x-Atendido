@@ -34,8 +34,20 @@
   {
    "nome": "f5 a pagina cheia prova que sumiu",
    "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
-   "de": "    if (lista.length >= POR_BUSCA) sumiu = false;",
-   "para": "    if (false) sumiu = false;"
+   "de": "if (lista.length >= POR_BUSCA || lista.some((x) => !x || cod(x.codigo) === '')) sumiu = false;",
+   "para": "if (lista.some((x) => !x || cod(x.codigo) === '')) sumiu = false;"
+  },
+  {
+   "nome": "f5b o produto sem codigo prova que sumiu",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "if (lista.length >= POR_BUSCA || lista.some((x) => !x || cod(x.codigo) === '')) sumiu = false;",
+   "para": "if (lista.length >= POR_BUSCA) sumiu = false;"
+  },
+  {
+   "nome": "f5c a linha vazia prova que sumiu",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "if (lista.length >= POR_BUSCA || lista.some((x) => !x || cod(x.codigo) === '')) sumiu = false;",
+   "para": "if (lista.length >= POR_BUSCA || lista.some((x) => x && cod(x.codigo) === '')) sumiu = false;"
   },
   {
    "nome": "f6 o Bling que caiu prova que sumiu",

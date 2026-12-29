@@ -42,10 +42,11 @@ const lista = (l) => ({ ok: true, status: 200, data: { data: l } });
     assert.strictEqual((await cena('Abc', { abc: [Object.assign({}, CERTO, { codigo: 'abc' })] })).foto, 'http://foto/certa.jpg');
     /* A FOTO QUE A VERSÃO DE ANTES GUARDOU: o código não existe mais e ninguém provou que a foto é dele — sai, com o nome; a provada fica */
     const velha = { img: 'http://foto/outro.jpg', nome: 'Outro 0', ts_img: 1, foto_v: 6, saldo: 3, ts: 111 };
+    assert.strictEqual((await cena('ABC', { ABC: [CONTA[0]], abc: [CONTA[1]] }, velha)).foto, null, 'só outros códigos, a lista inteira: sumiu');
     r = await cena('ABC', {}, velha); assert.deepStrictEqual([r.foto, r.g.img, r.g.nome, r.g.saldo, r.g.ts], [null, null, null, 3, 111], 'a foto errada guardada continuou no dashboard (ou o saldo do Plano de Compra mudou)');
     const provada = Object.assign({}, velha, { foto_cod: true }); r = await cena('ABC', {}, provada); assert.deepStrictEqual([r.foto, r.g.nome], ['http://foto/outro.jpg', 'Outro 0'], 'o SKU renomeado perdeu a foto que era dele');
     /* sem certeza de que sumiu (o Bling caiu, respondeu sem a lista, veio página cheia), ou o produto está lá sem foto: a guardada fica */
-    for (const [nome, busca] of [['caiu', { ABC: 'caiu' }], ['a 2ª grafia caiu', { abc: 'caiu' }], ['sem a lista', { ABC: { ok: true, status: 200, data: null } }], ['página cheia', { ABC: CONTA, abc: CONTA }], ['sem foto', { ABC: [{ id: 2, codigo: 'ABC', situacao: 'A' }] }], ['só o excluído, sem foto', { ABC: [{ id: 4, codigo: 'ABC', situacao: 'E' }] }]])
+    for (const [nome, busca] of [['caiu', { ABC: 'caiu' }], ['a 2ª grafia caiu', { abc: 'caiu' }], ['sem a lista', { ABC: { ok: true, status: 200, data: null } }], ['página cheia', { ABC: CONTA, abc: CONTA }], ['o produto sem o código', { ABC: [{ id: 123 }] }], ['a linha vazia', { abc: [null] }], ['sem foto', { ABC: [{ id: 2, codigo: 'ABC', situacao: 'A' }] }], ['só o excluído, sem foto', { ABC: [{ id: 4, codigo: 'ABC', situacao: 'E' }] }]])
       assert.strictEqual((await cena('ABC', busca, velha, { 2: { id: 2 }, 4: { id: 4 } })).foto, 'http://foto/outro.jpg', nome + ': apagou a foto sem ter certeza');
     r = await cena('ABC', { ABC: 'caiu' }); assert.strictEqual(r.pedidos.length, 1, 'o Bling não respondeu: não insiste nas outras grafias');
     /* o ?diag=: mostra os outros com o código deles, mas o detalhe é só do certo */
