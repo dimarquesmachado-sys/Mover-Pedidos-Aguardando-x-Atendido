@@ -129,6 +129,7 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
         global.fetch = async (u) => (/users\/me$/.test(u) ? { ok: true, status: 200, json: async () => ({ id: 7 }) } : /claims\/search/.test(u) ? { ok: true, status: 200, json: async () => ({ data: [] }) } : { ok: false, status: 404, json: async () => ({}) });
         const c2 = NE.criar({ empresa: emp, pecas: pecasFalsas({ CACHE_DIR: '/cache-da-' + emp, readJson: () => JSON.parse(JSON.stringify(cheio)), writeJson: () => {} }) }).contexto;
         assert.strictEqual((await c2.coletarDevolucoesML()).detalhados_agora, 400, emp + ': a madrugada não pediu o lote maior');
+        assert.deepStrictEqual((await Promise.all([c.coletarDevolucoesML(), c.coletarDevolucoesML()])).map((x) => x.ok), [true, true], emp + ': a madrugada espera a coleta que já está rodando (28/12, A116)');
       }
     } finally { global.fetch = _fetch; for (const [k, v] of Object.entries(salvoTok)) { if (v) require.cache[k] = v; else delete require.cache[k]; } }
 
