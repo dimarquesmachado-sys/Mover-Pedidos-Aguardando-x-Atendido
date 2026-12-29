@@ -1,0 +1,248 @@
+{
+ "origem": "29/12/2026 — o rendimento da aplicação no IRPJ e na CSLL",
+ "testes": [
+  "scripts/teste-dre-presumido-rendimento.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 não paga imposto",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "adicoes: porMes(meus.slice(0, n)), ",
+   "para": ""
+  },
+  {
+   "nome": "p2 a perda abate a venda",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "soma3 = (ms) => Math.max(0, ms.reduce((s, m) => s + rendeu(m), 0))",
+   "para": "soma3 = (ms) => ms.reduce((s, m) => s + rendeu(m), 0)"
+  },
+  {
+   "nome": "p3 o arquivo ilegível vira sem rendimento",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "if (!apl.ok) return { ok: false, motivo: 'não li o rendimento das aplicações' };",
+   "para": ""
+  },
+  {
+   "nome": "p4 o retido do trimestre é só o do último mês",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "retido = meus.reduce((s, m) => s + ((apl.meses[m] || {}).retido || 0), 0)",
+   "para": "retido = (apl.meses[meus[meus.length - 1]] || {}).retido || 0"
+  },
+  {
+   "nome": "p5 não diz que a guia pode vir diferente",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "if (valor) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "p6 o retido não abate",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "- r.pago_ml - r.retido;",
+   "para": "- r.pago_ml;"
+  },
+  {
+   "nome": "p7 abate em cima do que a contabilidade já disse",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "r.debito !== null && !r.informado &&",
+   "para": "r.debito !== null &&"
+  },
+  {
+   "nome": "p8 abate da CSLL também",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "if (id === 'irpj' && r.debito !== null",
+   "para": "if (lucro && r.debito !== null"
+  },
+  {
+   "nome": "p9 no trimestre aberto, também",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "if (id === 'irpj' && r.debito !== null &&",
+   "para": "if (id === 'irpj' &&"
+  },
+  {
+   "nome": "p10 no mês fechado o retido some",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": " - (c.retido || 0) }",
+   "para": " }"
+  },
+  {
+   "nome": "p11 o Simples entra na base",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (v && noPresumido(config, l.mes))",
+   "para": "if (v)"
+  },
+  {
+   "nome": "p12 o previsto cobra imposto",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "(l && l.status === 'confirmado' ?",
+   "para": "(l ?"
+  },
+  {
+   "nome": "p13 o apagado cobra imposto",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "vivos = lancamentos.filter((l) => !l.apagado)",
+   "para": "vivos = lancamentos"
+  },
+  {
+   "nome": "p14 o retido abate sem o rendimento",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (guardado.itens[r] && !soma(l)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "p15 o retido sem rendimento no mês some",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (guardado.itens[r] && !soma(l)) continue;",
+   "para": "if (!soma(l)) continue;"
+  },
+  {
+   "nome": "p16 com extrato por ler, perde a outra conta",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "limpo ? {} : Object.assign({}, antes.itens);",
+   "para": "{};"
+  },
+  {
+   "nome": "p17 o que saiu do Financeiro fica",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "limpo ? {} : Object.assign({}, antes.itens);",
+   "para": "Object.assign({}, antes.itens);"
+  },
+  {
+   "nome": "p18 escreve por cima do que não leu",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (!antes.ok && !limpo) throw new Error(antes.erro);",
+   "para": ""
+  },
+  {
+   "nome": "p19 aceita número em texto",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": " && Number.isSafeInteger(x.valor)",
+   "para": ""
+  },
+  {
+   "nome": "p26 o lançado à mão fica de fora",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "(guardado.itens[id] && guardado.itens[id].a_mao ? vivos.find((l) => l.id === guardado.itens[id].a_mao) : null)",
+   "para": "null"
+  },
+  {
+   "nome": "p27 é despesa e abate também",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (x.que !== 'imposto' || (dele(id) || {}).status === 'confirmado') continue;",
+   "para": "if (x.que !== 'imposto') continue;"
+  },
+  {
+   "nome": "p28 o rendimento que mudou de mês deixa o retido pra trás",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "const mes = l ? l.mes : x.mes;",
+   "para": "const mes = x.mes;"
+  },
+  {
+   "nome": "p29 o retido do Simples abate",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (noPresumido(config, mes)) noMesDe(mes).retido",
+   "para": "noMesDe(mes).retido"
+  },
+  {
+   "nome": "p30 não leu os lançamentos e vira zero",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (!lancamentos) return { ok: false, erro: 'não li os lançamentos' };",
+   "para": "lancamentos = lancamentos || [];"
+  },
+  {
+   "nome": "p31 a retirada vira ganho",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "[tipo.get(l.categoria)] || 0 : 0)",
+   "para": "[tipo.get(l.categoria)] || l.centavos : 0)"
+  },
+  {
+   "nome": "p32 o imposto lançado vira perda na base",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": ".filter((id) => !id.endsWith('-imposto'))",
+   "para": ""
+  },
+  {
+   "nome": "p33 o IRPJ desligado aparece pago a mais",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": " && !desligado(id, o.mes))",
+   "para": ")"
+  },
+  {
+   "nome": "p34 guarda o número de antes de confirmar",
+   "arquivo": "lib/checkout/rotas-dre-gastos.js",
+   "de": "RD.guardar(RD.arquivo(CACHE_DIR), d.v.contas, d.rende, d.v.limpo)",
+   "para": "RD.guardar(RD.arquivo(CACHE_DIR), v.contas, j.rende, v.limpo)"
+  },
+  {
+   "nome": "p35 aceita mês que não existe",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "(0[1-9]|1[0-2])$/.test(x.mes)",
+   "para": "\\d\\d$/.test(x.mes)"
+  },
+  {
+   "nome": "p36 o lido de novo não tira o que mudou",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "delete ficam[idDe(c, m.mes, que)];",
+   "para": ";"
+  },
+  {
+   "nome": "p37 sem o quadro, apaga o rendimento",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "m.patrimonio ? Object.keys(NOME) : ['cashback']",
+   "para": "Object.keys(NOME)"
+  },
+  {
+   "nome": "p38 o retido lançado à mão não é visto",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "sobra.push({ x, l, d, soCasa: true }); ",
+   "para": ""
+  },
+  {
+   "nome": "p39 o previsto conta como despesa",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": " && (!y.soCasa || k.status === 'confirmado')",
+   "para": ""
+  },
+  {
+   "nome": "p40 o retido vira despesa de novo",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (y.par || y.soCasa) continue;",
+   "para": "if (y.par) continue;"
+  },
+  {
+   "nome": "p20 a rota não guarda",
+   "arquivo": "lib/checkout/rotas-dre-gastos.js",
+   "de": "RD.guardar(RD.arquivo(CACHE_DIR), d.v.contas, d.rende, d.v.limpo);",
+   "para": ";"
+  },
+  {
+   "nome": "p21 o DRE não lê",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "aplicacao: daAplicacao(c.config), ",
+   "para": ""
+  },
+  {
+   "nome": "p22 a tela não mostra",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "concat(L.aplicacao && L.aplicacao.valor ? [x(",
+   "para": "concat(false ? [x("
+  },
+  {
+   "nome": "p23 a tela não diz o retido",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "if (c.retido) f.push(",
+   "para": "if (false) f.push("
+  },
+  {
+   "nome": "p24 a planilha não diz o retido",
+   "arquivo": "lib/dre-exportar.js",
+   "de": "C[id] && C[id].retido ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "p25 grava sem mudança",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (antes.ok && em(antes.itens) === em(tudo)) return false;",
+   "para": ""
+  }
+ ]
+}

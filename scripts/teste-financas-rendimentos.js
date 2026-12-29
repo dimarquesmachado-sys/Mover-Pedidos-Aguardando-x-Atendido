@@ -35,10 +35,10 @@ const TRES = () => btg([mes('2026-09', { rendimento: 100000, imposto: -500 }, [l
 
   /* ═══ sem lançar */
   const plano = (c, extra, ct = [TRES()]) => { const p = R.planejar({ contas: ct, config: c, lancamentos: extra || [] }); return [p.criar.length, naOrdem(p, ct)]; }, naOrdem = (p, ct = [TRES()]) => R.itens(ct).map((x) => p.estado.get(x.id));
-  assert.deepStrictEqual(plano(Object.assign({}, base, { regimes: [{ regime: 'presumido', de: '2026-01' }] })), [0, Array(5).fill('presumido')], 'no Lucro Presumido, a receita sem o IRPJ e a CSLL dela seria lucro de mentira'); assert.deepStrictEqual(plano(Object.assign({}, base, { regimes: [] })), [0, Array(5).fill('sem-regime')]);
+  assert.deepStrictEqual(plano(Object.assign({}, base, { regimes: [{ regime: 'presumido', de: '2026-01' }] })), [4, ['espera', 'adiantado', 'espera', 'espera', 'espera']], 'no Lucro Presumido o imposto retido é adiantamento do IRPJ: não vira despesa (a conta: teste-dre-presumido-rendimento)'); assert.deepStrictEqual(plano(Object.assign({}, base, { regimes: [] })), [0, Array(5).fill('sem-regime')]);
   { const c = JSON.parse(JSON.stringify(base)); c.categorias.find((x) => x.id === 'outras-receitas').ativa = false; assert.deepStrictEqual(plano(c), [2, ['sem-categoria', 'espera', 'sem-categoria', 'espera', 'sem-categoria']]); }
-  /* o regime virou outro depois de lançado: o que o sistema pôs sai */
-  { const c = Object.assign({}, base, { regimes: [{ regime: 'presumido', de: '2026-01' }] }); assert.strictEqual(R.planejar({ contas: [TRES()], config: c, lancamentos: todos() }).apagar.length, 3); }
+  /* o regime virou outro depois de lançado: no Presumido sai só o imposto retido; sem regime, sai tudo o que o sistema pôs */
+  { const c = Object.assign({}, base, { regimes: [{ regime: 'presumido', de: '2026-01' }] }); assert.strictEqual(R.planejar({ contas: [TRES()], config: c, lancamentos: todos() }).apagar.length, 1); assert.strictEqual(R.planejar({ contas: [TRES()], config: Object.assign({}, base, { regimes: [] }), lancamentos: todos() }).apagar.length, 3); }
   /* já lançado à mão: o mesmo valor, no mês ou no do lado, em receita. A despesa de mesmo valor não é ele, e um lançamento não serve pra dois */
   const mao = (o) => Object.assign({ id: 'L9', pedido: 'x1', categoria: 'outras-receitas', centavos: 100000, mes: '2026-09', apagado: null, status: 'confirmado', historico: [] }, o), so = (o, ct) => plano(base, o, ct)[1][0];
   assert.deepStrictEqual([so([mao()]), so([mao({ mes: '2026-10' })]), so([mao({ mes: '2026-11' })]), so([mao({ categoria: 'aluguel' })]), so([mao({ apagado: { por: 'chefe' } })]), so([mao({ centavos: 100001 })]), so([mao({ pedido: 'bco-1' })])], ['a-mao', 'a-mao', 'espera', 'espera', 'espera', 'espera', 'espera']);
@@ -71,6 +71,6 @@ const TRES = () => btg([mes('2026-09', { rendimento: 100000, imposto: -500 }, [l
   /* ═══ a tela: cada estado tem a frase dele, e a conta é a certa */
   const html = fs.readFileSync(path.join(__dirname, '../lib/checkout/painel/financas.html'), 'utf8'), i = html.indexOf('const NO_DRE = {'), f = html.indexOf('function pintarMovimento(){', i); assert.ok(i > 0 && f > i);
   const frase = (estado, numero = '111', ano = '2026') => new Function('GT', 'J', 'mesBR', 'rs', html.slice(i, f) + ' return rendeu(' + JSON.stringify(mes('2026-09', { rendimento: 1, imposto: 0 })) + ', { conta: "btg", numero: "111" });')({ ano, rendimentos: [{ conta: 'btg', numero, mes: '2026-09', estado }] }, { ano: '2026' }, () => 'set/2026', String);
-  for (const e of ['lancado', 'espera', 'a-mao', 'mexido', 'apagado', 'fechado', 'presumido', 'sem-regime', 'sem-categoria']) assert.ok(/DRE/.test(frase(e)) && !/undefined/.test(frase(e)), e); assert.ok(!/DRE/.test(frase('lancado', '222')) && !/DRE/.test(frase('lancado', '111', '2025')));
+  for (const e of ['lancado', 'espera', 'a-mao', 'mexido', 'apagado', 'fechado', 'outro-regime', 'sem-regime', 'sem-categoria']) assert.ok(/DRE/.test(frase(e)) && !/undefined/.test(frase(e)), e); assert.ok(!/DRE/.test(frase('lancado', '222')) && !/DRE/.test(frase('lancado', '111', '2025')));
   console.log = log; fs.rmSync(dir, { recursive: true, force: true }); console.log('✓ teste-financas-rendimentos: o que a aplicação rendeu entra no DRE uma vez, no mês certo, e só quando o lucro não fica de mentira');
 })().catch((e) => { console.error(e); process.exit(1); });
