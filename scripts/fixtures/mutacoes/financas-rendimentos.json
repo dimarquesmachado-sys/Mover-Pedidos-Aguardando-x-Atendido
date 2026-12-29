@@ -55,13 +55,13 @@
   {
    "nome": "r8 lançado à mão entra de novo",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "if (y.par) continue; const par = aMao.find(",
-   "para": "if (y.par || y) continue; const par = aMao.find("
+   "de": "if (y.par) continue; const par2 = aMao.find(",
+   "para": "if (y.par || y) continue; const par2 = aMao.find("
   },
   {
    "nome": "r9 um lançamento à mão serve pra dois",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "usados.add(par.id); ",
+   "de": "usados.add(par2.id); ",
    "para": ""
   },
   {
@@ -151,13 +151,13 @@
   {
    "nome": "r24 o previsto que aconteceu fica previsto",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "confirmar.push({ l: par });",
+   "de": "confirmar.push({ l: par2 });",
    "para": "{ /* nada */ }"
   },
   {
    "nome": "r25 confirma o que a pessoa desmarcou",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": " && !par.historico.some((h) => h.por !== QUEM && h.antes && h.antes.status === 'confirmado')",
+   "de": " && !par2.historico.some((h) => h.por !== QUEM && h.antes && h.antes.status === 'confirmado')",
    "para": ""
   },
   {
