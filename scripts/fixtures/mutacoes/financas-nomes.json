@@ -49,8 +49,8 @@
   {
    "nome": "n8 o vencimento vence o nome",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "vence = !doNome.length && !daGuia.length &&",
-   "para": "vence = !daGuia.length &&"
+   "de": "vence = !metade && !doNome.length && !daGuia.length &&",
+   "para": "vence = !metade && !daGuia.length &&"
   },
   {
    "nome": "n9 não diz que é pelo vencimento",

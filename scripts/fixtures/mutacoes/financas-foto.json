@@ -253,8 +253,8 @@
   {
    "nome": "f46 o extrato lido pela metade diz o mês",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "movimento && parcial ? [] : movimento ?",
-   "para": "movimento ?"
+   "de": "(metade ? [] : movimento ?",
+   "para": "(movimento ?"
   },
   {
    "nome": "f47 a parte que faltou não chega",
@@ -271,14 +271,14 @@
   {
    "nome": "f49 a página escura entra no texto",
    "arquivo": "public/comum/leitor-de-foto.js",
-   "de": "if (r.certeza < RUIM) { parcial = true; continue; }",
+   "de": "if (!q || r.certeza < RUIM) { parcial = true; continue; }",
    "para": ""
   },
   {
    "nome": "f50 a página escura some calada",
    "arquivo": "public/comum/leitor-de-foto.js",
-   "de": "if (r.certeza < RUIM) { parcial = true; continue; }",
-   "para": "if (r.certeza < RUIM) continue;"
+   "de": "if (!q || r.certeza < RUIM) { parcial = true; continue; }",
+   "para": "if (!q || r.certeza < RUIM) continue;"
   },
   {
    "nome": "f51 as páginas que passam do teto somem caladas",
@@ -331,7 +331,7 @@
   {
    "nome": "f59 a folha em branco conta como página que não se leu",
    "arquivo": "public/comum/leitor-de-foto.js",
-   "de": "if (!q) continue;",
+   "de": "if (emBranco(c)) return null; ",
    "para": ""
   },
   {
@@ -345,6 +345,48 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "new Set(liso(t).match(/[a-z]{3,}/g)).size < 8",
    "para": "(liso(t).match(/[a-z]{3,}/g) || []).length < 8"
+  },
+  {
+   "nome": "f62 a página ilegível passa por folha em branco",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "if (!q || r.certeza < RUIM) {",
+   "para": "if (!q) continue; if (r.certeza < RUIM) {"
+  },
+  {
+   "nome": "f63 toda página é folha em branco",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "< tons.length * 0.0005",
+   "para": "< tons.length"
+  },
+  {
+   "nome": "f64 a mancha clara do papel é escrita",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "v < papel - 25",
+   "para": "v < papel - 5"
+  },
+  {
+   "nome": "f65 o nome vale mesmo desmentido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "doNome.length > 0 && mesesDoTexto(texto).every((m) => m >= doNome[0] && m <= doNome[doNome.length - 1])",
+   "para": "doNome.length > 0"
+  },
+  {
+   "nome": "f66 o nome que combina não vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(metade && !cabe) ? [] :",
+   "para": "metade ? [] :"
+  },
+  {
+   "nome": "f67 o vencimento diz o mês do que se leu pela metade",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "vence = !metade && !doNome",
+   "para": "vence = !doNome"
+  },
+  {
+   "nome": "f68 não diz que faltou página",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (metade && !cabe) avisos.unshift(",
+   "para": "if (false) avisos.unshift("
   }
  ]
 }

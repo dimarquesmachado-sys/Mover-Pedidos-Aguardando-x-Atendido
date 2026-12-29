@@ -42,10 +42,16 @@
     }
     return melhor;
   }
+  /* a folha está mesmo em branco? Conta, numa cópia pequena e sem a beirada, o que é mais escuro que o papel. A que tem alguma coisa e não se leu NÃO é folha em branco (Codex #2495) */
+  function emBranco(c) {
+    const w = 400, h = Math.max(1, Math.round(c.height * w / c.width)), t = document.createElement('canvas'); t.width = w; t.height = h; const x = t.getContext('2d'); x.drawImage(c, 0, 0, w, h);
+    const bx = Math.round(w * 0.05), by = Math.round(h * 0.05), d = x.getImageData(bx, by, w - 2 * bx, h - 2 * by).data, tons = []; for (let i = 0; i < d.length; i += 4) tons.push((d[i] + d[i + 1] + d[i + 2]) / 3); t.width = t.height = 0;
+    const papel = Float32Array.from(tons).sort()[Math.floor(tons.length / 2)]; return tons.filter((v) => v < papel - 25).length < tons.length * 0.0005;
+  }
   /* cada página vira imagem e é lida como foto. A certeza é a das palavras, somadas todas as páginas: a folha em branco no fim não derruba a leitura */
   async function daPagina(doc, n) {
     const p = await doc.getPage(n), v1 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: LADO / Math.max(v1.width, v1.height) }), c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
-    try { await prazo(p.render({ canvasContext: c.getContext('2d'), viewport: v, background: '#fff' }).promise, PRAZO, () => new Error('demorou')); return await daImagem(c); } finally { c.width = c.height = 0; p.cleanup(); }
+    try { await prazo(p.render({ canvasContext: c.getContext('2d'), viewport: v, background: '#fff' }).promise, PRAZO, () => new Error('demorou')); if (emBranco(c)) return null; return await daImagem(c); } finally { c.width = c.height = 0; p.cleanup(); }
   }
   async function lerPdf(dados) {
     await abrir(); let doc;
@@ -54,7 +60,7 @@
     try {
       try { doc = await prazo(abrindo.promise, PRAZO, () => new Error('demorou')); } catch (e) { throw new Error('o PDF não abriu'); }   /* (com senha, ou estragado) */
       let texto = '', soma = 0, n = 0, parcial = doc.numPages > PAGINAS;
-      for (let i = 1; i <= Math.min(doc.numPages, PAGINAS); i++) { const r = await daPagina(doc, i), q = palavras(r.texto); if (!q) continue; if (r.certeza < RUIM) { parcial = true; continue; } texto += r.texto + '\n'; soma += r.certeza * q; n += q; if (texto.length > LETRAS) { parcial = true; break; } }
+      for (let i = 1; i <= Math.min(doc.numPages, PAGINAS); i++) { const r = await daPagina(doc, i), q = r ? palavras(r.texto) : 0; if (!r) continue; if (!q || r.certeza < RUIM) { parcial = true; continue; } texto += r.texto + '\n'; soma += r.certeza * q; n += q; if (texto.length > LETRAS) { parcial = true; break; } }
       return Object.assign({ texto: texto.slice(0, LETRAS), certeza: n ? Math.round(soma / n) : 0 }, parcial ? { parcial: true } : {});
     } finally { try { await abrindo.destroy(); } catch (e) { /* já tinha fechado */ } }
   }
