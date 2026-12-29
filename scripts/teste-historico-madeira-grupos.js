@@ -49,7 +49,7 @@ const r2 = (v) => Math.round(v * 100) / 100;
 
 /* ═══ 0. A REGRA DO SERVIDOR É A DA TELA, LETRA POR LETRA ═══ */
 {
-  const tela = fs.readFileSync(path.join(RAIZ, 'lib/checkout/painel/dashboard.html'), 'utf8');
+  const tela = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
   const srv = fs.readFileSync(path.join(RAIZ, 'lib/checkout/madeira-comissao.js'), 'utf8');
   const entre = (s, ini, fim, onde) => { const i = s.indexOf(ini), f = s.indexOf(fim, i + ini.length); assert.ok(i >= 0 && f > i, 'não achei o bloco da regra do MadeiraMadeira ' + onde + ' (os marcadores mudaram)'); return s.slice(i, f); };
   const INI = 'const MM_GRUPOS = [\n';

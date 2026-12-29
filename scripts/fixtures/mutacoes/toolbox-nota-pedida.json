@@ -1,0 +1,75 @@
+{
+ "origem": "scripts/teste-toolbox-nota-pedida.js (Codex A326)",
+ "_nota": "29/12/2026 — a devolução só sai da nota pedida, e só com o não escrito.",
+ "testes": [
+  "scripts/teste-toolbox-nota-pedida.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "aceita outra nota",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    if (idNotaVenda && idNotaVenda !== String(p.idNFOriginal).trim()) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "sem os dados da nota vira outra nota",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    if (idNotaVenda && idNotaVenda !== String(p.idNFOriginal).trim()) {",
+   "para": "    if (idNotaVenda !== String(p.idNFOriginal).trim()) {"
+  },
+  {
+   "nome": "compara número com texto",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    const idNotaVenda = dadosNota.id == null ? '' : String(dadosNota.id).trim();",
+   "para": "    const idNotaVenda = dadosNota.id;"
+  },
+  {
+   "nome": "compara com o espaço",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "idNotaVenda !== String(p.idNFOriginal).trim()) {",
+   "para": "idNotaVenda !== String(p.idNFOriginal)) {"
+  },
+  {
+   "nome": "sem o sim/não, segue",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    if (dados.devolucaoExistente !== false) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "nulo passa como não",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    if (dados.devolucaoExistente !== false) {",
+   "para": "    if (dados.devolucaoExistente === undefined || typeof dados.devolucaoExistente === 'string') {"
+  },
+  {
+   "nome": "texto passa como não",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    if (dados.devolucaoExistente !== false) {",
+   "para": "    if (dados.devolucaoExistente == null) {"
+  },
+  {
+   "nome": "a que já tem deixa de ser JA_EXISTE",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    if (dados.devolucaoExistente === true) {",
+   "para": "    if (dados.devolucaoExistente === 'sim') {"
+  },
+  {
+   "nome": "a frase vira a do painel",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "O Bling nao informou se esta nota tem ou nao uma devolucao.",
+   "para": "O Bling nao informou se esta nota ja possui devolucao."
+  },
+  {
+   "nome": "sem a conferência da empresa logada",
+   "arquivo": "toolbox-extensao/bg-devolucoes.js",
+   "de": "    if (idEmpresaDaConta && p.fixos && p.fixos.idEmpresaControl && String(p.fixos.idEmpresaControl) !== idEmpresaDaConta) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "a versão não subiu",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "\"version\": \"2.1.65\"",
+   "para": "\"version\": \"2.1.64\""
+  }
+ ]
+}

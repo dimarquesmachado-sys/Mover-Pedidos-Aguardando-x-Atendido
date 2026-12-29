@@ -205,13 +205,13 @@
   },
   {
    "nome": "v34 a regra que gruda o cabeçalho some",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "  #pvTab thead th{top:var(--hdrH,104px)}\n",
    "para": ""
   },
   {
    "nome": "v35 o cabeçalho volta pro topo zero",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "  #pvTab thead th{top:var(--hdrH,104px)}",
    "para": "  #pvTab thead th{top:0}"
   },

@@ -140,7 +140,7 @@
   },
   {
    "nome": "g12 localizacao.html: o nome da área sem o estilo dele",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .top .wms{display:block;font-size:11px;",
    "para": "  .top .wms-x{display:block;font-size:11px;",
    "testes": [

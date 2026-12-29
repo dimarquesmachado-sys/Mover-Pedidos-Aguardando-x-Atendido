@@ -141,7 +141,7 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, bom); P.recarregar();
     && eh.includes("if (!confirm(pergunta)) { ePl('eDefeito').checked = !v; return; }"), 'a chave na ✏️ Planta: pergunta, e desistir volta a caixinha');
   assert.ok(eh.includes("ePl('eDefeito').disabled = !p || mudandoPlanta; ePl('eDefeito').checked = !!(p && p.defeito);"), 'a chave mostra o do prédio escolhido');
   assert.ok(eh.includes("M.marcarDefeito($('planta'), planta); M.marcarDefeito($('mapa'), planta);") && /\.pl-desenho button\.pl\.pl-defeito\{/.test(eh), 'o mapa dos Endereços marca');
-  const lh = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
+  const lh = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
   assert.ok(lh.includes("M.marcarDefeito($('planta'), planta);") && /\.pl-desenho button\.pl\.pl-defeito\{/.test(lh), 'a planta do Mapeamento marca');
   /* 04/12 — o J-13 COM produto contado (o dono: "ficou verde como outro qualquer. deixa o entorno dele aquela linha
      pontilhada, ao invés da cor amarelo, usa um tipo de vermelho"): a linha pontilhada em volta, no lugar do verde — 12/12

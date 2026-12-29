@@ -10,7 +10,7 @@ const mb = (f) => ['ml', 'shopee', 'magalu'].map((c) => F.motoboyDe(f, c));
 assert.deepStrictEqual([mb(null), mb({}), mb({ ml: 10, shopee: 8.5, magalu: 0, outros: 7 }), mb({ geral: 11 }), mb({ shopee: '', geral: 11 }), mb({ ml: null, shopee: 'x', magalu: -1 }), mb({ ml: '13' }), F.motoboyDe({}, 'tiktok')],
   [[12, 9, 12], [12, 9, 12], [10, 8.5, 0], [12, 9, 12], [12, 9, 12], [12, 9, 12], [13, 9, 12], null]);
 /* o mesmo padrão do dashboard: dois lugares com valores diferentes seriam duas margens pra mesma venda */
-{ const h = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib/checkout/painel/dashboard.html'), 'utf8'), d = /const DEFAULT_FLEX = (\{[^}]*\});/.exec(h), { outros, ...canais } = Function('return ' + d[1])(); assert.deepStrictEqual(canais, F.PADRAO); assert.strictEqual(outros, 9);
+{ const h = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html'), d = /const DEFAULT_FLEX = (\{[^}]*\});/.exec(h), { outros, ...canais } = Function('return ' + d[1])(); assert.deepStrictEqual(canais, F.PADRAO); assert.strictEqual(outros, 9);
   const f = /const flexDe = ck => \{[\s\S]*?\n\};/.exec(h)[0], de = (flex) => Function('CFG', 'DEFAULT_FLEX', f + ' return ["ml","shopee","magalu","amazon"].map(flexDe);')({ flex }, Function('return ' + d[1])()); assert.deepStrictEqual([de({}), de({ outros: 5, magalu: 15 }), de({ geral: 7 })], [[12, 9, 12, 9], [12, 9, 15, 5], [12, 9, 12, 7]]);
   for (const flex of [{}, { geral: 4 }, { geral: 4, shopee: 10 }, { ml: 0, outros: 5 }]) assert.deepStrictEqual(mb(flex), de(flex).slice(0, 3), 'a calculadora usa o motoboy que a ⚙️ mostra (Codex #1940): ' + JSON.stringify(flex)); }
 
