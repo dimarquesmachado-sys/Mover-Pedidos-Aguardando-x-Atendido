@@ -816,7 +816,7 @@ async function atualizarDados(motivo){
       prepararVendas(); render(); renderAnalise(); restaurarAncora();
       _ultAtualiz = Date.now();
       const el=document.getElementById('ultAtualiz');
-      if(el) el.textContent = 'atualizado ' + new Date().toTimeString().slice(0,5);
+      if(el) el.textContent = 'atualizado ' + new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
       ok = true;
     }
   }catch(e){}

@@ -687,13 +687,13 @@ ${_chaveNav.scriptDosLinks()}${_chaveNav.scriptDeIrPara('/magalu/nf-full', 15000
       let andamento = '';
       if (nfRodando) {
         andamento = '<div class="card" style="border-color:#1a73e8"><div class="tit" style="color:#8ab4f8">Buscando na Magalu agora…</div>'
-                  + '<div style="font-size:13px;color:#9aa0a6">Começou às ' + (est && est.inicio ? new Date(est.inicio).toLocaleTimeString('pt-BR') : '?')
+                  + '<div style="font-size:13px;color:#9aa0a6">Começou às ' + (est && est.inicio ? new Date(est.inicio).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '?')
                   + ' — empresas: ' + ((est && est.empresas) || []).join(', ')
                   + '. Pode levar vários minutos; esta página se atualiza sozinha.</div></div>';
       } else if (est && est.fim) {
         const houveErro = (est.resultado || []).some(x => !x.ok) || est.erro;
         andamento = '<div class="card" style="border-color:' + (houveErro ? '#f28b82' : '#2a2f3a') + '">'
-                  + '<div class="tit">Última busca — ' + new Date(est.fim).toLocaleString('pt-BR') + '</div>'
+                  + '<div class="tit">Última busca — ' + new Date(est.fim).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '</div>'
                   + '<div style="font-size:13px;color:#9aa0a6">'
                   + (est.erro ? 'Erro: ' + est.erro : (est.resultado || []).map(x =>
                       (x.empresa === 'good' ? 'GOOD' : 'AMB') + ': ' + (x.ok

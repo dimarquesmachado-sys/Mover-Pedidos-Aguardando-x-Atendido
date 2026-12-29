@@ -253,7 +253,7 @@ const num = (n) => (Number.isFinite(Number(n)) ? Number(n).toLocaleString('pt-BR
 /* a data da nota ("2026-12-03 20:26:02" → "03/12"), sem fuso: é a do Bling (o ano não cabia na linha do celular de 320) */
 /* (22/12 — o dono: "Onde aparece a data, coloca Data 17/12 ou 17/12/2026") a data da nota, com o nome e o ano */
 function dataNota(s){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? 'Data ' + m[3] + '/' + m[2] + '/' + m[1] : ''; }
-function horaDe(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function horaDe(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
 
 /* o pedido ao servidor. A sessão cai todo dia à meia-noite: a tela recarrega e abre a de entrar ali mesmo, como as outras do WMS */
 async function api(caminho, corpo){

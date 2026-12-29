@@ -164,7 +164,7 @@ async function carregarAuditoria() {
     if (!j.ok) { box.textContent = j.erro || "Erro"; return; }
     if (!j.eventos.length) { box.textContent = "Nenhuma mudança registrada ainda nesta empresa."; return; }
     box.innerHTML = j.eventos.map(ev => {
-      const quando = new Date(ev.ts).toLocaleString("pt-BR");
+      const quando = new Date(ev.ts).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
       const oque = ev.acao === "config" ? "alterou as configurações"
         : ev.acao === "importou" ? ("importou " + (ev.depois?.skus ?? "?") + " SKU(s)")
         : (ev.acao + " o SKU <b>" + escapeHtml(ev.sku || "?") + "</b>");
@@ -211,7 +211,7 @@ async function carregarStatus() {
     itens.push(badge("ok", "SKUs frágeis", h.skusFrageis));
 
     $("status-painel").innerHTML = itens.join("");
-    $("versao-info").textContent = `${VERSAO} · ${h.atualizadoEm ? "atualizado " + new Date(h.atualizadoEm).toLocaleString("pt-BR") : "sem dados ainda"}`;
+    $("versao-info").textContent = `${VERSAO} · ${h.atualizadoEm ? "atualizado " + new Date(h.atualizadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "sem dados ainda"}`;
 
     // Alerta se Bling não está logado
     const $alerta = $("alerta-bling");
@@ -938,7 +938,7 @@ async function carregar() {
     if ($("nomeVoz")) $("nomeVoz").value = j.config?.nomeVoz || "";
     if (j.atualizadoEm) {
       const por = j.atualizadoPor ? ` por ${j.atualizadoPor}` : "";
-      $("atualizadoEm").textContent = "Última atualização: " + new Date(j.atualizadoEm).toLocaleString("pt-BR") + por;
+      $("atualizadoEm").textContent = "Última atualização: " + new Date(j.atualizadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) + por;
     } else {
       $("atualizadoEm").textContent = "Sem dados ainda — preencha e salve.";
     }
@@ -984,7 +984,7 @@ async function salvar() {
     const j = await api("/fragil/api/skus" + qEmp(), { method: "POST", body: JSON.stringify(corpo) });
     if (j.atualizadoEm) {
       const por = j.atualizadoPor ? ` por ${j.atualizadoPor}` : "";
-      $("atualizadoEm").textContent = "Última atualização: " + new Date(j.atualizadoEm).toLocaleString("pt-BR") + por;
+      $("atualizadoEm").textContent = "Última atualização: " + new Date(j.atualizadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) + por;
     }
     status("✓ Salvo! " + Object.keys(j.skus).length + " SKUs ativos", true);
     carregarAuditoria();
@@ -1076,7 +1076,7 @@ $("btn-zerar").addEventListener("click", async () => {
       preencherTabelaDoMapa(j.skus || {});
       atualizarContador();
       if ($("atualizadoEm") && j.atualizadoEm) {
-        $("atualizadoEm").textContent = "Última atualização: " + new Date(j.atualizadoEm).toLocaleString("pt-BR") + (j.atualizadoPor ? " por " + j.atualizadoPor : "");
+        $("atualizadoEm").textContent = "Última atualização: " + new Date(j.atualizadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) + (j.atualizadoPor ? " por " + j.atualizadoPor : "");
       }
     }
     status("Lista de " + nome + " zerada e GRAVADA (" + removidos + " SKUs removidos).", true);

@@ -164,7 +164,7 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const $ = (id) => document.getElementById(id);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 let cfg = null, revisao = 0, mexeu = false, ocupado = false;
-const AGORA = new Date(), ANO = AGORA.getFullYear(), MES_HOJE = ANO + '-' + String(AGORA.getMonth() + 1).padStart(2, '0');
+const HOJE = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }), ANO = +HOJE.slice(0, 4), MES_HOJE = HOJE.slice(0, 7);   /* o dia de São Paulo, em qualquer aparelho */
 
 async function api(caminho, corpo){
   let r;
@@ -301,7 +301,7 @@ let ie = null; const ieSel = new Set(), diaBR = (d) => d.split('-').reverse().jo
 const ieDiz = (t, tipo) => { $('ie-msg').textContent = t || ''; $('ie-msg').className = 'msg' + (tipo ? ' ' + tipo : ''); };
 const ieAberta = (u) => { const l = ie.ufs[u] || [], x = l[l.length - 1]; return x && x.ate === null ? x : null; };
 /* um estado só: vêm a data e o número dele, pra pôr o número sem trocar a data */
-const HOJE = MES_HOJE + '-' + String(AGORA.getDate()).padStart(2, '0'); let iePosta = null, ieSaindo = false;   /* iePosta: a data que a TELA pôs (não a que a pessoa escreveu) */
+let iePosta = null, ieSaindo = false;   /* iePosta: a data que a TELA pôs (não a que a pessoa escreveu) */
 function escolheuIE(){
   const x = ieSel.size === 1 ? ieAberta(Array.from(ieSel)[0]) : null; $('ie-numero').value = (x && x.numero) || ''; ieSaindo = false;
   if (x) $('ie-dia').value = iePosta = x.de; else if (iePosta && $('ie-dia').value === iePosta) { $('ie-dia').value = HOJE; iePosta = null; }

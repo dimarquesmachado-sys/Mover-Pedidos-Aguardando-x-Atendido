@@ -368,9 +368,11 @@ async function login(){
   if(!r.ok){ $('loginMsg').className='msg err'; $('loginMsg').textContent='Token inválido.'; return; }
   sessionStorage.setItem('admin_token', TOKEN); abrir();
 }
+/* 29/12/2026 — o dia e a hora desta tela são os de São Paulo, em qualquer aparelho (de fora do Brasil a hora pedida pelo funcionário saía a do fuso de lá) */
+const hojeSP = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });   /* AAAA-MM-DD */
 function abrir(){
   $('login').classList.add('hide'); $('app').classList.remove('hide');
-  const hoje=new Date();
+  const hoje=new Date(hojeSP()+'T12:00:00');
   const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   $('relMes').innerHTML = mesesNome.map((m,i)=>`<option value="${i+1}" ${i===hoje.getMonth()?'selected':''}>${m}</option>`).join('');
   $('relAno').value = hoje.getFullYear();
@@ -508,7 +510,7 @@ async function carregarAprovacoes(){
   html += `<h3 style="margin:22px 0 10px;font-size:15px">Solicitações do funcionário (lançar / remover ponto)</h3>`;
   if(!sols.length){ html += '<p style="color:var(--mut)">Nenhuma pendente.</p>'; }
   else html += `<table><thead><tr><th>Funcionário</th><th>Data</th><th>Ação</th><th>Ponto</th><th>Hora</th><th>Motivo</th><th></th></tr></thead><tbody>${
-    sols.map(s=>{ const h=new Date(s.momento).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    sols.map(s=>{ const h=new Date(s.momento).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
       const rem = s.acao==='remover';
       const acaoTag = rem ? '<span class="tagw" style="color:var(--danger)">Remover</span>' : '<span class="tagb">Adicionar</span>';
       return `<tr><td>${s.funcionarios?.nome||''}</td><td>${br(s.data)}</td><td>${acaoTag}</td><td class="tagb">${LBT[s.tipo]||s.tipo}</td><td>${h}</td>
@@ -572,7 +574,7 @@ const SLOT_ORDEM = ['entrada','saida_almoco','retorno_almoco','saida'];
 
 /* 17/12/2026 (o dono): o período das batidas num clique — o mês inteiro (dia 1 ao último), o atual (0) ou o anterior (-1) — e já carrega */
 function periodoMes(desloc, hoje){
-  const h=hoje||new Date();
+  const h=hoje||new Date(hojeSP()+'T12:00:00');
   const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   $('batIni').value=ymd(new Date(h.getFullYear(), h.getMonth()+desloc, 1));
   $('batFim').value=ymd(new Date(h.getFullYear(), h.getMonth()+desloc+1, 0));
@@ -940,7 +942,7 @@ function mostrarConvite(nome, j){
   const t=document.createElement('div'); t.innerHTML='<b>Código de acesso</b> — passe pessoalmente ao funcionário. Vale 72 h e só uma vez; depois de usado, some.';
   const quem=document.createElement('div'); quem.textContent=nome; quem.style.marginTop='6px';
   const cod=document.createElement('div'); cod.className='tagb'; cod.style.cssText='font-size:1.6rem;letter-spacing:.12em;margin:8px 0'; cod.textContent=j.convite||'—';
-  const ate=document.createElement('div'); ate.className='hint'; ate.textContent=j.convite_expira?('vale até '+new Date(j.convite_expira).toLocaleString('pt-BR')):'';
+  const ate=document.createElement('div'); ate.className='hint'; ate.textContent=j.convite_expira?('vale até '+new Date(j.convite_expira).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})):'';
   const fechar=document.createElement('button'); fechar.className='btn sm ghost'; fechar.textContent='Fechar'; fechar.onclick=()=>box.classList.add('hide');
   box.append(t,quem,cod,ate,fechar); box.classList.remove('hide');
 }
@@ -1019,7 +1021,7 @@ function editarEscala(id){
   const e=escalas.find(x=>x.id===id); if(!e) return;
   editEscalaId=id; $('eNome').value=e.nome; $('eTol').value=e.tolerancia_min; preencherJorn(e.turnos);
   $('eSalvar').textContent='Salvar alterações'; $('eCancel').classList.remove('hide');
-  $('eVale').classList.remove('hide'); $('ePassado').checked=false; $('eDesde').disabled=false; $('eDesde').max=$('eDesde').value=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+  $('eVale').classList.remove('hide'); $('ePassado').checked=false; $('eDesde').disabled=false; $('eDesde').max=$('eDesde').value=hojeSP();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function cancelarEscala(){
@@ -1100,9 +1102,9 @@ fetch(API+'/versao').then(r=>r.json()).then(j=>{
 let progCache=null;
 const DIAS_CAL=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 function hmParaMin(v){ const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||'').trim()); return m? Number(m[1])*60+Number(m[2]) : null; }
-function mudarMesProg(n){ const v=$('pMes').value||new Date().toISOString().slice(0,7); const [y,m]=v.split('-').map(Number); const d=new Date(Date.UTC(y,m-1+n,1)); $('pMes').value=d.toISOString().slice(0,7); carregarProg(); }
+function mudarMesProg(n){ const v=$('pMes').value||hojeSP().slice(0,7); const [y,m]=v.split('-').map(Number); const d=new Date(Date.UTC(y,m-1+n,1)); $('pMes').value=d.toISOString().slice(0,7); carregarProg(); }
 async function carregarProg(){
-  if(!$('pMes').value){ const h=new Date(); $('pMes').value=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0'); }
+  if(!$('pMes').value) $('pMes').value=hojeSP().slice(0,7);
   const [y,m]=$('pMes').value.split('-').map(Number);
   const primeiro=new Date(Date.UTC(y,m-1,1)), ultimo=new Date(Date.UTC(y,m,0));
   const ini=new Date(primeiro); ini.setUTCDate(ini.getUTCDate()-((primeiro.getUTCDay()+6)%7));
