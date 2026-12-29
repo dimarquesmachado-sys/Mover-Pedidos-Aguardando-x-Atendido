@@ -1,6 +1,7 @@
 'use strict';
 /* 🏷️ COLOCAR E TIRAR ANÚNCIO DE PROMOÇÃO DO ML (26/12/2026), com o código de produção e um ML de mentira que guarda o estado.
    A: quem pode, e a revisão guardada · B: o envio, o registro e a conferência · C: a dúvida (sem resposta, recusa, reinício) · D: tirar · E: as rotas · F: a tela */
+require('./_relogio-parado').em('2026-12-26T10:00:00-03:00');   /* 29/12: as rotas olham o relógio de verdade, e a cena é de 26/12 (a leitura vence em 2 dias) */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const E = require('../lib/ml-promocoes-envio'), M = require('../lib/ml-promocoes-margem'), LA = require('../lib/ml-anuncios-leitura'), PR = require('../lib/ml-promocoes-leitura'), CF = require('../lib/agente-preco-config');
 const dirs = [], cent = (v) => Math.round(v * 100) / 100, readJson = (a, p) => { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch (e) { return p; } };
