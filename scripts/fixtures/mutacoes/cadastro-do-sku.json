@@ -160,6 +160,72 @@
    "arquivo": "lib/checkout/chat-olhos.js",
    "de": "motivo: incerto || 'não tenho",
    "para": "motivo: 'não tenho"
+  },
+  {
+   "nome": "k1 o saldo do 1o da lista",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "const { produto: it, provavel, motivo } = escolher(r.ok && r.data && r.data.data, v);",
+   "para": "const it = r.ok && r.data && r.data.data && r.data.data[0], provavel = null, motivo = null;"
+  },
+  {
+   "nome": "k2 o saldo do provavel",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "const { produto: it, provavel, motivo } = escolher(r.ok && r.data && r.data.data, v);",
+   "para": "const { provavel: it, motivo } = escolher(r.ok && r.data && r.data.data, v), provavel = it;"
+  },
+  {
+   "nome": "k3 com dois, segue pra outra grafia",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "if (provavel) break; continue; }",
+   "para": "continue; }"
+  },
+  {
+   "nome": "k4 a linha de outro no saldo",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "String(x.produto.id) === String(it.id));   /* (29/12) a linha dele",
+   "para": "String(x.produto.id) === String(it.id)) || arr[0];   /* (29/12) a linha dele"
+  },
+  {
+   "nome": "k5 o id texto nao casa com o numero",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "String(x.produto.id) === String(it.id)",
+   "para": "x.produto.id === it.id"
+  },
+  {
+   "nome": "k6 o motivo nao sai",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "r.porque ? 'não dá pra dizer o saldo: ' + r.porque : ",
+   "para": ""
+  },
+  {
+   "nome": "k7 o Bling fora vira nao existe",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "porque = motivo || (r.ok ? porque : 'o Bling não respondeu agora');",
+   "para": "porque = motivo || porque;"
+  },
+  {
+   "nome": "k8 a queda vira nao existe",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "catch (e) { if (!achou) porque = 'o Bling não respondeu agora'; }",
+   "para": "catch (e) {}"
+  },
+  {
+   "nome": "k9 o kit do 1o da lista",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "const it = escolher(r.ok && r.data && r.data.data, v).provavel;",
+   "para": "const it = r.ok && r.data && r.data.data && r.data.data[0];"
+  },
+  {
+   "nome": "q1 o estoque ao vivo do 1o da lista",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "const it = escolher(r.ok && r.data && r.data.data, v).provavel;",
+   "para": "const it = r.ok && r.data && r.data.data && r.data.data[0];"
+  },
+  {
+   "nome": "q2 com dois o estoque some",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "const it = escolher(r.ok && r.data && r.data.data, v).provavel;",
+   "para": "const it = escolher(r.ok && r.data && r.data.data, v).produto;"
   }
  ]
 }
