@@ -73,14 +73,14 @@
     {
       "nome": "faz o segundo rascunho",
       "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (antes.length) return",
-      "para": "if (false) return"
+      "de": "if (!p.mesmo_assim) for (const a of antes.filter",
+      "para": "if (false) for (const a of antes.filter"
     },
     {
       "nome": "o Premium confundido com o Clássico",
       "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "Math.abs(Number(a.preco) - corpo.preco.valor) < 0.011), antes",
-      "para": "true), antes"
+      "de": "if (t && t !== corpo.mercadoLivre.modalidade) continue;",
+      "para": ""
     },
     {
       "nome": "recusa vira não sei",
@@ -145,14 +145,14 @@
     {
       "nome": "diferença de preço calada",
       "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!lido.preco || !perto",
-      "para": "if (false && !perto"
+      "de": "if (!mesmoPreco(lido, corpo.preco.valor)) f.push",
+      "para": "if (false) f.push"
     },
     {
       "nome": "campo que não ficou calado",
       "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (sem.length) f.push",
-      "para": "if (false) f.push"
+      "de": "if (!v) sem.push(a.id); else if",
+      "para": "if (!v) continue; else if"
     },
     {
       "nome": "qualquer um grava",
@@ -171,6 +171,48 @@
       "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
       "de": "so_ver: b.acao === 'conferir'",
       "para": "so_ver: false"
+    },
+    {
+      "nome": "o preço dentro de valor não é lido",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "x && typeof x.preco === 'object' && x.preco ? x.preco.valor : x && x.preco;",
+      "para": "x && x.preco;"
+    },
+    {
+      "nome": "valor trocado calado",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "else if (plano(v) !== plano(a.valor)) outros",
+      "para": "else if (false) outros"
+    },
+    {
+      "nome": "preço da variação trocado calado",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "if (!mesmoPreco(x, v.preco.valor)) f.push",
+      "para": "if (false) f.push"
+    },
+    {
+      "nome": "variação que não se viu calada",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "if (cegas) f.push",
+      "para": "if (false) f.push"
+    },
+    {
+      "nome": "conferir muda o ML",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "if (Object.keys(c).length && !soVer)",
+      "para": "if (Object.keys(c).length)"
+    },
+    {
+      "nome": "rascunho velho tomado pelo novo",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": ".filter((a) => !velhos.has(String(a.id)))",
+      "para": ""
+    },
+    {
+      "nome": "tipo trocado calado",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "if (m && m !== corpo.mercadoLivre.modalidade) f.push",
+      "para": "if (false) f.push"
     }
   ]
 }
