@@ -502,6 +502,12 @@
    "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
    "de": "    const onde = r && r.endereco ? ' — ' + r.endereco : '';",
    "para": "    const onde = '';"
+  },
+  {
+   "nome": "disco1 o disco que não respondeu vira 'nada foi lançado'",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "if (!arquivoExiste(ARQ())) return",
+   "para": "if (!fs.existsSync(ARQ())) return"
   }
  ]
 }

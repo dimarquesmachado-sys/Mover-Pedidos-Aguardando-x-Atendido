@@ -1,0 +1,93 @@
+{
+ "origem": "O disco que não responde não é arquivo vazio, e o id de lista malformado é 'não encontrada' (29/12, revisão geral do WMS)",
+ "_nota": "lib/arquivo-existe.js e quem lê os arquivos do galpão",
+ "testes": [
+  "scripts/teste-galpao-disco-nao-leu.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 o disco que falha vira 'não existe'",
+   "arquivo": "lib/arquivo-existe.js",
+   "de": "if (e && e.code === 'ENOENT') return false; throw e;",
+   "para": "return false;"
+  },
+  {
+   "nome": "d2 o disco que falha vira vazio: contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!arquivoExiste(arquivo)) return { itens",
+   "para": "if (!fs.existsSync(arquivo)) return { itens"
+  },
+  {
+   "nome": "d3 o disco que falha vira vazio: histórico",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "if (!arquivoExiste(arquivo)) return { linhas",
+   "para": "if (!fs.existsSync(arquivo)) return { linhas"
+  },
+  {
+   "nome": "d4 o disco que falha vira vazio: separação",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!arquivoExiste(arquivo)) return { listas",
+   "para": "if (!fs.existsSync(arquivo)) return { listas"
+  },
+  {
+   "nome": "d5 o disco que falha vira vazio: separação do pedido",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!arquivoExiste(arquivo)) return { ok: true, separado",
+   "para": "if (!fs.existsSync(arquivo)) return { ok: true, separado"
+  },
+  {
+   "nome": "d6 o disco que falha vira vazio: caixas do pedido",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!arquivoExiste(arquivo)) return { ok: true, caixas",
+   "para": "if (!fs.existsSync(arquivo)) return { ok: true, caixas"
+  },
+  {
+   "nome": "d7 o disco que falha vira vazio: pedidos da caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!arquivoExiste(arquivo)) return { ok: true, caixa: cx",
+   "para": "if (!fs.existsSync(arquivo)) return { ok: true, caixa: cx"
+  },
+  {
+   "nome": "d8 o disco que falha vira vazio: carrinhos",
+   "arquivo": "lib/galpao-carrinhos.js",
+   "de": "if (!arquivoExiste(f)) return",
+   "para": "if (!fs.existsSync(f)) return"
+  },
+  {
+   "nome": "d9 o disco que falha vira vazio: endereços",
+   "arquivo": "lib/galpao-enderecos.js",
+   "de": "if (!arquivoExiste(f)) return",
+   "para": "if (!fs.existsSync(f)) return"
+  },
+  {
+   "nome": "d10 o disco que falha vira vazio: caixas master",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (!arquivoExiste(f)) return",
+   "para": "if (!fs.existsSync(f)) return"
+  },
+  {
+   "nome": "d11 o disco que falha vira vazio: pesos",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (!arquivoExiste(arquivo)) return",
+   "para": "if (!fs.existsSync(arquivo)) return"
+  },
+  {
+   "nome": "d12 o disco que falha vira vazio: cadastro",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "d = arquivoExiste(arq) ?",
+   "para": "d = fs.existsSync(arq) ?"
+  },
+  {
+   "nome": "d13 o disco que falha vira vazio: contagem de antes",
+   "arquivo": "lib/checkout/rotas-contagem.js",
+   "de": "if (!arquivoExiste(alvo)) return",
+   "para": "if (!fs.existsSync(alvo)) return"
+  },
+  {
+   "nome": "d14 o id malformado acha a peça interna do JavaScript",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "d.listas = Object.assign(Object.create(null), d.listas);",
+   "para": "d.listas = Object.assign({}, d.listas);"
+  }
+ ]
+}

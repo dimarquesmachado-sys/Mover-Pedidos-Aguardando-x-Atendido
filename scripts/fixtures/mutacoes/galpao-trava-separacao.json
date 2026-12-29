@@ -87,7 +87,7 @@
   {
    "nome": "t14 o arquivo da trava ilegivel e recriado (perde a hora e os liberados)",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    catch (e) { if (fs.existsSync(ARQ_TRAVA)) return { erro: 'não consegui ler a trava da separação (' + path.basename(ARQ_TRAVA) + ')' }; t = null; }",
+   "de": "    catch (e) { if (!e || e.code !== 'ENOENT') return { erro: 'não consegui ler a trava da separação (' + path.basename(ARQ_TRAVA) + ')' }; t = null; }",
    "para": "    catch (e) { t = null; }"
   },
   {
@@ -587,6 +587,12 @@
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": "      try { gravarAtomico(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { json(res, 500, { ok: false, erro: 'não consegui gravar a liberação' }); return true; }",
    "para": "      try { gravarAtomico(ARQ_TRAVA, JSON.stringify(t)); } catch (e) { void 0; }"
+  },
+  {
+   "nome": "disco1 o disco que não respondeu recria a trava",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "    catch (e) { if (!e || e.code !== 'ENOENT') return { erro: 'não consegui ler a trava da separação (' + path.basename(ARQ_TRAVA) + ')' }; t = null; }",
+   "para": "    catch (e) { if (fs.existsSync(ARQ_TRAVA)) return { erro: 'não consegui ler a trava da separação (' + path.basename(ARQ_TRAVA) + ')' }; t = null; }"
   }
  ]
 }

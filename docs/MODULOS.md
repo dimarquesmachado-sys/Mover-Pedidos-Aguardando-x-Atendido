@@ -94,6 +94,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/agente-preco-diario.js` — agentes de preço: o diário de decisões da empresa (uma linha JSON por proposta julgada, arquivo do mês de São Paulo, só campos conhecidos); falhou a gravação, o erro sobe; linha cortada contada como ilegível; `ultimasMudancas` dá a última mudança de cada anúncio em todos os meses (a ordem da rodada).
 - `lib/agente-preco-estrategias.js` — agentes de preço: quem propõe — `controle` (nunca mexe, a régua da liga) e `cobertura` (estoque ÷ venda por dia contra o prazo pra vender: baixa ou sobe um passo, com o porquê escrito).
 - `lib/agente-preco-rodada.js` — agentes de preço: a rodada de uma empresa (propõe → mede a margem → gaiola → diário) a partir das observações entregues por quem chama; uma por empresa de cada vez; autônomo sem a mão registra SEM_MAOS e não mexe.
+- `lib/arquivo-existe.js` — o arquivo existe? com o disco que não respondeu separado de "não existe" (lança): os cadastros do galpão não gravam por cima do que não conseguiram ler (29/12).
 - `lib/avisar-devolucoes.js` — avisa o serviço de Devoluções quando uma NF é anexada no checkout (não bloqueia o checkout, mas registra a falha no log).
 - `lib/backfill-fatiado.js` — motor do backfill de período longo em fatias gravadas em disco, com retomada e nova tentativa automática (cabe nos 512 MB do Render).
 - `lib/backup-cifra.js` — cifra o backup do `/data` (tokens, ponto, conferidos) antes de subir pro GitHub; a senha só está no Render (`BACKUP_CHAVE`).
