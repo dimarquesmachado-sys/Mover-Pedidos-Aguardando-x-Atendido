@@ -109,6 +109,14 @@ const ped = (id, valor, itens, extra) => Object.assign({ id, numero: id * 10, da
     cache = { VELHO: cad(5, 'VELHO'), NOVO: cad(5, 'NOVO') }; b = bling({ NOVO: [prod(5, 'NOVO')], VELHO: 'cai' });
     const c2 = await conf(L.slice(0, 2), cache, b); assert.deepStrictEqual([Array.from(c2.sem_conferir), c2.relidos], [['VELHO', 'NOVO'], 1]);
     b.idas.length = 0; await conf(L.slice(0, 2), cache, b); assert.deepStrictEqual(b.idas, ['VELHO', 'NOVO']);
+    /* (Codex #2434) o Bling respondeu sobre o antigo (trocado) e falhou no de hoje: o grupo se desfaz, mas a dúvida sobre o de hoje fica até ele responder */
+    cache = { VELHO: cad(5, 'VELHO'), NOVO: cad(5, 'NOVO') }; b = bling({ NOVO: 'cai' });
+    const c3 = await conf(L.slice(0, 2), cache, b), c4 = await conf(L.slice(0, 2), cache, b); assert.deepStrictEqual([Array.from(c3.sem_conferir), cache.VELHO.foi, Array.from(c4.sem_conferir), b.idas], [['VELHO', 'NOVO'], 5, ['NOVO'], ['VELHO', 'NOVO', 'NOVO']]);
+    b = bling({ NOVO: [prod(5, 'NOVO')] }); const c5 = await conf(L.slice(0, 2), cache, b), c6 = await conf(L.slice(0, 2), cache, b); assert.deepStrictEqual([c5.sem_conferir.size, c6.relidos, b.idas], [0, 0, ['NOVO']], 'respondeu: a dúvida sai e não pergunta mais');
+    /* o custo: o do código de hoje; sem ele (ou zero), o do código antigo do MESMO produto; de outro produto, nunca */
+    const cus = { VELHO: { custo: 3 }, OUTRO: { custo: 9 }, T: { custo: 'x' } }, k = (sku, c) => MP.custoDoProduto(sku, cache, c || cus, T);
+    assert.deepStrictEqual([MP.codigosDoProduto('NOVO', cache, T), k('NOVO'), k('NOVO', { NOVO: { custo: '4.5' }, VELHO: { custo: 3 } }), k('NOVO', { NOVO: { custo: 0 }, VELHO: { custo: 3 } }), k('NOVO', { NOVO: { custo: 0 } }), k('NOVO', {}), k('OUTRO'), k('T'), k('toString')], [['NOVO', 'VELHO'], 3, 4.5, 3, 0, null, 9, null, null]);
+    assert.deepStrictEqual([MP.codigosDoProduto('VELHO', cache, T), k('VELHO')], [['VELHO'], 3], 'o código que não existe mais não puxa o dos outros');
     /* maiúscula e minúscula do mesmo cadastro: é o mesmo produto; vale a linha do código igual ao do Bling; conferido, vale 1 dia */
     cache = { ab1: cad(5, 'AB1'), AB1: cad(5, 'AB1') }; b = bling({ ab1: [prod(5, 'AB1')], AB1: [prod(5, 'AB1')] });
     const M = [v('ab1', 4), v('AB1', 1)]; await conf(M, cache, b); await conf(M, cache, b);
@@ -124,6 +132,12 @@ const ped = (id, valor, itens, extra) => Object.assign({ id, numero: id * 10, da
     const erros = async (skus) => JSON.stringify(await peca.montar({ itens: skus.map((sku) => ({ sku, quantidade: 1 })), fornecedor: '1', ensaio: true }));
     assert.ok(/os SKUs \\"A\\" e \\"B\\" são o mesmo produto no Bling — deixe só um deles no pedido/.test(await erros(['A', 'B', 'C'])), await erros(['A', 'B', 'C']));
     assert.ok(!/mesmo produto/.test(await erros(['A', 'C'])));
+    /* (Codex #2434) o custo que o plano mostrou é o do pedido, mesmo quando só o código antigo do produto tem */
+    const okL2 = (l) => ({ ok: true, status: 200, data: { data: l } });
+    const p2 = CL.criar({ blingGet: async (c) => (/tiposcontatos|tipos/.test(c) ? okL2([{ id: 1, descricao: 'Fornecedor' }]) : /\/contatos/.test(c) ? okL2(/pagina=1(&|$)/.test(c) ? [{ id: 7, nome: 'China' }] : []) : okL2([])), blingWrite: async () => { throw new Error('não era pra escrever'); },
+      cadastro: () => ({ NOVO: Object.assign(cad(5, 'NOVO'), { ts_cad: Date.now() }), VELHO: { id: null, foi: 5, ts: Date.now() }, SEM: Object.assign(cad(6, 'SEM'), { ts_cad: Date.now() }) }), custos: () => ({ VELHO: { custo: 3 } }), arquivo: path.join(os.tmpdir(), '_cl2_' + process.pid + '.json') });
+    const m2 = await p2.montar({ itens: [{ sku: 'NOVO', quantidade: 49 }, { sku: 'SEM', quantidade: 2 }], fornecedor: '7' }), txt = JSON.stringify(m2);
+    assert.ok(/"valor":3[,}]/.test(txt) && /147/.test(txt) && /SEM/.test(txt), txt.slice(0, 900));
   }
 
   /* ═══ C. a última venda tem prazo ═══ */
@@ -207,6 +221,14 @@ const ped = (id, valor, itens, extra) => Object.assign({ id, numero: id * 10, da
       const r2 = await pedir(); const dup = r2.body.itens.filter((i) => i.sku !== 'OUTRO');
       assert.ok(dup.length && dup.every((i) => i.comprar === null && i.sem_saldo && /aponta pro mesmo produto no Bling e não consegui conferir/.test(i.sem_saldo_porque)) && it(r2, 'OUTRO').comprar > 0, empresa + ': ' + JSON.stringify(dup));
       BL.cai = null; assert.strictEqual(it(await pedir(), 'NOVO').comprar, 49, empresa + ': respondeu, a conta volta');
+      /* (Codex #2434) falhou no código de HOJE: a linha (já junta) fica sem "comprar" nesta conta e na seguinte, até o Bling responder por ele */
+      const doDia = (sku, ha) => ({ id: 5, cod: sku, nome: sku, img: 'x', ts_cad: Date.now() - ha * DIA, saldo: 8, ts: Date.now() });
+      cache = { VELHO: doDia('VELHO', 1), NOVO: doDia('NOVO', 1) }; BL.cai = 'NOVO';
+      for (const vez of [1, 2]) { const n3 = it(await pedir(), 'NOVO'); assert.deepStrictEqual([n3.un, n3.comprar, n3.sem_saldo], [360, null, true], empresa + ', conta ' + vez + ': ' + JSON.stringify(n3)); }
+      BL.cai = null; assert.strictEqual(it(await pedir(), 'NOVO').comprar, 49);
+      /* (Codex #2434) o cadastro do antigo venceu (30 dias) e o do novo vale: a troca só aparece na leitura dos cadastros, e a conta é refeita com a linha junta */
+      cache = { VELHO: doDia('VELHO', 31), NOVO: doDia('NOVO', 1) };
+      const r4 = await pedir(); assert.deepStrictEqual([r4.body.itens.map((i) => i.sku).sort(), it(r4, 'NOVO').un, it(r4, 'NOVO').comprar], [['NOVO', 'OUTRO'], 360, 49], empresa + ': ' + JSON.stringify(r4.body.itens.map((i) => [i.sku, i.un])));
 
       /* A128: as mil primeiras já lidas são refeitas com id novo (mais uma venda) antes da 2ª página: 1.001, não 2.001 */
       const mil = Array.from({ length: 1000 }, (_, k) => V(k + 1, 'G', 1, 5)); let feita = false;

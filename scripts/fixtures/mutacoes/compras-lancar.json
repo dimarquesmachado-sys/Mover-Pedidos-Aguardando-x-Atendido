@@ -182,8 +182,8 @@
   {
    "nome": "l31 custo zero conta como custo",
    "arquivo": "lib/checkout/compras-lancar.js",
-   "de": "isFinite(Number(cu.custo)) && Number(cu.custo) > 0) ? centavos(cu.custo) : null;",
-   "para": "isFinite(Number(cu.custo)) && Number(cu.custo) >= 0) ? centavos(cu.custo) : null;"
+   "de": "const custo = cu != null && cu > 0 ? centavos(cu) : null;",
+   "para": "const custo = cu != null ? centavos(cu) : null;"
   },
   {
    "nome": "l32 o preço não é o custo",
@@ -194,8 +194,8 @@
   {
    "nome": "l33 o custo vai sem arredondar",
    "arquivo": "lib/checkout/compras-lancar.js",
-   "de": "Number(cu.custo) > 0) ? centavos(cu.custo) : null;",
-   "para": "Number(cu.custo) > 0) ? Number(cu.custo) : null;"
+   "de": "const custo = cu != null && cu > 0 ? centavos(cu) : null;",
+   "para": "const custo = cu != null && cu > 0 ? cu : null;"
   },
   {
    "nome": "l34 a data prevista não vai no corpo",

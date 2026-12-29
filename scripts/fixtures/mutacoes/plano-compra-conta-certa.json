@@ -134,13 +134,13 @@
   {
    "nome": "A124 não pergunta de novo ao Bling",
    "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
-   "de": "if (grupo.every((x) => agora() - (Number(o.cache[x.sku].conferido) || 0) < CONFERIDO_MS)) continue;",
+   "de": "if (grupo.every((x) => { const c = o.cache[x.sku]; return !c.a_conferir && agora() - (Number(c.conferido) || 0) < CONFERIDO_MS; })) continue;",
    "para": "continue;"
   },
   {
    "nome": "A124 pergunta a cada conta",
    "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
-   "de": "if (grupo.every((x) => agora() - (Number(o.cache[x.sku].conferido) || 0) < CONFERIDO_MS)) continue;",
+   "de": "if (grupo.every((x) => { const c = o.cache[x.sku]; return !c.a_conferir && agora() - (Number(c.conferido) || 0) < CONFERIDO_MS; })) continue;",
    "para": ""
   },
   {
@@ -206,13 +206,13 @@
   {
    "nome": "A124 a rota não junta",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "const lista = MP.juntar(vendidos, cacheP).sort(",
-   "para": "const lista = vendidos.slice().sort("
+   "de": "const lista = MP.juntar(vendidos, cacheP), novo = MP.desenho(lista);",
+   "para": "const lista = vendidos.slice(), novo = MP.desenho(lista);"
   },
   {
    "nome": "A124 a rota não refaz a conta quando descobre o repetido",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "if (volta >= 3) break;",
+   "de": "if (volta >= 5) break;",
    "para": "break;"
   },
   {
@@ -224,8 +224,8 @@
   {
    "nome": "A124 o custo do código antigo não vale",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "const skCusto = codigosDe(x).find(",
-   "para": "const skCusto = [x.sku].find("
+   "de": "const custoUn = MP.custoDoProduto(x.sku, cacheP, custos);",
+   "para": "const custoUn = custos[x.sku] && custos[x.sku].custo != null ? Number(custos[x.sku].custo) : null;"
   },
   {
    "nome": "A124 o a caminho do código antigo não desconta",
@@ -382,6 +382,42 @@
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
    "de": "for (const x of lista) x.curva = classe.get(x);",
    "para": "for (const x of lista) x.curva = 'C';"
+  },
+  {
+   "nome": "#2434 a troca descoberta nos cadastros não refaz a conta",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "if (volta > 1 && !cf.relidos && novo === desenho) break;",
+   "para": "if (volta > 1 && !cf.relidos) break;"
+  },
+  {
+   "nome": "#2434 a dúvida some com o grupo",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "else { ok = false; o.cache[x.sku].a_conferir = true; }",
+   "para": "else { ok = false; }"
+  },
+  {
+   "nome": "#2434 o que ficou na dúvida não é perguntado de novo",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (c && c.a_conferir && !noGrupo.has(x)) grupos.push([x]);",
+   "para": ""
+  },
+  {
+   "nome": "#2434 o pedido sai sem o custo que o plano mostrou",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "const cu = custoDoProduto(sku, cad, cus);",
+   "para": "const cu = cus[sku] ? Number(cus[sku].custo) : null;"
+  },
+  {
+   "nome": "#2434 o custo de outro produto vale",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "x.foi != null && String(x.foi) === id :",
+   "para": "x.foi != null :"
+  },
+  {
+   "nome": "#2434 o custo zero do código de hoje ganha do antigo",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "find((v) => v > 0);",
+   "para": "find((v) => v != null);"
   }
  ]
 }
