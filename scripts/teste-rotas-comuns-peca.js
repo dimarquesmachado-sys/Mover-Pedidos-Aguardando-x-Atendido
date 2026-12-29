@@ -349,6 +349,11 @@ for (const [emp, pasta, tag, arq] of EMP) {
         "res.setHeader('Set-Cookie', SESS_COOKIE + '=' + assinarSessao(nome) + '; Path=" + pref + "; HttpOnly; SameSite=Lax; Max-Age=' + Math.floor(SESS_TTL/1000));"]],
       [['} else {', 'if (_existe) _tentativas.errou(PREFIXO, _ip, nome);', "json(res, 200, { ok: false, erro: 'nome ou senha inválidos' });"],
         ['} else {', "json(res, 200, { ok: false, erro: 'nome ou senha inválidos' });"]]]);
+    /* 28/12 (Codex A159): a reimpressão do finalizado lê da pasta que tem tudo (o arquivo; ou a ativa, enquanto a cópia não está inteira) — nas três */
+    if (k === 'GET /arq-info/') r = _trocar(r, [[["const dirR = daReimpressao(id), ped = readJson(path.join(dirR, 'pedido.json'), null);", 'const etqPath = path.join(dirR, `etiqueta.${ETIQ_FORMATO.toLowerCase()}`);'],
+      ["const ped = readJson(path.join(ARQUIVO_DIR, String(id), 'pedido.json'), null);", 'const etqPath = path.join(ARQUIVO_DIR, String(id), `etiqueta.${ETIQ_FORMATO.toLowerCase()}`);']]]);
+    if (k === 'GET /arq-etiqueta-pdf/') r = _trocar(r, [[['try { pdf = await etiquetaPdf(id, daReimpressao(id)); } catch (e) {}'], ['try { pdf = await etiquetaPdf(id, path.join(ARQUIVO_DIR, String(id))); } catch (e) {}']]]);
+    if (k === 'GET /arq-danfe/') r = _trocar(r, [[["const ped = readJson(path.join(daReimpressao(id), 'pedido.json'), null);"], ["const ped = readJson(path.join(ARQUIVO_DIR, String(id), 'pedido.json'), null);"]]]);
     if (k === 'POST /pedir-reenvio/') r = _trocar(r, [[
       ["if (r.ok) require('./conferidos-atualizar').atualizarConferido(readJson, writeJson, CONFERIDOS_FILE, id, (e) => {", 'e.reenvios = (e.reenvios || 0) + 1;', 'e.ultimo_reenvio = { por: op, em: new Date().toISOString() };', '});'],
       ['if (r.ok && confR[id]) {', 'confR[id].reenvios = (confR[id].reenvios || 0) + 1;', 'confR[id].ultimo_reenvio = { por: op, em: new Date().toISOString() };', 'writeJson(CONFERIDOS_FILE, confR);', '}']]]);

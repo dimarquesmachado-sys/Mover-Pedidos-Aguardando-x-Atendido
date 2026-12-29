@@ -26,7 +26,7 @@ for (const [emp, arq] of [['AMB', 'amb-checkout-offline/ciclo.js'], ['GOOD', 'go
   assert.ok(!/_sitAgora[^\n]*\n[^\n]*\n?\s*await sleep/.test(corpo.slice(corpo.indexOf('const _sitAgora'), corpo.indexOf('blingWrite('))), emp + ': pausa entre a conferência e o PATCH (Codex #701 r4)');
   const fim = corpo.lastIndexOf('\n    }') + 6;
   const bloco = corpo.slice(0, fim);
-  const montar = new Function('SIT_DESPACHADOS', 'SIT_ATENDIDO', 'SIT_VERIFICADO', 'detalhePedido', 'listaOk', 'listaCompleta', 'atendidos', 'man', 'blingWrite', 'fs', 'path', 'CACHE_DIR', 'sleep', 'PAUSA_MS', 'salvarManifest', 'console', 'readJson', 'writeJson', 'CONFERIDOS_FILE', '_marcarFullDespachado', '_fullDespachadosNoProcesso',
+  const montar = new Function('SIT_DESPACHADOS', 'SIT_ATENDIDO', 'SIT_VERIFICADO', 'detalhePedido', 'listaOk', 'listaCompleta', 'atendidos', 'man', 'blingWrite', 'fs', 'path', 'CACHE_DIR', 'sleep', 'PAUSA_MS', 'salvarManifest', 'console', 'readJson', 'writeJson', 'CONFERIDOS_FILE', '_marcarFullDespachado', '_fullDespachadosNoProcesso', 'podeApagar',
     'return (async () => {\n' + bloco + '\n})();');
   const rodar = async (o) => {
     const movidos = [], apagados = [], salvo = [], marcados = [];
@@ -42,13 +42,15 @@ for (const [emp, arq] of [['AMB', 'amb-checkout-offline/ciclo.js'], ['GOOD', 'go
         assert.strictEqual(met, 'PATCH'); assert.ok(op && op.signal, 'PATCH sem prazo'); assert.ok(op.semRetryDeRede, 'PATCH repete em erro de rede');
         return (o.falha || []).includes(String(id)) ? { ok: false } : { ok: true }; },
       { rmSync: (p) => apagados.push(path.basename(p)) }, path, '/cache', async () => {}, 0, () => salvo.push(1), { log: () => {} },
-      () => JSON.parse(JSON.stringify(conf)), (arq, v) => { for (const k of Object.keys(conf)) delete conf[k]; Object.assign(conf, v); }, '/cache/conferidos.json', (id) => marcados.push(String(id)), new Set());
+      () => JSON.parse(JSON.stringify(conf)), (arq, v) => { for (const k of Object.keys(conf)) delete conf[k]; Object.assign(conf, v); }, '/cache/conferidos.json', (id) => marcados.push(String(id)), new Set(), (id) => !(o.semCopia || []).includes(String(id)));
     return { movidos, apagados, man, salvo, conf, marcados };
   };
   const man = { '1': { full_ml: true }, '2': { full_ml: true }, '3': { full_ml: true }, '4': { tem_etiqueta: false } };
   const at = [{ id: 1 }, { id: 2 }, { id: 4 }];   // o 3 já saiu do ATENDIDO
   // caminho feliz + o que já saiu do ATENDIDO não é mexido + falha não apaga a marca
   let r = await rodar({ man, atendidos: at, falha: ['2'], conf: { '1': { conferido_em: 'x' }, '2': { conferido_em: 'y' } } });
+  /* 28/12 (Codex A159): o finalizado sem a cópia da reimpressão é movido, mas a pasta e o manifesto ficam (a limpeza do próximo ciclo tira) */
+  { const sc = await rodar({ man, atendidos: at, conf: {}, semCopia: ['1'] }); assert.deepStrictEqual([sc.movidos, sc.apagados, Object.keys(sc.man), sc.marcados], [['1', '2'], ['2'], ['1', '3', '4'], ['1', '2']], emp + ': apagou a única via da etiqueta'); }
   /* Codex #701 r4: o conferido pendente do Full movido é encerrado (o sync não o leva pra VERIFICADO por cima do
      DESPACHADOS); o do que falhou fica como estava */
   assert.ok(r.conf['1'].sincronizado === true && r.conf['1'].sync_resolvido === 'full-ml-despachado', emp + ': conferido do Full movido seguiu pendente (o sync levaria pra VERIFICADO)');

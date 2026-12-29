@@ -49,6 +49,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/magalu-lancamentos.js` — (26/12) os lançamentos do financeiro do Magalu um por um, pela data em que foram criados (a consulta de Transações da API, até 15 dias): onde aparece o desconto devolvido ou o reembolso do Vapt. Só leitura, sem dado de comprador; quem usa é o conector (`vendas_magalu` com `lancamentos`).
 - `lib/magalu-entrega.js` — (26/12) como cada pedido do Magalu vai ser entregue (Agência, Full, Vapt), como o Magalu diz na lista de pedidos que a venda do dia já lê: guarda por empresa (só o número, o id, o dia e a forma) e responde pro frete previsto.
 - `lib/magalu-modalidade.js` — (25/12) a modalidade da entrega (Agência, Full, Vapt) nos pedidos da API do Magalu: conta os valores dos campos de transporte, sem nada do comprador. Sonda, só leitura.
+- `lib/agendas-do-processo.js` — as agendas do serviço que não são cron de empresa (vigia do ML Full, notas e cofre do Magalu, renovação do TikTok, canário dos tokens, o que roda depois do deploy): param no encerramento, e o que já começou é esperado e dito.
 - `lib/amazon-cobrancas.js` — (25/12) o que a Amazon cobra de uma venda, das páginas oficiais: a comissão por categoria, o Amazon Vantagens, o frete do DBA (a gente embala, ela entrega) e o do FBA (o Full dela), pelo peso, pelo preço e pela origem. Conta pura.
 - `lib/amazon-margem.js` — (25/12) a Amazon na calculadora da Esteira: a margem num preço pelo DBA e, em `full`, pelo FBA; a categoria dela sai do caminho da categoria do Mercado Livre (com ≈).
 - `lib/magalu-apuracao.js` — (25/12) a apuração mensal do Despacho no Prazo do Magalu (o desconto do frete do mês seguinte), que a Toolbox lê na página da reputação: valida, guarda, diz o que falta ler e se bate com o cobrado nas vendas.
@@ -361,6 +362,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/config-empresa.js` — a configuração do checkout por empresa (envs, lojas, contas, o que é ligado ou não — ex.: o WMS do galpão) e quem carrega o token do ML dela.
 - `lib/checkout/contexto-api.js` — a rota `/api/contexto`: quem é a empresa, pro painel se montar sozinho.
 - `lib/checkout/contexto-fundo.js` — rotinas de fundo: o que está rodando, janela fora do horário do galpão e o encerramento.
+- `lib/checkout/copia-reimpressao.js` — a cópia da etiqueta, do pedido e da nota do finalizado pro arquivo: documento por documento, conferida; e de qual pasta a reimpressão lê.
 - `lib/checkout/custo-diario.js` — o custo diário (23h): o que mudou de custo no Bling e o carimbo do dia.
 - `lib/checkout/custo-empresa.js` — monta o custo de uma empresa (contexto de `lib/custo` e de `lib/vendas-ops`).
 - `lib/checkout/custo-recalculo.js` — recalcula as vendas já gravadas quando se lança ou apaga uma faixa de custo.

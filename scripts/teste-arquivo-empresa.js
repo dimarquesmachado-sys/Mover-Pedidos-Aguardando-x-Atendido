@@ -115,6 +115,8 @@ function cenario(fabrica, fmt) {
     for (const fmt of ['ZPL', 'PDF']) {
       const antes = cenario((b) => deAntes(emp, b), fmt);
       const agora = cenario((b) => PECA.criar({ empresa: emp, base: b }), fmt);
+      /* 28/12 (Codex A159): a cópia passa por um temporário e o log diz qual documento falhou — o resto é igual */
+      agora.log = agora.log.map((l) => l.replace('300 pedido.json: ENOTDIR', '300 ENOTDIR').replace("pedido.json.copiando'", "pedido.json'"));
       assert.deepStrictEqual(agora, antes, emp + '/' + fmt + ': a peça não faz o mesmo que o arquivo.js de antes da empresa');
 
       /* o que a regra faz (o mesmo pros dois — já provado igual acima) */

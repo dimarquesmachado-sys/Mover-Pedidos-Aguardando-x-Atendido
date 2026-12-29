@@ -1,0 +1,166 @@
+{
+ "origem": "Codex A159 (28/12/2026)",
+ "_nota": "A pasta ativa do finalizado só sai com a cópia da reimpressão inteira.",
+ "testes": [
+  "scripts/teste-copia-reimpressao.js",
+  "scripts/teste-full-ml-vai-despachados.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "A159 a falha de um para os outros",
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "falhas.push({ doc, erro: String((e && e.message) || e) }); }",
+   "para": "falhas.push({ doc, erro: String((e && e.message) || e) }); break; }"
+  },
+  {
+   "nome": "A159 a copia pela metade vale",
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "if (fs.statSync(tmp).size !== o.size) throw new Error('a cópia saiu incompleta');",
+   "para": ""
+  },
+  {
+   "nome": "A159 sobra o temporario",
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "try { fs.rmSync(tmp, { force: true }); } catch (e2) { /* fica pro próximo */ }",
+   "para": ""
+  },
+  {
+   "nome": "A159 copia tudo de novo",
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "if (d && d.size === o.size && d.mtimeMs >= o.mtimeMs) continue;",
+   "para": ""
+  },
+  {
+   "nome": "A159 a origem que mudou nao vai",
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "d.size === o.size && d.mtimeMs >= o.mtimeMs",
+   "para": "d.size === o.size"
+  },
+  {
+   "nome": "A159 a origem maior nao vai",
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "d && d.size === o.size && d.mtimeMs >= o.mtimeMs",
+   "para": "d && d.mtimeMs >= o.mtimeMs - 1e12"
+  },
+  {
+   "nome": "A159 a origem que nao da pra olhar vira nao existe",
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "return null; throw e; } };",
+   "para": "return null; return null; } };"
+  },
+  {
+   "nome": "A159 le do arquivo pela metade",
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "naAtiva.length > noArq.length ? ativa : arq",
+   "para": "false ? ativa : arq"
+  },
+  {
+   "nome": "A159 le da ativa com a copia inteira",
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "naAtiva.length > noArq.length ? ativa",
+   "para": "naAtiva.length >= noArq.length ? ativa"
+  },
+  {
+   "nome": "A159 le da ativa sem o que so o arquivo tem",
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "noArq.every((d) => naAtiva.includes(d)) && ",
+   "para": ""
+  },
+  {
+   "nome": "A159 apaga sem conferir a copia",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "    return arquivarFinalizado(chave).ok;",
+   "para": "    arquivarFinalizado(chave); return true;"
+  },
+  {
+   "nome": "A159 segura quem nao foi finalizado",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "    if (lista && !lista[chave]) { pendentes.delete(chave); return true; }\n",
+   "para": ""
+  },
+  {
+   "nome": "A159 o reaberto continua pendente",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "{ pendentes.delete(chave); return true; }",
+   "para": "{ return true; }"
+  },
+  {
+   "nome": "A159 a lista ilegivel deixa apagar",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "catch (e) { lista = null; } }",
+   "para": "catch (e) { lista = {}; } }"
+  },
+  {
+   "nome": "A159 a purga apaga sem perguntar",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "        if (!podeApagar(id, conf)) { semCopia.push(id); continue; }\n",
+   "para": ""
+  },
+  {
+   "nome": "A159 a purga nao diz que ficou",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "    if (semCopia.length) console.log(",
+   "para": "    if (false) console.log("
+  },
+  {
+   "nome": "A159 a pendencia nao aparece",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "else pendentes.set(String(id), r.falhas.map((f) => f.doc || 'a pasta'));",
+   "para": ""
+  },
+  {
+   "nome": "A159 a pendencia nao sai",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "if (r.ok) pendentes.delete(String(id)); else",
+   "para": "if (!r.ok)"
+  },
+  {
+   "nome": "A159 a pasta que nao nasce conta como copiada",
+   "arquivo": "lib/checkout/arquivo-empresa.js",
+   "de": "catch (e) { r = { ok: false, falhas",
+   "para": "catch (e) { r = { ok: true, falhas"
+  },
+  {
+   "nome": "A159 a conferencia um por um apaga",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "            if (!podeApagar(id)) continue;  ",
+   "para": "            if (false) continue;  "
+  },
+  {
+   "nome": "A159 a limpeza de uma vez apaga",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "            if (!podeApagar(id, confR)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "A159 o resumo nao diz as pendentes",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "        copiasPendentes: copiasPendentes(), ",
+   "para": "        copiasPendentes: [], "
+  },
+  {
+   "nome": "A159 a rota le so do arquivo",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "require('./copia-reimpressao').pastaDoPedido({ ARQUIVO_DIR, CACHE_DIR, ETIQ_FORMATO }, id) : path.join",
+   "para": "path.join(ARQUIVO_DIR, String(id)) : path.join"
+  },
+  {
+   "nome": "A159 a rota da reimpressao le o que ainda esta na fila",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "((readJson(CONFERIDOS_FILE, {}) || {})[id] ?",
+   "para": "(true ?"
+  },
+  {
+   "nome": "A159 o e-mail le do arquivo pela metade",
+   "arquivo": "lib/checkout/email-docs.js",
+   "de": "path.dirname(require('./copia-reimpressao').pastaDoPedido({ ARQUIVO_DIR, CACHE_DIR, ETIQ_FORMATO }, id))",
+   "para": "(fs.existsSync(path.join(ARQUIVO_DIR, String(id), 'pedido.json')) ? ARQUIVO_DIR : CACHE_DIR)"
+  },
+  {
+   "nome": "A159 o Full movido apaga sem a copia",
+   "arquivo": "lib/checkout/ciclo-empresa.js",
+   "de": "if (podeApagar(idF)) { try",
+   "para": "if (true) { try"
+  }
+ ]
+}

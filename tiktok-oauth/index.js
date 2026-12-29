@@ -129,6 +129,7 @@ async function renovarTodasSeNecessario(forcar) {
   const LIMITE_MS = 24 * 60 * 60 * 1000;   // renova com 1 dia de folga
   const saida = [];
   for (const loja of LOJAS) {
+    if (require('../lib/checkout/contexto-fundo').encerrando()) { saida.push({ loja, ok: false, erro: 'o serviço está reiniciando' }); continue; }   /* 28/12 (Codex A155) */
     const t = lerToken(loja);
     if (!t || !t.refresh_token) { saida.push({ loja, ok: false, erro: 'nunca autorizada' }); continue; }
     const venceEm = t.expira_em ? Date.parse(t.expira_em) : 0;
@@ -142,8 +143,9 @@ async function renovarTodasSeNecessario(forcar) {
 
 function agendarRenovacaoTikTok() {
   const rodar = () => renovarTodasSeNecessario(false).catch(e => console.error('[tiktok renovacao]', e.message));
-  setTimeout(rodar, 3 * 60 * 1000);            // 3 min após o boot
-  setInterval(rodar, 6 * 60 * 60 * 1000);      // e a cada 6h
+  const agendas = require('../lib/agendas-do-processo');   /* 28/12 (Codex A155): no deploy não começa, e a que já começou é esperada (a renovação vale uma vez só) */
+  agendas.depoisDe('tiktok.renovacao', 3 * 60 * 1000, rodar);            // 3 min após o boot
+  agendas.aCada('tiktok.renovacao', 6 * 60 * 60 * 1000, rodar);      // e a cada 6h
 }
 
 async function tratar(req, res, urlObj, json) {
@@ -920,4 +922,4 @@ async function tratar(req, res, urlObj, json) {
   return false;
 }
 
-module.exports = { tratar, chamar, lerToken, LOJAS, LOJA_PADRAO, agendarRenovacaoTikTok, renovarLoja };
+module.exports = { tratar, chamar, lerToken, LOJAS, LOJA_PADRAO, agendarRenovacaoTikTok, renovarLoja, renovarTodasSeNecessario };

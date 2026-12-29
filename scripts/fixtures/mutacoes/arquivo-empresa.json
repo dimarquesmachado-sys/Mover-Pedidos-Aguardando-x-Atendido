@@ -25,33 +25,33 @@
   },
   {
    "nome": "a4 a etiqueta pelo formato em maiusculas",
-   "arquivo": "lib/checkout/arquivo-empresa.js",
-   "de": "      const fmt = ETIQ_FORMATO.toLowerCase();\n",
-   "para": "      const fmt = ETIQ_FORMATO;\n"
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "String(formato || 'zpl').toLowerCase()",
+   "para": "String(formato || 'zpl')"
   },
   {
    "nome": "a5 nao arquiva o ZPL do Madeira",
-   "arquivo": "lib/checkout/arquivo-empresa.js",
-   "de": "      if (fs.existsSync(zplMM)) fs.copyFileSync(zplMM, path.join(dst, 'etiqueta-correios.zpl'));\n",
-   "para": ""
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "'etiqueta-correios.zpl', 'pedido.json'",
+   "para": "'pedido.json'"
   },
   {
    "nome": "a6 nao arquiva a NF simplificada",
-   "arquivo": "lib/checkout/arquivo-empresa.js",
-   "de": "      if (fs.existsSync(nfs)) fs.copyFileSync(nfs, path.join(dst, 'nf-simp.json'));\n",
-   "para": ""
+   "arquivo": "lib/checkout/copia-reimpressao.js",
+   "de": "'pedido.json', 'nf-simp.json'",
+   "para": "'pedido.json'"
   },
   {
    "nome": "a7 a falha sai com a tag da Girassol",
    "arquivo": "lib/checkout/arquivo-empresa.js",
-   "de": "    } catch (e) { console.log('[' + TAG + '] falha ao arquivar', id, e.message); }\n",
-   "para": "    } catch (e) { console.log('[GIRABKP] falha ao arquivar', id, e.message); }\n"
+   "de": "console.log('[' + TAG + '] falha ao arquivar', id, f.doc + ': ' + f.erro);",
+   "para": "console.log('[GIRABKP] falha ao arquivar', id, f.doc + ': ' + f.erro);"
   },
   {
    "nome": "a8 a falha some do log",
    "arquivo": "lib/checkout/arquivo-empresa.js",
-   "de": "    } catch (e) { console.log('[' + TAG + '] falha ao arquivar', id, e.message); }\n",
-   "para": "    } catch (e) {}\n"
+   "de": "console.log('[' + TAG + '] falha ao arquivar', id, f.doc + ': ' + f.erro);",
+   "para": "{}"
   },
   {
    "nome": "a9 o podar do arquivo pela retencao do cache",

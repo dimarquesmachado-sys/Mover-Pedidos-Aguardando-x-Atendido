@@ -2567,27 +2567,30 @@ function nfEmpresasDaRodada(quais) {
 
 function nfDisparar(origem, quais) {
   if (nfRodando) return { disparou: false, motivo: 'já tem uma execução em andamento' };
+  const fundo = require('../lib/checkout/contexto-fundo');
+  if (fundo.encerrando()) return { disparou: false, motivo: 'o serviço está reiniciando' };   /* 28/12 (Codex A155) */
   nfRodando = true;
   nfUltima = { origem, empresas: (quais && quais.length) ? quais : NF_EMPRESAS, inicio: new Date().toISOString(), fim: null, resultado: null };
   nfSalvarEstado();
-  nfRotina(origem, quais)
+  fundo.acompanhar('magalu.notas-do-full', () => nfRotina(origem, quais)
     .then(r => { nfUltima.periodo = r.periodo; nfUltima.resultado = r.resultado; })
     .catch(e => { nfUltima.erro = String(e.message || e); })
-    .finally(() => { nfUltima.fim = new Date().toISOString(); nfRodando = false; nfSalvarEstado(); nfRegistrarVerificados(nfUltima); });
+    .finally(() => { nfUltima.fim = new Date().toISOString(); nfRodando = false; nfSalvarEstado(); nfRegistrarVerificados(nfUltima); }));
   return { disparou: true };
 }
 
 // Agenda no carregamento do modulo. Nao precisa mexer no index.js da RAIZ.
 try {
-  const cron = require('node-cron');
-  cron.schedule(NF_CRON, () => {
+  const agendas = require('../lib/agendas-do-processo');   /* 28/12 (Codex A155): para no encerramento; o trabalho é acompanhado em nfDisparar */
+  agendas.noHorario('magalu.notas-do-full', NF_CRON, () => {
     nfDisparar('cron');
   });
   console.log('[magalu-nf] cron agendado: ' + NF_CRON + ' | empresas: ' + NF_EMPRESAS.join(', ') + ' | pasta: ' + NF_DIR);
   /* 13/11: rodada perdida não espera o próximo horário — 3 min depois de subir e a cada 30 min o servidor confere se alguma
      empresa passou do prazo sem verificação boa e refaz só ela (um reinício no meio da rodada, que leva minutos, a matava) */
-  const _t1 = setTimeout(() => { try { nfRecuperarSeDevido(); } catch (e) {} }, 3 * 60000); if (_t1 && _t1.unref) _t1.unref();
-  const _t2 = setInterval(() => { try { nfRecuperarSeDevido(); } catch (e) {} }, 30 * 60000); if (_t2 && _t2.unref) _t2.unref();
+  const recupera = () => { try { nfRecuperarSeDevido(); } catch (e) {} };
+  agendas.depoisDe('magalu.notas-do-full', 3 * 60000, recupera, { unref: true });
+  agendas.aCada('magalu.notas-do-full', 30 * 60000, recupera, { unref: true });
 } catch (e) {
   console.error('[magalu-nf] nao consegui agendar o cron:', e.message);
 }
@@ -2745,6 +2748,7 @@ function cofreDisparar(emp, de, ate, nome) {
 async function cofreRotina(origem) {
   const out = {};
   for (const emp of Array.from(EMPRESAS_VALIDAS)) {
+    if (require('../lib/checkout/contexto-fundo').encerrando()) break;   /* 28/12 (Codex A155): a empresa seguinte fica pra quando o serviço voltar */
     const st = lerJson(arqEmpresa(emp), null);
     if (!st || !st.refresh_token) { out[emp] = { pulou: 'não conectada ao Magalu' }; continue; }
     try {
@@ -2760,10 +2764,10 @@ async function cofreRotina(origem) {
 }
 
 try {
-  const cronCofre = require('node-cron');
-  cronCofre.schedule(COFRE_CRON, () => { cofreRotina('cron').catch(() => {}); }, { timezone: 'America/Sao_Paulo' });
+  const agendasCofre = require('../lib/agendas-do-processo');
+  agendasCofre.noHorario('magalu.cofre', COFRE_CRON, () => cofreRotina('cron').catch(() => {}), { timezone: 'America/Sao_Paulo' });
   /* a 1ª carga não espera a madrugada: 4 min depois de subir, a rotina roda uma vez (a diária, se o histórico já foi feito) */
-  const _tCofre = setTimeout(() => { cofreRotina('boot').catch(() => {}); }, 4 * 60000); if (_tCofre && _tCofre.unref) _tCofre.unref();
+  agendasCofre.depoisDe('magalu.cofre', 4 * 60000, () => cofreRotina('boot').catch(() => {}), { unref: true });
 } catch (e) {
   console.error('[magalu-cofre] nao consegui agendar a rotina:', e.message);
 }

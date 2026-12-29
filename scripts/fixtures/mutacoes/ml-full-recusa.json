@@ -44,8 +44,8 @@
   {
    "nome": "b3 vai pra outra passada",
    "arquivo": "ml-full.js",
-   "de": "if (st.parar || st.recusada) break;",
-   "para": "if (st.parar) break;"
+   "de": "if (st.parar || st.recusada || saindo()) break;",
+   "para": "if (st.parar || saindo()) break;"
   },
   {
    "nome": "b4 a recusa de um período só para tudo",
