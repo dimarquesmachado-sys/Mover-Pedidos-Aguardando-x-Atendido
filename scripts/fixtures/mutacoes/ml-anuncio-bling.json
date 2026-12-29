@@ -193,7 +193,7 @@
   {
    "nome": "variação que não se viu calada",
    "arquivo": "lib/ml-anuncio-bling.js",
-   "de": "if (cegas && !depois) f.push",
+   "de": "if (cegas && !levaCadaUma) f.push",
    "para": "if (false) f.push"
   },
   {
@@ -319,7 +319,7 @@
   {
    "nome": "k4 com o pedido guardado, a pessoa ainda é mandada conferir as variações",
    "arquivo": "lib/ml-anuncio-bling.js",
-   "de": "if (cegas && !depois) f.push",
+   "de": "if (cegas && !levaCadaUma) f.push",
    "para": "if (cegas) f.push"
   },
   {
@@ -331,8 +331,8 @@
   {
    "nome": "k6 guardar falhou e o rascunho é dado por conferido",
    "arquivo": "lib/ml-anuncio-bling.js",
-   "de": "await ler(bling, id, q, p.produto), lembra);",
-   "para": "await ler(bling, id, q, p.produto), true);"
+   "de": "lembra ? pd : null",
+   "para": "pd"
   },
   {
    "nome": "k7 publicar não confere contra o pedido",
@@ -657,6 +657,48 @@
    "arquivo": "lib/ml-anuncio-bling.js",
    "de": "if (l.nao) { esquece(); return { ok: true, ja: true }; }",
    "para": "if (l.nao) { return { ok: true, ja: true }; }"
+  },
+  {
+   "nome": "cv1 guardado sem as variações cala o aviso delas",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (cegas && !levaCadaUma) f.push",
+   "para": "if (cegas && !depois) f.push"
+  },
+  {
+   "nome": "cv2 guardado com variação a menos cala o aviso",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "depois.variacoes.length === vs.length && depois.variacoes.every(",
+   "para": "depois.variacoes.every("
+  },
+  {
+   "nome": "cv3 guardado com variação sem SKU cala o aviso",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "depois.variacoes.length === vs.length && depois.variacoes.every((v) => v && txt(v.sku));",
+   "para": "depois.variacoes.length === vs.length;"
+  },
+  {
+   "nome": "cv4 variação pedida sem SKU é conferida contra uma qualquer",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!txt(q.sku)) { f.push('uma variação foi pedida sem SKU",
+   "para": "if (false) { f.push('uma variação foi pedida sem SKU"
+  },
+  {
+   "nome": "cv5 sem o pedido guardado, as variações do anúncio ficam fora do aviso",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "x.variations.length ? ', e o preço, o campo e as fotos de cada variação' : ''",
+   "para": "''"
+  },
+  {
+   "nome": "cv6 o Mercado Livre não disse as variações, e o aviso não conta",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "!Array.isArray(x.variations) ? ', e as variações (o Mercado Livre não disse se tem)' :",
+   "para": "!Array.isArray(x.variations) ? '' :"
+  },
+  {
+   "nome": "cv7 anúncio sem variação avisado das variações",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "x.variations.length ? ', e o preço, o campo e as fotos de cada variação' : ''",
+   "para": "', e o preço, o campo e as fotos de cada variação'"
   }
  ]
 }
