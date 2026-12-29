@@ -49,9 +49,10 @@ const esperado = [
   't90000', 't240000', 'i21600000', 'i60000', 't900000',
   't1500000', 'i86400000', 't150000', 'i300000', 'i300000', 't20000',
   't180000', 't240000',   /* 16/11: o plano do ano (3 min) e a preparação sozinha (4 min) */
+  'i600000',              /* 29/12: o produto novo do Bling entra na busca por nome (10 em 10 min) */
   't300000',              /* 24/12: a releitura da fatura do ML que um deploy interrompeu continua sozinha (5 min) */
 ].sort();
-assert.deepStrictEqual(chave, esperado, 'os agendamentos do bootstrap têm que continuar todos aqui (14 no boot + o diário ancorado dos cancelados)');
+assert.deepStrictEqual(chave, esperado, 'os agendamentos do bootstrap têm que continuar todos aqui (15 no boot + o diário ancorado dos cancelados)');
 /* 24/12: o tiro dos 5 min só RETOMA (sem rodada pendente não relê nada) — e o dos 25 min segue relendo os 3 últimos períodos */
 {
   const chamadas = [];

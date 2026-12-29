@@ -1,0 +1,99 @@
+{
+ "origem": "O produto novo do Bling entra sozinho na busca por nome (29/12)",
+ "_nota": "lib/checkout/produtos-novos-indice.js, tocado pelo agendador",
+ "testes": [
+  "scripts/teste-produtos-novos-indice.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "pn1 o que já está no índice é lido de novo",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (ids.has(id) || skus.has(chave(it.codigo))) continue;",
+   "para": "if (false) continue;"
+  },
+  {
+   "nome": "pn2 inativo e excluído entram",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "(it.situacao && it.situacao !== 'A')",
+   "para": "false"
+  },
+  {
+   "nome": "pn3 só a 1ª página, sem os alterados",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "i < MAX_PAGINAS && !faltam",
+   "para": "i < 0 && !faltam"
+  },
+  {
+   "nome": "pn4 a página que não veio vira 'acabou'",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (!r || !r.ok) throw new Error('o Bling não respondeu a lista de produtos (HTTP ' + ((r && r.status) || '?') + ')');",
+   "para": "if (!r || !r.ok) return [];"
+  },
+  {
+   "nome": "pn5 a resposta sem a lista vira 'acabou'",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (!r.data || !Array.isArray(r.data.data)) throw new Error('o Bling respondeu sem a lista de produtos');",
+   "para": "if (!r.data || !Array.isArray(r.data.data)) return [];"
+  },
+  {
+   "nome": "pn6 sem teto de produtos por passada",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (gastos >= MAX_DETALHES) return false;",
+   "para": ""
+  },
+  {
+   "nome": "pn7 sobrou produto da página e o ponto anda",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (!(await entrar(lista))) { faltam = true; break; }",
+   "para": "await entrar(lista);"
+  },
+  {
+   "nome": "pn8 a leitura recomeça da 1ª página a cada passada",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "pt.pagina++;",
+   "para": ""
+  },
+  {
+   "nome": "pn9 desde a hora em que acabou",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "pt.desde = diaSP(Date.parse(pt.comecou) - DIA_MS)",
+   "para": "pt.desde = diaSP(agora() - DIA_MS)"
+  },
+  {
+   "nome": "pn10 o detalhe que não vem prende a fila pra sempre",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (vezes < 3) return false;",
+   "para": "return false;"
+  },
+  {
+   "nome": "pn11 o detalhe que falhou 3 vezes é pedido toda hora",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (f && f.vezes >= 3 && agora() - f.em < DIA_MS) continue;",
+   "para": ""
+  },
+  {
+   "nome": "pn12 o detalhe que falhou uma vez é largado",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (vezes < 3) return false;",
+   "para": ""
+  },
+  {
+   "nome": "pn13 duas passadas juntas",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (!p || p.rodando) return null;",
+   "para": "if (!p) return null;"
+  },
+  {
+   "nome": "pn14 o relógio não toca",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": "_si(() => require('./produtos-novos-indice').tocar(empresa), 10 * 60 * 1000);",
+   "para": "_si(() => null, 10 * 60 * 1000);"
+  },
+  {
+   "nome": "pn15 a busca não registra a empresa",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (_eu && tabelaDir) require('./produtos-novos-indice').registrar(",
+   "para": "if (false) require('./produtos-novos-indice').registrar("
+  }
+ ]
+}
