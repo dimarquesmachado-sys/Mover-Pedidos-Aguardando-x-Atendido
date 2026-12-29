@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Toolbox — Girassol · GOOD · AMB",
-  "version": "2.1.63",
+  "version": "2.1.64",
   "description": "Todas as ferramentas de todas as empresas numa extensão só. Instale num navegador por empresa e escolha a empresa da instância na primeira configuração.",
   "permissions": [
     "storage",
@@ -138,6 +138,7 @@
         "ct-esteira-fotos-tiktok.js",
         "ct-esteira-ml-preco.js",
         "ct-esteira-ml-fotos.js",
+        "ct-esteira-ml-novo.js",
         "ct-esteira.js"
       ],
       "run_at": "document_idle",

@@ -67,6 +67,10 @@ mesmo com zoom na página. Só arruma quando abre janela nova. Prompt comprido v
 Mercado Livre. Antes, a Esteira lê cada anúncio lá e mostra a lista "de → para" pra confirmar. Não muda, e diz por quê: anúncio com outro SKU (vínculo errado no Bling), em promoção, com variação
 ou com preço automático. Tipo sem anúncio continua só simulação. Desde a 2.1.63, igualar, copiar, colar nos marcados e reajustar valem também pro Mercado Livre (dá pra tirar em "marketplaces").
 
+**Anúncio novo no Mercado Livre pela grade (2.1.64, 28/12/2026)**: marca os produtos na grade e "📢 Anunciar no ML". A categoria já vem do cadastro (a pessoa troca), o preço vem da grade, e a pessoa
+escreve o título do Clássico e o do Premium. Sai uma planilha por tipo, que sobe na tela "Criar anúncios" do Bling (seta pra cima, ver a prévia); quem publica é a pessoa. Um tipo por vez: juntos,
+o Bling mistura título e preço. O que falta é dito, e sem isso a planilha não sai.
+
 **As fotos pros anúncios do Mercado Livre (2.1.62, 28/12/2026)**: "📷 Fotos pro ML" troca as fotos de todos os anúncios do Mercado Livre dos SKUs marcados pelas que estão no Bling, sem mexer em
 preço, título ou descrição. Mostra a lista antes (o que ficaria com menos fotos vem primeiro) e confere no Mercado Livre depois. Não vai, e diz por quê: produto sem foto ou com variações, anúncio
 de outro SKU, com variações ou de catálogo.
