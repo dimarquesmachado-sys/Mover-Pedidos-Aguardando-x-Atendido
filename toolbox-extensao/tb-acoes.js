@@ -218,7 +218,7 @@
     if (!todos || !todos.length) return { estado: 'login', msg: 'entre no Seller Center da Shopee (conta da ' + NOME[emp] + ')', site: 'https://seller.shopee.com.br/' };
     const porNome = new Map(); for (const c of todos) porNome.set(c.name, c);
     const cookie = Array.from(porNome.values()).map((c) => c.name + '=' + c.value).join('; ');
-    const { r, d } = await postJson(HOST + '/' + dir + '/shopee-sessao-cookies?k=' + encodeURIComponent(key), { cookie }, { 'X-Admin-Key': key });
+    const { r, d } = await postJson(HOST + '/' + dir + '/shopee-sessao-cookies', { cookie }, { 'X-Admin-Key': key });   /* 2.1.68: a chave só no header */
     if (r.status === 401 || r.status === 403 || r.status === 404) return { estado: 'chave', msg: 'o servidor recusou a ADMIN_KEY (HTTP ' + r.status + ')' };
     if (!(r.ok && d && d.ok)) return { estado: 'erro', msg: curto((d && d.erro) || ('HTTP ' + r.status)) };
     if (!d.viva) return { estado: 'login', msg: 'sessão gravada, mas o teste não confirmou' + (d.teste && d.teste.motivo ? ' (' + curto(d.teste.motivo) + ')' : '') + ' — entre de novo no Seller Center', site: 'https://seller.shopee.com.br/' };
@@ -258,7 +258,7 @@
     }
     const header = cookies.map((c) => c.name + '=' + c.value).join('; ');
     const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
-    const { r, d } = await postJson(HOST + '/magalu/nf-full/cookie?empresa=' + emp + '&k=' + encodeURIComponent(key), { texto: 'cookie: ' + header + '\nuser-agent: ' + ua });
+    const { r, d } = await postJson(HOST + '/magalu/nf-full/cookie?empresa=' + emp, { texto: 'cookie: ' + header + '\nuser-agent: ' + ua }, { 'X-Admin-Key': key });   /* 2.1.68: a chave só no header */
     if (r.status === 401 || r.status === 403 || r.status === 404) return { estado: 'chave', msg: 'o servidor recusou a ADMIN_KEY (HTTP ' + r.status + ')' };
     if (!(r.ok && d && d.ok)) return { estado: 'erro', msg: curto((d && d.erro) || ('HTTP ' + r.status)) };
     /* 2.1.21: a Toolbox SÓ manda quando achou o PHPSESSID — se o servidor diz que não veio, o problema é no caminho (o
@@ -269,7 +269,7 @@
        cookie salvo): só fica verde com `viva`. Três desfechos: viva → ok; o Bling recusou → login; o teste em si não
        rodou (rede, configuração) → erro dizendo que NÃO foi possível testar (não é o mesmo que "sessão ruim"). */
     let rt = null, dt = null;
-    try { rt = await fetch(HOST + '/magalu/nf-full/cookie-testar?empresa=' + emp + '&k=' + encodeURIComponent(key)); dt = await rt.json(); } catch (e) { dt = null; }
+    try { rt = await fetch(HOST + '/magalu/nf-full/cookie-testar?empresa=' + emp, { headers: { 'X-Admin-Key': key } }); dt = await rt.json(); } catch (e) { dt = null; }
     /* Codex #847 (P1): "viva" não basta — o teste do servidor também diz DE QUEM é a sessão (`confere`: o idEmpresa da
        página do Bling × o desta empresa). Sessão de outra conta = vermelho, dizendo o que fazer; sem conseguir conferir
        (null) = amarelo: não afirma o que não sabe. */

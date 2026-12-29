@@ -12,14 +12,15 @@ const SIT_MAX = 10;
 const SIT_CONFIRMA_MS = 4000;   /* espera antes de reler a lista pra confirmar o que destravou */
 let _sitFila = Promise.resolve();
 function sitEmFila(fn) { _sitFila = _sitFila.then(fn, fn); return _sitFila; }
-/* 2.1.18 — A CHAVE: a da Toolbox (TOOLBOX_KEY, no header) vem primeiro; a de admin (na URL) só se a da Toolbox não existir
+/* 2.1.18 — A CHAVE: a da Toolbox (TOOLBOX_KEY, no header) vem primeiro; a de admin só se a da Toolbox não existir
    ou o servidor a recusar. Assim a Toolbox dos computadores do galpão destrava as notas SEM a chave de admin por lá — e
-   as notas deixam de depender do dono abrir o Bling. */
+   as notas deixam de depender do dono abrir o Bling.
+   2.1.68 — a de admin também vai no HEADER (X-Admin-Key), nunca mais no endereço: o porteiro do servidor lê o header primeiro. */
 function sitCredenciais(c) {
   const out = [];
-  if (c.coleta_key) out.push({ modo: 'toolbox', headers: { 'X-Toolbox-Key': String(c.coleta_key) }, qs: '' });
+  if (c.coleta_key) out.push({ modo: 'toolbox', headers: { 'X-Toolbox-Key': String(c.coleta_key) } });
   const adm = c.sceKey || c.tbBlingKey || '';
-  if (adm) out.push({ modo: 'admin', headers: {}, qs: '?k=' + encodeURIComponent(adm) });
+  if (adm) out.push({ modo: 'admin', headers: { 'X-Admin-Key': String(adm) } });
   return out;
 }
 /* chama o servidor com a 1ª chave que ele aceitar (401/403/404 = recusou: tenta a seguinte). Devolve a última resposta. */
@@ -27,7 +28,7 @@ async function sitChamar(creds, emp, caminho, opt) {
   let r = null;
   for (const cr of creds) {
     const o = Object.assign({}, opt || {}); o.headers = Object.assign({}, (opt && opt.headers) || {}, cr.headers);
-    r = await fetch(SIT_HOST + SIT_PREFIXO[emp] + caminho + cr.qs, o);
+    r = await fetch(SIT_HOST + SIT_PREFIXO[emp] + caminho, o);
     if (!(r.status === 401 || r.status === 403 || r.status === 404)) return r;
   }
   return r;

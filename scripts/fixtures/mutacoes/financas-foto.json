@@ -79,14 +79,14 @@
   {
    "nome": "f13 a foto lida não avisa pra conferir",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "if (lida) avisos.unshift(LI_A_FOTO); else if",
+   "de": "if (lida) avisos.unshift(DA_IMAGEM(ext).LI); else if",
    "para": "if (lida) ; else if"
   },
   {
    "nome": "f14 a foto por ler não avisa",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "> 0) avisos.push(FALTA_A_FOTO);",
-   "para": "> 9) avisos.push(FALTA_A_FOTO);"
+   "de": "> 0) avisos.push(DA_IMAGEM(ext).FALTA);",
+   "para": "> 9) avisos.push(DA_IMAGEM(ext).FALTA);"
   },
   {
    "nome": "f15 lê a foto que a pessoa já disse",
@@ -121,14 +121,14 @@
   {
    "nome": "f20 nunca desiste",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "else if (!deu) doc = avisa(FOTO_RUIM, { foto: LEITURA_DA_FOTO });",
-   "para": "else if (!deu) doc = avisa(FOTO_RUIM, {});"
+   "de": "else if (!deu) doc = avisa(DA_IMAGEM(n.x.ext).RUIM, { foto: LEITURA_DA_FOTO });",
+   "para": "else if (!deu) doc = avisa(DA_IMAGEM(n.x.ext).RUIM, {});"
   },
   {
    "nome": "f21 a que não se reconhece volta sempre",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "doc = avisa(FOTO_SEM_NOME, { foto: LEITURA_DA_FOTO });",
-   "para": "doc = avisa(FOTO_SEM_NOME, {});"
+   "de": "doc = avisa(DA_IMAGEM(n.x.ext).SEM_NOME, { foto: LEITURA_DA_FOTO });",
+   "para": "doc = avisa(DA_IMAGEM(n.x.ext).SEM_NOME, {});"
   },
   {
    "nome": "f22 a foto de outra empresa entra como daqui",
@@ -213,6 +213,186 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "if (deu && casa) {",
    "para": "if (deu && casa && serve(n.x, p)) {"
+  },
+  {
+   "nome": "f40 o PDF escaneado não é visto",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "escaneado = ext === 'pdf' && !semLer && !lida && semTexto(texto)",
+   "para": "escaneado = false"
+  },
+  {
+   "nome": "f41 o PDF com texto vai pra fila",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "&& semTexto(texto)",
+   "para": ""
+  },
+  {
+   "nome": "f42 o que o servidor não leu vai pra fila",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "escaneado = ext === 'pdf' && !semLer &&",
+   "para": "escaneado = ext === 'pdf' &&"
+  },
+  {
+   "nome": "f43 não fica escrito na ficha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (p.escaneado) doc.escaneado = true; ",
+   "para": ""
+  },
+  {
+   "nome": "f44 o que já estava guardado não entra na fila",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": ", n.escaneado ? { escaneado: true } : {}), n)",
+   "para": ", {}), n)"
+  },
+  {
+   "nome": "f45 a leitura do PDF não vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "lida = (foto || ext === 'pdf') &&",
+   "para": "lida = foto &&"
+  },
+  {
+   "nome": "f46 o extrato lido pela metade diz o mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(metade ? [] : movimento ?",
+   "para": "(movimento ?"
+  },
+  {
+   "nome": "f47 a parte que faltou não chega",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": ", parcial: b.parcial === true }",
+   "para": "}"
+  },
+  {
+   "nome": "f48 a frase é a da foto",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(ext === 'pdf' ? NO_PDF : NA_FOTO)",
+   "para": "NA_FOTO"
+  },
+  {
+   "nome": "f49 a página escura entra no texto",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "if (!q || r.certeza < RUIM) { parcial = true; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "f50 a página escura some calada",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "if (!q || r.certeza < RUIM) { parcial = true; continue; }",
+   "para": "if (!q || r.certeza < RUIM) continue;"
+  },
+  {
+   "nome": "f51 as páginas que passam do teto somem caladas",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "parcial = doc.numPages > PAGINAS",
+   "para": "parcial = false"
+  },
+  {
+   "nome": "f52 o texto cortado não é dito",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "if (texto.length > LETRAS) { parcial = true; break; }",
+   "para": ""
+  },
+  {
+   "nome": "f53 a folha em branco derruba a certeza",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "soma += r.certeza * q; n += q;",
+   "para": "soma += r.certeza; n++;"
+  },
+  {
+   "nome": "f54 o PDF com senha culpa o aparelho",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "throw new Error('o PDF não abriu')",
+   "para": "throw semLeitor('o PDF não abriu')"
+  },
+  {
+   "nome": "f55 o leitor que não baixou culpa o PDF",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "throw semLeitor('o leitor de PDF não abriu neste navegador')",
+   "para": "throw new Error('o leitor de PDF não abriu neste navegador')"
+  },
+  {
+   "nome": "f56 não fecha o PDF",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "await abrindo.destroy();",
+   "para": ""
+  },
+  {
+   "nome": "f57 não solta a página",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "finally { c.width = c.height = 0; p.cleanup(); }",
+   "para": "finally { p.cleanup(); }"
+  },
+  {
+   "nome": "f58 o PDF pode rodar código",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "isEvalSupported: false, ",
+   "para": ""
+  },
+  {
+   "nome": "f59 a folha em branco conta como página que não se leu",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "if (emBranco(c)) return null; ",
+   "para": ""
+  },
+  {
+   "nome": "f60 a tabela de números é papel escaneado",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " && (t.match(/\\d/g) || []).length < 20;",
+   "para": ";"
+  },
+  {
+   "nome": "f61 a marca do aplicativo repetida é texto",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "new Set(liso(t).match(/[a-z]{3,}/g)).size < 8",
+   "para": "(liso(t).match(/[a-z]{3,}/g) || []).length < 8"
+  },
+  {
+   "nome": "f62 a página ilegível passa por folha em branco",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "if (!q || r.certeza < RUIM) {",
+   "para": "if (!q) continue; if (r.certeza < RUIM) {"
+  },
+  {
+   "nome": "f63 toda página é folha em branco",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "< tons.length * 0.0005",
+   "para": "< tons.length"
+  },
+  {
+   "nome": "f64 a mancha clara do papel é escrita",
+   "arquivo": "public/comum/leitor-de-foto.js",
+   "de": "v < papel - 25",
+   "para": "v < papel - 5"
+  },
+  {
+   "nome": "f65 o nome vale mesmo desmentido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "doNome.length > 0 && mesesDoTexto(texto).every((m) => m >= doNome[0] && m <= doNome[doNome.length - 1])",
+   "para": "doNome.length > 0"
+  },
+  {
+   "nome": "f66 o nome que combina não vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(metade && !cabe) ? [] :",
+   "para": "metade ? [] :"
+  },
+  {
+   "nome": "f67 o vencimento diz o mês do que se leu pela metade",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "vence = !metade && !doNome",
+   "para": "vence = !doNome"
+  },
+  {
+   "nome": "f68 não diz que faltou página",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (metade && !cabe) avisos.unshift(",
+   "para": "if (false) avisos.unshift("
+  },
+  {
+   "nome": "f69 o mês desmentido fica",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (p.desmente && x.de !== null &&",
+   "para": "if (false &&"
   }
  ]
 }

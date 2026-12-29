@@ -245,7 +245,7 @@
 
   // ── estado no servidor ──
   async function lerEstado(idEmpresa) {
-    const r = await fetch(cfg.servidor + '/ml-full/ext/estado?empresa=' + encodeURIComponent(empresa) + '&idEmpresa=' + encodeURIComponent(idEmpresa) + '&k=' + encodeURIComponent(cfg.chave));
+    const r = await tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + '/ml-full/ext/estado?empresa=' + encodeURIComponent(empresa) + '&idEmpresa=' + encodeURIComponent(idEmpresa));   /* 2.1.68: a chave no cabeçalho */
     let j = null; try { j = await r.json(); } catch (e) {}
     if (r.status === 409 && j && j.erro === 'conta_errada') { const e = new Error('CONTA: ' + (j.mensagem || 'esta sessão do Bling não é a da ' + nome)); throw e; }
     if (!r.ok || !j || !j.ok) throw new Error('o servidor não respondeu o estado (HTTP ' + r.status + (j && j.erro ? ' — ' + j.erro : '') + ')');
@@ -307,7 +307,7 @@
     if (ocupado || !tela) return;
     ocupado = true; botao('Confirmando…', false);
     try {
-      const r = await fetch(cfg.servidor + '/ml-full/ext/vincular?k=' + encodeURIComponent(cfg.chave), {
+      const r = await tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + '/ml-full/ext/vincular', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ empresa, idEmpresa: tela.idEmpresa })
       });
@@ -372,7 +372,7 @@
           for (;;) {
             msg('Baixando o lote de ' + lote.rotulo + ' (até ' + tam + ' notas)…');
             const url = /[?&]max=\d+/.test(lote.url) ? lote.url.replace(/([?&])max=\d+/, '$1max=' + tam) : lote.url + '&max=' + tam;
-            rz = await fetch(cfg.servidor + comChave(url, cfg.chave));   // 17/12: o link vem sem a chave
+            rz = await tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + url);   // 17/12: o link vem sem a chave; 2.1.68: ela vai no cabeçalho
             if (!rz.ok) throw await falhaDownloadZip(rz, lote.rotulo);   // 17/12: com o motivo do servidor
             if (!/zip/i.test(rz.headers.get('Content-Type') || '')) { blob = null; break; }   // o lote esvaziou entre o estado e o download
             chaves = String(rz.headers.get('X-Chaves') || '').split(',').map(s => s.trim()).filter(s => /^\d{44}$/.test(s));
@@ -389,7 +389,7 @@
           if (res.corpo_vazio) throw new Error('o Bling devolveu resposta VAZIA ao processar — nada foi registrado; tente de novo');
           if (res.eram_de_entrada) throw new Error(res.eram_de_entrada + ' nota(s) de ' + lote.rotulo + ' o Bling reconheceu como ENTRADA ("Para importar notas de entrada") — nada foi registrado; avise o Claude.');
           if (res.falhas_reais) throw new Error(res.falhas_reais + ' nota(s) de ' + lote.rotulo + ' o Bling NÃO importou:\n' + String(res.trecho || '').slice(0, 220) + '\nNada foi tirado da fila — vão tentar de novo na próxima abertura.');
-          const rr = await fetch(cfg.servidor + '/ml-full/ext/registrar?k=' + encodeURIComponent(cfg.chave), {
+          const rr = await tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + '/ml-full/ext/registrar', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ empresa, idEmpresa: tela.idEmpresa, importadas: chaves })
           });

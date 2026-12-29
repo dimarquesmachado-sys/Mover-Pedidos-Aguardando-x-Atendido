@@ -271,7 +271,12 @@
       if (_g !== _geracao) return;   // Codex #236 r6: falha de request VELHO nao suja o painel novo
       const body = document.getElementById('amb-rr-body');
       if (body) {
-        body.innerHTML = `<div class="amb-rr-error">❌ Erro ao carregar: ${e.message}</div>`;
+        /* 2.1.68: o erro entra como TEXTO (o de leitura de JSON traz um pedaço da resposta do servidor) */
+        const aviso = document.createElement('div');
+        aviso.className = 'amb-rr-error';
+        aviso.textContent = '❌ Erro ao carregar: ' + ((e && e.message) || e);
+        body.textContent = '';
+        body.appendChild(aviso);
       }
     }
   }
