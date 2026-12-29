@@ -38,7 +38,7 @@
   {
    "nome": "pn6 sem teto de produtos por passada",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "if (gastos >= MAX_DETALHES) return false;",
+   "de": "      if (gastos >= MAX_DETALHES) return false;\n",
    "para": ""
   },
   {
@@ -66,10 +66,10 @@
    "para": "return false;"
   },
   {
-   "nome": "pn11 o detalhe que falhou 3 vezes é pedido toda hora",
+   "nome": "pn11 o anotado é pedido a cada passada",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "if (f && f.vezes >= 3 && agora() - f.em < DIA_MS) continue;",
-   "para": ""
+   "de": "if (f.vezes < 3 || agora() - f.em < DIA_MS) continue;",
+   "para": "if (f.vezes < 3) continue;"
   },
   {
    "nome": "pn12 o detalhe que falhou uma vez é largado",
@@ -94,6 +94,36 @@
    "arquivo": "lib/checkout/rotas-catalogo.js",
    "de": "if (_eu && tabelaDir) require('./produtos-novos-indice').registrar(",
    "para": "if (false) require('./produtos-novos-indice').registrar("
+  },
+  {
+   "nome": "pn16 o que falhou 3 vezes só volta se a lista trouxer",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "    await anotados();\n",
+   "para": ""
+  },
+  {
+   "nome": "pn17 o reinício esquece os anotados",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "p.falhas = new Map(Object.entries(pt.falhas));",
+   "para": "p.falhas = new Map();"
+  },
+  {
+   "nome": "pn18 o apagado do Bling é pedido pra sempre",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "ids.has(id) || f.vezes >= 3 + MAX_DIAS",
+   "para": "ids.has(id)"
+  },
+  {
+   "nome": "pn19 o índice vazio é regravado com um produto só",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (!ids.size && !skus.size) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "pn20 a gravação que falhou é dada como feita",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (postos.some((id) => !la.has(id)))",
+   "para": "if (false)"
   }
  ]
 }

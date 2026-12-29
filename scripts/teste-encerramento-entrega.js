@@ -99,7 +99,7 @@ const esperaMs = (ms) => new Promise((r) => setTimeout(r, ms));
       const _rSd = require.resolve('../lib/checkout/saude-dados-empresa'); const _sdAntes = require.cache[_rSd];
       require.cache[_rSd] = { id: _rSd, filename: _rSd, loaded: true, exports: { prepararSozinha: async () => { await presa(); return { motivo: 'teste' }; } } };
       /* 29/12: o produto novo do Bling na busca por nome — presa na 1ª leitura */
-      require('../lib/checkout/produtos-novos-indice').registrar('amb', { blingGet: presa, lerIndiceEan: () => ({}), salvarNoIndiceEan: () => {}, produtoDetalhe: async () => null, CACHE_DIR: require('os').tmpdir() });
+      require('../lib/checkout/produtos-novos-indice').registrar('amb', { blingGet: presa, lerIndiceEan: () => ({ 'sku:A': { sku: 'A', id: 1 } }), salvarNoIndiceEan: () => {}, produtoDetalhe: async () => null, CACHE_DIR: require('os').tmpdir() });
       criarAgendador({ empresa: 'amb', minutoCustoDiario: 0, plano: { motor: { tocar: presa }, criarPlano: () => null, existe: () => true }, mlSyncFees: presa, custoSync: presa, custoDiario: presa, varrerCancelados: presa, mlBillingSync: presa, vendasSync: presa, rodarCiclo: presa, getUltimoResumo: () => ({ semEtiqueta: 3 }), log: () => {},
         setTimeout: (fn, ms) => { agendados.push(fn); return 0; }, setInterval: (fn, ms) => { agendados.push(fn); return 0; } })();
       assert.ok(agendados.length >= 11, 'agendamentos: ' + agendados.length);

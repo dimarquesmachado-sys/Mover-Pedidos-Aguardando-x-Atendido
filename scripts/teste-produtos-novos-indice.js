@@ -74,6 +74,9 @@ const detalhes = (b) => b.pedidos.filter((u) => /^\/produtos\/\d+$/.test(u)).len
   /* 5. o Bling que falha (ou responde sem a lista) não é "acabou": o ponto não anda, e na volta ninguém se perdeu */
   const N = montar('good'), arqN = path.join(N.dir, PN.ARQUIVO);
   PN.registrar('good', Object.assign({ dorme: async () => {}, agora: () => hora }, N.deps));
+  N.gravar({});
+  { const r = await PN.tocar('good'); assert.deepStrictEqual([r.ok, /índice do catálogo está vazio/.test(r.erro), N.b.pedidos.length, Object.keys(N.idx()).length], [false, true, 0, 0], 'índice vazio: nada é lido nem gravado'); }
+  N.gravar({ 'sku:A': { sku: 'A', id: 1, nome: 'a' } });
   N.b.alterados = Array.from({ length: 150 }, (_, i) => prod(1000 + i, 'P' + i, 'Item ' + i)); N.b.produtos = N.b.alterados.slice(149);
   for (const ruim of [{ ok: false, status: 429 }, { ok: true, data: null }]) {
     N.b.falha = (u) => (/dataAlteracaoInicial/.test(u) ? ruim : null);
@@ -84,7 +87,7 @@ const detalhes = (b) => b.pedidos.filter((u) => /^\/produtos\/\d+$/.test(u)).len
   N.b.falha = null;
   N.b.produtos = N.b.alterados.slice();
   let voltas = 0, r5; do { const antes = detalhes(N.b); r5 = await PN.tocar('good'); voltas++; assert.ok(r5.ok && detalhes(N.b) - antes <= PN.MAX_DETALHES, 'teto por passada'); } while (r5.faltam && voltas < 20);
-  assert.deepStrictEqual([Object.keys(N.idx()).length, voltas > 1, PN.estado('good').erro], [150, true, null], 'os 150 entram, em partes');
+  assert.deepStrictEqual([Object.keys(N.idx()).length, voltas > 1, PN.estado('good').erro], [151, true, null], 'os 150 entram, em partes');
 
   /* 6. mais páginas do que cabem numa passada: a seguinte continua de onde parou; terminou, volta a olhar desde a véspera de quando começou */
   const G = montar('amb'), arqG = path.join(G.dir, PN.ARQUIVO);
@@ -103,8 +106,27 @@ const detalhes = (b) => b.pedidos.filter((u) => /^\/produtos\/\d+$/.test(u)).len
   G.b.falha = null; G.b.alterados = []; G.b.produtos = [prod(20, 'RUIM', 'Ruim'), prod(21, 'BOM', 'Bom')]; G.b.semDetalhe.add(20);
   assert.deepStrictEqual([(await PN.tocar('amb')).novos, (await PN.tocar('amb')).novos, (await PN.tocar('amb')).novos], [[], [], ['BOM']]);
   const d7 = detalhes(G.b); await PN.tocar('amb'); assert.strictEqual(detalhes(G.b), d7, 'não insiste no mesmo dia');
-  hora += 86400000 + 1; G.b.semDetalhe.clear();
-  assert.deepStrictEqual((await PN.tocar('amb')).novos, ['RUIM'], 'no dia seguinte, de novo');
+  /* (Codex #2514) saiu da lista (o ponto andou) e o serviço reiniciou: continua anotado, um pedido por dia, e entra quando o Bling voltar */
+  const religa = () => PN.registrar('amb', Object.assign({ dorme: async () => {}, agora: () => hora }, G.deps));
+  assert.deepStrictEqual(Object.keys(readJson(arqG).falhas), ['20']);
+  const lista7 = G.b.produtos; G.b.produtos = []; const some = (u) => (/^\/produtos\?/.test(u) ? { ok: true, data: { data: [] } } : null); G.b.falha = some;
+  religa(); hora += 86400000 + 1; await PN.tocar('amb'); await PN.tocar('amb');
+  const antes7 = G.b.pedidos.filter((u) => u === '/produtos/20').length; await PN.tocar('amb');
+  assert.strictEqual(G.b.pedidos.filter((u) => u === '/produtos/20').length, antes7, 'um pedido por dia');
+  G.b.produtos = lista7; G.b.semDetalhe.clear(); religa(); hora += 86400000 + 1;
+  assert.deepStrictEqual([(await PN.tocar('amb')).novos, Object.keys(readJson(arqG).falhas)], [['RUIM'], []], 'no dia em que o Bling responde, entra — sem a lista trazer');
+  /* o que foi apagado do Bling não é pedido pra sempre */
+  G.b.falha = null; G.b.produtos = [prod(22, 'SUMIU', 'Sumiu')]; G.b.semDetalhe.add(22); for (let i = 0; i < 3; i++) await PN.tocar('amb');
+  G.b.falha = some; for (let i = 0; i < 12; i++) { hora += 86400000 + 1; await PN.tocar('amb'); }
+  assert.deepStrictEqual(readJson(arqG).falhas, {}, 'dez dias sem resposta: larga');
+  G.b.falha = null; G.b.produtos = [];
+
+  /* a gravação do índice que falha (disco cheio) é dita, o ponto não anda, e na passada seguinte o produto entra */
+  { const ponto = fs.readFileSync(arqG, 'utf8'), novo8 = prod(23, 'CHEIO', 'Cheio'); G.b.produtos = [novo8]; hora += 86400000 * 2;
+    PN.registrar('amb', Object.assign({ dorme: async () => {}, agora: () => hora }, G.deps, { salvarNoIndiceEan: () => {} }));
+    const r8 = await PN.tocar('amb');
+    assert.deepStrictEqual([r8.ok, r8.novos, /não consegui gravar/.test(r8.erro), fs.readFileSync(arqG, 'utf8')], [false, [], true, ponto]);
+    religa(); assert.deepStrictEqual((await PN.tocar('amb')).novos, ['CHEIO']); }
 
   /* 8. uma passada por vez; empresa sem registro não faz nada; o agendador toca a dele */
   const dois = await Promise.all([PN.tocar('amb'), PN.tocar('amb')]);
