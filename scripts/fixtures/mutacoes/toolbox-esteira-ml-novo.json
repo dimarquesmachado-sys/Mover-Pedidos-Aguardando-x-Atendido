@@ -213,6 +213,18 @@
       "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
       "de": "if (pisos.indexOf('erro') >= 0)",
       "para": "if (false)"
+    },
+    {
+      "nome": "título da variação passa do limite",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (titulo.length <= cabe) return titulo + fim;",
+      "para": "return titulo + fim;"
+    },
+    {
+      "nome": "título da variação corta palavra",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "(i > 0 ? c.slice(0, i) : titulo.slice(0, cabe))",
+      "para": "titulo.slice(0, cabe)"
     }
   ]
 }

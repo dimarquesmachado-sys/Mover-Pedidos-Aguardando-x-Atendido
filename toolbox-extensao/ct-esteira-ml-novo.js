@@ -69,6 +69,11 @@
   function precoDa(it, v, t) { var x = it.vars[v.sku][t]; return x > 0 ? x : it.precos[t]; }
   function fotosDa(it, v) { var max = (it.cat && it.cat.fotos_max) || 12, l = v && v.fotos.links.length ? v.fotos.links : it.prod.fotos.links; return l.slice(0, max); }
 
+  /* "t\u00edtulo - 40". O do an\u00fancio usa o limite inteiro; o da varia\u00e7\u00e3o, que leva o valor no fim, encurta o t\u00edtulo numa palavra inteira pra caber (Codex #2439) */
+  function tituloDaVar(titulo, v, max) {
+    var fim = ' - ' + v.opcoes.map(function (o) { return o.valor; }).join(' '), cabe = Math.max(0, max - fim.length); if (titulo.length <= cabe) return titulo + fim;
+    var c = titulo.slice(0, cabe + 1), i = c.lastIndexOf(' '); return ((i > 0 ? c.slice(0, i) : titulo.slice(0, cabe)).trim() + fim).slice(0, max);
+  }
   /* \u2192 [{ nome, linhas: [[...]] }], uma aba por categoria */
   function esteiraAbasNovo(itens, t, loja) {
     var abas = {}, ordem = [];
@@ -79,7 +84,7 @@
         var p = it.prod, vs = marcadas(it), todas = p.variacoes, v = temVar(it), m = it.medidas, eu = usados(it), titulo = it.titulos[t].trim();
         function linha(f, sku, gtin) {
           var ops = {}; if (f) f.opcoes.forEach(function (o) { ops[it.eixo[o.nome]] = o.valor; });
-          var semEan = !gtin && (f || !v), nome = f ? titulo + ' - ' + f.opcoes.map(function (o) { return o.valor; }).join(' ') : titulo;
+          var semEan = !gtin && (f || !v), nome = f ? tituloDaVar(titulo, f, limite(a.cat)) : titulo;
           /* o pai com variações só leva o frete grátis se TODAS custam R$ 79 ou mais: ligado nele, valeria também pras baratas */
           var preco = cent(f ? precoDa(it, f, t) : it.precos[t] > 0 ? it.precos[t] : precoDa(it, vs[0], t)), gratis = f || !v ? preco >= GRATIS_DE : vs.every(function (y) { return precoDa(it, y, t) >= GRATIS_DE; });
           return [sku, f ? p.sku : null, f ? (it.vars[f.sku].vai ? 'S' : 'N') : null, Number(loja), nome, 'Marketplace', null, preco, NOME[t], f || !v ? fotosDa(it, f).join('|') : null, p.descricao, 'Novo', DE_FABRICA, '3 meses']
