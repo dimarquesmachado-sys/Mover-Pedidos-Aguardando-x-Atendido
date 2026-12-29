@@ -1,0 +1,188 @@
+{
+ "origem": "29/12/2026 — o que a aplicação rendeu vai pro DRE",
+ "testes": [
+  "scripts/teste-financas-rendimentos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 a taxa entra como cashback",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "/^cashback/i.test(x.historico) && !x.t",
+   "para": "!x.t"
+  },
+  {
+   "nome": "r2 a perda vira receita",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "(x.valor > 0 ? GANHO :",
+   "para": "(x.que !== 'imposto' ? GANHO :"
+  },
+  {
+   "nome": "r3 no Presumido lança do mesmo jeito",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (!g.ok || g.regime !== 'simples')",
+   "para": "if (!g.ok)"
+  },
+  {
+   "nome": "r4 o que a pessoa apagou volta",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (l && l.apagado && l.apagado.por !== QUEM) { querem.add(x.id); estado.set(x.id, 'apagado'); continue; }",
+   "para": ""
+  },
+  {
+   "nome": "r5 o que a pessoa mudou é desfeito",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (l && !l.apagado && daGente(l)) { querem.add(x.id); estado.set(x.id, 'mexido'); continue; }",
+   "para": ""
+  },
+  {
+   "nome": "r6 o valor novo não chega",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (DOS_DADOS.some((k) => d[k] !== l[k])) mudar.push({ l, d }); ",
+   "para": ""
+  },
+  {
+   "nome": "r7 o que saiu do extrato fica no DRE",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (!querem.has(id) && !l.apagado && !daGente(l)) apagar.push({ l });",
+   "para": ";"
+  },
+  {
+   "nome": "r8 lançado à mão entra de novo",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (y.par) continue; const par = aMao.find(",
+   "para": "if (y.par || y) continue; const par = aMao.find("
+  },
+  {
+   "nome": "r9 um lançamento à mão serve pra dois",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "usados.add(par.id); ",
+   "para": ""
+  },
+  {
+   "nome": "r10 a despesa de mesmo valor esconde o rendimento",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "(x.valor > 0 ? tipoDe(k.categoria) === 'receita' : tipoDe(k.categoria) === 'despesa' && k.categoria === d.categoria)",
+   "para": "true"
+  },
+  {
+   "nome": "r11 categoria desativada lança",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (!cat || !cat.ativa) { estado.set(x.id, 'sem-categoria'); continue; }",
+   "para": ""
+  },
+  {
+   "nome": "r12 o que o sistema tirou dobra ao voltar",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (l) restaurar.push({ id: x.id, l, d }); else criar",
+   "para": "criar"
+  },
+  {
+   "nome": "r13 duas contas viram uma",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "update(c.conta + '|' + c.numero)",
+   "para": "update(c.conta)"
+  },
+  {
+   "nome": "r14 qualquer banco entra",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (c.conta !== 'btg') continue;",
+   "para": ""
+  },
+  {
+   "nome": "r15 não é aplicado",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "r[k] = gastos[k].concat(rende[k]);",
+   "para": "r[k] = gastos[k];"
+  },
+  {
+   "nome": "r16 o mês fechado parece que vai entrar",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "e === 'espera' && fechado(x.mes) ? 'fechado' : e",
+   "para": "e"
+  },
+  {
+   "nome": "r17 os outros anos aparecem",
+   "arquivo": "lib/checkout/rotas-dre-gastos.js",
+   "de": ".filter((x) => x.mes.slice(0, 4) === ano),",
+   "para": ","
+  },
+  {
+   "nome": "r18 o gasto do extrato casa com o rendimento",
+   "arquivo": "lib/financas-gastos.js",
+   "de": "/^(bco|das|rend)-/",
+   "para": "/^(bco|das)-/"
+  },
+  {
+   "nome": "r19 a tela mostra o de outra conta",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "k.conta === c.conta && k.numero === c.numero && k.mes === x.mes",
+   "para": "k.mes === x.mes"
+  },
+  {
+   "nome": "r20 a tela mostra o de outro ano",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "const r = GT && GT.ano === J.ano && ",
+   "para": "const r = GT && "
+  },
+  {
+   "nome": "r22 a tela cobra o boleto do rendimento",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "sem_comprovante: true,",
+   "para": ""
+  },
+  {
+   "nome": "r21 o do mês do lado não é visto",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "for (const serve of [doMes, doLado]) for",
+   "para": "for (const serve of [doMes]) for"
+  },
+  {
+   "nome": "r23 o mês do lado passa na frente",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "for (const serve of [doMes, doLado]) for (const y of sobra) {",
+   "para": "for (const y of sobra) for (const serve of [doMes, doLado]) {"
+  },
+  {
+   "nome": "r24 o previsto que aconteceu fica previsto",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "confirmar.push({ l: par });",
+   "para": "{ /* nada */ }"
+  },
+  {
+   "nome": "r25 confirma o que a pessoa desmarcou",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": " && !par.historico.some((h) => h.por !== QUEM && h.antes && h.antes.status === 'confirmado')",
+   "para": ""
+  },
+  {
+   "nome": "r26 o previsto do mês do lado serve",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "k.status === 'confirmado' && [-1, 1]",
+   "para": "[-1, 1]"
+  },
+  {
+   "nome": "r27 um confirma e o outro volta",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "r.voltar = r.voltar.filter(({ l }) => !rende.usados.has(l.id)); ",
+   "para": ""
+  },
+  {
+   "nome": "r28 a receita sem prova fica confirmada",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (tipoDe(l.categoria) === 'receita' && !usados.has(l.id) && euConfirmei(l)) voltar.push({ l });",
+   "para": ";"
+  },
+  {
+   "nome": "r29 o lançamento do gasto prova também o imposto",
+   "arquivo": "lib/checkout/rotas-dre-gastos.js",
+   "de": ", ocupados: plano.usados }",
+   "para": "}"
+  },
+  {
+   "nome": "r30 o que se repete não é olhado",
+   "arquivo": "lib/checkout/rotas-dre-gastos.js",
+   "de": ".concat(RD.itens(v.contas).map((x) => x.mes)).sort()",
+   "para": ".sort()"
+  }
+ ]
+}
