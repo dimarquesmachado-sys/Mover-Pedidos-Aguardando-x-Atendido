@@ -134,6 +134,14 @@ const detalhes = (b) => b.pedidos.filter((u) => /^\/produtos\/\d+$/.test(u)).len
     assert.deepStrictEqual([r8.ok, r8.novos, /não consegui gravar/.test(r8.erro), fs.readFileSync(arqG, 'utf8')], [false, [], true, ponto]);
     religa(); assert.deepStrictEqual((await PN.tocar('amb')).novos, ['CHEIO']); }
 
+  /* (Codex #2514) a variação com o nome só do atributo é achada pelo nome do produto; o nome já inteiro fica; o pai que o Bling não devolve não a perde */
+  { const pai = (id, nome) => prod(id, 'PAI-' + id, nome, { formato: 'V' }), filho = (id, nome, p) => prod(id, 'V' + id, nome, { variacao: { nome: 'x', produtoPai: { id: p } } });
+    G.b.produtos = [filho(31, 'GRÃO:g100', 30), filho(32, 'Lixas Disco Grão Liso 125mm GRÃO:g80', 30), pai(30, 'Lixas Disco Grão Liso 125mm')];
+    await PN.tocar('amb');
+    assert.deepStrictEqual([G.idx()['sku:V31'].nome, G.idx()['sku:V32'].nome], ['Lixas Disco Grão Liso 125mm GRÃO:g100', 'Lixas Disco Grão Liso 125mm GRÃO:g80']);
+    G.b.produtos = [filho(41, 'COR:AZUL', 40)];
+    assert.deepStrictEqual([(await PN.tocar('amb')).novos, (await PN.tocar('amb')).novos, (await PN.tocar('amb')).novos, G.idx()['sku:V41'].nome], [[], [], ['V41'], 'COR:AZUL']); }
+
   /* 8. uma passada por vez; empresa sem registro não faz nada; o agendador toca a dele */
   const dois = await Promise.all([PN.tocar('amb'), PN.tocar('amb')]);
   assert.deepStrictEqual([!!dois[0], dois[1], await PN.tocar('nenhuma'), PN.estado('nenhuma')], [true, null, null, null]);

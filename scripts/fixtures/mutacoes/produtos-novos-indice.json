@@ -136,6 +136,30 @@
    "arquivo": "lib/checkout/produtos-novos-indice.js",
    "de": "for (const id of postos) p.falhas.delete(id);",
    "para": ""
+  },
+  {
+   "nome": "pn23 a variação entra só com o atributo",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "    if (!paiId) return d;",
+   "para": "    return d;"
+  },
+  {
+   "nome": "pn24 o nome inteiro ganha o do pai de novo",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "nome.toLowerCase().startsWith(np.toLowerCase().slice(0, 20)) ? d :",
+   "para": "false ? d :"
+  },
+  {
+   "nome": "pn25 o pai que não veio: entra logo com o nome curto",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "return semPai ? d : null;",
+   "para": "return d;"
+  },
+  {
+   "nome": "pn26 o pai que não vem deixa a variação de fora",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "return semPai ? d : null;",
+   "para": "return null;"
   }
  ]
 }
