@@ -260,11 +260,13 @@
      de tipo que n\u00e3o se sabe e vale o que a grade sabia ao abrir: "n\u00e3o li" n\u00e3o \u00e9 "n\u00e3o tem" (Codex #2513) */
   function incertosNoAr(it) { return (it.tem || []).filter(function (a) { return a.mlb && !a.fora && !a.tipo && !TIPOS.some(function (t) { return daVaga(it.fez[t[0]], a); }); }).length; }
   function naDuvida(it) { return !it.tem || !!incertosNoAr(it) || !!(it.ve && it.ve.erro); }
-  function quantosNoAr(it, t) { var n = esteiraNoAr(it, t).length; return naDuvida(it) ? Math.max(n + incertosNoAr(it), it.ja[t] || 0) : n; }
+  /* `outros`: sem o da vaga \u2014 mandar publicar de novo o an\u00fancio que j\u00e1 entrou n\u00e3o faz outro (o servidor s\u00f3 acerta e confere), ent\u00e3o ele n\u00e3o conta como repetido */
+  function quantosNoAr(it, t, outros) { var n = esteiraNoAr(it, t).filter(function (a) { return !outros || !a.vaga; }).length; return naDuvida(it) ? Math.max(n + incertosNoAr(it), it.ja[t] || 0) : n; }
   /* O MOTOR \u2014 as a\u00e7\u00f5es da tela de anunciar, sem tela (a tela s\u00f3 chama e mostra; \u00e9 assim que d\u00e1 pra testar cada caminho).
      o: { de(id) \u2192 o item (ou nada), loja, cadastrar(pedido) \u2192 Promise<{ ok, dados } | { ok: false, motivo, dados?, sem_resposta? }>, confirma(texto) \u2192 sim/n\u00e3o, piso(it, preco),
           mudou(id) \u2192 redesenha, tocou(id, j\u00e1) \u2192 salva, excluido(it, mlb) \u2192 a grade tira o an\u00fancio exclu\u00eddo, novoNoAr(it, tipo) \u2192 a grade fica sabendo } \u2192 { ver, cadastra, excluir, apagarOutro } */
   function esteiraMotor(o) {
+    var ZEROU = 'Este produto foi recome\u00e7ado do zero enquanto a a\u00e7\u00e3o esperava: parei, e nada do que tinha ficado pra tr\u00e1s foi pro ar. Preencha e clique de novo.';
     /* a grade s\u00f3 grava pre\u00e7o nos an\u00fancios que ela leu do Bling ao abrir. O que entrou no ar depois (publicado aqui, ou achado na confer\u00eancia) ela n\u00e3o conhece: \u00e9 avisada, pra n\u00e3o
        dizer que o tipo "ainda n\u00e3o tem an\u00fancio" (Codex #2513: o que a tela confirma vale na grade) */
     function avisaAGrade(it) {
@@ -291,23 +293,30 @@
       var it = o.de(id); if (!it || !it.prod || !NOME[t]) return; var f = it.fez[t] || (it.fez[t] = {}), loja = String(o.loja), manda = function (x) { return o.cadastrar(Object.assign({ produto: String(it.idp), loja: loja }, x)); }; if (f.andando) return;
       /* por qualquer caminho: com algo faltando ou abaixo do piso n\u00e3o vai, e nada \u00e9 apagado antes (Codex #2481) */
       var parado = esteiraParaCadastro(it, t, acao, o.piso); if (parado) { f.erro = parado; o.mudou(id); return; }
-      if (acao === 'publicar') {
+      /* p\u00f5e um an\u00fancio NOVO no ar? An\u00fancio repetido \u00e9 punido l\u00e1, ent\u00e3o pergunta se j\u00e1 tem deste tipo. O bot\u00e3o verde pergunta sempre; os outros ("assim mesmo", "trocar"), s\u00f3 se apareceu
+         mais do que a pessoa j\u00e1 aceitou no clique de antes (`sabia`) \u2014 e a conta \u00e9 refeita na hora de publicar, mais abaixo */
+      var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'mesmo' || acao === 'trocar';
+      if (poeNoAr) {
         var ja = quantosNoAr(it, t);
-        if (ja && !o.confirma((naDuvida(it) ? 'N\u00e3o consegui conferir tudo agora, mas pode j\u00e1 ter ' : 'J\u00e1 tem ') + ja + ' an\u00fancio' + (ja > 1 ? 's' : '') + ' ' + NOME[t] + ' de ' + it.prod.sku + ' no ar.\n\nPublicar MAIS UM?\n\n' + it.titulos[t].trim() + '\n\nO Mercado Livre pode punir an\u00fancio repetido do mesmo produto: use um t\u00edtulo diferente.')) return;
-        if (f.mlb) it.fez[t] = f = {};   /* o que j\u00e1 est\u00e1 no ar segue na lista; a vaga \u00e9 do novo */
+        if (ja && (acao === 'publicar' || ja > (f.sabia || 0)) && !o.confirma((naDuvida(it) ? 'N\u00e3o consegui conferir tudo agora, mas pode j\u00e1 ter ' : 'J\u00e1 tem ') + ja + ' an\u00fancio' + (ja > 1 ? 's' : '') + ' ' + NOME[t] + ' de ' + it.prod.sku + ' no ar.\n\nPublicar MAIS UM?\n\n' + it.titulos[t].trim() + '\n\nO Mercado Livre pode punir an\u00fancio repetido do mesmo produto: use um t\u00edtulo diferente.')) return;
+        if (acao === 'publicar' && f.mlb) it.fez[t] = f = {};   /* o que j\u00e1 est\u00e1 no ar segue na lista; a vaga \u00e9 do novo */
+        f.sabia = ja;
       }
       var anda = function (x) { f.andando = x; f.erro = ''; o.mudou(id); }, motivo = function (y) { return (y && y.motivo) || 'o servidor n\u00e3o respondeu'; };
       (it.recado || (it.recado = {}))[t] = ''; anda('Esperando a outra a\u00e7\u00e3o deste produto acabar...');
       return naVez(it, async function () {
         var r;
         try {
-          var criarAntes = acao === 'trocar' || acao === 'mesmo' || (acao === 'publicar' && (!f.id || mudouDepois(it, t, o.loja)));
+          /* a a\u00e7\u00e3o esperou a vez dela, e a tela seguiu aberta: a pessoa pode ter mudado o pre\u00e7o ou o t\u00edtulo, o custo pode ter chegado, e "Come\u00e7ar do zero" troca o item. O que valia no
+             clique \u00e9 conferido de novo AGORA, antes de apagar ou criar qualquer coisa \u2014 e o pedido que vai \u00e9 exatamente o que acabou de ser conferido (Codex #2513) */
+          var zerou = poeNoAr && o.de(id) !== it, agora = zerou ? ZEROU : esteiraParaCadastro(it, t, acao, o.piso); if (agora) { f.erro = agora; return; }
+          var criarAntes = acao === 'trocar' || acao === 'mesmo' || (acao === 'publicar' && (!f.id || mudouDepois(it, t, o.loja))), p = criarAntes ? esteiraPedidoNovo(it, t, loja) : null;
           if (acao === 'apagar' || acao === 'trocar' || (criarAntes && f.id)) {
             anda('Apagando o rascunho...'); r = await manda({ acao: 'apagar', id: acao === 'trocar' ? f.rascunho : f.id });
-            if (!r || !r.ok) { f.erro = 'N\u00e3o apaguei: ' + motivo(r); return; } it.fez[t] = f = { andando: f.andando }; o.tocou(id, true); if (acao === 'apagar') return;   /* o rascunho apagado deixa de ser lembrado J\u00c1: o novo ainda vai ser criado, e isso pode levar um minuto */
+            if (!r || !r.ok) { f.erro = 'N\u00e3o apaguei: ' + motivo(r); return; } it.fez[t] = f = { andando: f.andando, sabia: f.sabia }; o.tocou(id, true); if (acao === 'apagar') return;   /* o rascunho apagado deixa de ser lembrado J\u00c1: o novo ainda vai ser criado, e isso pode levar um minuto */
           }
           if (criarAntes) {
-            var p = esteiraPedidoNovo(it, t, loja), txt = JSON.stringify(p); f.rascunho = ''; anda('Criando o an\u00fancio no Bling... pode levar at\u00e9 um minuto.');
+            var txt = JSON.stringify(p); f.rascunho = ''; anda('Criando o an\u00fancio no Bling... pode levar at\u00e9 um minuto.');
             var pede = function () { return o.cadastrar(acao === 'mesmo' ? Object.assign({}, p, { mesmo_assim: true }) : p); }, sobras = []; r = await pede();
             /* um rascunho IGUAL (mesmo t\u00edtulo e mesmo pre\u00e7o) j\u00e1 estava no Bling: \u00e9 sobra de outra tentativa (as da manh\u00e3 de 29/12 ficaram assim, do tempo em que o rascunho ia sem o
                m\u00e9todo de envio). O bot\u00e3o \u00e9 "publicar": a sobra sai, este entra \u2014 e isso \u00e9 DITO. Rascunho n\u00e3o est\u00e1 no ar; se n\u00e3o der pra apagar, a pessoa decide nos dois bot\u00f5es */
@@ -321,9 +330,15 @@
             if (f.faltas.length) return;   /* o Bling guardou diferente do que foi pedido: a pessoa v\u00ea antes de ir pro Mercado Livre */
           }
           var soVer = acao === 'conferir', acerta = acao === 'acertar';
-          /* publicar \u00e9 sempre do que est\u00e1 NA TELA: criar pode levar um minuto, e os campos seguem abertos. Se a pessoa mexeu enquanto isso (ou o rascunho \u00e9 de antes da mudan\u00e7a),
-             o que est\u00e1 no Bling ficou pra tr\u00e1s e n\u00e3o vai pro ar \u2014 ela clica de novo, e o bot\u00e3o refaz (Codex #2513) */
-          if (!soVer && !acerta && mudouDepois(it, t, o.loja)) { f.erro = 'O que est\u00e1 na tela mudou depois que o an\u00fancio foi criado no Bling: n\u00e3o publiquei o que ficou pra tr\u00e1s. Clique em publicar de novo.'; return; }
+          /* A PORTA: nada vai pro ar sem valer AGORA. Criar pode levar um minuto, com a tela aberta \u2014 ent\u00e3o, antes de publicar: o item \u00e9 o mesmo (n\u00e3o foi recome\u00e7ado do zero); o que est\u00e1
+             no Bling \u00e9 o que est\u00e1 na tela (se a pessoa mexeu, o que ficou pra tr\u00e1s n\u00e3o vai: ela clica de novo, e o bot\u00e3o refaz); nada passou a faltar (o custo chegou e o pre\u00e7o est\u00e1 abaixo
+             do piso); e a confer\u00eancia n\u00e3o achou, enquanto isso, mais an\u00fancio deste tipo do que a pessoa aceitou no clique (Codex #2513) */
+          if (poeNoAr) {
+            var falta = esteiraFaltaNovo(it, t, o.piso), parou = o.de(id) !== it ? ZEROU : mudouDepois(it, t, o.loja) ? 'O que est\u00e1 na tela mudou depois que o an\u00fancio foi criado no Bling: n\u00e3o publiquei o que ficou pra tr\u00e1s. Clique em publicar de novo.'
+              : falta.length ? 'N\u00e3o publiquei, o rascunho ficou no Bling. Agora falta: ' + falta.join('; ') + '.'
+              : quantosNoAr(it, t, true) > (f.sabia || 0) ? 'N\u00e3o publiquei: enquanto isso a confer\u00eancia achou mais an\u00fancio ' + NOME[t] + ' deste produto no ar do que a tela sabia. Clique em publicar de novo, que ela pergunta antes.' : '';
+            if (parou) { f.erro = parou; return; }
+          }
           anda(soVer ? 'Conferindo...' : acerta ? 'Acertando no Mercado Livre...' : 'Publicando no Mercado Livre... pode levar at\u00e9 um minuto.'); r = await manda({ acao: soVer ? 'conferir' : 'publicar', id: f.id });
           if (soVer && r && r.ok && r.dados.mlb && r.dados.faltas && r.dados.faltas.length) r = await manda({ acao: 'publicar', id: f.id });   /* j\u00e1 entrou: n\u00e3o publica de novo, s\u00f3 acerta a garantia e a retirada */
           if (!r || !r.ok) { f.erro = (soVer ? 'N\u00e3o consegui ver: ' : acerta ? 'N\u00e3o acertei: ' : 'N\u00e3o publicou: ') + motivo(r); if (r && r.sem_resposta && !f.mlb) { f.erro = ''; f.aguardando = true; f.aviso = 'o servidor n\u00e3o respondeu, ent\u00e3o n\u00e3o sei se foi'; } return; }

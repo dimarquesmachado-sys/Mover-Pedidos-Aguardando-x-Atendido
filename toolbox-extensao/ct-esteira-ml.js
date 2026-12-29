@@ -35,10 +35,12 @@
   /* 2.1.70 \u2014 a categoria escolhida na tela de anunciar, como op\u00e7\u00e3o do seletor. O valor \u00e9 um c\u00f3digo que nenhum nome de categoria tem */
   var DO_ANUNCIO = '__anuncio__';
   function opcaoDoAnuncio(an, esc, escolhida) { return '<option value="' + DO_ANUNCIO + '" data-an="1"' + (escolhida ? ' selected' : '') + ' title="' + esc('A categoria escolhida na tela de anunciar' + (an.nome ? '' : ' (o Mercado Livre n\u00e3o disse o nome dela agora)')) + '">' + esc('\u2605 ' + (an.nome || an.id)) + '</option>'; }
-  /* p\u00f5e na linha a categoria escolhida na tela de anunciar, e a conta passa a usar ela \u2192 true se p\u00f4s. cat: { id: 'MLB\u2026', nome } */
-  function esteiraPorCategoriaDoAnuncio(ml, cat) {
-    if (!ml || !cat || !/^MLB\d{1,12}$/.test(String(cat.id || ''))) return false;
-    ml.doAnuncio = { id: String(cat.id), nome: String(cat.nome || '').slice(0, 80) }; ml.cat = ''; ml.catML = ml.doAnuncio.id; ml.semCodigo = false; ml.motivoCat = ''; return true;
+  /* p\u00f5e na linha a categoria escolhida na tela de anunciar, e a conta passa a usar ela \u2192 true se p\u00f4s. cat: { id: 'MLB\u2026', nome }.
+     `daAbertura`: \u00e9 a resposta da pergunta feita quando a grade abriu. Se, enquanto ela vinha, a categoria da linha mudou (a pessoa trocou no seletor, ou a tela de anunciar salvou
+     outra \u2014 `catMexeu`), a resposta \u00e9 mais velha que a escolha e n\u00e3o passa por cima (Codex #2513) */
+  function esteiraPorCategoriaDoAnuncio(ml, cat, daAbertura) {
+    if (!ml || !cat || !/^MLB\d{1,12}$/.test(String(cat.id || '')) || (daAbertura && ml.catMexeu)) return false;
+    ml.doAnuncio = { id: String(cat.id), nome: String(cat.nome || '').slice(0, 80) }; ml.cat = ''; ml.catML = ml.doAnuncio.id; ml.semCodigo = false; ml.motivoCat = ''; if (!daAbertura) ml.catMexeu = true; return true;
   }
   /* a grade j\u00e1 est\u00e1 na tela: acerta o seletor da linha e manda refazer a conta (o pr\u00f3prio seletor faz, ao mudar) \u2192 true se achou o seletor */
   function esteiraMostrarCategoriaDoAnuncio(wrap, ri, ml, esc) {
@@ -55,8 +57,9 @@
       var parte = linhas.slice(i, i + POR_VEZ), r = null; try { r = await o.pedir(parte.map(function (l) { return String(l.idp); })); } catch (e) { r = null; }
       if (!o.vale()) return n; var s = r && r.ok && r.dados && r.dados.salvas; if (!s || typeof s !== 'object') continue;   /* n\u00e3o respondeu: a grade fica como estava (autom\u00e1tica), sem inventar */
       parte.forEach(function (l) {
-        var c = Object.prototype.hasOwnProperty.call(s, l.idp) ? s[l.idp] : null, ri = o.linhas.indexOf(l); if (!c || ri < 0 || !esteiraPorCategoriaDoAnuncio(l.ml, c)) return;
-        var copia = o.copia && o.copia(ri); if (copia) esteiraPorCategoriaDoAnuncio(copia, c); n++; o.mostra(ri);
+        var c = Object.prototype.hasOwnProperty.call(s, l.idp) ? s[l.idp] : null, ri = o.linhas.indexOf(l); if (!c || ri < 0) return;
+        /* a linha e a c\u00f3pia de desfazer, cada uma por si: a linha em que a pessoa j\u00e1 mexeu fica como ela deixou, e o "cancelar tudo" volta pra categoria salva */
+        var copia = o.copia && o.copia(ri); if (copia) esteiraPorCategoriaDoAnuncio(copia, c, true); if (esteiraPorCategoriaDoAnuncio(l.ml, c, true)) { n++; o.mostra(ri); }
       });
     }
     return n;
@@ -179,7 +182,7 @@
         });
       };
       sel.addEventListener('change', function () {
-        amb.cancelar(relogios.c); amb.cancelar(relogios.p);
+        amb.cancelar(relogios.c); amb.cancelar(relogios.p); linha.ml.catMexeu = true;   /* a categoria desta linha foi escolhida depois que a grade abriu */
         if (sel.value === DO_ANUNCIO && linha.ml.doAnuncio) { linha.ml.cat = ''; linha.ml.catML = linha.ml.doAnuncio.id; linha.ml.semCodigo = false; linha.ml.motivoCat = ''; ja(); avisar(); return; }   /* 2.1.70: a do an\u00fancio j\u00e1 \u00c9 um c\u00f3digo do Mercado Livre */
         linha.ml.cat = sel.value;
         if (sel.value) { resolver(true); return; }

@@ -596,13 +596,109 @@
   {
    "nome": "m1 publicar outro não pergunta",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "if (ja && !o.confirma(",
+   "de": "if (ja && (acao === 'publicar' || ja > (f.sabia || 0)) && !o.confirma(",
    "para": "if (false && !o.confirma("
+  },
+  {
+   "nome": "m1b o \"assim mesmo\" não pergunta quando apareceu mais anúncio no ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (ja && (acao === 'publicar' || ja > (f.sabia || 0)) && !o.confirma(",
+   "para": "if (ja && (acao === 'publicar') && !o.confirma("
+  },
+  {
+   "nome": "m1c o \"assim mesmo\" pergunta de novo o que já foi respondido",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (ja && (acao === 'publicar' || ja > (f.sabia || 0)) && !o.confirma(",
+   "para": "if (ja && !o.confirma("
+  },
+  {
+   "nome": "m1d o que a pessoa aceitou no clique não é guardado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "        f.sabia = ja;\n",
+   "para": "        f.sabia = 0;\n"
+  },
+  {
+   "nome": "m1e o rascunho apagado no caminho leva junto o que a pessoa aceitou",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.fez[t] = f = { andando: f.andando, sabia: f.sabia };",
+   "para": "it.fez[t] = f = { andando: f.andando };"
+  },
+  {
+   "nome": "m1f o \"assim mesmo\" passa sem a porta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'mesmo' || acao === 'trocar';",
+   "para": "var poeNoAr = acao === 'publicar' || acao === 'mesmo' || acao === 'trocar';"
+  },
+  {
+   "nome": "m1g o \"mesmo assim\" passa sem a porta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'mesmo' || acao === 'trocar';",
+   "para": "var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'trocar';"
+  },
+  {
+   "nome": "m1h o \"trocar\" passa sem a porta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'mesmo' || acao === 'trocar';",
+   "para": "var poeNoAr = acao === 'publicar' || acao === 'assim' || acao === 'mesmo';"
+  },
+  {
+   "nome": "m1i na vez dela, a ação não confere de novo o que falta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "agora = zerou ? ZEROU : esteiraParaCadastro(it, t, acao, o.piso); if (agora)",
+   "para": "agora = zerou ? ZEROU : ''; if (agora)"
+  },
+  {
+   "nome": "m1j recomeçado do zero, a ação que esperava cria com o que ficou pra trás",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var zerou = poeNoAr && o.de(id) !== it, agora",
+   "para": "var zerou = false, agora"
+  },
+  {
+   "nome": "m1k recomeçar do zero segura até o apagar do rascunho",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var zerou = poeNoAr && o.de(id) !== it, agora",
+   "para": "var zerou = o.de(id) !== it, agora"
+  },
+  {
+   "nome": "m1l o pedido criado é lido da tela de novo, depois de apagar (ninguém o conferiu)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "            var txt = JSON.stringify(p); f.rascunho = '';",
+   "para": "            p = esteiraPedidoNovo(it, t, loja); var txt = JSON.stringify(p); f.rascunho = '';"
+  },
+  {
+   "nome": "m1m recomeçado do zero enquanto criava, o que ficou pra trás vai pro ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "parou = o.de(id) !== it ? ZEROU : mudouDepois",
+   "para": "parou = false ? ZEROU : mudouDepois"
+  },
+  {
+   "nome": "m1n o custo chegou enquanto criava e o preço abaixo do piso vai pro ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "              : falta.length ? 'N",
+   "para": "              : false ? 'N"
+  },
+  {
+   "nome": "m1o a conferência achou outro no ar enquanto criava e ele publica sem perguntar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "              : quantosNoAr(it, t, true) > (f.sabia || 0) ? 'N",
+   "para": "              : false ? 'N"
+  },
+  {
+   "nome": "m1p o anúncio da própria vaga conta como repetido",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "              : quantosNoAr(it, t, true) > (f.sabia || 0) ? 'N",
+   "para": "              : quantosNoAr(it, t) > (f.sabia || 0) ? 'N"
+  },
+  {
+   "nome": "m1r no clique, o anúncio da vaga não conta (o \"publicar outro\" não pergunta)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return !outros || !a.vaga; }).length;",
+   "para": "return !a.vaga; }).length;"
   },
   {
    "nome": "m2 a vaga do que está no ar não é liberada pro novo",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "        if (f.mlb) it.fez[t] = f = {};",
+   "de": "        if (acao === 'publicar' && f.mlb) it.fez[t] = f = {};",
    "para": "        "
   },
   {
@@ -650,14 +746,14 @@
   {
    "nome": "m4g o que mudou enquanto criava vai pro ar",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "if (!soVer && !acerta && mudouDepois(it, t, o.loja)) {",
-   "para": "if (false) {"
+   "de": "ZEROU : mudouDepois(it, t, o.loja) ? 'O que",
+   "para": "ZEROU : false ? 'O que"
   },
   {
    "nome": "m4h acertar o que já está no ar depende de a tela não ter mudado",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "if (!soVer && !acerta && mudouDepois(it, t, o.loja)) {",
-   "para": "if (!soVer && mudouDepois(it, t, o.loja)) {"
+   "de": "          if (poeNoAr) {\n            var falta",
+   "para": "          if (true) {\n            var falta"
   },
   {
    "nome": "m4i a grade não é avisada do anúncio excluído",
@@ -998,14 +1094,50 @@
   {
    "nome": "g1 a conta não passa a usar a categoria do anúncio",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "ml.cat = ''; ml.catML = ml.doAnuncio.id; ml.semCodigo = false; ml.motivoCat = ''; return true;",
-   "para": "ml.cat = ''; ml.semCodigo = false; ml.motivoCat = ''; return true;"
+   "de": "ml.cat = ''; ml.catML = ml.doAnuncio.id; ml.semCodigo = false; ml.motivoCat = ''; if (!daAbertura)",
+   "para": "ml.cat = ''; ml.semCodigo = false; ml.motivoCat = ''; if (!daAbertura)"
   },
   {
    "nome": "g2 a categoria torta entra na linha",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "if (!ml || !cat || !/^MLB\\d{1,12}$/.test(String(cat.id || ''))) return false;",
-   "para": "if (!ml || !cat) return false;"
+   "de": "if (!ml || !cat || !/^MLB\\d{1,12}$/.test(String(cat.id || '')) || (daAbertura && ml.catMexeu)) return false;",
+   "para": "if (!ml || !cat || (daAbertura && ml.catMexeu)) return false;"
+  },
+  {
+   "nome": "g2b a resposta da abertura passa por cima da categoria escolhida depois",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "|| (daAbertura && ml.catMexeu)) return false;",
+   "para": ") return false;"
+  },
+  {
+   "nome": "g2c a categoria que a tela de anunciar salvou não é marcada como mais nova",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (!daAbertura) ml.catMexeu = true; return true;",
+   "para": "return true;"
+  },
+  {
+   "nome": "g2d a troca no seletor não é marcada como mais nova",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "amb.cancelar(relogios.p); linha.ml.catMexeu = true;",
+   "para": "amb.cancelar(relogios.p);"
+  },
+  {
+   "nome": "g2e a pergunta da abertura entra na linha como se fosse a mais nova",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (esteiraPorCategoriaDoAnuncio(l.ml, c, true)) { n++; o.mostra(ri); }",
+   "para": "if (esteiraPorCategoriaDoAnuncio(l.ml, c)) { n++; o.mostra(ri); }"
+  },
+  {
+   "nome": "g2f a pergunta da abertura entra na cópia como se fosse a mais nova",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (copia) esteiraPorCategoriaDoAnuncio(copia, c, true);",
+   "para": "if (copia) esteiraPorCategoriaDoAnuncio(copia, c);"
+  },
+  {
+   "nome": "g2g a cópia só ganha a categoria salva se a linha ganhou",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (copia) esteiraPorCategoriaDoAnuncio(copia, c, true); if (esteiraPorCategoriaDoAnuncio(l.ml, c, true)) { n++; o.mostra(ri); }",
+   "para": "if (esteiraPorCategoriaDoAnuncio(l.ml, c, true)) { if (copia) esteiraPorCategoriaDoAnuncio(copia, c, true); n++; o.mostra(ri); }"
   },
   {
    "nome": "g3 a do anúncio aparece sempre escolhida",
@@ -1040,8 +1172,8 @@
   {
    "nome": "g8 a cópia de desfazer fica sem a categoria",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "var copia = o.copia && o.copia(ri); if (copia) esteiraPorCategoriaDoAnuncio(copia, c); n++;",
-   "para": "n++;"
+   "de": "var copia = o.copia && o.copia(ri); if (copia) esteiraPorCategoriaDoAnuncio(copia, c, true); if",
+   "para": "if"
   },
   {
    "nome": "g9 a linha ganha a categoria e a tela não mostra",

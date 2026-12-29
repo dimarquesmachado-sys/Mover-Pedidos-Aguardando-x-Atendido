@@ -601,8 +601,8 @@
   {
    "nome": "z4 o rascunho apagado segue lembrado enquanto o novo é criado",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "it.fez[t] = f = { andando: f.andando }; o.tocou(id, true); if (acao === 'apagar') return;",
-   "para": "it.fez[t] = f = { andando: f.andando }; if (acao === 'apagar') return;"
+   "de": "it.fez[t] = f = { andando: f.andando, sabia: f.sabia }; o.tocou(id, true); if (acao === 'apagar') return;",
+   "para": "it.fez[t] = f = { andando: f.andando, sabia: f.sabia }; if (acao === 'apagar') return;"
   },
   {
    "nome": "y5 o apagar não confirmou e o item fica suspenso pra sempre",
