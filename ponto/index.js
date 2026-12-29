@@ -199,6 +199,27 @@ async function sbGet(q){
   if (!r.ok) throw new Error(`Supabase GET ${q}: ${r.status} ${await r.text()}`);
   return r.json();
 }
+/* 28/12/2026 (Codex A190) — A LISTA INTEIRA, OU ERRO. O banco corta a resposta num teto de linhas (1.000 no padrão do Supabase) sem avisar: com 12 pessoas o mês
+   passa disso, e o relatório somava só o que veio. Aqui vai página por página, da última linha lida em diante (pelo `id`: quem bate o ponto no meio não desloca
+   as páginas), conferindo com a quantidade que o banco diz ter. Faltou, é erro: relatório pela metade não sai. Vem em ordem de id; quem precisa de outra, ordena.
+   `q` sem `order`, e com o `id` no `select`. */
+const _LOTE_SB = 1000;
+async function sbTudo(q){
+  const linhas=new Map(); let ultimo=null;
+  for(;;){
+    const url=`${q}&order=id.asc&limit=${_LOTE_SB}`+(ultimo==null?'':`&id=gt.${enc(ultimo)}`);
+    const r=await sbFetch(`${SB_URL}/rest/v1/${url}`, { headers: sbHeaders({ Prefer:'count=exact' }) });
+    if(!r.ok) throw new Error(`Supabase GET ${q}: ${r.status} ${await r.text()}`);
+    const pagina=await r.json(); if(!Array.isArray(pagina)) throw new Error(`Supabase GET ${q}: resposta sem a lista`);
+    const antes=linhas.size; for(const l of pagina) linhas.set(String(l.id), l);
+    const novas=linhas.size-antes, m=/\/(\d+)$/.exec((r.headers && r.headers.get && r.headers.get('content-range'))||''), faltavam=m?Number(m[1]):null;   /* quantas o banco diz ter desta página em diante */
+    if(faltavam!=null ? novas>=faltavam : !novas) return [...linhas.values()];
+    if(!novas) throw new Error(`a lista do banco não veio inteira (faltam ${faltavam} de ${q.split('?')[0]}) — tente de novo`);
+    ultimo=pagina[pagina.length-1].id;
+  }
+}
+const porMomento=(a,b)=>(Date.parse(a.momento)-Date.parse(b.momento))||0;
+const _txt=(a,b)=>(String(a)<String(b)?-1:String(a)>String(b)?1:0);
 async function sbInsert(table, body, prefer){
   const r = await sbFetch(`${SB_URL}/rest/v1/${table}`, { method:'POST', headers: sbHeaders({ Prefer: prefer || 'return=representation' }), body: JSON.stringify(body) });
   if (!r.ok) throw new Error(`Supabase POST ${table}: ${r.status} ${await r.text()}`);
@@ -385,9 +406,9 @@ async function getConfig(){ const a=await sbGet('config?id=eq.1&select=*'); retu
 async function montarEscalas(funcIds){
   const escalas=await sbGet('escalas?select=*');
   const emap={}; escalas.forEach(e=>emap[e.id]=e);
-  let q='escala_funcionario?select=*&order=vigencia_inicio.asc';
+  let q='escala_funcionario?select=*';
   if(funcIds && funcIds.length) q+=`&funcionario_id=in.(${funcIds.join(',')})`;
-  const atrs=await sbGet(q);
+  const atrs=(await sbTudo(q)).sort((a,b)=>_txt(a.vigencia_inicio,b.vigencia_inicio));
   const byFunc={}; atrs.forEach(a=>(byFunc[a.funcionario_id]=byFunc[a.funcionario_id]||[]).push(a));
   return (funcId, dia, fallback)=>{
     const list=byFunc[funcId]||[]; let chosen=null;
@@ -749,9 +770,9 @@ function routes(readBody){
       if (method==='GET' && p==='/ponto/admin/batidas') {
         if(!adminOk(req)) return naoAutorizado(res);
         const ini=urlObj.searchParams.get('inicio'), fim=urlObj.searchParams.get('fim'), fid=urlObj.searchParams.get('funcionario_id');
-        let q=`batidas?select=*,funcionarios(nome,matricula)&data=gte.${ini}&data=lte.${fim}&order=data.asc,momento.asc`;
+        let q=`batidas?select=*,funcionarios(nome,matricula)&data=gte.${ini}&data=lte.${fim}`;
         if(fid) q+=`&funcionario_id=eq.${fid}`;
-        json(res,200,await sbGet(q)); return true;
+        json(res,200,(await sbTudo(q)).sort((a,b)=>_txt(a.data,b.data)||porMomento(a,b))); return true;
       }
 
       // Tratamento de ponto — dias com horários + resultado (1 funcionário)
@@ -950,9 +971,9 @@ function routes(readBody){
       if (method==='GET' && p==='/ponto/admin/lancamentos') {
         if(!adminOk(req)) return naoAutorizado(res);
         const ini=urlObj.searchParams.get('inicio'), fim=urlObj.searchParams.get('fim');
-        let q='lancamentos?select=*,funcionarios(nome,matricula)&order=data.desc';
+        let q='lancamentos?select=*,funcionarios(nome,matricula)';
         if(ini) q+=`&data=gte.${ini}`; if(fim) q+=`&data=lte.${fim}`;
-        json(res,200,await sbGet(q)); return true;
+        json(res,200,(await sbTudo(q)).sort((a,b)=>_txt(b.data,a.data))); return true;
       }
 
       if (method==='POST' && p==='/ponto/admin/lancamentos') {
@@ -1066,9 +1087,9 @@ function routes(readBody){
       if (method==='GET' && p==='/ponto/admin/atribuicoes') {
         if(!adminOk(req)) return naoAutorizado(res);
         const fid=urlObj.searchParams.get('funcionario_id');
-        let q='escala_funcionario?select=*,escalas(nome),funcionarios(nome)&order=vigencia_inicio.desc';
+        let q='escala_funcionario?select=*,escalas(nome),funcionarios(nome)';
         if(fid) q+=`&funcionario_id=eq.${fid}`;
-        json(res,200,await sbGet(q)); return true;
+        json(res,200,(await sbTudo(q)).sort((a,b)=>_txt(b.vigencia_inicio,a.vigencia_inicio))); return true;
       }
       if (method==='POST' && p==='/ponto/admin/atribuicoes') {
         if(!adminOk(req)) return naoAutorizado(res);
@@ -1135,10 +1156,10 @@ function routes(readBody){
         const { inicio, fim }=limitesMes(ano,mes);
         const cfg=await getConfig(); const tol=cfg.tolerancia_min||0;
         const fb={jornada_min:cfg.jornada_min, tolerancia_min:tol};
-        const funcs=await sbGet('funcionarios?select=id,nome,matricula,ativo');
+        const funcs=await sbTudo('funcionarios?select=id,nome,matricula,ativo');
         const fmap={}; funcs.forEach(f=>fmap[f.id]=f);
-        const bs=await sbGet(`batidas?select=*&correcao_pendente=is.false&data=gte.${inicio}&data=lte.${fim}&order=momento.asc`);
-        const lancs=await sbGet(`lancamentos?select=funcionario_id,data,tipo&data=gte.${inicio}&data=lte.${fim}`);
+        const bs=(await sbTudo(`batidas?select=*&correcao_pendente=is.false&data=gte.${inicio}&data=lte.${fim}`)).sort(porMomento);   /* Codex A190: o mês inteiro, ou erro */
+        const lancs=await sbTudo(`lancamentos?select=id,funcionario_id,data,tipo&data=gte.${inicio}&data=lte.${fim}`);
         const bat={}; for(const x of bs){ (bat[x.funcionario_id]=bat[x.funcionario_id]||{}); (bat[x.funcionario_id][x.data]=bat[x.funcionario_id][x.data]||[]).push(x); }
         const lmap={}; for(const l of lancs) juntarLanc((lmap[l.funcionario_id]=lmap[l.funcionario_id]||{}),l.data,l.tipo);   /* Codex A187 */
         const fids=new Set([...Object.keys(bat), ...Object.keys(lmap)].map(Number));
