@@ -242,6 +242,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/ml-pesca.js` — "pesca" os dados de uma venda do ML (tarifa, frete, envio) pelo número da venda.
 - `lib/nf-travadas.js` — NFs que o marketplace recusa e só mão humana resolve: classificar, registrar, avisar e dar baixa. (28/12, A061) O aviso só sai com o aceite da nota nova gravado; a recusada com conserto aberto fica.
 - `lib/shopee-ads.js` — coleta e resumo do Shopee Ads (o dia que veio sem o gasto não vira zero).
+- `lib/dividir-centavos.js` — divide um valor pelos pesos, em centavos: a soma fecha e nenhuma parte fica negativa.
 - `lib/shopee-ads-repasse.js` — o Ads que a Shopee desconta do repasse, guardado por pedido, e desde quando se sabe.
 - `lib/shopee-conciliar.js` — concilia a carteira da Shopee com o escrow, pedido a pedido.
 - `lib/shopee-devolucoes.js` — devoluções e carteira da Shopee, e de qual devolução é cada débito.

@@ -39,6 +39,9 @@ const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l
   /* ═══ B ═══ */
   assert.deepStrictEqual(['shopee_ads', 'shopee_devolucao', 'shopee_full', 'shopee_outros'].map((k) => linha(r, k)), [4000, 1500, 400, 250], 'a soma é o que saiu da carteira, com o tipo novo em outros');
   assert.deepStrictEqual(r.informativo.map((x) => [x.id, x.centavos]), [['ml_credito', 770], ['shopee_ads_consumo', 7583], ['shopee_ads_repasse', 1200]]);
+  /* 28/12 (Codex A108): até onde se sabe do Ads do repasse; e o mês sem dado não aparece */
+  { const nome = (o) => { const x = shopee(); Object.assign(x.corpo.carteira, o); const i = monta({ shopee: x }).informativo.find((y) => y.id === 'shopee_ads_repasse'); return i ? i.nome.replace('Ads da Shopee: recarga tirada do repasse', '') : null; }, P = 'ads_pago_no_repasse_parcial', D = 'ads_pago_no_repasse_desde', A = 'ads_pago_no_repasse_ate';
+    assert.deepStrictEqual([nome({ [P]: false, [D]: '2026-10-01', [A]: '2026-12-23' }), nome({ [P]: true, [D]: '2026-11-14', [A]: '2026-12-23' }), nome({ [P]: true, [D]: '2026-10-01', [A]: '2026-11-20' }), nome({ [P]: true, [D]: null, [A]: null }), nome({ ads_pago_no_repasse: null, [P]: true })], ['', ' (só desde 14/11/2026)', ' (só até 20/11/2026)', ' (parcial)', null]); }
   { const x = ml(); x.corpo.categorias.outros = 9; assert.ok(monta({ ml: x }).avisos.some((a) => /não reconhece.*NÃO está na margem/.test(a))); }
 
   /* ═══ C ═══ */

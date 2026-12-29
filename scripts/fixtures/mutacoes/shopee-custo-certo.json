@@ -3,7 +3,8 @@
  "_nota": "lib/shopee-devolucoes › custoDasDevolucoes, lib/shopee-ads, lib/shopee-ads-repasse, o resumo da empresa e a tela",
  "testes": [
   "scripts/teste-shopee-custo-certo.js",
-  "scripts/teste-chat-olhos.js"
+  "scripts/teste-chat-olhos.js",
+  "scripts/teste-dre-mes.js"
  ],
  "mutacoes": [
   {
@@ -14,9 +15,9 @@
   },
   {
    "nome": "2 cada parte arredonda sozinha",
-   "arquivo": "lib/shopee-devolucoes.js",
-   "de": "Math.floor(total * (i + 1) / alvos.length) - Math.floor(total * i / alvos.length)",
-   "para": "Math.round(total / alvos.length)"
+   "arquivo": "lib/dividir-centavos.js",
+   "de": "const ate = Math.floor(abs * peso / soma + 1e-9), d = ate - antes; antes = ate;",
+   "para": "const d = Math.round(abs * x / soma);"
   },
   {
    "nome": "3 o débito da cancelada some",
@@ -45,8 +46,8 @@
   {
    "nome": "7 o custo some no SKU sem valor",
    "arquivo": "lib/checkout/shopee-empresa.js",
-   "de": "repartir(custoReal, itens.map(it => ({ valor_produto: _num(it.devolvido) })))",
-   "para": "itens.map(it => custoReal * (_num(it.devolvido) / (itens.reduce((t, x) => t + _num(x.devolvido), 0) || 1)))"
+   "de": "dividir(custoReal, itens.map(it => _num(it.devolvido)));",
+   "para": "itens.map(it => custoReal * (_num(it.devolvido) / (itens.reduce((t, x) => t + _num(x.devolvido), 0) || 1)));"
   },
   {
    "nome": "8 a devolução sem item perde o custo",
@@ -105,14 +106,14 @@
   {
    "nome": "17 antes do primeiro dia guardado é zero",
    "arquivo": "lib/shopee-ads-repasse.js",
-   "de": "if (!g || ate < g.desde) return",
-   "para": "if (!g) return"
+   "de": "const toca = g.desde !== null && ate >= g.desde && de <= g.lido_em;",
+   "para": "const toca = true;"
   },
   {
    "nome": "18 não diz que é parcial",
    "arquivo": "lib/shopee-ads-repasse.js",
-   "de": "parcial: de < g.desde };",
-   "para": "parcial: false };"
+   "de": "parcial: !toca || de < g.desde || fim > g.lido_em };",
+   "para": "parcial: !toca };"
   },
   {
    "nome": "19 o que saiu da janela some",
@@ -141,8 +142,8 @@
   {
    "nome": "23 ficou sem ler e segue como inteiro",
    "arquivo": "lib/shopee-ads-repasse.js",
-   "de": "mais(g.lido_em, VOLTA) >= hoje",
-   "para": "true"
+   "de": "(!leu || mais(g.lido_em, VOLTA) >= hoje);",
+   "para": "true;"
   },
   {
    "nome": "24 um pedido de data velha apaga o guardado",
@@ -183,8 +184,8 @@
   {
    "nome": "30 a leitura que falhou conta como lida",
    "arquivo": "lib/shopee-ads-repasse.js",
-   "de": "lido_em: leu ? hoje : g ? g.lido_em : null",
-   "para": "lido_em: hoje"
+   "de": "lido_em: leu ? hoje : g.lido_em, pedidos };",
+   "para": "lido_em: hoje, pedidos };"
   },
   {
    "nome": "31 o que saiu da guarda vira zero",
@@ -203,6 +204,30 @@
    "arquivo": "lib/shopee-ads-repasse.js",
    "de": "const desde = seguido ? g.desde : mais(hoje, -VOLTA);",
    "para": "const desde = seguido ? g.desde : comeco;"
+  },
+  {
+   "nome": "34 sem leitura inteira, afirma os três dias",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "  if (!seguido && !leu) return { desde: null, lido_em: null, pedidos };",
+   "para": ""
+  },
+  {
+   "nome": "35 depois da última leitura é zero certo",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": " || fim > g.lido_em };",
+   "para": " };"
+  },
+  {
+   "nome": "36 o período corrente é sempre parcial",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "fim = ate < hoje ? ate : hoje;",
+   "para": "fim = ate;"
+  },
+  {
+   "nome": "37 o DRE não diz que é parcial",
+   "arquivo": "lib/dre-mes.js",
+   "de": "car.ads_pago_no_repasse_parcial !== true ? '' :",
+   "para": "true ? '' :"
   }
  ]
 }
