@@ -2738,7 +2738,10 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     esteiraAbrirNovoML({ doc: document, linhas: linhas, guarda: _novosML, loja: { id: gradeLojaML.idLoja, nome: gradeLojaML.texto }, esc: escId, num: precoNum, fmt: fmtNum, xlsx: { esc: xmlEsc, letra: colLetra },
       pedir: function (m) { return pedirAoServidor(Object.assign({ tipo: 'TB_ANUNCIO_NOVO' }, m)); }, cadastrar: function (p) { return pedirAoServidor({ tipo: 'TB_ANUNCIO_CADASTRO', pedido: p }); }, confirma: function (t) { return confirm(t); },
       categoriaDe: function (l) { return l.ml && l.ml.catML ? Promise.resolve(l.ml.catML) : cadastroDaLinha(l, true).then(function (c) { return c.catML || ''; }); },
-      categoriaSalva: function (l, cat) { var ri = gradeDados.indexOf(l); if (ri >= 0 && esteiraPorCategoriaDoAnuncio(l.ml, cat)) esteiraMostrarCategoriaDoAnuncio(document.getElementById('gradeWrap'), ri, l.ml, escId); },   /* 2.1.70 */
+      /* 2.1.70 — o que a tela de anunciar CONFIRMOU no servidor vale na grade e na copia de desfazer (pelo id do produto): a categoria salva e o anuncio excluido */
+      categoriaSalva: function (l, cat) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp, function (ml) { esteiraPorCategoriaDoAnuncio(ml, cat); }); if (ri >= 0) esteiraMostrarCategoriaDoAnuncio(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml, escId); },
+      anuncioNovo: function (l, t) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp, function (ml) { (ml.novos = ml.novos || {})[t] = true; }); if (ri >= 0) esteiraRefazRotulosML(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml); },   /* entrou no ar um anuncio que a grade nao leu ao abrir */
+      anuncioExcluido: function (l, mlb) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp, function (ml) { esteiraTirarAnuncioML(ml, mlb); }); if (ri >= 0) { esteiraRefazRotulosML(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml); atualizarBtnSalvarGrade(); } },
       piso: function (it, preco) { var l = linhaDe[it.idp]; return l.custoLendo ? 'lendo' : l.custoBuscaFalhou ? 'erro' : classeMargem(l.custo, preco) === 'below' ? 'abaixo' : ''; },
       baixar: function (nome, arquivos) {
         var a = document.createElement('a'), u = URL.createObjectURL(zipSemCompressao(arquivos));

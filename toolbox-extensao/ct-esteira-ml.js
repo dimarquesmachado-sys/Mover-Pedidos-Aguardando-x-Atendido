@@ -64,9 +64,30 @@
   /* 2.1.70 \u2014 o dono (29/12): "eu alterei o pre\u00e7o do an\u00fancio cl\u00e1ssico no MLivre e o bot\u00e3o continua sem aparecer pra salvar". O Cl\u00e1ssico tinha sido exclu\u00eddo: sem an\u00fancio, o pre\u00e7o
      digitado \u00e9 s\u00f3 simula\u00e7\u00e3o. O bot\u00e3o de salvar agora fica sempre \u00e0 vista; quando n\u00e3o h\u00e1 o que gravar, este \u00e9 o texto do aviso \u2014 com o porqu\u00ea, se o que a pessoa mexeu foi isso */
   function esteiraNadaPraSalvarML(linhas) {
-    var l = []; (linhas || []).forEach(function (row) { var ml = row && row.ml, s = ml && ml.simulou; if (!s) return; TIPOS.forEach(function (t) { if (s[t[0]] && !(ml.an || []).some(function (a) { return a.tipo === t[0]; })) l.push(t[3] + ' de ' + (row.sku || row.nome || '?')); }); });
-    if (!l.length) return 'Nada alterado para salvar.';
-    return 'Nada pra gravar. O pre\u00e7o do ' + l.slice(0, 3).join(', do ') + (l.length > 3 ? ' e de mais ' + (l.length - 3) : '') + ' \u00e9 s\u00f3 simula\u00e7\u00e3o: ' + (l.length > 1 ? 'esses tipos ainda n\u00e3o t\u00eam' : 'esse tipo ainda n\u00e3o tem') + ' an\u00fancio no Mercado Livre. Quem usa esse pre\u00e7o \u00e9 o bot\u00e3o Anunciar, na hora de publicar.';
+    var l = [], novos = []; (linhas || []).forEach(function (row) { var ml = row && row.ml, s = ml && ml.simulou; if (!s) return; TIPOS.forEach(function (t) { if (s[t[0]] && !(ml.an || []).some(function (a) { return a.tipo === t[0]; })) (novoNaGrade(ml, t) ? novos : l).push(t[3] + ' de ' + (row.sku || row.nome || '?')); }); });
+    if (!l.length && !novos.length) return 'Nada alterado para salvar.';
+    var lista = function (x) { return x.slice(0, 3).join(', do ') + (x.length > 3 ? ' e de mais ' + (x.length - 3) : ''); };
+    return 'Nada pra gravar.' + (l.length ? ' O pre\u00e7o do ' + lista(l) + ' \u00e9 s\u00f3 simula\u00e7\u00e3o: ' + (l.length > 1 ? 'esses tipos ainda n\u00e3o t\u00eam' : 'esse tipo ainda n\u00e3o tem') + ' an\u00fancio no Mercado Livre. Quem usa esse pre\u00e7o \u00e9 o bot\u00e3o Anunciar, na hora de publicar.' : '') +
+      (novos.length ? ' O an\u00fancio do ' + lista(novos) + ' entrou no ar depois que a grade abriu, e ela ainda n\u00e3o o leu: feche e abra a grade pra mudar o pre\u00e7o dele por aqui.' : '');
+  }
+  /* o que o campo de pre\u00e7o diz ao passar o mouse: o tipo que tem an\u00fancio grava ao salvar; o que n\u00e3o tem \u00e9 s\u00f3 simula\u00e7\u00e3o */
+  /* `m.novos[tipo]`: a tela de anunciar publicou (ou achou no ar) um an\u00fancio deste tipo que a grade n\u00e3o leu ao abrir. A grade s\u00f3 grava pre\u00e7o nos an\u00fancios que ELA leu do Bling; ent\u00e3o
+     esse tipo segue sem gravar por aqui, mas n\u00e3o se diz que "n\u00e3o tem an\u00fancio" \u2014 diz-se o que \u00e9, e o que fazer */
+  function novoNaGrade(m, t) { return !!(m && m.novos && m.novos[t[0]]) && !esteiraRotulo(m, t[0]).conta; }
+  function dicaDoPreco(m, t) {
+    return esteiraRotulo(m, t[0]).conta ? 'Pre\u00e7o dos an\u00fancios ' + t[3] + ' deste SKU: vai pro Bling e pro Mercado Livre quando voc\u00ea salvar'
+      : novoNaGrade(m, t) ? 'O an\u00fancio ' + t[3] + ' deste SKU entrou no ar depois que a grade abriu, e ela ainda n\u00e3o o leu: feche e abra a grade pra mudar o pre\u00e7o dele por aqui'
+        : 'Este SKU ainda n\u00e3o tem an\u00fancio ' + t[3] + ': aqui \u00e9 s\u00f3 simula\u00e7\u00e3o, e n\u00e3o h\u00e1 o que salvar. Quem usa este pre\u00e7o \u00e9 o bot\u00e3o Anunciar, na hora de publicar';
+  }
+  /* a mesma linha na grade e na c\u00f3pia de desfazer, pelo id do produto: o que o servidor CONFIRMOU (o an\u00fancio exclu\u00eddo, a categoria salva) vale nas duas \u2014 sen\u00e3o o "cancelar tudo"
+     desfaria na tela o que n\u00e3o se desfaz (Codex #2513). listas: [a grade, a c\u00f3pia]; faz(ml) \u2192 o \u00edndice da linha na grade, ou -1 */
+  function esteiraNasLinhas(listas, idp, faz) {
+    var ri = -1; (listas || []).forEach(function (l, n) { (l || []).forEach(function (r, i) { if (r && r.ml && String(r.idp) === String(idp)) { faz(r.ml); if (!n) ri = i; } }); }); return ri;
+  }
+  /* os an\u00fancios da linha mudaram com a grade na tela: refaz o "(1)" de cada tipo e a dica de cada campo \u2192 true se achou a linha */
+  function esteiraRefazRotulosML(wrap, ri, ml) {
+    var caixa = wrap && wrap.querySelector('.g-ml[data-mlr="' + ri + '"]'); if (!caixa || !ml) return false; var nomes = caixa.querySelectorAll('.g-ml-nome'), campos = caixa.querySelectorAll('.g-ml-preco');
+    TIPOS.forEach(function (t, i) { var r = esteiraRotulo(ml, t[0]); if (nomes[i]) { nomes[i].textContent = t[3] + r.conta + (novoNaGrade(ml, t) ? ' (novo)' : ''); nomes[i].title = novoNaGrade(ml, t) ? dicaDoPreco(ml, t) : r.titulo; } if (campos[i]) campos[i].title = dicaDoPreco(ml, t); }); return true;
   }
   function esteiraColunaMLHtml(ml, ri, cats, esc, fmt) {
     var m = ml || {}, achou = false, an = m.doAnuncio && m.doAnuncio.id ? m.doAnuncio : null;
@@ -74,7 +95,7 @@
     if (m.cat && !achou) op += '<option selected>' + esc(m.cat) + '</option>';
     return '<td class="mk g-ml-col"><div class="g-ml" data-mlr="' + ri + '">' +
       TIPOS.map(function (t) {
-        return '<div class="g-ml-linha"><span class="g-ml-nome" title="' + esc(esteiraRotulo(m, t[0]).titulo) + '">' + t[3] + esteiraRotulo(m, t[0]).conta + '</span><input class="g-preco-inp g-ml-preco" data-r="' + ri + '" data-tipo="' + t[0] + '" value="' + (m[t[2]] != null ? fmt(m[t[2]]) : '') + '" placeholder="simular" inputmode="decimal" title="' + esc(esteiraRotulo(m, t[0]).conta ? 'Pre\u00e7o dos an\u00fancios ' + t[3] + ' deste SKU: vai pro Bling e pro Mercado Livre quando voc\u00ea salvar' : 'Este SKU ainda n\u00e3o tem an\u00fancio ' + t[3] + ': aqui \u00e9 s\u00f3 simula\u00e7\u00e3o, e n\u00e3o h\u00e1 o que salvar. Quem usa este pre\u00e7o \u00e9 o bot\u00e3o Anunciar, na hora de publicar') + '"></div>' +
+        return '<div class="g-ml-linha"><span class="g-ml-nome" title="' + esc(novoNaGrade(m, t) ? dicaDoPreco(m, t) : esteiraRotulo(m, t[0]).titulo) + '">' + t[3] + esteiraRotulo(m, t[0]).conta + (novoNaGrade(m, t) ? ' (novo)' : '') + '</span><input class="g-preco-inp g-ml-preco" data-r="' + ri + '" data-tipo="' + t[0] + '" value="' + (m[t[2]] != null ? fmt(m[t[2]]) : '') + '" placeholder="simular" inputmode="decimal" title="' + esc(dicaDoPreco(m, t)) + '"></div>' +
           '<span class="g-marg g-mc g-ml-' + t[0] + '"></span>';
       }).join('') +
       '<select class="g-catsel g-ml-cat" data-r="' + ri + '" title="Categoria do Mercado Livre usada na conta (não salva)"><option value="">(categoria automática)</option>' + (an ? opcaoDoAnuncio(an, esc, !m.cat && m.catML === an.id) : '') + op + '</select><button type="button" class="g-ml-anunciar" title="Cadastra um anúncio novo deste produto no Mercado Livre, por aqui mesmo" style="cursor:pointer;border:0;border-radius:5px;padding:3px 8px;margin-top:4px;background:#ffe600;color:#14100a;font-weight:700;font-size:11px">\uD83D\uDCE2 Anunciar</button></div></td>';
@@ -170,7 +191,7 @@
   var CSS = '.g-ml{display:flex;flex-direction:column;align-items:center;gap:2px}#gradeTbl .g-ml-col{background:rgba(240,180,41,.05)}#gradeTbl thead th.g-ml-col{background:#201e1c}'   /* o cabeçalho fica parado enquanto a tela rola: opaco, senão o texto de baixo aparece nele */
     + '.g-ml-linha{display:flex;align-items:center;gap:5px;justify-content:flex-end;width:132px}.g-ml-nome{font-size:11px;font-weight:700;color:#e7e9ee}.g-ml-linha:not(:first-child){margin-top:4px;padding-top:5px;border-top:1px solid #363c4a}';
 
-  var tudo = { esteiraLojaML: esteiraLojaML, esteiraOrdemDasLojas: esteiraOrdemDasLojas, esteiraDadosML: esteiraDadosML, ESTEIRA_ML_CABECALHO: CABECALHO, esteiraColunaMLHtml: esteiraColunaMLHtml, esteiraMargemMLNaCelula: esteiraMargemMLNaCelula, esteiraFaltaDaCategoria: esteiraFaltaDaCategoria, esteiraLigarColunaML: esteiraLigarColunaML, ESTEIRA_ML_CSS: CSS, esteiraPorCategoriaDoAnuncio: esteiraPorCategoriaDoAnuncio, esteiraMostrarCategoriaDoAnuncio: esteiraMostrarCategoriaDoAnuncio, esteiraCategoriasDosAnuncios: esteiraCategoriasDosAnuncios, ESTEIRA_ML_DO_ANUNCIO: DO_ANUNCIO, esteiraNadaPraSalvarML: esteiraNadaPraSalvarML };
+  var tudo = { esteiraLojaML: esteiraLojaML, esteiraOrdemDasLojas: esteiraOrdemDasLojas, esteiraDadosML: esteiraDadosML, ESTEIRA_ML_CABECALHO: CABECALHO, esteiraColunaMLHtml: esteiraColunaMLHtml, esteiraMargemMLNaCelula: esteiraMargemMLNaCelula, esteiraFaltaDaCategoria: esteiraFaltaDaCategoria, esteiraLigarColunaML: esteiraLigarColunaML, ESTEIRA_ML_CSS: CSS, esteiraPorCategoriaDoAnuncio: esteiraPorCategoriaDoAnuncio, esteiraMostrarCategoriaDoAnuncio: esteiraMostrarCategoriaDoAnuncio, esteiraCategoriasDosAnuncios: esteiraCategoriasDosAnuncios, ESTEIRA_ML_DO_ANUNCIO: DO_ANUNCIO, esteiraNadaPraSalvarML: esteiraNadaPraSalvarML, esteiraNasLinhas: esteiraNasLinhas, esteiraRefazRotulosML: esteiraRefazRotulosML };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;
 })(typeof window !== 'undefined' ? window : globalThis);

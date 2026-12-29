@@ -612,10 +612,82 @@
    "para": "var ja = 0;"
   },
   {
-   "nome": "m4 sem a leitura do servidor, o que a grade sabia não conta",
+   "nome": "m4 na dúvida, o que a grade sabia não conta",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "return it.tem ? n : Math.max(n, it.ja[t] || 0);",
-   "para": "return n;"
+   "de": "return naDuvida(it) ? Math.max(n + incertosNoAr(it), it.ja[t] || 0) : n;",
+   "para": "return naDuvida(it) ? n + incertosNoAr(it) : n;"
+  },
+  {
+   "nome": "m4b o anúncio no ar de tipo que não se leu não conta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return naDuvida(it) ? Math.max(n + incertosNoAr(it), it.ja[t] || 0) : n;",
+   "para": "return naDuvida(it) ? Math.max(n, it.ja[t] || 0) : n;"
+  },
+  {
+   "nome": "m4c conferido e sem nenhum, o que a grade achava segura o botão",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return naDuvida(it) ? Math.max(n + incertosNoAr(it), it.ja[t] || 0) : n;",
+   "para": "return Math.max(n + incertosNoAr(it), it.ja[t] || 0);"
+  },
+  {
+   "nome": "m4d a conferência que falhou não é dúvida",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return !it.tem || !!incertosNoAr(it) || !!(it.ve && it.ve.erro); }",
+   "para": "return !it.tem || !!incertosNoAr(it); }"
+  },
+  {
+   "nome": "m4e o anúncio sem tipo que é de uma vaga põe o outro tipo em dúvida",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "!a.tipo && !TIPOS.some(function (t) { return daVaga(it.fez[t[0]], a); }); }).length; }",
+   "para": "!a.tipo; }).length; }"
+  },
+  {
+   "nome": "m4f a pergunta na dúvida afirma o que não conferiu",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(naDuvida(it) ? 'N",
+   "para": "(false ? 'N"
+  },
+  {
+   "nome": "m4g o que mudou enquanto criava vai pro ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!soVer && !acerta && mudouDepois(it, t, o.loja)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m4h acertar o que já está no ar depende de a tela não ter mudado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!soVer && !acerta && mudouDepois(it, t, o.loja)) {",
+   "para": "if (!soVer && mudouDepois(it, t, o.loja)) {"
+  },
+  {
+   "nome": "m4i a grade não é avisada do anúncio excluído",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (o.excluido) o.excluido(it, mlb); var daGrade",
+   "para": "var daGrade"
+  },
+  {
+   "nome": "m4j o que a grade sabia ao abrir não é refeito depois de excluir",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.ja[k[0]] = daGrade.filter(function (a) { return a.tipo === k[0]; }).length;",
+   "para": "it.ja[k[0]] = it.ja[k[0]];"
+  },
+  {
+   "nome": "m4k a grade não é avisada do que entrou no ar ao publicar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "} finally { f.andando = ''; avisaAGrade(it); o.mudou(id);",
+   "para": "} finally { f.andando = ''; o.mudou(id);"
+  },
+  {
+   "nome": "m4l a grade não é avisada do que a conferência achou",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "o.tocou(id, true); avisaAGrade(it); o.mudou(id);",
+   "para": "o.tocou(id, true); o.mudou(id);"
+  },
+  {
+   "nome": "m4m o que a grade já conhece é dito novidade",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return !an.some(function (g) { return g.id === a.mlb; }); })) o.novoNoAr(it, t[0]);",
+   "para": "return true; })) o.novoNoAr(it, t[0]);"
   },
   {
    "nome": "m5 o rascunho de antes de mudar a tela é publicado como está",
@@ -734,8 +806,8 @@
   {
    "nome": "m18 a ação acaba e não pergunta o que existe",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "o.mudou(id); o.tocou(id, true); ver(id); }",
-   "para": "o.mudou(id); o.tocou(id, true); }"
+   "de": "avisaAGrade(it); o.mudou(id); o.tocou(id, true); ver(id); }",
+   "para": "avisaAGrade(it); o.mudou(id); o.tocou(id, true); }"
   },
   {
    "nome": "m19 o produto que não existe quebra",
@@ -804,10 +876,22 @@
    "para": "if (false) it.fez[k[0]] = null;"
   },
   {
-   "nome": "d4 a grade segue mandando preço pro excluído",
+   "nome": "d4 a janela reaberta fica apontando pra linha velha da grade",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "it.linha.ml.an = it.linha.ml.an.filter(function (a) { return a.id !== mlb; });",
-   "para": "it.linha.ml.an = it.linha.ml.an.filter(function () { return true; });"
+   "de": "itens[l.idp].linha = l; } });",
+   "para": "} });"
+  },
+  {
+   "nome": "d4b a tela não avisa a grade do excluído",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "excluido: function (it, mlb) { if (amb.anuncioExcluido) amb.anuncioExcluido(it.linha, mlb); }",
+   "para": "excluido: function () {}"
+  },
+  {
+   "nome": "d4c a tela não avisa a grade do que entrou no ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "novoNoAr: function (it, t) { if (amb.anuncioNovo) amb.anuncioNovo(it.linha, t); }",
+   "para": "novoNoAr: function () {}"
   },
   {
    "nome": "d5 o tipo que ficou sem anúncio não volta a ter o botão",
@@ -1014,40 +1098,124 @@
    "para": "if (false) esteiraCategoriasDosAnuncios({"
   },
   {
-   "nome": "k8 a tela de anunciar não avisa a grade",
+   "nome": "k8 a categoria salva não vale na cópia de desfazer",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "if (ri >= 0 && esteiraPorCategoriaDoAnuncio(l.ml, cat)) esteiraMostrarCategoriaDoAnuncio(",
-   "para": "if (false) esteiraMostrarCategoriaDoAnuncio("
+   "de": "categoriaSalva: function (l, cat) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp,",
+   "para": "categoriaSalva: function (l, cat) { var ri = esteiraNasLinhas([gradeDados], l.idp,"
+  },
+  {
+   "nome": "k9 o anúncio excluído segue na cópia de desfazer",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "anuncioExcluido: function (l, mlb) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp,",
+   "para": "anuncioExcluido: function (l, mlb) { var ri = esteiraNasLinhas([gradeDados], l.idp,"
+  },
+  {
+   "nome": "k10 excluiu e o botão de salvar segue contando com ele",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "esteiraRefazRotulosML(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml); atualizarBtnSalvarGrade(); } },",
+   "para": "esteiraRefazRotulosML(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml); } },"
+  },
+  {
+   "nome": "k11 o anúncio novo não é marcado na cópia de desfazer",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "anuncioNovo: function (l, t) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp,",
+   "para": "anuncioNovo: function (l, t) { var ri = esteiraNasLinhas([gradeDados], l.idp,"
+  },
+  {
+   "nome": "q1 o excluído segue na linha",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "ml.an = ml.an.filter(function (a) { return a.id !== id; }); if (ml.an.length === antes) return false;",
+   "para": "if (ml.an.length === antes) return false;"
+  },
+  {
+   "nome": "q2 o tipo que ficou sem anúncio segue por salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (!doTipo(ml, t).length && ml.mexeu) ml.mexeu[t] = false;",
+   "para": "if (false) ml.mexeu[t] = false;"
+  },
+  {
+   "nome": "q3 tirar um anúncio zera o por salvar do tipo que ainda tem outro",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-preco.js",
+   "de": "if (!doTipo(ml, t).length && ml.mexeu) ml.mexeu[t] = false;",
+   "para": "if (ml.mexeu) ml.mexeu[t] = false;"
+  },
+  {
+   "nome": "q4 a linha de outro produto perde o anúncio",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (r && r.ml && String(r.idp) === String(idp)) {",
+   "para": "if (r && r.ml) {"
+  },
+  {
+   "nome": "q5 o índice devolvido é o da cópia",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "faz(r.ml); if (!n) ri = i; }",
+   "para": "faz(r.ml); ri = i; }"
+  },
+  {
+   "nome": "q6 os rótulos não são refeitos",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "nomes[i].textContent = t[3] + r.conta + (novoNaGrade(ml, t) ? ' (novo)' : '');",
+   "para": "nomes[i].textContent = nomes[i].textContent;"
+  },
+  {
+   "nome": "q7 a dica do campo não é refeita",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (campos[i]) campos[i].title = dicaDoPreco(ml, t); }); return true;",
+   "para": "}); return true;"
+  },
+  {
+   "nome": "q8 o tipo que entrou no ar é dito sem anúncio",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": ": novoNaGrade(m, t) ? 'O an",
+   "para": ": false ? 'O an"
+  },
+  {
+   "nome": "q9 o tipo que a grade conhece é dito novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "return !!(m && m.novos && m.novos[t[0]]) && !esteiraRotulo(m, t[0]).conta; }",
+   "para": "return !!(m && m.novos && m.novos[t[0]]); }"
+  },
+  {
+   "nome": "q10 o aviso do salvar diz sem anúncio do que entrou no ar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "(novoNaGrade(ml, t) ? novos : l).push(",
+   "para": "(l).push("
+  },
+  {
+   "nome": "q11 a grade redesenhada esquece o (novo)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "+ esteiraRotulo(m, t[0]).conta + (novoNaGrade(m, t) ? ' (novo)' : '') + '</span>",
+   "para": "+ esteiraRotulo(m, t[0]).conta + '</span>"
   },
   {
    "nome": "n1 o aviso não diz por que não há o que gravar",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "if (!l.length) return 'Nada alterado para salvar.';",
+   "de": "if (!l.length && !novos.length) return 'Nada alterado para salvar.';",
    "para": "return 'Nada alterado para salvar.';"
   },
   {
    "nome": "n2 o tipo que tem anúncio é dito simulação",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "if (s[t[0]] && !(ml.an || []).some(function (a) { return a.tipo === t[0]; })) l.push(",
-   "para": "if (s[t[0]]) l.push("
+   "de": "if (s[t[0]] && !(ml.an || []).some(function (a) { return a.tipo === t[0]; })) (novoNaGrade",
+   "para": "if (s[t[0]]) (novoNaGrade"
   },
   {
    "nome": "n3 o aviso lista todos os produtos",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "l.slice(0, 3).join(', do ')",
-   "para": "l.join(', do ')"
+   "de": "x.slice(0, 3).join(', do ')",
+   "para": "x.join(', do ')"
   },
   {
    "nome": "n4 o campo do tipo sem anúncio não diz que é simulação",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "esc(esteiraRotulo(m, t[0]).conta ? 'Pre",
-   "para": "esc(true ? 'Pre"
+   "de": "return esteiraRotulo(m, t[0]).conta ? 'Pre",
+   "para": "return true ? 'Pre"
   },
   {
    "nome": "n5 o campo do tipo com anúncio é dito simulação",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "esc(esteiraRotulo(m, t[0]).conta ? 'Pre",
-   "para": "esc(false ? 'Pre"
+   "de": "return esteiraRotulo(m, t[0]).conta ? 'Pre",
+   "para": "return false ? 'Pre"
   },
   {
    "nome": "n6 digitar no tipo sem anúncio não marca que simulou",

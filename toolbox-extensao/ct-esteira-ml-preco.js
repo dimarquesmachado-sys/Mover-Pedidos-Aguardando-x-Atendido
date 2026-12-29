@@ -135,7 +135,13 @@
     linhas.forEach(function (row) { var ml = row.ml; if (!ml || !ml.an) return; ml.an.forEach(function (a) { if (foi[a.id]) a.preco = foi[a.id]; }); ['c', 'p'].forEach(function (t) { var l = doTipo(ml, t); if (l.length && l.every(function (a) { return a.preco === cent(Number(ml[CAMPO[t]])); })) { ml.ini[t] = cent(Number(ml[CAMPO[t]])); ml.mexeu[t] = false; } }); });
   }
 
-  var tudo = { esteiraAnunciosML: esteiraAnunciosML, esteiraPorAnunciosML: esteiraPorAnunciosML, esteiraPorPrecoML: esteiraPorPrecoML, esteiraReajustarML: esteiraReajustarML, esteiraTrocasNoML: esteiraTrocasNoML, esteiraRotuloML: esteiraRotuloML, esteiraMudancasML: esteiraMudancasML, esteiraPlanoML: esteiraPlanoML, esteiraPerguntaML: esteiraPerguntaML, esteiraForaML: esteiraForaML, esteiraGravarML: esteiraGravarML, esteiraGravouML: esteiraGravouML, esteiraGravouNaFoto: esteiraGravouNaFoto };
+  /* 2.1.70 \u2014 o an\u00fancio foi EXCLU\u00cdDO pela tela de anunciar: sai da linha (da grade e da c\u00f3pia de desfazer: sen\u00e3o o "cancelar tudo" o traria de volta, e o salvar mandaria pre\u00e7o
+     pra um an\u00fancio que n\u00e3o existe mais \u2014 Codex #2513). O tipo que ficou sem an\u00fancio volta a ser s\u00f3 simula\u00e7\u00e3o, e nada dele fica por salvar \u2192 true se tirou */
+  function esteiraTirarAnuncioML(ml, id) {
+    if (!ml || !Array.isArray(ml.an)) return false; var antes = ml.an.length; ml.an = ml.an.filter(function (a) { return a.id !== id; }); if (ml.an.length === antes) return false;
+    ['c', 'p'].forEach(function (t) { if (!doTipo(ml, t).length && ml.mexeu) ml.mexeu[t] = false; }); return true;
+  }
+  var tudo = { esteiraTirarAnuncioML: esteiraTirarAnuncioML, esteiraAnunciosML: esteiraAnunciosML, esteiraPorAnunciosML: esteiraPorAnunciosML, esteiraPorPrecoML: esteiraPorPrecoML, esteiraReajustarML: esteiraReajustarML, esteiraTrocasNoML: esteiraTrocasNoML, esteiraRotuloML: esteiraRotuloML, esteiraMudancasML: esteiraMudancasML, esteiraPlanoML: esteiraPlanoML, esteiraPerguntaML: esteiraPerguntaML, esteiraForaML: esteiraForaML, esteiraGravarML: esteiraGravarML, esteiraGravouML: esteiraGravouML, esteiraGravouNaFoto: esteiraGravouNaFoto };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -403,8 +403,8 @@
   {
    "nome": "w1 depois de criar, publicar ou apagar não salva",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "finally { f.andando = ''; o.mudou(id); o.tocou(id, true); ver(id); }",
-   "para": "finally { f.andando = ''; o.mudou(id); ver(id); }"
+   "de": "finally { f.andando = ''; avisaAGrade(it); o.mudou(id); o.tocou(id, true); ver(id); }",
+   "para": "finally { f.andando = ''; avisaAGrade(it); o.mudou(id); ver(id); }"
   },
   {
    "nome": "w2 campo mudado não marca pra salvar",

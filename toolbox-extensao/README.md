@@ -85,7 +85,10 @@ verdade (ativo, pausado, "baixando as fotos"), solta o que foi excluído por for
 do Mercado Livre e do Bling (pergunta antes: não tem volta) e libera o tipo; "+ Publicar outro" faz mais um do mesmo tipo (também pergunta: anúncio repetido é punido
 lá). Na grade, a coluna do Mercado Livre mostra a categoria escolhida nessa tela ("★ nome") no lugar de "categoria automática", e a conta do lucro usa ela; o botão
 verde "💾 Salvar ▾" de cima, com as três opções, fica sempre à vista (antes só aparecia com mudança na grade). O preço do tipo que ainda não tem anúncio é só
-simulação: o campo diz isso, e quem clica em salvar só com isso mexido lê o porquê.
+simulação: o campo diz isso, e quem clica em salvar só com isso mexido lê o porquê. Três cuidados: se a pessoa muda o título ou o preço ENQUANTO o anúncio é
+criado, o que ficou pra trás não vai pro ar (a tela diz e pede o clique de novo); se a conferência não conseguiu ler tudo, a tela não conclui que "não tem anúncio" —
+pergunta antes de publicar, dizendo que é dúvida; e o que a tela publica ou exclui vale na grade na hora, inclusive no "cancelar tudo" (o excluído não volta; o que
+entrou no ar aparece como "(novo)" — pra mudar o preço dele pela grade, feche e abra a grade).
 
 **Salvar e continuar, e a categoria sugerida (2.1.69, 29/12/2026)**: na tela "Anunciar no Mercado Livre", o que a pessoa preenche (categoria, tipos, títulos, ficha
 técnica, variações e o rascunho ou anúncio que já existe) fica salvo no servidor, por empresa e por produto — sozinho, 1,5 s depois da última mudança, e no botão
