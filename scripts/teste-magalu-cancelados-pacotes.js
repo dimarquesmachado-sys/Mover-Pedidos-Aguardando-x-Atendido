@@ -63,7 +63,7 @@ const B = pac(200, { shipping: entregue('2026-12-03'), invoices: nf('B') });   /
 assert.deepStrictEqual([R([B]), MC.resumirPedido({ status: 'cancelled', code: '1' }).classe, MC.resumirPedido(null)], [null, 'nao_pago', null]);
 
 /* 5) o dashboard: o aviso, com o valor fora do total */
-{ const h = fs.readFileSync(path.join(__dirname, '../lib/checkout/painel/dashboard.html'), 'utf8'), i = h.indexOf('function desenharDespesasMagalu(d){'), f = h.indexOf('async function carregarDespesasTikTok(){', i); assert.ok(i > 0 && f > i);
+{ const h = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html'), i = h.indexOf('function desenharDespesasMagalu(d){'), f = h.indexOf('async function carregarDespesasTikTok(){', i); assert.ok(i > 0 && f > i);
   const desenha = (d) => { const el = {}; new Function('document', 'BRL', 'd', h.slice(i, f) + 'desenharDespesasMagalu(d);')({ getElementById: () => el }, (v) => 'R$ ' + v.toFixed(2).replace('.', ','), d); return el.innerHTML; };
   const com = desenha(T(R([pac(0, { returns: devolvido('2026-12-01'), invoices: nf('A') }), B]))), sem = desenha(T(R([pac(100, { returns: devolvido('2026-12-01'), invoices: nf('A') }), B])));
   assert.ok(/<b>1<\/b> pedido\(s\) em vários pacotes[^•]*Fora do total; os pedidos inteiros somam R\$ 300,00/.test(com) && /<b>R\$ 0,00<\/b>/.test(com), com); assert.ok(!/vários pacotes/.test(sem) && /<b>R\$ 100,00<\/b>/.test(sem)); }

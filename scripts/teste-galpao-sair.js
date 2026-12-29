@@ -84,7 +84,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   assert.ok(!require('../lib/checkout/painel/enderecos').renderizar(marca).includes('<button type="button" data-acao="sair"'), 'os 🏷️ Endereços não (o pedido é do Mapeamento)');
 
   /* ═══ C. a sair() da tela ═══ */
-  const HTML = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
+  const HTML = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
   assert.ok(HTML.includes("  else if (a === 'instrucoes') alternarInstrucoes(bt);\n  else if (a === 'sair') sair(bt);\n"), 'o clique no 🚪 Sair chama a sair()');
   const ini = HTML.indexOf('\nasync function sair(bt){\n'), fim = HTML.indexOf("\n$('instrucoes').addEventListener('toggle', marcarInstrucoes);", ini);
   assert.ok(ini > 0 && fim > ini, 'achei a sair() na tela');

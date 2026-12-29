@@ -7,25 +7,25 @@
  "mutacoes": [
   {
    "nome": "a1 a Magalu cai no texto geral",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  if(ck==='magalu') return {",
    "para": "  if(false) return {"
   },
   {
    "nome": "a2 o selo volta ao texto fixo da Shopee",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "'+freteAguardandoTexto(P.ck).aviso+'",
    "para": "na Shopee o frete do vendedor s\\u00f3 assenta no escrow perto da conclus\\u00e3o"
   },
   {
    "nome": "a3 o ⏳ da M.C. volta ao texto fixo da Shopee",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "'+freteAguardandoTexto(P.ck).mc+'",
    "para": "na Shopee ele s\\u00f3 assenta no escrow"
   },
   {
    "nome": "a4 o texto geral fala da Shopee",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "return { aviso:'o frete do vendedor deste pedido ainda n",
    "para": "return { aviso:'na Shopee o frete do vendedor deste pedido ainda n"
   }

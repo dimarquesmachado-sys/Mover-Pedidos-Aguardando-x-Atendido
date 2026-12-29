@@ -187,19 +187,19 @@
   },
   {
    "nome": "o que não bate some quando falta ler",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "if (d && d.usa && d.atual.confere === false) l.push",
    "para": "if (d && d.usa && !d.falta && d.atual.confere === false) l.push"
   },
   {
    "nome": "o aviso diz o mês da apuração, não o do desconto",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "rotuloMes((d.proxima||d.atual).mes)",
    "para": "rotuloMes(d.falta)"
   },
   {
    "nome": "avisa a empresa que não vende no Magalu",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "if (d && d.usa && d.falta) l.push",
    "para": "if (d && d.falta) l.push"
   },

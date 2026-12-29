@@ -87,7 +87,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   V._limpar();
 
   /* ═══ C — a tela ═══ */
-  const HTML = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
+  const HTML = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
   assert.ok(HTML.includes("'</button>' + INV.botaoEtiqueta(x) +\n      /* 04/12 — o 🕘 Histórico do produto (historicoDoProduto), ao lado da 🏷️ Etiqueta */\n      '<button type=\"button\" class=\"bt-hist\" data-acao=\"historico\" aria-expanded=\"false\" title=\"o que foi lançado deste produto no galpão\" aria-label=\"Histórico de ' + esc(x.sku) + '\">🕘 Histórico</button></div>';"),
     'o botão logo depois da 🏷️ Etiqueta, na coluna da quantidade de cada produto da posição (o SKU escapado)');
   assert.ok(HTML.includes("'<div class=\"forma ct\" hidden></div><div class=\"forma mv\" hidden></div><div class=\"forma hi\" hidden></div></div></div>';"), 'o quadro do histórico embaixo do produto, fechado');

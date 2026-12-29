@@ -98,7 +98,7 @@
   },
   {
    "nome": "c16 o GERAL e o DEFEITO com a mesma cor",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--difere)}\n",
    "para": "  .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--confere)}\n"
   },

@@ -400,7 +400,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
       const pinca = (guardar) => "M.ligarPinca($('plantaRolagem'), { escala: ajustarPlanta, por: (z) => { zoomPl = z; return ajustarPlanta(); }," + guardar + '});\n';
       for (const [arq, regra, guardar] of [['localizacao.html', '  .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px;touch-action:pan-x pan-y}\n', ' guardar: () => {} '],
         ['enderecos.html', '  .pl-rolagem{overflow-x:auto;border-radius:10px;touch-action:pan-x pan-y}\n', "\n  guardar: () => { try { localStorage.setItem('galpao_planta_zoom', String(zoomPl)); } catch (x) { /* sem armazenamento: só não lembra */ } } "]]) {
-        const h = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', arq), 'utf8');
+        const h = require('./_tela-empresa').lerTela('lib/checkout/painel/' + arq);
         assert.ok(h.includes(pinca(guardar)), arq + ': a pinça ligada na planta');
         assert.ok(h.includes(regra), arq + ': a área da planta com touch-action'); }
     }

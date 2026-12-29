@@ -96,7 +96,8 @@ Na raiz também: `index.js` (o processo — servidor, segurança central, crons;
 - **Multiempresa sempre**: todo ajuste vale pras três empresas e pras futuras. Código novo nasce no `lib/` com a empresa
   como parâmetro. Unificar é **nivelar por cima** — nunca diminuir o que uma loja já tem.
 - Nome de módulo único no repositório (há vários `index.js`): módulo novo nasce com prefixo do assunto.
-- **Teto de ~3.000 linhas por arquivo**: modularize antes de passar.
+- **Teto de ~3.000 linhas por arquivo**: modularize antes de passar. Tela grande se divide em peças com `lib/checkout/painel/tela-em-pecas.js` (o
+  dashboard e o Mapeamento já são assim); o `scripts/teste-tela-em-pecas.js` acusa o arquivo do `lib/` que passar.
 - Ler o produtor antes de escrever o consumidor: confira que o campo/função existe e como se chama.
 - **Número errado é pior que número ausente**: "sem dado" nunca vira zero na tela. Não inferir causa sem ver o dado.
 - **Cota do Bling é da conta**: rotina pesada só fora do horário do galpão; chamadas passam pelo porteiro (`bling-ritmo.js`).

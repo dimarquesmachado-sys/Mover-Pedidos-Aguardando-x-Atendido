@@ -169,7 +169,7 @@
   },
   {
    "nome": "k28 o selo comprido vaza no celular estreito",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  @media (max-width:360px){.tag-cap{white-space:normal}}",
    "para": "  @media (max-width:360px){.tag-cap{white-space:nowrap}}"
   },

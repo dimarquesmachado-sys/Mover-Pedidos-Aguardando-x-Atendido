@@ -7,13 +7,13 @@
  "mutacoes": [
   {
    "nome": "i1 o dashboard volta a cortar a foto",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "img.fotoTop{width:76px;height:76px;object-fit:contain;",
    "para": "img.fotoTop{width:76px;height:76px;object-fit:cover;"
   },
   {
    "nome": "i2 o dashboard sem o fundo branco",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "object-fit:contain;border-radius:8px;background:#fff;display:block}",
    "para": "object-fit:contain;border-radius:8px;background:#0b1220;display:block}"
   },

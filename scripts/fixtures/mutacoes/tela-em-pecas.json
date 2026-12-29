@@ -1,0 +1,76 @@
+{
+ "origem": "scripts/teste-tela-em-pecas.js (Codex A343)",
+ "_nota": "29/12/2026 — o dashboard e o Mapeamento montados das peças: nada some, nada repete, e o que não fecha lança.",
+ "testes": [
+  "scripts/teste-tela-em-pecas.js",
+  "scripts/teste-galpao-versao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a peça repetida passa",
+   "arquivo": "lib/checkout/painel/tela-em-pecas.js",
+   "de": "    if (usadas.has(nome)) throw",
+   "para": "    if (false) throw"
+  },
+  {
+   "nome": "a sobra de marcador passa",
+   "arquivo": "lib/checkout/painel/tela-em-pecas.js",
+   "de": "  if (s.includes('{{PECA')) throw",
+   "para": "  if (false) throw"
+  },
+  {
+   "nome": "a peça que falta vira nada",
+   "arquivo": "lib/checkout/painel/tela-em-pecas.js",
+   "de": "    return fs.readFileSync(path.join(pasta, nome), 'utf8');",
+   "para": "    try { return fs.readFileSync(path.join(pasta, nome), 'utf8'); } catch (e) { return ''; }"
+  },
+  {
+   "nome": "aceita peça de outra tela",
+   "arquivo": "lib/checkout/painel/tela-em-pecas.js",
+   "de": "path.basename(arquivo, '.html') + '-[a-z0-9-]+",
+   "para": "'[a-z]+-[a-z0-9-]+"
+  },
+  {
+   "nome": "aceita caminho pra fora",
+   "arquivo": "lib/checkout/painel/tela-em-pecas.js",
+   "de": "-[a-z0-9-]+\\\\.(?:js|css)",
+   "para": "-[^}]+\\\\.(?:js|css)"
+  },
+  {
+   "nome": "o gerador lê a tela sem as peças",
+   "arquivo": "lib/checkout/dashboard-modelo.js",
+   "de": "const lerModelo = () => require('./painel/tela-em-pecas').ler(MODELO);",
+   "para": "const lerModelo = () => fs.readFileSync(MODELO, 'utf8');"
+  },
+  {
+   "nome": "o Mapeamento sem o estilo",
+   "arquivo": "lib/checkout/painel/localizacao.js",
+   "de": "_modelo = require('./tela-em-pecas').ler(path.join(__dirname, 'localizacao.html'));",
+   "para": "_modelo = fs.readFileSync(path.join(__dirname, 'localizacao.html'), 'utf8').replace(/.*PECA.*\\n/, '');"
+  },
+  {
+   "nome": "um marcador some da tela",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "/*{{PECA dashboard-conta-do-pedido.js}}*/\n",
+   "para": ""
+  },
+  {
+   "nome": "a peça num script à parte",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "/*{{PECA dashboard-analise.js}}*/\n",
+   "para": "</script>\n<script>\n/*{{PECA dashboard-analise.js}}*/\n"
+  },
+  {
+   "nome": "o estilo fora do <style>",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "/*{{PECA dashboard-estilo.css}}*/\n</style>\n",
+   "para": "</style>\n/*{{PECA dashboard-estilo.css}}*/\n"
+  },
+  {
+   "nome": "o estilo do Mapeamento fora da versão do WMS",
+   "arquivo": "lib/galpao-versao.js",
+   "de": "|^localizacao-[a-z0-9-]+\\.(?:js|css)$",
+   "para": ""
+  }
+ ]
+}

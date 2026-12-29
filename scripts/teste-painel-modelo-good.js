@@ -12,7 +12,8 @@ const vm = require('vm');
 process.env.GOODBKP_CACHE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'pmg-'));
 process.env.ADMIN_KEY = 'chave-teste';
 require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'node-fetch', loaded: true, exports: async () => { throw new Error('sem rede'); } };
-const { gerarPainel, MODELO } = require('../lib/checkout/dashboard-modelo');
+const { gerarPainel, lerModelo, MODELO } = require('../lib/checkout/dashboard-modelo');
+const doModelo = (f) => path.dirname(path.resolve(String(f))) === path.dirname(path.resolve(MODELO)) && /^dashboard[.-]/.test(path.basename(String(f)));   /* 29/12 (Codex A343): a tela e as peças dela */
 
 const ALIQ = { '2026-01': 11.819396, '2026-08': 14.9946 };
 const cfg = { prefixo: '/good-checkout-offline', nome: 'GOOD Import', slugMagalu: 'good', defaultAliq: ALIQ, aliqPadrao: 15, logoEmoji: '📦', selo: 'G',
@@ -60,13 +61,13 @@ const scripts = (h) => [...h.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/
   const hPadrao = gerarPainel({ prefixo: '/good-checkout-offline', nome: 'Teste', slugMagalu: 'good', defaultAliq: ALIQ, logoEmoji: 'x' });
   assert.ok(/window\.__CAPAC = \{"vendasSync":true,"shopeeResumo":true,"freteMagalu":true,"canario":false\}/.test(hPadrao) && /manifest\.webmanifest/.test(hPadrao) && !/projecaoMesAqui/.test(hPadrao));
   // a tela é a da AMB: as mesmas seções
-  const amb = fs.readFileSync(MODELO, 'utf8');
+  const amb = lerModelo();
   const secoes = (x) => (x.match(/<h2[^>]*>/g) || []).length;
   assert.strictEqual(secoes(h), secoes(amb), 'a tela gerada perdeu/ganhou seção em relação à da AMB');
 
   // 2) modelo que mudou: a geração lança (troca que some, troca que dobra)
   const _rfs = fs.readFileSync;
-  const comModelo = (mut, fn) => { fs.readFileSync = function (f, ...r) { const t = _rfs.call(fs, f, ...r); return path.resolve(String(f)) === path.resolve(MODELO) ? mut(String(t)) : t; }; try { return fn(); } finally { fs.readFileSync = _rfs; } };
+  const comModelo = (mut, fn) => { fs.readFileSync = function (f, ...r) { const t = _rfs.call(fs, f, ...r); return doModelo(f) ? mut(String(t)) : t; }; try { return fn(); } finally { fs.readFileSync = _rfs; } };
   let n = 0;
   for (const [rot, mut] of [['link do Magalu sumiu', (t) => t.replace("'/magalu/ir/amb?n='", "'/magalu/ir/x?n='")],
                             ['cabeçalho em dobro', (t) => t + "\n'<h1><img class=\"logo\" src=\"icone.png?v='+DASH_BUILD+'\" alt=\"AMBTotal\" style=\"object-fit:cover\"> Inteligência de Vendas · AMBTotal'"],
@@ -111,7 +112,7 @@ const scripts = (h) => [...h.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/
   assert.ok(r._b.includes('location.replace("/good-checkout-offline/dashboard"+location.search'), '/dashboard-antigo não leva pra tela única: ' + r._b.slice(0, 200));
   assert.ok(!r._b.includes('chave-teste'), '/dashboard-antigo devolveu a ADMIN_KEY na resposta');
   /* 29/10: modelo quebrado → erro CLARO (500), como na Girassol e na AMB — a tela velha de reserva saiu */
-  const comModeloAsync = async (mut, fn) => { fs.readFileSync = function (f, ...rr) { const t = _rfs.call(fs, f, ...rr); return path.resolve(String(f)) === path.resolve(MODELO) ? mut(String(t)) : t; }; try { return await fn(); } finally { fs.readFileSync = _rfs; } };
+  const comModeloAsync = async (mut, fn) => { fs.readFileSync = function (f, ...rr) { const t = _rfs.call(fs, f, ...rr); return doModelo(f) ? mut(String(t)) : t; }; try { return await fn(); } finally { fs.readFileSync = _rfs; } };
   r = await comModeloAsync((t) => t.replace("'/magalu/ir/amb?n='", "'/magalu/ir/zz?n='"), () => pedir('/good-checkout-offline/dashboard'));
   assert.strictEqual(r._s, 500, 'com o modelo quebrado a rota tinha que dar erro claro: ' + r._s);
   assert.ok(/painel: /.test(r._b), 'o erro não diz que foi a geração do painel: ' + String(r._b).slice(0, 120));

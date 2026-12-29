@@ -230,7 +230,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
     assert.ok(/^1[01]+1$/.test(EE.code128(etC.dados, true)) && EE.code128(etC.dados, true) !== EE.code128('GH1T', true), 'as barras (de produção) aceitam o código da caixa'); }
 
   /* ═══ E — a página ═══ */
-  const html = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8');
+  const html = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
   assert.ok(html.includes("if (corpo === undefined && caminho.indexOf('/buscar-produto?') === 0) return INV.caixasNaBusca(j);"), 'toda busca de produto da página passa pela linha da caixa');
   assert.ok(html.includes("const avCx = INV.avisoCaixaUm(p); if (avCx) msg('msgAdd', avCx);"), 'quem escolhe a caixa 1 vê o aviso');
   assert.ok(html.includes("    p = INV.paraEtiqueta(p);"), 'a etiqueta do 📍 Mapeamento passa pela forma da caixa');
