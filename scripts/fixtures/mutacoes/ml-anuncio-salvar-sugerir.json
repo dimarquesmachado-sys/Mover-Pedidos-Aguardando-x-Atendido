@@ -367,8 +367,8 @@
   {
    "nome": "t21 o relógio da mudança anterior fica valendo",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "s.pend = true; tira(s.rel); s.rel = null; if (ja)",
-   "para": "s.pend = true; s.rel = null; if (ja)"
+   "de": "s.pend = true; tira(s.rel); s.rel = null; if (s.parado) return; if (ja)",
+   "para": "s.pend = true; s.rel = null; if (s.parado) return; if (ja)"
   },
   {
    "nome": "t22 o item trocado herda o salvar do antigo",
@@ -399,12 +399,6 @@
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
    "de": "s.quando = r.quando || new Date().toISOString();",
    "para": "s.quando = r.quando || '';"
-  },
-  {
-   "nome": "t27 parar não desfaz o relógio",
-   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "para: function (id) { var s = o.de(id); if (s) { tira(s.rel); s.rel = null; } }",
-   "para": "para: function (id) { }"
   },
   {
    "nome": "w1 depois de criar, publicar ou apagar não salva",
@@ -537,6 +531,72 @@
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
    "de": "aoSair = saindo; var janela",
    "para": "var janela"
+  },
+  {
+   "nome": "y1 o salvar que não confirmou segue dado como o que está no servidor",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "'o servidor n\\u00e3o respondeu'); s.ultimo = null; }",
+   "para": "'o servidor n\\u00e3o respondeu'); }"
+  },
+  {
+   "nome": "y2 suspenso (apagando), o item é salvo na saída da página",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!s || !s.pend || s.parado) return;",
+   "para": "if (!s || !s.pend) return;"
+  },
+  {
+   "nome": "y3 suspenso, a mudança arma o relógio",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.rel = null; if (s.parado) return; if (ja)",
+   "para": "s.rel = null; if (ja)"
+  },
+  {
+   "nome": "y4 suspender não desfaz o relógio que já estava armado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (s) { s.parado = true; tira(s.rel); s.rel = null; } },",
+   "para": "if (s) { s.parado = true; } },"
+  },
+  {
+   "nome": "y5 não apagou e o item fica suspenso pra sempre",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (s) { s.parado = false; if (s.pend) tocou(id); } }",
+   "para": "if (s) { if (s.pend) tocou(id); } }"
+  },
+  {
+   "nome": "y6 retomar não arma o que ficou por salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.parado = false; if (s.pend) tocou(id); } }",
+   "para": "s.parado = false; } }"
+  },
+  {
+   "nome": "y7 retomar inventa um salvar sem nada por salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.parado = false; if (s.pend) tocou(id); } }",
+   "para": "s.parado = false; tocou(id); } }"
+  },
+  {
+   "nome": "y8 começar do zero não suspende o salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.svAviso = ''; S.suspende(id); var r = null;",
+   "para": "it.svAviso = ''; var r = null;"
+  },
+  {
+   "nome": "y9 não apagou e o salvar não é retomado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "S.retoma(id); mudou(id); return; }",
+   "para": "mudou(id); return; }"
+  },
+  {
+   "nome": "y10 o estado do salvar vai pra janela que pediu (que pode estar fechada)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "mudou: function () { if (naTelaSalvo) naTelaSalvo(); },",
+   "para": "mudou: function () { if (aberta()) estado(); },"
+  },
+  {
+   "nome": "y11 a janela nova não assume o estado do salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "naTela = redesenha; naTelaSalvo = estado;",
+   "para": "naTela = redesenha;"
   }
  ]
 }
