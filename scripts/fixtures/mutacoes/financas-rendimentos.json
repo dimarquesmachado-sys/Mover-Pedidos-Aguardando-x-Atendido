@@ -49,13 +49,13 @@
   {
    "nome": "r8 lançado à mão entra de novo",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "if (par) { usados.add(par); estado.set(x.id, 'a-mao'); continue; }",
-   "para": ""
+   "de": "if (y.par) continue; const par = aMao.find(",
+   "para": "if (y.par || y) continue; const par = aMao.find("
   },
   {
    "nome": "r9 um lançamento à mão serve pra dois",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "usados.add(par); ",
+   "de": "usados.add(par.id); ",
    "para": ""
   },
   {
@@ -90,9 +90,9 @@
   },
   {
    "nome": "r15 não é aplicado",
-   "arquivo": "lib/checkout/rotas-dre-gastos.js",
-   "de": "j.plano[k].concat(rende[k])",
-   "para": "j.plano[k]"
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "r[k] = gastos[k].concat(rende[k]);",
+   "para": "r[k] = gastos[k];"
   },
   {
    "nome": "r16 o mês fechado parece que vai entrar",
@@ -133,8 +133,44 @@
   {
    "nome": "r21 o do mês do lado não é visto",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "[0, -1, 1].map(",
-   "para": "[0].map("
+   "de": "for (const serve of [doMes, doLado]) for",
+   "para": "for (const serve of [doMes]) for"
+  },
+  {
+   "nome": "r23 o mês do lado passa na frente",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "for (const serve of [doMes, doLado]) for (const y of sobra) {",
+   "para": "for (const y of sobra) for (const serve of [doMes, doLado]) {"
+  },
+  {
+   "nome": "r24 o previsto que aconteceu fica previsto",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "confirmar.push({ l: par });",
+   "para": "{ /* nada */ }"
+  },
+  {
+   "nome": "r25 confirma o que a pessoa desmarcou",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": " && !par.historico.some((h) => h.por !== QUEM && h.antes && h.antes.status === 'confirmado')",
+   "para": ""
+  },
+  {
+   "nome": "r26 o previsto do mês do lado serve",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "k.status === 'confirmado' && [-1, 1]",
+   "para": "[-1, 1]"
+  },
+  {
+   "nome": "r27 um confirma e o outro volta",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "r.voltar = r.voltar.filter(({ l }) => !rende.usados.has(l.id)); ",
+   "para": ""
+  },
+  {
+   "nome": "r28 a receita sem prova fica confirmada",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (tipoDe(l.categoria) === 'receita' && !usados.has(l.id) && euConfirmei(l)) voltar.push({ l });",
+   "para": ";"
   }
  ]
 }
