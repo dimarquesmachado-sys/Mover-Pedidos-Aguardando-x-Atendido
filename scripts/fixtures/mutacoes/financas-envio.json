@@ -122,7 +122,7 @@
   {
    "nome": "nao diz de quem nao sabe",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "d.origem === 'outro' && 'de quem é'",
+   "de": "d.origem === 'outro' && d.tipo !== 'comprovante' && 'de quem é'",
    "para": "false"
   },
   {

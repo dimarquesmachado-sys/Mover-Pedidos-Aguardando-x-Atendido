@@ -273,7 +273,7 @@ function pintarEnvio(){
 function faltaDizer(d){
   const doc = d.id && acha(d.id); if (doc && editando === d.id && emCima) return formulario(doc);
   if (d.outra) return '<span style="color:var(--difere)">parece ser da ' + esc(d.outra.nome) + ': resolva no quadro de cima</span>';
-  if (d.dito || d.vai_ler) return ''; const f = [d.origem === 'outro' && 'de quem é', d.tipo === 'outro' && 'o que é', d.de === null && !d.geral && d.tipo !== 'documento' && 'de que mês é'].filter(Boolean); if (!f.length) return '';
+  if (d.dito || d.vai_ler) return ''; const f = [d.origem === 'outro' && d.tipo !== 'comprovante' && 'de quem é', d.tipo === 'outro' && 'o que é', d.de === null && !d.geral && d.tipo !== 'documento' && 'de que mês é'].filter(Boolean); if (!f.length) return '';
   return 'não sei ' + (f.length > 1 ? f.slice(0, -1).join(', ') + ' nem ' : '') + f[f.length - 1] + (doc ? ' <button type="button" data-ed="' + d.id + '" data-cima="1" style="min-height:28px;padding:2px 8px;font-weight:400" aria-label="Dizer sobre ' + esc(d.nome) + '">✏️ Dizer</button>' : '');
 }
 /* um arquivo que a pessoa subiu → a linha dele; `conta` soma por arquivo subido */
