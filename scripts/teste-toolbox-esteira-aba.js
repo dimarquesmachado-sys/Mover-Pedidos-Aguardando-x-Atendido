@@ -5,7 +5,7 @@
 const assert = require('assert'); const fs = require('fs'), path = require('path');
 const T = path.join(__dirname, '..', 'toolbox-extensao');
 const A = require('../toolbox-extensao/ct-esteira-aba.js'), F = require('../toolbox-extensao/bg-esteira-aba.js');
-const ct = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8'), manifesto = JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8'));
+const ct = require('./_esteira').lerEsteira(), manifesto = JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8'));
 let _fim = false; process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
 const volta = () => new Promise((r) => setImmediate(r));
 

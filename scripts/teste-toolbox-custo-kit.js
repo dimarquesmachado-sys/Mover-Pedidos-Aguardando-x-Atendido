@@ -4,7 +4,7 @@
    Com as peças de produção: a rota, o fundo (bg-margem.js), a peça da grade (ct-esteira-margem.js) e as funções da grade (ct-esteira.js). */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm');
 const T = path.join(__dirname, '..', 'toolbox-extensao'), BG = require(path.join(T, 'bg-margem.js')), MC = require(path.join(T, 'ct-esteira-margem.js')), ROTA = require('../lib/checkout/rotas-margem-produto');
-const ct = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8');
+const ct = require('./_esteira').lerEsteira();
 const trecho = (de, ate) => { const i = ct.indexOf(de), f = ct.indexOf(ate, i); assert.ok(i > 0 && f > i, 'o trecho ' + de); return ct.slice(i, f); };
 
 (async () => {

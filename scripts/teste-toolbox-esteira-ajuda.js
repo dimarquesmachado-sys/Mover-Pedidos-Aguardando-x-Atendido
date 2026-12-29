@@ -10,7 +10,7 @@ const path = require('path');
 const T = path.join(__dirname, '..', 'toolbox-extensao');
 const A = require(path.join(T, 'ct-esteira-ajuda.js'));
 const E = require(path.join(T, 'tb-empresas.js'));
-const esteira = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8');
+const esteira = require('./_esteira').lerEsteira();
 const esteiraLida = (esteira + fs.readFileSync(path.join(T, 'ct-esteira-geral.js'), 'utf8')).replace(/\\u([0-9a-fA-F]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\uD83D\\u[0-9A-Fa-f]{4}/g, '');
 const manifesto = JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8'));
 
