@@ -27,6 +27,7 @@ function montar(pasta, o = {}) {
       /* a lista do Bling não traz a garantia: só a leitura da linha */
       if (m === 'GET') return resp(200, { data: forn.filter((l) => String(l.produto.id) === u.searchParams.get('idProduto') || o.fornSemFiltro).map((l) => Object.assign({}, l, { garantia: undefined })) });
       const c = JSON.parse(op.body), id = Number(u.pathname.split('/')[5]) || null; gravou.push([m, id, c]);
+      if (o.fornRecusaPut && m === 'PUT') return resp(400, { error: { type: 'VALIDATION_ERROR' } });
       if (o.fornRecusa) return resp(o.fornRecusa, { error: { type: 'VALIDATION_ERROR' } });
       if (!o.fornNaoGrava) { const nova = Object.assign({}, c, o.fornTorto); if (id) Object.assign(forn.find((l) => l.id === id), nova); else forn.push(Object.assign(nova, { id: proxF++ })); }
       if (o.fornPerdida) throw new Error('socket hang up'); return resp(id ? 200 : 201, { data: { id: id || proxF - 1 } });
