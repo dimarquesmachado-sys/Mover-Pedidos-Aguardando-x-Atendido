@@ -315,7 +315,7 @@ async function todas(ler, q) {
       base = enche(59998).concat(doMM);
       ler = montar(emp);
       const a = await ler('historico-longo', 'de=2026-12-01&ate=2026-12-01&fresh=1&so_leitura=1');
-      assert.deepStrictEqual([a.paginas, a.truncado, a.totais.itens, r2(a.canais.madeira.com), a.totais.madeira_tarifa_estimada], [60, true, 60000, 28.8, 1],
+      assert.deepStrictEqual([a.paginas, a.truncado, a.totais.itens, r2(a.canais.madeira.com), a.totais.madeira_tarifa_estimada], [60, false, 60000, 28.8, 1],   /* 28/12 (Codex A126): 60 mil exatos é o período inteiro, não um corte */
         emp + ': no teto de 60 mil linhas o pedido do MM do fim da última página entra na conta: ' + JSON.stringify([a.paginas, a.truncado, a.totais.itens, a.canais.madeira, a.totais.madeira_tarifa_estimada]));
     }
     /* sem pedido do MM no fim, a leitura em páginas segue igual (1.000 de outro canal + nada) */

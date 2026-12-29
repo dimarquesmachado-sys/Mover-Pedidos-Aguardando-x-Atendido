@@ -58,9 +58,9 @@ const ped = (id, numero, valor, dataPrevista, itens) => ({ id, numero, data: '20
     const okL = (l) => ({ ok: true, status: 200, data: { data: l } }), okD = (d) => ({ ok: true, status: 200, data: { data: d } });
     const P1 = ped(1, 11, 0, '2027-01-20', [item('A1', 200, 50)]), P2 = ped(2, 12, 3, '2026-12-04', [item('A1', 30)]), P3 = ped(3, 13, 1, '2026-12-01', [item('A1', 999)]);
     const semItens = (p) => { const c = Object.assign({}, p); delete c.itens; return c; };
-    let c1 = cena(okL([P1, P3, P2, { situacao: { valor: 0 } }].map(semItens)), { 1: okD(P1), 2: okD(P2) });
+    let c1 = cena(okL([P1, P3, P2].map(semItens)), { 1: okD(P1), 2: okD(P2) });
     assert.deepStrictEqual([await AC.lerACaminho(c1.bg, { hoje: '2026-11-24' }), c1.idas], [{ ok: true, porSku: { A1: { qtd: 180, chega: '2026-12-04', atrasado: false, sem_data: false, pedidos: [11, 12] } }, pedidos: 2, incompleto: false, itens_sem_codigo: 0 },
-      ['/pedidos/compras?pagina=1&limite=100', '/pedidos/compras/1', '/pedidos/compras/2']], 'só os abertos têm o detalhe lido (atendido e sem id não custam chamada)');
+      ['/pedidos/compras?pagina=1&limite=100', '/pedidos/compras/1', '/pedidos/compras/2']], 'só os abertos têm o detalhe lido (o atendido não custa chamada)');
     /* nenhum pedido aberto: certeza de ZERO a caminho (não é "não sei") */
     assert.deepStrictEqual(await AC.lerACaminho(cena(okL([semItens(P3)]), {}).bg, { hoje: '2026-11-24' }), { ok: true, porSku: {}, pedidos: 0, incompleto: false, itens_sem_codigo: 0 });
     assert.deepStrictEqual(await AC.lerACaminho(cena(okL([]), {}).bg, {}), { ok: true, porSku: {}, pedidos: 0, incompleto: false, itens_sem_codigo: 0 });

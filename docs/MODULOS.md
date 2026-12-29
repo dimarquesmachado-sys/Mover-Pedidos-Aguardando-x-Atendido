@@ -121,6 +121,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/canario-tokens.js` — canário dos tokens Bling dos módulos satélites (estoque, frágil…): avisa quando o refresh morreu.
 - `lib/cepResolver.js` — descobre a cidade oficial pelo CEP, tentando várias fontes (usado pra NF não ser recusada).
 - `lib/correcoesCidades.js` — correções de nome de município (grafias que a SEFAZ recusa) e cidade de reserva por CEP.
+- `lib/curva-abc.js` — a curva ABC por faturamento, uma régua só pro dashboard e pro Plano de Compra (o que cruza os 80% é A).
 - `lib/custo-composicao.js` — decide o custo de um produto quando há mais de uma fonte (kit, composição, fornecedor, banco).
 - `lib/custo.js` — custo manual por planilha, de-para de SKU e vigência dos custos — as regras de custo do dono.
 - `lib/embarcar-empresa.js` — confere e liga uma empresa nova com um comando (Supabase, coletores do histórico); segue o contrato da empresa — o que não se aplica (TikTok, Magalu) é pulado e o Bling da empresa montada pelo contrato vale sem pasta (Codex A333).
@@ -401,6 +402,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/galpao-foto-indice.js` — a foto do produto contado sem foto, lida do índice do catálogo da empresa (sem chamar o Bling).
 - `lib/checkout/galpao-aviso-admin.js` — o e-mail do WMS pro ADMIN (22/12): o estoquista pede pra remover uma nota do 🚚 A guardar e o pedido vai pro e-mail do admin (o mesmo pra todas as empresas, `DESTINO_PADRAO`; `<TAG>_EMAIL_ADMIN`, se existir, vale na frente), pela conta da empresa; diz o que falta pelo nome da variável e nunca devolve conta, senha nem o texto do servidor de e-mail.
 - `lib/checkout/galpao-vizinha.js` — a empresa VIZINHA no galpão (Girassol ↔ GOOD, pela ficha `galpaoVizinha` de `config-empresa`): o WMS de uma procura, mostra e lança também os produtos da outra, gravando na contagem (e no Bling) da empresa dona do produto. (19/12, 8b3b) `propria`: as peças da própria empresa — a madrugada dela chega por aqui ao WMS (a lista das 🔁 trocas).
+- `lib/checkout/historico-troca-no-meio.js` — descobre se o histórico de vendas foi refeito enquanto era lido, e lê de novo.
 - `lib/checkout/historico.js` — rotas do histórico de vendas (dashboard, previsão, consultas). A previsão (13/12, passo 09 · 6.3): a base tem as N datas pedidas no dia de São Paulo (`janelaDaPrevisao`); passando do teto de itens lidos (`TETO_PREVISAO`), a base encurta pros dias inteiros e a resposta diz (`truncado`, `base_pedida`); todos os SKUs, sem corte.
 - `lib/checkout/id-pedido.js` — confere o id de pedido que vem de fora (só dígitos — não escapa da pasta da empresa).
 - `lib/checkout/ids-fiscais-devolucao.js` — os dois ids fiscais da NF de devolução, por empresa (pra Toolbox).
@@ -447,6 +449,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/pescaria-empresa.js` — pescaria retroativa das tarifas do ML no histórico (comissão zerada vira a real).
 - `lib/checkout/pedido-sem-nf.js` — (24/12) pedido sem nota fiscal não entra na fila, na separação nem finaliza, nas três; a liberação do admin com o motivo.
 - `lib/checkout/pick-pedido.js` — o que o estoquista pega, com a quantidade (kit vira os componentes).
+- `lib/checkout/plano-compra-mesmo-produto.js` — no Plano de Compra, dois códigos do mesmo produto do Bling (SKU trocado) viram uma linha só.
 - `lib/checkout/plano-compra-periodo.js` — o período em que o Plano de Compra mede o ritmo, e a última venda.
 - `lib/checkout/plano-compra-saldos.js` — o saldo de cada produto do Plano de Compra, lido em lote no Bling, com o produto conferido pelo código.
 - `lib/checkout/passe-rotas.js` — (27/12) o login único no checkout, dashboard, DRE e WMS das três: `<empresa>/entrar-em` (dá o passe a quem é admin) e `<empresa>/passe` (recebe e abre a sessão).

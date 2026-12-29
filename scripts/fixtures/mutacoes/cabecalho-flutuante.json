@@ -93,7 +93,7 @@
   {
    "nome": "p4 o cabeçalho perde a coluna curva",
    "arquivo": "lib/checkout/painel-plano-compra.js",
-   "de": "cab('curva', 'curva', false, 'curva ABC do produto pelo lucro no período') + ",
+   "de": "cab('curva', 'curva', false, 'curva ABC pelo faturamento do período: A = os que somam 80% dele, B = até 95%, C = o resto') + ",
    "para": ""
   },
   {

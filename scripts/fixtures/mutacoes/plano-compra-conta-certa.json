@@ -1,0 +1,501 @@
+{
+ "origem": "Codex A121 a A126 e A128 (auditoria de dezembro)",
+ "_nota": "cada mutação desfaz UM pedaço do conserto da conta do Plano de Compra",
+ "testes": [
+  "scripts/teste-plano-compra-conta-certa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "A122 sem situação volta a ser encerrado",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "if (!aCaminho(p && p.situacao)) return qual",
+   "para": "if (false) return qual"
+  },
+  {
+   "nome": "A122 situação desconhecida conta como encerrada",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "typeof v === 'number' && SITUACOES_ENCERRADAS.includes(v)",
+   "para": "typeof v === 'number' && !SITUACOES_A_CAMINHO.includes(v)"
+  },
+  {
+   "nome": "A122 quantidade ilegível passa",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "if (!it || quantidadeLida(it.quantidade) == null) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "A122 quantidade negativa passa",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "isFinite(n) && n >= 0 ? n : null",
+   "para": "isFinite(n) ? n : null"
+  },
+  {
+   "nome": "A122 quantidade vazia vira zero",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": " || String(v).trim() === '') return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "A122 a nota sem quantidade passa",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "if ((temNota || (q != null && q !== '')) && quantidadeLida(q) == null)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "A122 item sem nota nenhuma é recusado",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "temNota = !!(nf && Number(nf.id) > 0)",
+   "para": "temNota = true"
+  },
+  {
+   "nome": "A122 a nota torta sem id passa",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "(temNota || (q != null && q !== ''))",
+   "para": "temNota"
+  },
+  {
+   "nome": "A122 o pedido encerrado torto derruba a leitura",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "  if (encerrado(p && p.situacao)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "A122 o defeito do detalhe é ignorado",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "if (defeito) return { ok: false, motivo: defeito };",
+   "para": ""
+  },
+  {
+   "nome": "A122 outro pedido no lugar passa",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "if (d.id != null && String(d.id) !== String(p.id)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "A122 pedido aberto sem id some calado",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "if (!p || p.id == null) return { ok: false, motivo: 'a lista de pedidos de compra do Bling veio com um pedido ilegível' };",
+   "para": "if (!p || p.id == null) continue;"
+  },
+  {
+   "nome": "A123 o pedido repetido é lido duas vezes",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "if (vistos.has(String(p.id))) continue;",
+   "para": ""
+  },
+  {
+   "nome": "A123 id em texto e em número são dois pedidos",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "vistos.add(String(p.id)); abertos.push(p);",
+   "para": "vistos.add(p.id); abertos.push(p);"
+  },
+  {
+   "nome": "A124 o a caminho não soma os códigos",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "qtd: partes.reduce((a, e) => a + e.qtd, 0)",
+   "para": "qtd: partes[0].qtd"
+  },
+  {
+   "nome": "A124 a chegada é a do último código",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "chega = datas[0] || null",
+   "para": "chega = datas[datas.length - 1] || null"
+  },
+  {
+   "nome": "A124 código igual conta duas vezes no a caminho",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "Array.from(new Set((skus || []).map((s) => String(s == null ? '' : s).trim())))",
+   "para": "(skus || []).map((s) => String(s == null ? '' : s).trim())"
+  },
+  {
+   "nome": "A124 o código que sumiu não guarda de quem era",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "{ e.foi = era;",
+   "para": "{"
+  },
+  {
+   "nome": "A124 a segunda leitura esquece de quem era",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "(c && c.id == null ? (c.foi != null ? c.foi : c.era) : null)",
+   "para": "null"
+  },
+  {
+   "nome": "A124 código ambíguo vira trocado",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "if (era != null && codigoSumiu(rb.data.data, sku))",
+   "para": "if (era != null)"
+  },
+  {
+   "nome": "A124 id sem código conferido prova",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "c && c.id != null && mesmoCodigo(c.cod, sku) ? c.id :",
+   "para": "c && c.id != null ? c.id :"
+  },
+  {
+   "nome": "A124 não pergunta de novo ao Bling",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (grupo.every((x) => { const c = o.cache[x.sku]; return !c.a_conferir && (c.id == null ? agora() - (Number(c.ts) || 0) < S.SALDO_MAXIMO_MS : agora() - (Number(c.conferido) || 0) < CONFERIDO_MS); })) continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "A124 pergunta a cada conta",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (grupo.every((x) => { const c = o.cache[x.sku]; return !c.a_conferir && (c.id == null ? agora() - (Number(c.ts) || 0) < S.SALDO_MAXIMO_MS : agora() - (Number(c.conferido) || 0) < CONFERIDO_MS); })) continue;",
+   "para": ""
+  },
+  {
+   "nome": "A124 a conferência não vence",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "const CONFERIDO_MS = 24 * 3600 * 1000;",
+   "para": "const CONFERIDO_MS = 1e15;"
+  },
+  {
+   "nome": "A124 quem o Bling não respondeu passa",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (!ok) for (const x of grupo) semConferir.add(x.sku);",
+   "para": ""
+  },
+  {
+   "nome": "A124 grupo de um só",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (v.length < 2) g.delete(k);",
+   "para": "if (v.length < 1) g.delete(k);"
+  },
+  {
+   "nome": "A124 as unidades não somam",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "const SOMAM = ['un', 'fat',",
+   "para": "const SOMAM = ['fat',"
+  },
+  {
+   "nome": "A124 a última venda é a do código de hoje",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (x.ult && (!r.ult || x.ult > r.ult)) r.ult = x.ult;",
+   "para": ""
+  },
+  {
+   "nome": "A124 a primeira venda é a do código de hoje",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (x.pri && (!r.pri || x.pri < r.pri)) r.pri = x.pri;",
+   "para": ""
+  },
+  {
+   "nome": "A124 o trocado não entra",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "const todos = atuais.concat(antigos.get(k) || []);",
+   "para": "const todos = atuais;"
+  },
+  {
+   "nome": "A124 a linha fica com qualquer código",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "atuais.find((x) => String(doCache(cache, x.sku).cod).trim() === String(x.sku).trim()) || atuais[0]",
+   "para": "atuais[0]"
+  },
+  {
+   "nome": "A124 o código antigo segue na lista",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "for (const x of outros) somem.add(x);",
+   "para": ""
+  },
+  {
+   "nome": "A124 mexe nas vendas lidas",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "const r = Object.assign({}, principal);",
+   "para": "const r = principal;"
+  },
+  {
+   "nome": "A124 a rota não junta",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "const lista = MP.juntar(vendidos, cacheP), novo = MP.desenho(lista);",
+   "para": "const lista = vendidos.slice(), novo = MP.desenho(lista);"
+  },
+  {
+   "nome": "A124 a rota não refaz a conta quando descobre o repetido",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "if (volta >= 5) break;",
+   "para": "break;"
+  },
+  {
+   "nome": "A124 a rota dá \"comprar\" sem conferir",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "some(k => semConferir.has(k))) {",
+   "para": "some(k => false)) {"
+  },
+  {
+   "nome": "A124 o custo do código antigo não vale",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "const custoUn = MP.custoDoProduto(x.sku, cacheP, custos);",
+   "para": "const custoUn = custos[x.sku] && custos[x.sku].custo != null ? Number(custos[x.sku].custo) : null;"
+  },
+  {
+   "nome": "A124 o a caminho do código antigo não desconta",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "AC.juntarACaminho(caminho.porSku, codigosDe(x))",
+   "para": "AC.juntarACaminho(caminho.porSku, [x.sku])"
+  },
+  {
+   "nome": "A124 a última venda só do código de hoje",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "codigosDe(x).map(k => ultimas[k])",
+   "para": "[ultimas[x.sku]]"
+  },
+  {
+   "nome": "A124 o código antigo aparece fora do plano",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "[i.sku].concat(i.junta || []).some(",
+   "para": "[i.sku].some("
+  },
+  {
+   "nome": "A124 a linha não diz o que juntou",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "junta: x.junta, ",
+   "para": ""
+  },
+  {
+   "nome": "A124 o pedido aceita o mesmo produto duas vezes",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "if (doProduto.has(String(c.id))) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "A124 a tela não diz o que somou",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "(i.junta && i.junta.length ?",
+   "para": "(false ?"
+  },
+  {
+   "nome": "A124 a tela põe o código cru no HTML",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "esc(i.junta.join(', '))",
+   "para": "i.junta.join(', ')"
+  },
+  {
+   "nome": "A125 a página do histórico sem prazo",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "await require('./historico')._paginaComPrazo(buscaC, uC",
+   "para": "await (async (f, u, o) => (await f(u, o)).json())(buscaC, uC"
+  },
+  {
+   "nome": "A125 a última venda sem prazo",
+   "arquivo": "lib/checkout/plano-compra-periodo.js",
+   "de": "await Promise.race([Promise.resolve().then(() => buscar(sku, ac.signal)), estourou])",
+   "para": "await buscar(sku, ac.signal)"
+  },
+  {
+   "nome": "A125 o prazo não aborta a consulta",
+   "arquivo": "lib/checkout/plano-compra-periodo.js",
+   "de": "tm = setTimeout(() => { ac.abort(); ok(null); }, resta);",
+   "para": "tm = setTimeout(() => { ok(null); }, resta);"
+  },
+  {
+   "nome": "A125 o conjunto sem prazo",
+   "arquivo": "lib/checkout/plano-compra-periodo.js",
+   "de": "resta = Math.min(pz.cada, pz.total - (Date.now() - t0));",
+   "para": "resta = pz.cada;"
+  },
+  {
+   "nome": "A126 60 mil exatos viram corte",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "truncado: _cortado,",
+   "para": "truncado: offset >= 60000,"
+  },
+  {
+   "nome": "A126 60.001 passam como inteiro",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "{ headers: H }, offset, 1000, _t0Leitura)).length > 0; }",
+   "para": "{ headers: H }, offset, 1000, _t0Leitura)).length > 1; }"
+  },
+  {
+   "nome": "A126 a conferência que caiu diz inteiro",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "catch (e) { _cortado = true; }",
+   "para": "catch (e) { _cortado = false; }"
+  },
+  {
+   "nome": "A126 o cartão projeta o mês cortado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(d.truncado){ PREV_MES = { mes: M-1, ano: Y, dia: hoje, cortado: true };",
+   "para": "if(false){ PREV_MES = { mes: M-1, ano: Y, dia: hoje, cortado: true };"
+  },
+  {
+   "nome": "A126 o cartão não diz por quê",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(P.cortado) return kpi(",
+   "para": "if(false) return kpi("
+  },
+  {
+   "nome": "A128 uma leitura só, mesmo refeito",
+   "arquivo": "lib/checkout/historico-troca-no-meio.js",
+   "de": "    if (antes === depois) return { valor, conferido: true };",
+   "para": "    return { valor, conferido: true };"
+  },
+  {
+   "nome": "A128 sem conferir vira conferido",
+   "arquivo": "lib/checkout/historico-troca-no-meio.js",
+   "de": "if (antes == null || depois == null) return { valor, conferido: false };",
+   "para": "if (antes == null || depois == null) return { valor, conferido: true };"
+  },
+  {
+   "nome": "A128 refaz pra sempre",
+   "arquivo": "lib/checkout/historico-troca-no-meio.js",
+   "de": "if (v >= max) throw",
+   "para": "if (v >= 99) throw"
+  },
+  {
+   "nome": "A128 qualquer falha vira \"não houve troca\"",
+   "arquivo": "lib/checkout/historico-troca-no-meio.js",
+   "de": "return status === 404 ? '' : null;",
+   "para": "return '';"
+  },
+  {
+   "nome": "A128 sem a tabela vira não sei",
+   "arquivo": "lib/checkout/historico-troca-no-meio.js",
+   "de": "return status === 404 ? '' : null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "A128 troca sem o lote passa",
+   "arquivo": "lib/checkout/historico-troca-no-meio.js",
+   "de": "return lotes.includes(null) ? null : lotes.join('\\n');",
+   "para": "return lotes.join('\\n');"
+  },
+  {
+   "nome": "A128 a rota não confere a troca",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "const lido = await TNM.semTrocaNoMeio(",
+   "para": "const lido = await (async (a, ler) => ({ valor: await ler(), conferido: true }))("
+  },
+  {
+   "nome": "A128 a rota não avisa",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "historico_sem_conferir: !histConferido,",
+   "para": "historico_sem_conferir: false,"
+  },
+  {
+   "nome": "A128 a tela não avisa",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "(d.historico_sem_conferir ?",
+   "para": "(false ?"
+  },
+  {
+   "nome": "A121 a rota usa outra régua",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "for (const x of lista) x.curva = classe.get(x);",
+   "para": "for (const x of lista) x.curva = 'C';"
+  },
+  {
+   "nome": "#2434 a troca descoberta nos cadastros não refaz a conta",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "if (volta > 1 && !cf.relidos && novo === desenho) break;",
+   "para": "if (volta > 1 && !cf.relidos) break;"
+  },
+  {
+   "nome": "#2434 a dúvida some com o grupo",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "else { ok = false; c.a_conferir = true; }",
+   "para": "else { ok = false; }"
+  },
+  {
+   "nome": "#2434 o que ficou na dúvida não é perguntado de novo",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "(c.a_conferir || trocado(c))",
+   "para": "trocado(c)"
+  },
+  {
+   "nome": "#2434 o pedido sai sem o custo que o plano mostrou",
+   "arquivo": "lib/checkout/compras-lancar.js",
+   "de": "const cu = custoDoProduto(sku, cad, cus);",
+   "para": "const cu = cus[sku] ? Number(cus[sku].custo) : null;"
+  },
+  {
+   "nome": "#2434 o custo de outro produto vale",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "x.foi != null && String(x.foi) === id :",
+   "para": "x.foi != null :"
+  },
+  {
+   "nome": "#2434 o custo zero do código de hoje ganha do antigo",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "find((v) => v > 0);",
+   "para": "find((v) => v != null);"
+  },
+  {
+   "nome": "A124 pagina cheia prova a ausencia",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "lista.length < CADASTROS_POR_CODIGO && lista.every(",
+   "para": "lista.every("
+  },
+  {
+   "nome": "A124 resultado sem codigo prova a ausencia",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "p && p.id != null && cod(p.codigo) !== '' && !mesmoCodigo",
+   "para": "p && p.id != null && !mesmoCodigo"
+  },
+  {
+   "nome": "A124 resultado sem id prova a ausencia",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "p && p.id != null && cod(p.codigo) !== '' && !mesmoCodigo",
+   "para": "p && cod(p.codigo) !== '' && !mesmoCodigo"
+  },
+  {
+   "nome": "A124 a duvida perde o id de antes",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "{ e.era = era; e.a_conferir = true;",
+   "para": "{ e.a_conferir = true;"
+  },
+  {
+   "nome": "A124 a busca incompleta nao vira duvida",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "{ e.era = era; e.a_conferir = true;",
+   "para": "{ e.era = era;"
+  },
+  {
+   "nome": "A124 a duvida nao vira troca depois",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "(c.foi != null ? c.foi : c.era)",
+   "para": "c.foi"
+  },
+  {
+   "nome": "A124 a busca incompleta fica sem motivo",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "if (!e.motivo) e.motivo = 'a busca deste código no Bling voltou incompleta';",
+   "para": ""
+  },
+  {
+   "nome": "A124 o codigo que existe entre muitos vira duvida",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "else if (era != null && !rb.data.data.some((p) => p && mesmoCodigo(p.codigo, sku)))",
+   "para": "else if (era != null)"
+  },
+  {
+   "nome": "A124 o codigo trocado vale pra sempre",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "(c.a_conferir || trocado(c))",
+   "para": "c.a_conferir"
+  },
+  {
+   "nome": "A124 o codigo trocado e perguntado toda vez",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "(c.id == null ? agora() - (Number(c.ts) || 0) < S.SALDO_MAXIMO_MS :",
+   "para": "(c.id == null ? false :"
+  },
+  {
+   "nome": "A124 pergunta de quem nao vai juntar",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "c.id == null && c.foi != null && ids.has(String(c.foi));",
+   "para": "c.id == null && c.foi != null;"
+  },
+  {
+   "nome": "A124 a resposta que nao prova conta como conferida",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (respondeu && !c.a_conferir) {",
+   "para": "if (respondeu) {"
+  },
+  {
+   "nome": "A124 a duvida nao segura o produto de hoje",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (y === x || deHoje(y) === String(c.era)) semConferir.add(y.sku);",
+   "para": "if (y === x) semConferir.add(y.sku);"
+  }
+ ]
+}
