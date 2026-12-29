@@ -538,13 +538,15 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       const pg = s.porteiro_do_bling.por_empresa.girassol;
       assert.strictEqual(pg.avisos_429_hoje, 25, 'o total de 429 do dia saiu do tamanho da lista dos últimos (que para em 20)');
       assert.deepStrictEqual(pg.ultimo_429, { em: 'h19', servico: 's19' });
-      assert.deepStrictEqual(Object.assign({}, pg, { por_servico_hoje: null }), { dia: '2026-12-23', chamadas_no_dia: 120, teto_dia_operacao: 9000, teto_dia_fundo: 3000, em_pausa_s: 0, fundo_em_pausa_s: 30, degrau: 1,
+      assert.deepStrictEqual(Object.assign({}, pg, { por_servico_hoje: null }), { dia: '2026-12-23', chamadas_no_dia: 120, teto_dia_operacao: 9000, teto_dia_fundo: 3000, em_pausa_s: 0, fundo_em_pausa_s: 30, degrau: 1, registro_da_pausa: null,
         por_servico_hoje: null, avisos_429_hoje: 25, ultimo_429: { em: 'h19', servico: 's19' }, avisos_429_com_porteiro_folgado: 2, avisos_429_sem_como_classificar: 4 });
       assert.strictEqual(pg.por_servico_hoje['girassol.f3'].avisos_429, 7);
       /* sem contador por serviço: com 429 na lista o total é "sem dado"; sem nenhum, zero */
       {
         const base = { ok: true, dia: 'd', usadas_no_dia: 1, pausa_s: 0, pausa_fundo_s: 0, degrau: 0 };
-        const com = async (est) => (await CONS.criarSaude({ ritmo: () => ({ _interno: { estado: () => Object.assign({}, base, est) } }), canario: () => ({ temAlerta: () => false, lerEstado: () => ({}) }), magalu: () => ({ _interno: { nfLerEstado: () => null } }), mlFull: () => ({ _interno: { _lerVigia: () => ({}) } }) })([{ id: 'x' }])).porteiro_do_bling.por_empresa.x.avisos_429_hoje;
+        const px = async (est) => (await CONS.criarSaude({ ritmo: () => ({ _interno: { estado: () => Object.assign({}, base, est) } }), canario: () => ({ temAlerta: () => false, lerEstado: () => ({}) }), magalu: () => ({ _interno: { nfLerEstado: () => null } }), mlFull: () => ({ _interno: { _lerVigia: () => ({}) } }) })([{ id: 'x' }])).porteiro_do_bling.por_empresa.x, com = async (est) => (await px(est)).avisos_429_hoje;
+        /* 28/12 (Codex A152): o registro da pausa no disco aparece quando não grava, e quando não abriu ao iniciar */
+        const reg = async (disco) => (await px({ disco })).registro_da_pausa; assert.deepStrictEqual([await reg({ ok: true, ao_iniciar: null }), await reg({ ok: false, erro: 'ENOSPC', ao_iniciar: 'x' }), await reg({ ok: true, ao_iniciar: 'o registro não abriu' }), await reg(undefined)], ['ok', 'não grava (ENOSPC)', 'o registro não abriu', null]);
         assert.strictEqual(await com({ por_servico: {}, ultimos_429: [{ em: 'a', servico: 's' }] }), null, 'sem contador e com 429 na lista, o total virou número');
         assert.strictEqual(await com({ por_servico: {}, ultimos_429: [] }), 0);
         assert.strictEqual(await com({ por_servico: { a: { avisos_429: 0 } }, ultimos_429: [] }), 0);

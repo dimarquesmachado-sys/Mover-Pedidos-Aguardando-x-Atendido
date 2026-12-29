@@ -32,9 +32,9 @@ const montar = (respostas) => {
     if (r === 'rede') throw new Error('ENOTFOUND');
     return { status: r, ok: r < 400, text: async () => '{}' };
   };
-  // 13/10: o blingGet de producao agora chama vezDoPorteiro/aviso429Fundo (rotina agendada pede a vez) — no-op aqui
-  return new Function('fetch', 'garantirToken', 'sleep', 'BLING_BASE', 'vezDoPorteiro', 'aviso429Fundo', 'avisoOkFundo', 'NEGADO_PELO_PORTEIRO', corpo + '; return blingGet;')(
-    fetch, async () => 'tok', async () => {}, 'https://x', async () => null, () => {}, () => {}, { negado: true });
+  // 13/10: o blingGet de producao agora chama vezEToken/aviso429Fundo (rotina agendada pede a vez; 28/12: a vez e o token juntos) — no-op aqui
+  return new Function('fetch', 'garantirToken', 'sleep', 'BLING_BASE', 'vezEToken', 'aviso429Fundo', 'avisoOkFundo', 'NEGADO_PELO_PORTEIRO', corpo + '; return blingGet;')(
+    fetch, async () => 'tok', async () => {}, 'https://x', async () => ({ ficha: null }), () => {}, () => {}, { negado: true });
 };
 const esperaLongo = (r) => !!(r && r.status === 429 && r.limite !== false);
 

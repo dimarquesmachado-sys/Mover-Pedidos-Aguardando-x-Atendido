@@ -147,8 +147,8 @@
   {
    "nome": "f24 o rodar agora so com os alterados",
    "arquivo": "lib/checkout/noturna-empresa.js",
-   "de": "        F.rodar({ completa: true }).then(",
-   "para": "        F.rodar({}).then("
+   "de": "rodar: () => F.rodar({ completa: true })",
+   "para": "rodar: () => F.rodar({ completa: false })"
   },
   {
    "nome": "f25 a rota das fotos sem admin",
