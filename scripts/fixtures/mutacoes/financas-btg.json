@@ -145,14 +145,14 @@
   {
    "nome": "b25 a tela não diz o rendimento",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "(c.conta === 'btg' ? rendeu(x) : '') + ",
+   "de": "(c.conta === 'btg' ? rendeu(x, c) : '') + ",
    "para": ""
   },
   {
    "nome": "b26 pede o quadro em qualquer banco",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "(c.conta === 'btg' ? rendeu(x) : '')",
-   "para": "rendeu(x)"
+   "de": "(c.conta === 'btg' ? rendeu(x, c) : '')",
+   "para": "rendeu(x, c)"
   },
   {
    "nome": "b27 o rendimento negativo perde o sinal",
