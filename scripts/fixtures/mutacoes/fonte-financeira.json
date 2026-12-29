@@ -180,7 +180,7 @@
   },
   {
    "nome": "p1 painel: card sem o aviso",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "const f = (t.financeiro && t.financeiro.linhas && !t.financeiro.completo) ? t.financeiro : null",
    "para": "const f = (t.financeiro && t.financeiro.linhas && t.financeiro.completo) ? t.financeiro : null"
   },
@@ -312,7 +312,7 @@
   },
   {
    "nome": "p2 painel: card troca fora-do-total por antiga-sem-fonte",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "const semOrigem = f ? (f.ausentes_no_total != null ? Number(f.ausentes_no_total) :",
    "para": "const semOrigem = f ? (f.ausentes_no_total != null ? Number(f.ausentes_fora_do_total) :"
   },

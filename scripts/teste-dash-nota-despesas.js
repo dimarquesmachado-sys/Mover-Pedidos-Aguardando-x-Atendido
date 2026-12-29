@@ -4,7 +4,7 @@
    Shopee somados — o dono procurou a diferença toda no ML ("da onde tão vindo os outros descontos"). Executa a função
    da tela (a mesma das três empresas). */
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const js = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/dashboard.html'), 'utf8');
+const js = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
 const a = js.indexOf('function notaBateCard(mcPed, filtrado){'), b = js.indexOf('function toggleCobertura(){', a);
 assert.ok(a >= 0 && b > a, 'não achei a nota (notaBateCard) na tela');
 const BRL = (v) => 'R$ ' + Number(v).toFixed(2).replace('.', ',');

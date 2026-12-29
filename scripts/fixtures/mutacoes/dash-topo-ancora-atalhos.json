@@ -55,13 +55,13 @@
   },
   {
    "nome": "b8 sem o respiro embaixo dos botões",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "  @media(min-width:721px){ .hbot{margin-top:8px} }\n",
    "para": ""
   },
   {
    "nome": "b9 o atalho vira botão grande",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": ".btnAtalho{display:inline-flex;align-items:center;gap:5px;background:#141b33;border:1px solid #33406b;color:#cbd5f5;padding:5px 10px;",
    "para": ".btnAtalho{display:inline-flex;align-items:center;gap:5px;background:#141b33;border:1px solid #33406b;color:#cbd5f5;padding:12px 24px;"
   },
@@ -139,7 +139,7 @@
   },
   {
    "nome": "b10 a linha de botões do celular aparece também no computador (botão repetido)",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "  .atCel{display:none}\n",
    "para": ""
   },
@@ -187,7 +187,7 @@
   },
   {
    "nome": "no celular a linha dos botões não aparece",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": " .atCel{display:flex;flex-wrap:wrap;",
    "para": " .atCel{flex-wrap:wrap;"
   }

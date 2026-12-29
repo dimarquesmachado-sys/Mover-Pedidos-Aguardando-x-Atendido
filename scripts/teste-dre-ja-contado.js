@@ -29,7 +29,7 @@ const id = (descricao, fornecedor) => { const r = JC.conferir({ descricao, forne
   /* ═══ B ═══ o que a fatura do ML classifica como despesa do período */
   const TEXTOS = { assinatura: ['Tarifa de manutenção da Minha página', 'ml-pagina'], decola: ['Programa Decola', 'ml-decola'], full: ['Tarifa de armazenamento Full', 'ml-full'], ads: ['Campanhas de publicidade - Product Ads', 'ads'],
     imposto: ['Cobrança do diferencial de alíquota (ICMS-DIFAL)', 'ml-imposto'], devolucao: ['Tarifa por devolução', 'ml-devolucao'] };
-  const soma = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8').match(/const soma = ((?:\(c\.\w+\|\|0\)\+?)+);/);
+  const soma = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html').match(/const soma = ((?:\(c\.\w+\|\|0\)\+?)+);/);
   const somadas = soma[1].match(/c\.(\w+)/g).map((x) => x.slice(2));
   assert.ok(somadas.length >= 6);
   for (const cat of somadas) {

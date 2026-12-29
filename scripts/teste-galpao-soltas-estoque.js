@@ -97,7 +97,7 @@ assert.deepStrictEqual(item('B-01-01-01', 'LUM'), [40, true, 10, undefined]);
   assert.deepStrictEqual([l.qtd, l.master, l.por_caixa, l.soltas], [32, true, 10, 2], 'a posição lida pra fora leva as soltas'); }
 
 /* (24/12, Codex #1645) a contagem com soltas junto NÃO etiqueta sozinha: o etiquetar converte o TOTAL em caixas (comeria as soltas) */
-{ const html = fs.readFileSync(path.join(__dirname, '../lib/checkout/painel/localizacao.html'), 'utf8');
+{ const html = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
   const chamadas = html.match(/\(master[^?]*\? await Etiquetar\.aposContar/g) || [];
   assert.strictEqual(chamadas.length, 2, 'as duas contagens (nova e do rol) chamam o Etiquetar.aposContar');
   for (const c of chamadas) assert.ok(/!\(?(sol|semEan && semEan)\.soltas/.test(c), 'com soltas junto, a contagem não etiqueta sozinha: ' + c); }

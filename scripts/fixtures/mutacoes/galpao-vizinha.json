@@ -686,13 +686,13 @@
   },
   {
    "nome": "t33 o selo sem estilo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .selo-emp{display:inline-block;",
    "para": "  .selo-empx{display:inline-block;"
   },
   {
    "nome": "t34 no celular o resultado da busca espremido ao lado da etiqueta",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".opcao-produto{flex-wrap:wrap} .opcao-produto>[data-acao=\"escolher\"]{flex:1 1 100%}",
    "para": ".opcao-produto{flex-wrap:nowrap}"
   },
@@ -830,7 +830,7 @@
   },
   {
    "nome": "s7 o selo da Girassol no roxo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .selo-emp[data-emp=\"girassol\"]{background:var(--girassol);color:#1a1406}\n",
    "para": ""
   },

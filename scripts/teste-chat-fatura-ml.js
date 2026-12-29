@@ -13,7 +13,7 @@ const { _mlbCategoria } = require('../lib/checkout/ml-tarifa-categoria');
 
 (async () => {
   /* as DESPESAS daqui são as que a tela soma */
-  const tela = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8').match(/const soma = ((?:\(c\.\w+\|\|0\)\+?)+);/)[1].match(/c\.(\w+)/g).map((x) => x.slice(2));
+  const tela = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html').match(/const soma = ((?:\(c\.\w+\|\|0\)\+?)+);/)[1].match(/c\.(\w+)/g).map((x) => x.slice(2));
   assert.deepStrictEqual(F.DESPESAS.slice().sort(), tela.sort());
   /* e as do pedido são as que a margem lê da fatura */
   const mapa = fs.readFileSync(path.join(__dirname, '..', 'lib', 'ml-billing-mapa.js'), 'utf8').match(/CATS_PEDIDO = new Set\(\[([^\]]+)\]/)[1].match(/\w+/g);

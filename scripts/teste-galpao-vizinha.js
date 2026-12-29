@@ -557,7 +557,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   for (const [arq, id] of [['girassol-backup-offline/gbo-app.js', 'girassol'], ['good-checkout-offline/index.js', 'good']]) {
     assert.ok(new RegExp("rotas-catalogo'\\)\\.criar\\(\\{\\s*empresa: '" + id + "'").test(fs.readFileSync(path.join(raiz, arq), 'utf8')), arq + ': o catálogo diz de que empresa é');
   }
-  const HTML = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
+  const HTML = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
   /* a busca do WMS pede as duas empresas — em todo lugar que busca por SKU/EAN e no por nome (07/12, v120: a etiqueta só pelo
      SKU e com o detalhe de agora; a segunda pergunta ao Bling, a do código que não conferiu, também com o de agora) */
   assert.deepStrictEqual([HTML.split("api('/buscar-produto?").length - 1, HTML.split("api('/buscar-produto?vizinha=1&").length - 1, HTML.split("api('/buscar-produto?vizinha=1&q=' + encodeURIComponent(").length - 1,

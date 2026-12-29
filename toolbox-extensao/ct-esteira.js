@@ -338,27 +338,6 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       ? '"' + v.replace(/"/g, '""') + '"' : v;
   }
 
-  function baixarCsv(nomeBase, linhas) {
-    var csv = '\uFEFF' + linhas.join('\r\n');
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = nomeBase + '-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-  }
-
-  // "1.099,9000000000" -> "1099,90"
-  function fmtPrecoBr(s) {
-    s = String(s == null ? '' : s).replace(/\./g, '');
-    if (!s) return '';
-    var partes = s.split(',');
-    var dec = (partes[1] || '00').slice(0, 2);
-    while (dec.length < 2) dec += '0';
-    return partes[0] + ',' + dec;
-  }
-
   /* ---- mini gerador de XLSX (sem bibliotecas) ---- */
 
   var tabelaCrc = (function () {
@@ -583,14 +562,6 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     ]);
   }
 
-  function lerCategoriasSalvas() {
-    return new Promise(function (res) {
-      chrome.storage.local.get(['esteira_categorias'], function (r) {
-        res((r && r.esteira_categorias) || {});
-      });
-    });
-  }
-
   async function baixarPlanilhaPreenchimento() {
     if (rodando || ocupado) return;
     var ids = idsProdutosSelecionados();
@@ -688,86 +659,6 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     }
     ocupado = false;
     atualizarPill('\uD83D\uDE80 EXPORTA\u00c7\u00c3O SKUs');
-  }
-
-  // Le a arvore de categorias de cada loja no painel do produto ABERTO
-  async function baixarCategorias() {
-    if (rodando || ocupado) return;
-    var container = document.querySelector('#produto_loja_container');
-    if (!container) {
-      log('Abra o painel de um produto primeiro (clique em qualquer produto da listagem) e tente de novo.', 'aviso');
-      return;
-    }
-    ocupado = true;
-    log('Lendo categorias das lojas no painel aberto...');
-    try {
-      // mapeia indice N -> nome da loja (pela linha que contem o checkbox de vincular)
-      var lojasIdx = [];
-      container.querySelectorAll('input[id^="vinculoProdutoLojaCheck"]').forEach(function (cb) {
-        var n = cb.id.replace('vinculoProdutoLojaCheck', '');
-        var linha = cb.closest('.js-store-link');
-        var nome = linha ? txt(linha).split(/ver mais|ver menos/i)[0].trim() : ('loja ' + n);
-        // normaliza pelo nome do cache, se bater
-        (cacheLojas || []).forEach(function (l) {
-          if (nome.toLowerCase().indexOf(l.texto.toLowerCase()) !== -1) nome = l.texto;
-        });
-        lojasIdx.push({ n: n, nome: nome, linha: linha });
-      });
-
-      // expande lojas cuja arvore ainda nao carregou
-      for (var i = 0; i < lojasIdx.length; i++) {
-        var lj = lojasIdx[i];
-        if (!document.querySelector('#treeCategorias' + lj.n + ' input[type="checkbox"]') && lj.linha) {
-          try { lj.linha.click(); } catch (e) {}
-          await espera(500);
-        }
-      }
-      await espera(400);
-
-      var linhas = ['Marketplace;IdCategoria;Categoria'];
-      var total = 0;
-      lojasIdx.forEach(function (lj) {
-        var arvore = document.querySelector('#treeCategorias' + lj.n);
-        if (!arvore) return;
-        arvore.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
-          var idCat = String(cb.id || '').split('_store')[0];
-          var li = cb.closest('li');
-          var rotuloEl = li ? li.querySelector('label') : null;
-          var nomeCat = rotuloEl ? txt(rotuloEl) : '';
-          if (idCat && nomeCat) {
-            linhas.push([lj.nome, idCat, nomeCat].map(csvCampo).join(';'));
-            total++;
-          }
-        });
-      });
-
-      if (total === 0) {
-        log('Nenhuma categoria encontrada. Expanda ("ver mais") as lojas no painel e tente de novo.', 'aviso');
-      } else {
-        // memoriza para a planilha gerar as listas suspensas
-        var memoria = {};
-        lojasIdx.forEach(function (lj) {
-          var arvore2 = document.querySelector('#treeCategorias' + lj.n);
-          if (!arvore2) return;
-          var lista = [];
-          arvore2.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
-            var idCat = String(cb.id || '').split('_store')[0];
-            var li = cb.closest('li');
-            var rotuloEl = li ? li.querySelector('label') : null;
-            var nomeCat = rotuloEl ? txt(rotuloEl) : '';
-            if (idCat && nomeCat) lista.push({ id: idCat, nome: nomeCat });
-          });
-          if (lista.length) memoria[lj.nome] = lista;
-        });
-        chrome.storage.local.set({ esteira_categorias: memoria });
-        baixarCsv('categorias-marketplaces', linhas);
-        log('Categorias baixadas e MEMORIZADAS: ' + total + ' no total, de ' + Object.keys(memoria).length + ' lojas.', 'ok');
-        log('Agora gere a "Planilha preenchimento": a coluna Categoria vem com lista suspensa.');
-      }
-    } catch (e) {
-      log('Falha ao ler categorias: ' + (e && e.message || e), 'erro');
-    }
-    ocupado = false;
   }
 
   /* ========== FASE 2B: subir planilha + robo de preenchimento ========== */

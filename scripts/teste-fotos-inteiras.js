@@ -53,7 +53,7 @@ for (const pasta of ['girassol-backup-offline', 'amb-checkout-offline', 'good-ch
 
 /* nenhuma foto de produto cortada nessas telas */
 for (const arq of ['lib/checkout/painel/dashboard.html', 'lib/checkout/painel/painel-galpao.html', 'lib/checkout/painel-plano-compra.js']) {
-  const s = fs.readFileSync(path.join(raiz, arq), 'utf8');
+  const s = require('./_tela-empresa').lerTela(arq);   /* 29/12 (Codex A343): a tela com as peças dela */
   const cortes = s.split('\n').filter((l) => /object-fit:cover/.test(l) && !/class="logo"/.test(l));
   assert.deepStrictEqual(cortes, [], arq + ': ainda corta foto (object-fit:cover)');
 }

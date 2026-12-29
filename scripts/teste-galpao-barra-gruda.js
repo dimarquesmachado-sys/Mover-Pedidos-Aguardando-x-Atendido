@@ -20,7 +20,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-const fonte = fs.readFileSync(path.join(__dirname, '../lib/checkout/painel/localizacao.html'), 'utf8');
+const fonte = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
 const css = fonte.slice(fonte.indexOf('<style>'), fonte.indexOf('</style>'));
 const fn = (re, nome) => { const m = re.exec(fonte); assert.ok(m, 'não achei ' + nome + ' na tela'); return m[0]; };
 
