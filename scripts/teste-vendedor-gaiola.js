@@ -137,6 +137,16 @@ const por = (r) => Object.fromEntries(r.cartoes.map((c) => [c.sku, c.estrategia 
     const mudam = r.cartoes.filter((c) => c.estrategia !== 'VERBA_EXPERIMENTAL' && !['FORA_DA_LISTA', 'FALTAM_DADOS'].includes(c.estrategia) && (c.preco.sugerido !== c.preco.atual || c.ads.sugerido !== c.ads.atual)).map((c) => c.sku).sort();
     assert.deepStrictEqual(p.itens.map((i) => i.sku).sort(), mudam);
     assert.ok(!p.itens.some((i) => analise.cartoes.find((c) => c.sku === i.sku).estrategia === 'VERBA_EXPERIMENTAL'));
+    /* (28/12, Codex #2437) o teste que já roda: a redução entra na proposta e é reconferida com a foto; a parada também; começar e retomar vão à parte */
+    {
+      const novo = (sku, ads) => Object.assign(copia(FIX.cenarios[9].ficha), { sku, anuncio: 'MLB' + sku }, ads ? { ads: Object.assign({ cliques: 200, pedidos: 0, receita: 0, unidades: 0 }, ads) } : {});
+      const sku = (k) => FIX.cenarios[k].ficha.sku, an = V.analisar({ empresa: 'girassol', config: CONF, medirMargem, historico: [], acoes_hoje: 0, agora: AGORA,
+        fichas: [novo(sku(0), { orcamento_dia: 15, gasto: 140 }), novo(sku(1), { orcamento_dia: 15, gasto: 150 }), novo(sku(2), { orcamento_dia: 0, gasto: 20 }), novo(sku(3)), novo(sku(4), { orcamento_dia: 5, gasto: 20 })],
+        experimental: { teto_dia: 10, teto_total: 150, prazo_dias: 14, cliques_max: 300, teto_carteira: 3000 } });
+      assert.deepStrictEqual(an.cartoes.map((c) => [c.estrategia, c.ads.atual, c.ads.sugerido]), [['VERBA_EXPERIMENTAL', 15, 10], ['CORTAR_DESPERDICIO', 15, 0], ['VERBA_EXPERIMENTAL', 0, 10], ['VERBA_EXPERIMENTAL', 0, 10], ['VERBA_EXPERIMENTAL', 5, 5]]);
+      const pr = (await GU.conferir(ent(pasta('teste-reduz'), { analise: an }))).proposta; assert.deepStrictEqual(pr.itens.map((i) => [i.sku, i.base.ads, i.alvo.ads]), [[sku(0), 15, 10], [sku(1), 15, 0]]);
+      const est = (v) => pr.itens.map((i, n) => ({ sku: i.sku, preco: i.base.preco, ads: n ? i.base.ads : v })); assert.deepStrictEqual([15, 12].map((v) => GU.reconferir({ proposta: pr, atual: est(v), agora: AGORA }).codigo), ['OK', 'BASE_MUDOU']);
+    }
     /* o estado de agora igual à foto: OK */
     const atual = p.itens.map((i) => ({ sku: i.sku, preco: i.base.preco, ads: i.base.ads }));
     assert.deepStrictEqual([GU.reconferir({ proposta: p, atual, agora: AGORA + 3600000 }).ok, GU.reconferir({ proposta: p, atual, agora: AGORA }).codigo], [true, 'OK']);
