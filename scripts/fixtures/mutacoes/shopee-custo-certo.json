@@ -197,6 +197,12 @@
    "arquivo": "lib/checkout/chat-olhos.js",
    "de": "if (l[k] !== null) a[k] = r2((a[k] || 0) + l[k]);",
    "para": "a[k] = r2((a[k] || 0) + l[k]);"
+  },
+  {
+   "nome": "33 depois do buraco, a venda velha do arquivo vale como começo",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "const desde = seguido ? g.desde : mais(hoje, -VOLTA);",
+   "para": "const desde = seguido ? g.desde : comeco;"
   }
  ]
 }
