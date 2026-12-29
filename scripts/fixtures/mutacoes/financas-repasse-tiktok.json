@@ -238,6 +238,12 @@
       "arquivo": "lib/checkout/painel/financas.html",
       "de": "s.erro || s.tem || s.soltos.length",
       "para": "s.erro || s.tem"
+    },
+    {
+      "nome": "r5 não diz de quando é a lista lida",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "(s.desde ? ' (os abertos de ' + diaInteiro(s.desde) + ' pra cá)' : '')",
+      "para": "''"
     }
   ]
 }
