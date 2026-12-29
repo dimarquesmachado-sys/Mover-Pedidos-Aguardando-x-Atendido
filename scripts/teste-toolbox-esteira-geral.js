@@ -5,7 +5,7 @@
    com uma grade de mentira). A tela inteira foi rodada no Chromium — o roteiro está no PR. */
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const T = path.join(__dirname, '..', 'toolbox-extensao');
-const G = Object.assign({ esteiraSimularML: require(path.join(T, 'ct-esteira-ml-preco.js')).esteiraSimularML }, require(path.join(T, 'ct-esteira-geral.js'))), P = require(path.join(T, 'ct-esteira-preco.js'));
+const PML = require(path.join(T, 'ct-esteira-ml-preco.js')), G = Object.assign({ esteiraPorPrecoML: PML.esteiraPorPrecoML, esteiraTrocasNoML: PML.esteiraTrocasNoML }, require(path.join(T, 'ct-esteira-geral.js'))), P = require(path.join(T, 'ct-esteira-preco.js'));
 const src = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8');
 const LOJAS = ['SHOPEE', 'TIKTOK', 'MAGALU'];
 const copia = (x) => JSON.parse(JSON.stringify(x));
@@ -99,9 +99,9 @@ const COLA = trecho('  function copiarProdutoGrade(ri) {', '  function desfazerG
 function tela(opc) {
   const o = Object.assign({ dados: grade(), marcados: {}, alvo: null, confirma: true, base: {} }, opc), log = { avisos: [], perguntas: [], pintou: 0, alterou: 0 };
   const cls = new Set(), bt = { style: {}, classList: { toggle: (c, v) => (v ? cls.add(c) : cls.delete(c)) } };
-  const nomes = Object.keys(G), f = new Function(...nomes, 'esteiraPrecoDe', 'gradeDados', 'gradeMarcados', 'gradeCats', 'gradeBaseIgualar', 'GRADE_MK', 'mkAlvoLista', 'catMLDaCategoria', 'marcarAlteracaoGrade', 'renderGrade', 'atualizarBtnSalvarGrade', 'gradeAviso', 'fmtNum', 'confirm', 'document',
+  const nomes = Object.keys(G), f = new Function(...nomes, 'esteiraPrecoDe', 'gradeDados', 'gradeMarcados', 'gradeCats', 'gradeBaseIgualar', 'GRADE_MK', 'mkAlvoLista', 'catMLDaCategoria', 'marcarAlteracaoGrade', 'renderGrade', 'atualizarBtnSalvarGrade', 'gradeAviso', 'fmtNum', 'confirm', 'document', 'mlAlvo',
     COLA + '\nreturn { copiarProdutoGrade, igualarGeral, ativarGeral, atualizarBtnGeral };');
-  const api = f(...nomes.map((n) => G[n]), P.esteiraPrecoDe, o.dados, o.marcados, { TIKTOK: [{ id: 1, nome: 'Ganchos' }] }, o.base, LOJAS, () => o.alvo || LOJAS.slice(), (mk, n) => mk + ':' + n, () => { log.alterou++; }, () => { log.pintou++; }, () => {}, (t) => log.avisos.push(t), (n) => String(n), (t) => { log.perguntas.push(t); return o.confirma; }, { getElementById: (id) => (id === 'gGeralAtivar' ? bt : null) });
+  const api = f(...nomes.map((n) => G[n]), P.esteiraPrecoDe, o.dados, o.marcados, { TIKTOK: [{ id: 1, nome: 'Ganchos' }] }, o.base, LOJAS, () => o.alvo || LOJAS.slice(), (mk, n) => mk + ':' + n, () => { log.alterou++; }, () => { log.pintou++; }, () => {}, (t) => log.avisos.push(t), (n) => String(n), (t) => { log.perguntas.push(t); return o.confirma; }, { getElementById: (id) => (id === 'gGeralAtivar' ? bt : null) }, () => (o.ml == null ? !o.alvo : o.ml));
   return Object.assign(api, { log, dados: o.dados, bt, cls });
 }
 { /* o pedido: ativa tudo, copia a coluna da Shopee — cada linha com o preço dela */
@@ -122,6 +122,20 @@ function tela(opc) {
   assert.deepStrictEqual([d[0].p.TIKTOK.preco, d[1].p.TIKTOK.preco, d[1].ml.precoC], [null, 89.9, 30]);
   const e = grade().map((r) => Object.assign(r, { ml: { precoC: 30, precoP: 40 } })), u = tela({ dados: e }); u.igualarGeral('ml_p');
   assert.deepStrictEqual([e[0].p.SHOPEE.promo, e[0].p.SHOPEE.preco, e[0].ml.precoC, e[0].ml.precoP], [40, P.esteiraPrecoDe(40), 30, 40]); }
+{ /* 2.1.63: o anúncio de verdade recebe junto, e a pergunta diz quantos mudam; sem o ML escolhido, não mexe; só ele escolhido também vale */
+  const com = () => grade().slice(0, 1).map((r) => Object.assign(r, { ml: PML.esteiraPorAnunciosML({ precoC: 1, precoP: 1 }, [{ id: 'MLB1', multi: '1', tipo: 'c', preco: 76.9 }, { id: 'MLB2', multi: '2', tipo: 'p', preco: 90 }], '9') }));
+  const d = com(), t = tela({ dados: d }); t.igualarGeral('SHOPEE'); assert.ok(/No Mercado Livre, 1 anúncio vai pro mesmo preço/.test(t.log.perguntas[0]) && !/já tem outro/.test(t.log.perguntas[0]), t.log.perguntas[0]); assert.deepStrictEqual([d[0].ml.precoC, d[0].ml.precoP, PML.esteiraMudancasML(d).map((m) => m.tipo)], [76.9, 76.9, ['p']]);
+  const n = com(), u = tela({ dados: n, ml: false }); u.igualarGeral('SHOPEE'); assert.deepStrictEqual([n[0].ml.precoP, u.log.perguntas.length], [90, 0]);
+  const s = com(), w = tela({ dados: s, alvo: [], ml: true }); w.igualarGeral('SHOPEE'); assert.deepStrictEqual([s[0].ml.precoP, s[0].p.TIKTOK.preco], [76.9, com()[0].p.TIKTOK.preco]); const nao = com(), z = tela({ dados: nao, confirma: false }); z.igualarGeral('SHOPEE'); assert.strictEqual(nao[0].ml.precoP, 90);
+  const l1 = com(); tela({ dados: l1, base: { 0: 'SHOPEE' } }).copiarProdutoGrade(0); assert.strictEqual(l1[0].ml.precoP, 76.9); const l2 = com(); tela({ dados: l2, base: { 0: 'SHOPEE' }, ml: false }).copiarProdutoGrade(0); assert.strictEqual(l2[0].ml.precoP, 90); }
+{ /* 2.1.63: colar nos marcados, reajustar e a escolha em "marketplaces", com o código da Esteira */
+  const alvoSrc = trecho('  function mlAlvo() {', '  function atualizarContadorAcoes() {'), alvo = (loja, ocultos, esc) => new Function('gradeLojaML', 'gradeMkOcultos', 'gradeMkAlvo', alvoSrc + 'return mlAlvo();')(loja, ocultos, esc), LJ = { texto: 'MLIVRE' };
+  assert.deepStrictEqual([alvo(LJ, {}, {}), alvo(LJ, {}, { __ml: true }), alvo(LJ, {}, { __ml: true, SHOPEE: true }), alvo(LJ, {}, { SHOPEE: true }), alvo(LJ, { MLIVRE: true }, {}), alvo(null, {}, {})], [true, true, true, false, false, false]);
+  const acoes = trecho('  function colarOrigemNosMarcados() {', '  async function preencherPeloLucro() {').replace(/\/\* 2\.1\.43[\s\S]*$/, ''), roda = (qual, dados, ml, campos) => { const av = []; new Function('gradeOrigemRi', 'gradeAviso', 'gradeMarcados', 'gradeDados', 'mkAlvoLista', 'mlAlvo', 'gradeCats', 'catMLDaCategoria', 'marcarAlteracaoGrade', 'renderGrade', 'atualizarBtnSalvarGrade', 'atualizarContadorAcoes', 'document', 'esteiraPorPrecoML', 'esteiraReajustarML', acoes + 'return ' + qual + '();')(0, (x) => av.push(x), { 1: true }, dados, () => [], () => ml, {}, () => '', () => {}, () => {}, () => {}, () => {}, { getElementById: (id) => ({ value: (campos || {})[id] }) }, PML.esteiraPorPrecoML, PML.esteiraReajustarML); return av.pop(); };
+  const dois = () => [{ sku: 'A', p: {}, ml: { precoC: 30, precoP: 35 } }, { sku: 'B', p: {}, ml: PML.esteiraPorAnunciosML({ precoC: 1, precoP: 1 }, [{ id: 'MLB1', multi: '1', tipo: 'c', preco: 20 }], '9') }];
+  let d = dois(); assert.ok(/Copiado de "A"/.test(roda('colarOrigemNosMarcados', d, true))); assert.deepStrictEqual([d[1].ml.precoC, d[1].ml.precoP, PML.esteiraMudancasML(d).length], [30, 35, 1]); d = dois(); assert.ok(/Nada copiado/.test(roda('colarOrigemNosMarcados', d, false))); assert.strictEqual(d[1].ml.precoC, 20);
+  const R = { gAcVal: '10', gAcTipo: 'pct-up', gAcAlvoPreco: 'ambos' }; d = dois(); assert.ok(/Reajuste \+10%/.test(roda('aplicarReajusteMarcados', d, true, R))); assert.strictEqual(d[1].ml.precoC, 22); d = dois(); assert.ok(/Nenhum preco/.test(roda('aplicarReajusteMarcados', d, true, Object.assign({}, R, { gAcAlvoPreco: 'preco' })))); assert.strictEqual(d[1].ml.precoC, 20, 'só o DE: o ML não tem DE');
+  d = dois(); d[1].ml = PML.esteiraPorAnunciosML({ precoP: null }, [{ id: 'MLB1', multi: '1', tipo: 'c', preco: 20 }, { id: 'MLB3', multi: '3', tipo: 'c', preco: 25 }], '9'); assert.ok(/preços diferentes entre si/.test(roda('aplicarReajusteMarcados', d, true, R))); assert.strictEqual(d[1].ml.precoC, 20); }
 { /* nada a copiar: só avisa */ const t = tela({ dados: grade().slice(2) }); t.igualarGeral('SHOPEE'); assert.ok(/^Nada pra copiar de SHOPEE/.test(t.log.avisos[0])); assert.strictEqual(t.log.alterou, 0); }
 { /* tirar as vazias pelo botão */ const d = grade().slice(0, 1), t = tela({ dados: d }); t.ativarGeral(); t.ativarGeral(); assert.deepStrictEqual([d[0].p.TIKTOK.ativar, d[0].p.MAGALU.ativar, d[0].p.SHOPEE.ativar], [false, false, true]); assert.ok(/^2 loja\(s\) nova\(s\) sem preço/.test(t.log.avisos[1]));
   const cheia = grade().slice(1, 2), v = tela({ dados: cheia }); v.ativarGeral(); assert.deepStrictEqual([v.log.pintou, v.log.avisos.length], [0, 0]); }
