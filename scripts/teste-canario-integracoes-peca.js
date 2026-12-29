@@ -6,6 +6,7 @@
    · a AMB responde EXATAMENTE como o código de antes (fixture), conferência por conferência (sem os tempos);
    · a Girassol e a GOOD ganham a conferência do serviço da Shopee, com a loja e a chave DELAS (configuração única);
    · a rota é só pra admin (404 sem a chave); cada empresa no prefixo dela; a GOOD agenda 1x/dia fora do galpão. */
+require('./_relogio-parado').em('2026-12-28T12:00:00-03:00');   /* 29/12: a cena tem data escrita, e o código olha o relógio — sem isto o teste vence sozinho */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
