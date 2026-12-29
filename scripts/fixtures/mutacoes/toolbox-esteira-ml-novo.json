@@ -345,6 +345,12 @@
       "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
       "de": "comUnidade(campoDe(it.cat, k) || {}, o.valor)",
       "para": "comUnidade(campoDe(it.cat, k), o.valor)"
+    },
+    {
+      "nome": "cria abaixo do piso por outro caminho",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (acao === 'conferir' ||",
+      "para": "if (acao !== 'criar' ||"
     }
   ]
 }

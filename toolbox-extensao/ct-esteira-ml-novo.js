@@ -135,6 +135,10 @@
     return { acao: 'criar', produto: String(it.idp), loja: String(loja), tipo: t, titulo: it.titulos[t].trim(), preco: it.precos[t] > 0 ? cent(it.precos[t]) : null, categoria: it.cat.id, campos: campos, medidas: Object.assign({}, it.medidas),
       variacoes: v ? marcadas(it).map(function (x) { var c = {}; x.opcoes.forEach(function (o) { var k = it.eixo[o.nome]; c[k || '?'] = comUnidade(campoDe(it.cat, k) || {}, o.valor); });   /* sem o campo escolhido o pedido n\u00e3o serve, e quem compara v\u00ea que mudou (Codex #2481) */ return { sku: x.sku, preco: it.vars[x.sku][t] > 0 ? cent(it.vars[x.sku][t]) : null, campos: c }; }) : [] };
   }
+  /* o que impede esta a\u00e7\u00e3o agora \u2192 texto ou ''. Conferir, apagar e acertar o que j\u00e1 est\u00e1 publicado n\u00e3o dependem do que est\u00e1 na tela */
+  function esteiraParaCadastro(it, t, acao, piso) {
+    if (acao === 'conferir' || acao === 'apagar' || (acao === 'publicar' && it.fez[t] && it.fez[t].mlb)) return ''; var f = esteiraFaltaNovo(it, t, piso); return f.length ? 'N\u00e3o fiz nada. Falta: ' + f.join('; ') + '.' : '';
+  }
   /* a aba de ajuda que o arquivo do Bling tamb\u00e9m traz: os valores que cada coluna aceita */
   function abaDeOpcoes(abas) {
     var l = []; abas.forEach(function (a) {
@@ -241,13 +245,14 @@
     /* uma a\u00e7\u00e3o por tipo de cada vez. A janela pode fechar no meio: a resposta fica no item */
     async function cadastra(id, t, acao) {
       var it = itens[id], f = it.fez[t] || (it.fez[t] = {}), loja = String(amb.loja.id), manda = function (x) { return amb.cadastrar(Object.assign({ produto: String(it.idp), loja: loja }, x)); }; if (f.andando) return;
+      /* por qualquer caminho (criar, mesmo assim, trocar, refazer, publicar): com algo faltando ou abaixo do piso n\u00e3o vai, e nada \u00e9 apagado antes (Codex #2481) */
+      var parado = esteiraParaCadastro(it, t, acao, amb.piso); if (parado) { f.erro = parado; mudou(id); return; }
       if (acao === 'publicar' && !f.mlb && !amb.confirma('Publicar no Mercado Livre o ' + NOME[t] + ' de ' + it.prod.sku + '?\n\n' + it.titulos[t].trim() + '\nR$ ' + amb.fmt(it.precos[t] > 0 ? it.precos[t] : precoDa(it, marcadas(it)[0], t)) + (f.faltas && f.faltas.length ? '\n\nN\u00e3o deu pra confirmar no rascunho: ' + f.faltas.join('; ') : ''))) return;
       var anda = function (x) { f.andando = x; f.erro = ''; mudou(id); }, r, motivo = function (y) { return (y && y.motivo) || 'o servidor n\u00e3o respondeu'; };
       try {
         if (acao === 'apagar' || acao === 'refazer' || acao === 'trocar') {
           anda('Apagando o rascunho...'); r = await manda({ acao: 'apagar', id: acao === 'trocar' ? f.rascunho : f.id });
           if (!r || !r.ok) { f.erro = 'N\u00e3o apaguei: ' + motivo(r); return; } it.fez[t] = f = { andando: f.andando }; if (acao === 'apagar') return;
-          if (falta(it, t).length) { f.erro = 'O rascunho foi apagado. Complete o que falta pra criar de novo.'; return; }
         }
         if (acao === 'publicar' || acao === 'conferir') {
           anda(acao === 'publicar' ? 'Publicando no Mercado Livre...' : 'Conferindo...'); r = await manda({ acao: acao, id: f.id });
@@ -315,7 +320,7 @@
     })();
   }
 
-  var tudo = { esteiraItemNovo: esteiraItemNovo, esteiraPorCategoria: esteiraPorCategoria, esteiraFaltaNovo: esteiraFaltaNovo, esteiraAbasNovo: esteiraAbasNovo, esteiraXlsxNovo: esteiraXlsxNovo, esteiraPedidoNovo: esteiraPedidoNovo, esteiraAbrirNovoML: esteiraAbrirNovoML };
+  var tudo = { esteiraItemNovo: esteiraItemNovo, esteiraPorCategoria: esteiraPorCategoria, esteiraFaltaNovo: esteiraFaltaNovo, esteiraAbasNovo: esteiraAbasNovo, esteiraXlsxNovo: esteiraXlsxNovo, esteiraPedidoNovo: esteiraPedidoNovo, esteiraParaCadastro: esteiraParaCadastro, esteiraAbrirNovoML: esteiraAbrirNovoML };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;
 })(typeof window !== 'undefined' ? window : globalThis);
