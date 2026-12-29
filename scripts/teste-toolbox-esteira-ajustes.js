@@ -10,7 +10,7 @@ const path = require('path');
 const T = path.join(__dirname, '..', 'toolbox-extensao');
 const tela = require(path.join(T, 'ct-esteira-tela.js'));
 const E = require(path.join(T, 'tb-empresas.js'));
-const src = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8');
+const src = require('./_esteira').lerEsteira();
 const manifesto = JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8'));
 const trecho = (ini, fim) => { const i = src.indexOf(ini); assert.ok(i >= 0, 'marcador sumiu: ' + ini); const j = src.indexOf(fim, i + ini.length); assert.ok(j > i, 'marcador sumiu: ' + fim); return src.slice(i, j); };
 

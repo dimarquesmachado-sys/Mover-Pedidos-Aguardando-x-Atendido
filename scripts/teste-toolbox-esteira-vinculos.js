@@ -3,7 +3,7 @@
    K5G recusada por falta de categoria com o quadro todo verde). Código de PRODUÇÃO: toolbox-extensao/ct-esteira-vinculos.js e a cola do ct-esteira.js,
    tirada do arquivo e rodada aqui. O quadro foi visto no Chromium em 250, 420 e 700 px — o roteiro está no PR. */
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const T = path.join(__dirname, '..', 'toolbox-extensao'), V = require(path.join(T, 'ct-esteira-vinculos.js')), src = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8');
+const T = path.join(__dirname, '..', 'toolbox-extensao'), V = require(path.join(T, 'ct-esteira-vinculos.js')), src = require('./_esteira').lerEsteira();
 const trecho = (ini, fim) => { const i = src.indexOf(ini); assert.ok(i >= 0, 'marcador sumiu: ' + ini); const j = src.indexOf(fim, i); assert.ok(j > i, 'marcador sumiu: ' + fim); return src.slice(i, j); };
 
 (async () => {
@@ -31,7 +31,7 @@ const trecho = (ini, fim) => { const i = src.indexOf(ini); assert.ok(i >= 0, 'ma
   assert.strictEqual(V.esteiraResultadoPorSku({ status: 'ERRO', skusEnviados: ['A'], itensErro: [it('A')] }).A.motivo, 'máximo 9 imagens');
   /* o SKU inteiro, e não um pedaço de outro: senão a recusa do 2xE14 iria pro E14, e o 2xE14 sairia ✔ (Codex #2385) */
   { const S = ['E14-5W', '2xE14-5W', 'K5', 'K50', 'A.1'], de = (x) => V.esteiraSkuDoTexto(x, S); assert.deepStrictEqual([de('Kit 2(2xE14-5W) - máximo de 9 imagens'), de('SKU E14-5W sem estoque'), de('Lâmpada(E14-5W-AZUL) - x'), de('SKU K50 recusado'), de('Falhou o K5.'), de('A.12 x'), de('A.1: x'), de('K5 e K50'), de('nada'), de(null)], ['2xE14-5W', 'E14-5W', null, 'K50', 'K5', null, 'A.1', null, null, null]);
-    const extrai = new Function('txt', 'esteiraSkuDoTexto', trecho('  var RX_ITEM_ERRO = ', '  async function exportarPara(') + 'return extrairItensErro;')((n) => n.t, V.esteiraSkuDoTexto), itens = extrai({ querySelectorAll: () => [{ t: 'Kit 2 Lâmpadas(2xE14-5W) - Erro : máximo de 9 imagens' }] }, '', [{ rotulo: 'E14-5W', nome: 'Lâmpada' }, { rotulo: '2xE14-5W', nome: 'Kit 2' }]);
+    const extrai = new Function('txt', 'esteiraSkuDoTexto', trecho('  var RX_ITEM_ERRO = ', '\n  return { visivel: ') + 'return extrairItensErro;')((n) => n.t, V.esteiraSkuDoTexto), itens = extrai({ querySelectorAll: () => [{ t: 'Kit 2 Lâmpadas(2xE14-5W) - Erro : máximo de 9 imagens' }] }, '', [{ rotulo: 'E14-5W', nome: 'Lâmpada' }, { rotulo: '2xE14-5W', nome: 'Kit 2' }]);
     assert.deepStrictEqual(itens.map((x) => x.sku), ['2xE14-5W']); const e = V.esteiraResultadoPorSku({ status: 'PARCIAL', sucesso: 1, erro: 1, skusEnviados: ['E14-5W', '2xE14-5W'], itensErro: itens }); assert.deepStrictEqual([e['E14-5W'].e, e['2xE14-5W'].e], ['foi', 'erro']); }
   assert.deepStrictEqual(['MAGALU', 'Magazine Luiza', 'TIKTOK', 'SHOPEE'].map(V.esteiraPedeCategoria), [false, false, true, true], 'o Magalu não tem categoria');
   const quadro = () => check.produtos.map((p) => check.marcadas.map((mk) => V.esteiraSinalDaCelula(check, p, mk, true)[0]).join('')), frase = () => V.esteiraTextosDosVinculos(check, true).frase, leg = () => V.esteiraTextosDosVinculos(check, true).legenda.map((l) => l[0]).join('');

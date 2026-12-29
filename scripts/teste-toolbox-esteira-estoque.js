@@ -5,7 +5,7 @@
 const assert = require('assert'); const fs = require('fs'), path = require('path'), vm = require('vm');
 const T = path.join(__dirname, '..', 'toolbox-extensao');
 const { esteiraEnviarEstoque } = require('../toolbox-extensao/ct-esteira-estoque.js');
-const ct = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8'), manifesto = JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8'));
+const ct = require('./_esteira').lerEsteira(), manifesto = JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8'));
 let _fim = false; process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
 /* os ajudantes DE PRODUÇÃO da Esteira, recortados do arquivo dela */
 const recorte = (de, ate) => { const i = ct.indexOf(de), j = ct.indexOf(ate, i); assert.ok(i >= 0 && j > i, 'marcadores: ' + de); return ct.slice(i, j); };
@@ -54,7 +54,7 @@ const falha = async (o, nome, rx) => { const b = bling(o); await assert.rejects(
   await falha({ travaDepois: true }, 'SHOPEE', /não fechou \(o Bling travou/);
 
   /* A ESTEIRA: a função de produção, com os ajudantes trocados */
-  const corpo = recorte('  async function sincronizarEstoqueSelecionados()', '  // ---- Sincronizar precos pro marketplace');
+  const corpo = recorte('  async function sincronizarEstoqueSelecionados()', '  /* 2.1.61 — o preco do Classico e do Premium');
   async function esteira(o) {
     o = Object.assign({ ids: ['1', '2'], lojas: ['MLIVRE', 'SHOPEE', 'SHEIN'], sem: {} }, o); const log = [], chamadas = [], paradas = []; let marcados = o.ids.slice();
     const c = vm.createContext({ rodando: !!o.rodando, ocupado: !!o.ocupado, pararPedido: false, PAUSA_ENTRE_MS: 1, document: {}, log: (m, t) => log.push([t || '', m]), idsProdutosSelecionados: () => marcados.slice(), lojasEscolhidas: () => o.lojas, atualizarBotoes() {}, atualizarPill() {}, espera: async () => {},

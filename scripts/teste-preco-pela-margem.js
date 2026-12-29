@@ -5,7 +5,7 @@
 const assert = require('assert'); const fs = require('fs'), path = require('path');
 const P = require('../lib/preco-pela-margem'), MARGEM = require('../lib/margem-do-produto'), ROTA = require('../lib/checkout/rotas-margem-produto');
 const X = require('../toolbox-extensao/ct-esteira-preco.js'), BG = require('../toolbox-extensao/bg-margem.js'), MC = require('../toolbox-extensao/ct-esteira-margem.js'), ML = require('../toolbox-extensao/ct-esteira-ml.js');
-const T = path.join(__dirname, '..', 'toolbox-extensao'), ct = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8'), manifesto = JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8'));
+const T = path.join(__dirname, '..', 'toolbox-extensao'), ct = require('./_esteira').lerEsteira(), manifesto = JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8'));
 let _fim = false; process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
 const AL = { valor: 10, fonte: 'painel' }, HOJE = '2026-12-25', LOJA = { pct: { valor: 14.8 }, tarifa: { valor: 5 }, nivel: { valor: 'sem', mes: '2026-12' } };
 
