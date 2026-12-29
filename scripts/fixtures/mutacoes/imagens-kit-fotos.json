@@ -1,0 +1,170 @@
+{
+ "origem": "29/12/2026 — copiar as fotos do produto de origem pro kit (o dono: \"por cada kit no topo quando cria, se deseja copiar a foto do produto original\")",
+ "testes": [
+  "scripts/teste-imagens-kit-fotos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a variação leva as do pai",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "return por(alvo, fonte, base);",
+   "para": "return por(alvo, base, base);"
+  },
+  {
+   "nome": "a variação sem foto própria fica sem",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "proprias.length || dentroDe(fonte) ? proprias : linksDe(base)",
+   "para": "proprias"
+  },
+  {
+   "nome": "a que só tem foto de dentro leva as do pai",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "proprias.length || dentroDe(fonte) ? proprias",
+   "para": "proprias.length ? proprias"
+  },
+  {
+   "nome": "mexe em quem já tem foto",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "const tem = quantas(alvo); if (tem) return { jaTinha: tem };",
+   "para": ""
+  },
+  {
+   "nome": "a variação que já tem foto lê a origem à toa e é trocada",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "    if (quantas(alvo)) return { jaTinha: quantas(alvo) };\n    const fonte",
+   "para": "    alvo.midia = null;\n    const fonte"
+  },
+  {
+   "nome": "a foto de dentro não conta como foto",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": ".length + dentroDe(p);",
+   "para": ".length;"
+  },
+  {
+   "nome": "manda o link que vence",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "const linksDe = (p) => lista(p, 'externas')",
+   "para": "const linksDe = (p) => lista(p, 'externas').concat(lista(p, 'internas'))"
+  },
+  {
+   "nome": "cala as que não foram",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "return dentro ? { copiadas: links.length, faltou: dentro } :",
+   "para": "return"
+  },
+  {
+   "nome": "link que não é http vai",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": ".filter((l) => /^https?:\\/\\//i.test(l))",
+   "para": ".filter(Boolean)"
+  },
+  {
+   "nome": "mexe no kit de outra quantidade",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "!c || c.id !== String(base.id) || c.qtd !== vezes) return { erro: 'o '",
+   "para": "!c || c.id !== String(base.id)) return { erro: 'o '"
+  },
+  {
+   "nome": "mexe no kit de outro produto",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "!c || c.id !== String(base.id) || c.qtd !== vezes) return { erro: 'o '",
+   "para": "!c || c.qtd !== vezes) return { erro: 'o '"
+  },
+  {
+   "nome": "a variação de outra quantidade é mexida",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "if (!v || c.qtd !== vezes)",
+   "para": "if (!v)"
+  },
+  {
+   "nome": "o kit simples no lugar do de variações",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "base.formato === 'V' ? !fs.length :",
+   "para": "base.formato === 'V' ? false :"
+  },
+  {
+   "nome": "não anda",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "alvos.slice(i0, i0 + LOTE)",
+   "para": "alvos.slice(0, LOTE)"
+  },
+  {
+   "nome": "para no primeiro pedaço",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "proximo: i0 + LOTE < alvos.length ? i0 + LOTE : null",
+   "para": "proximo: null"
+  },
+  {
+   "nome": "pedaço torto passa",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "Number.isInteger(desde) && desde > 0 ? desde : 0",
+   "para": "desde || 0"
+  },
+  {
+   "nome": "sem trava",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "    if (emCurso.has(chave)) return { erro: 'este SKU já está sendo gravado agora' };\n",
+   "para": ""
+  },
+  {
+   "nome": "a trava não solta",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "finally { emCurso.delete(chave); }",
+   "para": "finally { /* nada */ }"
+  },
+  {
+   "nome": "uma que cai derruba todas",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "        try { itens.push(Object.assign({ qual }, f ? await daVariacao(f, base, vezes) : await por(kit, base, base))); }\n        catch (e) {",
+   "para": "        itens.push(Object.assign({ qual }, f ? await daVariacao(f, base, vezes) : await por(kit, base, base)));\n        if (0) { const e = {};"
+  },
+  {
+   "nome": "a capa é a do pai mesmo sem foto",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "const com = ps.find((p) => linksDe(p).length);",
+   "para": "const com = linksDe(ps[0]).length ? ps[0] : null;"
+  },
+  {
+   "nome": "a prévia do simples não conta",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "k.semFotos = kit && !FOTOS.quantas(kit) ? 1 : 0;",
+   "para": "k.semFotos = 0;"
+  },
+  {
+   "nome": "a prévia das variações não conta",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (!FOTOS.quantas(x)) fotos.semFotos++;",
+   "para": ""
+  },
+  {
+   "nome": "o kit de quantidade errada passa",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (!vezesServe(v)) return { erro: 'diga quantos do produto pai vão no kit' }; if (!s)",
+   "para": "if (!s)"
+  },
+  {
+   "nome": "a tela não pede o próximo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "i=r.proximo>i?r.proximo:null",
+   "para": "i=null"
+  },
+  {
+   "nome": "a tela pede pra sempre",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "i=r.proximo>i?r.proximo:null",
+   "para": "i=r.proximo"
+  },
+  {
+   "nome": "a tela diz tudo certo com falta",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "else{nao.push(x.qual+': '+(x.semFoto||x.erro));if(x.erro)erro=true}",
+   "para": "else{}"
+  },
+  {
+   "nome": "erro não deixa tentar de novo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(x.erro)erro=true",
+   "para": "if(0)erro=true"
+  }
+ ]
+}
