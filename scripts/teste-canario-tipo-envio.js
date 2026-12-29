@@ -75,7 +75,7 @@ const lib = require('../lib/canario-marketplace');
   assert.ok(!r4.por_canal.ml.faltando_por_tipo && !r4.alertas.find((x) => x.canal === 'ml').tipo_que_falta, 'sem a consulta, o canário mudou de comportamento');
   // 5) o canário da empresa entrega a consulta
   const s = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'canario-empresa.js'), 'utf8');
-  assert.ok(s.includes('tipoEnvio: _tipoEnvioCanario }') && /_ml\('\/shipments\/'/.test(s) && /d2\.logistic_type \|\| \(d2\.logistic && d2\.logistic\.type\)/.test(s), 'o canário da empresa não pergunta o tipo de envio ao ML');
+  assert.ok(s.includes('tipoEnvio: (c, v, op) => _tipoEnvioCanario(c, v, op, esp) }') && /_ml\('\/shipments\/'/.test(s) && /d2\.logistic_type \|\| \(d2\.logistic && d2\.logistic\.type\)/.test(s), 'o canário da empresa não pergunta o tipo de envio ao ML');
   console.log('ok — canário: venda Full (NF sem pedido) não é falta; categoria real (Flex) vira diagnóstico; sem tipo (erro ou teto) fica não confirmada; o cache não gasta o teto');
   process.exit(0);
 })().catch((e) => { console.error('FALHOU:', e.message); process.exit(1); });

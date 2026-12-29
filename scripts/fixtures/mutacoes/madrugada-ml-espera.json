@@ -242,8 +242,44 @@
   {
    "nome": "c14 o canario nao espera",
    "arquivo": "lib/checkout/canario-empresa.js",
-   "de": "_espera.get('https://api.mercadolibre.com' + caminho, () =>",
+   "de": "(esp || _novaEspera()).get('https://api.mercadolibre.com' + caminho, () =>",
    "para": "((u, f) => _dep().fetch(u, f()))('https://api.mercadolibre.com' + caminho, () =>"
+  },
+  {
+   "nome": "c16 a espera e uma so pras conferencias juntas",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "    const esp = _novaEspera(opts && opts.na_mao ? 20000 : undefined);\n",
+   "para": "    const esp = (globalThis.__esp = globalThis.__esp && globalThis.__esp.esgotou && !globalThis.__esp.esgotou() ? globalThis.__esp : _novaEspera(opts && opts.na_mao ? 20000 : undefined));\n"
+  },
+  {
+   "nome": "c17 a recusa do pacote fica guardada",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (porque !== 'HTTP 429') _packOrdensCache.set",
+   "para": "_packOrdensCache.set"
+  },
+  {
+   "nome": "c18 a da tela espera como a madrugada",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "_novaEspera(opts && opts.na_mao ? 20000 : undefined)",
+   "para": "_novaEspera()"
+  },
+  {
+   "nome": "c19 o pacote com tempo proprio",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "_ordensDoPackCanario(c, p, esp)",
+   "para": "_ordensDoPackCanario(c, p)"
+  },
+  {
+   "nome": "c20 o tipo com tempo proprio",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "_tipoEnvioCanario(c, v, op, esp)",
+   "para": "_tipoEnvioCanario(c, v, op)"
+  },
+  {
+   "nome": "c21 insiste venda a venda",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "    if (esp && esp.esgotou()) return { ok: false, status: 429 };",
+   "para": ""
   }
  ]
 }

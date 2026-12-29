@@ -104,6 +104,17 @@ const CHEIO = (cab) => resp({}, 429, cab);
   for (const [troca, motivo] of [[(u) => (u === '/orders/1000' ? resp({ id: 1000, pack_id: 6000 }) : null), 'a venda está sem envio no ML'], [(u) => (/shipments/.test(u) ? resp({ id: 1 }) : null), 'o ML não disse o tipo do envio'],
     [(u) => { if (/packs/.test(u)) throw new Error('caiu'); }, 'o ML não respondeu'], [(u) => (/packs/.test(u) ? resp({ orders: 'x' }) : null), 'resposta que não dá pra ler'], [(u) => (u === '/orders/1000' ? resp(null) : null), 'resposta que não dá pra ler'], [(u) => (/packs/.test(u) ? resp({}, 404) : null), 'HTTP 404']]) {
     k = canario({ n: 2, full: 1, dir: novo(), troca }); r = await k.can.conferir(3, ['ml']); assert.deepStrictEqual([r.por_canal.ml.por_que_nao_confirmadas, r.nao_verificados.includes('ml')], [{ [motivo]: 1 }, true], motivo); }
+  /* (Codex #2479) a da madrugada e a aberta na tela ao mesmo tempo: o ML recusa por 20 segundos. A da tela desiste no prazo dela; a da madrugada
+     espera o dela e fecha — e a recusa que a outra levou não fica como erro da venda */
+  for (const telaAntes of [false, true]) { const t0 = Date.now(); k = canario({ n: 6, full: 4, dir: novo(), recusa: (u) => /shipments|packs/.test(u) && Date.now() - t0 < 20000 });
+    const tela = () => k.can.conferir(3, ['ml'], { na_mao: true }).then((x) => ({ x, ms: Date.now() - t0 })), noite = () => k.can.conferir(3, ['ml']);
+    const [a, b] = await Promise.all(telaAntes ? [tela(), noite()] : [noite(), tela()]), T = telaAntes ? a : b, N = telaAntes ? b : a;
+    assert.ok(T.ms <= 30000 && T.x.nao_verificados.includes('ml') && T.x.por_canal.ml.por_que_nao_confirmadas['HTTP 429'] > 0, 'a da tela esperou ' + T.ms + ' ms: ' + JSON.stringify(T.x.por_canal.ml));
+    assert.deepStrictEqual([N.nao_verificados, N.por_canal.ml.full_sem_pedido], [[], 4], 'a da madrugada: ' + JSON.stringify(N.por_canal.ml)); }
+  /* o tempo da tela é um só pra conferência inteira, em qualquer das perguntas */
+  for (const parte of [/shipments/, /packs/, /^\/orders\/\d/]) { const t0 = Date.now(); let recusando = true; k = canario({ n: 40, full: 30, dir: novo(), recusa: (u) => recusando && parte.test(u) }); r = await k.can.conferir(3, ['ml'], { na_mao: true });
+    assert.ok(k.recusas() <= 6 && Date.now() - t0 < 40000 && r.por_canal.ml.por_que_nao_confirmadas['HTTP 429'] > 20, parte + ': ' + (Date.now() - t0) + ' ms ' + JSON.stringify(r.por_canal.ml.por_que_nao_confirmadas));
+    recusando = false; r = await k.can.conferir(3, ['ml']); assert.deepStrictEqual([r.nao_verificados, r.por_canal.ml.full_sem_pedido], [[], 30], parte + ': logo depois, com o ML respondendo, a recusa de antes não vale'); }
   /* a lista das vendas também espera; a rota na mão tem um teto menor, e o que passou dele diz que passou */
   { let n = 0; k = canario({ n: 5, full: 0, dir: novo(), recusa: (u) => /search|users/.test(u) && ++n % 2 === 1 }); r = await k.can.conferir(3, ['ml']); assert.deepStrictEqual([r.nao_verificados, r.por_canal.ml.no_marketplace], [[], 5]); }
   { k = canario({ n: 68, full: 60, dir: novo() }); const rot = k.can.rotas({ PREFIXO: '/x', json: (q, st, corpo) => { q.b = corpo; }, validarSessao: () => ({ u: 'a' }), ehAdmin: () => true, lerChaveAdmin: () => '' }), q = {};
