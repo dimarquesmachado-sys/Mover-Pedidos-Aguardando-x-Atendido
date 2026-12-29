@@ -304,9 +304,9 @@ const respML = (corpo, st) => ({ ok: !st || st < 300, status: st || 200, json: a
     const blingGet = async (u) => {
       bling.chamadas.push(u);
       if (bling.fora) return { ok: false, status: 503 };
-      const m = /^\/produtos\?codigo=([^&]+)&criterio=5&limite=1$/.exec(u);
+      const m = /^\/produtos\?codigo=([^&]+)&criterio=5&limite=100$/.exec(u);
       if (m) { const sku = decodeURIComponent(m[1]); if (!(sku in bling.saldos)) return { ok: true, data: { data: [] } };
-        return { ok: true, data: { data: [{ id: 'id-' + sku, nome: 'Nome ' + sku, estoque: bling.saldos[sku] == null ? {} : { saldoVirtualTotal: bling.saldos[sku] } }] } }; }
+        return { ok: true, data: { data: [{ id: 'id-' + sku, codigo: sku, nome: 'Nome ' + sku, estoque: bling.saldos[sku] == null ? {} : { saldoVirtualTotal: bling.saldos[sku] } }] } }; }
       if (u === '/produtos/id-DETALHE') return { ok: true, data: { data: { estoque: { saldoFisicoTotal: 21 } } } };
       return { ok: false, status: 404 };
     };
@@ -372,18 +372,18 @@ const respML = (corpo, st) => ({ ok: !st || st < 300, status: st || 200, json: a
       const _st = global.setTimeout; const pedidos = []; vistos.length = 0;
       global.setTimeout = (fn, ms) => { pedidos.push(ms); return _st(fn, ms); };
       let z;
-      try { z = await olhosDe(novoDir(), { blingGet: async (u, tent, sinal) => { vistos.push([u, tent, sinal]); return { ok: true, data: { data: [{ id: 9, nome: 'N', estoque: { saldoVirtualTotal: 2 } }] } }; }, empresa: 'loja-q' }).estoque_atual({ skus: ['Q1'] }); }
+      try { z = await olhosDe(novoDir(), { blingGet: async (u, tent, sinal) => { vistos.push([u, tent, sinal]); return { ok: true, data: { data: [{ id: 9, codigo: 'Q1', nome: 'N', estoque: { saldoVirtualTotal: 2 } }] } }; }, empresa: 'loja-q' }).estoque_atual({ skus: ['Q1'] }); }
       finally { global.setTimeout = _st; }
       assert.deepStrictEqual([z.itens[0].saldo, vistos.length, vistos[0][1], vistos[0][2].aborted, z.avisos], [2, 1, 3, false, []]);
       assert.ok(pedidos.some((ms) => ms > OLHOS.PRAZO_ESTOQUE_MS - 2000 && ms <= OLHOS.PRAZO_ESTOQUE_MS) && OLHOS.PRAZO_ESTOQUE_MS >= 10000 && OLHOS.PRAZO_ESTOQUE_MS <= 90000, 'a consulta de estoque sem prazo combinado tinha que usar o da peça: ' + pedidos);
       /* o detalhe do produto (2ª ida) também leva o sinal */
       vistos.length = 0;
-      await OLHOS.saldoNoBling(async (u, tent, sinal) => { vistos.push([u, tent, sinal]); return /codigo=/.test(u) ? { ok: true, data: { data: [{ id: 7, nome: 'N', estoque: {} }] } } : { ok: true, data: { data: { estoque: { saldoFisicoTotal: 1 } } } }; }, 'D1', async () => {}, 'o-sinal');
-      assert.deepStrictEqual(vistos.map((v) => [v[0], v[1], v[2]]), [['/produtos?codigo=D1&criterio=5&limite=1', 3, 'o-sinal'], ['/produtos/7', 3, 'o-sinal']]);
+      await OLHOS.saldoNoBling(async (u, tent, sinal) => { vistos.push([u, tent, sinal]); return /codigo=/.test(u) ? { ok: true, data: { data: [{ id: 7, codigo: 'D1', nome: 'N', estoque: {} }] } } : { ok: true, data: { data: { estoque: { saldoFisicoTotal: 1 } } } }; }, 'D1', async () => {}, 'o-sinal');
+      assert.deepStrictEqual(vistos.map((v) => [v[0], v[1], v[2]]), [['/produtos?codigo=D1&criterio=5&limite=100', 3, 'o-sinal'], ['/produtos/7', 3, 'o-sinal']]);
       /* abortado entre a busca e o detalhe: não faz a 2ª ida */
       vistos.length = 0;
       const ab = { aborted: false };
-      const sd = await OLHOS.saldoNoBling(async (u) => { vistos.push(u); ab.aborted = true; return { ok: true, data: { data: [{ id: 7, nome: 'N', estoque: {} }] } }; }, 'D2', async () => {}, ab);
+      const sd = await OLHOS.saldoNoBling(async (u) => { vistos.push(u); ab.aborted = true; return { ok: true, data: { data: [{ id: 7, codigo: 'D2', nome: 'N', estoque: {} }] } }; }, 'D2', async () => {}, ab);
       assert.deepStrictEqual([sd, vistos.length], [null, 1], 'com o prazo estourado, o detalhe do produto não é mais pedido');
     }
     /* sem o cliente do Bling (loja que não passou a peça): só o guardado */
@@ -474,7 +474,7 @@ const respML = (corpo, st) => ({ ok: !st || st < 300, status: st || 200, json: a
   const blingVisto = [];
   const montar = (extra) => require('../good-checkout-offline/historico-good').rotasHistorico(Object.assign({ validarSessao: (ck) => (ck === 'sess=dono' ? 'dono' : null), supaCfg: () => ({ url: 'https://supa.test', key: 'k' }), histCache: {}, CACHE_DIR: TMP,
     json: (res, st, o) => { res._json = [st, o]; }, MANIFEST_FILE: MAN, CONFERIDOS_FILE: CONF, garantirTokenML: async () => 'tk-da-good',
-    blingGet: async (u) => { blingVisto.push(u); return { ok: true, data: { data: [{ id: 1, nome: 'Tosquiadeira', estoque: { saldoVirtualTotal: 0 } }] } }; } }, extra));
+    blingGet: async (u) => { blingVisto.push(u); return { ok: true, data: { data: [{ id: 1, codigo: 'TOSQ-1', nome: 'Tosquiadeira', estoque: { saldoVirtualTotal: 0 } }] } }; } }, extra));
   const h = montar();
   const _logE = console.log; console.log = () => {};   /* a rota registra cada pergunta no console */
   const hojeReal = C.hojeSP();
@@ -504,7 +504,7 @@ const respML = (corpo, st) => ({ ok: !st || st < 300, status: st || 200, json: a
     const [ads, rep, est, exp] = voltou.map((x) => JSON.parse(x.content));
     assert.deepStrictEqual([ads.shopee.total.consumo, ads.shopee.por_dia.length, ads.mercado_livre.disponivel], [42.5, 2, false]);
     assert.deepStrictEqual([rep.agora.nivel_codigo, rep.agora.atraso_no_despacho, rede.ml], ['5_green', { quantidade: 30, taxa_pct: 3.08, periodo: '60 days' }, ['Bearer tk-da-good']]);
-    assert.deepStrictEqual([est.itens[0].sku, est.itens[0].saldo, est.itens[0].fonte, blingVisto], ['TOSQ-1', 0, 'Bling, consultado agora', ['/produtos?codigo=TOSQ-1&criterio=5&limite=1']]);
+    assert.deepStrictEqual([est.itens[0].sku, est.itens[0].saldo, est.itens[0].fonte, blingVisto], ['TOSQ-1', 0, 'Bling, consultado agora', ['/produtos?codigo=TOSQ-1&criterio=5&limite=100']]);
     assert.deepStrictEqual([exp.agora.esperando_conferencia.pedidos, exp.agora.esperando_conferencia.por_canal, exp.ultimos_dias.conferidos], [1, { ml: 1 }, 1]);
     /* (o dia é o de quando a pergunta rodou: se o teste atravessar a meia-noite, vale o dia seguinte) */
     const fotosE = readJson(path.join(TMP, REP.ARQUIVO), {}).dias;

@@ -41,7 +41,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
       const d = /^\/produtos\/(\d+)$/.exec(p);   /* (o detalhe: o de lib/checkout/produtos, com a memória dele — Codex #1181) */
       if (d) { const x = porId(d[1]); return x ? { ok: true, data: { data: JSON.parse(JSON.stringify(x)) } } : { ok: false }; }
       const m = /^\/produtos\?codigo=([^&]+)/.exec(p);
-      if (m) return { ok: true, data: { data: produtos.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id })) } };
+      if (m) return { ok: true, data: { data: produtos.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id, codigo: x.codigo })) } };
       const g = /^\/produtos\?gtins\[\]=(\d+)/.exec(p);   /* (o filtro de EAN do Bling: o que o Bling tem AGORA) */
       if (g) return { ok: true, data: { data: produtos.filter((x) => x.gtin === g[1]).map((x) => ({ id: x.id })) } };
       if (/^\/produtos\?/.test(p)) return { ok: true, data: { data: [] } };
@@ -134,7 +134,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   /* o SKU (não é código de barras) que só está na vizinha: sem a conferência — e sem ir ao Bling daqui de novo */
   good2.log.length = 0;
   r = await good2.pedir('/buscar-produto?vizinha=1&q=SO-GIRA');
-  assert.deepStrictEqual([r.produto.empresa, 'mesmo_sku_aqui' in r, good2.log], ['girassol', false, ['/produtos?codigo=SO-GIRA&limite=1', '/produtos?codigo=so-gira&limite=1']]);
+  assert.deepStrictEqual([r.produto.empresa, 'mesmo_sku_aqui' in r, good2.log], ['girassol', false, ['/produtos?codigo=SO-GIRA&limite=100', '/produtos?codigo=so-gira&limite=100']]);
   /* ═══ Codex #1181 — O EAN DE AGORA: o detalhe do produto fica guardado no servidor (lib/checkout/produtos, sem prazo — o ciclo
      zera); corrigido no Bling, `fresco=1` lê de novo ═══ */
   const kj = good2.produtos.find((x) => x.id === 1);
@@ -178,10 +178,10 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   gira.log.length = 0;
   r = await good2.pedir('/buscar-produto?vizinha=1&sku=1&empresa=girassol&q=7890000000097');
   assert.deepStrictEqual([r.produto.sku, r.produto.empresa], ['7890000000097', 'girassol'], 'na vizinha também: só pelo SKU');
-  assert.ok(gira.log.length > 0 && gira.log.every((x) => /^\/produtos(\?codigo=7890000000097&limite=1|\/13)$/.test(x)), 'lá, nada de EAN: ' + gira.log.join(' '));
+  assert.ok(gira.log.length > 0 && gira.log.every((x) => /^\/produtos(\?codigo=7890000000097&limite=100|\/13)$/.test(x)), 'lá, nada de EAN: ' + gira.log.join(' '));
   good2.log.length = 0; gira.log.length = 0;
   r = await good2.pedir('/buscar-produto?vizinha=1&sku=1&q=NAO-EXISTE');
-  assert.deepStrictEqual([r.ok, good2.log, gira.log], [false, ['/produtos?codigo=NAO-EXISTE&limite=1', '/produtos?codigo=nao-existe&limite=1'], ['/produtos?codigo=NAO-EXISTE&limite=1', '/produtos?codigo=nao-existe&limite=1']],
+  assert.deepStrictEqual([r.ok, good2.log, gira.log], [false, ['/produtos?codigo=NAO-EXISTE&limite=100', '/produtos?codigo=nao-existe&limite=100'], ['/produtos?codigo=NAO-EXISTE&limite=100', '/produtos?codigo=nao-existe&limite=100']],
     'não achou pelo SKU: uma vez em cada empresa, nada de EAN');
   /* a empresa SEM vizinha (a AMB — o galpão dela não é dividido): o mesmo, pelo caminho de sempre da rota */
   const amb = catalogo('amb', [{ id: 31, codigo: 'AMB-1', nome: 'Disco da AMB', gtin: '7890000000165' }, { id: 32, codigo: '7890000000172', nome: 'SKU número da AMB', gtin: '7890000000189' },
