@@ -56,7 +56,7 @@
     {
       "nome": "g9 a rodada briga com a própria reserva",
       "arquivo": "lib/ads-gaiola.js",
-      "de": "const abertas = _abertas(livro, hoje).filter((r) => r.id !== x.rodada);",
+      "de": "const abertas = _abertas(livro, hoje).filter((r) => r.id !== rodada);",
       "para": "const abertas = _abertas(livro, hoje);"
     },
     {
@@ -92,8 +92,8 @@
     {
       "nome": "g15 reserva com valor estragado é aceita",
       "arquivo": "lib/ads-gaiola.js",
-      "de": "if (!r || typeof r.id !== 'string' || typeof r.dia !== 'string' || !inteiro(r.dia_c) || !inteiro(r.mes_c)) return null;",
-      "para": "if (!r || typeof r.id !== 'string') return null;"
+      "de": "|| typeof r.dia !== 'string' || !inteiro(r.dia_c) || !inteiro(r.mes_c)) return false;",
+      "para": ") return false;"
     },
     {
       "nome": "g16 o gasto de hoje do agente não sai da folga dele",
@@ -116,7 +116,7 @@
     {
       "nome": "g19 a rodada revista sem expansão segura a reserva antiga",
       "arquivo": "lib/ads-gaiola.js",
-      "de": "if (!itens.length && x.rodada && livro.reservas.some(",
+      "de": "if (!itens.length && rodada && livro.reservas.some(",
       "para": "if (false && livro.reservas.some("
     },
     {
@@ -176,14 +176,14 @@
     {
       "nome": "g28 a limpeza volta a olhar só a exposição de hoje e a falha dela não barra (o código de antes)",
       "arquivo": "lib/ads-gaiola.js",
-      "de": "if (!itens.length && x.rodada && livro.reservas.some((r) => r && r.id === x.rodada && !r.liberada)) {\n      try { await _gravarLivro(x.dir, { reservas: livro.reservas.filter((r) => r && r.id !== x.rodada && r.dia >= hoje) }); } catch (e) {\n        barrar('a reserva antiga da rodada não saiu do livro — nada expande', 'GAIOLA_NAO_SEI');\n",
-      "para": "if (expDia === 0 && x.rodada && livro.reservas.some((r) => r && r.id === x.rodada && !r.liberada)) {\n      try { await _gravarLivro(x.dir, { reservas: livro.reservas.filter((r) => r && r.id !== x.rodada && r.dia >= hoje) }); } catch (e) {\n"
+      "de": "if (!itens.length && rodada && livro.reservas.some((r) => r && r.id === rodada && !r.liberada)) {\n      try { await _gravarLivro(x.dir, { reservas: livro.reservas.filter((r) => r && r.id !== rodada && r.dia >= hoje) }, chave); } catch (e) {\n        barrar('a reserva antiga da rodada não saiu do livro — nada expande', 'GAIOLA_NAO_SEI');\n",
+      "para": "if (expDia === 0 && rodada && livro.reservas.some((r) => r && r.id === rodada && !r.liberada)) {\n      try { await _gravarLivro(x.dir, { reservas: livro.reservas.filter((r) => r && r.id !== rodada && r.dia >= hoje) }, chave); } catch (e) {\n"
     },
     {
       "nome": "g30 o cumprido não é anotado no livro (a reserva ressuscita depois da redução)",
       "arquivo": "lib/ads-gaiola.js",
-      "de": "if (cumpriu) { try { await _gravarLivro(x.dir, livro); }",
-      "para": "if (false) { try { await _gravarLivro(x.dir, livro); }"
+      "de": "if (cumpriu) { try { await _gravarLivro(x.dir, livro, chave); }",
+      "para": "if (false) { try { await _gravarLivro(x.dir, livro, chave); }"
     },
     {
       "nome": "g31 a conciliação ignora o aplicado_c anotado",
@@ -254,20 +254,20 @@
     {
       "nome": "g50 (GPT 04) total do mês que não bate com os itens passa",
       "arquivo": "lib/ads-gaiola.js",
-      "de": " || r.itens.reduce((t, i) => t + mesDe(i), 0) !== r.mes_c) return null;",
-      "para": ") return null;"
+      "de": " || r.itens.reduce((t, i) => t + mesDe(i), 0) !== r.mes_c) return false;",
+      "para": ") return false;"
     },
     {
       "nome": "g51 (GPT 04) total por agente que não bate passa",
       "arquivo": "lib/ads-gaiola.js",
-      "de": "if (!a || !d || a.dia_c !== d.dia_c || a.mes_c !== d.mes_c) return null;",
-      "para": "if (false) return null;"
+      "de": "if (!a || !d || a.dia_c !== d.dia_c || a.mes_c !== d.mes_c) return false;",
+      "para": "if (false) return false;"
     },
     {
       "nome": "g52 (GPT 04) id repetido passa",
       "arquivo": "lib/ads-gaiola.js",
-      "de": " || ids.has(r.id)) return null;",
-      "para": ") return null;"
+      "de": " || ids.has(r.id)) return false;",
+      "para": ") return false;"
     },
     {
       "nome": "g53 (GPT 04) liberada que não é booleano passa",
@@ -296,7 +296,7 @@
     {
       "nome": "g57 (GPT 05) reserva de outra empresa no livro passa",
       "arquivo": "lib/ads-gaiola.js",
-      "de": "      if (chave && chaveEmpresa(r.empresa) !== chave) return null;\n",
+      "de": "      if (chave && chaveEmpresa(r.empresa) !== chave) return false;\n",
       "para": ""
     },
     {
@@ -358,6 +358,138 @@
       "arquivo": "lib/ads-gaiola.js",
       "de": "const hojeC = base < i.de_c ? falta : Math.min(",
       "para": "const hojeC = Math.min("
+    },
+    {
+      "nome": "A130 a versão antiga solta a revisão nova",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (r.versao && r.versao !== versao) return false;",
+      "para": ""
+    },
+    {
+      "nome": "A130 sem a versão solta calado",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (r.versao && versao == null) throw new Error('diga a versão da reserva (a que a conferência devolveu)');",
+      "para": "if (r.versao && versao == null) versao = r.versao;"
+    },
+    {
+      "nome": "A130 a reserva não diz a versão",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "reserva: reserva ? { id: reserva.id, versao: reserva.versao, dia",
+      "para": "reserva: reserva ? { id: reserva.id, dia"
+    },
+    {
+      "nome": "A130 a mesma conferência vira outra reserva",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (mesma) reserva = mesma;",
+      "para": ""
+    },
+    {
+      "nome": "A130 qualquer revisão reaproveita a versão",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "['campanha', 'agente', 'de_c', 'para_c', 'hoje_c'].every((k) => i[k] === b[n][k])",
+      "para": "['campanha'].every((k) => i[k] === b[n][k] || true)"
+    },
+    {
+      "nome": "A130 a reserva cumprida volta como se estivesse aberta",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": " && i.aplicado_c == null);",
+      "para": "  );"
+    },
+    {
+      "nome": "A130 liberada de novo diz que soltou",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "livro.reservas.find((x) => x.id === _nomeDaRodada(id) && !x.liberada)",
+      "para": "livro.reservas.find((x) => x.id === _nomeDaRodada(id))"
+    },
+    {
+      "nome": "A132 parte do aumento vira \"sem expansão\"",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "!barradas ? 'ACEITA' : itens.length ? 'ACEITA_PARCIAL' : 'ACEITA_SEM_EXPANSAO',",
+      "para": "!barradas ? 'ACEITA' : 'ACEITA_SEM_EXPANSAO',"
+    },
+    {
+      "nome": "A132 nada sobe e diz que foi parcial",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "!barradas ? 'ACEITA' : itens.length ? 'ACEITA_PARCIAL' : 'ACEITA_SEM_EXPANSAO',",
+      "para": "!barradas ? 'ACEITA' : 'ACEITA_PARCIAL',"
+    },
+    {
+      "nome": "A132 o pedido não soma o que foi cortado",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "      pedido += quer;\n",
+      "para": "      if (pedido === 0) pedido += quer;\n"
+    },
+    {
+      "nome": "A133 o valor ilegível passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (ruins.length) return { decisao: 'RECUSADA', codigo: 'PLANO_INVALIDO'",
+      "para": "if (false) return { decisao: 'RECUSADA', codigo: 'PLANO_INVALIDO'"
+    },
+    {
+      "nome": "A133 o orçamento de hoje não é conferido",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "  if (!ok(p.orcamento_atual)) return 'orçamento de hoje';\n",
+      "para": ""
+    },
+    {
+      "nome": "A133 o proposto não é conferido",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "  if (!ok(p.ads_dia)) return 'orçamento proposto';\n",
+      "para": ""
+    },
+    {
+      "nome": "A133 o gasto de hoje não é conferido",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "return p.gasto_hoje != null && !ok(p.gasto_hoje) ? 'gasto de hoje' : null;",
+      "para": "return null;"
+    },
+    {
+      "nome": "A133 valor que estoura a conta passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "const ok = (v) => _ok(v) && Number.isSafeInteger(_c(v));",
+      "para": "const ok = (v) => _ok(v);"
+    },
+    {
+      "nome": "A134 a parte dos agentes passa do total de fora",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "_c(v.orcamento_dia) : 0), 0) > fora) faltaDado",
+      "para": "_c(v.orcamento_dia) : 0), 0) > 1e15) faltaDado"
+    },
+    {
+      "nome": "A134 a soma exata é recusada",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "_c(v.orcamento_dia) : 0), 0) > fora) faltaDado",
+      "para": "_c(v.orcamento_dia) : 0), 0) >= fora) faltaDado"
+    },
+    {
+      "nome": "A134 o mês dos agentes passa do da empresa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "if (somaMes > _c(cE.mes)) incons",
+      "para": "if (false) incons"
+    },
+    {
+      "nome": "A135 o número não vira nome",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "  if (Number.isSafeInteger(v)) return String(v);\n",
+      "para": "  if (Number.isSafeInteger(v)) return v;\n"
+    },
+    {
+      "nome": "A135 nome que não serve passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "return typeof v === 'string' && v.trim() ? v : false;",
+      "para": "return v;"
+    },
+    {
+      "nome": "A135 grava o livro que não vai conseguir ler",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": "  if (!_livroLegivel(livro, chave)) throw new Error('o livro ficaria ilegível');\n",
+      "para": ""
+    },
+    {
+      "nome": "A135 versão torta no livro passa",
+      "arquivo": "lib/ads-gaiola.js",
+      "de": " || (r.versao != null && (typeof r.versao !== 'string' || !r.versao))",
+      "para": ""
     }
   ]
 }
