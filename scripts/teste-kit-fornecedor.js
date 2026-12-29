@@ -28,6 +28,14 @@ const calado = console.log; console.log = (t, ...r) => (/KIT\]/.test(String(t)) 
     /* o Bling já tinha posto o fornecedor no kit que acabou de nascer: acerta a linha, não cria outra */
     m = montar(pasta, { forn: [PAI()] }); m.forn.push(DO_KIT({ id: 9, produto: { id: 100 }, codigo: '', precoCusto: 2, precoCompra: 0 })); r = await cria(m); assert.ok(r.ok && m.gravou.length === 1 && m.gravou[0][0] === 'PUT' && m.gravou[0][1] === 9, T + JSON.stringify([r, m.gravou]));
 
+    /* a linha "Não definido" que o próprio Bling põe na composição que nasce (contato 0) não é outro fornecedor: é nela que ele entra (o dono, 28/12, o kit 2x das lixas) */
+    const ND = (o) => ({ id: 9, produto: { id: 100 }, fornecedor: { id: 0 }, codigo: '', descricao: '', garantia: 0, precoCusto: 10.16, precoCompra: 0, padrao: true, ...o });
+    m = montar(pasta, { forn: [PAI(), ND()] }); r = await cria(m); assert.ok(r.ok && !r.faltas.length, T + JSON.stringify(r)); assert.deepStrictEqual(m.gravou, [['PUT', 9, Object.assign({ produto: { id: 100 } }, VAI)]]);
+    m = montar(pasta, { forn: [PAI(), ND()], fornRecusaPut: true }); r = await cria(m); assert.ok(r.ok && m.gravou.map((g) => g[0]).join() === 'PUT,POST', T + 'o Bling não deixou mexer na linha dele: entra uma nova ' + JSON.stringify(r));
+    m = montar(pasta, { forn: [PAI(), ND()], fornPerdida: true, fornNaoGrava: true }); r = await cria(m); assert.ok(!r.ok && m.gravou.length === 1, T + 'a resposta perdida não vira uma segunda linha');
+    m = montar(pasta, { forn: [PAI(), DO_KIT({ padrao: false }), ND({ produto: { id: 70 } })], banco: { 70: EXISTE() } }); r = await corr(m); assert.ok(r.ok && m.gravou[0][1] === 2 && m.gravou[0][2].padrao === true, T + 'a vazia não segura o lugar de padrão');
+    m = montar(pasta, { forn: [ND({ id: 8, produto: { id: 50 } }), PAI({ padrao: false })] }); r = await cria(m); assert.ok(r.ok && m.gravou[0][2].fornecedor.id === 900, T + 'no pai, a vazia também não conta');
+
     /* ═ o pai que não serve: o kit nasce, sem fornecedor, e a tela diz o que preencher — nunca grava zero ═ */
     for (const [forn, porque] of [[[], /não tem fornecedor no Bling/], [[PAI({ precoCusto: 0 })], /sem preço de custo/], [[PAI({ precoCusto: null })], /sem preço de custo/], [[PAI({ padrao: false }), PAI({ id: 5, padrao: false })], /2 fornecedores e nenhum marcado/]]) {
       m = montar(pasta, { forn }); p = await prev(m); assert.ok(porque.test(p.base.semFornecedor) && p.base.fornecedor === null && p.kits[0].custo === null, T + JSON.stringify(p.base)); r = await cria(m); assert.ok(r.criado && !r.ok && r.faltas.length === 1 && porque.test(r.faltas[0]), T + JSON.stringify(r)); assert.strictEqual(m.gravou.length, 0); }
