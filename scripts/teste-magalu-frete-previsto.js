@@ -2,6 +2,7 @@
 /* 25/12/2026 — O FRETE PREVISTO DO MAGALU PELA REGRA OFICIAL (itens 6 e 8 de docs/MAGALU-COBRANCAS.md). Antes: tabela velha, 50% de desconto fixo e
    frete de tabela até em item barato. A regra é uma só (lib/checkout/magalu-frete-pacote) pros quatro lugares: a venda do dia, a leitura do
    histórico, o backfill e a caça. Aqui: a conta, à mão; o nível do mês; o que falta não vira zero; e a peça de produção de cada lugar. */
+require('./_relogio-parado').em('2026-12-28T12:00:00-03:00');   /* 29/12: a cena tem data escrita, e o código olha o relógio — sem isto o teste vence sozinho */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const R = require('../lib/checkout/magalu-frete-pacote'), M = require('../lib/magalu-cobrancas');
 let _fim = false; process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });

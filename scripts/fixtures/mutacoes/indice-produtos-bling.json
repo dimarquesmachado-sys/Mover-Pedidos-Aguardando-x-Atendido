@@ -1,0 +1,219 @@
+{
+ "origem": "Codex A191 a A194 (28/12/2026)",
+ "_nota": "O índice de produtos do Estoque, do Estoque Girassol e do Frágil, numa peça só.",
+ "testes": [
+  "scripts/teste-indice-produtos-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "A191 forcar nao vale na busca",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "const d = await detalhe(m, k, forcar);",
+   "para": "const d = await detalhe(m, k, false);"
+  },
+  {
+   "nome": "A191 o vencido volta da memoria",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "for (const c of m.detalhes.values()) if (c.expira > agora() && casa(c.produto))",
+   "para": "for (const c of m.detalhes.values()) if (casa(c.produto))"
+  },
+  {
+   "nome": "A191 forcando, vale o da memoria",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (!porSku && !forcar) for",
+   "para": "if (!porSku) for"
+  },
+  {
+   "nome": "A191 o detalhe nao vence",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (!forcar && c && c.expira > agora()) return",
+   "para": "if (!forcar && c) return"
+  },
+  {
+   "nome": "A191 o 404 fica no indice",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (d.status === 404) esquecer(m, k); else if",
+   "para": "if (d.status === 404) { } else if"
+  },
+  {
+   "nome": "A191 o Bling calado vira nao existe",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "else if (!d.produto && naoDisse(d.status)) calou = true;",
+   "para": "else { }"
+  },
+  {
+   "nome": "A191 a consulta que falhou vira nao existe",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (naoDisse(response.ok ? 0 : response.status)) calou = true; continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "A191 o parametro recusado vira nao respondeu",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (naoDisse(response.ok ? 0 : response.status)) calou = true; continue;",
+   "para": "calou = true; continue;"
+  },
+  {
+   "nome": "A191 outro produto conta como o pedido",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (!p || String(p.id) !== String(id)) return",
+   "para": "if (!p) return"
+  },
+  {
+   "nome": "A191 pede o mesmo detalhe de novo",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (!vistos.has(k)) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "A191 o EAN antigo continua no indice",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (m.verificados.has(id)) for (const mapa of [m.ean, m.sku])",
+   "para": "if (false) for (const mapa of [m.ean, m.sku])"
+  },
+  {
+   "nome": "A192 um relogio a cada carga",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (!relogio) relogio = agendas",
+   "para": "relogio = agendas"
+  },
+  {
+   "nome": "A192 duas cargas ao mesmo tempo",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "    if (carga) return carga;\n",
+   "para": ""
+  },
+  {
+   "nome": "A192 o relogio pergunta sem conta carregada",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (carga || !m.listagem) return;",
+   "para": "if (carga) return;"
+  },
+  {
+   "nome": "A193 a carga nova e a da conta antiga",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "mem = nova(); carga = null;",
+   "para": "mem = nova();"
+  },
+  {
+   "nome": "A193 a memoria e a mesma",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "    mem = nova(); carga = null;",
+   "para": "    for (const x of [mem.detalhes, mem.sku, mem.ean, mem.verificados, mem.enxutos]) x.clear(); mem.listagem = false; carga = null;"
+  },
+  {
+   "nome": "A193 a carga antiga segue",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "      if (m !== mem) return;   /* a conta mudou: esta carga é da antiga */\n",
+   "para": ""
+  },
+  {
+   "nome": "A193 a volta antiga grava no disco",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "segue = () => m === mem && m.volta === volta",
+   "para": "segue = () => true"
+  },
+  {
+   "nome": "A193 quem buscava recebe o da conta antiga",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "return m === mem ? r :",
+   "para": "return true ? r :"
+  },
+  {
+   "nome": "A194 pagina ilegivel e pagina vazia",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (response.ok && Array.isArray(data && data.data)) return { lista: data.data };",
+   "para": "if (response.ok) return { lista: Array.isArray(data && data.data) ? data.data : [] };"
+  },
+  {
+   "nome": "A194 a pagina ruim nao e tentada de novo",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (i < tentativas) await dormir(1500 * i);",
+   "para": "break;"
+  },
+  {
+   "nome": "A194 a lista parcial poda",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "falha || (deOnde && deOnde.pagina > 1) ? null : idsListados",
+   "para": "idsListados"
+  },
+  {
+   "nome": "A194 a que continuou do meio poda",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "falha || (deOnde && deOnde.pagina > 1) ? null",
+   "para": "falha ? null"
+  },
+  {
+   "nome": "A194 a que recomecou da 1a nao poda",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "(deOnde && deOnde.pagina > 1)",
+   "para": "deOnde"
+  },
+  {
+   "nome": "A194 nao continua de onde parou",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (m.parcial) return carregarIndiceListagem();",
+   "para": ""
+  },
+  {
+   "nome": "A194 continua do comeco",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "pagina = deOnde ? deOnde.pagina : 1,",
+   "para": "pagina = 1,"
+  },
+  {
+   "nome": "A194 o status nao diz onde parou",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "listagemParou: m.parcial,",
+   "para": "listagemParou: null,"
+  },
+  {
+   "nome": "o servico saindo perde o que leu",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (fundo.encerrando()) { salvar(); return; }",
+   "para": "if (fundo.encerrando()) return;"
+  },
+  {
+   "nome": "o servico saindo continua lendo",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (fundo.encerrando()) { salvar(); return; }",
+   "para": ""
+  },
+  {
+   "nome": "o apagado na revisao fica",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "        if (!produto && status === 404) esquecer(m, id);\n",
+   "para": ""
+  },
+  {
+   "nome": "o que nao respondeu na revisao sai",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (!produto && status === 404) esquecer(m, id);",
+   "para": "if (!produto) esquecer(m, id);"
+  },
+  {
+   "nome": "o Fragil perde o enxuto do disco",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (!m.detalhes.has(id)) m.detalhes.set(id, { produto: pe, expira: Infinity }); }",
+   "para": "}"
+  },
+  {
+   "nome": "o Fragil nao guarda o enxuto",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "if (o.resumo) m.enxutos.set(id,",
+   "para": "if (false) m.enxutos.set(id,"
+  },
+  {
+   "nome": "a localizacao salva nao vale na busca seguinte",
+   "arquivo": "lib/indice-produtos-bling.js",
+   "de": "    m.detalhes.set(String(produto.id), { produto: atualizado,",
+   "para": "    m.detalhes.set('x' + produto.id, { produto: atualizado,"
+  },
+  {
+   "nome": "A193 o Estoque troca de conta e fica com o indice da antiga",
+   "arquivo": "estoque/index.js",
+   "de": "        blingProdutos.invalidarIndice();   // outra conta pode ter sido autorizada: o indice guardado nao vale (28/12, Codex A193)\n",
+   "para": ""
+  }
+ ]
+}
