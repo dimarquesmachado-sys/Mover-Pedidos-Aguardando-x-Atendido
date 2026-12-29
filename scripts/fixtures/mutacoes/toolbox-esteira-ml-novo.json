@@ -1,0 +1,302 @@
+{
+  "origem": "anúncio novo do Mercado Livre pela Esteira (28/12/2026)",
+  "testes": [
+    "scripts/teste-toolbox-esteira-ml-novo.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "tipo que já tem anúncio vem marcado",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "vai: { c: !tem('c'), p: !tem('p') }",
+      "para": "vai: { c: true, p: true }"
+    },
+    {
+      "nome": "medida quebrada",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "n > 0 ? Math.ceil(n) : null; };",
+      "para": "n > 0 ? n : null; };"
+    },
+    {
+      "nome": "título no limite é recusado",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "tit.length > max",
+      "para": "tit.length >= max"
+    },
+    {
+      "nome": "sem preço passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "return !(x > 0); })) f.push",
+      "para": "return false; })) f.push"
+    },
+    {
+      "nome": "abaixo do piso passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (pisos.indexOf('abaixo') >= 0)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "sem descrição passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (!p.descricao)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "sem medida passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "m.altura > 0 && ",
+      "para": ""
+    },
+    {
+      "nome": "sem foto passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (semFoto)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "nenhuma variação passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (temVar(it) && !l.length)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "variação sem campo passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (!it.eixo[n]) f.push",
+      "para": "if (false) f.push"
+    },
+    {
+      "nome": "obrigatório em branco passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "c.obrigatorio && c.id !== 'GTIN'",
+      "para": "false && c.id !== 'GTIN'"
+    },
+    {
+      "nome": "categoria de cima passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (!cat || !cat.folha) return ['",
+      "para": "if (!cat) return ['"
+    },
+    {
+      "nome": "a desmarcada vai como S",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "(it.vars[f.sku].vai ? 'S' : 'N')",
+      "para": "'S'"
+    },
+    {
+      "nome": "frete grátis nunca",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "['ME2', gratis ? 'S' : 'N', 'N']",
+      "para": "['ME2', 'N', 'N']"
+    },
+    {
+      "nome": "pai com frete grátis por causa de uma",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "vs.every(",
+      "para": "vs.some("
+    },
+    {
+      "nome": "79 fica sem frete grátis",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "preco >= GRATIS_DE :",
+      "para": "preco > GRATIS_DE :"
+    },
+    {
+      "nome": "retirada em mãos ligada",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "gratis ? 'S' : 'N', 'N']",
+      "para": "gratis ? 'S' : 'N', 'S']"
+    },
+    {
+      "nome": "foto no pai com variações",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "f || !v ? fotosDa(it, f)",
+      "para": "true ? fotosDa(it, f)"
+    },
+    {
+      "nome": "medida na variação",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "f ? [null, null, null, null] :",
+      "para": "false ? [null, null, null, null] :"
+    },
+    {
+      "nome": "variação sem foto fica sem a do pai",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "v && v.fotos.links.length ?",
+      "para": "v ?"
+    },
+    {
+      "nome": "sem o motivo do EAN vazio",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "var semEan = !gtin && (f || !v)",
+      "para": "var semEan = false"
+    },
+    {
+      "nome": "preço da variação ignorado",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "return x > 0 ? x : it.precos[t];",
+      "para": "return it.precos[t];"
+    },
+    {
+      "nome": "categoria trocada leva campo que não existe",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "it.valores = novo;",
+      "para": "Object.assign(it.valores, novo);"
+    },
+    {
+      "nome": "produto sem variação lida passa",
+      "arquivo": "lib/ml-anuncio-novo.js",
+      "de": "if (p.formato === 'V' && !filhas.length)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "variação inativa vai",
+      "arquivo": "lib/ml-anuncio-novo.js",
+      "de": "if (v.situacao && v.situacao !== 'A') continue;",
+      "para": ""
+    },
+    {
+      "nome": "variação que não veio some",
+      "arquivo": "lib/ml-anuncio-novo.js",
+      "de": "if (!v) throw new Error('o Bling não devolveu a variação ' + (f.codigo || f.id));",
+      "para": "if (!v) continue;"
+    },
+    {
+      "nome": "metro vira centímetro",
+      "arquivo": "lib/ml-anuncio-novo.js",
+      "de": "cm = d.unidadeMedida == null || Number(d.unidadeMedida) === 1",
+      "para": "cm = true"
+    },
+    {
+      "nome": "campo escondido aparece",
+      "arquivo": "lib/ml-anuncio-novo.js",
+      "de": "FORA.has(a.id) || t.hidden ||",
+      "para": "FORA.has(a.id) ||"
+    },
+    {
+      "nome": "categoria de cima lida como folha",
+      "arquivo": "lib/ml-anuncio-novo.js",
+      "de": "caminho, folha: false }",
+      "para": "caminho, folha: true }"
+    },
+    {
+      "nome": "a rota aceita dois pedidos juntos",
+      "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+      "de": ".filter(q).length !== 1)",
+      "para": ".filter(q).length < 1)"
+    },
+    {
+      "nome": "a rota não olha o id",
+      "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+      "de": "if (q('produto') && !/^\\d{1,20}$/.test(q('produto')))",
+      "para": "if (false)"
+    },
+    {
+      "nome": "o fundo deixa passar id torto",
+      "arquivo": "toolbox-extensao/bg-margem.js",
+      "de": "/^\\d{1,20}$/.test(String(m.produto)) ?",
+      "para": "true ?"
+    },
+    {
+      "nome": "o fundo não codifica a busca",
+      "arquivo": "toolbox-extensao/bg-margem.js",
+      "de": "encodeURIComponent(t))",
+      "para": "t)"
+    },
+    {
+      "nome": "custo ainda sendo lido passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (pisos.indexOf('lendo') >= 0)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "custo que não foi lido passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (pisos.indexOf('erro') >= 0)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "título da variação passa do limite",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (titulo.length <= cabe) return titulo + fim;",
+      "para": "return titulo + fim;"
+    },
+    {
+      "nome": "título da variação corta palavra",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "(i > 0 ? c.slice(0, i) : titulo.slice(0, cabe))",
+      "para": "titulo.slice(0, cabe)"
+    },
+    {
+      "nome": "escolha que a categoria nova não tem fica",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": ".id] != null && !naoServe(c, v[c.id]))",
+      "para": ".id] != null)"
+    },
+    {
+      "nome": "valor fora da lista passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (c.so_da_lista && c.valores.length &&",
+      "para": "if (false &&"
+    },
+    {
+      "nome": "campo comprido passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (c.max && x.length > c.max)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "texto em campo de número passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (c.tipo === 'number' &&",
+      "para": "if (false &&"
+    },
+    {
+      "nome": "medida sem número passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "var m = medidaDe(c, x); if (!m) return",
+      "para": "var m = medidaDe(c, x) || {}; if (!m) return"
+    },
+    {
+      "nome": "medida sem unidade",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "un: c.unidade || '' }",
+      "para": "un: '' }"
+    },
+    {
+      "nome": "o valor da variação não é conferido",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "(it.eixo[o.nome] === c.id ? naoServe(c, o.valor) : '')",
+      "para": "''"
+    },
+    {
+      "nome": "unidade que o ML não aceita passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (m.un === null)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "unidade escrita diferente é recusada",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "u.toLowerCase() === m[2].toLowerCase()",
+      "para": "false"
+    },
+    {
+      "nome": "variação sem um dos campos passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (!tem[n]) f.push",
+      "para": "if (false) f.push"
+    },
+    {
+      "nome": "variações iguais passam",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (temVar(it) && chaves[k])",
+      "para": "if (false)"
+    },
+    {
+      "nome": "a desmarcada ainda manda no que varia",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "l = todas ? it.prod.variacoes : marcadas(it)",
+      "para": "l = it.prod.variacoes"
+    }
+  ]
+}
