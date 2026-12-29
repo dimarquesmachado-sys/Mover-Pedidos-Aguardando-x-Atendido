@@ -146,13 +146,13 @@
     {
       "nome": "b8 o extrato sem ler não conta",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "extratosQueFaltam(bancos, semLer, p.dia)",
-      "para": "extratosQueFaltam(bancos, [], p.dia)"
+      "de": "semExtrato(bancos, semLer, p.de, p.dia)",
+      "para": "semExtrato(bancos, [], p.de, p.dia)"
     },
     {
       "nome": "b9 solto fora dos dias garantidos",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "!usado.has(b) && garante(mais(b.dia, -FOLGA), b.dia)",
+      "de": "!usado.has(b) && garante(mais(b.dia, -DEMORA), b.dia)",
       "para": "!usado.has(b)"
     },
     {
@@ -214,6 +214,30 @@
       "arquivo": "lib/checkout/noturna-empresa.js",
       "de": "const r = await pagTk.coletar(EMP);",
       "para": "const r = {};"
+    },
+    {
+      "nome": "r1 só o mês em que foi pago",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "for (let d = de; d < dia; d = mais(d, FOLGA))",
+      "para": "for (let d = de; false; d = mais(d, FOLGA))"
+    },
+    {
+      "nome": "r2 pula o mês do meio",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "d < dia; d = mais(d, FOLGA))",
+      "para": "d < dia; d = dia)"
+    },
+    {
+      "nome": "r3 solto sem a demora do pagamento",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "mais(b.dia, -DEMORA)",
+      "para": "mais(b.dia, -FOLGA)"
+    },
+    {
+      "nome": "r4 a lista vazia esconde o depósito",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "s.erro || s.tem || s.soltos.length",
+      "para": "s.erro || s.tem"
     }
   ]
 }

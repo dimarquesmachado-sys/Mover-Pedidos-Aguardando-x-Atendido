@@ -383,9 +383,9 @@ function pintarSaques(){
 }
 /* ── 29/12 (F6): o dinheiro do TikTok: cada pagamento que ele diz que fez, e se caiu no banco (lib/financas-repasse-tiktok) ── */
 let TK = null, T2 = { ver: '', ordem: 'dia' };
-async function tiktok(v){ let j; try { j = await api('/financas-repasse-tiktok?ano=' + J.ano); } catch (e) { if (v === vez) { TK = { erro: e.message }; pintarTikTok(); } return; } if (v !== vez || !Array.isArray(j.pagamentos)) return; TK = j; pintarTikTok(); if (j.faltam) setTimeout(() => { if (v === vez) tiktok(v); }, 4000); }
+async function tiktok(v){ let j; try { j = await api('/financas-repasse-tiktok?ano=' + J.ano); } catch (e) { if (v === vez) { TK = { erro: e.message }; pintarTikTok(); } return; } if (v !== vez || !Array.isArray(j.pagamentos) || !Array.isArray(j.soltos)) return; TK = j; pintarTikTok(); if (j.faltam) setTimeout(() => { if (v === vez) tiktok(v); }, 4000); }
 function pintarTikTok(){
-  const s = TK, el = $('tiktok'); el.hidden = !s || !(s.erro || s.tem); if (el.hidden) return;
+  const s = TK, el = $('tiktok'); el.hidden = !s || !(s.erro || s.tem || s.soltos.length); if (el.hidden) return;   /* a lista dele vazia e dinheiro dele no banco: é justo o que se quer ver (Codex #2521) */
   if (s.erro) { el.innerHTML = '<p class="nota" style="margin:0;color:var(--difere)">Não li os pagamentos do TikTok: ' + esc(s.erro) + '</p>'; return; }
   const nota = (t, c) => '<p class="nota" style="margin:2px 0' + (c ? ';color:var(--' + c + ')' : '') + '">' + t + '</p>', n = (que) => s.pagamentos.filter((x) => x.que === que).length, val = (v) => (v ? rs(v) : '<i>' + rs(0) + '</i>');
   const linha = (extra, a, b, c, d) => '<div class="mv' + extra + '"><span>' + a + '</span><span>' + b + '</span><span class="ent">' + c + '</span><span>' + d + '</span></div>', soma = (k) => s.meses.reduce((t, m) => t + m[k], 0);
