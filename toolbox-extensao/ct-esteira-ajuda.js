@@ -112,6 +112,7 @@
       'No "Salvar" da grade você escolhe: "Salvar" (só grava no Bling), "Salvar + Sincronizar Preços" (grava e empurra só o preço) ou "Salvar e listar p/ exportar".',
       'O "Salvar e listar p/ exportar" NÃO exporta sozinho: ele grava e escreve no quadro os SKUs — marque-os na lista de produtos e clique em "EXPORTAR MARKETPLACES".',
       '"Sincronizar estoque" manda pros marketplaces marcados o estoque que está no Bling, sempre do depósito Geral. O Bling processa em segundo plano: o resultado sai no quadro de processos dele, no canto da tela.',
+      '"📷 Fotos pro ML" troca as fotos de todos os anúncios do Mercado Livre dos SKUs marcados pelas que estão no Bling. Preço, título e descrição não mudam. Antes ele mostra a lista, e depois confere no Mercado Livre.',
       '"Sincronizar preços" empurra pros marketplaces marcados o preço que JÁ está salvo no Bling, sem reexportar foto nem atributo.',
       'No Mercado Livre, o preço do Clássico e do Premium vai pra todos os anúncios daquele tipo do SKU ao salvar, depois de você confirmar a lista. MercadoShops fica fora.']],
     ['Na grade', ['Abrir a grade minimiza este quadro sozinho. "Ver a lista do Bling" recolhe a grade sem perder nada (preços digitados, marcados, origem) e um botão no canto a traz de volta.',

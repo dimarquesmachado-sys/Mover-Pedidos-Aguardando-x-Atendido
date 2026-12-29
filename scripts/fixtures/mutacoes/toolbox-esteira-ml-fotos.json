@@ -1,0 +1,86 @@
+{
+ "origem": "as fotos do Bling nos anúncios do ML pela Esteira (28/12/2026)",
+ "testes": [
+  "scripts/teste-toolbox-esteira-ml-fotos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "troca foto do anúncio de outro SKU",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-fotos.js",
+   "de": "else if (x.sku && !igual(x.sku, pr.sku))",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "manda o produto sem foto",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-fotos.js",
+   "de": "|| !(pr.fotos > 0)) {",
+   "para": ") {"
+  },
+  {
+   "nome": "ignora o que impede",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-fotos.js",
+   "de": "else if (x.impede && x.impede.length)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "o ok do Bling vira feito",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-fotos.js",
+   "de": "if (f.la && !mesmas(f.la, f.x.antes) && f.la.length === esperado(f.x))",
+   "para": "if (f.la)"
+  },
+  {
+   "nome": "faltou foto e vira feito",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-fotos.js",
+   "de": "!mesmas(f.la, f.x.antes) && f.la.length === esperado(f.x)) { certos",
+   "para": "!mesmas(f.la, f.x.antes)) { certos"
+  },
+  {
+   "nome": "manda sem perguntar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-fotos.js",
+   "de": "if (amb.parou() || !amb.confirmar(esteiraPerguntaFotosML(p)))",
+   "para": "if (amb.parou())"
+  },
+  {
+   "nome": "manda com o produto em 9 fotos",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-fotos.js",
+   "de": "if (presas) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "não avisa que perde foto",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-fotos.js",
+   "de": "return esperado(x) < x.antes.length ? 1 : 0;",
+   "para": "return 0;"
+  },
+  {
+   "nome": "parar não para",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-fotos.js",
+   "de": "i < itens.length && !amb.parou(); i++",
+   "para": "i < itens.length; i++"
+  },
+  {
+   "nome": "catálogo passa",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (x.catalog_listing === true)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "produto com variações passa",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (p.formato === 'V' || (Array.isArray(p.variacoes) && p.variacoes.length))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "não ler as fotos vira zero",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (!i) throw new Error('o Bling não disse as fotos do produto');",
+   "para": "if (!i) return { ok: true, sku: '', fotos: 0 };"
+  },
+  {
+   "nome": "sincroniza o preço junto",
+   "arquivo": "toolbox-extensao/esteira-hook.js",
+   "de": "infosToSync: ['images']",
+   "para": "infosToSync: ['images', 'price']"
+  }
+ ]
+}

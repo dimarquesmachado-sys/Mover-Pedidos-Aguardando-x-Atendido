@@ -2087,7 +2087,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var btnSyncPreco = document.createElement('button');
     btnSyncPreco.textContent = '\uD83D\uDD04 Sincronizar pre\u00e7os';
     btnSyncPreco.title = 'Empurra os precos JA salvos no Bling para os marketplaces ticados (dos SKUs selecionados). Nao reexporta imagens/atributos.';
-    btnSyncPreco.style.cssText = 'flex:1;cursor:pointer;border:0;border-radius:6px;padding:8px;background:#1f6feb;color:#fff;font-weight:bold;font-size:12px;';
+    btnSyncPreco.style.cssText = 'flex:1 1 auto;cursor:pointer;border:0;border-radius:6px;padding:8px 4px;background:#1f6feb;color:#fff;font-weight:bold;font-size:11px;';
     btnSyncPreco.addEventListener('click', sincronizarPrecosSelecionados);
     linhaBtns4.appendChild(btnSyncPreco);
     var btnSyncEstoque = document.createElement('button');
@@ -2096,6 +2096,13 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     btnSyncEstoque.style.cssText = btnSyncPreco.style.cssText;
     btnSyncEstoque.addEventListener('click', sincronizarEstoqueSelecionados);
     linhaBtns4.appendChild(btnSyncEstoque);
+    var btnFotosML = document.createElement('button');
+    btnFotosML.id = 'esteiraFotosML';
+    btnFotosML.textContent = '\uD83D\uDCF7 Fotos pro ML';
+    btnFotosML.title = 'Troca as fotos de todos os an\u00fancios do Mercado Livre dos SKUs marcados pelas que est\u00e3o no Bling. Pre\u00e7o, t\u00edtulo e descri\u00e7\u00e3o n\u00e3o mudam. Mostra a lista antes de mandar.';
+    btnFotosML.style.cssText = btnSyncPreco.style.cssText;
+    btnFotosML.addEventListener('click', mandarFotosML);
+    linhaBtns4.appendChild(btnFotosML);
 
     logEl = document.createElement('div');
     logEl.id = 'esteiraAvisos';
@@ -3853,15 +3860,33 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     finally { _salvandoML = false; gradeTravar(false); }
   }
   /* pede ao contexto da pagina e espera a resposta DESTE pedido */
-  function mudarPrecoNoBling(x) {
+  function mudarPrecoNoBling(x) { return pedirNaPagina('__esteiraPrecoML', { idLoja: x.idLoja, multi: x.multi, id: x.id, preco: x.para }, 30000); }
+  function pedirNaPagina(tipo, dados, prazo) {
     return new Promise(function (ok) {
       var n = Date.now().toString(36) + Math.random().toString(36).slice(2), relogio = null;
       function fim(r) { clearTimeout(relogio); window.removeEventListener('message', ouvir); ok(r); }
-      function ouvir(ev) { var d = ev && ev.data; if (ev.source === window && d && d.__esteiraPrecoMLFeito === n) fim({ ok: d.ok === true, erro: String(d.erro || '').slice(0, 160) }); }
-      window.addEventListener('message', ouvir); relogio = setTimeout(function () { fim({ ok: false, erro: 'o Bling n\u00e3o respondeu' }); }, 30000);
+      function ouvir(ev) { var d = ev && ev.data; if (ev.source === window && d && d[tipo + 'Feito'] === n) fim({ ok: d.ok === true, erro: String(d.erro || '').slice(0, 160) }); }
+      window.addEventListener('message', ouvir); relogio = setTimeout(function () { fim({ ok: false, erro: 'o Bling n\u00e3o respondeu' }); }, prazo);
       window.postMessage({ __esteiraHookAtivar: true }, location.origin);
-      window.postMessage({ __esteiraPrecoML: n, idLoja: x.idLoja, multi: x.multi, id: x.id, preco: x.para }, location.origin);
+      var pedido = Object.assign({}, dados); pedido[tipo] = n; window.postMessage(pedido, location.origin);
     });
+  }
+
+  /* 2.1.62 — as fotos do Bling em todos os anuncios do Mercado Livre dos SKUs marcados (ct-esteira-ml-fotos.js) */
+  async function mandarFotosML() {
+    if (rodando || ocupado) return;
+    var ids = idsProdutosSelecionados(); if (!ids.length) { log('Marque na lista os SKUs que v\u00e3o mandar as fotos.', 'aviso'); return; }
+    rodando = true; pararPedido = false; atualizarBotoes();
+    try {
+      var prods = ids.map(function (id) { var cx = document.getElementById('marcadodatatable' + id), tr = cx && cx.closest('tr'), nome = tr ? tr.innerText.replace(/\s+/g, ' ').trim().slice(0, 45) : ''; return { id: id, rotulo: nome || 'produto ' + id }; });
+      var r = await esteiraFotosDoML({ produtos: prods, log: log, espera: espera, vinculos: buscarVinculos, confirmar: function (t) { return confirm(t); }, parou: function () { return pararPedido; },
+        presas: function () { return esteiraFotosPresas({ produtos: prods, pedir: function (l) { return pedirAoServidor({ tipo: 'TB_FOTOS_TIKTOK', acao: 'conferir', ids: l }); } }); },
+        andou: function (t) { atualizarPill('\uD83D\uDCF7 ' + t); },
+        consultar: function (l, produto) { return pedirAoServidor({ tipo: 'TB_FOTOS_ML', ids: l, produto: produto }); },
+        mudar: function (x) { return pedirNaPagina('__esteiraFotosML', { idLoja: x.idLoja, multi: x.multi }, 60000); } });
+      atualizarPill(r ? '\uD83D\uDCF7 ' + r.certos.length + ' an\u00fancio(s) com foto nova' : '\uD83D\uDE80 EXPORTA\u00c7\u00c3O SKUs');
+    } catch (e) { log('Fotos: parei (' + (e && e.message || e) + ').', 'aviso'); atualizarPill('\uD83D\uDE80 EXPORTA\u00c7\u00c3O SKUs'); }
+    finally { rodando = false; atualizarBotoes(); }
   }
 
   // ---- Salvar alteracoes da grade via robo (reusa o preenchimento do painel) ----
