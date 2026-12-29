@@ -25,7 +25,7 @@
   {
    "nome": "r31 no Presumido o retido vira despesa",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "if (g.regime === 'presumido' && x.que === 'imposto') { estado.set(x.id, 'adiantado'); continue; }",
+   "de": "if (g.regime === 'presumido' && x.que === 'imposto') { estado.set(x.id, 'adiantado'); sobra.push({ x, l, d, soCasa: true }); continue; }",
    "para": ""
   },
   {

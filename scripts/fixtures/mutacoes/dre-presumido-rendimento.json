@@ -97,14 +97,14 @@
   {
    "nome": "p16 com extrato por ler, perde a outra conta",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "limpo ? novo : Object.assign({}, antes.itens, novo)",
-   "para": "novo"
+   "de": "limpo ? {} : Object.assign({}, antes.itens);",
+   "para": "{};"
   },
   {
    "nome": "p17 o que saiu do Financeiro fica",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "limpo ? novo : Object.assign({}, antes.itens, novo)",
-   "para": "Object.assign({}, antes.itens, novo)"
+   "de": "limpo ? {} : Object.assign({}, antes.itens);",
+   "para": "Object.assign({}, antes.itens);"
   },
   {
    "nome": "p18 escreve por cima do que não leu",
@@ -127,7 +127,7 @@
   {
    "nome": "p27 é despesa e abate também",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "if (x.que !== 'imposto' || dele(id)) continue;",
+   "de": "if (x.que !== 'imposto' || (dele(id) || {}).status === 'confirmado') continue;",
    "para": "if (x.que !== 'imposto') continue;"
   },
   {
@@ -177,6 +177,36 @@
    "arquivo": "lib/financas-rendimentos.js",
    "de": "(0[1-9]|1[0-2])$/.test(x.mes)",
    "para": "\\d\\d$/.test(x.mes)"
+  },
+  {
+   "nome": "p36 o lido de novo não tira o que mudou",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "delete ficam[idDe(c, m.mes, que)];",
+   "para": ";"
+  },
+  {
+   "nome": "p37 sem o quadro, apaga o rendimento",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "m.patrimonio ? Object.keys(NOME) : ['cashback']",
+   "para": "Object.keys(NOME)"
+  },
+  {
+   "nome": "p38 o retido lançado à mão não é visto",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "sobra.push({ x, l, d, soCasa: true }); ",
+   "para": ""
+  },
+  {
+   "nome": "p39 o previsto conta como despesa",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": " && (!y.soCasa || k.status === 'confirmado')",
+   "para": ""
+  },
+  {
+   "nome": "p40 o retido vira despesa de novo",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (y.par || y.soCasa) continue;",
+   "para": "if (y.par) continue;"
   },
   {
    "nome": "p20 a rota não guarda",
