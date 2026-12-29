@@ -56,7 +56,7 @@
   {
    "nome": "v9 a conferida sem resposta apaga a foto (tela e cache)",
    "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
-   "de": "const imgF = img || antes.img || null;",
+   "de": "const imgF = img || (semProva ? null : antes.img) || null;",
    "para": "const imgF = img || null;"
   },
   {

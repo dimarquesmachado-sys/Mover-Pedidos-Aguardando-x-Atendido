@@ -86,7 +86,7 @@ const M = { l: 30, a: 20.5, p: 10 };
   /* mudou outra coisa no cadastro: gravou, e avisa */
   c = cena({}, { write: (corpo, c) => { Object.assign(c.prod, corpo, { preco: 0 }); return { ok: true }; } }); r = await c.vai(); assert.deepStrictEqual([r.ok, /também mudou: preco/.test(r.aviso)], [true, true]);
   /* sem o ID guardado: pelo código, o mesmo */
-  c = cena({}, { inf: { id: null } }); r = await c.vai(); assert.deepStrictEqual([r.ok, c.chamadas[0]], [true, 'GET /produtos?codigo=ABC&limite=5']);
+  c = cena({}, { inf: { id: null } }); r = await c.vai(); assert.deepStrictEqual([r.ok, c.chamadas[0]], [true, 'GET /produtos?codigo=ABC&limite=100']);
   c = cena({ codigo: 'ABCD' }, { inf: { id: null } }); await naoVai(c, 502, /não achei o ABC no Bling/);
   c = cena(); { const [x, y] = await Promise.all([c.vai(), c.vai()]); assert.deepStrictEqual([x.ok, y.st, c.chamadas.filter((u) => /PATCH/.test(u)).length], [true, 409, 1], 'dois toques: vai uma vez'); }
 

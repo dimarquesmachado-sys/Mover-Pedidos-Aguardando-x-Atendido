@@ -79,8 +79,8 @@
   {
    "nome": "k13 pega o primeiro da busca",
    "arquivo": "lib/checkout/peso-medida-bling.js",
-   "de": "r.data.data.find((y) => y && y.id && igualCodigo(y.codigo, sku))",
-   "para": "r.data.data[0]"
+   "de": "const { produto, provavel, motivo } = escolher(r.data.data, sku);",
+   "para": "const produto = r.data.data[0], provavel = produto, motivo = null;"
   },
   {
    "nome": "k14 a recusa vira sucesso",
