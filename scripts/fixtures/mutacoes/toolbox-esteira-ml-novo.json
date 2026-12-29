@@ -339,6 +339,12 @@
       "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
       "de": "preco: it.vars[x.sku][t] > 0 ? cent(it.vars[x.sku][t]) : null, campos",
       "para": "preco: null, campos"
+    },
+    {
+      "nome": "variação sem campo quebra a tela",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "comUnidade(campoDe(it.cat, k) || {}, o.valor)",
+      "para": "comUnidade(campoDe(it.cat, k), o.valor)"
     }
   ]
 }

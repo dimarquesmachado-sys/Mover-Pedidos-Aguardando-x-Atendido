@@ -133,7 +133,7 @@
   function esteiraPedidoNovo(it, t, loja) {
     var eu = usados(it), campos = {}, v = temVar(it); it.cat.campos.forEach(function (c) { var x = eu.indexOf(c.id) < 0 && c.id !== 'GTIN' && c.id !== 'EMPTY_GTIN_REASON' ? comUnidade(c, it.valores[c.id]) : ''; if (x) campos[c.id] = x; });
     return { acao: 'criar', produto: String(it.idp), loja: String(loja), tipo: t, titulo: it.titulos[t].trim(), preco: it.precos[t] > 0 ? cent(it.precos[t]) : null, categoria: it.cat.id, campos: campos, medidas: Object.assign({}, it.medidas),
-      variacoes: v ? marcadas(it).map(function (x) { var c = {}; x.opcoes.forEach(function (o) { var k = it.eixo[o.nome]; c[k] = comUnidade(campoDe(it.cat, k), o.valor); }); return { sku: x.sku, preco: it.vars[x.sku][t] > 0 ? cent(it.vars[x.sku][t]) : null, campos: c }; }) : [] };
+      variacoes: v ? marcadas(it).map(function (x) { var c = {}; x.opcoes.forEach(function (o) { var k = it.eixo[o.nome]; c[k || '?'] = comUnidade(campoDe(it.cat, k) || {}, o.valor); });   /* sem o campo escolhido o pedido n\u00e3o serve, e quem compara v\u00ea que mudou (Codex #2481) */ return { sku: x.sku, preco: it.vars[x.sku][t] > 0 ? cent(it.vars[x.sku][t]) : null, campos: c }; }) : [] };
   }
   /* a aba de ajuda que o arquivo do Bling tamb\u00e9m traz: os valores que cada coluna aceita */
   function abaDeOpcoes(abas) {
