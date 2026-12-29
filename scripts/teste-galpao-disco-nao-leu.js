@@ -32,6 +32,7 @@ const intacto = (nome, arq, f) => { const antes = fs.readFileSync(arq, 'utf8'); 
 (async () => {
   assert.deepStrictEqual([existe(em('nao-tem')), existe(tmp)], [false, true]);
   fs.writeFileSync(em('x'), 'x');
+  assert.strictEqual(existe(path.join(em('x'), 'y.json')), false, 'o caminho por dentro de um arquivo: não existe (a gravação é que falha)');
   assert.throws(() => semDisco(em('x'), () => existe(em('x'))), /EIO/, 'o disco que falha não é "não existe"');
 
   /* a contagem */

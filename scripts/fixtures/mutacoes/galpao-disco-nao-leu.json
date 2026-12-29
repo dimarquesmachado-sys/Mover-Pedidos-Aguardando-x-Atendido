@@ -8,7 +8,7 @@
   {
    "nome": "d1 o disco que falha vira 'não existe'",
    "arquivo": "lib/arquivo-existe.js",
-   "de": "if (e && e.code === 'ENOENT') return false; throw e;",
+   "de": "if (e && (e.code === 'ENOENT' || e.code === 'ENOTDIR')) return false; throw e;",
    "para": "return false;"
   },
   {
