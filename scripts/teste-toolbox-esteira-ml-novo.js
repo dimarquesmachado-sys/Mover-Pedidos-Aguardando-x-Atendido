@@ -32,6 +32,13 @@ const pedir = async (u) => { if (/attributes$/.test(u)) return ATRIB; if (/domai
   /* trocar a categoria guarda o que ainda serve */
   { const x = novo(); x.valores.UNITS_PER_PACK = '10'; M.esteiraPorCategoria(x, { id: 'MLB9', nome: 'O', folha: true, caminho: ['O'], campos: [cat.campos[0]] }); assert.deepStrictEqual([x.valores, x.eixo['GRÃO']], [{ BRAND: 'Girassol' }, '']); }
 
+  /* o que o ML não aceita no campo é dito, e a escolha que a categoria nova não tem não fica escondida (Codex #2439) */
+  { const C = (o) => Object.assign({ id: 'T', nome: 'Tipo', tipo: 'string', valores: [], obrigatorio: true }, o), cats = (c) => ({ id: 'MLB9', nome: 'O', folha: true, caminho: ['O'], campos: [c] }), d0 = (c, val) => { const x = M.esteiraPorCategoria(M.esteiraItemNovo({ idp: '2', ml: { precoC: 10 } }, JSON.parse(JSON.stringify(disco))), cats(c)); x.titulos.c = 'a'; x.valores.T = val; return x; };
+    const L1 = C({ so_da_lista: true, tipo: 'list', valores: ['Velho'] }), L2 = C({ so_da_lista: true, tipo: 'list', valores: ['Novo'] }), x = d0(L1, 'Velho'); assert.deepStrictEqual(falta(x), []); M.esteiraPorCategoria(x, cats(L2)); assert.deepStrictEqual([x.valores, falta(x)], [{}, ['Tipo']]);
+    assert.ok(/não está na lista/.test(falta(d0(L2, 'Velho')).join())); assert.ok(/passou de 3/.test(falta(d0(C({ max: 3 }), 'abcd')).join())); assert.ok(/só número/.test(falta(d0(C({ tipo: 'number' }), 'dez')).join())); const mm = C({ tipo: 'number_unit', unidade: 'mm' }); assert.ok(/unidade/.test(falta(d0(mm, 'grande demais')).join()));
+    for (const [v, sai] of [['225', '225 mm'], ['22,5 cm', '22,5 cm']]) { const y = d0(mm, v); assert.deepStrictEqual(falta(y), []); assert.ok(M.esteiraAbasNovo([y], 'c', '1')[0].linhas[2].includes(sai), sai); }
+    const z = novo(); z.titulos.c = 'a'; z.valores.UNITS_PER_PACK = '10'; z.cat = Object.assign({}, cat, { campos: cat.campos.map((c) => (c.id === 'GRITS_NUMBER' ? Object.assign({}, c, { so_da_lista: true, valores: ['40'] }) : c)) }); assert.ok(/"120" não está na lista/.test(falta(z).join()), 'o valor da variação também'); z.vars['LIXA-G120'].vai = false; assert.deepStrictEqual(falta(z), []); }
+
   /* ═ a planilha ═ */
   it.vars['LIXA-G120'].c = 99.9; const d = novo(disco, { idp: '2', ml: { precoC: 79, precoP: null } }); d.titulos.c = 'Disco'; const abas = M.esteiraAbasNovo([it, d], 'c', '203146903'); assert.deepStrictEqual([abas.length, abas[0].nome, abas[0].linhas.length], [1, 'MLB236755 - Ferramentas Manuais', 6]);
   const H = abas[0].linhas[0], L = abas[0].linhas.slice(2), q = (n) => { const i = H.findIndex((h) => h.startsWith(n)); assert.ok(i >= 0, n); return L.map((l) => l[i]); };

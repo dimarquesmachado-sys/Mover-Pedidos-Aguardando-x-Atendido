@@ -225,6 +225,48 @@
       "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
       "de": "(i > 0 ? c.slice(0, i) : titulo.slice(0, cabe))",
       "para": "titulo.slice(0, cabe)"
+    },
+    {
+      "nome": "escolha que a categoria nova não tem fica",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": ".id] != null && !naoServe(c, v[c.id]))",
+      "para": ".id] != null)"
+    },
+    {
+      "nome": "valor fora da lista passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (c.so_da_lista && c.valores.length &&",
+      "para": "if (false &&"
+    },
+    {
+      "nome": "campo comprido passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (c.max && x.length > c.max)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "texto em campo de número passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (c.tipo === 'number' &&",
+      "para": "if (false &&"
+    },
+    {
+      "nome": "medida sem número passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (c.tipo === 'number_unit' && !/",
+      "para": "if (false && !/"
+    },
+    {
+      "nome": "medida sem unidade",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "? x + ' ' + c.unidade : x;",
+      "para": "? x : x;"
+    },
+    {
+      "nome": "o valor da variação não é conferido",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "(it.eixo[o.nome] === c.id ? naoServe(c, o.valor) : '')",
+      "para": "''"
     }
   ]
 }

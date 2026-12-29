@@ -25,6 +25,18 @@
   function eixos(it) { var n = []; it.prod.variacoes.forEach(function (v) { v.opcoes.forEach(function (o) { if (n.indexOf(o.nome) < 0) n.push(o.nome); }); }); return n; }
   function usados(it) { return eixos(it).map(function (n) { return it.eixo[n]; }).filter(Boolean); }
 
+  /* o valor neste campo do ML \u2192 por que n\u00e3o serve, ou ''. Vazio n\u00e3o \u00e9 problema daqui */
+  function naoServe(c, valor) {
+    var x = String(valor == null ? '' : valor).trim(); if (!x) return '';
+    if (c.so_da_lista && c.valores.length && c.valores.indexOf(x) < 0) return '"' + x + '" n\u00e3o est\u00e1 na lista do Mercado Livre';
+    if (c.max && x.length > c.max) return 'passou de ' + c.max + ' letras';
+    if (c.tipo === 'number' && !/^\d+([.,]\d+)?$/.test(x)) return 'tem que ser s\u00f3 n\u00famero';
+    if (c.tipo === 'number_unit' && !/^\d+([.,]\d+)?(\s*\S+)?$/.test(x)) return 'tem que ser n\u00famero e unidade';
+    return '';
+  }
+  /* "225" num campo de medida vai com a unidade que o ML usa: "225 mm" */
+  function comUnidade(c, valor) { var x = String(valor == null ? '' : valor).trim(); return c.tipo === 'number_unit' && c.unidade && /^\d+([.,]\d+)?$/.test(x) ? x + ' ' + c.unidade : x; }
+
   /* o item na tela, com o que d\u00e1 pra j\u00e1 vir preenchido. linha: a da grade */
   function esteiraItemNovo(linha, prod) {
     var ml = linha.ml || {}, tem = function (t) { return (ml.an || []).filter(function (a) { return a.tipo === t; }).length; }, vars = {}, m = prod.medidas || {}, up = function (n) { return n > 0 ? Math.ceil(n) : null; };
@@ -35,8 +47,8 @@
   /* trocou a categoria: a ficha t\u00e9cnica \u00e9 outra, e o que a pessoa j\u00e1 preencheu nos campos que continuam fica */
   function esteiraPorCategoria(it, cat) {
     it.cat = cat; if (!cat || !cat.folha) return it; var v = it.valores, novo = {};
-    cat.campos.forEach(function (c) { if (v[c.id] != null) novo[c.id] = v[c.id]; });
-    if (campoDe(cat, 'BRAND') && !novo.BRAND) novo.BRAND = it.prod.marca;
+    cat.campos.forEach(function (c) { if (v[c.id] != null && !naoServe(c, v[c.id])) novo[c.id] = v[c.id]; });
+    if (campoDe(cat, 'BRAND') && !novo.BRAND && !naoServe(campoDe(cat, 'BRAND'), it.prod.marca)) novo.BRAND = it.prod.marca;
     if (campoDe(cat, 'MODEL') && !novo.MODEL) novo.MODEL = it.prod.sku.replace(/-PAI$/i, '');
     it.valores = novo;
     eixos(it).forEach(function (n) {
@@ -63,7 +75,8 @@
     if (semFoto) f.push(p.fotos.dentro ? 'foto por link (as deste produto foram enviadas direto no Bling)' : 'foto no Bling' + (temVar(it) ? ' em ' + semFoto + ' varia\u00e7\u00e3o(\u00f5es)' : ''));
     eixos(it).forEach(function (n) { if (!it.eixo[n]) f.push('diga qual campo do Mercado Livre \u00e9 "' + n + '"'); });
     var eu = usados(it); if (eu.some(function (x, i) { return eu.indexOf(x) !== i; })) f.push('duas varia\u00e7\u00f5es est\u00e3o no mesmo campo do Mercado Livre');
-    cat.campos.forEach(function (c) { if (c.obrigatorio && c.id !== 'GTIN' && c.id !== 'EMPTY_GTIN_REASON' && eu.indexOf(c.id) < 0 && !String(it.valores[c.id] || '').trim()) f.push(c.nome); });
+    cat.campos.forEach(function (c) { if (c.obrigatorio && c.id !== 'GTIN' && c.id !== 'EMPTY_GTIN_REASON' && eu.indexOf(c.id) < 0 && !String(it.valores[c.id] || '').trim()) f.push(c.nome);
+      var ruim = eu.indexOf(c.id) < 0 ? naoServe(c, it.valores[c.id]) : l.reduce(function (r, v) { return r || v.opcoes.reduce(function (s, o) { return s || (it.eixo[o.nome] === c.id ? naoServe(c, o.valor) : ''); }, ''); }, ''); if (ruim) f.push(c.nome + ': ' + ruim); });
     return f;
   }
   function precoDa(it, v, t) { var x = it.vars[v.sku][t]; return x > 0 ? x : it.precos[t]; }
@@ -90,7 +103,7 @@
           return [sku, f ? p.sku : null, f ? (it.vars[f.sku].vai ? 'S' : 'N') : null, Number(loja), nome, 'Marketplace', null, preco, NOME[t], f || !v ? fotosDa(it, f).join('|') : null, p.descricao, 'Novo', DE_FABRICA, '3 meses']
             .concat(campos.map(function (c) {
               if (c.id === 'GTIN') return gtin || null; if (c.id === 'EMPTY_GTIN_REASON') return semEan ? SEM_EAN : null;
-              if (eu.indexOf(c.id) >= 0) return f ? ops[c.id] || null : null; return String(it.valores[c.id] || '').trim() || null;
+              if (eu.indexOf(c.id) >= 0) return f ? comUnidade(c, ops[c.id]) || null : null; return comUnidade(c, it.valores[c.id]) || null;
             }), f ? [null, null, null, null] : [m.largura, m.altura, m.profundidade, m.peso_g], ['ME2', gratis ? 'S' : 'N', 'N']);
         }
         linhas.push(linha(null, p.sku, v ? '' : p.gtin)); todas.forEach(function (x) { linhas.push(linha(x, x.sku, x.gtin)); });
