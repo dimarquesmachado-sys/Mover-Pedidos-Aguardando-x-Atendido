@@ -253,20 +253,32 @@
     {
       "nome": "medida sem número passa",
       "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-      "de": "if (c.tipo === 'number_unit' && !/",
-      "para": "if (false && !/"
+      "de": "var m = medidaDe(c, x); if (!m) return",
+      "para": "var m = medidaDe(c, x) || {}; if (!m) return"
     },
     {
       "nome": "medida sem unidade",
       "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-      "de": "? x + ' ' + c.unidade : x;",
-      "para": "? x : x;"
+      "de": "un: c.unidade || '' }",
+      "para": "un: '' }"
     },
     {
       "nome": "o valor da variação não é conferido",
       "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
       "de": "(it.eixo[o.nome] === c.id ? naoServe(c, o.valor) : '')",
       "para": "''"
+    },
+    {
+      "nome": "unidade que o ML não aceita passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (m.un === null)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "unidade escrita diferente é recusada",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "u.toLowerCase() === m[2].toLowerCase()",
+      "para": "false"
     }
   ]
 }

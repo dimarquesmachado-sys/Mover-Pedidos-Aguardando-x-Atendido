@@ -31,11 +31,19 @@
     if (c.so_da_lista && c.valores.length && c.valores.indexOf(x) < 0) return '"' + x + '" n\u00e3o est\u00e1 na lista do Mercado Livre';
     if (c.max && x.length > c.max) return 'passou de ' + c.max + ' letras';
     if (c.tipo === 'number' && !/^\d+([.,]\d+)?$/.test(x)) return 'tem que ser s\u00f3 n\u00famero';
-    if (c.tipo === 'number_unit' && !/^\d+([.,]\d+)?(\s*\S+)?$/.test(x)) return 'tem que ser n\u00famero e unidade';
+    if (c.tipo === 'number_unit') {
+      var m = medidaDe(c, x); if (!m) return 'tem que ser n\u00famero e unidade';
+      if (m.un === null) return 'a unidade tem que ser ' + c.unidades.slice(0, 8).join(', ');
+    }
     return '';
   }
   /* "225" num campo de medida vai com a unidade que o ML usa: "225 mm" */
-  function comUnidade(c, valor) { var x = String(valor == null ? '' : valor).trim(); return c.tipo === 'number_unit' && c.unidade && /^\d+([.,]\d+)?$/.test(x) ? x + ' ' + c.unidade : x; }
+  function comUnidade(c, valor) { var x = String(valor == null ? '' : valor).trim(), m = c.tipo === 'number_unit' && medidaDe(c, x); return m && m.un ? m.n + ' ' + m.un : x; }
+  /* "10MM" \u2192 { n: '10', un: 'mm' }, escrita como o ML escreve. Sem unidade: a que ele usa. un null: ele n\u00e3o aceita essa. N\u00e3o come\u00e7a com n\u00famero: null */
+  function medidaDe(c, x) {
+    var m = /^(\d+(?:[.,]\d+)?)\s*(\D.*)?$/.exec(x), l = c.unidades || []; if (!m) return null; if (!m[2]) return { n: m[1], un: c.unidade || '' };
+    if (!l.length) return { n: m[1], un: m[2] }; var igual = l.filter(function (u) { return u === m[2]; })[0] || l.filter(function (u) { return u.toLowerCase() === m[2].toLowerCase(); })[0]; return { n: m[1], un: igual || null };
+  }
 
   /* o item na tela, com o que d\u00e1 pra j\u00e1 vir preenchido. linha: a da grade */
   function esteiraItemNovo(linha, prod) {
