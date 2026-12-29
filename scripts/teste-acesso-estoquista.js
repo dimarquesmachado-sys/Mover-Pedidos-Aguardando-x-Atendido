@@ -273,8 +273,13 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
       { const h = JSON.parse((await pedir(porta, 'GET', pref + '/historico', ch.cookie)).corpo);
         const it = (h.itens || []).find((x) => String(x.id) === '9876543210');
         assert.ok(it && it.valor === 12.34 && it.itens[0].valor_total === 99.9 && h.vendas_bling.length === 1, emp + ': o ADMIN perdeu o financeiro do histórico'); }
-      const op2 = JSON.parse((await pedir(porta, 'GET', pref + '/operadores')).corpo);
+      /* 29/12: quem é admin, só pra quem já entrou — o visitante recebe os nomes pra tela de entrar e nada mais; e a lista de notas travadas pede sessão */
+      const op2 = JSON.parse((await pedir(porta, 'GET', pref + '/operadores', ch.cookie)).corpo), fora = JSON.parse((await pedir(porta, 'GET', pref + '/operadores')).corpo);
       assert.ok(op2.admins.join() === 'chefe' && !op2.aviso_admin, emp + ': com admin configurado não tem aviso');
+      assert.deepStrictEqual([fora.operadores, fora.login_ativo, fora.admins, /chefe/.test(ch.corpo) && JSON.parse(ch.corpo).admin], [['estoq', 'chefe'], true, [], true], emp + ': o visitante sabe quem é admin');
+      const eq = await pedir(porta, 'POST', pref + '/login', null, { nome: 'estoq', senha: '123' });
+      assert.strictEqual(JSON.parse(eq.corpo).admin, false, emp + ': o login do estoquista diz que ele é admin');
+      assert.deepStrictEqual([(await pedir(porta, 'GET', pref + '/nf-travadas')).st, (await pedir(porta, 'GET', pref + '/nf-travadas', eq.cookie)).st, (await pedir(porta, 'GET', pref + '/nf-travadas', ch.cookie)).st], [401, 200, 200], emp + ': as notas travadas sem login');
     }
   } finally { encerrar(); }
   /* a tela: a mesma regra do servidor, e a barra do estoquista */

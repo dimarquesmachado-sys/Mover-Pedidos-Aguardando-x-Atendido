@@ -221,6 +221,8 @@ function desfazOlho(t) {
   assert.ok(m && t.split('id="loginOlho"').length === 2, 'o olho da senha: o campo com o olho não está no painel (uma vez)');
   t = t.replace(m[0], '      <input class="loginfld" id="loginSenha" type="password" autocomplete="off" placeholder="senha" onkeydown="if(event.key===\'Enter\')fazerLogin()" />\n');
   t = umaVez(t, "  $('loginSenha').value=''; $('loginErr').textContent=''; olhoSenha(false);\n", "  $('loginSenha').value=''; $('loginErr').textContent='';\n", 'a senha escondida ao abrir a tela');
+  /* 29/12: antes de entrar o servidor não diz mais quem é admin — a tela aprende na resposta do login (scripts/teste-login-diz-admin.js) */
+  t = umaVez(t, "localStorage.setItem('gbkp_logado','1');\n      window.ADMINS = r.admin===true ? [String(r.nome).trim().toLowerCase()] : [];   /* 29/12: antes de entrar o servidor não diz mais quem é admin */\n      aplicarLogado(); checarNFTravadas();", "localStorage.setItem('gbkp_logado','1'); aplicarLogado();", 'quem é admin vem no login');
   const j0 = t.indexOf('/* 04/12 — o olho da senha (o dono:'), j1 = t.indexOf('async function fazerLogin(){');
   assert.ok(j0 > 0 && j1 > j0 && t.slice(j0, j1).includes('function olhoSenha(ver){') && t.slice(j0, j1).includes('function verSenha(){'), 'o olho da senha: as funções não estão antes do fazerLogin');
   return t.slice(0, j0) + t.slice(j1);

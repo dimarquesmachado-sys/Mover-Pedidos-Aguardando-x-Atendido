@@ -117,8 +117,8 @@
   {
    "nome": "p19 comum a mais",
    "arquivo": "lib/checkout/portao-sessao.js",
-   "de": "  '/nf-travadas',     /* 04/09",
-   "para": "  '/nf-travadas', '/historico',     /* 04/09"
+   "de": "  '/dashboard',       /* Codex PR#38",
+   "para": "  '/dashboard', '/historico',       /* Codex PR#38"
   },
   {
    "nome": "p20 raiz sem barra deixa de ser publica",

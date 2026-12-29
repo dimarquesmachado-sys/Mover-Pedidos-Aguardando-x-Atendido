@@ -1,0 +1,33 @@
+{
+ "origem": "Quem é admin vem no login, não no /operadores aberto (29/12, revisão de segurança do WMS)",
+ "_nota": "lib/checkout/painel/painel-galpao.html › fazerLogin",
+ "testes": [
+  "scripts/teste-login-diz-admin.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "l1 o admin entra sem os botões dele",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "window.ADMINS = r.admin===true ? [String(r.nome).trim().toLowerCase()] : [];",
+   "para": "window.ADMINS = [];"
+  },
+  {
+   "nome": "l2 quem entra depois herda o admin",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "[String(r.nome).trim().toLowerCase()] : [];",
+   "para": "[String(r.nome).trim().toLowerCase()] : window.ADMINS;"
+  },
+  {
+   "nome": "l3 qualquer resposta vira admin",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "r.admin===true ? [",
+   "para": "r.ok ? ["
+  },
+  {
+   "nome": "l4 as notas travadas só depois de 5 minutos",
+   "arquivo": "lib/checkout/painel/painel-galpao.html",
+   "de": "aplicarLogado(); checarNFTravadas();",
+   "para": "aplicarLogado();"
+  }
+ ]
+}
