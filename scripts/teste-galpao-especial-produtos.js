@@ -146,7 +146,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     assert.strictEqual(b.msg, '📦 C-00-01-01 é a posição de volume: 2 de 3 produtos diferentes.', 'a caixa 2 de OUTRO produto não é ele'); }
 
   /* ═══ E — o 📍 Mapeamento ═══ */
-  { const tela = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8');
+  { const tela = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
     const i = tela.indexOf('const especialTag = (e) => {'), f = tela.indexOf('const ocupacaoTag = (o) => {', i);
     assert.ok(i > 0 && f > i);
     const tag = vm.runInNewContext('(' + tela.slice(i + 'const especialTag = '.length, f).trim().replace(/;$/, '') + ')');

@@ -39,7 +39,7 @@ try {
 } finally { delete global.getComputedStyle; }
 
 /* a tela chama depois de pôr o prédio na página (e a peça vai no HTML dela) */
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8');
+const HTML = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
 const i = HTML.indexOf('function desenharPredio(){'), j = HTML.indexOf('\n}\n', i);
 assert.ok(i >= 0 && j > i, 'desenharPredio existe');
 const corpo = HTML.slice(i, j);

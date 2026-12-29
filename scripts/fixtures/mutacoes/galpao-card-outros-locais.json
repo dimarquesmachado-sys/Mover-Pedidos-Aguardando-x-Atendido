@@ -128,7 +128,7 @@
   },
   {
    "nome": "o21 o lugar parte no hífen",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .outro-lugar{white-space:nowrap} ",
    "para": "  .outro-lugar{} "
   },

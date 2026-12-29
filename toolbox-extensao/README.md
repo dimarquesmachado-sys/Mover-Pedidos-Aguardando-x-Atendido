@@ -71,6 +71,9 @@ ou com preço automático. Tipo sem anúncio continua só simulação. Desde a 2
 escreve o título do Clássico e o do Premium. Sai uma planilha por tipo, que sobe na tela "Criar anúncios" do Bling (seta pra cima, ver a prévia); quem publica é a pessoa. Um tipo por vez: juntos,
 o Bling mistura título e preço. O que falta é dito, e sem isso a planilha não sai.
 
+**A nota de devolução só sai da nota pedida (2.1.65, 29/12/2026)**: antes de criar a devolução, a extensão confere que o Bling respondeu com a mesma nota que foi pedida e que ele disse, com todas as
+letras, que ela ainda não tem devolução. Veio outra nota, ou o Bling não disse: nada é criado, e a mensagem explica.
+
 **As fotos pros anúncios do Mercado Livre (2.1.62, 28/12/2026)**: "📷 Fotos pro ML" troca as fotos de todos os anúncios do Mercado Livre dos SKUs marcados pelas que estão no Bling, sem mexer em
 preço, título ou descrição. Mostra a lista antes (o que ficaria com menos fotos vem primeiro) e confere no Mercado Livre depois. Não vai, e diz por quê: produto sem foto ou com variações, anúncio
 de outro SKU, com variações ou de catálogo.

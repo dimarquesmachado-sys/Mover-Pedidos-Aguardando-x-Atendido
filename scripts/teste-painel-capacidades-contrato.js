@@ -47,7 +47,7 @@ assert.deepStrictEqual(capacNoHtml(html), { vendasSync: true, shopeeResumo: fals
 
 /* 4) nada por nome de empresa na tela */
 for (const arq of ['lib/checkout/dashboard-modelo.js', 'lib/checkout/painel/dashboard.html']) {
-  const s = fs.readFileSync(path.join(raiz, arq), 'utf8');
+  const s = require('./_tela-empresa').lerTela(arq);   /* 29/12 (Codex A343): a tela com as peças dela */
   assert.ok(!/===\s*'(good|amb|ambtotal|girassol)'/.test(s) && !/empresa\s*==\s*'(good|amb|girassol)'/.test(s), arq + ': recurso escondido por NOME de empresa — tem que ser por capacidade');
 }
 /* 5) sem as capacidades escritas à mão */

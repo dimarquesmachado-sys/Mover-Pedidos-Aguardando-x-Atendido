@@ -18,7 +18,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-const fonte = fs.readFileSync(path.join(__dirname, '../lib/checkout/painel/localizacao.html'), 'utf8');
+const fonte = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
 const css = fonte.slice(fonte.indexOf('<style>'), fonte.indexOf('</style>'));
 assert.ok(css.length > 1000, 'não achei o estilo da tela');
 

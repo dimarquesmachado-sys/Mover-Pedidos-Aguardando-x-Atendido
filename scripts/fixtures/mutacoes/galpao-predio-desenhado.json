@@ -277,115 +277,115 @@
   },
   {
    "nome": "c1 a viga cinza de novo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "--cor-viga:#f08a24;--cor-vigaE:#b9600f}",
    "para": "--cor-viga:#8a949c;--cor-vigaE:#b9600f}"
   },
   {
    "nome": "c2 a viga vermelha",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "--cor-viga:#f08a24;--cor-vigaE:#b9600f}",
    "para": "--cor-viga:#f03a24;--cor-vigaE:#b9600f}"
   },
   {
    "nome": "c3 a viga amarela",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "--cor-viga:#f08a24;--cor-vigaE:#b9600f}",
    "para": "--cor-viga:#f0d024;--cor-vigaE:#b9600f}"
   },
   {
    "nome": "c4 a viga pintada com a cor do poste",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "border-radius:4px;background:var(--cor-viga);box-shadow:inset 0 -3px 0 var(--cor-vigaE)}",
    "para": "border-radius:4px;background:var(--cor-poste);box-shadow:inset 0 -3px 0 var(--cor-vigaE)}"
   },
   {
    "nome": "c5 a posição aberta sem a moldura amarela",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pp-pos.aberta{border-color:#FFD60A;border-style:solid;",
    "para": ".pp-pos.aberta{border-color:#3d4b6e;border-style:solid;"
   },
   {
    "nome": "c6 a etiqueta da posição aberta sem o anel amarelo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "button.etq.aberta{box-shadow:0 0 0 1.5px #111,0 0 0 4.5px #FFD60A,",
    "para": "button.etq.aberta{box-shadow:0 0 0 1.5px #111,"
   },
   {
    "nome": "c7 estante: caixinhas pequenas no meio (longe das colunas)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".estante .cx i{flex:1 1 0;width:auto;height:24px;",
    "para": ".estante .cx i{flex:none;width:38px;height:24px;"
   },
   {
    "nome": "c8 estante: o vão afastado dos montantes",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".estante .pp-pos{margin:0 2px;",
    "para": ".estante .pp-pos{margin:0 40px;"
   },
   {
    "nome": "c9 estante: os lugares vazios da bandeja aparecem como caixa",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": " .estante .cx i.v{visibility:hidden}",
    "para": ""
   },
   {
    "nome": "c10 estante: a fileira de caixas não ocupa a bandeja toda",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".estante .cx{flex-direction:row;gap:3px;width:100%;padding:0 3px}",
    "para": ".estante .cx{flex-direction:row;gap:3px;padding:0 3px}"
   },
   {
    "nome": "c11 o botão de ver a lista sem contorno (a linha fina dos cards)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "font-size:15px;border-color:var(--girassol);color:var(--girassol);background:transparent}\n  .pp-ver small",
    "para": "font-size:15px}\n  .pp-ver small"
   },
   {
    "nome": "c12 as posições da lista sem o quadro de cada uma",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".rk-pos-lista{margin-top:10px;padding:10px 12px;border:1px solid var(--campo-borda);border-radius:10px;background:var(--carta2)}",
    "para": ".rk-pos-lista{border-top:1px solid var(--linha);padding:10px 0}"
   },
   {
    "nome": "c13 na viga estreita a ▼ fica em cima da ▲",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "justify-content:center;flex-wrap:wrap-reverse;min-width:0}",
    "para": "justify-content:center;flex-wrap:wrap;min-width:0}"
   },
   {
    "nome": "c14 celular: o desenho com as medidas do notebook (estoura)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .pp-duas{--n:60px;--poste:14px;--alt:84px} .pp-duas.estante{--poste:9px;--alt:56px}\n",
    "para": ""
   },
   {
    "nome": "c15 o poste da direita fora da ponta",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": " .pp-estrutura::after{right:0}",
    "para": " .pp-estrutura::after{right:40px}"
   },
   {
    "nome": "c16 o vão vazio com linha cheia",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "border:2px dashed #3d4b6e;border-bottom:0;background:transparent;",
    "para": "border:2px solid #3d4b6e;border-bottom:0;background:transparent;"
   },
   {
    "nome": "c17 os vãos com largura fixa (não dividem o que sobra)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pp-aptos,.pp-vao,.pp-viga,.pp-chao{flex:1 1 0;min-width:0}",
    "para": ".pp-aptos,.pp-vao,.pp-viga,.pp-chao{flex:none;width:544px}"
   },
   {
    "nome": "c18 o resumo comprido sai do vão (sem teto de largura)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pp-pos .chip{max-width:100%;display:flex;",
    "para": ".pp-pos .chip{display:flex;"
   },
   {
    "nome": "c19 o resumo comprido corta em vez de quebrar a linha",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "display:flex;flex-wrap:wrap;column-gap:.8em;overflow:hidden;",
    "para": "display:flex;flex-wrap:nowrap;column-gap:.8em;overflow:hidden;"
   },
@@ -433,13 +433,13 @@
   },
   {
    "nome": "q27 no celular os dois botões quebram em duas linhas",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pp-botoes{flex-wrap:nowrap;align-items:stretch;margin:6px 0}",
    "para": ".pp-botoes{align-items:stretch;margin:6px 0}"
   },
   {
    "nome": "q28 no celular o botão da lista empurra o Prédio inteiro pra fora",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pp-botoes .pp-ver{flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:2px;white-space:normal}",
    "para": ".pp-botoes .pp-ver{flex:1 1 auto;white-space:nowrap}"
   },
@@ -451,13 +451,13 @@
   },
   {
    "nome": "q30 no celular a contagem do botão espreme o texto (uma palavra por linha)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pp-ver{flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:2px;",
    "para": ".pp-ver{flex:1 1 0;min-width:0;"
   },
   {
    "nome": "q31 no celular o Prédio inteiro largo (o botão da lista fica com 3 linhas)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": " .pp-botoes .pp-inteiro{max-width:88px;white-space:normal;line-height:1.2}",
    "para": ""
   },
@@ -481,13 +481,13 @@
   },
   {
    "nome": "c19b o ⚖️ por cima do resumo de duas linhas",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pp-pos .pp-sel{position:absolute;z-index:1;top:6px;left:6px;right:6px;display:flex;flex-direction:column;",
    "para": ".pp-pos .pp-sel{position:absolute;z-index:1;top:6px;left:6px;right:6px;display:block;flex-direction:column;"
   },
   {
    "nome": "c19c o \"·\" no começo da 2ª linha",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "border-left:9px solid var(--confere);border-radius:10px;",
    "para": "padding-left:9px;border-radius:10px;"
   },
@@ -499,13 +499,13 @@
   },
   {
    "nome": "c19e celular: o \"·\" no começo da 2ª linha",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pp-pos .chip{column-gap:.55em;padding:0 5px 0 0;border-left-width:5px;font-size:11px}",
    "para": ".pp-pos .chip{column-gap:.55em;padding:0 5px;border-left-width:0;font-size:11px}"
   },
   {
    "nome": "c19f celular: o \"·\" fora do vão entre os pedaços",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": " .pp-pos .chip span::before{left:-.55em;width:.55em}",
    "para": ""
   }

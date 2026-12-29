@@ -23,7 +23,7 @@ const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l
 
 (async () => {
   /* ═══ A ═══ */
-  const tela = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8').match(/const soma = ((?:\(c\.\w+\|\|0\)\+?)+);/)[1].match(/c\.(\w+)/g).map((x) => x.slice(2));
+  const tela = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html').match(/const soma = ((?:\(c\.\w+\|\|0\)\+?)+);/)[1].match(/c\.(\w+)/g).map((x) => x.slice(2));
   assert.deepStrictEqual(DM.DO_ML.map((x) => x[0]).sort(), tela.sort(), 'as despesas do ML do DRE são as do dashboard');
   let r = monta();
   const noDashboard = Math.round((380.4 - (28.47 + 5.88 + 2 + 99 + 0.23) - 61.5) * 100);

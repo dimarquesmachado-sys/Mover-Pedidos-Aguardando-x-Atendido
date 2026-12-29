@@ -51,19 +51,19 @@
   },
   {
    "nome": "e8 Localização: o fundo da planta claro",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}",
    "para": ".pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#F4F6F9;margin:0 auto}"
   },
   {
    "nome": "e9 Localização: o amarelo apagado",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "button.pl[aria-pressed=\"true\"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;",
    "para": "button.pl[aria-pressed=\"true\"]{background:rgba(242,179,61,.62);border:3px solid #C98A00;"
   },
   {
    "nome": "e10 Localização: o verde apagado",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pl-desenho button.pl.tem{background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%);border-color:#3ddc84}",
    "para": ".pl-desenho button.pl.tem{}"
   }

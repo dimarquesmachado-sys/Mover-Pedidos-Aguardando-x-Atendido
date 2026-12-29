@@ -163,7 +163,7 @@
   },
   {
    "nome": "o32 no notebook os menus ficam",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "@media screen and (min-width:901px){ .tudo-ctl select{display:none}",
    "para": "@media screen and (min-width:901px){ .tudo-ctl select{display:inline-block}"
   },

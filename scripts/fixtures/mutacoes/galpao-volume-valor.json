@@ -301,13 +301,13 @@
   },
   {
    "nome": "r27 a tela: os pedaços do quadrinho sem quebrar inteiros (o CSS)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".rk-pos small{font-size:12px;font-weight:500;color:var(--calmo);display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}",
    "para": ".rk-pos small{font-size:12px;font-weight:500;color:var(--calmo)}"
   },
   {
    "nome": "r28 a tela: os pedaços do quadrinho à esquerda (o CSS)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}",
    "para": "display:flex;flex-wrap:wrap;gap:0 8px}"
   }
