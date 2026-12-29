@@ -185,5 +185,34 @@ const okData = arr => ({ ok: true, data: { data: arr } });
     assert.strictEqual(r.ativo, false);
   }
 
+  /* g) 29/12 — O CÓDIGO É CONFERIDO. O filtro `?codigo=` do Bling já voltou com a página padrão (os primeiros produtos da conta): sem olhar
+     o código, o 1º ativo dela virava o produto do SKU, e o custo dele ia pra venda de outro. */
+  {
+    const outro = (i) => ({ id: 90 + i, situacao: 'A', codigo: 'OUTRO-' + i }), cheia = okData([0, 1, 2].map(outro));
+    let r = await resolverProdutoPorSku('X', filaBuscar([cheia, cheia]), 3);
+    assert.deepStrictEqual([r.produto, r.ativo, r.todosExcluidos, r.inconclusivo, r.soOutros, r.motivo], [null, false, false, true, true, 'o Bling devolveu outros produtos para X, nenhum com este código'],
+      'o produto de outro código foi aceito, ou a página que ignorou o filtro virou resposta certa');
+    // página que não encheu, só com parecidos: o código não existe — e isso é resposta (quem guarda "não achado" não pergunta pra sempre)
+    r = await resolverProdutoPorSku('X', filaBuscar([okData([outro(1)]), okData([])]), 10);
+    assert.deepStrictEqual([r.produto, r.todosExcluidos, r.inconclusivo, r.soOutros, r.motivo], [null, false, false, false, '']);
+    // o certo no meio dos outros; a caixa do código e o espaço nas pontas não contam
+    r = await resolverProdutoPorSku('Kit-X', filaBuscar([okData([outro(1), { id: 7, situacao: 'A', codigo: ' KIT-x ' }, outro(2)])]), 10);
+    assert.deepStrictEqual([r.produto.id, r.ativo, r.inconclusivo], [7, true, false]);
+    // o excluído de OUTRO código não faz concluir que o deste foi apagado (o custo seria jogado fora); com o deste excluído, conclui
+    r = await resolverProdutoPorSku('X', filaBuscar([okData([{ id: 8, situacao: 'E', codigo: 'OUTRO' }]), okData([])]), 10);
+    assert.deepStrictEqual([r.produto, r.todosExcluidos], [null, false], 'o excluído de outro código apagaria o custo deste');
+    r = await resolverProdutoPorSku('X', filaBuscar([okData([excluido, outro(1)]), okData([])]), 10);
+    assert.deepStrictEqual([r.produto, r.todosExcluidos, r.soOutros], [null, true, false], 'o deste, excluído, é o que conta');
+    // página cheia com o excluído deste no meio: não é "só outros", e segue sem concluir
+    r = await resolverProdutoPorSku('X', filaBuscar([okData([excluido, outro(1), outro(2)]), cheia]), 3);
+    assert.deepStrictEqual([r.todosExcluidos, r.inconclusivo, r.soOutros], [false, true, false]);
+    // uma das buscas caiu: não dá pra dizer que são só outros (o certo podia estar nela)
+    r = await resolverProdutoPorSku('X', filaBuscar([cheia, { ok: false }]), 3);
+    assert.deepStrictEqual([r.inconclusivo, r.soOutros], [true, false]);
+    // sem código no cadastro: não é o deste
+    r = await resolverProdutoPorSku('X', filaBuscar([okData([{ id: 9, situacao: 'A' }]), okData([])]), 10);
+    assert.strictEqual(r.produto, null);
+  }
+
   console.log('OK: produto ativo — resolverProdutoPorSku trata reserva/status-less/falha/página-cheia, e as três empresas usam o mesmo resolvedor nos dois call-sites, sem limite=1');
 })().catch(e => { console.error(e); process.exit(1); });

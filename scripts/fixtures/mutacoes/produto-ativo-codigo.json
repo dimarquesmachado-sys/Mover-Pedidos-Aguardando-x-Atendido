@@ -1,0 +1,95 @@
+{
+ "origem": "O produto do SKU é o do MESMO código (29/12/2026): o custo, a medida e a composição do kit vinham do 1º ativo da busca, mesmo de outro código",
+ "_nota": "lib/checkout/produto-ativo › resolverProdutoPorSku (custo-sync, sku-info, medida do Magalu, kits) e a fila dos kits do galpão, que não para por um código só",
+ "testes": [
+  "scripts/teste-produto-ativo-paridade.js",
+  "scripts/teste-galpao-kits.js",
+  "scripts/teste-custo-sync-opcoes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 vale qualquer codigo",
+   "arquivo": "lib/checkout/produto-ativo.js",
+   "de": "arr = veio.filter(p => mesmoCodigo(p.codigo, sku));",
+   "para": "arr = veio;"
+  },
+  {
+   "nome": "c2 a caixa do codigo conta",
+   "arquivo": "lib/checkout/produto-ativo.js",
+   "de": "cod(a).toUpperCase() === cod(b).toUpperCase();",
+   "para": "cod(a) === cod(b);"
+  },
+  {
+   "nome": "c3 a pagina cheia conta so os do codigo",
+   "arquivo": "lib/checkout/produto-ativo.js",
+   "de": "if (veio.length >= lim) {",
+   "para": "if (arr.length >= lim) {"
+  },
+  {
+   "nome": "c4 o de outro codigo conta como achado",
+   "arquivo": "lib/checkout/produto-ativo.js",
+   "de": "if (arr.length) achouAlgum = true;",
+   "para": "if (veio.length) achouAlgum = true;"
+  },
+  {
+   "nome": "c5 a busca que caiu vira so outros",
+   "arquivo": "lib/checkout/produto-ativo.js",
+   "de": "soOutros: naoFiltrou && !falhou && !achouAlgum",
+   "para": "soOutros: naoFiltrou && !achouAlgum"
+  },
+  {
+   "nome": "c6 com o deste no meio ainda e so outros",
+   "arquivo": "lib/checkout/produto-ativo.js",
+   "de": "soOutros: naoFiltrou && !falhou && !achouAlgum",
+   "para": "soOutros: naoFiltrou && !falhou"
+  },
+  {
+   "nome": "c7 a pagina curta vira so outros",
+   "arquivo": "lib/checkout/produto-ativo.js",
+   "de": "      if (!arr.length) naoFiltrou = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "c8 o motivo antigo",
+   "arquivo": "lib/checkout/produto-ativo.js",
+   "de": "        : 'o Bling devolveu outros produtos para ' + v + ', nenhum com este código');",
+   "para": "        : '');"
+  },
+  {
+   "nome": "g1 um codigo prende a fila",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (rp.soOutros && ++outrosSeguidos < MAX_OUTROS_SEGUIDOS) { r.sem_certeza++; continue filaToda; }",
+   "para": ""
+  },
+  {
+   "nome": "g2 a noite nunca para",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (rp.soOutros && ++outrosSeguidos < MAX_OUTROS_SEGUIDOS) {",
+   "para": "if (rp.soOutros) {"
+  },
+  {
+   "nome": "g3 o nao achado nao recomeca a conta",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "            outrosSeguidos = 0; por(it.k, { nao_achado",
+   "para": "            por(it.k, { nao_achado"
+  },
+  {
+   "nome": "g4 o lido nao recomeca a conta",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "          outrosSeguidos = 0;\n",
+   "para": ""
+  },
+  {
+   "nome": "g5 a busca que caiu tambem pula",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (rp.soOutros && ++outrosSeguidos",
+   "para": "if (rp.inconclusivo && ++outrosSeguidos"
+  },
+  {
+   "nome": "g6 o texto sem os pulados",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "    (r.sem_certeza ? ' · ' + r.sem_certeza + ' código(s) em que o Bling respondeu com outro produto (de novo na próxima noite)' : '') +\n",
+   "para": ""
+  }
+ ]
+}

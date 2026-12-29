@@ -44,6 +44,7 @@ function ambiente(o) {
     _limparSkuInfo: (sku) => ch.limpou.push(sku),
     blingGet: async (p) => {
       ch.bling.push(p);
+      if (o.busca && /^\/produtos\?codigo=/.test(p)) return { ok: true, data: { data: o.busca } };
       let m = /^\/produtos\/(\d+)$/.exec(p);
       if (m) { if (o.detalheNulo) return null; const pr = porId[m[1]]; return pr ? { ok: true, data: { data: { id: pr.id, codigo: pr.codigo, preco: 50 } } } : { ok: false, status: 404 }; }
       m = /^\/produtos\/fornecedores\?idProduto=(\d+)/.exec(p);
@@ -54,7 +55,7 @@ function ambiente(o) {
     writeJson: (f, j) => fs.writeFileSync(f, JSON.stringify(j)),
     registrarCustoVigente: (sku, c, origem) => ch.vig.push([sku, c, origem]),
     resolverDeParaSku: (sku) => (o.depara || {})[sku] || null,
-    resolverProdutoPorSku: async (sku) => ((o.resolver || {})[sku]) || (produtos[sku] ? { produto: { id: produtos[sku].id } } : { produto: null }),
+    resolverProdutoPorSku: o.busca ? require('../lib/checkout/produto-ativo').resolverProdutoPorSku : async (sku) => ((o.resolver || {})[sku]) || (produtos[sku] ? { produto: { id: produtos[sku].id } } : { produto: null }),
     supaCfg: () => ({ url: o.banco ? 'http://banco' : '', key: o.banco ? 'k' : '' }),
     travaPesada: { renovar() {} },
   };
@@ -103,6 +104,16 @@ const OPCOES_GOOD = { seletor: 'ativo-v1', fornecedorEstrito: true, histSkusDoAr
   e = ambiente({ conferidos: ['A1'], custos: { A1: { id: 11, custo: 3, ts: Date.now(), sel: 'antigo' } }, produtos: { A1: { id: 11, fornecedores: [{ precoCusto: 5 }] } } });
   await e.rodar(false);
   assert.ok(!pediuProduto(e, 11) && e.custos().A1.custo === 3, 'sem a opção, custo fresco não é relido');
+
+  /* 29/12 — com a busca de VERDADE (lib/checkout/produto-ativo): o Bling que não filtra devolve os primeiros produtos da conta. O custo do 1º
+     deles não vira o do SKU: fica o que já estava guardado, e a falha diz o motivo. Com o produto certo no meio, vale o dele */
+  { const outros = Array.from({ length: 10 }, (_, i) => ({ id: 70 + i, situacao: 'A', codigo: 'OUTRO' + i })), prod = { OUTRO0: { id: 70, fornecedores: [{ precoCusto: 99 }] }, A1: { id: 11, fornecedores: [{ precoCusto: 5 }] } };
+    e = ambiente({ conferidos: ['A1'], custos: { A1: { id: 11, custo: 3, ts: 1 } }, produtos: prod, busca: outros });
+    await e.rodar(false);
+    assert.deepStrictEqual([e.custos().A1, pediuProduto(e, 70), e.ch.vig, e.ch.falhas], [{ id: 11, custo: 3, ts: 1 }, false, [], [['A1', 'busca inconclusiva — o Bling devolveu outros produtos para A1, nenhum com este código']]], 'o custo de outro produto entrou no SKU');
+    e = ambiente({ conferidos: ['A1'], custos: { A1: { id: 11, custo: 3, ts: 1 } }, produtos: prod, busca: [outros[0], { id: 11, situacao: 'A', codigo: 'a1' }] });
+    await e.rodar(false);
+    assert.deepStrictEqual([e.custos().A1.custo, e.custos().A1.id, e.ch.falhas], [5, 11, []]); }
 
   /* ── COM as opções: a GOOD ── */
   e = ambiente({ opcoes: OPCOES_GOOD, conferidos: ['A1'], banco: ['B1'], histSkus: ['H1', 'VELHO', '', 'SOPRECO'], depara: { VELHO: 'NOVO' },
