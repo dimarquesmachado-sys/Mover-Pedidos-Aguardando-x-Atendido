@@ -253,6 +253,14 @@ const respML = (corpo, st) => ({ ok: !st || st < 300, status: st || 200, json: a
     /* período longo: por mês */
     x = await olhosDe(dir).gasto_anuncios({ de: '2026-07-01', ate: '2026-11-14' });
     assert.deepStrictEqual([x.shopee.por_dia, x.shopee.por_mes, x.mercado_livre.por_mes], [undefined, [{ mes: '2026-11', consumo: 159, impressoes: 4000, cliques: 80, pedidos_atribuidos: 14, vendas_atribuidas: 1499, dias_com_dado: 4 }], [{ mes: '2026-11', publicidade: 100, dias_com_lancamento: 2 }]]);
+    /* 28/12 (Codex A107, #2420): o que a Shopee não disse é null, no dia, no mês e no total — e os avisos dizem */
+    { const semVendas = (d, o) => Object.assign({ dia: d, gasto: 10, impressoes: null, cliques: null, pedidos_amplos: null, gmv_amplo: null }, o), antes = readJson(path.join(dir, '_shopee_ads.json'), null);
+      writeJson(path.join(dir, '_shopee_ads.json'), { atualizado: 'x', dias: { '2026-09-01': semVendas('2026-09-01'), '2026-09-02': semVendas('2026-09-02'), '2026-10-01': semVendas('2026-10-01', { relido_sem_gasto: '2026-10-03' }), '2026-10-02': dia('2026-10-02', 5, 1, 50) } });
+      x = await olhosDe(dir).gasto_anuncios({ de: '2026-07-01', ate: '2026-11-14' });
+      assert.deepStrictEqual(x.shopee.por_mes, [{ mes: '2026-09', consumo: 20, impressoes: null, cliques: null, pedidos_atribuidos: null, vendas_atribuidas: null, dias_com_dado: 2 }, { mes: '2026-10', consumo: 15, impressoes: 1000, cliques: 20, pedidos_atribuidos: 1, vendas_atribuidas: 50, dias_com_dado: 2 }]);
+      assert.ok(x.avisos.some((t) => /em 1 dia\(s\) a Shopee respondeu sem o gasto/.test(t)) && x.avisos.some((t) => /em 3 dia\(s\) há o gasto e faltam as vendas/.test(t)), x.avisos.join(' | '));
+      x = await olhosDe(dir).gasto_anuncios({ de: '2026-09-01', ate: '2026-09-02' }); assert.deepStrictEqual([x.shopee.por_dia[0], x.shopee.total.vendas_atribuidas, x.shopee.total.retorno_roas, x.shopee.total.consumo], [{ dia: '2026-09-01', consumo: 10, impressoes: null, cliques: null, pedidos_atribuidos: null, vendas_atribuidas: null }, null, null, 20]);
+      writeJson(path.join(dir, '_shopee_ads.json'), antes); }
     /* a fatura mudou no disco: a leitura seguinte enxerga (o que fica guardado em memória é por versão do arquivo) */
     writeJson(path.join(dir, '_ml_billing.json'), { atualizado: 'novo', porDia: { '2026-11-08': { ads: 7 }, '2026-11-14': { ads: 3.333 } } });
     x = await olhosDe(dir).gasto_anuncios({ de: '2026-11-08', ate: '2026-11-14' });

@@ -53,7 +53,8 @@ const raiz = path.join(__dirname, '..');
     try { return require('./_codigo-na-pasta')(arq, fs.readFileSync(path.join(__dirname, 'fixtures', fixture), 'utf8')); } finally { for (const [k, v] of Object.entries(salvo)) { if (v) require.cache[k] = v; else delete require.cache[k]; } }
   };
   const { criarShopeeDaEmpresa } = require('../lib/checkout/shopee-empresa');
-  const limpo = (x) => JSON.parse(JSON.stringify(x, (k, v) => (['ms', 'duracao_ms', 'rodou_em', 'gerado_em', 'agora', 'carteira_cobre' /* 23/12: acréscimo de propósito nas três, pro DRE do mês — conferido logo abaixo */].includes(k) ? undefined : v)));
+  const limpo = (x) => JSON.parse(JSON.stringify(x, (k, v) => (['ms', 'duracao_ms', 'rodou_em', 'gerado_em', 'agora', 'carteira_cobre' /* 23/12: acréscimo de propósito nas três, pro DRE do mês — conferido logo abaixo */,
+    /* 28/12 (Codex A106, A107, A108): o que mudou de propósito — provado em teste-shopee-custo-certo */ 'debito_sem_devolucao', 'dias_com_numero_antigo', 'dias_sem_as_vendas', 'ads_pago_no_repasse', 'ads_pago_no_repasse_desde', 'ads_pago_no_repasse_ate', 'ads_pago_no_repasse_parcial', 'ads_pago_no_repasse_sem_leitura'].includes(k) ? undefined : v)));
   // AMB: igual ao de antes
   process.env.AMBBKP_SHOPEE_SYNC_KEY = 'k-amb'; delete process.env.AMBBKP_SHOPEE_SYNC_LOJA; delete process.env.AMBBKP_SHOPEE_SYNC_URL;
   const velhoA = carregarAntigo('amb-checkout-offline', 'shopee-amb-antes.js');
