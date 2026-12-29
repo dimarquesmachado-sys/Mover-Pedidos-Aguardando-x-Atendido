@@ -43,9 +43,12 @@ const por = (r) => Object.fromEntries(r.cartoes.map((c) => [c.sku, c.estrategia 
     const aumentos = Math.round(analise.cartoes.filter((c) => c.estrategia !== 'VERBA_EXPERIMENTAL').reduce((t, c) => t + Math.max(0, c.ads.sugerido - c.ads.atual), 0) * 100) / 100;
     assert.strictEqual(r.verba.reserva.dia, aumentos, 'a reserva é o que os cartões FINAIS aumentam');
     assert.strictEqual(r.reserva_id, 'R1');
+    /* 28/12 (Codex A130): o id e a VERSÃO da reserva vão juntos até o diário e a proposta — sem ela não dá pra soltar a reserva */
+    assert.ok(typeof r.reserva_versao === 'string' && r.reserva_versao === r.verba.reserva.versao && r.proposta.reserva_versao === r.reserva_versao, JSON.stringify([r.reserva_versao, r.proposta]));
     /* o diário leva os mesmos números e o id da reserva; o placar conta todas */
     for (const c of r.cartoes) {
-      const ev = D.registrar(dir, D.daCartao(c, { empresa: 'girassol', reserva_id: r.reserva_id, rodada: 'R1' }), { agora: AGORA });
+      const ev = D.registrar(dir, D.daCartao(c, { empresa: 'girassol', reserva_id: r.reserva_id, reserva_versao: r.reserva_versao, rodada: 'R1' }), { agora: AGORA });
+      assert.strictEqual(ev.reserva_versao, r.reserva_versao);
       assert.deepStrictEqual([ev.reserva_id, ev.previsao.ads.sugerido], ['R1', c.ads.sugerido]);
     }
     assert.strictEqual(D.placar(dir, { empresa: 'girassol' }).recomendacoes, r.cartoes.length);

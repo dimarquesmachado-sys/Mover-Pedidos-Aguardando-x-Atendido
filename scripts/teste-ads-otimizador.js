@@ -97,6 +97,18 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
   }
 }
 {
+  /* 28/12 (Codex A136): 60 pedidos com 60 unidades, e o Ads com 30 pedidos e 50 unidades: sobrariam 10 unidades pra 30 pedidos. A divisão é
+     impossível: conciliar, sem subir a verba (subia de R$ 10 pra R$ 18) */
+  const L = (m) => porSku(plano([linha('S1', m)], {}, { params: { concentracao_max_pct: 1 } })).S1;
+  assert.strictEqual(L({ unidades_ads: 50, receita_ads: 5000 }), 'REVISAR:ATRIBUICAO:10');
+  assert.strictEqual(L({ unidades_ads: 31, receita_ads: 3100 }), 'REVISAR:ATRIBUICAO:10', 'uma unidade a menos do que os pedidos que sobram já não fecha');
+  assert.strictEqual(L({}), 'AUMENTAR:OK:18', '30 unidades em 30 pedidos do Ads, 30 em 30 fora: fecha');
+  assert.strictEqual(L({ unidades: 90, unidades_ads: 60, receita: 9000, custos: 5400, receita_ads: 6000 }), 'AUMENTAR:OK:18', 'pedido com duas unidades no Ads: sobram 30 em 30');
+  assert.strictEqual(L({ pedidos: 30 }), 'REVISAR:ATRIBUICAO:10', 'todos os pedidos são do Ads e sobram 30 unidades sem pedido');
+  assert.strictEqual(L({ pedidos: 30, unidades_ads: 60, receita_ads: 6000 }), 'AUMENTAR:OK:18', 'todos os pedidos e todas as unidades do Ads: nada sobra');
+  assert.strictEqual(L({ unidades_ads: undefined }), 'SEM_EXPANSAO:MARGEM_PAGA_DESCONHECIDA:10', 'sem as unidades do Ads não há divisão pra conferir');
+}
+{
   /* verba parada: abaixo do retorno mínimo ninguém ganha verba nova, e a sobra é dita */
   const r = plano([linha('S1'), linha('S2', { ads: 450 })], {}, { params: { retorno_min: 5 } });
   assert.deepStrictEqual(porSku(r), { S1: 'MANTER:RETORNO_BAIXO:10', S2: 'MANTER:RETORNO_BAIXO:10' });
@@ -219,6 +231,13 @@ const plano = (linhas, lim, extra) => somaBate(O.planejar(Object.assign({ empres
   const vencido = um(GPT(Object.assign({}, SEMHIST, { lancamento: Object.assign({}, TESTE, { autorizado_ate: '2026-12-01' }) })), {}, { agora: AGORA_T });
   assert.deepStrictEqual([vencido.acao, vencido.codigo, vencido.ads_dia], ['REVISAR', 'LANCAMENTO_SEM_AUTORIZACAO', 10]);
   assert.ok(/venceu em 2026-12-01/.test(vencido.motivo));
+  /* 28/12 (Codex A137): data que não existe não autoriza nada — "2026-13-40", comparada como texto, valia até o fim do ano */
+  for (const autorizado_ate of ['2026-13-40', '2026-12-32', '2026-02-30', '2027-02-29', '2026-00-10', '0000-12-31', '2026-12-31T23:59', ' 2026-12-31', 20261231, null]) {
+    assert.throws(() => um(GPT(Object.assign({}, SEMHIST, { lancamento: Object.assign({}, TESTE, { autorizado_ate }) })), {}, { agora: AGORA_T }), /autorizado_ate \(AAAA-MM-DD, um dia que existe\)/, String(autorizado_ate));
+  }
+  /* o último dia autorizado (o de São Paulo) ainda vale, e 29/02 de ano bissexto existe */
+  for (const [autorizado_ate, agora] of [['2026-12-13', AGORA_T], ['2026-12-13', Date.parse('2026-12-14T02:59:00Z')], ['2028-02-29', AGORA_T]]) assert.strictEqual(um(GPT(Object.assign({}, SEMHIST, { lancamento: Object.assign({}, TESTE, { autorizado_ate }) })), {}, { agora }).codigo, 'TESTE_AUTORIZADO', autorizado_ate);
+  assert.strictEqual(um(GPT(Object.assign({}, SEMHIST, { lancamento: Object.assign({}, TESTE, { autorizado_ate: '2026-12-13' }) })), {}, { agora: Date.parse('2026-12-14T03:00:00Z') }).codigo, 'LANCAMENTO_SEM_AUTORIZACAO', 'passou da meia-noite de São Paulo: venceu');
   /* muitos cliques, nenhuma venda, perda máxima atingida → para, com amostra pequena ou não */
   const perda = um(GPT(Object.assign({}, SEMHIST, { ads: 120, cliques: 400, lancamento: TESTE })), {}, { agora: AGORA_T });
   assert.deepStrictEqual([perda.acao, perda.codigo, perda.ads_dia], ['PAUSAR', 'TESTE_PERDA_MAXIMA', 0]);

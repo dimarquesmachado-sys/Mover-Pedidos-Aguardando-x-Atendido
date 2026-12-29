@@ -134,8 +134,26 @@
     {
       "nome": "u22 (GPT 03) o diário perde o id da proposta",
       "arquivo": "lib/vendedor-diario.js",
-      "de": "reserva_id: x.reserva_id, proposta_id: x.proposta_id,",
-      "para": "reserva_id: x.reserva_id,"
+      "de": "reserva_versao: x.reserva_versao, proposta_id: x.proposta_id,",
+      "para": "reserva_versao: x.reserva_versao,"
+    },
+    {
+      "nome": "A130 a versão da reserva não chega ao diário",
+      "arquivo": "lib/vendedor-diario.js",
+      "de": "reserva_versao: x.reserva_versao, ",
+      "para": ""
+    },
+    {
+      "nome": "A130 a proposta não leva a versão",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": ", reserva_versao: verba && verba.reserva ? verba.reserva.versao : null, itens };",
+      "para": ", itens };"
+    },
+    {
+      "nome": "A130 a gaiola unificada não devolve a versão",
+      "arquivo": "lib/vendedor-gaiola.js",
+      "de": "    reserva_versao: verba && verba.reserva ? verba.reserva.versao : null,   /*",
+      "para": "    /*"
     }
   ]
 }
