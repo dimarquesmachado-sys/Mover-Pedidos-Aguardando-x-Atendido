@@ -6,7 +6,7 @@ const fs = require('fs'); const path = require('path'); const vm = require('vm')
 let falhas = 0;
 const ok = (c, o) => { if (!c) falhas++; console.log((c ? 'ok  ' : 'FALHA ') + o); };
 const CODIGO = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-mlfull.js'), 'utf8');
-const { resumirImportacaoBling, falhaDownloadZip, comChave, tbChaveAdmin, tbLinhaChave } = require(path.join(__dirname, '..', 'toolbox-extensao', 'tb-importacao.js'));
+const { resumirImportacaoBling, falhaDownloadZip, comChave, tbCarteiro, tbChaveAdmin, tbLinhaChave } = require(path.join(__dirname, '..', 'toolbox-extensao', 'tb-importacao.js'));
 const A = '35260727548456000147550020000500011144343275', B = '35260727548456000147550020000500021144343275';
 const LOJAS_PADRAO = [['', 'Selecione'], ['203146903', 'Mercado Livre'], ['203583169', 'Shopee']];
 const TELA = (unidades, lojas) => '<script>initForm(555)</script><select id="loja_xml">' + lojas.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('') + '</select>' +
@@ -15,9 +15,10 @@ const TELA = (unidades, lojas) => '<script>initForm(555)</script><select id="loj
 function navegador(o = {}) {
   const { tbEmpresa = 'girassol', storage = {}, unidades = [['', 'Selecione'], ['11', 'MATRIZ'], ['777', 'FULL MERCADO LIVRE']], lojasTela = LOJAS_PADRAO,
     respostaBling = 'Nota 50001 importada com sucesso. Nota 50002 importada com sucesso.', arquivadas = 2, pendentesIniciais = 2,
-    habilitada = true, lojasML = ['203146903'], tamanhoZip = () => 1200, redirectNoProcessar = false, vinculoPendente = false, contaErrada = false } = o;
+    habilitada = true, lojasML = ['203146903'], tamanhoZip = () => 1200, redirectNoProcessar = false, vinculoPendente = false, contaErrada = false, servidorAntigo = false } = o;
   const loja = o.lojaCompartilhada || Object.assign({ tb_empresa: tbEmpresa, chave: 'K' }, storage);
   const chamadas = [];
+  const carteiros = {};
   let pendentes = pendentesIniciais, pendenteVinculo = vinculoPendente;
   const els = {};
   const mk = (tag) => {
@@ -41,6 +42,8 @@ function navegador(o = {}) {
   const ctx = {
     console, setTimeout, clearTimeout, Date, JSON, String, Number, Math, Promise, Error, Map, Set, encodeURIComponent, FormData: class { append() {} },
     resumirImportacaoBling, falhaDownloadZip, comChave, tbChaveAdmin, tbLinhaChave,   /* (vem do tb-importacao.js, que o manifesto carrega antes; 2.1.37: + a chave lida da Central) */
+    /* 2.1.68: o carteiro de PRODUÇÃO (a chave no cabeçalho), com o fetch deste navegador de mentira — um por servidor e chave, como na página */
+    tbCarteiroDe: (srv, chave) => (carteiros[srv + '\n' + chave] || (carteiros[srv + '\n' + chave] = tbCarteiro(chave, (u, op) => ctx.fetch(u, op)))),
     document: {
       getElementById: (id) => (id === 'mlfull-painel' ? painel : null),
       createElement: (tag) => { const e = mk(tag); if (tag === 'div' && !painel) painel = e; return e; },
@@ -52,6 +55,9 @@ function navegador(o = {}) {
     } } },
     fetch: async (url, opts = {}) => {
       chamadas.push({ url, opts });
+      /* o servidor que ainda não deixa o cabeçalho vir da página do Bling: o navegador barra o pedido ANTES de enviá-lo (a pré-consulta do CORS) */
+      if (servidorAntigo && url.includes('/ml-full/') && opts.headers && opts.headers['X-Admin-Key']) throw new TypeError('Failed to fetch');
+      if (url.includes('/ml-full/') && !(opts.headers && opts.headers['X-Admin-Key'] === 'K') && !/[?&]k=K(&|$)/.test(url)) return resp(404, { error: 'not found' });   /* sem a chave, o porteiro não deixa */
       if (url === '/importador.notas.fiscais.lote.php') return resp(200, TELA(unidades, lojasTela));
       if (url.startsWith('/upload.restore.php')) return resp(200, { success: true, tmp: 'tmp1' });
       if (url.startsWith('/services/importador.notas.fiscais.lote.server.php')) return redirectNoProcessar ? resp(200, '<html><form><input type="password" name="senha"></form></html>', { __redir: true, __url: 'https://www.bling.com.br/login' }) : resp(200, respostaBling);
@@ -80,7 +86,20 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(n.proc().length === 1, '⚠️ abriu o Bling: importou o lote sozinho (1 processamento)');
   ok(n.args()[1] === 'S' && n.args()[2] === '203146903', '  tipo SAIDA na loja Mercado Livre (203146903)');
   /* 17/12/2026: o link do ZIP chega SEM a chave (o estado a devolvia, e ela saiu num JSON colado em conversa) — quem poe e a extensao, com a guardada */
-  ok(n.chamadas.some((c) => /\/ml-full\/zip\?empresa=girassol&tipo=saida&max=100&k=K$/.test(c.url)), '⚠️ o ZIP e baixado com a chave GUARDADA na extensao (o link do servidor vem sem ela)');
+  ok(n.chamadas.some((c) => /\/ml-full\/zip\?empresa=girassol&tipo=saida&max=100$/.test(c.url) && c.opts.headers && c.opts.headers['X-Admin-Key'] === 'K'), '⚠️ o ZIP e baixado com a chave GUARDADA na extensao (o link do servidor vem sem ela) — no CABECALHO');
+  /* 2.1.68 (29/12/2026): a chave de admin nao viaja mais no endereco — em NENHUM pedido ao nosso servidor */
+  { const nossos = n.chamadas.filter((c) => c.url.includes('/ml-full/'));
+    ok(nossos.length >= 3 && nossos.every((c) => !/[?&]k=/.test(c.url) && c.opts.headers && c.opts.headers['X-Admin-Key'] === 'K'), '⚠️ 2.1.68: estado, ZIP e registrar levam a chave no CABECALHO e nenhum endereco tem k= (' + nossos.length + ' pedidos)');
+    const regP = nossos.find((c) => c.url.includes('/ext/registrar'));
+    ok(regP && regP.opts.headers['Content-Type'] === 'application/json' && regP.opts.method === 'POST', '  o registrar segue POST com JSON (o cabecalho da chave entra JUNTO, nao no lugar)'); }
+  /* ...e com o SERVIDOR ANTIGO (ainda nao aceita o cabecalho vindo do Bling): o navegador barra a 1a leitura, e a importacao segue como era — pelo endereco */
+  { const a = navegador({ servidorAntigo: true }); await esperar(300);
+    ok(a.proc().length === 1 && /✅/.test(a.msg()) && /2 notas/.test(a.msg()), '⚠️ servidor antigo: a importacao NAO para (importou o lote e registrou)');
+    const nossos = a.chamadas.filter((c) => c.url.includes('/ml-full/'));
+    const barrados = nossos.filter((c) => c.opts.headers && c.opts.headers['X-Admin-Key']);
+    ok(barrados.length === 1 && /\/ml-full\/ext\/estado/.test(barrados[0].url) && !barrados[0].opts.method, '  so a PRIMEIRA leitura (o estado, GET) tenta o cabecalho; barrada, decide o modo — ' + barrados.length + ' tentativa(s)');
+    ok(nossos.filter((c) => !(c.opts.headers && c.opts.headers['X-Admin-Key'])).every((c) => /[?&]k=K(&|$)/.test(c.url)), '  dali em diante a chave vai como ia, pelo endereco');
+    ok(nossos.filter((c) => c.url.includes('/ext/registrar')).length === 1, '⚠️ o registrar (POST, que grava) sai UMA vez so — nunca repetido'); }
   ok(n.args()[3] === '777', '⚠️ unidade: a "FULL MERCADO LIVRE" lida da propria tela do importador');
   ok(n.args()[4] === 'false' && n.args()[5] === 'false', '⚠️ Lancar CONTAS: NAO e ESTOQUE: NAO (espelha a nativa do Full)');
   const reg = n.chamadas.find((c) => c.url.includes('/ml-full/ext/registrar'));

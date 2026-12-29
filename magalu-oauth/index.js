@@ -306,7 +306,7 @@ async function tratar(req, res, urlObj) {
     const origem = (req.headers && req.headers.origin) || '';
     if (/^https:\/\/(www\.)?bling\.com\.br$/.test(origem)) {
       res.setHeader('Access-Control-Allow-Origin', origem);
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Key');   /* 29/12: a Toolbox manda a chave no cabeçalho, não mais no endereço */
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
       res.setHeader('Vary', 'Origin');
     }

@@ -95,12 +95,12 @@ const LOGIN = '<html><head><title>Bling - Login</title></head><body><form action
   const lista = (n) => () => ({ status: 200, corpo: { empresa: 'x', total: n, nfs: Array.from({ length: n }, (_, i) => ({ id: 100 + i, numero: String(500 + i), dataEmissao: '2026-11-11' })) } });
   let f = fundo({ tb_empresa: 'girassol', sceKey: 'K' }, lista(3));
   let r = await f.msg({ tipo: 'SITUACAO_PEDIR' });
-  assert.ok(r.rodar && r.empresa === 'girassol' && r.nfs.length === 3 && f.chamadas[0].url === 'https://mover-pedidos-aguardando-x-atendido.onrender.com/robo/nfs-consultar-situacao?k=K', 'Girassol: a rota sem prefixo, com a chave: ' + JSON.stringify(f.chamadas[0]));
+  assert.ok(r.rodar && r.empresa === 'girassol' && r.nfs.length === 3 && f.chamadas[0].url === 'https://mover-pedidos-aguardando-x-atendido.onrender.com/robo/nfs-consultar-situacao' && f.chamadas[0].opt.headers['X-Admin-Key'] === 'K', 'Girassol: a rota sem prefixo, com a chave de admin NO CABEÇALHO (2.1.68: nunca no endereço): ' + JSON.stringify(f.chamadas[0]));
   r = await f.msg({ tipo: 'SITUACAO_PEDIR' }); assert.ok(!r.rodar && r.motivo === 'cedo' && f.chamadas.length === 1, 'outra aba pedindo logo depois: não roda de novo nem chama o servidor');
   f.anda(11 * 60000); r = await f.msg({ tipo: 'SITUACAO_PEDIR' });
   assert.ok(r.rodar && f.chamadas.length === 2, 'passados 10 min (e a vez da aba anterior vencida) roda de novo');
   f = fundo({ tb_empresa: 'amb', tbBlingKey: 'K2' }, lista(14)); r = await f.msg({ tipo: 'SITUACAO_PEDIR' });
-  assert.ok(r.nfs.length === 10 && /\/amb\/robo\/nfs-consultar-situacao\?k=K2$/.test(f.chamadas[0].url), 'AMB: prefixo /amb e no máximo 10 por rodada');
+  assert.ok(r.nfs.length === 10 && /\/amb\/robo\/nfs-consultar-situacao$/.test(f.chamadas[0].url) && f.chamadas[0].opt.headers['X-Admin-Key'] === 'K2', 'AMB: prefixo /amb, a chave no cabeçalho e no máximo 10 por rodada');
   f = fundo({ tb_empresa: 'good', sceKey: 'K' }, lista(1)); await f.msg({ tipo: 'SITUACAO_PEDIR' }); assert.ok(/\/good\/robo\//.test(f.chamadas[0].url));
   /* uma aba por vez: com a vez tomada, a segunda não roda mesmo com `forcar` */
   f = fundo({ tb_empresa: 'good', sceKey: 'K' }, lista(2)); await f.msg({ tipo: 'SITUACAO_PEDIR' });
@@ -127,7 +127,7 @@ const LOGIN = '<html><head><title>Bling - Login</title></head><body><form action
   await f.msg({ tipo: 'SITUACAO_RESULTADO', empresa: 'girassol', ficha: 'FX', resultados: [{ id: 1, numero: '130431', via: 'gravada', cStat: '100' }, { id: 2, numero: '130428', via: 'nao_autorizada', cStat: '217', xMotivo: 'Rejeicao: nao consta' }, { id: 3, numero: '130432', via: 'gravada', cStat: '100' }] });
   assert.ok(f.st.sit_status.via === 'pendente' && f.st.sit_status.validadas === 1 && f.st.sit_status.pendentes === 2 && /1 nota\(s\) destravada/.test(f.st.sit_status.msg) && /NF 130428: a SEFAZ respondeu 217/.test(f.st.sit_status.msg) && /NF 130432: o Bling aceitou a gravação, mas a nota continua/.test(f.st.sit_status.msg) && !f.st.sit_vez, 'a nota gravada que CONTINUA na lista não pode contar como destravada: ' + JSON.stringify(f.st.sit_status));
   const post = f.chamadas.find((c2) => c2.opt.method === 'POST');
-  assert.ok(/\/robo\/nfs-consultar-situacao\/resultado\?k=K$/.test(post.url) && JSON.parse(post.opt.body).origem === 'toolbox' && JSON.parse(post.opt.body).resultados.map((x2) => x2.via).join() === 'validada,nao_autorizada,nao_confirmada', 'o resultado JÁ CONFIRMADO tem que voltar pro servidor (é ele que avisa no checkout): ' + post.opt.body);
+  assert.ok(/\/robo\/nfs-consultar-situacao\/resultado$/.test(post.url) && post.opt.headers['X-Admin-Key'] === 'K' && JSON.parse(post.opt.body).origem === 'toolbox' && JSON.parse(post.opt.body).resultados.map((x2) => x2.via).join() === 'validada,nao_autorizada,nao_confirmada', 'o resultado JÁ CONFIRMADO tem que voltar pro servidor (é ele que avisa no checkout): ' + post.opt.body);
   assert.ok(f.chamadas.findIndex((c2) => !c2.opt.method) < f.chamadas.findIndex((c2) => c2.opt.method === 'POST'), 'a confirmação (reler a lista) vem antes de reportar');
   f = fundo({ tb_empresa: 'girassol', sceKey: 'K' }, srvConf([]));
   await f.msg({ tipo: 'SITUACAO_RESULTADO', empresa: 'girassol', resultados: [{ id: 1, numero: '1', via: 'gravada' }, { id: 2, numero: '2', via: 'gravada' }] });
@@ -159,9 +159,9 @@ const LOGIN = '<html><head><title>Bling - Login</title></head><body><form action
   f = fundo({ tb_empresa: 'amb', coleta_key: 'TBX' }, lista(2)); r = await f.msg({ tipo: 'SITUACAO_PEDIR' });
   assert.ok(r.rodar && f.chamadas.length === 1 && /\/amb\/robo\/nfs-consultar-situacao$/.test(f.chamadas[0].url) && f.chamadas[0].opt.headers['X-Toolbox-Key'] === 'TBX', 'só com a chave da Toolbox: ela vai no header e a URL não leva chave nenhuma: ' + JSON.stringify(f.chamadas[0]));
   f = fundo({ tb_empresa: 'amb', coleta_key: 'TBX', sceKey: 'ADM' }, lista(2)); r = await f.msg({ tipo: 'SITUACAO_PEDIR' });
-  assert.ok(r.rodar && f.chamadas.length === 1 && !/k=/.test(f.chamadas[0].url) && f.chamadas[0].opt.headers['X-Toolbox-Key'] === 'TBX', 'com as duas, a da Toolbox vem primeiro (a de admin nem sai do navegador)');
-  f = fundo({ tb_empresa: 'amb', coleta_key: 'TBX', sceKey: 'ADM' }, (url, opt) => (/k=ADM$/.test(url) ? lista(1)() : { status: 404, corpo: { error: 'not found' } })); r = await f.msg({ tipo: 'SITUACAO_PEDIR' });
-  assert.ok(r.rodar && f.chamadas.length === 2 && /k=ADM$/.test(f.chamadas[1].url) && !f.chamadas[1].opt.headers['X-Toolbox-Key'], 'servidor recusou a da Toolbox (ainda sem a regra nova, ou sem a env): cai na de admin: ' + JSON.stringify(f.chamadas.map((c2) => c2.url)));
+  assert.ok(r.rodar && f.chamadas.length === 1 && !/k=/.test(f.chamadas[0].url) && f.chamadas[0].opt.headers['X-Toolbox-Key'] === 'TBX' && !('X-Admin-Key' in f.chamadas[0].opt.headers), 'com as duas, a da Toolbox vem primeiro (a de admin nem sai do navegador)');
+  f = fundo({ tb_empresa: 'amb', coleta_key: 'TBX', sceKey: 'ADM' }, (url, opt) => (opt && opt.headers && opt.headers['X-Admin-Key'] === 'ADM' ? lista(1)() : { status: 404, corpo: { error: 'not found' } })); r = await f.msg({ tipo: 'SITUACAO_PEDIR' });
+  assert.ok(r.rodar && f.chamadas.length === 2 && f.chamadas[1].opt.headers['X-Admin-Key'] === 'ADM' && f.chamadas.every((c2) => !/[?&]k=/.test(c2.url)) && !f.chamadas[1].opt.headers['X-Toolbox-Key'], 'servidor recusou a da Toolbox (ainda sem a regra nova, ou sem a env): cai na de admin — no cabeçalho, nunca no endereço (2.1.68): ' + JSON.stringify(f.chamadas.map((c2) => c2.url)));
   f = fundo({ tb_empresa: 'amb', coleta_key: 'ERRADA' }, () => ({ status: 404, corpo: {} })); r = await f.msg({ tipo: 'SITUACAO_PEDIR' });
   assert.ok(!r.rodar && f.st.sit_status.via === 'chave_recusada' && /TOOLBOX_KEY/.test(f.st.sit_status.msg));
   /* o resultado e a confirmação também vão com a chave da Toolbox */

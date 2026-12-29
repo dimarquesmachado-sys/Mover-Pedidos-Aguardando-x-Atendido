@@ -1,0 +1,329 @@
+{
+ "origem": "Toolbox 2.1.68 (29/12/2026) — a revisão geral: a chave de admin no cabeçalho (fora do endereço), o sinal diário também no Firefox, o texto do servidor como texto",
+ "testes": [
+  "scripts/teste-toolbox-revisao-geral.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 o carteiro manda a chave no endereço mesmo com o servidor novo",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "try { const r = await ir(url, comCabecalho(opt)); modo = 'cabecalho'; return r; }",
+   "para": "try { const r = await ir(comChave(url, chave), comCabecalho(opt)); modo = 'cabecalho'; return r; }"
+  },
+  {
+   "nome": "c2 com o servidor antigo a importação para (não cai pro endereço)",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "if (modo === 'cabecalho' || !leitura) throw e;",
+   "para": "throw e;"
+  },
+  {
+   "nome": "c3 o POST barrado é refeito pelo endereço (gravaria duas vezes)",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "if (modo === 'cabecalho' || !leitura) throw e;",
+   "para": "if (modo === 'cabecalho') throw e;"
+  },
+  {
+   "nome": "c4 aceito o cabeçalho, uma falha de rede manda a chave pelo endereço",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "if (modo === 'cabecalho' || !leitura) throw e;",
+   "para": "if (!leitura) throw e;"
+  },
+  {
+   "nome": "c5 sem rede, o modo vira endereço sem ninguém ter respondido",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "      const r = await ir(comChave(url, chave), opt);    /* falhou",
+   "para": "      modo = 'endereco'; const r = await ir(comChave(url, chave), opt);    /* falhou"
+  },
+  {
+   "nome": "c6 no modo endereço o cabeçalho vai junto (o servidor antigo barra)",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "if (modo === 'endereco') return ir(comChave(url, chave), opt);",
+   "para": "if (modo === 'endereco') return ir(comChave(url, chave), comCabecalho(opt));"
+  },
+  {
+   "nome": "c7 o cabeçalho da chave apaga o Content-Type do POST",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "{ headers: Object.assign({}, (opt && opt.headers) || {}, { 'X-Admin-Key': chave }) }",
+   "para": "{ headers: { 'X-Admin-Key': chave } }"
+  },
+  {
+   "nome": "c8 um carteiro só pra todos os servidores",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "const k = String(servidor) + '\\n' + String(chave);",
+   "para": "const k = String(chave);"
+  },
+  {
+   "nome": "c9 resposta de erro vira motivo pra mandar pelo endereço",
+   "arquivo": "toolbox-extensao/tb-importacao.js",
+   "de": "try { const r = await ir(url, comCabecalho(opt)); modo = 'cabecalho'; return r; }",
+   "para": "try { const r = await ir(url, comCabecalho(opt)); if (!r.ok) throw new TypeError('x'); modo = 'cabecalho'; return r; }"
+  },
+  {
+   "nome": "c10 o Magalu Full volta a pedir o estado com a chave no endereço",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + '/magalu/nf-full/ext/estado?idEmpresa=' + idEmpresa)",
+   "para": "fetch(cfg.servidor + '/magalu/nf-full/ext/estado?k=' + encodeURIComponent(cfg.chave) + '&idEmpresa=' + idEmpresa)",
+   "testes": [
+    "scripts/teste-toolbox-revisao-geral.js",
+    "scripts/teste-toolbox-chaves-fora-do-bling.js"
+   ]
+  },
+  {
+   "nome": "c11 o ML Full registra com a chave no endereço",
+   "arquivo": "toolbox-extensao/ct-mlfull.js",
+   "de": "tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + '/ml-full/ext/registrar', {",
+   "para": "fetch(cfg.servidor + '/ml-full/ext/registrar?k=' + encodeURIComponent(cfg.chave), {",
+   "testes": [
+    "scripts/teste-toolbox-revisao-geral.js",
+    "test/toolbox-mlfull.test.js"
+   ]
+  },
+  {
+   "nome": "c12 o ML Full baixa o ZIP sem a chave",
+   "arquivo": "toolbox-extensao/ct-mlfull.js",
+   "de": "rz = await tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + url);",
+   "para": "rz = await fetch(cfg.servidor + url);",
+   "testes": [
+    "scripts/teste-toolbox-revisao-geral.js",
+    "test/toolbox-mlfull.test.js"
+   ]
+  },
+  {
+   "nome": "c13 o Shopee Full registra com a chave no endereço",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": ".pedir(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/registrar?arquivo=' + encodeURIComponent(nomeArq))",
+   "para": ".pedir(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/registrar?k=' + encodeURIComponent(cfg.sp_chave) + '&arquivo=' + encodeURIComponent(nomeArq))"
+  },
+  {
+   "nome": "c14 o Shopee Full lê o estado sem a chave",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "const r = await tbCarteiroDe(cfg.sp_servidor, cfg.sp_chave).pedir(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/estado?idEmpresa='",
+   "para": "const r = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/estado?idEmpresa='",
+   "testes": [
+    "scripts/teste-toolbox-revisao-geral.js",
+    "scripts/teste-toolbox-chaves-fora-do-bling.js"
+   ]
+  },
+  {
+   "nome": "c15 o Consultar situação manda a chave de admin no endereço",
+   "arquivo": "toolbox-extensao/bg-situacao.js",
+   "de": "if (adm) out.push({ modo: 'admin', headers: { 'X-Admin-Key': String(adm) } });",
+   "para": "if (adm) out.push({ modo: 'admin', headers: {}, qs: '?k=' + encodeURIComponent(adm) });",
+   "testes": [
+    "scripts/teste-toolbox-revisao-geral.js",
+    "scripts/teste-toolbox-situacao.js"
+   ]
+  },
+  {
+   "nome": "c16 o Consultar situação não manda a chave de admin",
+   "arquivo": "toolbox-extensao/bg-situacao.js",
+   "de": "if (adm) out.push({ modo: 'admin', headers: { 'X-Admin-Key': String(adm) } });",
+   "para": "if (adm) out.push({ modo: 'admin', headers: {} });",
+   "testes": [
+    "scripts/teste-toolbox-situacao.js"
+   ]
+  },
+  {
+   "nome": "c17 a Central manda a sessão da Shopee com a chave no endereço",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "'/shopee-sessao-cookies', { cookie }, { 'X-Admin-Key': key });",
+   "para": "'/shopee-sessao-cookies?k=' + encodeURIComponent(key), { cookie }, { 'X-Admin-Key': key });",
+   "testes": [
+    "scripts/teste-toolbox-revisao-geral.js",
+    "scripts/teste-toolbox-central.js"
+   ]
+  },
+  {
+   "nome": "c18 a Central manda o cookie do Bling sem a chave",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "{ texto: 'cookie: ' + header + '\\nuser-agent: ' + ua }, { 'X-Admin-Key': key });",
+   "para": "{ texto: 'cookie: ' + header + '\\nuser-agent: ' + ua });",
+   "testes": [
+    "scripts/teste-toolbox-central.js"
+   ]
+  },
+  {
+   "nome": "c19 a Central testa o cookie do Bling sem a chave",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "'/magalu/nf-full/cookie-testar?empresa=' + emp, { headers: { 'X-Admin-Key': key } });",
+   "para": "'/magalu/nf-full/cookie-testar?empresa=' + emp);",
+   "testes": [
+    "scripts/teste-toolbox-central.js"
+   ]
+  },
+  {
+   "nome": "c20 a tela da Shopee manda a chave no endereço",
+   "arquivo": "toolbox-extensao/shopee.js",
+   "de": "fetch(HOST + '/' + emp + '/shopee-sessao-cookies', {",
+   "para": "fetch(HOST + '/' + emp + '/shopee-sessao-cookies?k=' + encodeURIComponent(key), {"
+  },
+  {
+   "nome": "c21 a tela do cookie do Bling manda a chave no endereço",
+   "arquivo": "toolbox-extensao/bling.js",
+   "de": "fetch(HOST + '/magalu/nf-full/cookie?empresa=' + emp, {",
+   "para": "fetch(HOST + '/magalu/nf-full/cookie?empresa=' + emp + '&k=' + encodeURIComponent(key), {"
+  },
+  {
+   "nome": "c22 a tela do cookie do Bling manda sem a chave",
+   "arquivo": "toolbox-extensao/bling.js",
+   "de": "headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },",
+   "para": "headers: { 'Content-Type': 'application/json' },"
+  },
+  {
+   "nome": "f1 o sinal diário some da lista do Firefox",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "      \"bg-fotos-tiktok.js\",\n      \"bg-vivo.js\"\n",
+   "para": "      \"bg-fotos-tiktok.js\"\n"
+  },
+  {
+   "nome": "f2 o bg-toolbox.js volta a fazer coisa sozinho (o Firefox não roda)",
+   "arquivo": "toolbox-extensao/bg-toolbox.js",
+   "de": "'bg-fotos-tiktok.js', 'bg-vivo.js');",
+   "para": "'bg-fotos-tiktok.js', 'bg-vivo.js'); chrome.alarms.create('x', { periodInMinutes: 1 });"
+  },
+  {
+   "nome": "f3 o sinal anota o dia mesmo sem o servidor receber",
+   "arquivo": "toolbox-extensao/bg-vivo.js",
+   "de": "if (r && r.ok) await chrome.storage.local.set({ tb_hb_dia: hoje });",
+   "para": "await chrome.storage.local.set({ tb_hb_dia: hoje });"
+  },
+  {
+   "nome": "f4 o sinal repete no mesmo dia",
+   "arquivo": "toolbox-extensao/bg-vivo.js",
+   "de": "if (cfg.tb_hb_dia === hoje || !cfg.tb_empresa) return;",
+   "para": "if (!cfg.tb_empresa) return;"
+  },
+  {
+   "nome": "f5 o sinal sai sem empresa escolhida",
+   "arquivo": "toolbox-extensao/bg-vivo.js",
+   "de": "if (cfg.tb_hb_dia === hoje || !cfg.tb_empresa) return;",
+   "para": "if (cfg.tb_hb_dia === hoje) return;"
+  },
+  {
+   "nome": "f6 o despertador não chama o sinal",
+   "arquivo": "toolbox-extensao/bg-vivo.js",
+   "de": "(a) => { if (a.name === 'tb-heartbeat') tbHeartbeat(); }",
+   "para": "(a) => { if (a.name === 'tb-heartbeat') void 0; }"
+  },
+  {
+   "nome": "f7 qualquer despertador dispara o sinal",
+   "arquivo": "toolbox-extensao/bg-vivo.js",
+   "de": "(a) => { if (a.name === 'tb-heartbeat') tbHeartbeat(); }",
+   "para": "(a) => { tbHeartbeat(); }"
+  },
+  {
+   "nome": "f8 o sinal não leva a versão instalada",
+   "arquivo": "toolbox-extensao/bg-vivo.js",
+   "de": "versao: (chrome.runtime.getManifest() || {}).version }),",
+   "para": "}),"
+  },
+  {
+   "nome": "h1 a tela da Shopee monta o que o servidor diz como HTML",
+   "arquivo": "toolbox-extensao/shopee.js",
+   "de": "s.className = classe; s.textContent = texto;",
+   "para": "s.className = classe; s.innerHTML = texto;"
+  },
+  {
+   "nome": "h2 o Frágil mostra a mensagem do servidor crua",
+   "arquivo": "toolbox-extensao/options.js",
+   "de": "\"${esc(cfg.mensagemPadrao)}\"`",
+   "para": "\"${cfg.mensagemPadrao}\"`"
+  },
+  {
+   "nome": "h3 o Frágil mostra o endereço digitado cru",
+   "arquivo": "toolbox-extensao/options.js",
+   "de": "${servidorUrl ? esc(servidorUrl) : \"<i>nenhum</i>\"}",
+   "para": "${servidorUrl ? servidorUrl : \"<i>nenhum</i>\"}"
+  },
+  {
+   "nome": "h4 o painel de respostas volta a montar o erro como HTML",
+   "arquivo": "toolbox-extensao/ct-respostas.js",
+   "de": "aviso.textContent = '❌ Erro ao carregar: ' + ((e && e.message) || e);",
+   "para": "aviso.innerHTML = '❌ Erro ao carregar: ' + ((e && e.message) || e);"
+  },
+  {
+   "nome": "n1 o nome no ícone volta a ser de uma empresa só",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "\"default_title\": \"Toolbox\"",
+   "para": "\"default_title\": \"GOOD Toolbox\""
+  },
+  {
+   "nome": "n2 a versão não sobe",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "\"version\": \"2.1.68\"",
+   "para": "\"version\": \"2.1.67\""
+  },
+  {
+   "nome": "s1 a pré-consulta do ML Full volta a exigir a chave",
+   "arquivo": "index.js",
+   "de": "if (!_preConsulta && (!ADMIN_KEY || lerChaveAdmin(req, urlObj) !== ADMIN_KEY)) {",
+   "para": "if (!ADMIN_KEY || lerChaveAdmin(req, urlObj) !== ADMIN_KEY) {",
+   "testes": [
+    "scripts/teste-toolbox-chave-no-cabecalho.js"
+   ]
+  },
+  {
+   "nome": "s2 a folga da pré-consulta vale pra qualquer método (GET sem chave passa)",
+   "arquivo": "index.js",
+   "de": "const _preConsulta = method === 'OPTIONS' && require('./ml-full').rotaDaToolbox(path);",
+   "para": "const _preConsulta = require('./ml-full').rotaDaToolbox(path);",
+   "testes": [
+    "scripts/teste-toolbox-chave-no-cabecalho.js"
+   ]
+  },
+  {
+   "nome": "s3 a folga da pré-consulta vale pra qualquer rota do ML Full",
+   "arquivo": "index.js",
+   "de": "const _preConsulta = method === 'OPTIONS' && require('./ml-full').rotaDaToolbox(path);",
+   "para": "const _preConsulta = method === 'OPTIONS';",
+   "testes": [
+    "scripts/teste-toolbox-chave-no-cabecalho.js"
+   ]
+  },
+  {
+   "nome": "s4 o ML Full não deixa o cabeçalho da chave vir do Bling",
+   "arquivo": "ml-full.js",
+   "de": "res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Key');",
+   "para": "res.setHeader('Access-Control-Allow-Headers', 'Content-Type');",
+   "testes": [
+    "scripts/teste-toolbox-chave-no-cabecalho.js"
+   ]
+  },
+  {
+   "nome": "s5 o Magalu Full não deixa o cabeçalho da chave vir do Bling",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Key');",
+   "para": "res.setHeader('Access-Control-Allow-Headers', 'Content-Type');",
+   "testes": [
+    "scripts/teste-toolbox-chave-no-cabecalho.js"
+   ]
+  },
+  {
+   "nome": "s6 a rota da Toolbox vira qualquer coisa que comece por /ml-full/zip",
+   "arquivo": "ml-full.js",
+   "de": "|| p === '/ml-full/zip'; }",
+   "para": "|| p.indexOf('/ml-full/zip') === 0; }",
+   "testes": [
+    "scripts/teste-toolbox-chave-no-cabecalho.js"
+   ]
+  },
+  {
+   "nome": "s7 o ML Full libera qualquer origem que comece como a do Bling",
+   "arquivo": "ml-full.js",
+   "de": "/^https:\\/\\/(www\\.)?bling\\.com\\.br$/.test(origem)",
+   "para": "/^https:\\/\\/(www\\.)?bling\\.com\\.br/.test(origem)",
+   "testes": [
+    "scripts/teste-toolbox-chave-no-cabecalho.js"
+   ]
+  },
+  {
+   "nome": "s8 o Magalu Full libera qualquer origem que comece como a do Bling",
+   "arquivo": "magalu-oauth/index.js",
+   "de": "/^https:\\/\\/(www\\.)?bling\\.com\\.br$/.test(origem)",
+   "para": "/^https:\\/\\/(www\\.)?bling\\.com\\.br/.test(origem)",
+   "testes": [
+    "scripts/teste-toolbox-chave-no-cabecalho.js"
+   ]
+  }
+ ]
+}

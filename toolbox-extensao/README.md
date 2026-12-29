@@ -71,6 +71,13 @@ ou com preço automático. Tipo sem anúncio continua só simulação. Desde a 2
 escreve o título do Clássico e o do Premium. Sai uma planilha por tipo, que sobe na tela "Criar anúncios" do Bling (seta pra cima, ver a prévia); quem publica é a pessoa. Um tipo por vez: juntos,
 o Bling mistura título e preço. O que falta é dito, e sem isso a planilha não sai.
 
+**Revisão geral (2.1.68, 29/12/2026)**: a chave de admin não viaja mais no endereço (`?k=`) — vai no cabeçalho `X-Admin-Key` em tudo que a
+extensão chama: Central, sessão da Shopee, cookie do Bling, Consultar situação e os três importadores de NF-e (Magalu Full, ML Full, Shopee Full).
+De dentro da aba do Bling quem leva é o carteiro (`tb-importacao.js` › `tbCarteiro`): com o servidor que ainda não aceita o cabeçalho vindo de lá,
+a 1ª leitura é barrada pelo navegador e a chave vai como ia — nenhuma importação para. O sinal diário de "extensão instalada" saiu do
+`bg-toolbox.js` (que o Firefox não roda) pro `bg-vivo.js`, nas duas listas do fundo: **o que o fundo faz mora nos arquivos da lista
+`background.scripts`; o `bg-toolbox.js` só junta**. O texto que vem do servidor entra como texto nas telas da Shopee, do Frágil e das respostas.
+
 **Anúncio do Mercado Livre sem planilha (2.1.67, 29/12/2026)**: na grade, cada produto tem o botão "📢 Anunciar" na coluna do Mercado Livre (e o de cima segue valendo pros marcados). Preenche ali mesmo,
 "Criar no Bling" deixa um rascunho e mostra o que não ficou igual, e "Publicar no Mercado Livre" publica depois de confirmar e acerta a garantia de 3 meses e a retirada em mãos. A planilha fica
 de reserva, em "prefiro por planilha".

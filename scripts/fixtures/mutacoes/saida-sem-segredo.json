@@ -418,7 +418,7 @@
   {
    "nome": "t3 o download do Magalu vai sem a chave",
    "arquivo": "toolbox-extensao/ct-nf.js",
-   "de": "fetch(cfg.servidor + comChave(url, cfg.chave))",
+   "de": "tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + url)",
    "para": "fetch(cfg.servidor + url)",
    "testes": [
     "scripts/teste-ct-nf-contagem.js"
