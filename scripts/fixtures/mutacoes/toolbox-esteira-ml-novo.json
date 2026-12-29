@@ -279,6 +279,24 @@
       "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
       "de": "u.toLowerCase() === m[2].toLowerCase()",
       "para": "false"
+    },
+    {
+      "nome": "variação sem um dos campos passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (!tem[n]) f.push",
+      "para": "if (false) f.push"
+    },
+    {
+      "nome": "variações iguais passam",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (temVar(it) && chaves[k])",
+      "para": "if (false)"
+    },
+    {
+      "nome": "a desmarcada ainda manda no que varia",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "l = todas ? it.prod.variacoes : marcadas(it)",
+      "para": "l = it.prod.variacoes"
     }
   ]
 }

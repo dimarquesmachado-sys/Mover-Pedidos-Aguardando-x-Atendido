@@ -39,6 +39,10 @@ const pedir = async (u) => { if (/attributes$/.test(u)) return ATRIB; if (/domai
     for (const [v, sai] of [['225', '225 mm'], ['22,5 cm', '22,5 cm'], ['10CM', '10 cm'], ['9"', '9 "']]) { const y = d0(mm, v); assert.deepStrictEqual(falta(y), []); assert.ok(M.esteiraAbasNovo([y], 'c', '1')[0].linhas[2].includes(sai), sai); }
     const z = novo(); z.titulos.c = 'a'; z.valores.UNITS_PER_PACK = '10'; z.cat = Object.assign({}, cat, { campos: cat.campos.map((c) => (c.id === 'GRITS_NUMBER' ? Object.assign({}, c, { so_da_lista: true, valores: ['40'] }) : c)) }); assert.ok(/"120" não está na lista/.test(falta(z).join()), 'o valor da variação também'); z.vars['LIXA-G120'].vai = false; assert.deepStrictEqual(falta(z), []); }
 
+  { const p = JSON.parse(JSON.stringify(lixa)); p.variacoes[0].opcoes.push({ nome: 'Tamanho', valor: 'M' }); const x = novo(p); x.titulos.c = 'a'; x.valores.UNITS_PER_PACK = '10'; x.eixo.Tamanho = 'WITH_VELCRO'; x.cat = Object.assign({}, cat, { campos: cat.campos.map((c) => (c.id === 'WITH_VELCRO' ? Object.assign({}, c, { so_da_lista: false, obrigatorio: true }) : c)) });
+    assert.deepStrictEqual(falta(x), ['a variação LIXA-G120 está sem "Tamanho" no Bling']); x.vars['LIXA-G40'].vai = false; assert.deepStrictEqual(falta(x), ['Com velcro'], 'só a desmarcada variava nisso: o campo volta a ser do produto'); x.valores.WITH_VELCRO = 'P'; assert.deepStrictEqual(falta(x), []); }
+  { const p = JSON.parse(JSON.stringify(lixa)); p.variacoes[1].opcoes[0].valor = ' 40'; const x = novo(p); x.titulos.c = 'a'; x.valores.UNITS_PER_PACK = '10'; assert.deepStrictEqual(falta(x), ['as variações LIXA-G40 e LIXA-G120 são iguais']); }
+
   /* ═ a planilha ═ */
   it.vars['LIXA-G120'].c = 99.9; const d = novo(disco, { idp: '2', ml: { precoC: 79, precoP: null } }); d.titulos.c = 'Disco'; const abas = M.esteiraAbasNovo([it, d], 'c', '203146903'); assert.deepStrictEqual([abas.length, abas[0].nome, abas[0].linhas.length], [1, 'MLB236755 - Ferramentas Manuais', 6]);
   const H = abas[0].linhas[0], L = abas[0].linhas.slice(2), q = (n) => { const i = H.findIndex((h) => h.startsWith(n)); assert.ok(i >= 0, n); return L.map((l) => l[i]); };

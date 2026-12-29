@@ -22,7 +22,8 @@
   function limite(cat) { return (cat && cat.titulo_max) || TITULO_MAX; }
   function temVar(it) { return it.prod.variacoes.length > 0; }
   function marcadas(it) { return it.prod.variacoes.filter(function (v) { return it.vars[v.sku].vai; }); }
-  function eixos(it) { var n = []; it.prod.variacoes.forEach(function (v) { v.opcoes.forEach(function (o) { if (n.indexOf(o.nome) < 0) n.push(o.nome); }); }); return n; }
+  /* o que varia ("GR\u00c3O", "Cor") nas marcadas; todas = tamb\u00e9m nas desmarcadas */
+  function eixos(it, todas) { var n = [], l = todas ? it.prod.variacoes : marcadas(it); l.forEach(function (v) { v.opcoes.forEach(function (o) { if (n.indexOf(o.nome) < 0) n.push(o.nome); }); }); return n; }
   function usados(it) { return eixos(it).map(function (n) { return it.eixo[n]; }).filter(Boolean); }
 
   /* o valor neste campo do ML \u2192 por que n\u00e3o serve, ou ''. Vazio n\u00e3o \u00e9 problema daqui */
@@ -59,7 +60,7 @@
     if (campoDe(cat, 'BRAND') && !novo.BRAND && !naoServe(campoDe(cat, 'BRAND'), it.prod.marca)) novo.BRAND = it.prod.marca;
     if (campoDe(cat, 'MODEL') && !novo.MODEL) novo.MODEL = it.prod.sku.replace(/-PAI$/i, '');
     it.valores = novo;
-    eixos(it).forEach(function (n) {
+    eixos(it, true).forEach(function (n) {
       if (it.eixo[n] && campoDe(cat, it.eixo[n])) return; var k = plano(n), igual = cat.campos.filter(function (c) { return plano(c.nome) === k; })[0], conhecido = campoDe(cat, CONHECIDOS[k]);
       it.eixo[n] = (igual || conhecido || { id: '' }).id;
     });
@@ -82,6 +83,12 @@
     var semFoto = temVar(it) ? l.filter(function (v) { return !fotosDa(it, v).length; }).length : !p.fotos.links.length;
     if (semFoto) f.push(p.fotos.dentro ? 'foto por link (as deste produto foram enviadas direto no Bling)' : 'foto no Bling' + (temVar(it) ? ' em ' + semFoto + ' varia\u00e7\u00e3o(\u00f5es)' : ''));
     eixos(it).forEach(function (n) { if (!it.eixo[n]) f.push('diga qual campo do Mercado Livre \u00e9 "' + n + '"'); });
+    /* no ML todas as varia\u00e7\u00f5es t\u00eam os mesmos campos, e nenhuma repete a outra (Codex #2439) */
+    var chaves = {}; l.forEach(function (v) {
+      var tem = {}, k; v.opcoes.forEach(function (o) { tem[o.nome] = String(o.valor || '').trim(); });
+      eixos(it).forEach(function (n) { if (!tem[n]) f.push('a varia\u00e7\u00e3o ' + v.sku + ' est\u00e1 sem "' + n + '" no Bling'); });
+      k = eixos(it).map(function (n) { return plano(tem[n]); }).join('|'); if (temVar(it) && chaves[k]) f.push('as varia\u00e7\u00f5es ' + chaves[k] + ' e ' + v.sku + ' s\u00e3o iguais'); chaves[k] = v.sku;
+    });
     var eu = usados(it); if (eu.some(function (x, i) { return eu.indexOf(x) !== i; })) f.push('duas varia\u00e7\u00f5es est\u00e3o no mesmo campo do Mercado Livre');
     cat.campos.forEach(function (c) { if (c.obrigatorio && c.id !== 'GTIN' && c.id !== 'EMPTY_GTIN_REASON' && eu.indexOf(c.id) < 0 && !String(it.valores[c.id] || '').trim()) f.push(c.nome);
       var ruim = eu.indexOf(c.id) < 0 ? naoServe(c, it.valores[c.id]) : l.reduce(function (r, v) { return r || v.opcoes.reduce(function (s, o) { return s || (it.eixo[o.nome] === c.id ? naoServe(c, o.valor) : ''); }, ''); }, ''); if (ruim) f.push(c.nome + ': ' + ruim); });
@@ -246,7 +253,7 @@
     tela.addEventListener('toggle', function (ev) { var c = ev.target.closest && ev.target.closest('.n-p'), it = c && itens[c.dataset.i]; if (it) it[ev.target.dataset.d ? 'abriu' : 'mais'] = ev.target.open; }, true);
     tela.addEventListener('input', function (ev) {
       var x = ev.target, q = x.dataset.c, c = x.closest('.n-p'), it = c && itens[c.dataset.i]; if (!q || !it || !it.prod) return; var t = x.dataset.t, v = x.dataset.v;
-      if (q === 'busca') { it.busca = x.value; return; } if (q === 'vai') it.vai[t] = x.checked; else if (q === 'titulo') it.titulos[t] = x.value; else if (q === 'campo') it.valores[v] = x.value; else if (q === 'var') it.vars[v].vai = x.checked;
+      if (q === 'busca') { it.busca = x.value; return; } if (q === 'vai') it.vai[t] = x.checked; else if (q === 'titulo') it.titulos[t] = x.value; else if (q === 'campo') it.valores[v] = x.value; else if (q === 'var') { it.vars[v].vai = x.checked; redesenha(c.dataset.i); return; }
       else if (q === 'medida') { var n = amb.num(x.value); it.medidas[v] = n > 0 ? Math.ceil(n) : null; } else if (q === 'vpreco') it.vars[v][t] = amb.num(x.value); else if (q === 'eixo') { it.eixo[v] = x.value; cartao(c.dataset.i); return; }
       situacao(c.dataset.i);
     });
