@@ -51,5 +51,5 @@ for (const emp of ['girassol', 'ambtotal', 'good']) {
   assert.ok(/carregando/.test(el.innerHTML), 'o bloco apagou o "carregando" de quem busca o histórico');
 }
 const srv = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'historico.js'), 'utf8');
-assert.ok(/truncado: offset >= 60000/.test(srv), 'o servidor não sinaliza o corte de 60.000 linhas');
+assert.ok(/truncado: _cortado,/.test(srv), 'o servidor não sinaliza o corte de 60.000 linhas');   /* (28/12: rodado de verdade, com 60.000 e 60.001, em teste-plano-compra-conta-certa.js) */
 console.log('OK: período livre e avisos do servidor na tela única das três (datas invertidas trocam; corte de 60.000 avisa)');

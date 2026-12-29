@@ -40,12 +40,12 @@ process.env.ADMIN_KEY = 'chave-teste';
   const g = resp.skus.find((x) => x.sku === 'GRANDE');
   assert.ok(g, 'o SKU de MAIOR faturamento e margem negativa ficou FORA da lista (o corte por margem)');
   assert.ok(resp.skus.every((x) => x.curva === 'A' || x.curva === 'B' || x.curva === 'C'), 'linha da lista sem curva');
-  /* a curva do servidor é a do PERÍODO INTEIRO, com a mesma regra da tela (acumula por faturamento; A até 80%, B até 95%):
+  /* a curva do servidor é a do PERÍODO INTEIRO, com a mesma regra da tela (28/12, Codex A121: a classe sai do que os maiores que ele já somaram; A até 80%, B até 95%):
      confere SKU a SKU contra a conta feita sobre os 400 — se o servidor calculasse só sobre a lista, daria diferente */
   const todos = linhas.map((l) => ({ sku: l.sku, fat: l.valor_produto })).sort((a, b) => b.fat - a.fat);
   const ft = todos.reduce((x, y) => x + y.fat, 0);
   let ac = 0; const esperado = {};
-  for (const x of todos) { ac += x.fat; const pc = ac / ft; esperado[x.sku] = x.fat > 0 ? (pc <= 0.80 ? 'A' : (pc <= 0.95 ? 'B' : 'C')) : 'C'; }
+  for (const x of todos) { const pc = ac / ft; ac += x.fat; esperado[x.sku] = x.fat > 0 ? (pc < 0.80 ? 'A' : (pc < 0.95 ? 'B' : 'C')) : 'C'; }
   const errados = resp.skus.filter((x) => x.curva !== esperado[x.sku]).map((x) => x.sku + ':' + x.curva + '≠' + esperado[x.sku]);
   assert.deepStrictEqual(errados, [], 'curva ABC não é a do período inteiro: ' + errados.slice(0, 5).join(', '));
   assert.strictEqual(g.curva, esperado.GRANDE, 'a curva do GRANDE não é a do período inteiro');
