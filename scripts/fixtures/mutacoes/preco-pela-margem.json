@@ -73,8 +73,8 @@
   {
    "nome": "o fundo não atende",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": " && msg.tipo !== 'TB_PRECO_PELA_MARGEM')) return false;",
-   "para": ")) return false;"
+   "de": " && msg.tipo !== 'TB_PRECO_PELA_MARGEM' &&",
+   "para": " &&"
   },
   {
    "nome": "preenche loja sem vínculo",

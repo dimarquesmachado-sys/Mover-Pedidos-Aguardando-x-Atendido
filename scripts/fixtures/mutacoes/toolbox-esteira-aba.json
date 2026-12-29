@@ -198,9 +198,9 @@
    "para": "var v = ok(preco);"
   },
   {
-   "nome": "a coluna não diz que não salva",
+   "nome": "a coluna não diz que salvar muda os anúncios",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "simulação · não salva</span>",
+   "de": "salvar muda os anúncios</span>",
    "para": "preço</span>"
   },
   {

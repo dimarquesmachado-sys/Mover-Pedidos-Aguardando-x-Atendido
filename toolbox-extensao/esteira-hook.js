@@ -29,6 +29,19 @@
     }
   });
 
+  /* 2.1.61 — o preco de um anuncio do Mercado Livre, com o comando do lapis de preco da propria tela do Bling (visto em 28/12: PUT edit-price, { price, adStoreId }). A chamada e a
+     da pagina (FetchAPI), que poe os cabecalhos dela. So depois de ativado, so este endereco e so com tudo no formato. */
+  window.addEventListener('message', function (ev) {
+    var d = ev.data; if (ev.source !== window || !d || !d.__esteiraPrecoML || !_patchesAplicados) return;
+    function diz(ok, erro) { window.postMessage({ __esteiraPrecoMLFeito: d.__esteiraPrecoML, ok: ok, erro: erro || '' }, location.origin); }
+    if (!/^\d{1,15}$/.test(String(d.idLoja)) || !/^\d{1,15}$/.test(String(d.multi)) || !/^MLB\d{5,15}$/.test(String(d.id)) || !(typeof d.preco === 'number' && d.preco > 0 && d.preco < 1000000 && Math.round(d.preco * 100) / 100 === d.preco)) return diz(false, 'pedido fora do formato');
+    if (typeof window.FetchAPI !== 'function') return diz(false, 'a tela do Bling mudou: o comando de pre\u00e7o n\u00e3o est\u00e1 l\u00e1');
+    try {
+      Promise.resolve(window.FetchAPI({ url: '/Api/v3/ads/service/edit-price/MercadoLivre/' + d.idLoja + '/' + d.multi, settings: { method: 'PUT', body: { price: d.preco, adStoreId: String(d.id) } } }))
+        .then(function (r) { var s = r && Number(r.status); if (s >= 400 || (r && r.error)) diz(false, 'o Bling recusou' + (s ? ' (' + s + ')' : '')); else diz(true); }, function (e) { diz(false, 'o Bling recusou' + (e && e.status ? ' (' + e.status + ')' : '')); });
+    } catch (e) { diz(false, 'o comando de pre\u00e7o falhou'); }
+  });
+
   function aplicarPatches() {
     var openO = XMLHttpRequest.prototype.open;
     var sendO = XMLHttpRequest.prototype.send;

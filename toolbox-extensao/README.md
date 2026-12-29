@@ -63,6 +63,10 @@ valeu, e o frete da Shopee e do TikTok aparece "já na taxa".
 **As janelas sem vão e o prompt comprido (2.1.52, 28/12/2026)**: na tela Criar fotos, a pastinha encosta na direita e o GPT e o Gemini dividem todo o resto da tela (sozinho, um ocupa tudo),
 mesmo com zoom na página. Só arruma quando abre janela nova. Prompt comprido vai em partes, porque o ChatGPT transforma um Ctrl+V grande em arquivo anexado.
 
+**O preço do Mercado Livre pela grade (2.1.61, 28/12/2026)**: o Clássico e o Premium digitados na coluna Mercado Livre vão, ao salvar, pra todos os anúncios daquele tipo do SKU, no Bling e no
+Mercado Livre. Antes, a Esteira lê cada anúncio lá e mostra a lista "de → para" pra confirmar. Não muda, e diz por quê: anúncio com outro SKU (vínculo errado no Bling), em promoção, com variação
+ou com preço automático. Tipo sem anúncio continua só simulação; "igualar" não mexe no preço de anúncio de verdade.
+
 **As 9 fotos do TikTok (2.1.60, 28/12/2026)**: o TikTok recusa produto com mais de 9 fotos, e a exportação do Bling manda todas. Na hora do TikTok, a Esteira deixa o produto com as 9
 primeiras, exporta e devolve todas em seguida. Quem guarda a lista é o servidor: se a aba fechar no meio, ele devolve sozinho em até 30 minutos.
 
