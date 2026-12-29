@@ -121,7 +121,7 @@
   },
   {
    "nome": "d20 o botão da posição sem estilo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .desf-aqui button{flex:none;padding:4px 10px;font-size:13px;border-color:var(--girassol);color:var(--girassol);background:transparent}\n",
    "para": ""
   },

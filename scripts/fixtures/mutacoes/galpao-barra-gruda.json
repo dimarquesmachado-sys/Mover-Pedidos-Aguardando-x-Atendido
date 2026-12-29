@@ -7,19 +7,19 @@
  "mutacoes": [
   {
    "nome": "g1 a barra não gruda",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".busca-abas{position:sticky;top:0;z-index:40;",
    "para": ".busca-abas{position:static;top:0;z-index:40;"
   },
   {
    "nome": "g2 a barra sem fundo (o mapa aparece por baixo dela)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "padding:6px 0;background:var(--noite);box-shadow",
    "para": "padding:6px 0;box-shadow"
   },
   {
    "nome": "g3 o zoom do mapa passa por cima da barra",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "position:sticky;top:0;z-index:40;",
    "para": "position:sticky;top:0;z-index:4;"
   },
@@ -79,13 +79,13 @@
   },
   {
    "nome": "g13 a barra gruda no celular",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  @media (min-width:901px){\n",
    "para": "  .busca-abas{position:sticky;top:0;z-index:40}\n  @media (min-width:901px){\n"
   },
   {
    "nome": "g14 o prédio parado fica atrás da barra",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "position:sticky;top:calc(var(--alt-barra,0px) + 8px)}",
    "para": "position:sticky;top:8px}"
   },
@@ -97,7 +97,7 @@
   },
   {
    "nome": "g16 o prédio não encolhe o que a barra ocupa",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px))",
    "para": ".pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px)"
   }

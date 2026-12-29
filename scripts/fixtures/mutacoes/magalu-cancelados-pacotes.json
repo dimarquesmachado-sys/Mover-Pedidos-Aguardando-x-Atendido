@@ -144,7 +144,7 @@
   },
   {
    "nome": "o dashboard cala o incerto",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "if(d.a_conferir) avisos.push",
    "para": "if(false) avisos.push"
   },

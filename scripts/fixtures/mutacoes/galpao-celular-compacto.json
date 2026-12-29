@@ -20,145 +20,145 @@
   },
   {
    "nome": "c3 no notebook aparece o nome curto também",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .modos i{font-style:normal} .modos .so-cel{display:none}",
    "para": "  .modos i{font-style:normal}"
   },
   {
    "nome": "c4 no notebook o ícone em itálico",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .modos i{font-style:normal} .modos .so-cel{display:none}",
    "para": "  .modos .so-cel{display:none}"
   },
   {
    "nome": "c5 no celular as abas voltam a quebrar em várias linhas",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .modos{flex-wrap:nowrap;gap:4px}",
    "para": "    .modos{gap:4px}"
   },
   {
    "nome": "c6 no celular o ícone do lado do nome (não em cima)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px",
    "para": "display:flex;align-items:center;gap:1px;padding:5px 2px;font-size:11px"
   },
   {
    "nome": "c7 no celular as abas com a letra do notebook",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "gap:1px;padding:5px 2px;font-size:11px;line-height:1.15;border-radius:8px}",
    "para": "gap:1px;padding:5px 2px;line-height:1.15;border-radius:8px}"
   },
   {
    "nome": "c8 no celular as abas não encolhem (passam da tela)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .modos button{flex:1 1 auto;min-width:0;",
    "para": "    .modos button{flex:1 1 auto;"
   },
   {
    "nome": "c9 no celular o ícone sem o tamanho dele",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .modos i{font-size:16px;line-height:1.15}\n",
    "para": ""
   },
   {
    "nome": "c10 no celular o \"Todo o estoque\" inteiro (não cabe)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .modos .so-largo{display:none} .modos .so-cel{display:inline}",
    "para": "    .modos .so-cel{display:inline}"
   },
   {
    "nome": "c11 no celular sem o nome curto",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .modos .so-largo{display:none} .modos .so-cel{display:inline}",
    "para": "    .modos .so-largo{display:none}"
   },
   {
    "nome": "c12 no celular os cards com a folga do notebook",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .carta{padding:12px;margin:10px 0}\n",
    "para": ""
   },
   {
    "nome": "c13 no celular a busca quebra o Abrir pra baixo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    #cartaBusca .linha{flex-wrap:nowrap;gap:8px}\n",
    "para": ""
   },
   {
    "nome": "c14 no celular o campo de bipar com a letra e o mínimo do notebook",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .linha input.grande{min-width:0;font-size:16px;padding:9px 11px}\n",
    "para": ""
   },
   {
    "nome": "c15 no celular o Abrir grande",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    #btIr{padding:9px 14px}\n",
    "para": ""
   },
   {
    "nome": "c16 no celular o zoom da planta grande",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .pl-zoom button{min-width:38px;min-height:32px;padding:4px 10px;font-size:13px}\n",
    "para": ""
   },
   {
    "nome": "c17 no celular o título dos cards grande",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .carta-tit{font-size:11px;margin:0 0 4px}\n",
    "para": ""
   },
   {
    "nome": "c18 no celular o código do prédio grande",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .cab{flex-wrap:nowrap;align-items:center;gap:0 6px} .cab .cod{flex:none;font-size:21px;letter-spacing:0;white-space:nowrap}\n",
    "para": ""
   },
   {
    "nome": "c19 no celular os botões de andar com a margem do notebook",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .pp-andar{gap:6px;margin:8px 0 0}\n",
    "para": ""
   },
   {
    "nome": "c20 no celular os botões de andar com 48 px",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .pp-andar button{min-height:36px;padding:3px 4px;gap:5px;font-size:14px}",
    "para": "    .pp-andar button{min-height:48px;padding:3px 4px;gap:5px;font-size:14px}"
   },
   {
    "nome": "c21 no celular os botões de andar com a letra do notebook",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .pp-andar button{min-height:36px;padding:3px 4px;gap:5px;font-size:14px}",
    "para": "    .pp-andar button{min-height:36px;padding:3px 4px;gap:5px}"
   },
   {
    "nome": "c22 no celular as setas e o \"em frente\" grandes",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .pp-andar button b{font-size:12px} .pp-andar button span{line-height:1.05} .pp-andar button small{font-size:10px}\n",
    "para": ""
   },
   {
    "nome": "c23 no celular a dica cai pra baixo do \"Prédio inteiro\"",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .rk-acoes{flex-wrap:nowrap;gap:8px;margin:8px 0}",
    "para": "    .rk-acoes{gap:8px;margin:8px 0}"
   },
   {
    "nome": "c24 no celular o \"Prédio inteiro\" grande",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .rk-acoes button{flex:none;padding:6px 10px;font-size:13px}\n",
    "para": ""
   },
   {
    "nome": "c25 no celular a dica com a letra do notebook",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .rk-acoes .quem{min-width:0;font-size:11px;line-height:1.25}\n",
    "para": ""
   },
   {
    "nome": "c26 o bloco do celular vale até 900 px (pega o notebook pequeno)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "     \"faz esse monte de 2 horizontais de botões caber numa linha só (bipar, planta…)\". Só no celular: no notebook nada muda */\n  @media (max-width:600px){",
    "para": "     \"faz esse monte de 2 horizontais de botões caber numa linha só (bipar, planta…)\". Só no celular: no notebook nada muda */\n  @media (max-width:900px){"
   },
@@ -170,43 +170,43 @@
   },
   {
    "nome": "m1 Mapeamento: no celular o título volta a quebrar em linhas",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}",
    "para": "    .top{gap:8px;padding:10px 0 6px}"
   },
   {
    "nome": "m2 Mapeamento: no celular o nome da área volta",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .top .wms,.top .empresa{display:none}",
    "para": "    .top .empresa{display:none}"
   },
   {
    "nome": "m3 Mapeamento: no celular o nome da empresa volta",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .top .wms,.top .empresa{display:none}",
    "para": "    .top .wms{display:none}"
   },
   {
    "nome": "m4 Mapeamento: no celular o nome da tela quebra em duas linhas",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
    "para": "line-height:1.25;overflow:hidden;text-overflow:ellipsis}"
   },
   {
    "nome": "m5 Mapeamento: no celular o título com a letra do notebook",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;",
    "para": "    .top h1{line-height:1.25;"
   },
   {
    "nome": "m6 Mapeamento: no celular o logo grande",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .top .logo{width:28px;height:28px;border-radius:7px}\n",
    "para": ""
   },
   {
    "nome": "m7 Mapeamento: no celular o título não encolhe (empurra o \"opções\" pra fora)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .top-esq{flex:1 1 auto;gap:8px}\n",
    "para": ""
   },

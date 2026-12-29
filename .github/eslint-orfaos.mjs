@@ -41,6 +41,8 @@
 //  antigo, suba o Node do ambiente — não precisa mexer no piso da aplicação (Codex #190).
 // ════════════════════════════════════════════════════════════════════════════════
 
+import fs from "node:fs";
+import * as espree from "espree";
 import globals from "globals";
 import html from "eslint-plugin-html";
 
@@ -139,6 +141,26 @@ const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
 // 06/12: o som do bipe — separar.js, localizacao.js e contagem.js põem no lugar do SOM_JS, num <script> da tela
 const SOM_BIPE = "lib/checkout/painel/som-bipe.js";
 
+/* 29/12/2026 (Codex A343): a tela de vendas é o dashboard.html + as peças dashboard-*.js, montadas num script só por lib/checkout/dashboard-modelo. O que uma
+   declara as outras usam, e a lista escrita à mão envelheceria: aqui cada arquivo recebe os nomes que os OUTROS declaram no nível de cima, lidos do código.
+   Tirou uma função que outra peça usa? O nome sai da lista e o uso vira órfão, como quando era um arquivo só. */
+const DASH_PASTA = "lib/checkout/painel/";
+const DASH_RAIZ = new URL("../" + DASH_PASTA, import.meta.url);
+const DASH_PECAS = fs.readdirSync(DASH_RAIZ).filter((f) => /^dashboard-.*\.js$/.test(f)).sort();
+const nomesDoAlvo = (alvo) => (!alvo ? [] : alvo.type === "Identifier" ? [alvo.name] : alvo.type === "ObjectPattern" ? alvo.properties.flatMap((x) => nomesDoAlvo(x.value || x.argument))
+  : alvo.type === "ArrayPattern" ? alvo.elements.flatMap(nomesDoAlvo) : alvo.type === "AssignmentPattern" ? nomesDoAlvo(alvo.left) : nomesDoAlvo(alvo.argument));
+const nomesDeCima = (arquivo) => {
+  const texto = fs.readFileSync(new URL(arquivo, DASH_RAIZ), "utf8");
+  const codigo = arquivo.endsWith(".html") ? [...texto.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n") : texto;
+  return espree.parse(codigo, { ecmaVersion: 2022, sourceType: "script" }).body
+    .flatMap((n) => (n.type === "FunctionDeclaration" ? [n.id.name] : n.type === "VariableDeclaration" ? n.declarations.flatMap((d) => nomesDoAlvo(d.id)) : []));
+};
+const DASH_NOMES = Object.fromEntries(["dashboard.html", ...DASH_PECAS].map((f) => [f, nomesDeCima(f)]));
+const DASH_BLOCOS = Object.keys(DASH_NOMES).map((f) => ({
+  files: [DASH_PASTA + f],
+  languageOptions: { globals: Object.fromEntries(Object.keys(DASH_NOMES).filter((o) => o !== f).flatMap((o) => DASH_NOMES[o]).concat("Chart", "saidaExpedicaoLer").map((n) => [n, "writable"])) }   /* Chart: o /comum/chart-4.4.1; saidaExpedicaoLer (26/12): de painel-saida-expedicao.js */
+}));
+
 export default [
   /* 28/08: as pastas de EXTENSÃO de navegador ficam fora — usam as APIs chrome/browser e rodam
      noutro ambiente; o detector foi desenhado pros .js do servidor e de tela (ver cabeçalho). */
@@ -151,14 +173,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", DASH_PASTA + "dashboard-*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", DASH_PASTA + "dashboard-*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -319,12 +341,7 @@ export default [
     plugins: { html },
     languageOptions: { globals: { qz: "readonly" } }
   },
-  { // Chart.js 4.4.1 (gráficos)
-    /* 20/10: o modelo da tela mudou de lugar — mora em lib/checkout/painel/ (tela única) */
-    files: ["lib/checkout/painel/dashboard.html"],   /* 21/10: a cópia da Girassol saiu (tela única) */
-    plugins: { html },
-    languageOptions: { globals: { Chart: "readonly", saidaExpedicaoLer: "readonly" } }   /* (26/12) saidaExpedicaoLer: de painel-saida-expedicao.js, que dashboard-modelo.js põe no marcador */
-  },
+  ...DASH_BLOCOS,
   { // html5-qrcode 2.3.8 (leitor de código no celular)
     files: ["public/estoque/celular.html", "public/estoque-girassol/celular.html"],
     plugins: { html },

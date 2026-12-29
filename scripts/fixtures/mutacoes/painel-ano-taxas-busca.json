@@ -149,37 +149,37 @@
   },
   {
    "nome": "t6 o card perde a largura extra",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "  .kpi.kTF{flex:1.4 1 210px;min-width:210px}\n",
    "para": ""
   },
   {
    "nome": "t7 o celular volta a deixar buraco",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": ";grid-auto-flow:row dense}",
    "para": "}"
   },
   {
    "nome": "t8 o valor nao encolhe no card estreito",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "  .kpi .v{font-size:min(21px,11.5cqi)}\n",
    "para": ""
   },
   {
    "nome": "b1 a busca nao olha o titulo",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "  return (h.itens || []).some(it => String(it.sku || '').toLowerCase().includes(q) ||\n    casaBusca(q, it.descricao || '', (SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '', NOMES_BUSCA[it.sku] || '', it.titulo || '', it.nome || ''));",
    "para": "  return (h.itens || []).some(it => String(it.sku || '').toLowerCase().includes(q));"
   },
   {
    "nome": "b2 a busca ignora o nome do cadastro",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "casaBusca(q, it.descricao || '', (SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '', NOMES_BUSCA[it.sku] || '', it.titulo || '', it.nome || '')",
    "para": "casaBusca(q, it.descricao || '', NOMES_BUSCA[it.sku] || '', it.titulo || '', it.nome || '')"
   },
   {
    "nome": "b3 a busca do titulo vira frase exata com acento",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "casaBusca(q, it.descricao || '', (SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '', NOMES_BUSCA[it.sku] || '', it.titulo || '', it.nome || '')",
    "para": "String(it.descricao || '').toLowerCase().includes(q)"
   },
@@ -197,19 +197,19 @@
   },
   {
    "nome": "l1 a largura volta ao teto de 1920",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "  @media(min-width:1100px){ .wrap,.hrow{max-width:max(min(1920px,98vw),calc(100vw - 128px))} }",
    "para": "  @media(min-width:1100px){ .wrap,.hrow{max-width:min(1920px,98vw)} }"
   },
   {
    "nome": "l2 a largura passa por baixo da coluna",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "calc(100vw - 128px)",
    "para": "calc(100vw - 64px)"
   },
   {
    "nome": "l3 a largura para longe da coluna",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "calc(100vw - 128px)",
    "para": "calc(100vw - 180px)"
   },
@@ -245,31 +245,31 @@
   },
   {
    "nome": "n1 a busca nao pede os nomes antes de filtrar",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "  if(q.length >= 2 && /[a-z\\u00e0-\\u00ff]/i.test(q)) nomesParaBusca(_univ);",
    "para": "  if(false) nomesParaBusca(_univ);"
   },
   {
    "nome": "n2 a busca ignora os nomes que vieram",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "(SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '', NOMES_BUSCA[it.sku] || '', it.titulo",
    "para": "(SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '', it.titulo"
   },
   {
    "nome": "n3 a falha marca os SKUs como perguntados",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "  const lote = falta.slice(0, 500);\n  _nomesBuscaVoando = true;",
    "para": "  const lote = falta.slice(0, 500);\n  for(const s9 of lote) _nomesBuscaPedidos.add(s9);\n  _nomesBuscaVoando = true;"
   },
   {
    "nome": "n4 pergunta de novo o que o servidor nao soube",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "NOMES_BUSCA[s0] != null || _nomesBuscaPedidos.has(s0)) continue;",
    "para": "NOMES_BUSCA[s0] != null) continue;"
   },
   {
    "nome": "n5 chegou o nome e a tela nao redesenha",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "  if(veio){ try{ renderAnalise(); }catch(e){} }",
    "para": "  if(false){ try{ renderAnalise(); }catch(e){} }"
   },
@@ -299,7 +299,7 @@
   },
   {
    "nome": "f4 o frete do escrow provisorio da Shopee entra",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  else if (ck==='shopee' && h.escrow_final) {\n    frV = ((num(h.frete_vendedor_shopee)||0) > 0)",
    "para": "  else if (ck==='shopee') {\n    frV = ((num(h.frete_vendedor_shopee)||0) > 0)"
   },
@@ -317,7 +317,7 @@
   },
   {
    "nome": "f7 a coparticipacao da Magalu ignorada",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  else if (ck==='magalu' && (num(h.mag_frete_copart)||0) > 0) { frV = Number(h.mag_frete_copart); frFonte = 'magalu'; }",
    "para": "  else if (false) { frV = Number(h.mag_frete_copart); frFonte = 'magalu'; }"
   }

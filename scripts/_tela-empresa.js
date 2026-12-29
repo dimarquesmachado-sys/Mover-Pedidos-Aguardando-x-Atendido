@@ -23,9 +23,11 @@ function telaDaEmpresa(id) {
 }
 /* 28/10: a tela velha da GOOD saiu — o nome dela passa a dizer "a tela da GOOD" (a gerada), como o da Girassol */
 const VIRTUAL = { 'girassol-backup-offline/dashboard.html': 'girassol', 'good-checkout-offline/dashboard.html': 'good' };
+const EM_PECAS = new Set(['lib/checkout/painel/dashboard.html', 'lib/checkout/painel/localizacao.html']);
 function lerTela(rel) {
   const r = String(rel).split(path.sep).join('/').replace(/^\.\//, '');
   if (VIRTUAL[r]) return telaDaEmpresa(VIRTUAL[r]);
+  if (EM_PECAS.has(r)) return require('../lib/checkout/painel/tela-em-pecas').ler(path.join(raiz, r));   /* 29/12 (Codex A343): a tela com as peças dela */
   return fs.readFileSync(path.join(raiz, r), 'utf8');
 }
 module.exports = { lerTela, telaDaEmpresa, aliqDoBackend };

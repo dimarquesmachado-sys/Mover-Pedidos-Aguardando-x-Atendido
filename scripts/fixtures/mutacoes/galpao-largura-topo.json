@@ -10,19 +10,19 @@
  "mutacoes": [
   {
    "nome": "w1 a coluna ▲ ⌂ ▼ larga de novo (cobre o conteúdo dos cards)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "#navCards button{width:30px;height:34px;",
    "para": "#navCards button{width:38px;height:34px;"
   },
   {
    "nome": "w2 a coluna ▲ ⌂ ▼ longe da beirada (entra no conteúdo)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "#navCards{position:fixed;right:4px;",
    "para": "#navCards{position:fixed;right:14px;"
   },
   {
    "nome": "w3 a Localização com margem larga no corpo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "sans-serif;padding:0 16px 72px}",
    "para": "sans-serif;padding:0 64px 72px}"
   },
@@ -100,7 +100,7 @@
   },
   {
    "nome": "w16 Localização: a planta encostada na esquerda do card",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "background:#0b1020;margin:0 auto}",
    "para": "background:#0b1020}"
   },
@@ -112,49 +112,49 @@
   },
   {
    "nome": "w18 Localização: a borda do campo volta a ser a linha fina dos cards (cor)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
    "para": "--campo:#0b1020; --campo-borda:#273149;"
   },
   {
    "nome": "w19 Localização: o campo volta a ter a cor do quadro em volta (regra)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  input{font:inherit;color:var(--texto);background:var(--campo);",
    "para": "  input{font:inherit;color:var(--texto);background:var(--carta2);"
   },
   {
    "nome": "w20 Localização: o campo com a linha fina na regra geral",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:11px 12px;",
    "para": "background:var(--campo);border:1px solid var(--linha);border-radius:8px;padding:11px 12px;"
   },
   {
    "nome": "w21 Localização: o seletor (prédio/posição) fica de fora",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);",
    "para": "  select{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);"
   },
   {
    "nome": "w22 Localização: o texto de exemplo sem cor própria",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  input::placeholder{color:var(--calmo);opacity:1}\n",
    "para": ""
   },
   {
    "nome": "w23 Localização: o fundo do campo igual ao do quadro do Contei/Mover (cor)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
    "para": "--campo:#1b2439; --campo-borda:#6c7ba3;"
   },
   {
    "nome": "w24 Localização: os campos do Contei/Mover ganham de volta a cor do quadro",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .forma input{width:150px}",
    "para": "  .forma input{width:150px;background:var(--carta2)}"
   },
   {
    "nome": "w25 Localização: borda fraca (2,2 pra 1) no lugar da clara",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "--campo:#0b1020; --campo-borda:#6c7ba3;",
    "para": "--campo:#0b1020; --campo-borda:#4a5878;"
   },

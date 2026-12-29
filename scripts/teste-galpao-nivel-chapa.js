@@ -357,7 +357,7 @@ fs.writeFileSync(process.env.GALPAO_PLANTA_FILE, salvo); P.recarregar();
   assert.ok(INV.historicoHtml([{ id: '1', tipo: 'mover', quando: 'x', quem: 'Diego', sku: 'P2', qtd: 7, motivo: 'chapa', celulas: [{ endereco: 'D-03-02-02', antes: 7, depois: 0 }, { endereco: 'D-03-02-01', antes: 0, depois: 7 }] }])
     .includes('<span class="hi-tipo">➡️ Mover 7 un. · o nível virou chapa</span>'), 'o 🕘 Histórico diz por quê');
   /* o Mapeamento: o aviso no card da posição que saiu da planta; o título do prédio no mapa */
-  const loc = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
+  const loc = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
   assert.ok(loc.includes("if (prA && INV.posicoesDe(prA).indexOf(e.codigo) < 0) {") && loc.includes("'o nível ' + nv + ' do ' + esc(prA.codigo) + ' é chapa, um lugar só: o <button type=\"button\" class=\"etq\" data-acao=\"abrir\" data-end=\"' + esc(certo) + '\">'"), 'o aviso no card');
   assert.ok(loc.includes("INV.nomeApto(porCodigo[INV.predioDe(e.codigo)] || null, e.apto, true, e.nivel)") && loc.includes("' apartamentos') + M.textoChapas(p) : b.dataset.predio"), 'o nome com o nível; o título');
   assert.ok(loc.includes('  .pp-pos.chapa{grid-column:1/-1} '), 'o vão da largura toda');

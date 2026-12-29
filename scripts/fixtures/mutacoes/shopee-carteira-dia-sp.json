@@ -18,7 +18,7 @@
   },
   {
    "nome": "s3 a recarga volta ao nome cru",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "  SVS_PAYMENT_DEDUCT: '📢 Recarga de Ads (paga da carteira)',",
    "para": "  SVS_X: '',"
   }
