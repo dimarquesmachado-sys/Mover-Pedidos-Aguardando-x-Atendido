@@ -2670,6 +2670,15 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     btnMargens.style.cssText = 'cursor:pointer;border:0;border-radius:6px;padding:7px 12px;background:#fb8c00;color:#14100a;font-weight:700;font-size:12px';
     btnMargens.addEventListener('click', alternarTodasAsMargens);
     topo.appendChild(btnMargens);
+    if (gradeLojaML) {   /* 2.1.64 */
+      var btnNovo = document.createElement('button');
+      btnNovo.id = 'gradeBtnNovoML';
+      btnNovo.textContent = '\uD83D\uDCE2 Anunciar no ML';
+      btnNovo.title = 'Cadastra an\u00fancio novo no Mercado Livre dos SKUs marcados: categoria, t\u00edtulo do Cl\u00e1ssico e do Premium, pre\u00e7o da grade. Gera a planilha que a tela de an\u00fancios do Bling recebe.';
+      btnNovo.style.cssText = 'cursor:pointer;border:0;border-radius:6px;padding:7px 12px;background:#ffe600;color:#14100a;font-weight:700;font-size:12px';
+      btnNovo.addEventListener('click', anunciarNoML);
+      topo.appendChild(btnNovo);
+    }
     topo.appendChild(btnCfg);
     topo.appendChild(salvarBox);
     topo.appendChild(btnCustos);
@@ -3879,6 +3888,25 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       window.postMessage({ __esteiraHookAtivar: true }, location.origin);
       var pedido = Object.assign({}, dados); pedido[tipo] = n; window.postMessage(pedido, location.origin);
     });
+  }
+
+  /* 2.1.64 — cadastrar anuncio novo no Mercado Livre com os marcados da grade (ct-esteira-ml-novo.js). O que se preenche fica enquanto a grade esta aberta */
+  var _novosML = {}, _novosGen = -1;
+  function anunciarNoML() {
+    var linhas = Object.keys(gradeMarcados).filter(function (k) { return gradeMarcados[k]; }).map(function (k) { return gradeDados[Number(k)]; }).filter(Boolean);
+    if (!linhas.length) { gradeAviso('Marque na grade os produtos que v\u00e3o virar an\u00fancio no Mercado Livre.'); return; }
+    if (linhas.length > 30) { gradeAviso('Marque at\u00e9 30 produtos por vez pra anunciar no Mercado Livre.'); return; }
+    if (_novosGen !== _gradeGen) { _novosML = {}; _novosGen = _gradeGen; }
+    var custoDe = {}; linhas.forEach(function (l) { custoDe[l.idp] = l.custo; });
+    esteiraAbrirNovoML({ doc: document, linhas: linhas, guarda: _novosML, loja: { id: gradeLojaML.idLoja, nome: gradeLojaML.texto }, esc: escId, num: precoNum, fmt: fmtNum, xlsx: { esc: xmlEsc, letra: colLetra },
+      pedir: function (m) { return pedirAoServidor(Object.assign({ tipo: 'TB_ANUNCIO_NOVO' }, m)); },
+      categoriaDe: function (l) { return l.ml && l.ml.catML ? Promise.resolve(l.ml.catML) : cadastroDaLinha(l, true).then(function (c) { return c.catML || ''; }); },
+      abaixo: function (it, preco) { return classeMargem(custoDe[it.idp], preco) === 'below'; },
+      baixar: function (nome, arquivos) {
+        var a = document.createElement('a'), u = URL.createObjectURL(zipSemCompressao(arquivos));
+        a.href = u; a.download = nome + '-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      },
+      abrir: function (u) { window.open(u, '_blank', 'noopener'); } });
   }
 
   /* 2.1.62 — as fotos do Bling em todos os anuncios do Mercado Livre dos SKUs marcados (ct-esteira-ml-fotos.js) */
