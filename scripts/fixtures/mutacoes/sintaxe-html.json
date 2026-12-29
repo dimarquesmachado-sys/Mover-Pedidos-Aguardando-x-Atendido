@@ -30,12 +30,6 @@
    "para": "{ continue; }"
   },
   {
-   "nome": "5 o comentado conta",
-   "arquivo": "scripts/_sintaxe-html.js",
-   "de": "html.replace(/<!--[\\s\\S]*?-->/g, (x) => x.replace(/[^\\n]/g, ' '))",
-   "para": "html"
-  },
-  {
    "nome": "6 o JSON não é lido",
    "arquivo": "scripts/_sintaxe-html.js",
    "de": "if (js.trim() && !/\\{\\{/.test(js))",
@@ -70,6 +64,48 @@
    "arquivo": "scripts/verifica.js",
    "de": "if (!h.paginas || !h.scripts) falha(",
    "para": "if (false) falha("
+  },
+  {
+   "nome": "5 o comentado conta",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "if (m[1] === undefined) continue;",
+   "para": "if (m[1] === undefined) { re.lastIndex = m.index + 4; continue; }"
+  },
+  {
+   "nome": "12 o módulo quebrado passa",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "if (r.status === 0) return null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "13 o módulo conferido como script comum",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "if (modulo) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "14 data-src é src",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "([^\\s=\\/>\"']+)(?:",
+   "para": "([^\\s=\\/>\"'-]+)(?:"
+  },
+  {
+   "nome": "15 a linha do erro do módulo",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "linha: Number((/^\\[stdin\\]:(\\d+)/m.exec(s) || [])[1]) || 1",
+   "para": "linha: 1"
+  },
+  {
+   "nome": "16 o <!-- do código esconde o script seguinte",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "  const re = /<!--",
+   "para": "  html = html.replace(/<!--[\\s\\S]*?-->/g, (x) => x.replace(/[^\\n]/g, ' ')); const re = /<!--"
+  },
+  {
+   "nome": "17 o marcador no módulo",
+   "arquivo": "scripts/_sintaxe-html.js",
+   "de": "for (const texto of [js, semMarcador(js)]) {",
+   "para": "for (const texto of (modulo ? [js] : [js, semMarcador(js)])) {"
   }
  ]
 }

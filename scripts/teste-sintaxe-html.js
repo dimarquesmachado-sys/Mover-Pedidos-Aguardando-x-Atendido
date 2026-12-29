@@ -21,6 +21,13 @@ assert.ok(/não fecha/.test(p('<script>const a = 1;').ruins[0].erro));
 assert.deepStrictEqual([so('{"a":1}', ' type="application/json"').ruins.length, ruim(so('{"a":1,}', ' type="application/json"')), so('{{DADOS}}', ' type="application/json"').ruins.length], [0, [2], 0]);
 assert.deepStrictEqual(so('qualquer <coisa', ' type="text/x-dc"'), { scripts: 0, deFora: 0, outros: ['text/x-dc'], ruins: [] }, 'o tipo desconhecido é contado, não aprovado');
 assert.deepStrictEqual([ruim(so("import a from './a.js';\nexport const b = await a();", ' type="module"')), ruim(so("import a from './a.js';\nconst = 1;", ' type="module"')), ruim(so('await x();')).length], [[], [3], 1], 'o módulo aceita import e await; o comum, não');
+/* Codex, no PR #2414: o módulo é conferido como módulo */
+const mod = (js) => so(js, ' type="module"');
+assert.deepStrictEqual([ruim(mod('import {\n  a,\n  b as c\n} from \'./a.js\';\nexport { a };\nexport default class { x = 1 }')), ruim(mod("import x from './{{V:a.js}}';\nconst cfg = {{CFG}};")), ruim(mod('const a = 1;\nimport this is invalid;')), ruim(mod('\nexport const;')), ruim(mod('with (a) {}'))], [[], [], [3], [3], [2]]);
+assert.ok(/Unexpected token 'this'/.test(mod('import this is invalid;').ruins[0].erro), 'com a frase do erro');
+/* o nome inteiro do atributo; o "<!--" dentro do script é texto dele */
+assert.deepStrictEqual([so('const = 1;', ' data-src="x"').ruins.length, so('const = 1;', ' data-type="text/x"').ruins.length, so('const = 1;', ' title=" src=x "').ruins.length, so('', ' defer src=/x.js').deFora, so('', " TYPE='text/x-dc'").outros], [1, 1, 1, 1, ['text/x-dc']]);
+assert.deepStrictEqual(ruim(p("<script>const a = '<!--';</script>\n<script>const = 2;</script>\n<script>const b = '-->';</script>")), [2], 'o <!-- num texto do código não esconde o script seguinte');
 
 /* a árvore: acha em qualquer pasta, pula os pacotes */
 for (const d of ['a/b', 'node_modules/p']) fs.mkdirSync(path.join(dir, d), { recursive: true });

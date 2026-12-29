@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { spawnSync } = require('child_process');
 const PULA = new Set(['node_modules', '.git']);
 
 function paginas(dir, saida = []) {
@@ -19,29 +20,40 @@ function paginas(dir, saida = []) {
   return saida;
 }
 const semMarcador = (js) => js.replace(/\{\{[^{}\n]*\}\}/g, '0');
-/* null = compila; senão { erro, linha } (a linha dentro do script) */
+/* null = compila; senão { erro, linha } (a linha dentro do script). O módulo é lido pelo próprio Node, como módulo (Codex, no PR #2414: tirar o
+   import/export com uma troca de texto recusava o import em várias linhas e deixava passar o import quebrado) */
 function compila(js, modulo) {
   let ultimo = null;
-  /* o módulo não roda no vm sem opção do Node: tira o import/export do começo da linha e aceita o await solto */
-  const formas = modulo ? [(x) => '(async () => {' + x.replace(/^[ \t]*(import\s[^\n;]*|export\s+(default\s+)?)/gm, '') + '\n})'] : [(x) => x];
-  for (const f of formas) for (const texto of [js, semMarcador(js)]) {
-    try { new vm.Script(f(texto), { filename: 'script-da-pagina.js' }); return null; }
-    catch (e) { const m = /script-da-pagina\.js:(\d+)/.exec(String(e.stack)); ultimo = { erro: e.message, linha: m ? Number(m[1]) : 1 }; }
+  for (const texto of [js, semMarcador(js)]) {
+    if (modulo) {
+      const r = spawnSync(process.execPath, ['--check', '--input-type=module', '-'], { input: texto, encoding: 'utf8', timeout: 20000 });
+      if (r.status === 0) return null;
+      const s = String(r.stderr || (r.error && r.error.message) || 'o Node não conferiu');
+      ultimo = { erro: (/^\w*Error: (.*)$/m.exec(s) || [])[1] || s.slice(0, 200), linha: Number((/^\[stdin\]:(\d+)/m.exec(s) || [])[1]) || 1 };
+    } else {
+      try { new vm.Script(texto, { filename: 'script-da-pagina.js' }); return null; }
+      catch (e) { const m = /script-da-pagina\.js:(\d+)/.exec(String(e.stack)); ultimo = { erro: e.message, linha: m ? Number(m[1]) : 1 }; }
+    }
   }
   return ultimo;
 }
+/* os atributos da marca, pelo nome inteiro (data-src não é src) */
+function atributos(txt) {
+  const a = {}; for (const m of txt.matchAll(/([^\s=\/>"']+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g)) { const k = m[1].toLowerCase(); if (!(k in a)) a[k] = String(m[2] || '').replace(/^["']|["']$/g, ''); }
+  return a;
+}
 function daPagina(html) {
-  const r = { scripts: 0, deFora: 0, outros: [], ruins: [] };
-  /* o <script> comentado não roda (as linhas ficam, pra conta da linha) */
-  const s = html.replace(/<!--[\s\S]*?-->/g, (x) => x.replace(/[^\n]/g, ' ')), linhaDe = (i) => s.slice(0, i).split('\n').length;
-  const re = /<script\b((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi;
-  for (let m; (m = re.exec(s));) {
-    const ini = re.lastIndex, resto = /<\/script\s*>/i.exec(s.slice(ini));
-    if (!resto) { r.ruins.push({ linha: linhaDe(m.index), erro: 'o <script> não fecha' }); break; }
-    const js = s.slice(ini, ini + resto.index); re.lastIndex = ini + resto.index + resto[0].length;
-    const tipo = ((/\btype\s*=\s*["']?([^"'\s>]+)/i.exec(m[1]) || [])[1] || '').toLowerCase();
-    if (/\bsrc\s*=/i.test(m[1])) { r.deFora++; continue; }
-    if (tipo === 'application/json' || tipo === 'application/ld+json') { r.scripts++; if (js.trim() && !/\{\{/.test(js)) { try { JSON.parse(js); } catch (e) { r.ruins.push({ linha: linhaDe(m.index), erro: 'JSON quebrado: ' + e.message }); } } continue; }
+  const r = { scripts: 0, deFora: 0, outros: [], ruins: [] }, linhaDe = (i) => html.slice(0, i).split('\n').length;
+  /* em ordem: o comentário da página é pulado inteiro (o <script> comentado não roda); o "<!--" dentro de um script é texto dele */
+  const re = /<!--[\s\S]*?-->|<script\b((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi;
+  for (let m; (m = re.exec(html));) {
+    if (m[1] === undefined) continue;
+    const ini = re.lastIndex, resto = /<\/script\s*>/i.exec(html.slice(ini)), linha = linhaDe(m.index);
+    if (!resto) { r.ruins.push({ linha, erro: 'o <script> não fecha' }); break; }
+    const js = html.slice(ini, ini + resto.index); re.lastIndex = ini + resto.index + resto[0].length;
+    const a = atributos(m[1]), tipo = (a.type || '').trim().toLowerCase();
+    if ('src' in a) { r.deFora++; continue; }
+    if (tipo === 'application/json' || tipo === 'application/ld+json') { r.scripts++; if (js.trim() && !/\{\{/.test(js)) { try { JSON.parse(js); } catch (e) { r.ruins.push({ linha, erro: 'JSON quebrado: ' + e.message }); } } continue; }
     if (!['', 'text/javascript', 'application/javascript', 'module'].includes(tipo)) { r.outros.push(tipo); continue; }
     r.scripts++;
     const e = compila(js, tipo === 'module'); if (e) r.ruins.push({ linha: linhaDe(ini) + e.linha - 1, erro: e.erro });
