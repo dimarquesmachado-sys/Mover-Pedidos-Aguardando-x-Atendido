@@ -31,8 +31,8 @@
     {
       "nome": "abaixo do piso passa",
       "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-      "de": "return abaixo && abaixo(it, x);",
-      "para": "return false;"
+      "de": "if (pisos.indexOf('abaixo') >= 0)",
+      "para": "if (false)"
     },
     {
       "nome": "sem descrição passa",
@@ -201,6 +201,18 @@
       "arquivo": "toolbox-extensao/bg-margem.js",
       "de": "encodeURIComponent(t))",
       "para": "t)"
+    },
+    {
+      "nome": "custo ainda sendo lido passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (pisos.indexOf('lendo') >= 0)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "custo que não foi lido passa",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "if (pisos.indexOf('erro') >= 0)",
+      "para": "if (false)"
     }
   ]
 }

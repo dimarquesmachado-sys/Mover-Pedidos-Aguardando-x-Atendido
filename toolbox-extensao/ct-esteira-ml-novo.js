@@ -45,14 +45,18 @@
     });
     return it;
   }
-  /* o que falta pra este tipo sair \u2192 [texto]. abaixo(it, preco) \u2192 true quando est\u00e1 abaixo do piso custo+10% */
-  function esteiraFaltaNovo(it, t, abaixo) {
+  /* o que falta pra este tipo sair \u2192 [texto]. piso(it, preco) \u2192 'abaixo' do custo+10%, 'lendo' ou 'erro' (o custo que ainda n\u00e3o se sabe n\u00e3o \u00e9 custo zero), ou '' */
+  function esteiraFaltaNovo(it, t, piso) {
     var f = [], cat = it.cat, tit = it.titulos[t].trim(), max = limite(cat), p = it.prod, m = it.medidas;
     if (!cat || !cat.folha) return ['escolha a categoria'];
     if (!tit) f.push('t\u00edtulo do ' + NOME[t]); else if (tit.length > max) f.push('o t\u00edtulo do ' + NOME[t] + ' passou de ' + max + ' letras');
     var l = marcadas(it), precos = temVar(it) ? l.map(function (v) { return precoDa(it, v, t); }) : [it.precos[t]];
     if (temVar(it) && !l.length) f.push('marque pelo menos uma varia\u00e7\u00e3o');
-    if (precos.some(function (x) { return !(x > 0); })) f.push('pre\u00e7o do ' + NOME[t]); else if (precos.some(function (x) { return abaixo && abaixo(it, x); })) f.push('o pre\u00e7o do ' + NOME[t] + ' est\u00e1 abaixo do piso custo+10%');
+    if (precos.some(function (x) { return !(x > 0); })) f.push('pre\u00e7o do ' + NOME[t]); else if (piso) {
+      var pisos = precos.map(function (x) { return piso(it, x); });
+      if (pisos.indexOf('lendo') >= 0) f.push('esperar a grade terminar de ler o custo'); else if (pisos.indexOf('erro') >= 0) f.push('o custo, que n\u00e3o consegui ler no Bling (feche e aperte "Ler custos de novo")');
+      else if (pisos.indexOf('abaixo') >= 0) f.push('o pre\u00e7o do ' + NOME[t] + ' est\u00e1 abaixo do piso custo+10%');
+    }
     if (!p.descricao) f.push('descri\u00e7\u00e3o no cadastro do Bling');
     if (!(m.largura > 0 && m.altura > 0 && m.profundidade > 0 && m.peso_g > 0)) f.push('medidas e peso da embalagem');
     var semFoto = temVar(it) ? l.filter(function (v) { return !fotosDa(it, v).length; }).length : !p.fotos.links.length;
@@ -122,15 +126,27 @@
     '#gNovo input,#gNovo select{background:#0d1117;border:1px solid #363c4a;border-radius:5px;padding:5px 7px;color:#e7e9ee;font:inherit;font-size:12.5px}#gNovo input[type=checkbox]{padding:0;width:15px;height:15px}#gNovo .n-tit{flex:1 1 320px}#gNovo .n-pr{width:84px;text-align:right}#gNovo .n-md{width:62px}#gNovo label{display:inline-flex;gap:5px;align-items:center}' +
     '#gNovo .n-b{cursor:pointer;border:1px solid #363c4a;border-radius:6px;padding:6px 11px;background:#1e222c;color:#e7e9ee;font:inherit;font-size:12px}#gNovo .n-b.v{background:#2ea043;border-color:#2ea043;font-weight:700}#gNovo .n-b:disabled{opacity:.45;cursor:default}#gNovo .n-s{color:#9aa2b1;font-size:12px}#gNovo .n-x{color:#f0b429;font-size:12px}#gNovo .n-ok{color:#4ade80;font-size:12px}#gNovo .n-er{color:#f87171}#gNovo .n-tipo{min-width:92px;font-weight:600}' +
     '#gNovo .n-at{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 10px}#gNovo .n-at label{flex-direction:column;align-items:stretch;gap:2px}#gNovo table{border-collapse:collapse;font-size:12px}#gNovo td,#gNovo th{padding:3px 8px;text-align:left;border-bottom:1px solid #232834}#gNovo .n-cat{display:flex;flex-direction:column;gap:3px;align-items:flex-start}#gNovo .n-cat .n-b{text-align:left}';
-  /* amb: { doc, linhas, guarda, loja: { id, nome }, pedir(msg) \u2192 { ok, dados } | { ok: false, motivo }, categoriaDe(linha) \u2192 Promise 'MLB\u2026' | '', abaixo(it, preco), esc, num(texto), fmt(n), baixar(nome, arquivos), abrir(url), xlsx: { esc, letra } } */
+  /* amb: { doc, linhas, guarda, loja: { id, nome }, pedir(msg) \u2192 { ok, dados } | { ok: false, motivo }, categoriaDe(linha) \u2192 Promise 'MLB\u2026' | '', piso(it, preco), esc, num(texto), fmt(n), baixar(nome, arquivos), abrir(url), xlsx: { esc, letra } } */
+  /* a janela que est\u00e1 na tela AGORA. A leitura que come\u00e7ou numa janela j\u00e1 fechada termina no mesmo item (`guarda`), e quem se redesenha \u00e9 a aberta (Codex #2439) */
+  var naTela = null;
   function esteiraAbrirNovoML(amb) {
-    var d = amb.doc, e = amb.esc, itens = amb.guarda, aberto = true, velho = d.getElementById('gNovo'); if (velho) velho.remove();
+    var d = amb.doc, e = amb.esc, itens = amb.guarda, velho = d.getElementById('gNovo'); if (velho) velho.remove();
     var tela = d.createElement('div'); tela.id = 'gNovo';
     tela.innerHTML = '<style>' + CSS + '</style><div class="n-q"><div class="n-t"><b style="flex:1">Anunciar no Mercado Livre</b><button class="n-b" data-a="fechar">\u2715 Fechar</button></div><div class="n-c"></div><div class="n-r"></div></div>';
     var corpo = tela.querySelector('.n-c'), rod = tela.querySelector('.n-r');
     amb.linhas.forEach(function (l) { var p = d.createElement('div'); p.className = 'n-p'; p.dataset.i = l.idp; corpo.appendChild(p); if (!itens[l.idp] || itens[l.idp].erro) itens[l.idp] = { lendo: true, linha: l }; else if (itens[l.idp].prod) { var ml = l.ml || {}; itens[l.idp].precos = { c: ml.precoC > 0 ? ml.precoC : null, p: ml.precoP > 0 ? ml.precoP : null }; } });
     function meus() { return amb.linhas.map(function (l) { return itens[l.idp]; }); }
-    function falta(it, t) { return esteiraFaltaNovo(it, t, amb.abaixo); }
+    function falta(it, t) { return esteiraFaltaNovo(it, t, amb.piso); }
+
+    function mudou(id) { if (naTela) naTela(id); }
+    function aberta() { return naTela === redesenha; }
+    /* a categoria chega enquanto a pessoa digita: redesenha e devolve o cursor pro mesmo campo */
+    function redesenha(id) {
+      var a = d.activeElement, x = a && a.dataset && a.dataset.c && corpo.contains(a) && a.closest('.n-p').dataset.i === String(id) ? a.dataset : null, pos = x && a.selectionStart;
+      cartao(id); rodape(); if (!x) return;
+      var n = Array.prototype.filter.call(corpo.querySelectorAll('[data-i="' + id + '"] [data-c]'), function (y) { return y.dataset.c === x.c && y.dataset.t === x.t && y.dataset.v === x.v; })[0];
+      if (n) { n.focus(); if (pos != null && n.setSelectionRange) n.setSelectionRange(pos, pos); }
+    }
 
     function cartao(id) {
       var it = itens[id], c = corpo.querySelector('[data-i="' + id + '"]'); if (!c) return;
@@ -175,18 +191,21 @@
         '<span class="n-s" style="flex:1 1 300px">' + (lendo ? 'Lendo os produtos...' : 'Baixe uma planilha, abra a tela do Bling, suba na setinha pra cima (\u2B06) e escolha ver a pr\u00e9via. Um tipo por vez: pro outro, abra a tela de novo. Quem publica \u00e9 voc\u00ea, l\u00e1.') + '</span>';
     }
     async function porCat(id, cat) {
-      var it = itens[id]; it.catPedida = cat; it.achadas = null; it.catMsg = 'lendo...'; it.cat = null; cartao(id); var r = await amb.pedir({ categoria: cat }); if (it.catPedida !== cat) return;
-      if (r && r.ok && r.dados.categoria) esteiraPorCategoria(it, r.dados.categoria); else it.catMsg = 'n\u00e3o consegui ler a categoria (' + ((r && r.motivo) || 'sem resposta') + ')'; if (aberto) cartao(id);
+      var it = itens[id]; it.catPedida = cat; it.achadas = null; it.catMsg = 'lendo...'; it.cat = null; mudou(id); var r = await amb.pedir({ categoria: cat }); if (it.catPedida !== cat) return;
+      if (r && r.ok && r.dados.categoria) esteiraPorCategoria(it, r.dados.categoria); else it.catMsg = 'n\u00e3o consegui ler a categoria (' + ((r && r.motivo) || 'sem resposta') + ')'; mudou(id);
     }
     async function ler(l) {
-      var r = await amb.pedir({ produto: l.idp }), id = l.idp; if (!r || !r.ok || !r.dados.produto) { itens[id] = { erro: (r && r.motivo) || 'o servidor n\u00e3o respondeu', linha: l }; if (aberto) { cartao(id); rodape(); } return; }
-      var it = itens[id] = esteiraItemNovo(l, r.dados.produto); it.linha = l; it.catMsg = 'procurando a do cadastro...'; if (aberto) cartao(id);
-      var cat = ''; try { cat = await amb.categoriaDe(l); } catch (x) { cat = ''; } if (it.catPedida) return; if (cat) await porCat(id, cat); else { it.catMsg = 'a categoria deste produto no Bling n\u00e3o est\u00e1 ligada ao Mercado Livre: procure aqui'; if (aberto) cartao(id); }
+      var r = await amb.pedir({ produto: l.idp }), id = l.idp; if (!r || !r.ok || !r.dados.produto) { itens[id] = { erro: (r && r.motivo) || 'o servidor n\u00e3o respondeu', linha: l }; mudou(id); return; }
+      var it = itens[id] = esteiraItemNovo(l, r.dados.produto); it.linha = l; await categoria(l);
+    }
+    async function categoria(l) {
+      var id = l.idp, it = itens[id]; it.catMsg = 'procurando a do cadastro...'; mudou(id);
+      var cat = ''; try { cat = await amb.categoriaDe(l); } catch (x) { cat = ''; } if (it.catPedida) return; if (cat) await porCat(id, cat); else { it.catMsg = 'a categoria deste produto no Bling n\u00e3o est\u00e1 ligada ao Mercado Livre: procure aqui'; mudou(id); }
     }
     async function buscar(id) {
-      var it = itens[id], q = String(it.busca || '').trim(); if (q.length < 3) return; var r = await amb.pedir({ buscar: q }); if (it.busca.trim() !== q || !aberto) return;
-      it.achadas = r && r.ok ? r.dados.categorias : []; if (!it.achadas.length && !it.cat) it.catMsg = r && r.ok ? 'nada parecido com "' + q + '"' : 'a busca falhou (' + ((r && r.motivo) || 'sem resposta') + ')'; cartao(id);
-      if (!it.achadas.length && it.cat) { var a = corpo.querySelector('[data-i="' + id + '"] [data-falta]'); a.className = 'n-x'; a.textContent = r && r.ok ? 'Nada parecido com "' + q + '".' : 'A busca falhou.'; }
+      var it = itens[id], q = String(it.busca || '').trim(); if (q.length < 3) return; var r = await amb.pedir({ buscar: q }); if (it.busca.trim() !== q) return;
+      it.achadas = r && r.ok ? r.dados.categorias : []; if (!it.achadas.length && !it.cat) it.catMsg = r && r.ok ? 'nada parecido com "' + q + '"' : 'a busca falhou (' + ((r && r.motivo) || 'sem resposta') + ')'; mudou(id);
+      if (!it.achadas.length && it.cat && aberta()) { var a = corpo.querySelector('[data-i="' + id + '"] [data-falta]'); a.className = 'n-x'; a.textContent = r && r.ok ? 'Nada parecido com "' + q + '".' : 'A busca falhou.'; }
     }
     function gerar(t) {
       var p = prontos(t); if (!p.vao.length || p.ruins.length) return;
@@ -194,7 +213,7 @@
     }
     tela.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, c = b.closest('.n-p'), id = c && c.dataset.i;
-      if (a === 'fechar') { aberto = false; tela.remove(); } else if (a === 'buscar') buscar(id); else if (a === 'cat') porCat(id, b.dataset.v); else if (a === 'gerar') gerar(b.dataset.t);
+      if (a === 'fechar') { naTela = null; tela.remove(); } else if (a === 'buscar') buscar(id); else if (a === 'cat') porCat(id, b.dataset.v); else if (a === 'gerar') gerar(b.dataset.t);
       else if (a === 'bling') amb.abrir('https://novo.bling.com.br/ads/new-mass?storeId=' + encodeURIComponent(amb.loja.id));
     });
     tela.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.dataset.c === 'busca') buscar(ev.target.closest('.n-p').dataset.i); });
@@ -205,8 +224,17 @@
       else if (q === 'medida') { var n = amb.num(x.value); it.medidas[v] = n > 0 ? Math.ceil(n) : null; } else if (q === 'vpreco') it.vars[v][t] = amb.num(x.value); else if (q === 'eixo') { it.eixo[v] = x.value; cartao(c.dataset.i); return; }
       situacao(c.dataset.i);
     });
-    d.body.appendChild(tela); amb.linhas.forEach(function (l) { cartao(l.idp); }); rodape();
-    return (async function () { for (var i = 0; i < amb.linhas.length && aberto; i++) if (itens[amb.linhas[i].idp].lendo) await ler(amb.linhas[i]); if (aberto) rodape(); })();
+    naTela = redesenha; d.body.appendChild(tela); amb.linhas.forEach(function (l) { cartao(l.idp); }); rodape();
+    /* o custo da grade pode ainda estar sendo lido: quando chega, o "Falta:" e os bot\u00f5es mudam sozinhos */
+    var lendoCusto = false;
+    (function custos() { var ainda = meus().some(function (it) { return it.prod && amb.piso(it, 1) === 'lendo'; }); if (aberta() && ainda !== lendoCusto) amb.linhas.forEach(function (l) { situacao(l.idp); }); lendoCusto = ainda; if (aberta() && tela.isConnected) setTimeout(custos, 700); })();
+    return (async function () {
+      for (var i = 0; i < amb.linhas.length && aberta(); i++) {
+        var l = amb.linhas[i], it = itens[l.idp];
+        if (it.lendo) await (it.andando = it.andando || ler(l));   /* a janela de antes j\u00e1 pediu? espera a mesma resposta: a segunda apagaria o que a pessoa digitou */
+        else if (it.prod && !it.cat && !/\.\.\.$/.test(it.catMsg || '')) { it.catPedida = null; await categoria(l); }   /* n\u00e3o deu da outra vez: tenta de novo */
+      }
+    })();
   }
 
   var tudo = { esteiraItemNovo: esteiraItemNovo, esteiraPorCategoria: esteiraPorCategoria, esteiraFaltaNovo: esteiraFaltaNovo, esteiraAbasNovo: esteiraAbasNovo, esteiraXlsxNovo: esteiraXlsxNovo, esteiraAbrirNovoML: esteiraAbrirNovoML };

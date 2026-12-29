@@ -3897,11 +3897,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     if (!linhas.length) { gradeAviso('Marque na grade os produtos que v\u00e3o virar an\u00fancio no Mercado Livre.'); return; }
     if (linhas.length > 30) { gradeAviso('Marque at\u00e9 30 produtos por vez pra anunciar no Mercado Livre.'); return; }
     if (_novosGen !== _gradeGen) { _novosML = {}; _novosGen = _gradeGen; }
-    var custoDe = {}; linhas.forEach(function (l) { custoDe[l.idp] = l.custo; });
+    var linhaDe = {}; linhas.forEach(function (l) { linhaDe[l.idp] = l; });   /* a linha, e nao o custo: ele pode ainda estar sendo lido (Codex #2439) */
     esteiraAbrirNovoML({ doc: document, linhas: linhas, guarda: _novosML, loja: { id: gradeLojaML.idLoja, nome: gradeLojaML.texto }, esc: escId, num: precoNum, fmt: fmtNum, xlsx: { esc: xmlEsc, letra: colLetra },
       pedir: function (m) { return pedirAoServidor(Object.assign({ tipo: 'TB_ANUNCIO_NOVO' }, m)); },
       categoriaDe: function (l) { return l.ml && l.ml.catML ? Promise.resolve(l.ml.catML) : cadastroDaLinha(l, true).then(function (c) { return c.catML || ''; }); },
-      abaixo: function (it, preco) { return classeMargem(custoDe[it.idp], preco) === 'below'; },
+      piso: function (it, preco) { var l = linhaDe[it.idp]; return l.custoLendo ? 'lendo' : l.custoBuscaFalhou ? 'erro' : classeMargem(l.custo, preco) === 'below' ? 'abaixo' : ''; },
       baixar: function (nome, arquivos) {
         var a = document.createElement('a'), u = URL.createObjectURL(zipSemCompressao(arquivos));
         a.href = u; a.download = nome + '-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
