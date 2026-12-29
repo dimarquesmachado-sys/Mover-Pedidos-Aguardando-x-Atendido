@@ -387,6 +387,12 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "if (metade && !cabe) avisos.unshift(",
    "para": "if (false) avisos.unshift("
+  },
+  {
+   "nome": "f69 o mês desmentido fica",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (p.desmente && x.de !== null &&",
+   "para": "if (false &&"
   }
  ]
 }
