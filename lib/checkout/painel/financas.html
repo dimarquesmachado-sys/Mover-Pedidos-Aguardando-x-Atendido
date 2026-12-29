@@ -241,16 +241,18 @@ async function enviar(lista){
 /* (29/12) a foto: quem lê é este navegador (public/comum/leitor-de-foto), uma por vez, sem ninguém pedir. O servidor recebe só o texto e diz o que ela é */
 let lendoFotos = false; const jaTentei = new Set();
 async function lerFotos(){
-  const fila = lendoFotos || typeof LeitorDeFoto === 'undefined' ? [] : (J.fotos || []).map((f) => f.id).filter((id) => !jaTentei.has(id)); if (!fila.length) return;
-  lendoFotos = true; let n = 0, parou = false; const dizF = (t) => { $('fotos').textContent = t; $('fotos').hidden = !t; };
+  const leitor = globalThis.LeitorDeFoto, fila = lendoFotos || !leitor ? [] : (J.fotos || []).map((f) => f.id).filter((id) => !jaTentei.has(id)); if (!fila.length) return;
+  lendoFotos = true; let n = 0, parou = false; const naoDeu = new Set(fila), dizF = (t) => { $('fotos').textContent = t; $('fotos').hidden = !t; };
   for (const id of fila) {
     dizF('Lendo ' + (fila.length === 1 ? 'a foto' : 'as fotos: ' + (++n) + ' de ' + fila.length) + '…'); jaTentei.add(id); let r;
-    try { const b = await fetch(MOD + '/financas-arquivo?id=' + id, { credentials: 'same-origin', headers: COM_CHAVE }); if (!b.ok) continue; r = await LeitorDeFoto.ler(await b.blob()); }
+    try { const b = await fetch(MOD + '/financas-arquivo?id=' + id, { credentials: 'same-origin', headers: COM_CHAVE }); if (!b.ok) continue; r = await leitor.ler(await b.blob()); }
     catch (e) { if (e.semLeitor || !navigator.onLine) { parou = true; break; } r = { falhou: true }; }
-    try { await api('/financas-foto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ id }, r)) }); } catch (e) { /* o servidor não respondeu: a foto continua na fila, pra próxima vez que a tela abrir */ }
+    try { await api('/financas-foto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ id }, r)) }); if (!r.falhou) naoDeu.delete(id); } catch (e) { /* o servidor não respondeu: a foto continua na fila, pra próxima vez que a tela abrir */ }
   }
-  LeitorDeFoto.fechar(); lendoFotos = false; dizF(parou ? 'Não consegui abrir o leitor de fotos neste navegador. As fotos estão guardadas: abra esta tela noutro aparelho, ou diga no ✏️ o que cada uma é.' : '');
-  if (parou) for (const x of ENVIO) for (const d of x.dentro) if (d.vai_ler && fila.includes(d.id)) d.vai_ler = false;
+  leitor.fechar(); lendoFotos = false; const q = naoDeu.size;
+  dizF(parou ? 'Não consegui abrir o leitor de fotos neste navegador. As fotos estão guardadas: abra esta tela noutro aparelho, ou diga no ✏️ o que cada uma é.' : q ? 'Não consegui ler ' + (q === 1 ? 'uma foto' : q + ' fotos') + ' aqui. ' + (q === 1 ? 'Ela está guardada' : 'Elas estão guardadas') + ': diga no ✏️ o que é, ou abra esta tela noutro aparelho.' : '');
+  /* a que não deu aqui volta a ter o ✏️ na linha do envio: ninguém fica esperando uma leitura que não vem (Codex #2463) */
+  for (const x of ENVIO) for (const d of x.dentro) if (d.vai_ler && naoDeu.has(d.id)) Object.assign(d, { vai_ler: false, avisos: ['não consegui ler esta foto neste aparelho'] });
   if (!ocupado() && editando === null) try { await abrir(J.ano); } catch (e) { diz(e.message, 'erro'); }
 }
 /* o resultado do último envio, refeito a cada mudança: a linha acompanha o que a pessoa disser no ✏️ dela */

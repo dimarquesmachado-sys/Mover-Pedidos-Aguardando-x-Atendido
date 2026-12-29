@@ -151,8 +151,8 @@
   {
    "nome": "f25 a tela lê duas vezes",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "const fila = lendoFotos || typeof LeitorDeFoto === 'undefined' ?",
-   "para": "const fila = typeof LeitorDeFoto === 'undefined' ?"
+   "de": "fila = lendoFotos || !leitor ?",
+   "para": "fila = !leitor ?"
   },
   {
    "nome": "f26 a tela insiste sem parar",
@@ -175,8 +175,8 @@
   {
    "nome": "f29 sem leitor, o ✏️ não volta",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "if (d.vai_ler && fila.includes(d.id)) d.vai_ler = false;",
-   "para": ";"
+   "de": "if (d.vai_ler && naoDeu.has(d.id)) Object.assign(d,",
+   "para": "if (false) Object.assign(d,"
   },
   {
    "nome": "f30 recarrega por cima do ✏️",
@@ -187,7 +187,7 @@
   {
    "nome": "f31 não solta a memória",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "  LeitorDeFoto.fechar(); lendoFotos = false;",
+   "de": "  leitor.fechar(); lendoFotos = false;",
    "para": "  lendoFotos = false;"
   },
   {
@@ -201,6 +201,18 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "else delete doc.outra; }",
    "para": "}"
+  },
+  {
+   "nome": "f35 a que falhou espera pra sempre",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (!r.falhou) naoDeu.delete(id);",
+   "para": "naoDeu.delete(id);"
+  },
+  {
+   "nome": "f36 sem o mês, a empresa se perde",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (deu && casa) {",
+   "para": "if (deu && casa && serve(n.x, p)) {"
   }
  ]
 }
