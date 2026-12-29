@@ -1,302 +1,530 @@
 {
-  "origem": "anúncio do Mercado Livre sem planilha (29/12/2026)",
-  "testes": [
-    "scripts/teste-ml-anuncio-bling.js"
-  ],
-  "mutacoes": [
-    {
-      "nome": "lista vai pelo nome",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "(c.ids && c.ids[i]) || x;",
-      "para": "x;"
-    },
-    {
-      "nome": "valor fora da lista passa",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "return i < 0 ? nao(c, x) :",
-      "para": "return i < 0 ? x :"
-    },
-    {
-      "nome": "obrigatório em branco passa",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (c.obrigatorio && !['GTIN'",
-      "para": "if (false && !['GTIN'"
-    },
-    {
-      "nome": "variação sem preço próprio perde o dela",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "precoPedido(v.preco, 'da ' + f.sku) || valor",
-      "para": "valor"
-    },
-    {
-      "nome": "frete grátis por causa de uma variação",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "vars.every((v)",
-      "para": "vars.some((v)"
-    },
-    {
-      "nome": "79 sem frete grátis",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": ": vale >= GRATIS_DE",
-      "para": ": vale > GRATIS_DE"
-    },
-    {
-      "nome": "medida quebrada",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "Math.ceil(Number(m[n]))",
-      "para": "Number(m[n])"
-    },
-    {
-      "nome": "variações iguais passam",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (new Set(chaves).size !== chaves.length)",
-      "para": "if (false)"
-    },
-    {
-      "nome": "mesma variação duas vezes",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": ".size !== pedidas.length)",
-      "para": ".size > pedidas.length)"
-    },
-    {
-      "nome": "loja de outra empresa",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!(lojas || []).map(String).includes(txt(p.loja)))",
-      "para": "if (false)"
-    },
-    {
-      "nome": "anúncio de outro produto",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (String((a.produto || {}).id) !== txt(produto))",
-      "para": "if (false)"
-    },
-    {
-      "nome": "faz o segundo rascunho",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!p.mesmo_assim) for (const a of antes.filter",
-      "para": "if (false) for (const a of antes.filter"
-    },
-    {
-      "nome": "o Premium confundido com o Clássico",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (t && t !== corpo.mercadoLivre.modalidade) continue;",
-      "para": ""
-    },
-    {
-      "nome": "recusa vira não sei",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (recusou(e)) return { ok: false, erro: 'o Bling não aceitou",
-      "para": "if (false) return { ok: false, erro: 'o Bling não aceitou"
-    },
-    {
-      "nome": "resposta perdida vira falha certa",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "return { ok: false, incerto: true,",
-      "para": "return { ok: false,"
-    },
-    {
-      "nome": "dois cliques",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (emCurso.has(chave)) return",
-      "para": "if (false) return"
-    },
-    {
-      "nome": "conferir publica",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!mlb(a) && !p.so_ver)",
-      "para": "if (!mlb(a))"
-    },
-    {
-      "nome": "publica de novo",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!mlb(a) && !p.so_ver)",
-      "para": "if (!p.so_ver)"
-    },
-    {
-      "nome": "garantia não acertada",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!garantia(x)) c.sale_terms",
-      "para": "if (false) c.sale_terms"
-    },
-    {
-      "nome": "garantia apaga os outros termos",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "c.sale_terms = (x.sale_terms || [])",
-      "para": "c.sale_terms = []"
-    },
-    {
-      "nome": "retirada fica ligada",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (retira(x)) c.shipping",
-      "para": "if (false) c.shipping"
-    },
-    {
-      "nome": "garantia que não ficou não é dita",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!garantia(x)) f.push",
-      "para": "if (false) f.push"
-    },
-    {
-      "nome": "apaga o publicado",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "|| a.status !== RASCUNHO) throw",
-      "para": ") throw"
-    },
-    {
-      "nome": "diferença de preço calada",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!mesmoPreco(lido, corpo.preco.valor)) f.push",
-      "para": "if (false) f.push"
-    },
-    {
-      "nome": "campo que não ficou calado",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!v) sem.push(a.id); else if",
-      "para": "if (!v) continue; else if"
-    },
-    {
-      "nome": "qualquer um grava",
-      "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
-      "de": "if (!(daChave || (s &&",
-      "para": "if (!(daChave || s || (s &&"
-    },
-    {
-      "nome": "sem conferir a origem",
-      "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
-      "de": "if (csrf) return",
-      "para": "if (false) return"
-    },
-    {
-      "nome": "a rota confere publicando",
-      "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
-      "de": "so_ver: b.acao === 'conferir'",
-      "para": "so_ver: false"
-    },
-    {
-      "nome": "o preço dentro de valor não é lido",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "x && typeof x.preco === 'object' && x.preco ? x.preco.valor : x && x.preco;",
-      "para": "x && x.preco;"
-    },
-    {
-      "nome": "valor trocado calado",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "else if (plano(v) !== plano(a.valor)) outros",
-      "para": "else if (false) outros"
-    },
-    {
-      "nome": "preço da variação trocado calado",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!mesmoPreco(x, v.preco.valor)) f.push",
-      "para": "if (false) f.push"
-    },
-    {
-      "nome": "variação que não se viu calada",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (cegas) f.push",
-      "para": "if (false) f.push"
-    },
-    {
-      "nome": "conferir muda o ML",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (Object.keys(c).length && !soVer)",
-      "para": "if (Object.keys(c).length)"
-    },
-    {
-      "nome": "rascunho velho tomado pelo novo",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": ".filter((a) => !velhos.has(String(a.id)))",
-      "para": ""
-    },
-    {
-      "nome": "tipo trocado calado",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "else if (m !== corpo.mercadoLivre.modalidade) f.push",
-      "para": "else if (false) f.push"
-    },
-    {
-      "nome": "preço que não serve vira o do anúncio",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!n) throw falha('o preço '",
-      "para": "if (false) throw falha('o preço '"
-    },
-    {
-      "nome": "o que não se viu é calado",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (naoVi.length) f.push",
-      "para": "if (false) f.push"
-    },
-    {
-      "nome": "foto da variação que não vai",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": ": vars.flatMap((v) => v.imagens.map((i) => i.url)))",
-      "para": ": ficha.variacoes.flatMap((v) => v.fotos.links))"
-    },
-    {
-      "nome": "categoria trocada calada",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "else if (c !== corpo.categoria.id) f.push",
-      "para": "else if (false) f.push"
-    },
-    {
-      "nome": "frete trocado calado",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "else if (g !== corpo.mercadoLivre.frete.gratis) f.push",
-      "para": "else if (false) f.push"
-    },
-    {
-      "nome": "foto trocada calada",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "l.some((x, i) => x.url !== mandou[i].url)",
-      "para": "false"
-    },
-    {
-      "nome": "foto da variação calada",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (ft) f.push(quem + ft);",
-      "para": ""
-    },
-    {
-      "nome": "a ordem dita pelo Bling é ignorada",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "a.n - b.n || a.i - b.i",
-      "para": "a.i - b.i"
-    },
-    {
-      "nome": "descrição trocada calada",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "else if (soTexto(lido.descricao) !== soTexto(corpo.descricao)) f.push",
-      "para": "else if (false) f.push"
-    },
-    {
-      "nome": "um centavo passa",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "Math.round(precoLido(x) * 100) === Math.round(n * 100)",
-      "para": "Math.abs(precoLido(x) - n) < 0.011"
-    },
-    {
-      "nome": "título da variação calado",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (nome && nome !== v.nome) f.push",
-      "para": "if (false) f.push"
-    },
-    {
-      "nome": "Clássico e Premium criados juntos",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "naVez('criar:' + txt(p && p.produto), async",
-      "para": "naVez('criar:' + txt(p && p.produto) + txt(p && p.tipo), async"
-    },
-    {
-      "nome": "o que já sumiu prende a tela",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (l.nao) return { ok: true, ja: true };",
-      "para": "if (l.nao) throw falha('x');"
-    },
-    {
-      "nome": "apagou sem saber e diz que apagou",
-      "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (!(await sumiu()).nao) throw",
-      "para": "if (false) throw"
-    }
-  ]
+ "origem": "anúncio do Mercado Livre sem planilha (29/12/2026)",
+ "testes": [
+  "scripts/teste-ml-anuncio-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "lista vai pelo nome",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "(c.ids && c.ids[i]) || x;",
+   "para": "x;"
+  },
+  {
+   "nome": "valor fora da lista passa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "return i < 0 ? nao(c, x) :",
+   "para": "return i < 0 ? x :"
+  },
+  {
+   "nome": "obrigatório em branco passa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (c.obrigatorio && !['GTIN'",
+   "para": "if (false && !['GTIN'"
+  },
+  {
+   "nome": "variação sem preço próprio perde o dela",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "precoPedido(v.preco, 'da ' + f.sku) || valor",
+   "para": "valor"
+  },
+  {
+   "nome": "frete grátis por causa de uma variação",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "vars.every((v)",
+   "para": "vars.some((v)"
+  },
+  {
+   "nome": "79 sem frete grátis",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": ": vale >= GRATIS_DE",
+   "para": ": vale > GRATIS_DE"
+  },
+  {
+   "nome": "medida quebrada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "Math.ceil(Number(m[n]))",
+   "para": "Number(m[n])"
+  },
+  {
+   "nome": "variações iguais passam",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (new Set(chaves).size !== chaves.length)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "mesma variação duas vezes",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": ".size !== pedidas.length)",
+   "para": ".size > pedidas.length)"
+  },
+  {
+   "nome": "loja de outra empresa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!(lojas || []).map(String).includes(txt(p.loja)))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "anúncio de outro produto",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (String((a.produto || {}).id) !== txt(produto))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "faz o segundo rascunho",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!p.mesmo_assim) for (const a of antes.filter",
+   "para": "if (false) for (const a of antes.filter"
+  },
+  {
+   "nome": "o Premium confundido com o Clássico",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (t && t !== corpo.mercadoLivre.modalidade) continue;",
+   "para": ""
+  },
+  {
+   "nome": "recusa vira não sei",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (recusou(e)) return { ok: false, erro: 'o Bling não aceitou",
+   "para": "if (false) return { ok: false, erro: 'o Bling não aceitou"
+  },
+  {
+   "nome": "resposta perdida vira falha certa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "return { ok: false, incerto: true,",
+   "para": "return { ok: false,"
+  },
+  {
+   "nome": "dois cliques",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (emCurso.has(chave)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "conferir publica",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!mlb(a) && !p.so_ver)",
+   "para": "if (!mlb(a))"
+  },
+  {
+   "nome": "publica de novo",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!mlb(a) && !p.so_ver)",
+   "para": "if (!p.so_ver)"
+  },
+  {
+   "nome": "garantia não acertada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!garantia(x)) c.sale_terms",
+   "para": "if (false) c.sale_terms"
+  },
+  {
+   "nome": "garantia apaga os outros termos",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "c.sale_terms = (x.sale_terms || [])",
+   "para": "c.sale_terms = []"
+  },
+  {
+   "nome": "retirada fica ligada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (retira(x)) c.shipping",
+   "para": "if (false) c.shipping"
+  },
+  {
+   "nome": "garantia que não ficou não é dita",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!garantia(x)) f.push",
+   "para": "if (false) f.push"
+  },
+  {
+   "nome": "apaga o publicado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "|| a.status !== RASCUNHO) throw",
+   "para": ") throw"
+  },
+  {
+   "nome": "diferença de preço calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!mesmoPreco(lido, corpo.preco.valor)) f.push",
+   "para": "if (false) f.push"
+  },
+  {
+   "nome": "campo que não ficou calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!v) sem.push(a.id); else if",
+   "para": "if (!v) continue; else if"
+  },
+  {
+   "nome": "qualquer um grava",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "if (!(daChave || (s &&",
+   "para": "if (!(daChave || s || (s &&"
+  },
+  {
+   "nome": "sem conferir a origem",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "if (csrf) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "a rota confere publicando",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "so_ver: b.acao === 'conferir'",
+   "para": "so_ver: false"
+  },
+  {
+   "nome": "o preço dentro de valor não é lido",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "x && typeof x.preco === 'object' && x.preco ? x.preco.valor : x && x.preco;",
+   "para": "x && x.preco;"
+  },
+  {
+   "nome": "valor trocado calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (plano(v) !== plano(a.valor)) outros",
+   "para": "else if (false) outros"
+  },
+  {
+   "nome": "preço da variação trocado calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!mesmoPreco(x, v.preco.valor)) f.push",
+   "para": "if (false) f.push"
+  },
+  {
+   "nome": "variação que não se viu calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (cegas && !depois) f.push",
+   "para": "if (false) f.push"
+  },
+  {
+   "nome": "conferir muda o ML",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (Object.keys(c).length && !soVer)",
+   "para": "if (Object.keys(c).length)"
+  },
+  {
+   "nome": "rascunho velho tomado pelo novo",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": ".filter((a) => !velhos.has(String(a.id)))",
+   "para": ""
+  },
+  {
+   "nome": "tipo trocado calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (m !== corpo.mercadoLivre.modalidade) f.push",
+   "para": "else if (false) f.push"
+  },
+  {
+   "nome": "preço que não serve vira o do anúncio",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!n) throw falha('o preço '",
+   "para": "if (false) throw falha('o preço '"
+  },
+  {
+   "nome": "o que não se viu é calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (naoVi.length && !depois) f.push",
+   "para": "if (false) f.push"
+  },
+  {
+   "nome": "foto da variação que não vai",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": ": vars.flatMap((v) => v.imagens.map((i) => i.url)))",
+   "para": ": ficha.variacoes.flatMap((v) => v.fotos.links))"
+  },
+  {
+   "nome": "categoria trocada calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (c !== corpo.categoria.id) f.push",
+   "para": "else if (false) f.push"
+  },
+  {
+   "nome": "frete trocado calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (g !== corpo.mercadoLivre.frete.gratis) f.push",
+   "para": "else if (false) f.push"
+  },
+  {
+   "nome": "foto trocada calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "l.some((x, i) => x.url !== mandou[i].url)",
+   "para": "false"
+  },
+  {
+   "nome": "foto da variação calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (ft) f.push(quem + ft);",
+   "para": ""
+  },
+  {
+   "nome": "a ordem dita pelo Bling é ignorada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "a.n - b.n || a.i - b.i",
+   "para": "a.i - b.i"
+  },
+  {
+   "nome": "descrição trocada calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (soTexto(lido.descricao) !== soTexto(corpo.descricao)) f.push",
+   "para": "else if (false) f.push"
+  },
+  {
+   "nome": "um centavo passa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "Math.round(precoLido(x) * 100) === Math.round(n * 100)",
+   "para": "Math.abs(precoLido(x) - n) < 0.011"
+  },
+  {
+   "nome": "título da variação calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (nome && nome !== v.nome) f.push",
+   "para": "if (false) f.push"
+  },
+  {
+   "nome": "Clássico e Premium criados juntos",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "naVez('criar:' + txt(p && p.produto), async",
+   "para": "naVez('criar:' + txt(p && p.produto) + txt(p && p.tipo), async"
+  },
+  {
+   "nome": "o que já sumiu prende a tela",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (l.nao) return { ok: true, ja: true };",
+   "para": "if (l.nao) throw falha('x');"
+  },
+  {
+   "nome": "apagou sem saber e diz que apagou",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!(await sumiu()).nao) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "k1 o rascunho vai sem o método de envio (o Bling recusa publicar)",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "frete: { gratis, tipo: ENVIO_ME2 } }",
+   "para": "frete: { gratis } }"
+  },
+  {
+   "nome": "k2 o método de envio vai com outro número",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const ENVIO_ME2 = 2,",
+   "para": "const ENVIO_ME2 = 1,"
+  },
+  {
+   "nome": "k3 com o pedido guardado, a pessoa ainda é mandada conferir o tipo, o frete e a categoria",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (naoVi.length && !depois) f.push",
+   "para": "if (naoVi.length) f.push"
+  },
+  {
+   "nome": "k4 com o pedido guardado, a pessoa ainda é mandada conferir as variações",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (cegas && !depois) f.push",
+   "para": "if (cegas) f.push"
+  },
+  {
+   "nome": "k5 o pedido não é guardado ao criar",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const lembra = guardar(guarda, Object.assign(",
+   "para": "const lembra = false && guardar(guarda, Object.assign("
+  },
+  {
+   "nome": "k6 guardar falhou e o rascunho é dado por conferido",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "await ler(bling, id, q, p.produto), lembra);",
+   "para": "await ler(bling, id, q, p.produto), true);"
+  },
+  {
+   "nome": "k7 publicar não confere contra o pedido",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (pedido) f.push(...contraOPedido(x, pedido)); else f.push(",
+   "para": "if (!pedido) f.push("
+  },
+  {
+   "nome": "k8 sem o pedido guardado o anúncio passa calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else f.push('não tenho guardado o que foi pedido neste anúncio",
+   "para": "else void ('não tenho guardado o que foi pedido neste anúncio"
+  },
+  {
+   "nome": "k9 conferido verdadeiro mesmo sem o pedido",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "conferido: !!pedido, faltas: f };",
+   "para": "conferido: true, faltas: f };"
+  },
+  {
+   "nome": "k10 tipo trocado no Mercado Livre calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (t !== e.tipo) f.push(",
+   "para": "else if (false) f.push("
+  },
+  {
+   "nome": "k11 categoria trocada no Mercado Livre calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (c !== txt(e.categoria)) f.push(",
+   "para": "else if (false) f.push("
+  },
+  {
+   "nome": "k12 envio que não é Mercado Envios calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (txt(s.mode) !== MODO_ME2) f.push(",
+   "para": "if (false) f.push("
+  },
+  {
+   "nome": "k13 frete grátis trocado no Mercado Livre calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (s.free_shipping !== !!e.gratis) f.push(",
+   "para": "else if (false) f.push("
+  },
+  {
+   "nome": "k14 preço trocado no Mercado Livre calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (centavos(x.price) !== centavos(e.preco)) f.push(",
+   "para": "else if (false) f.push("
+  },
+  {
+   "nome": "k15 variação a menos no Mercado Livre calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (l.length !== q.length) f.push('ficaram '",
+   "para": "else if (false) f.push('ficaram '"
+  },
+  {
+   "nome": "k16 preço de variação trocado no Mercado Livre calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (l.join() !== q.join()) f.push(",
+   "para": "else if (false) f.push("
+  },
+  {
+   "nome": "k17 o Mercado Livre que não diz o tipo passa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!t) f.push('o Mercado Livre não disse o tipo do anúncio'); else if",
+   "para": "if (!t) void 0; else if"
+  },
+  {
+   "nome": "k18 o Mercado Livre que não diz o envio passa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!s || typeof s !== 'object') f.push('o Mercado Livre não disse como é o envio'); else {",
+   "para": "if (!s || typeof s !== 'object') void 0; else {"
+  },
+  {
+   "nome": "k19 o frete grátis que o Mercado Livre não diz passa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (typeof s.free_shipping !== 'boolean') f.push('o Mercado Livre não disse se o frete é grátis'); else if",
+   "para": "if (typeof s.free_shipping !== 'boolean') void 0; else if"
+  },
+  {
+   "nome": "k20 um centavo de diferença no Mercado Livre passa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const centavos = (v) => Math.round(Number(v) * 100),",
+   "para": "const centavos = (v) => Math.round(Number(v)) * 100,"
+  },
+  {
+   "nome": "k21 a recusa pelo método de envio não diz o que fazer",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "erro: /m[ée]todo de envio/i.test(m) ? 'este rascunho ficou sem o método de envio. Clique em Apagar e crie de novo: o novo já vai com ele' : 'o Bling não publicou: ' + m",
+   "para": "erro: 'o Bling não publicou: ' + m"
+  },
+  {
+   "nome": "k22 o tipo do rascunho que já existe não vem do que ficou guardado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": " || (lembrado(guarda, a.id) || {}).tipo;",
+   "para": ";"
+  },
+  {
+   "nome": "k23 apagar não tira a lembrança do rascunho",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (guarda) try { guarda.tirar(p.id); }",
+   "para": "if (false) try { guarda.tirar(p.id); }"
+  },
+  {
+   "nome": "k24 a leitura no Mercado Livre não pede a categoria",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "listing_type_id,category_id,sale_terms",
+   "para": "listing_type_id,sale_terms"
+  },
+  {
+   "nome": "k25 a leitura no Mercado Livre não pede as variações",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "sale_terms,shipping,variations'",
+   "para": "sale_terms,shipping'"
+  },
+  {
+   "nome": "k26 o preço das variações não fica guardado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "precos: corpo.variacoes ? corpo.variacoes.map((v) => v.preco.valor) : null",
+   "para": "precos: null"
+  },
+  {
+   "nome": "m1 o arquivo quebrado vira memória vazia",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "catch (e) { throw new Error('ml-anuncio-memoria: o arquivo ' + ARQUIVO + ' não se lê'); }",
+   "para": "catch (e) { return {}; }"
+  },
+  {
+   "nome": "m2 o erro de disco vira memória vazia",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "if (e && e.code === 'ENOENT') return {}; throw e; }",
+   "para": "return {}; }"
+  },
+  {
+   "nome": "m3 o arquivo que não existe derruba a leitura",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "if (e && e.code === 'ENOENT') return {}; throw e; }",
+   "para": "throw e; }"
+  },
+  {
+   "nome": "m4 o formato errado é aceito",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "|| Array.isArray(d.itens)) throw new Error",
+   "para": "|| Array.isArray(d.itens)) void new Error"
+  },
+  {
+   "nome": "m5 id inválido é aceito",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "if (!ID.test(k)) throw new Error",
+   "para": "if (!ID.test(k)) void new Error"
+  },
+  {
+   "nome": "m6 o teto não corta",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "if (ids.length > MAX) ids",
+   "para": "if (false) ids"
+  },
+  {
+   "nome": "m7 o teto corta os mais novos",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "String(itens[a].quando || '').localeCompare(String(itens[b].quando || ''))",
+   "para": "String(itens[b].quando || '').localeCompare(String(itens[a].quando || ''))"
+  },
+  {
+   "nome": "m8 tirar não grava",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "delete itens[k]; grava(itens); return true;",
+   "para": "delete itens[k]; return true;"
+  },
+  {
+   "nome": "m9 salvar não grava",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "grava(itens); return itens[k];",
+   "para": "return itens[k];"
+  },
+  {
+   "nome": "r1 a rota não entrega a memória à peça",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "[faz]({ bling, pedir, muda, lojas, guarda, pedido:",
+   "para": "[faz]({ bling, pedir, muda, lojas, pedido:"
+  },
+  {
+   "nome": "r2 a rota ignora a pasta de dados",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "(D.CACHE_DIR ? require('../ml-anuncio-memoria').criar(D.CACHE_DIR) : null)",
+   "para": "null"
+  },
+  {
+   "nome": "r3 a fábrica não passa a pasta de dados à rota",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "deps: () => ({ garantirTokenML, readBody, ehAdmin, CACHE_DIR }) });   /* CACHE_DIR: onde",
+   "para": "deps: () => ({ garantirTokenML, readBody, ehAdmin }) });   /* CACHE_DIR: onde"
+  }
+ ]
 }
