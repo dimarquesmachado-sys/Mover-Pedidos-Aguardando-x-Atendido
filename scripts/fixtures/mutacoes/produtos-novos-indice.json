@@ -98,7 +98,7 @@
   {
    "nome": "pn16 o que falhou 3 vezes só volta se a lista trouxer",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "    await anotados();\n",
+   "de": "    if (p.falhas.size) await anotados();\n",
    "para": ""
   },
   {
