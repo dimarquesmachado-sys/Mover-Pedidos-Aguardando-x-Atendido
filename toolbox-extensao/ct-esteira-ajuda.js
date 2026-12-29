@@ -117,7 +117,7 @@
       'No Mercado Livre, o preço do Clássico e do Premium vai pra todos os anúncios daquele tipo do SKU ao salvar, depois de você confirmar a lista. MercadoShops fica fora.']],
     ['Na grade', ['Abrir a grade minimiza este quadro sozinho. "Ver a lista do Bling" recolhe a grade sem perder nada (preços digitados, marcados, origem) e um botão no canto a traz de volta.',
       'Marque os produtos (as caixinhas) e use "1 · Reajustar": digite o valor, escolha R$ ou % e clique em "aplicar". Em "marketplaces" você escolhe em quais lojas a ação vale.',
-      'Todas as linhas de uma vez, no alto da tabela: "+ ativar geral" ativa as lojas que faltam em todos os SKUs, e "copiar pras outras", em cima de cada loja, copia o preço de cada linha naquela loja pras outras lojas ativadas da mesma linha. Se houver SKU marcado, vale só nos marcados.',
+      'Todas as linhas de uma vez, no alto da tabela: "+ ativar geral" ativa as lojas que faltam em todos os SKUs, e "copiar pras outras", em cima de cada loja, copia o preço de cada linha naquela loja pras outras lojas ativadas da mesma linha. Se houver SKU marcado, vale só nos marcados. O Mercado Livre recebe junto, no Clássico e no Premium; pra deixar ele de fora, escolha só as outras lojas em "marketplaces".',
       'Pra copiar um produto pros outros: "definir origem", clique na linha do produto modelo, marque os destinos e "colar nos marcados". "tirar origem" desmarca o modelo.',
       'O custo é lido do Bling toda vez que a grade abre. Corrigiu um custo com ela aberta? Clique em "Ler custos de novo", no alto.',
       '"cancelar tudo" joga fora tudo o que ainda não foi salvo e volta a grade aos valores do Bling, sem marcados e sem origem.']],

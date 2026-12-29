@@ -3245,7 +3245,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     }
     if (basePreco == null) { gradeAviso('Clique no preco do marketplace que sera a base e preencha, depois clique igualar.'); return; }
     esteiraCopiarNaLinha(row, { mk: baseMk, preco: basePreco, promo: basePromo, cat: baseCat }, GRADE_MK, ambDoIgualar(false));
-    esteiraSimularML(row.ml, (basePromo != null) ? basePromo : basePreco);   /* a simulacao do ML acompanha; preco de anuncio de verdade, nao (2.1.61) */
+    var _pML = (basePromo != null) ? basePromo : basePreco; if (mlAlvo()) esteiraPorPrecoML(row.ml, { c: _pML, p: _pML });   /* 2.1.63 */
     marcarAlteracaoGrade();
     renderGrade();
     atualizarBtnSalvarGrade();
@@ -3282,13 +3282,12 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     gradeAviso(txt);
   }
   function igualarGeral(origem) {
-    var onde = esteiraLinhasDoGeral(gradeDados, gradeMarcados), lojas = mkAlvoLista(), p = esteiraPlanoIgualar(onde.linhas, origem, lojas, esteiraPrecoDe);
+    var onde = esteiraLinhasDoGeral(gradeDados, gradeMarcados), lojas = mkAlvoLista(), comML = mlAlvo() && GRADE_MK.indexOf(origem) >= 0, p = esteiraPlanoIgualar(onde.linhas, origem, lojas, esteiraPrecoDe, comML ? esteiraTrocasNoML : null);
     if (!p.precos) { gradeAviso(esteiraResumoIgualar(p, origem)); return; }
-    if (p.trocas && !confirm(esteiraPerguntaIgualar(p, origem))) return;
-    var daLoja = GRADE_MK.indexOf(origem) >= 0, simula = daLoja && lojas.length === GRADE_MK.length;   /* a simulacao do ML acompanha, como no igualar da linha */
+    if ((p.trocas || p.anunciosML) && !confirm(esteiraPerguntaIgualar(p, origem))) return;
     p.itens.forEach(function (x) {
       esteiraCopiarNaLinha(x.row, x.base, lojas, ambDoIgualar(true));
-      if (simula) esteiraSimularML(x.row.ml, (x.base.promo != null) ? x.base.promo : x.base.preco);
+      var v = (x.base.promo != null) ? x.base.promo : x.base.preco; if (comML) esteiraPorPrecoML(x.row.ml, { c: v, p: v });
     });
     marcarAlteracaoGrade();
     renderGrade();
@@ -3318,6 +3317,11 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     // se nenhum marketplace escolhido, usa todos os visiveis
     var escolhidos = Object.keys(gradeMkAlvo).filter(function (k) { return gradeMkAlvo[k]; });
     return escolhidos.length ? GRADE_MK.filter(function (mk) { return gradeMkAlvo[mk]; }) : GRADE_MK.slice();
+  }
+
+  /* 2.1.63: o Mercado Livre entra no copiar, igualar, colar e reajustar quando a coluna dele esta na tela e ele esta escolhido em "marketplaces" (ou nenhum esta) */
+  function mlAlvo() {
+    return !!gradeLojaML && !gradeMkOcultos[gradeLojaML.texto] && (!!gradeMkAlvo.__ml || !Object.keys(gradeMkAlvo).some(function (k) { return gradeMkAlvo[k]; }));
   }
 
   function atualizarContadorAcoes() {
@@ -3376,6 +3380,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         if (cd.vinc) cd.alterado = true;
         totalCop++;
       });
+      if (mlAlvo() && modelo.ml) totalCop += esteiraPorPrecoML(destino.ml, { c: modelo.ml.precoC, p: modelo.ml.precoP });   /* 2.1.63: o Classico no Classico, o Premium no Premium */
     });
     if (!totalCop) { gradeAviso('Nada copiado (origem sem precos/categorias nos marketplaces alvo).'); return; }
     marcarAlteracaoGrade();
@@ -3403,10 +3408,12 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       return Math.round(v * 100) / 100;
     }
 
-    var n = 0;
+    var n = 0, misturados = 0;
     marcados.forEach(function (ri) {
       var row = gradeDados[ri];
       if (!row) return;
+      /* 2.1.63: o ML tem um preco so, o que o cliente paga: "So o DE" nao mexe nele */
+      if (mlAlvo() && alvoPreco !== 'preco') { var rm = esteiraReajustarML(row.ml, reaj); n += rm.n; misturados += rm.misturados; }
       alvos.forEach(function (mk) {
         var c = row.p[mk];
         if (!c || (!c.vinc && !c.ativar)) return;
@@ -3414,14 +3421,15 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
         if (alvoPreco === 'ambos' || alvoPreco === 'promo') { if (c.promo != null) { c.promo = reaj(c.promo); if (c.vinc) c.alterado = true; n++; } }   /* Codex #238 r3: So Promo mutava e reportava "nada ajustado" sem re-renderizar */
       });
     });
-    if (!n) { gradeAviso('Nenhum preco para reajustar nos marcados/marketplaces alvo.'); return; }
+    var txtMist = misturados ? ' No Mercado Livre, ' + misturados + ' ficou de fora: os an\u00fancios daquele tipo t\u00eam pre\u00e7os diferentes entre si. Digite o pre\u00e7o na coluna.' : '';
+    if (!n) { gradeAviso('Nenhum preco para reajustar nos marcados/marketplaces alvo.' + txtMist); return; }
     marcarAlteracaoGrade();
     renderGrade();
     atualizarBtnSalvarGrade();
     atualizarContadorAcoes();
     var sinal = (tipo.indexOf('up') !== -1) ? '+' : '-';
     var unid = (tipo.indexOf('pct') !== -1) ? '%' : ' R$';
-    gradeAviso('Reajuste ' + sinal + val + unid + ' aplicado em ' + marcados.length + ' produto(s) (' + alvoPreco + '). Revise as margens e salve.');
+    gradeAviso('Reajuste ' + sinal + val + unid + ' aplicado em ' + marcados.length + ' produto(s) (' + alvoPreco + '). Revise as margens e salve.' + txtMist);
   }
 
   /* 2.1.43 — o card "3 · Preco pelo lucro": a conta e do servidor, a escolha de produtos e lojas e do ct-esteira-preco.js. A grade fica travada
@@ -3437,7 +3445,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     var r = null;
     try {
       r = await esteiraPreencherPeloLucro({ alvo: alvo, em: em, linhas: linhas, lojas: mkAlvoLista(), canalDe: esteiraCanalDoMarketplace, vale: vale,
-        comML: !!gradeLojaML && !gradeMkOcultos[gradeLojaML.texto] && !Object.keys(gradeMkAlvo).some(function (k) { return gradeMkAlvo[k]; }),
+        comML: mlAlvo(),
         andou: function (i, n) { if (vale()) gradeAviso('Calculando o preco: ' + i + ' de ' + n + '...'); },
         pedir: function (row, a, canais) {
           return cadastroDaLinha(row, (canais.indexOf('ml') >= 0 || canais.indexOf('amazon') >= 0) && !(row.ml && row.ml.catML)).then(function (c) {
@@ -3475,18 +3483,19 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
     linTodos.appendChild(chkTodos);
     linTodos.appendChild(document.createTextNode('TODOS os marketplaces'));
     painelCfg.appendChild(linTodos);
-    GRADE_MK.forEach(function (mk) {
+    (gradeLojaML && !gradeMkOcultos[gradeLojaML.texto] ? ['__ml'] : []).concat(GRADE_MK).forEach(function (mk) {
       var lin = document.createElement('label');
       lin.style.cssText = 'display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;color:#c9cdd6;cursor:pointer';
       var chk = document.createElement('input');
       chk.type = 'checkbox';
+      var nomeMk = (mk === '__ml') ? 'Mercado Livre' : mk;
       chk.checked = !!gradeMkAlvo[mk];
       chk.addEventListener('change', function () {
         if (chk.checked) gradeMkAlvo[mk] = true; else delete gradeMkAlvo[mk];
         atualizarContadorAcoes();
       });
       lin.appendChild(chk);
-      lin.appendChild(document.createTextNode(mk));
+      lin.appendChild(document.createTextNode(nomeMk));
       painelCfg.appendChild(lin);
     });
     var nota = document.createElement('div');
