@@ -211,14 +211,38 @@
     {
       "nome": "tipo trocado calado",
       "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "if (m && m !== corpo.mercadoLivre.modalidade) f.push",
-      "para": "if (false) f.push"
+      "de": "else if (m !== corpo.mercadoLivre.modalidade) f.push",
+      "para": "else if (false) f.push"
     },
     {
       "nome": "preço que não serve vira o do anúncio",
       "arquivo": "lib/ml-anuncio-bling.js",
       "de": "if (!n) throw falha('o preço '",
       "para": "if (false) throw falha('o preço '"
+    },
+    {
+      "nome": "o que não se viu é calado",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "if (naoVi.length) f.push",
+      "para": "if (false) f.push"
+    },
+    {
+      "nome": "foto da variação que não vai",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": ": vars.flatMap((v) => v.imagens.map((i) => i.url)))",
+      "para": ": ficha.variacoes.flatMap((v) => v.fotos.links))"
+    },
+    {
+      "nome": "categoria trocada calada",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "else if (c !== corpo.categoria.id) f.push",
+      "para": "else if (false) f.push"
+    },
+    {
+      "nome": "frete trocado calado",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "else if (g !== corpo.mercadoLivre.frete.gratis) f.push",
+      "para": "else if (false) f.push"
     }
   ]
 }
