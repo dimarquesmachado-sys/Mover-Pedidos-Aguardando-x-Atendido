@@ -96,13 +96,18 @@
   function esteiraSalvador(o) {
     var poe = (o.relogio && o.relogio.poe) || function (f, ms) { return setTimeout(f, ms); }, tira = (o.relogio && o.relogio.tira) || function (r) { clearTimeout(r); };
     function tocou(id, ja) { var s = o.de(id); if (!s) return; s.pend = true; tira(s.rel); s.rel = null; if (ja) return salvar(id); s.rel = poe(function () { salvar(id); }, o.espera); o.mudou(); }
-    async function salvar(id) {
-      var s = o.de(id); if (!s || !s.pend) return; tira(s.rel); s.rel = null; if (s.indo) return;   /* um por vez: quando o que est\u00e1 indo voltar, o que mudou no meio vai */
-      var foto = o.foto(id); if (foto === s.ultimo) { s.pend = false; s.erro = ''; o.mudou(); return; }
-      s.indo = true; o.mudou(); var r = null; try { r = await o.manda(id, foto); } catch (x) { r = null; }
-      s.indo = false; var agora = o.de(id) === s ? o.foto(id) : foto;   /* o item foi trocado (come\u00e7ar do zero) enquanto ia: o que voltou \u00e9 do antigo */
-      if (r && r.ok) { s.ultimo = foto; s.quando = r.quando || new Date().toISOString(); s.erro = ''; s.pend = agora !== foto; } else s.erro = String((r && r.motivo) || 'o servidor n\u00e3o respondeu');
-      o.mudou(); if (!s.erro && s.pend) tocou(id);
+    /* `saindo`: a p\u00e1gina est\u00e1 indo embora (F5, fechou a aba). Um por vez \u00e9 a regra \u2014 quando o que est\u00e1 indo volta, o que mudou no meio vai. Mas a resposta n\u00e3o volta pra uma p\u00e1gina
+       que morreu: saindo, o mais novo vai J\u00c1, atr\u00e1s do que est\u00e1 indo (o fundo da extens\u00e3o manda os dois do mesmo produto na ordem em que chegaram). `indo` conta os que est\u00e3o no ar
+       e `indoFoto` \u00e9 o \u00faltimo mandado (Codex #2509) */
+    async function salvar(id, saindo) {
+      var s = o.de(id); if (!s || !s.pend) return; tira(s.rel); s.rel = null; var foto = o.foto(id);
+      if (s.indo && (!saindo || foto === s.indoFoto)) return;
+      if (!s.indo && foto === s.ultimo) { s.pend = false; s.erro = ''; o.mudou(); return; }
+      s.indo = (s.indo || 0) + 1; s.indoFoto = foto; o.mudou(); var r = null; try { r = await o.manda(id, foto); } catch (x) { r = null; }
+      s.indo--; var agora = o.de(id) === s ? o.foto(id) : s.indoFoto;   /* o item foi trocado (come\u00e7ar do zero) enquanto ia: o que voltou \u00e9 do antigo */
+      if (r && r.ok) { s.ultimo = foto; s.quando = r.quando || new Date().toISOString(); s.erro = ''; } else s.erro = String((r && r.motivo) || 'o servidor n\u00e3o respondeu');
+      s.pend = !!s.erro || agora !== s.ultimo;   /* por salvar: o que falhou, ou o que est\u00e1 na tela e ainda n\u00e3o foi confirmado pelo servidor */
+      o.mudou(); if (!s.erro && s.pend && !s.indo) tocou(id);
     }
     /* salva j\u00e1 o que est\u00e1 por salvar; `tambem` (o bot\u00e3o): tamb\u00e9m o que n\u00e3o foi mexido mas difere do que est\u00e1 no servidor, e o que deu erro */
     function tudo(ids, tambem) { ids.forEach(function (id) { var s = o.de(id); if (!s) return; if (tambem && o.foto(id) !== (s.ultimo || '')) s.pend = true; if (s.pend) salvar(id); }); }
@@ -111,6 +116,8 @@
       return { classe: erro ? 'n-er' : pend || indo ? 'n-x' : 'n-ok', texto: erro ? 'N\u00e3o salvou: ' + erro.erro + '. Clique em Salvar.' : indo ? 'salvando...' : pend ? 'tem mudan\u00e7a sem salvar' : ult ? '\u2714 salvo em ' + ult : clicou ? 'nada pra salvar ainda' : '' };
     }
     return { tocou: tocou, salvar: salvar, tudo: tudo, estado: estado,
+      /* a p\u00e1gina est\u00e1 indo embora: o que est\u00e1 por salvar vai agora, mesmo com outro no ar */
+      sair: function (ids) { ids.forEach(function (id) { salvar(id, true); }); },
       /* o item veio do que estava salvo: o que est\u00e1 na tela \u00c9 o que est\u00e1 no servidor */
       veio: function (id, quando) { var s = o.de(id); if (s) { s.ultimo = o.foto(id); s.quando = quando || ''; s.pend = false; s.erro = ''; } },
       para: function (id) { var s = o.de(id); if (s) { tira(s.rel); s.rel = null; } } };
@@ -235,7 +242,7 @@
     '#gNovo .n-at{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 10px}#gNovo .n-at label{flex-direction:column;align-items:stretch;gap:2px}#gNovo table{border-collapse:collapse;font-size:12px}#gNovo td,#gNovo th{padding:3px 8px;text-align:left;border-bottom:1px solid #232834}#gNovo .n-cat{display:flex;flex-direction:column;gap:3px;align-items:flex-start}#gNovo .n-cat .n-b{text-align:left}';
   /* amb: { doc, linhas, guarda, loja: { id, nome }, pedir(msg) \u2192 { ok, dados } | { ok: false, motivo }, categoriaDe(linha) \u2192 Promise 'MLB\u2026' | '', piso(it, preco), esc, num(texto), fmt(n), cadastrar(pedido) \u2192 { ok, dados } | { ok: false, motivo, dados?, sem_resposta? }, confirma(texto), baixar(nome, arquivos), abrir(url), xlsx: { esc, letra } } */
   /* a janela que est\u00e1 na tela AGORA. A leitura que come\u00e7ou numa janela j\u00e1 fechada termina no mesmo item (`guarda`), e quem se redesenha \u00e9 a aberta (Codex #2439) */
-  var naTela = null, SALVA_EM = 1500;   /* salva sozinho 1,5 s depois da \u00faltima mudan\u00e7a */
+  var naTela = null, aoSair = null, SALVA_EM = 1500;   /* salva sozinho 1,5 s depois da \u00faltima mudan\u00e7a */
   function esteiraAbrirNovoML(amb) {
     var d = amb.doc, e = amb.esc, itens = amb.guarda, velho = d.getElementById('gNovo'); if (velho) velho.remove();
     var tela = d.createElement('div'); tela.id = 'gNovo';
@@ -336,7 +343,9 @@
       manda: function (id, foto) { var it = itens[id]; return amb.cadastrar({ acao: 'salvar', produto: String(it.idp), sku: it.prod.sku, nome: it.prod.nome, dados: JSON.parse(foto) }).then(function (r) { return r && r.ok ? { ok: true, quando: r.dados && r.dados.quando } : { ok: false, motivo: r && r.motivo }; }); } });
     function tocou(id, ja) { S.tocou(id, ja); }
     function osIds() { return amb.linhas.map(function (l) { return l.idp; }); }
-    function salvarTudo() { S.tudo(osIds()); }
+    /* fechou a tela ou saiu da p\u00e1gina: vai J\u00c1 o que est\u00e1 por salvar \u2014 de todo produto aberto nesta p\u00e1gina, n\u00e3o s\u00f3 os desta janela \u2014 mesmo com outro salvar no ar. Depois de fechar
+       n\u00e3o sobra rel\u00f3gio de que dependa: o F5 logo em seguida n\u00e3o perde nada (Codex #2509) */
+    function saindo() { S.sair(Object.keys(itens)); }
     function estado(clicou) { var q = rod.querySelector('[data-sv]'), x = S.estado(osIds(), clicou); if (q) { q.className = x.classe; q.textContent = x.texto; } }
     async function zerar(id) {
       var it = itens[id]; if (!it || !it.prod || !amb.confirma('Apagar o que estava salvo de ' + it.prod.sku + ' e come\u00e7ar do zero?\n\nO que j\u00e1 foi criado no Bling ou publicado no Mercado Livre continua l\u00e1.')) return;
@@ -390,7 +399,7 @@
     }
     tela.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, c = b.closest('.n-p'), id = c && c.dataset.i;
-      if (a === 'fechar') { salvarTudo(); naTela = null; tela.remove(); if (janela) janela.removeEventListener('pagehide', salvarTudo); } else if (a === 'buscar') buscar(id); else if (a === 'cat') porCat(id, b.dataset.v).then(function () { tocou(id); }); else if (a === 'gerar') gerar(b.dataset.t);
+      if (a === 'fechar') { saindo(); naTela = null; tela.remove(); } else if (a === 'buscar') buscar(id); else if (a === 'cat') porCat(id, b.dataset.v).then(function () { tocou(id); }); else if (a === 'gerar') gerar(b.dataset.t);
       else if (a === 'salvar') { S.tudo(osIds(), true); estado(true); }   /* pediu pra salvar: vai o que est\u00e1 na tela, mexido ou n\u00e3o */
       else if (a === 'zerar') zerar(id);
       else if (a === 'verml') amb.abrir('https://www.mercadolivre.com.br/anuncios/lista?search=' + encodeURIComponent(itens[id].fez[b.dataset.t].mlb)); else if (['criar', 'mesmo', 'trocar', 'refazer', 'publicar', 'conferir', 'apagar'].indexOf(a) >= 0) cadastra(id, b.dataset.t, a);
@@ -405,8 +414,9 @@
       situacao(c.dataset.i); tocou(c.dataset.i);
     });
     naTela = redesenha; d.body.appendChild(tela); amb.linhas.forEach(function (l) { cartao(l.idp); }); rodape();
-    /* saiu da p\u00e1gina (F5, fechou a aba) com algo por salvar: vai agora \u2014 quem manda ao servidor \u00e9 o fundo da extens\u00e3o, que n\u00e3o morre com a p\u00e1gina */
-    var janela = d.defaultView && d.defaultView.addEventListener ? d.defaultView : null; if (janela) janela.addEventListener('pagehide', salvarTudo);
+    /* saiu da p\u00e1gina (F5, fechou a aba) com algo por salvar: vai agora \u2014 quem manda ao servidor \u00e9 o fundo da extens\u00e3o, que n\u00e3o morre com a p\u00e1gina. Um ouvinte s\u00f3 por p\u00e1gina, que
+       chama a janela mais nova; ele segue valendo com a tela fechada (o que falhou ao salvar ainda tem essa chance) */
+    aoSair = saindo; var janela = d.defaultView && d.defaultView.addEventListener ? d.defaultView : null; if (janela && !janela.__esteiraSaida) { janela.__esteiraSaida = true; janela.addEventListener('pagehide', function () { if (aoSair) aoSair(); }); }
     /* o custo da grade pode ainda estar sendo lido: quando chega, o "Falta:" e os bot\u00f5es mudam sozinhos */
     var lendoCusto = false;
     (function custos() { var ainda = meus().some(function (it) { return it.prod && amb.piso(it, 1) === 'lendo'; }); if (aberta() && ainda !== lendoCusto) amb.linhas.forEach(function (l) { situacao(l.idp); }); lendoCusto = ainda; if (aberta() && tela.isConnected) setTimeout(custos, 700); })();

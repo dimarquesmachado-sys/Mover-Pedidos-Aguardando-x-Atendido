@@ -112,8 +112,18 @@
   /* 2.1.67 — cria, publica, confere ou apaga o anúncio, sem planilha: { pedido: { acao, … } } → POST <checkout>/ml-anuncio-cadastro.
      2.1.69 — 'salvar' guarda no servidor o que a pessoa preencheu (pra continuar depois, em qualquer computador) e 'esquecer' apaga o que estava salvo.
      Só a resposta do servidor diz que não foi. Sem ela (caiu, demorou, 5xx do Render), `sem_resposta`: não se sabe */
-  async function tbCadastroPedir(msg, amb) {
-    var p = msg && msg.pedido; if (!p || ['criar', 'publicar', 'conferir', 'apagar', 'salvar', 'esquecer'].indexOf(p.acao) < 0) return { ok: false, motivo: 'pedido inválido' };
+  /* salvar e esquecer do MESMO produto vão um de cada vez, na ordem em que chegaram: ao sair da página a tela manda o mais novo com o anterior ainda no ar, e o mais velho não
+     pode chegar ao servidor depois e ficar por cima. A falha de um não segura o seguinte (Codex #2509) */
+  var filaDoProduto = {};
+  function naOrdem(chave, faz) {
+    var meu = (filaDoProduto[chave] || Promise.resolve()).then(faz, faz), some = function () { if (filaDoProduto[chave] === meu) delete filaDoProduto[chave]; };
+    filaDoProduto[chave] = meu; meu.then(some, some); return meu;
+  }
+  function tbCadastroPedir(msg, amb) {
+    var p = msg && msg.pedido; if (!p || ['criar', 'publicar', 'conferir', 'apagar', 'salvar', 'esquecer'].indexOf(p.acao) < 0) return Promise.resolve({ ok: false, motivo: 'pedido inválido' });
+    return p.acao === 'salvar' || p.acao === 'esquecer' ? naOrdem(String(p.produto), function () { return cadastroVai(p, amb); }) : cadastroVai(p, amb);
+  }
+  async function cadastroVai(p, amb) {
     var chegou = false, meio = { ler: amb.ler, ficha: amb.ficha, fetch: async function (u, o) { var r = await amb.fetch(u, o); chegou = !!r && r.status >= 400 && r.status < 500; return r; } }, ido = false, f = meio.fetch; meio.fetch = function (u, o) { ido = true; return f(u, o); };
     var r = await pedir(meio, function (b, c) { return naPasta(b, c, '/ml-anuncio-cadastro'); }, 'a empresa ou o servidor da Central estão errados', 'o cadastro de anúncio sem planilha', p);
     if (!r.ok && (r.dados && r.dados.incerto || (ido && !r.dados && !chegou))) r.sem_resposta = true; return r;

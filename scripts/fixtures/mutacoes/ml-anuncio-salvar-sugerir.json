@@ -319,25 +319,25 @@
   {
    "nome": "t13 mudou no meio do envio e fica dado por salvo",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "s.pend = agora !== foto;",
-   "para": "s.pend = false;"
+   "de": "s.pend = !!s.erro || agora !== s.ultimo;",
+   "para": "s.pend = !!s.erro;"
   },
   {
    "nome": "t14 fica tentando sozinho depois do erro",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "if (!s.erro && s.pend) tocou(id);",
-   "para": "if (s.pend) tocou(id);"
+   "de": "if (!s.erro && s.pend && !s.indo) tocou(id);",
+   "para": "if (s.pend && !s.indo) tocou(id);"
   },
   {
    "nome": "t15 dois envios do mesmo item ao mesmo tempo",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "s.rel = null; if (s.indo) return;",
-   "para": "s.rel = null;"
+   "de": "if (s.indo && (!saindo || foto === s.indoFoto)) return;",
+   "para": "if (s.indo && saindo && foto === s.indoFoto) return;"
   },
   {
    "nome": "t16 o que já está no servidor é mandado de novo",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "if (foto === s.ultimo) { s.pend = false; s.erro = ''; o.mudou(); return; }",
+   "de": "if (!s.indo && foto === s.ultimo) { s.pend = false; s.erro = ''; o.mudou(); return; }",
    "para": ""
   },
   {
@@ -373,7 +373,7 @@
   {
    "nome": "t22 o item trocado herda o salvar do antigo",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "var agora = o.de(id) === s ? o.foto(id) : foto;",
+   "de": "var agora = o.de(id) === s ? o.foto(id) : s.indoFoto;",
    "para": "var agora = o.foto(id);"
   },
   {
@@ -421,7 +421,7 @@
   {
    "nome": "w3 fechar a tela não salva",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "if (a === 'fechar') { salvarTudo(); naTela = null;",
+   "de": "if (a === 'fechar') { saindo(); naTela = null;",
    "para": "if (a === 'fechar') { naTela = null;"
   },
   {
@@ -439,7 +439,7 @@
   {
    "nome": "w6 sair da página não salva",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "if (janela) janela.addEventListener('pagehide', salvarTudo);",
+   "de": "janela.addEventListener('pagehide', function () { if (aoSair) aoSair(); });",
    "para": ""
   },
   {
@@ -459,6 +459,84 @@
    "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
    "de": "erro: b.acao === 'esquecer' ? 'não consegui apagar o que estava salvo' : 'não consegui salvar no servidor'",
    "para": "erro: 'não consegui salvar no servidor'"
+  },
+  {
+   "nome": "x1 saindo da página com um salvar no ar, o mais novo não vai",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (s.indo && (!saindo || foto === s.indoFoto)) return;",
+   "para": "if (s.indo) return;"
+  },
+  {
+   "nome": "x2 saindo, o que já está indo é mandado de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (s.indo && (!saindo || foto === s.indoFoto)) return;",
+   "para": "if (s.indo && !saindo) return;"
+  },
+  {
+   "nome": "x3 com um ainda no ar, o relógio é armado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!s.erro && s.pend && !s.indo) tocou(id);",
+   "para": "if (!s.erro && s.pend) tocou(id);"
+  },
+  {
+   "nome": "x4 voltou o 1º de dois e já diz salvo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.indo--; var agora",
+   "para": "s.indo = 0; var agora"
+  },
+  {
+   "nome": "x5 sair da página não manda nada",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "sair: function (ids) { ids.forEach(function (id) { salvar(id, true); }); },",
+   "para": "sair: function (ids) { },"
+  },
+  {
+   "nome": "x6 sair da página manda como se a página fosse ficar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "ids.forEach(function (id) { salvar(id, true); }); },",
+   "para": "ids.forEach(function (id) { salvar(id); }); },"
+  },
+  {
+   "nome": "x8 o mais novo fica com a marca do mais velho",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.indo = (s.indo || 0) + 1; s.indoFoto = foto;",
+   "para": "s.indo = (s.indo || 0) + 1; s.indoFoto = s.indoFoto || foto;"
+  },
+  {
+   "nome": "b5 os salvamentos do mesmo produto vão juntos (o mais velho pode ficar por cima)",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "naOrdem(String(p.produto), function () { return cadastroVai(p, amb); }) : cadastroVai(p, amb);",
+   "para": "cadastroVai(p, amb) : cadastroVai(p, amb);"
+  },
+  {
+   "nome": "b6 a falha de um salvar segura o seguinte",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "(filaDoProduto[chave] || Promise.resolve()).then(faz, faz)",
+   "para": "(filaDoProduto[chave] || Promise.resolve()).then(faz)"
+  },
+  {
+   "nome": "b7 todos os produtos na mesma fila",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "naOrdem(String(p.produto), function () {",
+   "para": "naOrdem('todos', function () {"
+  },
+  {
+   "nome": "b8 criar e publicar entram na fila do salvar",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "return p.acao === 'salvar' || p.acao === 'esquecer' ? naOrdem(",
+   "para": "return true ? naOrdem("
+  },
+  {
+   "nome": "w9 ao sair, só os produtos da janela de agora são salvos",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "function saindo() { S.sair(Object.keys(itens)); }",
+   "para": "function saindo() { S.sair(osIds()); }"
+  },
+  {
+   "nome": "w10 a janela nova não assume a saída",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "aoSair = saindo; var janela",
+   "para": "var janela"
   }
  ]
 }
