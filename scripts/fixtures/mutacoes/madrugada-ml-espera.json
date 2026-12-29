@@ -1,0 +1,285 @@
+{
+ "origem": "A madrugada que falhava toda noite por causa do Mercado Livre (29/12/2026)",
+ "_nota": "a espera do 429, a coleta das devoluções, o canário das três empresas e o que ele guarda, e a etapa da madrugada",
+ "testes": [
+  "scripts/teste-madrugada-ml-espera.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 nao espera",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "      await esperar(ms);\n    }",
+   "para": "      return r;\n    }"
+  },
+  {
+   "nome": "e2 repete qualquer erro",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "if (!r || r.status !== 429) return r;",
+   "para": "if (!r || r.ok) return r;"
+  },
+  {
+   "nome": "e3 ignora o tempo que o ML pediu",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "const ms = pedida(r) || ESPERAS_MS[n];",
+   "para": "const ms = ESPERAS_MS[n];"
+  },
+  {
+   "nome": "e4 espera a hora inteira",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "if (ms > MAIOR_ESPERA_MS || !cabe(ms))",
+   "para": "if (!cabe(ms))"
+  },
+  {
+   "nome": "e5 sem teto",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "const cabe = (ms) => gasto + ms <= teto;",
+   "para": "const cabe = () => true;"
+  },
+  {
+   "nome": "e6 o teto nao soma",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "gasto += ms; await dorme(ms);",
+   "para": "await dorme(ms);"
+  },
+  {
+   "nome": "e7 nao avisa que esgotou",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "{ acabou = true; return r; }",
+   "para": "{ return r; }"
+  },
+  {
+   "nome": "e8 o ritmo nao muda",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "      recusas++;\n",
+   "para": ""
+  },
+  {
+   "nome": "e9 o ritmo passa do teto",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "if (ritmo && cabe(ritmo)) await esperar(ritmo);",
+   "para": "if (ritmo) await esperar(ritmo);"
+  },
+  {
+   "nome": "e10 o prazo nao nasce de novo",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "    for (let n = 0; ; n++) {\n      const r = await buscar(url, typeof opcoes === 'function' ? opcoes() : opcoes);",
+   "para": "    const op = typeof opcoes === 'function' ? opcoes() : opcoes;\n    for (let n = 0; ; n++) {\n      const r = await buscar(url, op);"
+  },
+  {
+   "nome": "e11 insiste sem fim",
+   "arquivo": "lib/ml-espera-429.js",
+   "de": "if (n >= ESPERAS_MS.length) return r;",
+   "para": ""
+  },
+  {
+   "nome": "d1 o retorno nao espera",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "await ml.get('https://api.mercadolibre.com/post-purchase/v2/claims/'",
+   "para": "await fetch('https://api.mercadolibre.com/post-purchase/v2/claims/'"
+  },
+  {
+   "nome": "d2 o pedido nao espera",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "await ml.get('https://api.mercadolibre.com/orders/' + id, H)",
+   "para": "await fetch('https://api.mercadolibre.com/orders/' + id, H)"
+  },
+  {
+   "nome": "d3 a busca nao espera",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "await ml.get('https://api.mercadolibre.com/post-purchase/v1/claims/search?'",
+   "para": "await fetch('https://api.mercadolibre.com/post-purchase/v1/claims/search?'"
+  },
+  {
+   "nome": "d4 o vendedor nao espera",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "await ml.get('https://api.mercadolibre.com/users/me', H)",
+   "para": "await fetch('https://api.mercadolibre.com/users/me', H)"
+  },
+  {
+   "nome": "d5 o custo nao espera",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "await ml.get('https://api.mercadolibre.com/post-purchase/v1/claims/' + d.claim_id + '/charges/return-cost', H)",
+   "para": "await fetch('https://api.mercadolibre.com/post-purchase/v1/claims/' + d.claim_id + '/charges/return-cost', H)"
+  },
+  {
+   "nome": "d6 insiste com o ML recusando",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    if (ml.esgotou()) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "d7 para sem dizer",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      erro = erro || 'o Mercado Livre pediu pra esperar (HTTP 429) além do tempo da coleta: parei antes do fim da fila — a próxima continua daqui';\n",
+   "para": ""
+  },
+  {
+   "nome": "d8 a rota espera como a madrugada",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "tetoMs: opts && opts.esperar === true ? undefined : 30000",
+   "para": "tetoMs: undefined"
+  },
+  {
+   "nome": "c1 o teto de antes",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "LIMITE_POR_DIA = 60,",
+   "para": "LIMITE_POR_DIA = 8,"
+  },
+  {
+   "nome": "c2 o domingo com o teto de um dia",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "LIMITE_POR_DIA * Math.min(30, Math.max(1, Number(dias) || 3))",
+   "para": "LIMITE_POR_DIA * 3"
+  },
+  {
+   "nome": "c3 a rota sem teto proprio",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "opts && opts.na_mao ? LIMITE_NA_MAO : ",
+   "para": ""
+  },
+  {
+   "nome": "c4 a rota nao diz que e na mao",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "todos: urlObj.searchParams.get('todos') === '1', na_mao: true }",
+   "para": "todos: urlObj.searchParams.get('todos') === '1' }"
+  },
+  {
+   "nome": "c5 nao guarda no disco",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "      _guardarSabido();\n",
+   "para": ""
+  },
+  {
+   "nome": "c6 nao le do disco",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "    _lerSabido();\n",
+   "para": ""
+  },
+  {
+   "nome": "c7 guarda o erro",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "else if (!v.erro) j[nome][k] = v;",
+   "para": "else j[nome][k] = v;"
+  },
+  {
+   "nome": "c8 o velho fica no arquivo",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (agora - v.ts >= v.ttl) mapa.delete(k); else if (!v.erro)",
+   "para": "if (!v.erro)"
+  },
+  {
+   "nome": "c9 o Full esquecido em um dia",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "ttl: String(tipo) === 'fulfillment' ? SABIDO_MS : 26 * 3600000",
+   "para": "ttl: 26 * 3600000"
+  },
+  {
+   "nome": "c10 todo tipo e pra sempre",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "ttl: String(tipo) === 'fulfillment' ? SABIDO_MS : 26 * 3600000",
+   "para": "ttl: SABIDO_MS"
+  },
+  {
+   "nome": "c11 pergunta a venda duas vezes",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "let sid = (_packCacheVenda.get(k) || {}).envio;",
+   "para": "let sid = null;"
+  },
+  {
+   "nome": "c12 o arquivo estragado derruba",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "} catch (e) { return; }   /* sem o arquivo",
+   "para": "} catch (e) { throw e; }   /* sem o arquivo"
+  },
+  {
+   "nome": "c13 o motivo do HTTP some",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "(r && r.status ? 'HTTP ' + r.status : 'resposta que não dá pra ler')",
+   "para": "'resposta que não dá pra ler'"
+  },
+  {
+   "nome": "c15 o pacote esquecido em 7 dias",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "ttl: pack ? SABIDO_MS : 7 * DIA",
+   "para": "ttl: 7 * DIA"
+  },
+  {
+   "nome": "m1 o motivo nao e contado",
+   "arquivo": "lib/canario-marketplace.js",
+   "de": "      por_que_nao_confirmadas: naoConfirmadas.length ? porQue : undefined,\n",
+   "para": ""
+  },
+  {
+   "nome": "m2 o teto fixo do pacote",
+   "arquivo": "lib/canario-marketplace.js",
+   "de": "      const LIMITE = limiteML;",
+   "para": "      const LIMITE = 25;"
+  },
+  {
+   "nome": "m3 o teto fixo do tipo",
+   "arquivo": "lib/canario-marketplace.js",
+   "de": "      const LIM_TIPO = limiteML;",
+   "para": "      const LIM_TIPO = 25;"
+  },
+  {
+   "nome": "n1 a madrugada nao diz o motivo",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": " + (v.nao_confirmadas ? ' · ' + v.nao_confirmadas + ' sem confirmação (' + pq + ')' : '')",
+   "para": ""
+  },
+  {
+   "nome": "n2 nao diz por que nao verificou",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "k + ': não verificado' + (v.erro ? ' (' + v.erro + ')' : '')",
+   "para": "k + ': não verificado'"
+  },
+  {
+   "nome": "n3 a tarifa do TikTok com 45 dias",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "await completarTarifaTikTok(DIAS_TIKTOK);",
+   "para": "await completarTarifaTikTok(45);"
+  },
+  {
+   "nome": "c14 o canario nao espera",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "(esp || _novaEspera()).get('https://api.mercadolibre.com' + caminho, () =>",
+   "para": "((u, f) => _dep().fetch(u, f()))('https://api.mercadolibre.com' + caminho, () =>"
+  },
+  {
+   "nome": "c16 a espera e uma so pras conferencias juntas",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "    const esp = _novaEspera(opts && opts.na_mao ? 20000 : undefined);\n",
+   "para": "    const esp = (globalThis.__esp = globalThis.__esp && globalThis.__esp.esgotou && !globalThis.__esp.esgotou() ? globalThis.__esp : _novaEspera(opts && opts.na_mao ? 20000 : undefined));\n"
+  },
+  {
+   "nome": "c17 a recusa do pacote fica guardada",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (porque !== 'HTTP 429') _packOrdensCache.set",
+   "para": "_packOrdensCache.set"
+  },
+  {
+   "nome": "c18 a da tela espera como a madrugada",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "_novaEspera(opts && opts.na_mao ? 20000 : undefined)",
+   "para": "_novaEspera()"
+  },
+  {
+   "nome": "c19 o pacote com tempo proprio",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "_ordensDoPackCanario(c, p, esp)",
+   "para": "_ordensDoPackCanario(c, p)"
+  },
+  {
+   "nome": "c20 o tipo com tempo proprio",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "_tipoEnvioCanario(c, v, op, esp)",
+   "para": "_tipoEnvioCanario(c, v, op)"
+  },
+  {
+   "nome": "c21 insiste venda a venda",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "    if (esp && esp.esgotou()) return { ok: false, status: 429 };",
+   "para": ""
+  }
+ ]
+}

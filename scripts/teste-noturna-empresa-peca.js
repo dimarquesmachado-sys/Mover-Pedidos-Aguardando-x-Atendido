@@ -59,15 +59,18 @@ const raiz = path.join(__dirname, '..');
   const daEmpresa = (emp) => (ctx) => NE.criarNoturna(Object.assign({}, ctx, { empresa: emp, prefixo: '/' + require('../lib/checkout/config-empresa').configCheckout(emp).modulo }));
   let resultado;
   try {
+    /* 29/12: a única diferença de propósito pra madrugada antiga — a tarifa do TikTok olha a janela da coleta (120 dias; eram 45) */
+    const comTikTok120 = (v) => { const troca = (l) => l.map((x) => x.replace('completarTarifaTikTok(45)', 'completarTarifaTikTok(120)').replace('completar tarifa do TikTok (45 dias)', 'completar tarifa do TikTok (120 dias)'));
+      const n = { log: troca(v.log), etapas: troca(v.etapas) }; assert.ok(n.log.filter((x, i) => x !== v.log[i]).length === 1 && n.etapas.filter((x, i) => x !== v.etapas[i]).length === 1, 'a madrugada antiga não tem a etapa do TikTok como era'); return n; };
     // Girassol: idêntica
-    const gv = await rodar(antigo('girassol-backup-offline', 'noturna-girassol-antes.js'));
+    const gv = comTikTok120(await rodar(antigo('girassol-backup-offline', 'noturna-girassol-antes.js')));
     const gn = await rodar(daEmpresa('girassol'));
     assert.ok(gn.log.length >= 10, 'a madrugada da Girassol não rodou as etapas: ' + gn.log.length);
     assert.deepStrictEqual(gn.log, gv.log, 'Girassol: as chamadas (ou a ordem) mudaram');
     assert.ok(gn.etapas.length >= 10, 'não li o resultado das etapas pela rota de status: ' + JSON.stringify(gn.etapas).slice(0, 200));
     assert.deepStrictEqual(gn.etapas, gv.etapas, 'Girassol: o resultado das etapas mudou');
     // AMB: as mesmas chamadas, na ordem da Girassol
-    const av = await rodar(antigo('amb-checkout-offline', 'noturna-amb-antes.js'));
+    const av = comTikTok120(await rodar(antigo('amb-checkout-offline', 'noturna-amb-antes.js')));
     const an = await rodar(daEmpresa('amb'));
     assert.deepStrictEqual(an.log.slice().sort(), av.log.slice().sort(), 'AMB: mudaram as chamadas da madrugada (não só a ordem)');
     assert.deepStrictEqual(an.log.map((l) => l.replace(/amb/g, 'EMP')), gn.log.map((l) => l.replace(/girassol/g, 'EMP')), 'AMB: a ordem não é a da madrugada única');

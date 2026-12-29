@@ -130,6 +130,24 @@
       "arquivo": "lib/ml-promocoes-leitura.js",
       "de": "if (!t || t.manual !== true) return",
       "para": "if (true) return"
+    },
+    {
+      "nome": "p20 total zero segue sendo erro",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "if (pg.results == null && pg.paging && pg.paging.total === 0) { total = 0; break; }",
+      "para": ""
+    },
+    {
+      "nome": "p21 sem o total vira vazia",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": "pg.results == null && pg.paging && pg.paging.total === 0",
+      "para": "pg.results == null && pg.paging"
+    },
+    {
+      "nome": "p22 o erro nao diz o formato",
+      "arquivo": "lib/ml-promocoes-leitura.js",
+      "de": " + ' vieram sem results — o ML mandou ' + formato(pg)",
+      "para": " + ' vieram sem results'"
     }
   ]
 }
