@@ -832,6 +832,12 @@
    "testes": [
     "scripts/teste-ml-devolucoes-por-item.js"
    ]
+  },
+  {
+   "nome": "o centavo que sobra vira custo negativo no item sem valor",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "dividir(_num(d.custo_retorno), entram.map(x => x.valor))",
+   "para": "require('./checkout/magalu-historico-acerto').repartir(_num(d.custo_retorno), entram.map(x => ({ valor_produto: x.valor })))"
   }
  ]
 }
