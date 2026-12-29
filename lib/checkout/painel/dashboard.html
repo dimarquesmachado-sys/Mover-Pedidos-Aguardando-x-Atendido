@@ -964,6 +964,9 @@ async function carregarPrevisaoMes(){
     const r = await fetch(MOD+'/historico-longo?de='+ini+'&ate='+hoje, {credentials:'same-origin'});
     const d = await r.json().catch(()=>null);
     if(!(d && d.ok && d.totais)) return;
+    /* 28/12 (Codex A126): o mês passou do teto da leitura (60 mil itens vendidos) — a soma é de um pedaço dele, e projetar o mês
+       por ela daria um número menor com cara de certo. O card diz isso no lugar do valor */
+    if(d.truncado){ PREV_MES = { mes: M-1, ano: Y, dia: hoje, cortado: true }; try{ render(); }catch(e){} return; }
     const diasNoMes = new Date(Y, M, 0).getDate();
     const diaAtual  = Number(hoje.slice(8,10));
     const fatMes    = Number(d.totais.faturamento||0)||0;
@@ -2657,6 +2660,7 @@ function render(){
       const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
       if(!PREV_MES) return kpi('#22d3ee','🔮','Previsão do Mês','<span class="dim">—</span>','calculando…');
       const P=PREV_MES, nm=MESES[P.mes]||'';
+      if(P.cortado) return kpi('#22d3ee','🔮','Previsão do Mês','<span class="dim">—</span>','<b>'+nm+'</b> passou de 60 mil itens vendidos: não dá pra prever pelo pedaço que foi lido');
       const falta=P.diasNoMes-P.diaAtual;
       return '<div class="kpi" style="--kc:#22d3ee"><span class="ic">\ud83d\udd2e</span><div class="l">Previs\u00e3o do M\u00eas</div>'+
              '<div class="v" title="'+nm+': '+BRL(P.fat)+' em '+N(P.diaAtual)+' dia(s) = '+BRL(P.ritmo)+' por dia. No mesmo ritmo, os '+N(P.diasNoMes)+' dias fecham em '+BRL(P.previsto)+'.">'+
@@ -2722,7 +2726,7 @@ function render(){
   const _todosProds = usaHist
     ? ((_buscaTop && _buscaTop.skus) || HIST.skus).map(x=>({ sku:x.sku, desc:x.desc, qtd:x.un, qtdV:x.un, fat:x.fat, custo:x.cus, qtdC:x.un, mc:x.mar, qtdM:x.un, curva:x.curva }))   // 27/07: era 'mcQtd' (nome errado) e a tela mostrava "0/241 un. c/ margem"
     : Object.values(porProd);
-  /* d56: curva ABC do PERÍODO pesquisado — ordena por faturamento e acumula: A = até 80% do faturamento · B = 80–95% ·
+  /* d56: curva ABC do PERÍODO pesquisado — ordena por faturamento e acumula: A = os que somam 80% do faturamento · B = até 95% ·
      C = o resto (sem faturamento = C). 29/10: (1) no período longo a curva vem PRONTA do servidor, calculada sobre TODOS
      os SKUs (a lista que chega é só o topo de cada ordem — calcular aqui dava a base errada); (2) é calculada ANTES da
      busca — buscar um SKU não pode transformá-lo em "A" só porque ele virou 100% do que está filtrado. */
@@ -2730,8 +2734,10 @@ function render(){
     if(usaHist && _todosProds.every(function(p2){ return p2.curva === 'A' || p2.curva === 'B' || p2.curva === 'C'; })) return;
     const pf = _todosProds.slice().sort((a,b)=>(b.fat||0)-(a.fat||0));
     const ft = pf.reduce((s2,p2)=>s2+(p2.fat>0?p2.fat:0),0)||1;
-    let ac = 0;
-    pf.forEach(p2=>{ ac += (p2.fat>0?p2.fat:0); const pc2 = ac/ft; p2.curva = (p2.fat>0 ? (pc2<=0.80?'A':(pc2<=0.95?'B':'C')) : 'C'); });
+    /* 28/12 (Codex A121): a classe sai do que os MAIORES que ele já somaram — o maior do período é sempre A, e o que cruza os 80% também
+       (a régua do servidor, lib/curva-abc; antes o único produto vendido caía em C) */
+    let antes = 0;
+    pf.forEach(p2=>{ const v2 = p2.fat>0?p2.fat:0, pc2 = antes/ft; p2.curva = (v2>0 ? (pc2<0.80-1e-9?'A':(pc2<0.95-1e-9?'B':'C')) : 'C'); antes += v2; });
   })();
   const prods = _todosProds.filter(x=>casaBusca(_qT?_qT.value:'', x.sku, x.desc));
   const _cvR = {A:1,B:2,C:3};

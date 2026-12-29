@@ -152,8 +152,8 @@
   {
    "nome": "a25 a busca da última venda derruba tudo se uma falhar",
    "arquivo": "lib/checkout/plano-compra-periodo.js",
-   "de": "try { d = await buscar(sku); } catch (e) { d = null; }",
-   "para": "d = await buscar(sku);"
+   "de": "try { d = await Promise.race([Promise.resolve().then(() => buscar(sku, ac.signal)), estourou]); } catch (e) { d = null; } finally { clearTimeout(tm); }",
+   "para": "d = await Promise.race([Promise.resolve().then(() => buscar(sku, ac.signal)), estourou]);"
   },
   {
    "nome": "a26 resposta torta vira data",
@@ -254,8 +254,8 @@
   {
    "nome": "r14 busca a última venda de todos, não só dos zerados",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "PP.ultimasVendas(alvo.filter(zerado).map((x) => x.sku),",
-   "para": "PP.ultimasVendas(alvo.map((x) => x.sku),"
+   "de": "alvo.filter(zerado).map(codigosDe)",
+   "para": "alvo.map(codigosDe)"
   },
   {
    "nome": "r15 a busca da última venda sem filtrar a empresa",
@@ -308,7 +308,7 @@
   {
    "nome": "r23 a última venda de dentro do período ganha da buscada",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "(ultimas ? ultimas[x.sku] : x.ult) || null",
+   "de": "(ultimas ? codigosDe(x).map(k => ultimas[k]).filter(Boolean).sort().pop() : x.ult) || null",
    "para": "(x.ult || (ultimas && ultimas[x.sku])) || null"
   },
   {
@@ -512,8 +512,8 @@
   {
    "nome": "k9 a leitura volta a ordenar por data",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "&order=id.asc&limit=1000', { headers: HC });",
-   "para": "&order=data_venda.asc&limit=1000', { headers: HC });"
+   "de": "&order=id.asc&limit=1000', { headers: HC }, lidas,",
+   "para": "&order=data_venda.asc&limit=1000', { headers: HC }, lidas,"
   },
   {
    "nome": "k10 a chave fica sendo a da primeira linha da página",
@@ -638,14 +638,14 @@
   {
    "nome": "n4 o item sai sem EAN",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "ean: PP.eanValido(_eansC[x.sku]),",
+   "de": "ean: codigosDe(x).map(k => PP.eanValido(_eansC[k])).find(Boolean) || null,",
    "para": "ean: null,"
   },
   {
    "nome": "n5 o EAN sai cru do cache",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "ean: PP.eanValido(_eansC[x.sku]),",
-   "para": "ean: _eansC[x.sku] || null,"
+   "de": "ean: codigosDe(x).map(k => PP.eanValido(_eansC[k])).find(Boolean) || null,",
+   "para": "ean: codigosDe(x).map(k => _eansC[k]).find(Boolean) || null,"
   },
   {
    "nome": "n6 cache de EAN quebrado derruba o plano",

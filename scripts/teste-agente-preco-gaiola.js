@@ -183,6 +183,11 @@ const espera = (codigo, decisao, prop, ctx, msg) => {
   espera('SEM_MUDANCA', 'nada', PROP({ preco_novo: 100 }), CTX());
   espera('VARIACAO_ACIMA', 'recusar', PROP({ preco_novo: 94.99 }), CTX({ margem: margemEm(94.99) }), '5,01% passa dos 5%');
   assert.strictEqual(G.avaliar(PROP({ preco_novo: 95 }), CTX({ margem: margemEm(95) })).codigo, 'OK', '5% exatos passam');
+  /* 28/12 (Codex A147): um centavo além do máximo é recusado, pra cima e pra baixo, mesmo quando o percentual arredonda pro máximo; e a recusa não diz "5% passa de 5%" */
+  for (const [novo, codigo] of [[1050, 'OK'], [1050.01, 'VARIACAO_ACIMA'], [950, 'OK'], [949.99, 'VARIACAO_ACIMA']]) {
+    const v = G.avaliar(PROP({ preco_atual: 1000, preco_novo: novo }), CTX({ margem: { ok: true, preco: novo, mc: 300, mc_pct: 30 }, margem_atual: null }));
+    assert.deepStrictEqual([v.codigo, v.detalhes.variacao_pct], [codigo, codigo === 'OK' ? 5 : 5.01], String(novo));
+  }
 
   /* 4 — o anúncio */
   espera('NAO_SEI_ANUNCIO', 'adiar', PROP(), CTX({ anuncio: undefined }));
@@ -221,6 +226,9 @@ const espera = (codigo, decisao, prop, ctx, msg) => {
   /* 7 — a margem */
   espera('MARGEM_DESCONHECIDA', 'adiar', PROP(), CTX({ margem: margemEm(97, { custo: null }) }));
   espera('MARGEM_DESCONHECIDA', 'adiar', PROP(), CTX({ margem: undefined }));
+  /* 28/12 (Codex A145): "ok" sem os valores não é margem */
+  for (const m of [{}, { mc: 30 }, { mc_pct: 30 }, { mc: NaN, mc_pct: 30 }, { mc: '30', mc_pct: 30 }, { mc: 30, mc_pct: null }, { mc: Infinity, mc_pct: 30 }]) espera('MARGEM_DESCONHECIDA', 'adiar', PROP(), CTX({ margem: Object.assign({ ok: true, preco: 97 }, m) }), JSON.stringify(m));
+  espera('ABAIXO_DO_PISO', 'recusar', PROP({ preco_novo: 103 }), CTX({ margem: margemEm(103, { custo: 60 }), margem_atual: { ok: true, preco: 100 } }), 'a de hoje sem valor não serve pra dizer que melhorou');
   espera('MARGEM_DE_OUTRO_PRECO', 'adiar', PROP(), CTX({ margem: margemEm(98) }));
   /* custo 60 a 97: 97 − 60 − 16,01 − 12,35 − 9,70 = −1,06 → abaixo do piso */
   const r = espera('ABAIXO_DO_PISO', 'recusar', PROP(), CTX({ margem: margemEm(97, { custo: 60 }), margem_atual: margemEm(100, { custo: 60 }) }));
@@ -236,6 +244,7 @@ const espera = (codigo, decisao, prop, ctx, msg) => {
     'margem "de hoje" medida em OUTRO preço não vale como comparação');
   const POS = CONF({ piso_pos_ads_pct: 25 });
   espera('NAO_SEI_ADS', 'adiar', PROP(), CTX({ config: POS }));
+  for (const pos of [{}, { mc: 5 }, { mc_pct: 40 }, { mc: 5, mc_pct: NaN }]) espera('NAO_SEI_ADS', 'adiar', PROP(), CTX({ config: POS, margem: Object.assign({}, margemEm(97), { pos_ads: pos }) }), JSON.stringify(pos));
   espera('ABAIXO_DO_PISO_POS_ADS', 'recusar', PROP(), CTX({ config: POS, margem: margemEm(97, { ads_un: 8 }), margem_atual: margemEm(100, { ads_un: 8 }) }));
   assert.strictEqual(G.avaliar(PROP(), CTX({ config: POS, margem: margemEm(97, { ads_un: 1 }), margem_atual: margemEm(100, { ads_un: 1 }) })).codigo, 'OK');
 

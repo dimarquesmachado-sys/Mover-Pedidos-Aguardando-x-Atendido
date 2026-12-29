@@ -26,8 +26,8 @@
     {
       "nome": "v4 a ordem das fichas volta a ser a de chegada",
       "arquivo": "lib/vendedor-piloto.js",
-      "de": "const fichas = (Array.isArray(x.fichas) ? x.fichas : []).slice().sort(",
-      "para": "const fichas = (Array.isArray(x.fichas) ? x.fichas : []).slice(), _semOrdem = [].sort("
+      "de": "const fichas = daEmpresa.slice().sort(",
+      "para": "const fichas = daEmpresa.slice(), _semOrdem = [].sort("
     },
     {
       "nome": "v6 a margem que não se mede deixa de ser dita",
@@ -56,8 +56,8 @@
     {
       "nome": "v10 sem limite de Ads informado vira verba à vontade",
       "arquivo": "lib/vendedor-piloto.js",
-      "de": "x.ads_limite || { dia: 0, mes: 0, usado_dia: 0, usado_mes: 0, reservado: 0 })",
-      "para": "x.ads_limite || { dia: 999, mes: 99999, usado_dia: 0, usado_mes: 0, reservado: 0 })"
+      "de": "const lim = x.ads_limite || { dia: 0, mes: 0, usado_dia: 0,",
+      "para": "const lim = x.ads_limite || { dia: 999, mes: 99999, usado_dia: 0,"
     },
     {
       "nome": "v11 a configuração de outra empresa julga esta",
@@ -128,8 +128,8 @@
     {
       "nome": "v22 piso da empresa abaixo de 10% derruba a análise",
       "arquivo": "lib/vendedor-piloto.js",
-      "de": "margem_pct: Math.max(cfg.piso_margem_pct, 10) / 100,",
-      "para": "margem_pct: cfg.piso_margem_pct / 100,"
+      "de": "Math.max(cfg.piso_margem_pct / 100, 0.10, _n(lim.margem_pct) || 0)",
+      "para": "Math.max(cfg.piso_margem_pct / 100, _n(lim.margem_pct) || 0)"
     },
     {
       "nome": "v23 o piso pós-Ads é ignorado no orçamento final",
@@ -214,6 +214,276 @@
       "arquivo": "lib/vendedor-piloto.js",
       "de": "    gasto_hoje: _n(ads.gasto_hoje) != null && ads.gasto_hoje >= 0 ? ads.gasto_hoje : undefined,",
       "para": "    gasto_hoje: undefined,"
+    },
+    {
+      "nome": "A139 o limite afrouxa a margem mínima",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "Math.max(cfg.piso_margem_pct / 100, 0.10, _n(lim.margem_pct) || 0)",
+      "para": "_n(lim.margem_pct) || Math.max(cfg.piso_margem_pct / 100, 0.10)"
+    },
+    {
+      "nome": "A139 o piso mais apertado do limite não vale",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "0.10, _n(lim.margem_pct) || 0), piso_reais: Math.max(0.01, cfg.piso_margem_rs, _n(lim.piso_reais) || 0) };",
+      "para": "0.10), piso_reais: Math.max(0.01, cfg.piso_margem_rs) };"
+    },
+    {
+      "nome": "A139 o teto do agente não chega",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "'reservado', 'teto_dia']) if (lim[k]",
+      "para": "'reservado']) if (lim[k]"
+    },
+    {
+      "nome": "A140 o teste em andamento vira pedido novo",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "      if (b.emTeste) { _testeEmAndamento(",
+      "para": "      if (false) { _testeEmAndamento("
+    },
+    {
+      "nome": "A140 a parada por cliques não vale",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (o.expOk && a.pedidos === 0 && a.cliques >= exp.cliques_max) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "A140 no limite exato de cliques continua",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "a.cliques >= exp.cliques_max) return",
+      "para": "a.cliques > exp.cliques_max) return"
+    },
+    {
+      "nome": "A140 com venda também para pelos cliques",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (o.expOk && a.pedidos === 0 && a.cliques",
+      "para": "if (o.expOk && a.cliques"
+    },
+    {
+      "nome": "A140 a perda máxima não vale",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (o.expOk && gasto >= exp.teto_total) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "A140 o que resta não limita",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "pode = Math.min(exp.teto_dia, resta);",
+      "para": "pode = exp.teto_dia;"
+    },
+    {
+      "nome": "A140 o teste sobe sozinho",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "card.ads.atual > 0 ? Math.min(card.ads.atual, pode) : retoma",
+      "para": "card.ads.atual > 0 ? pode : retoma"
+    },
+    {
+      "nome": "A140 retoma com o anúncio parado",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "!(card.ads.atual > 0) && o.an.ativo && !o.semPote;",
+      "para": "!(card.ads.atual > 0) && !o.semPote;"
+    },
+    {
+      "nome": "A140 retoma sem caber no pote",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "!(card.ads.atual > 0) && o.an.ativo && !o.semPote;",
+      "para": "!(card.ads.atual > 0) && o.an.ativo;"
+    },
+    {
+      "nome": "A140 sem estoque a campanha segue",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "  if (b.estoque <= 0) return { codigo: 'SEM_ESTOQUE', porque: 'sem estoque' };\n",
+      "para": ""
+    },
+    {
+      "nome": "A140 abaixo do piso a campanha segue",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "  if (!o.pisoOk) return { codigo:",
+      "para": "  if (false) return { codigo:"
+    },
+    {
+      "nome": "A140 o teste sem limites ganha número",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "card.gaiola.experimental = { codigo: 'SEM_LIMITES_DEFINIDOS', gasto,",
+      "para": "card.ads.sugerido = 10; card.gaiola.experimental = { codigo: 'SEM_LIMITES_DEFINIDOS', gasto,"
+    },
+    {
+      "nome": "A140 a campanha sem números passa",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (f.curva === 'NOVO' && f.ads) for (",
+      "para": "if (false) for ("
+    },
+    {
+      "nome": "A140 o teste que roda não ocupa o pote",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "for (const b of testes.filter((t) => !parado(t))) if",
+      "para": "for (const b of []) if"
+    },
+    {
+      "nome": "A140 campanha nunca ligada vira teste",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "emTeste: !!(f.ads && (f.ads.gasto > 0 || f.ads.orcamento_dia > 0)) };",
+      "para": "emTeste: !!f.ads };"
+    },
+    {
+      "nome": "A141 a ficha da outra empresa entra",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (!f || f.empresa == null || _canon(f.empresa) === chave) return true;",
+      "para": "return true;"
+    },
+    {
+      "nome": "A141 a recusada não é dita",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "recusadas.push({ sku: f.sku == null ? null : f.sku, empresa: String(f.empresa) }); return false;",
+      "para": "return false;"
+    },
+    {
+      "nome": "A142 a medição que falha derruba a carteira",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "try { m = x.medirMargem(f, preco); } catch (e) { return",
+      "para": "try { m = x.medirMargem(f, preco); } catch (e) { throw e; return"
+    },
+    {
+      "nome": "A142 margem sem valor passa como medida",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (m && m.ok === true && _n(m.mc) != null && _n(m.mc_pct) != null) return m;",
+      "para": "if (m && m.ok === true) return m;"
+    },
+    {
+      "nome": "A142 a falta não diz nada",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "m.falta.length ? m.falta : ['a margem no preço de R$ ' + preco];",
+      "para": "m.falta.length ? m.falta : [];"
+    },
+    {
+      "nome": "A142 o preço de hoje não passa pela proteção",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "? medir(f, f.preco) : null;",
+      "para": "? x.medirMargem(f, f.preco) : null;"
+    },
+    {
+      "nome": "A142 o preço proposto não passa pela proteção",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "mN = medir(f, prop.preco_novo);",
+      "para": "mN = x.medirMargem(f, prop.preco_novo);"
+    },
+    {
+      "nome": "A142 o preço da oferta não passa pela proteção",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "mP = medir(f, f.promocao.preco);",
+      "para": "mP = x.medirMargem(f, f.promocao.preco);"
+    },
+    {
+      "nome": "A143 oferta mais cara é aceita",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "&& f.promocao.preco >= f.preco) {",
+      "para": "&& false) {"
+    },
+    {
+      "nome": "A143 oferta no mesmo preço é aceita",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "&& f.promocao.preco >= f.preco) {",
+      "para": "&& f.promocao.preco > f.preco) {"
+    },
+    {
+      "nome": "A143 perda negativa",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "Math.max(0, _r(-deltaMes(m)));",
+      "para": "_r(-deltaMes(m));"
+    },
+    {
+      "nome": "pote: a venda cara não para",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (cada != null && cada > b.m0.mc) return",
+      "para": "if (cada != null && false) return"
+    },
+    {
+      "nome": "pote: a venda cara para no limite exato",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "cada > b.m0.mc) return",
+      "para": "cada >= b.m0.mc) return"
+    },
+    {
+      "nome": "a venda do teste presume 1 unidade",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "_n(a.unidades) != null && a.unidades > a.pedidos ? a.unidades : a.pedidos",
+      "para": "a.pedidos"
+    },
+    {
+      "nome": "o cartão que continua não diz a parada da venda cara",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "' ou ' + vendaCara;",
+      "para": "'';"
+    },
+    {
+      "nome": "sem limites não diz a parada da venda cara",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "'definir os limites; até lá, parar ' + vendaCara",
+      "para": "'definir os limites'"
+    },
+    {
+      "nome": "o cartão não diz quanto a venda custa hoje",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "'; hoje R$ ' + cada",
+      "para": "''"
+    },
+    {
+      "nome": "pote: a parada volta a segurar o teto",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "pega(g == null ? exp.teto_total : g)",
+      "para": "pega(exp.teto_total)"
+    },
+    {
+      "nome": "pote: o gasto que não se sabe vira zero",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "pega(g == null ? exp.teto_total : g)",
+      "para": "pega(g || 0)"
+    },
+    {
+      "nome": "pote: o gasto da parada some",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "for (const b of testes.filter(parado)) {",
+      "para": "for (const b of []) {"
+    },
+    {
+      "nome": "pote: a que roda só ocupa o gasto",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "pega(Math.max(exp.teto_total, val(b.f.ads.gasto) || 0))",
+      "para": "pega(val(b.f.ads.gasto) || 0)"
+    },
+    {
+      "nome": "pote: orçamento desconhecido conta como parada",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "val(b.f.ads.orcamento_dia) === 0",
+      "para": "!val(b.f.ads.orcamento_dia)"
+    },
+    {
+      "nome": "pote: a que não volta reserva o resto",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (!op.an.ativo || _paradaDoTeste(b, op)) continue;",
+      "para": "if (!op.an.ativo) continue;"
+    },
+    {
+      "nome": "pote: anúncio parado reserva o resto",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (!op.an.ativo || _paradaDoTeste(b, op)) continue;",
+      "para": "if (_paradaDoTeste(b, op)) continue;"
+    },
+    {
+      "nome": "pote: a retomada não reserva o resto",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (poteLivre >= resta) pega(resta); else",
+      "para": "if (poteLivre >= resta) pega(0); else"
+    },
+    {
+      "nome": "pote: o que não coube deixa a sobra livre",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "poteLivre = Math.max(0, _r(poteLivre - v)); return coube;",
+      "para": "if (coube) poteLivre = _r(poteLivre - v); return coube;"
+    },
+    {
+      "nome": "pote: rodando sem caber não avisa",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (o.semPote) card.problemas.push(",
+      "para": "if (false) card.problemas.push("
     }
   ]
 }

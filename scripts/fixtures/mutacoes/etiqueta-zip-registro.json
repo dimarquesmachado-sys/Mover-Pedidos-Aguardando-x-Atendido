@@ -1,0 +1,99 @@
+{
+ "origem": "scripts/teste-etiqueta-zip-registro.js (Codex A042)",
+ "_nota": "29/12/2026 — o ZIP da etiqueta com mais de uma dentro fica anotado; a etiqueta que sai não muda.",
+ "testes": [
+  "scripts/teste-etiqueta-zip-registro.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o PDF não é anotado",
+   "arquivo": "lib/checkout/etiquetas.js",
+   "de": "        await _zipReg.anotar(CACHE_DIR, 'pdf', blingId, entries);\n",
+   "para": ""
+  },
+  {
+   "nome": "o ZPL não é anotado",
+   "arquivo": "lib/checkout/etiquetas.js",
+   "de": "        await _zipReg.anotar(CACHE_DIR, 'zpl', blingId, entries);\n",
+   "para": ""
+  },
+  {
+   "nome": "o texto que acompanha conta como etiqueta",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": "(entradas || []).filter(_doTipo[tipo])",
+   "para": "(entradas || []).slice()"
+  },
+  {
+   "nome": "um só vira caso",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": "    if (docs.length > 1) {",
+   "para": "    if (docs.length > 0) {"
+  },
+  {
+   "nome": "o nome do arquivo vai pro registro",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": "lidos.push(Object.assign(await _medir(tipo, buf),",
+   "para": "lidos.push(Object.assign({ nome: e.entryName }, await _medir(tipo, buf),"
+  },
+  {
+   "nome": "a cópia não é dita",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": "vistos.has(h) ? { copia_do: vistos.get(h) } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "o PDF que não abre vira zero página",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": "{ paginas: null, tamanhos_mm: null,",
+   "para": "{ paginas: 0, tamanhos_mm: null,"
+  },
+  {
+   "nome": "o mesmo pedido em várias linhas",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": "...d.casos.filter((x) => !(x.tipo === tipo && x.pedido_bling === caso.pedido_bling))",
+   "para": "...d.casos"
+  },
+  {
+   "nome": "a lista cresce sem fim",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": ".slice(0, CASOS);",
+   "para": ";"
+  },
+  {
+   "nome": "a falha da anotação derruba a etiqueta",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": "console.error('[etiqueta-zip] não anotei: ' + ((e && e.message) || e)); return null;",
+   "para": "throw e;"
+  },
+  {
+   "nome": "a falha é calada",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": "console.error('[etiqueta-zip] não anotei: ' + ((e && e.message) || e)); return null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "o registro estragado trava os próximos",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": "try { d = _ler(pasta); } catch (e) { d = null; }",
+   "para": "d = _ler(pasta);"
+  },
+  {
+   "nome": "o ilegível vira vazio na saúde",
+   "arquivo": "lib/checkout/etiqueta-zip-registro.js",
+   "de": "if (!d || typeof d !== 'object' || !d.arquivos || !Array.isArray(d.casos)) throw new Error('registro ilegível');\n  return d;",
+   "para": "return d;"
+  },
+  {
+   "nome": "uma empresa ilegível derruba o bloco",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "[id, bloco(() => P.etiquetaZip(id))]",
+   "para": "[id, P.etiquetaZip(id)]"
+  },
+  {
+   "nome": "a saúde não mostra",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "      etiquetas_em_zip: bloco(",
+   "para": "      etiquetas_em_zip_: bloco("
+  }
+ ]
+}

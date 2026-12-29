@@ -220,6 +220,36 @@
       "arquivo": "lib/ads-otimizador.js",
       "de": "      if (n.ruptura || n.semExpansao) Object.assign(t, {",
       "para": "      if (n.ruptura) Object.assign(t, {"
+    },
+    {
+      "nome": "A136 a sobra impossível financia a verba",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "(d.pedidos > 0 && !d.visitas) || _sobraImpossivel(d);",
+      "para": "(d.pedidos > 0 && !d.visitas);"
+    },
+    {
+      "nome": "A136 pedido sem unidade fora do Ads passa",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "return un < ped || (ped === 0 && un > 0);",
+      "para": "return (ped === 0 && un > 0);"
+    },
+    {
+      "nome": "A136 unidade sem pedido fora do Ads passa",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "return un < ped || (ped === 0 && un > 0);",
+      "para": "return un < ped;"
+    },
+    {
+      "nome": "A136 pedido de duas unidades vira impossível",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": "return un < ped || (ped === 0 && un > 0);",
+      "para": "return un !== ped - 1 && d.unidades_ads !== d.pedidos_ads || un < ped || (ped === 0 && un > 0);"
+    },
+    {
+      "nome": "A137 o calendário não é conferido",
+      "arquivo": "lib/ads-otimizador.js",
+      "de": ".toISOString().slice(0, 10) === t;",
+      "para": ".toISOString().length > 0;"
     }
   ]
 }

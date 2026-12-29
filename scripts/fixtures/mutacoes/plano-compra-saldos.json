@@ -74,20 +74,20 @@
   {
    "nome": "s12 recusa do Bling vira produto que não existe",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "if (!(rb && rb.ok && rb.data && Array.isArray(rb.data.data))) { falhas++; continue; }",
-   "para": "if (!(rb && rb.ok === undefined)) { }"
+   "de": "if (!(rb && rb.ok && rb.data && Array.isArray(rb.data.data))) return false;",
+   "para": "if (!(rb && rb.ok && rb.data && Array.isArray(rb.data.data))) rb.data = { data: [] };"
   },
   {
    "nome": "s13 o cadastro é refeito a cada cálculo",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "const cadastroVale = c && c.id != null && mesmoCodigo(c.cod, x.sku) && idade(c.ts_cad) < CADASTRO_MS;",
-   "para": "const cadastroVale = false;"
+   "de": "if (legadoVale || cadastroVale(c, x.sku, agora())) continue;",
+   "para": "if (legadoVale) continue;"
   },
   {
    "nome": "s14 o cadastro nunca vence",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "const cadastroVale = c && c.id != null && mesmoCodigo(c.cod, x.sku) && idade(c.ts_cad) < CADASTRO_MS;",
-   "para": "const cadastroVale = c && c.id != null && mesmoCodigo(c.cod, x.sku);"
+   "de": "mesmoCodigo(c.cod, sku) && agora - (Number(c.ts_cad) || 0) < CADASTRO_MS); }",
+   "para": "mesmoCodigo(c.cod, sku)); }"
   },
   {
    "nome": "s15 a entrada antiga do cache é descartada",
@@ -122,8 +122,8 @@
   {
    "nome": "s20 o SKU vai sem codificar",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "encodeURIComponent(x.sku) + '&criterio=5&limite=' + CADASTROS_POR_CODIGO",
-   "para": "x.sku + '&criterio=5&limite=' + CADASTROS_POR_CODIGO"
+   "de": "encodeURIComponent(sku) + '&criterio=5&limite=' + CADASTROS_POR_CODIGO",
+   "para": "sku + '&criterio=5&limite=' + CADASTROS_POR_CODIGO"
   },
   {
    "nome": "s21 a hora da leitura é a mais nova",
@@ -146,8 +146,8 @@
   {
    "nome": "s24 exceção no cadastro derruba os outros",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "    } catch (e) { falhas++; }\n  }\n\n  /* 2)",
-   "para": "    } catch (e) { throw e; }\n  }\n\n  /* 2)"
+   "de": "  } catch (err) { return false; }",
+   "para": "  } catch (err) { throw err; }"
   },
   {
    "nome": "s25 o lote devolve número torto e ele entra",
@@ -158,8 +158,8 @@
   {
    "nome": "s26 produto não achado é perguntado a cada cálculo",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "if (id == null) cache[x.sku].ts = agora();",
-   "para": "if (false) cache[x.sku].ts = agora();"
+   "de": "      e.ts = agora();   /* não achou o produto",
+   "para": "      /* não achou o produto"
   },
   {
    "nome": "r1 a rota não diz de quando é o saldo",
@@ -176,8 +176,8 @@
   {
    "nome": "r3 a rota não grava o cache",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "        guardar: () => writeJson(F_PROD, cacheP) });\n      try { writeJson(F_PROD, cacheP); } catch (e) {}",
-   "para": "        guardar: () => writeJson(F_PROD, cacheP) });"
+   "de": "calcule de novo daqui a pouco'; }\n      try { writeJson(F_PROD, cacheP); } catch (e) {}",
+   "para": "calcule de novo daqui a pouco'; }"
   },
   {
    "nome": "v1 a tela não mostra a hora do saldo",
@@ -206,8 +206,8 @@
   {
    "nome": "s27 o recadastro joga fora o saldo recente",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "        cache[x.sku].saldo = c.saldo; cache[x.sku].ts = c.ts;\n",
-   "para": "        \n"
+   "de": "{ e.saldo = c.saldo; e.ts = c.ts; }",
+   "para": "{ }"
   },
   {
    "nome": "s28 produto que trocou de id herda o saldo do antigo",
@@ -218,7 +218,7 @@
   {
    "nome": "s29 saldo guardado mais velho que a reserva ganha dela",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": " && (Number(c.ts) || 0) >= cache[x.sku].ts) {",
+   "de": " && (Number(c.ts) || 0) >= e.ts) {",
    "para": ") {"
   },
   {
@@ -296,14 +296,14 @@
   {
    "nome": "A117: o cadastro de antes, sem a prova, segue valendo",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "c.id != null && mesmoCodigo(c.cod, x.sku) && idade",
-   "para": "c.id != null && idade"
+   "de": "c.id != null && mesmoCodigo(c.cod, sku) && agora - (Number",
+   "para": "c.id != null && agora - (Number"
   },
   {
    "nome": "A117: o código que voltou não é guardado",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "if (id != null) cache[x.sku].cod = cod(it0.codigo); else if",
-   "para": "if"
+   "de": "if (id != null) e.cod = cod(it0.codigo); else if (motivo)",
+   "para": "if (motivo)"
   },
   {
    "nome": "A117: o motivo não sai no item",

@@ -15,7 +15,7 @@
   {
    "nome": "g2 a 'margem de hoje' medida em outro preço vale como melhora",
    "arquivo": "lib/agente-preco-gaiola.js",
-   "de": "const atualValida = !!(ma && ma.ok === true && _n(ma.preco) != null && _c(ma.preco) === _c(atual));",
+   "de": "const atualValida = !!(ma && ma.ok === true && _n(ma.mc) != null && _n(ma.preco) != null && _c(ma.preco) === _c(atual));",
    "para": "const atualValida = !!(ma && ma.ok === true);"
   },
   {
@@ -27,8 +27,8 @@
   {
    "nome": "g4 a variação máxima dobra",
    "arquivo": "lib/agente-preco-gaiola.js",
-   "de": "if (variacao > cfg.variacao_max_pct) return",
-   "para": "if (variacao > cfg.variacao_max_pct * 2) return"
+   "de": "> cfg.variacao_max_pct * _c(atual) + 1e-6) return",
+   "para": "> 2 * cfg.variacao_max_pct * _c(atual) + 1e-6) return"
   },
   {
    "nome": "g5 a sombra deixa de contar no intervalo e no teto do dia",
@@ -147,8 +147,8 @@
   {
    "nome": "d3 linha cortada some calada",
    "arquivo": "lib/agente-preco-diario.js",
-   "de": "try { const o = JSON.parse(l); if (o && typeof o === 'object') entradas.push(o); else ilegiveis++; } catch (e) { ilegiveis++; }",
-   "para": "try { const o = JSON.parse(l); if (o && typeof o === 'object') entradas.push(o); else ilegiveis++; } catch (e) { }"
+   "de": "if (_linhaServe(o)) entradas.push(o); else ilegiveis++; } catch (e) { ilegiveis++; }",
+   "para": "if (_linhaServe(o)) entradas.push(o); else ilegiveis++; } catch (e) { }"
   },
   {
    "nome": "r1 diário com linha ilegível é ignorado",
@@ -183,8 +183,8 @@
   {
    "nome": "e1 a cobertura baixa quando devia subir",
    "arquivo": "lib/agente-preco-estrategias.js",
-   "de": "novo = _centavos(preco * (1 - passo)); sentido = 'baixar';",
-   "para": "novo = _centavos(preco * (1 + passo)); sentido = 'baixar';"
+   "de": "novo = _ateOPasso(preco * (1 - passo), false); sentido = 'baixar';",
+   "para": "novo = _ateOPasso(preco * (1 + passo), false); sentido = 'baixar';"
   },
   {
    "nome": "r6 com a configuração entregue pronta, o freio da env é ignorado",
@@ -227,6 +227,96 @@
    "arquivo": "lib/agente-preco-rodada.js",
    "de": "_cmp(a.k.anuncio, b.k.anuncio) || _cmp(a.k.tudo, b.k.tudo)",
    "para": "_cmp(a.k.anuncio, b.k.anuncio)"
+  },
+  {
+   "nome": "A147 compara o percentual arredondado",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (Math.abs(_c(novo) - _c(atual)) * 100 > cfg.variacao_max_pct * _c(atual) + 1e-6) return",
+   "para": "if (variacao > cfg.variacao_max_pct) return"
+  },
+  {
+   "nome": "A147 a recusa diz 5% passa de 5%",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "variacao_pct: Math.ceil(varExata * 100 - 1e-9) / 100, maximo_pct",
+   "para": "variacao_pct: variacao, maximo_pct"
+  },
+  {
+   "nome": "A147 o passo passa do pedido",
+   "arquivo": "lib/agente-preco-estrategias.js",
+   "de": "(sobe ? Math.floor(v * 100 + 1e-6) : Math.ceil(v * 100 - 1e-6)) / 100",
+   "para": "Math.round(v * 100) / 100"
+  },
+  {
+   "nome": "A147 o centavo exato escorrega",
+   "arquivo": "lib/agente-preco-estrategias.js",
+   "de": "Math.floor(v * 100 + 1e-6) : Math.ceil(v * 100 - 1e-6)",
+   "para": "Math.floor(v * 100 - 1e-3) : Math.ceil(v * 100 + 1e-3)"
+  },
+  {
+   "nome": "A145 margem sem valor passa",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "  if (_n(m.mc) == null || _n(m.mc_pct) == null) return _sai('MARGEM_DESCONHECIDA', { falta: ['o valor da margem'] });\n",
+   "para": ""
+  },
+  {
+   "nome": "A145 só o percentual é conferido",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (_n(m.mc) == null || _n(m.mc_pct) == null) return",
+   "para": "if (_n(m.mc_pct) == null) return"
+  },
+  {
+   "nome": "A145 só o valor em reais é conferido",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (_n(m.mc) == null || _n(m.mc_pct) == null) return",
+   "para": "if (_n(m.mc) == null) return"
+  },
+  {
+   "nome": "A145 pós-Ads sem valor passa",
+   "arquivo": "lib/agente-preco-gaiola.js",
+   "de": "if (!m.pos_ads || _n(m.pos_ads.mc) == null || _n(m.pos_ads.mc_pct) == null) return",
+   "para": "if (!m.pos_ads) return"
+  },
+  {
+   "nome": "A146 linha sem data serve",
+   "arquivo": "lib/agente-preco-diario.js",
+   "de": "if (typeof o.em !== 'string' || !isFinite(Date.parse(o.em)) || !EFEITOS.includes(o.efeito)) return false;",
+   "para": "if (!EFEITOS.includes(o.efeito)) return false;"
+  },
+  {
+   "nome": "A146 linha sem efeito serve",
+   "arquivo": "lib/agente-preco-diario.js",
+   "de": "!isFinite(Date.parse(o.em)) || !EFEITOS.includes(o.efeito)) return false;",
+   "para": "!isFinite(Date.parse(o.em))) return false;"
+  },
+  {
+   "nome": "A146 lista serve",
+   "arquivo": "lib/agente-preco-diario.js",
+   "de": "typeof o !== 'object' || Array.isArray(o)) return false;",
+   "para": "typeof o !== 'object') return false; if (Array.isArray(o)) return true;"
+  },
+  {
+   "nome": "A146 mudança sem anúncio serve",
+   "arquivo": "lib/agente-preco-diario.js",
+   "de": "return !['executada', 'simulada'].includes(o.efeito) || (o.anuncio != null && String(o.anuncio).trim() !== '');",
+   "para": "return true;"
+  },
+  {
+   "nome": "A146 grava o que não vai conseguir ler",
+   "arquivo": "lib/agente-preco-diario.js",
+   "de": "  if (!_linhaServe(linha)) throw new Error('diário: mudança sem dizer em qual anúncio');",
+   "para": "  "
+  },
+  {
+   "nome": "A141 a rodada julga a observação da outra empresa",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "if (obs.empresa != null && _canon(obs.empresa) !== chave) { resumo.de_outra_empresa++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "A141 o apelido da mesma empresa é recusado",
+   "arquivo": "lib/agente-preco-rodada.js",
+   "de": "_canon(obs.empresa) !== chave)",
+   "para": "obs.empresa !== chave)"
   }
  ]
 }

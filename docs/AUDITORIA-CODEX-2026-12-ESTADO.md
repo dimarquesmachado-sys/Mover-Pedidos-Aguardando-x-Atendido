@@ -22,24 +22,11 @@
   lia a ficha escrita por extenso no título, e perdia o intervalo ("A181–A188"), a ficha com letra minúscula na branch e a citada só no texto do PR. Cada
   uma foi conferida contra o texto do PR antes de mudar de lista. (Os totais de hoje estão nos títulos das duas listas.)
 
-## Sem PR ainda — 63 fichas
+## Sem PR ainda — 45 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Sinal no código |
 |---|---|---|---|---|
 | A042 | P2 | Mover | Dois PDFs no ZIP resultam em apenas um documento |  |
-| A098 | P2 | Mover | Atualização da tarifa do TikTok pode criar margem sem imposto |  |
-| A099 | P2 | Mover | TikTok conta pedido corrigido mesmo se nenhuma linha foi gravada |  |
-| A100 | P2 | Mover | Itens do TikTok podem ser pulados ou repetidos na virada de página |  |
-| A106 | P2 | Mover | Uma devolução cancelada absorve parte do custo de outra |  |
-| A107 | P2 | Mover | Resposta incompleta apaga gasto de Shopee Ads já conhecido |  |
-| A108 | P2 | Mover | Ads pagos no repasse ficam limitados a uma semana |  |
-| A109 | P2 | Mover | R13 ainda deixa retorno em trânsito com estado antigo |  |
-| A110 | P2 | Mover | R14 atribui preço de outra variação à devolução |  |
-| A111 | P2 | Mover | R15 transforma quantidade desconhecida em zero no ranking |  |
-| A112 | P2 | Mover | R15 associa a soma de itens diferentes ao primeiro SKU em “maiores” |  |
-| A113 | P2 | Mover | R15 impede recarregar o período depois de uma coleta |  |
-| A115 | P2 | Mover | O último segundo da data final aparece só em parte |  |
-| A116 | P2 | Mover | A coleta manual pode sobrescrever o trabalho da madrugada |  |
 | A121 | P2 | Mover | O único produto vendido some das curvas A e A+B |  |
 | A122 | P2 | Mover | Pedido em trânsito sem situação ou quantidade desaparece da soma |  |
 | A123 | P2 | Mover | Pedido repetido entre páginas dobra o que está a caminho |  |
@@ -73,24 +60,19 @@
 | A155 | P2 | Mover | Parte das agendas pode disparar durante a parada |  |
 | A159 | P2 | Mover | A conferência pode perder a cópia destinada a reimpressão |  |
 | A162 | P2 | Mover | O histórico da última noite pode desaparecer no reinício |  |
-| A173 | P2 | Mover | Linhas repetidas reutilizam o mesmo saldo de lixas |  |
-| A175 | P2 | Mover | O ajuste de parcelas aceita valor negativo |  |
-| A179 | P2 | Mover | Uma falha de persistência permite repetir o mesmo aviso ao cliente |  |
-| A180 | P2 | Mover | A escada deixa de ver a venda mais antiga após cem registros |  |
 | A190 | P2 | Mover | O relatório mensal não detecta corte de linhas pelo banco |  |
 | A191 | P2 | Mover | A busca por código de barras devolve produto vencido até após um 404 |  |
 | A192 | P2 | Mover | Recarregar o índice multiplica as consultas periódicas ao Bling |  |
 | A193 | P2 | Mover | Uma resposta atrasada pode recolocar no índice o produto da conta anterior |  |
 | A194 | P2 | Mover | Uma página inválida pode eliminar parte do índice persistente |  |
 | A236 | P2 | Expedição e Mover | Uma empresa nova exige adaptar o app de coleta e o destino das fotos |  |
-| A279 | P2 | Shopee | Reinício perde a fila de correção de notas já postadas |  |
 | A326 | P2 | Mover | A Toolbox aceita dados de devolução sem comprovar a NF original |  |
 | A343 | P2 | Mover | Três arquivos excedem a referência de três mil linhas do Mover |  |
 | A147 | P3 | Mover | Arredondar a variação antes da comparação deixa passar um centavo acima do teto |  |
 | A153 | P3 | Mover | A consulta de cota mistura dois dias na virada |  |
 | A344 | P3 | Mover | Duas funções da esteira não têm outra ocorrência pelo nome |  |
 
-## Tratadas — 291 fichas
+## Tratadas — 309 fichas
 
 | Ficha | Prioridade | Repositório | O que é | Tratada por (mergeado em) |
 |---|---|---|---|---|
@@ -190,12 +172,25 @@
 | A095 | P1 | Mover | O frete já pago no repasse da Shopee pode sair duas vezes | [Mover #1345](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1345) (15/12) |
 | A096 | P2 | Mover | Repasse conhecido sem comissão destacada fica fora do topo | [Mover #1345](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1345) (16/12) |
 | A097 | P1 | Mover | TikTok mostra duas margens para a mesma venda | [Mover #1346](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1346) (16/12) |
+| A098 | P2 | Mover | Atualização da tarifa do TikTok pode criar margem sem imposto | [Mover #2416](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2416) (28/12) |
+| A099 | P2 | Mover | TikTok conta pedido corrigido mesmo se nenhuma linha foi gravada | [Mover #2416](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2416) (28/12) |
+| A100 | P2 | Mover | Itens do TikTok podem ser pulados ou repetidos na virada de página | [Mover #2416](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2416) (28/12) |
 | A101 | P1 | Mover e Shopee | O coletor de devoluções pede um formato e o serviço envia outro | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
 | A102 | P1 | Mover | A Shopee pode gravar o consumo de anúncios de uma loja no histórico de outra | [Mover #2105](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2105) (26/12) |
 | A103 | P1 | Mover | Débito noturno da Shopee muda de mês e de ano no painel | [Mover #1464](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1464) (22/12) |
 | A104 | P2 | Mover e Shopee | A coleta deixa 59 segundos sem consulta entre janelas | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
 | A105 | P2 | Mover | O limite de páginas da Shopee vira confirmação de cobertura | [Mover #1327](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1327) (15/12) |
+| A106 | P2 | Mover | Uma devolução cancelada absorve parte do custo de outra | [Mover #2420](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2420) (28/12) |
+| A107 | P2 | Mover | Resposta incompleta apaga gasto de Shopee Ads já conhecido | [Mover #2420](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2420) (28/12) |
+| A108 | P2 | Mover | Ads pagos no repasse ficam limitados a uma semana | [Mover #2420](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2420) (28/12) |
+| A109 | P2 | Mover | R13 ainda deixa retorno em trânsito com estado antigo | [Mover #2422](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2422) (28/12) |
+| A110 | P2 | Mover | R14 atribui preço de outra variação à devolução | [Mover #2422](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2422) (28/12) |
+| A111 | P2 | Mover | R15 transforma quantidade desconhecida em zero no ranking | [Mover #2422](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2422) (28/12) |
+| A112 | P2 | Mover | R15 associa a soma de itens diferentes ao primeiro SKU em “maiores” | [Mover #2422](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2422) (28/12) |
+| A113 | P2 | Mover | R15 impede recarregar o período depois de uma coleta | [Mover #2422](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2422) (28/12) |
 | A114 | P1 | Mover | Resposta vazia do ML pode apagar a retenção e interromper a revisão | [Mover #1501](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1501) (23/12) |
+| A115 | P2 | Mover | O último segundo da data final aparece só em parte | [Mover #2422](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2422) (28/12) |
+| A116 | P2 | Mover | A coleta manual pode sobrescrever o trabalho da madrugada | [Mover #2422](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2422) (28/12) |
 | A117 | P1 | Mover | O Plano de Compra pode enviar o produto errado ao Bling | [Mover #2097](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2097) (26/12) |
 | A118 | P1 | Mover | Reinício esquece que o pedido de compra já foi criado | [Mover #2097](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2097) (26/12) |
 | A119 | P1 | Mover | Trinta dias de vendas viram 31 no Plano de Compra | [Mover #2100](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2100) (26/12) |
@@ -217,10 +212,14 @@
 | A170 | P1 | Mover | A edição ignora pedidos duplicados do mesmo pacote | [Mover #2332](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2332) (28/12) |
 | A171 | P1 | Mover | Repetir uma edição pode substituir um item já definido | [Mover #2332](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2332) (28/12) |
 | A172 | P1 | Mover | A quantidade comprada pode virar um kit quando o ML falha | [Mover #2338](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2338) (28/12) |
+| A173 | P2 | Mover | Linhas repetidas reutilizam o mesmo saldo de lixas | [Mover #2423](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2423) (28/12) |
 | A174 | P1 | Mover | Ajuste de centavos muda o valor de um desconto percentual | [Mover #2332](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2332) (28/12) |
+| A175 | P2 | Mover | O ajuste de parcelas aceita valor negativo | [Mover #2423](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2423) (28/12) |
 | A176 | P1 | Mover | Uma diferença de um centavo passa pela conferência do carrinho | [Mover #2332](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2332) (28/12) |
 | A177 | P1 | Mover | Falha ao conferir a edição dispara uma segunda escrita no pedido | [Mover #2332](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2332) (28/12) |
 | A178 | P1 | Mover | NF sem identificação encerra a venda como processada | [Mover #2355](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2355) (28/12) |
+| A179 | P2 | Mover | Uma falha de persistência permite repetir o mesmo aviso ao cliente | [Mover #2423](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2423) (28/12) |
+| A180 | P2 | Mover | A escada deixa de ver a venda mais antiga após cem registros | [Mover #2423](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/2423) (28/12) |
 | A181 | P1 | Mover | Uma entrada repetida pode registrar a saída para almoço | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A182 | P2 | Mover | O servidor repete inserções de ponto após resposta perdida | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
 | A183 | P1 | Mover | Sinalização incompleta oculta a batida sem criar solicitação | [Mover #1351](https://github.com/dimarquesmachado-sys/Mover-Pedidos-Aguardando-x-Atendido/pull/1351) (16/12) |
@@ -313,6 +312,7 @@
 | A276 | P2 | Shopee | O ciclo sem acesso aos pedidos prontos declara zero erros | [Shopee #61](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/61) (28/12) |
 | A277 | P1 | Shopee | A espera local permite rajadas e ignora o prazo do Bling | [Shopee #58](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/58) (28/12) |
 | A278 | P2 | Shopee | A deduplicação do Supabase ignora a empresa | [Shopee #61](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/61) (28/12) |
+| A279 | P2 | Shopee | Reinício perde a fila de correção de notas já postadas | [Shopee #65](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/65) (28/12) |
 | A280 | P2 | Shopee | Escritas podem ser repetidas automaticamente após perda de resposta | [Shopee #42](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/42) (17/12) |
 | A281 | P2 | Shopee | Duas rotinas podem renovar a mesma conta em paralelo e perder continuidade | [Shopee #61](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/61) (28/12) |
 | A282 | P2 | Shopee | O teste da rota de devoluções pode passar com a rota real quebrada | [Shopee #62](https://github.com/dimarquesmachado-sys/ambtotal-shopee-nf-sync-x-bling/pull/62) (28/12) |

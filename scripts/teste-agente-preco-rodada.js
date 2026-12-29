@@ -38,7 +38,8 @@ const AGORA = Date.parse('2026-12-13T15:00:00Z');   /* 12h de São Paulo */
     assert.deepStrictEqual(E.cobertura(OBS({ saldo: 0 })), { propostas: [], pulou: 'sem estoque' });
     assert.deepStrictEqual(E.cobertura(OBS({ saldo: null, venda_dia: undefined })), { propostas: [], pulou: 'sem dado: estoque, venda por dia' });
     assert.deepStrictEqual(E.cobertura(OBS({ prazo_dias: null })), { propostas: [], pulou: 'sem dado: prazo' });
-    assert.strictEqual(E.cobertura(OBS({ preco_atual: 19.9 })).propostas[0].preco_novo, 19.3, 'arredonda pros centavos');
+    assert.strictEqual(E.cobertura(OBS({ preco_atual: 19.9 })).propostas[0].preco_novo, 19.31, 'arredonda pro lado do preço de hoje (28/12, Codex A147): 19,303 baixaria mais que os 3%');
+    assert.deepStrictEqual([E.cobertura(OBS({ preco_atual: 99.99, venda_dia: 3 }), { passo_pct: 5 }).propostas[0].preco_novo, E.cobertura(OBS({ preco_atual: 120, venda_dia: 3 })).propostas[0].preco_novo, E.cobertura(OBS({ preco_atual: 120 })).propostas[0].preco_novo], [104.98, 123.6, 116.4], 'nunca passa do passo; o que já é centavo exato não muda');
     assert.strictEqual(E.cobertura(OBS({ preco_atual: 0.1 })).propostas.length, 0, 'passo que não muda o centavo não vira proposta');
     assert.strictEqual(E.cobertura(OBS(), { passo_pct: 1 }).propostas[0].preco_novo, 99);
     assert.deepStrictEqual(E.controle(OBS()), { propostas: [], pulou: null });
@@ -76,6 +77,16 @@ const AGORA = Date.parse('2026-12-13T15:00:00Z');   /* 12h de São Paulo */
     D.registrar(dir2, ent({ anuncio: 'D' }), { agora: Date.parse('2026-12-13T02:00:00Z') });                       /* 23h de 12/12 em SP: não é hoje */
     const rc = D.recentes(dir2, { agora: AGORA });
     assert.deepStrictEqual([rc.historico.map((h) => h.anuncio).sort(), rc.acoes_hoje, rc.ilegiveis], [['A', 'B', 'D'], 1, 0]);
+    /* 28/12 (Codex A146): JSON que abre mas não diz QUANDO, o efeito ou o anúncio da mudança não é linha lida — e com uma dessas a rodada não sabe
+       quantas mudanças já fez hoje: adia todas, em vez de usar a folga */
+    const boa = { em: new Date(AGORA).toISOString(), efeito: 'simulada', anuncio: 'Z' }, dir3 = path.join(tmp, 'diario-torto'), arq = D.arquivoDoMes(dir3, '2026-12');
+    fs.mkdirSync(path.dirname(arq), { recursive: true });
+    for (const [ruim, n] of [[{}, 1], [[], 1], [[boa], 1], [7, 1], [Object.assign({}, boa, { em: undefined }), 1], [Object.assign({}, boa, { em: 'ontem' }), 1], [Object.assign({}, boa, { em: 1797260400000 }), 1], [Object.assign({}, boa, { efeito: undefined }), 1], [Object.assign({}, boa, { efeito: 'quase' }), 1],
+      [Object.assign({}, boa, { anuncio: undefined }), 1], [Object.assign({}, boa, { anuncio: ' ' }), 1], [{ em: boa.em, efeito: 'nenhum' }, 0], [boa, 0]]) {
+      fs.writeFileSync(arq, JSON.stringify(boa) + '\n' + JSON.stringify(ruim) + '\n');
+      const lido = D.recentes(dir3, { agora: AGORA }); assert.deepStrictEqual([lido.ilegiveis, D.lerMes(dir3, '2026-12').entradas.length], [n, 2 - n], JSON.stringify(ruim));
+    }
+    assert.throws(() => D.registrar(dir3, ent({ anuncio: undefined }), { agora: AGORA }), /sem dizer em qual anúncio/); assert.ok(D.registrar(dir3, ent({ anuncio: undefined, efeito: 'nenhum', decisao: 'recusar' }), { agora: AGORA }), 'o que não mudou nada pode não dizer o anúncio');
   }
 
   /* ═══ C — a rodada ═══ */
@@ -97,6 +108,11 @@ const AGORA = Date.parse('2026-12-13T15:00:00Z');   /* 12h de São Paulo */
     assert.deepStrictEqual([r1.rodou, r1.ok, r1.modo, r1.observados, r1.fora_da_lista, r1.propostas, r1.registradas], [true, true, 'sombra', 5, 1, 3, 3]);
     assert.deepStrictEqual(r1.decisoes, { sombra: 2, adiar: 1 }, 'o teto do dia (2) vale DENTRO da rodada: a 3ª mudança fica pra amanhã');
     assert.deepStrictEqual(r1.pulados, [{ sku: 'KP16', anuncio: 'MLB4', motivo: 'sem dado: estoque' }]);
+    /* 28/12 (Codex A141): observação que diz ser de outra empresa não é medida, não vira proposta nem linha no diário; o apelido da mesma empresa vale */
+    { const dirE = pasta('outra-empresa', BOA), n0 = medidas.length;
+      const rE = await R.rodada({ empresa: 'amb', dir: dirE, observacoes: [obsDe('KP16', 'MLB1', { empresa: 'girassol' }), obsDe('LX-80', 'MLB2', { empresa: 'nao-existe' }), obsDe('FORA', 'MLB9', { empresa: 'girassol' })], margemDe, agora: AGORA, env: {} });
+      assert.deepStrictEqual([rE.rodou, rE.de_outra_empresa, rE.fora_da_lista, rE.propostas, rE.registradas, medidas.length - n0, fs.existsSync(D.arquivoDoMes(dirE, '2026-12'))], [true, 2, 1, 0, 0, 0, false]);
+      const rA = await R.rodada({ empresa: 'amb', dir: dirE, observacoes: [obsDe('KP16', 'MLB1', { empresa: 'ambtotal' }), obsDe('LX-80', 'MLB2', { empresa: 'amb' })], margemDe, agora: AGORA, env: {} }); assert.deepStrictEqual([rA.de_outra_empresa, rA.registradas], [0, 2]); medidas.length = n0; }
     assert.deepStrictEqual(medidas.slice(0, 2), [['MLB3', 97], ['MLB3', 100]], 'mede no preço novo E no de hoje (na ordem fixa: o SKU CX9 vem antes)');
     const linhas = D.lerMes(dir, '2026-12').entradas;
     assert.deepStrictEqual(linhas.map((l) => [l.anuncio, l.decisao, l.codigo, l.efeito]),

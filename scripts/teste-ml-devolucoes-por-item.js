@@ -160,7 +160,12 @@ const resumoDe = (w, extra) => ML.resumoDevolucoesML(Object.assign({}, w.ctx, ex
   assert.deepStrictEqual([s.quantidade, s.valor_devolvido, s.sem_valor, s.na_regra_antiga, s.reclamacoes_sem_devolucao, s.ainda_com_dinheiro_retido, s.custo_retorno_informado, s.demais_skus],
     [13, 445, 4, 0, 1, 1, 39.08, { skus: 0, qtd: 0, valor: 0, sem_qtd: 0, sem_valor: 0 }], 'o total (antes: R$ 300 só no 1º caso); 4 devoluções com item sem valor (C5, C6, C12, C14)');
   assert.strictEqual(s.valor_devolvido, Math.round(s.por_sku.reduce((a, k) => a + k.valor, 0) * 100) / 100, 'o total é a soma do detalhamento');
-  assert.deepStrictEqual(['SKU-A', 'SKU-X', 'SKU-Y'].map((k) => s.por_sku.find((x) => x.sku === k).custo_retorno), [34.08, 2.86, 2.14], 'o custo de retorno é da DEVOLUÇÃO: dividido entre os itens dela (28/12, A112), e soma uma vez');
+  assert.deepStrictEqual(['SKU-A', 'SKU-X', 'SKU-Y'].map((k) => s.por_sku.find((x) => x.sku === k).custo_retorno), [34.08, 2.85, 2.15], 'o custo de retorno é da DEVOLUÇÃO: dividido entre os itens dela (28/12, A112), e soma uma vez');
+  /* o centavo que sobra da divisão não vira custo NEGATIVO no item sem valor (R$ 10,01 entre 50, 50 e "não sei" dava −0,01 no último) */
+  w = mundo({ reclamacoes: [reclamacao('N1', 'ON')], retornos: { N1: retorno([linha('ON', 'MLB-NA', 1, 1), linha('ON', 'MLB-NB', 1, 1), linha('ON', 'MLB-NC', null, 3)]) },
+    pedidos: { ON: pedido('ON', [item('MLB-NA', 50, 1, 'N-A'), item('MLB-NB', 50, 1, 'N-B'), item('MLB-NC', 9, 3, 'N-C')]) }, custos: { N1: 10.01 } });
+  await ML.coletarDevolucoesML(w.ctx, 60); s = await resumoDe(w);
+  assert.deepStrictEqual([['N-A', 'N-B', 'N-C'].map((k) => s.por_sku.find((x) => x.sku === k).custo_retorno), s.custo_retorno_informado], [[5, 5.01, 0], 10.01], 'nenhum item com custo de retorno negativo, e a soma fecha');
 
   /* ═══ B — A LEITURA QUE FALHA NÃO CARIMBA ═══ */
   for (const [como, onde] of [[500, 'retornos'], ['rede', 'retornos'], ['ilegivel', 'retornos'], ['torto', 'retornos'], [503, 'pedidos'], ['rede', 'pedidos'], ['ilegivel', 'pedidos'], ['torto', 'pedidos']]) {
