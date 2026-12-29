@@ -289,8 +289,8 @@
   {
    "nome": "o que já sumiu prende a tela",
    "arquivo": "lib/ml-anuncio-bling.js",
-   "de": "if (l.nao) return { ok: true, ja: true };",
-   "para": "if (l.nao) throw falha('x');"
+   "de": "if (l.nao) { esquece(); return { ok: true, ja: true }; }",
+   "para": "if (l.nao) { throw falha('x'); }"
   },
   {
    "nome": "apagou sem saber e diz que apagou",
@@ -377,24 +377,6 @@
    "para": "else if (false) f.push("
   },
   {
-   "nome": "k14 preço trocado no Mercado Livre calado",
-   "arquivo": "lib/ml-anuncio-bling.js",
-   "de": "else if (centavos(x.price) !== centavos(e.preco)) f.push(",
-   "para": "else if (false) f.push("
-  },
-  {
-   "nome": "k15 variação a menos no Mercado Livre calada",
-   "arquivo": "lib/ml-anuncio-bling.js",
-   "de": "else if (l.length !== q.length) f.push('ficaram '",
-   "para": "else if (false) f.push('ficaram '"
-  },
-  {
-   "nome": "k16 preço de variação trocado no Mercado Livre calado",
-   "arquivo": "lib/ml-anuncio-bling.js",
-   "de": "else if (l.join() !== q.join()) f.push(",
-   "para": "else if (false) f.push("
-  },
-  {
    "nome": "k17 o Mercado Livre que não diz o tipo passa",
    "arquivo": "lib/ml-anuncio-bling.js",
    "de": "if (!t) f.push('o Mercado Livre não disse o tipo do anúncio'); else if",
@@ -433,26 +415,14 @@
   {
    "nome": "k23 apagar não tira a lembrança do rascunho",
    "arquivo": "lib/ml-anuncio-bling.js",
-   "de": "if (guarda) try { guarda.tirar(p.id); }",
-   "para": "if (false) try { guarda.tirar(p.id); }"
+   "de": "    esquece(); return { ok: true };",
+   "para": "    return { ok: true };"
   },
   {
    "nome": "k24 a leitura no Mercado Livre não pede a categoria",
    "arquivo": "lib/ml-anuncio-bling.js",
    "de": "listing_type_id,category_id,sale_terms",
    "para": "listing_type_id,sale_terms"
-  },
-  {
-   "nome": "k25 a leitura no Mercado Livre não pede as variações",
-   "arquivo": "lib/ml-anuncio-bling.js",
-   "de": "sale_terms,shipping,variations'",
-   "para": "sale_terms,shipping'"
-  },
-  {
-   "nome": "k26 o preço das variações não fica guardado",
-   "arquivo": "lib/ml-anuncio-bling.js",
-   "de": "precos: corpo.variacoes ? corpo.variacoes.map((v) => v.preco.valor) : null",
-   "para": "precos: null"
   },
   {
    "nome": "m1 o arquivo quebrado vira memória vazia",
@@ -525,6 +495,168 @@
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
    "de": "deps: () => ({ garantirTokenML, readBody, ehAdmin, CACHE_DIR }) });   /* CACHE_DIR: onde",
    "para": "deps: () => ({ garantirTokenML, readBody, ehAdmin }) });   /* CACHE_DIR: onde"
+  },
+  {
+   "nome": "k14 preço trocado no Mercado Livre calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (centavos(x.price) !== centavos(e.preco)) f.push(",
+   "para": "else if (false) f.push("
+  },
+  {
+   "nome": "k15 variação a menos no Mercado Livre calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (l.length !== pedidas.length) f.push(",
+   "para": "if (false) f.push("
+  },
+  {
+   "nome": "k16 o preço da variação é comparado fora de ordem, sem o SKU (os trocados passam)",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const minhas = l.filter((v) => skuNoML(v) === q.sku), v = minhas[0],",
+   "para": "const minhas = [l[pedidas.indexOf(q) === 0 ? 1 : 0]].filter(Boolean), v = minhas[0],"
+  },
+  {
+   "nome": "k25 a leitura no Mercado Livre não pede as variações",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "sale_terms,shipping,variations&include_attributes=all'",
+   "para": "sale_terms,shipping&include_attributes=all'"
+  },
+  {
+   "nome": "k26 o que foi pedido em cada variação não fica guardado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "variacoes: corpo.variacoes ? corpo.variacoes.map((v) => ({ sku: attr(v.atributos, 'SELLER_SKU'),",
+   "para": "variacoes: !corpo.variacoes ? corpo.variacoes.map((v) => ({ sku: attr(v.atributos, 'SELLER_SKU'),"
+  },
+  {
+   "nome": "k27 a leitura no Mercado Livre não pede o SKU das variações",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "variations&include_attributes=all'",
+   "para": "variations'"
+  },
+  {
+   "nome": "k28 preço de variação trocado calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (centavos(v.price) !== centavos(q.preco)) f.push(",
+   "para": "else if (false) f.push("
+  },
+  {
+   "nome": "k29 variação que não está no Mercado Livre calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!v) { if (!semSku) f.push('a variação ' + q.sku + ' não está no anúncio do Mercado Livre'); continue; }",
+   "para": "if (!v) { continue; }"
+  },
+  {
+   "nome": "k30 sem o SKU no Mercado Livre, a variação é acusada de faltar",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!v) { if (!semSku) f.push(",
+   "para": "if (!v) { if (true) f.push("
+  },
+  {
+   "nome": "k31 variação sem SKU no Mercado Livre calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (semSku) f.push('o Mercado Livre não disse o SKU de '",
+   "para": "if (false) f.push('o Mercado Livre não disse o SKU de '"
+  },
+  {
+   "nome": "k32 variação repetida no Mercado Livre calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (minhas.length > 1) f.push(",
+   "para": "if (false) f.push("
+  },
+  {
+   "nome": "k33 campo de variação que não ficou calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!c) f.push(quem + id + ' não ficou no Mercado Livre'); else if",
+   "para": "if (!c) void 0; else if"
+  },
+  {
+   "nome": "k34 campo de variação trocado calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (txt(c.value_id) !== txt(valor) && plano(c.value_name) !== plano(valor)) f.push(",
+   "para": "else if (false) f.push("
+  },
+  {
+   "nome": "k35 o campo de lista só bate pelo nome (o código não vale)",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (txt(c.value_id) !== txt(valor) && plano(c.value_name) !== plano(valor)) f.push(",
+   "para": "else if (plano(c.value_name) !== plano(valor)) f.push("
+  },
+  {
+   "nome": "k36 o campo da variação só é procurado no eixo",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const la = [].concat(Array.isArray(v.attribute_combinations) ? v.attribute_combinations : [], Array.isArray(v.attributes) ? v.attributes : []);",
+   "para": "const la = [].concat(Array.isArray(v.attribute_combinations) ? v.attribute_combinations : []);"
+  },
+  {
+   "nome": "k37 EAN que não ficou calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!g) f.push(quem + 'o EAN não ficou no Mercado Livre'); else if",
+   "para": "if (!g) void 0; else if"
+  },
+  {
+   "nome": "k38 EAN trocado calado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (g.replace(/\\D/g, '') !== String(q.gtin).replace(/\\D/g, '')) f.push(",
+   "para": "else if (false) f.push("
+  },
+  {
+   "nome": "k39 foto que faltou na variação calada",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "else if (v.picture_ids.length !== q.fotos) f.push(",
+   "para": "else if (false) f.push("
+  },
+  {
+   "nome": "k40 fotos que o Mercado Livre não disse passam",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!Array.isArray(v.picture_ids)) f.push(quem + 'o Mercado Livre não disse as fotos'); else if",
+   "para": "if (!Array.isArray(v.picture_ids)) void 0; else if"
+  },
+  {
+   "nome": "k41 preço de variação que o Mercado Livre não disse passa",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!temPreco(v.price)) f.push(quem + 'o Mercado Livre não disse o preço'); else if",
+   "para": "if (!temPreco(v.price)) void 0; else if"
+  },
+  {
+   "nome": "k42 variações que o Mercado Livre não disse passam",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (!Array.isArray(lidas)) return ['o Mercado Livre não disse as variações'];",
+   "para": "if (!Array.isArray(lidas)) return [];"
+  },
+  {
+   "nome": "k43 o SKU da variação só vale pelo campo antigo",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "txt((doML(v, 'SELLER_SKU') || {}).value_name || v.seller_custom_field)",
+   "para": "txt(v.seller_custom_field)"
+  },
+  {
+   "nome": "k44 o SKU da variação só vale pelo atributo",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "txt((doML(v, 'SELLER_SKU') || {}).value_name || v.seller_custom_field)",
+   "para": "txt((doML(v, 'SELLER_SKU') || {}).value_name)"
+  },
+  {
+   "nome": "k45 o EAN da variação não fica guardado",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "gtin: attr(v.atributos, 'GTIN'), fotos: v.imagens.length }))",
+   "para": "gtin: '', fotos: v.imagens.length }))"
+  },
+  {
+   "nome": "k46 as fotos da variação não ficam guardadas",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "gtin: attr(v.atributos, 'GTIN'), fotos: v.imagens.length }))",
+   "para": "gtin: attr(v.atributos, 'GTIN'), fotos: 0 }))"
+  },
+  {
+   "nome": "k47 os campos da variação não ficam guardados",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "campos: v.atributos.filter((a) => !FORA_DA_VARIACAO.includes(a.id)).map((a) => [a.id, a.valor]),",
+   "para": "campos: [],"
+  },
+  {
+   "nome": "k48 o rascunho que já sumiu do Bling deixa a lembrança",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (l.nao) { esquece(); return { ok: true, ja: true }; }",
+   "para": "if (l.nao) { return { ok: true, ja: true }; }"
   }
  ]
 }
