@@ -1,0 +1,167 @@
+{
+ "origem": "28/12/2026 — lixas a combinar (Codex A173, A175, A179, A180)",
+ "_nota": "o saldo somado, as parcelas, o aviso da escada uma vez e a lista inteira",
+ "testes": [
+  "scripts/teste-lixas-edicao-pedido.js",
+  "scripts/teste-lixas-escada-aviso.js",
+  "scripts/teste-lixas-saldo-quantidade.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "1 cada linha confere sozinha",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "x.pedido += Number(g.quantidade) || 0;",
+   "para": "x.pedido = Number(g.quantidade) || 0;"
+  },
+  {
+   "nome": "2 vale o maior saldo lido",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "Math.min(x.disponivel, disp)",
+   "para": "Math.max(x.disponivel, disp)"
+  },
+  {
+   "nome": "3 os kits não se somam",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  if (falta) return { ...falta, pedidoId: buscar.pedidoId };\n",
+   "para": ""
+  },
+  {
+   "nome": "4 qualquer diferença vai pra última parcela",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "if (Math.abs(diff) > lista.length || centavos(ult.valor) + diff < 0) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "5 a última pode ficar negativa por um centavo",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": " || centavos(ult.valor) + diff < 0) return",
+   "para": ") return"
+  },
+  {
+   "nome": "6 a parcela negativa que fecha passa",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "if (lista.some(p => !(centavos(p && p.valor) >= 0))) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "7 o pedido de um item não confere as parcelas",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  const parcelas = acertarParcelas(body, pedido.total, buscar.pedidoId);\n  if (parcelas) return parcelas;\n\n  // 6.",
+   "para": "  // 6."
+  },
+  {
+   "nome": "8 o carrinho de kits não confere as parcelas",
+   "arquivo": "lixas-combinar/blingPedidos.js",
+   "de": "  const parcelas = acertarParcelas(body, pedido.total, buscar.pedidoId);\n  if (parcelas) return parcelas;\n\n  if (dryRun) {",
+   "para": "  if (dryRun) {"
+  },
+  {
+   "nome": "9 a auto-emissão olha linha por linha",
+   "arquivo": "auto-mensagens/fluxos.js",
+   "de": "porGrao.set(String(g.grao), (porGrao.get(String(g.grao)) || 0) + Number(g.quantidade || 0));",
+   "para": "porGrao.set(String(g.grao), Number(g.quantidade || 0));"
+  },
+  {
+   "nome": "10 manda sem reservar",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "if (!res || !res.ok || res.bloqueada || (Array.isArray(res.data) && res.data.length !== 1)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "11 a reserva não confere o nível lido",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "somenteSe: `escada_avisos=${eraAvisos === null ? 'is.null' : `eq.${eraAvisos}`}&venda",
+   "para": "somenteSe: `venda"
+  },
+  {
+   "nome": "12 a reserva não vê a nota que saiu",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "&nf_emitida_em=is.null&ml_etiqueta_em=is.null&processado_manual_em=is.null`",
+   "para": "`"
+  },
+  {
+   "nome": "13 não devolve o nível do que não saiu",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "const volta = await lcp.atualizarVenda(orderId, { escada_avisos: eraAvisos, escada_avisado_em: eraEm }, {",
+   "para": "const volta = await (async () => ({ ok: true }))(orderId, {}, {"
+  },
+  {
+   "nome": "14 não lê a conversa antes",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": "  if (antes) return { ok: true, jaEstava: true };",
+   "para": ""
+  },
+  {
+   "nome": "15 sem ler a conversa, manda",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": "if (antes === null && !naDuvidaManda) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "16 a resposta perdida vai pelo outro caminho",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": "if (!perdeu) continue;",
+   "para": "if (como !== 'enviarMensagem') continue;"
+  },
+  {
+   "nome": "17 o 5xx é recusa",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": "perdeu = Number(r.status) >= 500 || Number(r.status) === 408; }",
+   "para": "}"
+  },
+  {
+   "nome": "18 o 408 é recusa",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": " || Number(r.status) === 408;",
+   "para": ";"
+  },
+  {
+   "nome": "19 não confere depois de perder a resposta",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": "return (await ler()) ? { ok: true } : { ok: false, incerto: true, erro };",
+   "para": "return { ok: false, incerto: true, erro };"
+  },
+  {
+   "nome": "20 o aviso antigo conta como este",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": "&& (!t || t > desde)",
+   "para": ""
+  },
+  {
+   "nome": "21 só a primeira página",
+   "arquivo": "auto-mensagens/lixasCombinarPendentes.js",
+   "de": "    if (r.data.length < pagina) return { data: [...vistas.values()], completa: true };",
+   "para": "    return { data: [...vistas.values()], completa: true };"
+  },
+  {
+   "nome": "22 a lista que falhou é lista vazia",
+   "arquivo": "auto-mensagens/lixasCombinarPendentes.js",
+   "de": "if (!r || !r.ok || !Array.isArray(r.data)) return parou(",
+   "para": "if (!r || !r.ok || !Array.isArray(r.data)) return { data: [...vistas.values()], completa: true }; if (false) return parou("
+  },
+  {
+   "nome": "23 a página repetida não para",
+   "arquivo": "auto-mensagens/lixasCombinarPendentes.js",
+   "de": "    if (vistas.size === antes) return parou(`a lista ${status} repetiu a mesma pagina`);\n",
+   "para": ""
+  },
+  {
+   "nome": "24 a escada não diz que leu pela metade",
+   "arquivo": "auto-mensagens/escada.js",
+   "de": "  if (paradas.length) {\n    stats",
+   "para": "  if (false) {\n    stats"
+  },
+  {
+   "nome": "25 o texto do cliente vale como aviso mandado",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": "String(m.from?.user_id || m.from_user_id || '') === loja && ",
+   "para": ""
+  },
+  {
+   "nome": "26 sem saber quem é a loja, diz que não mandou",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": "  if (!loja) return null;\n",
+   "para": ""
+  }
+ ]
+}

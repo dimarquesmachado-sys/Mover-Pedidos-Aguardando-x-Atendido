@@ -1275,8 +1275,11 @@ async function _processarAutoEmissaoInner({ venda, iaResult, graosResult, lcp })
     }
   }
 
-  // Guarda 4 — cada grao existe nos disponiveis e tem estoque suficiente
-  for (const g of graosEscolhidos) {
+  // Guarda 4 — cada grao existe nos disponiveis e tem estoque suficiente, somando as linhas do mesmo grao (Codex A173)
+  const porGrao = new Map();
+  for (const g of graosEscolhidos) porGrao.set(String(g.grao), (porGrao.get(String(g.grao)) || 0) + Number(g.quantidade || 0));
+  for (const [grao, quantidade] of porGrao) {
+    const g = { grao, quantidade };
     const disp = graosResult.graos.find(x => String(x.grao) === String(g.grao));
     if (!disp) {
       await lcp.atualizarVenda(orderId, { status: 'precisa_atencao_humano', bling_erro: `auto: grao ${g.grao} indisponivel no Bling` });
