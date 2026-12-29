@@ -79,7 +79,7 @@
   },
   {
    "nome": "m13 SKU vazio casa com codigo vazio",
-   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "arquivo": "lib/checkout/produto-ativo.js",
    "de": "cod(a) !== '' && ",
    "para": ""
   },
