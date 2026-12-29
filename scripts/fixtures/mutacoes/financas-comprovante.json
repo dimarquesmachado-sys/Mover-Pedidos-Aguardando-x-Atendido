@@ -19,8 +19,8 @@
   {
    "nome": "c3 o agendado conta como pago",
    "arquivo": "lib/financas-arquivo.js",
-   "de": " || /agendad[oa]|agendamento/.test(t.slice(0, 400))",
-   "para": ""
+   "de": "if (!m || agendado(t)) return false;",
+   "para": "if (!m) return false;"
   },
   {
    "nome": "c4 a frase do boleto passa",
@@ -61,7 +61,7 @@
   {
    "nome": "c10 a data da impressão conta",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "valem = datas.some((d) => d.certa) ? datas.filter((d) => d.certa) : datas",
+   "de": "valem = certas.length || !ehComprovante(texto) ? certas : datas",
    "para": "valem = datas"
   },
   {
@@ -115,8 +115,8 @@
   {
    "nome": "c19 o imposto não é do governo",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "prefeitura/.test(t) ? 'governo' : /(?<![a-z])(titulos",
-   "para": "prefeitura/.test(t) ? 'outro' : /(?<![a-z])(titulos"
+   "de": "prefeitura/.test(t) ? 'governo' : doNome",
+   "para": "prefeitura/.test(t) ? 'outro' : doNome"
   },
   {
    "nome": "c20 o boleto pago não é de fornecedor",
@@ -129,6 +129,30 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "' + MES_CURTO.join('|') + '",
    "para": "xxx"
+  },
+  {
+   "nome": "c24 o agendado ganha o dia do pagamento",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " if (agendado(t)) return null;",
+   "para": ""
+  },
+  {
+   "nome": "c25 qualquer data serve ao que só o nome diz ser comprovante",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "certas.length || !ehComprovante(texto) ? certas",
+   "para": "certas.length ? certas"
+  },
+  {
+   "nome": "c26 a leitura do comprovante é recusada",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (p.tipo === 'comprovante' && ['guia', 'boleto', 'fatura'].includes(x.tipo)) return x.origem === 'outro' || x.origem === p.origem;",
+   "para": ""
+  },
+  {
+   "nome": "c27 o boleto pago perde o dono",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "doNome === 'boleto' || /(?<![a-z])(titulos",
+   "para": "/(?<![a-z])(titulos"
   },
   {
    "nome": "c22 dois dias viram um",

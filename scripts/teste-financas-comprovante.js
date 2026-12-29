@@ -18,7 +18,7 @@ const PIX = 'Banco Inventado 10:12\nComprovante de Pix\nValor R$ 1.200,00\nData 
   /* a guia começa pelo documento, mesmo dizendo depois que serve de comprovante */
   assert.strictEqual((await prep('Documento de Arrecadação do Simples Nacional via comprovante de pagamento Período de Apuração Novembro/2026')).tipo, 'guia');
   /* o que o nome diz: "boleto" ou "DAS" que por dentro é o comprovante é comprovante; extrato e nota, não */
-  assert.deepStrictEqual([await ve(PIX, 'boleto galpão 10-2026.jpg'), (await ve(PIX, 'DAS pago.jpg')).slice(0, 2), (await ve(PIX, 'extrato 10-2026.jpg'))[1]], [['outro', 'comprovante', '2026-10', '2026-10'], ['governo', 'comprovante'], 'extrato']);
+  assert.deepStrictEqual([await ve(PIX, 'boleto galpão 10-2026.jpg'), (await ve(PIX, 'DAS pago.jpg')).slice(0, 2), (await ve(PIX, 'extrato 10-2026.jpg'))[1]], [['fornecedor', 'comprovante', '2026-10', '2026-10'], ['governo', 'comprovante'], 'extrato']);
 
   /* ═══ B ═══ */
   const dia = async (t, nome) => { const p = await prep('Comprovante de pagamento ' + t, nome); return [p.de, (p.avisos.find((a) => /pagamento/.test(a)) || '').split(', ')[1] || null]; };
@@ -33,6 +33,12 @@ const PIX = 'Banco Inventado 10:12\nComprovante de Pix\nValor R$ 1.200,00\nData 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cp-')), sobe = async (nome, texto) => { const b = foto(), p = await F.preparar({ nome, conteudo: b }), x = F.guardar(dir, p, b, 'chefe', T0).doc; return texto ? (await F.daFoto(dir, { id: x.id, texto, certeza: 90 }, T0, HOJE)).doc : x; };
   { const x = await sobe(CEL, PIX); assert.deepStrictEqual([x.origem, x.tipo, x.de, x.avisos], ['outro', 'comprovante', '2026-11', ['li pela foto: confira se está certo', 'o nome não diz o mês: guardei pelo dia do pagamento, 05/11/2026']]); }
   { const x = await sobe('comprovante aluguel 10-2026.jpg'); assert.deepStrictEqual([F.queFoto(x), x.avisos], [false, []], 'o nome já diz o que é e o mês: não precisa ler, nem perguntar de quem é'); }
+  /* guardada pelo nome como boleto, guia ou fatura: a leitura diz que é o comprovante, e isso vale. O dono que já se sabia não é trocado (Codex #2503) */
+  for (const [nome, origem] of [['boleto.jpg', 'fornecedor'], ['DAS pago.jpg', 'governo'], ['fatura.jpg', 'outro']]) { const x = await sobe(nome); assert.notStrictEqual(x.tipo, 'comprovante'); const y = await sobe(nome, PIX); assert.deepStrictEqual([y.origem, y.tipo, y.de, y.avisos[0]], [origem, 'comprovante', '2026-11', 'li pela foto: confira se está certo'], nome); }
+  { const y = await sobe('mercado pago boleto.jpg', PIX); assert.deepStrictEqual([y.origem, y.tipo], ['mercado-pago', 'comprovante']); }
+  /* o agendado que se chama "comprovante" não ganha o mês, nem a frase de que foi pago; e sem o título, só vale a data que o papel chama de pagamento */
+  { const y = await sobe('comprovante agendamento.jpg', 'Comprovante de agendamento Pix data do pagamento 05/11/2026 valor banco inventado fulano de tal'); assert.deepStrictEqual([y.tipo, y.de, y.avisos.some((a) => /guardei pelo/.test(a))], ['comprovante', null, false]); }
+  assert.deepStrictEqual([(await prep('um papel qualquer de 05/11/2026', 'comprovante x.jpg')).de, (await prep('um papel qualquer impresso 29/12/2026 pago em 05/11/2026', 'comprovante x.jpg')).de], [null, '2026-11']);
   /* a foto que já tinha sido lida, sem ninguém reconhecer, é lida de novo; o que a pessoa disse, não */
   { const a = await sobe(CEL, 'folha qualquer com bastante palavra mas que nada diz sobre conta'), ind = path.join(dir, 'financas/indice.json'), j = JSON.parse(fs.readFileSync(ind, 'utf8')); assert.strictEqual(F.queFoto(a), false); for (const x of j.docs) if (x.id === a.id) x.foto = 1; fs.writeFileSync(ind, JSON.stringify(j)); assert.strictEqual(F.queFoto(F.lista(dir).docs.find((x) => x.id === a.id)), true); }
   /* o PDF guardado antes, que ninguém reconheceu, se acerta sozinho */
