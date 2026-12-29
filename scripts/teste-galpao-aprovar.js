@@ -517,7 +517,15 @@ function blingFalso() {
       assert.deepStrictEqual([x.st, /registro das aprovações/.test(x.o.erro)], [500, true]);
       x = await M.chama('POST', P + '/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'P1', contado: 1, bling: 0 }] });
       assert.ok(/registro das aprovações/.test(x.o.itens[0].erro) && M.B.lancados.length === n0 && fs.readFileSync(arq, 'utf8') === '{x');
-      fs.writeFileSync(arq, salvo); }
+      fs.writeFileSync(arq, '{"aprovacoes":[]}');   /* (29/12: como lista, o registro novo não seria guardado no arquivo) */
+      assert.strictEqual((await M.chama('GET', P + '/galpao-aprovar-lista')).st, 500);
+      fs.writeFileSync(arq, salvo);
+      /* 29/12: o disco que não respondeu (o existsSync diz false pra qualquer erro) é "não li", nunca "nada foi lançado" */
+      const st0 = fs.statSync, ex0 = fs.existsSync;
+      fs.statSync = (f, ...r) => { if (String(f) === arq) throw Object.assign(new Error('EIO'), { code: 'EIO' }); return st0(f, ...r); };
+      fs.existsSync = (f) => (String(f) === arq ? false : ex0(f));
+      try { x = await M.chama('GET', P + '/galpao-aprovar-lista'); } finally { fs.statSync = st0; fs.existsSync = ex0; }
+      assert.deepStrictEqual([x.st, /registro das aprovações/.test(x.o.erro), fs.readFileSync(arq, 'utf8') === salvo], [500, true, true]); }
     delete process.env[ENV];
   }
   /* um Bling que aceita a conexão e nunca responde: o item falha no prazo, a trava solta e o lote libera (Codex #1021) */

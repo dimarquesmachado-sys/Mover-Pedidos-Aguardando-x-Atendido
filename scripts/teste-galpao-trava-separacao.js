@@ -452,6 +452,12 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   fs.writeFileSync(ARQ_T, JSON.stringify({ outra: 1 }));
   assert.deepStrictEqual(tv({ id: '102' }).st, 503, 'sem a hora: ilegível');
   fs.writeFileSync(ARQ_T, JSON.stringify(T));
+  /* 29/12: o disco que não respondeu (o existsSync diz false pra qualquer erro) não é "ainda não tem trava": não finaliza e não recria */
+  { const antes = fs.readFileSync(ARQ_T, 'utf8'), rd = fs.readFileSync, ex = fs.existsSync; let r;
+    fs.readFileSync = (f, ...o) => { if (String(f) === ARQ_T) throw Object.assign(new Error('EIO'), { code: 'EIO' }); return rd(f, ...o); };
+    fs.existsSync = (f) => (String(f) === ARQ_T ? false : ex(f));
+    try { r = tv({ id: '102' }); } finally { fs.readFileSync = rd; fs.existsSync = ex; }
+    assert.deepStrictEqual([r && r.st, fs.readFileSync(ARQ_T, 'utf8') === antes], [503, true], 'o disco falhou: a trava foi recriada'); }
 
   /* ═══ C — a finalização ═══ */
   { const RC = require('../lib/checkout/rotas-conferido');

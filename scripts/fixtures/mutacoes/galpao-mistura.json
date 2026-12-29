@@ -1,0 +1,33 @@
+{
+ "origem": "O uso misturado do galpão não perde nem inventa peça (29/12, revisão geral do WMS)",
+ "_nota": "lib/galpao-estoque.js — operações sorteadas, com o disco falhando e o serviço reiniciando",
+ "testes": [
+  "scripts/teste-galpao-mistura.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "mi1 a gravação que falhou é dada como feita",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      return true;\n    } catch (e) { return false; }\n  }\n  const ERRO_LER",
+   "para": "      return true;\n    } catch (e) { return true; }\n  }\n  const ERRO_LER"
+  },
+  {
+   "nome": "mi2 o histórico que falhou não é avisado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "gravou ? {} : { sem_historico: true }",
+   "para": "{}"
+  },
+  {
+   "nome": "mi3 mover cria uma peça",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "sku: (destino[k] || origem).sku, qtd: ja + q }",
+   "para": "sku: (destino[k] || origem).sku, qtd: ja + q + 1 }"
+  },
+  {
+   "nome": "mi4 mover por cima do que já estava lá",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "sku: (destino[k] || origem).sku, qtd: ja + q }",
+   "para": "sku: (destino[k] || origem).sku, qtd: q }"
+  }
+ ]
+}
