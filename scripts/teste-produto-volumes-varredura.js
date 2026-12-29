@@ -28,7 +28,7 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   let fora = new Set(), outro = new Set();
   const consultas = [];
   const blingGet = async (u) => {
-    const m = /^\/produtos\?codigo=([^&]+)&limite=1$/.exec(u);
+    const m = /^\/produtos\?codigo=([^&]+)&limite=100$/.exec(u);
     const sku = m && decodeURIComponent(m[1]); consultas.push(sku);
     if (fora.has(sku)) return { ok: false, status: 429 };
     const p = BLING[sku]; return { ok: true, data: { data: p ? [{ id: p.id, codigo: p.codigo }] : [] } };

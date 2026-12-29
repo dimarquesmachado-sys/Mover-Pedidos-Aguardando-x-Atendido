@@ -79,7 +79,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
     assert.deepStrictEqual([idx['7898978766201'].kit, idx['7898978766201'].ean, idx['7898978766201'].nome, idx['sku:KIT1'].kit, Object.keys(idx).length], [false, '7898978766201', 'CM5', true, 7], 'só a foto muda no índice');
     const dash = ler(DASH);
     assert.deepStrictEqual([dash.CM5, dash.kit1, dash.IGUAL.ts_img, dash.SALDO, 'NOVO' in dash, 'CM6' in dash],
-      [{ img: 'https://nova/cm5.jpg', ts_img: relogio, foto_v: 6, saldo: 3, ts: 111, nome: 'CM5' }, { img: 'https://componente/kit1.jpg', ts_img: 5 }, relogio, { saldo: 9, ts: 222 }, false, false],
+      [{ img: 'https://nova/cm5.jpg', ts_img: relogio, foto_v: 6, saldo: 3, ts: 111, nome: 'CM5', foto_cod: true }, { img: 'https://componente/kit1.jpg', ts_img: 5 }, relogio, { saldo: 9, ts: 222 }, false, false],
       'o dashboard: a foto nova com o carimbo (o saldo intacto); a confirmada ganha o carimbo; sem foto não apaga; o que ele não pediu não nasce');
     assert.deepStrictEqual(ler(EST), { diaria_em: '2026-12-07T06:30:00.000Z', ultima: r, completa_em: '2026-12-07T06:30:00.000Z' });
     assert.strictEqual(FC.texto(r), 'alterados no Bling desde 06/12/2026: 1 produto(s), 1 foto(s) nova(s) no catálogo, 1 no dashboard · varredura completa (15 dias): 9 produto(s), 2 foto(s) nova(s) no catálogo e 0 no dashboard que a lista dos alterados não trouxe');

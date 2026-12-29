@@ -215,6 +215,9 @@ for (const [emp, pasta, tag, arq] of EMP) {
     if (k === 'GET /config-fiscal') r = _trocar(r, JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rotas-comuns-config-fiscal-trocas.json'), 'utf8'))[emp]);
     if (k === 'POST /sku-info') r = _trocar(r, [[['let _skuInfoCache = lerSkuInfoCache();', 'if (!_skuInfoCache) { _skuInfoCache = readJson(CACHE_SKUINFO, {}); gravarSkuInfoCache(_skuInfoCache); }'],
       ['if (!_skuInfoCache) _skuInfoCache = readJson(CACHE_SKUINFO, {});']]]);
+    /* 29/12: TROCA de propósito — o raio-X do custo mostra o produto DESTE código (scripts/teste-cadastro-do-sku-resto.js) */
+    if (k === 'GET /custo-sync') r = _trocar(r, [[["const rb = await blingGet('/produtos?codigo=' + encodeURIComponent(skuProbe) + '&criterio=5&limite=' + POR_BUSCA);"], ["const rb = await blingGet('/produtos?codigo=' + encodeURIComponent(skuProbe) + '&criterio=5&limite=3');"]],
+      [['const it0 = escolher(lst, skuProbe).provavel;'], ['const it0 = lst[0] || null;']]]);
     if (k === 'GET /custo-sync') {
       const _T = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rotas-comuns-custo-sync-trocas.json'), 'utf8'));
       if (emp === 'good') r = _trocar(r, [[_T.peca_status, _T.good_status], [_T.peca_raw, []]]);

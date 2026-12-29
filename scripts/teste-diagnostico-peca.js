@@ -57,7 +57,15 @@ let comoGir = desesc(peca.slice(i + "  const PREFIXO = o.prefixo, EMPRESA = o.em
   /* 17/12: a sonda do Mercado Pago não devolve mais os 8 primeiros caracteres do token (o dono: "Jamais pode entregar a admin
      key ou outras senhas" — pedaço de credencial não sai em resposta); diz só se o token tem o formato certo. Vale pras três —
      pra comparar com a Girassol de antes, desfaz a mudança de propósito */
-  .split('out.mp_token_comeca_com_APP_USR = /^APP_USR-/.test(String(mpTok));').join('out.mp_token_prefixo = String(mpTok).slice(0, 8);');
+  .split('out.mp_token_comeca_com_APP_USR = /^APP_USR-/.test(String(mpTok));').join('out.mp_token_prefixo = String(mpTok).slice(0, 8);')
+  /* 29/12: o raio-X do SKU é o do produto com ESTE código, nunca o 1º que o Bling devolver (lib/checkout/cadastro-do-sku; provado em
+     scripts/teste-cadastro-do-sku-resto.js). Vale pras três — pra comparar com a Girassol de antes, desfaz as trocas de propósito */
+  .replace(/^[ \t]*const \{ escolher, POR_BUSCA \} = require\('\.\/cadastro-do-sku'\);\n/m, '')
+  .split("encodeURIComponent(skuQ) + '&criterio=5&limite=' + POR_BUSCA);").join("encodeURIComponent(skuQ) + '&criterio=5');")
+  .split('const p0 = escolher(rb && rb.ok && rb.data && rb.data.data, skuQ).provavel;').join('const p0 = rb && rb.ok && rb.data && rb.data.data && rb.data.data[0];')
+  .split('&limite=${POR_BUSCA}`);').join('&limite=1`);')
+  .split('const it = escolher(r.ok && r.data && r.data.data, v).provavel;').join('const it = r.ok && r.data && r.data.data && r.data.data[0];')
+  .split('const item = escolher(ok && data && data.data, sku).provavel;').join('const item = ok && data && data.data && data.data[0];');
 for (const [m, v] of [['./nf', 'o.nf'], ['./comum', 'o.comum'], ['./produtos', 'o.produtos'], ['./ciclo', 'o.ciclo'], ['./danfe-simplificado', 'o.danfeSimplificado']]) comoGir = comoGir.split(v).join("require('" + m + "')");
 const antes = desesc(fs.readFileSync(path.join(__dirname, 'fixtures', 'diagnostico-girassol-antes.js.txt'), 'utf8'));
 const A = codigo(antes).filter((l) => l !== "'use strict';" && !/^module\.exports = \{ rotasDiagnostico \};$/.test(l));

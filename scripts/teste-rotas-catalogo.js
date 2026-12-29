@@ -228,10 +228,15 @@ console.log('OK: rotas de catálogo — uma lib para as três, dependência ause
   const adm = { headers: {} };
   await h(adm, {}, { pathname: '/x/debug-produto-cru/KJDD-L-013-PRETO', searchParams: new URLSearchParams('k=' + KEY) }, 'GET');
   let r = respostas[respostas.length - 1];
-  assert.deepStrictEqual(chamadas, ['/produtos?codigo=KJDD-L-013-PRETO&limite=1', '/produtos/55'], 'a lista pelo SKU e o detalhe do id achado');
+  assert.deepStrictEqual(chamadas, ['/produtos?codigo=KJDD-L-013-PRETO&limite=100', '/produtos/55'], 'a lista pelo SKU e o detalhe do id achado');
   assert.strictEqual(r.status, 200);
   assert.deepStrictEqual(r.corpo.embalagem, { gtin: '7898680309154', gtinEmbalagem: '7898680309161', duns: [{ codigo: '17898680309151', quantidade: 12 }], volumes: 2, itensPorCaixa: 12 },
     'os valores do DUN, do GTIN da embalagem, dos volumes e dos itens por caixa, como o Bling mandou: ' + JSON.stringify(r.corpo.embalagem));
+  assert.ok(!('outro_codigo' in r.corpo));
+  /* 29/12: o Bling que ignora o filtro — vale o do código, mesmo que não seja o 1º; sem ele, o 1º vem MARCADO (`outro_codigo`) */
+  { const outros = [{ id: 1, codigo: 'OUTRO', nome: 'Outro' }], ver = async (veio) => { const rs = []; await criar(Object.assign({}, deps, { json: (res, status, corpo) => { rs.push(JSON.parse(JSON.stringify(corpo))); },
+      blingGet: async (u) => (/codigo=/.test(u) ? { ok: true, status: 200, data: { data: veio } } : { ok: true, status: 200, data: { data: { id: 0, nome: u } } }) }))({ headers: {} }, {}, { pathname: '/x/debug-produto-cru/ABC', searchParams: new URLSearchParams('k=' + KEY) }, 'GET'); return [rs[0].da_lista && rs[0].da_lista.codigo, rs[0].nome_detalhe, rs[0].outro_codigo]; };
+    assert.deepStrictEqual([await ver(outros.concat({ id: 2, codigo: 'ABC' })), await ver(outros), await ver([])], [['ABC', '/produtos/2', undefined], ['OUTRO', '/produtos/1', true], [null, null, undefined]]); }
   assert.strictEqual(r.corpo.da_lista.codigo, 'KJDD-L-013-PRETO', 'o código que a lista trouxe (pra ver se é mesmo o produto pedido)');
   assert.ok(r.corpo.campos_detalhe.includes('duns'), 'os nomes dos campos continuam');
   assert.ok(!('detalhe' in r.corpo), 'sem ?tudo=1 o detalhe inteiro não vai');

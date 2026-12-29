@@ -1,0 +1,203 @@
+{
+ "origem": "O produto deste código nos últimos lugares (29/12/2026): a foto do dashboard, o peso e a medida que vão pro Bling, os volumes e o diagnóstico",
+ "_nota": "o resto do cadastro-do-sku.json: quem ainda pegava o 1º produto que o Bling devolvia",
+ "testes": [
+  "scripts/teste-cadastro-do-sku-resto.js",
+  "scripts/teste-rotas-catalogo.js",
+  "scripts/teste-fotos-catalogo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 a foto de qualquer codigo",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "const meus = lista.filter((x) => x && mesmoCodigo(x.codigo, sk))",
+   "para": "const meus = lista.filter((x) => x)"
+  },
+  {
+   "nome": "f2 a foto do excluido junto",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "vivos = meus.filter((x) => !_prodExcluido(x));",
+   "para": "vivos = meus;"
+  },
+  {
+   "nome": "f3 o parado antes do ativo",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "cands: vivos.filter(_prodAtivo).concat(vivos.filter((x) => !_prodAtivo(x)))",
+   "para": "cands: vivos"
+  },
+  {
+   "nome": "f4 o excluido nunca vale",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "    if (meus.length && !excluidos) excluidos = meus;\n",
+   "para": ""
+  },
+  {
+   "nome": "f5 a pagina cheia prova que sumiu",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "if (lista.length >= POR_BUSCA || lista.some((x) => !x || cod(x.codigo) === '')) sumiu = false;",
+   "para": "if (lista.some((x) => !x || cod(x.codigo) === '')) sumiu = false;"
+  },
+  {
+   "nome": "f5b o produto sem codigo prova que sumiu",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "if (lista.length >= POR_BUSCA || lista.some((x) => !x || cod(x.codigo) === '')) sumiu = false;",
+   "para": "if (lista.length >= POR_BUSCA) sumiu = false;"
+  },
+  {
+   "nome": "f5c a linha vazia prova que sumiu",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "if (lista.length >= POR_BUSCA || lista.some((x) => !x || cod(x.codigo) === '')) sumiu = false;",
+   "para": "if (lista.length >= POR_BUSCA || lista.some((x) => x && cod(x.codigo) === '')) sumiu = false;"
+  },
+  {
+   "nome": "f6 o Bling que caiu prova que sumiu",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "if (!lista) return { cands: excluidos || [], sumiu: false };",
+   "para": "if (!lista) return { cands: excluidos || [], sumiu };"
+  },
+  {
+   "nome": "f7 o excluido sem foto conta como sumido",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "sumiu: sumiu && !excluidos };",
+   "para": "sumiu };"
+  },
+  {
+   "nome": "f8 so a grafia pedida",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "for (const g of new Set([sk, sk.toUpperCase(), sk.toLowerCase()])) {",
+   "para": "for (const g of [sk]) {"
+  },
+  {
+   "nome": "f9 a foto errada guardada fica",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "const semProva = sumiu && antes.foto_cod !== true;",
+   "para": "const semProva = false;"
+  },
+  {
+   "nome": "f10 a foto provada sai",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "const semProva = sumiu && antes.foto_cod !== true;",
+   "para": "const semProva = sumiu;"
+  },
+  {
+   "nome": "f11 a foto sai sem certeza",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "const semProva = sumiu && antes.foto_cod !== true;",
+   "para": "const semProva = antes.foto_cod !== true;"
+  },
+  {
+   "nome": "f12 o nome errado fica",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "(semProva ? null : antes.nome)",
+   "para": "antes.nome"
+  },
+  {
+   "nome": "f13 a achada sem a prova",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "img ? { foto_cod: true } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "f14 a prova sem foto",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "img ? { foto_cod: true } : {}",
+   "para": "{ foto_cod: true }"
+  },
+  {
+   "nome": "f15 o detalhe do diag e o do 1o",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "(escolher(l1, skD).provavel || {}).id",
+   "para": "(l1[0] || {}).id"
+  },
+  {
+   "nome": "f16 o SKU-base e o 1o",
+   "arquivo": "lib/checkout/rotas-painel-produto-fotos.js",
+   "de": "const ib2 = escolher(rb2.ok && rb2.data && rb2.data.data, sb).provavel;",
+   "para": "const ib2 = (rb2.data.data || [])[0] || null;"
+  },
+  {
+   "nome": "f17 o catalogo da noite nao prova",
+   "arquivo": "lib/checkout/fotos-catalogo.js",
+   "de": "        c.foto_cod = true;",
+   "para": "        "
+  },
+  {
+   "nome": "p1 vale o provavel",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (produto) return { id: produto.id };",
+   "para": "if (provavel) return { id: provavel.id };"
+  },
+  {
+   "nome": "p2 com dois segue pra outra grafia",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "      if (provavel) return { erro: 'o ' + sku + ': ' + motivo };\n",
+   "para": ""
+  },
+  {
+   "nome": "p3 so a grafia pedida",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "for (const g of new Set([sku, String(sku).toUpperCase(), String(sku).toLowerCase()])) {",
+   "para": "for (const g of [sku]) {"
+  },
+  {
+   "nome": "p4 o excluido sem o motivo",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "porque = motivo;   /*",
+   "para": "porque = null;   /*"
+  },
+  {
+   "nome": "p5 o de outro codigo vira o motivo",
+   "arquivo": "lib/checkout/peso-medida-bling.js",
+   "de": "if (motivo && r.data.data.some((y) => y && igualCodigo(y.codigo, sku))) porque",
+   "para": "if (motivo) porque"
+  },
+  {
+   "nome": "v1 o excluido vale nos volumes",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "achado = escolher(r.data.data, sku).provavel;",
+   "para": "achado = r.data.data.find((p) => p && String(p.codigo).toUpperCase() === sku.toUpperCase());"
+  },
+  {
+   "nome": "v2 a resposta sem lista e nao existe",
+   "arquivo": "lib/produto-volumes-varredura.js",
+   "de": "if (!r || !r.ok || !r.data || !Array.isArray(r.data.data)) { falhou = true; break; }",
+   "para": "if (!r || !r.ok) { falhou = true; break; }"
+  },
+  {
+   "nome": "d1 o raio-X do preco e o 1o",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "const p0 = escolher(rb && rb.ok && rb.data && rb.data.data, skuQ).provavel;",
+   "para": "const p0 = rb.data.data[0];"
+  },
+  {
+   "nome": "d2 o debug-produto e o 1o",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "const it = escolher(r.ok && r.data && r.data.data, v).provavel;",
+   "para": "const it = r.data.data[0];"
+  },
+  {
+   "nome": "d3 o debug-loc e o 1o",
+   "arquivo": "lib/checkout/diagnostico-empresa.js",
+   "de": "const item = escolher(ok && data && data.data, sku).provavel;",
+   "para": "const item = data.data[0];"
+  },
+  {
+   "nome": "d4 o raio-X do custo e o 1o",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "const it0 = escolher(lst, skuProbe).provavel;",
+   "para": "const it0 = lst[0] || null;"
+  },
+  {
+   "nome": "d5 o cru e o 1o",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const item = certo || veio[0];",
+   "para": "const item = veio[0];"
+  },
+  {
+   "nome": "d6 o cru sem a marca",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "        outro_codigo: item && !certo ? true : undefined,\n",
+   "para": ""
+  }
+ ]
+}

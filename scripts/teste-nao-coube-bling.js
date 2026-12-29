@@ -68,7 +68,7 @@ const medido = (dir, sku, n, m) => { NC.anotar(dir, sku, { quem: 'ana', pedido: 
     c.vai = (era, em) => c.E.trocarMedida('P1', em || ISO(1), era, 'Diego', 'p1'); c.marca = () => NC.ler(c.dir).skus.P1.bling; return c; };
   let c = cena(), r = await c.vai(VELHA);
   assert.deepStrictEqual(r, { ok: true, sku: 'P1', o_que: 'mandado', foi: { medida: NOVA } });
-  assert.deepStrictEqual([c.corpo, c.chamadas, c.marca()], [{ dimensoes: { largura: 8, altura: 9.5, profundidade: 20, unidadeMedida: 1 } }, ['GET /produtos?codigo=p1&limite=5', 'GET /produtos/11', 'PATCH /produtos/11', 'GET /produtos/11'], { em: ISO(99), por: 'Diego', o_que: 'mandado' }], 'só a medida, conferida depois');
+  assert.deepStrictEqual([c.corpo, c.chamadas, c.marca()], [{ dimensoes: { largura: 8, altura: 9.5, profundidade: 20, unidadeMedida: 1 } }, ['GET /produtos?codigo=p1&limite=100', 'GET /produtos/11', 'PATCH /produtos/11', 'GET /produtos/11'], { em: ISO(99), por: 'Diego', o_que: 'mandado' }], 'só a medida, conferida depois');
   assert.deepStrictEqual([(await c.vai(VELHA)).st, c.chamadas.length], [409, 4], 'a já mandada não vai de novo');
   /* a do Bling não é a que a tela mostrou: não troca, e diz qual é */
   for (const era of [undefined, null, M(6, 5, 5), 'x']) { c = cena(); r = await c.vai(era); assert.deepStrictEqual([r.st, r.tem, c.corpo, c.marca()], [409, VELHA, undefined, undefined], String(era)); }
@@ -120,7 +120,9 @@ const medido = (dir, sku, n, m) => { NC.anotar(dir, sku, { quem: 'ana', pedido: 
   r = await pedir('POST', 'corrigir', Object.assign({ medida: M(8, 9, 21) }, q)); assert.deepStrictEqual([r.st, r.o.confirmar.length], [409, 1], 'o peso que se sabe entra');
   r = await pedir('POST', 'corrigir', Object.assign({ medida: M(8, 9, 21), confirmo: true }, q)); assert.strictEqual(r.st, 200);
   const q2 = Object.assign({}, q, { em: ISO(200) });
+  c.chamadas.length = 0;
   r = await pedir('POST', 'bling', Object.assign({ era: VELHA }, q2)); assert.deepStrictEqual([r.st, r.o.foi, c.prod.dimensoes.profundidade], [200, { medida: M(8, 9, 21) }, 21], 'com o código como está no Bling (minúsculo)');
+  assert.deepStrictEqual(c.chamadas.filter((u) => /codigo=/.test(u)), ['/produtos?codigo=p1&limite=100'], 'procura primeiro pelo código como está no Bling');
   r = await pedir('GET', 'lista'); assert.deepStrictEqual([r.o.nao_coube[0].bling.o_que, 'no_bling' in r.o.nao_coube[0]], ['mandado', false]);
   r = await pedir('POST', 'apagar', q2); assert.deepStrictEqual([r.st, NC.medir(c.dir, ['P1']).length], [200, 1]);
   fs.writeFileSync(NC.arquivo(c.dir), '{'); r = await pedir('GET', 'lista'); assert.deepStrictEqual([r.st, r.o.nao_coube, /ilegível/.test(r.o.nao_coube_erro)], [200, [], true], 'um registro torto não derruba a outra lista');
