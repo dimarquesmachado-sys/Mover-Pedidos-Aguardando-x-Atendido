@@ -1,0 +1,63 @@
+{
+ "origem": "Codex A162 (28/12/2026)",
+ "_nota": "O registro da madrugada que não grava ou não abre é dito.",
+ "testes": [
+  "scripts/teste-noturna-disco.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "A162 a falha do registro nao aparece",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "registro: { grava: !_regFalhou,",
+   "para": "registro: { grava: true,"
+  },
+  {
+   "nome": "A162 a falha avisa a cada etapa",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "      if (!_regFalhou) console.error(",
+   "para": "      console.error("
+  },
+  {
+   "nome": "A162 a falha do registro derruba a noite",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "      _regFalhou = { desde:",
+   "para": "      throw e; _regFalhou = { desde:"
+  },
+  {
+   "nome": "A162 voltou a gravar e continua em falha",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "o registro da noite voltou a gravar'); _regFalhou = null; }",
+   "para": "o registro da noite voltou a gravar'); }"
+  },
+  {
+   "nome": "A162 o arquivo estragado e primeira vez",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (!(e && e.code === 'ENOENT')) ilegivel(e);",
+   "para": ""
+  },
+  {
+   "nome": "A162 sem arquivo vira estragado",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (!(e && e.code === 'ENOENT')) ilegivel(e);",
+   "para": "ilegivel(e);"
+  },
+  {
+   "nome": "A162 o arquivo estragado se perde",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "try { require('fs').renameSync(_arqUltima, _arqUltima + '.ilegivel'); }",
+   "para": "try { }"
+  },
+  {
+   "nome": "A162 o disco que nao le tira o arquivo do lugar",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (!(e && e.code)) try {",
+   "para": "try {"
+  },
+  {
+   "nome": "A162 o conteudo inesperado passa",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "      if (!u || !Array.isArray(u.etapas)) throw new Error('conteúdo inesperado');\n      else {",
+   "para": "      if (u && Array.isArray(u.etapas)) {"
+  }
+ ]
+}

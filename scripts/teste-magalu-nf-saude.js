@@ -56,9 +56,9 @@ assert.strictEqual(S.precisaRecuperar(Object.assign({}, base, { verificados: {},
 
 /* ── a ligação no servidor ── */
 const src = fs.readFileSync(path.join(__dirname, '..', 'magalu-oauth', 'index.js'), 'utf8');
-assert.ok(/nfSalvarEstado\(\); nfRegistrarVerificados\(nfUltima\); \}\);/.test(src), 'o fim de toda rodada tem que gravar a verificação por empresa');
+assert.ok(/nfSalvarEstado\(\); nfRegistrarVerificados\(nfUltima\); \}\)\);/.test(src), 'o fim de toda rodada tem que gravar a verificação por empresa');
 assert.ok(/require\('\.\.\/lib\/magalu-nf-saude'\)\.verificadoDe\(nfLerVerificados\(\), nfLerEstado\(\), emp3\)/.test(src), 'a resposta pra extensão tem que vir da verificação por empresa');
-assert.ok(/const r = nfDisparar\('recuperacao', d\.quais\);/.test(src) && /setTimeout\(\(\) => \{ try \{ nfRecuperarSeDevido\(\); \} catch \(e\) \{\} \}, 3 \* 60000\)/.test(src) && /setInterval\(\(\) => \{ try \{ nfRecuperarSeDevido\(\); \} catch \(e\) \{\} \}, 30 \* 60000\)/.test(src), 'o servidor tem que conferir depois de subir e de tempos em tempos, refazendo só as atrasadas');
+assert.ok(/const r = nfDisparar\('recuperacao', d\.quais\);/.test(src) && /const recupera = \(\) => \{ try \{ nfRecuperarSeDevido\(\); \} catch \(e\) \{\} \};/.test(src) && /agendas\.depoisDe\('magalu\.notas-do-full', 3 \* 60000, recupera,/.test(src) && /agendas\.aCada\('magalu\.notas-do-full', 30 \* 60000, recupera,/.test(src), 'o servidor tem que conferir depois de subir e de tempos em tempos, refazendo só as atrasadas');
 assert.ok(/_recuperacao_ms: nfUltimaRecuperacaoMs/.test(src) && /Number\(nfLerVerificados\(\)\._recuperacao_ms\)/.test(src), 'a hora da última recuperação tem que sobreviver a um reinício');
-assert.ok(/_t1\.unref\(\)/.test(src) && /_t2\.unref\(\)/.test(src), 'os relógios da conferência não podem segurar o processo');
+assert.ok(/3 \* 60000, recupera, \{ unref: true \}\)/.test(src) && /30 \* 60000, recupera, \{ unref: true \}\)/.test(src), 'os relógios da conferência não podem segurar o processo');
 console.log('ok — Magalu NF: a verificação boa é guardada por empresa, e rodada perdida (reinício, falha) é refeita sozinha — só a empresa atrasada, no máximo uma vez por hora');
