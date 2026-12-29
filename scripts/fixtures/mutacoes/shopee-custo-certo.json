@@ -1,0 +1,177 @@
+{
+ "origem": "28/12/2026 — a Shopee no resumo do período (Codex A106, A107, A108)",
+ "_nota": "lib/shopee-devolucoes › custoDasDevolucoes, lib/shopee-ads, lib/shopee-ads-repasse, o resumo da empresa e a tela",
+ "testes": [
+  "scripts/teste-shopee-custo-certo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "1 a cancelada entra na divisão",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "doPedido.get(p).filter(d => !cancelada(d)), semDebito",
+   "para": "doPedido.get(p), semDebito"
+  },
+  {
+   "nome": "2 cada parte arredonda sozinha",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "Math.floor(total * (i + 1) / alvos.length) - Math.floor(total * i / alvos.length)",
+   "para": "Math.round(total / alvos.length)"
+  },
+  {
+   "nome": "3 o débito da cancelada some",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "else fora(d ? 'cancelada' : 'nao_achei'); }",
+   "para": "}"
+  },
+  {
+   "nome": "4 o débito sem devolução some",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "else if (!(doPedido.get(p) || []).some(y => !cancelada(y))) fora(doPedido.has(p) ? 'cancelada' : 'nao_achei');",
+   "para": "else if (!(doPedido.get(p) || []).some(y => !cancelada(y))) continue;"
+  },
+  {
+   "nome": "5 divide também com quem já tem o dela",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "(semDebito.length ? semDebito : validas)",
+   "para": "validas"
+  },
+  {
+   "nome": "6 qualquer negativo do pedido é devolução",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if (!x || !/RETURN|REFUND|_RR|ADJUSTMENT_FOR_RR/.test(String(x.tipo || '').toUpperCase())) continue;",
+   "para": "if (!x) continue;"
+  },
+  {
+   "nome": "7 o custo some no SKU sem valor",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "repartir(custoReal, itens.map(it => ({ valor_produto: _num(it.devolvido) })))",
+   "para": "itens.map(it => custoReal * (_num(it.devolvido) / (itens.reduce((t, x) => t + _num(x.devolvido), 0) || 1)))"
+  },
+  {
+   "nome": "8 a devolução sem item perde o custo",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "(d.itens || []).length ? d.itens : [{}], partes",
+   "para": "(d.itens || []), partes"
+  },
+  {
+   "nome": "9 o débito solto de qualquer dia",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "semDevolucao.filter(x => x.quando >= ini && x.quando <= fim)",
+   "para": "semDevolucao"
+  },
+  {
+   "nome": "10 o gasto ausente vira zero",
+   "arquivo": "lib/shopee-ads.js",
+   "de": "gasto = _lido(l.expense);",
+   "para": "gasto = _lido(l.expense) || 0;"
+  },
+  {
+   "nome": "11 não diz que o número é antigo",
+   "arquivo": "lib/shopee-ads.js",
+   "de": "if (antes) antes.relido_sem_gasto = iso(new Date()); continue; }",
+   "para": "continue; }"
+  },
+  {
+   "nome": "12 a coleta com dia sem gasto passa por boa",
+   "arquivo": "lib/shopee-ads.js",
+   "de": "if (semGasto && !erro) erro =",
+   "para": "if (false) erro ="
+  },
+  {
+   "nome": "13 o de hoje sem gasto acusa erro",
+   "arquivo": "lib/shopee-ads.js",
+   "de": "if (dia < iso(hoje)) semGasto++;",
+   "para": "semGasto++;"
+  },
+  {
+   "nome": "14 o campo que faltou vira zero",
+   "arquivo": "lib/shopee-ads.js",
+   "de": "antes && antes[nosso] !== undefined ? antes[nosso] : null; }",
+   "para": "0; }"
+  },
+  {
+   "nome": "15 o retorno conta o gasto do dia sem as vendas",
+   "arquivo": "lib/shopee-ads.js",
+   "de": "dias.filter(d => _lido(d[cima]) !== null && _lido(d[baixo]) !== null), b",
+   "para": "dias, b"
+  },
+  {
+   "nome": "16 sem as vendas, a venda é zero",
+   "arquivo": "lib/shopee-ads.js",
+   "de": "(dias.length && dias.every(d => _lido(d[k]) === null) ? null : soma(dias, k))",
+   "para": "soma(dias, k)"
+  },
+  {
+   "nome": "17 antes do primeiro dia guardado é zero",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "if (!g || ate < g.desde) return",
+   "para": "if (!g) return"
+  },
+  {
+   "nome": "18 não diz que é parcial",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "parcial: de < g.desde };",
+   "para": "parcial: false };"
+  },
+  {
+   "nome": "19 o que saiu da janela some",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "if (Array.isArray(x) && x[0] < comeco && x[0] >= mais(hoje, -GUARDA))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "20 o corrigido na janela fica com o valor velho",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "x[0] < comeco && x[0]",
+   "para": "x[0]"
+  },
+  {
+   "nome": "21 a cancelada conta",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "|| v.cancelado_mkt) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "22 o que ainda não foi lido some calado",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "if (!dito || a > 0)",
+   "para": "if (a > 0)"
+  },
+  {
+   "nome": "23 ficou sem ler e segue como inteiro",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "mais(g.lido_em, VOLTA) >= hoje",
+   "para": "true"
+  },
+  {
+   "nome": "24 um pedido de data velha apaga o guardado",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": ".filter((d) => d >= mais(hoje, -JANELA))",
+   "para": ""
+  },
+  {
+   "nome": "25 a venda do dia não anota",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "      try { require('../shopee-ads-repasse').anotar({ CACHE_DIR, readJson, writeJson }, atual, isoD(hoje)); }",
+   "para": "      try { }"
+  },
+  {
+   "nome": "26 o Ads sem leitura mostra zero",
+   "arquivo": "lib/checkout/render-despesas-shopee.js",
+   "de": "const semAds = !!d.ads && d.ads.dias === 0;",
+   "para": "const semAds = false;"
+  },
+  {
+   "nome": "27 o retorno sem as vendas mostra zero",
+   "arquivo": "lib/checkout/render-despesas-shopee.js",
+   "de": "d.ads.roas===null?",
+   "para": "false?"
+  },
+  {
+   "nome": "28 o débito solto não aparece na tela",
+   "arquivo": "lib/checkout/render-despesas-shopee.js",
+   "de": "if(Number(solto.valor)>0){",
+   "para": "if(false){"
+  }
+ ]
+}

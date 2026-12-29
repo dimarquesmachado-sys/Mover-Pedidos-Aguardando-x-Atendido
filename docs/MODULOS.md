@@ -241,9 +241,10 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/ml-fatura-cartao.js` — a fatura mensal do ML que vai pro cartão, por categoria (Ads, Full, Minha Página, impostos).
 - `lib/ml-pesca.js` — "pesca" os dados de uma venda do ML (tarifa, frete, envio) pelo número da venda.
 - `lib/nf-travadas.js` — NFs que o marketplace recusa e só mão humana resolve: classificar, registrar, avisar e dar baixa. (28/12, A061) O aviso só sai com o aceite da nota nova gravado; a recusada com conserto aberto fica.
-- `lib/shopee-ads.js` — coleta e resumo do Shopee Ads.
+- `lib/shopee-ads.js` — coleta e resumo do Shopee Ads (o dia que veio sem o gasto não vira zero).
+- `lib/shopee-ads-repasse.js` — o Ads que a Shopee desconta do repasse, guardado por pedido, e desde quando se sabe.
 - `lib/shopee-conciliar.js` — concilia a carteira da Shopee com o escrow, pedido a pedido.
-- `lib/shopee-devolucoes.js` — devoluções e carteira da Shopee.
+- `lib/shopee-devolucoes.js` — devoluções e carteira da Shopee, e de qual devolução é cada débito.
 - `lib/shopee-escrow.js` — a fórmula do escrow (repasse) da Shopee.
 - `lib/supabase.js` — acesso ao histórico de vendas no Supabase, com as envs de cada empresa.
 - `lib/tarifa-canal-regra.js` — (24/12) a tarifa do canal pela REGRA OFICIAL num preço — Shopee (faixas por preço do item + fixo por item; o seguro de envio do vendedor, R$ 0,49 por pedido, só na loja que tem) e TikTok Shop (10% + R$ 4 / 6% + R$ 6 + 6% do programa de envio), com vigência, fonte e a conferência contra vendas reais; conta pura em centavos, `ok:false` quando não há número (ML e Magalu ficam fora de propósito). É a parcela "tarifa" da calculadora de margem da Esteira.
