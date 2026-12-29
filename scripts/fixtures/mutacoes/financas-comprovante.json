@@ -1,0 +1,170 @@
+{
+ "origem": "29/12/2026 — o comprovante reconhecido por dentro",
+ "testes": [
+  "scripts/teste-financas-comprovante.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 não reconhece",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "].includes(doNome) && ehComprovante(texto)",
+   "para": "].includes(doNome) && false"
+  },
+  {
+   "nome": "c2 o extrato que fala em pix enviado passa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (/extrato d[eao] |saldo (?:anterior|inicial|do dia)|total de (?:entradas|saidas)|recibo do pagador|ficha de compensacao|local de pagamento/.test(t)) return false;",
+   "para": ""
+  },
+  {
+   "nome": "c3 o agendado conta como pago",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!m || agendado(t)) return false;",
+   "para": "if (!m) return false;"
+  },
+  {
+   "nome": "c4 a frase do boleto passa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(?<!(?:como|posse do|sem) )comprovante",
+   "para": "comprovante"
+  },
+  {
+   "nome": "c5 vale em qualquer lugar do papel",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "TITULO_DO_COMPROVANTE.exec(t.slice(0, 400))",
+   "para": "TITULO_DO_COMPROVANTE.exec(t)"
+  },
+  {
+   "nome": "c6 a guia passa por comprovante",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return guia < 0 || guia > m.index;",
+   "para": "return true;"
+  },
+  {
+   "nome": "c7 o comprovante do DARF vira guia",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return guia < 0 || guia > m.index;",
+   "para": "return guia < 0;"
+  },
+  {
+   "nome": "c8 o nome que diz boleto esconde o comprovante",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "[undefined, 'guia', 'boleto', 'fatura'].includes(doNome)",
+   "para": "doNome === undefined"
+  },
+  {
+   "nome": "c9 o nome que diz extrato é desmentido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "pago = [undefined, 'guia', 'boleto', 'fatura'].includes(doNome) && ",
+   "para": "pago = "
+  },
+  {
+   "nome": "c10 a data da impressão conta",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "valem = certas.length || !ehComprovante(texto) ? certas : datas",
+   "para": "valem = datas"
+  },
+  {
+   "nome": "c11 o vencimento conta",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (/(vencimento|vencto|venc|emissao)[.: ]*$/.test(antes)) continue; ",
+   "para": ""
+  },
+  {
+   "nome": "c12 na dúvida, escolhe um mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "return meses.size === 1 ?",
+   "para": "return meses.size ?"
+  },
+  {
+   "nome": "c13 a data que não existe",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|| isNaN(x) || x.toISOString().slice(0, 10) !== dia) continue;",
+   "para": "|| false) continue;"
+  },
+  {
+   "nome": "c14 o dia pago manda no mês que a pessoa escreveu",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "c.tipo === 'comprovante' && !doNome.length ? pagoEm",
+   "para": "c.tipo === 'comprovante' ? pagoEm"
+  },
+  {
+   "nome": "c15 não diz por que pôs no mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (pago) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "c16 pergunta de quem é o Pix (servidor)",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(x.origem === 'outro' && x.tipo !== 'comprovante' ? 1 : 0)",
+   "para": "(x.origem === 'outro' ? 1 : 0)"
+  },
+  {
+   "nome": "c17 o que já estava guardado não é relido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const LEITURA = 9,",
+   "para": "const LEITURA = 8,"
+  },
+  {
+   "nome": "c18 a foto já lida não volta",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const LEITURA_DA_FOTO = 2,",
+   "para": "const LEITURA_DA_FOTO = 1,"
+  },
+  {
+   "nome": "c19 o imposto não é do governo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "prefeitura/.test(t) ? 'governo' : doNome",
+   "para": "prefeitura/.test(t) ? 'outro' : doNome"
+  },
+  {
+   "nome": "c20 o boleto pago não é de fornecedor",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(titulos?|boletos?)(?![a-z])/.test(t) ? 'fornecedor'",
+   "para": "(titulos?|boletos?)(?![a-z])/.test(t) ? 'outro'"
+  },
+  {
+   "nome": "c21 o mês abreviado não é lido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "' + MES_CURTO.join('|') + '",
+   "para": "xxx"
+  },
+  {
+   "nome": "c24 o agendado ganha o dia do pagamento",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " if (agendado(t)) return null;",
+   "para": ""
+  },
+  {
+   "nome": "c25 qualquer data serve ao que só o nome diz ser comprovante",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "certas.length || !ehComprovante(texto) ? certas",
+   "para": "certas.length ? certas"
+  },
+  {
+   "nome": "c26 a leitura do comprovante é recusada",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (p.tipo === 'comprovante' && ['guia', 'boleto', 'fatura'].includes(x.tipo)) return x.origem === 'outro' || x.origem === p.origem;",
+   "para": ""
+  },
+  {
+   "nome": "c27 o boleto pago perde o dono",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "doNome === 'boleto' || /(?<![a-z])(titulos",
+   "para": "/(?<![a-z])(titulos"
+  },
+  {
+   "nome": "c22 dois dias viram um",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "dias.size === 1 ? [...dias][0] : null",
+   "para": "[...dias][0]"
+  },
+  {
+   "nome": "c23 a tela pergunta de quem é o Pix",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "d.origem === 'outro' && d.tipo !== 'comprovante' && 'de quem é'",
+   "para": "d.origem === 'outro' && 'de quem é'"
+  }
+ ]
+}

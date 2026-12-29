@@ -109,6 +109,8 @@ Quatro peças que se ligam, e que o mercado chama assim:
   não é custo da loja. Lançar à mão contaria duas vezes.
 - **O papel escaneado (29/12):** o dono, "Passar a subir tudo na verdade". O PDF sem texto dentro vai pelo caminho da foto: o navegador transforma a página em imagem (PDF.js) e lê (Tesseract). Até 12 páginas;
   se alguma não se lê, o extrato entra sem o mês, e a tela pede. Serve pra dizer de quem é, o que é e o mês: o extrato escaneado NÃO é somado (letra lida errada viraria dinheiro errado), e a tela diz.
+- **O comprovante (29/12):** o dono, "tem arquivos q sao fotos, comprovantes às vezes". O print do Pix, da transferência ou do pagamento se reconhece pelo título do papel e vai pro mês em que se pagou (se o nome
+  do arquivo diz outro mês, vale o nome). O agendado não conta como pago. No Pix a tela não pergunta de quem é. O comprovante fica guardado: quem lança a despesa no DRE continua sendo o extrato.
 - **Automático:** a API do Magalu não documenta consulta de nota de serviço. O caminho é a Toolbox, na página do portal: falta ver como a página pede o arquivo.
 
 ## O arquivo na empresa errada (27/12/2026)
