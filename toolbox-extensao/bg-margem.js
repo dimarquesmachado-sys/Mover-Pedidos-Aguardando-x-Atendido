@@ -47,9 +47,10 @@
     return b + '/' + c + '/margem-do-produto?sku=' + encodeURIComponent(s) + '&' + partes.join('&') + cat + doCadastro(cadastro);
   }
 
+  var CHAVES_CFG = ['tb_empresa', 'tb_servidor', 'sceKey', 'tbBlingKey', 'chave'];
   /* pede ao servidor. `amb`: { ler(chaves) → objeto do storage, fetch, ficha(emp) → { checkout } }; `url(base, checkout)` → string | null */
   async function pedir(amb, montar, ruim, nao404, corpo) {   /* corpo: manda por POST, com mais prazo (o cadastro lê cada variação no Bling) */
-    var cfg = await amb.ler(['tb_empresa', 'tb_servidor', 'sceKey', 'tbBlingKey', 'chave']);
+    var cfg = await amb.ler(CHAVES_CFG);
     var emp = cfg && cfg.tb_empresa;
     if (!emp) return { ok: false, motivo: 'escolha a empresa na Central da Toolbox' };
     var chave = String((cfg.sceKey || cfg.tbBlingKey || cfg.chave || '')).trim();
@@ -97,20 +98,37 @@
     }, 'a empresa ou o servidor da Central estão errados', 'a conferência dos anúncios');
   }
 
-  /* 2.1.64 — o cadastro de anúncio novo: { produto } | { categoria } | { buscar } → GET <checkout>/ml-anuncio-novo */
+  /* 2.1.64 — o cadastro de anúncio novo: { produto } | { categoria } | { buscar } → GET <checkout>/ml-anuncio-novo
+     2.1.69 — { sugerir: nome do produto, sku } → a categoria que a casa já usou em produto parecido, e as que o Mercado Livre sugere pelo nome */
   function tbAnuncioNovoPedir(msg, amb) {
     return pedir(amb, function (b, c) {
       var m = msg || {};
       if (m.produto != null) return /^\d{1,20}$/.test(String(m.produto)) ? naPasta(b, c, '/ml-anuncio-novo?produto=' + m.produto) : null;
       if (m.categoria != null) return /^MLB\d{1,12}$/.test(String(m.categoria)) ? naPasta(b, c, '/ml-anuncio-novo?categoria=' + m.categoria) : null;
+      if (m.sugerir != null) { var n = String(m.sugerir).trim().slice(0, 200); return n.length >= 3 ? naPasta(b, c, '/ml-anuncio-novo?sugerir=' + encodeURIComponent(n) + '&sku=' + encodeURIComponent(String(m.sku == null ? '' : m.sku).trim().slice(0, 80))) : null; }
       var t = String(m.buscar == null ? '' : m.buscar).trim().slice(0, 120); return t.length >= 3 ? naPasta(b, c, '/ml-anuncio-novo?buscar=' + encodeURIComponent(t)) : null;
     }, 'pedido inválido', 'o cadastro de anúncio');
   }
 
   /* 2.1.67 — cria, publica, confere ou apaga o anúncio, sem planilha: { pedido: { acao, … } } → POST <checkout>/ml-anuncio-cadastro.
+     2.1.69 — 'salvar' guarda no servidor o que a pessoa preencheu (pra continuar depois, em qualquer computador) e 'esquecer' apaga o que estava salvo.
      Só a resposta do servidor diz que não foi. Sem ela (caiu, demorou, 5xx do Render), `sem_resposta`: não se sabe */
-  async function tbCadastroPedir(msg, amb) {
-    var p = msg && msg.pedido; if (!p || ['criar', 'publicar', 'conferir', 'apagar'].indexOf(p.acao) < 0) return { ok: false, motivo: 'pedido inválido' };
+  /* salvar e esquecer do MESMO produto vão um de cada vez, na ordem em que chegaram: ao sair da página a tela manda o mais novo com o anterior ainda no ar, e o mais velho não
+     pode chegar ao servidor depois e ficar por cima. A falha de um não segura o seguinte (Codex #2509) */
+  var filaDoProduto = {};
+  function naOrdem(chave, faz) {
+    var meu = (filaDoProduto[chave] || Promise.resolve()).then(faz, faz), some = function () { if (filaDoProduto[chave] === meu) delete filaDoProduto[chave]; };
+    filaDoProduto[chave] = meu; meu.then(some, some); return meu;
+  }
+  function tbCadastroPedir(msg, amb) {
+    var p = msg && msg.pedido; if (!p || ['criar', 'publicar', 'conferir', 'apagar', 'salvar', 'esquecer'].indexOf(p.acao) < 0) return Promise.resolve({ ok: false, motivo: 'pedido inválido' });
+    if (p.acao !== 'salvar' && p.acao !== 'esquecer') return cadastroVai(p, amb);
+    /* a empresa, o servidor e a chave são os de QUANDO o pedido chegou: se a empresa for trocada na Central com um salvar esperando a vez, ele não vai parar nos dados da outra */
+    var cfg; try { cfg = Promise.resolve(amb.ler(CHAVES_CFG)); } catch (e) { cfg = Promise.reject(e); } cfg.catch(function () { /* quem espera na fila trata */ });
+    var daHora = { ler: function () { return cfg; }, ficha: amb.ficha, fetch: amb.fetch };
+    return naOrdem(String(p.produto), function () { return cadastroVai(p, daHora); });
+  }
+  async function cadastroVai(p, amb) {
     var chegou = false, meio = { ler: amb.ler, ficha: amb.ficha, fetch: async function (u, o) { var r = await amb.fetch(u, o); chegou = !!r && r.status >= 400 && r.status < 500; return r; } }, ido = false, f = meio.fetch; meio.fetch = function (u, o) { ido = true; return f(u, o); };
     var r = await pedir(meio, function (b, c) { return naPasta(b, c, '/ml-anuncio-cadastro'); }, 'a empresa ou o servidor da Central estão errados', 'o cadastro de anúncio sem planilha', p);
     if (!r.ok && (r.dados && r.dados.incerto || (ido && !r.dados && !chegou))) r.sem_resposta = true; return r;
