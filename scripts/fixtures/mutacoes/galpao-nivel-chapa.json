@@ -417,7 +417,7 @@
   },
   {
    "nome": "k70 o vão da chapa estreito",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .pp-pos.chapa{grid-column:1/-1} ",
    "para": "  .pp-pos.chapa{} "
   },

@@ -221,7 +221,7 @@ const puro = (x) => JSON.parse(JSON.stringify(x));   /* (os objetos nascem no ou
      produto da posição, destino do Mover) ganha o 📷, e as quantidades (o lançar e a ✏️ Contagem Total) contam com ela */
   const tela = require('../lib/checkout/painel/localizacao').renderizar({ LOGO: 'x.png', PREFIXO: '/girassol', NOME: 'Girassol' });
   assert.ok(tela.includes('function botaoCamera(campo, opc){') && !tela.includes('{{CAMERA_JS}}'), 'a câmera na página');
-  const H = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/localizacao.html'), 'utf8');
+  const H = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
   /* (dentro do semTeclado, a última coisa dele — o que vem antes muda com o tempo) */
   { const i0 = H.indexOf('function semTeclado(c){'), corpo = H.slice(i0, H.indexOf('\n}\n', i0) + 2);
     assert.ok(i0 > 0 && corpo.endsWith("\n  if (typeof botaoCamera === 'function') cameraNoFim(c, botaoCamera(c));\n}"), 'todo campo de bipar'); }

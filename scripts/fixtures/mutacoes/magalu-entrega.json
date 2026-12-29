@@ -152,13 +152,13 @@
   },
   {
    "nome": "t1 o zero previsto cai no frete do Bling",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "(h.mag_frete_fonte==='real' || h.mag_frete_fonte==='prov') && num",
    "para": "h.mag_frete_fonte==='real' && num"
   },
   {
    "nome": "t2 o zero sem previsão vale como frete",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "(h.mag_frete_fonte==='real' || h.mag_frete_fonte==='prov') && num",
    "para": "h.mag_frete_fonte && num"
   }

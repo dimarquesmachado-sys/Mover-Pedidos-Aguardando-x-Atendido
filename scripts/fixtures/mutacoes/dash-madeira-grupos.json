@@ -13,7 +13,7 @@
   },
   {
    "nome": "m02 o pedido volta ao % único do canal",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  if(mmTaxa) tx = mmTaxa.pct;\n",
    "para": "  if(mmTaxa && tx==null) tx = 17.6;\n"
   },
@@ -25,7 +25,7 @@
   },
   {
    "nome": "m04 o pedido: o sem grupo perde o 17,6 de fábrica",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 17.6) : null;",
    "para": "const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 0) : null;"
   },
@@ -37,259 +37,259 @@
   },
   {
    "nome": "m06 o pedido ignora o % da ⚙️ pro sem grupo",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(h, tx!=null ? Number(tx) : 17.6) : null;",
    "para": "const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(h, 17.6) : null;"
   },
   {
    "nome": "m07 o % do canal passa por cima do grupo",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "pct = g ? g.pct : txSemGrupo, w = _mmValorDoItem(it);",
    "para": "pct = txSemGrupo, w = _mmValorDoItem(it);"
   },
   {
    "nome": "m08 média simples em vez de pesada pelo valor",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "(base > 0 ? com / base : soma / itens.length);",
    "para": "(soma / itens.length);"
   },
   {
    "nome": "m09 pedido sem itens não cai no % do canal",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "const pct = !itens.length ? txSemGrupo : (base > 0",
    "para": "const pct = (base > 0"
   },
   {
    "nome": "m10 sem valor nos itens a taxa some (divide por zero)",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "(base > 0 ? com / base : soma / itens.length);",
    "para": "(com / base);"
   },
   {
    "nome": "m11 o unitário não multiplica pela quantidade",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "return u > 0 ? u * (Number(it.qtd) || 1) : 0; };",
    "para": "return u > 0 ? u : 0; };"
   },
   {
    "nome": "m12 o total do item é ignorado",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "if (isFinite(v) && v > 0) return v; const u =",
    "para": "const u ="
   },
   {
    "nome": "m13 o nome do cadastro não é usado",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "const _mmNomeDoItem = it => _mmNomeNoPedido(it) || (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '';",
    "para": "const _mmNomeDoItem = it => _mmNomeNoPedido(it) || '';"
   },
   {
    "nome": "m14 o nome do cadastro passa na frente do nome do pedido",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "const _mmNomeDoItem = it => _mmNomeNoPedido(it) || (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || '';",
    "para": "const _mmNomeDoItem = it => (it && typeof SKUINFO !== 'undefined' && SKUINFO[it.sku] && SKUINFO[it.sku].nome) || _mmNomeNoPedido(it) || '';"
   },
   {
    "nome": "m15 casa pedaço de palavra",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "new RegExp(' (?:' + g[2].map(t => t.split(' ').map(_mmPlural).join(' ')).join('|') + ') ')",
    "para": "new RegExp('(?:' + g[2].map(t => t.split(' ').map(_mmPlural).join(' ')).join('|') + ')')"
   },
   {
    "nome": "m16 o plural não casa",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": ".map(_mmPlural).join(' ')",
    "para": ".map(w => w).join(' ')"
   },
   {
    "nome": "m17 o acento atrapalha",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": ".normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ')",
    "para": ".toLowerCase().replace(/[^a-z0-9]+/g, ' ')"
   },
   {
    "nome": "m18 a maiúscula atrapalha",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": ".replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ')",
    "para": ".replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, ' ')"
   },
   {
    "nome": "m19 o grupo mais genérico passa na frente",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "for (let i = 0; i < MM_GRUPOS.length; i++) if (_MM_RE[i].test(t))",
    "para": "for (let i = MM_GRUPOS.length - 1; i >= 0; i--) if (_MM_RE[i].test(t))"
   },
   {
    "nome": "m20 Ferramentas com o % errado",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "['Ferramentas', 15, [",
    "para": "['Ferramentas', 17.6, ["
   },
   {
    "nome": "m21 Iluminação com o % errado",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "['Iluminação', 17.6, [",
    "para": "['Iluminação', 15, ["
   },
   {
    "nome": "m22 Móveis com o % errado",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "['Móveis', 19, [",
    "para": "['Móveis', 17.6, ["
   },
   {
    "nome": "m23 luminária fora da Iluminação",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "['luminaria','lustre',",
    "para": "['lustre',"
   },
   {
    "nome": "m24 lixa fora de Ferramentas",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "['ferramenta','lixa','lixadeira',",
    "para": "['ferramenta','lixadeira',"
   },
   {
    "nome": "m26 o pedido sem os R$ 5 do Madeira Envios",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  if(ck==='madeira' && tarifa!=null) tarifa += fixaMadeiraDoPedido(h, rp);",
    "para": ""
   },
   {
    "nome": "m28 os outros canais ganham a taxa por grupo",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "const mmTaxa = (ck==='madeira') ? taxaMadeiraDoPedido(",
    "para": "const mmTaxa = (true) ? taxaMadeiraDoPedido("
   },
   {
    "nome": "m29 o pedido não diz o grupo que usou",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "magFreteFonte,magFreteCopart,mmTaxa};",
    "para": "magFreteFonte,magFreteCopart};"
   },
   {
    "nome": "m30 a planilha não diz que foi pela tabela do MM",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  if(P.mmTaxa) return 'tabela MM por grupo'+(P.mmTaxa.semGrupo?' ('+P.mmTaxa.semGrupo+' item(ns) sem grupo: % do canal)':'');\n",
    "para": ""
   },
   {
    "nome": "m31 a planilha não diz os itens sem grupo",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "(P.mmTaxa.semGrupo?' ('+P.mmTaxa.semGrupo+' item(ns) sem grupo: % do canal)':'')",
    "para": "('')"
   },
   {
    "nome": "m32 a planilha: a tabela do MM na frente da tarifa real",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  if(P.feeReal!=null) return 'REAL (ML)';\n",
    "para": "  if(P.mmTaxa) return 'tabela MM por grupo';\n  if(P.feeReal!=null) return 'REAL (ML)';\n"
   },
   {
    "nome": "m33 a ⚙️: o produto de outro canal entra na lista",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "    if (!h || canalKey(h.marketplace) !== 'madeira') return;\n",
    "para": "    if (!h) return;\n"
   },
   {
    "nome": "m34 a ⚙️: o nome do produto sem escapar",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "'</span><div class=\"desc\" style=\"max-width:none\">'+esc(String(x.nome||'').slice(0,70))+'</div></td><td>'",
    "para": "'</span><div class=\"desc\" style=\"max-width:none\">'+String(x.nome||'').slice(0,70)+'</div></td><td>'"
   },
   {
    "nome": "m35 a ⚙️: o sem grupo não vem primeiro",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": ".sort((a, b) => (a.grupo ? 1 : 0) - (b.grupo ? 1 : 0) || b.valor - a.valor);",
    "para": ".sort((a, b) => b.valor - a.valor);"
   },
   {
    "nome": "m36 a ⚙️: o mesmo SKU não é somado",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "      o.un += x.qtd; o.valor =",
    "para": "      o.un = x.qtd; o.valor ="
   },
   {
    "nome": "m37 a ⚙️: a lista fechada mesmo com produto sem grupo",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "(m.semGrupo?' open':'')",
    "para": "('')"
   },
   {
    "nome": "m38 a ⚙️: a lista aberta mesmo com tudo classificado",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "(m.semGrupo?' open':'')",
    "para": "(' open')"
   },
   {
    "nome": "m39 a ⚙️ não usa o % configurado pro sem grupo",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "  const txCanal = (CFG.taxas.madeira!=null && Number(CFG.taxas.madeira)>0) ? Number(CFG.taxas.madeira) : 17.6;",
    "para": "  const txCanal = 17.6;"
   },
   {
    "nome": "m40 a ⚙️: 0 configurado vira 0%",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "(CFG.taxas.madeira!=null && Number(CFG.taxas.madeira)>0) ? Number(CFG.taxas.madeira) : 17.6;",
    "para": "(CFG.taxas.madeira!=null) ? Number(CFG.taxas.madeira) : 17.6;"
   },
   {
    "nome": "m41 a ⚙️: sem venda do MM mostra tabela vazia",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "  if(!m.produtos.length) return h+'</div>';\n",
    "para": ""
   },
   {
    "nome": "m42 a ⚙️ não conta os sem grupo",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "(m.semGrupo?' \\u00b7 <b class=\"warn\">'+N(m.semGrupo)+' sem grupo</b>':'')",
    "para": "('')"
   },
   {
    "nome": "m43 a ⚙️ some com a nota do MM",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "    notaMadeiraCfg();\n}",
    "para": "    '';\n}"
   },
   {
    "nome": "m44 (Codex) o plural em -ões/-ãos não casa (fogões, colchões, mãos)",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  : /ao$/.test(w) ? w.slice(0, -2) + '(?:ao|aos|oes|aes)'\n",
    "para": ""
   },
   {
    "nome": "m45 (Codex) o -ão aceita o 's' grudado no radical errado (fogaoes)",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "w.slice(0, -2) + '(?:ao|aos|oes|aes)'",
    "para": "w + '(?:s|es)?' + '|' + w.slice(0, -2) + '(?:oes|aes)'"
   },
   {
    "nome": "m46 (Codex) o plural em -éis/-ais/-óis não casa (painéis, varais, lençóis)",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  : /[aeou]l$/.test(w) ? w.slice(0, -1) + '(?:l|is)'\n",
    "para": ""
   },
   {
    "nome": "m47 (Codex) o -l aceita o 's' grudado (painels)",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "w.slice(0, -1) + '(?:l|is)'",
    "para": "w.slice(0, -1) + '(?:l|ls|is)'"
   },
   {
    "nome": "m48 (Codex) o plural de -il não casa (funis)",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  : /il$/.test(w) ? w.slice(0, -2) + '(?:il|is|eis)'\n",
    "para": ""
   },
   {
    "nome": "m49 (Codex) o plural em -ns não casa (edredons)",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  : /m$/.test(w) ? w.slice(0, -1) + '(?:m|ns)'\n",
    "para": ""
   },
   {
    "nome": "m50 (Codex) a palavrinha de ligação ganha plural (de → des)",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "const _mmPlural = w => _MM_LIGA[w] ? w\n",
    "para": "const _mmPlural = w => false ? w\n"
   },
@@ -301,7 +301,7 @@
   },
   {
    "nome": "m52 (Codex) a nota da ⚙️ volta a procurar o TODOS de dentro do render",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "  const m = madeiraNoPeriodo(_pedidosDaTela, txCanal);",
    "para": "  const m = madeiraNoPeriodo(typeof TODOS!=='undefined' ? TODOS : [], txCanal);"
   },
@@ -319,85 +319,85 @@
   },
   {
    "nome": "m55 (Codex) o carregador da Análise não marca que o grupo mudou",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "if(nomesMudamMadeira(Object.keys(d.skus))) _anMudouMM=true; ",
    "para": ""
   },
   {
    "nome": "m56 (Codex) o carregador da Análise refaz só a Análise mesmo quando mudou",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "if(_anMudouMM){ _anMudouMM=false; render(); } else renderAnalise(); });",
    "para": "renderAnalise(); });"
   },
   {
    "nome": "m57 (Codex) a marca do 1º lote se perde no 2º (o último lote decide)",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
    "de": "if(nomesMudamMadeira(Object.keys(d.skus))) _anMudouMM=true; ",
    "para": "_anMudouMM = nomesMudamMadeira(Object.keys(d.skus)); "
   },
   {
    "nome": "m58 (Codex) nomesMudamMadeira: vale pra item de qualquer canal",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "(_pedidosDaTela || []).some(h => h && canalKey(h.marketplace) === 'madeira' && (h.itens || [])",
    "para": "(_pedidosDaTela || []).some(h => h && (h.itens || [])"
   },
   {
    "nome": "m59 (Codex) nomesMudamMadeira: vale pro item que já tinha nome no pedido",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "novos.has(String(it.sku)) && !_mmNomeNoPedido(it) && !!grupoMadeira(",
    "para": "novos.has(String(it.sku)) && !!grupoMadeira("
   },
   {
    "nome": "m60 (Codex) nomesMudamMadeira: vale pro nome que não cai em grupo nenhum",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "!_mmNomeNoPedido(it) && !!grupoMadeira(_mmNomeDoItem(it))));",
    "para": "!_mmNomeNoPedido(it) && !!_mmNomeDoItem(it)));"
   },
   {
    "nome": "m61 (Codex) nomesMudamMadeira: não olha se o SKU é dos que chegaram",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "it && it.sku != null && novos.has(String(it.sku)) && ",
    "para": "it && it.sku != null && "
   },
   {
    "nome": "m62 (Codex) o título do item não vale como nome do pedido",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo || it.nome)) || '';",
    "para": "const _mmNomeNoPedido = it => (it && (it.descricao || it.nome)) || '';"
   },
   {
    "nome": "m63 (Codex) o nome do item não vale como nome do pedido",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo || it.nome)) || '';",
    "para": "const _mmNomeNoPedido = it => (it && (it.descricao || it.titulo)) || '';"
   },
   {
    "nome": "k1 a tela não soma os R$ 5 na comissão do Bling",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "return !(bling > 0) ? 5 : (fixaQueFaltaMadeira(bling, valor, tx, Number(valor) * taxaMadeiraDoPedido(h, tx).pct / 100 + 5) || 0);",
    "para": "return !(bling > 0) ? 5 : 0;"
   },
   {
    "nome": "k2 a tela soma sempre",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "return !(bling > 0) ? 5 : (fixaQueFaltaMadeira(bling, valor, tx, Number(valor) * taxaMadeiraDoPedido(h, tx).pct / 100 + 5) || 0);",
    "para": "return 5;"
   },
   {
    "nome": "k3 a tela soma na tarifa real",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  if (h.tarifa_ml != null && isFinite(Number(h.tarifa_ml))) return 0;\n  const bling",
    "para": "  const bling"
   },
   {
    "nome": "k4 os outros canais ganham os R$ 5",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "  if(ck==='madeira' && tarifa!=null) tarifa += fixaMadeiraDoPedido(h, rp);",
    "para": "  if(tarifa!=null) tarifa += fixaMadeiraDoPedido(h, rp);"
   },
   {
    "nome": "k5 o % da ⚙️ não vale na tela",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "tx = Number(CFG.taxas.madeira) > 0 ? Number(CFG.taxas.madeira) : 17.6;\n",
    "para": "tx = 17.6;\n"
   },
@@ -409,7 +409,7 @@
   },
   {
    "nome": "k7 a planilha não diz",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "P.mmTaxa && P.tarifa>P.feeBling ?",
    "para": "false ?"
   },
@@ -421,13 +421,13 @@
   },
   {
    "nome": "n1 a tela não olha a tarifa inteira",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "tx, Number(valor) * taxaMadeiraDoPedido(h, tx).pct / 100 + 5)",
    "para": "tx, null)"
   },
   {
    "nome": "n2 o % do canal com os R$ 5 não é tarifa inteira",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "if (e(Number(tabela)) || canal.some(x => e(x + 5))) return 0;",
    "para": "if (e(Number(tabela))) return 0;\n  if (canal.some(x => e(x + 5))) return 5;"
   }

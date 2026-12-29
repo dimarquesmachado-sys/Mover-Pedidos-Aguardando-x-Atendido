@@ -307,7 +307,7 @@ const ped = (id, valor, itens, extra) => Object.assign({ id, numero: id * 10, da
       if (total >= 60000) assert.deepStrictEqual(pedidas[pedidas.length - 1], [60000, 1], 'confere se há mais UMA linha');
     }
     /* o cartão: mês cortado não vira projeção */
-    const HTML = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8');
+    const HTML = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
     const recorte = (ini, fim) => { const a = HTML.indexOf(ini), b = HTML.indexOf(fim, a + 1); assert.ok(a >= 0 && b > a, 'não achei na tela: ' + ini); return HTML.slice(a, b); };
     const busca = recorte('let PREV_MES = null;', '/* ── 17/11 (pedido do dono): FATURADO NO ANO'), cartao = recorte("(function(){\n      const MESES=['Janeiro'", ' +\n    cardFatAno(usaHist)');
     const mostra = async (d) => new Function('MOD', 'fetch', 'hojeSP', 'render', 'kpi', 'BRL', 'N', busca + '\nreturn carregarPrevisaoMes().then(() => ' + cartao + ');')('/x', async () => ({ json: async () => d }), () => '2026-12-15', () => {}, (c, i, l, v, s) => l + '|' + v + '|' + s, (x) => 'R$ ' + x, String);

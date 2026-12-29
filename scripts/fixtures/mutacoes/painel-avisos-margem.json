@@ -14,67 +14,67 @@
   },
   {
    "nome": "a2 a faixa nasce aberta",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "let _blAberto = '';",
    "para": "let _blAberto = 'lucro';"
   },
   {
    "nome": "a3 a venda fora do total deixa de avisar",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "if(fora > 0) itens.push(",
    "para": "if(false) itens.push("
   },
   {
    "nome": "a4 a fonte não confirmada deixa de avisar",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "const f = (t.financeiro && t.financeiro.linhas && !t.financeiro.completo) ? t.financeiro : null",
    "para": "const f = null"
   },
   {
    "nome": "a5 tudo real avisa mesmo assim",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "const f = (t.financeiro && t.financeiro.linhas && !t.financeiro.completo) ? t.financeiro : null",
    "para": "const f = (t.financeiro && t.financeiro.linhas) ? t.financeiro : null"
   },
   {
    "nome": "a6 no período curto avisa com o histórico velho",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "const t = (usaHist && hist && hist.totais) || null;",
    "para": "const t = (hist && hist.totais) || null;"
   },
   {
    "nome": "a7 a faixa fica aberta sem aviso",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "  if(!bt) return balaoFechar();",
    "para": "  if(!bt) return;"
   },
   {
    "nome": "a8 a faixa abre sem o clique",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "function balaoPintar(){\n  if(!_blAberto) return;",
    "para": "function balaoPintar(){\n  _blAberto = _blAberto || 'lucro';"
   },
   {
    "nome": "a9 o clique não redesenha",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "else { _blAberto = k; balaoPintar(); } }",
    "para": "else { _blAberto = k; } }"
   },
   {
    "nome": "a10 o clique não alterna",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "if(_blAberto === k) balaoFechar(); else {",
    "para": "{"
   },
   {
    "nome": "a11 o canal entra cru na faixa",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "return esc(x[0])+' '+N(x[1]);",
    "para": "return x[0]+' '+N(x[1]);"
   },
   {
    "nome": "a12 o por canal some do aviso",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "if(onde.length) itens.push('Onde: '",
    "para": "if(false) itens.push('Onde: '"
   },
@@ -86,55 +86,55 @@
   },
   {
    "nome": "a14 a faixa sai da página",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "if(el) el.style.display = 'none'; }",
    "para": "}"
   },
   {
    "nome": "a13 o estimado não é dito",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "if(Number(pl.estimado) > 0) itens.push(",
    "para": "if(false) itens.push("
   },
   {
    "nome": "a14 a sem origem não é dita",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "if(semOrigem > 0) itens.push(",
    "para": "if(false) itens.push("
   },
   {
    "nome": "a15 servidor antigo: a de fora conta como de dentro",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "Math.max(0, (Number(pl.ausente) || 0) - fora)",
    "para": "(Number(pl.ausente) || 0)"
   },
   {
    "nome": "a16 canal sem nada aparece",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": ".filter(function(x){ return x[1] > 0; }).sort(",
    "para": ".sort("
   },
   {
    "nome": "a17 fora da ordem",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "return b[1] - a[1]; });\n    if(onde",
    "para": "return a[1] - b[1]; });\n    if(onde"
   },
   {
    "nome": "a18 plural sempre",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "(Number(n) === 1 ? s : p)",
    "para": "p"
   },
   {
    "nome": "a19 vale só a 1ª conta",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "Math.max(Number(t.margens_sem_parcela) || 0, (f && Number(f.ausentes_fora_do_total)) || 0)",
    "para": "(Number(t.margens_sem_parcela) || (f && Number(f.ausentes_fora_do_total)) || 0)"
   },
   {
    "nome": "a20 vale só a 2ª conta",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "Math.max(Number(t.margens_sem_parcela) || 0, (f && Number(f.ausentes_fora_do_total)) || 0)",
    "para": "((f && Number(f.ausentes_fora_do_total)) || Number(t.margens_sem_parcela) || 0)"
   },
@@ -182,55 +182,55 @@
   },
   {
    "nome": "b8 sai da tela pela direita",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "Math.min(meio - w / 2, tela - w - 10)",
    "para": "meio - w / 2"
   },
   {
    "nome": "b9 sai da tela pela esquerda",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "Math.max(10, Math.min(meio",
    "para": "Math.min(1e9, Math.min(meio"
   },
   {
    "nome": "b10 não conta a rolagem da página",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "b.bottom + window.scrollY + 8",
    "para": "b.bottom + 8"
   },
   {
    "nome": "b11 clicar fora não fecha",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "if(_blAberto && !(ev.target.closest && ev.target.closest('#balao,.blB'))) balaoFechar();",
    "para": ""
   },
   {
    "nome": "b12 clicar no balão fecha",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "!(ev.target.closest && ev.target.closest('#balao,.blB'))",
    "para": "true"
   },
   {
    "nome": "b13 Esc não fecha",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "if(ev.key === 'Escape' && _blAberto) balaoFechar();",
    "para": ""
   },
   {
    "nome": "b14 a fileira corre e o balão fica solto",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "ev.target.id === 'kpis') balaoFechar();",
    "para": "ev.target.id === 'x') balaoFechar();"
   },
   {
    "nome": "b15 a janela muda e o balão não acompanha",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
    "de": "window.addEventListener('resize', function(){ balaoPintar(); });",
    "para": "window.addEventListener('resize', function(){});"
   },
   {
    "nome": "b16 o aviso volta pra trás do alto grudado",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "#histAviso:not(:empty){margin-top:16px!important}",
    "para": "#histAviso:not(:empty){margin-top:8px!important}"
   },
@@ -242,7 +242,7 @@
   },
   {
    "nome": "b18 os botões flutuantes cobrem o balão",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-estilo.css",
    "de": "body.temBalao #navCards{visibility:hidden}",
    "para": "body.temBalao #navCards{}"
   }

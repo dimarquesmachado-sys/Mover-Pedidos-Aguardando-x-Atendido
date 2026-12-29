@@ -7,13 +7,13 @@
  "mutacoes": [
   {
    "nome": "f1 no celular o rótulo da Contagem espremido de novo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .forma.ct label.quem{flex:1 1 calc(100% - 62px)}\n",
    "para": ""
   },
   {
    "nome": "f2 no celular o Salvar e o Fechar sem dividir a linha",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .forma.ct>button[data-acao]{flex:1 1 0}\n",
    "para": ""
   },
@@ -43,19 +43,19 @@
   },
   {
    "nome": "f7 a coluna da foto fora da grade da tela larga",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .item.com-formas .col-foto{grid-column:1;grid-row:1/4;align-self:start}\n",
    "para": ""
   },
   {
    "nome": "f8 na tela larga o selo cortado na coluna de 56 px",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .item.com-formas .col-foto>.selo-emp{max-width:calc(100% + 14px);letter-spacing:0}\n",
    "para": ""
   },
   {
    "nome": "f9 a coluna da foto sem empilhar",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .col-foto{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}\n",
    "para": ""
   }

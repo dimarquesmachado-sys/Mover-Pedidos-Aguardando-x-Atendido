@@ -13,7 +13,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const INV = require('../lib/checkout/painel/inventario-galpao');
-const fonte = fs.readFileSync(path.join(__dirname, '../lib/checkout/painel/localizacao.html'), 'utf8');
+const fonte = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html');
 
 const prod = (sku, locais, empresa) => Object.assign({ sku, nome: 'P ' + sku, total: locais.reduce((s, l) => s + l.qtd, 0), locais }, empresa ? { empresa, empresa_nome: 'GOOD' } : {});
 const indice = INV.indexar([

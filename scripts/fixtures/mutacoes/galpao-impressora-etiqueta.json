@@ -49,13 +49,13 @@
   },
   {
    "nome": "o 🖨️ aparece no celular",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "#folhaEtiqueta{display:none} #btImpEtq{display:none}",
    "para": "#folhaEtiqueta{display:none}"
   },
   {
    "nome": "o 🖨️ some da tela larga",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "@media (min-width:901px){ #btImpEtq{display:inline-flex;",
    "para": "@media (min-width:901px){ #btImpEtq{display:none;"
   },

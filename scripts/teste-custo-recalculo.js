@@ -17,7 +17,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const raiz = path.join(__dirname, '..');
-const lerSrc = (f) => fs.readFileSync(path.join(raiz, f), 'utf8');
+const lerSrc = (f) => require('./_tela-empresa').lerTela(f);   /* 29/12 (Codex A343): a tela de vendas vem com as peças dela; o resto, o arquivo */
 const { criar } = require('../lib/checkout/custo-recalculo');
 const dorme = (ms) => new Promise((ok) => setTimeout(ok, ms));
 

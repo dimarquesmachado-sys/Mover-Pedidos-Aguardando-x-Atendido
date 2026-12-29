@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 
 const raiz = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/dashboard.html'), 'utf8');
+const html = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
 const css = html.slice(html.indexOf('<style>') + 7, html.indexOf('</style>'));
 
 /* a regra `.hdr{...}` (a primeira, fora de media query): o bloco inteiro entre as chaves */

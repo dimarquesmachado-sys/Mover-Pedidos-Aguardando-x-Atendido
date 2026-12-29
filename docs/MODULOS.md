@@ -368,7 +368,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/custo-sync-travado.js` — a sincronização de custo pegando a trava do processo (uma rodada pesada por vez).
 - `lib/checkout/custo-sync.js` — a sincronização de custo: busca no Bling o custo de cada SKU vendido, resolve kit e grava o vigente.
 - `lib/checkout/danfe-simplificado.js` — gera o DANFE simplificado (PDF e ZPL) e a tira da NF.
-- `lib/checkout/dashboard-modelo.js` — gera o painel de vendas de cada empresa a partir da tela única.
+- `lib/checkout/dashboard-modelo.js` — gera o painel de vendas de cada empresa a partir da tela única; `lerModelo` devolve o texto da tela com as peças dela.
 - `lib/checkout/decodificar-zpl-shopee.js` — lê a chave da NF-e e o rastreio de dentro da etiqueta ZPL da Shopee (imagem).
 - `lib/checkout/descobrir-ids.js` — descobre os ids da empresa no Bling (situações, lojas, depósitos…), sem DevTools.
 - `lib/checkout/devolucoes-indice.js` — índice das notas de devolução: qual nota de venda cada uma devolve (lido do XML).
@@ -541,7 +541,15 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/entrar-galpao.js` — a tela de entrar das telas do galpão (Mapeamento, Endereços, Aprovar): o portão de sessão a responde quando a página é aberta sem estar logado; o mesmo nome e senha do checkout.
 - `lib/checkout/painel/contagem.html` — modelo da tela de contagem de estoque.
 - `lib/checkout/painel/contagem.js` — monta a tela de contagem com a marca da empresa.
-- `lib/checkout/painel/dashboard.html` — a tela única do dashboard de vendas das empresas.
+- `lib/checkout/painel/tela-em-pecas.js` — junta a tela grande com as peças dela (dashboard e Mapeamento), pro arquivo ficar abaixo de ~3.000 linhas; quem precisa do texto da tela lê por ela, nunca o `.html` direto (29/12, A343).
+- `lib/checkout/painel/dashboard.html` — a tela única do dashboard de vendas das empresas: o começo, o período, os cards e o histórico; o resto está nas peças `dashboard-*`, que entram no mesmo script (29/12, A343).
+- `lib/checkout/painel/dashboard-estilo.css` — peça do dashboard: o estilo, no notebook e no celular.
+- `lib/checkout/painel/dashboard-despesas.js` — peça do dashboard: as despesas do período por marketplace, a fatura do cartão, os avisos da margem e o balão "de onde vem".
+- `lib/checkout/painel/dashboard-configuracoes.js` — peça do dashboard: alíquotas, taxas, frete do Magalu e motoboy do Flex, com os avisos delas, e os gráficos do topo.
+- `lib/checkout/painel/dashboard-conta-do-pedido.js` — peça do dashboard: a conta de um pedido (tarifa, frete, imposto, lucro).
+- `lib/checkout/painel/dashboard-buscar-pedido.js` — peça do dashboard: o Buscar Pedido e Lucro e o quadro do lucro de um pedido.
+- `lib/checkout/painel/dashboard-analise.js` — peça do dashboard: a Análise de vendas, com a busca, os filtros e a planilha.
+- `lib/checkout/painel/dashboard-projecao-e-mapa.js` — peça do dashboard: a Projeção e o mapa do Brasil.
 - `lib/checkout/painel/empresas.js` — o que muda de uma empresa pra outra no dashboard (nome, logo, capacidades e os atalhos do alto: o WMS, se o galpão está ligado na ficha, e as Devoluções dela); a empresa nova (só no contrato) tem painel com a base mínima tirada do registro (Codex A332).
 - `lib/checkout/painel/etiqueta-produto.js` — gera e envia a etiqueta de código de barras 4 × 2,5 cm usada no checkout e no mapeamento.
 - `lib/checkout/painel/qz-conexao-painel.js` — configura a assinatura QZ da empresa nas duas telas.
@@ -570,6 +578,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/camera-galpao.js` — a câmera do celular como leitor de código de barras no Mapeamento de Estoque (o 📷 nos campos de bipar e nas quantidades; html5-qrcode baixado no 1º toque).
 - `lib/checkout/painel/inventario-galpao.js` — as peças puras do inventário no Mapeamento de Estoque (prédio de frente, listas, o lançamento em palavras, as linhas do histórico); (12/12) o ⚖️ peso por posição, nível, prédio e rua (`somar`, `pesoTexto`, `pesoDoPredio` — nada quando os pesos não leram, nunca "0 kg"); e o 📦 volume e o 💰 valor parado (o custo só chega pro admin) por posição, prédio e no 📊 de cada empresa (`somarTabela`, `tabelaTexto` — nada quando não se sabe); (13/12) na rua, cada quadrinho com o peso, o volume e o custo do prédio (curtos; por extenso no título) e o Total da rua embaixo — prédios, SKUs diferentes, unidades, peso, volume e custo (`vistaGrupo`); o resumo de cada posição numa linha só (`caberResumo` — a letra do chip que não cabe diminui até caber, a tela chama depois de desenhar o prédio).
 - `lib/checkout/painel/localizacao.html` — modelo da tela Mapeamento de Estoque (o endereço continua `/localizacao`). (15/12, passo 6b2) O selo 🧱 "cabem N caixas · tem T" no item em caixa master (o "não cabe aqui" em vermelho), quando a rota manda a `capacidade`. (16/12) A peça solta na caixa dela: "cabem 40 un. · tem 12".
+- `lib/checkout/painel/localizacao-estilo.css` — peça do Mapeamento: o estilo da tela, no notebook, no celular e no leitor (29/12, A343).
 - `lib/checkout/painel/localizacao.js` — monta a tela Mapeamento de Estoque com a marca da empresa e as peças injetadas.
 - `lib/checkout/painel/mapa-galpao.js` — o mapa do galpão nas telas (roda no navegador e nos testes). As ruas em fileiras podem seguir o sentido da planta (15/12, `html(ruas, sel, sentidos)` — a 📏 Medidas usa). 20/12: o toque na tela vira o ponto do desenho (`pontoDoToque`) e a 🧰 bancada e a 🚚 doca aparecem nele (`marcarMarcos`).
 - `lib/checkout/painel/painel-galpao.html` — modelo do painel do galpão (o checkout dos estoquistas).
