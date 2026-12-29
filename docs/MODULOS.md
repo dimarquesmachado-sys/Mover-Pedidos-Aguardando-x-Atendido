@@ -532,6 +532,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/vigia-vendas.js` — a venda contada duas vezes no dashboard, todos os canais: a porta (na troca do período) e o vigia da madrugada (60 dias), que tira a cópia certa e mostra o resto; e a peça em garantia (pedido de até R$ 2 com o número de uma venda) sem a tarifa da venda original; `<prefixo>/vigia-vendas`.
 - `lib/checkout/venda-direta-ml.js` — a comissão e o frete da venda que só existe no ML (ainda não no Bling).
 - `lib/checkout/vendas-dia-empresa.js` — monta a venda do dia de uma empresa.
+- `lib/checkout/varredura-a-mao.js` — a varredura que o admin dispara à mão (`?agora=1`) entra na fila do fundo do porteiro do Bling, fora do horário do galpão.
 - `lib/checkout/vendas-dia.js` — a venda do dia.
 - `lib/checkout/zip-etiquetas.js` — lê ZIP de etiquetas pelo diretório central (o modo streaming dos marketplaces).
 
