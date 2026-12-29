@@ -170,7 +170,8 @@ for (const [emp, pasta, tag, arq] of EMP) {
        revisadas linha a linha, nas três */
     const TROCAS_OPERADORES = [[['const _adm = lerAdmins();',
       "const _avisoAdm = _adm.length ? {} : { aviso_admin: 'nenhum admin configurado: ninguém é admin pelo login (só pela ADMIN_KEY) — preencha a variável de admins desta empresa no Render' };",
-      'json(res, 200, Object.assign({ operadores: nomes, login_ativo: nomes.length > 0, admins: _adm }, _avisoAdm));'],
+      "const _dentro = !!validarSessao(req.headers['cookie']);",   /* 29/12: quem é admin, só pra quem já entrou */
+      'json(res, 200, Object.assign({ operadores: nomes, login_ativo: nomes.length > 0, admins: _dentro ? _adm : [] }, _avisoAdm));'],
       ['json(res, 200, { operadores: nomes, login_ativo: nomes.length > 0, admins: lerAdmins() });']]];
     const TROCAS_REAPLICAR = [[["const kRS = lerChaveAdmin(req, urlObj), sRS = validarSessao(req.headers['cookie']);",
       "if (!((process.env.ADMIN_KEY && kRS === process.env.ADMIN_KEY) || (sRS && ehAdmin(sRS)))) { json(res, 404, { error: 'not found' }); return true; }",
@@ -318,6 +319,8 @@ for (const [emp, pasta, tag, arq] of EMP) {
     /* 04/12 (o dono: "O login, ta 100% seguro anti ataque haver?"): o limite de senhas erradas (lib/checkout/login-tentativas),
        a senha conferida em tempo constante e o cookie Secure por https — a troca de propósito, nas três */
     /* 26/12 (revisão geral do WMS): a lista e a senha são da peça única (lib/checkout/operadores) — a troca de propósito, nas três */
+    /* 29/12: o login diz se quem entrou é admin (o /operadores não diz mais ao visitante) */
+    if (k === 'POST /login') r = _trocar(r, [[['json(res, 200, { ok: true, nome, admin: ehAdmin(nome) === true, ciclo_disparado: _cicloDisparado });'], ['json(res, 200, { ok: true, nome, ciclo_disparado: _cicloDisparado });']]]);
     if (k === 'POST /login') r = _trocar(r, [[["const ops = lerOperadores(), Operadores = require('./operadores');"], ['const ops = lerOperadores();']], [
       ['const _ip = _loginLim.ipDe(req), _existe = Operadores.cadastrado(ops, nome);',
         'const _vez = _tentativas.pode(PREFIXO, _ip, nome);',

@@ -665,7 +665,9 @@ async function fazerLogin(){
   $('loginErr').textContent='';
   try{
     const r = await postJson('{{PREFIXO}}/login', {nome, senha});
-    if(r && r.ok){ localStorage.setItem('gbkp_op', r.nome); localStorage.setItem('gbkp_logado','1'); aplicarLogado();
+    if(r && r.ok){ localStorage.setItem('gbkp_op', r.nome); localStorage.setItem('gbkp_logado','1');
+      window.ADMINS = r.admin===true ? [String(r.nome).trim().toLowerCase()] : [];   /* 29/12: antes de entrar o servidor não diz mais quem é admin */
+      aplicarLogado(); checarNFTravadas();
       if(r.ciclo_disparado){
         toast('\uD83D\uDD04 Buscando as etiquetas novas no Bling\u2026 a lista se completa sozinha em ~1 min');
         setTimeout(()=>{ carregarLista(); }, 50000);
