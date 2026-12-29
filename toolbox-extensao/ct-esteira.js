@@ -1642,7 +1642,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       var btnNovo = document.createElement('button');
       btnNovo.id = 'gradeBtnNovoML';
       btnNovo.textContent = '\uD83D\uDCE2 Anunciar no ML';
-      btnNovo.title = 'Cadastra an\u00fancio novo no Mercado Livre dos SKUs marcados: categoria, t\u00edtulo do Cl\u00e1ssico e do Premium, pre\u00e7o da grade. Gera a planilha que a tela de an\u00fancios do Bling recebe.';
+      btnNovo.title = 'Cadastra an\u00fancio novo no Mercado Livre dos SKUs marcados: categoria, t\u00edtulo do Cl\u00e1ssico e do Premium, pre\u00e7o da grade. Cria no Bling e publica por aqui mesmo.';
       btnNovo.style.cssText = 'cursor:pointer;border:0;border-radius:6px;padding:7px 12px;background:#ffe600;color:#14100a;font-weight:700;font-size:12px';
       btnNovo.addEventListener('click', anunciarNoML);
       topo.appendChild(btnNovo);
@@ -1917,7 +1917,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
     wrap.innerHTML = estilo + '<table id="gradeTbl"><thead>' + thead + '</thead><tbody>' + rows + '</tbody></table>';
     ligarEdicaoGrade();
-    if (comML) esteiraLigarColunaML(wrap, { linhas: function () { return gradeDados; }, fila: filaDaMargem, precoNum: precoNum, textoDaMargem: esteiraTextoDaMargem,
+    if (comML) esteiraLigarColunaML(wrap, { linhas: function () { return gradeDados; }, fila: filaDaMargem, precoNum: precoNum, textoDaMargem: esteiraTextoDaMargem, anunciar: gradeLojaML ? function (l) { anunciarNoML([l]); } : null,
       mudou: function (ri) { if (_detalhes[ri]) _detalhes[ri].atualizar(700); }, vaiSalvar: function () { marcarAlteracaoGrade(); atualizarBtnSalvarGrade(); }, mudouCategoria: amazonDaLinha,
       codigoDaCategoria: codigoMLDaCategoria, motivoDaCategoria: function () { return _categorias ? _categorias.motivo() : ''; }, depois: function (f, ms) { return setTimeout(f, ms); }, cancelar: function (t) { clearTimeout(t); } });
     montarDetalhes(wrap);
@@ -2727,14 +2727,15 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
 
   /* 2.1.64 — cadastrar anuncio novo no Mercado Livre com os marcados da grade (ct-esteira-ml-novo.js). O que se preenche fica enquanto a grade esta aberta */
   var _novosML = {}, _novosGen = -1;
-  function anunciarNoML() {
-    var linhas = Object.keys(gradeMarcados).filter(function (k) { return gradeMarcados[k]; }).map(function (k) { return gradeDados[Number(k)]; }).filter(Boolean);
+  function anunciarNoML(so) {   /* so: as linhas do botao de um produto (2.1.67); sem ela, as marcadas */
+    if (!gradeLojaML) return;
+    var linhas = Array.isArray(so) ? so : Object.keys(gradeMarcados).filter(function (k) { return gradeMarcados[k]; }).map(function (k) { return gradeDados[Number(k)]; }).filter(Boolean);
     if (!linhas.length) { gradeAviso('Marque na grade os produtos que v\u00e3o virar an\u00fancio no Mercado Livre.'); return; }
     if (linhas.length > 30) { gradeAviso('Marque at\u00e9 30 produtos por vez pra anunciar no Mercado Livre.'); return; }
     if (_novosGen !== _gradeGen) { _novosML = {}; _novosGen = _gradeGen; }
     var linhaDe = {}; linhas.forEach(function (l) { linhaDe[l.idp] = l; });   /* a linha, e nao o custo: ele pode ainda estar sendo lido (Codex #2439) */
     esteiraAbrirNovoML({ doc: document, linhas: linhas, guarda: _novosML, loja: { id: gradeLojaML.idLoja, nome: gradeLojaML.texto }, esc: escId, num: precoNum, fmt: fmtNum, xlsx: { esc: xmlEsc, letra: colLetra },
-      pedir: function (m) { return pedirAoServidor(Object.assign({ tipo: 'TB_ANUNCIO_NOVO' }, m)); },
+      pedir: function (m) { return pedirAoServidor(Object.assign({ tipo: 'TB_ANUNCIO_NOVO' }, m)); }, cadastrar: function (p) { return pedirAoServidor({ tipo: 'TB_ANUNCIO_CADASTRO', pedido: p }); }, confirma: function (t) { return confirm(t); },
       categoriaDe: function (l) { return l.ml && l.ml.catML ? Promise.resolve(l.ml.catML) : cadastroDaLinha(l, true).then(function (c) { return c.catML || ''; }); },
       piso: function (it, preco) { var l = linhaDe[it.idp]; return l.custoLendo ? 'lendo' : l.custoBuscaFalhou ? 'erro' : classeMargem(l.custo, preco) === 'below' ? 'abaixo' : ''; },
       baixar: function (nome, arquivos) {

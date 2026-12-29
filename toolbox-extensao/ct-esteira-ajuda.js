@@ -120,7 +120,7 @@
       'Marque os produtos (as caixinhas) e use "1 · Reajustar": digite o valor, escolha R$ ou % e clique em "aplicar". Em "marketplaces" você escolhe em quais lojas a ação vale.',
       'Todas as linhas de uma vez, no alto da tabela: "+ ativar geral" ativa as lojas que faltam em todos os SKUs, e "copiar pras outras", em cima de cada loja, copia o preço de cada linha naquela loja pras outras lojas ativadas da mesma linha. Se houver SKU marcado, vale só nos marcados. O Mercado Livre recebe junto, no Clássico e no Premium; pra deixar ele de fora, escolha só as outras lojas em "marketplaces".',
       'Pra copiar um produto pros outros: "definir origem", clique na linha do produto modelo, marque os destinos e "colar nos marcados". "tirar origem" desmarca o modelo.',
-      '"📢 Anunciar no ML" cadastra anúncio novo dos marcados: confira a categoria, escreva os títulos (o preço vem da grade) e baixe a planilha do Clássico e a do Premium. Na tela do Bling que ele abre, suba uma por vez na setinha pra cima, veja a prévia e publique lá.',
+      '"📢 Anunciar" (em cada produto, na coluna do Mercado Livre, ou em cima, pros marcados) cadastra anúncio novo: confira a categoria, escreva os títulos e clique em Criar no Bling. Ele deixa um rascunho e diz o que conferir. Só vai pro Mercado Livre quando você clicar em Publicar.',
       'O custo é lido do Bling toda vez que a grade abre. Corrigiu um custo com ela aberta? Clique em "Ler custos de novo", no alto.',
       '"cancelar tudo" joga fora tudo o que ainda não foi salvo e volta a grade aos valores do Bling, sem marcados e sem origem.']],
     ['O quadro', ['Arraste pelo título pra mover; puxe qualquer borda ou canto pra aumentar ou encolher. Pequeno, o conteúdo rola — nada some.',
