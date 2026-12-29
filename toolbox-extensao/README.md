@@ -67,6 +67,10 @@ mesmo com zoom na página. Só arruma quando abre janela nova. Prompt comprido v
 Mercado Livre. Antes, a Esteira lê cada anúncio lá e mostra a lista "de → para" pra confirmar. Não muda, e diz por quê: anúncio com outro SKU (vínculo errado no Bling), em promoção, com variação
 ou com preço automático. Tipo sem anúncio continua só simulação; "igualar" não mexe no preço de anúncio de verdade.
 
+**As fotos pros anúncios do Mercado Livre (2.1.62, 28/12/2026)**: "📷 Fotos pro ML" troca as fotos de todos os anúncios do Mercado Livre dos SKUs marcados pelas que estão no Bling, sem mexer em
+preço, título ou descrição. Mostra a lista antes (o que ficaria com menos fotos vem primeiro) e confere no Mercado Livre depois. Não vai, e diz por quê: produto sem foto ou com variações, anúncio
+de outro SKU, com variações ou de catálogo.
+
 **As 9 fotos do TikTok (2.1.60, 28/12/2026)**: o TikTok recusa produto com mais de 9 fotos, e a exportação do Bling manda todas. Na hora do TikTok, a Esteira deixa o produto com as 9
 primeiras, exporta e devolve todas em seguida. Quem guarda a lista é o servidor: se a aba fechar no meio, ele devolve sozinho em até 30 minutos.
 

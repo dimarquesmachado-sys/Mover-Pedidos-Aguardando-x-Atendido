@@ -90,7 +90,10 @@
   function tbAnunciosPedir(msg, amb) {
     return pedir(amb, function (b, c) {
       var ids = msg && Array.isArray(msg.ids) ? msg.ids.map(String) : [];
-      return ids.length && ids.length <= 20 && ids.every(function (x) { return /^MLB\d{5,15}$/.test(x); }) ? naPasta(b, c, '/ml-anuncios-preco?ids=' + ids.join(',')) : null;
+      if (!ids.length || ids.length > 20 || !ids.every(function (x) { return /^MLB\d{5,15}$/.test(x); })) return null;
+      if (msg.tipo !== 'TB_FOTOS_ML') return naPasta(b, c, '/ml-anuncios-preco?ids=' + ids.join(','));
+      /* 2.1.62 — as fotos de cada anúncio, e quantas o produto tem no Bling: { ids, produto? } → GET <checkout>/ml-anuncios-fotos */
+      return msg.produto == null || /^\d{1,20}$/.test(String(msg.produto)) ? naPasta(b, c, '/ml-anuncios-fotos?ids=' + ids.join(',') + (msg.produto == null ? '' : '&produto=' + msg.produto)) : null;
     }, 'a empresa ou o servidor da Central estão errados', 'a conferência dos anúncios');
   }
 
@@ -120,13 +123,13 @@
   /* no fundo da extensão: atende a página da Esteira */
   if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage && chrome.storage && chrome.storage.local) {
     chrome.runtime.onMessage.addListener(function (msg, quem, responder) {
-      if (!msg || (msg.tipo !== 'TB_MARGEM_PRODUTO' && msg.tipo !== 'TB_CATEGORIAS_ML' && msg.tipo !== 'TB_CUSTO_DO_PRODUTO' && msg.tipo !== 'TB_PRECO_PELA_MARGEM' && msg.tipo !== 'TB_ANUNCIOS_ML')) return false;
+      if (!msg || (msg.tipo !== 'TB_MARGEM_PRODUTO' && msg.tipo !== 'TB_CATEGORIAS_ML' && msg.tipo !== 'TB_CUSTO_DO_PRODUTO' && msg.tipo !== 'TB_PRECO_PELA_MARGEM' && msg.tipo !== 'TB_ANUNCIOS_ML' && msg.tipo !== 'TB_FOTOS_ML')) return false;
       var amb = {
         ler: function (chaves) { return chrome.storage.local.get(chaves); },
         fetch: function (u, o) { return fetch(u, o); },
         ficha: function (emp) { return typeof tbFicha === 'function' ? tbFicha(emp) : null; }
       };
-      (msg.tipo === 'TB_ANUNCIOS_ML' ? tbAnunciosPedir(msg, amb) : msg.tipo === 'TB_CUSTO_DO_PRODUTO' ? tbCustoPedir(msg, amb) : msg.tipo === 'TB_CATEGORIAS_ML' ? tbCategoriasPedir(amb) : msg.tipo === 'TB_PRECO_PELA_MARGEM' ? tbPrecoPedir(msg, amb) : tbMargemPedir(msg, amb)).then(responder, function () { responder({ ok: false, motivo: 'a consulta falhou' }); });
+      (msg.tipo === 'TB_ANUNCIOS_ML' || msg.tipo === 'TB_FOTOS_ML' ? tbAnunciosPedir(msg, amb) : msg.tipo === 'TB_CUSTO_DO_PRODUTO' ? tbCustoPedir(msg, amb) : msg.tipo === 'TB_CATEGORIAS_ML' ? tbCategoriasPedir(amb) : msg.tipo === 'TB_PRECO_PELA_MARGEM' ? tbPrecoPedir(msg, amb) : tbMargemPedir(msg, amb)).then(responder, function () { responder({ ok: false, motivo: 'a consulta falhou' }); });
       return true;   /* a resposta vem depois */
     });
   }

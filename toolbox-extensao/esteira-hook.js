@@ -42,6 +42,19 @@
     } catch (e) { diz(false, 'o comando de pre\u00e7o falhou'); }
   });
 
+  /* 2.1.62 — as fotos do produto num anuncio do Mercado Livre: o "sincronizar informacoes do anuncio" da tela do Bling (visto em 28/12), so com 'images'. As mesmas travas do preco. */
+  window.addEventListener('message', function (ev) {
+    var d = ev.data; if (ev.source !== window || !d || !d.__esteiraFotosML || !_patchesAplicados) return;
+    function diz(ok, erro) { window.postMessage({ __esteiraFotosMLFeito: d.__esteiraFotosML, ok: ok, erro: erro || '' }, location.origin); }
+    function recusou(s) { diz(false, 'o Bling recusou' + (s ? ' (' + s + ')' : '')); }
+    if (!/^\d{1,15}$/.test(String(d.idLoja)) || !/^[1-9]\d{0,14}$/.test(String(d.multi))) return diz(false, 'pedido fora do formato');
+    if (typeof window.FetchAPI !== 'function') return diz(false, 'a tela do Bling mudou: o comando das fotos n\u00e3o est\u00e1 l\u00e1');
+    try {
+      Promise.resolve(window.FetchAPI({ url: '/Api/v3/ads/service/update-ads-with-product-info/MercadoLivre/' + d.idLoja, settings: { method: 'POST', body: { adIds: [Number(d.multi)], infosToSync: ['images'] } } }))
+        .then(function (r) { var s = r && Number(r.status); if (s >= 400 || (r && r.error)) recusou(s); else diz(true); }, function (e) { recusou(e && e.status); });
+    } catch (e) { diz(false, 'o comando das fotos falhou'); }
+  });
+
   function aplicarPatches() {
     var openO = XMLHttpRequest.prototype.open;
     var sendO = XMLHttpRequest.prototype.send;
