@@ -69,8 +69,8 @@
   {
    "nome": "m11 a largura de 0 cm vira número",
    "arquivo": "lib/galpao-medidas.js",
-   "de": "largura: vao == null || vao <= 0 ? null :",
-   "para": "largura: vao == null ? null :"
+   "de": "largura: vaoVale == null || vaoVale <= 0 ? null :",
+   "para": "largura: vaoVale == null ? null :"
   },
   {
    "nome": "m12 o 2º toque no prédio aberto refaz a ficha",
@@ -477,8 +477,8 @@
   {
    "nome": "m79 o nível sem a carga",
    "arquivo": "lib/galpao-medidas.js",
-   "de": "    else if (p.tipo === 'palete') item.carga = cargaPalete(vao, a, livre);",
-   "para": "    else if (false) item.carga = cargaPalete(vao, a, livre);"
+   "de": "    else if (p.tipo === 'palete') item.carga = cargaPalete(vaoVale, a, livre);",
+   "para": "    else if (false) item.carga = cargaPalete(vaoVale, a, livre);"
   },
   {
    "nome": "m80 o desenho sem a carga do lado do livre",
@@ -509,6 +509,36 @@
    "arquivo": "lib/galpao-medidas.js",
    "de": "const altura = livre == null || livre <= 0 ? null :",
    "para": "const altura = livre == null ? 0 : livre <= 0 ? null :"
+  },
+  {
+   "nome": "tr1 a coluna de 229 cm sai verde",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  if (colunaLarga) conferir.push(",
+   "para": "  if (false) conferir.push("
+  },
+  {
+   "nome": "tr2 o vão de 9 cm sai verde",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "  if (semVao) conferir.push(",
+   "para": "  if (false) conferir.push("
+  },
+  {
+   "nome": "tr3 o vão impossível entra na conta",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "const vaoVale = semVao ? null : vao;",
+   "para": "const vaoVale = vao;"
+  },
+  {
+   "nome": "tr4 o C-00 vira porta-palete sem lugar pro palete",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "const semVao = !avulso && ",
+   "para": "const semVao = "
+  },
+  {
+   "nome": "tr5 a longarina de 2 metros sai verde",
+   "arquivo": "lib/galpao-medidas.js",
+   "de": "perfil[n] > MAX_LONGARINA",
+   "para": "false"
   }
  ]
 }
