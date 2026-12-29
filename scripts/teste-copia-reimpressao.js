@@ -5,6 +5,7 @@
      B  quem apaga pergunta antes (o finalizado, sim; quem não foi finalizado, não) — inclusive a purga dos 7 dias;
      C  o ciclo de verdade da AMB: a pasta fica enquanto a cópia não está inteira, e sai no ciclo em que ela fica pronta, sem mudar nada no Bling;
      D  a reimpressão (rota e e-mail) lê de onde está tudo. */
+require('./_relogio-parado').em('2026-12-28T12:00:00-03:00');   /* 29/12: a cena tem data escrita, e o código olha o relógio — sem isto o teste vence sozinho */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'copia-')), CACHE = path.join(dir, 'cache'), ARQ = path.join(dir, 'arq');
 process.env.AMBBKP_CACHE_DIR = CACHE; process.env.AMBBKP_ARQUIVO_DIR = ARQ; process.env.AMBBKP_SYNC_ON = '1'; process.env.AMBBKP_PAUSA_MS = '1';
@@ -25,7 +26,7 @@ const calado = async (f) => { const g = [console.log, console.error, console.war
     /* a cópia que saiu pela metade não toma o lugar da boa */
     poe(path.join(de, 'etiqueta.zpl'), 'etiqueta nova, maior'); falha(/etiqueta\.zpl$/, (a, b) => fs.writeFileSync(b, 'met')); r = R.copiar(de, para, 'ZPL'); volta(); assert.deepStrictEqual([r.falhas, fs.readFileSync(path.join(para, 'etiqueta.zpl'), 'utf8'), tem(para)], [[{ doc: 'etiqueta.zpl', erro: 'a cópia saiu incompleta' }], 'etiqueta.zpl', DOCS.slice().sort()]);
     /* a origem que mudou depois (reabriu e finalizou de novo), do mesmo tamanho: copia */
-    assert.strictEqual(R.copiar(de, para, 'ZPL').ok, true); poe(path.join(de, 'pedido.json'), 'PEDIDO.JSON'); const t = Date.now() / 1000 + 60; fs.utimesSync(path.join(de, 'pedido.json'), t, t); R.copiar(de, para, 'ZPL'); assert.strictEqual(fs.readFileSync(path.join(para, 'pedido.json'), 'utf8'), 'PEDIDO.JSON');
+    assert.strictEqual(R.copiar(de, para, 'ZPL').ok, true); poe(path.join(de, 'pedido.json'), 'PEDIDO.JSON'); const t = fs.statSync(path.join(para, 'pedido.json')).mtimeMs / 1000 + 60; fs.utimesSync(path.join(de, 'pedido.json'), t, t); R.copiar(de, para, 'ZPL'); assert.strictEqual(fs.readFileSync(path.join(para, 'pedido.json'), 'utf8'), 'PEDIDO.JSON');
     /* não dá pra olhar a origem: é falha, não "não existe" */
     const st = fs.statSync; fs.statSync = (a, ...x) => { if (/nf-simp\.json$/.test(a) && a.includes(path.sep + 'de' + path.sep)) { const e = new Error('EIO'); e.code = 'EIO'; throw e; } return st(a, ...x); }; try { r = R.copiar(de, para, 'ZPL'); } finally { fs.statSync = st; } assert.deepStrictEqual(r.falhas.map((x) => x.doc), ['nf-simp.json']);
     assert.deepStrictEqual(R.copiar(path.join(dir, 'nada'), para, 'ZPL'), { ok: true, falhas: [] });
