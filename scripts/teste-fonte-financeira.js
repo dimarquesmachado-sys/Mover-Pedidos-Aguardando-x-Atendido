@@ -241,7 +241,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
       const dirTk = fs.mkdtempSync(path.join(os.tmpdir(), 'tkf-')); process.env.TIKTOK_CACHE_DIR = dirTk;
       fs.writeFileSync(path.join(dirTk, '_tiktok_financeiro_good.json'), JSON.stringify({ pedidos: { 'TK1': { tarifa: 30, frete_liquido: -4 } } }));
       const { criarCompletadorDaEmpresa } = require('../lib/tiktok-completar');
-      const rodarTk = async (linha) => { const patches = []; const supaReq = async (emp, met, cam, corpo) => { if (met === 'PATCH') patches.push(corpo); return { ok: true, status: 200, body: JSON.stringify(met === 'GET' ? (/offset=0\b/.test(cam) ? [linha] : []) : [{ id: linha.id }]) }; };
+      const rodarTk = async (linha) => { const patches = []; const supaReq = async (emp, met, cam, corpo) => { if (met === 'PATCH') patches.push(corpo); return { ok: true, status: 200, body: JSON.stringify(met === 'GET' ? (/id=gt/.test(cam) ? [] : [linha]) : [{ id: linha.id }]) }; };
         const r = await criarCompletadorDaEmpresa('good', { supaReq, aoAtualizar: () => {} })(45, {}); return { r, patches }; };
       const base = { id: 7, numero_pedido: '1', numero_loja: 'TK1', data_venda: '2026-10-01', valor_nota: 100, valor_produto: 100, custo: 40, imposto: 5 };
       let t = await rodarTk(Object.assign({}, base, { comissao: null, frete_vendedor: null, margem: null, comissao_fonte: 'ausente', frete_fonte: 'ausente' }));
