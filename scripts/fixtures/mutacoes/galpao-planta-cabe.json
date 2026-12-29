@@ -268,7 +268,7 @@
   },
   {
    "nome": "T1a Localização: a barra fora do meio (as colunas dos lados diferentes)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}",
    "para": "  .top{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px 11px;padding:20px 0 8px}"
   },
@@ -280,13 +280,13 @@
   },
   {
    "nome": "T1c Localização: janela estreita não quebra a linha do título",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }\n",
    "para": ""
   },
   {
    "nome": "T1d Localização: o grupo do título sem ser uma fileira",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}\n",
    "para": ""
   },
@@ -346,7 +346,7 @@
   },
   {
    "nome": "T6 o submenu encostado na esquerda",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .modos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}",
    "para": "  .modos{display:flex;flex-wrap:wrap;gap:6px;margin:0}"
   },

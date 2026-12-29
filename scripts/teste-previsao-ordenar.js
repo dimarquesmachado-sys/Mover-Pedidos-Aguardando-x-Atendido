@@ -120,7 +120,7 @@ const no = (attrs, pai) => ({ getAttribute: (n) => (attrs && n in attrs ? attrs[
   assert.deepStrictEqual([ordem(), setas(), ths()[3].includes('data-pv-ord="tendencia"')], ['éri ban Aba dam sem', [], true], 'de volta acima de 60 dias a tendência volta a ordenar (e a ordem antiga não ressuscita sozinha)');
 
   /* ── o estilo do dashboard: o cabeçalho desta tabela gruda abaixo do topo do dashboard ── */
-  const css = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/dashboard.html'), 'utf8');
+  const css = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
   const regraGeral = css.indexOf('.tw thead th{top:0}'), regra = css.indexOf('#pvTab thead th{top:var(--hdrH,104px)}');
   assert.ok(regraGeral > 0 && regra > regraGeral && regra < css.indexOf('</style>'), 'a regra da Previsão existe e vem depois da geral');
   assert.ok(/<div id="pvTab" class="tw twFit"><\/div>/.test(els.previsaoVendasAqui.innerHTML), 'a área da tabela segue .tw (é ela que dá o cabeçalho grudado), sem rolagem própria');

@@ -105,19 +105,19 @@
   },
   {
    "nome": "m17 a caixinha vira campo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".master-marca input[type=radio]{width:20px",
    "para": ".master-marca input.x{width:20px"
   },
   {
    "nome": "m18 no computador a marcação empurra o Salvar",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .forma .master-marca{order:1;flex:1 1 100%;margin-top:0}",
    "para": "  .forma .master-marca{margin-top:0}"
   },
   {
    "nome": "m19 no celular a marcação espremida do lado do campo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .forma .master-marca{order:0;flex:1 1 100%}",
    "para": "    .forma .master-marca{order:0}"
   },

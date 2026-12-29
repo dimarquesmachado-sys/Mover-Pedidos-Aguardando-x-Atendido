@@ -228,7 +228,7 @@
   },
   {
    "nome": "g38 a tela deixa o frete",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
    "de": "if (h.peca_garantia) { frV = 0; frFonte = 'garantia'; }",
    "para": "if (false) { frV = 0; }"
   },

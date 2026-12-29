@@ -14,7 +14,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/dashboard.html'), 'utf8');
+const html = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
 const ini = html.indexOf('let _barraCab = null, _tabAtual = null, _trAtual = null;'), fimF = html.indexOf('function montarNavCards(){');
 assert.ok(ini > 0 && fimF > ini, 'achei a função no dashboard.html');
 const fonte = html.slice(ini, fimF);

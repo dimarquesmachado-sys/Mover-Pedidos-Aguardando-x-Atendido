@@ -296,7 +296,7 @@
   },
   {
    "nome": "q8 no celular estreito a linha do Lançar vaza da tela",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": " .lancar-acao{flex-wrap:wrap}\n",
    "para": "\n"
   },
@@ -326,49 +326,49 @@
   },
   {
    "nome": "k5 o campo não encolhe pro 📷",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .campo-cam input,.forma label.quem .campo-cam input{flex:0 1 auto;min-width:0;margin-top:0}",
    "para": "  .campo-cam input{flex:0 1 auto;min-width:0;margin-top:0}"
   },
   {
    "nome": "k6 os dois da lista um embaixo do outro no celular",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .forma label.escolha select{width:calc(50% - 4px);vertical-align:top;padding-left:8px;padding-right:4px}\n",
    "para": ""
   },
   {
    "nome": "k7 o Mover daqui com as listas uma embaixo da outra",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    #produto .sub label.escolha{flex:1 1 100%} #produto .sub label.escolha select{width:calc(50% - 4px);max-width:none;vertical-align:top;padding-left:8px;padding-right:4px}\n",
    "para": ""
   },
   {
    "nome": "k8 no celular o rótulo da quantidade preso no campo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".forma label.qtd-mover{display:contents} ",
    "para": ""
   },
   {
    "nome": "k9 o rótulo da quantidade sem a linha só dele",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": " .forma label.qtd-mover>span{flex:1 1 100%}",
    "para": ""
   },
   {
    "nome": "k10 o campo da quantidade com a largura dele (vaza em 320)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".forma label.qtd-mover input{flex:1 1 0;margin-top:0}",
    "para": ".forma label.qtd-mover input{flex:none;width:auto;margin-top:0}"
   },
   {
    "nome": "k11 o Mover e o Fechar com a folga de antes (o \"digite\" cortado em 320)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .forma label.qtd-mover~button{padding-left:8px;padding-right:8px}",
    "para": "    .forma label.qtd-mover~button{}"
   },
   {
    "nome": "k12 no computador o rótulo da quantidade ao lado do campo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .forma label.qtd-mover>span{display:block}",
    "para": "  .forma label.qtd-mover>span{display:inline}"
   }

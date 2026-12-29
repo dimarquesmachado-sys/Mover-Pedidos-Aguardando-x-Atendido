@@ -89,31 +89,31 @@
   },
   {
    "nome": "t14 os botões do produto voltam pra esquerda",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "grid-template-columns:56px minmax(0,1fr) auto auto auto auto minmax(16px,.5fr) auto;column-gap:14px}",
    "para": "grid-template-columns:56px minmax(0,1fr) auto auto auto auto auto}"
   },
   {
    "nome": "t15 a etiqueta grudada no número",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".lancar-prod .ids .etq-produto{margin:0 0 0 16px;",
    "para": ".lancar-prod .ids .etq-produto{margin:0 0 0 6px;"
   },
   {
    "nome": "t16 o rótulo da quantidade pequeno",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".lancar-acao label.quem{white-space:nowrap;font-size:14px;",
    "para": ".lancar-acao label.quem{white-space:nowrap;font-size:12px;"
   },
   {
    "nome": "t17 o campo grudado no rótulo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".lancar-acao input{display:block;margin-top:7px;",
    "para": ".lancar-acao input{"
   },
   {
    "nome": "t18 os botões de outra altura que o campo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".lancar-acao button{height:46px;box-sizing:border-box;padding:0 18px;font-size:16px}",
    "para": ".lancar-acao button{padding:11px 16px;font-size:16px}"
   },
@@ -125,7 +125,7 @@
   },
   {
    "nome": "t20 o bipe ou digite não cabe",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .lancar-acao input::placeholder{font-size:14px;font-weight:500}\n",
    "para": ""
   },
@@ -191,25 +191,25 @@
   },
   {
    "nome": "t21 os códigos voltam a cortar o saldo do Bling no …",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .item.com-formas .info .ids{grid-column:2/8;grid-row:2;min-width:0;word-break:normal;overflow-wrap:anywhere}",
    "para": "    .item.com-formas .info .ids{grid-column:2/8;grid-row:2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
   },
   {
    "nome": "t22 o contado dia … h volta a cortar o por quem",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;word-break:normal;overflow-wrap:anywhere}",
    "para": "    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
   },
   {
    "nome": "t23 no celular o saldo do Bling some no …",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .info .ids,.info .quem{word-break:normal;overflow-wrap:anywhere}",
    "para": "    .info .ids,.info .quem{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}"
   },
   {
    "nome": "t24 no quadro largo o nome numa linha só (cortado)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "      .item.com-formas .nome{grid-column:2/8;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}",
    "para": ""
   },

@@ -62,109 +62,109 @@
   },
   {
    "nome": "e10 some a regra: .pp-topo{display:flex;align-items:center;flex-wrap:w",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .pp-topo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}\n",
    "para": ""
   },
   {
    "nome": "e11 some a regra: .pp-topo .cab{align-items:center}",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .pp-topo .cab{align-items:center}\n",
    "para": ""
   },
   {
    "nome": "e12 some a regra: .pp-andar{display:flex;gap:6px;margin:0}",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .pp-andar{display:flex;gap:6px;margin:0}\n",
    "para": ""
   },
   {
    "nome": "e13 some a regra: .pp-andar button{min-height:0;padding:5px 10px;gap:6",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .pp-andar button{min-height:0;padding:5px 10px;gap:6px;font-size:13px}\n",
    "para": ""
   },
   {
    "nome": "e14 some a regra: .pp-andar button b{font-size:11px}",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .pp-andar button b{font-size:11px}\n",
    "para": ""
   },
   {
    "nome": "e15 some a regra: .pp-andar button span{flex-direction:row;align-items",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .pp-andar button span{flex-direction:row;align-items:baseline;gap:5px}\n",
    "para": ""
   },
   {
    "nome": "e16 some a regra: .pp-ver{display:inline-flex;width:auto;margin-left:a",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .pp-ver{display:inline-flex;width:auto;margin-left:auto;padding:6px 11px;gap:8px;font-size:13px;white-space:nowrap}\n",
    "para": ""
   },
   {
    "nome": "e17 some a regra: .pp-ver small{margin-left:0;font-size:12px}",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .pp-ver small{margin-left:0;font-size:12px}\n",
    "para": ""
   },
   {
    "nome": "e18 some a regra: .rk-acoes{margin:8px 0} .rk-acoes button{padding:6px",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .rk-acoes{margin:8px 0} .rk-acoes button{padding:6px 10px;font-size:13px}\n",
    "para": ""
   },
   {
    "nome": "e19 some a regra: .foto.mini{width:40px;height:40px;border-radius:6px}",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .foto.mini{width:40px;height:40px;border-radius:6px}\n",
    "para": ""
   },
   {
    "nome": "e20 some a regra: .rk-pos-lista .rk-item{align-items:center;border-top",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .rk-pos-lista .rk-item{align-items:center;border-top:1px solid #3b4868}\n",
    "para": ""
   },
   {
    "nome": "e21 some a regra: .rk-item .etq-produto{flex:none;margin:0;padding:3px",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .rk-item .etq-produto{flex:none;margin:0;padding:3px 8px;min-height:0;font-size:0}\n",
    "para": ""
   },
   {
    "nome": "e22 some a regra: .rk-item .etq-produto::before{content:'🏷️ Etiqueta';",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .rk-item .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}\n",
    "para": ""
   },
   {
    "nome": "e23 some a regra: .item.com-formas,.item.com-formas:first-of-type{marg",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .item.com-formas,.item.com-formas:first-of-type{margin-top:8px;padding:8px 10px;border:1px solid #3b4868;border-radius:10px;background:rgba(255,255,255,.025)}\n",
    "para": ""
   },
   {
    "nome": "e32 a posição ao lado do prédio vale em qualquer largura (celular também)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  @media (min-width:901px){\n",
    "para": "  @media (min-width:1px){\n"
   },
   {
    "nome": "e33 no celular o alto do card do prédio sem as setas na linha delas",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .pp-topo{gap:6px 8px} .pp-topo .pp-andar{flex:1 1 100%} .pp-andar button{flex:1 1 0} .pp-andar button span{flex-direction:column;align-items:center;gap:0}\n",
    "para": ""
   },
   {
    "nome": "e34 no celular o botão da lista empurrado pra direita",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .pp-ver{margin-left:0}\n",
    "para": ""
   },
   {
    "nome": "e35 no celular estreito os botões do produto quebram em duas linhas",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .item.com-formas,.item.com-formas:first-of-type{margin-top:6px;padding:6px 7px} .item.com-formas .formas{gap:4px} .item.com-formas .formas>button{padding:6px 3px;font-size:12px}\n",
    "para": ""
   },
@@ -176,13 +176,13 @@
   },
   {
    "nome": "e38 no celular a lista do prédio espremida (o nome sem espaço)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .rk-pos-lista{padding:8px} .rk-item{gap:7px} .rk-nome{font-size:13px;line-height:1.25} .rk-item .etq-produto::before{content:'🏷️';font-size:15px} .rk-qtd{min-width:26px;font-size:18px}\n",
    "para": ""
   },
   {
    "nome": "e39 a coluna da quantidade volta a se chamar .lado no estilo (soma com a fileira da Locais)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}",
    "para": "  .lado{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}"
   },

@@ -880,13 +880,13 @@
   },
   {
    "nome": "t54 no celular o SKU do histórico quebra no hífen",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .hi-prod .ids .id{display:inline-block;max-width:100%;overflow-wrap:anywhere}\n",
    "para": "  .hi-prod .ids .id{overflow-wrap:anywhere}\n"
   },
   {
    "nome": "t54b no celular a linha do SKU e do EAN volta a não quebrar (a tela rola de lado)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".hi-prod .ids{display:inline-block;max-width:100%;margin-left:6px;font-weight:500;font-size:13px;color:var(--calmo)}",
    "para": ".hi-prod .ids{display:inline-block;margin-left:6px;font-weight:500;font-size:13px;color:var(--calmo);white-space:nowrap}"
   },

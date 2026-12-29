@@ -36,7 +36,7 @@ assert.ok(/if \(typeof window\.esteiraAjudaAbrir !== 'function'\) \{ log\(/.test
 
 /* ═══ 4. as peças conferidas são as que a Esteira usa de verdade ═══ */
 const NO_CODIGO = { botao_exportar: "'#exportarProdutosLojasVirtuais'", caixas_da_lista: "'marcadodatatable'", lista_de_lojas: "'#listaLojasAtivasModalExport'", lista_de_depositos: "'#listaDeposistosProduct'",
-  vinculos_do_produto: "'#produto_loja_container'", salvar_vinculos: "'saveProductStore'", preco_do_vinculo: "'][preco]'", promocional_do_vinculo: "'][precoPromocional]'", arvore_de_categorias: "'#treeCategorias'" };
+  vinculos_do_produto: "'#produto_loja_container'", salvar_vinculos: "'saveProductStore'", preco_do_vinculo: "'][preco]'", promocional_do_vinculo: "'][precoPromocional]'", arvore_de_categorias: "'_store'" };
 assert.deepStrictEqual(A.PECAS.map((p) => p.id).sort(), Object.keys(NO_CODIGO).sort(), 'peça nova na conferência sem dizer onde a Esteira a usa (ou peça que saiu)');
 for (const p of A.PECAS) {
   assert.ok(esteira.includes(NO_CODIGO[p.id]), 'a Esteira não usa mais ' + NO_CODIGO[p.id] + ' — a conferência de "' + p.nome + '" ficou conferindo peça errada');
@@ -93,7 +93,7 @@ assert.ok(r.faltando.includes('Quadro dos vínculos do produto com as lojas'));
 /* a peça que depende do produto (preço de um vínculo, árvore de categorias) não é FALTA com a janela aberta: "não apareceu" */
 r = A.esteiraConferirTela(tela({ [S.botao_exportar]: [null], [S.caixas_da_lista]: [null], [S.vinculos_do_produto]: [null], [S.salvar_vinculos]: [null] }), {});
 assert.strictEqual(r.ok, true, 'produto sem vínculo não é o Bling mudado'); assert.deepStrictEqual(r.faltando, []);
-assert.deepStrictEqual(r.nao_apareceram, ['Campo de preço de um vínculo', 'Campo de preço promocional de um vínculo', 'Árvore de categorias de uma loja']);
+assert.deepStrictEqual(r.nao_apareceram, ['Campo de preço de um vínculo', 'Campo de preço promocional de um vínculo', 'Caixinhas das categorias de uma loja']);
 assert.ok(/3 peça\(s\) da janela dos vínculos não apareceram/.test(r.resumo) && /\[não apareceu\] Campo de preço de um vínculo/.test(r.texto));
 assert.deepStrictEqual(A.PECAS.filter((p) => p.depende).map((p) => p.id), ['preco_do_vinculo', 'promocional_do_vinculo', 'arvore_de_categorias']);
 r = A.esteiraConferirTela(tela({ [S.botao_exportar]: [null], [S.caixas_da_lista]: [null], [S.lista_de_lojas]: [['Shopee']], [S.lista_de_depositos]: [['Geral', 'Full']] }), {});

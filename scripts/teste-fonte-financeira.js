@@ -384,7 +384,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
 
     /* ───── 5) painel, chat, rotina ───── */
     {
-      const dash = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8');
+      const dash = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
       assert.ok(/avisosDaMargem\(usaHist, HIST\)/.test(dash) && /fora do lucro: ainda falta/.test(dash) && /ausentes_no_total/.test(dash) && !/AUSENTE \(['+]/.test(dash) && /NÃO CONFIRMADOS: a margem do pedido está no total/.test(dash), 'o card do lucro tem que avisar quando a margem não está fechada, sem chamar ausente de inflada (Codex #919)');
       assert.ok(/o\.financeiro==='ausente'/.test(dash) && /o\.financeiro==='estimado'/.test(dash), 'a lista de pedidos tem que marcar estimado/ausente');
       assert.ok(/'Margem %','Fonte comissao\/frete'\]/.test(dash) && /pcm,\n\s*\(o\.financeiro\|\|''\)/.test(dash), 'a exportação CSV leva a coluna da fonte, na posição do cabeçalho');

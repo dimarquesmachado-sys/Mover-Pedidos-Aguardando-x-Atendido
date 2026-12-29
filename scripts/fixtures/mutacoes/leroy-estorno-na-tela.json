@@ -18,13 +18,13 @@
   },
   {
    "nome": "a tela soma o devolvido na tarifa",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-buscar-pedido.js",
    "de": "Math.round((h.comissao-h.estornado.estorno)*100)/100",
    "para": "h.comissao"
   },
   {
    "nome": "a tela esconde o que foi devolvido",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-buscar-pedido.js",
    "de": "+linha('↩️ '+esc(h.estornado.portal)+' devolveu ao cliente (−)', h.estornado.estorno)",
    "para": ""
   },
@@ -36,19 +36,19 @@
   },
   {
    "nome": "a venda recente sai com a conta de antes do estorno",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-buscar-pedido.js",
    "de": "if(estH.size) hits = hits.filter(",
    "para": "if(false) hits = hits.filter("
   },
   {
    "nome": "toda venda do histórico tira a da tela",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-buscar-pedido.js",
    "de": "(hh||[]).filter(h=>h.estornado&&h.numero_loja)",
    "para": "(hh||[]).filter(h=>h.numero_loja)"
   },
   {
    "nome": "o mesmo número com outra venda some da tela",
-   "arquivo": "lib/checkout/painel/dashboard.html",
+   "arquivo": "lib/checkout/painel/dashboard-buscar-pedido.js",
    "de": "hits.filter(h=>!estH.has(String(h.numero)+'|'+String(h.numero_loja)))",
    "para": "hits.filter(h=>![...estH].some(k=>k.startsWith(String(h.numero)+'|')))"
   }

@@ -139,7 +139,7 @@
   },
   {
    "nome": "z23 Mapeamento: a área da planta sem o touch-action",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ";touch-action:pan-x pan-y}",
    "para": "}"
   },

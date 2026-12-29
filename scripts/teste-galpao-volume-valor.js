@@ -149,7 +149,7 @@ assert.ok(!/📦 [^<"]*m³|💰/.test(INV.vistaPredio(A02, INV.indexar(produtos.
   { const pedacos = quadrinho(INV.vistaGrupo('Rua A', [A02, A03, A04], INV.indexar(naRua), {}), 'A-02').match(/<span>[^<]*<\/span>/g).map((x) => x.slice(6, -7));
     assert.deepStrictEqual(pedacos.map((x) => x.split(' ').length - 1), [1, 0, 1, 1], JSON.stringify(pedacos)); }
   /* a tela: os pedaços do quadrinho em linha, quebrando INTEIROS (um embaixo do outro quando não cabem), no meio — o CSS do <small> */
-  const regra = /\.rk-pos small\{([^}]*)\}/.exec(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'localizacao.html'), 'utf8'));
+  const regra = /\.rk-pos small\{([^}]*)\}/.exec(require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html'));
   assert.ok(regra && /(^|;)display:flex(;|$)/.test(regra[1]) && /(^|;)flex-wrap:wrap(;|$)/.test(regra[1]) && /(^|;)justify-content:center(;|$)/.test(regra[1]) && /(^|;)gap:0 8px(;|$)/.test(regra[1]), 'o CSS dos pedaços do quadrinho: ' + (regra && regra[1]));
 }
 /* o 📊 de cada empresa: o galpão todo */

@@ -45,6 +45,7 @@ assert.ok(!/VERSAO_WMS = \{/.test(fs.readFileSync(path.join(raiz, 'lib', 'checko
     const nomes = f === 'painel-galpao.js' ? daImpressao : [f];
     for (const n of nomes) if (!lista.includes(P + n)) fora.push(t.slice(P.length) + ' lê ' + n);
   }
+  for (const h of lista.filter((a) => /\.html$/.test(a))) for (const [, n] of fs.readFileSync(path.join(raiz, h), 'utf8').matchAll(/\{\{PECA ([^}]+)\}\}/g)) if (!lista.includes(P + n)) fora.push(h.slice(P.length) + ' leva a peça ' + n);   /* 29/12 (Codex A343): a tela em peças */
   assert.deepStrictEqual(fora, [], '\n\n  ⚠ UMA TELA DO WMS LÊ ARQUIVO QUE NÃO ENTRA NA MARCA (mexer nele não daria versão nova — a tela aberta não se atualizaria).\n  Ponha em lib/galpao-versao.js › PASTAS: ' + fora.join(' · ') + '\n'); }
 
 /* ── B ── */
