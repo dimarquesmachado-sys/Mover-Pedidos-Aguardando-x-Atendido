@@ -25,7 +25,7 @@
     {
       "nome": "variação sem preço próprio perde o dela",
       "arquivo": "lib/ml-anuncio-bling.js",
-      "de": "preco(v.preco) || valor",
+      "de": "precoPedido(v.preco, 'da ' + f.sku) || valor",
       "para": "valor"
     },
     {
@@ -213,6 +213,12 @@
       "arquivo": "lib/ml-anuncio-bling.js",
       "de": "if (m && m !== corpo.mercadoLivre.modalidade) f.push",
       "para": "if (false) f.push"
+    },
+    {
+      "nome": "preço que não serve vira o do anúncio",
+      "arquivo": "lib/ml-anuncio-bling.js",
+      "de": "if (!n) throw falha('o preço '",
+      "para": "if (false) throw falha('o preço '"
     }
   ]
 }
