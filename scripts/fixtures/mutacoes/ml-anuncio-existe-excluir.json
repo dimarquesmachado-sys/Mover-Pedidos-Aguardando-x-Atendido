@@ -114,10 +114,28 @@
    "para": "if (mlb) { saida.push(await doML(base)); }"
   },
   {
-   "nome": "x8 da tela vêm quantos quiser",
+   "nome": "x8 da tela vêm quantos quiser (o pedido cresce sem fim)",
    "arquivo": "lib/ml-anuncio-bling.js",
-   "de": ".slice(0, 10)) { const m = txt(x && x.mlb);",
-   "para": ".slice(0, 99)) { const m = txt(x && x.mlb);"
+   "de": ".slice(0, 60)) {",
+   "para": ".slice(0, 600)) {"
+  },
+  {
+   "nome": "x8b o que o Bling já listou tira a vez do que só a tela conhece",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": ".slice(0, 60)) {",
+   "para": ".slice(0, 10)) {"
+  },
+  {
+   "nome": "x8c o servidor lê no Mercado Livre sem limite",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "saida.push(lidos++ < 10 ? await doML(base)",
+   "para": "saida.push(true ? await doML(base)"
+  },
+  {
+   "nome": "x8d o que não foi lido some (vira \"não tem\")",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": ": Object.assign(base, { erro: 'não li no Mercado Livre: são muitos anúncios pra conferir de uma vez' }));",
+   "para": ": Object.assign(base, { fora: true }));"
   },
   {
    "nome": "x9 o mesmo número da tela repete",
@@ -944,8 +962,44 @@
   {
    "nome": "v6 a conferência não diz o que a tela lembra",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "if (f && (f.id || f.mlb)) de.push({ id: String(f.id || ''), mlb: String(f.mlb || '') });",
-   "para": "if (false) de.push({ id: String(f.id || ''), mlb: String(f.mlb || '') });"
+   "de": "TIPOS.forEach(function (t) { var f = it.fez[t[0]]; if (f) poe(f.id, f.mlb); });",
+   "para": "TIPOS.forEach(function () {});"
+  },
+  {
+   "nome": "v6b a conferência não leva o que a grade leu ao abrir (o que saiu do Bling e segue no ar some)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "((it.linha && it.linha.ml && it.linha.ml.an) || []).forEach(function (g) { if (g) poe('', g.id); });",
+   "para": ""
+  },
+  {
+   "nome": "v6c a conferência não leva o que ela mesma viu no ar da última vez",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(it.tem || []).forEach(function (a) { if (a.mlb && !a.fora) poe('', a.mlb); });",
+   "para": ""
+  },
+  {
+   "nome": "v6d a conferência pede de novo o que já acabou",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(it.tem || []).forEach(function (a) { if (a.mlb && !a.fora) poe('', a.mlb); });",
+   "para": "(it.tem || []).forEach(function (a) { if (a.mlb) poe('', a.mlb); });"
+  },
+  {
+   "nome": "v6e o mesmo anúncio vai duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!(an || mlb) || foi[mlb || 'r' + an] || de.length >= 60) return;",
+   "para": "if (!(an || mlb) || de.length >= 60) return;"
+  },
+  {
+   "nome": "v6f o pedido da conferência cresce sem fim",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!(an || mlb) || foi[mlb || 'r' + an] || de.length >= 60) return;",
+   "para": "if (!(an || mlb) || foi[mlb || 'r' + an]) return;"
+  },
+  {
+   "nome": "v6g o número torto vai pro servidor",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "mlb = MLB.test(String(mlb || '')) ? String(mlb) : '';",
+   "para": "mlb = String(mlb || '');"
   },
   {
    "nome": "v7 o aviso que não é texto passa",
@@ -1122,22 +1176,34 @@
    "para": "amb.cancelar(relogios.p);"
   },
   {
-   "nome": "g2e a pergunta da abertura entra na linha como se fosse a mais nova",
+   "nome": "g2e a pergunta da abertura entra como se fosse a mais nova (na linha e na cópia)",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "if (esteiraPorCategoriaDoAnuncio(l.ml, c, true)) { n++; o.mostra(ri); }",
-   "para": "if (esteiraPorCategoriaDoAnuncio(l.ml, c)) { n++; o.mostra(ri); }"
+   "de": "if (esteiraPorCategoriaDoAnuncio(ml, c, true) && !naCopia) pos = true;",
+   "para": "if (esteiraPorCategoriaDoAnuncio(ml, c) && !naCopia) pos = true;"
   },
   {
-   "nome": "g2f a pergunta da abertura entra na cópia como se fosse a mais nova",
+   "nome": "g2g a linha em que a pessoa mexeu é dita como trocada só porque a cópia ganhou",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "if (copia) esteiraPorCategoriaDoAnuncio(copia, c, true);",
-   "para": "if (copia) esteiraPorCategoriaDoAnuncio(copia, c);"
+   "de": "if (esteiraPorCategoriaDoAnuncio(ml, c, true) && !naCopia) pos = true;",
+   "para": "if (esteiraPorCategoriaDoAnuncio(ml, c, true)) pos = true;"
   },
   {
-   "nome": "g2g a cópia só ganha a categoria salva se a linha ganhou",
+   "nome": "g2h a resposta acerta as linhas de quando a pergunta saiu (o \"cancelar tudo\" trocou as da tela)",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "if (copia) esteiraPorCategoriaDoAnuncio(copia, c, true); if (esteiraPorCategoriaDoAnuncio(l.ml, c, true)) { n++; o.mostra(ri); }",
-   "para": "if (esteiraPorCategoriaDoAnuncio(l.ml, c, true)) { if (copia) esteiraPorCategoriaDoAnuncio(copia, c, true); n++; o.mostra(ri); }"
+   "de": "var ids = [], ja = {}, n = 0, POR_VEZ = 100; (o.linhas() || []).forEach(",
+   "para": "var ids = [], ja = {}, n = 0, POR_VEZ = 100, L0 = o.linhas(); o.linhas = function () { return L0; }; (o.linhas() || []).forEach("
+  },
+  {
+   "nome": "g2i o mesmo produto em duas linhas é perguntado duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "if (/^\\d{1,20}$/.test(id) && !ja[id]) { ja[id] = 1; ids.push(id); }",
+   "para": "if (/^\\d{1,20}$/.test(id)) { ids.push(id); }"
+  },
+  {
+   "nome": "g2j quem acha as linhas não diz qual é a cópia",
+   "arquivo": "toolbox-extensao/ct-esteira-ml.js",
+   "de": "faz(r.ml, n > 0); if (!n) ri = i; }",
+   "para": "faz(r.ml, false); if (!n) ri = i; }"
   },
   {
    "nome": "g3 a do anúncio aparece sempre escolhida",
@@ -1172,8 +1238,8 @@
   {
    "nome": "g8 a cópia de desfazer fica sem a categoria",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "var copia = o.copia && o.copia(ri); if (copia) esteiraPorCategoriaDoAnuncio(copia, c, true); if",
-   "para": "if"
+   "de": "esteiraNasLinhas([o.linhas(), o.copias ? o.copias() : null], id,",
+   "para": "esteiraNasLinhas([o.linhas(), null], id,"
   },
   {
    "nome": "g9 a linha ganha a categoria e a tela não mostra",
@@ -1230,6 +1296,18 @@
    "para": "if (false) esteiraCategoriasDosAnuncios({"
   },
   {
+   "nome": "k6b a grade entrega à pergunta as linhas de quando ela abriu",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "esteiraCategoriasDosAnuncios({ linhas: function () { return gradeDados; },",
+   "para": "esteiraCategoriasDosAnuncios({ linhas: (function (l) { return function () { return l; }; })(gradeDados),"
+  },
+  {
+   "nome": "k6c a pergunta não acerta a cópia de desfazer",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "copias: function () { return gradeSnapshot; }, vale:",
+   "para": "copias: function () { return null; }, vale:"
+  },
+  {
    "nome": "k8 a categoria salva não vale na cópia de desfazer",
    "arquivo": "toolbox-extensao/ct-esteira.js",
    "de": "categoriaSalva: function (l, cat) { var ri = esteiraNasLinhas([gradeDados, gradeSnapshot], l.idp,",
@@ -1280,8 +1358,8 @@
   {
    "nome": "q5 o índice devolvido é o da cópia",
    "arquivo": "toolbox-extensao/ct-esteira-ml.js",
-   "de": "faz(r.ml); if (!n) ri = i; }",
-   "para": "faz(r.ml); ri = i; }"
+   "de": "faz(r.ml, n > 0); if (!n) ri = i; }",
+   "para": "faz(r.ml, n > 0); ri = i; }"
   },
   {
    "nome": "q6 os rótulos não são refeitos",

@@ -1493,8 +1493,8 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('esteira', 'carregou'); } c
       gradeStatus('');
       carregarCustosGrade();   // o custo de agora, direto do Bling (API v3)
       /* 2.1.70 — a categoria do ML escolhida na tela de anunciar (salva no servidor) entra na coluna do Mercado Livre (ct-esteira-ml.js). Nao respondeu: fica na automatica */
-      if (gradeLojaML) esteiraCategoriasDosAnuncios({ linhas: gradeDados, vale: (function (g) { return function () { return g === _gradeGen; }; })(_gradeGen), pedir: function (ids) { return pedirAoServidor({ tipo: 'TB_ANUNCIO_NOVO', salvas: ids }); },
-        copia: function (ri) { return gradeSnapshot && gradeSnapshot[ri] && gradeSnapshot[ri].ml; }, mostra: function (ri) { esteiraMostrarCategoriaDoAnuncio(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml, escId); } });
+      if (gradeLojaML) esteiraCategoriasDosAnuncios({ linhas: function () { return gradeDados; }, copias: function () { return gradeSnapshot; }, vale: (function (g) { return function () { return g === _gradeGen; }; })(_gradeGen),
+        pedir: function (ids) { return pedirAoServidor({ tipo: 'TB_ANUNCIO_NOVO', salvas: ids }); }, mostra: function (ri) { esteiraMostrarCategoriaDoAnuncio(document.getElementById('gradeWrap'), ri, gradeDados[ri].ml, escId); } });
     } catch (e) {
       gradeStatus('Erro ao ler dados: ' + (e && e.message || e));
     }

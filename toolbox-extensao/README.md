@@ -90,8 +90,10 @@ ação que espera a vez de outra do mesmo produto confere tudo de novo antes de 
 enquanto isso, se o custo chegou e o preço ficou abaixo do piso, se ela clicou em "Começar do zero", ou se a conferência achou outro anúncio do mesmo tipo no ar, a tela
 para, diz o porquê e pede o clique de novo); se a conferência não conseguiu ler tudo, a tela não conclui que "não tem anúncio" — pergunta antes de publicar, dizendo
 que é dúvida; o que a tela publica ou exclui vale na grade na hora, inclusive no "cancelar tudo" (o excluído não volta; o que entrou no ar aparece como "(novo)" — pra
-mudar o preço dele pela grade, feche e abra a grade); e a categoria que a pessoa escolhe enquanto a grade ainda está perguntando a salva ao servidor não é trocada
-pela resposta, que é mais velha.
+mudar o preço dele pela grade, feche e abra a grade); a categoria que a pessoa escolhe enquanto a grade ainda está perguntando a salva ao servidor não é trocada
+pela resposta, que é mais velha — e a resposta vale pras linhas que estão na tela, mesmo depois de um "cancelar tudo"; e a conferência manda ao servidor todo anúncio
+que a tela conhece (o que ela publicou, o que viu no ar, o que a grade leu ao abrir), pra ele ler no Mercado Livre o que o Bling não listar: o anúncio cujo vínculo
+saiu do Bling e segue no ar continua contando (aparece como "saiu do Bling"), e publicar outro do mesmo tipo pergunta antes.
 
 **Salvar e continuar, e a categoria sugerida (2.1.69, 29/12/2026)**: na tela "Anunciar no Mercado Livre", o que a pessoa preenche (categoria, tipos, títulos, ficha
 técnica, variações e o rascunho ou anúncio que já existe) fica salvo no servidor, por empresa e por produto — sozinho, 1,5 s depois da última mudança, e no botão

@@ -276,8 +276,12 @@
     /* pergunta ao servidor o que existe AGORA deste produto e acerta a tela. A leitura mais nova vence a mais velha (`it.vendo`): toda a\u00e7\u00e3o, ao acabar, pergunta de novo \u2014 ent\u00e3o a
        resposta que saiu antes dela (de um mundo que j\u00e1 mudou: apagaria o rascunho rec\u00e9m-criado) \u00e9 jogada fora. Com a a\u00e7\u00e3o ainda em curso, a vaga dela n\u00e3o \u00e9 mexida (esteiraAcertar) */
     async function ver(id) {
-      var it = o.de(id); if (!it || !it.prod) return; var eu = it.vendo = (it.vendo || 0) + 1, de = [];
-      TIPOS.forEach(function (t) { var f = it.fez[t[0]]; if (f && (f.id || f.mlb)) de.push({ id: String(f.id || ''), mlb: String(f.mlb || '') }); });
+      var it = o.de(id); if (!it || !it.prod) return; var eu = it.vendo = (it.vendo || 0) + 1, de = [], foi = {};
+      /* o servidor parte da lista do Bling. O que a tela conhece vai junto, pra ele ler no Mercado Livre o que o Bling N\u00c3O listar: as vagas, os que a \u00faltima confer\u00eancia viu no ar e os
+         que a grade leu ao abrir. Se o v\u00ednculo saiu do Bling e o an\u00fancio segue no ar, ele continua contando \u2014 sen\u00e3o a tela publicaria outro igual sem perguntar (Codex #2513) */
+      var poe = function (an, mlb) { an = String(an || ''); mlb = MLB.test(String(mlb || '')) ? String(mlb) : ''; if (!(an || mlb) || foi[mlb || 'r' + an] || de.length >= 60) return; foi[mlb || 'r' + an] = 1; de.push({ id: an, mlb: mlb }); };
+      TIPOS.forEach(function (t) { var f = it.fez[t[0]]; if (f) poe(f.id, f.mlb); });
+      (it.tem || []).forEach(function (a) { if (a.mlb && !a.fora) poe('', a.mlb); }); ((it.linha && it.linha.ml && it.linha.ml.an) || []).forEach(function (g) { if (g) poe('', g.id); });
       it.ve = { lendo: true }; o.mudou(id); var r = null; try { r = await o.cadastrar({ acao: 'situacao', produto: String(it.idp), loja: String(o.loja), de: de }); } catch (z) { r = null; }
       if (o.de(id) !== it || it.vendo !== eu) return;
       if (!r || !r.ok || !r.dados || !Array.isArray(r.dados.anuncios)) { it.ve = { erro: (r && r.motivo) || 'o servidor n\u00e3o respondeu' }; o.mudou(id); return; }

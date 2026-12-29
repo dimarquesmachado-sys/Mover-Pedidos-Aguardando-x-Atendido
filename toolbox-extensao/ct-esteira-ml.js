@@ -49,17 +49,19 @@
     if (velha) sel.replaceChild(nova, velha); else sel.insertBefore(nova, sel.options[1] || null);
     sel.value = DO_ANUNCIO; sel.dispatchEvent(new (sel.ownerDocument.defaultView.Event)('change')); return true;
   }
-  /* pergunta ao servidor a categoria escolhida de cada produto da grade (em lotes) e p\u00f5e nas linhas.
-     o: { linhas, pedir(ids) \u2192 Promise<{ ok, dados: { salvas } }>, vale() \u2192 a grade ainda \u00e9 a mesma?, copia(ri) \u2192 o `ml` da mesma linha na c\u00f3pia de desfazer, mostra(ri) } \u2192 quantas linhas ganharam */
+  /* pergunta ao servidor a categoria escolhida de cada produto da grade (em lotes) e p\u00f5e nas linhas \u2192 quantas linhas da grade ganharam.
+     o: { linhas() \u2192 as linhas da grade AGORA, copias() \u2192 as da c\u00f3pia de desfazer AGORA, pedir(ids) \u2192 Promise<{ ok, dados: { salvas } }>, vale() \u2192 a grade ainda \u00e9 a mesma?, mostra(ri) }
+     As linhas s\u00e3o lidas de novo a cada resposta e achadas PELO PRODUTO: o "cancelar tudo" troca as linhas da grade por c\u00f3pias sem fechar a grade, e a resposta que chegasse depois
+     acertaria linhas que j\u00e1 n\u00e3o est\u00e3o na tela (Codex #2513). A linha e a c\u00f3pia, cada uma por si: a linha em que a pessoa j\u00e1 mexeu fica como ela deixou, e a c\u00f3pia ganha a salva */
   async function esteiraCategoriasDosAnuncios(o) {
-    var linhas = (o.linhas || []).filter(function (l) { return l && l.ml && /^\d{1,20}$/.test(String(l.idp || '')); }), n = 0, POR_VEZ = 100;
-    for (var i = 0; i < linhas.length; i += POR_VEZ) {
-      var parte = linhas.slice(i, i + POR_VEZ), r = null; try { r = await o.pedir(parte.map(function (l) { return String(l.idp); })); } catch (e) { r = null; }
+    var ids = [], ja = {}, n = 0, POR_VEZ = 100; (o.linhas() || []).forEach(function (l) { var id = l && l.ml ? String(l.idp || '') : ''; if (/^\d{1,20}$/.test(id) && !ja[id]) { ja[id] = 1; ids.push(id); } });
+    for (var i = 0; i < ids.length; i += POR_VEZ) {
+      var parte = ids.slice(i, i + POR_VEZ), r = null; try { r = await o.pedir(parte); } catch (e) { r = null; }
       if (!o.vale()) return n; var s = r && r.ok && r.dados && r.dados.salvas; if (!s || typeof s !== 'object') continue;   /* n\u00e3o respondeu: a grade fica como estava (autom\u00e1tica), sem inventar */
-      parte.forEach(function (l) {
-        var c = Object.prototype.hasOwnProperty.call(s, l.idp) ? s[l.idp] : null, ri = o.linhas.indexOf(l); if (!c || ri < 0) return;
-        /* a linha e a c\u00f3pia de desfazer, cada uma por si: a linha em que a pessoa j\u00e1 mexeu fica como ela deixou, e o "cancelar tudo" volta pra categoria salva */
-        var copia = o.copia && o.copia(ri); if (copia) esteiraPorCategoriaDoAnuncio(copia, c, true); if (esteiraPorCategoriaDoAnuncio(l.ml, c, true)) { n++; o.mostra(ri); }
+      parte.forEach(function (id) {
+        var c = Object.prototype.hasOwnProperty.call(s, id) ? s[id] : null, pos = false; if (!c) return;
+        var ri = esteiraNasLinhas([o.linhas(), o.copias ? o.copias() : null], id, function (ml, naCopia) { if (esteiraPorCategoriaDoAnuncio(ml, c, true) && !naCopia) pos = true; });
+        if (pos && ri >= 0) { n++; o.mostra(ri); }
       });
     }
     return n;
@@ -85,7 +87,7 @@
   /* a mesma linha na grade e na c\u00f3pia de desfazer, pelo id do produto: o que o servidor CONFIRMOU (o an\u00fancio exclu\u00eddo, a categoria salva) vale nas duas \u2014 sen\u00e3o o "cancelar tudo"
      desfaria na tela o que n\u00e3o se desfaz (Codex #2513). listas: [a grade, a c\u00f3pia]; faz(ml) \u2192 o \u00edndice da linha na grade, ou -1 */
   function esteiraNasLinhas(listas, idp, faz) {
-    var ri = -1; (listas || []).forEach(function (l, n) { (l || []).forEach(function (r, i) { if (r && r.ml && String(r.idp) === String(idp)) { faz(r.ml); if (!n) ri = i; } }); }); return ri;
+    var ri = -1; (listas || []).forEach(function (l, n) { (l || []).forEach(function (r, i) { if (r && r.ml && String(r.idp) === String(idp)) { faz(r.ml, n > 0); if (!n) ri = i; } }); }); return ri;
   }
   /* os an\u00fancios da linha mudaram com a grade na tela: refaz o "(1)" de cada tipo e a dica de cada campo \u2192 true se achou a linha */
   function esteiraRefazRotulosML(wrap, ri, ml) {
