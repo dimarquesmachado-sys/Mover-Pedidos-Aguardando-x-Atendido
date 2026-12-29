@@ -482,19 +482,19 @@
   },
   {
    "nome": "g5 o \"Esconder\" volta a ficar só com a borda",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .pp-ver[aria-expanded=\"true\"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}",
    "para": "  .pp-ver[aria-expanded=\"true\"]{border-color:var(--campo-borda);color:var(--texto)}"
   },
   {
    "nome": "g6 a caixa de apagar sem ser vermelha",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .caixa.perigo .caixa-quadro{background:#43090f;border-color:#ff5d5d;",
    "para": "  .caixa.perigo .caixa-quadro{background:#141b2e;border-color:#f2b33d;"
   },
   {
    "nome": "g7 a caixa embaixo dos botões ▲⌂▼",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .caixa{position:fixed;inset:0;z-index:200;",
    "para": "  .caixa{position:fixed;inset:0;z-index:50;"
   },

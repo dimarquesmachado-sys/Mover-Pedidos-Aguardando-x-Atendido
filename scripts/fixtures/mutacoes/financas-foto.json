@@ -1,0 +1,218 @@
+{
+ "origem": "29/12/2026 — o Financeiro lê a foto",
+ "testes": [
+  "scripts/teste-financas-foto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 o boleto lido errado vale",
+   "arquivo": "lib/financas-foto.js",
+   "de": "return boletoConfere(d) || contaConfere(d) ? x : ' … ';",
+   "para": "return x;"
+  },
+  {
+   "nome": "f2 o conferidor geral do boleto não é olhado",
+   "arquivo": "lib/financas-foto.js",
+   "de": "return (k === 0 || k > 9 ? 1 : k) === +d[32];",
+   "para": "return true;"
+  },
+  {
+   "nome": "f3 os campos do boleto não são conferidos",
+   "arquivo": "lib/financas-foto.js",
+   "de": "if (mod10(a) !== +d[9] || mod10(b) !== +d[20] || mod10(c) !== +d[31]) return false;",
+   "para": ""
+  },
+  {
+   "nome": "f4 a conta de onze não é aceita",
+   "arquivo": "lib/financas-foto.js",
+   "de": "r < 2 ? 0 : 11 - r",
+   "para": "11 - r"
+  },
+  {
+   "nome": "f5 a data que não existe vale",
+   "arquivo": "lib/financas-foto.js",
+   "de": "x.getUTCDate() === +d && x.getUTCMonth() === +m - 1",
+   "para": "true"
+  },
+  {
+   "nome": "f6 o ano longe vale",
+   "arquivo": "lib/financas-foto.js",
+   "de": "(+a >= ano - 6 && +a <= ano + 1 ? a : '…')",
+   "para": "a"
+  },
+  {
+   "nome": "f7 a leitura ruim vale",
+   "arquivo": "lib/financas-foto.js",
+   "de": "Number.isFinite(certeza) && certeza >= CERTEZA && ",
+   "para": ""
+  },
+  {
+   "nome": "f8 letra solta é leitura",
+   "arquivo": "lib/financas-foto.js",
+   "de": " && (String(texto).match(/[a-zà-ú]{3,}/gi) || []).length >= 8",
+   "para": ""
+  },
+  {
+   "nome": "f9 a data do WhatsApp vira o mês do papel",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "foto && FOTO.nomeDeCelular(nome) ? [] : mesesDoNome(nome)",
+   "para": "mesesDoNome(nome)"
+  },
+  {
+   "nome": "f10 a foto não é classificada pelo texto",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "lida ? daFoto : await textoDe(conteudo, ext)",
+   "para": "await textoDe(conteudo, ext)"
+  },
+  {
+   "nome": "f11 as férias sem mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "/(aviso|recibo) (previo )?(e recibo )?de ferias/.test(t) ? mesesDasFerias(t) : []",
+   "para": "[]"
+  },
+  {
+   "nome": "f12 as férias pegam o ano a que se referem",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (dias >= 5 && dias <= 30) return",
+   "para": "if (dias >= 5) return"
+  },
+  {
+   "nome": "f13 a foto lida não avisa pra conferir",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (lida) avisos.unshift(LI_A_FOTO); else if",
+   "para": "if (lida) ; else if"
+  },
+  {
+   "nome": "f14 a foto por ler não avisa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "> 0) avisos.push(FALTA_A_FOTO);",
+   "para": "> 9) avisos.push(FALTA_A_FOTO);"
+  },
+  {
+   "nome": "f15 lê a foto que a pessoa já disse",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "!x.tirado && !x.mudou && (x.foto || 0)",
+   "para": "!x.tirado && (x.foto || 0)"
+  },
+  {
+   "nome": "f16 lê a que já sabe tudo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": " < LEITURA_DA_FOTO && faltas(x) > 0",
+   "para": " < LEITURA_DA_FOTO"
+  },
+  {
+   "nome": "f17 grava por cima do que a pessoa disse no meio",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (!queFoto(n.x)) return { ok: true, doc: n.x, mudou: false };",
+   "para": ""
+  },
+  {
+   "nome": "f18 não limpa o texto",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "FOTO.limpar(b.texto, hoje)",
+   "para": "b.texto"
+  },
+  {
+   "nome": "f19 desiste na primeira",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "b.falhou && t < MAX_FOTO",
+   "para": "false"
+  },
+  {
+   "nome": "f20 nunca desiste",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "else if (!deu) doc = avisa(FOTO_RUIM, { foto: LEITURA_DA_FOTO });",
+   "para": "else if (!deu) doc = avisa(FOTO_RUIM, {});"
+  },
+  {
+   "nome": "f21 a que não se reconhece volta sempre",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "doc = avisa(FOTO_SEM_NOME, { foto: LEITURA_DA_FOTO });",
+   "para": "doc = avisa(FOTO_SEM_NOME, {});"
+  },
+  {
+   "nome": "f22 a foto de outra empresa entra como daqui",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (p.outra && !n.x.daqui) doc.outra",
+   "para": "if (false) doc.outra"
+  },
+  {
+   "nome": "f23 a tela não sabe quais ler",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "l.docs.filter(F.queFoto)",
+   "para": "[]"
+  },
+  {
+   "nome": "f24 só as do ano",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "l.docs.filter(F.queFoto)",
+   "para": "vivos.filter(doAno).filter(F.queFoto)"
+  },
+  {
+   "nome": "f25 a tela lê duas vezes",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "fila = lendoFotos || !leitor ?",
+   "para": "fila = !leitor ?"
+  },
+  {
+   "nome": "f26 a tela insiste sem parar",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": ".filter((id) => !jaTentei.has(id))",
+   "para": ""
+  },
+  {
+   "nome": "f27 o leitor que não abre culpa a foto",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (e.semLeitor || !navigator.onLine) { parou = true; break; }",
+   "para": ""
+  },
+  {
+   "nome": "f28 sem rede culpa a foto",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "e.semLeitor || !navigator.onLine",
+   "para": "e.semLeitor"
+  },
+  {
+   "nome": "f29 sem leitor, o ✏️ não volta",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (d.vai_ler && naoDeu.has(d.id)) Object.assign(d,",
+   "para": "if (false) Object.assign(d,"
+  },
+  {
+   "nome": "f30 recarrega por cima do ✏️",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "  if (!ocupado() && editando === null) try { await abrir(J.ano); } catch (e) { diz(e.message, 'erro'); }",
+   "para": "  try { await abrir(J.ano); } catch (e) { diz(e.message, 'erro'); }"
+  },
+  {
+   "nome": "f31 não solta a memória",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "  leitor.fechar(); lendoFotos = false;",
+   "para": "  lendoFotos = false;"
+  },
+  {
+   "nome": "f33 a data ao contrário não é conferida",
+   "arquivo": "lib/financas-foto.js",
+   "de": "(x, a, m, d) => (existe(a, m, d) ? x : '…')",
+   "para": "(x) => x"
+  },
+  {
+   "nome": "f34 o nome errado continua dizendo que é da outra",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "else delete doc.outra; }",
+   "para": "}"
+  },
+  {
+   "nome": "f35 a que falhou espera pra sempre",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (!r.falhou) naoDeu.delete(id);",
+   "para": "naoDeu.delete(id);"
+  },
+  {
+   "nome": "f36 sem o mês, a empresa se perde",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (deu && casa) {",
+   "para": "if (deu && casa && serve(n.x, p)) {"
+  }
+ ]
+}

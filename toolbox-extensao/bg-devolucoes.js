@@ -34,7 +34,7 @@
 //
 // Fluxo COMPLETO de devolucao (roda na aba):
 //   1. GET  /Api/v3/nfe/{idNF}/obter-dados-devolucao/{idLoja}
-//   2. valida devolucaoExistente (anti-duplicata)
+//   2. confere que a nota que respondeu e a pedida (2.1.65) e valida devolucaoExistente (anti-duplicata)
 //   3. POST salvarNotaDevolucao  (monta XML com os IDs certos)
 //   4. POST emitirNotaDevolucaoCertificadoArmazenado  (se emitir=true)
 // ============================================================
@@ -892,9 +892,25 @@ function fluxoDevolucaoNaPagina(p) {
     const dados = j1 && j1.data;
     if (!dados) return { ok: false, erro: 'obter-dados-devolucao veio sem campo "data".' };
 
+    /* 2.1.65 (29/12/2026, Codex A326) - A NOTA QUE RESPONDEU TEM QUE SER A NOTA PEDIDA. O `dadosNota.id` da resposta e o 1o
+       argumento do salvar; se um dia o Bling respondesse com outra nota, a devolucao sairia DELA. Nas duas respostas reais
+       guardadas (capturas do dono na conta da GOOD, com e sem devolucao) o id que volta e o mesmo do endereco pedido e o
+       `devolucaoExistente` vem sempre escrito, true ou false. Entao: outro id, ou sem o sim/nao, e ZERO gravacao.
+       (O texto da recusa nao pode ter "ja possui devolucao": o painel le essa frase como o JA_EXISTE.) */
+    const dadosNota = dados.dadosNota || {};
+    const idNotaVenda = dadosNota.id == null ? '' : String(dadosNota.id).trim();
+    if (idNotaVenda && idNotaVenda !== String(p.idNFOriginal).trim()) {
+      return { ok: false, erro: 'O Bling respondeu com OUTRA nota: foi pedida a de id ' + String(p.idNFOriginal).trim() + ' e veio a de id ' + idNotaVenda
+        + (dadosNota.numero ? ' (numero ' + dadosNota.numero + ')' : '') + '. Nada foi criado. Recarregue a aba do Bling (F5) e tente de novo.' };
+    }
+
     // ---------- PASSO 2: anti-duplicata ----------
     if (dados.devolucaoExistente === true) {
       return { ok: false, codigo: 'JA_EXISTE', erro: 'Esta NF ja possui devolucao efetuada no Bling. Nada foi criado (protecao anti-duplicata).' };
+    }
+    if (dados.devolucaoExistente !== false) {
+      return { ok: false, erro: 'O Bling nao informou se esta nota tem ou nao uma devolucao. Nada foi criado, pra nao sair em dobro. Abra a nota no Bling e confira;'
+        + ' se nao houver devolucao, tente de novo.' };
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -949,8 +965,6 @@ function fluxoDevolucaoNaPagina(p) {
     if (Object.keys(itens).length === 0) {
       return { ok: false, erro: 'A NF nao retornou itens pra devolucao.' };
     }
-    const dadosNota = dados.dadosNota || {};
-    const idNotaVenda = dadosNota.id;
     // v1.4.3: o painel pode escolher o deposito (Geral/DEFEITOS/etc);
     // sem escolha, vale o padrao da NF (Geral)
     const idDeposito = (p.idDepositoEscolhido && String(p.idDepositoEscolhido).trim() !== '')

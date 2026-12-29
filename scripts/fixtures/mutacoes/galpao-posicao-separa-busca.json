@@ -31,13 +31,13 @@
   },
   {
    "nome": "s5 a caixa de lançar sem a borda",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .zona-lancar{margin-top:12px;border:1px solid var(--borda-caixa);",
    "para": "  .zona-lancar{margin-top:12px;border:0;"
   },
   {
    "nome": "s6 a caixa do que já está sem a faixa azul do lado",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "border-left:4px solid var(--ja-esta);border-radius:12px}",
    "para": "border-radius:12px}"
   },

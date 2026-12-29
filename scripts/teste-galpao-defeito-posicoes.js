@@ -137,7 +137,7 @@ assert.deepStrictEqual(JSON.parse(fs.readFileSync(process.env.GALPAO_PLANTA_FILE
     [['tem', 'defeito'], 'A-05-02-01 · 🛠️ área de defeito', true, [], 'A-05-02-02', false], 'a classe, o título e o rótulo (a com produto continua com o "tem")');
   const vj = pos(INV.vistaPredio(j13, null));
   assert.ok(vj.length === 6 && vj.every((x) => x.cls.indexOf('defeito') >= 0), 'J-13 inteiro: todas');
-  const lh = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/localizacao.html'), 'utf8'), eh = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/enderecos.html'), 'utf8');
+  const lh = require('./_tela-empresa').lerTela('lib/checkout/painel/localizacao.html'), eh = fs.readFileSync(path.join(__dirname, '..', 'lib/checkout/painel/enderecos.html'), 'utf8');
   const css = (h) => h.slice(h.indexOf('<style>'), h.indexOf('</style>'));
   assert.ok(css(lh).includes('\n  .pp-pos.defeito{outline:2px dashed var(--difere);') && css(lh).includes("\n  .pl-desenho button.pl.pl-defeito-parte::after{content:'🛠️';") && css(eh).includes("\n  .pl-desenho button.pl.pl-defeito-parte::after,.cel.pl-defeito-parte::after{content:'🛠️';"),
     'as duas telas pintam a posição e o prédio com parte de defeito');

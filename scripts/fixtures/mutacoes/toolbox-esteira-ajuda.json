@@ -37,8 +37,8 @@
   {
    "nome": "j2e a árvore de categorias deixa de depender do produto",
    "arquivo": "toolbox-extensao/ct-esteira-ajuda.js",
-   "de": "sel: '[id^=\"treeCategorias\"]', quando: 'vinculo', varios: true, depende: true }",
-   "para": "sel: '[id^=\"treeCategorias\"]', quando: 'vinculo', varios: true }"
+   "de": "sel: 'input[id*=\"_store\"]', quando: 'vinculo', varios: true, depende: true }",
+   "para": "sel: 'input[id*=\"_store\"]', quando: 'vinculo', varios: true }"
   },
   {
    "nome": "j2f o aviso das que não apareceram some",
@@ -157,7 +157,7 @@
   {
    "nome": "j17 a versão da Toolbox não sobe",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "\"version\": \"2.1.64\"",
+   "de": "\"version\": \"2.1.65\"",
    "para": "\"version\": \"2.1.34\""
   }
  ]

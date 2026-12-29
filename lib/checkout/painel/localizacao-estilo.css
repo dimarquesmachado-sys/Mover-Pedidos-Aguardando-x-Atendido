@@ -1,0 +1,783 @@
+/* 29/12/2026 (Codex A343) — PEÇA DO MAPEAMENTO (localizacao.html): o estilo da tela (notebook, celular e leitor).
+   Ninguém a carrega sozinha: tela-em-pecas.js põe este texto no lugar do marcador dela. */
+  :root{
+    --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149;
+    --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --girassol-fraco:#3a2e12;
+    --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c;
+    --borda-caixa:#2b3754; --ja-esta:#4c9be8;
+    --campo:#0b1020; --campo-borda:#6c7ba3;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;background:var(--noite);color:var(--texto);
+       font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;padding:0 16px 72px}
+  /* 01/12 — a LARGURA. O dono: "a tela tá muito enxuta no notebook" (era 980px) e, com 1500px e 64px de folga de cada
+     lado: "dá pra deixar mais pro lado ainda a borda […] mais uns 3cm pra esquerda e direita. pq vc faz tão pequeno? e
+     ajusta pra nas outras páginas do endereço também ficar no mesmo esquema". Agora o conteúdo NÃO tem teto: vai até a
+     borda da janela, com os 16px do body de cada lado — o mesmo em 📍 Localização, 🏷️ Endereços e ✅ Aprovar
+     (scripts/teste-galpao-inventario.js confere as três). A coluna ▲ ⌂ ▼ fica na beirada (4px), estreita (30px): cobre
+     só a margem de dentro dos cards (16px), não o conteúdo deles */
+  .wrap{margin:0 auto}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:#fff url({{LOGO}}) center/80% no-repeat}
+  /* 01/12 (6) — o dono: "e centraliza os menus submenus". O título fica à esquerda e a barra de atalhos NO MEIO da
+     janela: as colunas dos dois lados têm a mesma largura (título comprido: a barra fica o mais no meio que der, sem
+     encostar nele). Janela que não dá uma linha: volta a fileira que quebra — a barra desce, no meio */
+  .top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px 11px;padding:20px 0 8px}
+  .top-esq{display:flex;align-items:center;gap:11px;min-width:0}
+  @media (max-width:1279px){ .top{display:flex;flex-wrap:wrap} }
+  .top h1{font-size:19px;font-weight:600;margin:0}
+  /* 01/12 (8) — o nome da ÁREA (Gestão de Estoque (WMS)) em cima do nome da tela: quem clicou no botão vê o mesmo nome onde chegou */
+  .top .wms{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--girassol);line-height:1.3}
+  .top .empresa{font-size:14px;color:var(--calmo)}
+  .carta{background:var(--carta);border:1px solid var(--linha);border-radius:12px;padding:16px;margin:14px 0}
+  .carta h2{font-size:16px;margin:0 0 10px}
+  /* 01/12 — o título do card (o dono: "coloca um título no card pra melhor identificação… pra ficar melhor delimitado") */
+  .carta-tit{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--girassol);margin:0 0 8px}
+  #predio,#local{scroll-margin-top:8px}
+  /* 01/12 (4) — CAMPO DE BIPAR/DIGITAR QUE APARECE. O dono: "olha os campos de bipar e digitar, quase não dá pra ver".
+     O campo tinha a MESMA cor do quadro em volta (--carta2 sobre --carta2) e a borda era a linha fina dos cards (--linha:
+     contraste de 1,2 pra 1 — invisível). Agora o campo é um poço escuro (--campo) com borda clara (--campo-borda: mais
+     de 3 pra 1 contra os dois fundos de card), e o texto de exemplo na cor dos textos de apoio. */
+  input{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:11px 12px;min-width:0}
+  input::placeholder{color:var(--calmo);opacity:1}
+  input:focus{outline:2px solid var(--girassol);outline-offset:0}
+  .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .linha input.grande{flex:1;min-width:200px;font-size:18px}
+  /* 20/12 — a ordem e o recorte do 📦 Todo o estoque: do tamanho do texto, na linha do filtro; o valor do produto embaixo do total */
+  .tudo-ctl select{padding:8px 10px;font-size:15px;max-width:44vw}
+  /* 20/12 (2) — as barrinhas do notebook: botão do tamanho do texto, o escolhido em amarelo; uma linha por grupo, com o rótulo na frente */
+  .bar-tudo{display:none;flex-direction:column;gap:6px;margin:8px 0 2px}
+  .bar-tudo .bt-linha{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .bar-tudo .bt-rot{font-size:12px;opacity:.7;min-width:44px}
+  .bar-tudo button{padding:4px 10px;font-size:13px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;cursor:pointer;line-height:1.3}
+  .bar-tudo button[aria-pressed="true"]{background:#f5b731;color:#1a1a1a;border-color:#f5b731;font-weight:700}
+  @media screen and (min-width:901px){ .tudo-ctl select{display:none} .bar-tudo:not([hidden]){display:flex} }
+  /* no celular: o filtro na linha dele, os dois menus lado a lado embaixo (meio a meio, alinhados) */
+  @media (max-width:560px){ .tudo-ctl{gap:6px} .tudo-ctl input.grande{flex:1 1 100%} .tudo-ctl select{flex:1 1 0;max-width:none;min-width:0;padding:7px 8px;font-size:14px} }
+  /* 27/12 — as colunas: o cabeçalho e as linhas com as MESMAS larguras (o número embaixo do nome da coluna dele). No celular, com o custo, o
+     produto fica na linha de cima e os três números embaixo, cada um na coluna dele */
+  .rt-cab,.rt .rk-item{display:grid;grid-template-columns:minmax(0,1fr) 90px;column-gap:10px;align-items:start}
+  .rt-cab.rs,.rt.rs .rk-item{grid-template-columns:minmax(0,1fr) 118px 118px 90px}
+  .rt-cab{border-bottom:1px solid var(--linha);padding:2px 0 4px;margin-top:4px}
+  .rt-cab button{background:none;border:0;padding:5px 0;font-size:13px;font-weight:600;color:var(--calmo);text-align:right;white-space:nowrap;line-height:1.3;border-radius:6px}
+  .rt-cab button:first-child{text-align:left}
+  .rt-cab button:hover,.rt-cab button:focus-visible{color:var(--texto)} .rt-cab button[aria-pressed="true"]{color:var(--girassol)}
+  .rt-cab i{font-style:normal;font-size:11px} .rt-cab .so-cel{display:none}
+  .rt .rk-item{padding:8px 0;border-bottom:1px solid var(--linha)}
+  .rt .rk-cu,.rt .rk-rs,.rt .rk-qtd{text-align:right;white-space:nowrap;line-height:26px;font-variant-numeric:tabular-nums}
+  .rt .rk-cu,.rt .rk-rs{font-size:15px}
+  @media (max-width:700px){
+    .rt-cab{column-gap:6px;grid-template-columns:minmax(0,1fr) 74px} .rt-cab.rs{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,.9fr)}
+    .rt-cab button{font-size:12.5px;padding:6px 0} .rt-cab .so-largo{display:none} .rt-cab .so-cel{display:inline} .rt .rk-item{column-gap:6px;grid-template-columns:minmax(0,1fr) 74px}
+    .rt.rs .rk-item{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,.9fr)}
+    .rt.rs .rk-nome{grid-column:1 / -1} .rt.rs .rk-cu{grid-column:2} .rt .rk-cu,.rt .rk-rs{font-size:13px}
+  }
+  @media (max-width:380px){ .rt-cab,.rt-cab.rs,.rt .rk-item,.rt.rs .rk-item{column-gap:3px} .rt-cab button{font-size:11.5px} .rt-cab i{font-size:9px} .rt .rk-cu,.rt .rk-rs{font-size:12px} .rt.rs .rk-qtd{font-size:16px;min-width:0} }
+  button{font:inherit;font-weight:600;border-radius:9px;padding:10px 14px;cursor:pointer;border:1px solid var(--linha);background:var(--carta2);color:var(--texto)}
+  button.principal{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  button.perigo{border-color:var(--difere);color:var(--difere)}
+  button:disabled{opacity:.5;cursor:default}
+  .msg{font-size:14px;color:var(--calmo);margin-top:8px} .msg.erro{color:var(--difere)} .msg.ok{color:var(--confere)}
+  .cab{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .cab .cod{font-size:26px;font-weight:800;letter-spacing:.5px}
+  .cab .tipo{color:var(--calmo);font-size:14px}
+  .item{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--linha)}
+  .item:first-of-type{border-top:0}
+  .foto{width:72px;height:72px;border-radius:8px;background:#fff center/contain no-repeat;flex:none}
+  .foto.vazia{background:var(--carta2)}
+  .info{flex:1;min-width:0}
+  .nome{font-weight:600;line-height:1.3;word-break:break-word}
+  .ids{font-size:13px;color:var(--calmo);word-break:normal;overflow-wrap:anywhere}   /* 28/12: era break-all, e o EAN partia no meio */
+  /* 02/12 — o selo da empresa VIZINHA no galpão (o produto é da GOOD, ou da Girassol): na frente do SKU, pequeno e inteiro */
+  .selo-emp{display:inline-block;padding:0 6px;border-radius:6px;font-size:11px;font-weight:700;line-height:17px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;word-break:normal;color:#0b1020;background:#9aa6ff;vertical-align:1px}
+  /* 04/12 — o selo da GIRASSOL no amarelo dela (o dono: "e o tagzinho da GIRASSOL"); as outras no roxo de sempre */
+  .selo-emp[data-emp="girassol"]{background:var(--girassol);color:#1a1406}
+  /* 04/12 — nos cards de produto com foto (os da posição e o da busca), o selo vai EMBAIXO DA FOTO (fotoComSelo): o dono —
+     "esse logo tag da girassol deixa abaixo da imagem, pois tem espaço sobrando, o da Good tb, e libera mais área e espaço lá
+     pra parte dos textos" */
+  .col-foto{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .col-foto>.selo-emp{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .quem{font-size:12px;color:var(--calmo)}
+  /* a coluna da direita do produto: a quantidade e, embaixo dela, a 🏷️ etiqueta (curta — o nome inteiro está no aria-label) */
+  .lado-qtd{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px}
+  .lado-qtd .etq-produto{margin:0;padding:3px 8px;min-height:0;justify-content:center;font-size:0}
+  .lado-qtd .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}
+  /* 04/12 — o 🕘 Histórico do produto, embaixo (no celular, ao lado) da 🏷️ Etiqueta; aberto, marcado */
+  .lado-qtd .bt-hist{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:3px 8px;min-height:0;font-size:12px;color:var(--girassol);border-color:var(--campo-borda)}
+  .lado-qtd .bt-hist[aria-expanded="true"]{background:var(--girassol-fraco);border-color:var(--girassol)}
+  .forma.hi{display:block} .forma.hi .hi-topo{display:flex;align-items:center;justify-content:space-between;gap:8px} .forma.hi .hi-topo b{min-width:0;font-size:14px;overflow-wrap:anywhere} .forma.hi .hi-topo button{flex:none;padding:6px 12px;font-size:13px}
+  .forma.hi .hi-mais{margin-top:8px}
+  /* 03/12 — a coluna vai no começo do texto do produto (desenharLocal), à direita: o texto que passa da altura dela corre
+     por baixo dela, na largura toda (o dono: "o nome Diego caiu pra linha debaixo, mas cabia em cima") */
+  .info>.lado-qtd{float:right;margin:0 0 4px 10px}
+  .ean-cod{white-space:nowrap}
+  button.qtd{flex:none;align-self:stretch;min-width:52px;padding:4px 10px;font-size:24px;font-weight:800;line-height:1.15;text-align:center;border-radius:10px;border-color:var(--campo-borda)}
+  .fila{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--pedido);background:#3a2610;border-radius:6px;padding:2px 8px}
+  .painel{background:var(--carta2);border-radius:10px;padding:12px;margin-top:10px}
+  /* 02/12 — a posição aberta em duas partes que não se confundem: a caixa de LANÇAR (borda tracejada, o título dela) e a
+     barra que abre o que JÁ ESTÁ na posição (o dono: "senão parece q o q foi buscado já é o produto dentro da posição") */
+  /* 02/12 — a posição de ÁREA DE DEFEITO (lib/galpao-planta › ehDefeito): o aviso em cima do que está nela */
+  .aviso-defeito{margin:8px 0 0;padding:7px 10px;border-radius:8px;background:#3a1717;border:1px solid #6b2a2a;color:#ffb4b4;font-size:14px}
+  /* 04/12 — 👤 quem mais está nesta posição agora (só aviso) */
+  .quem-mais{margin:8px 0 0;padding:7px 10px;border-radius:8px;background:#2b2410;border:1px solid #6b5a1f;color:#ffe08a;font-size:14px}
+  .quem-mais[hidden]{display:none}
+  .tag-defeito{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#4a1515;color:#ffb4b4;vertical-align:middle}
+  /* 05/12 — 📦 CAIXA MASTER FECHADA: o selo (na posição e no produto) */
+  .tag-master{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#3a2f12;color:#f2d27a;vertical-align:middle;white-space:nowrap}
+  /* 15/12 (passo 6b2) — 🧱 quanto cabe aqui (a conta da medida da posição com a caixa master); o "não cabe", em vermelho */
+  .tag-cap{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;background:#12303a;color:#8fd8f2;vertical-align:middle;white-space:nowrap;max-width:100%}
+  @media (max-width:360px){.tag-cap{white-space:normal}}   /* (no celular estreito o selo comprido quebra dentro dele, em vez de vazar a tela) */
+  .tag-cap.nao{background:#3a1616;color:#ff9b9b}
+  .pl-desenho button.pl.pl-defeito{outline:2px dashed #fff;outline-offset:-3px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px)}
+  .pl-desenho button.pl.pl-defeito::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
+  /* 05/12 — o prédio com só ALGUMAS posições de área de defeito: o 🛠️ no canto, sem o riscado do prédio inteiro */
+  .pl-desenho button.pl.pl-defeito-parte::after{content:'🛠️';position:absolute;top:1px;right:1px;font-size:11px;line-height:1}
+  /* 04/12 — a área de defeito COM coisa contada (o dono: "o J-13 … ficou verde como outro qualquer. deixa o entorno dele aquela
+     linha pontilhada"): no lugar do verde, a linha pontilhada em volta, no aberto e no mouse também. 12/12 — BRANCA, no 🥛 copo
+     d'água e nas 🎨 cores (o dono: "Tanto copo d agua qto cores, deixa o defeito em branco"): o riscado e o pontilhado brancos,
+     sem a água nem a cor da ocupação; o aberto com o brilho amarelo do copo (nas cores, o azul delas) */
+  .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed #fff;outline:0}
+  .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:#fff}
+  .pl-desenho button.pl.pl-defeito[aria-pressed="true"]{background:rgba(255,255,255,.3);border:3px dashed #fff;outline:0;box-shadow:0 0 0 2px rgba(255,214,10,.45),0 0 16px rgba(255,214,10,.9)}
+  /* 03/12 — o card MAIS ENXUTO (o dono, com o desenho no paint: "deixa mais enxuto. esse botão embaixo, traz ele mais
+     linha de cima, assim economiza espaço … pega de exemplo e inspiração", nas cores do WMS): a linha de cima com o 📦, a
+     posição (o tipo, o nível e o Apto embaixo dela) e o campo de buscar o produto; a caixa de LANÇAR com o título e o tanto
+     de resultados numa linha, e o produto achado com a quantidade, o Lançar e o Cancelar ao lado; a caixa do que JÁ ESTÁ
+     na posição, de outra cor (azul), com a contagem à direita do título */
+  .pos-topo{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+  .pos-ico{flex:none;font-size:28px;line-height:1;padding-right:14px;border-right:1px solid var(--linha)}
+  .pos-id{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .pos-id .cod{font-size:26px;font-weight:800;letter-spacing:.5px;line-height:1.05}
+  .pos-id .tipo{font-size:13.5px;color:var(--calmo)}
+  .linha.pos-busca{flex:1 1 280px;flex-wrap:nowrap;gap:8px;min-width:0}
+  .linha.pos-busca input.grande{min-width:0}
+  .zona-lancar{margin-top:12px;border:1px solid var(--borda-caixa);border-radius:12px;background:rgba(242,179,61,.03)}
+  .zona-tit{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:10px 14px;font-size:17px;font-weight:700;color:var(--girassol)}
+  .zona-n{font-size:13.5px;font-weight:500;color:var(--calmo)}
+  .zona-lancar>#msgAdd{margin:0 14px 10px} .zona-lancar>#msgAdd:empty{display:none}
+  .zona-lancar .resultados{padding:4px 14px 12px;border-top:1px solid var(--borda-caixa)}
+  .lancar-prod{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:12px 14px;border-top:1px solid var(--borda-caixa)}
+  .lancar-prod .foto{width:78px;height:78px}
+  .lancar-prod .info{flex:1 1 320px;min-width:0}
+  .lancar-prod .nome{font-size:16px;font-weight:700}
+  .lancar-prod .ids{margin-top:4px;line-height:1.9}
+  .lancar-prod .ids .etq-produto{margin:0 0 0 16px;vertical-align:middle}   /* 03/12: "o botão imprimir mto grudado ao número vermelho" */
+  /* o saldo no Bling, por depósito (rotas-galpao-local › saldosPorDeposito): o GERAL em verde, o DEFEITOS em vermelho */
+  .dep-bling{white-space:nowrap} .dep-bling b{margin-left:4px;font-size:19px;font-weight:800;vertical-align:-1px}
+  /* 03/12 — os outros lugares do produto: pequeno, cada lugar inteiro (nunca partido no hífen) e com toque pra abrir */
+  .outro-lugar{white-space:nowrap} .outro-lugar b{color:var(--texto,#e8ecf5)}
+  .outro-lugar .lugar{display:inline;min-height:0;margin:0;padding:0;border:0;background:none;font:inherit;color:#8fb8ff;text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer}
+  .dep-geral b{color:var(--confere)} .dep-defeito b{color:var(--difere)}
+  .dep-defeito{margin-left:2px}
+  .item .dep-bling b{font-size:14.5px;vertical-align:0}   /* (03/12) nos produtos da posição, do tamanho dos códigos */
+  .lancar-acao{flex:none;display:flex;align-items:flex-end;gap:10px}
+  /* 03/12 — o dono: "arruma o texto Qtd. nesta posição, tá mto pequeno e grudado na caixinha embaixo" e "botões meio longe,
+     parecendo q tão desalinhado": o rótulo maior, com folga até o campo; o campo e os botões da MESMA altura (alinhados); o
+     "bipe ou digite" cabe no campo (e a dica inteira ao parar o mouse em cima) */
+  .lancar-acao label.quem{white-space:nowrap;font-size:14px;line-height:1.2;color:var(--texto)}
+  .lancar-acao input{display:block;margin-top:7px;width:118px;height:46px;box-sizing:border-box;font-size:20px;font-weight:700}
+  .lancar-acao input::placeholder{font-size:14px;font-weight:500}
+  .lancar-acao button{height:46px;box-sizing:border-box;padding:0 18px;font-size:16px}
+  .lancar-acao button:not(.principal){border-color:var(--campo-borda)}
+  .lancar-prod>#msgQtd{flex-basis:100%;margin-top:0} .lancar-prod>#msgQtd:empty{display:none}
+  .ja-esta{margin-top:14px;border:1px solid rgba(76,155,232,.5);border-left:4px solid var(--ja-esta);border-radius:12px}
+  .na-posicao{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:10px 14px;border-radius:8px 11px 0 0;background:rgba(76,155,232,.13);font-size:17px;font-weight:700;color:var(--texto)}
+  .na-posicao .np-n{font-size:13.5px;font-weight:500;color:var(--calmo)}
+  .ja-esta>.msg{margin:0;padding:10px 14px}
+  .ja-esta>.item.com-formas{padding-left:14px;padding-right:14px}
+  @media (max-width:600px){
+    .pos-ico{font-size:22px;padding-right:10px} .pos-id .cod{font-size:22px}
+    .linha.pos-busca{flex:1 1 100%}
+    .zona-tit,.na-posicao{font-size:14.5px;padding:8px 12px} .zona-n,.na-posicao .np-n{font-size:12px}
+    .lancar-prod{gap:8px 12px;padding:10px 12px} .lancar-prod .foto{width:56px;height:56px} .lancar-prod .info{flex:1 1 0}
+    .lancar-prod .info .ids,.lancar-prod .info .quem{white-space:normal;overflow:visible}
+    .lancar-prod .info .ids{line-height:1.7}
+    .lancar-acao{flex:1 1 100%;gap:8px} .lancar-acao label{flex:1 1 auto;min-width:0} .lancar-acao input{width:100%}
+    .lancar-acao button{padding:0 12px;font-size:15px}
+    /* (03/12: com o 📷 da câmera na linha — o rótulo quebra em 2 linhas pra caber e, no celular estreito (320), os botões
+       descem pra linha de baixo em vez de vazar da tela) */
+    .lancar-acao label.quem{white-space:normal} .lancar-acao{flex-wrap:wrap}
+    .ja-esta>.item.com-formas{padding-left:10px;padding-right:10px}
+  }
+  .painel input{width:140px}
+  /* 01/12 — o Contei e o Mover de cada produto já ABERTOS, embaixo dele, na largura do card: lado a lado no notebook; no
+     celular um embaixo do outro, cada um com o campo e o botão na mesma linha */
+  .item.com-formas{flex-wrap:wrap}
+  .formas{flex-basis:100%;display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+  .forma{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;background:var(--carta2);border-radius:10px;padding:10px 12px}
+  .forma>b{align-self:center;white-space:nowrap;font-size:14px}
+  .forma label{min-width:0}
+  /* 02/12 — o dono, com o print da ✏️ Contagem Total: "melhora o texto, e ele tá muito baixo, encostando no box abaixo. E
+     deixa levemente maior o texto… coloque ESTOQUE TOTAL NESTA POSIÇÃO". O rótulo de cada campo dos quadros (contagem e
+     mover) fica um pouco maior e com folga até a caixa dele */
+  .forma label.quem{font-size:13px;line-height:1.3}
+  .forma label.quem input,.forma label.quem select{margin-top:5px}
+  .forma label.qtd-mover>span{display:block}   /* (05/12: o rótulo em cima do campo, como os outros) */
+  .forma input{width:150px} .forma input.qm{width:96px}
+  /* 05/12 — 📦 a marcação "caixa master fechada" no lançamento (depois das regras de input acima: a caixinha não vira campo) */
+  /* (05/12, passo 3b) a pergunta obrigatória: "Caixa master fechada?" com Sim e Não */
+  .master-marca{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;max-width:100%;font-size:14px;line-height:1.2;color:var(--texto);margin-top:6px}
+  .master-marca label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;flex:none}
+  .master-marca input[type=radio]{width:20px;height:20px;margin:0;padding:0;flex:none;accent-color:var(--girassol)}
+  .forma .master-marca{order:1;flex:1 1 100%;margin-top:0}
+  /* 10/12 (v149) — 🔖 a caixa de tamanho diferente, cadastrada aqui (o código nasce no servidor; a etiqueta sai no notebook) */
+  .cx-dif{margin-top:8px} .cx-dif button{font-size:14px;min-height:38px;padding:6px 12px}
+  /* 22/12 — ⚖️📏 o peso e a medida da caixa do produto em mais de um volume: uma linha pequena; os campos só quando a pessoa pede */
+  .cx-pm{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;line-height:1.3;margin-top:4px;color:var(--texto)}
+  .cx-pm button{font-size:12px;min-height:0;padding:3px 9px;margin:0;width:auto} .cx-pm-campos{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px} .cx-pm-campos[hidden]{display:none} .cx-pm .pm-g{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .cx-pm input{width:48px;padding:4px 5px;margin:0;text-align:center;font-size:14px} .cx-pm input.pm-kg{width:62px}
+  .lancar-prod>#cxNova{flex-basis:100%} .lancar-prod>#cxNova:empty{display:none}
+  .cx-nova{border:1px dashed var(--girassol);border-radius:10px;padding:10px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+  .cx-nova-tit{font-size:14px;font-weight:700;line-height:1.3} .cx-nova .linha{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;font-size:14px;white-space:nowrap} .cx-nova .linha.conv{flex-wrap:wrap} .cx-nova .linha .junto{display:inline-flex;gap:8px;align-items:center}
+  .cx-nova .pecas{width:64px;text-align:center;font-weight:700} .cx-nova .med-caixa{margin-top:0} .cx-nova label.quem{display:flex;flex-direction:column;gap:4px}
+  .cx-nova .acoes{display:flex;gap:8px;flex-wrap:wrap} .cx-nova .acoes button{flex:1 1 auto}   /* (na ✏️ Contagem Total do computador: a linha de baixo — o Salvar fica do lado do campo) */
+  /* 05/12 (passo 3b) — 📦 quantas peças em cada caixa master: aparece com a marca, logo embaixo dela */
+  label.por-caixa{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.2;color:var(--texto);margin-top:6px;white-space:nowrap}
+  label.por-caixa input,.forma label.por-caixa input{width:64px;padding:7px 8px;margin:0;text-align:center;font-weight:700}   .med-caixa{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-size:14px;line-height:1.2;color:var(--texto);margin-top:6px} .med-caixa .cx-tres{display:inline-flex;align-items:center;gap:4px;white-space:nowrap} .med-caixa input,.forma .med-caixa input{width:46px;padding:7px 2px;margin:0;text-align:center;font-weight:700}   /* (09/12, v138: 📏 a medida da caixa, logo depois) */
+  .forma label.por-caixa,.forma .med-caixa{order:1;flex:1 1 100%;margin-top:0}
+  .forma select{max-width:190px;padding-top:11px;padding-bottom:11px}
+  .forma button{padding:10px 14px;font-size:14px}
+  .forma button:not(.principal){border-color:var(--campo-borda)}
+  .forma .msg{flex-basis:100%;margin-top:0} .forma .msg:empty{display:none}
+  /* 05/12 — o 📷 no fim do campo do destino do ➡️ Mover (cameraNoFim): o campo encolhe o que o 📷 precisa, na mesma linha */
+  .campo-cam{display:flex;align-items:center;margin-top:5px}
+  .campo-cam input,.forma label.quem .campo-cam input{flex:0 1 auto;min-width:0;margin-top:0}
+  /* fora dos quadros: o ➡️ Mover fechado (contorno amarelo, pra se ver que é botão) e o 🗑️ */
+  .formas{gap:8px}
+  .formas>button{align-self:center;padding:6px 11px;font-size:13px}
+  .formas>button.bt-mover,.formas>button.bt-contar{border-color:var(--girassol);color:var(--girassol);background:transparent}
+  .formas>.forma{flex-basis:100%}
+  .resultados button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:6px;font-weight:500}
+  .etq-produto,.resultados .etq-produto{display:inline-flex;width:auto;margin:4px 0;padding:5px 9px;min-height:32px;align-items:center;font-size:13px;color:var(--girassol);border-color:var(--campo-borda)}
+  .opcao-produto{display:flex;gap:6px;align-items:center}
+  .opcao-produto>[data-acao="escolher"]{flex:1;min-width:0}
+  /* 02/12 — no celular o resultado da busca ocupa a linha inteira e a 🏷️ desce pra baixo dele, à direita: lado a lado o
+     nome do produto ficava espremido numa coluna de uma palavra por linha */
+  @media (max-width:600px){ .opcao-produto{flex-wrap:wrap} .opcao-produto>[data-acao="escolher"]{flex:1 1 100%} .opcao-produto>.etq-produto{margin:0 0 6px auto} }
+  /* 04/12 — o aviso de versão nova do Mapeamento (verVersao): no alto, por cima da tela, com o "Atualizar agora" */
+  #avisoVersao{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:96;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;box-sizing:border-box;max-width:calc(100vw - 16px);width:max-content;padding:8px 12px;border-radius:10px;background:var(--carta);border:1px solid var(--girassol);box-shadow:0 10px 24px rgba(0,0,0,.5);font-size:14px}
+  #avisoVersao[hidden]{display:none}
+  #avisoVersao button{padding:6px 12px;font-size:13px}
+  #avisoEtiqueta{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100;max-width:90vw;width:max-content;background:var(--carta);color:var(--texto);border:1px solid var(--girassol);border-radius:8px;padding:8px 12px}
+  #folhaEtiqueta{display:none} #btImpEtq{display:none} @media (min-width:901px){ #btImpEtq{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 11px;font-size:13px} #btImpEtq i{width:9px;height:9px;border-radius:50%;background:var(--difere)} #btImpEtq.on i{background:var(--confere)} }   /* (10/12, v142: o 🖨️ da etiqueta de produto, ao lado do título, só na tela larga — o celular imprime pelo aparelho; como o do Endereços, a bolinha verde = escolhida, e o nome dela ao passar o mouse) */
+  @media print{
+    @page etiquetaProduto{size:40mm 25mm;margin:0}
+    body.imprimindo{margin:0;padding:0;background:white}
+    body.imprimindo>:not(#folhaEtiqueta){display:none!important}
+    body.imprimindo #folhaEtiqueta{page:etiquetaProduto;display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:40mm;height:25mm;overflow:hidden;padding:1.5mm 2mm;color:black;background:white;font:6pt Arial,sans-serif}
+    #folhaEtiqueta .titulo{align-self:flex-start;max-height:6mm;line-height:3mm;overflow:hidden}
+    #folhaEtiqueta b{align-self:flex-start;font-size:7pt;line-height:3mm}
+    #folhaEtiqueta svg{width:100%;height:8mm}
+  }
+  .resultados .foto{width:44px;height:44px}
+  .locais button{margin:4px 6px 0 0;font-weight:600}
+  .bling{font-size:14px;margin-top:6px}
+  /* 03/12 — o ↩️ DESFAZER sai do canto da tela (o dono, com o print do botão por cima do mapa: "Esse desfazer contagem total
+     em todas as telas nao ta legal. Acho q era legal ficar só um botaozinho na tela ali enquanto ta na posição. Saiu dali ja
+     some o botão. Ou deixa um submenu dele pra acessar via dropdown q permita entrar e ver a última e outros lançamentos,
+     desfazer tb. E lembrando, registrando sempre tudo, pra saber depois quem foi o usuario"). Os dois: na posição aberta,
+     um botãozinho embaixo do "✅ …" com o último lançamento da pessoa NAQUELA posição (desenharDesfAqui); e no "opções", o
+     ↩️ Desfazer lançamento abre o quadro com os lançamentos dela que ainda dá pra desfazer (o mesmo jeito das 📖 Instruções:
+     por cima da tela, fechado ao abrir) */
+  .desf-aqui{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--calmo)}
+  .desf-aqui button{flex:none;padding:4px 10px;font-size:13px;border-color:var(--girassol);color:var(--girassol);background:transparent}
+  .desf-aqui span{min-width:0;line-height:1.3}
+  .ul-tit{margin:2px 0 4px;font-size:12px;font-weight:700;color:var(--girassol)}
+  .ul-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--linha)}
+  .ul-item span{flex:1 1 auto;min-width:0;line-height:1.3}
+  .ul-item small{color:var(--calmo);white-space:nowrap}
+  .ul-item button{flex:none;padding:5px 10px;font-size:13px;border-color:var(--girassol);color:var(--girassol);background:transparent}
+  #desfAviso{margin:8px 0 4px;font-weight:600;line-height:1.3}
+  .desf-rodape{margin:10px 0 0;font-size:12.5px;color:var(--calmo)}
+  /* 01/12 (10) — 🕘 o histórico: uma linha por lançamento (quando · quem · o que fez; o produto; o que tinha → quanto ficou) */
+  .hi-linha{margin-top:8px;padding:9px 12px;border:1px solid var(--linha);border-left:4px solid var(--campo-borda);border-radius:10px;background:var(--carta2)}
+  .hi-linha.t-apagar{border-left-color:var(--difere)} .hi-linha.t-mover{border-left-color:var(--girassol)} .hi-linha.t-contagem{border-left-color:var(--confere)} .hi-linha.t-desfazer{border-left-color:#9aa6ff}
+  .hi-cab{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:baseline;font-size:13px;color:var(--calmo)}
+  .hi-cab .hi-quando{font-variant-numeric:tabular-nums} .hi-cab .hi-quem{font-weight:700;color:var(--texto)} .hi-cab .hi-tipo{margin-left:auto;font-weight:700;color:var(--texto)}
+  .hi-prod{margin-top:4px;font-weight:600} .hi-prod .ids{display:inline-block;max-width:100%;margin-left:6px;font-weight:500;font-size:13px;color:var(--calmo)}
+  /* (o SKU não quebra no hífen: desce inteiro) — 03/12: o SKU e o EAN são um bloco CADA (.id). Antes era uma linha só que não
+     quebrava: no celular, com SKU comprido ("SKU 10-CL-610x100-g240 · EAN 7908840105455"), ela passava da borda do card e a
+     tela inteira rolava de lado. Agora o EAN desce pra linha de baixo, inteiro; só um código que sozinho não cabe na
+     largura quebra */
+  .hi-prod .ids .id{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+  .hi-cel{margin-top:3px;font-size:14.5px} .hi-cel .cod{letter-spacing:.3px}
+  .hi-dif{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(141,154,184,.18);color:var(--calmo)}
+  .hi-dif.mais{background:rgba(61,220,132,.16);color:var(--confere)} .hi-dif.menos{background:rgba(255,107,107,.16);color:var(--difere)}
+  .hi-linha.antigo{opacity:.8}
+  #btHistMais{margin-top:10px}
+  .bling.ok{color:var(--confere)} .bling.erro{color:var(--difere)}
+  .totais{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0}
+  .totais div{font-size:13px;color:var(--calmo)} .totais b{display:block;font-size:22px;color:var(--texto)}
+  .dica{font-size:14px;color:var(--calmo);line-height:1.6} .dica b{color:var(--texto)}
+  /* 01/12 (9) — 📖 Instruções de Operação: uma barrinha que abre e fecha no toque (<details>, sem script) */
+  .instr{padding:0}
+  .instr>summary{display:flex;align-items:center;gap:10px;min-height:50px;padding:12px 16px;cursor:pointer;list-style:none;font-size:16px;font-weight:700;color:var(--texto);border-radius:12px}
+  .instr>summary::-webkit-details-marker{display:none}
+  .instr>summary small{margin-left:auto;font-size:13px;font-weight:600;color:var(--calmo)}
+  .instr>summary>b{color:var(--girassol);font-size:14px;transition:transform .15s}
+  .instr>summary:hover,.instr>summary:focus-visible{background:var(--carta2);outline:none}
+  .instr[open]>summary{border-radius:12px 12px 0 0;border-bottom:1px solid var(--linha)}
+  .instr[open]>summary small{display:none}
+  .instr[open]>summary>b{transform:rotate(180deg);margin-left:auto}
+  @media (max-width:600px){ .instr>summary small{display:none} .instr>summary>b{margin-left:auto} }
+  .instr-corpo{padding:4px 18px 16px}
+  .instr-corpo h3{font-size:13px;margin:16px 0 6px;color:var(--girassol);text-transform:uppercase;letter-spacing:.6px}
+  .instr-corpo ol,.instr-corpo ul{margin:0;padding-left:22px}
+  .instr-corpo li{margin:6px 0}
+  .instr-corpo i.cor{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 2px}
+  /* 01/12 (9) — A CAIXA DE CONFIRMAÇÃO, por cima da tela. Apagar: o quadro inteiro VERMELHO (o dono: "dá um aviso diferente
+     de alerta mais claro, algum vermelho diferente na tela"); mover: o amarelo de sempre */
+  .caixa{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,7,16,.8)}
+  .caixa-quadro{width:100%;max-width:470px;max-height:calc(100vh - 32px);overflow:auto;background:var(--carta);border:2px solid var(--girassol);border-radius:14px;padding:18px 18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .caixa-tit{font-size:20px;font-weight:800;line-height:1.25;margin:0 0 12px}
+  .caixa-txt{font-size:15px;line-height:1.5} .caixa-txt p{margin:10px 0 0} .caixa-txt b{color:#fff}
+  .caixa-prod{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(0,0,0,.28);font-weight:700}
+  .caixa-prod .foto{flex:0 0 46px;width:46px;height:46px}
+  .caixa-prod .ids{display:block;font-weight:500;font-size:13px;color:var(--calmo)}
+  .caixa-txt p.caixa-obs{font-size:13.5px;color:#c3cbe0}
+  .caixa-acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+  .caixa-acoes button{min-height:48px;padding:10px 18px;font-size:15px}
+  .caixa-acoes button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .caixa.atencao #caixaSim{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .caixa.perigo .caixa-quadro{background:#43090f;border-color:#ff5d5d;box-shadow:0 0 0 5px rgba(255,93,93,.28),0 24px 60px rgba(0,0,0,.7)}
+  .caixa.perigo .caixa-tit{color:#ffe1e1}
+  .caixa.perigo .caixa-txt{color:#ffe9e9}
+  .caixa.perigo #caixaSim{background:#e5484d;border-color:#ff8f8f;color:#fff}
+  @media (max-width:600px){ .caixa-acoes button{flex:1 1 100%} }
+  /* 01/12 — o INVENTÁRIO: o submenu (o jeito de achar o lugar), a planta, o mapa em lista e o prédio de frente */
+  /* 01/12 (6) — o dono: "e centraliza os menus submenus": o submenu no meio da tela, como a planta */
+  .modos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}
+  .modos button{padding:8px 13px;font-size:14px;background:var(--carta)}
+  .modos button[aria-selected="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .modos i{font-style:normal} .modos .so-cel{display:none}   /* (o ícone e o nome curto: pro celular, embaixo) */
+  select{font:inherit;color:var(--texto);background:var(--campo);border:1px solid var(--campo-borda);border-radius:8px;padding:10px 11px;min-width:0;max-width:100%}
+  .pl-rolagem{overflow-x:auto;border-radius:10px;margin-top:10px;touch-action:pan-x pan-y}
+  /* 01/12 — o zoom da planta: − + e "ver inteira" (o galpão todo na largura da tela); a faixa fica parada quando a planta rola de lado */
+  .pl-zoom{position:sticky;left:0;display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-bottom:6px}
+  .pl-zoom button{min-width:44px;min-height:38px;padding:6px 12px;font-size:15px;font-weight:700}
+  .pl-zoom button[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  /* o card do prédio aberto DENTRO do ☰ Mapa, logo embaixo da fileira tocada */
+  #mapa #detalhe{margin:8px 0 2px}
+  #mapa #detalhe .carta{border-color:var(--girassol);margin:0 0 8px}
+  /* 01/12 — "centraliza o mapa também na tela": a planta no MEIO do card (ela não passa do tamanho natural; na tela
+     larga sobrava tudo à direita). Maior que o card (zoom), as margens somem e ela rola de lado como antes */
+  .pl-quadro{position:relative;overflow:hidden;border-radius:10px;background:#0b1020;margin:0 auto}
+  .pl-desenho{position:absolute;left:0;top:0;transform-origin:0 0}
+  .pl-desenho button.pl,.pl-desenho button.pl-rua{position:absolute;margin:0;padding:0;min-width:0;min-height:0;background:transparent;
+       border:2px solid transparent;border-radius:6px;cursor:pointer;opacity:1}
+  /* 01/12 — a planta escura (opção 3, contorno): com coisa contada em verde; o aberto / onde está o produto em amarelo VIVO */
+  .pl-desenho button.pl.tem{background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%);border-color:#3ddc84} .pl-desenho [data-rotulo]{z-index:2;pointer-events:none;text-shadow:0 1px 2px #000,0 0 3px #000}   /* (11/12: o copo d'água — o verde até a ocupação, --ocup; o nome do prédio por cima) */
+  .pl-desenho button.pl:hover,.pl-desenho button.pl:focus-visible{border-color:#FFD60A;outline:none}
+  /* 02/12 — os prédios que o painel acrescentou (fora do desenho), numa fila embaixo da planta */
+  .pl-novos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px;color:var(--calmo)}
+  .pl-novos button{padding:5px 10px;font-size:13px} .pl-novos button.tem{border-color:#3ddc84;background:linear-gradient(to top,rgba(61,220,132,.55) 0 var(--ocup,100%),rgba(61,220,132,.07) var(--ocup,100%) 100%)} .pl-novos button[aria-pressed="true"]{background:rgba(255,200,0,.42);border-color:#FFD60A}
+  .pl-desenho button.pl[aria-pressed="true"]{background:rgba(255,200,0,.42);border:3px solid #FFD60A;
+       box-shadow:0 0 0 2px rgba(255,214,10,.35),0 0 16px rgba(255,214,10,.8)}
+  .pl-desenho button.pl-rua:hover,.pl-desenho button.pl-rua:focus-visible{border-color:#FFD60A;outline:none} .oc-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin:0 0 8px} .oc-modo{display:inline-flex;gap:4px} .oc-modo button{padding:6px 12px;font-size:14px;min-height:36px} .oc-modo button[aria-pressed="true"]{background:rgba(61,220,132,.22);border-color:#3ddc84} .oc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:13px;color:var(--calmo)} .oc-am{display:inline-block;width:16px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:2px solid #3ddc84} .oc-am.oc0{border-color:#3a4560} .oc-am.oc-c25{background:linear-gradient(to top,rgba(61,220,132,.55) 0 25%,transparent 25%)} .oc-am.oc-c50{background:linear-gradient(to top,rgba(61,220,132,.55) 0 50%,transparent 50%)} .oc-am.oc-c80{background:linear-gradient(to top,rgba(61,220,132,.55) 0 80%,transparent 80%)} .oc-am.oc-c100{background:rgba(61,220,132,.55)} .oc-am.oc1,.ocup-cores .pl-desenho button.pl.tem.oc1,#mapa.ocup-cores .cel.tem.oc1,.ocup-cores .pl-novo.tem.oc1{background:rgba(61,220,132,.55);border-color:#3ddc84} .oc-am.oc2,.ocup-cores .pl-desenho button.pl.tem.oc2,#mapa.ocup-cores .cel.tem.oc2,.ocup-cores .pl-novo.tem.oc2{background:rgba(255,214,10,.55);border-color:#FFD60A} .oc-am.oc3,.ocup-cores .pl-desenho button.pl.tem.oc3,#mapa.ocup-cores .cel.tem.oc3,.ocup-cores .pl-novo.tem.oc3{background:rgba(255,140,40,.6);border-color:#ff8c28} .oc-am.oc4,.ocup-cores .pl-desenho button.pl.tem.oc4,#mapa.ocup-cores .cel.tem.oc4,.ocup-cores .pl-novo.tem.oc4{background:rgba(235,64,64,.65);border-color:#ff5a5a} #mapa.ocup-cores .cel.tem{box-shadow:none} .oc-am.oc-def,#planta.ocup-cores .pl-desenho button.pl.pl-defeito,#planta.ocup-cores .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed #fff;outline:0} #planta.ocup-cores .pl-desenho button.pl[aria-pressed="true"]{background:rgba(91,209,255,.22);border:3px solid #5bd1ff;box-shadow:0 0 0 2px rgba(91,209,255,.45),0 0 16px rgba(91,209,255,.9)} #planta.ocup-cores .pl-desenho button.pl.pl-defeito[aria-pressed="true"]{border:3px dashed #fff;box-shadow:0 0 0 2px rgba(91,209,255,.45),0 0 16px rgba(91,209,255,.9)} #mapa.ocup-cores .cel[aria-pressed="true"],#mapa.ocup-cores .cel.tem[aria-pressed="true"]{background:#5bd1ff;border-color:#5bd1ff;color:#06222e;box-shadow:none} #mapa.ocup-cores .cel.tem small{color:rgba(255,255,255,.86)} #mapa.ocup-cores .cel[aria-pressed="true"] small{color:#0b3a4a} #plantaNovos.ocup-cores .pl-novo[aria-pressed="true"]{background:rgba(91,209,255,.22);border:3px solid #5bd1ff;box-shadow:0 0 0 2px rgba(91,209,255,.45),0 0 16px rgba(91,209,255,.9)}   /* (11/12: o modo 🎨 Cores — a área de defeito branca; o aberto, contorno azul) */
+  .mapa{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+  .rua{border:1px solid var(--linha);border-radius:10px;padding:10px;background:var(--carta2)}
+  .rua-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .rua-cab b{font-size:16px} .rua-cab span{font-size:13px;color:var(--calmo)}
+  .rua-cab .rua-bt{margin-left:auto}
+  .rua button.rua-bt,.rua button.lado-bt{padding:5px 10px;font-size:12px;font-weight:600;background:var(--carta)}
+  .lado{display:flex;align-items:center;gap:8px;min-width:0}
+  .lado .lado-bt{flex:none;width:118px;white-space:normal;text-align:left;line-height:1.25}
+  .lado .vazio{font-size:12px;color:var(--calmo);padding:6px 0}
+  .cels{display:flex;gap:4px;overflow-x:auto;padding:3px 0;min-width:0}
+  .cel{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;min-height:44px;padding:5px 6px;
+       font-weight:700;font-size:13px;background:var(--carta);border-radius:7px}
+  .cel small{font-size:11px;font-weight:500;color:var(--calmo)}
+  .cel.tem{border-color:#1f9d5a;box-shadow:inset 0 -3px 0 #1f9d5a;background:linear-gradient(to top,rgba(61,220,132,.30) 0 var(--ocup,100%),transparent var(--ocup,100%))}
+  .cel[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .cel[aria-pressed="true"] small{color:#4a3a10}
+  .corredor{display:flex;align-items:center;gap:8px;margin:4px 0 4px 126px;font-size:11px;font-weight:700;color:var(--calmo)}
+  .corredor i{flex:1;height:2px;background:var(--linha)}
+  .legenda{font-size:13px;color:var(--calmo);margin-top:8px}
+  .legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 8px}
+  .rk-acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .rk-acoes button[aria-pressed="true"],.rk-nivel[aria-pressed="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  /* 01/12 — O PRÉDIO DESENHADO COMO A ESTRUTURA (inventario-galpao.js › vistaPredio). O dono, aprovando o modelo: "ao invés
+     de viga cinza, faz viga laranja. e achei legal, clicar, ficar a moldura amareladinha quando seleciona um apartamento".
+     Postes azuis de cima a baixo, viga LARANJA embaixo de cada nível com a etiqueta de cada posição, palete com caixas
+     onde tem coisa contada, vão tracejado onde está vazio. Tudo em medidas que encolhem: --n (a coluna dos NÍVEL),
+     --poste, --vao1 (a largura de um apartamento, no máximo) e --alt (a altura do vão). Na tela larga a lista do que tem
+     no prédio fica ao lado do desenho; na estreita, embaixo */
+  .pp-duas{--n:96px;--poste:22px;--vao1:250px;--alt:104px;--larg:calc(var(--n) + 10px + 2*var(--poste) + var(--aptos)*var(--vao1));
+    display:flex;gap:16px 28px;align-items:flex-start;flex-wrap:wrap}
+  .pp-duas.estante{--poste:12px;--vao1:230px;--alt:64px}
+  .pp-lado{flex:0 1 var(--larg);min-width:0} .pp-lista{flex:1 1 320px;min-width:0}
+  .pp{--cor-poste:#2f5fb8;--cor-posteE:#1d3f85;--cor-viga:#f08a24;--cor-vigaE:#b9600f}
+  .pp-linha{display:flex;align-items:stretch;gap:10px}
+  .rk-nivel,.pp-n-vazio{flex:none;width:var(--n)}
+  .rk-nivel{padding:0;font-size:13px;font-weight:700;white-space:nowrap;align-self:center;height:44px} .rk-nivel .pp-nkg{display:block;font-size:10px;font-weight:600;line-height:1.15;color:var(--calmo)} .rk-nivel[aria-pressed="true"] .pp-nkg{color:inherit}   /* (12/12: o peso do nível) */
+  .pp-aptos,.pp-vao,.pp-viga,.pp-chao{flex:1 1 0;min-width:0}
+  .pp-aptos{display:grid;grid-template-columns:repeat(var(--aptos),minmax(0,1fr));padding:0 var(--poste);margin-bottom:6px;font-size:13px;font-weight:700;color:var(--calmo);text-align:center}
+  .pp-aptos span{border-bottom:2px solid var(--linha);margin:0 8px;padding-bottom:3px}
+  .pp-estrutura{position:relative}
+  .pp-estrutura::before,.pp-estrutura::after{content:"";position:absolute;top:-10px;bottom:0;width:var(--poste);border-radius:3px;z-index:2;
+    background:repeating-linear-gradient(var(--cor-poste) 0 9px,var(--cor-posteE) 9px 15px,var(--cor-poste) 15px 24px);box-shadow:inset 0 0 0 2px var(--cor-posteE)}
+  .pp-estrutura::before{left:calc(var(--n) + 10px)} .pp-estrutura::after{right:0}
+  .pp-vao{display:grid;grid-template-columns:repeat(var(--aptos),minmax(0,1fr));padding:8px var(--poste) 0}
+  .pp-pos{position:relative;margin:0 8px;padding:0;height:var(--alt);border-radius:8px 8px 0 0;border:2px dashed #3d4b6e;border-bottom:0;background:transparent;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .pp-pos .vz{margin:auto 0;font-size:13px;font-weight:600;color:#6f7da0}
+  .pp-pos.tem{border:2px solid transparent;border-bottom:0;background:linear-gradient(rgba(61,220,132,0) 30%,rgba(61,220,132,.13))}
+  .pp-pos.aberta{border-color:#FFD60A;border-style:solid;background:rgba(255,214,10,.12);box-shadow:0 0 14px rgba(255,214,10,.45)}
+  /* 03/12 — o nível em CHAPA: um lugar só, da largura toda do prédio, com a marca no canto */
+  .pp-pos.chapa{grid-column:1/-1} .pp-pos .pp-tag{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;color:#c9a46b;white-space:nowrap}
+  /* 05/12 — a posição de ÁREA DE DEFEITO no card do prédio: riscada em vermelho, como o prédio no mapa (o que tem nela continua no chip) */
+  .pp-pos.defeito{outline:2px dashed var(--difere);outline-offset:-4px;background-image:repeating-linear-gradient(135deg,rgba(255,107,107,.16) 0 3px,transparent 3px 8px)}
+  /* o resumo não sai do vão dele — e CABE (12/12, o dono: "faz caber a informação de SKUs e unidades"): no vão estreito as unidades descem pra 2ª linha (o "·" fica fora do recorte, à esquerda) e o ⚖️ vem embaixo */
+  .pp-pos .pp-sel{position:absolute;z-index:1;top:6px;left:6px;right:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px} .pp-pos .chip{max-width:100%;display:flex;flex-wrap:wrap;column-gap:.8em;overflow:hidden;padding:0 9px 0 0;border-left:9px solid var(--confere);border-radius:10px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;color:#0b1a12;background:var(--confere)} .pp-pos .chip span{position:relative} .pp-pos .chip span::before{content:"·";position:absolute;left:-.8em;width:.8em;text-align:center}   .pp-pos .pp-kg{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;color:#dfe6f5;background:rgba(11,16,32,.88)}
+  /* 23/12 — o % CHEIO da posição (pela medida): o selo no pé da posição e o fundo que sobe até essa altura, na cor da faixa do mapa */
+  .pp-pos .pp-oc{position:absolute;z-index:2;bottom:3px;left:50%;transform:translateX(-50%);max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis;padding:0 8px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.55;white-space:nowrap;color:#dfe6f5;background:rgba(11,16,32,.9)}
+  .pp-pos .pp-oc.f1{color:#3ddc84} .pp-pos .pp-oc.f2{color:#FFD60A} .pp-pos .pp-oc.f3{color:#ff8c28} .pp-pos .pp-oc.f4{color:#ff7a7a} .pp-pos .pp-oc.sm{font-weight:600;color:#93a0c0}
+  .pp-pos.f0,.pp-pos.f1{--occ:rgba(61,220,132,.30)} .pp-pos.f2{--occ:rgba(255,214,10,.26)} .pp-pos.f3{--occ:rgba(255,140,40,.30)} .pp-pos.f4{--occ:rgba(235,64,64,.34)}
+  .pp-pos.tem.med:not(.aberta):not(.defeito){background:linear-gradient(to top,var(--occ,rgba(61,220,132,.3)) var(--ocp),rgba(61,220,132,.04) var(--ocp))}   /* (12/12: o peso da posição, embaixo do chip) */
+  .cx{display:flex;flex-direction:column;align-items:center;gap:2px} .cx-l{display:flex;gap:3px}
+  .cx i{width:66px;height:28px;border-radius:3px;background:linear-gradient(90deg,transparent 47%,rgba(0,0,0,.18) 47% 53%,transparent 53%),#d9b98a;box-shadow:inset 0 0 0 2px #a8824d}
+  .plt{flex:none;width:78%;height:9px;margin-top:3px;border-radius:2px;background:#a67c45;box-shadow:inset 0 0 0 2px #7d5a2b}
+  .pp-viga{position:relative;z-index:3;display:grid;grid-template-columns:repeat(var(--aptos),minmax(0,1fr));align-items:center;min-height:34px;padding:4px var(--poste)}
+  .pp-viga::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(var(--poste) - 8px);right:calc(var(--poste) - 8px);border-radius:4px;background:var(--cor-viga);box-shadow:inset 0 -3px 0 var(--cor-vigaE)}
+  .pp-etqs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap-reverse;min-width:0}
+  button.etq{padding:5px 7px;border:0;border-radius:3px;background:#fff;color:#111;font:700 12px/1 ui-monospace,'DejaVu Sans Mono',Menlo,Consolas,monospace;letter-spacing:-.3px;white-space:nowrap;box-shadow:0 0 0 1.5px #111}
+  .pp-fora{margin:6px 0;padding:8px 10px;border:1.5px solid var(--difere);border-radius:8px;color:var(--difere);font-size:14px;line-height:1.4}   /* 02/12: produto em posição que saiu da planta */
+  .pp-fora div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  button.etq.aberta{box-shadow:0 0 0 1.5px #111,0 0 0 4.5px #FFD60A,0 0 12px 4px rgba(255,214,10,.55)}
+  .pp-chao{border-top:5px solid #3a4666;padding-right:4px;text-align:right;font-size:12px;color:#6f7da0}
+  /* a estante: montantes finos de aço, bandejas claras e caixinhas que vão de coluna a coluna */
+  .estante .pp{--cor-poste:#9aa4b2;--cor-posteE:#6b7686;--cor-viga:#c8cfd8;--cor-vigaE:#8e98a6}
+  .estante .pp-estrutura::before,.estante .pp-estrutura::after{background:var(--cor-poste)}
+  .estante .pp-pos{margin:0 2px;border-radius:4px 4px 0 0}
+  .estante .cx{flex-direction:row;gap:3px;width:100%;padding:0 3px}
+  .estante .cx i{flex:1 1 0;width:auto;height:24px;background:#4f86c6;box-shadow:inset 0 0 0 2px #2f5f98} .estante .cx i.v{visibility:hidden}
+  .estante .pp-viga{min-height:26px;padding-top:3px;padding-bottom:3px}
+  .estante button.etq{font-size:11px;padding:3px 6px}
+  .pp-lado .legenda{margin-top:12px} .l-tem{background:rgba(61,220,132,.5)} .l-vz{border:2px dashed #3d4b6e} .l-ab{background:rgba(255,214,10,.25);box-shadow:0 0 0 2px #FFD60A}
+  /* a lista do que tem no prédio: RECOLHIDA atrás de um botão que se vê; aberta, cada posição no SEU quadro, com o
+     "Abrir (contar / mover)" em destaque (o dono: "faz um botão pra expandir", "tá meio imperceptível", "talvez uma linha
+     contornando") */
+  .pp-ver{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;text-align:left;font-size:15px;border-color:var(--girassol);color:var(--girassol);background:transparent}
+  .pp-ver small{margin-left:auto;font-size:13px;font-weight:600;color:var(--calmo);white-space:nowrap}
+  /* 01/12 (9) — aberta, o botão de esconder fica CHEIO de amarelo (o dono: "quando quero esconder, fica só branco, deixa
+     melhor visível o botão") */
+  .pp-ver[aria-expanded="true"]{background:var(--girassol);border-color:var(--girassol);color:#1a1406}
+  .pp-ver[aria-expanded="true"] small{color:#3d2f0b}
+  /* 01/12 (9) — andar entre os prédios: três botões do mesmo tamanho no alto do card (◀ anterior · ⇄ em frente · próximo ▶) */
+  .pp-andar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 2px}
+  .pp-andar button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 8px;font-size:16px;font-weight:800;letter-spacing:.3px;border-color:var(--campo-borda)}
+  .pp-andar button b{font-size:15px;color:var(--girassol)}
+  .pp-andar button span{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+  .pp-andar button small{font-size:11px;font-weight:600;color:var(--calmo);letter-spacing:0}
+  .pp-andar button:disabled{opacity:.35;cursor:default}
+  .pp-andar button:not(:disabled):hover,.pp-andar button:focus-visible{border-color:var(--girassol);outline:none}
+  .rk-pos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 6px;min-height:52px;background:var(--carta2)}
+  .rk-pos b{font-size:15px;letter-spacing:.3px} .rk-pos small{font-size:12px;font-weight:500;color:var(--calmo);display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}
+  .rk-pos.tem{border-color:#1f9d5a;background:#12301f} .rk-pos.tem small{color:#9be7bd}
+  .rk-grupo{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:10px}
+  .rk-titulo{font-weight:700;margin:14px 0 2px}
+  .rk-pos-lista{margin-top:10px;padding:10px 12px;border:1px solid var(--campo-borda);border-radius:10px;background:var(--carta2)}
+  .rk-pos-cab{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .rk-pos-cab b{font-size:17px;letter-spacing:.3px}
+  .rk-pos-cab button{margin-left:auto;padding:7px 12px;font-size:14px}
+  .rk-pos-lista .rk-item{margin-top:8px;padding-top:8px;border-top:1px solid var(--linha)}
+  .rk-item{display:flex;gap:10px;align-items:flex-start;padding:6px 0 0}   #resumoTudo{white-space:pre-line}   /* (11/12: o resumo por empresa do admin, uma linha cada) */
+  .rk-nome{flex:1;min-width:0;word-break:break-word} .rk-nome .ids{display:block}
+  .rk-qtd{font-size:20px;font-weight:800;min-width:48px;text-align:right}
+  .lugar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linha)}
+  .lugar .cod{font-weight:800;font-size:17px;min-width:118px}
+  .lugar .q{font-size:20px;font-weight:800;min-width:40px}
+  .lugar button{padding:6px 10px;font-size:13px}
+  .lugar .sub{flex-basis:100%}
+  /* 01/12 — ▲ ⌂ ▼ no canto de baixo, como no dashboard (o dono: "aquele botãozinho igual tem no dashboard pra subir home…
+     além de uma setinha pra cima pra subir 1 card, e setinha pra baixo pra descer 1 card") */
+  #navCards{position:fixed;right:4px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:6px}
+  #navCards button{width:30px;height:34px;padding:0;border-radius:9px;font-size:13px;line-height:1;font-weight:400;
+       background:rgba(19,26,48,.92);border:1px solid #33405e;color:#cfe0ff;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+  #navCards button:hover{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  #navCards button.topo{font-size:15px;height:30px;opacity:.85}
+  @media (max-width:600px){
+    #navCards{right:1px;bottom:26px;gap:5px}
+    #navCards button{width:26px;height:42px;font-size:14px}
+    /* 03/12 — o ▲ ⌂ ▼ NÃO FICA EM CIMA DE BOTÃO (o dono, com o print do 🗑️ Deletar embaixo do ▲ ⌂ ▼: "isso aí é perigoso,
+       porque o estoquista vai mexer, vai querer subir ou descer e de repente vai apertar para deletar"). Era 42px a 10px da
+       beirada: cobria 52px da tela, e o que se toca começa a 29px (os 16px do body + a borda e o recuo do card). Agora a
+       coluna é mais fina e mais alta (26 × 42, a 1px da beirada: 27px) e fica só em cima da beirada e da moldura dos cards —
+       o 🗑️ Deletar do produto fica a 14px dela. Nada mais muda: a tela tem a mesma largura e nenhum texto muda de linha */
+    .pp-duas{--n:60px;--poste:14px;--alt:84px} .pp-duas.estante{--poste:9px;--alt:56px}
+    .pp-linha{gap:6px} .pp-estrutura::before{left:calc(var(--n) + 6px)}
+    .rk-nivel{font-size:11px;height:40px}
+    .pp-aptos{font-size:11px} .pp-aptos span{margin:0 4px}
+    .pp-pos{margin:0 4px} .pp-pos .pp-sel{top:4px;left:3px;right:3px;gap:2px} .pp-pos .chip{column-gap:.55em;padding:0 5px 0 0;border-left-width:5px;font-size:11px} .pp-pos .chip span::before{left:-.55em;width:.55em} .pp-pos .pp-kg{padding:0 5px;font-size:10px} .pp-pos .pp-oc{padding:0 6px;font-size:11px}
+    .cx i{width:36px;height:22px}
+    button.etq{font-size:10px;padding:4px 5px}
+    .forma{flex:1 1 100%} .forma>b{flex-basis:100%} .forma label{flex:1}
+    .forma input,.forma input.qm{width:100%}
+    .forma label.escolha{flex:1 1 100%} .forma select{width:100%;max-width:none;margin-top:6px}
+    /* 05/12 — o dono: "esses 2 dropdown um em cima e outro embaixo, pra celular … caberiam lado a lado … metade de 1 no lado
+       esquerdo e na outra metade o outro dropdown à direita. Economiza espaço": o prédio e a posição do destino, meio a meio */
+    .forma label.escolha select{width:calc(50% - 4px);vertical-align:top;padding-left:8px;padding-right:4px}
+    /* (e o mesmo no ➡️ Mover daqui da tela do produto, que usa as mesmas duas listas) */
+    #produto .sub label.escolha{flex:1 1 100%} #produto .sub label.escolha select{width:calc(50% - 4px);max-width:none;vertical-align:top;padding-left:8px;padding-right:4px}
+    /* 05/12 — "Quantidade total a ser movida:" numa linha só dela; o campo, o Mover e o Fechar na de baixo */
+    .forma label.qtd-mover{display:contents} .forma label.qtd-mover>span{flex:1 1 100%}
+    .forma label.qtd-mover input{flex:1 1 0;margin-top:0}   /* (a largura em % de sempre: com "auto" o campo pedia a largura dele e o quadro vazava do card em 320) */
+    .forma label.qtd-mover~button{padding-left:8px;padding-right:8px}   /* (o Mover e o Fechar mais justos: em 320 o campo cortava o "digite" em "dig") */
+    .forma .master-marca{order:0;flex:1 1 100%} .forma .master-marca label{flex:none}   /* (05/12: no celular, a 📦 pergunta numa linha só dela, entre o campo e o Salvar) */
+    .forma label.por-caixa,.forma .med-caixa{order:0;flex:1 1 100%} .forma label.por-caixa input{width:64px} .forma .med-caixa input{width:46px}   /* (e as peças por caixa embaixo dela; 09/12: e a 📏) */
+    .formas>button{flex:1 1 100%}
+    .lado{flex-direction:column;align-items:stretch;gap:4px}
+    .lado .lado-bt{width:auto;align-self:flex-start}
+    .cels{flex-wrap:wrap;overflow-x:visible}
+    /* 03/12 — o dono, com o print da ☰ Locais no celular: "faz 5 quadradinhos por tela, tá só 4. Assim ganha otimiza espaço" —
+       os prédios de cada lado da rua numa grade de pelo menos 5 por linha (5 no celular de 320 a 412 px; mais, se couber) */
+    .cels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(58px,calc((100% - 16px) / 5)),1fr))}
+    .cel{min-width:0;padding:5px 3px} .cel small{text-align:center;line-height:1.15}
+    .corredor{margin-left:0}
+  }
+  /* 01/12 (11) — CELULAR: o título numa linha só (o dono: "esse gestão de estoque wms mapeamento de estoque título também
+     tá muito grande, tem que diminuir. 1 linha só"): o logo, o nome da tela e o botão "opções" das telas
+     (lib/checkout/painel/atalhos-galpao), lado a lado. O nome da área e o da empresa saem do celular — a área está no
+     título da aba do navegador e no "opções", a empresa no logo. No notebook nada muda. O mesmo nas três telas da área */
+  @media (max-width:600px){
+    .top{flex-wrap:nowrap;gap:8px;padding:10px 0 6px}
+    .top-esq{flex:1 1 auto;gap:8px}
+    .top .logo{width:28px;height:28px;border-radius:7px}
+    .top .tit-wms{min-width:0}
+    .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* (15 no celular comum, 14 nos de 360 px) */
+    .top .wms,.top .empresa{display:none}
+  }
+  /* 02/12 — SEM EXAGERO DE ESPAÇO (vale como padrão das telas). O dono, do notebook: "deixa tudo na mesma linha… você gasta
+     espaço demais", "faz um botão, não faz essa barra gigante", "entenda, faça as coisas sem exagerar espaço. Torna isso
+     padrão. Não quero nada exagerado", "coloca uma separação entre os produtos, porque a linha que tem quase não dá pra
+     ver", "quando eu seleciono um nível, você podia abrir ao lado e não embaixo" e "os botões em cada produto não precisam
+     ficar embaixo gastando mais 1 linha". Este bloco vem DEPOIS das regras de cada peça (ganha delas) e ANTES do celular */
+  /* o alto do card do prédio: código · descrição · ◀ ⇄ ▶ pequenos · o botão de ver/esconder a lista — uma linha, alinhados no meio */
+  .pp-topo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+  .pp-topo .cab{align-items:center}
+  .pp-andar{display:flex;gap:6px;margin:0}
+  .pp-andar button{min-height:0;padding:5px 10px;gap:6px;font-size:13px}
+  .pp-andar button b{font-size:11px}
+  .pp-andar button span{flex-direction:row;align-items:baseline;gap:5px}
+  .pp-ver{display:inline-flex;width:auto;margin-left:auto;padding:6px 11px;gap:8px;font-size:13px;white-space:nowrap}
+  .pp-ver small{margin-left:0;font-size:12px}
+  .rk-acoes{margin:8px 0} .rk-acoes button{padding:6px 10px;font-size:13px}
+  /* a lista do que tem no prédio: a foto pequena, a etiqueta curta do lado da quantidade, a divisão que se vê */
+  .foto.mini{width:40px;height:40px;border-radius:6px}
+  .rk-pos-lista .rk-item{align-items:center;border-top:1px solid #3b4868}
+  .rk-item .etq-produto{flex:none;margin:0;padding:3px 8px;min-height:0;font-size:0}
+  .rk-item .etq-produto::before{content:'🏷️ Etiqueta';font-size:12px}
+  /* 03/12 — o dono, com o print da lista do prédio no celular: "Coloca a etiqueta debaixo do número e o numero um pouco
+     maior. Assim sobra mais espaco pro texto … veja q 1 numero do Ean cai pra linha debaixo". A quantidade em cima e a 🏷️
+     embaixo, numa coluna só (listaItens); e o SKU/EAN quebra entre as palavras, nunca no meio do número */
+  .rk-lado{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+  .rk-lado .rk-qtd{min-width:0;font-size:22px;line-height:1.1;text-align:center}
+  .rk-lado .etq-produto{justify-content:center}
+  .rk-nome .ids{word-break:normal;overflow-wrap:anywhere}
+  /* cada produto da posição no seu quadro (a linha fina entre eles quase não se via) */
+  .item.com-formas,.item.com-formas:first-of-type{margin-top:8px;padding:8px 10px;border:1px solid #3b4868;border-radius:10px;background:rgba(255,255,255,.025)}
+  /* o zoom do mapa: três botõezinhos empilhados NO CANTO do mapa, por cima dele (o dono: "ao invés de perder 1 linha só com
+     − + ⤢ Ver inteira em cima do mapa… pode colocar até dentro do mapa, no canto, tipo como é no Google Maps"). No canto de
+     BAIXO, à direita (o desenho dele no Paint): presos na moldura de ONDE o mapa está, não na área que rola — o mapa
+     anda por baixo deles; a folga de baixo deixa a barra de rolagem livre. O mapa tem DUAS casas (plantaEm): a aba 🗺️ Mapa
+     (#casaPlanta) e, na busca de um produto fora dela, o "Onde está no galpão" do resultado (#plantaProduto) — as duas
+     são a moldura (Codex #1069: só a primeira era, e na segunda os botões iam parar no canto da página) */
+  #casaPlanta,#plantaProduto{position:relative}
+  .pl-zoom{position:absolute;left:auto;right:10px;bottom:18px;z-index:6;flex-direction:column;gap:4px;width:auto;margin:0}
+  .pl-zoom button{width:34px;min-width:0;height:32px;min-height:0;padding:0;font-size:16px;line-height:1;background:rgba(15,21,40,.92);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  /* o 🕘 Histórico em duas linhas: 1ª o que foi feito · quando e quem · cada posição com o antes e o depois; 2ª a foto, o produto e a etiqueta */
+  .hi-linha{margin-top:6px;padding:7px 10px}
+  .hi-cab{align-items:center;gap:4px 10px;font-size:13.5px}
+  .hi-cab .hi-tipo{margin-left:0;order:-1} .hi-cab .hi-quem{font-weight:600}
+  .hi-cab .hi-cel{margin-top:0;font-size:13.5px;color:var(--texto)}
+  .hi-prod{display:flex;align-items:center;gap:8px;margin-top:5px;font-weight:600;font-size:14px}
+  .hi-prod .foto.mini{width:32px;height:32px}
+  .hi-prod .hi-nome{min-width:0}
+  .hi-prod .etq-produto{flex:none;margin:0;padding:3px 8px;min-height:0;font-size:12px}
+  /* as 📖 Instruções: o botão fica na barra de cima (atalhos-galpao); fechado, o quadro não ocupa lugar; aberto, é um
+     painel por cima da tela, embaixo da barra, que rola por dentro */
+  .instr:not([open]){display:none}
+  .instr[open]{position:fixed;top:64px;right:16px;z-index:80;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 84px);overflow:auto;margin:0;box-shadow:0 18px 44px rgba(0,0,0,.6);border-color:var(--girassol)}
+  .instr>summary small{display:none} .instr[open]>summary{position:sticky;top:0;background:var(--carta);z-index:1}
+  /* 02/12 (2) — o dono, com o desenho dele no Paint e a prévia: "o top faz como indiquei… e logo abaixo, onde tem a barra de
+     pesquisa, diminui ela pela metade, não tem necessidade de tão grande assim"; do card do prédio: "olha o espaço morto…
+     arruma o botão pra Ver TODOS Produtos do Prédio. E se precisar faz mais 1 linha… o texto porta-palete 5 níveis… você
+     deixa lá embaixo do porta-palete todo… e nesse buraco você coloca os botõezinhos de avançar entre os prédios" */
+  /* o card do prédio: 1ª linha o título, o código e as setas (à direita); 2ª o "Prédio inteiro" e o botão de ver TODOS os
+     produtos; a descrição embaixo do desenho */
+  .pp-topo{gap:4px 10px} .pp-topo .carta-tit{margin:0}
+  .pp-topo .cod{font-size:24px;font-weight:800;letter-spacing:.5px;line-height:1.1}
+  .pp-topo .pp-andar{margin-left:auto}
+  .pp-botoes{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:8px 0}
+  /* 02/12 (3) — o "◂ Prédio inteiro" só aparece com um nível escolhido: é o botão de voltar (nada do amarelo de "aceso") */
+  .pp-inteiro{flex:none;padding:6px 10px;font-size:13px;white-space:nowrap}
+  .pp-botoes .pp-ver{margin-left:0}
+  .pp-resumo{margin-top:8px;font-size:13px;color:var(--calmo)}
+  .pp-lado .legenda{margin-top:4px}
+  @media (min-width:901px){
+    /* as abas e o campo de bipar NA MESMA LINHA: as abas primeiro (o 🔎 Bipar por último, colado no campo) e o campo com a
+       metade do tamanho que tinha */
+    .busca-abas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0}
+    /* 04/12 — a BARRA GRUDA no alto ao descer a tela (o dono: "tornar esse menuzinho de cima pra ele grudar na tela, descer
+       junto. no dashboard a gte fez isso em alguns menus"): as abas e o campo de bipar ficam à mão com a planta e o card lá
+       embaixo. O fundo é o da página (o que passa por baixo não aparece) e a altura é a mesma (a margem virou recheio).
+       Só na tela larga: no celular a barra tem duas linhas (o campo e as abas) e taparia um terço da tela */
+    .busca-abas{position:sticky;top:0;z-index:40;margin:0;padding:6px 0;background:var(--noite);box-shadow:0 8px 10px -10px rgba(0,0,0,.8)}
+    .busca-abas .modos{order:1;justify-content:flex-start} .busca-abas .modos [data-modo="bipar"]{order:1}
+    /* 02/12 (4) — o dono, vendo a v23: "tá cortando o texto dentro da caixa de pesquisa, aumenta o tamanho da caixinha de
+       pesquisa de modo que dê pra ler tudo que está dentro". A caixa cresce com o espaço que sobra na linha das abas até
+       caber a frase inteira (até 760 px com o botão) — continua bem menor que a barra da tela toda que ele mandou encolher */
+    .busca-abas #cartaBusca{order:2;flex:1 1 470px;max-width:760px;min-width:300px;margin:0;padding:0;border:0;background:transparent}
+    #cartaBusca .linha{flex-wrap:nowrap;gap:6px} #cartaBusca input.grande{min-width:0;padding:7px 11px;font-size:15px} #btIr{padding:7px 14px}
+    /* cada produto da posição: a foto · o nome e os códigos · na linha do "contado…" os botões ✏️ ➡️ 🏷️ · à direita a
+       quantidade com o 🗑️ Deletar embaixo. O quadro aberto (contagem ou mover) desce na largura toda */
+    .item.com-formas{display:grid;grid-template-columns:56px minmax(0,auto) auto auto auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center}
+    .item.com-formas .info,.item.com-formas .formas,.item.com-formas .lado-qtd{display:contents}
+    .item.com-formas .foto{grid-column:1;grid-row:1/4;align-self:start;width:56px;height:56px}
+    /* (04/12: a foto com o selo embaixo. A coluna da foto aqui é de 56 px e o "GIRASSOL" tem uns 68: o selo passa um pouco pros
+       dois lados, por cima da folga do card e da folga entre as colunas, sem encostar no texto; nome maior que isso: "…") */
+    .item.com-formas .col-foto{grid-column:1;grid-row:1/4;align-self:start}
+    .item.com-formas .col-foto>.selo-emp{max-width:calc(100% + 14px);letter-spacing:0}
+    .item.com-formas .nome{grid-column:2/8;grid-row:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    /* 03/12 — os códigos e o "contado dia … h" QUEBRAM em vez de sumir no "…": com o saldo do Bling na linha dos códigos, cortar
+       escondia justamente o número (o "Bling GERAL: 184" desce inteiro — .dep-bling não quebra) */
+    .item.com-formas .info .ids{grid-column:2/8;grid-row:2;min-width:0;word-break:normal;overflow-wrap:anywhere}
+    .item.com-formas .info .quem{grid-column:2;grid-row:3;min-width:0;word-break:normal;overflow-wrap:anywhere}
+    .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:3;padding:4px 9px;font-size:12px;white-space:nowrap}
+    .item.com-formas .bt-contar{grid-column:3} .item.com-formas .bt-mover{grid-column:4}
+    .item.com-formas .lado-qtd .etq-produto{grid-column:5;min-height:0;font-size:0}
+    .item.com-formas .lado-qtd .bt-hist{grid-column:6}   /* 04/12: o 🕘 Histórico logo depois da 🏷️ Etiqueta */
+    /* (no quadro estreito — o notebook com o prédio do lado — a 🏷️ e o 🕘 só com o ícone: com o botão a mais, o "contado dia …
+       por …" não perde largura nem desce mais linhas; o nome inteiro está no título e no leitor de tela) */
+    .item.com-formas .lado-qtd .etq-produto::before{content:'🏷️'}
+    .item.com-formas .lado-qtd .bt-hist{font-size:0} .item.com-formas .lado-qtd .bt-hist::before{content:'🕘';font-size:12px}
+    .item.com-formas button.qtd{grid-column:8;grid-row:1/3;justify-self:stretch}
+    .item.com-formas .formas>.bt-tirar{grid-column:8}
+    .item.com-formas .fila{grid-column:2/9;grid-row:4;justify-self:start}
+    .item.com-formas .formas>.forma{grid-column:1/9;grid-row:5}
+    /* (04/12: o 🕘 Histórico aberto fica numa linha DELE, embaixo da ✏️ Contagem Total ou do ➡️ Mover aberto — na mesma linha,
+       um tapava o outro. Os dois abertos juntos, como no celular: quem digita a contagem pode olhar o que já foi lançado) */
+    .item.com-formas .formas>.forma.hi{grid-row:6}
+    /* 02/12 (6) — o dono, com o print da posição na tela grande: "tenta dispor esses 3 botões mais alinhados centrais, ao invés
+       de embaixo". Quando o quadro da posição é LARGO (900 px ou mais — a medida é a do quadro, não a da janela), os três
+       botões saem da linha do "contado…" e ficam no meio da altura do produto, antes da quantidade; o nome, os códigos e o
+       "contado…" ficam empilhados à esquerda. Quadro estreito (notebook com o prédio do lado): como estava, na linha de baixo */
+    #local{container-type:inline-size}
+    @container (min-width:900px){
+      /* 03/12 — o dono: "os 3 botões contagem total, mover e etiqueta, trás mais centralizado … deixa mais central pra não
+         ficar mto destacado longe e separa um pouquinho mais os botões um do outro": a sobra da linha fica dividida entre o
+         nome (à esquerda) e uma folga antes da quantidade (a coluna 6) — os botões vêm pro meio; e mais espaço entre eles */
+      .item.com-formas{grid-template-columns:56px minmax(0,1fr) auto auto auto auto minmax(16px,.5fr) auto;column-gap:14px}
+      .item.com-formas .info .ids{grid-column:2}
+      /* 04/12 — o dono, com o print do computador: "o título em branco do produto, está sendo quebrado e indo pruma 2a linha, mas
+         tem espaço de montão, pra ficar tudo numa linha só". O nome é a 1ª linha do produto, da foto até a quantidade (por cima
+         da coluna dos botões e da folga); os botões ficam no meio das linhas de baixo (os códigos e o "contado…"), na mesma
+         coluna de antes — alinhados de um produto pro outro. Nome comprido demais: até 2 linhas */
+      .item.com-formas .nome{grid-column:2/8;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+      .item.com-formas .formas>button,.item.com-formas .lado-qtd .etq-produto,.item.com-formas .lado-qtd .bt-hist{grid-row:2/4;align-self:center;padding:6px 11px;font-size:13px}
+      .item.com-formas .lado-qtd .etq-produto{font-size:0}
+      .item.com-formas .lado-qtd .etq-produto::before{font-size:13px}
+      .item.com-formas .lado-qtd .bt-hist{font-size:0} .item.com-formas .lado-qtd .bt-hist::before{font-size:13px}   /* (04/12: o 🕘 como a 🏷️) */
+      .item.com-formas button.qtd{grid-column:8}
+      .item.com-formas .formas>.bt-tirar{grid-column:8;grid-row:3;align-self:auto;padding:4px 9px;font-size:12px}
+      .item.com-formas .fila{grid-column:2/9}
+      .item.com-formas .formas>.forma{grid-column:1/9}
+    }
+    /* 04/12 — no quadro bem largo (1200 px ou mais) sobra espaço: a 🏷️ e o 🕘 com o nome. Abaixo disso, só o ícone — o
+       botão a mais não tira largura do nome, dos códigos e do "contado dia … por …" (que não desce linha à toa) */
+    @container (min-width:1200px){
+      .item.com-formas .lado-qtd .etq-produto::before{content:'🏷️ Etiqueta'}
+      .item.com-formas .lado-qtd .bt-hist{font-size:13px} .item.com-formas .lado-qtd .bt-hist::before{content:none}
+    }
+  }
+  @media (min-width:1200px){
+    /* com o prédio na tela, ele fica À ESQUERDA, numa coluna do tamanho do desenho (sem sobra do lado), e a posição aberta
+       AO LADO dele; o desenho ocupa a coluna toda e a lista de todos os produtos do prédio abre embaixo dele, na mesma coluna */
+    #detalhe:has(#predio:not([hidden]) .pp-duas){display:grid;grid-template-columns:minmax(0,min(46%,max(620px,calc(190px + var(--aptos,1)*250px)))) minmax(0,1fr);gap:0 14px;align-items:start}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-lado{flex:1 1 100%}
+    /* 02/12 (5) — o dono: "você desce a lista de produtos (do prédio ou da posição) e o prédio continua visível à esquerda,
+       grudado no alto da tela… gostei, faz isso. E todos produtos do prédio abrem lateral, não mais embaixo. Pra desktop".
+       O prédio fica PARADO (sticky) na coluna da esquerda enquanto a da direita rola com a página; na direita, a posição
+       aberta em cima e a lista do prédio embaixo dela. Pra ficar parado ele tem que caber na janela: o vão de cada nível
+       encolhe com a altura da janela e o número de níveis (--niveis, que a tela põe no #detalhe) */
+    /* 04/12 — com a barra de cima grudada (--alt-barra, que a tela mede), o prédio para EMBAIXO dela e encolhe o que ela ocupa */
+    #detalhe:has(#predio:not([hidden]) .pp-duas) #predio{grid-column:1;grid-row:1 / span 3;position:sticky;top:calc(var(--alt-barra,0px) + 8px)}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) #local{grid-column:2;grid-row:1}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) #listaPredio{grid-column:2;grid-row:2}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.palete{--alt:clamp(40px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 50px),104px)}
+    #detalhe:has(#predio:not([hidden]) .pp-duas) .pp-duas.estante{--alt:clamp(34px,calc((100vh - 210px - var(--alt-barra,0px)) / var(--niveis,5) - 40px),64px)}
+    /* 23/12 — o selo do % cheio no PRÉDIO ENXUTO do notebook (Codex #1510): a posição aqui é baixa (40 px no porta-palete de 6 níveis, 34 na
+       estante — a altura que faz o prédio caber na janela, e que NÃO muda), e o selo no pé cobria o resumo. Vai pro canto de cima, à direita,
+       e o resumo encolhe pra dar lugar; no vão estreito (a estante de vários apartamentos) não cabem os dois: fica o resumo e a cor do fundo
+       (o número está no toque e ao abrir a posição) */
+    .pp-pos{container-type:inline-size} .pp-pos .pp-oc{top:5px;bottom:auto;left:auto;right:4px;transform:none;max-width:none;padding:0 6px;font-size:11px} .pp-pos:has(.pp-oc) .pp-sel{right:70px}
+    @container (max-width:170px){ .pp-oc{display:none} .pp-sel{right:6px !important} }
+    #detalhe:has(#predio:not([hidden]) .pp-duas):has(#local[hidden]):has(#listaPredio[hidden])::after{grid-column:2;grid-row:1;content:'👈 Toque num apartamento do prédio: a posição abre aqui, com os produtos dela.';align-self:start;margin-top:8px;padding:14px 16px;border:1px dashed var(--linha);border-radius:12px;font-size:14px;color:var(--calmo)}
+  }
+  /* 01/12 (11) — CELULAR MAIS ENXUTO. O dono, com os prints do celular: "botões muito grandes têm que ser menores, senão
+     ocupa muito espaço do layout do celular. Toda essa área de cima encurta, deixa menor pra caber em menos espaço" e
+     "faz esse monte de 2 horizontais de botões caber numa linha só (bipar, planta…)". Só no celular: no notebook nada muda */
+  @media (max-width:600px){
+    .carta{padding:12px;margin:10px 0}
+    #cartaBusca .linha{flex-wrap:nowrap;gap:8px}
+    .linha input.grande{min-width:0;font-size:16px;padding:9px 11px}
+    #btIr{padding:9px 14px}
+    /* as abas numa linha só: o ícone em cima do nome (o "Todo o estoque" vira "Estoque") */
+    .modos{flex-wrap:nowrap;gap:4px}
+    .modos button{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px;line-height:1.15;border-radius:8px}
+    .modos i{font-size:16px;line-height:1.15}
+    .modos .so-largo{display:none} .modos .so-cel{display:inline}
+    .pl-zoom button{min-width:38px;min-height:32px;padding:4px 10px;font-size:13px}
+    /* o topo do card do prédio (e o título dos cards): menor, e o "Prédio inteiro" com a dica do lado */
+    .carta-tit{font-size:11px;margin:0 0 4px}
+    /* 01/12 (12) — o dono, com o print do celular: "porta palete nível escreve ao lado do código da posição. Pode ficar em
+       2 linhas ao lado, mas não maior que o código": o código não quebra e a descrição vai do lado dele, miúda, em até 2 linhas */
+    .cab{flex-wrap:nowrap;align-items:center;gap:0 6px} .cab .cod{flex:none;font-size:21px;letter-spacing:0;white-space:nowrap}
+    .cab .tipo{flex:1 1 0;min-width:0;font-size:10px;line-height:1.15;text-wrap:balance}
+    .pp-andar{gap:6px;margin:8px 0 0}
+    .pp-andar button{min-height:36px;padding:3px 4px;gap:5px;font-size:14px}
+    .pp-andar button b{font-size:12px} .pp-andar button span{line-height:1.05} .pp-andar button small{font-size:10px}
+    .rk-acoes{flex-wrap:nowrap;gap:8px;margin:8px 0}
+    .rk-acoes button{flex:none;padding:6px 10px;font-size:13px}
+    .rk-acoes .quem{min-width:0;font-size:11px;line-height:1.25}
+    /* 01/12 (12) — "diminui a letra do título do produto. Tenta deixar mais encaixado no tamanho da imagem, porque se for um
+       palete com 20 itens ficará bem bagunçado": do lado da foto, o nome miúdo em até 3 linhas, o SKU/EAN e
+       quem contou numa linha cada — o bloco do texto fica da altura da foto */
+    .item{gap:9px;padding:9px 0}
+    .item .nome{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    /* (03/12: os códigos e o "contado dia" quebram — o saldo do Bling e o "por quem" não somem no …) */
+    .info .ids,.info .quem{word-break:normal;overflow-wrap:anywhere}
+    .info .ids{font-size:11px;line-height:1.25} .info .quem{font-size:10.5px;line-height:1.25}
+    .item .qtd{font-size:20px;min-width:44px;padding:4px 8px}
+    .lado-qtd .etq-produto::before{content:'🏷️';font-size:15px}
+    /* 04/12 — no celular a 🏷️ e o 🕘 lado a lado embaixo da quantidade (só os ícones): a coluna não fica mais alta */
+    .info>.lado-qtd{display:grid;grid-template-columns:1fr 1fr} .lado-qtd button.qtd{grid-column:1/3}
+    .lado-qtd .bt-hist{padding:3px 4px;font-size:0} .lado-qtd .bt-hist::before{content:'🕘';font-size:15px}
+    .lado-qtd .etq-produto{padding:3px 4px}
+    .formas{gap:6px} .formas>button{flex:1 1 auto;padding:6px 6px;font-size:12.5px;white-space:nowrap}
+    /* 02/12 — o alto do card do prédio no celular: as setas numa linha delas (três do mesmo tamanho) e o botão da lista embaixo */
+    .pp-topo{gap:6px 8px} .pp-topo .pp-andar{flex:1 1 100%} .pp-andar button{flex:1 1 0} .pp-andar button span{flex-direction:column;align-items:center;gap:0}
+    .pp-ver{margin-left:0}
+    .pp-topo .cod{font-size:21px;letter-spacing:0} .pp-botoes{flex-wrap:nowrap;align-items:stretch;margin:6px 0} .pp-botoes .pp-inteiro{max-width:88px;white-space:normal;line-height:1.2} .pp-botoes .pp-ver{flex:1 1 0;min-width:0;flex-wrap:wrap;row-gap:2px;white-space:normal} .pp-resumo{font-size:11.5px;margin-top:6px}
+    /* a lista do prédio no celular: a etiqueta só com o ícone e a letra menor, pra o nome ter onde caber */
+    /* 03/12 — "Tem q ser enxuto": o cabeçalho de cada posição da lista numa linha só — o código com o "N SKUs · N un."
+       embaixo dele, à esquerda, e o Abrir (contar / mover) à direita (antes ele descia pra uma linha só dele) */
+    .rk-pos-cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center}
+    .rk-pos-cab b{grid-column:1;grid-row:1;white-space:nowrap} .rk-pos-cab .quem{grid-column:1;grid-row:2;white-space:nowrap}
+    .rk-pos-cab button{grid-column:2;grid-row:1/3;justify-self:end;margin-left:0;padding:7px 10px;font-size:13.5px;line-height:1.2}
+    .rk-nome .ids{font-size:12px}
+    .rk-pos-lista{padding:8px} .rk-item{gap:7px} .rk-nome{font-size:13px;line-height:1.25} .rk-item .etq-produto::before{content:'🏷️';font-size:15px} .rk-qtd{min-width:26px;font-size:18px}
+    /* o 🕘 Histórico no celular: a etiqueta só com o ícone (o nome do produto precisa do espaço) e a letra um pouco menor */
+    .hi-cab,.hi-cab .hi-cel{font-size:12.5px} .hi-prod{gap:6px;font-size:13px;line-height:1.25} .hi-prod .etq-produto{padding:3px 7px;font-size:0}
+    .hi-prod .etq-produto::before{content:'🏷️';font-size:15px}
+    /* as 📖 Instruções no celular: o painel na largura da tela */
+    .instr[open]{top:56px;right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 72px)}
+    /* o quadro de cada produto come um pouco da largura: no celular estreito (360 px) os três botões continuam numa linha */
+    .item.com-formas,.item.com-formas:first-of-type{margin-top:6px;padding:6px 7px} .item.com-formas .formas{gap:4px} .item.com-formas .formas>button{padding:6px 3px;font-size:12px}
+    /* 04/12 — a ✏️ Contagem Total no celular. O dono, com o print: "Olha o texto esmagado embolado". Com o 📷 do lado, o rótulo e
+       o campo eram espremidos numa coluna de uma palavra por linha ("ESTOQUE / TOTAL / NESTA / POSIÇÃO", o campo com "bipe c").
+       O rótulo e o campo ficam com a linha inteira menos o 📷 (48 px + a folga); o Salvar e o Fechar descem pra linha de baixo,
+       meio a meio. Sem o 📷 (aparelho sem câmera), o campo fica com a linha toda */
+    .forma.ct label.quem{flex:1 1 calc(100% - 62px)}
+    .forma.ct>button[data-acao]{flex:1 1 0}
+  }

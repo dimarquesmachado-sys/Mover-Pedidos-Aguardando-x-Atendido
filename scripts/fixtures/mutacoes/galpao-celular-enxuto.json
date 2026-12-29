@@ -14,7 +14,7 @@
   },
   {
    "nome": "e2 a coluna não flutua (o texto não corre por baixo)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .info>.lado-qtd{float:right;margin:0 0 4px 10px}\n",
    "para": ""
   },
@@ -26,7 +26,7 @@
   },
   {
    "nome": "e4 o EAN sem o nowrap",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .ean-cod{white-space:nowrap}\n",
    "para": ""
   },
@@ -38,37 +38,37 @@
   },
   {
    "nome": "e6 a coluna da lista sem o empilhar",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .rk-lado{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:4px}\n",
    "para": ""
   },
   {
    "nome": "e7 o número da lista não cresce",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .rk-lado .rk-qtd{min-width:0;font-size:22px;line-height:1.1;text-align:center}\n",
    "para": ""
   },
   {
    "nome": "e8 o EAN da lista quebra no meio do número",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .rk-nome .ids{word-break:normal;overflow-wrap:anywhere}\n",
    "para": ""
   },
   {
    "nome": "e9 o SKU/EAN da lista no tamanho de antes no celular",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .rk-nome .ids{font-size:12px}\n",
    "para": ""
   },
   {
    "nome": "e10 o cabeçalho da posição em duas linhas de novo",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .rk-pos-cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center}\n",
    "para": ""
   },
   {
    "nome": "e11 a etiqueta da lista fora do centro",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .rk-lado .etq-produto{justify-content:center}\n",
    "para": ""
   },
@@ -122,7 +122,7 @@
   },
   {
    "nome": "e20 sem o quadradinho da cor",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .instr-corpo i.cor{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 2px}\n",
    "para": ""
   },
@@ -176,13 +176,13 @@
   },
   {
    "nome": "e29 a Locais volta pra 4 por linha",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .cels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(58px,calc((100% - 16px) / 5)),1fr))}\n",
    "para": ""
   },
   {
    "nome": "e30 o prédio da Locais com a largura mínima de antes",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "    .cel{min-width:0;padding:5px 3px} .cel small{text-align:center;line-height:1.15}\n",
    "para": ""
   }

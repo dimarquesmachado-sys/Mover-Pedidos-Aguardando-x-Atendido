@@ -12,7 +12,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8');
+const HTML = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
 const i = HTML.indexOf('function _bqSoma('), j = HTML.indexOf(' function _bqRender(q, hits, hh, erroH){', i);
 assert.ok(i >= 0 && j > i, 'os marcadores do _bqSoma existem e estão na ordem');
 const fonte = HTML.slice(i, j);

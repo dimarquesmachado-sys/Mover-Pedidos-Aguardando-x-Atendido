@@ -422,19 +422,19 @@
   },
   {
    "nome": "t54 a tela volta a ter teto de largura",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .wrap{margin:0 auto}\n",
    "para": "  .wrap{max-width:1500px;margin:0 auto}\n"
   },
   {
    "nome": "t55 volta a folga de 64px de cada lado na tela larga",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "  .wrap{margin:0 auto}\n",
    "para": "  .wrap{margin:0 auto}\n  @media (min-width:1100px){ body{padding-left:64px;padding-right:64px} }\n"
   },
   {
    "nome": "t56 o desenho do prédio com largura fixa (não encolhe com a tela)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": ".pp-lado{flex:0 1 var(--larg);min-width:0}",
    "para": ".pp-lado{flex:0 0 640px;min-width:0}"
   },
@@ -452,7 +452,7 @@
   },
   {
    "nome": "t59 os botões saem do canto (viram parte da página)",
-   "arquivo": "lib/checkout/painel/localizacao.html",
+   "arquivo": "lib/checkout/painel/localizacao-estilo.css",
    "de": "#navCards{position:fixed;right:4px;bottom:16px;",
    "para": "#navCards{position:static;right:4px;bottom:16px;"
   }

@@ -8,7 +8,7 @@ const path = require('path');
 const { curvaAbc } = require('../lib/curva-abc');
 const recorte = (js, ini, fim) => { const a = js.indexOf(ini), b = js.indexOf(fim, a + 1); assert.ok(a >= 0 && b > a, 'não achei o cálculo da curva na tela'); return js.slice(a, b); };
 
-const HTML = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'dashboard.html'), 'utf8');
+const HTML = require('./_tela-empresa').lerTela('lib/checkout/painel/dashboard.html');
 const bloco = recorte(HTML, "  (function(){\n    if(usaHist && _todosProds.every", "\n  })();\n  const prods = ") + '\n  })();';
 const naTela = (fats, usaHist, curvas) => { const _todosProds = fats.map((f, i) => ({ i, fat: f, curva: curvas ? curvas[i] : undefined })); new Function('usaHist', '_todosProds', bloco)(!!usaHist, _todosProds); return _todosProds.map((p) => p.curva).join(''); };
 const noServidor = (fats) => { const l = fats.map((f, i) => ({ i, fat: f })), m = curvaAbc(l, (x) => x.fat); assert.strictEqual(m.size, l.length); return l.map((x) => m.get(x)).join(''); };

@@ -36,7 +36,8 @@
     { id: 'salvar_vinculos', nome: 'Botão de salvar os vínculos do produto', sel: '#saveProductStore', quando: 'vinculo' },
     { id: 'preco_do_vinculo', nome: 'Campo de preço de um vínculo', sel: '[id^="vinculoLoja["][id$="][preco]"]', quando: 'vinculo', varios: true, depende: true },
     { id: 'promocional_do_vinculo', nome: 'Campo de preço promocional de um vínculo', sel: '[id^="vinculoLoja["][id$="][precoPromocional]"]', quando: 'vinculo', varios: true, depende: true },
-    { id: 'arvore_de_categorias', nome: 'Árvore de categorias de uma loja', sel: '[id^="treeCategorias"]', quando: 'vinculo', varios: true, depende: true },
+    /* 2.1.65: quem lia a árvore (#treeCategorias) saiu por falta de uso; o que a Esteira toca é a caixinha da categoria, `<categoria>_store<loja>` */
+    { id: 'arvore_de_categorias', nome: 'Caixinhas das categorias de uma loja', sel: 'input[id*="_store"]', quando: 'vinculo', varios: true, depende: true },
   ];
   var JANELA = { exportar: 'a janela "Exportar para lojas virtuais" (marque 1 produto e clique em exportar)', vinculo: 'a janela dos vínculos de um produto (abra um produto, aba das lojas)' };
 
