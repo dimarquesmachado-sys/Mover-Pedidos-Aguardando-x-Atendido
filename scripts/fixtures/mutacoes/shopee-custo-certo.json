@@ -112,8 +112,8 @@
   {
    "nome": "18 não diz que é parcial",
    "arquivo": "lib/shopee-ads-repasse.js",
-   "de": "parcial: !toca || de < g.desde || fim > g.lido_em };",
-   "para": "parcial: !toca };"
+   "de": "parcial: !toca || faltam > 0 || de < g.desde || fim > g.lido_em };",
+   "para": "parcial: !toca || faltam > 0 };"
   },
   {
    "nome": "19 o que saiu da janela some",
@@ -228,6 +228,24 @@
    "arquivo": "lib/dre-mes.js",
    "de": "car.ads_pago_no_repasse_parcial !== true ? '' :",
    "para": "true ? '' :"
+  },
+  {
+   "nome": "38 o pedido por ler não torna a soma parcial",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "!toca || faltam > 0 ||",
+   "para": "!toca ||"
+  },
+  {
+   "nome": "39 só pedidos por ler vira zero",
+   "arquivo": "lib/shopee-ads-repasse.js",
+   "de": "(toca && !faltam)",
+   "para": "toca"
+  },
+  {
+   "nome": "40 o DRE diz a data quando faltam pedidos",
+   "arquivo": "lib/dre-mes.js",
+   "de": "aRep && car.ads_pago_no_repasse_ate < (ate < o.hoje ? ate : o.hoje) ?",
+   "para": "aRep ?"
   }
  ]
 }
