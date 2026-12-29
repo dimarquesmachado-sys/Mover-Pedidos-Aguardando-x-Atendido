@@ -113,6 +113,32 @@ const ped = (id, valor, itens, extra) => Object.assign({ id, numero: id * 10, da
     cache = { VELHO: cad(5, 'VELHO'), NOVO: cad(5, 'NOVO') }; b = bling({ NOVO: 'cai' });
     const c3 = await conf(L.slice(0, 2), cache, b), c4 = await conf(L.slice(0, 2), cache, b); assert.deepStrictEqual([Array.from(c3.sem_conferir), cache.VELHO.foi, Array.from(c4.sem_conferir), b.idas], [['VELHO', 'NOVO'], 5, ['NOVO'], ['VELHO', 'NOVO', 'NOVO']]);
     b = bling({ NOVO: [prod(5, 'NOVO')] }); const c5 = await conf(L.slice(0, 2), cache, b), c6 = await conf(L.slice(0, 2), cache, b); assert.deepStrictEqual([c5.sem_conferir.size, c6.relidos, b.idas], [0, 0, ['NOVO']], 'respondeu: a dúvida sai e não pergunta mais');
+    /* (Codex #2434) o código trocado vale 12 h: depois pergunta de novo, e o que foi dado a OUTRO produto volta a ser dois */
+    {
+      const dois = L.slice(0, 2), troc = (h) => ({ VELHO: { id: null, foi: 5, ts: T - h * H, ts_cad: T - h * H, saldo: null }, NOVO: cad(5, 'NOVO') });
+      let q = troc(11.9), bb = bling({}); let r = await conf(dois, q, bb); assert.deepStrictEqual([bb.idas, r.sem_conferir.size, MP.juntar(dois, q, T).length], [[], 0, 1], 'dentro das 12 h não pergunta');
+      q = troc(12); bb = bling({ VELHO: [prod(77, 'VELHO')] }); r = await conf(dois, q, bb); assert.deepStrictEqual([bb.idas, r.relidos, r.sem_conferir.size, q.VELHO.id, q.VELHO.foi, MP.juntar(dois, q, T).length], [['VELHO'], 1, 0, 77, undefined, 2], 'reaproveitado: dois produtos');
+      q = troc(12); bb = bling({}); r = await conf(dois, q, bb); assert.deepStrictEqual([bb.idas, r.sem_conferir.size, q.VELHO.foi, MP.juntar(dois, q, T).length], [['VELHO'], 0, 5, 1], 'continua sem existir: segue junto'); await conf(dois, q, bb); assert.strictEqual(bb.idas.length, 1, 'e vale mais 12 h');
+      q = troc(12); r = await conf(dois, q, bling({ VELHO: 'cai' })); assert.deepStrictEqual([Array.from(r.sem_conferir), r.relidos, MP.juntar(dois, q, T)[0].skus], [['VELHO'], 0, ['NOVO', 'VELHO']], 'o Bling não respondeu: a linha junta fica sem conferir');
+      q = troc(12); delete q.NOVO; bb = bling({}); await conf(dois, q, bb); assert.deepStrictEqual(bb.idas, [], 'sem o produto de hoje na lista não há o que juntar: quem lê é o saldo');
+    }
+    /* (Codex #2434) a busca que não prova a ausência (página cheia, resultado sem código, sem id ou nulo) não vira "trocado": os dois seguram, e o id de antes não se perde */
+    {
+      const dois = L.slice(0, 2), cheia = Array.from({ length: 10 }, (_, n) => prod(100 + n, 'VELHO-' + n));
+      for (const [nome, resp, motivo] of [['página cheia', cheia, /cadastros demais/], ['sem código', [{ id: 8, nome: 'x', situacao: 'A' }], /outro produto/], ['sem id', [{ codigo: 'ABC', situacao: 'A' }], /outro produto/], ['nulo', [null], /voltou incompleta/]]) {
+        const q = { VELHO: cad(5, 'VELHO'), NOVO: cad(5, 'NOVO') }, bb = bling({ NOVO: [prod(5, 'NOVO')], VELHO: resp }); let r = await conf(dois, q, bb);
+        assert.deepStrictEqual([Array.from(r.sem_conferir), r.relidos, q.VELHO.foi, q.VELHO.era, motivo.test(q.VELHO.motivo), MP.juntar(dois, q, T).length], [['VELHO', 'NOVO'], 1, undefined, 5, true, 2], nome + ': ' + q.VELHO.motivo);
+        bb.idas.length = 0; r = await conf(dois, q, bb); assert.deepStrictEqual([bb.idas, Array.from(r.sem_conferir), q.VELHO.era], [['VELHO'], ['VELHO', 'NOVO'], 5], nome + ': pergunta de novo, e o produto de hoje continua segurado');
+        r = await conf(dois, q, bling({})); assert.deepStrictEqual([r.sem_conferir.size, q.VELHO.foi, q.VELHO.era, q.VELHO.a_conferir, MP.juntar(dois, q, T).length], [0, 5, undefined, undefined, 1], nome + ': a resposta inteira prova a troca');
+      }
+      /* nove resultados de outros códigos, com código e id: veio inteira — trocado */
+      const q = { VELHO: cad(5, 'VELHO'), NOVO: cad(5, 'NOVO') }; await conf(dois, q, bling({ NOVO: [prod(5, 'NOVO')], VELHO: cheia.slice(0, 9) })); assert.strictEqual(q.VELHO.foi, 5);
+      /* o código ainda existe (sem id legível, ou entre muitos): é o motivo dele, sem dúvida sobre o outro */
+      const q2 = { VELHO: cad(5, 'VELHO'), NOVO: cad(5, 'NOVO') }, r2 = await conf(dois, q2, bling({ NOVO: [prod(5, 'NOVO')], VELHO: cheia.slice(0, 9).concat([prod(6, 'velho')]) })); assert.deepStrictEqual([r2.sem_conferir.size, q2.VELHO.foi, q2.VELHO.era, /demais/.test(q2.VELHO.motivo)], [0, undefined, undefined, true]);
+      /* a dúvida que nasce na leitura dos saldos (cadastro vencido) é vista na volta seguinte */
+      const q3 = { VELHO: cad(5, 'VELHO', 24 * 31), NOVO: cad(5, 'NOVO') }, b3 = bling({ VELHO: cheia }); await S.saldosDoPlano({ alvo: [{ sku: 'VELHO', desc: '' }], cache: q3, blingGet: async (c) => (/saldos/.test(c) ? okL([]) : b3.get(c)), primeiraImagem: () => 'x', agora, dormir: async () => {} });
+      const r3 = await conf(dois, q3, b3); assert.deepStrictEqual([q3.VELHO.era, Array.from(r3.sem_conferir)], [5, ['VELHO', 'NOVO']]);
+    }
     /* o custo: o do código de hoje; sem ele (ou zero), o do código antigo do MESMO produto; de outro produto, nunca */
     const cus = { VELHO: { custo: 3 }, OUTRO: { custo: 9 }, T: { custo: 'x' } }, k = (sku, c) => MP.custoDoProduto(sku, cache, c || cus, T);
     assert.deepStrictEqual([MP.codigosDoProduto('NOVO', cache, T), k('NOVO'), k('NOVO', { NOVO: { custo: '4.5' }, VELHO: { custo: 3 } }), k('NOVO', { NOVO: { custo: 0 }, VELHO: { custo: 3 } }), k('NOVO', { NOVO: { custo: 0 } }), k('NOVO', {}), k('OUTRO'), k('T'), k('toString')], [['NOVO', 'VELHO'], 3, 4.5, 3, 0, null, 9, null, null]);

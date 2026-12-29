@@ -116,13 +116,13 @@
   {
    "nome": "A124 a segunda leitura esquece de quem era",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "(c && c.id == null ? c.foi : null)",
+   "de": "(c && c.id == null ? (c.foi != null ? c.foi : c.era) : null)",
    "para": "null"
   },
   {
    "nome": "A124 código ambíguo vira trocado",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "if (era != null && !rb.data.data.some((p) => p && p.id != null && mesmoCodigo(p.codigo, sku)))",
+   "de": "if (era != null && codigoSumiu(rb.data.data, sku))",
    "para": "if (era != null)"
   },
   {
@@ -134,13 +134,13 @@
   {
    "nome": "A124 não pergunta de novo ao Bling",
    "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
-   "de": "if (grupo.every((x) => { const c = o.cache[x.sku]; return !c.a_conferir && agora() - (Number(c.conferido) || 0) < CONFERIDO_MS; })) continue;",
+   "de": "if (grupo.every((x) => { const c = o.cache[x.sku]; return !c.a_conferir && (c.id == null ? agora() - (Number(c.ts) || 0) < S.SALDO_MAXIMO_MS : agora() - (Number(c.conferido) || 0) < CONFERIDO_MS); })) continue;",
    "para": "continue;"
   },
   {
    "nome": "A124 pergunta a cada conta",
    "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
-   "de": "if (grupo.every((x) => { const c = o.cache[x.sku]; return !c.a_conferir && agora() - (Number(c.conferido) || 0) < CONFERIDO_MS; })) continue;",
+   "de": "if (grupo.every((x) => { const c = o.cache[x.sku]; return !c.a_conferir && (c.id == null ? agora() - (Number(c.ts) || 0) < S.SALDO_MAXIMO_MS : agora() - (Number(c.conferido) || 0) < CONFERIDO_MS); })) continue;",
    "para": ""
   },
   {
@@ -392,14 +392,14 @@
   {
    "nome": "#2434 a dúvida some com o grupo",
    "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
-   "de": "else { ok = false; o.cache[x.sku].a_conferir = true; }",
+   "de": "else { ok = false; c.a_conferir = true; }",
    "para": "else { ok = false; }"
   },
   {
    "nome": "#2434 o que ficou na dúvida não é perguntado de novo",
    "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
-   "de": "if (c && c.a_conferir && !noGrupo.has(x)) grupos.push([x]);",
-   "para": ""
+   "de": "(c.a_conferir || trocado(c))",
+   "para": "trocado(c)"
   },
   {
    "nome": "#2434 o pedido sai sem o custo que o plano mostrou",
@@ -418,6 +418,84 @@
    "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
    "de": "find((v) => v > 0);",
    "para": "find((v) => v != null);"
+  },
+  {
+   "nome": "A124 pagina cheia prova a ausencia",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "lista.length < CADASTROS_POR_CODIGO && lista.every(",
+   "para": "lista.every("
+  },
+  {
+   "nome": "A124 resultado sem codigo prova a ausencia",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "p && p.id != null && cod(p.codigo) !== '' && !mesmoCodigo",
+   "para": "p && p.id != null && !mesmoCodigo"
+  },
+  {
+   "nome": "A124 resultado sem id prova a ausencia",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "p && p.id != null && cod(p.codigo) !== '' && !mesmoCodigo",
+   "para": "p && cod(p.codigo) !== '' && !mesmoCodigo"
+  },
+  {
+   "nome": "A124 a duvida perde o id de antes",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "{ e.era = era; e.a_conferir = true;",
+   "para": "{ e.a_conferir = true;"
+  },
+  {
+   "nome": "A124 a busca incompleta nao vira duvida",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "{ e.era = era; e.a_conferir = true;",
+   "para": "{ e.era = era;"
+  },
+  {
+   "nome": "A124 a duvida nao vira troca depois",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "(c.foi != null ? c.foi : c.era)",
+   "para": "c.foi"
+  },
+  {
+   "nome": "A124 a busca incompleta fica sem motivo",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "if (!e.motivo) e.motivo = 'a busca deste código no Bling voltou incompleta';",
+   "para": ""
+  },
+  {
+   "nome": "A124 o codigo que existe entre muitos vira duvida",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "else if (era != null && !rb.data.data.some((p) => p && mesmoCodigo(p.codigo, sku)))",
+   "para": "else if (era != null)"
+  },
+  {
+   "nome": "A124 o codigo trocado vale pra sempre",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "(c.a_conferir || trocado(c))",
+   "para": "c.a_conferir"
+  },
+  {
+   "nome": "A124 o codigo trocado e perguntado toda vez",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "(c.id == null ? agora() - (Number(c.ts) || 0) < S.SALDO_MAXIMO_MS :",
+   "para": "(c.id == null ? false :"
+  },
+  {
+   "nome": "A124 pergunta de quem nao vai juntar",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "c.id == null && c.foi != null && ids.has(String(c.foi));",
+   "para": "c.id == null && c.foi != null;"
+  },
+  {
+   "nome": "A124 a resposta que nao prova conta como conferida",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (respondeu && !c.a_conferir) {",
+   "para": "if (respondeu) {"
+  },
+  {
+   "nome": "A124 a duvida nao segura o produto de hoje",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "if (y === x || deHoje(y) === String(c.era)) semConferir.add(y.sku);",
+   "para": "if (y === x) semConferir.add(y.sku);"
   }
  ]
 }
