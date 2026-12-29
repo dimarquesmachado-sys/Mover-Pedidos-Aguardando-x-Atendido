@@ -27,8 +27,19 @@
    FALHAR ABERTO é responsabilidade do CLIENTE: se esta rota não responder em ~1s,
    use o ritmo local e siga — o porteiro nunca pode ser ponto único de falha da
    operação. A pausa/escada persiste em arquivo (sobrevive a restart do processo;
-   deploy zera — degradação aceitável: o próximo 429 re-ensina). */
+   deploy zera — degradação aceitável: o próximo 429 re-ensina).
+
+   28/12/2026 (auditoria do Codex, A149 a A153):
+     · o recuo é de cada CLASSE: quatro 429 do fundo faziam a 1ª pausa da operação ser de 15 s em vez de 1 s (o degrau era um só da conta), e um
+       sucesso da operação zerava o recuo do fundo. A pausa da operação continua valendo pras duas;
+     · `confirmar(conta, ficha)`: a vez conferida na hora de ENVIAR. Entre a permissão e a chamada pode passar a renovação do token; nesse
+       meio-tempo a conta entra em pausa ou a vez vence — a ficha é devolvida (não conta na cota) e quem chama pede outra;
+     · o Retry-After que vem como DATA (o HTTP permite os dois) vale como o que vem em segundos;
+     · a gravação que falha aparece no estado (`disco`), é tentada de novo e deixa uma cópia na pasta temporária, que o reinício lê; arquivo que não
+       dá pra ler deixa o FUNDO parado 2 minutos (não se sabe se havia pausa);
+     · a contagem da conta e a por serviço viram o dia juntas (UTC), mesmo sem chamada nova e durante a pausa. */
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 /* Codex #356: taxa fracionária com contagem inteira arredondava pra CIMA (len<2.5
@@ -62,6 +73,9 @@ const DIR_ESTADO = process.env.BLING_RITMO_DIR || (fs.existsSync('/data') ? '/da
    ENOENT engolido — a configurabilidade prometida virava perda silenciosa no restart. */
 try { fs.mkdirSync(DIR_ESTADO, { recursive: true }); } catch (e) { /* já existe ou sem permissão — o catch do _persistir cobre */ }
 const ARQ = path.join(DIR_ESTADO, 'bling-ritmo-estado.json');
+/* a cópia de quando o disco recusa: noutra pasta, com o nome amarrado ao arquivo de verdade (dois processos de teste não se misturam) */
+const ARQ_RESERVA = path.join(os.tmpdir(), 'bling-ritmo-reserva-' + require('crypto').createHash('sha1').update(ARQ).digest('hex').slice(0, 12) + '.json');
+const PAUSA_SEM_LEITURA_MS = 2 * 60 * 1000;
 
 const _contas = new Map(); /* conta → { fichas: [ts...], pausaAte: 0, degrau: 0, dia: 'aaaammdd', usadasDia: 0 } */
 const _agoraRef = { fn: () => Date.now() }; /* injetável no teste */
@@ -71,33 +85,68 @@ const _agoraRef = { fn: () => Date.now() }; /* injetável no teste */
    nova, derrotando a correlação exata. */
 const _bootId = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 let _serieFicha = 0;
+/* o recuo de cada classe. `antiga` = 429 avisado sem dizer a prioridade (cliente que não atualizou): pausa os dois, e qualquer sucesso posterior zera */
+const CLASSES = ['operacao', 'fundo', 'antiga'];
+function _recuo(de) { const r = {}; for (const k of CLASSES) { const v = (de && de[k]) || {}; r[k] = { degrau: v.degrau || 0, ts429: v.ts429 || 0, tsDesce: v.tsDesce || 0, seq429: 0 }; } return r; }
+const _degrauMaior = (c) => Math.max(...CLASSES.map((k) => c.recuo[k].degrau));
 function _conta(nome) {
-  if (!_contas.has(nome)) _contas.set(nome, { fichas: [], pausaAte: 0, pausaFundoAte: 0, degrau: 0, dia: '', usadasDia: 0, fichasVivas: new Map() });
+  if (!_contas.has(nome)) _contas.set(nome, { fichas: [], pausaAte: 0, pausaFundoAte: 0, recuo: _recuo(), dia: '', usadasDia: 0, fichasVivas: new Map() });
   const c = _contas.get(nome);
   if (!c.fichasVivas) c.fichasVivas = new Map();
   return c;
 }
 
+/* como está o registro no disco: `ok`, a última gravação inteira, e o erro se a última falhou */
+const _disco = { ok: true, ultima: null, falhas: 0, falhou_em: null, erro: null, ao_iniciar: null };
+let _refazer = null;
 function _persistir() {
+  const agora = _agoraRef.fn();
+  const dump = { _salvo_em: agora };
+  for (const [k, v] of _contas) dump[k] = { pausaAte: v.pausaAte, pausaFundoAte: v.pausaFundoAte || 0, recuo: v.recuo, dia: v.dia, usadasDia: v.usadasDia, tsUltimaPermissao: v.tsUltimaPermissao || 0 };   /* Codex #666: o relogio da descida vai junto (em `recuo`) */
+  const txt = JSON.stringify(dump);
   try {
-    const dump = {};
-    for (const [k, v] of _contas) dump[k] = { pausaAte: v.pausaAte, pausaFundoAte: v.pausaFundoAte || 0, degrau: v.degrau, dia: v.dia, usadasDia: v.usadasDia, ts429: v.ts429 || 0, tsDesce: v.tsDesce || 0, tsUltimaPermissao: v.tsUltimaPermissao || 0 };   /* Codex #666: o relogio da descida vai junto */
     /* Codex #356 r3: write atômico — morte no meio do writeFileSync truncava o arquivo
        e o restart 'sujo' recomeçava sem pausa nenhuma, exatamente quando mais importa. */
-    fs.writeFileSync(ARQ + '.tmp', JSON.stringify(dump));
+    fs.writeFileSync(ARQ + '.tmp', txt);
     fs.renameSync(ARQ + '.tmp', ARQ);
-  } catch (e) { /* persistência é conveniência — nunca derruba o porteiro */ }
+    if (!_disco.ok) { console.log('[bling-ritmo] o registro voltou a gravar'); try { fs.unlinkSync(ARQ_RESERVA); } catch (e) { /* não havia */ } }
+    Object.assign(_disco, { ok: true, ultima: agora, falhas: 0, falhou_em: null, erro: null });
+    if (_refazer) { clearTimeout(_refazer); _refazer = null; }
+  } catch (e) {   /* nunca derruba o porteiro — mas aparece no estado, deixa a cópia e tenta de novo (5 s, 10 s… até 1 min) */
+    if (_disco.ok) console.warn('[bling-ritmo] ✗ o registro da pausa não gravou (' + ((e && (e.code || e.message)) || e) + ') — tento de novo');
+    _disco.ok = false; _disco.falhas++; _disco.falhou_em = agora; _disco.erro = String((e && (e.code || e.message)) || e).slice(0, 120);
+    try { fs.writeFileSync(ARQ_RESERVA + '.tmp', txt); fs.renameSync(ARQ_RESERVA + '.tmp', ARQ_RESERVA); } catch (e2) { /* nem lá */ }
+    if (!_refazer) { _refazer = setTimeout(() => { _refazer = null; _persistir(); }, Math.min(60000, 5000 * _disco.falhas)); if (_refazer.unref) _refazer.unref(); }
+  }
+}
+/* um arquivo do registro → { dump } | { falta: true } | { erro } */
+function _lerArquivo(arq) {
+  let txt; try { txt = fs.readFileSync(arq, 'utf8'); } catch (e) { return e && e.code === 'ENOENT' ? { falta: true } : { erro: String((e && (e.code || e.message)) || e).slice(0, 120) }; }
+  try { const d = JSON.parse(txt); return d && typeof d === 'object' && !Array.isArray(d) ? { dump: d } : { erro: 'conteúdo inesperado' }; } catch (e) { return { erro: 'arquivo cortado' }; }
 }
 function _carregar() {
-  try {
-    if (!fs.existsSync(ARQ)) return;
-    const dump = JSON.parse(fs.readFileSync(ARQ, 'utf8'));
-    /* Codex #356 r5: as fichas da janela não sobrevivem ao restart, mas as chamadas
-       pré-restart AINDA contam nas janelas do Bling — resfriamento de boot de uma
-       janela (2s) por conta carregada elimina o burst combinado. */
-    const boot = _agoraRef.fn();
-    for (const [k, v] of Object.entries(dump)) _contas.set(k, { fichas: [], pausaAte: Math.max(v.pausaAte || 0, boot + JANELA_MS), pausaFundoAte: v.pausaFundoAte || 0, degrau: v.degrau || 0, dia: v.dia || '', usadasDia: v.usadasDia || 0, ts429: v.ts429 || 0, tsDesce: v.tsDesce || 0, tsUltimaPermissao: v.tsUltimaPermissao || 0, fichasVivas: new Map() });
-  } catch (e) { /* arquivo corrompido: começa limpo */ }
+  const boot = _agoraRef.fn();
+  const p = _lerArquivo(ARQ), r = _lerArquivo(ARQ_RESERVA);
+  const quando = (x) => (x.dump && Number(x.dump._salvo_em)) || 0;
+  /* a cópia só existe enquanto o disco recusava: vale se é mais nova que o arquivo */
+  const dump = r.dump && quando(r) >= quando(p) ? r.dump : p.dump;
+  _disco.ao_iniciar = dump === r.dump && dump ? 'retomei da cópia: a gravação estava falhando quando o serviço reiniciou' + (p.erro ? ' (e o arquivo não abriu: ' + p.erro + ')' : '')
+    : p.erro ? 'o registro não abriu (' + p.erro + '): não sei se havia pausa — o fundo espera ' + PAUSA_SEM_LEITURA_MS / 60000 + ' min' : null;
+  if (_disco.ao_iniciar) console.warn('[bling-ritmo] ⚠️ ' + _disco.ao_iniciar);
+  if (!dump) {
+    if (p.erro) for (const id of Object.keys(require('./contrato-empresas.json').empresas)) { const c = _conta(id); c.pausaAte = Math.max(c.pausaAte, boot + JANELA_MS); c.pausaFundoAte = Math.max(c.pausaFundoAte || 0, boot + PAUSA_SEM_LEITURA_MS); }
+    return;
+  }
+  if (quando({ dump })) _disco.ultima = quando({ dump });
+  /* Codex #356 r5: as fichas da janela não sobrevivem ao restart, mas as chamadas
+     pré-restart AINDA contam nas janelas do Bling — resfriamento de boot de uma
+     janela (2s) por conta carregada elimina o burst combinado. */
+  for (const [k, v] of Object.entries(dump)) {
+    if (k.startsWith('_') || !v || typeof v !== 'object') continue;
+    /* registro de antes (um degrau só pra conta): era quase sempre do fundo, e é lá que ele continua */
+    const recuo = _recuo(v.recuo || { fundo: { degrau: v.degrau, ts429: v.ts429, tsDesce: v.tsDesce } });
+    _contas.set(k, { fichas: [], pausaAte: Math.max(v.pausaAte || 0, boot + JANELA_MS), pausaFundoAte: v.pausaFundoAte || 0, recuo, dia: v.dia || '', usadasDia: v.usadasDia || 0, tsUltimaPermissao: v.tsUltimaPermissao || 0, fichasVivas: new Map() });
+  }
 }
 _carregar();
 
@@ -113,10 +162,12 @@ function _servicoDe(nome) { const n = String(nome || '').trim().toLowerCase().re
    virar (teto de buckets; o excedente agrega em 'outros'). */
 const MAX_SERVICOS = 50;
 const _tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-/* rollover diario aplicado tambem na LEITURA (estado), nao so ao gravar */
+/* rollover diario aplicado tambem na LEITURA (estado), nao so ao gravar. 28/12 (Codex A153): o total da conta vira AQUI, junto com o por serviço —
+   ele só virava na permissão seguinte, depois da pausa, e a consulta mostrava o total de ontem com os serviços de hoje */
 function _viraDia(c, agora) {
   const dia = _diaDe(agora);
-  if (c.diaServicos !== dia) { c.diaServicos = dia; c.porServico = Object.create(null); c.ultimos429 = []; c.foraDoPorteiro = 0; c.avisos429SemFicha = 0; }
+  if (c.dia !== dia) { c.dia = dia; c.usadasDia = 0; }
+  if (c.diaServicos !== dia) { c.diaServicos = dia; c.servicosDesde = new Date(agora).toISOString(); c.porServico = Object.create(null); c.ultimos429 = []; c.foraDoPorteiro = 0; c.avisos429SemFicha = 0; }
 }
 function _porServico(c, servico, agora) {
   _viraDia(c, agora);
@@ -129,27 +180,28 @@ function permissao(conta, prioridade, servicoNome) {
   try {
     const c = _conta(conta); const agora = _agoraRef.fn();
     const ps = _porServico(c, _servicoDe(servicoNome), agora);
-    if (r && r.ok) ps.permitidas++; else ps.negadas++;
+    if (r && r.ok) { ps.permitidas++; const f = c.fichasVivas.get(r.ficha); if (f) f.servico = ps.nome; } else ps.negadas++;
     ps.ultimo = new Date(agora).toISOString();
   } catch (e) { /* contagem nunca atrapalha a permissao */ }
   return r;
 }
+/* até quando esta classe está parada: a operação só pela pausa dela; o fundo, pelas duas */
+const _pausaDe = (c, prioridade) => (prioridade === 'operacao' ? c.pausaAte : Math.max(c.pausaAte, c.pausaFundoAte || 0));
 function _permissao(conta, prioridade) {
   const c = _conta(conta);
   const agora = _agoraRef.fn();
+  const diaAntes = c.dia;
+  _viraDia(c, agora);
+  if (c.dia !== diaAntes) _persistir();
   /* 30/09 - FUNDO NÃO PAUSA OPERAÇÃO. Um 429 tomado pelo índice de nomes
      (fundo) parava a esteira de emissão (operação) por 60s — "a operação
      sempre perde primeiro", ao pé da letra. Agora: 429 de FUNDO pausa só o
      fundo (pausaFundoAte); 429 de OPERAÇÃO pausa os dois (a conta está
      saturada de verdade). A operação só olha pausaAte; o fundo olha as duas. */
-  const pausaQueVale = prioridade === 'operacao'
-    ? c.pausaAte
-    : Math.max(c.pausaAte, c.pausaFundoAte || 0);
+  const pausaQueVale = _pausaDe(c, prioridade);
   if (pausaQueVale > agora) {
-    return { ok: false, pausa_s: Math.ceil((pausaQueVale - agora) / 1000), motivo: 'pausa global da conta (429 recente ou resfriamento de boot; degrau ' + c.degrau + ')' };
+    return { ok: false, pausa_s: Math.ceil((pausaQueVale - agora) / 1000), motivo: 'pausa global da conta (429 recente ou resfriamento de boot; degrau ' + _degrauMaior(c) + ')' };
   }
-  const dia = _diaDe(agora);
-  if (c.dia !== dia) { c.dia = dia; c.usadasDia = 0; _persistir(); }
   const tetoDia = prioridade === 'operacao' ? TETO_DIA_OPERACAO : TETO_DIA_FUNDO;
   if (c.usadasDia >= tetoDia) {
     const meiaNoite = new Date(agora); meiaNoite.setUTCHours(24, 0, 0, 0);
@@ -163,17 +215,17 @@ function _permissao(conta, prioridade) {
      e AMBOS respeitam o teto instantâneo do segundo e o total da janela. */
   const cabeClasse = prioridade === 'operacao' ? c.fichas.length < TETO_JANELA : doFundo.length < TETO_FUNDO_JANELA;
   if (cabeClasse && noSegundo.length < TETO_SEGUNDO && c.fichas.length < TETO_JANELA) {
-    c.fichas.push({ ts: agora, pri: prioridade });
+    const ficha = _bootId + '-' + (++_serieFicha);
+    c.fichas.push({ ts: agora, pri: prioridade, ficha });
     c.usadasDia++;
     c.tsUltimaPermissao = agora;
     /* Codex #356 r4: sucesso precisa CORRELACIONAR com a permissão que o gerou — o
        cheque só-por-timestamps da conta aceitava ok de pedido pré-429 lento chegando
        depois de uma permissão nova. A permissão emite FICHA; o aviso-ok a devolve. */
-    const ficha = _bootId + '-' + (++_serieFicha);
     /* Codex #538: no MESMO ms do 429 o ts empata — a ordem vem da série. */
     /* Codex #662: snapshot do porteiro NA ADMISSAO — o 429 chega segundos depois e amostrar nessa hora marcava
        'folgado' uma chamada admitida com o porteiro cheio. aviso-429 com a ficha classifica por este snapshot. */
-    c.fichasVivas.set(ficha, { ts: agora, seq: _serieFicha, snapSeg: noSegundo.length + 1, snapJanela: c.fichas.length });
+    c.fichasVivas.set(ficha, { ts: agora, seq: _serieFicha, pri: prioridade === 'operacao' ? 'operacao' : 'fundo', dia: c.dia, snapSeg: noSegundo.length + 1, snapJanela: c.fichas.length });
     if (c.fichasVivas.size > 500) { const k1 = c.fichasVivas.keys().next().value; c.fichasVivas.delete(k1); }
     /* Codex #356 r4: usadasDia só persistia em 429/ok — restart no meio esquecia
        chamadas que o Bling contou; persistência com throttle (a cada 20). */
@@ -189,7 +241,8 @@ function _permissao(conta, prioridade) {
    PRA SEMPRE (e o degrau e persistido em disco). Agora ele desce 1 degrau a cada 10 min sem 429 (o aviso-ok com ficha
    continua zerando na hora). */
 const DESCE_DEGRAU_MS = 10 * 60 * 1000;
-function _decairDegrau(c, agora) {
+function _decairDegrau(conta, agora) { for (const k of CLASSES) _decair(conta.recuo[k], agora); }
+function _decair(c, agora) {
   // relogio PROPRIO da descida (tsDesce): o ts429 fica intacto — o aviso-ok com ficha usa ele pra saber se a permissao e
   // anterior ao ultimo 429. Estado antigo (sem tsDesce) parte do ts429.
   const ref = c.tsDesce || c.ts429;
@@ -199,6 +252,16 @@ function _decairDegrau(c, agora) {
   c.degrau = Math.max(0, c.degrau - passos);
   c.tsDesce = ref + passos * DESCE_DEGRAU_MS;   // nao desce de novo pelo mesmo tempo
   _persistir();   // Codex #666: degrau descido + relogio da descida no disco (reinicio nao desconta o mesmo tempo 2x)
+}
+/* 28/12 (Codex A151): o cabeçalho Retry-After vem em segundos ou como data HTTP ("Tue, 29 Dec 2026 01:05:00 GMT"); o `Number` jogava a data fora e a
+   conta voltava antes da hora. Vazio ou torto → NaN, data que já passou → negativo: nos dois vale a escada */
+function _segundosDoRetryAfter(v, agora) {
+  const t = String(v == null ? '' : v).trim();
+  if (t === '') return NaN;
+  const n = Number(t);
+  if (!Number.isNaN(n)) return n;
+  const data = /[a-z]{3}/i.test(t) || /^\d{4}-\d{2}-\d{2}T/.test(t) ? Date.parse(t) : NaN;
+  return Math.ceil((data - agora) / 1000);   /* a que já passou dá negativo: quem chama só aceita acima de zero */
 }
 function aviso429(conta, retryAfterS, prioridade, servicoNome, ficha) {
   try {
@@ -223,16 +286,17 @@ function aviso429(conta, retryAfterS, prioridade, servicoNome, ficha) {
   const ehOperacao = prioridade === 'operacao';
   const tabela = ehOperacao ? ESCADA_OPERACAO_S : ESCADA_PAUSA_S;
   _decairDegrau(c, agora);   // 10/10: o degrau desce com o tempo sem 429
-  const escada = tabela[Math.min(c.degrau, tabela.length - 1)];
+  const rec = c.recuo[ehOperacao ? 'operacao' : prioridade === 'fundo' ? 'fundo' : 'antiga'];   /* 28/12 (Codex A150): o degrau é da classe */
+  const escada = tabela[Math.min(rec.degrau, tabela.length - 1)];
   /* Codex #356 r4: Retry-After não-finito (Infinity/NaN de cliente bugado) travava a
      conta PRA SEMPRE (toda permissão negada, todo ok ignorado como durante-pausa).
      Só finito, com teto de 1h. */
-  const ra = Number(retryAfterS);
+  const ra = _segundosDoRetryAfter(retryAfterS, agora);
   const pausaS = (Number.isFinite(ra) && ra > 0) ? Math.min(Math.max(ra, 5), 3600) : escada;
-  c.degrau = Math.min(c.degrau + 1, ESCADA_PAUSA_S.length - 1);
-  c.ts429 = agora;
-  c.tsDesce = agora;   // 10/10: a descida do degrau recomeca a contar a cada 429
-  c.seq429 = _serieFicha; /* fichas com seq <= isto foram emitidas ANTES deste 429 */
+  rec.degrau = Math.min(rec.degrau + 1, tabela.length - 1);
+  rec.ts429 = agora;
+  rec.tsDesce = agora;   // 10/10: a descida do degrau recomeca a contar a cada 429
+  rec.seq429 = _serieFicha; /* fichas com seq <= isto foram emitidas ANTES deste 429 */
   /* Codex #356: aviso posterior NUNCA encurta pausa ativa — um Retry-After de 300s
      seguido de um 429 sem header mantinha só o degrau curto e liberava cedo demais. */
   /* 429 de FUNDO pausa só o fundo; de OPERAÇÃO (ou sem prioridade) pausa os dois. */
@@ -243,7 +307,31 @@ function aviso429(conta, retryAfterS, prioridade, servicoNome, ficha) {
   }
   _persistir();
   const ate = prioridade === 'fundo' ? c.pausaFundoAte : c.pausaAte;
-  return { ok: true, pausa_s: Math.ceil((ate - agora) / 1000), degrau: c.degrau, alvo: prioridade === 'fundo' ? 'fundo' : 'todos' };
+  return { ok: true, pausa_s: Math.ceil((ate - agora) / 1000), degrau: rec.degrau, alvo: prioridade === 'fundo' ? 'fundo' : 'todos' };
+}
+
+/* 28/12 (Codex A149) — a vez ainda vale? Chamada por quem vai enviar, IMEDIATAMENTE antes (sem await no meio). Não vale mais = a conta entrou em pausa
+   pra esta classe, ou a ficha saiu há 1 s ou mais (já não conta no segundo do Bling). A que não vale é DEVOLVIDA: sai da janela, do total do dia e do
+   serviço — a chamada não saiu —, e quem chama pede outra. `soPausa`: só a pausa barra (quem demora sempre mais de 1 s não fica pedindo pra sempre).
+   Ficha que este processo não conhece: vale (o porteiro nunca segura por não saber). */
+function confirmar(conta, ficha, opcoes) {
+  const c = _conta(conta), agora = _agoraRef.fn(), f = c.fichasVivas.get(String(ficha));
+  if (!f) return { ok: true };
+  const pausa = _pausaDe(c, f.pri), parada = pausa > agora, venceu = agora - f.ts >= 1000 && !(opcoes && opcoes.soPausa);
+  if (!parada && !venceu) return { ok: true };
+  devolver(conta, ficha);
+  return { ok: false, motivo: parada ? 'a conta entrou em pausa' : 'a vez venceu', pausa_s: parada ? Math.ceil((pausa - agora) / 1000) : 0 };
+}
+/* a chamada desta ficha não vai sair (cancelada, sem token): a vez volta */
+function devolver(conta, ficha) {
+  const c = _conta(conta), id = String(ficha), f = c.fichasVivas.get(id);
+  if (!f) return false;
+  c.fichasVivas.delete(id);
+  c.fichas = c.fichas.filter((x) => x.ficha !== id);
+  if (c.dia === f.dia && c.usadasDia > 0) c.usadasDia--;
+  const ps = c.diaServicos === f.dia && c.porServico && f.servico && _tem(c.porServico, f.servico) ? c.porServico[f.servico] : null;
+  if (ps && ps.permitidas > 0) { ps.permitidas--; ps.devolvidas = (ps.devolvidas || 0) + 1; }
+  return true;
 }
 
 function avisoOk(conta, ficha) {
@@ -256,8 +344,12 @@ function avisoOk(conta, ficha) {
   const f = c.fichasVivas.get(String(ficha));
   if (f === undefined) return { ok: true, ignorado: true, motivo: 'ficha desconhecida, expirada ou de processo anterior' };
   c.fichasVivas.delete(String(ficha));
-  if (c.ts429 && (f.ts < c.ts429 || (f.ts === c.ts429 && f.seq <= (c.seq429 || 0)))) return { ok: true, ignorado: true, motivo: 'a permissão desta ficha é anterior ao último 429' };
-  c.degrau = 0; c.pausaAte = 0;
+  /* 28/12 (Codex A150): o sucesso fala da CLASSE dele (e do aviso antigo, sem prioridade). O da operação não zera o recuo do fundo, e um 429 do fundo
+     não faz o sucesso da operação ser ignorado */
+  const depois = (k) => { const r = c.recuo[k]; return !(r.ts429 && (f.ts < r.ts429 || (f.ts === r.ts429 && f.seq <= (r.seq429 || 0)))); };
+  if (!depois(f.pri) || !depois('antiga')) return { ok: true, ignorado: true, motivo: 'a permissão desta ficha é anterior ao último 429' };
+  c.recuo[f.pri].degrau = 0; c.recuo.antiga.degrau = 0;
+  if (depois('operacao')) c.pausaAte = 0;
   _persistir();
   return { ok: true };
 }
@@ -275,8 +367,12 @@ function estado(conta) {
     teto_dia_operacao: TETO_DIA_OPERACAO, teto_dia_fundo: TETO_DIA_FUNDO,
     pausa_s: c.pausaAte > agora ? Math.ceil((c.pausaAte - agora) / 1000) : 0,
     pausa_fundo_s: (c.pausaFundoAte || 0) > agora ? Math.ceil((c.pausaFundoAte - agora) / 1000) : 0,   // 30/09
-    degrau: c.degrau, usadas_no_dia: c.usadasDia, dia: c.dia || null,
+    degrau: _degrauMaior(c), degrau_operacao: c.recuo.operacao.degrau, degrau_fundo: c.recuo.fundo.degrau,   // 28/12: cada classe tem o seu (`degrau` = o maior)
+    usadas_no_dia: c.usadasDia, dia: c.dia || null, fuso_do_dia: 'UTC (vira às 21h de Brasília)',
+    /* 28/12 (Codex A152): o registro da pausa no disco — sem ele, um reinício volta sem saber da pausa */
+    disco: { ok: _disco.ok, ultima_gravacao: _disco.ultima ? new Date(_disco.ultima).toISOString() : null, idade_s: _disco.ultima ? Math.max(0, Math.round((agora - _disco.ultima) / 1000)) : null, falhas_seguidas: _disco.falhas, erro: _disco.erro, ao_iniciar: _disco.ao_iniciar },
     // 09/10 - quem consome: por servico (hoje), 429 com o porteiro FOLGADO (sinal de consumo fora dele) e os ultimos 429
+    por_servico_desde: c.servicosDesde || null,   // o por serviço é só da memória: depois de um reinício conta desde ele
     por_servico: { ...c.porServico },   // spread cria propriedade propria ("__proto__" incluso)
     avisos_429_com_porteiro_folgado: c.foraDoPorteiro || 0,
     avisos_429_sem_ficha: c.avisos429SemFicha || 0,   // sem ficha nao da pra classificar
@@ -332,5 +428,5 @@ async function tratar(req, res, urlObj, json) {
 
 module.exports = {
   tratar,
-  _interno: { permissao, aviso429, avisoOk, estado, contaCanonica, _agoraRef, _contas, ARQ, _carregar },
+  _interno: { permissao, confirmar, devolver, aviso429, avisoOk, estado, contaCanonica, _agoraRef, _contas, ARQ, ARQ_RESERVA, PAUSA_SEM_LEITURA_MS, _carregar, _persistir, _disco },
 };

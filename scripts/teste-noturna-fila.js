@@ -91,7 +91,7 @@ const sp = (hhmm, dia) => Date.parse((dia || '2026-12-27') + 'T' + hhmm + ':00-0
     assert.ok(ns.every((n) => n.contexto.fila === NF.FILA && typeof n.retomar === 'function' && /^0[34]:\d\d$/.test(n.horario)), 'as três na mesma fila'); void dG;
     const viu = []; for (const n of ns) n.retomar = (agora) => { viu.push([n.empresa, agora]); if (n.empresa === 'girassol') throw new Error('x'); return n.empresa === 'good' ? 'retomada' : null; };
     assert.deepStrictEqual([NF.depoisDoBoot(77), viu.map((x) => x[0]), viu[0][1]], [{ girassol: null, amb: null, good: 'retomada' }, ['girassol', 'amb', 'good'], 77], 'na ordem do horário, e o erro de uma não cala as outras'); NF._limpar(); }
-  assert.ok(/setTimeout\(_retomarNoturnas, 5 \* 60000\)\.unref\(\); setInterval\(_retomarNoturnas, 10 \* 60000\)\.unref\(\);/.test(fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8')), 'o serviço chama a retomada depois de subir');
+  assert.ok(/agendas\.depoisDe\('madrugada\.retomada', 5 \* 60000, _retomarNoturnas, \{ unref: true \}\); agendas\.aCada\('madrugada\.retomada', 10 \* 60000, _retomarNoturnas, \{ unref: true \}\);/.test(fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8')), 'o serviço chama a retomada depois de subir');
   dirs.forEach((x) => fs.rmSync(x, { recursive: true, force: true }));
   console.log('✓ a madrugada roda uma empresa de cada vez, e a que o reinício cortou continua de onde parou'); process.exit(0);
 })().catch((e) => { console.error('✗ FALHOU:', e && e.stack || e); process.exit(1); });

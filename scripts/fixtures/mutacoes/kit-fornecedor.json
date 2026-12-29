@@ -68,7 +68,7 @@
   {
    "nome": "mexe no kit de outro fornecedor",
    "arquivo": "lib/drive-imagens-kit-fornecedor.js",
-   "de": "if (!dele && linhas.length) return",
+   "de": "if (!dele && doOutro.length) return",
    "para": "if (false) return"
   },
   {
@@ -86,7 +86,7 @@
   {
    "nome": "a recusa do Bling fica muda",
    "arquivo": "lib/drive-imagens-kit-fornecedor.js",
-   "de": "if (falha && / 4(?!08)\\d\\d[: ]/.test(falha)) return",
+   "de": "if (recusou(falha)) return",
    "para": "if (false) return"
   },
   {
@@ -244,6 +244,36 @@
    "arquivo": "lib/drive-imagens-kit.js",
    "de": "FORN.linhasDoKit(bling, id, pai.id)",
    "para": "FORN.linhasDe(bling, id)"
+  },
+  {
+   "nome": "a linha Não definido vira outro fornecedor",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "const semDono = (l) => !(num(deQuem(l)) > 0);",
+   "para": "const semDono = (l) => false;"
+  },
+  {
+   "nome": "a linha Não definido vira uma segunda linha",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "id: vazia ? vazia.id : undefined",
+   "para": "id: undefined"
+  },
+  {
+   "nome": "a recusa na linha vazia não tenta a nova",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (p.vazia && recusou(falha))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "a resposta perdida cria a segunda linha",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "if (p.vazia && recusou(falha))",
+   "para": "if (p.vazia && falha)"
+  },
+  {
+   "nome": "no pai a linha vazia conta",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "linhas = linhas.filter((x) => !semDono(x));",
+   "para": ""
   }
  ]
 }

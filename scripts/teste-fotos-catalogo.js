@@ -201,7 +201,8 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
       const solta = [bloq('http'), bloq('https')];
       const n = NE.criar({ empresa: 'amb', pecas: pecasFalsas({ fotosCatalogo: fotos }) });
       const rota = async (q, adm) => { const res = { c: 0, b: null }; const ok = await n.rotas({ method: 'GET', headers: {} }, res, new URL('http://h/amb-checkout-offline/fotos-catalogo' + q + (adm === false ? '' : (q ? '&' : '?') + 'k=' + encodeURIComponent(process.env.ADMIN_KEY)))); await new Promise((r2) => setImmediate(r2)); return [ok, res.c, res.b]; };
-      let st, R1, R2, R3, R4, R5, R6, cAgora;
+      let st, R1, R2, R3, R4, R5, R6, R7, R8, cAgora, cGalpao;
+      const FU = require('../lib/checkout/contexto-fundo'), jan = FU.janelaRotinaPesada; FU.janelaRotinaPesada = () => ({ ok: true });   /* (28/12, Codex A148) o teste não depende da hora em que roda */
       try {
         const not = await n.rotinaNoturna('teste');
         st = not.etapas[not.etapas.length - 1];
@@ -209,12 +210,14 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
         chamadas.length = 0; R3 = await rota('?agora=1'); cAgora = chamadas.slice();
         rodando = true; R4 = await rota('?agora=1'); rodando = false;
         R5 = await rota('?alterados=2026-12-07'); R6 = await rota('?alterados=ruim');
-      } finally { solta.forEach((f) => f()); console.log = _l; console.error = _e; global.setTimeout = _st; }
+        const guarda = chamadas.length; FU.janelaRotinaPesada = () => ({ ok: false, esperaMs: 60000 }); R7 = await rota('?agora=1'); cGalpao = chamadas.length - guarda; R8 = await rota('?agora=1&no_galpao=1'); cGalpao = [cGalpao, chamadas.length - guarda]; chamadas.length = guarda;
+      } finally { FU.janelaRotinaPesada = jan; solta.forEach((f) => f()); console.log = _l; console.error = _e; global.setTimeout = _st; }
       assert.deepStrictEqual([st.nome, st.estado, st.detalhe], ['fotos do catálogo', 'ok', FC.texto(resultado)], 'a etapa das fotos é a última da madrugada, com a linha da peça');
       assert.deepStrictEqual([R1[0], R1[1]], [true, 404], 'sem admin: 404');
       assert.deepStrictEqual([R2[1], R2[2]], [200, { ok: true, rodando: false, alterados_em: 'a', completa_em: 'c', proxima_completa: 'p', ultima: null }]);
       assert.deepStrictEqual([R3[1], R3[2].ok, cAgora], [202, true, [['rodar', { completa: true }]]], 'na hora: os alterados e todos');
       assert.deepStrictEqual([R4[1], R4[2].erro], [409, 'já está rodando']);
+      assert.deepStrictEqual([R7[1], R7[2].ok, /galpão está em operação/.test(R7[2].erro), R8[1], R8[2].ok, cGalpao], [409, false, true, 202, true, [0, 1]], 'com o galpão trabalhando não roda; com &no_galpao=1, sim');
       assert.deepStrictEqual([R5[1], R5[2], R6[1], R6[2].ok], [200, { ok: true, desde: '2026-12-07', skus: [{ sku: 'CM5', foto: null }], mais: false }, 502, false]);
       assert.deepStrictEqual(chamadas.slice(1), [['alterados', '2026-12-07'], ['alterados', 'ruim']]); }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

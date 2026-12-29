@@ -1,0 +1,159 @@
+{
+ "origem": "Codex A155 (28/12/2026)",
+ "_nota": "No deploy nada novo começa, e o que roda é esperado e dito.",
+ "testes": [
+  "scripts/teste-agendas-do-processo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "A155 o disparo comeca com o servico saindo",
+   "arquivo": "lib/agendas-do-processo.js",
+   "de": "    if (fundo.encerrando()) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "A155 o disparo nao conta como em curso",
+   "arquivo": "lib/agendas-do-processo.js",
+   "de": "r = fundo.acompanhar(nome, fn);",
+   "para": "r = fn();"
+  },
+  {
+   "nome": "A155 o erro na hora derruba",
+   "arquivo": "lib/agendas-do-processo.js",
+   "de": "catch (e) { r = Promise.reject(e); }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "A155 o erro da promessa escapa",
+   "arquivo": "lib/agendas-do-processo.js",
+   "de": "return Promise.resolve(r).catch((e) => { console.error('[agendas] ' + nome + ':', (e && e.message) || e); return null; });",
+   "para": "return Promise.resolve(r);"
+  },
+  {
+   "nome": "A155 a parada nao solta os relogios",
+   "arquivo": "lib/agendas-do-processo.js",
+   "de": "try { m.parar(); }",
+   "para": "try { }"
+  },
+  {
+   "nome": "A155 a parada que falha para no meio",
+   "arquivo": "lib/agendas-do-processo.js",
+   "de": "catch (e) { console.error('[agendas] parar ' + m.nome + ':', (e && e.message) || e); }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "A155 o que ja disparou fica marcado",
+   "arquivo": "lib/agendas-do-processo.js",
+   "de": "st(() => { marcadas.delete(id); return",
+   "para": "st(() => { return"
+  },
+  {
+   "nome": "A155 o relogio segura o processo",
+   "arquivo": "lib/agendas-do-processo.js",
+   "de": "if (x && x.unref && t && typeof t.unref === 'function') t.unref();",
+   "para": ""
+  },
+  {
+   "nome": "A155 as opcoes do cron somem",
+   "arquivo": "lib/agendas-do-processo.js",
+   "de": "() => disparar(nome, fn), x); guardar(nome, () => t.stop());",
+   "para": "() => disparar(nome, fn)); guardar(nome, () => t.stop());"
+  },
+  {
+   "nome": "A155 acompanhar comeca com o servico saindo",
+   "arquivo": "lib/checkout/contexto-fundo.js",
+   "de": "  if (_encerrando) return { ok: false, adiado: true, desfecho: 'adiado', motivo: 'processo encerrando' };\n  return _emCursoAteAcabar(nome, fn);",
+   "para": "  return _emCursoAteAcabar(nome, fn);"
+  },
+  {
+   "nome": "A155 acompanhar muda a vez no Bling",
+   "arquivo": "lib/checkout/contexto-fundo.js",
+   "de": "  return _emCursoAteAcabar(nome, fn);\n}",
+   "para": "  return _emCursoAteAcabar(nome, () => contexto.run({ fundo: true, servico: nome }, fn));\n}"
+  },
+  {
+   "nome": "A155 o index nao para as agendas",
+   "arquivo": "index.js",
+   "de": "_encerramento.registrarParada('agendas do processo', () => { agendas.parar(); });\n",
+   "para": ""
+  },
+  {
+   "nome": "A155 temporizador solto no index",
+   "arquivo": "index.js",
+   "de": "  agendas.depoisDe('ml-full.retomada', 7 * 60000,",
+   "para": "  ((n, ms, f) => setTimeout(f, ms))('ml-full.retomada', 7 * 60000,"
+  },
+  {
+   "nome": "A155 cron solto no index",
+   "arquivo": "index.js",
+   "de": "agendas.noHorario('ml-full.vigia', exprVigia, () => {",
+   "para": "((n, e, f, o) => cron.schedule(e, f, o))('ml-full.vigia', exprVigia, () => {"
+  },
+  {
+   "nome": "A155 a serie nasce com o servico saindo",
+   "arquivo": "ml-full.js",
+   "de": "  if (_fundo.encerrando()) return { ok: false, resultado: 'reiniciando',",
+   "para": "  if (false) return { ok: false, resultado: 'reiniciando',"
+  },
+  {
+   "nome": "A155 a serie comeca o proximo pedaco",
+   "arquivo": "ml-full.js",
+   "de": "  const saindo = () => (cortada = cortada || _fundo.encerrando());",
+   "para": "  const saindo = () => false;"
+  },
+  {
+   "nome": "A155 a serie cortada diz que terminou",
+   "arquivo": "ml-full.js",
+   "de": "if (!cortada) { st.rodando = false;",
+   "para": "if (true) { st.rodando = false;"
+  },
+  {
+   "nome": "A155 a varredura nao e esperada",
+   "arquivo": "ml-full.js",
+   "de": "r = await _fundo.acompanhar('ml-full.serie.' + empresa, () => _serieDeps.varrerLote(empresa, pc.de, pc.ate, teto, null));",
+   "para": "r = await _serieDeps.varrerLote(empresa, pc.de, pc.ate, teto, null);"
+  },
+  {
+   "nome": "A155 a nova tentativa sai com o servico saindo",
+   "arquivo": "ml-full.js",
+   "de": "            if (st.parar || saindo()) break;\n            r = await",
+   "para": "            if (st.parar) break;\n            r = await"
+  },
+  {
+   "nome": "A155 a renovacao do TikTok comeca a proxima loja",
+   "arquivo": "tiktok-oauth/index.js",
+   "de": "    if (require('../lib/checkout/contexto-fundo').encerrando()) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "A155 o canario renova o proximo login",
+   "arquivo": "lib/canario-tokens.js",
+   "de": "    if ((saindo = require('./checkout/contexto-fundo').encerrando())) break;",
+   "para": "    "
+  },
+  {
+   "nome": "A155 a volta cortada do canario vale como verificacao",
+   "arquivo": "lib/canario-tokens.js",
+   "de": "if (!saindo) estado.verificadoEm",
+   "para": "estado.verificadoEm"
+  },
+  {
+   "nome": "A155 a coleta comeca a proxima empresa",
+   "arquivo": "lib/coletas-diarias.js",
+   "de": "    if (require('./checkout/contexto-fundo').encerrando()) {",
+   "para": "    if (false) {"
+  },
+  {
+   "nome": "A155 o relogio do DRE volta a ser solto",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "(op && op.setInterval ? A.criar(op) : A).aCada('dre.notas-do-ml', 60000, () => girar());",
+   "para": "((op && op.setInterval) || setInterval)(() => girar(), 60000);"
+  },
+  {
+   "nome": "A155 o relogio da foto volta a ser solto",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": "(op && op.setInterval ? A.criar(op) : A).aCada('foto-do-estoque', 60000, () => passada());",
+   "para": "((op && op.setInterval) || setInterval)(() => passada(), 60000);"
+  }
+ ]
+}

@@ -30,6 +30,7 @@ const base = (dir, propostas, extra) => {
   if (o.consumo && typeof o.consumo === 'object' && o.consumo.coletado_em === undefined) o.consumo = Object.assign({}, o.consumo, { coletado_em: o.agora });
   return o;
 };
+const semVersao = (r) => { const { versao, ...o } = r; assert.ok(typeof versao === 'string' && versao, 'a reserva diz a versão'); return o; };
 const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':' + p.codigo + ':' + p.ads_dia]));
 
 (async () => {
@@ -87,7 +88,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     const livro = JSON.parse(fs.readFileSync(G.arquivoLivro(dir), 'utf8'));
     assert.strictEqual(livro.reservas.filter((r) => !r.liberada).reduce((t, r) => t + r.dia_c, 0), 1000, 'só R$ 10/dia reservados no total');
     /* a rodada A é descartada: a reserva sai, e a próxima rodada pode usar a folga */
-    assert.strictEqual(await G.liberar(dir, 'rodada-A', 'girassol'), true);
+    assert.strictEqual(await G.liberar(dir, 'rodada-A', 'girassol', a.reserva.versao), true);
     const c = await G.conferir(base(dir, plano, { limites: lim, rodada: 'rodada-C' }));
     assert.deepStrictEqual(por(c), { S1: 'AUMENTAR:OK:20' });
     /* a mesma rodada conferida de novo não briga com a própria reserva */
@@ -132,7 +133,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     const r3 = await G.conferir({ empresa: 'girassol', dir: pasta('lote-250'), plano, limites: Object.assign({}, lim, { empresa: { dia: 250, mes: 100000 } }), consumo: cons, fora_do_piloto: { orcamento_dia: 0 }, agora: MEIO_DO_MES });
     const pior = Math.round(r3.propostas.reduce((t, p) => t + Math.max(p.ads_dia, p.orcamento_atual) * 100, 0)) / 100;
     assert.ok(pior <= 250, 'pior caso ' + pior);
-    assert.strictEqual(r3.decisao, 'ACEITA_SEM_EXPANSAO');
+    assert.strictEqual(r3.decisao, 'ACEITA_PARCIAL');
   }
   /* 11. (Codex #1312) sem nome de rodada, três conferências no mesmo instante não trocam uma reserva pela outra */
   {
@@ -283,7 +284,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     try { r = await G.conferir(base(dir, V, { rodada: 'R1', consumo: CONS(100, 100) })); } finally { fs.promises.rename = orig; }
     assert.deepStrictEqual([r.decisao, por(r).V1, r.reserva], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:0', null]);
     const ok = await G.conferir(base(dir, V, { rodada: 'R1', consumo: CONS(100, 100) }));
-    assert.deepStrictEqual([ok.decisao, ok.reserva], ['ACEITA', { id: 'R1', dia: 0, mes: 1700 }], 'R$ 0 hoje + R$ 100 × 17 dias');
+    assert.deepStrictEqual([ok.decisao, semVersao(ok.reserva)], ['ACEITA', { id: 'R1', dia: 0, mes: 1700 }], 'R$ 0 hoje + R$ 100 × 17 dias');
   }
   /* 22. (Codex #1312) reserva cumprida não ressuscita: R1 aceita R$ 10→R$ 20 (teto do dia R$ 20); R2 vê os R$ 20 no orçamento
      e reduz pra R$ 10; R3 pede R$ 20 de novo — cabe, porque a reserva da R1 já virou orçamento e ficou anotada */
@@ -311,7 +312,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
      depois que A aparece pausada, os R$ 50 cabem */
   {
     const r = await G.conferir(base(pasta('gpt01'), [prop('A', { orcamento_atual: 90, ads_dia: 0, acao: 'PAUSAR' }), prop('B', { orcamento_atual: 0, ads_dia: 50, acao: 'AUMENTAR' })], { limites: T(100) }));
-    assert.deepStrictEqual([r.decisao, por(r).B], ['ACEITA_SEM_EXPANSAO', 'AUMENTAR:GAIOLA_FOLGA:10']);
+    assert.deepStrictEqual([r.decisao, por(r).B, r.aumentos], ['ACEITA_PARCIAL', 'AUMENTAR:GAIOLA_FOLGA:10', { pedido: 50, autorizado: 10 }]);
     const d = await G.conferir(base(pasta('gpt01-depois'), [prop('A', { orcamento_atual: 0, ads_dia: 0 }), prop('B', { orcamento_atual: 0, ads_dia: 50, acao: 'AUMENTAR' })], { limites: T(100) }));
     assert.deepStrictEqual([d.decisao, por(d).B], ['ACEITA', 'AUMENTAR:OK:50']);
   }
@@ -326,7 +327,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     /* mês menor que o dia, consumo velho e consumo sem hora: também não expande */
     const Q = [prop('B', { orcamento_atual: 0, ads_dia: 50, acao: 'AUMENTAR' })];
     for (const [nome, consumo] of [['mes-menor', CONS(10, 20)], ['velho', Object.assign(CONS(0), { coletado_em: MEIO_DO_MES - G.CONSUMO_VALIDADE_MS - 1 })], ['sem-hora', Object.assign(CONS(0), { coletado_em: null })],
-      ['agentes-maior', { da_empresa: 'girassol', empresa: { mes: 10, dia: 10 }, agentes: { Alfa: { mes: 20, dia: 20 } } }]]) {
+      ['agentes-maior', { da_empresa: 'girassol', empresa: { mes: 20, dia: 10 }, agentes: { Alfa: { mes: 20, dia: 20 } } }]]) {
       const x = await G.conferir(base(pasta('gpt02-' + nome), Q, { limites: T(1000), consumo }));
       assert.deepStrictEqual([x.codigo, por(x).B], ['CONSUMO_INCONSISTENTE', 'SEM_EXPANSAO:CONSUMO_INCONSISTENTE:0'], nome);
     }
@@ -335,7 +336,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
       { limites: T(1000), consumo: CONS(20, 20) }));
     assert.strictEqual(ctl.codigo, 'CONSUMO_INCONSISTENTE');
     /* mês menor que o dia só na empresa */
-    const mesEmp = await G.conferir(base(pasta('gpt02-mes-emp'), Q, { limites: T(1000), consumo: { da_empresa: 'girassol', empresa: { mes: 10, dia: 20 }, agentes: { Alfa: { mes: 20, dia: 20 } } } }));
+    const mesEmp = await G.conferir(base(pasta('gpt02-mes-emp'), Q, { limites: T(1000), consumo: { da_empresa: 'girassol', empresa: { mes: 10, dia: 20 }, agentes: { Alfa: { mes: 5, dia: 5 } } } }));
     assert.strictEqual(mesEmp.codigo, 'CONSUMO_INCONSISTENTE');
     /* e o consumo recente e coerente passa (controle do teste) */
     const ok = await G.conferir(base(pasta('gpt02-ok'), P(), { limites: T(140), consumo: CONS(80, 80) }));
@@ -350,7 +351,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
     const r2 = await G.conferir(base(dir, [prop('A', { orcamento_atual: 10, ads_dia: 10 }), prop('B', { orcamento_atual: 0, ads_dia: 10, acao: 'AUMENTAR' })], { limites: T(40), rodada: 'R2' }));
     assert.deepStrictEqual(por(r2).B, 'SEM_EXPANSAO:GAIOLA_FOLGA:0');
     /* liberada a R1 (a proposta antiga morreu), B cabe */
-    assert.strictEqual(await G.liberar(dir, 'R1', 'gira'), true);
+    assert.strictEqual(await G.liberar(dir, 'R1', 'gira', r1.reserva.versao), true);
     const r3 = await G.conferir(base(dir, [prop('A', { orcamento_atual: 10, ads_dia: 10 }), prop('B', { orcamento_atual: 0, ads_dia: 10, acao: 'AUMENTAR' })], { limites: T(40), rodada: 'R2' }));
     assert.deepStrictEqual(por(r3).B, 'AUMENTAR:OK:10');
   }
@@ -413,7 +414,7 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
   {
     const dir = pasta('agente-zero');
     const a = await G.conferir(base(dir, [prop('V1', { orcamento_atual: 0, ads_dia: 100, acao: 'AUMENTAR', gasto_hoje: 100 })], { limites: T(1000), consumo: CONS(100, 100), agora: FIM_DO_MES, rodada: 'R1' }));
-    assert.deepStrictEqual([a.decisao, a.reserva], ['ACEITA', { id: 'R1', dia: 0, mes: 0 }]);
+    assert.deepStrictEqual([a.decisao, semVersao(a.reserva)], ['ACEITA', { id: 'R1', dia: 0, mes: 0 }]);
     const b = await G.conferir(base(dir, [prop('S1', { ads_dia: 15, acao: 'AUMENTAR' })], { limites: T(1000), consumo: CONS(100, 100), agora: FIM_DO_MES, rodada: 'R2' }));
     assert.strictEqual(por(b).S1, 'AUMENTAR:OK:15', 'o livro da R1 é legível');
   }
@@ -434,6 +435,77 @@ const por = (r) => Object.fromEntries(r.propostas.map((p) => [p.sku, p.acao + ':
       const x = await G.conferir(base(pasta('gpt08-ruim' + Math.random()), Bp, { limites: T(35), fora_do_piloto: fora({ campanhas }) }));
       assert.strictEqual(por(x).B, 'SEM_EXPANSAO:GAIOLA_NAO_SEI:10', JSON.stringify(campanhas));
     }
+  }
+  /* ── 28/12/2026 — a auditoria do Codex de dezembro (A130, A132 a A135) ── */
+  const novo = (sku, para, m) => prop(sku, Object.assign({ orcamento_atual: 0, ads_dia: para, acao: 'AUMENTAR' }, m || {}));
+  const livroDe = (dir) => JSON.parse(fs.readFileSync(G.arquivoLivro(dir), 'utf8')).reservas;
+  /* A130 — a rodada R1 é revista (A → B): descartar a versão antiga não solta a nova, e a terceira não acha folga */
+  {
+    const dir = pasta('versoes'), o = (p, rodada) => base(dir, [p], { limites: T(10), rodada, agora: FIM_DO_MES });
+    const [a, b] = await Promise.all([G.conferir(o(novo('A', 10), 'R1')), G.conferir(o(novo('B', 10), 'R1'))]);
+    assert.deepStrictEqual([a.decisao, b.decisao, a.reserva.id, b.reserva.id, a.reserva.versao !== b.reserva.versao, livroDe(dir).length], ['ACEITA', 'ACEITA', 'R1', 'R1', true, 1]);
+    assert.strictEqual(await G.liberar(dir, 'R1', 'girassol', a.reserva.versao), false, 'a versão antiga já não existe');
+    const c = await G.conferir(o(novo('C', 10), 'R2'));
+    assert.deepStrictEqual([c.decisao, por(c).C, c.reserva], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_FOLGA:0', null], 'a folga segue com a revisão de B');
+    /* conferir de novo a MESMA coisa é a mesma reserva (nada muda no livro); sem dizer a versão não solta; com ela, solta uma vez */
+    const antes = fs.readFileSync(G.arquivoLivro(dir), 'utf8'), b2 = await G.conferir(o(novo('B', 10), 'R1'));
+    assert.deepStrictEqual([b2.reserva, fs.readFileSync(G.arquivoLivro(dir), 'utf8') === antes], [b.reserva, true]);
+    await assert.rejects(() => G.liberar(dir, 'R1', 'girassol'), /diga a versão da reserva/); assert.strictEqual(livroDe(dir)[0].liberada, false);
+    assert.deepStrictEqual([await G.liberar(dir, 'R1', 'girassol', b.reserva.versao), await G.liberar(dir, 'R1', 'girassol', b.reserva.versao), await G.liberar(dir, 'outra', 'girassol')], [true, false, false]);
+    assert.strictEqual((await G.conferir(o(novo('C', 10), 'R2'))).decisao, 'ACEITA', 'solta de verdade, a folga volta');
+    /* outro valor é outra versão */
+    const d1 = pasta('versoes-valor'), v1 = await G.conferir(base(d1, [novo('A', 5)], { rodada: 'R1' })), v2 = await G.conferir(base(d1, [novo('A', 6)], { rodada: 'R1' }));
+    assert.ok(v1.reserva.versao !== v2.reserva.versao && livroDe(d1).length === 1);
+    /* reserva que já virou orçamento não é devolvida como se estivesse em aberto: S1 foi a 20 (cumprida), voltou a 10, e a R1 pede 20 de novo */
+    const d2 = pasta('versoes-cumprida'), x = (p, rodada) => base(d2, [p], { limites: T(20), rodada, agora: FIM_DO_MES });
+    const p1 = await G.conferir(x(prop('S1', { ads_dia: 20 }), 'R1')); await G.conferir(x(prop('S1', { orcamento_atual: 20, ads_dia: 20 }), 'R2'));
+    const p2 = await G.conferir(x(prop('S1', { ads_dia: 20 }), 'R1')); assert.ok(p2.reserva.versao !== p1.reserva.versao && livroDe(d2).find((r) => r.id === 'R1').itens[0].aplicado_c === undefined);
+    /* a reserva de antes (sem versão) segue podendo ser solta só pelo id */
+    const d3 = pasta('versoes-antiga'); livroMao(d3, [{ id: 'V', empresa: 'girassol', dia: '2026-12-31', dia_c: 100, mes_c: 100, liberada: false }]); assert.strictEqual(await G.liberar(d3, 'V', 'girassol'), true);
+  }
+  /* A132 — a decisão diz o que subiu: parte (ACEITA_PARCIAL, com os valores), tudo ou nada */
+  {
+    const r = await G.conferir(base(pasta('parcial'), [prop('S1', { ads_dia: 20 })], { limites: T(15), agora: FIM_DO_MES }));
+    assert.deepStrictEqual([r.decisao, por(r).S1, r.aumentos, r.reserva.dia], ['ACEITA_PARCIAL', 'AUMENTAR:GAIOLA_FOLGA:15', { pedido: 10, autorizado: 5 }, 5]);
+    assert.ok(/pediram R\$ 10\/dia a mais, a folga comporta R\$ 5/.test(r.motivo), r.motivo);
+    /* uma sobe inteira e a outra não sobe nada: também é parcial */
+    const m = await G.conferir(base(pasta('parcial-2'), [novo('S1', 10, { retorno: 3 }), novo('S2', 10)], { limites: T(10), agora: FIM_DO_MES }));
+    assert.deepStrictEqual([m.decisao, por(m), m.aumentos], ['ACEITA_PARCIAL', { S1: 'AUMENTAR:OK:10', S2: 'SEM_EXPANSAO:GAIOLA_FOLGA:0' }, { pedido: 20, autorizado: 10 }]);
+    const t = await G.conferir(base(pasta('tudo'), [prop('S1', { ads_dia: 20 })])); assert.deepStrictEqual([t.decisao, t.aumentos], ['ACEITA', { pedido: 10, autorizado: 10 }]);
+    const n = await G.conferir(base(pasta('nada'), [prop('S1', { ads_dia: 20 })], { limites: T(10), agora: FIM_DO_MES })); assert.deepStrictEqual([n.decisao, n.aumentos, n.reserva], ['ACEITA_SEM_EXPANSAO', { pedido: 10, autorizado: 0 }, null]);
+  }
+  /* A133 — valor que não dá pra ler: o plano inteiro é recusado, e ninguém sobe */
+  for (const [campo, nome] of [['orcamento_atual', 'orçamento de hoje'], ['ads_dia', 'orçamento proposto'], ['gasto_hoje', 'gasto de hoje']]) {
+    for (const v of [undefined, null, -1, '20', NaN, Infinity, 1e300]) {
+      if (campo === 'gasto_hoje' && v == null) continue;   /* sem o gasto de hoje conta o orçamento inteiro */
+      const dir = pasta('ilegivel-' + campo + String(v)), r = await G.conferir(base(dir, [prop('A', { [campo]: v }), novo('B', 20)], { limites: T(10), agora: FIM_DO_MES }));
+      assert.deepStrictEqual([r.decisao, r.codigo, r.propostas, fs.existsSync(G.arquivoLivro(dir))], ['RECUSADA', 'PLANO_INVALIDO', [], false], campo + ' = ' + String(v)); assert.ok(r.motivo.includes('A (' + nome + ')'), r.motivo);
+    }
+  }
+  assert.strictEqual((await G.conferir(base(pasta('vazia'), [null, novo('B', 20)]))).codigo, 'PLANO_INVALIDO');
+  /* A134 — a parte dos agentes cabe no total: de fora (R$ 9 do Alfa num total de R$ 1) e no consumo do mês */
+  {
+    const T2 = LIM({ empresa: { dia: 10, mes: 30000 }, agentes: { Alfa: { dia: 20, mes: 30000 } } });
+    const r = await G.conferir(base(pasta('fora-maior'), [novo('A', 20)], { limites: T2, agora: FIM_DO_MES, fora_do_piloto: { orcamento_dia: 1, por_agente: { Alfa: { orcamento_dia: 9 } } } }));
+    assert.deepStrictEqual([r.decisao, por(r).A], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:0']); assert.ok(/passa do total de fora/.test(r.motivo), r.motivo);
+    /* verba de fora sem agente nenhum continua valendo; e a soma exata também */
+    for (const por_agente of [{}, { Alfa: { orcamento_dia: 1 } }]) { const ok = await G.conferir(base(pasta('fora-ok' + Object.keys(por_agente).length), [novo('A', 20)], { limites: T2, agora: FIM_DO_MES, fora_do_piloto: { orcamento_dia: 1, por_agente } })); assert.deepStrictEqual([ok.decisao, por(ok).A], ['ACEITA_PARCIAL', 'AUMENTAR:GAIOLA_FOLGA:9']); }
+    const m = await G.conferir(base(pasta('mes-maior'), [novo('A', 5)], { consumo: { da_empresa: 'girassol', empresa: { mes: 100, dia: 0 }, agentes: { Alfa: { mes: 100.01, dia: 0 } } } }));
+    assert.deepStrictEqual([m.codigo, por(m).A], ['CONSUMO_INCONSISTENTE', 'SEM_EXPANSAO:CONSUMO_INCONSISTENTE:0']); assert.ok(/mês dos agentes passa do consumo do mês/.test(m.motivo), m.motivo);
+  }
+  /* A135 — a rodada com nome em número grava um livro que a próxima leitura entende; nome que não serve é recusado */
+  {
+    const dir = pasta('rodada-numero'), a = await G.conferir(base(dir, [novo('A', 5)], { limites: T(10), rodada: 123, agora: FIM_DO_MES }));
+    assert.deepStrictEqual([a.decisao, a.reserva.id], ['ACEITA', '123']);
+    const b = await G.conferir(base(dir, [novo('B', 10)], { limites: T(10), rodada: 'R2', agora: FIM_DO_MES })); assert.deepStrictEqual([b.decisao, por(b).B], ['ACEITA_PARCIAL', 'AUMENTAR:GAIOLA_FOLGA:5']);
+    assert.strictEqual(await G.liberar(dir, 123, 'girassol', a.reserva.versao), true);
+    for (const rodada of [{}, [], true, '  ', 1.5, NaN]) assert.strictEqual((await G.conferir(base(dir, [novo('B', 5)], { rodada }))).codigo, 'RODADA_INVALIDA', JSON.stringify(rodada));
+    /* e o que sairia ilegível não é gravado (o agente sem nome): sem reserva, ninguém sobe e o livro de antes fica como estava */
+    const antes = fs.readFileSync(G.arquivoLivro(dir), 'utf8');
+    const s = await G.conferir(base(dir, [novo('Z', 5, { agente: 7 })], { limites: LIM({ agentes: { 7: { dia: 100, mes: 3000 } } }), consumo: { da_empresa: 'girassol', empresa: { mes: 0, dia: 0 }, agentes: { 7: { mes: 0, dia: 0 } } }, rodada: 'R9' }));
+    assert.deepStrictEqual([s.decisao, por(s).Z, s.reserva, fs.readFileSync(G.arquivoLivro(dir), 'utf8') === antes], ['ACEITA_SEM_EXPANSAO', 'SEM_EXPANSAO:GAIOLA_NAO_SEI:0', null, true]);
+    /* versão torta no livro = livro ilegível */
+    const j = livroDe(dir); j[0].versao = 5; livroMao(dir, j); await assert.rejects(() => G.liberar(dir, 'R2', 'girassol', b.reserva.versao), /ilegível/);
   }
   /* 10. entrada sem plano ou sem empresa: recusa, não inventa */
   assert.strictEqual((await G.conferir({ empresa: 'girassol', dir: tmp })).decisao, 'RECUSADA');

@@ -32,7 +32,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/drive-imagens-lotes.js` — os laços das rotas de imagens Drive → Bling (a consulta em lotes de cinco e o item a item), as três empresas, com o cliente de cada uma (Codex A338).
 - `lib/drive-imagens-kit.js` — cria no Bling os kits de um produto base (AMB e GOOD): composição de N do produto pai, preço × N, sem EAN, sem repetir SKU, e confere depois; acerta o kit que já existe (unidade KIT, medida, volumes, quantidade na descrição, EAN).
 - `lib/drive-imagens-kit-fornecedor.js` — (28/12) o fornecedor do kit no Bling: o padrão do produto pai, custo e compra = o total da estrutura, código e descrição = o SKU do kit, garantia 3; grava e confere. Usado por `drive-imagens-kit` ao criar e ao corrigir.
-- `lib/drive-imagens-kit-variacoes.js` — (28/12) o kit de um produto pai com variações: as mesmas variações, cada uma composta de N da variação igual do pai; SKU, preço, peso, EAN e fornecedor de cada uma, e a conferência depois de criar.
+- `lib/drive-imagens-kit-variacoes.js` — (28/12) o kit de um produto pai com variações: as mesmas variações, cada uma composta de N da variação igual do pai; SKU, preço, peso, EAN e fornecedor de cada uma, e a conferência depois de criar; no kit que já existe, acerta o fornecedor de cada variação.
 - `lib/drive-imagens-kit-tela.html` — a tela Criar kits (`/amb-drive-imagens/kits` e `/good-drive-imagens/kits`): o produto pai, quantos dele em cada kit, o que conferir e o resultado de cada kit.
 - `lib/drive-imagens-sku.js` — qual produto do Bling é o da pasta de fotos (AMB e GOOD): só o de código IGUAL; sem ele não envia e diz o código parecido.
 - `lib/vendedor-diario.js` — Girassol Ads (15/12/2026, `docs/GIRASSOL-ADS-PILOTO.md`): o DIÁRIO do Vendedor Piloto (com a origem de cada recomendação: algoritmo ou IA) — eventos só acrescentados, ligados pelo id da recomendação (RECOMENDACAO do cartão final, DECISAO do dono, EXECUCAO, RESULTADO), por empresa canônica; recusa execução em sombra e ganho sem execução real contra o Controle; `placar()` separa aceitação do dono, acerto de direção, erro em reais, calibração e ganho incremental (só executado de verdade).
@@ -49,6 +49,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/magalu-lancamentos.js` — (26/12) os lançamentos do financeiro do Magalu um por um, pela data em que foram criados (a consulta de Transações da API, até 15 dias): onde aparece o desconto devolvido ou o reembolso do Vapt. Só leitura, sem dado de comprador; quem usa é o conector (`vendas_magalu` com `lancamentos`).
 - `lib/magalu-entrega.js` — (26/12) como cada pedido do Magalu vai ser entregue (Agência, Full, Vapt), como o Magalu diz na lista de pedidos que a venda do dia já lê: guarda por empresa (só o número, o id, o dia e a forma) e responde pro frete previsto.
 - `lib/magalu-modalidade.js` — (25/12) a modalidade da entrega (Agência, Full, Vapt) nos pedidos da API do Magalu: conta os valores dos campos de transporte, sem nada do comprador. Sonda, só leitura.
+- `lib/agendas-do-processo.js` — as agendas do serviço que não são cron de empresa (vigia do ML Full, notas e cofre do Magalu, renovação do TikTok, canário dos tokens, o que roda depois do deploy): param no encerramento, e o que já começou é esperado e dito.
 - `lib/amazon-cobrancas.js` — (25/12) o que a Amazon cobra de uma venda, das páginas oficiais: a comissão por categoria, o Amazon Vantagens, o frete do DBA (a gente embala, ela entrega) e o do FBA (o Full dela), pelo peso, pelo preço e pela origem. Conta pura.
 - `lib/amazon-margem.js` — (25/12) a Amazon na calculadora da Esteira: a margem num preço pelo DBA e, em `full`, pelo FBA; a categoria dela sai do caminho da categoria do Mercado Livre (com ≈).
 - `lib/magalu-apuracao.js` — (25/12) a apuração mensal do Despacho no Prazo do Magalu (o desconto do frete do mês seguinte), que a Toolbox lê na página da reputação: valida, guarda, diz o que falta ler e se bate com o cobrado nas vendas.
@@ -362,6 +363,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/config-empresa.js` — a configuração do checkout por empresa (envs, lojas, contas, o que é ligado ou não — ex.: o WMS do galpão) e quem carrega o token do ML dela.
 - `lib/checkout/contexto-api.js` — a rota `/api/contexto`: quem é a empresa, pro painel se montar sozinho.
 - `lib/checkout/contexto-fundo.js` — rotinas de fundo: o que está rodando, janela fora do horário do galpão e o encerramento.
+- `lib/checkout/copia-reimpressao.js` — a cópia da etiqueta, do pedido e da nota do finalizado pro arquivo: documento por documento, conferida; e de qual pasta a reimpressão lê.
 - `lib/checkout/custo-diario.js` — o custo diário (23h): o que mudou de custo no Bling e o carimbo do dia.
 - `lib/checkout/custo-empresa.js` — monta o custo de uma empresa (contexto de `lib/custo` e de `lib/vendas-ops`).
 - `lib/checkout/custo-recalculo.js` — recalcula as vendas já gravadas quando se lança ou apaga uma faixa de custo.
@@ -382,6 +384,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/etiqueta-madeira.js` — etiqueta do Madeira Madeira no ciclo do checkout.
 - `lib/checkout/etiqueta-frete-bling.js` — (27/12) o frete que a própria loja contrata (Leroy, pelo Melhor Envio do Bling): lê o `fretePrevisto` da etiqueta de cada venda e põe no histórico o custo (a etiqueta menos o frete que a Leroy repassa) e a comissão de 18% sobre produtos + frete, que o Bling traz sem o frete.
 - `lib/checkout/etiquetas.js` — etiquetas do checkout (leitura, gravação, estado).
+- `lib/checkout/etiqueta-zip-registro.js` — anota se o arquivo zipado da etiqueta, que vem do Bling, traz mais de uma dentro (Codex A042); quem lê é a saúde do sistema.
 - `lib/checkout/etiqueta-valida.js` — a régua de "etiqueta disponível": PDF que abre com página, ZPL com cada ^XA fechado; o arquivo defeituoso sai do caminho (Codex A041).
 - `lib/checkout/expedicao-consulta.js` — pergunta ao app de Expedição se o pacote saiu do galpão: saiu, está bipado num lote ainda aberto, ou estava lá sem bipe.
 - `lib/checkout/expedicao-saida-dia.js` — (26/12) a conta por dia de coleta: dos pedidos conferidos no checkout, quantos a Expedição diz que saíram (bipados, com o lote FECHADO), e a frase da tela. Domingo não tem coleta; sábado, só ML e Shopee. "Não sei" nunca vira "não saiu".
@@ -532,6 +535,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/vigia-vendas.js` — a venda contada duas vezes no dashboard, todos os canais: a porta (na troca do período) e o vigia da madrugada (60 dias), que tira a cópia certa e mostra o resto; e a peça em garantia (pedido de até R$ 2 com o número de uma venda) sem a tarifa da venda original; `<prefixo>/vigia-vendas`.
 - `lib/checkout/venda-direta-ml.js` — a comissão e o frete da venda que só existe no ML (ainda não no Bling).
 - `lib/checkout/vendas-dia-empresa.js` — monta a venda do dia de uma empresa.
+- `lib/checkout/varredura-a-mao.js` — a varredura que o admin dispara à mão (`?agora=1`) entra na fila do fundo do porteiro do Bling, fora do horário do galpão.
 - `lib/checkout/vendas-dia.js` — a venda do dia.
 - `lib/checkout/zip-etiquetas.js` — lê ZIP de etiquetas pelo diretório central (o modo streaming dos marketplaces).
 

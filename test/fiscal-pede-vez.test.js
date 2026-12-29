@@ -15,7 +15,7 @@ require.cache[require.resolve('node-fetch')] = { id: 'nf', filename: 'nf', loade
   const f = await emFundo('girassol.expediente', () => pf.vez());
   const est = P.estado('girassol');
   ok(f && est.por_servico['girassol.expediente'] && est.por_servico['girassol.expediente'].permitidas === 1, '⚠️ a rotina da fabrica pede a vez com o NOME dela (girassol.expediente)');
-  for (let i = 0; i < 3; i++) P.aviso429('girassol', '', 'fundo', 'outro');
+  for (let i = 0; i < 3; i++) P.aviso429('girassol', '', 'operacao', 'outro');   // 28/12 (Codex A150): o sucesso da operacao zera o recuo DELA
   agora += 400 * 1000;
   const deg0 = P.estado('girassol').degrau;
   const f2 = await pf.vez(); pf.ok(f2);

@@ -181,8 +181,8 @@
   {
    "nome": "m30 a nova tentativa depois do erro passageiro não confere o expediente",
    "arquivo": "ml-full.js",
-   "de": "            await _foraDoExpediente();\n            if (st.parar) break;\n            r = await _serieDeps.varrerLote(",
-   "para": "            if (t === 1) await _foraDoExpediente();\n            if (st.parar) break;\n            r = await _serieDeps.varrerLote("
+   "de": "            await _foraDoExpediente();\n            if (st.parar || saindo()) break;\n            r = await",
+   "para": "            if (t === 1) await _foraDoExpediente();\n            if (st.parar || saindo()) break;\n            r = await"
   },
   {
    "nome": "m31 a revisão dos salvos roda no expediente",

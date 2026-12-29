@@ -85,7 +85,7 @@ ok(/const VERSAO = 'ml-full versão ' \+ require\('\.\/lib\/versao-automatica'\)
     ok(/_salvarSerie\(empresa, st\);   \/\/ b5: checkpoint por pedaco/.test(src), '  checkpoint a cada pedaco');
     ok(/janela: \{ de, ate \},/.test(src), '  o st persiste a janela ORIGINAL (de/ate)');
     ok(/function _aaaammdd\(ts\)/.test(src) && !/retomarDe = t \? iso\(/.test(src), '  a retomada usa _aaaammdd (escopo de modulo) — iso() so existe dentro do handler');
-    ok(/finally \{ st\.rodando = false; st\.terminou = new Date\(\)\.toISOString\(\);[^\n]*_salvarSerie\(empresa, st\); \}/.test(src), '  e no fim');
+    ok(/finally \{ if \(!cortada\) \{ st\.rodando = false; st\.terminou = new Date\(\)\.toISOString\(\);[^\n]*_salvarSerie\(empresa, st\); \}/.test(src), '  e no fim');
     ok(/const st = _serie\[empresa\] \|\| _lerSerieDoDisco\(empresa\) \|\| null;/.test(src), '  o status le do disco quando a memoria esta vazia');
   }
   try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}

@@ -29,6 +29,9 @@ const TROCAS = [   /* [na peça, como era na GOOD, quantas vezes] */
   ['travaPesada.sair(CHAVE)', "travaPesada.sair('custo-sync:good')", 1],
   ['G._cst.esperando_trava', '_cst.esperando_trava', 3],
   ['G._cst.falhas > 0', '_cst.falhas > 0', 1],
+  /* 28/12 (Codex A155): o retry sai pela agenda do processo — não começa com o serviço saindo */
+  ["require('../agendas-do-processo').depoisDe(String(G.empresa) + '.custo', _ms, () => { _custoRetentando = false; _custoRetryEm = 0; return custoSyncTravado(false, true).catch(() => {}); }, { unref: true });   /* 28/12 (Codex A155) */",
+    "const _t = setTimeout(() => { _custoRetentando = false; _custoRetryEm = 0; try { custoSyncTravado(false, true).catch(() => {}); } catch (e) {} }, _ms);\n  if (_t.unref) _t.unref();", 1],
   ['const _sobrou = await G.custoSync(fresh);', 'const _sobrou = await custoSync(fresh);', 1],
   ['try { const _hc = G._histCache; for (const _k of Object.keys(_hc)) delete _hc[_k]; } catch (e) {}', 'try { for (const _k of Object.keys(_histCacheGood)) delete _histCacheGood[_k]; } catch (e) {}', 1],
 ];

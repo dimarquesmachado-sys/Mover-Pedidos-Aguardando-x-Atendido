@@ -25,6 +25,7 @@ saidaSemSegredo.instalar({ pastasDeToken: [
 
 const http = require('http');
 const cron = require('node-cron');
+const agendas = require('./lib/agendas-do-processo');   /* 28/12 (Codex A155): o que dispara sozinho e não é cron de empresa — para no encerramento */
 const { json, readBody } = require('./lib/http');
 const { lerChaveAdmin } = require('./lib/http/chave-admin');
 const empresas = require('./config/empresas');
@@ -140,7 +141,7 @@ for (const emp of empresas) {
     if (fora.length) console.log('  [ml-full] vigia diaria: ignorando empresa(s) inativa(s): ' + fora.join(', '));
   } catch (e) { console.error('[ml-full] vigia: modulo nao carregou:', e && e.message); }
   if (exprVigia.toLowerCase() !== 'off' && empresasVigia.length && cron.validate(exprVigia)) {
-    cron.schedule(exprVigia, () => {
+    agendas.noHorario('ml-full.vigia', exprVigia, () => {
       try { console.log('[ml-full] vigia diaria:', JSON.stringify(require('./ml-full').vigiaDiaria(empresasVigia, Date.now(), { umaPorNoite: true }))); }
       catch (e) { console.error('[ml-full] vigia diaria erro:', e && e.message); }
     }, { timezone: TZ });
@@ -658,10 +659,10 @@ server.listen(PORT, () => {
      SOZINHA — o progresso dela fica em disco; 7 min apos o boot (depois do canario
      e das coletas) o motor relanca do primeiro pedaco nao fechado. Pedido do dono:
      "coloco pra rodar e depois de um tempinho ja estara tudo no jeito". */
-  setTimeout(() => {
+  agendas.depoisDe('ml-full.retomada', 7 * 60000, () => {
     try { require('./ml-full').retomarSeriesInterrompidas(); }
     catch (e) { console.error('[ml-full] retomada no boot:', e && e.message); }
-  }, 7 * 60000);
+  });
   /* Canário de tokens Bling: 1a checagem 5 min após o boot, depois 1x/dia. Renova de
      verdade — arquivo existir não prova que o Bling ainda aceita o refresh. */
   /* 29/08: renovação automática dos tokens do TikTok — não existia, e por isso as 3 lojas
@@ -684,8 +685,8 @@ server.listen(PORT, () => {
       global.__coletasDiarias = feito;
       console.log('[coletas diarias]', JSON.stringify(feito).slice(0, 200));
     };
-    setTimeout(() => rodarColetas().catch(e => console.error('[coletas diarias]', e.message)), 10 * 60000);
-    setInterval(() => rodarColetas().catch(e => console.error('[coletas diarias]', e.message)), 24 * 3600000);
+    agendas.depoisDe('coletas-diarias', 10 * 60000, () => rodarColetas().catch(e => console.error('[coletas diarias]', e.message)));
+    agendas.aCada('coletas-diarias', 24 * 3600000, () => rodarColetas().catch(e => console.error('[coletas diarias]', e.message)));
     console.log('[coletas diarias] agendadas (boot + 24h)');
   } catch (e) { console.error('[coletas diarias] nao iniciou:', e.message); }
 
@@ -700,25 +701,25 @@ server.listen(PORT, () => {
   catch (e) { console.error('[DRE] notas do Mercado Livre: nao iniciou:', e.message); }
 
   /* 27/12: o Flex do ML que já está gravado — uma vez por regra, minutos depois do deploy (lib/checkout/flex-historico-acerto; a madrugada segue conferindo) */
-  setTimeout(() => { try { require('./lib/checkout/flex-historico-acerto').depoisDoDeploy().catch((e) => console.error('[flex]', e && e.message)); } catch (e) { console.error('[flex] não rodou:', e && e.message); } }, 4 * 60000);
+  agendas.depoisDe('depois-do-deploy.flex', 4 * 60000, () => require('./lib/checkout/flex-historico-acerto').depoisDoDeploy());
 
   /* 27/12: as vendas do ML que ficaram sem frete — perguntadas ao Mercado Livre uma vez por regra, uma empresa depois da outra (lib/checkout/ml-frete-que-faltava) */
-  setTimeout(() => { try { require('./lib/checkout/ml-frete-que-faltava').depoisDoDeploy().catch((e) => console.error('[frete do ML]', e && e.message)); } catch (e) { console.error('[frete do ML] não rodou:', e && e.message); } }, 7 * 60000).unref();
+  agendas.depoisDe('depois-do-deploy.frete-do-ml', 7 * 60000, () => require('./lib/checkout/ml-frete-que-faltava').depoisDoDeploy(), { unref: true });
 
   /* 27/12: o frete da Amazon pela tabela dela, nas vendas já gravadas — uma vez por regra (lib/checkout/amazon-frete) — e, em seguida, o peso e a medida dos produtos do Magalu
      (lib/checkout/medidas-da-noite): as duas buscam no Bling, uma depois da outra */
-  setTimeout(() => { try { require('./lib/checkout/amazon-frete').depoisDoDeploy().catch((e) => console.error('[frete da Amazon]', e && e.message))
-    .then(() => require('./lib/checkout/medidas-da-noite').depoisDoDeploy()).catch((e) => console.error('[medidas do Magalu]', e && e.message)); } catch (e) { console.error('[frete da Amazon] não rodou:', e && e.message); } }, 9 * 60000).unref();
+  agendas.depoisDe('depois-do-deploy.frete-da-amazon-e-medidas', 9 * 60000, () => require('./lib/checkout/amazon-frete').depoisDoDeploy().catch((e) => console.error('[frete da Amazon]', e && e.message))
+    .then(() => require('./lib/checkout/medidas-da-noite').depoisDoDeploy()), { unref: true });
 
   /* 27/12: o valor da etiqueta nas vendas em que a loja contrata o frete (Leroy) — uma vez por regra (lib/checkout/etiqueta-frete-bling); poucas consultas ao Bling */
-  setTimeout(() => { try { require('./lib/checkout/etiqueta-frete-bling').depoisDoDeploy().catch((e) => console.error('[frete da etiqueta]', e && e.message)); } catch (e) { console.error('[frete da etiqueta] não rodou:', e && e.message); } }, 6 * 60000).unref();
+  agendas.depoisDe('depois-do-deploy.frete-da-etiqueta', 6 * 60000, () => require('./lib/checkout/etiqueta-frete-bling').depoisDoDeploy(), { unref: true });
 
   /* 27/12: o extrato do portal da Leroy (lib/checkout/mirakl-extrato) — na 1ª subida com a chave no Render; depois, toda madrugada */
-  setTimeout(() => { try { require('./lib/checkout/mirakl-extrato').depoisDoDeploy().catch((e) => console.error('[extrato da Leroy]', e && e.message)); } catch (e) { console.error('[extrato da Leroy] não rodou:', e && e.message); } }, 8 * 60000).unref();
+  agendas.depoisDe('depois-do-deploy.extrato-da-leroy', 8 * 60000, () => require('./lib/checkout/mirakl-extrato').depoisDoDeploy(), { unref: true });
 
   /* 27/12: a madrugada que o reinício cortou (ou que o serviço perdeu a hora de começar) continua — só de madrugada, uma empresa de cada vez (lib/checkout/noturna-fila) */
   const _retomarNoturnas = () => { try { const r = require('./lib/checkout/noturna-fila').depoisDoBoot(); if (Object.values(r).some(Boolean)) console.log('[NOTURNA] depois do reinício:', JSON.stringify(r)); } catch (e) { console.error('[NOTURNA] retomada:', e && e.message); } };
-  setTimeout(_retomarNoturnas, 5 * 60000).unref(); setInterval(_retomarNoturnas, 10 * 60000).unref();
+  agendas.depoisDe('madrugada.retomada', 5 * 60000, _retomarNoturnas, { unref: true }); agendas.aCada('madrugada.retomada', 10 * 60000, _retomarNoturnas, { unref: true });
 
   /* 24/12: 📸 a foto do estoque todo fim de dia (23h45), uma empresa depois da outra — lib/checkout/rotas-estoque-foto */
   try { require('./lib/checkout/rotas-estoque-foto').iniciarRelogio(); console.log('[foto do estoque] agendada (23h45)'); }
@@ -744,6 +745,7 @@ server.listen(PORT, () => {
    nova, deixa o que está em curso terminar (até ENCERRAMENTO_PRAZO_MS, 20 s) e registra o que foi cortado (lib/encerramento). */
 const _encerramento = require('./lib/encerramento').criar({ server, porta: _porta });
 _encerramento.registrarParada('crons das empresas', () => { for (const t of _tarefasCron) { try { t.stop(); } catch (e) {} } });
+_encerramento.registrarParada('agendas do processo', () => { agendas.parar(); });
 _encerramento.instalar();
 /* 27/12: o uso de memória fica anotado, e a queda do serviço também (a consulta saude_do_sistema do conector mostra) */
 require('./lib/memoria-do-servico').doServico({ encerramento: () => _encerramento.ultimoEncerramento() }).iniciar();

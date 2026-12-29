@@ -216,7 +216,8 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
     const solta2 = [bloq('http'), bloq('https')];
     const n = NE.criar({ empresa: 'amb', pecas: pecasFalsas({ pesosGalpao: pesos }) });
     const rota = async (q, adm) => { const res = { c: 0, b: null }; const okr = await n.rotas({ method: 'GET', headers: {} }, res, new URL('http://h/amb-checkout-offline/galpao-pesos' + q + (adm === false ? '' : (q ? '&' : '?') + 'k=' + encodeURIComponent(process.env.ADMIN_KEY)))); await new Promise((r2) => setImmediate(r2)); return [okr, res.c, res.b]; };
-    let not1, not2, not3, not4, R1, R2, R3, R4, cAgora;
+    let not1, not2, not3, not4, R1, R2, R3, R4, R5, cAgora;
+    const FU = require('../lib/checkout/contexto-fundo'), jan = FU.janelaRotinaPesada; FU.janelaRotinaPesada = () => ({ ok: true });   /* (28/12, Codex A148) o teste não depende da hora em que roda */
     try {
       not1 = await n.rotinaNoturna('teste');
       resultado = Object.assign({}, resultado, { lidos: 1, faltam: 1, parou: 'o Bling não respondeu o produto X (HTTP 429) — o resto fica pra próxima noite' });
@@ -228,7 +229,8 @@ const prod = (pb, pl) => ({ ok: true, status: 200, data: { data: { id: 1, pesoBr
       R1 = await rota('', false); R2 = await rota('');
       chamadas.length = 0; R3 = await rota('?agora=1'); cAgora = chamadas.slice();
       rodando = true; R4 = await rota('?agora=1'); rodando = false;
-    } finally { solta2.forEach((f) => f()); console.log = _l; console.error = _e; global.setTimeout = _st; }
+      { const n0 = chamadas.length; FU.janelaRotinaPesada = () => ({ ok: false, esperaMs: 60000 }); R5 = await rota('?agora=1'); assert.deepStrictEqual([R5[1], R5[2].ok, chamadas.length - n0], [409, false, 0], 'com o galpão trabalhando não roda'); }
+    } finally { FU.janelaRotinaPesada = jan; solta2.forEach((f) => f()); console.log = _l; console.error = _e; global.setTimeout = _st; }
     const nomes = not1.etapas.map((x) => x.nome), ep1 = not1.etapas.find((x) => x.nome === 'pesos dos produtos do galpão'), ep2 = not2.etapas.find((x) => x.nome === 'pesos dos produtos do galpão');
     assert.deepStrictEqual([nomes.indexOf('pesos dos produtos do galpão'), nomes[nomes.length - 1]], [nomes.length - 2, 'fotos do catálogo'], 'a etapa dos pesos vem logo antes das fotos (que ficam por último)');
     assert.deepStrictEqual([ep1.estado, ep1.detalhe], ['ok', GP.texto({ contados: 2, lidos: 2, com_peso: 2, sem_peso: 0, nao_achados: 0, sem_id: 0, faltam: 0 })]);
