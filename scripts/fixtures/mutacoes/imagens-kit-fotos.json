@@ -61,26 +61,20 @@
   {
    "nome": "mexe no kit de outra quantidade",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "!c || c.id !== String(base.id) || c.qtd !== vezes) return { erro: 'o '",
-   "para": "!c || c.id !== String(base.id)) return { erro: 'o '"
+   "de": "c.id !== String(base.id) || c.qtd !== vezes)) return",
+   "para": "c.id !== String(base.id))) return"
   },
   {
    "nome": "mexe no kit de outro produto",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "!c || c.id !== String(base.id) || c.qtd !== vezes) return { erro: 'o '",
-   "para": "!c || c.qtd !== vezes) return { erro: 'o '"
+   "de": "(!c || c.id !== String(base.id) || c.qtd !== vezes)) return",
+   "para": "(!c || c.qtd !== vezes)) return"
   },
   {
    "nome": "a variação de outra quantidade é mexida",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "if (!v || c.qtd !== vezes)",
-   "para": "if (!v)"
-  },
-  {
-   "nome": "o kit simples no lugar do de variações",
-   "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "base.formato === 'V' ? !fs.length :",
-   "para": "base.formato === 'V' ? false :"
+   "de": "c && c.qtd === vezes && filhas(base)",
+   "para": "c && filhas(base)"
   },
   {
    "nome": "não anda",
@@ -115,8 +109,8 @@
   {
    "nome": "uma que cai derruba todas",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "        try { itens.push(Object.assign({ qual }, f ? await daVariacao(f, base, vezes) : await por(kit, base, base))); }\n        catch (e) {",
-   "para": "        itens.push(Object.assign({ qual }, f ? await daVariacao(f, base, vezes) : await por(kit, base, base)));\n        if (0) { const e = {};"
+   "de": "        try { itens.push(Object.assign({ qual }, f ? await daVariacao(f, t.lidas.get(f.id), base, vezes) : (!quantas(kit) && t.pai) || await por(kit, base, base))); }\n        catch (e) {",
+   "para": "        itens.push(Object.assign({ qual }, f ? await daVariacao(f, t.lidas.get(f.id), base, vezes) : (!quantas(kit) && t.pai) || await por(kit, base, base)));\n        if (0) { const e = {};"
   },
   {
    "nome": "a capa é a do pai mesmo sem foto",
@@ -133,8 +127,8 @@
   {
    "nome": "a prévia das variações não conta",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "if (!FOTOS.quantas(x)) fotos.semFotos++;",
-   "para": ""
+   "de": "+ boas.filter((d) => d[1]).length };",
+   "para": "};"
   },
   {
    "nome": "o kit de quantidade errada passa",
@@ -165,6 +159,54 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": "if(x.erro)erro=true",
    "para": "if(0)erro=true"
+  },
+  {
+   "nome": "o produto de outro leva a foto do pai",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "    if (!boas) return { erro:",
+   "para": "    if (0) return { erro:"
+  },
+  {
+   "nome": "a variação torta não segura o pai do kit",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "pai: outras.length ? {",
+   "para": "pai: 0 ? {"
+  },
+  {
+   "nome": "sem ler todas, o pai do kit vai",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "return boas ? { lidas, pai: { erro: 'não consegui ler no Bling: ' + naoLeu.join(', ') } }",
+   "para": "return boas ? { lidas }"
+  },
+  {
+   "nome": "não leu nenhuma vira não é dele",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": ": { erro: 'não consegui ler as variações do ' + sku + ' no Bling' }",
+   "para": ": { erro: 'o ' + sku + ' não é' }"
+  },
+  {
+   "nome": "lê a variação duas vezes",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "const alvo = lida || await",
+   "para": "const alvo = await"
+  },
+  {
+   "nome": "a prévia conta o pai do kit torto",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "boas.length === filhas(kit).length ? 1 : 0",
+   "para": "1"
+  },
+  {
+   "nome": "a prévia conta a que não é do pai",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "const boas = dele.filter((d) => d[0])",
+   "para": "const boas = dele"
+  },
+  {
+   "nome": "o pai que já tem foto vira falta",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "(!quantas(kit) && t.pai) || await",
+   "para": "t.pai || await"
   }
  ]
 }
