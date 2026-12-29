@@ -176,7 +176,7 @@
   {
    "nome": "m28 o boleto vai pro mês do vencimento",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const dentro = doPortal || (movimento ? mesesDoTexto(texto) : c.tipo === 'investimento' && !doNome.length ? umSo(mesesDoTexto(texto, true)) : []),",
+   "de": "const dentro = doPortal || (metade ? [] : movimento ? mesesDoTexto(texto) : c.tipo === 'investimento' && !doNome.length ? umSo(mesesDoTexto(texto, true)) : []),",
    "para": "const dentro = mesesDoTexto(texto),"
   },
   {
@@ -380,7 +380,7 @@
   {
    "nome": "reler le tudo de novo toda vez",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "if (!n.p) return comMarca(Object.assign({}, x, { leitura: LEITURA }), n);",
+   "de": "if (!n.p) return comMarca(Object.assign({}, x, { leitura: LEITURA }, n.escaneado ? { escaneado: true } : {}), n);",
    "para": "if (!n.p) return comMarca(Object.assign({}, x), n);"
   },
   {
@@ -464,7 +464,7 @@
   {
    "nome": "o que já estava guardado não é relido",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const LEITURA = 7,",
+   "de": "const LEITURA = 8,",
    "para": "const LEITURA = 5,"
   },
   {

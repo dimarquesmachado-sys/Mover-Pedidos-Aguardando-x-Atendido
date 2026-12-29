@@ -26,9 +26,9 @@ $('b').addEventListener('click', async () => {
     }
     const header = cookies.map(c => `${c.name}=${c.value}`).join('; ');
     st.textContent = 'Enviando pro importador (' + cookies.length + ' cookies)...';
-    const r = await fetch(HOST + '/magalu/nf-full/cookie?empresa=' + emp + '&k=' + encodeURIComponent(key), {
+    const r = await fetch(HOST + '/magalu/nf-full/cookie?empresa=' + emp, {   /* 2.1.68: a chave só no header */
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
       body: JSON.stringify({ texto: 'cookie: ' + header + '\nuser-agent: ' + navigator.userAgent })
     });
     const d = await r.json().catch(() => null);

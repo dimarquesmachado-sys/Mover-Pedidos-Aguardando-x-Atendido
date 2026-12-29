@@ -32,7 +32,7 @@ for (const f of injetados) {
 
 /* o navegador de mentira: tudo o que os scripts ESCREVEM na página fica anotado */
 function navegador(guardado) {
-  const st = Object.assign({}, guardado), escritas = [], gravacoes = [], chamadas = [], porSel = {};
+  const st = Object.assign({}, guardado), escritas = [], gravacoes = [], chamadas = [], pedidos = [], porSel = {};
   const mk = () => {
     const h = {};
     const alvo = { style: {}, dataset: {}, _h: h, checked: false, disabled: false, value: '', textContent: '', innerHTML: '', className: '',
@@ -54,8 +54,8 @@ function navegador(guardado) {
   /* a tela do importador do Bling responde (é dela que os blocos tiram a conta logada — a da AMBTotal: em outra o Shopee Full nem consulta, 2.1.59); os servidores respondem 500 —
      basta pra ver COM QUE CHAVE cada bloco chamou */
   const TELA = '<script>initForm(14901993834)</script><select id="loja_xml"><option value="">Selecione</option><option value="203146903">Mercado Livre</option></select><select id="unidadeNegocio"><option value="">Selecione</option><option value="777">FULL MERCADO LIVRE</option></select>';
-  const fetch = async (url) => {
-    const u = String(url); chamadas.push(u);
+  const fetch = async (url, opt) => {
+    const u = String(url); chamadas.push(u); pedidos.push({ u, chave: (opt && opt.headers && opt.headers['X-Admin-Key']) || null });
     const tela = /importador\.notas\.fiscais/.test(u);
     return { ok: tela, status: tela ? 200 : 500, redirected: false, url: u, headers: { get: () => null }, text: async () => (tela ? TELA : ''), json: async () => ({}), blob: async () => ({ size: 0 }) };
   };
@@ -68,7 +68,7 @@ function navegador(guardado) {
     location: { href: 'https://www.bling.com.br/b/notas.fiscais.php', pathname: '/b/notas.fiscais.php', origin: 'https://www.bling.com.br', search: '', hash: '' } });
   ctx.window = ctx; ctx.self = ctx;
   for (const f of ['tb-empresas.js', 'tb-sinal.js', 'tb-importacao.js', 'ct-nf.js', 'ct-mlfull.js']) vm.runInContext(ler(f), ctx, { filename: f });
-  return { st, escritas, gravacoes, chamadas, achar, ctx };
+  return { st, escritas, gravacoes, chamadas, pedidos, achar, ctx };
 }
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const rejeicoes = [];
@@ -85,9 +85,11 @@ process.on('unhandledRejection', (e) => { rejeicoes.push(e); });
   assert.deepStrictEqual(vaza(n.escritas), [], 'a chave de admin não pode ser escrita na página do Bling (HTML, texto nem valor de campo)');
   assert.ok(!n.escritas.some((t) => /<input[^>]*password/i.test(t)), 'os painéis não podem ter campo de senha');
   assert.ok(n.escritas.some((t) => /guardada na Central/.test(t)), 'o painel diz que a chave está guardada (e onde trocar), sem mostrá-la');
-  const doMover = n.chamadas.filter((u) => /mover-pedidos/.test(u) && !/diagnostico\/modulos/.test(u)), daShopee = n.chamadas.filter((u) => /shopee/.test(u));
-  assert.ok(doMover.length >= 2 && doMover.every((u) => u.indexOf('k=' + CENTRAL) !== -1), 'Magalu Full e ML Full chamam o Mover com a chave DA CENTRAL: ' + doMover.length);
-  assert.ok(daShopee.length >= 1 && daShopee.every((u) => u.indexOf('k=' + SHOPEE) !== -1), 'o Shopee Full segue chamando o serviço dele com a chave dele');
+  /* 2.1.68 (29/12): a chave vai no CABEÇALHO do pedido — em nenhum endereço (o endereço aparece na aba Rede da página do Bling) */
+  const doMover = n.pedidos.filter((p) => /mover-pedidos/.test(p.u) && !/diagnostico\/modulos/.test(p.u)), daShopee = n.pedidos.filter((p) => /shopee/.test(p.u));
+  assert.ok(doMover.length >= 2 && doMover.every((p) => p.chave === CENTRAL), 'Magalu Full e ML Full chamam o Mover com a chave DA CENTRAL: ' + doMover.length);
+  assert.ok(daShopee.length >= 1 && daShopee.every((p) => p.chave === SHOPEE), 'o Shopee Full segue chamando o serviço dele com a chave dele');
+  assert.deepStrictEqual(n.chamadas.filter((u) => /SEGREDO|[?&]k=/.test(u)), [], 'nenhum endereço chamado leva chave');
 
   /* o Salvar de cada painel do Bling não grava nem apaga chave */
   const antes = n.gravacoes.length;
@@ -102,15 +104,15 @@ process.on('unhandledRejection', (e) => { rejeicoes.push(e); });
   /* 3b) a Central sem a ADMIN_KEY: vale a que o painel antigo tinha salvo (nada cadastrado se perde) */
   n = navegador({ tb_empresa: 'amb', chave: VELHA, sp_chave: SHOPEE });
   await espera(250);
-  const mov = n.chamadas.filter((u) => /mover-pedidos/.test(u) && !/diagnostico\/modulos/.test(u));
-  assert.ok(mov.length >= 2 && mov.every((u) => u.indexOf('k=' + VELHA) !== -1), 'sem chave na Central, a do painel antigo continua valendo');
+  const mov = n.pedidos.filter((p) => /mover-pedidos/.test(p.u) && !/diagnostico\/modulos/.test(p.u));
+  assert.ok(mov.length >= 2 && mov.every((p) => p.chave === VELHA && !/[?&]k=/.test(p.u)), 'sem chave na Central, a do painel antigo continua valendo (no cabeçalho)');
   assert.deepStrictEqual(vaza(n.escritas), [], 'e continua fora da página');
 
   /* 3c) sem chave nenhuma: o painel diz onde colar (a Central), e não chama servidor com chave vazia */
   n = navegador({ tb_empresa: 'amb' });
   await espera(250);
   assert.ok(n.escritas.some((t) => /falta a ADMIN_KEY do Mover-Pedidos/.test(t) && /Central/.test(t)), 'sem chave, o painel aponta a Central');
-  assert.ok(!n.chamadas.some((u) => /[?&]k=(&|$)/.test(u)), 'sem chave não se chama o servidor com k= vazio');
+  assert.ok(!n.chamadas.some((u) => /[?&]k=(&|$)/.test(u)) && !n.pedidos.some((p) => /mover-pedidos|shopee/.test(p.u) && !/diagnostico\/modulos/.test(p.u) && !p.chave && /\/(ext|fbs)\//.test(p.u)), 'sem chave não se chama o servidor com k= vazio nem sem o cabeçalho');
 
   /* 3d) a Girassol (Chrome — onde o dono viu o aviso de senha): o painel é montado e não tem campo de senha nem chave */
   n = navegador({ tb_empresa: 'girassol', sceKey: CENTRAL, chave: VELHA, sp_chave: SHOPEE });

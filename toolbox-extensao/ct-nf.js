@@ -266,7 +266,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
     }
     try {
       const idEmpresa = await descobrirIdEmpresa();
-      const r = await fetch(cfg.servidor + '/magalu/nf-full/ext/estado?k=' + encodeURIComponent(cfg.chave) + '&idEmpresa=' + idEmpresa);
+      const r = await tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + '/magalu/nf-full/ext/estado?idEmpresa=' + idEmpresa);   /* 2.1.68: a chave no cabeçalho */
       const j = await r.json();
       if (!j.ok) throw new Error(j.erro || 'servidor recusou');
 
@@ -365,7 +365,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
       async function rodada(tipo, url, quantas, rotulo) {
         if (!quantas) return;
         msg('Baixando ' + quantas + ' nota' + (quantas === 1 ? '' : 's') + ' de ' + rotulo + '…');
-        const rz = await fetch(cfg.servidor + comChave(url, cfg.chave));   // 17/12: o link vem sem a chave
+        const rz = await tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + url);   // 17/12: o link vem sem a chave; 2.1.68: ela vai no cabeçalho
         if (!rz.ok) throw await falhaDownloadZip(rz, rotulo);   // 17/12: com o motivo do servidor
         const blob = await rz.blob();
         if (blob.size > 3000000) throw new Error('o ZIP de ' + rotulo + ' tem ' + Math.round(blob.size / 1000) + ' KB e o Bling só aceita 3 MB.');
@@ -389,7 +389,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
            sem conteúdo não é evidência de o Bling ter processado nada. */
         if (!res.falhas_reais && !res.corpo_vazio) {
           try {
-            const rReg = await fetch(cfg.servidor + '/magalu/nf-full/ext/registrar?k=' + encodeURIComponent(cfg.chave), {
+            const rReg = await tbCarteiroDe(cfg.servidor, cfg.chave).pedir(cfg.servidor + '/magalu/nf-full/ext/registrar', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ empresa: pendente.empresa, arquivo: pendente.arquivo, tipo: tipo, resumo: res })
             });
@@ -668,13 +668,13 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         msg('Buscando notas na Shopee… (pode levar ~1 min)');
         abrir();
         try {
-          const rB = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/buscar?k=' + encodeURIComponent(cfg.sp_chave));
+          const rB = await tbCarteiroDe(cfg.sp_servidor, cfg.sp_chave).pedir(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/buscar');   /* 2.1.68: a chave no cabeçalho */
           if (!rB.ok) _buscaFalhou = 'HTTP ' + rB.status;
         } catch (e) { _buscaFalhou = String(e.message || e); }
       }
 
       // lê o estado (instantâneo: só conta as novas do ZIP que o cron já baixou)
-      const r = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/estado?k=' + encodeURIComponent(cfg.sp_chave) + '&idEmpresa=' + encodeURIComponent(idEmpresa));
+      const r = await tbCarteiroDe(cfg.sp_servidor, cfg.sp_chave).pedir(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/estado?idEmpresa=' + encodeURIComponent(idEmpresa));
       const j = await r.json();
       if (!j.ok) throw new Error(j.erro || j.motivo || 'servidor recusou');
       if (tbChave(j.empresa) !== tbChave(cfg.sp_loja)) throw new Error('o servidor respondeu pela loja "' + j.empresa + '", e a configurada é a "' + cfg.sp_loja + '"');
@@ -722,7 +722,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
       async function rodada(tipo, url, quantas, rotulo) {
         if (!quantas || !url) return;
         msgR('Baixando ' + quantas + ' nota' + (quantas === 1 ? '' : 's') + ' de ' + rotulo + '…');
-        const rz = await fetch(cfg.sp_servidor + comChave(url, cfg.sp_chave));   // 17/12: o link vem sem a chave
+        const rz = await tbCarteiroDe(cfg.sp_servidor, cfg.sp_chave).pedir(cfg.sp_servidor + url);   // 17/12: o link vem sem a chave; 2.1.68: ela vai no cabeçalho
         if (!rz.ok) throw await falhaDownloadZip(rz, rotulo);   // 17/12: com o motivo do servidor
         const blob = await rz.blob();
         if (blob.size > 3000000) throw new Error('o ZIP de ' + rotulo + ' tem ' + Math.round(blob.size / 1000) + ' KB e o Bling só aceita 3 MB.');
@@ -743,7 +743,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
         if (!res.falhas_reais && !res.corpo_vazio) {
           try {
             const nomeArq = decodeURIComponent((url.split('/fbs/zip/')[1] || '').split('?')[0]);
-            if (nomeArq) { const rReg = await fetch(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/registrar?k=' + encodeURIComponent(cfg.sp_chave) + '&arquivo=' + encodeURIComponent(nomeArq)); if (!rReg.ok) _regFalhou = await avisoDoRegistro(rReg); }   /* 16/12/2026: o 409 do lote expirado/ilegível diz o porquê */
+            if (nomeArq) { const rReg = await tbCarteiroDe(cfg.sp_servidor, cfg.sp_chave).pedir(cfg.sp_servidor + '/' + encodeURIComponent(cfg.sp_loja) + '/fbs/ext/registrar?arquivo=' + encodeURIComponent(nomeArq)); if (!rReg.ok) _regFalhou = await avisoDoRegistro(rReg); }   /* 16/12/2026: o 409 do lote expirado/ilegível diz o porquê */
           } catch (e) { _regFalhou = await avisoDoRegistro(null, e); }
         }
       }

@@ -113,6 +113,34 @@ function comChave(url, chave) {
   return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(chave);
 }
 
+/* 2.1.68 (29/12/2026, revisão geral da Toolbox) — A CHAVE VAI NO CABEÇALHO, NÃO NO ENDEREÇO.
+   A regra da casa: "a chave de admin vem pelo header". O endereço aparece na aba Rede do navegador (e no print dela), no
+   registro do servidor e de quem estiver no caminho; o cabeçalho, não. Os três blocos de NF-e (Magalu Full, ML Full e Shopee
+   Full) ainda mandavam `?k=` de dentro da aba do Bling.
+   De dentro da página do Bling o navegador PERGUNTA ao servidor antes de mandar um cabeçalho que não é dos comuns (a
+   pré-consulta do CORS). O servidor que ainda não responde "pode" faz o navegador barrar o pedido ANTES de enviá-lo — e
+   aí, só aí, a chave vai como ia, pelo endereço: nenhuma importação para por causa disto. Quem decide é um pedido de
+   LEITURA (GET: repetir não muda nada no servidor); o que grava (POST) segue o modo já decidido e nunca é repetido.
+     tbCarteiro(chave, buscar?) → { pedir(url, opt) → a resposta, modo() → null (ainda não se sabe) | 'cabecalho' | 'endereco' }
+     tbCarteiroDe(servidor, chave) → o carteiro daquele servidor com aquela chave (um só por página: o modo é do servidor) */
+function tbCarteiro(chave, buscar) {
+  const ir = buscar || ((u, o) => fetch(u, o));
+  let modo = null;
+  const comCabecalho = (opt) => Object.assign({}, opt || {}, { headers: Object.assign({}, (opt && opt.headers) || {}, { 'X-Admin-Key': chave }) });
+  async function pedir(url, opt) {
+    if (modo === 'endereco') return ir(comChave(url, chave), opt);
+    const leitura = !opt || !opt.method || String(opt.method).toUpperCase() === 'GET';
+    try { const r = await ir(url, comCabecalho(opt)); modo = 'cabecalho'; return r; } catch (e) {
+      if (modo === 'cabecalho' || !leitura) throw e;   /* o servidor já aceitou o cabeçalho (é rede), ou é pedido que grava: não repete */
+      const r = await ir(comChave(url, chave), opt);    /* falhou também: é rede — o erro sobe e o modo segue por decidir */
+      modo = 'endereco';
+      return r;
+    }
+  }
+  return { pedir, modo: () => modo };
+}
+const _tbCarteiros = {};
+function tbCarteiroDe(servidor, chave) { const k = String(servidor) + '\n' + String(chave); return _tbCarteiros[k] || (_tbCarteiros[k] = tbCarteiro(chave)); }
 /* 2.1.37 (24/12/2026) — AS CHAVES SAEM DO BLING.
    O dono: "O Chrome está solicitando atualização da senha praticamente toda vez que navegamos entre páginas do Bling.
    Inclusive, está preenchendo automaticamente o campo de pesquisa superior do Bling com o nome de usuário do login" …
@@ -147,5 +175,5 @@ async function avisoDoRegistro(r, e) {
 /* export só existe no Node (teste); no navegador a função vira global do
    isolated world, visível pro ct-nf.js carregado depois (ordem no manifest) */
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip, avisoDoRegistro, comChave, tbChaveAdmin, tbLinhaChave, TB_ONDE_CHAVE };
+  module.exports = { resumirImportacaoBling, estadoFbsShopee, comAlertaFbs, falhaDownloadZip, avisoDoRegistro, comChave, tbCarteiro, tbCarteiroDe, tbChaveAdmin, tbLinhaChave, TB_ONDE_CHAVE };
 }

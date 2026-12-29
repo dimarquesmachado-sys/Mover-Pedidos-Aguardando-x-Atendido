@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Toolbox — Girassol · GOOD · AMB",
-  "version": "2.1.67",
+  "version": "2.1.68",
   "description": "Todas as ferramentas de todas as empresas numa extensão só. Instale num navegador por empresa e escolha a empresa da instância na primeira configuração.",
   "permissions": [
     "storage",
@@ -183,13 +183,14 @@
       "bg-esteira-aba.js",
       "bg-magalu-apuracao.js",
       "bg-fotos.js",
-      "bg-fotos-tiktok.js"
+      "bg-fotos-tiktok.js",
+      "bg-vivo.js"
     ]
   },
   "options_page": "options.html",
   "action": {
     "default_popup": "popup.html",
-    "default_title": "GOOD Toolbox"
+    "default_title": "Toolbox"
   },
   "icons": {
     "16": "icon16.png",

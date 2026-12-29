@@ -15,6 +15,13 @@ chrome.storage.local.get(['sceKey', 'tb_empresa'], (v) => {
   if (v.sceKey) $('key').value = v.sceKey;
 });
 
+/* 2.1.68: o que o servidor (ou o erro) diz entra como TEXTO — nunca montado como HTML */
+function dizer(res, classe, texto) {
+  const s = document.createElement('span');
+  s.className = classe; s.textContent = texto;
+  res.textContent = ''; res.appendChild(s);
+}
+
 $('btn').addEventListener('click', async () => {
   const key = $('key').value.trim();
   const emp = $('emp').value;
@@ -50,22 +57,21 @@ $('btn').addEventListener('click', async () => {
     const nomeEmp = _fEmp ? _fEmp.curto.toUpperCase() : emp;
     if (!confirm('A conta logada no Seller Center desta janela é a da ' + nomeEmp + '?')) { res.textContent = ''; $('btn').disabled = false; return; }
     res.textContent = '⏳ enviando ' + porNome.size + ' cookies…';
-    /* a chave vai na QUERY: o guard global do app valida por ?k= antes das rotas */
-    const r = await fetch(HOST + '/' + emp + '/shopee-sessao-cookies?k=' + encodeURIComponent(key), {
+    /* 2.1.68: a chave vai só no HEADER (a rota lê o X-Admin-Key; o endereço aparecia na aba Rede e em registro de servidor) */
+    const r = await fetch(HOST + '/' + emp + '/shopee-sessao-cookies', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
       body: JSON.stringify({ cookie })
     });
     const d = await r.json().catch(() => null);
     if (r.ok && d && d.ok) {
-      res.innerHTML = d.viva
-        ? '<span class="ok">✅ sessão gravada e VIVA (' + porNome.size + ' cookies)</span>'
-        : '<span class="err">⚠ gravada, mas o teste não confirmou a sessão' + (d.teste && d.teste.motivo ? (' — ' + d.teste.motivo) : '') + '. Confere se a conta logada é a da empresa escolhida.</span>';
+      if (d.viva) dizer(res, 'ok', '✅ sessão gravada e VIVA (' + porNome.size + ' cookies)');
+      else dizer(res, 'err', '⚠ gravada, mas o teste não confirmou a sessão' + (d.teste && d.teste.motivo ? (' — ' + d.teste.motivo) : '') + '. Confere se a conta logada é a da empresa escolhida.');
     } else {
-      res.innerHTML = '<span class="err">falhou: ' + ((d && d.erro) || ('HTTP ' + r.status)) + '</span>';
+      dizer(res, 'err', 'falhou: ' + ((d && d.erro) || ('HTTP ' + r.status)));
     }
   } catch (e) {
-    res.innerHTML = '<span class="err">erro: ' + (e.message || e) + '</span>';
+    dizer(res, 'err', 'erro: ' + (e.message || e));
   }
   $('btn').disabled = false;
 });

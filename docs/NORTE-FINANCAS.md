@@ -107,6 +107,8 @@ Quatro peças que se ligam, e que o mercado chama assim:
   estava guardada sai da lista sozinha, e continua em "arquivos tirados".
 - **Não se lança no DRE:** a comissão, a tarifa e a coparticipação dessas notas já entram pelas vendas. As duas de entrega somam o frete que o COMPRADOR pagou e ficou com o Magalu:
   não é custo da loja. Lançar à mão contaria duas vezes.
+- **O papel escaneado (29/12):** o dono, "Passar a subir tudo na verdade". O PDF sem texto dentro vai pelo caminho da foto: o navegador transforma a página em imagem (PDF.js) e lê (Tesseract). Até 12 páginas;
+  se alguma não se lê, o extrato entra sem o mês, e a tela pede. Serve pra dizer de quem é, o que é e o mês: o extrato escaneado NÃO é somado (letra lida errada viraria dinheiro errado), e a tela diz.
 - **Automático:** a API do Magalu não documenta consulta de nota de serviço. O caminho é a Toolbox, na página do portal: falta ver como a página pede o arquivo.
 
 ## O arquivo na empresa errada (27/12/2026)

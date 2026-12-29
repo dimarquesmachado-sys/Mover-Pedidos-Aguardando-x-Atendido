@@ -87,8 +87,11 @@ assert.strictEqual(comChave('/ml-full/zip?empresa=amb', ''), '/ml-full/zip?empre
 assert.strictEqual(comChave('', 'chave'), '', 'sem link, nada');
 assert.strictEqual(comChave('/x?pack=1', 'c'), '/x?pack=1&k=c', '`pack=` não é a chave');
 { const tb = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-nf.js'), 'utf8'), mlf = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-mlfull.js'), 'utf8');
-  assert.ok(/fetch\(cfg\.servidor \+ comChave\(url, cfg\.chave\)\)/.test(tb) && /fetch\(cfg\.sp_servidor \+ comChave\(url, cfg\.sp_chave\)\)/.test(tb) && /fetch\(cfg\.servidor \+ comChave\(url, cfg\.chave\)\)/.test(mlf),
+  /* 2.1.68 (29/12): a chave guardada vai pelo CARTEIRO (tb-importacao.js › tbCarteiro: no cabeçalho; pelo endereço só com o servidor que ainda não o aceita) */
+  const pelo = (srv, ch) => 'tbCarteiroDe(cfg.' + srv + ', cfg.' + ch + ').pedir(cfg.' + srv + ' + url)';
+  assert.ok(tb.includes(pelo('servidor', 'chave')) && tb.includes(pelo('sp_servidor', 'sp_chave')) && mlf.includes(pelo('servidor', 'chave')),
     'os três downloads de ZIP (Magalu, Shopee, ML Full) põem a chave guardada na Toolbox');
+  assert.ok(!/\bfetch\(cfg\.(sp_)?servidor/.test(tb) && !/\bfetch\(cfg\.servidor/.test(mlf), 'nenhum pedido ao nosso servidor sai direto pelo fetch (iria sem a chave, ou com ela no endereço)');
   const manifesto = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'manifest.json'), 'utf8'));
   const gML = manifesto.content_scripts.find((c) => c.js.includes('ct-mlfull.js'));
   assert.ok(gML && gML.js.indexOf('tb-importacao.js') >= 0 && gML.js.indexOf('tb-importacao.js') < gML.js.indexOf('ct-mlfull.js'), 'tb-importacao.js (o comChave) carrega antes do ct-mlfull.js'); }
