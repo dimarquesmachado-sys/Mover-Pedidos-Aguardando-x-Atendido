@@ -149,6 +149,9 @@ const NFE = () => ({
       /* sem ninguém do TikTok na fila: nem consulta */
       const v = cena({ man: { 17: MAN()[17], 16: MAN()[16] } });
       assert.deepStrictEqual([(await v.pedir()).pendentes, v.o.tkIdas.length], [[], 0]);
+      /* 29/12 (o job das mutações): e a empresa sem TikTok ligado, com a fila vazia, é "nenhum" — não "o TikTok não respondeu" */
+      { const semTk = cena({ man: { 17: MAN()[17] }, extra: { tiktokOAuth: () => ({ lerToken: () => null, chamar: async () => { throw new Error('não era pra chamar'); } }) } }), r = await semTk.pedir();
+        assert.deepStrictEqual([r._s, r.ok, r.total, r.pendentes, 'erro' in r], [200, true, 0, [], false], emp + ': fila vazia sem o TikTok ligado — ' + JSON.stringify(r)); }
       /* registro ilegível / sem pasta: diz, não inventa */
       const rq = cena(); fs.writeFileSync(path.join(rq.dir, T.ARQ), '{ quebrado');
       for (const qs of ['', '?preparar=11', '?resolver=10&como=cancelada&confirma=sim']) { const r = await rq.pedir(qs); assert.deepStrictEqual([r.ok, r.etapa, r.pendentes, rq.o.escritas.length], [false, 'registro', undefined, 0], emp + ': registro ilegível — ' + qs); }
