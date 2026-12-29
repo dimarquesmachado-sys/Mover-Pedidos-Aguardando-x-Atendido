@@ -173,8 +173,9 @@ const ped = (id, valor, itens, extra) => Object.assign({ id, numero: id * 10, da
     const r = await PP.ultimasVendas(['A', 'B', 'C', 'D'], (sku, signal) => { if (sku === 'B') { sinais.push(signal); return new Promise(() => {}); } if (sku === 'C') return Promise.reject(new Error('x')); return Promise.resolve('2026-12-01'); }, 1, { cada: 30 });
     assert.deepStrictEqual([r, sinais[0].aborted, Date.now() - t0 < 3000], [{ A: '2026-12-01', B: null, C: null, D: '2026-12-01' }, true, true]);
     let pedidas = 0;
-    const r2 = await PP.ultimasVendas(['A', 'B', 'C'], () => { pedidas++; return new Promise(() => {}); }, 1, { cada: 40, total: 60 });
-    assert.deepStrictEqual([r2, pedidas], [{ A: null, B: null, C: null }, 2], 'passou o prazo do conjunto: o que falta fica sem data, sem perguntar');
+    /* (29/12: a 1ª consulta gasta o prazo inteiro no relógio — com dois tempos que somavam o prazo exato, 1 ms do relógio decidia e o teste falhava 1 vez em 6) */
+    const r2 = await PP.ultimasVendas(['A', 'B', 'C'], () => { pedidas++; const ate = Date.now() + 70; while (Date.now() < ate); return new Promise(() => {}); }, 1, { cada: 40, total: 60 });
+    assert.deepStrictEqual([r2, pedidas], [{ A: null, B: null, C: null }, 1], 'passou o prazo do conjunto: o que falta fica sem data, sem perguntar');
     assert.deepStrictEqual(PP.PRAZO_ULTIMA, { cada: 8000, total: 40000 });
   }
 
