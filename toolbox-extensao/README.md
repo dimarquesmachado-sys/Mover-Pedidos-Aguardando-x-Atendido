@@ -71,6 +71,10 @@ ou com preço automático. Tipo sem anúncio continua só simulação. Desde a 2
 escreve o título do Clássico e o do Premium. Sai uma planilha por tipo, que sobe na tela "Criar anúncios" do Bling (seta pra cima, ver a prévia); quem publica é a pessoa. Um tipo por vez: juntos,
 o Bling mistura título e preço. O que falta é dito, e sem isso a planilha não sai.
 
+**Anúncio do Mercado Livre sem planilha (2.1.67, 29/12/2026)**: na grade, cada produto tem o botão "📢 Anunciar" na coluna do Mercado Livre (e o de cima segue valendo pros marcados). Preenche ali mesmo,
+"Criar no Bling" deixa um rascunho e mostra o que não ficou igual, e "Publicar no Mercado Livre" publica depois de confirmar e acerta a garantia de 3 meses e a retirada em mãos. A planilha fica
+de reserva, em "prefiro por planilha".
+
 **A Esteira em arquivos menores (2.1.66, 29/12/2026)**: por dentro, a Esteira virou seis arquivos (a planilha, a tela do Bling, o quadro na tela, a sincronização de preço e o resumo saíram do
 `ct-esteira.js`). Nada muda no uso.
 

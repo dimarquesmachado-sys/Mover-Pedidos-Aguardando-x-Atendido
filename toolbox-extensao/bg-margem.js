@@ -48,7 +48,7 @@
   }
 
   /* pede ao servidor. `amb`: { ler(chaves) → objeto do storage, fetch, ficha(emp) → { checkout } }; `url(base, checkout)` → string | null */
-  async function pedir(amb, montar, ruim, nao404) {
+  async function pedir(amb, montar, ruim, nao404, corpo) {   /* corpo: manda por POST, com mais prazo (o cadastro lê cada variação no Bling) */
     var cfg = await amb.ler(['tb_empresa', 'tb_servidor', 'sceKey', 'tbBlingKey', 'chave']);
     var emp = cfg && cfg.tb_empresa;
     if (!emp) return { ok: false, motivo: 'escolha a empresa na Central da Toolbox' };
@@ -61,8 +61,8 @@
     var r, relogio = null;
     try {
       var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-      if (ctl) relogio = setTimeout(function () { try { ctl.abort(); } catch (e) { /* já acabou */ } }, PRAZO_MS);
-      r = await amb.fetch(url, { method: 'GET', headers: { 'X-Admin-Key': chave }, signal: ctl ? ctl.signal : undefined });
+      if (ctl) relogio = setTimeout(function () { try { ctl.abort(); } catch (e) { /* já acabou */ } }, corpo ? 4 * PRAZO_MS : PRAZO_MS);
+      r = await amb.fetch(url, { method: corpo ? 'POST' : 'GET', headers: corpo ? { 'X-Admin-Key': chave, 'Content-Type': 'application/json' } : { 'X-Admin-Key': chave }, body: corpo ? JSON.stringify(corpo) : undefined, signal: ctl ? ctl.signal : undefined });
     } catch (e) { return { ok: false, motivo: 'o servidor não respondeu' }; }
     finally { if (relogio) clearTimeout(relogio); }
     if (!r) return { ok: false, motivo: 'o servidor não respondeu' };
@@ -71,7 +71,7 @@
     var d = null;
     try { d = await r.json(); } catch (e) { d = null; }
     if (!d || typeof d !== 'object') return { ok: false, motivo: 'o servidor respondeu sem os dados' };
-    if (d.ok !== true) return { ok: false, motivo: String(d.erro || 'o servidor não fez a conta').slice(0, 160) };
+    if (d.ok !== true) return { ok: false, motivo: String(d.erro || 'o servidor não fez a conta').slice(0, corpo ? 600 : 160), dados: corpo ? d : undefined };
     return { ok: true, dados: d };
   }
   function tbMargemPedir(msg, amb) {
@@ -107,6 +107,15 @@
     }, 'pedido inválido', 'o cadastro de anúncio');
   }
 
+  /* 2.1.67 — cria, publica, confere ou apaga o anúncio, sem planilha: { pedido: { acao, … } } → POST <checkout>/ml-anuncio-cadastro.
+     Só a resposta do servidor diz que não foi. Sem ela (caiu, demorou, 5xx do Render), `sem_resposta`: não se sabe */
+  async function tbCadastroPedir(msg, amb) {
+    var p = msg && msg.pedido; if (!p || ['criar', 'publicar', 'conferir', 'apagar'].indexOf(p.acao) < 0) return { ok: false, motivo: 'pedido inválido' };
+    var chegou = false, meio = { ler: amb.ler, ficha: amb.ficha, fetch: async function (u, o) { var r = await amb.fetch(u, o); chegou = !!r && r.status >= 400 && r.status < 500; return r; } }, ido = false, f = meio.fetch; meio.fetch = function (u, o) { ido = true; return f(u, o); };
+    var r = await pedir(meio, function (b, c) { return naPasta(b, c, '/ml-anuncio-cadastro'); }, 'a empresa ou o servidor da Central estão errados', 'o cadastro de anúncio sem planilha', p);
+    if (!r.ok && (r.dados && r.dados.incerto || (ido && !r.dados && !chegou))) r.sem_resposta = true; return r;
+  }
+
   /* 2.1.43 — do lucro pro preço: { sku, alvo, em: 'pct' | 'rs' (2.1.45: em reais por unidade), canais: ['shopee', …], categoria_ml, cadastro } → GET <checkout>/preco-pela-margem */
   function tbPrecoUrl(base, checkout, msg) {
     var u = tbMargemUrl(base, checkout, msg && msg.sku, { ml: 1 }, msg && msg.categoria_ml, msg && msg.cadastro), a = Number(msg && msg.alvo), rs = !!msg && msg.em === 'rs';
@@ -127,19 +136,19 @@
   raiz.tbPrecoUrl = tbPrecoUrl; raiz.tbPrecoPedir = tbPrecoPedir;
   raiz.tbMargemUrl = tbMargemUrl;
   raiz.tbMargemPedir = tbMargemPedir;
-  raiz.tbCategoriasPedir = tbCategoriasPedir; raiz.tbAnunciosPedir = tbAnunciosPedir; raiz.tbAnuncioNovoPedir = tbAnuncioNovoPedir;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { tbMargemUrl: tbMargemUrl, tbMargemPedir: tbMargemPedir, tbCategoriasPedir: tbCategoriasPedir, tbPrecoUrl: tbPrecoUrl, tbPrecoPedir: tbPrecoPedir, tbCustoUrl: tbCustoUrl, tbCustoPedir: tbCustoPedir, tbAnunciosPedir: tbAnunciosPedir, tbAnuncioNovoPedir: tbAnuncioNovoPedir, CANAIS: CANAIS };
+  raiz.tbCategoriasPedir = tbCategoriasPedir; raiz.tbAnunciosPedir = tbAnunciosPedir; raiz.tbAnuncioNovoPedir = tbAnuncioNovoPedir; raiz.tbCadastroPedir = tbCadastroPedir;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { tbMargemUrl: tbMargemUrl, tbMargemPedir: tbMargemPedir, tbCategoriasPedir: tbCategoriasPedir, tbPrecoUrl: tbPrecoUrl, tbPrecoPedir: tbPrecoPedir, tbCustoUrl: tbCustoUrl, tbCustoPedir: tbCustoPedir, tbAnunciosPedir: tbAnunciosPedir, tbAnuncioNovoPedir: tbAnuncioNovoPedir, tbCadastroPedir: tbCadastroPedir, CANAIS: CANAIS };
 
   /* no fundo da extensão: atende a página da Esteira */
   if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage && chrome.storage && chrome.storage.local) {
     chrome.runtime.onMessage.addListener(function (msg, quem, responder) {
-      if (!msg || (msg.tipo !== 'TB_MARGEM_PRODUTO' && msg.tipo !== 'TB_CATEGORIAS_ML' && msg.tipo !== 'TB_CUSTO_DO_PRODUTO' && msg.tipo !== 'TB_PRECO_PELA_MARGEM' && msg.tipo !== 'TB_ANUNCIOS_ML' && msg.tipo !== 'TB_FOTOS_ML' && msg.tipo !== 'TB_ANUNCIO_NOVO')) return false;
+      if (!msg || (msg.tipo !== 'TB_MARGEM_PRODUTO' && msg.tipo !== 'TB_CATEGORIAS_ML' && msg.tipo !== 'TB_CUSTO_DO_PRODUTO' && msg.tipo !== 'TB_PRECO_PELA_MARGEM' && msg.tipo !== 'TB_ANUNCIOS_ML' && msg.tipo !== 'TB_FOTOS_ML' && msg.tipo !== 'TB_ANUNCIO_NOVO' && msg.tipo !== 'TB_ANUNCIO_CADASTRO')) return false;
       var amb = {
         ler: function (chaves) { return chrome.storage.local.get(chaves); },
         fetch: function (u, o) { return fetch(u, o); },
         ficha: function (emp) { return typeof tbFicha === 'function' ? tbFicha(emp) : null; }
       };
-      (msg.tipo === 'TB_ANUNCIO_NOVO' ? tbAnuncioNovoPedir(msg, amb) : msg.tipo === 'TB_ANUNCIOS_ML' || msg.tipo === 'TB_FOTOS_ML' ? tbAnunciosPedir(msg, amb) : msg.tipo === 'TB_CUSTO_DO_PRODUTO' ? tbCustoPedir(msg, amb) : msg.tipo === 'TB_CATEGORIAS_ML' ? tbCategoriasPedir(amb) : msg.tipo === 'TB_PRECO_PELA_MARGEM' ? tbPrecoPedir(msg, amb) : tbMargemPedir(msg, amb)).then(responder, function () { responder({ ok: false, motivo: 'a consulta falhou' }); });
+      (msg.tipo === 'TB_ANUNCIO_CADASTRO' ? tbCadastroPedir(msg, amb) : msg.tipo === 'TB_ANUNCIO_NOVO' ? tbAnuncioNovoPedir(msg, amb) : msg.tipo === 'TB_ANUNCIOS_ML' || msg.tipo === 'TB_FOTOS_ML' ? tbAnunciosPedir(msg, amb) : msg.tipo === 'TB_CUSTO_DO_PRODUTO' ? tbCustoPedir(msg, amb) : msg.tipo === 'TB_CATEGORIAS_ML' ? tbCategoriasPedir(amb) : msg.tipo === 'TB_PRECO_PELA_MARGEM' ? tbPrecoPedir(msg, amb) : tbMargemPedir(msg, amb)).then(responder, function () { responder({ ok: false, motivo: 'a consulta falhou' }); });
       return true;   /* a resposta vem depois */
     });
   }

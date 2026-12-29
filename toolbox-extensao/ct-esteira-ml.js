@@ -38,7 +38,7 @@
         return '<div class="g-ml-linha"><span class="g-ml-nome" title="' + esc(esteiraRotulo(m, t[0]).titulo) + '">' + t[3] + esteiraRotulo(m, t[0]).conta + '</span><input class="g-preco-inp g-ml-preco" data-r="' + ri + '" data-tipo="' + t[0] + '" value="' + (m[t[2]] != null ? fmt(m[t[2]]) : '') + '" placeholder="simular" inputmode="decimal" title="Pre\u00e7o no an\u00fancio ' + t[3] + ', pra simular (n\u00e3o salva)"></div>' +
           '<span class="g-marg g-mc g-ml-' + t[0] + '"></span>';
       }).join('') +
-      '<select class="g-catsel g-ml-cat" data-r="' + ri + '" title="Categoria do Mercado Livre usada na conta (não salva)"><option value="">(categoria automática)</option>' + op + '</select></div></td>';
+      '<select class="g-catsel g-ml-cat" data-r="' + ri + '" title="Categoria do Mercado Livre usada na conta (não salva)"><option value="">(categoria automática)</option>' + op + '</select><button type="button" class="g-ml-anunciar" title="Cadastra um anúncio novo deste produto no Mercado Livre, por aqui mesmo" style="cursor:pointer;border:0;border-radius:5px;padding:3px 8px;margin-top:4px;background:#ffe600;color:#14100a;font-weight:700;font-size:11px">\uD83D\uDCE2 Anunciar</button></div></td>';
   }
 
   /* 2.1.42 — o dono (25/12): "Ajusta a ordem pra MLivre, Shopee, TikTok, Magalu, Amazon, Madeira Madeira, Leroy Merlin e Shein q aparece no
@@ -77,7 +77,7 @@
     return true;
   }
 
-  /* liga os campos da coluna. amb: { linhas(), fila(), precoNum, codigoDaCategoria(nome) → Promise, textoDaMargem, mudou(ri), depois, cancelar } */
+  /* liga os campos da coluna. amb: { anunciar?(linha), linhas(), fila(), precoNum, codigoDaCategoria(nome) → Promise, textoDaMargem, mudou(ri), depois, cancelar } */
   function esteiraLigarColunaML(wrap, amb) {
     if (!wrap) return;
     wrap.querySelectorAll('.g-ml').forEach(function (caixa) {
@@ -88,6 +88,7 @@
       var ja = function (so) {
         if (linha.ml.cat && !linha.ml.catML && !linha.ml.semCodigo) return;   /* o código da categoria ainda vem: quem o traz chama de novo */
         esteiraMargemMLNaCelula(amb.fila(), caixa, linha.sku, linha.ml, amb.textoDaMargem, so); };
+      var bt = caixa.querySelector('.g-ml-anunciar'); if (bt && amb.anunciar) bt.addEventListener('click', function () { amb.anunciar(linha); });
       var sel = caixa.querySelector('.g-ml-cat');
       caixa.querySelectorAll('.g-ml-preco').forEach(function (inp) {
         var t = TIPOS.filter(function (x) { return x[0] === inp.getAttribute('data-tipo'); })[0]; if (!t) return;

@@ -297,6 +297,48 @@
       "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
       "de": "l = todas ? it.prod.variacoes : marcadas(it)",
       "para": "l = it.prod.variacoes"
+    },
+    {
+      "nome": "o cadastro sem a chave",
+      "arquivo": "toolbox-extensao/bg-margem.js",
+      "de": "corpo ? { 'X-Admin-Key': chave, 'Content",
+      "para": "corpo ? { 'Content"
+    },
+    {
+      "nome": "sem resposta vira falha certa",
+      "arquivo": "toolbox-extensao/bg-margem.js",
+      "de": "r.sem_resposta = true; return r;",
+      "para": "r.sem_resposta = false; return r;"
+    },
+    {
+      "nome": "a recusa vira não sei",
+      "arquivo": "toolbox-extensao/bg-margem.js",
+      "de": "r.status >= 400 && r.status < 500; return r;",
+      "para": "false; return r;"
+    },
+    {
+      "nome": "o rascunho que já existe se perde",
+      "arquivo": "toolbox-extensao/bg-margem.js",
+      "de": "dados: corpo ? d : undefined }",
+      "para": "dados: undefined }"
+    },
+    {
+      "nome": "ação desconhecida vai",
+      "arquivo": "toolbox-extensao/bg-margem.js",
+      "de": "if (!p || ['criar', 'publicar', 'conferir', 'apagar'].indexOf(p.acao) < 0)",
+      "para": "if (!p)"
+    },
+    {
+      "nome": "a desmarcada vai no pedido",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "variacoes: v ? marcadas(it).map(",
+      "para": "variacoes: v ? it.prod.variacoes.map("
+    },
+    {
+      "nome": "o preço da variação não vai no pedido",
+      "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+      "de": "preco: it.vars[x.sku][t] > 0 ? cent(it.vars[x.sku][t]) : null, campos",
+      "para": "preco: null, campos"
     }
   ]
 }

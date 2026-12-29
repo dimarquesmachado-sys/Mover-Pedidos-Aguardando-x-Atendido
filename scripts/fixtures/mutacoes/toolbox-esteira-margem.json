@@ -8,8 +8,8 @@
   {
    "nome": "a chave vai na URL",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": "headers: { 'X-Admin-Key': chave }, signal",
-   "para": "headers: {}, signal"
+   "de": ": { 'X-Admin-Key': chave }, body",
+   "para": ": {}, body"
   },
   {
    "nome": "a chave com espaço não é aparada",
@@ -56,7 +56,7 @@
   {
    "nome": "o ok:false do servidor vira dados",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": "    if (d.ok !== true) return { ok: false, motivo: String(d.erro || 'o servidor não fez a conta').slice(0, 160) };\n",
+   "de": "    if (d.ok !== true) return { ok: false, motivo: String(d.erro || 'o servidor não fez a conta').slice(0, corpo ? 600 : 160), dados: corpo ? d : undefined };\n",
    "para": ""
   },
   {
