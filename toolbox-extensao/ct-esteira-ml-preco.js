@@ -29,8 +29,23 @@
     ml.ini = { c: ml.precoC, p: ml.precoP };
     return ml;
   }
-  /* o igualar e o copiar s\u00f3 mexem no tipo que \u00e9 simula\u00e7\u00e3o: pre\u00e7o de an\u00fancio de verdade s\u00f3 muda se a pessoa digitar nele (ou pedir o pre\u00e7o pelo lucro) */
-  function esteiraSimularML(ml, preco) { if (ml) ['c', 'p'].forEach(function (t) { if (!doTipo(ml, t).length) ml[CAMPO[t]] = preco; }); }
+  /* 2.1.63 (o dono, 28/12: "é bom se puder clonar preço também, entrar naquilo que a gente faz já pros outros marketplaces"): igualar, copiar, colar e reajustar valem também pro Cl\u00e1ssico
+     e pro Premium, com ou sem an\u00fancio. Aqui s\u00f3 a grade muda: quem manda \u00e9 o Salvar, que mostra a lista "de \u2192 para". precos: { c, p } \u2192 quantos tipos mudaram */
+  function esteiraPorPrecoML(ml, precos) {
+    var n = 0; if (!ml) return n;
+    ['c', 'p'].forEach(function (t) { var v = Number(precos[t]); if (!(v > 0)) return; ml[CAMPO[t]] = cent(v); if (doTipo(ml, t).length) ml.mexeu[t] = true; n++; });
+    return n;
+  }
+  /* o tipo tem an\u00fancios com pre\u00e7os diferentes, e a pessoa ainda n\u00e3o disse um pre\u00e7o s\u00f3 pra eles? Reajustar juntaria todos no do 1\u00ba: um subiria e o outro desceria */
+  function misturado(ml, t) { var l = doTipo(ml, t); return !!l.length && !ml.mexeu[t] && ml[CAMPO[t]] === ml.ini[t] && l.some(function (a) { return a.preco !== ml.ini[t]; }); }
+  /* reaj(v) \u2192 v novo. \u2192 { n, misturados } */
+  function esteiraReajustarML(ml, reaj) {
+    var r = { n: 0, misturados: 0 }; if (!ml) return r;
+    ['c', 'p'].forEach(function (t) { if (!(ml[CAMPO[t]] > 0)) return; if (misturado(ml, t)) { r.misturados++; return; } var x = {}; x[t] = reaj(ml[CAMPO[t]]); r.n += esteiraPorPrecoML(ml, x); });
+    return r;
+  }
+  /* quantos an\u00fancios de verdade ficariam com outro pre\u00e7o */
+  function esteiraTrocasNoML(ml, preco) { return ((ml && ml.an) || []).filter(function (a) { return a.preco !== cent(Number(preco)); }).length; }
   /* o que a coluna diz de cada tipo */
   function esteiraRotuloML(ml, t) {
     var l = doTipo(ml, t); if (!l.length) return { conta: '', titulo: 'Sem an\u00fancio ' + NOME[t] + ' deste SKU no Bling: aqui \u00e9 s\u00f3 simula\u00e7\u00e3o' };
@@ -120,7 +135,7 @@
     linhas.forEach(function (row) { var ml = row.ml; if (!ml || !ml.an) return; ml.an.forEach(function (a) { if (foi[a.id]) a.preco = foi[a.id]; }); ['c', 'p'].forEach(function (t) { var l = doTipo(ml, t); if (l.length && l.every(function (a) { return a.preco === cent(Number(ml[CAMPO[t]])); })) { ml.ini[t] = cent(Number(ml[CAMPO[t]])); ml.mexeu[t] = false; } }); });
   }
 
-  var tudo = { esteiraAnunciosML: esteiraAnunciosML, esteiraPorAnunciosML: esteiraPorAnunciosML, esteiraSimularML: esteiraSimularML, esteiraRotuloML: esteiraRotuloML, esteiraMudancasML: esteiraMudancasML, esteiraPlanoML: esteiraPlanoML, esteiraPerguntaML: esteiraPerguntaML, esteiraForaML: esteiraForaML, esteiraGravarML: esteiraGravarML, esteiraGravouML: esteiraGravouML, esteiraGravouNaFoto: esteiraGravouNaFoto };
+  var tudo = { esteiraAnunciosML: esteiraAnunciosML, esteiraPorAnunciosML: esteiraPorAnunciosML, esteiraPorPrecoML: esteiraPorPrecoML, esteiraReajustarML: esteiraReajustarML, esteiraTrocasNoML: esteiraTrocasNoML, esteiraRotuloML: esteiraRotuloML, esteiraMudancasML: esteiraMudancasML, esteiraPlanoML: esteiraPlanoML, esteiraPerguntaML: esteiraPerguntaML, esteiraForaML: esteiraForaML, esteiraGravarML: esteiraGravarML, esteiraGravouML: esteiraGravouML, esteiraGravouNaFoto: esteiraGravouNaFoto };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;
 })(typeof window !== 'undefined' ? window : globalThis);

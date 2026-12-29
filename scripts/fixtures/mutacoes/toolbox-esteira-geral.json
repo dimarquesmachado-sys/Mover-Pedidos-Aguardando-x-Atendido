@@ -169,37 +169,37 @@
   {
    "nome": "g28 copiar no geral sem perguntar",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "    if (p.trocas && !confirm(esteiraPerguntaIgualar(p, origem))) return;\n",
+   "de": "    if ((p.trocas || p.anunciosML) && !confirm(esteiraPerguntaIgualar(p, origem))) return;\n",
    "para": ""
   },
   {
    "nome": "g29 pergunta à toa quando não troca nada",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "if (p.trocas && !confirm(esteiraPerguntaIgualar",
+   "de": "if ((p.trocas || p.anunciosML) && !confirm(esteiraPerguntaIgualar",
    "para": "if (!confirm(esteiraPerguntaIgualar"
   },
   {
    "nome": "g30 o geral ignora os marcados",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "var onde = esteiraLinhasDoGeral(gradeDados, gradeMarcados), lojas = mkAlvoLista(), p =",
-   "para": "var onde = esteiraLinhasDoGeral(gradeDados, {}), lojas = mkAlvoLista(), p ="
+   "de": "gradeMarcados), lojas = mkAlvoLista(), comML",
+   "para": "{}), lojas = mkAlvoLista(), comML"
   },
   {
    "nome": "g31 o geral ignora as lojas escolhidas",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "lojas = mkAlvoLista(), p =",
-   "para": "lojas = GRADE_MK.slice(), p ="
+   "de": "lojas = mkAlvoLista(), comML",
+   "para": "lojas = GRADE_MK.slice(), comML"
   },
   {
    "nome": "g32 copiar do ML muda a simulação do ML",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "simula = daLoja && lojas.length === GRADE_MK.length;",
-   "para": "simula = true;"
+   "de": "mlAlvo() && GRADE_MK.indexOf(origem) >= 0",
+   "para": "mlAlvo()"
   },
   {
    "nome": "g33 a simulação do ML não acompanha",
    "arquivo": "toolbox-extensao/ct-esteira.js",
-   "de": "      if (simula) esteiraSimularML(x.row.ml, (x.base.promo != null) ? x.base.promo : x.base.preco);\n",
+   "de": "if (comML) esteiraPorPrecoML(x.row.ml, { c: v, p: v });",
    "para": ""
   },
   {
@@ -267,6 +267,30 @@
    "arquivo": "toolbox-extensao/ct-esteira-geral.js",
    "de": "(venda(c) != null && venda(c) !== venda(base))",
    "para": "(venda(c) !== venda(base))"
+  },
+  {
+   "nome": "ML recebe mesmo fora da escolha",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "comML = mlAlvo() && GRADE_MK",
+   "para": "comML = GRADE_MK"
+  },
+  {
+   "nome": "muda anúncio do ML sem perguntar",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if ((p.trocas || p.anunciosML) && !confirm(",
+   "para": "if (p.trocas && !confirm("
+  },
+  {
+   "nome": "colar mexe no ML não escolhido",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (mlAlvo() && modelo.ml)",
+   "para": "if (modelo.ml)"
+  },
+  {
+   "nome": "só o DE reajusta o ML",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "if (mlAlvo() && alvoPreco !== 'preco')",
+   "para": "if (mlAlvo())"
   }
  ]
 }

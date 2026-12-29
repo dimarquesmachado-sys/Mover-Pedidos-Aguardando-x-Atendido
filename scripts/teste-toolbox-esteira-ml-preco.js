@@ -18,8 +18,12 @@ const responde = (muda = {}) => { const vistos = []; const f = async (ids) => { 
   assert.deepStrictEqual([M.esteiraRotuloML(r.ml, 'p').conta, M.esteiraRotuloML({ precoC: 1 }, 'c').conta], [' (2)', '']); assert.ok(/só simulação/.test(M.esteiraRotuloML({}, 'c').titulo));
   assert.deepStrictEqual([M.esteiraAnunciosML(null, pn), M.esteiraAnunciosML({ mercadolivre: [null, AN(0, 'MLB1', 'gold_pro', '1', 1), AN(5, 'x', 'gold_pro', '1', 1), AN(5, 'MLB123456', 'free', '1', 1)] }, pn)], [[], []]);
   { const s = { precoC: 9, precoP: 9 }; assert.strictEqual(M.esteiraPorAnunciosML(s, [], '1'), s); s.precoC = 50; assert.deepStrictEqual(M.esteiraMudancasML([{ sku: 'A', ml: s }, { sku: 'B', ml: null }]), [], 'sem anúncio é simulação: nunca vai'); }
-  /* o igualar só mexe no tipo sem anúncio */
-  { const l = linha(); M.esteiraSimularML(l.ml, 99); assert.deepStrictEqual([l.ml.precoC, l.ml.precoP], [19.5, 22.9]); l.ml.an = l.ml.an.filter((a) => a.tipo === 'p'); M.esteiraSimularML(l.ml, 99); assert.deepStrictEqual([l.ml.precoC, l.ml.precoP], [99, 22.9]); M.esteiraSimularML(null, 1); }
+  /* igualar e colar: os dois tipos, com ou sem anúncio, e todos os anúncios do tipo (2.1.63) */
+  { const l = linha(); assert.strictEqual(M.esteiraTrocasNoML(l.ml, 24.9), 3); assert.strictEqual(M.esteiraTrocasNoML(null, 1), 0); assert.strictEqual(M.esteiraPorPrecoML(l.ml, { c: 22.9, p: 22.9 }), 2); assert.deepStrictEqual(M.esteiraMudancasML([l]).map((m) => [m.tipo, m.preco, m.anuncios.length]), [['c', 22.9, 2], ['p', 22.9, 2]], 'o Premium do 1º já era 22,90: o 2º anúncio vai junto');
+    const s = { precoC: 1, precoP: 2 }; assert.deepStrictEqual([M.esteiraPorPrecoML(s, { c: 9.999, p: null }), s, M.esteiraPorPrecoML(null, { c: 1 })], [1, { precoC: 10, precoP: 2 }, 0]); assert.deepStrictEqual(M.esteiraMudancasML([{ ml: s }]), []); }
+  /* reajustar: +10%; tipo com anúncios de preços diferentes fica de fora até a pessoa dizer um preço só */
+  { const l = linha(), mais = (v) => Math.round(v * 110) / 100; assert.deepStrictEqual(M.esteiraReajustarML(l.ml, mais), { n: 0, misturados: 2 }); assert.deepStrictEqual(M.esteiraMudancasML([l]), []); l.ml.precoP = 20; assert.deepStrictEqual([M.esteiraReajustarML(l.ml, mais), l.ml.precoP], [{ n: 1, misturados: 1 }, 22]);
+    const u = linha(); u.ml.an = u.ml.an.filter((a) => a.publicado); assert.deepStrictEqual([M.esteiraReajustarML(u.ml, mais), u.ml.precoC, u.ml.precoP], [{ n: 2, misturados: 0 }, 21.45, 25.19]); assert.deepStrictEqual([M.esteiraReajustarML(null, mais), M.esteiraReajustarML({ precoC: null, precoP: 10 }, mais)], [{ n: 0, misturados: 0 }, { n: 1, misturados: 0 }]); }
   /* digitou o mesmo número do 1º pra igualar os dois: conta */
   { const l = linha(); l.ml.mexeu.p = true; assert.strictEqual(M.esteiraMudancasML([l]).length, 1); }
 

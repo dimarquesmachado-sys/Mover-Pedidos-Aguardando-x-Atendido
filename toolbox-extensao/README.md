@@ -65,7 +65,7 @@ mesmo com zoom na página. Só arruma quando abre janela nova. Prompt comprido v
 
 **O preço do Mercado Livre pela grade (2.1.61, 28/12/2026)**: o Clássico e o Premium digitados na coluna Mercado Livre vão, ao salvar, pra todos os anúncios daquele tipo do SKU, no Bling e no
 Mercado Livre. Antes, a Esteira lê cada anúncio lá e mostra a lista "de → para" pra confirmar. Não muda, e diz por quê: anúncio com outro SKU (vínculo errado no Bling), em promoção, com variação
-ou com preço automático. Tipo sem anúncio continua só simulação; "igualar" não mexe no preço de anúncio de verdade.
+ou com preço automático. Tipo sem anúncio continua só simulação. Desde a 2.1.63, igualar, copiar, colar nos marcados e reajustar valem também pro Mercado Livre (dá pra tirar em "marketplaces").
 
 **As fotos pros anúncios do Mercado Livre (2.1.62, 28/12/2026)**: "📷 Fotos pro ML" troca as fotos de todos os anúncios do Mercado Livre dos SKUs marcados pelas que estão no Bling, sem mexer em
 preço, título ou descrição. Mostra a lista antes (o que ficaria com menos fotos vem primeiro) e confere no Mercado Livre depois. Não vai, e diz por quê: produto sem foto ou com variações, anúncio
