@@ -150,6 +150,18 @@
    "arquivo": "auto-mensagens/escada.js",
    "de": "  if (paradas.length) {\n    stats",
    "para": "  if (false) {\n    stats"
+  },
+  {
+   "nome": "25 o texto do cliente vale como aviso mandado",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": "String(m.from?.user_id || m.from_user_id || '') === loja && ",
+   "para": ""
+  },
+  {
+   "nome": "26 sem saber quem é a loja, diz que não mandou",
+   "arquivo": "auto-mensagens/avisoUmaVez.js",
+   "de": "  if (!loja) return null;\n",
+   "para": ""
   }
  ]
 }

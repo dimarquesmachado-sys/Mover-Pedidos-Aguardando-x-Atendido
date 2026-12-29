@@ -10,6 +10,8 @@
  * A prova de que saiu e a CONVERSA, nao o banco: antes de mandar, le se o aviso ja esta la; a resposta que se perdeu
  * (rede, 5xx) nao vira segundo envio — le de novo, e na duvida deixa pra proxima rodada, que comeca lendo.
  */
+const { getUserId } = require('./mlTokenManager');
+
 const ASSINATURA = 40;   // o comeco do texto, igual em qualquer versao do mesmo aviso (o fim muda com o estoque)
 const ESPERA_CONVERSA_MS = Number(process.env.LIXAS_AVISO_ESPERA_MS || 3000);
 
@@ -20,14 +22,17 @@ function quandoFoi(m) {
   return Number.isFinite(t) ? t : 0;
 }
 
-/** O aviso ja esta na conversa, mandado pela loja depois de `desde`? true | false | null = nao deu pra ler. */
+/** O aviso ja esta na conversa, mandado PELA LOJA depois de `desde`? true | false | null = nao deu pra saber. O cliente
+ *  pode copiar o nosso texto na resposta dele: isso nao prova que o proximo aviso saiu (Codex, no PR #2423). */
 async function jaMandou({ ml, packId, orderId, assinatura, desde = 0 }) {
+  const loja = String(getUserId() || '');
+  if (!loja) return null;
   let conv = null;
   try { conv = await ml.consultarConversa({ packId, orderId }); } catch (_) { /* null, abaixo */ }
   if (!conv || !conv.ok || !Array.isArray(conv.messages)) return null;
   return conv.messages.some(m => {
     const t = quandoFoi(m);
-    return String(m.text || m.message || '').startsWith(assinatura) && (!t || t > desde);
+    return String(m.from?.user_id || m.from_user_id || '') === loja && String(m.text || m.message || '').startsWith(assinatura) && (!t || t > desde);
   });
 }
 
