@@ -1,0 +1,81 @@
+{
+ "origem": "scripts/teste-toolbox-esteira-pecas.js (Codex A343)",
+ "_nota": "29/12/2026 — a Esteira em peças.",
+ "testes": [
+  "scripts/teste-toolbox-esteira-pecas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "uma peça carrega depois da Esteira",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "        \"ct-esteira-resumo.js\",\n        \"ct-esteira.js\"\n",
+   "para": "        \"ct-esteira.js\",\n        \"ct-esteira-resumo.js\"\n"
+  },
+  {
+   "nome": "uma peça fica fora do manifest",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "        \"ct-esteira-sinc-preco.js\",\n",
+   "para": ""
+  },
+  {
+   "nome": "a peça não entrega o que a Esteira pega",
+   "arquivo": "toolbox-extensao/ct-esteira-bling.js",
+   "de": "setSelect: setSelect, ",
+   "para": ""
+  },
+  {
+   "nome": "o parar que vale é o do começo",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "pararPedido: function () { return pararPedido; }, rodando: function",
+   "para": "pararPedido: function () { return false; }, rodando: function"
+  },
+  {
+   "nome": "a espera não olha o parar",
+   "arquivo": "toolbox-extensao/ct-esteira-bling.js",
+   "de": "if (d.pararPedido() && d.rodando()) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "para com a Esteira parada",
+   "arquivo": "toolbox-extensao/ct-esteira-bling.js",
+   "de": "if (d.pararPedido() && d.rodando()) return",
+   "para": "if (d.pararPedido()) return"
+  },
+  {
+   "nome": "o depósito parecido serve",
+   "arquivo": "toolbox-extensao/ct-esteira-bling.js",
+   "de": ".trim().toLowerCase() === DEPOSITO_PADRAO",
+   "para": ".trim().toLowerCase().indexOf(DEPOSITO_PADRAO) >= 0"
+  },
+  {
+   "nome": "o resumo guarda a primeira rodada",
+   "arquivo": "toolbox-extensao/ct-esteira-resumo.js",
+   "de": "  var log = d.log, atualizarPill = d.atualizarPill;\n",
+   "para": "  var log = d.log, atualizarPill = d.atualizarPill, _r = d.resultados(); d = { resultados: function () { return _r; }, versao: d.versao };\n"
+  },
+  {
+   "nome": "o quadro é o do começo",
+   "arquivo": "toolbox-extensao/ct-esteira-janela.js",
+   "de": "  function criarEsteiraJanela(d) {\n",
+   "para": "  function criarEsteiraJanela(d0) { var _p = d0.painel(), d = { painel: function () { return _p; }, pill: d0.pill };\n"
+  },
+  {
+   "nome": "o quadro é preso na criação",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "criarEsteiraJanela({ painel: function () { return painel; },",
+   "para": "criarEsteiraJanela({ painel: (function (v) { return function () { return v; }; })(painel),"
+  },
+  {
+   "nome": "os resultados são os da criação",
+   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "de": "resultados: function () { return resultados; } });",
+   "para": "resultados: (function (v) { return function () { return v; }; })(resultados) });"
+  },
+  {
+   "nome": "o acento da planilha estraga",
+   "arquivo": "toolbox-extensao/ct-esteira-planilha.js",
+   "de": "    var enc = new TextEncoder();",
+   "para": "    var enc = { encode: function (t) { return Uint8Array.from(String(t), function (c) { return c.charCodeAt(0) & 255; }); } };"
+  }
+ ]
+}

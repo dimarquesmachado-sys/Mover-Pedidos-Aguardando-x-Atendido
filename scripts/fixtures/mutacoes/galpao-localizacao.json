@@ -339,8 +339,8 @@
   {
    "nome": "s2 consulta sem o prazo",
    "arquivo": "lib/checkout/rotas-separacao.js",
-   "de": "&limite=1`, 3, signal) :",
-   "para": "&limite=1`) :"
+   "de": "&limite=${POR_BUSCA}`, 3, signal) :",
+   "para": "&limite=${POR_BUSCA}`) :"
   },
   {
    "nome": "s3 gravação sem o prazo",

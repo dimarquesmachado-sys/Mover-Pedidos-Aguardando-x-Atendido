@@ -161,7 +161,7 @@ process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou
   const bgRaiz = fs.readFileSync(path.join(DIR, 'bg-toolbox.js'), 'utf8');
   assert.ok(/importScripts\([^)]*'tb-empresas\.js'[^)]*'bg-margem\.js'/.test(bgRaiz), 'o service worker (Chrome/Edge) importa o bg-margem.js');
   assert.ok(Number(manifesto.version.split('.')[2]) >= 40 || Number(manifesto.version.split('.')[1]) > 1 || Number(manifesto.version.split('.')[0]) > 2, 'a versão da Toolbox subiu (2.1.38 em diante): ' + manifesto.version);
-  const ct = fs.readFileSync(path.join(DIR, 'ct-esteira.js'), 'utf8');
+  const ct = require('./_esteira').lerEsteira();
   /* as chamadas são LINHAS de código (não um comentário): depois de desenhar a grade e depois de mexer no preço */
   assert.ok(/ligarEdicaoGrade\(\);\n[\s\S]{0,900}\n\s*margemDeVerdadeNaGrade\(wrap\);/.test(ct), 'a grade pede a margem logo depois de desenhar');
   assert.ok(/textoMargem\(row\.custo, precoVenda\);\n\s*margemDeVerdadeNaCelula\(cell, 700\);/.test(ct), 'a célula refaz a margem depois que o preço muda');

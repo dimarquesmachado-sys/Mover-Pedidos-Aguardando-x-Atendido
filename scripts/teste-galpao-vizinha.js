@@ -375,7 +375,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     const blingGet = async (p) => {
       log.push(p);
       let m = /^\/produtos\?codigo=([^&]+)/.exec(p);
-      if (m) return { ok: true, data: { data: produtos.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id })) } };
+      if (m) return { ok: true, data: { data: produtos.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id, codigo: x.codigo })) } };
       m = /^\/produtos\?(gtin|gtinTributario|ean|codigoBarras)=([^&]+)/.exec(p);
       if (m) return { ok: true, data: { data: m[1] === 'gtin' ? produtos.filter((x) => x.soNoFiltro && x.gtin === decodeURIComponent(m[2])).map((x) => ({ id: x.id })) : [] } };
       return { ok: false };
@@ -458,7 +458,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
   assert.ok(cg.log.some((p) => /codigoBarras=/.test(p)) && cd.log.some((p) => /gtin=/.test(p)), 'esgotou o caro daqui antes de usar o caro da vizinha');
   /* não existe em nenhuma: "nada encontrado", depois de procurar nas duas */
   zera(); r = await cg.pedir('/buscar-produto?vizinha=1&q=NAO-EXISTE');
-  assert.deepStrictEqual([r.ok, /nada encontrado/.test(r.erro), cg.log, cd.log.length], [false, true, ['/produtos?codigo=NAO-EXISTE&limite=1', '/produtos?codigo=nao-existe&limite=1'], 2], 'cada empresa procura uma vez só (o caminho caro não repete o barato)');
+  assert.deepStrictEqual([r.ok, /nada encontrado/.test(r.erro), cg.log, cd.log.length], [false, true, ['/produtos?codigo=NAO-EXISTE&limite=100', '/produtos?codigo=nao-existe&limite=100'], 2], 'cada empresa procura uma vez só (o caminho caro não repete o barato)');
   /* A TELA JÁ SABE A DONA (a etiqueta de uma linha da vizinha — Codex #1073): `empresa=<a vizinha>` procura SÓ nela, mesmo
      com o SKU existindo aqui (o EAN é outro); o que ela não tem é "nada encontrado na GOOD"; a própria empresa segue o normal */
   zera(); r = await cg.pedir('/buscar-produto?vizinha=1&empresa=good&q=IGUAL');
@@ -476,7 +476,7 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
 
   /* SEM o parâmetro nada muda: o painel, a contagem e as Devoluções só enxergam a empresa — as MESMAS chamadas de sempre */
   zera(); r = await cg.pedir('/buscar-produto?q=GOOD-9');
-  assert.deepStrictEqual([r.ok, cd.log.length, cg.log], [false, 0, ['/produtos?codigo=GOOD-9&limite=1', '/produtos?codigo=good-9&limite=1']]);
+  assert.deepStrictEqual([r.ok, cd.log.length, cg.log], [false, 0, ['/produtos?codigo=GOOD-9&limite=100', '/produtos?codigo=good-9&limite=100']]);
   zera(); r = await cg.pedir('/buscar-produto?q=7890000000028');
   assert.deepStrictEqual([r.ok, cd.log.length, cg.log.length, cg.log[0]], [false, 0, 6, '/produtos?gtins[]=7890000000028&limite=5'], '5 filtros (04/12: o gtins[] da API v3 primeiro) + o código que é o número');
   zera(); r = await cg.pedir('/buscar-produto?q=7890000000011');

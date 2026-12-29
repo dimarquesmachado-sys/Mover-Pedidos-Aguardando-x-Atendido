@@ -1,0 +1,165 @@
+{
+ "origem": "Qual é o produto deste código (29/12/2026): o filtro do Bling pode voltar com outro produto ou com o cadastro excluído",
+ "_nota": "a regra, a gravação da localização, a busca do produto, o EAN e a localização dos itens e o saldo do chat",
+ "testes": [
+  "scripts/teste-cadastro-do-sku.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 vale qualquer codigo",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "p.id != null && mesmoCodigo(p.codigo, sku)",
+   "para": "p.id != null"
+  },
+  {
+   "nome": "m2 vale o que veio sem id",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "p.id != null && mesmoCodigo(p.codigo, sku)",
+   "para": "mesmoCodigo(p.codigo, sku)"
+  },
+  {
+   "nome": "m3 o excluido vale",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "const vivos = doSku.filter((p) => !_prodExcluido(p));",
+   "para": "const vivos = doSku;"
+  },
+  {
+   "nome": "m4 o ativo nao tem a frente",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "let sobra = vivos.filter(_prodAtivo);",
+   "para": "let sobra = vivos.slice();"
+  },
+  {
+   "nome": "m5 so o ativo vale",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "if (!sobra.length) sobra = vivos;",
+   "para": ""
+  },
+  {
+   "nome": "m6 a caixa diferente empata",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "if (iguais.length) sobra = iguais;",
+   "para": ""
+  },
+  {
+   "nome": "m7 dois cadastros: fica o 1o",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "if (new Set(sobra.map((p) => String(p.id))).size > 1)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m8 o mesmo repetido vira duvida",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "new Set(sobra.map((p) => String(p.id))).size > 1",
+   "para": "sobra.length > 1"
+  },
+  {
+   "nome": "m9 com dois, quem mostra fica sem nada",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "com este código no Bling', sobra[0]);",
+   "para": "com este código no Bling');"
+  },
+  {
+   "nome": "m10 outro produto sai sem motivo",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "achados.length ? 'o Bling devolveu outro produto para este código' : null",
+   "para": "null"
+  },
+  {
+   "nome": "m11 a lista vazia vira outro produto",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "achados.length ? 'o Bling devolveu",
+   "para": "true ? 'o Bling devolveu"
+  },
+  {
+   "nome": "m12 o que nao e lista derruba",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "(Array.isArray(lista) ? lista : [])",
+   "para": "(lista)"
+  },
+  {
+   "nome": "m13 SKU vazio casa com codigo vazio",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "cod(a) !== '' && ",
+   "para": ""
+  },
+  {
+   "nome": "m14 busca de um so",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "const POR_BUSCA = 100;",
+   "para": "const POR_BUSCA = 1;"
+  },
+  {
+   "nome": "g1 grava no 1o da lista",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "const { produto: item, motivo: semCerteza } = escolher(busca.data.data, sku);",
+   "para": "const item = busca.data.data[0], semCerteza = null;"
+  },
+  {
+   "nome": "g2 grava no provavel",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "const { produto: item, motivo: semCerteza } = escolher(busca.data.data, sku);",
+   "para": "const { provavel: item, motivo: semCerteza } = escolher(busca.data.data, sku);"
+  },
+  {
+   "nome": "g3 a recusa sai sem o porque",
+   "arquivo": "lib/checkout/rotas-separacao.js",
+   "de": "if (!item && semCerteza) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "c1 a busca abre o 1o da lista",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const it = escolher(r.ok && r.data && r.data.data, v).provavel;",
+   "para": "const it = r.ok && r.data && r.data.data && r.data.data[0];"
+  },
+  {
+   "nome": "c2 com dois cadastros a busca nao acha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const it = escolher(r.ok && r.data && r.data.data, v).provavel;",
+   "para": "const it = escolher(r.ok && r.data && r.data.data, v).produto;"
+  },
+  {
+   "nome": "p1 a localizacao do 1o da lista",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "const item = escolher(ok && data && data.data, sku).provavel;",
+   "para": "const item = ok && data && data.data && data.data[0];"
+  },
+  {
+   "nome": "p2 o EAN do 1o da lista",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "primeiroEan(escolher(data && data.data, sku).provavel)",
+   "para": "primeiroEan(data && data.data && data.data[0])"
+  },
+  {
+   "nome": "o1 o saldo do 1o da lista",
+   "arquivo": "lib/checkout/chat-olhos.js",
+   "de": "const { produto: it, motivo } = escolher(rb && rb.ok && rb.data && rb.data.data, sku);",
+   "para": "const it = (rb && rb.ok && rb.data && rb.data.data && rb.data.data[0]) || null, motivo = null;"
+  },
+  {
+   "nome": "o2 a duvida some",
+   "arquivo": "lib/checkout/chat-olhos.js",
+   "de": "if (!it) return motivo ? { saldo: null, nome: null, motivo } : null;",
+   "para": "if (!it) return null;"
+  },
+  {
+   "nome": "o3 a duvida conta como falha",
+   "arquivo": "lib/checkout/chat-olhos.js",
+   "de": "else if (!incerto) falhasAoVivo++;",
+   "para": "else falhasAoVivo++;"
+  },
+  {
+   "nome": "o4 o guardado sem o porque",
+   "arquivo": "lib/checkout/chat-olhos.js",
+   "de": "{ desatualizado: true }, incerto ? { motivo: incerto } : {})",
+   "para": "{ desatualizado: true })"
+  },
+  {
+   "nome": "o5 o item sem o porque",
+   "arquivo": "lib/checkout/chat-olhos.js",
+   "de": "motivo: incerto || 'não tenho",
+   "para": "motivo: 'não tenho"
+  }
+ ]
+}

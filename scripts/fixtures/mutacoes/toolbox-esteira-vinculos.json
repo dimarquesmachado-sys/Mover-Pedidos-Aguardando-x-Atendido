@@ -109,8 +109,8 @@
   {
    "nome": "v21 a peça carrega depois da Esteira",
    "arquivo": "toolbox-extensao/manifest.json",
-   "de": "        \"ct-esteira-vinculos.js\",\n        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira-ml-preco.js\",\n        \"ct-esteira-ml-fotos.js\",\n        \"ct-esteira-ml-novo.js\",\n        \"ct-esteira.js\"",
-   "para": "        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira-ml-preco.js\",\n        \"ct-esteira-ml-fotos.js\",\n        \"ct-esteira-ml-novo.js\",\n        \"ct-esteira.js\",\n        \"ct-esteira-vinculos.js\""
+   "de": "        \"ct-esteira-vinculos.js\",\n        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira-ml-preco.js\",\n        \"ct-esteira-ml-fotos.js\",\n        \"ct-esteira-ml-novo.js\",\n        \"ct-esteira-planilha.js\",\n        \"ct-esteira-bling.js\",\n        \"ct-esteira-janela.js\",\n        \"ct-esteira-sinc-preco.js\",\n        \"ct-esteira-resumo.js\",\n        \"ct-esteira.js\"",
+   "para": "        \"ct-esteira-fotos-tiktok.js\",\n        \"ct-esteira-ml-preco.js\",\n        \"ct-esteira-ml-fotos.js\",\n        \"ct-esteira-ml-novo.js\",\n        \"ct-esteira-planilha.js\",\n        \"ct-esteira-bling.js\",\n        \"ct-esteira-janela.js\",\n        \"ct-esteira-sinc-preco.js\",\n        \"ct-esteira-resumo.js\",\n        \"ct-esteira.js\",\n        \"ct-esteira-vinculos.js\""
   },
   {
    "nome": "redesenha por cima do anterior",
@@ -162,7 +162,7 @@
   },
   {
    "nome": "a recusa do kit vai pro SKU que está dentro do nome dele",
-   "arquivo": "toolbox-extensao/ct-esteira.js",
+   "arquivo": "toolbox-extensao/ct-esteira-bling.js",
    "de": "var sku = esteiraSkuDoTexto(t, rotulos);",
    "para": "var sku = rotulos.filter(function (x) { return t.indexOf(x) !== -1; })[0] || null;"
   },
