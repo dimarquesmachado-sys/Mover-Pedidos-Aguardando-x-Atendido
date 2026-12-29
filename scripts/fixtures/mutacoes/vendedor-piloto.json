@@ -290,14 +290,14 @@
     {
       "nome": "A140 sem estoque a campanha segue",
       "arquivo": "lib/vendedor-piloto.js",
-      "de": "  if (b.estoque <= 0) return parar('SEM_ESTOQUE', 'sem estoque');\n",
+      "de": "  if (b.estoque <= 0) return { codigo: 'SEM_ESTOQUE', porque: 'sem estoque' };\n",
       "para": ""
     },
     {
       "nome": "A140 abaixo do piso a campanha segue",
       "arquivo": "lib/vendedor-piloto.js",
-      "de": "  if (!o.pisoOk) return parar(",
-      "para": "  if (false) return parar("
+      "de": "  if (!o.pisoOk) return { codigo:",
+      "para": "  if (false) return { codigo:"
     },
     {
       "nome": "A140 o teste sem limites ganha número",
@@ -314,8 +314,8 @@
     {
       "nome": "A140 o teste que roda não ocupa o pote",
       "arquivo": "lib/vendedor-piloto.js",
-      "de": "&& !b.falta.length && b.emTeste) {",
-      "para": "&& false) {"
+      "de": "for (const b of testes.filter((t) => !parado(t))) if",
+      "para": "for (const b of []) if"
     },
     {
       "nome": "A140 campanha nunca ligada vira teste",
@@ -388,6 +388,102 @@
       "arquivo": "lib/vendedor-piloto.js",
       "de": "Math.max(0, _r(-deltaMes(m)));",
       "para": "_r(-deltaMes(m));"
+    },
+    {
+      "nome": "pote: a venda cara não para",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (cada != null && cada > b.m0.mc) return",
+      "para": "if (cada != null && false) return"
+    },
+    {
+      "nome": "pote: a venda cara para no limite exato",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "cada > b.m0.mc) return",
+      "para": "cada >= b.m0.mc) return"
+    },
+    {
+      "nome": "a venda do teste presume 1 unidade",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "_n(a.unidades) != null && a.unidades > a.pedidos ? a.unidades : a.pedidos",
+      "para": "a.pedidos"
+    },
+    {
+      "nome": "o cartão que continua não diz a parada da venda cara",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "' ou ' + vendaCara;",
+      "para": "'';"
+    },
+    {
+      "nome": "sem limites não diz a parada da venda cara",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "'definir os limites; até lá, parar ' + vendaCara",
+      "para": "'definir os limites'"
+    },
+    {
+      "nome": "o cartão não diz quanto a venda custa hoje",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "'; hoje R$ ' + cada",
+      "para": "''"
+    },
+    {
+      "nome": "pote: a parada volta a segurar o teto",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "pega(g == null ? exp.teto_total : g)",
+      "para": "pega(exp.teto_total)"
+    },
+    {
+      "nome": "pote: o gasto que não se sabe vira zero",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "pega(g == null ? exp.teto_total : g)",
+      "para": "pega(g || 0)"
+    },
+    {
+      "nome": "pote: o gasto da parada some",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "for (const b of testes.filter(parado)) {",
+      "para": "for (const b of []) {"
+    },
+    {
+      "nome": "pote: a que roda só ocupa o gasto",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "pega(Math.max(exp.teto_total, val(b.f.ads.gasto) || 0))",
+      "para": "pega(val(b.f.ads.gasto) || 0)"
+    },
+    {
+      "nome": "pote: orçamento desconhecido conta como parada",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "val(b.f.ads.orcamento_dia) === 0",
+      "para": "!val(b.f.ads.orcamento_dia)"
+    },
+    {
+      "nome": "pote: a que não volta reserva o resto",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (!op.an.ativo || _paradaDoTeste(b, op)) continue;",
+      "para": "if (!op.an.ativo) continue;"
+    },
+    {
+      "nome": "pote: anúncio parado reserva o resto",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (!op.an.ativo || _paradaDoTeste(b, op)) continue;",
+      "para": "if (_paradaDoTeste(b, op)) continue;"
+    },
+    {
+      "nome": "pote: a retomada não reserva o resto",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (poteLivre >= resta) pega(resta); else",
+      "para": "if (poteLivre >= resta) pega(0); else"
+    },
+    {
+      "nome": "pote: o que não coube deixa a sobra livre",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "poteLivre = Math.max(0, _r(poteLivre - v)); return coube;",
+      "para": "if (coube) poteLivre = _r(poteLivre - v); return coube;"
+    },
+    {
+      "nome": "pote: rodando sem caber não avisa",
+      "arquivo": "lib/vendedor-piloto.js",
+      "de": "if (o.semPote) card.problemas.push(",
+      "para": "if (false) card.problemas.push("
     }
   ]
 }
