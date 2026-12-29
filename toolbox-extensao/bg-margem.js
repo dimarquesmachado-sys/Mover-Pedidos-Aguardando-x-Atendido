@@ -97,6 +97,16 @@
     }, 'a empresa ou o servidor da Central estão errados', 'a conferência dos anúncios');
   }
 
+  /* 2.1.64 — o cadastro de anúncio novo: { produto } | { categoria } | { buscar } → GET <checkout>/ml-anuncio-novo */
+  function tbAnuncioNovoPedir(msg, amb) {
+    return pedir(amb, function (b, c) {
+      var m = msg || {};
+      if (m.produto != null) return /^\d{1,20}$/.test(String(m.produto)) ? naPasta(b, c, '/ml-anuncio-novo?produto=' + m.produto) : null;
+      if (m.categoria != null) return /^MLB\d{1,12}$/.test(String(m.categoria)) ? naPasta(b, c, '/ml-anuncio-novo?categoria=' + m.categoria) : null;
+      var t = String(m.buscar == null ? '' : m.buscar).trim().slice(0, 120); return t.length >= 3 ? naPasta(b, c, '/ml-anuncio-novo?buscar=' + encodeURIComponent(t)) : null;
+    }, 'pedido inválido', 'o cadastro de anúncio');
+  }
+
   /* 2.1.43 — do lucro pro preço: { sku, alvo, em: 'pct' | 'rs' (2.1.45: em reais por unidade), canais: ['shopee', …], categoria_ml, cadastro } → GET <checkout>/preco-pela-margem */
   function tbPrecoUrl(base, checkout, msg) {
     var u = tbMargemUrl(base, checkout, msg && msg.sku, { ml: 1 }, msg && msg.categoria_ml, msg && msg.cadastro), a = Number(msg && msg.alvo), rs = !!msg && msg.em === 'rs';
@@ -117,19 +127,19 @@
   raiz.tbPrecoUrl = tbPrecoUrl; raiz.tbPrecoPedir = tbPrecoPedir;
   raiz.tbMargemUrl = tbMargemUrl;
   raiz.tbMargemPedir = tbMargemPedir;
-  raiz.tbCategoriasPedir = tbCategoriasPedir; raiz.tbAnunciosPedir = tbAnunciosPedir;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { tbMargemUrl: tbMargemUrl, tbMargemPedir: tbMargemPedir, tbCategoriasPedir: tbCategoriasPedir, tbPrecoUrl: tbPrecoUrl, tbPrecoPedir: tbPrecoPedir, tbCustoUrl: tbCustoUrl, tbCustoPedir: tbCustoPedir, tbAnunciosPedir: tbAnunciosPedir, CANAIS: CANAIS };
+  raiz.tbCategoriasPedir = tbCategoriasPedir; raiz.tbAnunciosPedir = tbAnunciosPedir; raiz.tbAnuncioNovoPedir = tbAnuncioNovoPedir;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { tbMargemUrl: tbMargemUrl, tbMargemPedir: tbMargemPedir, tbCategoriasPedir: tbCategoriasPedir, tbPrecoUrl: tbPrecoUrl, tbPrecoPedir: tbPrecoPedir, tbCustoUrl: tbCustoUrl, tbCustoPedir: tbCustoPedir, tbAnunciosPedir: tbAnunciosPedir, tbAnuncioNovoPedir: tbAnuncioNovoPedir, CANAIS: CANAIS };
 
   /* no fundo da extensão: atende a página da Esteira */
   if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage && chrome.storage && chrome.storage.local) {
     chrome.runtime.onMessage.addListener(function (msg, quem, responder) {
-      if (!msg || (msg.tipo !== 'TB_MARGEM_PRODUTO' && msg.tipo !== 'TB_CATEGORIAS_ML' && msg.tipo !== 'TB_CUSTO_DO_PRODUTO' && msg.tipo !== 'TB_PRECO_PELA_MARGEM' && msg.tipo !== 'TB_ANUNCIOS_ML' && msg.tipo !== 'TB_FOTOS_ML')) return false;
+      if (!msg || (msg.tipo !== 'TB_MARGEM_PRODUTO' && msg.tipo !== 'TB_CATEGORIAS_ML' && msg.tipo !== 'TB_CUSTO_DO_PRODUTO' && msg.tipo !== 'TB_PRECO_PELA_MARGEM' && msg.tipo !== 'TB_ANUNCIOS_ML' && msg.tipo !== 'TB_FOTOS_ML' && msg.tipo !== 'TB_ANUNCIO_NOVO')) return false;
       var amb = {
         ler: function (chaves) { return chrome.storage.local.get(chaves); },
         fetch: function (u, o) { return fetch(u, o); },
         ficha: function (emp) { return typeof tbFicha === 'function' ? tbFicha(emp) : null; }
       };
-      (msg.tipo === 'TB_ANUNCIOS_ML' || msg.tipo === 'TB_FOTOS_ML' ? tbAnunciosPedir(msg, amb) : msg.tipo === 'TB_CUSTO_DO_PRODUTO' ? tbCustoPedir(msg, amb) : msg.tipo === 'TB_CATEGORIAS_ML' ? tbCategoriasPedir(amb) : msg.tipo === 'TB_PRECO_PELA_MARGEM' ? tbPrecoPedir(msg, amb) : tbMargemPedir(msg, amb)).then(responder, function () { responder({ ok: false, motivo: 'a consulta falhou' }); });
+      (msg.tipo === 'TB_ANUNCIO_NOVO' ? tbAnuncioNovoPedir(msg, amb) : msg.tipo === 'TB_ANUNCIOS_ML' || msg.tipo === 'TB_FOTOS_ML' ? tbAnunciosPedir(msg, amb) : msg.tipo === 'TB_CUSTO_DO_PRODUTO' ? tbCustoPedir(msg, amb) : msg.tipo === 'TB_CATEGORIAS_ML' ? tbCategoriasPedir(amb) : msg.tipo === 'TB_PRECO_PELA_MARGEM' ? tbPrecoPedir(msg, amb) : tbMargemPedir(msg, amb)).then(responder, function () { responder({ ok: false, motivo: 'a consulta falhou' }); });
       return true;   /* a resposta vem depois */
     });
   }
