@@ -123,6 +123,24 @@
    "arquivo": "lib/drive-imagens-kit.js",
    "de": "if (base.formato === 'V' && e) return",
    "para": "if (false) return"
+  },
+  {
+   "nome": "o preço de cima não replica",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "ps.forEach(p=>{p.value=x.value})",
+   "para": "ps.slice(0,1).forEach(p=>{p.value=x.value})"
+  },
+  {
+   "nome": "o preço de cima vazio apaga os outros",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(x.value.trim())ps.forEach",
+   "para": "ps.forEach"
+  },
+  {
+   "nome": "o de cima mente quando uma difere",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "ps.forEach(p=>{p.oninput=junta});",
+   "para": ""
   }
  ]
 }

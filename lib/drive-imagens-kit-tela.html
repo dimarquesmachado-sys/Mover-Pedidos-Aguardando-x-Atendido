@@ -10,7 +10,7 @@ input,textarea{font-size:16px;font-family:inherit;resize:vertical;padding:6px 8p
 button{font-size:14px;padding:8px 12px;border:0;border-radius:5px;background:#0d47a1;color:#fff;cursor:pointer}button:disabled{background:#999}
 .tit{font-weight:600;display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}.tit input{width:18px;height:18px;margin:0}
 .ok{color:#176b2c}.err{color:#b3261e}.av{color:#7a4d00}.c6{flex:1;min-width:240px}.linha+.av{margin-top:6px}.vars{border-top:1px solid #e2e4ea;margin-top:8px}.var{border-bottom:1px solid #eef0f4;padding:6px 0}.var b{display:block;font-size:13px}
-.nota{font-size:12px;color:#555;margin-top:6px}#msg{min-height:18px;margin:6px 0}
+.todas{margin-top:8px;font-weight:600;color:#0d47a1}.todas input{width:110px;margin-left:6px}.nota{font-size:12px;color:#555;margin-top:6px}#msg{min-height:18px;margin:6px 0}
 </style></head><body>
 <div class="topo"><h1>Criar kits no Bling — {{EMPRESA}}</h1><a href="/{{PASTA}}/">← Imagens</a></div>
 <div class="card"><div class="linha">
@@ -35,7 +35,10 @@ function campos(f,k,lista,marca){lista.forEach(([n,r,w])=>{const l=el('label',w,
 /* o pai com variações: uma linha por variação, com o SKU, o preço, o peso e o EAN dela */
 function variacoes(c,k){c.append(campos(el('div','linha'),k,CAMPOS.filter(x=>!['preco','peso','ean'].includes(x[0])).map(x=>x[0]==='sku'?['sku','SKU do kit','c6']:x),'c'));
  c.append(el('div',k.semCaixa?'av':'nota',k.semCaixa?'Preencha a medida da caixa com os '+k.vezes+' dentro: empilhados, um em cima do outro, não dá pra calcular.':'A caixa vale pra todas as variações.'));const q=el('div','vars');
- k.variacoes.forEach(v=>{const d=el('div','var');d.dataset.var=v.id;d.append(el('b','',v.nome+' = '+k.vezes+' x '+v.doPai+(v.custo==null?'':' · custo R$ '+v.custo.toFixed(2).replace('.',','))),campos(el('div','linha'),v,CAMPOS_VAR,'v'));q.append(d)});c.append(q)}
+ k.variacoes.forEach(v=>{const d=el('div','var');d.dataset.var=v.id;d.append(el('b','',v.nome+' = '+k.vezes+' x '+v.doPai+(v.custo==null?'':' · custo R$ '+v.custo.toFixed(2).replace('.',','))),campos(el('div','linha'),v,CAMPOS_VAR,'v'));q.append(d)});c.append(q);if(k.variacoes.length>1)precoPraTodas(c,q)}
+/* o dono, 29/12: "Coloco no topo um preço só e ele replica". Vale pra este kit (o de 2 e o de 5 têm preços diferentes); depois dá pra mudar o de uma, e aí o de cima fica vazio */
+function precoPraTodas(c,q){const l=el('label','todas','Preço R$ de todas as variações'),x=el('input'),ps=[...q.querySelectorAll('[data-v=preco]')];x.inputMode='decimal';x.dataset.todas=1;x.placeholder='vários';
+ const junta=()=>{x.value=ps.every(p=>p.value.trim()===ps[0].value.trim())?ps[0].value:''};junta();x.oninput=()=>{if(x.value.trim())ps.forEach(p=>{p.value=x.value})};ps.forEach(p=>{p.oninput=junta});l.append(x);c.insertBefore(l,q)}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function msg(t,c){$('msg').className=c||'';$('msg').textContent=t||''}
 async function api(rota,corpo){const r=await fetch(API+rota,{method:'POST',headers:{'Content-Type':'application/json','X-Session-Token':localStorage.getItem('{{SESSAO}}')||''},body:JSON.stringify(corpo)});
@@ -73,7 +76,7 @@ $('criar').onclick=async()=>{const cs=[...document.querySelectorAll('#lista .car
  try{const r=await api('kit-criar',{skuBase:atual.base.sku,kits});if(r.erro)return msg(r.erro,'err');let ok=0;
   r.resultados.forEach((x,i)=>{const s=cs[i].querySelector('.estado'),m=cs[i].querySelector('[data-marca]');
    if(x.ok){ok++;s.className='estado ok';s.textContent='✔ criado e conferido'}else if(x.criado){s.className='estado av';s.textContent='⚠ criado, mas confira: '+x.faltas.join('; ')}else{s.className='estado err';s.textContent='✖ '+x.erro}
-   if(x.criado||x.jaExiste||x.incerto){m.checked=false;m.disabled=true;cs[i].querySelectorAll('[data-c],[data-v]').forEach(e=>e.disabled=true)}});
+   if(x.criado||x.jaExiste||x.incerto){m.checked=false;m.disabled=true;cs[i].querySelectorAll('[data-c],[data-v],[data-todas]').forEach(e=>e.disabled=true)}});
   $('fim').hidden=!document.querySelector('[data-marca]:not(:disabled)');
   msg(ok===kits.length?'Tudo criado e conferido.':'Veja o resultado em cada kit, aqui embaixo.',ok===kits.length?'ok':'av')}catch(e){msg('Não sei se foi criado ('+e.message+'). Aperte "Ver os kits" pra conferir antes de repetir.','err');$('fim').hidden=true}finally{trava(-1)}};
 if(!localStorage.getItem('{{SESSAO}}'))location.href='/{{PASTA}}/';
