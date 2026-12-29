@@ -97,20 +97,23 @@
     }, 'a empresa ou o servidor da Central estão errados', 'a conferência dos anúncios');
   }
 
-  /* 2.1.64 — o cadastro de anúncio novo: { produto } | { categoria } | { buscar } → GET <checkout>/ml-anuncio-novo */
+  /* 2.1.64 — o cadastro de anúncio novo: { produto } | { categoria } | { buscar } → GET <checkout>/ml-anuncio-novo
+     2.1.69 — { sugerir: nome do produto, sku } → a categoria que a casa já usou em produto parecido, e as que o Mercado Livre sugere pelo nome */
   function tbAnuncioNovoPedir(msg, amb) {
     return pedir(amb, function (b, c) {
       var m = msg || {};
       if (m.produto != null) return /^\d{1,20}$/.test(String(m.produto)) ? naPasta(b, c, '/ml-anuncio-novo?produto=' + m.produto) : null;
       if (m.categoria != null) return /^MLB\d{1,12}$/.test(String(m.categoria)) ? naPasta(b, c, '/ml-anuncio-novo?categoria=' + m.categoria) : null;
+      if (m.sugerir != null) { var n = String(m.sugerir).trim().slice(0, 200); return n.length >= 3 ? naPasta(b, c, '/ml-anuncio-novo?sugerir=' + encodeURIComponent(n) + '&sku=' + encodeURIComponent(String(m.sku == null ? '' : m.sku).trim().slice(0, 80))) : null; }
       var t = String(m.buscar == null ? '' : m.buscar).trim().slice(0, 120); return t.length >= 3 ? naPasta(b, c, '/ml-anuncio-novo?buscar=' + encodeURIComponent(t)) : null;
     }, 'pedido inválido', 'o cadastro de anúncio');
   }
 
   /* 2.1.67 — cria, publica, confere ou apaga o anúncio, sem planilha: { pedido: { acao, … } } → POST <checkout>/ml-anuncio-cadastro.
+     2.1.69 — 'salvar' guarda no servidor o que a pessoa preencheu (pra continuar depois, em qualquer computador) e 'esquecer' apaga o que estava salvo.
      Só a resposta do servidor diz que não foi. Sem ela (caiu, demorou, 5xx do Render), `sem_resposta`: não se sabe */
   async function tbCadastroPedir(msg, amb) {
-    var p = msg && msg.pedido; if (!p || ['criar', 'publicar', 'conferir', 'apagar'].indexOf(p.acao) < 0) return { ok: false, motivo: 'pedido inválido' };
+    var p = msg && msg.pedido; if (!p || ['criar', 'publicar', 'conferir', 'apagar', 'salvar', 'esquecer'].indexOf(p.acao) < 0) return { ok: false, motivo: 'pedido inválido' };
     var chegou = false, meio = { ler: amb.ler, ficha: amb.ficha, fetch: async function (u, o) { var r = await amb.fetch(u, o); chegou = !!r && r.status >= 400 && r.status < 500; return r; } }, ido = false, f = meio.fetch; meio.fetch = function (u, o) { ido = true; return f(u, o); };
     var r = await pedir(meio, function (b, c) { return naPasta(b, c, '/ml-anuncio-cadastro'); }, 'a empresa ou o servidor da Central estão errados', 'o cadastro de anúncio sem planilha', p);
     if (!r.ok && (r.dados && r.dados.incerto || (ido && !r.dados && !chegou))) r.sem_resposta = true; return r;

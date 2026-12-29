@@ -78,6 +78,12 @@ a 1ª leitura é barrada pelo navegador e a chave vai como ia — nenhuma import
 `bg-toolbox.js` (que o Firefox não roda) pro `bg-vivo.js`, nas duas listas do fundo: **o que o fundo faz mora nos arquivos da lista
 `background.scripts`; o `bg-toolbox.js` só junta**. O texto que vem do servidor entra como texto nas telas da Shopee, do Frágil e das respostas.
 
+**Salvar e continuar, e a categoria sugerida (2.1.69, 29/12/2026)**: na tela "Anunciar no Mercado Livre", o que a pessoa preenche (categoria, tipos, títulos, ficha
+técnica, variações e o rascunho ou anúncio que já existe) fica salvo no servidor, por empresa e por produto — sozinho, 1,5 s depois da última mudança, e no botão
+"💾 Salvar". Reabrindo o produto (depois do F5, ou em outro computador) a tela continua de onde parou e diz de quando é o que foi salvo; "Começar do zero" apaga. O
+preço vem sempre da grade. Sem categoria no cadastro do Bling, a tela pede uma sugestão: a que a casa já usou num produto parecido (o K10G pro K15G) já vem escolhida
+e dita como sugerida, e as que o Mercado Livre sugere pelo nome ficam ao lado. Quem decide é a pessoa.
+
 **Anúncio do Mercado Livre sem planilha (2.1.67, 29/12/2026)**: na grade, cada produto tem o botão "📢 Anunciar" na coluna do Mercado Livre (e o de cima segue valendo pros marcados). Preenche ali mesmo,
 "Criar no Bling" deixa um rascunho e mostra o que não ficou igual, e "Publicar no Mercado Livre" publica depois de confirmar e acerta a garantia de 3 meses e a retirada em mãos. A planilha fica
 de reserva, em "prefiro por planilha".

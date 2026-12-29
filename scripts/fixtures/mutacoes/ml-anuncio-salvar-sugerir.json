@@ -1,0 +1,464 @@
+{
+ "origem": "salvar e continuar, e a categoria sugerida, na tela de anunciar no Mercado Livre (Toolbox 2.1.69, 29/12/2026)",
+ "testes": [
+  "scripts/teste-ml-anuncio-salvar-sugerir.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 a quantidade e a medida contam como palavra do nome",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "p.length >= 3 && !/\\d/.test(p) && !VAZIAS.has(p)",
+   "para": "p.length >= 3 && !VAZIAS.has(p)"
+  },
+  {
+   "nome": "s2 as palavras que todo anúncio tem contam",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "!/\\d/.test(p) && !VAZIAS.has(p)",
+   "para": "!/\\d/.test(p)"
+  },
+  {
+   "nome": "s3 duas palavras soltas em comum bastam",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "peloNome = comuns >= 2 && comuns / menor >= 0.6;",
+   "para": "peloNome = comuns >= 2;"
+  },
+  {
+   "nome": "s4 a família do SKU sem palavra em comum basta",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "familia(k.sku) === fam && comuns >= 1,",
+   "para": "familia(k.sku) === fam,"
+  },
+  {
+   "nome": "s5 parecido só pelo nome já vem escolhido",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "|| (comuns >= 3 && comuns / uniao >= 0.7);",
+   "para": "|| peloNome;"
+  },
+  {
+   "nome": "s6 categoria fora do formato é sugerida",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "if (!CAT.test(cat)) continue;",
+   "para": "if (!cat) continue;"
+  },
+  {
+   "nome": "s7 passa de 3 sugestões",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": ".slice(0, MAX).map(",
+   "para": ".slice(0, 9).map("
+  },
+  {
+   "nome": "s8 a menos parecida vem primeiro",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": ".sort((a, b) => b.pontos - a.pontos)",
+   "para": ".sort((a, b) => a.pontos - b.pontos)"
+  },
+  {
+   "nome": "s9 a categoria fica com o exemplo menos parecido",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "if (!ja || pontos > ja.pontos)",
+   "para": "if (!ja || pontos < ja.pontos)"
+  },
+  {
+   "nome": "s10 o mesmo SKU não basta",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "mesmo = !!sku && ks === sku,",
+   "para": "mesmo = false,"
+  },
+  {
+   "nome": "s11 não li os pedidos vira não tem, calado",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "catch (e) { avisos.push('não li o que já foi anunciado por aqui'); }",
+   "para": "catch (e) { /* calado */ }"
+  },
+  {
+   "nome": "s12 não li o salvo vira não tem, calado",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "catch (e) { avisos.push('não li o que estava salvo na tela de anunciar'); }",
+   "para": "catch (e) { /* calado */ }"
+  },
+  {
+   "nome": "s13 o salvo sem categoria vira exemplo",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "if (r && r.dados && CAT.test(txt(r.dados.cat)) && txt(r.nome))",
+   "para": "if (r && r.dados && txt(r.nome))"
+  },
+  {
+   "nome": "s14 a foto diária dos anúncios fica de fora",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "for (const a of (f && Array.isArray(f.anuncios) ? f.anuncios : []))",
+   "para": "for (const a of [])"
+  },
+  {
+   "nome": "s15 a categoria salva na tela não ensina",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "for (const r of M.criar(pasta, M.PREENCHIDOS).todos())",
+   "para": "for (const r of [])"
+  },
+  {
+   "nome": "s16 o pedido sem categoria vira exemplo",
+   "arquivo": "lib/ml-anuncio-sugestao.js",
+   "de": "if (r && CAT.test(txt(r.categoria))) lista.push",
+   "para": "if (r) lista.push"
+  },
+  {
+   "nome": "m1 o preenchido cai no arquivo dos pedidos",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "const ARQUIVO = (o && o.arquivo) || PADRAO,",
+   "para": "const ARQUIVO = PADRAO,"
+  },
+  {
+   "nome": "m2 qualquer nome de arquivo serve",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "if (!/^[a-z0-9-]{3,60}\\.json$/.test(ARQUIVO)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "m3 o teto do preenchido é o dos pedidos",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "MAX = (o && o.max) || MAX_PADRAO;",
+   "para": "MAX = MAX_PADRAO;"
+  },
+  {
+   "nome": "m4 todos não devolve nada",
+   "arquivo": "lib/ml-anuncio-memoria.js",
+   "de": "todos() { return Object.values(tudo()); }",
+   "para": "todos() { return []; }"
+  },
+  {
+   "nome": "c1 sem a pasta de dados, não diz por quê",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "if (!pasta) return { ok: false, erro: 'esta empresa está sem a pasta de dados: não deu pra salvar' };",
+   "para": ""
+  },
+  {
+   "nome": "c2 id de produto torto passa",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "if (!/^\\d{1,20}$/.test(produto)) return { ok: false, erro: 'o id do produto está errado' };",
+   "para": ""
+  },
+  {
+   "nome": "c3 lista ou texto é salvo como preenchido",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "if (!d || typeof d !== 'object' || Array.isArray(d)) return",
+   "para": "if (!d) return"
+  },
+  {
+   "nome": "c4 sem teto de tamanho",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "if (JSON.stringify(d).length > MAX_PREENCHIDO) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c5 falhou ao salvar e diz que salvou",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "return { ok: false, erro: b.acao === 'esquecer' ? 'não consegui apagar o que estava salvo' : 'não consegui salvar no servidor' }; }",
+   "para": "return { ok: true }; }"
+  },
+  {
+   "nome": "c6 esquecer não apaga",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "if (b.acao === 'esquecer') { cofre.tirar(produto); return",
+   "para": "if (b.acao === 'esquecer') { return"
+  },
+  {
+   "nome": "c7 o SKU e o nome não ficam com o salvo",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "sku: curto(b.sku, 80), nome: curto(b.nome, 200), dados: d",
+   "para": "dados: d"
+  },
+  {
+   "nome": "c8 salvar não é atendido",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "if (b && (b.acao === 'salvar' || b.acao === 'esquecer')) return sai(200, preenchido(D.CACHE_DIR, b));",
+   "para": ""
+  },
+  {
+   "nome": "p1 o que estava salvo não vem com o produto",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "mais = guardadoDe(D.CACHE_DIR, q('produto'));",
+   "para": "mais = {};"
+  },
+  {
+   "nome": "p2 o salvo que não se lê vira nada salvo, calado",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "catch (e) { return { guardado: null, guardado_erro: 'não consegui ler o que estava salvo' }; }",
+   "para": "catch (e) { return { guardado: null }; }"
+  },
+  {
+   "nome": "p3 a categoria da casa é sugerida sem o Mercado Livre a reconhecer",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (!c || c.id !== x.categoria || !caminho.length) { avisos.push(",
+   "para": "if (false) { avisos.push("
+  },
+  {
+   "nome": "p4 a mesma categoria vem duas vezes",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (!saida.some((y) => y.id === x.id)) saida.push(",
+   "para": "saida.push("
+  },
+  {
+   "nome": "p5 o Mercado Livre fora, e a sugestão some calada",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "catch (e) { avisos.push('o Mercado Livre não sugeriu pelo nome ('",
+   "para": "catch (e) { void ('o Mercado Livre não sugeriu pelo nome ('"
+  },
+  {
+   "nome": "p6 a casa não é consultada",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "casa = S.parecidos({ nome, sku }, c.lista);",
+   "para": "casa = [];"
+  },
+  {
+   "nome": "p7 sugerir junto com outro pedido passa",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "['produto', 'categoria', 'buscar', 'sugerir'].filter(q).length !== 1",
+   "para": "['produto', 'categoria', 'buscar'].filter(q).length > 1"
+  },
+  {
+   "nome": "p8 o que a casa não leu fica calado",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "avisos.push(...c.avisos); casa =",
+   "para": "casa ="
+  },
+  {
+   "nome": "b1 nome curto demais é pedido",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "return n.length >= 3 ? naPasta(b, c, '/ml-anuncio-novo?sugerir='",
+   "para": "return n.length >= 0 ? naPasta(b, c, '/ml-anuncio-novo?sugerir='"
+  },
+  {
+   "nome": "b2 salvar e esquecer não são aceitos",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "['criar', 'publicar', 'conferir', 'apagar', 'salvar', 'esquecer'].indexOf(p.acao)",
+   "para": "['criar', 'publicar', 'conferir', 'apagar'].indexOf(p.acao)"
+  },
+  {
+   "nome": "b3 o SKU não vai na sugestão",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "encodeURIComponent(String(m.sku == null ? '' : m.sku).trim().slice(0, 80))",
+   "para": "''"
+  },
+  {
+   "nome": "b4 ação qualquer é aceita",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "'salvar', 'esquecer'].indexOf(p.acao) < 0) return",
+   "para": "'salvar', 'esquecer'].indexOf(p.acao) < -1) return"
+  },
+  {
+   "nome": "t1 a medida do cadastro é salva e passa por cima da corrigida",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (it.medidas[m] > 0 && it.medidas[m] !== doCadastro[m]) med[m] = it.medidas[m];",
+   "para": "if (it.medidas[m] > 0) med[m] = it.medidas[m];"
+  },
+  {
+   "nome": "t2 o preço próprio da variação não é salvo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "vars[k] = { vai: !!x.vai, c: x.c > 0 ? x.c : null, p: x.p > 0 ? x.p : null }; });",
+   "para": "vars[k] = { vai: !!x.vai, c: null, p: null }; });"
+  },
+  {
+   "nome": "t3 o rascunho que existe não é lembrado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "fez[t[0]] = f && (f.id || f.mlb) ? {",
+   "para": "fez[t[0]] = false ? {"
+  },
+  {
+   "nome": "t4 a categoria que está chegando se perde",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.cat && it.cat.id ? it.cat.id : String(it.catPedida || '')",
+   "para": "it.cat && it.cat.id ? it.cat.id : ''"
+  },
+  {
+   "nome": "t5 o salvo de outro formato entra",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!g || typeof g !== 'object' || g.v !== 1) return it;",
+   "para": "if (!g || typeof g !== 'object') return it;"
+  },
+  {
+   "nome": "t6 a variação que saiu do produto volta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "Object.keys(it.vars).forEach(function (k) { var x = o(g.vars)[k];",
+   "para": "Object.keys(o(g.vars)).forEach(function (k) { var x = o(g.vars)[k];"
+  },
+  {
+   "nome": "t7 id de rascunho torto entra",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "id: /^\\d{1,20}$/.test(s(f.id)) ? f.id : '',",
+   "para": "id: s(f.id),"
+  },
+  {
+   "nome": "t8 medida absurda entra",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (n > 0 && n < 1e6) it.medidas[m] = Math.ceil(n);",
+   "para": "if (n > 0) it.medidas[m] = Math.ceil(n);"
+  },
+  {
+   "nome": "t9 valor que não é texto entra na ficha",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (typeof g.valores[id] === 'string') it.valores[id] = g.valores[id];",
+   "para": "it.valores[id] = g.valores[id];"
+  },
+  {
+   "nome": "t10 diz salvo com mudança por salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "pend = l.some(function (s) { return s.pend; }),",
+   "para": "pend = false,"
+  },
+  {
+   "nome": "t11 diz salvo com um ainda indo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "indo = l.some(function (s) { return s.indo; }),",
+   "para": "indo = false,"
+  },
+  {
+   "nome": "t12 o erro some do rodapé",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "erro = l.filter(function (s) { return s.erro; })[0],",
+   "para": "erro = null,"
+  },
+  {
+   "nome": "t13 mudou no meio do envio e fica dado por salvo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.pend = agora !== foto;",
+   "para": "s.pend = false;"
+  },
+  {
+   "nome": "t14 fica tentando sozinho depois do erro",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!s.erro && s.pend) tocou(id);",
+   "para": "if (s.pend) tocou(id);"
+  },
+  {
+   "nome": "t15 dois envios do mesmo item ao mesmo tempo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.rel = null; if (s.indo) return;",
+   "para": "s.rel = null;"
+  },
+  {
+   "nome": "t16 o que já está no servidor é mandado de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (foto === s.ultimo) { s.pend = false; s.erro = ''; o.mudou(); return; }",
+   "para": ""
+  },
+  {
+   "nome": "t17 fechar a tela salva o que ninguém mexeu",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (tambem && o.foto(id) !== (s.ultimo || '')) s.pend = true;",
+   "para": "if (o.foto(id) !== (s.ultimo || '')) s.pend = true;"
+  },
+  {
+   "nome": "t18 o botão não salva o que não foi mexido",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (tambem && o.foto(id) !== (s.ultimo || '')) s.pend = true;",
+   "para": ""
+  },
+  {
+   "nome": "t19 o que veio do salvo é mandado de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (s) { s.ultimo = o.foto(id); s.quando = quando || '';",
+   "para": "if (s) { s.ultimo = ''; s.quando = quando || '';"
+  },
+  {
+   "nome": "t20 salva na hora em vez de esperar a pessoa parar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.rel = poe(function () { salvar(id); }, o.espera);",
+   "para": "s.rel = poe(function () { salvar(id); }, 0);"
+  },
+  {
+   "nome": "t21 o relógio da mudança anterior fica valendo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.pend = true; tira(s.rel); s.rel = null; if (ja)",
+   "para": "s.pend = true; s.rel = null; if (ja)"
+  },
+  {
+   "nome": "t22 o item trocado herda o salvar do antigo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var agora = o.de(id) === s ? o.foto(id) : foto;",
+   "para": "var agora = o.foto(id);"
+  },
+  {
+   "nome": "t23 o que não é data vira data",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return iso && !isNaN(q.getTime()) ?",
+   "para": "return iso ?"
+  },
+  {
+   "nome": "t24 o mês sai errado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "z(q.getMonth() + 1)",
+   "para": "z(q.getMonth())"
+  },
+  {
+   "nome": "t25 o item que não foi lido é salvo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "function tocou(id, ja) { var s = o.de(id); if (!s) return;",
+   "para": "function tocou(id, ja) { var s = o.de(id) || {};"
+  },
+  {
+   "nome": "t26 sem a hora do servidor, fica sem hora",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.quando = r.quando || new Date().toISOString();",
+   "para": "s.quando = r.quando || '';"
+  },
+  {
+   "nome": "t27 parar não desfaz o relógio",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "para: function (id) { var s = o.de(id); if (s) { tira(s.rel); s.rel = null; } }",
+   "para": "para: function (id) { }"
+  },
+  {
+   "nome": "w1 depois de criar, publicar ou apagar não salva",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "finally { f.andando = ''; mudou(id); tocou(id, true); }",
+   "para": "finally { f.andando = ''; mudou(id); }"
+  },
+  {
+   "nome": "w2 campo mudado não marca pra salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "situacao(c.dataset.i); tocou(c.dataset.i);",
+   "para": "situacao(c.dataset.i);"
+  },
+  {
+   "nome": "w3 fechar a tela não salva",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (a === 'fechar') { salvarTudo(); naTela = null;",
+   "para": "if (a === 'fechar') { naTela = null;"
+  },
+  {
+   "nome": "w4 a sugestão fraca já vem escolhida",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "l[0].origem === 'casa' && l[0].forte && l[0].de ? l[0] : null",
+   "para": "l[0].origem === 'casa' && l[0].de ? l[0] : null"
+  },
+  {
+   "nome": "w5 começar do zero esquece o rascunho que existe",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "novo.fez = it.fez;",
+   "para": ""
+  },
+  {
+   "nome": "w6 sair da página não salva",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (janela) janela.addEventListener('pagehide', salvarTudo);",
+   "para": ""
+  },
+  {
+   "nome": "w7 sem categoria no cadastro, não pede sugestão",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (cat) await porCat(id, cat); else await sugerir(id);",
+   "para": "if (cat) await porCat(id, cat);"
+  },
+  {
+   "nome": "w8 o salvo não volta pra tela",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "esteiraVoltar(it, g.dados); it.voltou = g.quando || '?';",
+   "para": "it.voltou = g.quando || '?';"
+  },
+  {
+   "nome": "c9 não apagou e diz que não salvou",
+   "arquivo": "lib/checkout/rotas-ml-anuncio-cadastro.js",
+   "de": "erro: b.acao === 'esquecer' ? 'não consegui apagar o que estava salvo' : 'não consegui salvar no servidor'",
+   "para": "erro: 'não consegui salvar no servidor'"
+  }
+ ]
+}

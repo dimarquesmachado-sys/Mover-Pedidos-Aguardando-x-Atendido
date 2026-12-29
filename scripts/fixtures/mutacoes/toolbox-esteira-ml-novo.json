@@ -325,7 +325,7 @@
     {
       "nome": "ação desconhecida vai",
       "arquivo": "toolbox-extensao/bg-margem.js",
-      "de": "if (!p || ['criar', 'publicar', 'conferir', 'apagar'].indexOf(p.acao) < 0)",
+      "de": "if (!p || ['criar', 'publicar', 'conferir', 'apagar', 'salvar', 'esquecer'].indexOf(p.acao) < 0)",
       "para": "if (!p)"
     },
     {
