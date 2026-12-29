@@ -92,3 +92,8 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
 **O estoque de 31/12 (24/12/2026):** a foto do estoque é tirada sozinha todo fim de dia (23h45), nas três empresas — 📸 Estoque do dia, `lib/estoque-foto.js`. A equipe está contando
 pelo WMS e o dono aprova no Bling; a de 31/12/2026 traz o saldo do Bling, o contado ao lado (e o que ninguém contou), custo e posições. O dono: "não tem nada mais no FULL".
 Ela não substitui o inventário formal que a contabilidade pedir; o crédito em si é o P7.
+
+**O rendimento da aplicação (29/12/2026):** o que o BTG rendeu e o cashback entram inteiros na base do IRPJ e da CSLL, sem presunção, no mês em que renderam (`lib/dre-presumido-mes.js`). É provisão: a Receita
+cobra no resgate e, nos fundos, em maio e novembro (IN RFB 1.700/2017, art. 215; Solução de Consulta Cosit 335/2018), então a guia do trimestre pode vir diferente, e o apurado pela contabilidade manda. O IR que o
+banco reteve não é despesa: desconta do IRPJ a pagar, menos quando a contabilidade informou o "a recolher". O mês de perda não abate a base das vendas. **A conferir com a contabilidade:** se ela prefere ver o
+rendimento só no trimestre do resgate, e se o cashback entra como outra receita.

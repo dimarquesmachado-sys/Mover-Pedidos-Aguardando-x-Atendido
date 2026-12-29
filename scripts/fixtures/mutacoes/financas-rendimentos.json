@@ -17,10 +17,16 @@
    "para": "(x.que !== 'imposto' ? GANHO :"
   },
   {
-   "nome": "r3 no Presumido lança do mesmo jeito",
+   "nome": "r3 qualquer regime lança",
    "arquivo": "lib/financas-rendimentos.js",
-   "de": "if (!g.ok || g.regime !== 'simples')",
-   "para": "if (!g.ok)"
+   "de": "if (!g.ok || !['simples', 'presumido'].includes(g.regime))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "r31 no Presumido o retido vira despesa",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (g.regime === 'presumido' && x.que === 'imposto') { estado.set(x.id, 'adiantado'); continue; }",
+   "para": ""
   },
   {
    "nome": "r4 o que a pessoa apagou volta",

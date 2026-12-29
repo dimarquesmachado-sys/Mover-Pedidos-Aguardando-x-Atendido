@@ -1,0 +1,158 @@
+{
+ "origem": "29/12/2026 — o rendimento da aplicação no IRPJ e na CSLL",
+ "testes": [
+  "scripts/teste-dre-presumido-rendimento.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 não paga imposto",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "adicoes: porMes(meus.slice(0, n)), ",
+   "para": ""
+  },
+  {
+   "nome": "p2 a perda abate a venda",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "soma3 = (ms) => Math.max(0, ms.reduce((s, m) => s + rendeu(m), 0))",
+   "para": "soma3 = (ms) => ms.reduce((s, m) => s + rendeu(m), 0)"
+  },
+  {
+   "nome": "p3 o arquivo ilegível vira sem rendimento",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "if (!apl.ok) return { ok: false, motivo: 'não li o rendimento das aplicações' };",
+   "para": ""
+  },
+  {
+   "nome": "p4 o retido do trimestre é só o do último mês",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "retido = meus.reduce((s, m) => s + ((apl.meses[m] || {}).retido || 0), 0)",
+   "para": "retido = (apl.meses[meus[meus.length - 1]] || {}).retido || 0"
+  },
+  {
+   "nome": "p5 não diz que a guia pode vir diferente",
+   "arquivo": "lib/dre-presumido-mes.js",
+   "de": "if (valor) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "p6 o retido não abate",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "- r.pago_ml - r.retido;",
+   "para": "- r.pago_ml;"
+  },
+  {
+   "nome": "p7 abate em cima do que a contabilidade já disse",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "r.debito !== null && !r.informado)",
+   "para": "r.debito !== null)"
+  },
+  {
+   "nome": "p8 abate da CSLL também",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "if (id === 'irpj' && r.debito !== null",
+   "para": "if (lucro && r.debito !== null"
+  },
+  {
+   "nome": "p9 no trimestre aberto, também",
+   "arquivo": "lib/dre-conta-imposto.js",
+   "de": "if (id === 'irpj' && r.debito !== null && !r.informado)",
+   "para": "if (id === 'irpj' && !r.informado)"
+  },
+  {
+   "nome": "p10 no mês fechado o retido some",
+   "arquivo": "lib/dre-fechamento.js",
+   "de": " - (c.retido || 0) }",
+   "para": " }"
+  },
+  {
+   "nome": "p11 o Simples entra na base",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "    if (!noPresumido(config, x.mes)) continue; const m = novo",
+   "para": "    const m = novo"
+  },
+  {
+   "nome": "p12 o mês fechado cobra o imposto do que não aceitou",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "(e === 'espera' && !fechado(mes))",
+   "para": "e === 'espera'"
+  },
+  {
+   "nome": "p13 o apagado cobra imposto",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (noDRE(x.id, x.mes)) m.valor",
+   "para": "if (true) m.valor"
+  },
+  {
+   "nome": "p14 o retido abate sem o rendimento",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (!plano.estado.has(dele) || noDRE(dele, x.mes)) m.retido",
+   "para": "if (true) m.retido"
+  },
+  {
+   "nome": "p15 o retido sem rendimento no mês some",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "!plano.estado.has(dele) || noDRE(dele, x.mes)",
+   "para": "noDRE(dele, x.mes)"
+  },
+  {
+   "nome": "p16 com extrato por ler, perde os outros meses",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "limpo ? novo : Object.assign({}, antes.meses, novo)",
+   "para": "novo"
+  },
+  {
+   "nome": "p17 o que saiu do Financeiro fica",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "limpo ? novo : Object.assign({}, antes.meses, novo)",
+   "para": "Object.assign({}, antes.meses, novo)"
+  },
+  {
+   "nome": "p18 escreve por cima do que não leu",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (!antes.ok && !limpo) throw new Error(antes.erro);",
+   "para": ""
+  },
+  {
+   "nome": "p19 aceita número em texto",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "Number.isSafeInteger(x.valor) && ",
+   "para": ""
+  },
+  {
+   "nome": "p20 a rota não guarda",
+   "arquivo": "lib/checkout/rotas-dre-gastos.js",
+   "de": "    RD.guardarBase(",
+   "para": "    if (false) RD.guardarBase("
+  },
+  {
+   "nome": "p21 o DRE não lê",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "aplicacao: RD.lerBase(RD.arquivo(CACHE_DIR)), ",
+   "para": ""
+  },
+  {
+   "nome": "p22 a tela não mostra",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "concat(L.aplicacao && L.aplicacao.valor ? [x(",
+   "para": "concat(false ? [x("
+  },
+  {
+   "nome": "p23 a tela não diz o retido",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "if (c.retido) f.push(",
+   "para": "if (false) f.push("
+  },
+  {
+   "nome": "p24 a planilha não diz o retido",
+   "arquivo": "lib/dre-exportar.js",
+   "de": "C[id] && C[id].retido ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "p25 grava sem mudança",
+   "arquivo": "lib/financas-rendimentos.js",
+   "de": "if (antes.ok && em(antes.meses) === em(meses)) return false;",
+   "para": ""
+  }
+ ]
+}
