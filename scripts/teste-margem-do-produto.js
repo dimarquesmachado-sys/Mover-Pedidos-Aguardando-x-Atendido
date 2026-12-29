@@ -5,6 +5,7 @@
    tudo q for debitar."
    Exerce o código de produção: a peça (lib/margem-do-produto) com o Mercado Livre de mentira, e a rota
    (lib/checkout/rotas-margem-produto) com o catálogo de verdade (lib/galpao-catalogo) e o `_config-fiscal.json` em disco. */
+require('./_relogio-parado').em('2026-12-28T12:00:00-03:00');   /* 29/12: a cena tem data escrita, e o código olha o relógio — sem isto o teste vence sozinho */
 const assert = require('assert');
 const os = require('os');
 const path = require('path');
