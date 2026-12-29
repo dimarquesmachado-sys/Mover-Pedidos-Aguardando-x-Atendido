@@ -3,6 +3,7 @@
    FOLGAS" e "ALTERAÇÃO DOS REQUISITOS"), pelo código de PRODUÇÃO: a peça ponto/ponto-trocas.js com a escala de verdade
    (ponto/ponto-escala-5x2.js, o documento da 5x2) e o relógio e os registros de mentira; depois o ponto/index.js inteiro com o
    Supabase de mentira (as rotas, quem é quem, e a apuração seguindo a troca). Os 38 testes da seção 19 do documento. */
+require('./_relogio-parado').em('2026-12-28T12:00:00-03:00');   /* 29/12: a cena tem data escrita, e o código olha o relógio — sem isto o teste vence sozinho */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');

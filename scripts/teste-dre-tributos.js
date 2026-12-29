@@ -2,6 +2,7 @@
 /* OS TRIBUTOS DO PRESUMIDO JÁ CONFIGURADOS (23/12/2026 — P2 de docs/NORTE-DRE-PRESUMIDO.md): lib/dre-tributos, a rota e a tela.
    A: jan–fev e mar–dez de 2027 sozinhos, 2028 pede a CBS · B: o que se edita manda, com histórico · C: desligar, ligar, restaurar
    D: o cadastro à mão é o mesmo tributo · E: 409, disco, estragado · F: a rota (só admin, prévia não grava) · G: a tela */
+require('./_relogio-parado').em('2026-12-28T12:00:00-03:00');   /* 29/12: a cena tem data escrita, e o código olha o relógio — sem isto o teste vence sozinho */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const T = require('../lib/dre-tributos'), DC = require('../lib/dre-config'), P = require('../lib/dre-presumido');
 (async () => {
