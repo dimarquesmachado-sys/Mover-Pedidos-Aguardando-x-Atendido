@@ -755,7 +755,7 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
   /* a gravação do rotas-separacao leva o prazo até a consulta e a gravação no Bling; a rota segue sem prazo */
   { const vistos = [];
     const Sx = require('../lib/checkout/rotas-separacao').criar({ prefixo: '/g', tag: 'T', json: () => {}, readBody: async () => ({}), readJson: () => [], writeJson: () => {},
-      blingGet: async (...a) => { vistos.push(['get', a.length, a[2]]); return { ok: true, data: { data: [{ id: 9 }] } }; },
+      blingGet: async (...a) => { vistos.push(['get', a.length, a[2]]); return { ok: true, data: { data: [{ id: 9, codigo: 'ABC' }] } }; },
       blingWrite: async (...a) => { vistos.push(['write', a.length, a[3] && a[3].signal]); return { ok: true }; },
       lerReservas: () => ({}), locCache: () => ({}), localizacaoDeProduto: () => '', salvarLoc: () => {}, montarSeparacao: () => ({}), montarSeparacaoPorPedido: () => ({}),
       RESERVAS_FILE: '/x', LOC_LOG_FILE: path.join(tmp, 'loclog.json') });

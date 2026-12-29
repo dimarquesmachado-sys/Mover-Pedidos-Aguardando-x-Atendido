@@ -106,7 +106,7 @@ const T0 = Date.UTC(2026, 11, 21, 14, 0, 0);
     const dd = /^\/produtos\/(\d+)$/.exec(p);
     if (dd) { const x = BLING.find((y) => String(y.id) === dd[1]); return x ? { ok: true, data: { data: JSON.parse(JSON.stringify(x)) } } : { ok: false }; }
     const m = /^\/produtos\?codigo=([^&]+)/.exec(p);
-    if (m) return { ok: true, data: { data: BLING.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id })) } };
+    if (m) return { ok: true, data: { data: BLING.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id, codigo: x.codigo })) } };
     const g = /^\/produtos\?gtins\[\]=(\d+)/.exec(p);
     if (g) return { ok: true, data: { data: BLING.filter((x) => x.gtin === g[1]).map((x) => ({ id: x.id })) } };
     if (/^\/produtos\?/.test(p)) return { ok: true, data: { data: [] } };
@@ -132,7 +132,7 @@ const T0 = Date.UTC(2026, 11, 21, 14, 0, 0);
     const dd = /^\/produtos\/(\d+)$/.exec(p);
     if (dd) { const x = BLING.find((y) => String(y.id) === dd[1]); return x ? { ok: true, data: { data: JSON.parse(JSON.stringify(x)) } } : { ok: false }; }
     const m = /^\/produtos\?codigo=([^&]+)/.exec(p);
-    if (m) return { ok: true, data: { data: BLING.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id })) } };
+    if (m) return { ok: true, data: { data: BLING.filter((x) => x.codigo === decodeURIComponent(m[1])).map((x) => ({ id: x.id, codigo: x.codigo })) } };
     const g = /^\/produtos\?gtins\[\]=(\d+)/.exec(p);
     if (g) return { ok: true, data: { data: BLING.filter((x) => x.gtin === g[1]).map((x) => ({ id: x.id })) } };
     if (/^\/produtos\?/.test(p)) return { ok: true, data: { data: [] } };

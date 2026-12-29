@@ -290,8 +290,8 @@
   {
    "nome": "c14 pelo SKU sem o fresco",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (it && it.id) return await lerDetalhe(it.id, op);",
-   "para": "if (it && it.id) return await lerDetalhe(it.id);"
+   "de": "if (it) return await lerDetalhe(it.id, op);",
+   "para": "if (it) return await lerDetalhe(it.id);"
   },
   {
    "nome": "c15 pelo índice sem o fresco",

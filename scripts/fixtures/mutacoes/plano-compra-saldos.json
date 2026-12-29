@@ -253,44 +253,44 @@
   },
   {
    "nome": "A117: vale o 1º da lista",
-   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
    "de": "doSku = achados.filter((p) => p.id != null && mesmoCodigo(p.codigo, sku));",
    "para": "doSku = achados;"
   },
   {
    "nome": "A117: o excluído vale",
-   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
    "de": "const vivos = doSku.filter((p) => !_prodExcluido(p));",
    "para": "const vivos = doSku;"
   },
   {
    "nome": "A117: o inativo empata com o ativo",
-   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
    "de": "let sobra = vivos.filter(_prodAtivo); if (!sobra.length) sobra = vivos;",
    "para": "let sobra = vivos;"
   },
   {
    "nome": "A117: dois cadastros, fica o 1º",
-   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
    "de": "if (new Set(sobra.map((p) => String(p.id))).size > 1)",
    "para": "if (false)"
   },
   {
    "nome": "A117: o mesmo cadastro repetido vira dúvida",
-   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
    "de": "if (new Set(sobra.map((p) => String(p.id))).size > 1)",
    "para": "if (sobra.length > 1)"
   },
   {
    "nome": "A117: a caixa diferente empata com o igual",
-   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
    "de": "if (iguais.length) sobra = iguais;",
    "para": ""
   },
   {
    "nome": "A117: a página cheia passa",
-   "arquivo": "lib/checkout/plano-compra-saldos.js",
-   "de": "if (achados.length >= CADASTROS_POR_CODIGO) return",
+   "arquivo": "lib/checkout/cadastro-do-sku.js",
+   "de": "if (itens(lista).length >= CADASTROS_POR_CODIGO) return",
    "para": "if (false) return"
   },
   {

@@ -6,7 +6,7 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const T = path.join(__dirname, '..', 'toolbox-extensao');
 const PML = require(path.join(T, 'ct-esteira-ml-preco.js')), G = Object.assign({ esteiraPorPrecoML: PML.esteiraPorPrecoML, esteiraTrocasNoML: PML.esteiraTrocasNoML }, require(path.join(T, 'ct-esteira-geral.js'))), P = require(path.join(T, 'ct-esteira-preco.js'));
-const src = fs.readFileSync(path.join(T, 'ct-esteira.js'), 'utf8');
+const src = require('./_esteira').lerEsteira();
 const LOJAS = ['SHOPEE', 'TIKTOK', 'MAGALU'];
 const copia = (x) => JSON.parse(JSON.stringify(x));
 const amb = (geral) => ({ geral, temCategoria: (mk, nome) => nome === 'Ganchos' && mk !== 'MAGALU', catML: (mk, nome) => 'cod-' + mk + '-' + nome });

@@ -71,6 +71,9 @@ ou com preço automático. Tipo sem anúncio continua só simulação. Desde a 2
 escreve o título do Clássico e o do Premium. Sai uma planilha por tipo, que sobe na tela "Criar anúncios" do Bling (seta pra cima, ver a prévia); quem publica é a pessoa. Um tipo por vez: juntos,
 o Bling mistura título e preço. O que falta é dito, e sem isso a planilha não sai.
 
+**A Esteira em arquivos menores (2.1.66, 29/12/2026)**: por dentro, a Esteira virou seis arquivos (a planilha, a tela do Bling, o quadro na tela, a sincronização de preço e o resumo saíram do
+`ct-esteira.js`). Nada muda no uso.
+
 **A nota de devolução só sai da nota pedida (2.1.65, 29/12/2026)**: antes de criar a devolução, a extensão confere que o Bling respondeu com a mesma nota que foi pedida e que ele disse, com todas as
 letras, que ela ainda não tem devolução. Veio outra nota, ou o Bling não disse: nada é criado, e a mensagem explica.
 

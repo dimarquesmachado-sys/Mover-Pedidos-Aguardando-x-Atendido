@@ -3,7 +3,7 @@
    O dono: "73% em verde sem explicar nada … o q é frete, comissão, taxa … pra mlivre … teria q mostrar ambos". */
 const assert = require('assert'); const fs = require('fs'), path = require('path');
 const K = require('../toolbox-extensao/ct-esteira-calc.js'), M = require('../toolbox-extensao/ct-esteira-ml.js'), MC = require('../toolbox-extensao/ct-esteira-margem.js');
-const ct = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-esteira.js'), 'utf8');
+const ct = require('./_esteira').lerEsteira();
 let _fim = false; process.on('exit', (c) => { if (!_fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
 const volta = () => new Promise((r) => setImmediate(r));
 const conta = (p, tarifa, frete, mc, x) => Object.assign({ ok: true, preco: p, mc, mc_pct: Math.round(mc / p * 10000) / 100, componentes: { custo: 30, tarifa, frete, imposto: 8 }, nao_inclui: [] }, x);

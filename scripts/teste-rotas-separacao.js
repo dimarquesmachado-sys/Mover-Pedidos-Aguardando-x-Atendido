@@ -81,11 +81,11 @@ for (const [pasta, esperado] of [['amb-checkout-offline', 'AMBBKP'], ['girassol-
     assert.deepStrictEqual([m.respostas, m.leu(), m.chamadas], [[[410, { ok: false, wms: true, erro: 'a localização agora é lançada no 📍 Mapeamento de Estoque (WMS) — nada foi gravado no Bling' }]], 0, []],
       'WMS ligado: o /salvar-localizacao recusa sem ler o pedido e sem o Bling');
     await m.h.salvarLocalizacao('LIXA-80', 'A-02-01-01', 'joao');
-    assert.deepStrictEqual(m.chamadas, ['/produtos?codigo=LIXA-80&limite=1'], 'a gravação do WMS (chamada direto) continua indo ao Bling'); }
+    assert.deepStrictEqual(m.chamadas, ['/produtos?codigo=LIXA-80&limite=100'], 'a gravação do WMS (chamada direto) continua indo ao Bling'); }
   for (const wms of [false, undefined]) {
     const m = montar(wms);
     assert.strictEqual(await pedir(m), true);
-    assert.deepStrictEqual([m.leu(), m.chamadas, m.respostas.length && m.respostas[0][0]], [1, ['/produtos?codigo=LIXA-80&limite=1'], 200], 'WMS desligado (' + wms + '): grava como sempre');
+    assert.deepStrictEqual([m.leu(), m.chamadas, m.respostas.length && m.respostas[0][0]], [1, ['/produtos?codigo=LIXA-80&limite=100'], 200], 'WMS desligado (' + wms + '): grava como sempre');
   }
   /* quem passa o liga/desliga é a ligação das rotas da operação, pela ficha da empresa */
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes('    wmsLigado: cfg.galpao !== false,'), 'a ligação passa o WMS da ficha');

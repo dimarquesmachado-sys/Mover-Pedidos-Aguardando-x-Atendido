@@ -2,7 +2,7 @@
 /* TOOLBOX 2.1.55 — OS AVISOS DA ESTEIRA NO ALTO DO QUADRO (o dono, 28/12/2026: "cada acção q eu executo, o log vai lá embaixão e não consigo ler... o ideal é sempre vir
    aparecendo por cima"). O log() e a pergunta do robô de produção, com um DOM mínimo, e onde o quadro põe os avisos. */
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'toolbox-extensao', 'ct-esteira.js'), 'utf8'), pedaco = (a, z) => { const i = src.indexOf(a), f = src.indexOf(z, i); assert.ok(i > 0 && f > i, 'sumiu: ' + a); return src.slice(i, f); };
+const src = require('./_esteira').lerEsteira(), pedaco = (a, z) => { const i = src.indexOf(a), f = src.indexOf(z, i); assert.ok(i > 0 && f > i, 'sumiu: ' + a); return src.slice(i, f); };
 function no() {
   const n = { style: {}, filhos: [], parentNode: null, scrollTop: 0, textContent: '', ouve: {}, addEventListener(t, f) { n.ouve[t] = f; }, remove() { n.parentNode.filhos.splice(n.parentNode.filhos.indexOf(n), 1); n.parentNode = null; },
     get firstChild() { return n.filhos[0] || null; }, get nextSibling() { return n.parentNode.filhos[n.parentNode.filhos.indexOf(n) + 1] || null; }, appendChild(x) { return n.insertBefore(x, null); },
