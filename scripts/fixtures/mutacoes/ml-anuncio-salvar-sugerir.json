@@ -499,8 +499,8 @@
   {
    "nome": "b5 os salvamentos do mesmo produto vão juntos (o mais velho pode ficar por cima)",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": "naOrdem(String(p.produto), function () { return cadastroVai(p, amb); }) : cadastroVai(p, amb);",
-   "para": "cadastroVai(p, amb) : cadastroVai(p, amb);"
+   "de": "return naOrdem(String(p.produto), function () { return cadastroVai(p, daHora); });",
+   "para": "return cadastroVai(p, daHora);"
   },
   {
    "nome": "b6 a falha de um salvar segura o seguinte",
@@ -517,8 +517,8 @@
   {
    "nome": "b8 criar e publicar entram na fila do salvar",
    "arquivo": "toolbox-extensao/bg-margem.js",
-   "de": "return p.acao === 'salvar' || p.acao === 'esquecer' ? naOrdem(",
-   "para": "return true ? naOrdem("
+   "de": "if (p.acao !== 'salvar' && p.acao !== 'esquecer') return cadastroVai(p, amb);",
+   "para": ""
   },
   {
    "nome": "w9 ao sair, só os produtos da janela de agora são salvos",
@@ -557,24 +557,6 @@
    "para": "if (s) { s.parado = true; } },"
   },
   {
-   "nome": "y5 não apagou e o item fica suspenso pra sempre",
-   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "if (s) { s.parado = false; if (s.pend) tocou(id); } }",
-   "para": "if (s) { if (s.pend) tocou(id); } }"
-  },
-  {
-   "nome": "y6 retomar não arma o que ficou por salvar",
-   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "s.parado = false; if (s.pend) tocou(id); } }",
-   "para": "s.parado = false; } }"
-  },
-  {
-   "nome": "y7 retomar inventa um salvar sem nada por salvar",
-   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "s.parado = false; if (s.pend) tocou(id); } }",
-   "para": "s.parado = false; tocou(id); } }"
-  },
-  {
    "nome": "y8 começar do zero não suspende o salvar",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
    "de": "it.svAviso = ''; S.suspende(id); var r = null;",
@@ -597,6 +579,48 @@
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
    "de": "naTela = redesenha; naTelaSalvo = estado;",
    "para": "naTela = redesenha;"
+  },
+  {
+   "nome": "z1 trocou a empresa com um salvar na fila, e ele vai pra outra",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "var daHora = { ler: function () { return cfg; },",
+   "para": "var daHora = { ler: amb.ler,"
+  },
+  {
+   "nome": "z2 a categoria escolhida só fica por salvar depois de chegar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var pc = porCat(id, b.dataset.v); tocou(id); pc.then(",
+   "para": "var pc = porCat(id, b.dataset.v); pc.then("
+  },
+  {
+   "nome": "z3 a ficha técnica da categoria que chegou não é salva",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "tocou(id); pc.then(function () { tocou(id); }); }",
+   "para": "tocou(id); }"
+  },
+  {
+   "nome": "z4 o rascunho apagado segue lembrado enquanto o novo é criado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.fez[t] = f = { andando: f.andando }; tocou(id, true); if (acao === 'apagar') return;",
+   "para": "it.fez[t] = f = { andando: f.andando }; if (acao === 'apagar') return;"
+  },
+  {
+   "nome": "y5 o apagar não confirmou e o item fica suspenso pra sempre",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (s) { s.parado = false; s.ultimo = null; tocou(id); } }",
+   "para": "if (s) { s.ultimo = null; tocou(id); } }"
+  },
+  {
+   "nome": "y6 o apagar não confirmou e nada é armado de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.parado = false; s.ultimo = null; tocou(id); } }",
+   "para": "s.parado = false; s.ultimo = null; } }"
+  },
+  {
+   "nome": "y7 o apagar não confirmou e segue dizendo salvo do que pode não estar lá",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "s.parado = false; s.ultimo = null; tocou(id); } }",
+   "para": "s.parado = false; if (s.pend) tocou(id); } }"
   }
  ]
 }

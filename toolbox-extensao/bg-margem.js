@@ -47,9 +47,10 @@
     return b + '/' + c + '/margem-do-produto?sku=' + encodeURIComponent(s) + '&' + partes.join('&') + cat + doCadastro(cadastro);
   }
 
+  var CHAVES_CFG = ['tb_empresa', 'tb_servidor', 'sceKey', 'tbBlingKey', 'chave'];
   /* pede ao servidor. `amb`: { ler(chaves) → objeto do storage, fetch, ficha(emp) → { checkout } }; `url(base, checkout)` → string | null */
   async function pedir(amb, montar, ruim, nao404, corpo) {   /* corpo: manda por POST, com mais prazo (o cadastro lê cada variação no Bling) */
-    var cfg = await amb.ler(['tb_empresa', 'tb_servidor', 'sceKey', 'tbBlingKey', 'chave']);
+    var cfg = await amb.ler(CHAVES_CFG);
     var emp = cfg && cfg.tb_empresa;
     if (!emp) return { ok: false, motivo: 'escolha a empresa na Central da Toolbox' };
     var chave = String((cfg.sceKey || cfg.tbBlingKey || cfg.chave || '')).trim();
@@ -121,7 +122,11 @@
   }
   function tbCadastroPedir(msg, amb) {
     var p = msg && msg.pedido; if (!p || ['criar', 'publicar', 'conferir', 'apagar', 'salvar', 'esquecer'].indexOf(p.acao) < 0) return Promise.resolve({ ok: false, motivo: 'pedido inválido' });
-    return p.acao === 'salvar' || p.acao === 'esquecer' ? naOrdem(String(p.produto), function () { return cadastroVai(p, amb); }) : cadastroVai(p, amb);
+    if (p.acao !== 'salvar' && p.acao !== 'esquecer') return cadastroVai(p, amb);
+    /* a empresa, o servidor e a chave são os de QUANDO o pedido chegou: se a empresa for trocada na Central com um salvar esperando a vez, ele não vai parar nos dados da outra */
+    var cfg; try { cfg = Promise.resolve(amb.ler(CHAVES_CFG)); } catch (e) { cfg = Promise.reject(e); } cfg.catch(function () { /* quem espera na fila trata */ });
+    var daHora = { ler: function () { return cfg; }, ficha: amb.ficha, fetch: amb.fetch };
+    return naOrdem(String(p.produto), function () { return cadastroVai(p, daHora); });
   }
   async function cadastroVai(p, amb) {
     var chegou = false, meio = { ler: amb.ler, ficha: amb.ficha, fetch: async function (u, o) { var r = await amb.fetch(u, o); chegou = !!r && r.status >= 400 && r.status < 500; return r; } }, ido = false, f = meio.fetch; meio.fetch = function (u, o) { ido = true; return f(u, o); };

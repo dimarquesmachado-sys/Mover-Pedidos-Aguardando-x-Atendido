@@ -125,8 +125,9 @@
       /* o item est\u00e1 sendo apagado no servidor ("come\u00e7ar do zero"): nada dele \u00e9 salvo at\u00e9 se saber \u2014 nem pelo rel\u00f3gio, nem pelo bot\u00e3o, nem na sa\u00edda da p\u00e1gina. Sen\u00e3o o salvar
          chegaria DEPOIS do apagar e traria de volta o que a pessoa pediu pra apagar */
       suspende: function (id) { var s = o.de(id); if (s) { s.parado = true; tira(s.rel); s.rel = null; } },
-      /* n\u00e3o apagou: volta a valer, e o que ficou por salvar (de antes, ou mexido enquanto esperava) \u00e9 armado de novo */
-      retoma: function (id) { var s = o.de(id); if (s) { s.parado = false; if (s.pend) tocou(id); } } };
+      /* o apagar n\u00e3o confirmou: volta a valer. N\u00e3o se sabe se apagou l\u00e1 (a resposta pode ter se perdido), e a pessoa continua vendo o item na tela \u2014 ent\u00e3o o que est\u00e1 na
+         tela \u00e9 salvo de novo, em vez de se dizer "salvo" de uma coisa que pode n\u00e3o estar mais no servidor */
+      retoma: function (id) { var s = o.de(id); if (s) { s.parado = false; s.ultimo = null; tocou(id); } } };
   }
   /* "29/12 14:05", no rel\u00f3gio de quem est\u00e1 olhando; o que n\u00e3o \u00e9 data n\u00e3o vira data */
   function quandoFoi(iso) { var q = new Date(iso), z = function (n) { return (n < 10 ? '0' : '') + n; }; return iso && !isNaN(q.getTime()) ? z(q.getDate()) + '/' + z(q.getMonth() + 1) + ' ' + z(q.getHours()) + ':' + z(q.getMinutes()) : ''; }
@@ -329,7 +330,7 @@
       try {
         if (acao === 'apagar' || acao === 'refazer' || acao === 'trocar') {
           anda('Apagando o rascunho...'); r = await manda({ acao: 'apagar', id: acao === 'trocar' ? f.rascunho : f.id });
-          if (!r || !r.ok) { f.erro = 'N\u00e3o apaguei: ' + motivo(r); return; } it.fez[t] = f = { andando: f.andando }; if (acao === 'apagar') return;
+          if (!r || !r.ok) { f.erro = 'N\u00e3o apaguei: ' + motivo(r); return; } it.fez[t] = f = { andando: f.andando }; tocou(id, true); if (acao === 'apagar') return;   /* o rascunho apagado deixa de ser lembrado J\u00c1: refazer ainda vai criar o novo, e isso pode levar um minuto */
         }
         if (acao === 'publicar' || acao === 'conferir') {
           anda(acao === 'publicar' ? 'Publicando no Mercado Livre...' : 'Conferindo...'); r = await manda({ acao: acao, id: f.id });
@@ -405,7 +406,7 @@
     }
     tela.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, c = b.closest('.n-p'), id = c && c.dataset.i;
-      if (a === 'fechar') { saindo(); naTela = null; naTelaSalvo = null; tela.remove(); } else if (a === 'buscar') buscar(id); else if (a === 'cat') porCat(id, b.dataset.v).then(function () { tocou(id); }); else if (a === 'gerar') gerar(b.dataset.t);
+      if (a === 'fechar') { saindo(); naTela = null; naTelaSalvo = null; tela.remove(); } else if (a === 'buscar') buscar(id); else if (a === 'cat') { var pc = porCat(id, b.dataset.v); tocou(id); pc.then(function () { tocou(id); }); }   /* a escolha j\u00e1 fica por salvar NA HORA (quem sai da p\u00e1gina antes da categoria chegar n\u00e3o a perde); quando ela chega a ficha t\u00e9cnica muda, e vai de novo */ else if (a === 'gerar') gerar(b.dataset.t);
       else if (a === 'salvar') { S.tudo(osIds(), true); estado(true); }   /* pediu pra salvar: vai o que est\u00e1 na tela, mexido ou n\u00e3o */
       else if (a === 'zerar') zerar(id);
       else if (a === 'verml') amb.abrir('https://www.mercadolivre.com.br/anuncios/lista?search=' + encodeURIComponent(itens[id].fez[b.dataset.t].mlb)); else if (['criar', 'mesmo', 'trocar', 'refazer', 'publicar', 'conferir', 'apagar'].indexOf(a) >= 0) cadastra(id, b.dataset.t, a);
