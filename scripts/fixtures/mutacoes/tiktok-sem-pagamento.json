@@ -146,14 +146,38 @@
     {
       "nome": "c10 sem o financeiro lido, tudo parece não pago",
       "arquivo": "lib/tiktok-sem-pagamento.js",
-      "de": "|| !Object.keys(fin.extratos).length",
-      "para": ""
+      "de": "&& Object.keys(f.extratos).length ? f : null",
+      "para": "? f : null"
+    },
+    {
+      "nome": "d3 a madrugada ganha uma etapa pulada toda noite",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "try { return !!financeiro(e); } catch (x) { return true; }",
+      "para": "return true;"
     },
     {
       "nome": "c11 a compensação do financeiro não conta",
       "arquivo": "lib/tiktok-sem-pagamento.js",
       "de": "fin.pedidos[n].so_ajuste ? fin.pedidos[n].ajustes_depois : 0",
       "para": "false ? 1 : 0"
+    },
+    {
+      "nome": "c12 o financeiro parado no meio passa calado",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "fin.ok_em !== fin.atualizado",
+      "para": "false"
+    },
+    {
+      "nome": "c13 a leitura cortada passa calada",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": " || fin.truncou_paginas === true",
+      "para": ""
+    },
+    {
+      "nome": "c14 a linha sem o número some calada",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "{ semNumero++; continue; }",
+      "para": "continue;"
     },
     {
       "nome": "d1 roda a cada subida",
