@@ -50,6 +50,17 @@ function montar(o) {
   assert.strictEqual((await C.conferir('good', 'LUZ-1')).st, 502); g.fora = null; await C.tocar('good'); assert.deepStrictEqual(g.marcados(), ['LUZ-1']); g.fora = 503; assert.strictEqual((await C.conferir('good', 'LUZ-1')).ok, false); assert.deepStrictEqual(g.marcados(), ['LUZ-1'], 'sem resposta: continua marcado');
   /* a página cheia (pode haver um cadastro vivo fora dela) não prova que todos foram excluídos */
   g = montar(); g.conta('A-01-01-01-01', 'LUZ-1', 1, 10); g.excluir(1); for (let i = 0; i < 12; i++) g.CAT.push({ id: 100 + i, codigo: 'LUZ-1', nome: 'x', situacao: 'E', formato: 'S' }); C.daLista('good', g.CAT); await C.tocar('good'); assert.deepStrictEqual([g.marcados(), g.suspeitos()], [[], ['LUZ-1']], 'não deu pra concluir');
+  /* (Codex #2591) o que não deu pra concluir não prende os outros da fila */
+  g.conta('A-01-01-01-01', 'LUZ-2', 2, 4); g.excluir(2); C.daLista('good', g.CAT); await C.tocar('good'); assert.deepStrictEqual([g.marcados(), g.suspeitos()], [['LUZ-2'], ['LUZ-1']]);
+  /* e com o Bling fora do ar não insiste na fila inteira; na volta seguinte começa pelos que não foram perguntados */
+  g = montar(); for (let i = 0; i < 8; i++) { g.CAT.push({ id: 200 + i, codigo: 'F' + i, nome: 'f', situacao: 'E', formato: 'S' }); g.conta('A-01-01-01-01', 'F' + i, 200 + i, 1); } C.daLista('good', g.CAT); g.fora = 503; g.urls.length = 0; await C.tocar('good'); const doze = new Set(g.urls.map((u) => (/codigo=(F\d)/.exec(u) || [])[1]).filter(Boolean)); assert.deepStrictEqual([...doze], ['F0', 'F1', 'F2']);
+  g.relogio += 600000; g.urls.length = 0; await C.tocar('good'); assert.deepStrictEqual([...new Set(g.urls.map((u) => (/codigo=(F\d)/.exec(u) || [])[1]).filter(Boolean))], ['F3', 'F4', 'F5']);
+  /* (Codex #2591) muitos de uma vez: o e-mail corta em 4.000 letras — vão em vários, e todos aparecem */
+  g = montar(); for (let i = 0; i < 20; i++) { const s = 'PRODUTO-COMPRIDO-' + (100 + i); g.CAT.push({ id: 300 + i, codigo: s, nome: 'n', situacao: 'E', formato: 'S' }); g.E.definir({ endereco: 'A-01-01-01-01', sku: s, qtd: 1, quem: 'x', produto: { id: String(300 + i), nome: 'Nome bem comprido '.repeat(11) } }); }
+  C.daLista('good', g.CAT); await C.tocar('good'); assert.ok(g.emails.length > 1 && g.emails.every((m) => m.texto.length < 4000)); assert.strictEqual(new Set(g.emails.flatMap((m) => m.texto.match(/PRODUTO-COMPRIDO-\d+/g))).size, 20); { const n = g.emails.length; await C.tocar('good'); assert.strictEqual(g.emails.length, n); }
+  /* (Codex #2591) o produto em 2 volumes: a caixa 2 é do cadastro dele — também barrada, e aparece na lista (até quando só ela está contada) */
+  g = montar(); require('../lib/produto-volumes').marcar(g.dir, 'LUZ-1', 2, 'chefe'); g.conta('B-01-01-01-01', 'LUZ-1-parte2', null, 4); g.excluir(1); C.daLista('good', g.CAT, true); await C.tocar('good');
+  assert.deepStrictEqual([g.marcados(), g.conta('B-01-01-01-01', 'LUZ-1-parte2', null, 5).sem_cadastro, g.conta('B-01-01-01-01', 'LUZ-1-parte2', null, 3).ok, C.lista(g.dir).itens[0].locais], [['LUZ-1'], true, true, [{ endereco: 'B-01-01-01-01', qtd: 3, caixa: 2 }]]); assert.ok(/caixa 2/.test(g.emails[0].texto));
   /* o e-mail que não saiu vai na próxima, até 5 vezes */
   g = montar({ email: { ok: false } }); g.conta('A-01-01-01-01', 'LUZ-1', 1, 10); g.excluir(1); C.daLista('good', g.CAT); for (let i = 0; i < 8; i++) await C.tocar('good'); assert.strictEqual(g.emails.length, 5, 'não insiste pra sempre');
 
@@ -69,7 +80,10 @@ function montar(o) {
   assert.strictEqual(C.daLista('good', g.CAT), 0, 'o pedaço da lista'); assert.strictEqual(C.daLista('good', g.CAT, true), 2); await C.tocar('good');
   assert.deepStrictEqual(g.marcados().sort(), ['LUZ-1', 'SEM-VINCULO']); assert.deepStrictEqual(C.lista(g.dir).itens.map((x) => x.motivo), ['sumiu', 'sumiu']); assert.ok(/não existe cadastro/.test(g.conta('B-01-01-01-01', 'SEM-VINCULO', null, 1).erro));
   /* contou zero: sai da lista (e do registro, quando a passada olhar) */
-  g.conta('A-01-01-01-01', 'SEM-VINCULO', null, 0); assert.deepStrictEqual(C.lista(g.dir).itens.map((x) => x.sku), ['LUZ-1']); assert.strictEqual((await C.conferir('good', 'SEM-VINCULO')).situacao, 'livre'); assert.deepStrictEqual(g.marcados(), ['LUZ-1']);
+  g.conta('A-01-01-01-01', 'SEM-VINCULO', null, 0); assert.deepStrictEqual(C.lista(g.dir).itens.map((x) => x.sku), ['LUZ-1']); assert.strictEqual((await C.conferir('good', 'SEM-VINCULO')).situacao, 'marcado', 'zerado, continua sem cadastro: não volta a entrar');
+  /* (Codex #2591) o marcado que zerou, restaurado (ou cadastrado) no Bling: solta sozinho */
+  g.conta('A-01-01-01-01', 'LUZ-1', 1, 0); C.daLista('good', g.CAT); await C.tocar('good'); assert.deepStrictEqual(g.marcados().sort(), ['LUZ-1', 'SEM-VINCULO']);
+  g.CAT.push({ id: 1, codigo: 'LUZ-1', nome: 'x', situacao: 'A', formato: 'S' }, { id: 60, codigo: 'SEM-VINCULO', nome: 'x', situacao: 'A', formato: 'S' }); C.daLista('good', g.CAT); await C.tocar('good'); assert.deepStrictEqual([g.marcados(), g.conta('A-01-01-01-01', 'LUZ-1', 1, 3).ok], [[], true]);
   /* o registro que não lê: ninguém é barrado, e a tela diz */
   fs.writeFileSync(path.join(g.dir, SC.ARQUIVO), '{quebrado'); assert.strictEqual(g.conta('A-01-01-01-01', 'LUZ-1', 1, 11).ok, true); assert.strictEqual(C.lista(g.dir).ok, false); assert.strictEqual((await C.tocar('good')).ok, false);
 

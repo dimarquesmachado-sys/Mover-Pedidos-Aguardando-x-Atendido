@@ -44,8 +44,8 @@
   {
    "nome": "sc7 um e-mail a cada passada",
    "arquivo": "lib/checkout/cadastro-excluido.js",
-   "de": "!d.skus[k].avisado && !(d.skus[k].tentativas >= MAX_EMAILS)); if",
-   "para": "!(d.skus[k].tentativas >= MAX_EMAILS)); if"
+   "de": "c.has(k) && !d.skus[k].avisado && ",
+   "para": "c.has(k) && "
   },
   {
    "nome": "sc8 insiste no e-mail pra sempre",
@@ -62,8 +62,8 @@
   {
    "nome": "sc10 quem foi restaurado fica marcado",
    "arquivo": "lib/checkout/cadastro-excluido.js",
-   "de": "else if (d.skus[k] && (sit !== undefined ||",
-   "para": "else if (false && (sit !== undefined ||"
+   "de": "else if (d.skus[k] && (sit !== undefined || vivos.has(k)))",
+   "para": "else if (false && (sit !== undefined || vivos.has(k)))"
   },
   {
    "nome": "sc11 o Desfazer volta o id do excluído",
@@ -112,6 +112,54 @@
    "arquivo": "lib/checkout/painel/atalhos-galpao.js",
    "de": "'/sem-cadastro', 'admin']",
    "para": "'/sem-cadastro']"
+  },
+  {
+   "nome": "sc19 o que não concluiu fica na frente da fila",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": ".sort((x, y) => quando(x) - quando(y))",
+   "para": ""
+  },
+  {
+   "nome": "sc20 o primeiro sem resposta para tudo",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "else if (++seguidos >= 3) break;",
+   "para": "else break;"
+  },
+  {
+   "nome": "sc21 o Bling fora do ar e a fila inteira pergunta",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "else if (++seguidos >= 3) break;",
+   "para": ""
+  },
+  {
+   "nome": "sc22 o marcado que zerou nunca solta",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "for (const k of Object.keys(d.skus)) if (!c.has(k)) c.set(k, d.skus[k]);",
+   "para": ""
+  },
+  {
+   "nome": "sc23 zerou e soltou sem o Bling dizer",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "const x = contado || a.skus[k],",
+   "para": "const x = contado,"
+  },
+  {
+   "nome": "sc24 a caixa 2 não é barrada",
+   "arquivo": "lib/galpao-sem-cadastro.js",
+   "de": "chave(v ? v.base : sku)",
+   "para": "chave(sku)"
+  },
+  {
+   "nome": "sc25 só a caixa 2 contada some da conferência",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "k = chave(v ? v.base : p.sku), x = m.get(k)",
+   "para": "k = chave(p.sku), x = m.get(k)"
+  },
+  {
+   "nome": "sc26 um e-mail comprido só, cortado",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "u.tam + t.length < 3000",
+   "para": "true"
   }
  ]
 }
