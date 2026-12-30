@@ -17,8 +17,8 @@
   {
    "nome": "st2 o velho dado a outro produto ainda leva ao primeiro",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    delete d.trocados[k];   /* (30/12",
-   "para": "    /* (30/12"
+   "de": "{ const el = passarListas(); if (el) return el; delete d.trocados[k]; }",
+   "para": "{ const el = passarListas(); if (el) return el; }"
   },
   {
    "nome": "st3 o id de quem pede não conta",
@@ -269,8 +269,8 @@
   {
    "nome": "st44 o código dado a outro no Bling ainda leva ao primeiro",
    "arquivo": "lib/galpao-sku-trocado.js",
-   "de": "s = E.soltarCodigos(vivos, () => gravarCodigosDeHoje(path.join(dir, 'galpao-separacao.json'), E.skuDeHoje));",
-   "para": "s = { ok: true };"
+   "de": "const s = E.soltarCodigos(vivos);",
+   "para": "const s = { ok: true };"
   },
   {
    "nome": "st45 as duas linhas ficam na lista",
@@ -299,8 +299,8 @@
   {
    "nome": "st49 o velho solta antes de a lista passar",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (typeof antes === 'function') antes();",
-   "para": ""
+   "de": "    const el = passarListas(); if (el) return el;\n    const d = ler(); if (!d) return ERRO_LER;\n    for (const k of fora)",
+   "para": "    const d = ler(); if (!d) return ERRO_LER;\n    for (const k of fora)"
   },
   {
    "nome": "st50 a lista que não lê é dada como passada",
@@ -430,8 +430,8 @@
   },
   {
    "nome": "st71 a lista do B fica com quem chegou no B",
-   "arquivo": "lib/galpao-sku-trocado.js",
-   "de": "if (chaveSku(E.skuDeHoje(x.para)) !== k1) gravarCodigosDeHoje(path.join(dir, 'galpao-separacao.json'), E.skuDeHoje);",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (k0 !== k1 && d.trocados[k1]) { const el = passarListas(); if (el) return el; }",
    "para": ""
   },
   {
@@ -457,6 +457,36 @@
    "arquivo": "lib/galpao-catalogo.js",
    "de": "x.v[j] = cod; x.dc = Object.assign({}, x.dc, { codigo: agora });",
    "para": "x.v[j] = cod;"
+  },
+  {
+   "nome": "st76 a contagem do outro solta o código sem as listas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (d.trocados[k]) { const el = passarListas(); if (el) return el; delete",
+   "para": "if (d.trocados[k]) { delete"
+  },
+  {
+   "nome": "st77 o peso do outro fica com o código novo",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "  if (outro(m[k1])) {",
+   "para": "  if (false) {"
+  },
+  {
+   "nome": "st78 o informado do outro é jogado fora",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "else if (nome !== 'galpao-pesos.json') throw",
+   "para": "else if (false) throw"
+  },
+  {
+   "nome": "st79 o do outro no código velho vai junto",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "if (outro(m[k0])) return null;",
+   "para": ""
+  },
+  {
+   "nome": "st80 o do outro some em vez de ir pro código dele",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "{ if (!m[k2]) m[k2] = m[k1]; }",
+   "para": "{ }"
   }
  ]
 }
