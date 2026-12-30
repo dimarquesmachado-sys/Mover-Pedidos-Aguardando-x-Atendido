@@ -721,6 +721,9 @@ server.listen(PORT, () => {
   /* 29/12: os pagamentos que o TikTok diz que fez (lib/tiktok-pagamentos), pra conferir com o banco no Financeiro — na 1ª subida; depois, toda madrugada */
   agendas.depoisDe('depois-do-deploy.pagamentos-do-tiktok', 5 * 60000, () => require('./lib/tiktok-pagamentos').depoisDoDeploy(), { unref: true });
 
+  /* 30/12: a venda antiga do TikTok que nunca foi paga, e o que houve com ela (lib/tiktok-sem-pagamento) — na 1ª subida; depois, toda madrugada */
+  agendas.depoisDe('depois-do-deploy.tiktok-sem-pagamento', 11 * 60000, () => require('./lib/tiktok-sem-pagamento').depoisDoDeploy(), { unref: true });
+
   /* 30/12: o mês fechado do Mercado Pago vira extrato no Financeiro, pela API (lib/financas-mp-api) — a cada subida, só o que ainda falta; e toda madrugada */
   agendas.depoisDe('depois-do-deploy.extrato-do-mercado-pago', 10 * 60000, () => require('./lib/financas-mp-api').depoisDoDeploy(), { unref: true });
 

@@ -1,0 +1,183 @@
+{
+  "origem": "F6 de docs/NORTE-FINANCAS.md: a venda antiga do TikTok sem pagamento",
+  "_nota": "O dono, 30/12/2026, de um pacote que o TikTok perdeu: \"deveria ter um reembolso ou algo do tipo\". O que não se sabe é dito, e a compensação vem como ajuste sem o order_id.",
+  "testes": [
+    "scripts/teste-tiktok-sem-pagamento.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "a1 o débito vale por compensação",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "compensado > 0 ? 'compensada' : perdido",
+      "para": "compensado !== 0 ? 'compensada' : perdido"
+    },
+    {
+      "nome": "a2 a perdida some entre as canceladas",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "perdido ? 'perdida' : ",
+      "para": ""
+    },
+    {
+      "nome": "a3 a que saiu e foi cancelada parece que não saiu",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "(saiu ? 'cancelada_depois' : 'cancelada_antes')",
+      "para": "'cancelada_antes'"
+    },
+    {
+      "nome": "a4 a entregue parece em andamento",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "p.delivery_time || situacao === 'DELIVERED' || situacao === 'COMPLETED' ? 'entregue'",
+      "para": "situacao === 'DELIVERED' ? 'entregue'"
+    },
+    {
+      "nome": "a5 sem resposta vira cancelada",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (!objeto(p) || !p.status) return Object.assign(base, { veredito: compensado > 0 ? 'compensada' : 'nao_sei' });",
+      "para": "p = p || {};"
+    },
+    {
+      "nome": "b1 o ajuste sem o número do pedido passa calado",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "String(t.adjustment_order_id || t.associated_order_id || '')",
+      "para": "String(t.order_id || '')"
+    },
+    {
+      "nome": "b2 abre todos os extratos, toda noite",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "|| Math.abs(Number(st.ajuste) || 0) < 0.01",
+      "para": ""
+    },
+    {
+      "nome": "b3 o extrato já lido é lido de novo",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "|| g.extratos[st.id] ",
+      "para": ""
+    },
+    {
+      "nome": "b4 a página repetida vale por fim",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (!daqui) break; await espera(200);",
+      "para": "if (!daqui) { inteiro = true; break; } await espera(200);"
+    },
+    {
+      "nome": "b5 o ajuste sem valor some, e o extrato fica por lido",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (!inteiro || sobrou)",
+      "para": "if (!inteiro)"
+    },
+    {
+      "nome": "b6 um extrato que não responde segura os outros",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (++falhas >= 3) break; continue;",
+      "para": "break;"
+    },
+    {
+      "nome": "b7 sem resposta, abre todos assim mesmo",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (++falhas >= 3) break; continue;",
+      "para": "continue;"
+    },
+    {
+      "nome": "b8 o limite não é esperado",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (!limitado(r) || t >= ESPERAS.length) return r;",
+      "para": "return r;"
+    },
+    {
+      "nome": "b9 a venda entra como ajuste",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (String(t.order_id || '').trim()) continue;",
+      "para": ""
+    },
+    {
+      "nome": "c1 a venda recente entra",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "diaSP(agora - ESPERA_DIAS * DIA)",
+      "para": "diaSP(agora)"
+    },
+    {
+      "nome": "c2 a de antes do primeiro extrato parece não paga",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "Number.isFinite(comeco) ? diaSP(comeco * 1000) : null",
+      "para": "null"
+    },
+    {
+      "nome": "c3 o ajuste vale por pagamento",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "return !!x && !x.so_ajuste; }",
+      "para": "return !!x; }"
+    },
+    {
+      "nome": "c4 a venda de dois itens conta um só",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "v.valor + c;",
+      "para": "c;"
+    },
+    {
+      "nome": "c5 o valor que não se sabe vira zero",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "v.valor === null || c === null ? null : v.valor + c",
+      "para": "v.valor + (c || 0)"
+    },
+    {
+      "nome": "c6 sem o histórico, diz que está tudo pago",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (!Array.isArray(l) || l.some((x) => !x || x.id == null)) throw new Error('não li o histórico de vendas (' + ((r && r.status) || 'sem resposta') + ')');",
+      "para": "if (!Array.isArray(l)) break;"
+    },
+    {
+      "nome": "c7 o TikTok não respondeu, e a lista é refeita",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (c.erro) return {",
+      "para": "if (false) return {"
+    },
+    {
+      "nome": "c8 lê só a primeira página do histórico",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (l.length < 1000) break; depois",
+      "para": "break; depois"
+    },
+    {
+      "nome": "c9 o estragado vira recomeço",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (!objeto(j)) throw new Error('o que estava guardado do TikTok está estragado');",
+      "para": "if (!objeto(j)) return padrao;"
+    },
+    {
+      "nome": "c10 sem o financeiro lido, tudo parece não pago",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "|| !Object.keys(fin.extratos).length",
+      "para": ""
+    },
+    {
+      "nome": "c11 a compensação do financeiro não conta",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "fin.pedidos[n].so_ajuste ? fin.pedidos[n].ajustes_depois : 0",
+      "para": "false ? 1 : 0"
+    },
+    {
+      "nome": "d1 roda a cada subida",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "|| abrir(arquivo(empresa), {}).formato === FORMATO",
+      "para": ""
+    },
+    {
+      "nome": "d2 a desconectada roda",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "!conectada(empresa, o || {}) || abrir",
+      "para": "abrir"
+    },
+    {
+      "nome": "e1 a tela e o conector não recebem",
+      "arquivo": "lib/checkout/rotas-financas.js",
+      "de": "r.sem_pagamento = s.ok",
+      "para": "r.outra = s.ok"
+    },
+    {
+      "nome": "e2 a venda de outro ano aparece",
+      "arquivo": "lib/checkout/rotas-financas.js",
+      "de": "s.vendas.filter((v) => v.dia.slice(0, 4) === ano)",
+      "para": "s.vendas"
+    }
+  ]
+}
