@@ -1040,6 +1040,17 @@ function urlDoLote(uid, caminho, q) {
   return { ok: true, url: u.toString() };
 }
 
+/* 30/12/2026 (F7c do Financeiro): o schema do `invoice-bra` só aceita `type_of_receipt: ['NFE']` — o CT-e não sai por ele.
+   O dono: "CTe o mlivre disponibiliza … Vc deve conseguir verificar isso tb, de puxar no automático". Pra saber se o download em
+   lote tem OUTRO processo que traga o CT-e: `&processos=1` lista os processos (GET /processes) e `&processo=<nome>` mostra o que
+   aquele aceita. O nome é só letra minúscula, número e hífen — não entra barra, ponto nem `?`: sonda, não proxy. Só leitura. */
+function urlDoProcesso(processos, processo) {
+  if (processos) return { ok: true, url: ML_API + '/processes' };
+  const nome = String(processo || 'invoice-bra');
+  if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(nome)) return { ok: false, erro: 'processo: só letra minúscula, número e hífen (o nome que &processos=1 mostrou)' };
+  return { ok: true, url: ML_API + '/processes/' + nome + '/schema' + (nome === 'invoice-bra' ? '?version=2' : '') };
+}
+
 function listarArquivos(empresa, tipo) {
   const saida = [];
   for (const pasta of _pastasDeVarredura()) {
@@ -1994,7 +2005,7 @@ async function tratar(req, res, urlObj, json) {
     const caminho = String(urlObj.searchParams.get('caminho') || '');
     const q = String(urlObj.searchParams.get('q') || '');
     /* 27/12: sem &caminho=, o que a API nova aceita (GET, só leitura) */
-    const alvo = caminho ? urlDoLote(me.id, caminho, q) : { ok: true, url: ML_API + '/processes/invoice-bra/schema?version=2' };
+    const alvo = caminho ? urlDoLote(me.id, caminho, q) : urlDoProcesso(urlObj.searchParams.get('processos') === '1', urlObj.searchParams.get('processo'));
     if (!alvo.ok) { json(res, 400, { ok: false, erro: alvo.erro }); return true; }
     const url = alvo.url;
     const r = await mlGet(token, url);
@@ -2002,7 +2013,7 @@ async function tratar(req, res, urlObj, json) {
       ok: true, versao: VERSAO, empresa, uid: me.id, url, status: r.status,
       transitorio: r.transitorio || undefined,
       corpo: String(r.texto || '').slice(0, 8000),
-      dica: 'itere por &q= (querystring crua pro ML) e &caminho= (sufixo depois de /invoices/) — o erro do ML costuma nomear o parâmetro que falta',
+      dica: 'itere por &q= (querystring crua pro ML) e &caminho= (sufixo depois de /invoices/) — o erro do ML costuma nomear o parâmetro que falta; sem &caminho=: &processos=1 lista os processos do download em lote e &processo=<nome> mostra o que ele aceita',
     });
     return true;
   }
@@ -2178,7 +2189,7 @@ module.exports = {
   tratar, VERSAO,
   rotaDaToolbox,   // 29/12: o index.js deixa a pré-consulta (OPTIONS) destas rotas passar sem chave
   _interno: {
-    sondarVenda, sondarUmaOrder, sondarNota, urlDoLote, mlGet, extrairChave, garantirToken, listarArquivos,
+    sondarVenda, sondarUmaOrder, sondarNota, urlDoLote, urlDoProcesso, mlGet, extrairChave, garantirToken, listarArquivos,
     varrerLote, classificarEntradaZip, lerTpNF, blingTemChave, dataValida,
     _salvarSerie, _lerSerieDoDisco, _arqSerie,   // b5: a serie persistida (teste)
     iniciarSerie, retomarSeriesInterrompidas, pararSerie, _paradaPendente, _serieDeps, _serie, _pedacoFechado, _recusaDaConta, MAX_PASSADAS,   // b6: serie automatica (teste)
