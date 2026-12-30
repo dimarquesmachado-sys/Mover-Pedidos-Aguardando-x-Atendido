@@ -152,14 +152,20 @@
   {
    "nome": "m26 a venda desfeita sem o reembolso escrito ganha número",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "devolvido: incompleto || !(r > 0) ? null : cent(r) / 100 });",
-   "para": "devolvido: incompleto ? null : cent(r || reais(p.receita_estornada)) / 100 });"
+   "de": "devolvido: incompleto || !(r > 0) || p.reembolso_incompleto ? null : cent(r) / 100 });",
+   "para": "devolvido: incompleto || p.reembolso_incompleto ? null : cent(r || reais(p.receita_estornada)) / 100 });"
   },
   {
    "nome": "m27 a venda comum da regra de antes conta como não sei",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
    "de": "if (incompleto && p.so_ajuste && reais(p.ajustes_depois) < 0) naoSei++;",
    "para": "if (incompleto && reais(p.ajustes_depois) < 0) naoSei++;"
+  },
+  {
+   "nome": "m28 um pedaço do reembolso passa por número inteiro",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "devolvido: incompleto || !(r > 0) || p.reembolso_incompleto ? null",
+   "para": "devolvido: incompleto || !(r > 0) ? null"
   }
  ]
 }

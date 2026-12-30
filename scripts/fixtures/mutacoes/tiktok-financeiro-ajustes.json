@@ -86,7 +86,7 @@
   {
    "nome": "m14 os ajustes antigos somados somem ao receber linha",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (!semOsAjustes && (p.so_ajuste || n('ajustes_depois') || n('tarifa_devolvida'))) p.lanc.antigo_depois",
+   "de": "if (p.so_ajuste || n('ajustes_depois') || n('tarifa_devolvida')) p.lanc.antigo_depois",
    "para": "if (false) p.lanc.antigo_depois"
   },
   {
@@ -128,20 +128,14 @@
   {
    "nome": "m21 o estorno relido apaga a venda guardada",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (!novo.so_ajuste || !p || p.so_ajuste || !(Number(p.receita) > 0)) continue;",
+   "de": "if (vendaRelida || !p || p.so_ajuste || !(Number(p.receita) > 0)) continue;",
    "para": "if (true) continue;"
   },
   {
    "nome": "m22 a venda guardada joga fora o estorno relido",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "Object.assign(junto.lanc, novo.lanc); junto.formato_antigo = true;",
-   "para": "junto.formato_antigo = true;"
-  },
-  {
-   "nome": "m23 a venda guardada fica com os ajustes somados de antes e os relidos",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "const junto = comLinhas(Object.assign({}, p), true);",
-   "para": "const junto = comLinhas(Object.assign({}, p), false);"
+   "de": "comLinhas(junto); Object.assign(junto.lanc, novo.lanc); junto.formato_antigo = true;",
+   "para": "comLinhas(junto); junto.formato_antigo = true;"
   },
   {
    "nome": "m24 o reembolso guardado por cima da venda é mantido no lugar da releitura",
@@ -178,6 +172,36 @@
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "tentativas: (Number((guardado.reconstrucao || {}).tentativas) || 0) + 1,",
    "para": "tentativas: 0,"
+  },
+  {
+   "nome": "m30 a venda guardada que já tinha linhas leva os ajustes de antes pra reconstrução",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "const junto = {}; for (const k of CAMPOS_DA_VENDA) if (k in p) junto[k] = p[k];",
+   "para": "const junto = Object.assign({}, p);"
+  },
+  {
+   "nome": "m31 a linha que tira receita sem dizer o reembolso passa por completa",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "p.reembolso_incompleto = depois.some((x) => Number(x.receita) < 0 && !(Number(x.rc) > 0));",
+   "para": "p.reembolso_incompleto = false;"
+  },
+  {
+   "nome": "m32 o ajuste que não tira receita deixa o reembolso incompleto",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "depois.some((x) => Number(x.receita) < 0 && !(Number(x.rc) > 0));",
+   "para": "depois.some((x) => !(Number(x.rc) > 0));"
+  },
+  {
+   "nome": "m33 a parte da venda de extrato não relido some quando outra parte é relida",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "const vendaRelida = !novo.so_ajuste && !(p && p.extrato_id && !rascunho.extratos[p.extrato_id]);",
+   "para": "const vendaRelida = !novo.so_ajuste;"
+  },
+  {
+   "nome": "m34 a venda relida entra duas vezes",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "const vendaRelida = !novo.so_ajuste && !(p && p.extrato_id && !rascunho.extratos[p.extrato_id]);",
+   "para": "const vendaRelida = false;"
   }
  ]
 }
