@@ -427,6 +427,36 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "if (ehVolume(k0) || ehVolume(k1) || ",
    "para": "if (ehVolume(k0) || "
+  },
+  {
+   "nome": "st71 a lista do B fica com quem chegou no B",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "if (chaveSku(E.skuDeHoje(x.para)) !== k1) gravarCodigosDeHoje(path.join(dir, 'galpao-separacao.json'), E.skuDeHoje);",
+   "para": ""
+  },
+  {
+   "nome": "st72 a mesma lista conta o maior dos dois códigos",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "doSku.findIndex((y) => y.lista === x.lista && y.pp)",
+   "para": "-1"
+  },
+  {
+   "nome": "st73 a tabela fica com o código velho",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": ".concat([trocaDeCodigo(dir, x.id, codigos, agora == null ? Date.now() : agora)])",
+   "para": ""
+  },
+  {
+   "nome": "st74 o outro cadastro segue com o código novo",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "!(i === String(id) || igual(x.v[j], novo))",
+   "para": "i !== String(id)"
+  },
+  {
+   "nome": "st75 a planilha de antes devolve o código velho",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "x.v[j] = cod; x.dc = Object.assign({}, x.dc, { codigo: agora });",
+   "para": "x.v[j] = cod;"
   }
  ]
 }
