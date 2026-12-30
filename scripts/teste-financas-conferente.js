@@ -10,7 +10,8 @@ const C = require('../lib/financas-conferente'), R = require('../lib/checkout/ro
   const ver = (o) => C.conferir(Object.assign({ ano: '2026', hoje: '2026-12-30', regimeDe: () => 'simples' }, o));
   const so = (r, mes) => r.meses.find((m) => m.mes === mes).itens.map((i) => i.id + ':' + i.situacao);
   let r = ver({ vendas: { '2026-10': { ml: 5, shopee: 0, tiktok: 2, outro: 9 }, '2026-11': { ml: 3, magalu: 1 } }, fretes: { '2026-10': 0, '2026-11': 4 },
-    docs: [doc('tiktok', 'nfs', '2026-10'), doc('mercado-livre', 'fatura', '2026-11'), doc('magalu', 'relatorio', '2026-11')] });
+    docs: [doc('tiktok', 'nfs', '2026-10'), doc('mercado-livre', 'nf', '2026-11'), doc('magalu', 'relatorio', '2026-11')] });
+  assert.strictEqual(ver({ vendas: { '2026-11': { ml: 3 } }, fretes: { '2026-11': 1 }, docs: [doc('mercado-livre', 'fatura', '2026-11')] }).faltam, 1, 'a fatura não é a nota (Codex #2543)');
   assert.deepStrictEqual([so(r, '2026-10'), so(r, '2026-11'), r.faltam, r.meses.length], [['ml-tarifas:falta', 'ml-cte:falta', 'tiktok-tarifas:tem'], ['ml-tarifas:tem', 'ml-cte:ver', 'magalu-notas:falta'], 3, 11], 'só o canal que vendeu, e só o tipo que serve');
   assert.deepStrictEqual(r.nao_sei, ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09'], 'mês sem as vendas lidas não é mês sem falta');
   assert.deepStrictEqual(r.meses[9].itens[0], { id: 'ml-tarifas', nome: 'Mercado Livre: nota das tarifas', canal: 'ml', pedidos: 5, situacao: 'falta', quantos: 0, onde: C.DOCUMENTOS[0].onde, peso: 'comprovante' });
