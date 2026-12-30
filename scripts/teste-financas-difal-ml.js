@@ -89,6 +89,8 @@ const V1 = { n: 4321, dia: '19 de dezembro 2026', uf: 'TO', principal: '150,00',
       assert.deepStrictEqual([r.st, r.corpo.arquivos.length, r.corpo.arquivos[0].situacao, r.corpo.arquivos[0].nome, r.corpo.arquivos[0].origem, r.corpo.arquivos[0].tipo, r.corpo.arquivos[0].de], [200, 1, 'guardado', 'Mercado Livre DIFAL dez-2026 - 2 vendas - R$ 1.162,50 (multa e juros R$ 12,50).zip', 'mercado-livre', 'comprovante', '2026-12'], JSON.stringify(r.corpo));
       r = await sobe('baixei de novo.zip', await zipa([V2, V1])); assert.deepStrictEqual([r.corpo.arquivos.length, r.corpo.arquivos[0].situacao], [1, 'ja'], 'a mesma seleção baixada de novo não entra repetida');
       const z = new Zip(); z.addFile('a.txt', Buffer.from('um')); z.addFile('b.txt', Buffer.from('dois')); r = await sobe('coisas.zip', z.toBuffer()); assert.strictEqual(r.corpo.arquivos.length, 2, 'o zip comum continua aberto arquivo por arquivo');
+      /* o zip do DIFAL maior que um arquivo (25 MB) não é recusado inteiro: abre um a um, como sempre foi */
+      const grande = await zipa([Object.assign({}, V1, { n: 4500 })], { mais: [[RAIZ + 'peso.bin', require('crypto').randomBytes(F.MAX_BYTES + 1024)]] }); assert.ok(grande.length > F.MAX_BYTES && D.ehDoDifal(grande)); r = await sobe('grande.zip', grande); assert.ok(r.st === 200 && r.corpo.arquivos.length > 1 && r.corpo.arquivos.some((a) => a.situacao === 'guardado'), JSON.stringify(r.corpo).slice(0, 300));
     } finally { console.log = log; fs.rmSync(dir, { recursive: true, force: true }); } }
   console.log('✓ zip do DIFAL do Mercado Livre no Financeiro: o que se lê da guia e do recibo, as letras separadas, o que não é, o que não deu pra ler, e de quem é');
   process.exit(0);   /* (a rota do Financeiro deixa relógios ligados) */

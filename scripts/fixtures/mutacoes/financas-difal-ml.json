@@ -139,7 +139,7 @@
   {
    "nome": "r1 a rota abre o zip do DIFAL arquivo por arquivo",
    "arquivo": "lib/checkout/rotas-financas.js",
-   "de": "=== 'zip' && !F.zipInteiro(conteudo) /*",
+   "de": "=== 'zip' && !(conteudo.length <= F.MAX_BYTES && F.zipInteiro(conteudo)) /*",
    "para": "=== 'zip' /*"
   },
   {
@@ -147,6 +147,12 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "zipInteiro: DIFAL.ehDoDifal,",
    "para": "zipInteiro: () => true,"
+  },
+  {
+   "nome": "r3 o zip do DIFAL grande é recusado inteiro",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "!(conteudo.length <= F.MAX_BYTES && F.zipInteiro(conteudo)) /*",
+   "para": "!F.zipInteiro(conteudo) /*"
   }
  ]
 }
