@@ -24,7 +24,7 @@ const resp = (corpo, st) => ({ ok: (st || 200) === 200, status: st || 200, json:
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'can-inc-'));
   /* o canário da Girassol com Shopee, TikTok e ML de mentira; cada teste diz o que cada página responde */
   const montar = (o) => criarCanarioDaEmpresa('girassol', { deps: () => ({ blingGet: async () => ({ ok: true, data: { data: [] } }), LOJA_MKT: { 1: 'ml', 2: 'shopee', 3: 'tiktok' }, irmasDoPack: async () => [], CACHE_DIR: dir,
-    pedirAoSync: async (op, a) => ({ ok: true, dados: { resposta: { response: o.shopee(a.q) } } }),
+    pedirAoSync: async (op, a) => ({ ok: true, dados: { resposta: Object.assign({ response: o.shopee(a.q) }, o.junto) } }),
     fetch: async (u) => (/users\/me/.test(u) ? resp({ id: 9 }) : resp(o.ml(Number((/offset=(\d+)/.exec(u) || [])[1] || 0)))) }),
     mlTokenManager: () => ({ garantirTokenML: async () => 'TK' }), importarPedido: () => ({}),
     tiktokOAuth: () => ({ lerToken: () => ({ access_token: 'x' }), chamar: async (p, q) => ({ ok: true, corpo: { code: 0, data: o.tiktok(q.page_token || '') } }) }) });
@@ -53,6 +53,13 @@ const resp = (corpo, st) => ({ ok: (st || 200) === 200, status: st || 200, json:
   inc(await de('shopee', { shopee: () => ({ order_list: [SH(1)], more: true }) }), /mais pedidos e não mandou o cursor/, 'Shopee: "tem mais" sem cursor');
   inc(await de('shopee', { shopee: () => ({ order_list: [SH(1)], more: true, next_cursor: '' }) }), /não mandou o cursor/, 'Shopee: "tem mais" com cursor vazio');
   inc(await de('shopee', { shopee: () => ({ order_list: { a: 1 }, more: false }) }), /não é lista/, 'Shopee: a lista que não é lista');
+  /* (29/12) no pico das campanhas a Shopee manda a lista atrasada, ou só o aviso */
+  const AVISO = 'Search result might be outdated. Query v2.order.get_shipment_list for more up-to-date information', V = /pode estar atrasada/;
+  inc(await de('shopee', { shopee: () => ({ order_list: [], more: false }), junto: { warning: AVISO } }), V, 'Shopee: vazia com o aviso não é "nenhuma venda"');
+  inc(await de('shopee', { junto: { warning: AVISO } }), V, 'Shopee: a lista atrasada');
+  inc(await de('shopee', { shopee: () => undefined, junto: { warning: AVISO } }), V, 'Shopee: só o aviso');
+  inc(await de('shopee', { shopee: () => ({ order_list: [SH(1)], more: false, warning: AVISO }) }), V, 'Shopee: o aviso dentro da resposta');
+  for (const warning of ['', null, [], 'The field x is deprecated']) assert.deepStrictEqual(await de('shopee', { junto: { warning } }), ['SN1'], 'Shopee: outro aviso não muda nada');
   inc(await de('tiktok', { tiktok: () => ({}) }), /sem a lista de pedidos/, 'TikTok: sucesso sem a coleção e sem o total');
   inc(await de('tiktok', { tiktok: () => ({ total_count: 3 }) }), /sem a lista de pedidos \(e diz que há 3\)/, 'TikTok: sem a coleção e total 3');
   inc(await de('tiktok', { tiktok: () => ({ orders: 'x', next_page_token: '' }) }), /sem a lista/, 'TikTok: a coleção que não é lista');
