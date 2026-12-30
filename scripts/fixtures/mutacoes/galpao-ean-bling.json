@@ -38,8 +38,8 @@
   {
    "nome": "c6 o renomeado no Bling daqui vale como o mesmo",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "            if (aqui && String(aqui.codigo || '').trim().toUpperCase() === S) {",
-   "para": "            if (aqui) {"
+   "de": "if (aqui && !_prodExcluido(aqui) && String(aqui.codigo || '').trim().toUpperCase() === S) {",
+   "para": "if (aqui) {"
   },
   {
    "nome": "c7 o índice achou outro SKU (pelo EAN) e vai ao detalhe",
@@ -290,8 +290,8 @@
   {
    "nome": "c14 pelo SKU sem o fresco",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (it) return await lerDetalhe(it.id, op);",
-   "para": "if (it) return await lerDetalhe(it.id);"
+   "de": "if (it) return vivo(await lerDetalhe(it.id, op));",
+   "para": "if (it) return vivo(await lerDetalhe(it.id));"
   },
   {
    "nome": "c15 pelo índice sem o fresco",
@@ -356,8 +356,8 @@
   {
    "nome": "c25 o caro daqui sem o pedido",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (!prod && !pv) prod = await acharProduto(q, 'caro', op);",
-   "para": "if (!prod && !pv) prod = await acharProduto(q, 'caro');"
+   "de": "prod = await acharProduto(q, 'caro', op);",
+   "para": "prod = await acharProduto(q, 'caro');"
   },
   {
    "nome": "c26 sem vizinha, sem o pedido",

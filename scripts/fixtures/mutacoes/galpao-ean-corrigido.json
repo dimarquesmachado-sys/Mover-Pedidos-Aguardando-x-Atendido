@@ -8,19 +8,19 @@
   {
    "nome": "ec1 o guardado vale sem conferir",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (!det || temOEan(det)) return det;",
-   "para": "if (true) return det;"
+   "de": "if (!vivo(det) || temOEan(det)) return vivo(det);",
+   "para": "if (true) return vivo(det);"
   },
   {
    "nome": "ec2 não procura quem tem o EAN agora",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (!prod && velho) prod = (await peloFiltro('gtins[]')) || velho;",
-   "para": "if (!prod && velho) prod = velho;"
+   "de": "prod = (await peloFiltro('gtins[]')) || velho || null;",
+   "para": "prod = velho || null;"
   },
   {
    "nome": "ec3 a etiqueta antiga não acha mais nada",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "prod = (await peloFiltro('gtins[]')) || velho;",
+   "de": "prod = (await peloFiltro('gtins[]')) || velho || null;",
    "para": "prod = await peloFiltro('gtins[]');"
   },
   {
@@ -32,7 +32,7 @@
   {
    "nome": "ec5 o filtro aceita quem não tem o EAN",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (det && temOEan(det)) return det;",
+   "de": "if (det && temOEan(det) && vivo(det)) return det;",
    "para": "if (det) return det;"
   },
   {

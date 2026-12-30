@@ -10,8 +10,8 @@
   {
    "nome": "d1 sem ambas",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "          if (outro) {",
-   "para": "          if (false) {"
+   "de": "if (outro && !(pv && mortos.some(",
+   "para": "if (false && !(pv && mortos.some("
   },
   {
    "nome": "d2 confere o próprio índice",

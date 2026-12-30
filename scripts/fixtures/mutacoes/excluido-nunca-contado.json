@@ -1,0 +1,123 @@
+{
+ "origem": "O produto excluído no Bling que nunca foi contado (30/12)",
+ "_nota": "cadastro-antes-de-contar, rotas-catalogo, rotas-galpao-local › perguntaDeKit, rotas-galpao-entradas",
+ "testes": [
+  "scripts/teste-excluido-nunca-contado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "nc1 o inconclusivo barra",
+   "arquivo": "lib/checkout/cadastro-antes-de-contar.js",
+   "de": "if (!r || r.produto || r.inconclusivo) return null;",
+   "para": "if (!r || r.produto) return null;"
+  },
+  {
+   "nome": "nc2 espera pra sempre",
+   "arquivo": "lib/checkout/cadastro-antes-de-contar.js",
+   "de": "setTimeout(() => ok(null),",
+   "para": "setTimeout(() => {},"
+  },
+  {
+   "nome": "nc3 a contagem não pergunta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return sc ? { kit: { ok: false, sem_cadastro: true, erro: sc.erro } } :",
+   "para": "return false ? {} :"
+  },
+  {
+   "nome": "nc4 a nota não pergunta",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (sc && sc.motivo === 'excluido') return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "nc5 a nota barra o código do fornecedor",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (sc && sc.motivo === 'excluido') return",
+   "para": "if (sc) return"
+  },
+  {
+   "nome": "nc6 a nota pergunta sempre",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "onde && onde.ok && onde.total === 0 ?",
+   "para": "onde && onde.ok ?"
+  },
+  {
+   "nome": "nc7 o bipe abre o excluído",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!mortos || !det || !_prodExcluido(det)) return det;",
+   "para": "return det;"
+  },
+  {
+   "nome": "nc8 as outras telas perdem o excluído",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "=== '1' && !soIndice ? (op.mortos = []) : [];",
+   "para": "=== 'x' || true ? (op.mortos = []) : [];"
+  },
+  {
+   "nome": "nc9 o mortos no so_indice",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "=== '1' && !soIndice ? (op.mortos = []) : [];",
+   "para": "=== '1' ? (op.mortos = []) : [];"
+  },
+  {
+   "nome": "nc10 o refeito com o mesmo SKU não é achado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "velho = await porSku(morto().codigo);",
+   "para": ";"
+  },
+  {
+   "nome": "nc11 o vivo com o mesmo EAN não é procurado",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!prod && (velho || morto())) prod = (await peloFiltro('gtins[]')) ||",
+   "para": "if (!prod && (velho || morto())) prod ="
+  },
+  {
+   "nome": "nc12 varre o Bling atrás do excluído",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!prod && caro && !morto()) {",
+   "para": "if (!prod && caro) {"
+  },
+  {
+   "nome": "nc13 o SKU digitado não diz o que houve",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (h && h.id) vivo(await lerDetalhe(h.id, { fresco: true }));",
+   "para": ""
+  },
+  {
+   "nome": "nc14 o excluído daqui vira opção junto do vivo de lá",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (outro && !(pv && mortos.some((m) => m.eu === _eu && String(m.p.id) === String(outro.id)))) {",
+   "para": "if (outro) {"
+  },
+  {
+   "nome": "nc15 o de lá sem o nome dela",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "m.eu === _eu || !viz ? {} : { empresa: viz.id, empresa_nome: viz.nome }",
+   "para": "{}"
+  },
+  {
+   "nome": "nc16 o recado do registro não vale",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "(tabelaDir && SC.doSku(tabelaDir, sku)) || {",
+   "para": "{"
+  },
+  {
+   "nome": "nc17 o excluído daqui esconde o vivo novo da vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "!excluidoEm(viz.id)) pv",
+   "para": "!mortos.length) pv"
+  },
+  {
+   "nome": "nc18 o excluído da vizinha esconde o vivo novo daqui",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "!excluidoEm(_eu)) prod",
+   "para": "!mortos.length) prod"
+  },
+  {
+   "nome": "nc19 a espera no meio do guardar: passa do que a nota tem",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (sc && sc.motivo === 'excluido') return falha(409,",
+   "para": "    await new Promise((ok) => setTimeout(ok, 5)); if (sc && sc.motivo === 'excluido') return falha(409,"
+  }
+ ]
+}

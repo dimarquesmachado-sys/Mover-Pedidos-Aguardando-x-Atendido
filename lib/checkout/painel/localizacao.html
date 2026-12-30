@@ -713,6 +713,7 @@ async function escolherDaLista(r){
   msg('msgAdd', ''); escolher(p);
 }
 function escolher(p){
+  if (p.excluido) { escolhido = null; $('escolha').innerHTML = ''; msg('msgAdd', p.excluido, 'erro'); return false; }   /* (30/12: o cadastro excluído no Bling não entra no galpão) */
   /* 28/12 — o kit de um produto só: conta em pacotes (INV.kitDeUm) */
   const kt = INV.kitDeUm(p); if (kt) { escolher(kt); msg('msgAdd', '📦 ' + p.sku + ' é um pacote com ' + kt.pacote.pecas + '× ' + kt.sku + '. Conte os pacotes: o sistema grava as peças.', 'ok'); return true; }
   const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; msg('msgAdd', gp.aviso, 'erro'); $('escolha').innerHTML = (p.kit ? htmlProdutoCaixa(p, true) : '') + (gp.grade.length ? '<div class="resultados">' + gp.grade.map(opcaoDeProduto('escolher')).join('') + '</div>' : ''); $('escolha').resultados = gp.grade; return false; }   /* (10/12, v139: o PRODUTO PAI não se lança — o aviso e os filhos da grade pra tocar → false; v141: nem o KIT — ele em cima, com a foto, o SKU e o EAN, e os produtos dele) */
