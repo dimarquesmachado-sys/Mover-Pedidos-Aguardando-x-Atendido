@@ -8,7 +8,7 @@
   {
    "nome": "ct1 o bipe não guarda",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (tabelaDir) { const g = require('../galpao-catalogo').doDetalhe(tabelaDir, prod, prod._lido_em);",
+   "de": "if (tabelaDir) { const g = require('../galpao-catalogo').doDetalhe(tabelaDir, prod);",
    "para": "if (tabelaDir) { const g = { ok: true };"
   },
   {
@@ -134,7 +134,7 @@
   {
    "nome": "ct22 a hora da medida",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "'unidade de medida' in x.l ? { emMedida: t } : {}",
+   "de": "'unidade de medida' in x.l ? { emMedida: x.t } : {}",
    "para": "{}"
   },
   {
@@ -182,7 +182,7 @@
   {
    "nome": "ct30 o detalhe velho desfaz o novo",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "if (y && Number(y.d) > t) return false;",
+   "de": "if (y && Math.max(Number(y.d) || 0, Number(y.em) || 0) > x.t) return false;",
    "para": ""
   },
   {
@@ -208,6 +208,18 @@
    "arquivo": "lib/checkout/produtos.js",
    "de": "for (const k of [id, String(id), Number(id)]) _prodCache.delete(k);",
    "para": "_prodCache.delete(id);"
+  },
+  {
+   "nome": "ct35 a planilha mais nova é desfeita pelo guardado",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "Math.max(Number(y.d) || 0, Number(y.em) || 0) > x.t",
+   "para": "Number(y.d) > x.t"
+  },
+  {
+   "nome": "ct36 a fila toda com a hora do fim",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "Object.defineProperty(p, '_lido_em', { value: agora(), configurable: true }); ",
+   "para": ""
   }
  ]
 }

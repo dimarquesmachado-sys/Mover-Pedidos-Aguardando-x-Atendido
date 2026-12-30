@@ -45,7 +45,7 @@ function montar(nome, soRota) {
   /* (Codex #2536) o detalhe que ficou na memória do bipe não desfaz o que foi lido depois; e o seguinte já vem com o de agora */
   { G.conta('SEM', 3, 1); await pede('/buscar-produto?q=SEM'); const velho = await P.produtoDetalhe(3); await P.produtoDetalhe('3'); G.b.produtos[2] = prod(3, 'SEM', { pesoBruto: 0.7 });
     CT.tocar('girassol'); await new Promise((ok) => setTimeout(ok, 5)); const nOutra = G.b.pedidos.length; assert.deepStrictEqual([G.kg('SEM', 3), nOutra > 0], [0.7, true]);
-    CAT.doDetalhe(G.dir, [velho], velho._lido_em); assert.strictEqual(G.kg('SEM', 3), 0.7); assert.deepStrictEqual([(await P.produtoDetalhe(3)).pesoBruto, (await P.produtoDetalhe('3')).pesoBruto], [0.7, 0.7], 'a memória foi esquecida, pelo número e pelo texto'); }
+    CAT.doDetalhe(G.dir, [velho]); assert.strictEqual(G.kg('SEM', 3), 0.7); assert.deepStrictEqual([(await P.produtoDetalhe(3)).pesoBruto, (await P.produtoDetalhe('3')).pesoBruto], [0.7, 0.7], 'a memória foi esquecida, pelo número e pelo texto'); }
 
   /* 2. quem já foi contado é completado sozinho; quem tem tudo e quem não está contado não gastam consulta */
   const M = montar('good');
@@ -80,6 +80,9 @@ function montar(nome, soRota) {
   { const Z = montar('leroy'); for (let i = 1; i <= CT.MAX * 2; i++) Z.conta('F' + String(i).padStart(3, '0'), 500 + i, 1);
     await CT.tocar('leroy'); hora += 2 * 3600000; Z.b.pedidos.length = 0; await CT.tocar('leroy'); assert.deepStrictEqual([Z.b.pedidos.length, Z.b.pedidos.includes('/produtos/' + (500 + CT.MAX * 2)), Z.b.pedidos.includes('/produtos/501')], [CT.MAX, true, false]);
     hora += 2 * 3600000; Z.b.pedidos.length = 0; await CT.tocar('leroy'); assert.ok(Z.b.pedidos.includes('/produtos/501'), 'e os de antes voltam, na vez deles'); }
+  /* (Codex #2536) o bipe que leu de novo enquanto a fila andava é o mais novo */
+  { const Q = montar('pneu'); Q.b.produtos = [prod(1, 'Q1'), prod(2, 'Q2')]; Q.conta('Q1', 1, 1); Q.conta('Q2', 2, 1);
+    Q.liga({ dorme: async () => { hora += 5; CAT.doDetalhe(Q.dir, [prod(1, 'Q1', { pesoBruto: 9 })], hora); hora += 5; } }); await CT.tocar('pneu'); assert.deepStrictEqual([Q.kg('Q1', 1), Q.kg('Q2', 2)], [9, 0.2]); }
   /* a tabela que não grava: diz, e ninguém fica marcado */
   { A.b.produtos.push(prod(300, 'Z')); A.conta('Z', 300, 1); const w = fs.renameSync; fs.renameSync = (a, b) => { if (String(b).endsWith(CAT.ARQUIVO)) throw new Error('cheio'); return w(a, b); };
     try { r = await CT.tocar('amb'); } finally { fs.renameSync = w; } assert.deepStrictEqual([r.ok, '300' in readJson(path.join(A.dir, CT.ARQUIVO)).ids], [false, false]); assert.strictEqual((await CT.tocar('amb')).gravados, 1); }
@@ -95,6 +98,7 @@ function montar(nome, soRota) {
   CAT.doDetalhe(D, [prod(1, 'X', { pesoBruto: 2, fornecedor: { precoCusto: 1.5 } })], hora + 1); assert.strictEqual(CAT.porId(D).porId['1'].custo, 9.9);
   CAT.importar(D, [CAB, ['1', 'X', 'KaQi', '3,000', '1', '1', '1', 'Centímetro', '9,9']], { quando: hora + 5000 });
   y = CAT.produto(D, '1').produto; assert.deepStrictEqual([y['Peso bruto (Kg)'], y['Largura do produto']], ['3,000', '1']);
+  CAT.doDetalhe(D, [prod(1, 'X', { pesoBruto: 2 })], hora + 4000); assert.strictEqual(CAT.produto(D, '1').produto['Peso bruto (Kg)'], '3,000', '(Codex #2536) o detalhe lido antes desta planilha não a desfaz');
   /* o campo que o detalhe não trouxe fica; a medida em outra unidade não vira centímetro; o peso zerado no Bling sai */
   CAT.doDetalhe(D, [{ id: 1, codigo: 'X', nome: 'n', formato: 'S' }], hora + 6000); assert.deepStrictEqual([CAT.porId(D).porId['1'].m3, CAT.produto(D, '1').produto['Peso bruto (Kg)']], [0.000001, '3,000']);
   CAT.doDetalhe(D, [prod(1, 'X', { pesoBruto: 0, pesoLiquido: 0, dimensoes: { largura: 2, altura: 2, profundidade: 2, unidadeMedida: 0 } })], hora + 7000); assert.deepStrictEqual([CAT.porId(D).porId['1'].m3, CAT.pesos(D).X.bruto], [null, null]);
