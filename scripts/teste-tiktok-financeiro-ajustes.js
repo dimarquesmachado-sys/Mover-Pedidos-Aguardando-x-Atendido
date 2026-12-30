@@ -80,7 +80,7 @@ const VENDIDO = ['receita', 'tarifa', 'repasse'], SOMAS = ['ajustes_depois', 'ta
       P10: { order_id: 'P10', tipo: 'ORDER', extrato_id: 'E1', receita: 100, tarifa: 12, repasse: 88, tipos_vistos: ['ORDER'], criado_em: 1 },   /* a venda comum, de extrato que é relido */
       P7: { order_id: 'P7', tipo: 'ORDER', extrato_id: 'E0', liquidado_em: 5, receita: 100, tarifa: 12, repasse: 88, reembolso_cliente: 60, ajustes_depois: -54, tarifa_devolvida: 6, tipos_vistos: ['ORDER', 'REFUND'], criado_em: 1 },   /* a venda é de um extrato mais velho que os guardados; o estorno (dobrado) é do E2 */
       P8: { order_id: 'P8', tipo: 'ORDER', extrato_id: 'E0', liquidado_em: 5, receita: 60, tarifa: 7, repasse: 53, tipos_vistos: ['ORDER'], criado_em: 1 },   /* a 1ª parte do pagamento, de extrato mais velho que os guardados; a 2ª parte é do E2 */
-      P9: { order_id: 'P9', tipo: 'ORDER', receita: 70, tarifa: 7, repasse: 63, reembolso_cliente: 5, ajustes_depois: -4, tarifa_devolvida: 1, frete_devolucao: 2, taxa_adm_reembolso: 0.5, tipos_vistos: ['ORDER', 'REFUND'], criado_em: 1 } } });   /* nada dele nos extratos guardados */
+      P9: { order_id: 'P9', tipo: 'ORDER', extrato_id: 'E00', receita: 70, tarifa: 7, repasse: 63, reembolso_cliente: 5, ajustes_depois: -4, tarifa_devolvida: 1, frete_devolucao: 2, taxa_adm_reembolso: 0.5, tipos_vistos: ['ORDER', 'REFUND'], criado_em: 1 } } });   /* nada dele nos extratos guardados */
     const EXT = () => [{ st: ST('E1', 200), trs: [VENDA('T0', 'P1', 100, 12), VENDA('T10', 'P10', 100, 12)] }, { st: ST('E2', 150), trs: [REEMBOLSO('T1', 'P1', 100, 12), ESTORNO('T2', 'P2', 50, 6.39), ESTORNO('T3', 'P7', 30, 3), REEMBOLSO('T4', 'P6', 50, 6), VENDA('T5', 'P8', 40, 5)] }];
     const m = mundo(EXT(), ANTIGO()), r = await m.coleta(60);   /* a rodada pede 60 dias; a reconstrução volta até o extrato mais velho (200 dias) */
     assert.ok(r.ok && r.migrados_do_formato_antigo === 2 && r.pedidos_do_formato_antigo === 3 && m.arq.formato === 3 && m.gravou === 1, JSON.stringify(r));
@@ -95,6 +95,11 @@ const VENDIDO = ['receita', 'tarifa', 'repasse'], SOMAS = ['ajustes_depois', 'ta
     /* o pedido do formato de antes que recebe uma linha nova não perde o que tinha */
     m.extratos.push({ st: ST('E3', 1), trs: [ESTORNO('T9', 'P9', 10, 1, { return_shipping_fee_amount: '-3' })] }); await m.coleta(60);
     assert.deepStrictEqual(so(m.p('P9'), VENDIDO).concat(so(m.p('P9'), SOMAS)), [70, 7, 63, -13, 2, 15, 5, 0.5]); assert.deepStrictEqual(m.p('P9').tipos_vistos, ['ORDER', 'REFUND']); await m.coleta(60, { refazer: true }); assert.deepStrictEqual(so(m.p('P9'), SOMAS), [-13, 2, 15, 5, 0.5]);
+
+    /* o extrato da venda guardada REAPARECE numa coleta de depois (Codex #2580): a linha de verdade toma o lugar da guardada — a venda uma vez só, e o pedido passa a ser a conta inteira */
+    m.extratos.push({ st: ST('E0', 250), trs: [VENDA('T70', 'P7', 100, 12), VENDA('T80', 'P8', 60, 7)] }, { st: ST('E00', 260), trs: [VENDA('T90', 'P9', 70, 7)] }); await m.coleta(300);
+    assert.deepStrictEqual(so(m.p('P7'), VENDIDO).concat(so(m.p('P7'), SOMAS), [m.p('P7').formato_antigo]), [100, 12, 88, -27, 3, 30, 0, 0, undefined]); assert.deepStrictEqual(so(m.p('P8'), VENDIDO).concat([m.p('P8').formato_antigo]), [100, 12, 88, undefined]);
+    assert.deepStrictEqual(so(m.p('P9'), VENDIDO).concat(so(m.p('P9'), SOMAS), [m.p('P9').formato_antigo]), [70, 7, 63, -13, 2, 15, 5, 0.5, true], 'a venda relida uma vez só; o que ainda tem soma do formato de antes continua marcado');
 
     /* a reconstrução que NÃO FECHA não troca o guardado: a coleta de sempre segue nele, e ela é tentada de novo, até 3 vezes */
     const igual = (f, porque) => { assert.strictEqual(f.arq.formato, 2, porque); for (const k of ['P1', 'P2', 'P6', 'P7', 'P8', 'P9', 'P10']) assert.deepStrictEqual(f.arq.pedidos[k], ANTIGO().pedidos[k], porque + ' ' + k); };
@@ -117,6 +122,9 @@ const VENDIDO = ['receita', 'tarifa', 'repasse'], SOMAS = ['ajustes_depois', 'ta
     /* depois de 3 tentativas não relê mais tudo toda noite */
     f = mundo(EXT().slice(1), ANTIGO()); for (let i = 0; i < 3; i++) await f.coleta(60); assert.strictEqual(f.arq.reconstrucao.tentativas, 3); f.idas.length = 0; rf = await f.coleta(60);
     assert.ok(rf.ok && rf.reconstrucao_nao_fechou === null && f.idas.length === 1, 'a 4ª rodada é só a coleta de sempre: ' + f.idas.join(' ')); igual(f, 'parou de tentar');
+    /* &refazer=1 num guardado do formato de antes É a reconstrução: tentada mesmo depois das 3 vezes; não fechou, nada é mexido (Codex #2580: reler por cima dobraria o que ele já tem somado) */
+    f.idas.length = 0; const gravadas = f.gravou; rf = await f.coleta(60, { refazer: true }); assert.ok(!rf.ok && /o guardado ainda está no formato de antes e a reconstrução não fechou \(1 extrato\(s\) já lido\(s\) que o TikTok não listou de novo\): nada foi relido/.test(rf.erro), JSON.stringify(rf)); assert.strictEqual(f.gravou, gravadas); igual(f, 'o refazer que não fechou');
+    f.extratos.unshift(EXT()[0]); rf = await f.coleta(60, { refazer: true }); assert.ok(rf.ok && f.arq.formato === 3, 'e fechando, troca: ' + JSON.stringify(rf)); assert.deepStrictEqual(so(f.p('P1'), VENDIDO).concat(so(f.p('P1'), SOMAS)), [100, 12, 88, -88, 12, 100, 0, 0]);
     /* a rodada que pede MAIS dias do que o guardado tem (Codex #2580): a reconstrução lê a janela pedida, não só até o extrato mais velho guardado */
     const jan = mundo([{ st: ST('E1', 90), trs: [VENDA('T0', 'P4', 50, 6)] }, { st: ST('E2', 30), trs: [VENDA('T1', 'P1', 100, 12)] }], { formato: 2, extratos: { E2: { id: 'E2', quando: AGORA - 30 * DIA } }, pedidos: { P1: { order_id: 'P1', tipo: 'ORDER', extrato_id: 'E2', receita: 100, tarifa: 12, repasse: 88, criado_em: 1 } } });
     const rj = await jan.coleta(120); assert.ok(rj.ok && rj.dias_pedidos === 120 && jan.arq.formato === 3 && jan.arq.extratos.E1, JSON.stringify(rj)); assert.deepStrictEqual(so(jan.p('P4'), VENDIDO), [50, 6, 44]);

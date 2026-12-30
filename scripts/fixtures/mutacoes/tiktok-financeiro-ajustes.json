@@ -14,8 +14,8 @@
   {
    "nome": "m2 a linha relida entra de novo",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "comLinhas(p).lanc[id + ':' + (String(t.id || t.adjustment_id || '').trim() || '#' + (++semNumero))] = linha;",
-   "para": "comLinhas(p).lanc[id + ':' + Math.random()] = linha;"
+   "de": "linhas[id + ':' + (String(t.id || t.adjustment_id || '').trim() || '#' + (++semNumero))] = linha;",
+   "para": "linhas[id + ':' + Math.random()] = linha;"
   },
   {
    "nome": "m3 duas linhas sem número viram uma",
@@ -26,8 +26,8 @@
   {
    "nome": "m4 o mesmo número em dois extratos vira uma linha",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "comLinhas(p).lanc[id + ':' + (String(",
-   "para": "comLinhas(p).lanc['' + (String("
+   "de": "linhas[id + ':' + (String(",
+   "para": "linhas['' + (String("
   },
   {
    "nome": "m5 o reembolso ao comprador da linha não é guardado",
@@ -86,7 +86,7 @@
   {
    "nome": "m14 os ajustes antigos somados somem ao receber linha",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (p.so_ajuste || n('ajustes_depois') || n('tarifa_devolvida')) p.lanc.antigo_depois",
+   "de": "if (p.so_ajuste || n('ajustes_depois') || n('tarifa_devolvida') || n('reembolso_cliente') || n('frete_devolucao') || n('taxa_adm_reembolso')) p.lanc.antigo_depois",
    "para": "if (false) p.lanc.antigo_depois"
   },
   {
@@ -182,8 +182,8 @@
   {
    "nome": "m24 o reembolso guardado por cima da venda fica como venda",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "return l && ehVenda(l) ? Object.assign({}, l, { rc: 0, fd: 0, ta: 0 }) : null;",
-   "para": "return l ? Object.assign({}, l, { rc: 0, fd: 0, ta: 0 }) : null;"
+   "de": "return l && ehVenda(l) ? Object.assign({}, l) : null;",
+   "para": "return l ? Object.assign({}, l) : null;"
   },
   {
    "nome": "m30 a venda guardada com linhas leva tudo que já tinha somado",
@@ -204,16 +204,52 @@
    "para": "(false)"
   },
   {
-   "nome": "m35 o reembolso que a venda guardada somava entra com os relidos",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "Object.assign({}, l, { rc: 0, fd: 0, ta: 0 }) : null;",
-   "para": "Object.assign({}, l) : null;"
-  },
-  {
    "nome": "m36 a reconstrução ignora a janela que a rodada pediu",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "const dias = Math.max(Number(pedidos) || 0, quandos.length",
    "para": "const dias = Math.max(0, quandos.length"
+  },
+  {
+   "nome": "m37 o extrato da venda guardada reaparece e a venda entra duas vezes",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (linhas.antigo && linhas.antigo.x && String(linhas.antigo.x) === id) { delete linhas.antigo;",
+   "para": "if (false) { delete linhas.antigo;"
+  },
+  {
+   "nome": "m38 qualquer linha nova apaga a venda guardada",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (linhas.antigo && linhas.antigo.x && String(linhas.antigo.x) === id) {",
+   "para": "if (linhas.antigo) {"
+  },
+  {
+   "nome": "m39 o pedido segue marcado depois de a venda ser relida",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "delete linhas.antigo; if (!linhas.antigo_depois) delete p.formato_antigo; }",
+   "para": "delete linhas.antigo; }"
+  },
+  {
+   "nome": "m40 o pedido com soma de antes perde a marca",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "delete linhas.antigo; if (!linhas.antigo_depois) delete p.formato_antigo; }",
+   "para": "delete linhas.antigo; delete p.formato_antigo; }"
+  },
+  {
+   "nome": "m41 o refazer no formato de antes relê por cima",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "      if (refazer) return { ok: false, loja, dias_pedidos: total, paginas: 0,",
+   "para": "      if (false) return { ok: false, loja, dias_pedidos: total, paginas: 0,"
+  },
+  {
+   "nome": "m42 o refazer respeita o limite de tentativas",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "else if (refazer || (Number((guardado.reconstrucao || {}).tentativas) || 0) < TENTATIVAS_RECONSTRUIR) {",
+   "para": "else if ((Number((guardado.reconstrucao || {}).tentativas) || 0) < TENTATIVAS_RECONSTRUIR) {"
+  },
+  {
+   "nome": "m43 o reembolso somado de antes fica na linha da venda",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "repasse: n('ajustes_depois'), rc: n('reembolso_cliente'), fd: n('frete_devolucao'), ta: n('taxa_adm_reembolso') });",
+   "para": "repasse: n('ajustes_depois'), rc: 0, fd: n('frete_devolucao'), ta: n('taxa_adm_reembolso') });"
   }
  ]
 }
