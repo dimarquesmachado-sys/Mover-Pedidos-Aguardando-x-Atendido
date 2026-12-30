@@ -196,6 +196,36 @@
       "arquivo": "lib/mp-relatorios-comandos.js",
       "de": "ja_existe: c.ja_existe === true",
       "para": "ja_existe: false"
+    },
+    {
+      "nome": "t1 o estado do pedido não é dito",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "(r.estados ? ' (na conta",
+      "para": "(0 ? ' (na conta"
+    },
+    {
+      "nome": "t2 o que nem está na conta passa por pedido",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "|| 'não está na lista'; por",
+      "para": "|| 'pending'; por"
+    },
+    {
+      "nome": "t3 o de outro período vale pelo mês",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "find((x) => PEDIR.inteiro([x], mes))",
+      "para": "find((x) => x)"
+    },
+    {
+      "nome": "t4 o apagado passa por pedido",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": " && x.status !== 'deleted') gerando",
+      "para": ") gerando"
+    },
+    {
+      "nome": "t5 o estado vem do tamanho que for",
+      "arquivo": "lib/checkout/chat-extrato-mp.js",
+      "de": "String(x.status || 'sem estado').slice(0, 30)",
+      "para": "String(x.status || 'sem estado')"
     }
   ]
 }

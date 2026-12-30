@@ -44,8 +44,8 @@
   {
    "nome": "m7 falha que passa pula o dia",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "(passa || ++e.tentativas < TENTATIVAS)",
-   "para": "(++e.tentativas < TENTATIVAS)"
+   "de": ": passa || ++e.tentativas < TENTATIVAS)",
+   "para": ": ++e.tentativas < TENTATIVAS)"
   },
   {
    "nome": "m8 falha que não passa trava pra sempre",
@@ -56,8 +56,8 @@
   {
    "nome": "m9 o dia que falta some",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "if (falha || ficou) e.faltam[d] = falha || ficou; else",
-   "para": "if (!falha && !ficou)"
+   "de": "if (nf) e.faltam[d] = nf; else delete e.faltam[d];",
+   "para": "if (!nf) delete e.faltam[d];"
   },
   {
    "nome": "m10 o dia que veio continua faltando",
@@ -98,7 +98,7 @@
   {
    "nome": "m16 cancelada do ML soma",
    "arquivo": "lib/dre-notas.js",
-   "de": "if (x.cancelada && d.tipo === 'nfe')",
+   "de": "if (x.cancelada && (d.tipo === 'nfe' || d.tipo === 'cte'))",
    "para": "if (false)"
   },
   {
@@ -128,8 +128,8 @@
   {
    "nome": "m21 sem CNPJ baixa à toa",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "if (!cnpj) falha = 'não sei o CNPJ desta empresa';\n        else {",
-   "para": "{"
+   "de": "if (!cnpj) falha = 'não sei o CNPJ desta empresa';\n        else if (p.nf_ate === ate)",
+   "para": "if (p.nf_ate === ate)"
   },
   {
    "nome": "m22 zip estragado passa por lido",
@@ -164,8 +164,8 @@
   {
    "nome": "m27 resgate em quem não puxa",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "if (!e.pedido && sozinho()) {",
-   "para": "if (!e.pedido) {"
+   "de": "if (!frio && !e.pedido && sozinho()) {",
+   "para": "if (!frio && !e.pedido) {"
   },
   {
    "nome": "m28 resgate de qualquer motivo",

@@ -550,6 +550,120 @@
       "arquivo": "lib/financas-repasse-tiktok.js",
       "de": "QUEM_PAGA = /\\b(bytedance\\b|pipo bras)/i;",
       "para": "QUEM_PAGA = /\\b(bytedance\\b|pipo)/i;"
+    },
+    {
+      "nome": "s1 a seção some com venda não paga e sem pagamento",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "s.tem || s.soltos.length || sp)",
+      "para": "s.tem || s.soltos.length)"
+    },
+    {
+      "nome": "s2 a lista não começa no que tem pra cobrar",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "T3.ver = cobrar.length ? 'cobrar' :",
+      "para": "T3.ver ="
+    },
+    {
+      "nome": "s3 a entregue e não paga não entra no que cobrar",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "entregue: ['cobrar',",
+      "para": "entregue: ['outras',"
+    },
+    {
+      "nome": "s4 a perdida não entra no que cobrar",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "perdida: ['cobrar',",
+      "para": "perdida: ['outras',"
+    },
+    {
+      "nome": "s5 o motivo vira código",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "' · “' + esc(v.motivo) + '”'",
+      "para": "' · “' + v.motivo + '”'"
+    },
+    {
+      "nome": "s6 o custo sem prova aparece",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "Array.isArray(v.lancamentos) && v.no_extrato < 0",
+      "para": "v.no_extrato < 0"
+    },
+    {
+      "nome": "s7 a leitura pela metade não é dita",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "p.furado || p.incompletos ?",
+      "para": "p.furado ?"
+    },
+    {
+      "nome": "s8 o filtro não filtra",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "p.vendas.filter((v) => !T3.ver || grupoDe(v) === T3.ver)",
+      "para": "p.vendas"
+    },
+    {
+      "nome": "s9 a ordem invertida não inverte",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "m = T3.ordem[0] === '-' ? -1 : 1, dia",
+      "para": "m = 1, dia"
+    },
+    {
+      "nome": "s10 o valor que não se sabe vira zero",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "(v.valor === null ? '?' : rs(v.valor))",
+      "para": "rs(v.valor)"
+    },
+    {
+      "nome": "s11 a compensação sem pedido ganha um link vazio",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "noTikTok = (n) => (n ? '<a href",
+      "para": "noTikTok = (n) => (1 ? '<a href"
+    },
+    {
+      "nome": "s12 a escolha não muda a lista",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "T3.aberto = true; return pintarSemPagar(); }",
+      "para": "T3.aberto = true; return; }"
+    },
+    {
+      "nome": "s13 a lista estragada fica calada",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "p && p.ok === false ? '<p class=\"nota\" style=\"color:var(--difere)\">Não li as vendas",
+      "para": "0 ? '<p class=\"nota\" style=\"color:var(--difere)\">Não li as vendas"
+    },
+    {
+      "nome": "s14 aberta mesmo sem nada pra cobrar",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "(T3.aberto || cobrar.length ? ' open' : '')",
+      "para": "' open'"
+    },
+    {
+      "nome": "s15 o tipo da compensação vira código",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "esc(TIPOS[v.tipo] || v.tipo)",
+      "para": "(TIPOS[v.tipo] || v.tipo)"
+    },
+    {
+      "nome": "s16 a compensação de outro ano aparece",
+      "arquivo": "lib/checkout/rotas-financas.js",
+      "de": ", compensacoes: s.compensacoes.filter((x) => String(x.dia).slice(0, 4) === ano) })",
+      "para": " })"
+    },
+    {
+      "nome": "s17 a compensação de um ano sem nenhuma esconde as vendas (Codex #2573)",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "(T3.ver === 'comp' && c.length) ||",
+      "para": "T3.ver === 'comp' ||"
+    },
+    {
+      "nome": "s18 a venda sem valor entra no total como zero (Codex #2573)",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "semValor = cobrar.filter((v) => v.valor === null).length",
+      "para": "semValor = 0"
+    },
+    {
+      "nome": "s19 só com venda sem valor, diz R$ 0,00 (Codex #2573)",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "semValor === cobrar.length ? 'sem o valor'",
+      "para": "0 ? 'sem o valor'"
     }
   ]
 }

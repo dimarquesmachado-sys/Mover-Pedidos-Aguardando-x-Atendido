@@ -1,0 +1,183 @@
+{
+ "origem": "F7c do Financeiro (30/12/2026): o CT-e do Mercado Livre entra sozinho no DRE",
+ "testes": [
+  "scripts/teste-ml-cte-sozinho.js",
+  "scripts/teste-dre-notas-ml.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 o CT-e segura a nota",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "const nf = noCte ? ficou : falha || ficou;",
+   "para": "const nf = falha || ficou;"
+  },
+  {
+   "nome": "c2 o CT-e que não veio some",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (c) e.faltam_cte[d] = c; else delete e.faltam_cte[d];",
+   "para": "delete e.faltam_cte[d];"
+  },
+  {
+   "nome": "c3 a recusa do CT-e espera 3 vezes",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "noCte ? passa && ++e.tentativas < TENTATIVAS :",
+   "para": "noCte ? ++e.tentativas < TENTATIVAS :"
+  },
+  {
+   "nome": "c4 a falha do CT-e que passa não desiste",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "noCte ? passa && ++e.tentativas < TENTATIVAS :",
+   "para": "noCte ? passa :"
+  },
+  {
+   "nome": "c5 puxa as notas de novo a cada tentativa do CT-e",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "else if (p.nf_ate === ate) ficou = p.nf_ficou || null;",
+   "para": ""
+  },
+  {
+   "nome": "c6 o CT-e pela metade conta como lido",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "else if (rc.parcial) {",
+   "para": "else if (false) {"
+  },
+  {
+   "nome": "c7 o zip de CT-e estragado conta como lido",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "else if (ic.estrago) {",
+   "para": "else if (false) {"
+  },
+  {
+   "nome": "c8 o CT-e recusado some",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (ic.recusados_total) ficouCte =",
+   "para": "if (false) ficouCte ="
+  },
+  {
+   "nome": "c9 quem passa só o baixar das notas chama o ML de verdade pro CT-e",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "o.baixarCte !== undefined ? o.baixarCte : o.baixar ? null :",
+   "para": "o.baixarCte !== undefined ? o.baixarCte :"
+  },
+  {
+   "nome": "c11 o CT-e da pasta das canceladas vale",
+   "arquivo": "lib/dre-notas.js",
+   "de": "(d.tipo === 'nfe' || d.tipo === 'cte')",
+   "para": "(d.tipo === 'nfe')"
+  },
+  {
+   "nome": "c12 sem as notas, o CT-e parece conferido",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "'as notas deste dia não vieram, e o CT-e não foi pedido'",
+   "para": "null"
+  },
+  {
+   "nome": "c13 os fretes não somam",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "p.fretes = (p.fretes || 0) + ic.novas + ic.trocadas;",
+   "para": ""
+  },
+  {
+   "nome": "l1 pede no processo das notas",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "processo: PROCESSO_CTE, versao: VERSAO_CTE",
+   "para": "processo: PROCESSO, versao: VERSAO_CTE"
+  },
+  {
+   "nome": "l2 simple_folder booleano",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "simple_folder: 'true' }",
+   "para": "simple_folder: true }"
+  },
+  {
+   "nome": "l3 o que não é CT-e some",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (!ev && !/<(?:[\\w.-]+:)?infCte[\\s>]/.test(t)) { r.ruins++; continue; }",
+   "para": "if (!ev && !/<(?:[\\w.-]+:)?infCte[\\s>]/.test(t)) continue;"
+  },
+  {
+   "nome": "l4 pela metade conta como inteiro",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "lote.pela_metade ? 'o Mercado Livre mandou só uma parte dos CT-e deste período' : ",
+   "para": ""
+  },
+  {
+   "nome": "l5 o que não abriu some",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": ": A.ruins ? A.ruins + (A.ruins === 1 ? ' arquivo de CT-e",
+   "para": ": false ? A.ruins + (A.ruins === 1 ? ' arquivo de CT-e"
+  },
+  {
+   "nome": "l6 período qualquer vai pro ML",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (!ehDia8(o.de) || !ehDia8(o.ate) || o.de > o.ate) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "l7 pedido do período aberto serve o dia todo",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "(velho.fechado ? GUARDADO_MS : DEMORA_MS)",
+   "para": "GUARDADO_MS"
+  },
+  {
+   "nome": "l8 todo período é fechado",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "fechado: hora() >= inicioDo(o.ate, 1) }",
+   "para": "fechado: true }"
+  },
+  {
+   "nome": "l9 falhou e não esquece",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (s.resultado !== 'transitorio_tente_de_novo') esquecer();",
+   "para": ""
+  },
+  {
+   "nome": "l10 passou e esquece",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "if (s.resultado !== 'transitorio_tente_de_novo') esquecer();",
+   "para": "esquecer();"
+  },
+  {
+   "nome": "l11 entregou e não esquece",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "mexer((k) => { delete k.pedidos[c.chave]; k.ultimo['cte|'",
+   "para": "mexer((k) => { k.ultimo['cte|'"
+  },
+  {
+   "nome": "l12 a pasta se perde",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "(pasta ? pasta + '/' : '') + nome, xml: x }); continue; }",
+   "para": "nome, xml: x }); continue; }"
+  },
+  {
+   "nome": "l13 os zips se misturam",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "'CT-e/' + (lote.zips.indexOf(b) + 1) + '/'",
+   "para": "'CT-e/1/'"
+  },
+  {
+   "nome": "l14 o ml-full pede as notas no lugar",
+   "arquivo": "ml-full.js",
+   "de": "const r = cte === true ? await _lote.baixarCte(",
+   "para": "const r = false ? await _lote.baixarCte("
+  },
+  {
+   "nome": "l15 o evento conta como CT-e",
+   "arquivo": "lib/ml-lote-notas.js",
+   "de": "r[ev ? 'eventos_cte' : 'ctes']++;",
+   "para": "r.ctes++;"
+  },
+  {
+   "nome": "c14 desistiu do CT-e e esquece a espera do ML",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "espera_ate: esfria ? agora() + pede : null, do_ml: !!esfria",
+   "para": "espera_ate: null, do_ml: false"
+  },
+  {
+   "nome": "c16 a rodada do dia começa no meio da espera",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (!frio && !e.pedido && hoje.hora",
+   "para": "if (!e.pedido && hoje.hora"
+  }
+ ]
+}
