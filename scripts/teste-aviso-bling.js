@@ -26,7 +26,7 @@ function montar(empresa, opc) {
   const NOVOS = require('../lib/checkout/produtos-novos-indice');
   NOVOS.registrar(empresa, { blingGet, lerIndiceEan, salvarNoIndiceEan: P.salvarNoIndiceEan, produtoDetalhe: P.produtoDetalhe, esquecerDetalhe: P.esquecerDetalhe, CACHE_DIR: dir, agora, dorme, pausaMs: 0 });
   g.passadas = 0;
-  const novos = async () => { g.passadas++; if (g.ocupada > 0) { g.ocupada--; return null; } return NOVOS.tocar(empresa); };
+  const novos = async (op) => { g.passadas++; if (g.ocupada > 0) { g.ocupada--; return null; } return NOVOS.tocar(empresa, op); };
   A.registrar(empresa, Object.assign({ produtoDetalhe: P.produtoDetalhe, esquecerDetalhe: P.esquecerDetalhe, salvarNoIndiceEan: P.salvarNoIndiceEan, lerIndiceEan, primeiroEan: P.primeiroEan, CACHE_DIR: dir, novos, agora, dorme }, o.segredosDaEmpresa ? {} : { segredos: () => [SEGREDO, OUTRO] }));
   g.P = P; g.lerIndiceEan = lerIndiceEan; g.E = require('../lib/galpao-estoque').criar({ arquivo: path.join(dir, 'galpao-estoque.json') });
   g.conta = (endereco, id, qtd) => { const r = g.E.definir({ endereco, sku: CAT[id].codigo, qtd, quem: 'Lucas', produto: { id: String(id), nome: CAT[id].nome, ean: CAT[id].gtin } }); assert.ok(r.ok, JSON.stringify(r)); };
@@ -102,7 +102,16 @@ const assinar = (corpo, s) => 'sha256=' + crypto.createHmac('sha256', s || SEGRE
   g = montar('good'); for (let i = 100; i < 100 + A.MAX_HORA + 30; i++) { g.CAT[i] = { id: i, codigo: 'M' + i, nome: 'm' + i, gtin: '', situacao: 'A', formato: 'S' }; }
   { g.conta('A-01-01-01-01', 100, 1); const arq = path.join(g.dir, 'galpao-estoque.json'), j = JSON.parse(fs.readFileSync(arq, 'utf8')), end = Object.keys(j.itens)[0], um = j.itens[end].M100; for (let i = 101; i < 100 + A.MAX_HORA + 30; i++) j.itens[end]['M' + i] = Object.assign({}, um, { sku: 'M' + i, id: String(i) }); fs.writeFileSync(arq, JSON.stringify(j));
     g.P.salvarNoIndiceEan(g.CAT[100]); g.chamadas.length = 0; for (let i = 100; i < 100 + A.MAX_HORA + 30; i++) { const c = aviso('product.updated', i); A.receber('good', c, assinar(c)); } await A.parado('good');
-    assert.strictEqual(g.chamadas.filter((u) => /^\/produtos\/\d+$/.test(u)).length >= A.MAX_HORA && A.estado('good').lidos === A.MAX_HORA, true, 'o teto: ' + A.estado('good').lidos); }
+    const detalhes = () => g.chamadas.filter((u) => /^\/produtos\/\d+$/.test(u)).length;
+    assert.deepStrictEqual([detalhes(), A.estado('good').lidos], [A.MAX_HORA, A.MAX_HORA], 'o teto da hora');
+    { const antes = g.chamadas.length, c = aviso('product.created', 3); A.receber('good', c, assinar(c)); await A.parado('good'); assert.strictEqual(g.chamadas.length, antes, 'sem sobra: a passada nem começa'); }
+    /* a hora virou: volta a ler */
+    g.relogio += 3600001; { const c = aviso('product.updated', 100); A.receber('good', c, assinar(c)); await A.parado('good'); assert.ok(detalhes() > A.MAX_HORA, 'a hora seguinte'); } }
+  /* (Codex #2577) o cadastro em massa: as leituras da passada adiantada entram no MESMO teto */
+  g = montar('good'); g.conta('A-01-01-01-01', 1, 5); g.P.salvarNoIndiceEan(g.CAT[1]); g.chamadas.length = 0;
+  for (let i = 0; i < 7; i++) await avisar('product.updated', 1);
+  for (let volta = 0; volta < 12; volta++) { for (let i = 0; i < 40; i++) { const id = 1000 + volta * 40 + i; for (const k of Object.keys(g.CAT)) if (Number(k) > 1 && Number(k) < id - 60) delete g.CAT[k]; g.CAT[id] = { id, codigo: 'N' + id, nome: 'novo ' + id, gtin: '', situacao: 'A', formato: 'S' }; } const c = aviso('product.created', 1000 + volta * 40); A.receber('good', c, assinar(c)); await A.parado('good'); }
+  { const n = g.chamadas.filter((u) => /^\/produtos\/\d+$/.test(u)).length; assert.ok(n > 100 && n <= A.MAX_HORA, 'cadastro em massa: ' + n); }
   console.log('ok  o Bling fora do ar, o aviso no meio da leitura e o reajuste em massa');
 
   /* 5. a cabeça das três empresas atende sem sessão, e a rota do lado segue trancada */

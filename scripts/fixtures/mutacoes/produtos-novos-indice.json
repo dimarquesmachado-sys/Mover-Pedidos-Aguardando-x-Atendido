@@ -38,7 +38,7 @@
   {
    "nome": "pn6 sem teto de produtos por passada",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "      if (gastos >= MAX_DETALHES) return false;\n",
+   "de": "      if (gastos >= TETO) return false;\n",
    "para": ""
   },
   {

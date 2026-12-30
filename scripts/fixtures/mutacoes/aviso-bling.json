@@ -110,8 +110,8 @@
   {
    "nome": "av18 a passada ocupada não é pedida de novo",
    "arquivo": "lib/checkout/aviso-bling.js",
-   "de": "const r = await novos(); if (r) { if",
-   "para": "const r = (await novos()) || { ok: true }; if (r) { if"
+   "de": "const r = await novos({ max: resto - 1 });",
+   "para": "const r = (await novos({ max: resto - 1 })) || { ok: true };"
   },
   {
    "nome": "av19 uma passada por aviso",
@@ -142,6 +142,30 @@
    "arquivo": "lib/conector-leitura-consultas.js",
    "de": "bloco(() => P.avisoBling(id) ||",
    "para": "bloco(() => null ||"
+  },
+  {
+   "nome": "av24 a passada lê por fora do teto",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "for (let n = Number(r && r.lidos) || 0; n > 0; n--) p.leituras.push(agora());",
+   "para": ""
+  },
+  {
+   "nome": "av25 a passada não recebe o que sobra",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "await novos({ max: resto - 1 })",
+   "para": "await novos()"
+  },
+  {
+   "nome": "av26 sem sobra, a passada roda",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "    if (resto < 2) break;\n",
+   "para": ""
+  },
+  {
+   "nome": "av27 a passada ignora o teto pedido",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "Number.isInteger(max) ? Math.max(0, Math.min(MAX_DETALHES, max)) : MAX_DETALHES",
+   "para": "MAX_DETALHES"
   }
  ]
 }
