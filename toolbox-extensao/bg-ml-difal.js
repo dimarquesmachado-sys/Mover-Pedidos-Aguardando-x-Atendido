@@ -118,7 +118,8 @@
     }).catch(function () { /* fica pra próxima olhada */ });
   }
   try {
-    chrome.alarms.create(ALARME, { delayInMinutes: 5, periodInMinutes: 180 });
+    /* o fundo do Chrome acorda e dorme o dia todo, e criar um alarme que já existe o RECOMEÇA: só cria se não tem (Codex #2600: senão o lembrete era adiado pra sempre) */
+    chrome.alarms.get(ALARME, function (tem) { if (!tem) chrome.alarms.create(ALARME, { delayInMinutes: 5, periodInMinutes: 180 }); });
     chrome.alarms.onAlarm.addListener(function (a) { if (a && a.name === ALARME) olhar(); });
     if (chrome.notifications && chrome.notifications.onClicked) chrome.notifications.onClicked.addListener(function (id) {
       if (String(id).indexOf(AVISO) !== 0) return;

@@ -225,6 +225,12 @@
    "arquivo": "toolbox-extensao/bg-ml-difal.js",
    "de": "marcar(c && c.tbDifal, r.emp, z.meses,",
    "para": "marcar(c && c.tbDifal, c && c.tb_empresa, z.meses,"
+  },
+  {
+   "nome": "t38 cada despertar do fundo recomeça o alarme",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (!tem) chrome.alarms.create(",
+   "para": "chrome.alarms.create("
   }
  ]
 }
