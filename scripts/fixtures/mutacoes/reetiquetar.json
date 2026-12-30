@@ -1,0 +1,135 @@
+{
+ "origem": "É outro produto: o cadastro excluído vira o SKU certo e a tarefa de reetiquetar (30/12)",
+ "_nota": "galpao-estoque › passarPara, cadastro-excluido › reetiquetar, rotas-sem-cadastro, rotas-galpao-tarefas",
+ "testes": [
+  "scripts/teste-reetiquetar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "re1 a posição não ganha a marca do que veio",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "de: [{ sku: x.sku, ean: x.ean || null }] } });",
+   "para": "} });"
+  },
+  {
+   "nome": "re2 contar de novo tira a de reetiquetar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "o.sem_ean === false && !(itemAntes && itemAntes.sem_ean && itemAntes.sem_ean.de) ? null",
+   "para": "o.sem_ean === false ? null"
+  },
+  {
+   "nome": "re3 juntar perde a de reetiquetar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "de.length ? { de: copia(de) } : {}) };",
+   "para": "{}) };"
+  },
+  {
+   "nome": "re4 a foto velha serve de base",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "it.ref = Object.assign(r, {",
+   "para": "({ x: 0 }).ref = Object.assign(r, {"
+  },
+  {
+   "nome": "re5 a caixa com código fica do velho",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if ((d.lpn[c] || {}).chave === k0) Object.assign(d.lpn[c], {",
+   "para": "if (false) Object.assign(d.lpn[c], {"
+  },
+  {
+   "nome": "re6 em duas posições que não se juntam, segue",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (lv.erro) return { ok: false, endereco: e,",
+   "para": "if (false) return { ok: false, endereco: e,"
+  },
+  {
+   "nome": "re7 o contado com outro cadastro passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "idTxt(d.itens[e][k1]) !== id)) return { ok: false, erro: sku +",
+   "para": "false)) return { ok: false, erro: sku +"
+  },
+  {
+   "nome": "re8 mais de uma caixa passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if ([k0, k1].some((k) => VOLUMES.volumesDe(",
+   "para": "if (false && [k0, k1].some((k) => VOLUMES.volumesDe("
+  },
+  {
+   "nome": "re9 passa por cima da aprovação em andamento",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if ([k0, k1].some((k) => _travas.has(travaDe(k)))) return TRAVADO;",
+   "para": ""
+  },
+  {
+   "nome": "re10 o que não está marcado passa",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "if (!d.skus[k] || !x) return nao(409,",
+   "para": "if (!x) return nao(409,"
+  },
+  {
+   "nome": "re12 a contagem mudou durante a espera",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "if (!y || y.total !== a.total) return nao(409, MUDOU);",
+   "para": "if (!y) return nao(409, MUDOU);"
+  },
+  {
+   "nome": "re13 o restaurado passa",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "if (r !== 'marcado') return nao(409, x.sku",
+   "para": "if (false) return nao(409, x.sku"
+  },
+  {
+   "nome": "re14 sem a resposta do Bling, passa",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "if (r === null) return nao(502, FORA);",
+   "para": ""
+  },
+  {
+   "nome": "re15 kit e pai servem",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "if (['E', 'V'].includes(String(q.formato || '').toUpperCase())) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "re16 o inativo serve",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "if (!n.ativo) return",
+   "para": "if (!n.produto) return"
+  },
+  {
+   "nome": "re17 a etiqueta velha não diz qual colar",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "e.skus[k].virou = {",
+   "para": "({}).virou = {"
+  },
+  {
+   "nome": "re18 o estoquista troca",
+   "arquivo": "lib/checkout/rotas-sem-cadastro.js",
+   "de": "if (souAdmin(quem) !== true) return nao(403, 'só admin');",
+   "para": ""
+  },
+  {
+   "nome": "re19 a tarefa não sai na área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "ea.itens.filter((y) => y.de)) {",
+   "para": "ea.itens.filter((y) => y.de && !defeito(y.endereco))) {"
+  },
+  {
+   "nome": "re20 a mesma peça em duas tarefas",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "itens: ea.itens.filter((y) => !y.de) }",
+   "para": "itens: ea.itens }"
+  },
+  {
+   "nome": "re21 a linha some na área de defeito",
+   "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
+   "de": "if ((defeito && !de) ||",
+   "para": "if (defeito ||"
+  },
+  {
+   "nome": "re22 o velho continua contado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      delete d.itens[e][k0];\n      if (antes) {",
+   "para": "      if (antes) {"
+  }
+ ]
+}

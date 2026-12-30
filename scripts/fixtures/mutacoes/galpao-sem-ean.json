@@ -10,14 +10,14 @@
     {
       "nome": "(v155) o desmarcado não tira",
       "arquivo": "lib/galpao-estoque.js",
-      "de": "const semEan = o.sem_ean === false ? null :",
-      "para": "const semEan ="
+      "de": "o.sem_ean === false && !(itemAntes && itemAntes.sem_ean && itemAntes.sem_ean.de) ? null",
+      "para": "false ? null"
     },
     {
       "nome": "(v155) quem não pergunta apaga",
       "arquivo": "lib/galpao-estoque.js",
-      "de": ": itemAntes && itemAntes.sem_ean ? copia(itemAntes.sem_ean) : o.sem_ean === true ?",
-      "para": ": o.sem_ean === true ?"
+      "de": "itemAntes && itemAntes.sem_ean ? copia(itemAntes.sem_ean) : o.sem_ean === true ?",
+      "para": "o.sem_ean === true ?"
     },
     {
       "nome": "(v155) qualquer valor marca",
@@ -34,14 +34,14 @@
     {
       "nome": "(v155) o mover não leva a marca",
       "arquivo": "lib/galpao-estoque.js",
-      "de": "(destino[k] && destino[k].sem_ean) || origem.sem_ean ? { sem_ean:",
-      "para": "(destino[k] && destino[k].sem_ean) ? { sem_ean:"
+      "de": "juntarSemEan(destino[k] && destino[k].sem_ean, origem.sem_ean),",
+      "para": "juntarSemEan(destino[k] && destino[k].sem_ean, null),"
     },
     {
       "nome": "(v155) o mover perde a do destino",
       "arquivo": "lib/galpao-estoque.js",
-      "de": "(destino[k] && destino[k].sem_ean) || origem.sem_ean ? { sem_ean: copia((destino[k] && destino[k].sem_ean) || origem.sem_ean) } : {}",
-      "para": "origem.sem_ean ? { sem_ean: copia(origem.sem_ean) } : {}"
+      "de": "juntarSemEan(destino[k] && destino[k].sem_ean, origem.sem_ean),",
+      "para": "juntarSemEan(origem.sem_ean, null),"
     },
     {
       "nome": "(v155) a lista leva as sem marca",
@@ -112,14 +112,14 @@
     {
       "nome": "(v155) a linha sem a marca",
       "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
-      "de": "if (defeito || !x || !x.sem_ean || !(Number(x.qtd) > 0)) return '';",
-      "para": "if (defeito || !x || !(Number(x.qtd) > 0)) return '';"
+      "de": "|| !x || !x.sem_ean || !(Number(x.qtd) > 0)) return '';",
+      "para": "|| !x || !(Number(x.qtd) > 0)) return '';"
     },
     {
       "nome": "(v155) a linha na área de defeito",
       "arquivo": "lib/checkout/painel/sem-etiqueta-ean-galpao.js",
-      "de": "if (defeito || !x || !x.sem_ean || !(Number(x.qtd) > 0)) return '';",
-      "para": "if (!x || !x.sem_ean || !(Number(x.qtd) > 0)) return '';"
+      "de": "if ((defeito && !de) || !x",
+      "para": "if (!x"
     },
     {
       "nome": "(v155) o etiquetei da vizinha aqui",
