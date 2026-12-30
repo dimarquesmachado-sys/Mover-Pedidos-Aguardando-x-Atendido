@@ -57,8 +57,8 @@
   {
    "nome": "t9 o arquivo ilegivel libera",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "  } catch (e) { return { ok: false, erro: 'não consegui ler as listas de separação' }; }\n  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const sairam",
-   "para": "  } catch (e) { return { ok: true, separado: true, falta: [] }; }\n  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  const sairam"
+   "de": "  } catch (e) { return { ok: false, erro: 'não consegui ler as listas de separação' }; }\n  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  comOsCodigosDeHoje(d, hoje);\n  const sairam",
+   "para": "  } catch (e) { return { ok: true, separado: true, falta: [] }; }\n  if (!d || !d.listas || typeof d.listas !== 'object' || Array.isArray(d.listas)) return { ok: false, erro: 'não consegui ler as listas de separação' };\n  comOsCodigosDeHoje(d, hoje);\n  const sairam"
   },
   {
    "nome": "t10 o liberado nao passa",
@@ -231,8 +231,8 @@
   {
    "nome": "t38 a lista guarda o (sem SKU) como produto",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "sku = chaveSku(sku0) === SEM_SKU ? '' : sku0,",
-   "para": "sku = sku0,"
+   "de": "sku = chaveSku(sku0) === SEM_SKU ? '' : hoje(sku0),",
+   "para": "sku = hoje(sku0),"
   },
   {
    "nome": "t39 a chave (SEM SKU) de antes vale como produto",
@@ -411,8 +411,8 @@
   {
    "nome": "m19 a trava sem a composição do cache",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "snap ? itensDoPedido(snap) : null);",
-   "para": "null);"
+   "de": "snap ? itensDoPedido(snap) : null, (s)",
+   "para": "null, (s)"
   },
   {
    "nome": "m20 a finalização sem o aviso do mudou",

@@ -32,7 +32,7 @@
   {
    "nome": "l3 a fila da caixa não é a do produto",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    sku = GVOL.skuDoBling(CACHE_DIR, sku);\n",
+   "de": "    sku = estoque().skuDeHoje(GVOL.skuDoBling(CACHE_DIR, sku));\n",
    "para": "    ;\n"
   },
   {

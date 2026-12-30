@@ -45,7 +45,7 @@ function montar(nome, soRota) {
   /* (Codex #2536) o detalhe que ficou na memória do bipe não desfaz o que foi lido depois; e o seguinte já vem com o de agora */
   { G.conta('SEM', 3, 1); await pede('/buscar-produto?q=SEM'); const velho = await P.produtoDetalhe(3); await P.produtoDetalhe('3'); G.b.produtos[2] = prod(3, 'SEM', { pesoBruto: 0.7 });
     CT.tocar('girassol'); await new Promise((ok) => setTimeout(ok, 5)); const nOutra = G.b.pedidos.length; assert.deepStrictEqual([G.kg('SEM', 3), nOutra > 0], [0.7, true]);
-    CAT.doDetalhe(G.dir, [velho], velho._lido_em); assert.strictEqual(G.kg('SEM', 3), 0.7); assert.deepStrictEqual([(await P.produtoDetalhe(3)).pesoBruto, (await P.produtoDetalhe('3')).pesoBruto], [0.7, 0.7], 'a memória foi esquecida, pelo número e pelo texto'); }
+    CAT.doDetalhe(G.dir, [velho]); assert.strictEqual(G.kg('SEM', 3), 0.7); assert.deepStrictEqual([(await P.produtoDetalhe(3)).pesoBruto, (await P.produtoDetalhe('3')).pesoBruto], [0.7, 0.7], 'a memória foi esquecida, pelo número e pelo texto'); }
 
   /* 2. quem já foi contado é completado sozinho; quem tem tudo e quem não está contado não gastam consulta */
   const M = montar('good');
@@ -80,6 +80,9 @@ function montar(nome, soRota) {
   { const Z = montar('leroy'); for (let i = 1; i <= CT.MAX * 2; i++) Z.conta('F' + String(i).padStart(3, '0'), 500 + i, 1);
     await CT.tocar('leroy'); hora += 2 * 3600000; Z.b.pedidos.length = 0; await CT.tocar('leroy'); assert.deepStrictEqual([Z.b.pedidos.length, Z.b.pedidos.includes('/produtos/' + (500 + CT.MAX * 2)), Z.b.pedidos.includes('/produtos/501')], [CT.MAX, true, false]);
     hora += 2 * 3600000; Z.b.pedidos.length = 0; await CT.tocar('leroy'); assert.ok(Z.b.pedidos.includes('/produtos/501'), 'e os de antes voltam, na vez deles'); }
+  /* (Codex #2536) o bipe que leu de novo enquanto a fila andava é o mais novo */
+  { const Q = montar('pneu'); Q.b.produtos = [prod(1, 'Q1'), prod(2, 'Q2')]; Q.conta('Q1', 1, 1); Q.conta('Q2', 2, 1);
+    Q.liga({ dorme: async () => { hora += 5; CAT.doDetalhe(Q.dir, [prod(1, 'Q1', { pesoBruto: 9 })], hora); hora += 5; } }); await CT.tocar('pneu'); assert.deepStrictEqual([Q.kg('Q1', 1), Q.kg('Q2', 2), CAT.ler(Q.dir).produtos['2'].d], [9, 0.2, hora]); }
   /* a tabela que não grava: diz, e ninguém fica marcado */
   { A.b.produtos.push(prod(300, 'Z')); A.conta('Z', 300, 1); const w = fs.renameSync; fs.renameSync = (a, b) => { if (String(b).endsWith(CAT.ARQUIVO)) throw new Error('cheio'); return w(a, b); };
     try { r = await CT.tocar('amb'); } finally { fs.renameSync = w; } assert.deepStrictEqual([r.ok, '300' in readJson(path.join(A.dir, CT.ARQUIVO)).ids], [false, false]); assert.strictEqual((await CT.tocar('amb')).gravados, 1); }
@@ -95,6 +98,11 @@ function montar(nome, soRota) {
   CAT.doDetalhe(D, [prod(1, 'X', { pesoBruto: 2, fornecedor: { precoCusto: 1.5 } })], hora + 1); assert.strictEqual(CAT.porId(D).porId['1'].custo, 9.9);
   CAT.importar(D, [CAB, ['1', 'X', 'KaQi', '3,000', '1', '1', '1', 'Centímetro', '9,9']], { quando: hora + 5000 });
   y = CAT.produto(D, '1').produto; assert.deepStrictEqual([y['Peso bruto (Kg)'], y['Largura do produto']], ['3,000', '1']);
+  CAT.doDetalhe(D, [prod(1, 'X', { pesoBruto: 2 })], hora + 4000); assert.strictEqual(CAT.produto(D, '1').produto['Peso bruto (Kg)'], '3,000', '(Codex #2536) o detalhe lido antes desta planilha não a desfaz');
+  /* (Codex #2536) o confirmado sem mudar: a planilha exportada antes da confirmação não o desfaz */
+  { const K = path.join(tmp, 'k'), H = 3600000; CAT.doDetalhe(K, [prod(1, 'X', { pesoBruto: 2 })], hora); const f = path.join(K, CAT.ARQUIVO), i0 = fs.statSync(f).ino;
+    CAT.doDetalhe(K, [prod(1, 'X', { pesoBruto: 2 })], hora + H - 1); assert.strictEqual(fs.statSync(f).ino, i0, 'dentro da hora: não grava'); CAT.doDetalhe(K, [prod(1, 'X', { pesoBruto: 2 })], hora + H);
+    CAT.importar(K, [CAB, ['1', 'X', 'KaQi', '1,000', '1', '1', '1', 'Centímetro', '9,9']], { quando: hora + H / 2 }); assert.strictEqual(CAT.produto(K, '1').produto['Peso bruto (Kg)'], 2); }
   /* o campo que o detalhe não trouxe fica; a medida em outra unidade não vira centímetro; o peso zerado no Bling sai */
   CAT.doDetalhe(D, [{ id: 1, codigo: 'X', nome: 'n', formato: 'S' }], hora + 6000); assert.deepStrictEqual([CAT.porId(D).porId['1'].m3, CAT.produto(D, '1').produto['Peso bruto (Kg)']], [0.000001, '3,000']);
   CAT.doDetalhe(D, [prod(1, 'X', { pesoBruto: 0, pesoLiquido: 0, dimensoes: { largura: 2, altura: 2, profundidade: 2, unidadeMedida: 0 } })], hora + 7000); assert.deepStrictEqual([CAT.porId(D).porId['1'].m3, CAT.pesos(D).X.bruto], [null, null]);
@@ -109,7 +117,19 @@ function montar(nome, soRota) {
   guarda({ N: { id: '1', bruto: 4, liquido: null, em: em(hora + 1) }, ZERO: { id: '4', bruto: 8, liquido: null, em: em(hora - 9) } });
   assert.deepStrictEqual([GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), GP.lerArquivo(W).skus.DUPLO, GP.kgDaPeca(GP.lerArquivo(W).skus.ZERO, 4)], [4, undefined, 8]);
   guarda({ N: { id: '1', bruto: 4, liquido: null, em: em(hora - 1) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), 5);
-  guarda({ N: { id: '1', bruto: null, liquido: null, nao_achado: true, em: em(hora + 9) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), 5);
+  guarda({ N: { id: '1', bruto: null, liquido: null, em: em(hora - 9) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), 5);
+  guarda({ N: { id: '1', bruto: null, liquido: null, em: em(hora + 9) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), null, '(Codex #2536) a madrugada leu depois que o Bling ficou sem peso');
+  /* (Codex #2536) a planilha sem as colunas do peso, e o detalhe sem o peso, não fazem o de antes parecer novo; a linha de antes desta regra vale pela hora da planilha */
+  { const V = path.join(tmp, 'v'), peso = () => GP.kgDaPeca(GP.lerArquivo(V).skus.X, 1), cab = ['ID', 'Código', 'Peso bruto (Kg)']; fs.mkdirSync(V); CAT.importar(V, [cab, ['1', 'X', '1,000']], { quando: hora });
+    writeJson(path.join(V, GP.ARQUIVO), { skus: { X: { id: '1', bruto: 2, liquido: null, em: em(hora + 10) } } }); assert.strictEqual(peso(), 2);
+    CAT.importar(V, [['ID', 'Código', 'Descrição'], ['1', 'X', 'novo nome']], { quando: hora + 20 }); assert.strictEqual(peso(), 2); CAT.doDetalhe(V, [{ id: 1, codigo: 'X', nome: 'n', formato: 'S' }], hora + 30); assert.strictEqual(peso(), 2);
+    CAT.doDetalhe(V, [prod(1, 'X', { pesoBruto: 7 })], hora + 40); assert.strictEqual(peso(), 7); CAT.importar(V, [cab, ['1', 'X', '5,000']], { quando: hora + 35 }); assert.strictEqual(peso(), 7); CAT.importar(V, [cab, ['1', 'X', '5,000']], { quando: hora + 50 }); assert.strictEqual(peso(), 5);
+    const j = readJson(path.join(V, CAT.ARQUIVO)); delete j.produtos['1'].emPeso; writeJson(path.join(V, CAT.ARQUIVO), j); assert.strictEqual(peso(), 5); CAT.importar(V, [['ID', 'Código', 'Descrição'], ['1', 'X', 'n']], { quando: hora + 90 }); writeJson(path.join(V, GP.ARQUIVO), { skus: { X: { id: '1', bruto: 6, liquido: null, em: em(hora + 60) } } }); assert.strictEqual(peso(), 6); }
+  /* (Codex #2536) cada coluna com a hora dela: a resposta só com o peso não segura a medida da planilha exportada depois da medida; e a coluna que o Bling volta a responder igual conta como confirmada */
+  { const V = path.join(tmp, 'campo'), m3 = () => CAT.porId(V).porId['1'].m3, so = (o, t) => CAT.doDetalhe(V, [Object.assign({ id: 1, codigo: 'X', nome: 'n', formato: 'S' }, o)], t), dim = (n) => ({ dimensoes: { largura: n, altura: n, profundidade: n, unidadeMedida: 1 } });
+    const pl = (n, kg) => [['ID', 'Código', 'Peso bruto (Kg)', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['1', 'X', kg, n, n, n, 'Centímetro']], kg = () => GP.kgDaPeca(GP.lerArquivo(V).skus.X, 1); fs.mkdirSync(V);
+    so(dim(10), hora + 1000); so({ pesoBruto: 3 }, hora + 4000); CAT.importar(V, pl('20,00', '9,000'), { quando: hora + 3000 }); assert.deepStrictEqual([m3(), kg()], [0.008, 3]);
+    so({ pesoBruto: 3 }, hora + 7200000); so(dim(20), hora + 7300000); CAT.importar(V, pl('30,00', '9,000'), { quando: hora + 7250000 }); assert.strictEqual(m3(), 0.008, 'a medida confirmada pelo Bling depois da exportação'); }
   assert.ok(!('tabela' in readJson(path.join(W, GP.ARQUIVO)).skus.N), 'só na leitura: o arquivo da madrugada não muda');
   fs.writeFileSync(path.join(W, CAT.ARQUIVO), '{'); guarda({ N: { id: '1', bruto: 4, liquido: null, em: em(1) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), 4, 'a tabela que não lê não derruba os pesos');
   assert.strictEqual(CAT.doDetalhe(W, [prod(9, 'Q')]).ok, false); assert.strictEqual(fs.readFileSync(path.join(W, CAT.ARQUIVO), 'utf8'), '{', 'a tabela ilegível não é trocada');

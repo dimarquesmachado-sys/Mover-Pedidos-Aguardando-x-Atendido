@@ -8,7 +8,7 @@
   {
    "nome": "ct1 o bipe não guarda",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (tabelaDir) { const g = require('../galpao-catalogo').doDetalhe(tabelaDir, prod, prod._lido_em);",
+   "de": "if (tabelaDir) { const g = require('../galpao-catalogo').doDetalhe(tabelaDir, prod);",
    "para": "if (tabelaDir) { const g = { ok: true };"
   },
   {
@@ -122,19 +122,19 @@
   {
    "nome": "ct20 a planilha velha desfaz o detalhe",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "const depois = x && Number(x.d) > quando ? Number(x.d) : 0;",
-   "para": "const depois = 0;"
+   "de": "depois = (c) => Number(dc[c]) > quando;",
+   "para": "depois = () => false;"
   },
   {
    "nome": "ct21 a planilha nova não vale",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "Number(x.d) > quando ? Number(x.d) : 0;",
-   "para": "Number(x.d) > 0 ? Number(x.d) : 0;"
+   "de": "depois = (c) => Number(dc[c]) > quando;",
+   "para": "depois = (c) => Number(dc[c]) > 0;"
   },
   {
    "nome": "ct22 a hora da medida",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "'unidade de medida' in x.l ? { emMedida: t } : {}",
+   "de": "'unidade de medida' in x.l ? { emMedida: x.t } : {}",
    "para": "{}"
   },
   {
@@ -158,7 +158,7 @@
   {
    "nome": "ct26 o peso mais velho da tabela vence",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "if (x && kgDaPeca(x, null) != null && Date.parse(x.em) >= Date.parse(y.em)) continue;",
+   "de": "if (x && Date.parse(x.em) >= Date.parse(y.em)) continue;",
    "para": ""
   },
   {
@@ -166,12 +166,6 @@
    "arquivo": "lib/galpao-pesos.js",
    "de": "if (y.bruto == null && y.liquido == null) continue;",
    "para": ""
-  },
-  {
-   "nome": "ct28 só completa quem não existe",
-   "arquivo": "lib/galpao-pesos.js",
-   "de": "if (x && kgDaPeca(x, null) != null &&",
-   "para": "if (x &&"
   },
   {
    "nome": "ct29 o vazio do Bling volta pela planilha velha",
@@ -182,7 +176,7 @@
   {
    "nome": "ct30 o detalhe velho desfaz o novo",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "if (y && Number(y.d) > t) return false;",
+   "de": "if (y && Math.max(Number(y.d) || 0, Number(y.em) || 0) > x.t) return false;",
    "para": ""
   },
   {
@@ -208,6 +202,66 @@
    "arquivo": "lib/checkout/produtos.js",
    "de": "for (const k of [id, String(id), Number(id)]) _prodCache.delete(k);",
    "para": "_prodCache.delete(id);"
+  },
+  {
+   "nome": "ct35 a planilha mais nova é desfeita pelo guardado",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "Math.max(Number(y.d) || 0, Number(y.em) || 0) > x.t",
+   "para": "Number(y.d) > x.t"
+  },
+  {
+   "nome": "ct36 a fila toda com a hora do fim",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "Object.defineProperty(p, '_lido_em', { value: agora(), configurable: true }); ",
+   "para": ""
+  },
+  {
+   "nome": "ct37 o sem peso lido depois é ignorado",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (x && Date.parse(x.em) >= Date.parse(y.em)) continue;",
+   "para": "if (x && kgDaPeca(x, null) != null && Date.parse(x.em) >= Date.parse(y.em)) continue;"
+  },
+  {
+   "nome": "ct38 a confirmação não conta",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": " || Object.keys(x.l).some((c) => x.t - (Number((y.dc || {})[c]) || 0) >= CONFIRMA_MS);",
+   "para": ";"
+  },
+  {
+   "nome": "ct39 grava em todo bipe",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": ">= CONFIRMA_MS);",
+   "para": ">= 0);"
+  },
+  {
+   "nome": "ct40 a planilha sem o peso renova o de antes",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": ": comPeso ? quando : x ? horaDoPeso(x) : 0;",
+   "para": ": quando;"
+  },
+  {
+   "nome": "ct41 o detalhe sem o peso renova o de antes",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "{ emPeso: y ? horaDoPeso(y) : 0 }",
+   "para": "{ emPeso: x.t }"
+  },
+  {
+   "nome": "ct42 a linha de antes da regra fica sem hora",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "x.emPeso === undefined ? x.em : x.emPeso",
+   "para": "x.emPeso"
+  },
+  {
+   "nome": "ct43 qualquer resposta confirma todas as colunas",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "depois = (c) => Number(dc[c]) > quando;",
+   "para": "depois = () => Number(x && x.d) > quando;"
+  },
+  {
+   "nome": "ct44 a hora da confirmação é a do produto, não a da coluna",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "x.t - (Number((y.dc || {})[c]) || 0) >= CONFIRMA_MS",
+   "para": "x.t - (Number(y.d) || 0) >= CONFIRMA_MS"
   }
  ]
 }

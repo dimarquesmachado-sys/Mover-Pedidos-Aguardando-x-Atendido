@@ -305,14 +305,14 @@
   {
    "nome": "e26 arquivo de antes do desfazer quebra",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      for (const c of ['zerados', 'refZero', 'desfaz', 'caixas', 'recontado', 'lpn']) {",
-   "para": "      for (const c of ['zerados', 'refZero', 'caixas', 'recontado', 'lpn']) {"
+   "de": "      for (const c of ['zerados', 'refZero', 'desfaz', 'caixas', 'recontado', 'lpn', 'trocados']) {",
+   "para": "      for (const c of ['zerados', 'refZero', 'caixas', 'recontado', 'lpn', 'trocados']) {"
   },
   {
    "nome": "e27 o histórico sem os lançamentos de antes dele",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "const r = hist.ler(Object.assign({}, o, { antigas }));",
-   "para": "const r = hist.ler(Object.assign({}, o, { antigas: [] }));"
+   "de": "const r = hist.ler(Object.assign({}, o, { antigas }, o && o.sku",
+   "para": "const r = hist.ler(Object.assign({}, o, { antigas: [] }, o && o.sku"
   },
   {
    "nome": "e38 as linhas antigas sem o nome do produto",

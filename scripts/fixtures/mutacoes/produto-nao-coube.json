@@ -121,8 +121,8 @@
   {
    "nome": "r5 medir sem o CSRF",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "if (csrf) { json(res, 403, { ok: false, erro: csrf }); return true; }\n      const pz",
-   "para": "const pz"
+   "de": "if (csrf) { json(res, 403, { ok: false, erro: csrf }); return true; }\n      const doSku",
+   "para": "const doSku"
   },
   {
    "nome": "r6 o peso que se sabe não entra",

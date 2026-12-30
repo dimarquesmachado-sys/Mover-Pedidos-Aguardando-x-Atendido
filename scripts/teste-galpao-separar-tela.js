@@ -152,11 +152,11 @@ const pos = (endereco, qtd, pegou, falta) => ({ endereco, qtd, pegou: pegou || 0
 const LISTA = (o) => Object.assign({ id: 'L1', criada_em: '2026-12-05T13:00:00Z', quem: 'ana', mkt: 'ml', estado: 'aberta', aberta: true, a_pegar: 6,
   pedidos: [{ id: '9001', numero: '501', marketplace: 'ml' }, { id: '9002', numero: '502', marketplace: 'ml' }],
   linhas: [
-    { chave: 'P1', sku: 'P1', descricao: 'Lixa 80', ean: '7891111111111', qtd: 3, pegar: [pos('A-01-01-01', 2), pos('B-01-01-01', 1)], sem_posicao: 0, img: 'https://img/p1.jpg', loc_bling: '', codigos: ['7890000000000'], caixa_codigos: [] },   /* (o EAN do pedido não vem do catálogo: só a linha o conhece) */
+    { chave: 'P1', sku: 'P1', descricao: 'Lixa 80', ean: '7891111111111', qtd: 3, pegar: [pos('A-01-01-01', 2), pos('B-01-01-01', 1)], sem_posicao: 0, img: 'https://img/p1.jpg', loc_bling: '', codigos: ['7890000000000'], caixa_codigos: [], skus_antes: ['P1-VELHO'] },   /* (o EAN do pedido não vem do catálogo: só a linha o conhece) */
     { chave: 'P2', sku: 'P2', descricao: 'Disco <b>', ean: '', qtd: 2, pegar: [pos('A-01-01-01', 2)], sem_posicao: 0, img: null, loc_bling: '', codigos: ['7895555555555'], caixa_codigos: [] },
     { chave: 'P3', sku: 'P3', descricao: 'Sem contar', ean: '', qtd: 1, pegar: [], sem_posicao: 1, img: null, loc_bling: 'PRATELEIRA 9', codigos: [], caixa_codigos: [] },
   ] }, o);
-const semExtras = (l) => Object.assign({}, l, { linhas: l.linhas.map((ln) => { const c = Object.assign({}, ln); delete c.img; delete c.loc_bling; delete c.codigos; delete c.caixa_codigos; return c; }) });
+const semExtras = (l) => Object.assign({}, l, { linhas: l.linhas.map((ln) => { const c = Object.assign({}, ln); delete c.img; delete c.loc_bling; delete c.codigos; delete c.caixa_codigos; delete c.skus_antes; return c; }) });
 const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('codigo'); return /a-?01-?01-?01/i.test(c) ? { ok: true, endereco: { codigo: 'A-01-01-01' } } : /b-?01/i.test(c) ? { ok: true, endereco: { codigo: 'B-01-01-01' } } : { ok: true, endereco: null, codigo: c.toUpperCase() }; };
 
 (async () => {
@@ -552,6 +552,7 @@ const ver = (p) => { const c = new URL('http://x' + p.url).searchParams.get('cod
   assert.ok(t.el('aqui').innerHTML.includes('<span>0</span>/1</div>') && t.el('aqui').innerHTML.includes('SKU P1 <span class="sqtd">×1</span>'), 'na B-01-01-01 a lista manda tirar 1 do P1 (o ×1 sem o laranja, como no checkout)');
   const FIM = LISTA({ estado: 'concluida', aberta: false, a_pegar: 0, linhas: [Object.assign({}, LISTA().linhas[0], { pegar: [pos('A-01-01-01', 2, 2), pos('B-01-01-01', 1, 1)] }), Object.assign({}, LISTA().linhas[1], { pegar: [pos('A-01-01-01', 2, 2)] }), LISTA().linhas[2]] });
   t.rotas['/separar-bipar'] = () => ({ ok: true, separado: 1, bling: { ok: false, erro: 'o Bling caiu' }, lista: semExtras(FIM) });
+  assert.deepStrictEqual(['p1-velho', 'P2-VELHO'].map((x) => vm.runInContext('codigoDe({ chave: "P1", sku: "P1" }, ' + JSON.stringify(x) + ')', t.caixa)), ['peca', null], '30/12: a etiqueta com o código que o produto tinha antes no Bling');
   t.enter('fProd', '7890000000000'); await folga();
   assert.deepStrictEqual([t.pedidos[t.pedidos.length - 1].corpo.lido, t.pedidos[t.pedidos.length - 1].corpo.qtd, t.el('msgBipe').textContent, t.el('msgBipe').className, t.el('bipe').hidden],
     ['7890000000000', 1, '✓ Separou 1 × P1 de B-01-01-01 — ⚠️ a localização no Bling não subiu agora: o Bling caiu', 'msg alerta', true]);
