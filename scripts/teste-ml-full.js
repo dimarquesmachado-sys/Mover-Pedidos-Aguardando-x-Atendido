@@ -186,6 +186,14 @@ function fetchDeTabela(tabela) {
   assert.strictEqual(urlDoLote(999, 'x/../../../../orders/1', '').ok, false);
   cen++;
 
+  // 16) a sonda dos processos do lote (30/12): lista, o schema de um, e nome que tenta sair do lugar é recusado
+  const { urlDoProcesso } = mf._interno;
+  assert.strictEqual(urlDoProcesso(true, 'qualquer').url, 'https://api.mercadolibre.com/processes');
+  assert.strictEqual(urlDoProcesso(false, '').url, 'https://api.mercadolibre.com/processes/invoice-bra/schema?version=2', 'sem nada, o de sempre');
+  assert.strictEqual(urlDoProcesso(false, 'dce').url, 'https://api.mercadolibre.com/processes/dce/schema');
+  for (const ruim of ['../users/me', 'dce/../../orders', 'dce?x=1', 'DCE', 'a.b', '-x', 'x'.repeat(41), '%2e%2e']) assert.strictEqual(urlDoProcesso(false, ruim).ok, false, ruim);
+  cen++;
+
   console.log('OK: ' + cen + ' cenários da matriz passaram (' + mf.VERSAO + ')');
 })().catch(e => { console.error('FALHOU:', e.message); process.exit(1); });
 

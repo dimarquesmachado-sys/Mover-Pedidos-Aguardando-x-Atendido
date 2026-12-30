@@ -1,0 +1,11 @@
+{
+ "origem": "F7c do Financeiro (30/12/2026): a sonda do ML lista os processos do download em lote",
+ "testes": ["scripts/teste-ml-full.js"],
+ "mutacoes": [
+  {"nome": "p1 nome do processo sem trava", "arquivo": "ml-full.js", "de": "if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(nome)) return", "para": "if (false) return"},
+  {"nome": "p2 aceita ponto e barra", "arquivo": "ml-full.js", "de": "/^[a-z0-9][a-z0-9-]{0,39}$/", "para": "/^[a-z0-9.\\/][a-z0-9.\\/-]{0,39}$/"},
+  {"nome": "p3 a lista vira o schema", "arquivo": "ml-full.js", "de": "if (processos) return { ok: true, url: ML_API + '/processes' };", "para": ""},
+  {"nome": "p4 o de sempre perde a versão", "arquivo": "ml-full.js", "de": "(nome === 'invoice-bra' ? '?version=2' : '')", "para": "''"},
+  {"nome": "p5 sem tamanho máximo", "arquivo": "ml-full.js", "de": "[a-z0-9-]{0,39}$/", "para": "[a-z0-9-]*$/"}
+ ]
+}
