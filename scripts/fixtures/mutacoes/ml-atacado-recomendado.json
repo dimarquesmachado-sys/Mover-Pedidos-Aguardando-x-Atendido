@@ -68,7 +68,7 @@
   {
    "nome": "a11 não respondeu vira sem recomendação",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "|| estranha) {\n        foto.recomendado_nao_lidos++;",
+   "de": "|| estranha) {\n        quedas = 0; foto.recomendado_nao_lidos++;",
    "para": "|| estranha) {\n        foto.recomendado[a.id] = [];"
   },
   {
@@ -146,32 +146,68 @@
   {
    "nome": "28/12 sem conteúdo vira não disse",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "if (r.status === 204) { foto.recomendado[a.id] = []; continue; }",
+   "de": "if (r.status === 204) { foto.recomendado[a.id] = []; quedas = 0; continue; }",
    "para": ""
   },
   {
    "nome": "b1 uma queda para tudo",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "if (caiu && ++quedas < SEGUIDOS) {",
-   "para": "if (false) {"
+   "de": "if (caiu(r.status) && segue(",
+   "para": "if (false && segue("
   },
   {
    "nome": "b2 fora do ar e não para",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "++quedas < SEGUIDOS",
-   "para": "++quedas < 99"
+   "de": "++quedas >= SEGUIDOS",
+   "para": "++quedas >= 99"
   },
   {
-   "nome": "b3 a que respondeu não zera a conta",
+   "nome": "b3 a que não recomenda não zera a conta",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "if (!caiu) quedas = 0;",
-   "para": ""
+   "de": "foto.recomendado[a.id] = []; quedas = 0; continue;",
+   "para": "foto.recomendado[a.id] = []; continue;"
   },
   {
    "nome": "b4 a queda não é contada",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "{ foto.recomendado_nao_lidos++; if (!foto.recomendado_motivo) foto.recomendado_motivo = r.status == null",
-   "para": "{ if (!foto.recomendado_motivo) foto.recomendado_motivo = r.status == null"
+   "de": "return false; foto.recomendado_nao_lidos++;",
+   "para": "return false;"
+  },
+  {
+   "nome": "b5 a recusada não zera a conta",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "quedas = 0; foto.recomendado_nao_lidos++;",
+   "para": "foto.recomendado_nao_lidos++;"
+  },
+  {
+   "nome": "b6 a que veio inteira não zera",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "foto.recomendado[a.id] = l; quedas = 0;",
+   "para": "foto.recomendado[a.id] = l;"
+  },
+  {
+   "nome": "b7 a rede que caiu para tudo na pergunta",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "perguntar({ fetch: rede,",
+   "para": "perguntar({ fetch: o.fetch,"
+  },
+  {
+   "nome": "b8 a rede que caiu para tudo na tarifa",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "fetch: rede, dorme: o.dorme",
+   "para": "fetch: o.fetch, dorme: o.dorme"
+  },
+  {
+   "nome": "b9 a tarifa que caiu para tudo",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "if (!e.tarifa || [401, 403, 429].includes(e.status) || !segue(e.message)) throw e; continue;",
+   "para": "throw e;"
+  },
+  {
+   "nome": "b10 sem acesso à tarifa e segue",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "[401, 403, 429].includes(e.status) || !segue",
+   "para": "!segue"
   }
  ]
 }
