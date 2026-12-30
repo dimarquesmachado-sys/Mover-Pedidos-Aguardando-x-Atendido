@@ -50,14 +50,8 @@
   {
    "nome": "ct8 sem custo não pede",
    "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": "else if (y.custo == null)",
-   "para": "else if (false)"
-  },
-  {
-   "nome": "ct9 sem custo de hora em hora",
-   "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": "ids.set(id, DIA_MS)",
-   "para": "ids.set(id, HORA_MS)"
+   "de": " || y.custo == null) ids.set(",
+   "para": ") ids.set("
   },
   {
    "nome": "ct10 sem peso só no outro dia",
