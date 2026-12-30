@@ -372,11 +372,13 @@ async function oQueFalta(v){
 function pintarFalta(){
   const c = $('falta'); if (!FT) { c.hidden = true; return; } c.hidden = false;
   if (FT.erro) { c.innerHTML = '<summary>📋 O que as vendas pedem: não consegui conferir (' + esc(FT.erro) + ')</summary>'; return; }
-  const com = FT.meses.filter((m) => m.itens.some((i) => i.situacao === 'falta') && !m.cedo).reverse(), sei = FT.nao_sei.map(mesBR).join(', ');
+  const mostra = (i) => i.situacao === 'falta' || i.situacao === 'ver', com = FT.meses.filter((m) => m.itens.some(mostra) && !m.cedo).reverse(), sei = FT.nao_sei.map(mesBR).join(', '), semCte = (FT.sem_conferir || []).map(mesBR).join(', ');
+  const comFalta = com.filter((m) => m.itens.some((i) => i.situacao === 'falta')).length, limpo = !FT.faltam && !sei && !semCte && !com.length;
   const peso = (i) => (i.peso === 'credito' ? ' É o documento que dá o crédito do imposto.' : '');
-  const cab = FT.faltam ? '<b class="f">Faltam ' + FT.faltam + ' documento' + (FT.faltam > 1 ? 's' : '') + '</b> de marketplace em ' + com.length + (com.length > 1 ? ' meses' : ' mês') + ' de ' + esc(FT.ano) : FT.meses.some((m) => m.itens.length) ? '<b class="t">Nenhum documento de marketplace faltando</b> em ' + esc(FT.ano) : 'Nenhum mês de ' + esc(FT.ano) + ' pra conferir ainda';
-  c.innerHTML = '<summary>📋 ' + cab + (sei ? ' · não consegui ler as vendas de ' + esc(sei) : '') + '</summary>'
-    + com.map((m) => '<h3>' + esc(mesBR(m.mes)) + '</h3>' + m.itens.filter((i) => i.situacao === 'falta').map((i) => '<div class="fi"><b>' + esc(i.nome) + '</b><small>' + i.pedidos.toLocaleString('pt-BR') + (i.pedidos > 1 ? ' pedidos' : ' pedido') + ' no mês. Onde pegar: ' + esc(i.onde) + '.' + peso(i) + '</small></div>').join('')).join('')
+  const cab = FT.faltam ? '<b class="f">Faltam ' + FT.faltam + ' documento' + (FT.faltam > 1 ? 's' : '') + '</b> de marketplace em ' + comFalta + (comFalta > 1 ? ' meses' : ' mês') + ' de ' + esc(FT.ano) : !FT.meses.some((m) => m.itens.length) && !sei ? 'Nenhum mês de ' + esc(FT.ano) + ' pra conferir ainda' : limpo ? '<b class="t">Nenhum documento de marketplace faltando</b> em ' + esc(FT.ano) : 'Documentos de marketplace de ' + esc(FT.ano) + ': nenhuma falta confirmada';
+  const linha = (i) => '<div class="fi"><b>' + esc(i.nome) + '</b><small>' + (i.situacao === 'ver' ? 'Há ' + i.quantos + ' CT-e lido' + (i.quantos > 1 ? 's' : '') + ' neste mês, mas o sistema ainda não sabe dizer se ' + (i.quantos > 1 ? 'são' : 'é') + ' do Mercado Livre. Confira no painel dele: ' + esc(i.onde) + '.' : i.pedidos.toLocaleString('pt-BR') + (i.pedidos > 1 ? ' pedidos' : ' pedido') + ' no mês. Onde pegar: ' + esc(i.onde) + '.' + peso(i)) + '</small></div>';
+  c.innerHTML = '<summary>📋 ' + cab + (sei ? ' · não consegui ler as vendas de ' + esc(sei) : '') + (semCte ? ' · não consegui conferir o CT-e de ' + esc(semCte) : '') + '</summary>'
+    + com.map((m) => '<h3>' + esc(mesBR(m.mes)) + '</h3>' + m.itens.filter(mostra).map(linha).join('')).join('')
     + (FT.faltam ? '<p class="nota">O sistema cobra pelo que vendeu: o canal teve pedido no mês e a nota dele não está guardada aqui. Suba o arquivo nesta tela (o CT-e, em Notas).</p>' : '');
 }
 async function shopee(v){ let j; try { j = await api('/financas-carteira-shopee?ano=' + J.ano); } catch (e) { if (v === vez) { SP = { erro: e.message }; pintarShopee(); } return; } if (v !== vez || !Array.isArray(j.saques)) return; SP = j; pintarShopee(); if (j.faltam) setTimeout(() => { if (v === vez) shopee(v); }, 4000); }
