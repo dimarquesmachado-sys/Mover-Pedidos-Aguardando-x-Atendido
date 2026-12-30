@@ -154,8 +154,8 @@
   {
    "nome": "st25 o que está ao lado não vai",
    "arquivo": "lib/galpao-sku-trocado.js",
-   "de": "for (const a of AO_LADO) passar(",
-   "para": "for (const a of []) passar("
+   "de": "k0 === k1 ? [] : AO_LADO.map(",
+   "para": "k0 !== k1 ? [] : AO_LADO.map("
   },
   {
    "nome": "st26 o arquivo ilegível é ignorado",
@@ -342,6 +342,18 @@
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
    "de": ", skus_antes: estoque().skusDeAntes(sku) };",
    "para": " };"
+  },
+  {
+   "nome": "st57 a falha não devolve o que já foi",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "for (const m of feitos) { try { gravarAtomico(m.arq, m.antes);",
+   "para": "for (const m of []) { try { gravarAtomico(m.arq, m.antes);"
+  },
+  {
+   "nome": "st58 a contagem que não gravou passa calada",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "if (!r.ok) throw new Error(r.erro);",
+   "para": ""
   }
  ]
 }

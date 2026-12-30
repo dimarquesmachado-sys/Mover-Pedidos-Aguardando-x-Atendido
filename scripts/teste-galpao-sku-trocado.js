@@ -100,7 +100,13 @@ function galpao() {
   writeJson(f('galpao-casas-fixas.json'), { versao: 1, fixas: { A: { codigo: A } } }); writeJson(f('produto-peso-medida.json'), { skus: { A: { id: '1', kg: 2, medida: null }, Z: { id: '1', kg: 3 } }, historico: [] });
   writeJson(f('galpao-pesos.json'), { skus: { A: { id: '1', bruto: 50, liquido: null, em: '2026-12-29T00:00:00.000Z' } } });
   writeJson(f('galpao-aprovacoes.json'), { aprovacoes: { A: [{ id: 'a', quando: '2' }], Z: [{ id: 'z', quando: '1' }] } }); writeJson(f('galpao-ja-coube.json'), { produtos: { A: [1], Z: [2] } }); fs.writeFileSync(f('produto-nao-coube.json'), '{');
-  assert.deepStrictEqual([/não consegui ler produto-nao-coube/.test(g.troca([1, 'Z']).pendentes[0].motivo), g.onde('A')], [true, A + ':1']);
+  /* (Codex #2539) tudo ou nada: o que não lê, e o que não grava (um arquivo ao lado ou a própria contagem), deixam o peso e o resto com o código em que o estoque está */
+  { const nomes = ['galpao-casas-fixas.json', 'galpao-pesos.json', 'produto-peso-medida.json', 'galpao-ja-coube.json', 'galpao-aprovacoes.json', 'galpao-estoque.json'].filter((n) => fs.existsSync(f(n))), foto = () => nomes.map((n) => fs.readFileSync(f(n), 'utf8')), antes = foto(), ren = fs.renameSync;
+    assert.ok(nomes.length >= 5); assert.deepStrictEqual([/não consegui ler produto-nao-coube/.test(g.troca([1, 'Z']).pendentes[0].motivo), g.onde('A'), foto()], [true, A + ':1', antes]);
+    const nc = fs.readFileSync(f('produto-nao-coube.json')); fs.unlinkSync(f('produto-nao-coube.json'));
+    for (const ruim of ['galpao-aprovacoes.json', 'galpao-estoque.json']) { let uma = true; fs.renameSync = (de, para) => { if (uma && path.basename(para) === ruim) { uma = false; throw new Error('disco cheio'); } return ren(de, para); };
+      try { r = g.troca([1, 'Z']); } finally { fs.renameSync = ren; } assert.deepStrictEqual([uma, r.trocados, r.pendentes.length, foto()], [false, [], 1, antes], ruim); }
+    fs.writeFileSync(f('produto-nao-coube.json'), nc); }
   writeJson(f('produto-nao-coube.json'), { skus: { A: { medida: { l: 1, a: 1, p: 1 } } }, historico: [] }); assert.strictEqual(g.troca([1, 'Z']).trocados.length, 1);
   { const GP = require('../lib/galpao-pesos'); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(g.dir).skus.Z, 1), 50, 'o peso segue valendo na trava da posição'); }
   assert.deepStrictEqual([readJson(f('galpao-casas-fixas.json')).fixas, readJson(f('produto-peso-medida.json')).skus.Z.kg, Object.keys(readJson(f('produto-peso-medida.json')).skus), readJson(f('galpao-aprovacoes.json')).aprovacoes, readJson(f('galpao-ja-coube.json')).produtos, Object.keys(readJson(f('produto-nao-coube.json')).skus)],
