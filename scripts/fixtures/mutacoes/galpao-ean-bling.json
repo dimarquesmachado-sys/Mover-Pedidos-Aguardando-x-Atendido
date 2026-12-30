@@ -296,8 +296,8 @@
   {
    "nome": "c15 pelo índice sem o fresco",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (hit && hit.id) prod = await lerDetalhe(hit.id, op);",
-   "para": "if (hit && hit.id) prod = await lerDetalhe(hit.id);"
+   "de": "prod = await confere(await lerDetalhe(hit.id, op));",
+   "para": "prod = await confere(await lerDetalhe(hit.id));"
   },
   {
    "nome": "c16 pelo filtro de EAN sem o fresco",

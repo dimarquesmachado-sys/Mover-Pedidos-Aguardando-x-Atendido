@@ -1,0 +1,189 @@
+{
+ "origem": "O Bling avisa na hora que um produto mudou (30/12)",
+ "_nota": "lib/checkout/aviso-bling, cabeca-routes, conector-leitura-consultas › avisos_do_bling",
+ "testes": [
+  "scripts/teste-aviso-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "av1 aceita sem a assinatura",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (!assinou(buf, assinatura, p.o.segredos ? p.o.segredos() : segredosDe(empresa))) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "av2 a assinatura pela metade vale",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (veio.length === certa.length && crypto.timingSafeEqual(veio, certa)) ok = true;",
+   "para": "if (veio.length > 10 && certa.subarray(0, veio.length).equals(veio)) ok = true;"
+  },
+  {
+   "nome": "av3 sem segredo no Render, o vazio vale",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": ".filter((x) => x.length >= 16)",
+   "para": ""
+  },
+  {
+   "nome": "av4 a chave da Girassol vale em todas",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "return [pre + 'BLING_CLIENT_SECRET',",
+   "para": "return ['BLING_CLIENT_SECRET', pre + 'BLING_CLIENT_SECRET',"
+  },
+  {
+   "nome": "av5 outro recurso também é lido",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (recurso !== 'product' || ",
+   "para": "if ("
+  },
+  {
+   "nome": "av6 a exclusão é lida",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "!['created', 'updated'].includes(acao)",
+   "para": "!acao"
+  },
+  {
+   "nome": "av7 o id sem conferir vai pro endereço do Bling",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "|| !/^\\d{1,20}$/.test(id)) return { status: 200",
+   "para": "|| !id) return { status: 200"
+  },
+  {
+   "nome": "av8 a memória fica com o velho",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "  p.o.esquecerDetalhe(id);\n  if (p.fila",
+   "para": "  if (p.fila"
+  },
+  {
+   "nome": "av9 o não contado gasta leitura",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (!contados.has(id)) { if (!noIndice.has(id)) passada = true; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "av10 sem teto por hora",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "    if (p.leituras.length >= MAX_HORA) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "av11 o SKU trocado espera os 10 minutos",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (contados.get(id) !== chave(det.codigo) || noIndice.get(id) !== chave(det.codigo)) passada = true;",
+   "para": ""
+  },
+  {
+   "nome": "av12 o produto novo espera os 10 minutos",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (!noIndice.has(id)) passada = true; continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "av13 a contagem fica com o EAN velho",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": ", GE.eanDoBling(id, o.primeiroEan(det))]",
+   "para": "]"
+  },
+  {
+   "nome": "av14 não tenta de novo",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (f.vezes + 1 < TENTATIVAS)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "av15 tenta pra sempre",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (f.vezes + 1 < TENTATIVAS)",
+   "para": "if (f.vezes + 1 < 50)"
+  },
+  {
+   "nome": "av16 o inativo mexe na contagem",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (!chave(det.codigo) || (det.situacao && det.situacao !== 'A')) continue;",
+   "para": "if (!chave(det.codigo)) continue;"
+  },
+  {
+   "nome": "av17 o aviso no meio da leitura se perde",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "p.rodando = null; if (p.fila.size) tocar(empresa);",
+   "para": "p.rodando = null; p.fila.clear();"
+  },
+  {
+   "nome": "av18 a passada ocupada não é pedida de novo",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "const r = await novos({ max: resto - 1 });",
+   "para": "const r = (await novos({ max: resto - 1 })) || { ok: true };"
+  },
+  {
+   "nome": "av19 uma passada por aviso",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (falta > 0) await dorme(falta);",
+   "para": ""
+  },
+  {
+   "nome": "av20 o corpo sem limite",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (n > MAX_CORPO) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "av21 a porta fica atrás da sessão",
+   "arquivo": "lib/checkout/cabeca-routes.js",
+   "de": "    if (rota === PREFIXO + '/bling-avisou') return avisoBling(req, res);\n",
+   "para": ""
+  },
+  {
+   "nome": "av22 a porta aberta pega o que vem depois",
+   "arquivo": "lib/checkout/cabeca-routes.js",
+   "de": "rota === PREFIXO + '/bling-avisou'",
+   "para": "rota.startsWith(PREFIXO + '/bling-avisou')"
+  },
+  {
+   "nome": "av23 a saúde não conta",
+   "arquivo": "lib/conector-leitura-consultas.js",
+   "de": "bloco(() => P.avisoBling(id) ||",
+   "para": "bloco(() => null ||"
+  },
+  {
+   "nome": "av24 a passada lê por fora do teto",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "for (let n = Number(r && r.lidos) || 0; n > 0; n--) p.leituras.push(agora());",
+   "para": ""
+  },
+  {
+   "nome": "av25 a passada não recebe o que sobra",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "await novos({ max: resto - 1 })",
+   "para": "await novos()"
+  },
+  {
+   "nome": "av26 sem sobra, a passada roda",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "    if (resto < 2) break;\n",
+   "para": ""
+  },
+  {
+   "nome": "av27 a passada ignora o teto pedido",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "Number.isInteger(max) ? Math.max(0, Math.min(MAX_DETALHES, max)) : MAX_DETALHES",
+   "para": "MAX_DETALHES"
+  },
+  {
+   "nome": "av28 a variação perde o nome do pai",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "nome: nomeComPai(prod, idx), id",
+   "para": "nome: prod.nome || '', id"
+  },
+  {
+   "nome": "av29 o nome do pai vem de outro produto",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "if (!it || String(it.id) !== String(prod.id)) continue;",
+   "para": "if (!it) continue;"
+  },
+  {
+   "nome": "av30 quem não é variação ganha nome de antes",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "if (!(prod.variacao && atributo &&",
+   "para": "if (!(atributo &&"
+  }
+ ]
+}
