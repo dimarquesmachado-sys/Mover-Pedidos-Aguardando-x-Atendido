@@ -83,13 +83,13 @@
   {
    "nome": "st13 o produto em volumes muda pela metade",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "k.startsWith(k0 + '-PARTE') && RE_VOLUME.test(k)))) return",
+   "de": "k.startsWith(k0 + '-PARTE') && ehVolume(k)))) return",
    "para": "false))) return"
   },
   {
    "nome": "st14 a caixa 2 vira o produto",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (id && !RE_VOLUME.test(k)) (porId",
+   "de": "if (id && !ehVolume(k)) (porId",
    "para": "if (id) (porId"
   },
   {
@@ -415,6 +415,18 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "const ks = chaveSku(deHoje(",
    "para": "const ks = chaveSku(String("
+  },
+  {
+   "nome": "st69 o -parteN de verdade fica de fora calado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const ehVolume = (k) => VOLUMES.parteDe(path.dirname(arquivo), k) !== null;",
+   "para": "const ehVolume = (k) => /-PARTE[2-9]$/.test(k);"
+  },
+  {
+   "nome": "st70 o código novo é o da caixa 2 de outro",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (ehVolume(k0) || ehVolume(k1) || ",
+   "para": "if (ehVolume(k0) || "
   }
  ]
 }

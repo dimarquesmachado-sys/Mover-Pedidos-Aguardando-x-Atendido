@@ -85,8 +85,11 @@ function galpao() {
   assert.deepStrictEqual([g.troca([1, 'B']).pendentes[0].motivo, g.onde('A')], ['o código B já é de outro produto na contagem', A + ':1']);
   assert.deepStrictEqual([g.troca([1, 'B'], [2, 'C']), g.onde('B'), g.onde('C')], [{ ok: true, trocados: [{ de: 'B', para: 'C' }, { de: 'A', para: 'B' }], pendentes: [] }, A + ':1', B + ':2']);
   assert.strictEqual(g.troca([1, 'C'], [2, 'B']).pendentes.length, 2);
-  g = galpao(); g.conta('GH', 1, A, 1); g.conta('GH-parte2', 1, B, 1); r = g.troca([1, 'GX']); assert.deepStrictEqual([/mais de um volume/.test(r.pendentes[0].motivo), g.onde('GH'), g.onde('GH-parte2')], [true, A + ':1', B + ':1']);
-  g = galpao(); g.conta('GH-parte2', 1, B, 1); assert.deepStrictEqual(g.troca([1, 'GX']), { ok: true, trocados: [], pendentes: [] }, 'a caixa 2 sozinha não é o produto');
+  const marca2 = () => assert.ok(require('../lib/produto-volumes').marcar(g.dir, 'GH', 2, 'x', hora).ok);
+  g = galpao(); marca2(); g.conta('GH', 1, A, 1); g.conta('GH-parte2', 1, B, 1); assert.strictEqual(g.e.trocarSku({ id: 1, de: 'GH', para: 'GX' }).motivo, 'volumes'); r = g.troca([1, 'GX']); assert.deepStrictEqual([/mais de um volume/.test(r.pendentes[0].motivo), g.onde('GH'), g.onde('GH-parte2')], [true, A + ':1', B + ':1']);
+  g = galpao(); marca2(); g.conta('GH-parte2', 1, B, 1); assert.deepStrictEqual(g.troca([1, 'GX']), { ok: true, trocados: [], pendentes: [] }, 'a caixa 2 sozinha não é o produto');
+  /* (Codex #2539) o SKU que termina em -parteN de verdade (ninguém marcou volumes): troca como outro, e vira código de caixa só se o produto for marcado */
+  g = galpao(); g.conta('REAL-parte2', 3, A, 4); assert.deepStrictEqual([g.troca([3, 'NOVO']).trocados.length, g.onde('NOVO')], [1, A + ':4']); marca2(); assert.deepStrictEqual([/mais de um volume/.test(g.troca([3, 'GH-parte2']).pendentes[0].motivo), g.onde('NOVO')], [true, A + ':4']);
   g = galpao(); g.conta('A', 1, A, 1); g.conta('S', null, B, 1); assert.deepStrictEqual([g.troca([1, 'X', 'E'], [5, 'S2'], [1, '']).trocados, g.onde('A'), g.onde('S')], [[], A + ':1', B + ':1']);
   assert.ok(g.e.travar('A')); assert.deepStrictEqual([/admin está lançando/.test(g.troca([1, 'X']).pendentes[0].motivo), g.onde('A')], [true, A + ':1']); g.e.soltar('A'); assert.strictEqual(g.troca([1, 'X']).trocados.length, 1);
   assert.deepStrictEqual(T.acompanhar({ CACHE_DIR: path.join(tmp, 'nada'), produtos: [{ id: 1, codigo: 'A' }] }), { ok: true, trocados: [], pendentes: [] });
