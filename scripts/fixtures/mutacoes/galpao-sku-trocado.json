@@ -125,14 +125,14 @@
   {
    "nome": "st20 o histórico do produto perde o de antes",
    "arquivo": "lib/galpao-estoque.js",
-   "de": ".concat(skusDeAntes(skuDeHoje(o.sku)))",
-   "para": ""
+   "de": "{ sku: skuDeHoje(o.sku), codigoDeHoje: skuDeHoje }",
+   "para": "{ sku: skuDeHoje(o.sku) }"
   },
   {
    "nome": "st21 o relatório divide o produto em dois",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (r.ok && Object.keys(m).length) r.linhas",
-   "para": "if (false) r.linhas"
+   "de": "Object.assign({}, o, { codigoDeHoje: skuDeHoje })",
+   "para": "Object.assign({}, o)"
   },
   {
    "nome": "st22 vários de uma vez respondem só no código novo",
@@ -487,6 +487,24 @@
    "arquivo": "lib/galpao-sku-trocado.js",
    "de": "{ if (!m[k2]) m[k2] = m[k1]; }",
    "para": "{ }"
+  },
+  {
+   "nome": "st81 o histórico do 1º passa pro 2º que ficou com o código",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "if (l.tipo === 'sku' && l.de_sku && alto(l.de_sku) !== k) hoje.set(alto(l.de_sku), r[i]);",
+   "para": ""
+  },
+  {
+   "nome": "st82 a troca sem linha no histórico divide o produto",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "typeof codigoDeHoje === 'function' ? codigoDeHoje(l.sku == null ? k : l.sku) : l.sku",
+   "para": "l.sku"
+  },
+  {
+   "nome": "st83 o detalhe da fila devolve o código velho",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (Number(((y && y.dc) || {})[c]) > x.t) delete x.l[c];",
+   "para": ""
   }
  ]
 }
