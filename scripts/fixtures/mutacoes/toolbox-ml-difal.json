@@ -273,6 +273,30 @@
    "arquivo": "toolbox-extensao/bg-ml-difal.js",
    "de": "fim = new Date(Date.UTC(+m[4], +m[5], 0)).getUTCDate();",
    "para": "fim = +m[5] === 2 ? 28 : new Date(Date.UTC(+m[4], +m[5], 0)).getUTCDate();"
+  },
+  {
+   "nome": "t46 o que o servidor ainda vai ler deixa o mês feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (bons.some(function (a) { return a.vai_ler; })) return {",
+   "para": "if (false) return {"
+  },
+  {
+   "nome": "t47 a Central não pede o site da Amazon",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "    'https://*.s3.amazonaws.com/*']);",
+   "para": "    ]);",
+   "testes": [
+    "scripts/teste-toolbox-ml-difal.js"
+   ]
+  },
+  {
+   "nome": "t48 a Central não sabe dizer que o site da Amazon falta",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": ", [/amazonaws/, 'o download do DIFAL do Mercado Livre (Amazon)']];",
+   "para": "];",
+   "testes": [
+    "scripts/teste-toolbox-permissoes.js"
+   ]
   }
  ]
 }
