@@ -1,0 +1,63 @@
+{
+ "origem": "A tarefa de pesar e medir o contado sem peso ou medida no Bling (30/12)",
+ "_nota": "completar-tabela-wms › semNoBling e rotas-galpao-tarefas",
+ "testes": [
+  "scripts/teste-tarefa-pesar-medir.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "pm1 cobra sem ter perguntado ao Bling",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "!falta.has(id) || !(t - Number(tentados[id]) < DIA_MS) ||",
+   "para": "!falta.has(id) ||"
+  },
+  {
+   "nome": "pm2 o produto em volumes é cobrado",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": " || VOL.lerCodigo(p.sku) || VOL.volumesDe(dir, p.sku) !== 1",
+   "para": ""
+  },
+  {
+   "nome": "pm3 o informado no WMS não conta (peso)",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "pz = PPM.pesoComInformado(dir, GP.lerArquivo(dir)), r =",
+   "para": "pz = GP.lerArquivo(dir), r ="
+  },
+  {
+   "nome": "pm4 o informado no WMS não conta (medida)",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": " || PPM.medidaDe(dir, { codigo: p.sku, id }) ? [] : ['medida']",
+   "para": " ? [] : ['medida']"
+  },
+  {
+   "nome": "pm5 cada vez numa posição",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": ".map((l) => l.endereco).sort() }",
+   "para": ".map((l) => l.endereco) }"
+  },
+  {
+   "nome": "pm6 o que não lê vira nenhuma",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "catch (e) { return { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n}\n\nasync function passada",
+   "para": "catch (e) { return { ok: true, itens: [] }; }\n}\n\nasync function passada"
+  },
+  {
+   "nome": "pm7 manda pra área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "x.locais.find((e) => !defeito(e));",
+   "para": "x.locais[0];"
+  },
+  {
+   "nome": "pm9 sem a data de quando apareceu",
+   "arquivo": "lib/galpao-tarefas.js",
+   "de": "['rp', 'jt', 'cc', 'pm']",
+   "para": "['rp', 'jt', 'cc']"
+  },
+  {
+   "nome": "pm10 pede os dois quando falta um",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "x.falta.length === 2 ? 'Pesar e medir '",
+   "para": "true ? 'Pesar e medir '"
+  }
+ ]
+}
