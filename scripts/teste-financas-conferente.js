@@ -61,6 +61,12 @@ const C = require('../lib/financas-conferente'), R = require('../lib/checkout/ro
 
   /* ═══ C ═══ */
   const tela = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'financas.html'), 'utf8');
+  /* a tela de verdade, com o mês que acabou agora e sem nota: não diz que tem (Codex #2543) */
+  { const fn = tela.match(/function pintarFalta\(\)\{[\s\S]*?\n\}\n/)[0], el = { hidden: true, innerHTML: '' };
+    const pinta = (FT) => { new Function('FT', '$', 'esc', 'mesBR', fn + 'pintarFalta();')(FT, () => el, (s) => String(s), (m) => m); return el.innerHTML; };
+    const item = { id: 'tiktok-tarifas', nome: 'TikTok', pedidos: 1, situacao: 'falta', quantos: 0, onde: 'x', peso: null };
+    const cedo = pinta({ ano: '2026', faltam: 0, nao_sei: [], sem_conferir: [], meses: [{ mes: '2026-12', cedo: true, itens: [item] }] }), bom = pinta({ ano: '2026', faltam: 0, nao_sei: [], sem_conferir: [], meses: [{ mes: '2026-12', cedo: false, itens: [Object.assign({}, item, { situacao: 'tem' })] }] });
+    assert.deepStrictEqual([/tem nota guardada/.test(cedo), /2026-12 ainda no prazo/.test(cedo), /tem nota guardada/.test(bom)], [false, true, true]); }
   assert.ok(tela.includes('FT.sem_conferir') && tela.includes("i.situacao === 'ver'"));
   assert.ok(tela.includes('id="falta"') && tela.includes("api('/financas-falta?ano='") && /oQueFalta\(v\)/.test(tela));
   console.log('teste-financas-conferente: tudo certo');
