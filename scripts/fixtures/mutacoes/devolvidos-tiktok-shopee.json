@@ -6,12 +6,6 @@
  ],
  "mutacoes": [
   {
-   "nome": "m2 o registro só de ajuste entra com número incompleto",
-   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "devolvido: incompleto ? null : cent(r) / 100",
-   "para": "devolvido: cent(r) / 100"
-  },
-  {
    "nome": "m3 o dia do TikTok em UTC",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
    "de": "return t.toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 10);",
@@ -66,12 +60,6 @@
    "para": "}"
   },
   {
-   "nome": "m1 o TikTok entra por qualquer débito, sem reembolso ao comprador",
-   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "if (!(r > 0)) { if (incompleto && reais(p.ajustes_depois) < 0) naoSei++; continue; }",
-   "para": "if (!(r > 0) && !(reais(p.ajustes_depois) < 0)) continue;"
-  },
-  {
    "nome": "m5 a devolução em andamento da Shopee entra",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
    "de": "const provadas = validas.filter(provada); if (!provadas.length && !solto) continue;",
@@ -120,12 +108,6 @@
    "para": "if (false) avisos.push("
   },
   {
-   "nome": "m21 a compensação a favor da loja conta como não sei",
-   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "if (incompleto && reais(p.ajustes_depois) < 0) naoSei++;",
-   "para": "if (incompleto) naoSei++;"
-  },
-  {
    "nome": "m22 a carteira sem a lista de lançamentos passa calada",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
    "de": "if (!objeto(car.transacoes)) throw new Error('sem a lista de lançamentos'); }",
@@ -138,16 +120,46 @@
    "para": "if (!car) car = { transacoes: {} }; "
   },
   {
-   "nome": "m24 o registro só de ajuste do formato novo segue sem número",
+   "nome": "m1 o TikTok entra por qualquer débito, sem reembolso ao comprador",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "incompleto = !!p.so_ajuste && (!inteiro || !!p.formato_antigo);",
-   "para": "incompleto = !!p.so_ajuste;"
+   "de": "if (!(r > 0) && !desfeita) { if (incompleto && p.so_ajuste && reais(p.ajustes_depois) < 0) naoSei++; continue; }",
+   "para": "if (!(r > 0) && !desfeita && !(reais(p.ajustes_depois) < 0)) continue;"
   },
   {
-   "nome": "m25 o pedido que a reconstrução não releu vale como inteiro",
+   "nome": "m2 o que ficou da regra de antes dá número",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "incompleto = !!p.so_ajuste && (!inteiro || !!p.formato_antigo);",
-   "para": "incompleto = !!p.so_ajuste && !inteiro;"
+   "de": "incompleto = !inteiro || !!p.formato_antigo,",
+   "para": "incompleto = !inteiro,"
+  },
+  {
+   "nome": "m21 a compensação a favor da loja conta como não sei",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "if (incompleto && p.so_ajuste && reais(p.ajustes_depois) < 0) naoSei++;",
+   "para": "if (incompleto && p.so_ajuste) naoSei++;"
+  },
+  {
+   "nome": "m24 o arquivo que não foi reconstruído dá número",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "incompleto = !inteiro || !!p.formato_antigo,",
+   "para": "incompleto = !!p.formato_antigo,"
+  },
+  {
+   "nome": "m25 a venda desfeita sem o reembolso escrito fica de fora",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "desfeita = !incompleto && reais(p.receita_estornada) > 0;",
+   "para": "desfeita = false;"
+  },
+  {
+   "nome": "m26 a venda desfeita sem o reembolso escrito ganha número",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "devolvido: incompleto || !(r > 0) ? null : cent(r) / 100 });",
+   "para": "devolvido: incompleto ? null : cent(r || reais(p.receita_estornada)) / 100 });"
+  },
+  {
+   "nome": "m27 a venda comum da regra de antes conta como não sei",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "if (incompleto && p.so_ajuste && reais(p.ajustes_depois) < 0) naoSei++;",
+   "para": "if (incompleto && reais(p.ajustes_depois) < 0) naoSei++;"
   }
  ]
 }

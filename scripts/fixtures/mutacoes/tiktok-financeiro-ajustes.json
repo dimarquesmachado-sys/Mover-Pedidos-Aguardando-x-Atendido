@@ -1,126 +1,180 @@
 {
- "origem": "A coleta do financeiro do TikTok guarda cada ajuste pelo número dele (formato 3, 30/12/2026)",
- "_nota": "lib/tiktok-financeiro › coletarFinanceiro",
+ "origem": "A coleta do financeiro do TikTok guarda cada linha do extrato no pedido (formato 3, 30/12/2026)",
+ "_nota": "lib/tiktok-financeiro › coletarFinanceiro, linhaDe, derivar, comLinhas, reconstruir",
  "testes": [
   "scripts/teste-tiktok-financeiro-ajustes.js"
  ],
  "mutacoes": [
   {
-   "nome": "m1 o 1º estorno da venda antiga não guarda o reembolso",
+   "nome": "m1 o reembolso com o tipo da venda vira a venda",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "rc: Math.abs(_n(t.customer_refund_amount)),\n  fd:",
-   "para": "rc: 0,\n  fd:"
+   "de": "const ehVenda = (l) => l.tipo === 'ORDER' && l.receita > 0;",
+   "para": "const ehVenda = (l) => l.tipo === 'ORDER';"
   },
   {
-   "nome": "m2 o lançamento relido soma de novo",
+   "nome": "m2 a linha relida entra de novo",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "const chaveAj = String(t.id || t.adjustment_id || '').trim() || (id + '#' + (++semNumero));",
-   "para": "const chaveAj = 'x' + Math.random();"
+   "de": "comLinhas(p).lanc[id + ':' + (String(t.id || t.adjustment_id || '').trim() || '#' + (++semNumero))] = linha;",
+   "para": "comLinhas(p).lanc[id + ':' + Math.random()] = linha;"
   },
   {
-   "nome": "m3 a venda que chega depois apaga os estornos",
+   "nome": "m3 duas linhas sem número viram uma",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "aj: !jaTem ? {} : jaTem.aj || (",
-   "para": "aj: !jaTem || jaTem.so_ajuste ? {} : jaTem.aj || ("
+   "de": "|| '#' + (++semNumero))] = linha;",
+   "para": "|| '#')] = linha;"
   },
   {
-   "nome": "m4 dois lançamentos sem número viram um",
+   "nome": "m4 o mesmo número em dois extratos vira uma linha",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "|| (id + '#' + (++semNumero));",
-   "para": "|| (id + '#');"
+   "de": "comLinhas(p).lanc[id + ':' + (String(",
+   "para": "comLinhas(p).lanc['' + (String("
   },
   {
-   "nome": "m5 o que a venda traz de reembolso some",
+   "nome": "m5 o reembolso ao comprador da linha não é guardado",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "p.reembolso_cliente = _r2((Number(p.venda_reembolso) || 0) + soma('rc'));",
-   "para": "p.reembolso_cliente = soma('rc');"
+   "de": "rc: _abs(t.customer_refund_amount), fd:",
+   "para": "rc: 0, fd:"
   },
   {
-   "nome": "m11 o pedido antigo perde as somas ao receber lançamento",
+   "nome": "m6 o reembolso que a venda traz some",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "comLancamentos(jaTem).aj[chaveAj] = lancamentoDe(t, feeCru, tipoT);",
-   "para": "(jaTem.aj = jaTem.aj || {})[chaveAj] = lancamentoDe(t, feeCru, tipoT);"
+   "de": "p.reembolso_cliente = soma(l, 'rc');",
+   "para": "p.reembolso_cliente = soma(depois, 'rc');"
   },
   {
-   "nome": "m13 o frete da devolução do estorno não entra",
+   "nome": "m7 a tarifa devolvida não entra",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "p.frete_devolucao = _r2((Number(p.venda_frete_devolucao) || 0) + soma('fd'));",
-   "para": "p.frete_devolucao = _r2(Number(p.venda_frete_devolucao) || 0);"
+   "de": "p.tarifa_devolvida = _r2(depois.reduce((s, x) => s + Math.max(0, Number(x.fee) || 0), 0));",
+   "para": "p.tarifa_devolvida = 0;"
   },
   {
-   "nome": "m14 a tarifa devolvida do estorno não entra",
+   "nome": "m8 o depois soma também a venda",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "p.ajustes_depois = soma('s'); p.tarifa_devolvida = soma('tf');",
-   "para": "p.ajustes_depois = soma('s'); p.tarifa_devolvida = 0;"
+   "de": "p.ajustes_depois = soma(depois, 'repasse');",
+   "para": "p.ajustes_depois = soma(l, 'repasse');"
   },
   {
-   "nome": "m6 a troca de formato relê por cima do guardado",
+   "nome": "m9 a receita tirada não é guardada",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "p.receita_estornada = _r2(depois.reduce((s, x) => s + Math.max(0, -(Number(x.receita) || 0)), 0));",
+   "para": "p.receita_estornada = 0;"
+  },
+  {
+   "nome": "m10 o frete da devolução não entra",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "p.frete_devolucao = soma(l, 'fd');",
+   "para": "p.frete_devolucao = 0;"
+  },
+  {
+   "nome": "m11 a venda é a linha mais nova, não a mais velha",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "const porData = (a, b) => (a.q || 0) - (b.q || 0),",
+   "para": "const porData = (a, b) => (b.q || 0) - (a.q || 0),"
+  },
+  {
+   "nome": "m12 só a 1ª linha de venda conta",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "receita: soma(vendas, 'receita'), tarifa: Math.abs(fee),",
+   "para": "receita: vendas[0].receita, tarifa: Math.abs(fee),"
+  },
+  {
+   "nome": "m13 o pedido antigo perde o que tinha ao receber linha",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "  if (p.lanc) return p;\n  const n = (k) => Number(p[k]) || 0,",
+   "para": "  if (p.lanc) return p; if (!p.lanc) { p.lanc = {}; return p; }\n  const n = (k) => Number(p[k]) || 0,"
+  },
+  {
+   "nome": "m14 os ajustes antigos somados somem ao receber linha",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!semOsAjustes && (p.so_ajuste || n('ajustes_depois') || n('tarifa_devolvida'))) p.lanc.antigo_depois",
+   "para": "if (false) p.lanc.antigo_depois"
+  },
+  {
+   "nome": "m15 a reconstrução relê por cima do guardado",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "readJson: () => ({ formato: FORMATO, pedidos: {}, extratos: {}, atualizado: null, ok_em: null })",
    "para": "readJson: () => Object.assign({}, antigo, { formato: FORMATO, extratos: {} })"
   },
   {
-   "nome": "m7 a reconstrução não volta até o extrato mais velho",
+   "nome": "m16 a reconstrução não volta até o extrato mais velho",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "const dias = quandos.length ? Math.ceil((agora - Math.min(...quandos)) / 86400) + 2 : 400;",
    "para": "const dias = 60;"
   },
   {
-   "nome": "m8 a reconstrução com erro troca o arquivo",
+   "nome": "m17 a reconstrução com erro troca o arquivo",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "if (!r.ok || !rascunho) return { ok: false, porque:",
    "para": "if (!rascunho) return { ok: false, porque:"
   },
   {
-   "nome": "m9 o pedido que a releitura não trouxe some",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (!novo || (novo.so_ajuste && p && !p.so_ajuste)) {",
-   "para": "if (novo && novo.so_ajuste && p && !p.so_ajuste) {"
-  },
-  {
-   "nome": "m10 o pedido antigo sem marca",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "rascunho.pedidos[sn] = Object.assign({}, p, { formato_antigo: true }); mantidos++;",
-   "para": "rascunho.pedidos[sn] = Object.assign({}, p); mantidos++;"
-  },
-  {
-   "nome": "m12 o estorno relido apaga a venda guardada",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (!novo || (novo.so_ajuste && p && !p.so_ajuste)) {",
-   "para": "if (!novo) {"
-  },
-  {
-   "nome": "m15 o arquivo novo passa por reconstrução",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (!Object.keys(guardado.pedidos).length && !Object.keys(guardado.extratos).length) guardado.formato = FORMATO;\n    else if",
-   "para": "if (false) guardado.formato = FORMATO;\n    else if"
-  },
-  {
-   "nome": "m16 o extrato que o TikTok não listou de novo passa",
+   "nome": "m18 o extrato que o TikTok não listou de novo passa",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "if (faltam.length) return { ok: false,",
    "para": "if (false) return { ok: false,"
   },
   {
-   "nome": "m17 o extrato com páginas demais conta como lido",
+   "nome": "m19 o pedido que a releitura não trouxe some",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!novo) { rascunho.pedidos[sn] = Object.assign({}, p, { formato_antigo: true }); mantidos++; continue; }",
+   "para": "if (!novo) continue;"
+  },
+  {
+   "nome": "m20 o pedido que a releitura não trouxe fica sem marca",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!novo) { rascunho.pedidos[sn] = Object.assign({}, p, { formato_antigo: true });",
+   "para": "if (!novo) { rascunho.pedidos[sn] = Object.assign({}, p);"
+  },
+  {
+   "nome": "m21 o estorno relido apaga a venda guardada",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!novo.so_ajuste || !p || p.so_ajuste || !(Number(p.receita) > 0)) continue;",
+   "para": "if (true) continue;"
+  },
+  {
+   "nome": "m22 a venda guardada joga fora o estorno relido",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "Object.assign(junto.lanc, novo.lanc); junto.formato_antigo = true;",
+   "para": "junto.formato_antigo = true;"
+  },
+  {
+   "nome": "m23 a venda guardada fica com os ajustes somados de antes e os relidos",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "const junto = comLinhas(Object.assign({}, p), true);",
+   "para": "const junto = comLinhas(Object.assign({}, p), false);"
+  },
+  {
+   "nome": "m24 o reembolso guardado por cima da venda é mantido no lugar da releitura",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "|| p.so_ajuste || !(Number(p.receita) > 0)) continue;",
+   "para": "|| p.so_ajuste) continue;"
+  },
+  {
+   "nome": "m25 o arquivo novo passa por reconstrução",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!Object.keys(guardado.pedidos).length && !Object.keys(guardado.extratos).length) guardado.formato = FORMATO;",
+   "para": "if (false) guardado.formato = FORMATO;"
+  },
+  {
+   "nome": "m26 o extrato com páginas demais conta como lido",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "if (p2 === 19) { erro = erro ||",
    "para": "if (false) { erro = erro ||"
   },
   {
-   "nome": "m18 a reconstrução é tentada pra sempre",
+   "nome": "m27 a reconstrução é tentada pra sempre",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "< TENTATIVAS_RECONSTRUIR) {",
    "para": "< 99) {"
   },
   {
-   "nome": "m19 a reconstrução que não fechou para a coleta de sempre",
+   "nome": "m28 a reconstrução que não fechou para a coleta de sempre",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "      reconstrucaoNaoFechou = rec.porque;\n",
    "para": "      return { ok: false, erro: rec.porque };\n"
   },
   {
-   "nome": "m20 a tentativa não é contada",
+   "nome": "m29 a tentativa não é contada",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "tentativas: (Number((guardado.reconstrucao || {}).tentativas) || 0) + 1,",
    "para": "tentativas: 0,"

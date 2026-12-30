@@ -13,14 +13,14 @@ const pastas = [], pasta = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(
 let fim = false; process.on('beforeExit', () => { if (!fim) { console.error('FALHOU: o teste terminou sem chegar ao fim'); process.exitCode = 1; } });
 
 const TK = (n) => '5770000000000000' + String(n).padStart(2, '0'), SEG = (iso) => Math.floor(Date.parse(iso) / 1000);
-const FIN = () => ({ extratos: {}, pedidos: {
+const FIN = () => ({ formato: 3, extratos: {}, pedidos: {
   [TK(1)]: { order_id: TK(1), tipo: 'ORDER', receita: 120, repasse: 100, reembolso_cliente: 120, ajustes_depois: -100, criado_em: SEG('2026-11-21T02:30:00Z') },   /* 20/11 às 23h30 em Brasília */
   [TK(2)]: { order_id: TK(2), tipo: 'ORDER', receita: 90, repasse: 75, reembolso_cliente: 30.1, ajustes_depois: -25, criado_em: SEG('2026-11-22T15:00:00Z') },
   [TK(3)]: { order_id: TK(3), tipo: 'ORDER', receita: 50, repasse: 41, reembolso_cliente: 0, ajustes_depois: 0, criado_em: SEG('2026-11-23T15:00:00Z') },
-  [TK(4)]: { order_id: TK(4), tipo: 'REFUND', so_ajuste: true, receita: 0, repasse: 0, reembolso_cliente: 12, ajustes_depois: -60, criado_em: SEG('2026-08-01T15:00:00Z') },
+  [TK(4)]: { order_id: TK(4), tipo: 'REFUND', so_ajuste: true, formato_antigo: true, receita: 0, repasse: 0, reembolso_cliente: 12, ajustes_depois: -60, criado_em: SEG('2026-08-01T15:00:00Z') },
   [TK(5)]: { order_id: TK(5), tipo: 'ORDER', receita: 70, repasse: 60, reembolso_cliente: 70, ajustes_depois: -60, criado_em: null },
   [TK(6)]: { order_id: TK(6), tipo: 'ORDER', receita: 70, repasse: 60, ajustes_depois: -5 },   /* débito sem reembolso ao comprador: não é devolução de dinheiro */
-  [TK(7)]: { order_id: TK(7), tipo: 'REFUND', so_ajuste: true, receita: 0, repasse: 0, ajustes_depois: -60, criado_em: SEG('2026-08-02T15:00:00Z') },   /* só o 1º ajuste: a coleta não guardou se foi reembolso (Codex #2569) */
+  [TK(7)]: { order_id: TK(7), tipo: 'REFUND', so_ajuste: true, formato_antigo: true, receita: 0, repasse: 0, ajustes_depois: -60, criado_em: SEG('2026-08-02T15:00:00Z') },   /* guardado pela regra de antes: só o 1º ajuste, sem dizer se foi reembolso (Codex #2569) */
   [TK(8)]: { order_id: TK(8), tipo: 'ADJUSTMENT', so_ajuste: true, receita: 0, repasse: 0, ajustes_depois: 5, reembolso_cliente: 0, criado_em: SEG('2026-08-03T15:00:00Z') },   /* compensação a favor da loja */
 } });
 const DEV = () => ({ devolucoes: {
@@ -76,10 +76,15 @@ const por = (r) => Object.fromEntries(r.pedidos.map((p) => [p.codigo, p]));
     r = monta({ car: '{' }).ler(); assert.ok(r.avisos.length === 2 && /^Shopee: não consegui ler a carteira guardada, só entraram as devoluções que a Shopee já marca como pagas/.test(r.avisos[1])); assert.ok(!por(r)['261121AAAA0002'] && por(r)['261120AAAA0001']);
     for (const ruim of ['{"transacoes":[]}', '{}']) { r = monta({ car: ruim }).ler(); assert.ok(r.avisos.length === 2 && /^Shopee: não consegui ler a carteira guardada.*sem a lista de lançamentos/.test(r.avisos[1]), 'a carteira sem a lista é aviso (Codex #2569): ' + r.avisos.join(' | ')); assert.ok(!por(r)['261121AAAA0002'] && por(r)['261120AAAA0001']); }
     r = monta({ car: null }).ler(); assert.ok(r.avisos.length === 2 && /ainda não foi guardada/.test(r.avisos[1])); assert.ok(!por(r)['261121AAAA0002'] && !por(r)['261127AAAA0012'] && por(r)['261126AAAA0011'].devolvido === 40, 'sem a carteira, só o que a Shopee marca como pago');
-    /* a coleta do formato 3 guarda o reembolso inteiro: o registro só de ajuste vale o número, e sem reembolso não é devolução; o que a reconstrução não releu segue pela regra de antes */
-    const f3 = FIN(); f3.formato = 3; f3.pedidos[TK(9)] = { order_id: TK(9), tipo: 'REFUND', so_ajuste: true, formato_antigo: true, reembolso_cliente: 9, ajustes_depois: -9, criado_em: SEG('2026-08-04T15:00:00Z') }; f3.pedidos[TK(10)] = { order_id: TK(10), tipo: 'REFUND', so_ajuste: true, formato_antigo: true, ajustes_depois: -9, criado_em: SEG('2026-08-04T15:00:00Z') };
-    r = monta({ fin: f3, dev: null, car: null }).ler(); assert.deepStrictEqual([por(r)[TK(4)].devolvido, por(r)[TK(9)].devolvido], [12, null]); assert.ok(!por(r)[TK(7)] && !por(r)[TK(10)]);
-    assert.deepStrictEqual(r.avisos, ['TikTok: 1 venda(s) antiga(s) com débito no extrato e sem a venda lida: não dá pra saber se o dinheiro voltou pro comprador, ficaram fora da conferência'], 'só a que a reconstrução não releu');
+    /* o formato 3 da coleta: o registro só de ajuste vale o número; sem reembolso e sem receita tirada não é devolução; a venda de que o extrato tirou receita
+       sem dizer o reembolso entra sem número; e o arquivo que ainda não foi reconstruído (sem `formato`) não dá número nenhum */
+    const f3 = FIN(); f3.pedidos[TK(9)] = { order_id: TK(9), tipo: 'REFUND', so_ajuste: true, reembolso_cliente: 9, ajustes_depois: -9, criado_em: SEG('2026-08-04T15:00:00Z') }; f3.pedidos[TK(10)] = { order_id: TK(10), tipo: 'ADJUSTMENT', so_ajuste: true, reembolso_cliente: 0, receita_estornada: 0, ajustes_depois: -9, criado_em: SEG('2026-08-04T15:00:00Z') };
+    f3.pedidos[TK(11)] = { order_id: TK(11), tipo: 'ORDER', receita: 100, repasse: 88, reembolso_cliente: 0, receita_estornada: 40, ajustes_depois: -35.2, criado_em: SEG('2026-11-22T15:00:00Z') };
+    r = monta({ fin: f3, dev: null, car: null }).ler(); assert.deepStrictEqual([por(r)[TK(9)].devolvido, por(r)[TK(4)].devolvido, por(r)[TK(1)].devolvido], [9, null, 120]); assert.ok(!por(r)[TK(7)] && !por(r)[TK(10)], 'no formato 3, sem reembolso não é devolução');
+    assert.deepStrictEqual([por(r)[TK(11)].devolvido, por(r)[TK(11)].dia], [null, '2026-11-22'], 'a receita tirada sem o reembolso escrito: entra, sem número');
+    assert.deepStrictEqual(r.avisos, ['TikTok: 1 venda(s) antiga(s) com débito no extrato e sem a venda lida: não dá pra saber se o dinheiro voltou pro comprador, ficaram fora da conferência'], 'só a que ficou da regra de antes');
+    const f2 = FIN(); delete f2.formato; f2.pedidos[TK(11)] = f3.pedidos[TK(11)]; r = monta({ fin: f2, dev: null, car: null }).ler();
+    assert.deepStrictEqual([por(r)[TK(1)].devolvido, por(r)[TK(2)].devolvido, por(r)[TK(4)].devolvido], [null, null, null], 'o arquivo da regra de antes: entra quem tem reembolso, sem número'); assert.ok(!por(r)[TK(11)] && !por(r)[TK(7)]); assert.ok(r.avisos.length === 1 && /^TikTok: 1 venda\(s\) antiga\(s\)/.test(r.avisos[0]), 'a venda comum com débito não é "não sei": ' + r.avisos.join(' | '));
     assert.throws(() => T.ler({ empresa: 'x' }), /falta empresa\/cacheDir/); }
 
   /* ── D: as três empresas, pela conferência de verdade, e a tela ── */
