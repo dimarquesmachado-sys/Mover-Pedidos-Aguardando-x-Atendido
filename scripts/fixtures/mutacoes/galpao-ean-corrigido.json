@@ -82,6 +82,42 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "for (const x of antes) poe(s.chave, x);",
    "para": ""
+  },
+  {
+   "nome": "ec14 o EAN antigo não é marcado",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "!idx[k].velho && !eans.includes(k) &&",
+   "para": "false &&"
+  },
+  {
+   "nome": "ec15 o EAN de agora também é marcado",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "!idx[k].velho && !eans.includes(k) &&",
+   "para": "!idx[k].velho &&"
+  },
+  {
+   "nome": "ec16 o do cadastro excluído (outro id) fica na frente",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": " || idx[k].sku === prod.codigo)) { idx[k] = Object.assign({}, idx[k], { velho: true })",
+   "para": ")) { idx[k] = Object.assign({}, idx[k], { velho: true })"
+  },
+  {
+   "nome": "ec17 a foto mostra o EAN antigo",
+   "arquivo": "lib/checkout/rotas-estoque-foto.js",
+   "de": " && !x.velho",
+   "para": ""
+  },
+  {
+   "nome": "ec18 a busca por nome mostra o EAN antigo",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "    for (const chave of chavesDeAgora(idx)) {\n      const it = idx[chave];\n      if (!it || !it.sku || vistos.has(it.sku)) continue;",
+   "para": "    for (const chave of Object.keys(idx)) {\n      const it = idx[chave];\n      if (!it || !it.sku || vistos.has(it.sku)) continue;"
+  },
+  {
+   "nome": "ec19 o antigo some da lista de chaves",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "ks.filter((k) => !velha(k)).concat(ks.filter(velha))",
+   "para": "ks.filter(velha).concat(ks.filter((k) => !velha(k)))"
   }
  ]
 }
