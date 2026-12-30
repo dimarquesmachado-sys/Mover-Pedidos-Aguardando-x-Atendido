@@ -1,0 +1,46 @@
+'use strict';
+/* 30/12/2026 — o cliente da API Extratos do Banco do Brasil (lib/bb-extratos): só leitura, com a credencial de cada empresa, e nada dela escrito em erro. Tudo inventado. */
+const assert = require('assert'), tls = require('tls'), crypto = require('crypto'), https = require('https'), { EventEmitter } = require('events');
+const B = require('../lib/bb-extratos');
+let acabou = false; process.on('exit', (c) => { if (!c) assert.ok(acabou, 'o teste parou no meio'); });
+const CERT = tls.rootCertificates[0].trim(), chave = crypto.generateKeyPairSync('rsa', { modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem', cipher: 'aes-256-cbc', passphrase: 'Sénha#1' }, publicKeyEncoding: { type: 'spki', format: 'pem' } }).privateKey, PEM = chave.trim() + '\n' + CERT + '\n', b64 = Buffer.from(PEM).toString('base64');
+const env = { BB_APP_KEY_GIRASSOL: 'app-inventada', BB_CLIENT_ID_GIRASSOL: 'id-inventado', BB_CLIENT_SECRET_GIRASSOL: 'segredo-inventado', BB_CERT_GIRASSOL: b64, BB_CERT_SENHA_GIRASSOL: 'Sénha#1' };
+
+(async () => {
+  /* ═══ a credencial, por empresa ═══ */
+  const cred = B.credencial('girassol', env); assert.deepStrictEqual(cred, { appKey: 'app-inventada', id: 'id-inventado', segredo: 'segredo-inventado', pem: PEM, senha: 'Sénha#1' });
+  assert.deepStrictEqual(B.credencial('good', env), { falta: ['BB_APP_KEY_GOOD', 'BB_CLIENT_ID_GOOD', 'BB_CLIENT_SECRET_GOOD', 'BB_CERT_GOOD', 'BB_CERT_SENHA_GOOD'] }); assert.deepStrictEqual(B.credencial('girassol', Object.assign({}, env, { BB_CERT_SENHA_GIRASSOL: ' ' })), { falta: ['BB_CERT_SENHA_GIRASSOL'] });
+  for (const ruim of ['xx', Buffer.from(CERT).toString('base64'), Buffer.from(chave).toString('base64')]) { const r = B.credencial('girassol', Object.assign({}, env, { BB_CERT_GIRASSOL: ruim })); assert.ok(/BB_CERT_GIRASSOL não é o que a página/.test(r.erro) && !r.pem); }
+  { const x = new crypto.X509Certificate(CERT), v = B.validade(PEM, Date.parse(x.validTo) - 28.5 * 864e5); assert.strictEqual(v.dias, 28); assert.ok(/^\d{4}-\d\d-\d\d$/.test(v.ate)); assert.strictEqual(B.validade('nada'), null); }
+
+  /* ═══ o extrato, com o banco de mentira ═══ */
+  const banco = (paginas, o) => { const b = Object.assign({ pediu: [], auts: 0, esperou: [] }, o); b.pedir = async (p) => {
+    if (p.host === 'oauth.bb.com.br') { b.auts++; assert.deepStrictEqual([p.metodo, p.caminho, p.corpo, p.headers.Authorization, p.cred], ['POST', '/oauth/token', 'grant_type=client_credentials&scope=extrato-info', 'Basic ' + Buffer.from('id-inventado:segredo-inventado').toString('base64'), undefined]); return b.aut || { http: 201, json: { access_token: 'tk' + b.auts, expires_in: 600 } }; }
+    b.pediu.push(p); const r = paginas[b.pediu.length - 1]; return typeof r === 'function' ? r(p) : r; }; return b; };
+  const pg = (n, prox, l, total) => ({ http: 200, json: { numeroPaginaAtual: n, numeroPaginaProximo: prox, quantidadeTotalRegistro: total, listaLancamento: l } }), roda = (b, x) => { B._chaves.clear(); return B.extrato(Object.assign({ cred, agencia: '0297', conta: '001213', de: '2026-01-05', ate: '2026-01-31', pedir: b.pedir, espera: async (ms) => { b.esperou.push(ms); }, agora: () => b.t || 0 }, x)); };
+  { const b = banco([pg(1, 2, [{ a: 1 }, { a: 2 }], 3), pg(2, 0, [{ a: 3 }], 3)]); assert.deepStrictEqual(await roda(b), { ok: true, lancamentos: [{ a: 1 }, { a: 2 }, { a: 3 }], paginas: 2 });
+    assert.deepStrictEqual(b.pediu.map((p) => [p.host, p.metodo, p.headers.Authorization, p.cred === cred]), [['extratos.mtls.api.bb.com.br', 'GET', 'Bearer tk1', true], ['extratos.mtls.api.bb.com.br', 'GET', 'Bearer tk1', true]], 'só GET, com o certificado, e uma autorização só');
+    assert.strictEqual(b.pediu[0].caminho, '/v2/conta-corrente/agencia/297/conta/1213?gw-dev-app-key=app-inventada&numeroPaginaSolicitacao=1&quantidadeRegistroPaginaSolicitacao=120&dataInicioSolicitacao=5012026&dataFimSolicitacao=31012026'); assert.ok(b.pediu[1].caminho.includes('numeroPaginaSolicitacao=2')); }
+  /* a autorização vale 10 minutos, e a que venceu no meio é pedida de novo uma vez */
+  { const b = banco([pg(1, 0, [], 0), pg(1, 0, [], 0), pg(1, 0, [], 0)]); await roda(b); const o = { cred, agencia: '1', conta: '2', de: '2026-01-01', ate: '2026-01-02', pedir: b.pedir }; await B.extrato(Object.assign(o, { agora: () => 500e3 })); assert.strictEqual(b.auts, 1); await B.extrato(Object.assign(o, { agora: () => 541e3 })); assert.strictEqual(b.auts, 2); }
+  { const nao = { http: 401, json: { erros: [{ mensagem: 'token expirado app-inventada' }] } }, b = banco([nao, pg(1, 0, [{ a: 1 }], 1)]); assert.strictEqual((await roda(b)).ok, true); assert.strictEqual(b.auts, 2); const c = banco([nao, nao, nao]); assert.deepStrictEqual(await roda(c), { ok: false, erro: 'o banco respondeu HTTP 401: token expirado ***', http: 401 }); assert.strictEqual(c.pediu.length, 2, 'uma vez só'); }
+  /* limite e erro deles: espera e tenta; o que continua é erro */
+  { const b = banco([{ http: 429, json: null }, { http: 503, json: null }, pg(1, 0, [{ a: 1 }], 1)]); assert.strictEqual((await roda(b)).ok, true); assert.deepStrictEqual(b.esperou, [2000, 6000]); const c = banco([1, 2, 3, 4, 5].map(() => ({ http: 500, json: null }))); assert.deepStrictEqual(await roda(c), { ok: false, erro: 'o banco respondeu HTTP 500, e não deu pra ler', http: 500 }); assert.strictEqual(c.pediu.length, 4); }
+  /* 404: conta errada ou sem lançamento. Quem chama decide */
+  assert.deepStrictEqual(await roda(banco([{ http: 404, json: { erros: [{ mensagem: 'Nada consta' }] } }])), { ok: true, vazio: true, lancamentos: [], paginas: 0, diz: 'Nada consta' }); assert.strictEqual((await roda(banco([pg(1, 2, [{}], 2), { http: 404, json: null }]))).ok, false);
+  /* o que veio pela metade, pulado ou repetido não passa por extrato inteiro */
+  for (const [p, re] of [[[pg(1, 0, [{}], 2)], /disse 2 lançamentos e mandou 1/], [[pg(1, 3, [{}], 3)], /pulou da página 1 pra 3/], [[pg(1, 2, [{}], 2), pg(1, 2, [{}], 2)], /mandou a página 1 no lugar da 2/], [[{ http: 200, json: { numeroPaginaAtual: 1 } }], /não deu pra ler/], [[{ http: 200, json: null }], /não deu pra ler/], [[{ erro: 'caiu' }], /^caiu$/]]) { const r = await roda(banco(p)); assert.ok(!r.ok && re.test(r.erro), r.erro); }
+  { const b = banco(Array.from({ length: 200 }, (_, i) => pg(i + 1, i + 2, [{}], 999))); assert.ok(/passou de 100 páginas/.test((await roda(b)).erro)); }
+  /* não autorizou: não chega a perguntar o extrato, e o segredo não sai */
+  for (const [aut, erro] of [[{ http: 401, json: { error: 'invalid_client', error_description: 'segredo-inventado inválido' } }, 'o banco não autorizou (HTTP 401: *** inválido)'], [{ http: 200, json: {} }, 'o banco não autorizou (HTTP 200)'], [{ erro: 'não conectei no banco (ECONNRESET)' }, 'autorização: não conectei no banco (ECONNRESET)']]) { const b = banco([], { aut }), r = await roda(b); assert.deepStrictEqual([r.ok, r.erro, b.pediu.length], [false, erro, 0]); }
+  for (const [x, re] of [[{ de: '2026-01-01', ate: '2026-02-01' }, /até 31 dias/], [{ de: '2026-01-02', ate: '2026-01-01' }, /período inválido/], [{ de: 'x' }, /período inválido/], [{ conta: '' }, /sem a agência ou a conta/]]) { const b = banco([]); assert.ok(re.test((await roda(b, x)).erro)); assert.strictEqual(b.auts, 0); }
+
+  /* ═══ a conexão ═══ o certificado e a senha vão pro https; a senha errada é dita, e o erro não traz o endereço (ele tem a chave da aplicação) */
+  { const st = https.request, vi = []; const falso = (resp) => (op, cb) => { vi.push(op); const q = new EventEmitter(); q.write = (c) => vi.push(c); q.destroy = () => {}; q.end = () => setImmediate(() => { if (resp instanceof Error) return q.emit('error', resp); const r = new EventEmitter(); r.statusCode = resp[0]; r.destroy = () => {}; cb(r); for (const p of resp[1]) r.emit('data', Buffer.from(p)); r.emit('end'); }); return q; };
+    try { const p = { host: 'h', caminho: '/c?gw-dev-app-key=app-inventada', metodo: 'GET', headers: {}, cred };
+      https.request = falso([200, ['{"a":', '1}']]); assert.deepStrictEqual(await B.pedirHttp(p), { http: 200, json: { a: 1 } }); assert.deepStrictEqual([vi[0].cert, vi[0].key, vi[0].passphrase, vi[0].host, vi[0].method], [PEM, PEM, 'Sénha#1', 'h', 'GET']); assert.strictEqual(vi[0].rejectUnauthorized, undefined, 'confere quem é o banco');
+      https.request = falso([500, ['<html>']]); assert.deepStrictEqual(await B.pedirHttp(p), { http: 500, json: null }); https.request = falso(Object.assign(new Error('connect /c?gw-dev-app-key=app-inventada'), { code: 'ECONNRESET' })); assert.deepStrictEqual(await B.pedirHttp(p), { erro: 'não conectei no banco (ECONNRESET)' }); https.request = falso([200, ['x'.repeat(5e6), 'x'.repeat(5e6)]]); assert.ok(/grande demais/.test((await B.pedirHttp(p)).erro));
+    } finally { https.request = st; }
+    assert.deepStrictEqual(await B.pedirHttp({ host: '127.0.0.1', caminho: '/', metodo: 'GET', headers: {}, cred: Object.assign({}, cred, { senha: 'outra' }) }), { erro: 'a senha do certificado (BB_CERT_SENHA) não abre o certificado' }); }
+  acabou = true; console.log('✓ teste-bb-extratos: o cliente do Banco do Brasil só lê, confere as páginas e não escreve a credencial em lugar nenhum');
+})().catch((e) => { console.error(e); process.exit(1); });
