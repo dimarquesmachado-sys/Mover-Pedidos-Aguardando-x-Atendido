@@ -86,9 +86,9 @@ function montar(nome, soRota) {
   for (const [i, mais] of [[20, { pesoBruto: 0, pesoLiquido: 0 }], [21, { dimensoes: { largura: 0, altura: 1, profundidade: 1 } }], [22, { fornecedor: {} }]]) { CAT.doDetalhe(M.dir, [prod(i, 'M' + i, mais)], hora); M.conta('M' + i, i, 1, 'A-02-01-01'); M.b.produtos.push(prod(i, 'M' + i)); }
   M.b.pedidos.length = 0; await CT.tocar('good'); assert.deepStrictEqual(M.b.pedidos.sort(), ['/produtos/20', '/produtos/21', '/produtos/22']);
   assert.deepStrictEqual([M.kg('M20', 20), M.peca('21').m3, M.peca('22').custo], [0.2, 0.00009, 1.5]);
-  /* só sem custo: uma vez por dia */
-  M.b.produtos.push(prod(23, 'M23', { fornecedor: {} })); M.conta('M23', 23, 1, 'A-02-01-01'); await CT.tocar('good'); hora += 86000000; M.b.pedidos.length = 0;
-  await CT.tocar('good'); assert.ok(!M.b.pedidos.includes('/produtos/23')); hora += 500000; await CT.tocar('good'); assert.ok(M.b.pedidos.includes('/produtos/23'));
+  /* só sem custo: de hora em hora também (o dono, 30/12: "custo … já preenchi no bling") */
+  M.b.produtos.push(prod(23, 'M23', { fornecedor: {} })); M.conta('M23', 23, 1, 'A-02-01-01'); await CT.tocar('good'); hora += 3500000; M.b.pedidos.length = 0;
+  await CT.tocar('good'); assert.ok(!M.b.pedidos.includes('/produtos/23')); hora += 200000; M.b.produtos[M.b.produtos.length - 1] = prod(23, 'M23'); await CT.tocar('good'); assert.strictEqual(M.peca('23').custo, 1.5);
 
   /* 3. o Bling que não responde: para, o lido fica, ninguém mais fica marcado; e o teto por passada */
   const A = montar('amb');
