@@ -44,8 +44,8 @@
   {
    "nome": "ct7 sem peso não pede",
    "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": " || GP.kgDaPeca(pz.skus[p.chave], id) == null",
-   "para": ""
+   "de": "y.m3 == null || GP.kgDaPeca(pz.skus[p.chave], id) == null",
+   "para": "y.m3 == null"
   },
   {
    "nome": "ct8 sem custo não pede",
