@@ -1,0 +1,38 @@
+{
+ "origem": "O anúncio novo ganha o custo antes da 1ª venda (30/12/2026)",
+ "testes": [
+  "scripts/teste-custo-do-anuncio-novo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o anúncio novo não entra na fila",
+   "arquivo": "lib/checkout/custo-sync.js",
+   "de": "_tem.add(s.toUpperCase()); todos.add(s);",
+   "para": "_tem.add(s.toUpperCase());"
+  },
+  {
+   "nome": "a caixa diferente entra de novo",
+   "arquivo": "lib/checkout/custo-sync.js",
+   "de": "s && !_tem.has(s.toUpperCase())",
+   "para": "s"
+  },
+  {
+   "nome": "só o 1º SKU do anúncio",
+   "arquivo": "lib/checkout/custo-sync.js",
+   "de": "for (const sk of a.skus || [])",
+   "para": "for (const sk of (a.skus || []).slice(0, 1))"
+  },
+  {
+   "nome": "o SKU vazio vira pergunta",
+   "arquivo": "lib/checkout/custo-sync.js",
+   "de": "if (s && !_tem",
+   "para": "if (!_tem"
+  },
+  {
+   "nome": "a foto estragada derruba a fila",
+   "arquivo": "lib/checkout/custo-sync.js",
+   "de": "todos.add(s); } }\n  } catch (e) {}",
+   "para": "todos.add(s); } }\n  } catch (e) { throw e; }"
+  }
+ ]
+}
