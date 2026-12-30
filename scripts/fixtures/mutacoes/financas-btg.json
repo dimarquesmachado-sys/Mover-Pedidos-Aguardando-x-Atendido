@@ -109,7 +109,7 @@
   {
    "nome": "b19 a TED não casa com o banco",
    "arquivo": "lib/financas-transferencias.js",
-   "de": "(c.conta === 'btg' || minha(x))",
+   "de": "(c.conta === 'btg' || x.sem_dono || minha(x))",
    "para": "minha(x)"
   },
   {

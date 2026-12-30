@@ -133,8 +133,8 @@
   {
    "nome": "m22 soma o que não fecha",
    "arquivo": "lib/financas-movimento.js",
-   "de": "if (r && r.fecha) { const k",
-   "para": "if (r) { const k"
+   "de": ".filter((r) => r && r.fecha))) { const k",
+   "para": ".filter((r) => r))) { const k"
   },
   {
    "nome": "m23 mistura duas contas",
@@ -289,8 +289,8 @@
   {
    "nome": "m49 o nome da conta sem proteção",
    "arquivo": "lib/checkout/painel/financas.html",
-   "de": "<b>' + esc(c.nome) + ' <small",
-   "para": "<b>' + c.nome + ' <small"
+   "de": "<b>' + esc(c.nome) + (c.numero",
+   "para": "<b>' + c.nome + (c.numero"
   },
   {
    "nome": "m50 não vê o buraco dentro do mês",

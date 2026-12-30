@@ -19,7 +19,7 @@
   {"nome": "a7 adivinha entre dois", "arquivo": "lib/financas-gastos.js", "de": "if (iguais.length === 1) {", "para": "if (iguais.length) {"},
   {"nome": "a8 cortado antes do inteiro", "arquivo": "lib/financas-gastos.js", "de": "cortada(a) - cortada(b) || b.length", "para": "cortada(b) - cortada(a) || b.length"},
   {"nome": "a9 curto antes do comprido", "arquivo": "lib/financas-gastos.js", "de": "|| b.length - a.length ||", "para": "|| a.length - b.length ||"},
-  {"nome": "a10 anos juntos", "arquivo": "lib/financas-gastos.js", "de": "marketplace[x.dia.slice(0, 4)] = marketplace[x.dia.slice(0, 4)] ||", "para": "marketplace['2026'] = marketplace['2026'] ||"},
+  {"nome": "a10 anos juntos", "arquivo": "lib/financas-gastos.js", "de": "const a = o[x.dia.slice(0, 4)] = o[x.dia.slice(0, 4)] ||", "para": "const a = o['2026'] = o['2026'] ||"},
   {"nome": "s1 sócio saído", "arquivo": "lib/financas-gastos.js", "de": "(k) => k.ativo && liso(k.nome)", "para": "(k) => liso(k.nome)"},
   {"nome": "s2 categoria desligada", "arquivo": "lib/financas-gastos.js", "de": "k.id === id && k.ativa && TIPOS", "para": "k.id === id && TIPOS"},
   {"nome": "s3 importação vira gasto", "arquivo": "lib/financas-gastos.js", "de": "if (diz(MERCADORIA)) return", "para": "if (false) return"},
