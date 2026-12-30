@@ -38,8 +38,8 @@
     {
       "nome": "a8 a volta curta deixa buraco",
       "arquivo": "lib/tiktok-pagamentos.js",
-      "de": "segue = seg(g.desde) && seg(g.ate) && g.ate >= curta",
-      "para": "segue = seg(g.desde) && seg(g.ate)"
+      "de": "seg(g.desde) && seg(g.ate) && g.ate >= curta,",
+      "para": "seg(g.desde) && seg(g.ate),"
     },
     {
       "nome": "a9 o que não terminou não é relido",
@@ -50,8 +50,8 @@
     {
       "nome": "a10 o começo garantido anda pra frente",
       "arquivo": "lib/tiktok-pagamentos.js",
-      "de": "if (!segue) g.desde = desde;",
-      "para": "g.desde = desde;"
+      "de": "if (!segue) { g.desde = desde; g.com_final = true; }",
+      "para": "g.desde = desde; g.com_final = true;"
     },
     {
       "nome": "a11 o limite de chamadas derruba",
@@ -80,8 +80,8 @@
     {
       "nome": "a16 a que falhou não volta na próxima subida",
       "arquivo": "lib/tiktok-pagamentos.js",
-      "de": "!!g.ate || !!g.vazio",
-      "para": "!!g.em"
+      "de": "(!!g.ate && !!g.com_final) || !!g.vazio",
+      "para": "true"
     },
     {
       "nome": "b1 qualquer Pix é do TikTok",
@@ -110,8 +110,8 @@
     {
       "nome": "b5 um depósito pra dois",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": ".filter((x) => x.que === null && x.de",
-      "para": ".filter((x) => x.de"
+      "de": "filter((x) => x.que === null && final.serve(x, b.c))",
+      "para": "filter((x) => final.serve(x, b.c))"
     },
     {
       "nome": "b6 o que vence por último pega primeiro",
@@ -278,8 +278,8 @@
     {
       "nome": "s2 a conta onde já caiu não conta",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "donas.has(final) ? [...donas.get(final)] : usaveis",
-      "para": "usaveis"
+      "de": "{ const [a, b] = [...v].sort((x, y) => y[1] - x[1]); if (!b || a[1] > b[1]) de.set(c, a[0]); }",
+      "para": "{ }"
     },
     {
       "nome": "s3 o número com dígito não casa",
@@ -296,8 +296,8 @@
     {
       "nome": "s5 o buraco de outro banco atrapalha",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "const suas = p.final ? donas.get(p.final) : bancosDe(contas);",
-      "para": "const suas = p.final && donas.get(p.final).length ? contas : p.final ? [] : bancosDe(contas);"
+      "de": "const suas = p.final ? final.contas(p.final) : bancosDe(contas);",
+      "para": "const suas = p.final && final.contas(p.final).length ? contas : p.final ? [] : bancosDe(contas);"
     },
     {
       "nome": "s6 o extrato sem ler de outra conta atrapalha",
@@ -334,6 +334,66 @@
       "arquivo": "lib/checkout/painel/financas.html",
       "de": "s.outra ? 'falta o extrato da conta final ' + esc(s.final) : ",
       "para": ""
+    },
+    {
+      "nome": "a20 o guardado sem o final fica como está",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "segue = g.com_final && ",
+      "para": "segue = "
+    },
+    {
+      "nome": "a21 a subida não refaz o guardado sem o final",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "(!!g.ate && !!g.com_final) ||",
+      "para": "!!g.ate ||"
+    },
+    {
+      "nome": "s10 a conta de um final recebe o de outro",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "(de.has(c) ? de.get(c) === p.final :",
+      "para": "(false ? false :"
+    },
+    {
+      "nome": "s11 o final com conta cai na de outro número",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "!(c.numero && peloNumero.has(p.final))",
+      "para": "true"
+    },
+    {
+      "nome": "s12 a conta que não diz o número não recebe",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "!(c.numero && peloNumero.has(p.final))",
+      "para": "!peloNumero.has(p.final)"
+    },
+    {
+      "nome": "s13 o depósito que serve a dois ensina",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "if (f.size !== 1 || f.has(null)) continue;",
+      "para": "if (f.has(null)) continue;"
+    },
+    {
+      "nome": "s14 o que não diz o final não conta",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "if (f.size !== 1 || f.has(null)) continue;",
+      "para": "f.delete(null); if (f.size !== 1) continue;"
+    },
+    {
+      "nome": "s15 empate ensina",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "if (!b || a[1] > b[1])",
+      "para": "if (true)"
+    },
+    {
+      "nome": "s16 a minoria ensina",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "sort((x, y) => y[1] - x[1])",
+      "para": "sort((x, y) => x[1] - y[1])"
+    },
+    {
+      "nome": "s17 aprende depois de ver só o número",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "filter((p) => serve(p, b.c)).map(",
+      "para": "map("
     }
   ]
 }
