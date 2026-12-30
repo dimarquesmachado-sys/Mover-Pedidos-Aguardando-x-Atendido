@@ -86,8 +86,8 @@
     {
       "nome": "c8 o banco não respondeu, e segue perguntando",
       "arquivo": "lib/financas-bb-api.js",
-      "de": "grava(); cai = true; break; }",
-      "para": "grava(); continue; }"
+      "de": "cai = true; break; }",
+      "para": "continue; }"
     },
     {
       "nome": "c9 pede o mês que ainda não fechou",
@@ -116,8 +116,8 @@
     {
       "nome": "c13 o estragado vira recomeço",
       "arquivo": "lib/financas-bb-api.js",
-      "de": "throw new Error('o que se sabe do extrato do banco está estragado'); return j;",
-      "para": "return { provado: {}, tentou: {} }; return j;"
+      "de": "throw new Error('o que se sabe do extrato do banco está estragado');",
+      "para": "return { regra: REGRA, provado: {}, tentou: {} };"
     },
     {
       "nome": "c14 o que entrou não vai pro DRE se o seguinte falha",
@@ -172,6 +172,36 @@
       "arquivo": "lib/financas-bb-api.js",
       "de": "(\\d[\\d.]*)-([\\dxX])\\s*\\/\\s*(\\d[\\d.]*)-([\\dxX])\\s*$/.exec(n || '')",
       "para": "(\\d[\\d.]*)-?([\\dxX])\\s*\\/\\s*(\\d[\\d.]*)-?([\\dxX])\\s*$/.exec(n || '')"
+    },
+    {
+      "nome": "f1 a chave que não vale gasta a tentativa da prova",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "const x = await pede(n, prova.mes); if (x.ok || x.paginas) tenta(k, x.erro || '');",
+      "para": "const x = await pede(n, prova.mes); tenta(k, x.erro || '');"
+    },
+    {
+      "nome": "f2 a chave que não vale gasta a tentativa do mês",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "const x = await pede(n, mes); if (x.ok || x.paginas) tenta(k, x.erro || '');",
+      "para": "const x = await pede(n, mes); tenta(k, x.erro || '');"
+    },
+    {
+      "nome": "f3 a consulta que não houve é contada",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "x.paginas || (x.ok ? 1 : 0)",
+      "para": "x.paginas || 1"
+    },
+    {
+      "nome": "f4 a tentativa de antes ainda segura",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "return j.regra === REGRA ? j : { regra: REGRA, provado: j.provado, tentou: {} };",
+      "para": "return j;"
+    },
+    {
+      "nome": "f5 perde a prova que já fez",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "provado: j.provado, tentou: {} }",
+      "para": "provado: {}, tentou: {} }"
     }
   ]
 }
