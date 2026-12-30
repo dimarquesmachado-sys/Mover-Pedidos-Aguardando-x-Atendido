@@ -8,20 +8,20 @@
   {
    "nome": "h1 o sku não filtra",
    "arquivo": "lib/galpao-historico.js",
-   "de": "const doSku = (l) => !chaves.size || chaves.has(String((l && (l.chave || l.sku)) || '').toUpperCase());",
+   "de": "const doSku = (l, i) => !chave || (dono ? dono[i].chave : alto(l && (l.chave || l.sku))) === chave;",
    "para": "const doSku = () => true;"
   },
   {
    "nome": "h2 o sku pega o parecido (KJGD-339 traz o KJGD-339-PRETO)",
    "arquivo": "lib/galpao-historico.js",
-   "de": "chaves.has(String((l && (l.chave || l.sku)) || '').toUpperCase());",
-   "para": "[...chaves].some((c) => String((l && (l.chave || l.sku)) || '').toUpperCase().indexOf(c) === 0);"
+   "de": "const doSku = (l, i) => !chave || (dono ? dono[i].chave : alto(l && (l.chave || l.sku))) === chave;",
+   "para": "const doSku = (l, i) => !chave || (dono ? dono[i].chave : alto(l && (l.chave || l.sku))).indexOf(chave) === 0;"
   },
   {
    "nome": "h3 o sku com diferença de caixa",
    "arquivo": "lib/galpao-historico.js",
-   "de": ".map((s) => String(s == null ? '' : s).trim().toUpperCase())",
-   "para": ".map((s) => String(s == null ? '' : s).trim())"
+   "de": "const chave = alto(op.sku), dono",
+   "para": "const chave = String(op.sku == null ? '' : op.sku).trim(), dono"
   },
   {
    "nome": "h4 a rota não passa o sku",
