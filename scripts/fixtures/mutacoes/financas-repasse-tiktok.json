@@ -110,8 +110,8 @@
     {
       "nome": "b5 um depósito pra dois",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "filter((x) => x.que === null && final.serve(x, b.c))",
-      "para": "filter((x) => final.serve(x, b.c))"
+      "de": "if (par.has(p) && !casa(par.get(p), vistos)) return false;",
+      "para": ""
     },
     {
       "nome": "b6 o que vence por último pega primeiro",
@@ -394,6 +394,18 @@
       "arquivo": "lib/financas-repasse-tiktok.js",
       "de": "filter((p) => serve(p, b.c)).map(",
       "para": "map("
+    },
+    {
+      "nome": "s18 o depósito já casado não cede",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "if (par.has(p) && !casa(par.get(p), vistos)) return false;",
+      "para": "if (par.has(p)) return false;"
+    },
+    {
+      "nome": "s19 o que não diz a conta vai na frente",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "!x.final - !y.final ||",
+      "para": "!y.final - !x.final ||"
     }
   ]
 }
