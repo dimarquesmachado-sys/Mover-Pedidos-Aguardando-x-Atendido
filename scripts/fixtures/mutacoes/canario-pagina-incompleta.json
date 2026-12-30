@@ -69,6 +69,24 @@
    "arquivo": "lib/checkout/canario-empresa.js",
    "de": "if (!Array.isArray(d.orders) && !(d.orders == null && d.total_count != null && Number(d.total_count) === 0)) {",
    "para": "if (d.orders == null && !(d.total_count != null && Number(d.total_count) === 0)) {"
+  },
+  {
+   "nome": "i20 (29/12) Shopee: a lista atrasada passa como inteira",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "if (cru && /outdated|up-to-date|get_shipment_list/i.test(",
+   "para": "if (false && /outdated|up-to-date|get_shipment_list/i.test("
+  },
+  {
+   "nome": "i21 (29/12) Shopee: qualquer aviso vira lista atrasada",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "/outdated|up-to-date|get_shipment_list/i.test(JSON.stringify([cru.warning, resp && resp.warning]))",
+   "para": "(cru.warning || (resp && resp.warning))"
+  },
+  {
+   "nome": "i22 (29/12) Shopee: o aviso dentro da resposta não é visto",
+   "arquivo": "lib/checkout/canario-empresa.js",
+   "de": "JSON.stringify([cru.warning, resp && resp.warning])",
+   "para": "JSON.stringify([cru.warning])"
   }
  ]
 }
