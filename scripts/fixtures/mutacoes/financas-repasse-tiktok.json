@@ -122,7 +122,7 @@
     {
       "nome": "b7 sem extrato, diz que não caiu",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "if (!suas.length || faltam.length) {",
+      "de": "if ((!p.final && !bancosDe(contas).length) || faltam.length) {",
       "para": "if (false) {"
     },
     {
@@ -296,8 +296,8 @@
     {
       "nome": "s5 o buraco de outro banco atrapalha",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "const suas = p.final ? final.contas(p.final) : bancosDe(contas);",
-      "para": "const suas = p.final && final.contas(p.final).length ? contas : p.final ? [] : bancosDe(contas);"
+      "de": "const suas = p.final ? final.contas(p.final) : usaveis;",
+      "para": "const suas = p.final && final.contas(p.final).length ? contas : p.final ? [] : usaveis;"
     },
     {
       "nome": "s6 o extrato sem ler de outra conta atrapalha",
@@ -308,14 +308,14 @@
     {
       "nome": "s7 a carteira não recebe",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "contas.filter((c) => c.conta !== 'btg')",
-      "para": "bancosDe(contas)"
+      "de": "recebe = (c) => c.conta !== 'btg',",
+      "para": "recebe = (c) => !['btg', 'mercado-pago', 'magalu-pay', 'shopee'].includes(c.conta),"
     },
     {
       "nome": "s8 a conta investimento recebe",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "contas.filter((c) => c.conta !== 'btg')",
-      "para": "contas"
+      "de": "recebe = (c) => c.conta !== 'btg',",
+      "para": "recebe = () => true,"
     },
     {
       "nome": "s9 o que falhou conta na conta",
@@ -406,6 +406,24 @@
       "arquivo": "lib/financas-repasse-tiktok.js",
       "de": "!x.final - !y.final ||",
       "para": "!y.final - !x.final ||"
+    },
+    {
+      "nome": "s20 sem o final, a carteira não lida não conta",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "=== d.numero)) : recebe);",
+      "para": "=== d.numero)) : undefined);"
+    },
+    {
+      "nome": "s21 sem o final, só a carteira guardada basta",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "if ((!p.final && !bancosDe(contas).length) || faltam.length) {",
+      "para": "if (faltam.length) {"
+    },
+    {
+      "nome": "s22 sem o final, só os bancos contam",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "final.contas(p.final) : usaveis;",
+      "para": "final.contas(p.final) : bancosDe(contas);"
     }
   ]
 }
