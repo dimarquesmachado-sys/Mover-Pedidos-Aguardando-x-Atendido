@@ -8,7 +8,7 @@
   {
    "nome": "pn1 o que já está no índice é lido de novo",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "if (ids.has(id) || skus.has(chave(it.codigo))) continue;",
+   "de": "if (!trocou && (ids.has(id) || skus.has(chave(it.codigo)))) continue;",
    "para": "if (false) continue;"
   },
   {

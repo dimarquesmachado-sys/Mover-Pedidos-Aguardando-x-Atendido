@@ -8,8 +8,8 @@
   {
    "nome": "mi1 a gravação que falhou é dada como feita",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "      return true;\n    } catch (e) { return false; }\n  }\n  const ERRO_LER",
-   "para": "      return true;\n    } catch (e) { return true; }\n  }\n  const ERRO_LER"
+   "de": "      return true;\n    } catch (e) { return false; }\n  }\n  /* (30/12) os códigos trocados",
+   "para": "      return true;\n    } catch (e) { return true; }\n  }\n  /* (30/12) os códigos trocados"
   },
   {
    "nome": "mi2 o histórico que falhou não é avisado",

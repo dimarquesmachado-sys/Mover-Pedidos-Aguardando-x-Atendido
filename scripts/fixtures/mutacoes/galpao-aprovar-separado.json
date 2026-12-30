@@ -33,7 +33,7 @@
   {
    "nome": "j5 a fila de agora sem o separado",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "    const separado = f.atendido > 0 ? Math.min(f.atendido, separadoDaFila(arqSeparacao(), sku, _fila.atendidos, (k) => estoque().recontagensDe(k))) : 0;",
+   "de": "    const separado = f.atendido > 0 ? Math.min(f.atendido, separadoDaFila(arqSeparacao(), sku, _fila.atendidos, (k) => estoque().recontagensDe(k), estoque().skusDeAntes(sku))) : 0;",
    "para": "    const separado = 0;"
   },
   {
@@ -141,13 +141,13 @@
   {
    "nome": "r7 a rota não passa a recontagem",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "(k) => estoque().recontagensDe(k))) : 0;",
+   "de": "(k) => estoque().recontagensDe(k), estoque().skusDeAntes(sku))) : 0;",
    "para": "() => ({ ok: true, recontagens: {}, desde: '2000-01-01T00:00:00.000Z' }))) : 0;"
   },
   {
    "nome": "r8 (Codex #1155, 3ª) a recontagem vem do item (o Mover apaga)",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "(k) => estoque().recontagensDe(k))) : 0;",
+   "de": "(k) => estoque().recontagensDe(k), estoque().skusDeAntes(sku))) : 0;",
    "para": "(k) => { const c = estoque().contagensDe(k); return Object.assign({}, c, { recontagens: c.contagens, desde: '2000-01-01T00:00:00.000Z' }); })) : 0;"
   },
   {

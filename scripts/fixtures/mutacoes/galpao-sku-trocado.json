@@ -1,0 +1,255 @@
+{
+ "origem": "O SKU trocado no Bling: o WMS acompanha sozinho (30/12)",
+ "_nota": "galpao-sku-trocado, galpao-estoque › trocarSku, a separação e o relógio dos alterados",
+ "testes": [
+  "scripts/teste-galpao-sku-trocado.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "st1 o código velho não leva ao novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return t && !(id != null",
+   "para": "return false && !(id != null"
+  },
+  {
+   "nome": "st2 o velho dado a outro produto ainda leva ao primeiro",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    delete d.trocados[k];   /* (30/12",
+   "para": "    /* (30/12"
+  },
+  {
+   "nome": "st3 o id de quem pede não conta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "id != null && String(id).trim() !== '' && String(id).trim() !== t.id",
+   "para": "false"
+  },
+  {
+   "nome": "st4 a troca seguinte perde o primeiro código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (chaveSku(d.trocados[v].sku) === k0) d.trocados[v] =",
+   "para": "if (false) d.trocados[v] ="
+  },
+  {
+   "nome": "st5 voltar pro primeiro código vira volta sem fim",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      delete d.trocados[k1];\n",
+   "para": ""
+  },
+  {
+   "nome": "st6 a caixa com código fica com o velho",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (d.lpn[c] && d.lpn[c].chave === k0) Object",
+   "para": "if (false) Object"
+  },
+  {
+   "nome": "st7 o envio repetido conta de novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "marca: String(m[e].marca).replace('|' + k0 + '|', '|' + k1 + '|')",
+   "para": "marca: m[e].marca"
+  },
+  {
+   "nome": "st8 o contado zero fica pra trás",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "passa('zerados',",
+   "para": "if (false) passa('zerados',"
+  },
+  {
+   "nome": "st9 o não está aqui fica pra trás",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "passa('refZero',",
+   "para": "if (false) passa('refZero',"
+  },
+  {
+   "nome": "st10 as peças por caixa ficam pra trás",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "passa('caixas',",
+   "para": "if (false) passa('caixas',"
+  },
+  {
+   "nome": "st11 a recontagem fica pra trás",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "passa('recontado',",
+   "para": "if (false) passa('recontado',"
+  },
+  {
+   "nome": "st12 o código de outro produto é tomado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (k0 !== k1 && todas(k1).some((x) => idTxt(x) !== id)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "st13 o produto em volumes muda pela metade",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "k.startsWith(k0 + '-PARTE') && RE_VOLUME.test(k)))) return",
+   "para": "false))) return"
+  },
+  {
+   "nome": "st14 a caixa 2 vira o produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (id && !RE_VOLUME.test(k)) (porId",
+   "para": "if (id) (porId"
+  },
+  {
+   "nome": "st15 a entrada por nota passa por contagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "dali.every((l) => l.tipo === 'contagem') && ",
+   "para": ""
+  },
+  {
+   "nome": "st16 a contagem velha vence a nova",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " && String(d.itens[e][k1].contado_em) > String(d.itens[e][k0].contado_em)",
+   "para": ""
+  },
+  {
+   "nome": "st17 o admin lançando não segura",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (_travas.has(travaDe(k0)) || _travas.has(travaDe(k1))) return TRAVADO;",
+   "para": ""
+  },
+  {
+   "nome": "st18 o desfazer volta com o código velho",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "esquecerDesfazer(d, k0); esquecerDesfazer(d, k1);",
+   "para": ""
+  },
+  {
+   "nome": "st19 a troca não fica no histórico",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (k0 !== k1) registrarLinha({ id: novaRef(quando).id, tipo: 'sku'",
+   "para": "if (false) registrarLinha({ id: novaRef(quando).id, tipo: 'sku'"
+  },
+  {
+   "nome": "st20 o histórico do produto perde o de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": ".concat(skusDeAntes(skuDeHoje(o.sku)))",
+   "para": ""
+  },
+  {
+   "nome": "st21 o relatório divide o produto em dois",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (r.ok && Object.keys(m).length) r.linhas",
+   "para": "if (false) r.linhas"
+  },
+  {
+   "nome": "st22 vários de uma vez respondem só no código novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (k && k !== h && r[campo][h]) r[campo][k]",
+   "para": "if (false) r[campo][k]"
+  },
+  {
+   "nome": "st23 só conferir já muda",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (o.soVer) return r;\n",
+   "para": ""
+  },
+  {
+   "nome": "st24 o excluído do Bling troca",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "p.situacao !== 'E'",
+   "para": "true"
+  },
+  {
+   "nome": "st25 o que está ao lado não vai",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "for (const a of AO_LADO) passar(",
+   "para": "for (const a of []) passar("
+  },
+  {
+   "nome": "st26 o arquivo ilegível é ignorado",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "if (!m || typeof m !== 'object' || Array.isArray(m)) throw new Error('não consegui ler ' + nome);",
+   "para": "if (!m) return;"
+  },
+  {
+   "nome": "st27 o do código novo é trocado pelo velho",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "if (!Object.prototype.hasOwnProperty.call(m, k1)) m[k1] = m[k0]; else if (junta) m[k1] = junta(m[k0], m[k1]);",
+   "para": "m[k1] = m[k0];"
+  },
+  {
+   "nome": "st28 a troca em cadeia não espera",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "for (let andou = true; andou && fila.length;) {",
+   "para": "for (let andou = true, uma = 0; andou && fila.length && !uma++;) {"
+  },
+  {
+   "nome": "st29 a lista de antes não é lida com o código novo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "return comOsCodigosDeHoje(d, hoje);",
+   "para": "return d;"
+  },
+  {
+   "nome": "st30 o não tem aqui se perde",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (n === c) continue;\n",
+   "para": "    continue;\n"
+  },
+  {
+   "nome": "st31 o pedido de antes vira outra linha",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "SEM_SKU ? '' : hoje(sku0)",
+   "para": "SEM_SKU ? '' : sku0"
+  },
+  {
+   "nome": "st32 o bipe com o código velho não acha a linha",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const k = chaveDeHoje(o && o.sku), ln = l.linhas.find((x) => x.chave && x.chave === k);",
+   "para": "const k = chaveSku(o && o.sku), ln = l.linhas.find((x) => x.chave && x.chave === k);"
+  },
+  {
+   "nome": "st33 o pedido separado antes trava",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "  comOsCodigosDeHoje(d, hoje);\n  const sairam",
+   "para": "  const sairam"
+  },
+  {
+   "nome": "st34 a composição de agora no código velho",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "composicaoDe(atual, hoje), nasListas",
+   "para": "composicaoDe(atual), nasListas"
+  },
+  {
+   "nome": "st35 o separado de antes some da fila",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "[k].concat(deAntes || [])",
+   "para": "[k]"
+  },
+  {
+   "nome": "st36 o relógio não passa a contagem",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "const contagem = (lista) => {",
+   "para": "const contagem = (lista) => { if (lista) return;"
+  },
+  {
+   "nome": "st37 não volta pra pegar os de antes",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (d && d.regra !== REGRA) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "st38 o índice fica com o código velho",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "const trocou = ids.has(id) && !ids.get(id).has(chave(it.codigo));",
+   "para": "const trocou = false;"
+  },
+  {
+   "nome": "st39 relê o detalhe guardado",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (trocou && o.esquecerDetalhe)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "st40 a busca por nome mostra os dois",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "{ delete idx[k]; mudou = true; }",
+   "para": "{ }"
+  },
+  {
+   "nome": "st41 a contagem que não lê passa calada",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (!r.ok) throw new Error(r.erro);",
+   "para": ""
+  }
+ ]
+}

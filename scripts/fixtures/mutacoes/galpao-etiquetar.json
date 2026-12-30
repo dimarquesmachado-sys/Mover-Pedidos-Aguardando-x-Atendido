@@ -324,8 +324,8 @@
   {
    "nome": "(#1233) o etiquetou sem o título",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "etiquetar: '🏷️ Etiquetou' };",
-   "para": "etiquetar: undefined };"
+   "de": "etiquetar: '🏷️ Etiquetou', sku:",
+   "para": "etiquetar: undefined, sku:"
   },
   {
    "nome": "(#1233) o desfazer do etiquetar dito contagem",

@@ -1,0 +1,128 @@
+'use strict';
+/* 30/12 — O SKU TROCADO NO BLING, E O WMS ACOMPANHA SOZINHO. O caso: o dono trocou o código das lixas de 225 mm um dia depois de contadas (10-AE-8f-225mm-G100 → 10-AE-8f-g100-225mm).
+   Com as peças de produção: o relógio que lê os alterados do Bling, a contagem, a lista de separação, o histórico e o que é guardado por SKU ao lado. O produto não some, não se conta
+   em dobro, e quem chega com o código velho acha; quando não dá pra saber, nada muda e o motivo é dito. */
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
+const T = require('../lib/galpao-sku-trocado'), GE = require('../lib/galpao-estoque'), SEP = require('../lib/galpao-separacao'), PN = require('../lib/checkout/produtos-novos-indice');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sku-trocado-')); process.on('exit', () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* segue */ } });
+const log = console.log, warn = console.warn; console.log = () => {}; console.warn = () => {};
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } }, writeJson = (f, v) => { fs.writeFileSync(f, JSON.stringify(v)); return true; };
+let hora = Date.parse('2026-12-30T04:00:00Z');
+const agora = () => (hora += 1000), VELHO = '10-AE-8f-225mm-G100', NOVO = '10-AE-8f-g100-225mm', A = 'A-07-03-01', B = 'A-04-06-01', C = 'B-01-01-01';
+let n = 0;
+function galpao() {
+  const dir = path.join(tmp, 'g' + (++n)); fs.mkdirSync(dir);
+  const E = () => GE.criar({ arquivo: path.join(dir, 'galpao-estoque.json') }), e = E();
+  const conta = (sku, id, end, qtd, mais) => { const r = e.definir(Object.assign({ endereco: end, sku, qtd, quem: 'Adriano', agora: agora(), produto: id ? { id, nome: 'Lixa' } : {} }, mais)); assert.ok(r.ok, r.erro); return r; };
+  const troca = (...ps) => T.acompanhar({ CACHE_DIR: dir, agora, produtos: ps.map(([id, codigo, situacao]) => ({ id, codigo, situacao: situacao || 'A' })) });
+  return { dir, e, E, conta, troca, onde: (s) => { const r = e.ondeEsta(s); return r.locais.map((l) => l.endereco + ':' + l.qtd).join(' '); }, cru: () => readJson(path.join(dir, 'galpao-estoque.json')) };
+}
+
+(async () => {
+  /* 1. o caso: as duas posições passam pro código novo, com quem contou e quando; o velho leva ao mesmo produto; a foto do Bling que estava a caminho chega */
+  let g = galpao();
+  g.conta(VELHO, 100, A, 140, { master: false }); const ult = g.conta(VELHO, 100, B, 360, { master: true, por_caixa: 120, medida: { l: 24, a: 47, p: 70 } });
+  g.conta('OUTRO', 200, A, 7);
+  const antes = g.cru().itens[B][VELHO.toUpperCase()];
+  assert.deepStrictEqual(g.troca([100, NOVO], [200, 'OUTRO'], [300, 'NINGUEM']), { ok: true, trocados: [{ de: VELHO, para: NOVO }], pendentes: [] });
+  let d = g.cru(); assert.deepStrictEqual([Object.keys(d.itens[A]).sort(), d.itens[B][NOVO.toUpperCase()]], [[NOVO.toUpperCase(), 'OUTRO'], Object.assign({}, antes, { sku: NOVO })]);
+  assert.deepStrictEqual([g.onde(NOVO), g.onde(VELHO), g.e.ondeEsta(VELHO).codigo, g.e.resumo().produtos.length, g.e.caixaDe(VELHO).por_caixa], [B + ':360 ' + A + ':140', B + ':360 ' + A + ':140', NOVO, 2, 120]);
+  assert.strictEqual(g.e.referencia({ sku: ult.referencia.sku, id: ult.referencia.id, bling: 500 }).achou, 1, 'a foto do Bling pedida com o código velho');
+  assert.deepStrictEqual([g.e.ondeEstao([VELHO]).locais[VELHO.toUpperCase()].length, Object.keys(g.e.contagensDeVarios([VELHO]).contagens[VELHO.toUpperCase()]).length, !!g.e.caixasDe([VELHO]).caixas[VELHO.toUpperCase()], Object.keys(g.e.contagensDe(VELHO).contagens).length, Object.keys(g.e.recontagensDe(VELHO).recontagens).length], [2, 2, true, 2, 2]);
+  assert.deepStrictEqual(g.troca([100, NOVO]), { ok: true, trocados: [], pendentes: [] }, 'já passou: nada');
+  /* o histórico do produto traz o de antes e diz a troca; os relatórios somam no mesmo produto */
+  const h = g.e.historico({ sku: NOVO }).linhas; assert.deepStrictEqual([h.map((l) => l.tipo), h[0].de_sku, h[0].quem, h[0].celulas.map((c) => c.antes === c.depois)], [['sku', 'contagem', 'contagem'], VELHO, 'Bling', [true, true]]);
+  assert.strictEqual(g.e.historico({ sku: VELHO }).linhas.length, 3); assert.ok(g.e.lancamentosDesde({ tipos: ['contagem'] }).linhas.filter((l) => l.chave !== 'OUTRO').every((l) => l.sku === NOVO));
+  { const html = require('../lib/checkout/painel/inventario-galpao').historicoHtml(h, {}); assert.ok(html.includes('Código trocado no Bling: ' + VELHO + ' → ' + NOVO)); }
+  /* contar, mover e tirar com o código velho é no mesmo produto; o desfazer de antes da troca não volta com o código velho */
+  assert.deepStrictEqual(g.e.desfaziveisDe('Adriano').lista.map((x) => x.sku), ['OUTRO']);
+  g.conta(VELHO, null, A, 139); assert.ok(g.e.mover({ de: A, para: C, sku: VELHO, qtd: 9, quem: 'x', agora: agora() }).ok); assert.deepStrictEqual([g.onde(NOVO), g.e.resumo().produtos.length], [B + ':360 ' + A + ':130 ' + C + ':9', 2]);
+  /* trocou de novo (o g1800 que virou g180): todos os códigos de antes levam ao de agora; e voltar pro primeiro também */
+  g.troca([100, 'G180']); assert.deepStrictEqual([g.onde(VELHO), g.onde(NOVO), g.e.skuDeHoje(VELHO), g.e.skusDeAntes('g180').sort()], [g.onde('G180'), g.onde('G180'), 'G180', [VELHO.toUpperCase(), NOVO.toUpperCase()].sort()]);
+  g.troca([100, VELHO]); assert.deepStrictEqual([g.e.skuDeHoje(VELHO), g.e.skuDeHoje('G180'), g.e.ondeEsta('G180').total], [VELHO, VELHO, 499]);
+  /* só a grafia (o Bling diferencia maiúscula) */
+  g.troca([200, 'Outro']); assert.deepStrictEqual([g.e.ondeEsta('OUTRO').codigo, g.e.skuDeHoje('OUTRO'), g.e.historico({ sku: 'OUTRO' }).linhas.length], ['Outro', 'OUTRO', 1]);
+  /* o código velho dado a OUTRO produto: é o dele, e deixa de levar ao primeiro */
+  g = galpao(); g.conta('A', 1, A, 5); g.troca([1, 'A2']); g.conta('A', 9, B, 3);
+  assert.deepStrictEqual([g.onde('A'), g.onde('A2'), g.e.skuDeHoje('A')], [B + ':3', A + ':5', 'A']);
+
+  /* 2. a repetição de um envio de antes da troca é a mesma: não conta nem tira duas vezes */
+  g = galpao(); g.conta('A', 1, A, 10, { envio: 'envio-contagem-1' });
+  assert.ok(g.e.mover({ de: A, para: B, sku: 'A', qtd: 2, quem: 'x', envio: 'envio-mover-0001', agora: agora() }).ok);
+  assert.ok(g.e.separar({ endereco: A, sku: 'A', qtd: 3, quem: 'x', lista: 'L1', envio: 'envio-separa-001', agora: agora() }).ok);
+  g.troca([1, 'Z']);
+  assert.deepStrictEqual([g.e.separar({ endereco: A, sku: 'A', qtd: 3, quem: 'x', lista: 'L1', envio: 'envio-separa-001', agora: agora() }).repetido, g.e.separacaoJaFeita({ endereco: A, sku: 'A', qtd: 3, lista: 'L1', envio: 'envio-separa-001' }).ok, g.e.moverJaFeito({ de: A, para: B, sku: 'A', qtd: 2, envio: 'envio-mover-0001' }).repetido, g.e.definir({ endereco: A, sku: 'A', qtd: 10, envio: 'envio-contagem-1', quem: 'x' }).repetido, g.onde('Z')], [true, true, true, true, B + ':2 ' + A + ':5']);
+
+  /* 3. o contado zero, a caixa com código e o "não está aqui" vão junto */
+  g = galpao(); g.conta('A', 1, A, 4); g.conta('A', 1, A, 0); g.troca([1, 'Z']);
+  { const z = g.e.resumo().produtos[0]; assert.deepStrictEqual([z.sku, z.total, z.refs.length, z.refs[0].zero, g.e.ondeEsta('A').zerado], ['Z', 0, 1, true, true]); }
+  g = galpao(); { const r = g.e.guardarCaixa({ caixa: 'CXM-000123', endereco: A, conteudo: { sku: 'A', pecas: 12, medida: { l: 10, a: 10, p: 10 } }, produto: { id: 1 }, quem: 'x', agora: agora() }); assert.ok(r.ok, r.erro); }
+  g.troca([1, 'Z']); { const x = g.e.verCaixa('CXM-000123').caixa; assert.deepStrictEqual([x.sku, x.chave, x.endereco, x.pecas], ['Z', 'Z', A, 12]); }
+  { const r = g.e.guardarCaixa({ caixa: 'CXM-000124', endereco: A, conteudo: { sku: 'A', pecas: 5, medida: { l: 10, a: 10, p: 10 } }, produto: { id: 1 }, quem: 'x', agora: agora() }); assert.ok(r.ok, r.erro); assert.strictEqual(g.onde('Z'), A + ':17'); }
+
+  /* 4. já contado com o código novo: noutra posição, soma; na mesma, a contagem nova vale no lugar da velha */
+  g = galpao(); g.conta('A', 1, A, 10); g.conta('A', 1, B, 20); g.conta('Z', 1, B, 19); g.conta('Z', 1, C, 5);
+  assert.deepStrictEqual([g.troca([1, 'Z']).trocados.length, g.onde('Z')], [1, B + ':19 ' + A + ':10 ' + C + ':5']);
+  /* mas a peça que ENTROU por uma nota com o código novo não é contagem: não dá pra saber o total — nada muda, e o motivo é dito */
+  g = galpao(); g.conta('A', 1, A, 10); assert.ok(g.e.guardar({ endereco: A, sku: 'Z', qtd: 3, quem: 'x', envio: 'envio-entrada-01', nota: '1', produto: { id: 1 }, agora: agora() }).ok);
+  let antesTxt = fs.readFileSync(path.join(g.dir, 'galpao-estoque.json'), 'utf8'), r = g.troca([1, 'Z']);
+  assert.deepStrictEqual([r.trocados, r.pendentes.length, /A-07-03-01 tem o produto contado com os dois códigos/.test(r.pendentes[0].motivo), fs.readFileSync(path.join(g.dir, 'galpao-estoque.json'), 'utf8') === antesTxt], [[], 1, true, true]);
+  /* a contagem velha feita DEPOIS da nova também não */
+  g = galpao(); g.conta('Z', 1, A, 9); g.conta('A', 1, A, 10); assert.strictEqual(g.troca([1, 'Z']).pendentes.length, 1);
+
+  /* 5. o que não dá pra saber não muda: o código novo é de outro produto; a troca em cadeia espera a vez; o cruzado fica dito; o de 2+ volumes; o excluído; o sem id */
+  g = galpao(); g.conta('A', 1, A, 1); g.conta('B', 2, B, 2);
+  assert.deepStrictEqual([g.troca([1, 'B']).pendentes[0].motivo, g.onde('A')], ['o código B já é de outro produto na contagem', A + ':1']);
+  assert.deepStrictEqual([g.troca([1, 'B'], [2, 'C']), g.onde('B'), g.onde('C')], [{ ok: true, trocados: [{ de: 'B', para: 'C' }, { de: 'A', para: 'B' }], pendentes: [] }, A + ':1', B + ':2']);
+  assert.strictEqual(g.troca([1, 'C'], [2, 'B']).pendentes.length, 2);
+  g = galpao(); g.conta('GH', 1, A, 1); g.conta('GH-parte2', 1, B, 1); r = g.troca([1, 'GX']); assert.deepStrictEqual([/mais de um volume/.test(r.pendentes[0].motivo), g.onde('GH'), g.onde('GH-parte2')], [true, A + ':1', B + ':1']);
+  g = galpao(); g.conta('GH-parte2', 1, B, 1); assert.deepStrictEqual(g.troca([1, 'GX']), { ok: true, trocados: [], pendentes: [] }, 'a caixa 2 sozinha não é o produto');
+  g = galpao(); g.conta('A', 1, A, 1); g.conta('S', null, B, 1); assert.deepStrictEqual([g.troca([1, 'X', 'E'], [5, 'S2'], [1, '']).trocados, g.onde('A'), g.onde('S')], [[], A + ':1', B + ':1']);
+  assert.ok(g.e.travar('A')); assert.deepStrictEqual([/admin está lançando/.test(g.troca([1, 'X']).pendentes[0].motivo), g.onde('A')], [true, A + ':1']); g.e.soltar('A'); assert.strictEqual(g.troca([1, 'X']).trocados.length, 1);
+  assert.deepStrictEqual(T.acompanhar({ CACHE_DIR: path.join(tmp, 'nada'), produtos: [{ id: 1, codigo: 'A' }] }), { ok: true, trocados: [], pendentes: [] });
+  fs.writeFileSync(path.join(g.dir, 'galpao-estoque.json'), '{'); assert.strictEqual(g.troca([1, 'Y']).ok, false);
+
+  /* 6. o que é guardado por SKU ao lado: vai junto; o do código novo fica; o arquivo que não lê segura a troca inteira, e a próxima termina */
+  g = galpao(); g.conta('A', 1, A, 1); const f = (nome) => path.join(g.dir, nome);
+  writeJson(f('galpao-casas-fixas.json'), { versao: 1, fixas: { A: { codigo: A } } }); writeJson(f('produto-peso-medida.json'), { skus: { A: { id: '1', kg: 2, medida: null }, Z: { id: '1', kg: 3 } }, historico: [] });
+  writeJson(f('galpao-aprovacoes.json'), { aprovacoes: { A: [{ id: 'a', quando: '2' }], Z: [{ id: 'z', quando: '1' }] } }); writeJson(f('galpao-ja-coube.json'), { produtos: { A: [1], Z: [2] } }); fs.writeFileSync(f('produto-nao-coube.json'), '{');
+  assert.deepStrictEqual([/não consegui ler produto-nao-coube/.test(g.troca([1, 'Z']).pendentes[0].motivo), g.onde('A')], [true, A + ':1']);
+  writeJson(f('produto-nao-coube.json'), { skus: { A: { medida: { l: 1, a: 1, p: 1 } } }, historico: [] }); assert.strictEqual(g.troca([1, 'Z']).trocados.length, 1);
+  assert.deepStrictEqual([readJson(f('galpao-casas-fixas.json')).fixas, readJson(f('produto-peso-medida.json')).skus.Z.kg, Object.keys(readJson(f('produto-peso-medida.json')).skus), readJson(f('galpao-aprovacoes.json')).aprovacoes, readJson(f('galpao-ja-coube.json')).produtos, Object.keys(readJson(f('produto-nao-coube.json')).skus)],
+    [{ Z: { codigo: A } }, 3, ['Z'], { Z: [{ id: 'z', quando: '1' }, { id: 'a', quando: '2' }] }, { Z: [1, 2] }, ['Z']]);
+
+  /* 7. a separação: a lista aberta antes da troca continua, a reserva vale pros dois códigos, e o pedido já separado não trava */
+  g = galpao(); g.conta('A', 1, A, 5); g.conta('A', 1, B, 5); const arq = path.join(g.dir, 'galpao-separacao.json'), S = SEP.criar({ arquivo: arq, estoque: g.e, ehDefeito: () => false });
+  const ped = (id, sku, qtd) => ({ id, numero: id, marketplace: 'ml', itens: [{ sku, ean: '', descricao: 'x', qtd }] }), bipa = (S2, l, sku, end, e) => S2.bipar({ id: l.id, sku, endereco: end, posicao: end, qtd: 1, quem: 'x', envio: e, agora: agora() });
+  let l1 = S.criarLista({ pedidos: [ped('P1', 'A', 4)], quem: 'x', agora: agora() }); assert.ok(l1.ok, l1.erro); const end1 = l1.lista.linhas[0].pegar[0].endereco;
+  g.troca([1, 'Z']);
+  assert.deepStrictEqual(Object.values(S.livres(['Z']).livres.Z.reduce((m, c) => { m[c.endereco] = c.livre; return m; }, {})).sort(), [1, 5], 'o que a lista de antes reservou não está livre');
+  const l2 = S.criarLista({ pedidos: [ped('P2', 'A', 2), ped('P3', 'Z', 1)], quem: 'x', agora: agora() }); assert.ok(l2.ok, l2.erro); assert.deepStrictEqual(l2.lista.linhas.map((x) => [x.sku, x.qtd, x.sem_posicao]), [['Z', 3, 0]], 'o pedido de antes e o de depois são o mesmo produto');
+  for (let i = 0; i < 4; i++) { const b = bipa(S, l1.lista, i % 2 ? 'A' : 'Z', end1, 'envio-bipe-000' + i); assert.ok(b.ok, b.erro); }
+  assert.strictEqual(g.e.ondeEsta('Z').total, 6);
+  const itens = (s, q) => [{ sku: s, qtd: q, descricao: '', ean: '' }];
+  for (const s of ['A', 'Z']) assert.deepStrictEqual([SEP.separacaoDoPedido(arq, 'P1', [], itens(s, 4), g.e.skuDeHoje).separado], [true], s);
+  assert.strictEqual(SEP.separadoDaFila(arq, 'Z', ['P1'], (k) => g.e.recontagensDe(k), g.e.skusDeAntes('Z')), 4);
+  /* a lista fechada antes da troca, com o arquivo ainda no código velho */
+  g = galpao(); g.conta('A', 1, A, 5); { const a2 = path.join(g.dir, 'galpao-separacao.json'), S2 = SEP.criar({ arquivo: a2, estoque: g.e, ehDefeito: () => false }); const l = S2.criarLista({ pedidos: [ped('P1', 'A', 1)], quem: 'x', agora: agora() }).lista; assert.ok(bipa(S2, l, 'A', A, 'envio-bipe-0009').ok); g.troca([1, 'Z']);
+    assert.deepStrictEqual([SEP.separacaoDoPedido(a2, 'P1', [], itens('Z', 1), g.e.skuDeHoje).separado, SEP.separadoDaFila(a2, 'Z', ['P1'], (k) => g.e.recontagensDe(k), g.e.skusDeAntes('Z')), readJson(a2).listas[l.id].linhas[0].chave], [true, 1, 'A']); }
+  /* o "não tem aqui" de antes da troca continua valendo */
+  g = galpao(); g.conta('A', 1, A, 5); { const S3 = SEP.criar({ arquivo: path.join(g.dir, 'galpao-separacao.json'), estoque: g.e, ehDefeito: () => false }), l = S3.criarLista({ pedidos: [ped('P1', 'A', 1)], quem: 'x', agora: agora() }).lista;
+    const nt = S3.naoTem({ id: l.id, sku: 'A', endereco: A, posicao: A, quem: 'x', agora: agora() }); assert.ok(nt.ok, nt.erro); g.troca([1, 'Z']); assert.deepStrictEqual([S3.livres(['Z']).livres.Z, S3.recontarAbertos().itens.map((x) => x.sku)], [[], ['Z']]); }
+
+  /* 8. pelo relógio de produção: a lista dos alterados do Bling troca a contagem e o índice da busca, sem chamada a mais por quem não mudou; e a 1ª passada volta pra pegar os de antes */
+  g = galpao(); const IDX = path.join(g.dir, 'idx.json'), b = { produtos: [], pedidos: [] }, prod = (id, codigo, mais) => Object.assign({ id, codigo, nome: 'Lixa ' + codigo, gtin: '', formato: 'S', situacao: 'A' }, mais);
+  const blingGet = async (u) => { b.pedidos.push(u); const id = /^\/produtos\/(\d+)$/.exec(u); if (id) return { ok: true, data: { data: b.produtos.find((x) => String(x.id) === id[1]) } }; return { ok: true, data: { data: /dataAlteracaoInicial/.test(u) ? b.produtos.map((x) => ({ id: x.id, codigo: x.codigo, nome: x.nome, situacao: 'A' })) : [] } }; };
+  const lerIndiceEan = () => readJson(IDX, {}), P = require('../lib/checkout/produtos').criar({ tag: 'T', base: { blingGet, sleep: async () => {}, PAUSA_MS: 0, lerIndiceEan, writeJson, readJson, EAN_INDEX_FILE: IDX, CACHE_DIR: g.dir } });
+  PN.registrar('girassol', { blingGet, lerIndiceEan, salvarNoIndiceEan: P.salvarNoIndiceEan, produtoDetalhe: P.produtoDetalhe, esquecerDetalhe: P.esquecerDetalhe, CACHE_DIR: g.dir, agora: () => hora, dorme: async () => {} });
+  b.produtos = [prod(100, VELHO), prod(101, 'COM-EAN', { gtin: '7908840105165' }), prod(102, 'IGUAL')]; writeJson(IDX, { 'sku:X': { sku: 'X', id: 9 } }); await PN.tocar('girassol'); g.conta(VELHO, 100, A, 140);
+  writeJson(path.join(g.dir, PN.ARQUIVO), { desde: '2026-12-29', pagina: 1, comecou: new Date(hora).toISOString(), falhas: {} });
+  b.produtos[0].codigo = NOVO; b.produtos[1].codigo = 'COM-EAN-2'; b.produtos = JSON.parse(JSON.stringify(b.produtos)); b.pedidos.length = 0;
+  r = await PN.tocar('girassol');
+  assert.deepStrictEqual([r.trocas, g.onde(NOVO), Object.keys(lerIndiceEan()).sort(), lerIndiceEan()['7908840105165'].sku], [{ trocados: [{ de: VELHO, para: NOVO }], pendentes: [] }, A + ':140', ['7908840105165', 'sku:' + NOVO, 'sku:IGUAL', 'sku:X'], 'COM-EAN-2']);
+  assert.ok(b.pedidos.some((u) => u.includes('dataAlteracaoInicial=2026-12-23')), 'volta 7 dias uma vez'); assert.deepStrictEqual(b.pedidos.filter((u) => /\/\d+$/.test(u)).sort(), ['/produtos/100', '/produtos/101']);
+  b.pedidos.length = 0; r = await PN.tocar('girassol'); assert.deepStrictEqual([r.trocas, b.pedidos.length, b.pedidos[1].includes('2026-12-29'), PN.estado('girassol').trocas.trocados.length], [undefined, 2, true, 1]);
+  /* a contagem que não lê: a passada diz, e o ponto não anda */
+  { const e = path.join(g.dir, 'galpao-estoque.json'), t = fs.readFileSync(e), p0 = fs.readFileSync(path.join(g.dir, PN.ARQUIVO), 'utf8'); fs.writeFileSync(e, '{'); hora += 3 * 86400000; r = await PN.tocar('girassol'); assert.deepStrictEqual([r.ok, /contagem do galpão/.test(r.erro), fs.readFileSync(path.join(g.dir, PN.ARQUIVO), 'utf8')], [false, true, p0]); fs.writeFileSync(e, t); }
+  console.log = log; console.log('ok — o SKU trocado no Bling: a contagem, a separação, o histórico e o que é guardado ao lado acompanham pelo id; quando não dá pra saber, nada muda e o motivo é dito');
+})().catch((e) => { console.log = log; console.warn = warn; console.error(e); process.exit(1); });
