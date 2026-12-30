@@ -206,26 +206,14 @@
   {
    "nome": "m37 o extrato da venda guardada reaparece e a venda entra duas vezes",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (linhas.antigo && linhas.antigo.x && String(linhas.antigo.x) === id) {\n            delete linhas.antigo;",
-   "para": "if (false) {\n            delete linhas.antigo;"
+   "de": "const eraEla = !!(linhas.antigo && linhas.antigo.x && String(linhas.antigo.x) === id);",
+   "para": "const eraEla = false;"
   },
   {
    "nome": "m38 qualquer linha nova apaga a venda guardada",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (linhas.antigo && linhas.antigo.x && String(linhas.antigo.x) === id) {\n",
-   "para": "if (linhas.antigo) {\n"
-  },
-  {
-   "nome": "m39 o pedido segue marcado depois de a venda ser relida",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "            if (!linhas.antigo_depois) delete p.formato_antigo;\n",
-   "para": "\n"
-  },
-  {
-   "nome": "m40 o pedido com soma de antes perde a marca",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "            if (!linhas.antigo_depois) delete p.formato_antigo;\n",
-   "para": "            delete p.formato_antigo;\n"
+   "de": "const eraEla = !!(linhas.antigo && linhas.antigo.x && String(linhas.antigo.x) === id);",
+   "para": "const eraEla = !!linhas.antigo;"
   },
   {
    "nome": "m41 o refazer no formato de antes relê por cima",
@@ -244,18 +232,6 @@
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "repasse: n('ajustes_depois'), rc: n('reembolso_cliente'), fd: n('frete_devolucao'), ta: n('taxa_adm_reembolso') });",
    "para": "repasse: n('ajustes_depois'), rc: 0, fd: n('frete_devolucao'), ta: n('taxa_adm_reembolso') });"
-  },
-  {
-   "nome": "m44 o reembolso guardado sozinho conta de novo quando o extrato reaparece",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "const d = linhas.antigo_depois; if (d && !d.repasse && !d.fee) delete linhas.antigo_depois;",
-   "para": "const d = linhas.antigo_depois;"
-  },
-  {
-   "nome": "m45 os ajustes somados de antes somem quando a venda é relida",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (d && !d.repasse && !d.fee) delete linhas.antigo_depois;",
-   "para": "if (d) delete linhas.antigo_depois;"
   },
   {
    "nome": "m46 a linha sem número que mudou de posição fica duas vezes",
@@ -286,6 +262,60 @@
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "      else for (const [sn, chaves] of escritas) {",
    "para": "      for (const [sn, chaves] of escritas) {"
+  },
+  {
+   "nome": "m39 o pedido segue marcado depois de tudo relido",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "          if (!linhas.antigo && !linhas.antigo_depois) delete p.formato_antigo;\n",
+   "para": "\n"
+  },
+  {
+   "nome": "m40 o pedido com soma de antes perde a marca",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!linhas.antigo && !linhas.antigo_depois) delete p.formato_antigo;",
+   "para": "if (!linhas.antigo) delete p.formato_antigo;"
+  },
+  {
+   "nome": "m44 o extrato da época que reaparece conta de novo o que a soma guardada já tinha",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (d && !(chave in linhas) && guardado.reconstruido_ate && quando && quando <= guardado.reconstruido_ate) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m45 o extrato novo também é tirado da soma guardada",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "&& guardado.reconstruido_ate && quando && quando <= guardado.reconstruido_ate) {",
+   "para": "&& guardado.reconstruido_ate && quando) {"
+  },
+  {
+   "nome": "m52 reler tira de novo da soma guardada",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (d && !(chave in linhas) && guardado.reconstruido_ate",
+   "para": "if (d && guardado.reconstruido_ate"
+  },
+  {
+   "nome": "m53 a venda relida é tirada dos ajustes guardados",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!ehVenda(linha) && !eraEla) { d.repasse = _r2(d.repasse - linha.repasse);",
+   "para": "if (!eraEla) { d.repasse = _r2(d.repasse - linha.repasse);"
+  },
+  {
+   "nome": "m54 o reembolso relido não sai da soma guardada",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "d.rc = _r2(Math.max(0, d.rc - linha.rc));",
+   "para": "d.rc = _r2(Math.max(0, d.rc));"
+  },
+  {
+   "nome": "m55 a reconstrução não guarda até onde leu",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "rascunho.reconstruido_ate = Object.values(rascunho.extratos).reduce((m, x) => Math.max(m, Number(x && x.quando) || 0), 0) || null;",
+   "para": "rascunho.reconstruido_ate = null;"
+  },
+  {
+   "nome": "m56 o repasse da linha que era a entrada do pedido sai da soma do depois",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!ehVenda(linha) && !eraEla) { d.repasse",
+   "para": "if (!ehVenda(linha)) { d.repasse"
   }
  ]
 }
