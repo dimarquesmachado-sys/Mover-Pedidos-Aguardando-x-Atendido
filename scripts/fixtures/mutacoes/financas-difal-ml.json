@@ -91,8 +91,8 @@
   {
    "nome": "d15 a empresa da guia mesmo com guias de empresas diferentes",
    "arquivo": "lib/financas-difal-ml.js",
-   "de": "if (r.size === 1) raiz = Array.from(r)[0];",
-   "para": "if (r.size) raiz = Array.from(r)[0];"
+   "de": "if (donos.size === 1) raiz = Array.from(donos)[0];",
+   "para": "if (donos.size) raiz = Array.from(donos)[0];"
   },
   {
    "nome": "d16 o leitor que cai derruba tudo",
@@ -129,6 +129,24 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "sha, marca: difal.marca, de, ate,",
    "para": "sha, de, ate,"
+  },
+  {
+   "nome": "d17 a guia vale mais que a nota",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "const r = i.raiz_da_nota || i.raiz_da_guia;",
+   "para": "const r = i.raiz_da_guia || i.raiz_da_nota;"
+  },
+  {
+   "nome": "r1 a rota abre o zip do DIFAL arquivo por arquivo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "=== 'zip' && !F.zipInteiro(conteudo) /*",
+   "para": "=== 'zip' /*"
+  },
+  {
+   "nome": "r2 todo zip é guardado inteiro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "zipInteiro: DIFAL.ehDoDifal,",
+   "para": "zipInteiro: () => true,"
   }
  ]
 }

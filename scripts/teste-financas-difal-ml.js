@@ -2,7 +2,7 @@
 /* O ZIP DOS COMPROVANTES DE DIFAL DO MERCADO LIVRE NO FINANCEIRO (30/12/2026 — lib/financas-difal-ml), com o código de produção e um zip montado como o que o
    dono mandou (uma pasta por venda: guia, comprovante e nota). A: o que se lê · B: as letras separadas do leitor de PDF · C: o que não é · D: o que não deu
    pra ler · E: no Financeiro (lib/financas-arquivo › preparar) */
-const assert = require('assert'), Zip = require('adm-zip'), { PDFDocument, StandardFonts } = require('pdf-lib');
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), { Readable } = require('stream'), Zip = require('adm-zip'), { PDFDocument, StandardFonts } = require('pdf-lib');
 const D = require('../lib/financas-difal-ml'), F = require('../lib/financas-arquivo');
 const EU = '11222333000181', OUTRA = '55666777000199';
 const pdf = async (linhas) => { const d = await PDFDocument.create(), f = await d.embedFont(StandardFonts.Helvetica), p = d.addPage(); linhas.forEach((t, i) => p.drawText(t, { x: 20, y: 800 - i * 12, size: 9, font: f })); return Buffer.from(await d.save({ useObjectStreams: false })); };
@@ -17,7 +17,7 @@ async function zipa(vendas, o) {
   const z = new Zip();
   for (const v of vendas) {
     const k = v.chave || CH(v.n, v.cnpj), p = ((o && o.raiz) === undefined ? RAIZ : o.raiz) + (v.pasta || v.dia + ' - Chave da NF-e ' + k) + '/';
-    if (v.guia !== false) z.addFile(p + 'guia-de-pagamento123456789to162-0000111122223333.pdf', v.guia ? Buffer.from(v.guia) : await pdf(GUIA(Object.assign({ n: v.n }, v))));
+    if (v.guia !== false) z.addFile(p + 'guia-de-pagamento123456789to162-0000111122223333.pdf', v.guia ? Buffer.from(v.guia) : await pdf(GUIA(Object.assign({ n: v.n }, v, v.cnpjGuia ? { cnpj: v.cnpjGuia } : null))));
     if (v.recibo !== false) z.addFile(p + 'comprovante-de-pagamento123456789to162-0000111122223333.pdf', v.recibo ? Buffer.from(v.recibo) : await pdf(RECIBO(Object.assign({ pago: v.total }, v))));
     if (v.xml !== false) z.addFile(p + k + '-9876543210-authorized.xml', Buffer.from(v.xml || nfe(v.n, v.cnpj)));
     z.addFile(p + k + '-9876543210-authorized.pdf', Buffer.from('%PDF-1.4 nota'));
@@ -57,6 +57,10 @@ const V1 = { n: 4321, dia: '19 de dezembro 2026', uf: 'TO', principal: '150,00',
     /* a nota de outra chave, ou estragada, não diz nada; a empresa então é a da guia */
     r = await D.doZip(await zipa([Object.assign({}, V1, { xml: nfe(7) })]), le); assert.deepStrictEqual([r.itens[0].nota, r.raiz], [null, '11222333']); r = await D.doZip(await zipa([Object.assign({}, V1, { xml: '<x/>' })]), le); assert.deepStrictEqual([r.itens[0].nota, r.raiz], [null, '11222333']);
     r = await D.doZip(await zipa([Object.assign({}, V1, { xml: false, guia: 'x' })]), le); assert.strictEqual(r.raiz, null);
+    /* vendas de duas empresas no mesmo zip (com nota, ou uma com nota e a outra só com a guia): não se diz de quem é — a ordem não escolhe o dono (Codex #2587) */
+    for (const par of [[V2, Object.assign({}, V1, { cnpj: OUTRA })], [Object.assign({}, V1, { cnpj: OUTRA }), V2], [V2, Object.assign({}, V1, { cnpj: OUTRA, xml: false })]]) { r = await D.doZip(await zipa(par), le); assert.strictEqual(r.raiz, null); }
+    r = await D.doZip(await zipa([Object.assign({}, V1, { cnpjGuia: OUTRA })]), le); assert.strictEqual(r.raiz, '11222333', 'na mesma venda, quem diz o dono é a nota (a guia é lida de um PDF)');
+    assert.deepStrictEqual([D.ehDoDifal(await zipa([V1])), D.ehDoDifal(Buffer.from('x')), D.ehDoDifal(null)], [true, false, false]);
     /* o dia da pasta que não existe: sem mês (o Financeiro usa o do nome) */
     r = await D.doZip(await zipa([Object.assign({}, V1, { dia: '31 de fevereiro 2026' })]), le); assert.deepStrictEqual([r.de, r.ate, r.itens[0].dia], ['2026-12', '2026-12', null], 'sem o dia do débito, o do pagamento'); r = await D.doZip(await zipa([Object.assign({}, V1, { dia: '31 de fevereiro 2026', recibo: 'x' })]), le); assert.deepStrictEqual([r.de, r.ate], [null, null]);
     /* a guia que não escreve um valor: aquele valor não se sabe (não é zero); uma venda sem dia tira o mês do zip; guias de empresas diferentes, sem nota, não dizem de quem é */
@@ -76,5 +80,16 @@ const V1 = { n: 4321, dia: '19 de dezembro 2026', uf: 'TO', principal: '150,00',
     /* o zip que não é do DIFAL entra como antes; e o que o servidor não pôde ler por dentro não é aberto */
     const z = new Zip(); z.addFile('a.txt', Buffer.from('x')); r = await F.preparar({ nome: 'coisas.zip', conteudo: z.toBuffer(), eu: 'girassol', empresas }); assert.ok(r.ok && r.origem !== 'mercado-livre' && !r.marca);
     r = await F.preparar({ nome: NOME, conteudo: b, eu: 'girassol', empresas, semLer: true }); assert.ok(r.ok && r.origem !== 'mercado-livre' && !r.marca, 'sem ler, não inventa'); }
+  /* ═══ F ═══ pela rota de verdade: o zip do DIFAL é guardado INTEIRO (um documento), e o zip comum continua sendo aberto arquivo por arquivo (Codex #2587) */
+  { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'difal-')), log = console.log; console.log = () => {};
+    try {
+      const rota = require('../lib/checkout/rotas-dre').criar({ prefixo: '/g', json: (res, st, x) => { res.st = st; res.corpo = JSON.parse(JSON.stringify(x)); }, readBody: async (q) => q.corpo, validarSessao: (k) => k, lerChaveAdmin: () => null, marca: { LOGO: 'x', PREFIXO: '/g', NOME: 'Loja' }, souAdmin: (q) => q === 'chefe', CACHE_DIR: dir, ligado: true, agora: () => Date.parse('2027-01-03T12:00:00Z') });
+      const sobe = async (nome, arquivo) => { const req = Readable.from([arquivo]), res = { h: {}, writeHead: (st) => { res.st = st; }, end: () => {}, setHeader: () => {} }; req.headers = { cookie: 'chefe', host: 'x', origin: 'http://x', 'content-length': String(arquivo.length), 'x-financas': encodeURIComponent(JSON.stringify({ nome })) }; await rota(req, res, new URL('http://x/g/financas-enviar'), 'POST'); return res; };
+      const b = await zipa([V1, V2]); let r = await sobe('2026-12-01_2026-12-31 - Comprovantes do DIFAL.zip', b);
+      assert.deepStrictEqual([r.st, r.corpo.arquivos.length, r.corpo.arquivos[0].situacao, r.corpo.arquivos[0].nome, r.corpo.arquivos[0].origem, r.corpo.arquivos[0].tipo, r.corpo.arquivos[0].de], [200, 1, 'guardado', 'Mercado Livre DIFAL dez-2026 - 2 vendas - R$ 1.162,50 (multa e juros R$ 12,50).zip', 'mercado-livre', 'comprovante', '2026-12'], JSON.stringify(r.corpo));
+      r = await sobe('baixei de novo.zip', await zipa([V2, V1])); assert.deepStrictEqual([r.corpo.arquivos.length, r.corpo.arquivos[0].situacao], [1, 'ja'], 'a mesma seleção baixada de novo não entra repetida');
+      const z = new Zip(); z.addFile('a.txt', Buffer.from('um')); z.addFile('b.txt', Buffer.from('dois')); r = await sobe('coisas.zip', z.toBuffer()); assert.strictEqual(r.corpo.arquivos.length, 2, 'o zip comum continua aberto arquivo por arquivo');
+    } finally { console.log = log; fs.rmSync(dir, { recursive: true, force: true }); } }
   console.log('✓ zip do DIFAL do Mercado Livre no Financeiro: o que se lê da guia e do recibo, as letras separadas, o que não é, o que não deu pra ler, e de quem é');
+  process.exit(0);   /* (a rota do Financeiro deixa relógios ligados) */
 })().catch((e) => { console.error(e); process.exit(1); });
