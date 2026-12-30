@@ -25,6 +25,7 @@
   body.solta .wrap{outline:2px dashed var(--girassol);outline-offset:6px;border-radius:10px}
   .rolo{overflow-x:auto} table{border-collapse:collapse;width:100%} th,td{padding:6px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-top:1px solid var(--linha)} th{border-top:0;color:var(--calmo);font-weight:400;font-size:12px}
   th:first-child,td:first-child{text-align:left;white-space:normal;padding-left:0} td small{color:var(--calmo);margin-left:6px;white-space:nowrap} td i{display:none} .nd{color:var(--calmo)}
+  .datas{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-2px 0 10px;font-size:13px} .datas input{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:7px;padding:4px 6px;min-height:34px;color-scheme:dark}
   #ml{margin:-2px 0 10px} #ml b{color:var(--pedido);font-weight:400} .so-cel{display:none} td.bom{color:var(--confere)} td.ruim{color:var(--difere)} td small.alerta{color:var(--pedido);white-space:normal}
   .guias{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 24px} .guias small,.guias p{color:var(--calmo)} .guias strong{margin-left:4px;font-variant-numeric:tabular-nums} .guias p{margin:2px 0 0;font-size:13px} .guias span,.guias small{white-space:nowrap}
   td.sit{color:var(--calmo)}
@@ -32,7 +33,7 @@
   .nota{color:var(--calmo);font-size:13px;margin:6px 0 0} .alerta{color:var(--pedido)} details{font-size:13px} summary{cursor:pointer;color:var(--pedido);padding:4px 0} details ul{margin:4px 0;padding-left:18px} li{overflow-wrap:anywhere}
   @media (max-width:860px){
     body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px;flex-wrap:wrap} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top nav{gap:10px;font-size:13px}
-    button{min-height:38px} .carta{padding:8px} .gr{display:none} .mes{gap:4px} .mes strong{min-width:72px} .barra button{padding:5px 11px}
+    button{min-height:38px} .carta{padding:8px} .gr{display:none} .datas .nd{display:none} .datas input{min-height:38px;padding:4px} .mes{gap:4px} .mes strong{min-width:72px} .barra button{padding:5px 11px}
     thead{display:none} table,tbody{display:block} tr{display:flex;flex-wrap:wrap;gap:0 12px;padding:6px 0;border-top:1px solid var(--linha)} tr:first-child{border-top:0} td{border:0;padding:1px 0;font-size:13px} td:first-child{flex:1 1 100%;font-size:14px} td.nd,td.rep{display:none} .so-cel{display:block;margin:0;color:var(--calmo);font-size:13px} td i{display:inline;font-style:normal;color:var(--calmo);margin-right:4px}
     .canc tr{display:grid;grid-template-columns:auto auto 1fr;gap:0 12px} .canc td:first-child{grid-column:1/3;width:0;min-width:100%;overflow-wrap:anywhere} .canc td:last-child{grid-column:3;grid-row:1;text-align:right;white-space:normal} .canc td:nth-child(n+2):nth-child(-n+4){grid-row:2} .canc td:nth-child(2),.canc td:nth-child(3){text-align:left} .canc td.tri{grid-row:3;grid-column:1/-1;text-align:left} .canc td.dev{grid-row:3;grid-column:1/-1;text-align:left} .canc td.dev ~ td.tri{grid-row:4}
   }
@@ -49,9 +50,11 @@
   <div class="top"><div class="logo"></div><div class="tit"><h1>DRE: notas</h1><span class="empresa">{{NOME}}</span></div><nav><a href="{{PREFIXO}}/dre">DRE</a><a href="{{PREFIXO}}/dre-lancamentos">Lançamentos</a><span class="aqui" aria-current="page">Notas</span><a href="{{PREFIXO}}/financas">Financeiro</a><a href="{{PREFIXO}}/dre-configuracao">Configurar</a></nav></div>
   <div class="barra">
     <div class="mes"><button type="button" id="antes" aria-label="Mês anterior">‹</button><strong id="mes">…</strong><button type="button" id="depois" aria-label="Mês seguinte">›</button></div>
-    <button type="button" class="fim" id="puxar" title="Puxa do Mercado Livre as notas deste mês" aria-label="Puxar do Mercado Livre as notas deste mês" hidden>⬇ <span class="gr">Puxar do </span>ML</button>
+    <button type="button" class="fim" id="puxar" title="Puxa do Mercado Livre as notas e os CT-e: você escolhe de que dia a que dia" aria-label="Puxar do Mercado Livre as notas e os CT-e" aria-expanded="false" hidden>⬇ <span class="gr">Puxar do </span>ML</button>
     <button type="button" class="principal" id="subir" title="Vários XMLs de uma vez, ou .zip" aria-label="Subir XML ou zip">⬆ <span class="gr">Subir </span>XML<span class="gr"> ou zip</span></button><input type="file" id="arquivos" multiple accept=".xml,.zip,text/xml,application/zip" hidden>
   </div>
+  <!-- 30/12/2026 — o dono: "deixa tb um botao pra puxar download qdo quiser e conforme data que quiser". Só abre quando a pessoa pede; vem com o mês da tela -->
+  <div class="datas" id="datas" hidden><label>de <input type="date" id="pde"></label><label>a <input type="date" id="pate"></label><button type="button" class="principal" id="pvai">Puxar</button><span class="nd">notas e CT-e do Mercado Livre</span></div>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
   <p class="nota" id="ml" hidden></p>
   <details class="carta" id="recusados" hidden></details>
@@ -112,19 +115,30 @@ const dia = (d) => d.slice(8) + '/' + d.slice(5, 7) + (d.slice(0, 4) === new Dat
 let espia = null;
 function pintarML(m){
   clearTimeout(espia); $('puxar').hidden = $('ml').hidden = !m; if (!m) return;
-  $('puxar').disabled = m.rodando; const u = m.ultima, f = Object.keys(m.faltam).filter((d) => d.slice(0, 7) === mes).sort(), t = [];
+  $('puxar').disabled = m.rodando && !m.so_antigos; const u = m.ultima, f = Object.keys(m.faltam).filter((d) => d.slice(0, 7) === mes).sort(), t = [];
   if (m.rodando && m.pedido) t.push('puxando de ' + dia(m.pedido.de) + ' a ' + dia(m.pedido.ate) + '…');
   else if (m.pedido) t.push('<b>parou em ' + dia(m.pedido.de) + (m.erro ? ': ' + esc(m.erro) : '') + '</b>' + (m.espera_ate ? ' · tenta de novo às ' + new Date(m.espera_ate).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : ''));
-  else if (u) t.push('de ' + dia(u.de) + ' a ' + dia(u.ate) + ', ' + n(u.novas) + (u.novas === 1 ? ' nota nova' : ' notas novas') + (u.cancelamentos ? ' e ' + n(u.cancelamentos) + (u.cancelamentos === 1 ? ' cancelada' : ' canceladas') : '') + (u.recusadas ? ' · <b>' + n(u.recusadas) + ' não entraram (' + esc(u.porque.join('; ')) + ')</b>' : ''));
+  else if (u) t.push('de ' + dia(u.de) + ' a ' + dia(u.ate) + ', ' + n(u.novas) + (u.novas === 1 ? ' nota nova' : ' notas novas') + (u.fretes ? ', ' + n(u.fretes) + ' CT-e' + (u.fretes === 1 ? ' novo' : ' novos') : '') + (u.cancelamentos ? ' e ' + n(u.cancelamentos) + (u.cancelamentos === 1 ? ' cancelada' : ' canceladas') : '') + (u.recusadas ? ' · <b>' + n(u.recusadas) + ' não entraram (' + esc(u.porque.join('; ')) + ')</b>' : ''));
   if (f.length) t.push('<b>faltam notas: ' + f.slice(0, 10).map((d) => dia(d)).join(', ') + (f.length > 10 ? ' e mais ' + n(f.length - 10) : '') + ' (' + esc(m.faltam[f[0]]) + ')</b>');
+  const fc = Object.keys(m.faltam_cte || {}).filter((d) => d.slice(0, 7) === mes).sort();
+  if (fc.length) t.push('<b>faltam CT-e: ' + fc.slice(0, 10).map((d) => dia(d)).join(', ') + (fc.length > 10 ? ' e mais ' + n(fc.length - 10) : '') + ' (' + esc(m.faltam_cte[fc[0]]) + ')</b>');
+  if (m.antigos) t.push('os meses antigos vêm sozinhos: falta de ' + dia(m.antigos) + ' pra frente');
   if (m.sozinho) t.push(m.feito_ate ? 'todo dia sozinho, já veio até ' + dia(m.feito_ate) : 'todo dia sozinho, a partir das 5h'); else if (!t.length) t.push('ainda não puxei nenhuma nota');
   $('ml').innerHTML = 'Mercado Livre: ' + t.join(' · ');
   if (m.rodando) espia = setTimeout(() => { if (!enviando) abrir(mes).catch(() => {}); }, 20000);
 }
+/* o botão abre as datas, com o mês da tela; "Puxar" manda o que estiver escrito nelas */
+function datas(){
+  const abre = $('datas').hidden; $('datas').hidden = !abre; $('puxar').setAttribute('aria-expanded', String(abre)); if (!abre || !mes) return;
+  const fim = new Date(Date.UTC(+mes.slice(0, 4), +mes.slice(5), 0)).toISOString().slice(0, 10), ontem = new Date(Date.now() - 27 * 3600000).toISOString().slice(0, 10);
+  $('pde').value = mes + '-01'; $('pate').value = fim < ontem ? fim : ontem; $('pde').max = $('pate').max = ontem;
+}
 async function puxar(){
-  $('puxar').disabled = true;
-  try { const r = await api('/dre-notas-puxar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mes }) }); diz('puxando do Mercado Livre de ' + dia(r.de) + ' a ' + dia(r.ate) + ': pode fechar a tela, continua sozinho', 'bom'); await abrir(mes); }
+  const de = $('pde').value, ate = $('pate').value; if (!de || !ate) { diz('escolha as duas datas', 'erro'); return; }
+  $('puxar').disabled = $('pvai').disabled = true;
+  try { const r = await api('/dre-notas-puxar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ de, ate }) }); $('datas').hidden = true; $('puxar').setAttribute('aria-expanded', 'false'); diz((r.depois ? 'anotado: puxo de ' : 'puxando do Mercado Livre de ') + dia(r.de) + ' a ' + dia(r.ate) + (r.depois ? ' assim que acabar o pedaço dos meses antigos que está vindo agora' : '') + ': pode fechar a tela, continua sozinho', 'bom'); await abrir(mes); }
   catch (e) { diz(e.message, 'erro'); $('puxar').disabled = false; }
+  $('pvai').disabled = false;
 }
 async function enviar(lista){
   const todos = Array.from(lista).filter((a) => a.size > 0), bons = [], ruins = []; if (!todos.length || enviando || $('subir').disabled) return;
@@ -146,8 +160,8 @@ async function enviar(lista){
   $('recusados').hidden = !recusas; $('recusados').open = recusas > 0 && recusas <= 5;
   $('recusados').innerHTML = '<summary>' + n(recusas) + (recusas === 1 ? ' arquivo não entrou' : ' arquivos não entraram') + '</summary><ul>' + ruins.slice(0, 200).map((x) => '<li>' + esc(x.nome) + ': ' + esc(x.erro) + '</li>').join('') + (recusas > Math.min(ruins.length, 200) ? '<li>e mais ' + n(recusas - Math.min(ruins.length, 200)) + '</li>' : '') + '</ul>';
 }
-const erro = (e) => diz(e.message, 'erro'), vai = (q) => { if (!mes) return; diz(''); abrir(andar(mes, q)).catch(erro); };
-$('antes').onclick = () => vai(-1); $('depois').onclick = () => vai(1); $('puxar').onclick = puxar; $('subir').onclick = () => $('arquivos').click(); $('arquivos').onchange = () => enviar($('arquivos').files);
+const erro = (e) => diz(e.message, 'erro'), vai = (q) => { if (!mes) return; diz(''); $('datas').hidden = true; $('puxar').setAttribute('aria-expanded', 'false'); abrir(andar(mes, q)).catch(erro); };
+$('antes').onclick = () => vai(-1); $('depois').onclick = () => vai(1); $('puxar').onclick = datas; $('pvai').onclick = puxar; $('subir').onclick = () => $('arquivos').click(); $('arquivos').onchange = () => enviar($('arquivos').files);
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('solta'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('solta'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('solta'); enviar(e.dataTransfer.files); });
 abrir().then(() => diz('')).catch(erro);

@@ -1,0 +1,87 @@
+{
+ "origem": "O EAN corrigido no Bling (30/12): bipar abre quem tem o EAN agora",
+ "_nota": "rotas-catalogo › acharProduto, galpao-estoque › eanDoBling",
+ "testes": [
+  "scripts/teste-galpao-ean-corrigido.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "ec1 o guardado vale sem conferir",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!det || temOEan(det)) return det;",
+   "para": "if (true) return det;"
+  },
+  {
+   "nome": "ec2 não procura quem tem o EAN agora",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (!prod && velho) prod = (await peloFiltro('gtins[]')) || velho;",
+   "para": "if (!prod && velho) prod = velho;"
+  },
+  {
+   "nome": "ec3 a etiqueta antiga não acha mais nada",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "prod = (await peloFiltro('gtins[]')) || velho;",
+   "para": "prod = await peloFiltro('gtins[]');"
+  },
+  {
+   "nome": "ec4 não relê o detalhe da memória",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "const d2 = esquecerDetalhe && !(op && op.fresco) && det.id ?",
+   "para": "const d2 = false ?"
+  },
+  {
+   "nome": "ec5 o filtro aceita quem não tem o EAN",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (det && temOEan(det)) return det;",
+   "para": "if (det) return det;"
+  },
+  {
+   "nome": "ec6 a contagem não recebe o EAN",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": ".eanDoBling(prod.id, primeiroEan(prod));",
+   "para": ".eanDoBling(prod.id, null);"
+  },
+  {
+   "nome": "ec7 a contagem muda o EAN de outro produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const dele = (k, x) => !!x && idTxt(x) === i &&",
+   "para": "const dele = (k, x) => !!x &&"
+  },
+  {
+   "nome": "ec8 aceita o que não é código de barras",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!/^\\d{1,20}$/.test(i) || !/^\\d{8,14}$/.test(e)) return { ok: true, mudou: 0 };",
+   "para": "if (!/^\\d{1,20}$/.test(i)) return { ok: true, mudou: 0 };"
+  },
+  {
+   "nome": "ec9 mexe no produto travado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "idTxt(x) === i && !ehVolume(k) && !_travas.has(travaDe(k)), poe",
+   "para": "idTxt(x) === i && !ehVolume(k), poe"
+  },
+  {
+   "nome": "ec10 o contado zero fica com o velho",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "for (const k of Object.keys(d.zerados)) poe(k, d.zerados[k]);\n    /* (Codex #2566)",
+   "para": "/* (Codex #2566)"
+  },
+  {
+   "nome": "ec11 regrava sem mudar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "return !mudou || gravar(d) ? { ok: true, mudou }",
+   "para": "return gravar(d) ? { ok: true, mudou }"
+  },
+  {
+   "nome": "ec12 o desfazer volta o EAN que o lançamento espalhou",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ s.ean = e; mudou++; }",
+   "para": "{ }"
+  },
+  {
+   "nome": "ec13 o desfazer volta o EAN do item de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "for (const x of antes) poe(s.chave, x);",
+   "para": ""
+  }
+ ]
+}
