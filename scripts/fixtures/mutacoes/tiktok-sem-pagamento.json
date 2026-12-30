@@ -42,16 +42,34 @@
       "para": "String(t.order_id || '')"
     },
     {
-      "nome": "b2 abre todos os extratos, toda noite",
+      "nome": "b2 o que soma zero não é aberto",
       "arquivo": "lib/tiktok-sem-pagamento.js",
-      "de": "|| Math.abs(Number(st.ajuste) || 0) < 0.01",
-      "para": ""
+      "de": "objeto(st) && st.id && !g",
+      "para": "objeto(st) && st.id && !tem(st) && !g"
     },
     {
       "nome": "b3 o extrato já lido é lido de novo",
       "arquivo": "lib/tiktok-sem-pagamento.js",
-      "de": "|| g.extratos[st.id] ",
-      "para": ""
+      "de": "st.id && !g.extratos[st.id])",
+      "para": "st.id)"
+    },
+    {
+      "nome": "b10 quem lê depois não sabe que falta",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "const incompletos = g.incompletos = porLer()",
+      "para": "const incompletos = porLer()"
+    },
+    {
+      "nome": "b11 a resposta sem a lista vale por vazia sempre",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "&& !c.data.next_page_token && tem(st) ?",
+      "para": "&& !c.data.next_page_token ?"
+    },
+    {
+      "nome": "b12 o que diz ter ajuste fica pro fim",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "sort((a, b) => tem(a) - tem(b))",
+      "para": "sort((a, b) => tem(b) - tem(a))"
     },
     {
       "nome": "b4 a página repetida vale por fim",
@@ -62,8 +80,8 @@
     {
       "nome": "b5 o ajuste sem valor some, e o extrato fica por lido",
       "arquivo": "lib/tiktok-sem-pagamento.js",
-      "de": "if (!inteiro || sobrou)",
-      "para": "if (!inteiro)"
+      "de": "if (!inteiro || sobrou) continue;",
+      "para": "if (!inteiro) continue;"
     },
     {
       "nome": "b6 um extrato que não responde segura os outros",
