@@ -2164,7 +2164,8 @@ async function tratar(req, res, urlObj, json) {
    varredura (o limite do ML é por conta). de/ate: AAAAMMDD.
      → { ok:true, buf, parcial: null | texto } | { ok:false, passa (tenta de novo), resultado, detalhe?, retryAfterS? } */
 const atendeML = (empresa) => !!_managerML(_empresaCanonica(empresa));
-async function notasDoPeriodo(empresaPedida, de, ate) {
+/* 30/12/2026: `cte` = os CT-e do período no lugar das notas (lib/ml-lote-notas › baixarCte), pela mesma trava e com o mesmo jeito de responder */
+async function notasDoPeriodo(empresaPedida, de, ate, cte) {
   const empresa = _empresaCanonica(empresaPedida);
   if (!_managerML(empresa)) return { ok: false, passa: false, resultado: 'empresa_sem_mercado_livre' };
   if (!dataValida(de) || !dataValida(ate) || de > ate) return { ok: false, passa: false, resultado: 'periodo_invalido' };
@@ -2173,7 +2174,8 @@ async function notasDoPeriodo(empresaPedida, de, ate) {
   try {
     const token = await garantirToken(empresa), rMe = await mlGet(token, ML_API + '/users/me'), me = jsonSeguro(rMe.texto) || {};
     if (!rMe.ok || !me.id) return { ok: false, passa: !!rMe.transitorio, resultado: 'erro_users_me_' + rMe.status };
-    const r = await _baixarLote(empresa, de, ate, token, { prazoMs: 15 * 60000 });   /* (roda no fundo: pode esperar mais) */
+    const renovar = async () => { const m = MANAGERS[empresa](); return m.renovarUmaVez ? m.renovarUmaVez() : m.garantirTokenML(); };
+    const r = cte === true ? await _lote.baixarCte({ empresa, de, ate, token, renovar, prazoMs: 15 * 60000 }) : await _baixarLote(empresa, de, ate, token, { prazoMs: 15 * 60000 });   /* (roda no fundo: pode esperar mais) */
     return r.buf ? { ok: true, buf: r.buf, parcial: r.parcial } : { ok: false, passa: r.resultado === 'transitorio_tente_de_novo', resultado: r.resultado, detalhe: r.detalhe, retryAfterS: r.retryAfterS || null };
   } catch (e) { return { ok: false, passa: true, resultado: 'erro', detalhe: String((e && e.message) || e).slice(0, 200) }; }
   finally { _varrendo.delete(empresa); }
@@ -2181,6 +2183,8 @@ async function notasDoPeriodo(empresaPedida, de, ate) {
 
 module.exports = {
   notasDoPeriodo, atendeML,   // 24/12: o DRE
+  ctesDoPeriodo: (empresa, de, ate) => notasDoPeriodo(empresa, de, ate, true),   // 30/12: os CT-e, pro DRE
+  ultimoLoteCte: (empresa) => _lote.ultimoCte(_empresaCanonica(empresa)),
   alertaRecusa,   // 27/12: a barra dos painéis
   notaNoBling,   // 28/12: a conferência do Magalu Full (lib/magalu-nf-conciliar)
   ultimoLote: (empresa) => _lote.ultimo(_empresaCanonica(empresa)),   // 27/12: quantas notas o último lote trouxe, e como o zip veio (a saúde do sistema)
