@@ -12,7 +12,8 @@ armadilhas. Tudo abaixo foi MEDIDO (com a data); o que é hipótese está escrit
 - Piloto sem: gasto real com publicidade, alteração comercial no ML, API paga, dado comercial novo a terceiros, ativação em
   produção sem o dono autorizar. No ML: só a API oficial, só GET, poucas chamadas — nada de automação de tela (conta derrubada).
 - No Mercado Pago, a escrita autorizada ("faz então", 24/12) é SÓ os três comandos do relatório de Liberações: `configurar`,
-  `gerar`, `agendar`, cada um com prévia e confirmação do admin. Não autorizado: mudar configuração existente (PUT), desligar o
+  `gerar`, `agendar`, cada um com prévia e confirmação do admin. Exceção (30/12, o dono): o `gerar` de um mês fechado de
+  2026 em diante, sem extrato, sai sozinho (`lib/financas-mp-pedir`). Não autorizado: mudar configuração existente (PUT), desligar o
   agendamento (DELETE), mexer no relatório "Dinheiro em conta", qualquer coisa de dinheiro/preço/anúncio/venda.
 - Token e chave de admin nunca passam pelo chat; link pro dono sempre sem `k=`. Dado de comprador nunca aparece em resposta.
 
