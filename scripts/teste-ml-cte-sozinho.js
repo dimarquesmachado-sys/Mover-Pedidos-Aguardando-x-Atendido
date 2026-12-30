@@ -2,7 +2,7 @@
 /* O CT-e DO MERCADO LIVRE ENTRA SOZINHO NO DRE (30/12/2026), com o código de produção e um Mercado Livre de mentira que confere o pedido contra o schema que o
    dono colou (processo `cte`, versão 1: date_from, date_to, file_types, simple_folder — e mais nada).
    A: o pedido e o que sai no zip (lib/ml-lote-notas › baixarCte) · B: esperar, continuar e o que dá errado · C: ml-full › ctesDoPeriodo e a leitura de verdade
-   (lib/dre-notas) · D: junto das notas, todo dia, sem nunca segurar a nota (lib/dre-notas-ml) */
+   (lib/dre-notas) · D: junto das notas, todo dia, sem nunca segurar a nota (lib/dre-notas-ml) · E: os meses antigos sozinhos, uma vez, e as datas que a pessoa quiser */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), Zip = require('adm-zip');
 process.env.ML_FULL_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'cte-full-'));
 const L = require('../lib/ml-lote-notas'), M = require('../lib/dre-notas-ml'), N = require('../lib/dre-notas'), MF = require('../ml-full');
@@ -77,7 +77,7 @@ const log = console.log, warn = console.warn, quieto = (f) => { console.log = co
   function peca(o) {
     const x = Object.assign({ ms: SP('2027-01-01T10:00'), nf: okN, cte: okN, imp: (nome) => (nome === 'mercado-livre-cte.zip' ? Object.assign({}, BOM, { novas: 3, trocadas: 1 }) : BOM), dir: pasta(), feito: '2026-12-30' }, o), nfs = [], ctes = [], lidos = [];
     if (x.feito) fs.writeFileSync(path.join(x.dir, 'dre-notas-ml.json'), JSON.stringify({ feito_ate: x.feito }));
-    const op = { empresa: 'x', dir: x.dir, raiz: () => '11222333', sozinho: () => true, agora: () => x.ms, dorme: async () => {}, baixar: async (a, c) => { nfs.push(a.slice(5) + '>' + c.slice(5)); return x.nf(a, c); }, importar: async (dir, cnpj, arqs) => { lidos.push(arqs[0].nome); return x.imp(arqs[0].nome, arqs[0].conteudo, dir, cnpj); } };
+    const op = { empresa: 'x', dir: x.dir, raiz: () => '11222333', sozinho: () => x.sozinho !== false, desde: x.desde, agora: () => x.ms, dorme: async () => { if (x.naPausa) x.naPausa(); }, baixar: async (a, c) => { nfs.push(a.slice(5) + '>' + c.slice(5)); return x.nf(a, c); }, importar: async (dir, cnpj, arqs) => { lidos.push(arqs[0].nome); return x.imp(arqs[0].nome, arqs[0].conteudo, dir, cnpj); } };
     if (!x.semCte) op.baixarCte = async (a, c) => { ctes.push(a.slice(5) + '>' + c.slice(5)); return x.cte(a, c); };
     return { x, p: M.criar(op), nfs, ctes, lidos };
   }
@@ -117,5 +117,37 @@ const log = console.log, warn = console.warn, quieto = (f) => { console.log = co
   /* de ponta a ponta: o zip do ML de mentira, a leitura de verdade e o mês */
   { const t = peca({ cte: () => ({ ok: true, buf: b.buf, parcial: null }), nf: () => ({ ok: true, buf: zipa([]) }), imp: (nome, conteudo, dir, cnpj) => N.importar(dir, cnpj, [{ nome, conteudo }]) }); await t.p.passada(); const e = t.p.estado(), f = N.doMes(t.x.dir, '2026-12').grupos.find((g) => g.id === 'frete');
     assert.deepStrictEqual([f.notas, f.valor, e.ultima.fretes], [1, 3050, 3]); assert.ok(/1 CT-e não entrou: o frete foi contratado por outra empresa/.test(e.faltam_cte['2026-12-24'])); }
+  /* ═══ E ═══ */
+  const acabar = async (t) => { while (t.p.estado().rodando) await new Promise((s) => setImmediate(s)); };
+  /* depois da rodada do dia, tudo desde janeiro de 2026 — uma vez */
+  { const t = peca({ desde: '2026-01-01' }); assert.strictEqual(t.p.estado().antigos, '2026-01-01', 'ainda não começou: é dito'); await t.p.passada(); assert.deepStrictEqual([t.nfs.length, t.nfs[0], t.p.estado().antigos], [4, '12-24>12-25', '2026-01-01'], 'primeiro a rodada do dia');
+    await t.p.passada(); const e = t.p.estado(); assert.deepStrictEqual([t.nfs[4], t.nfs[t.nfs.length - 1], t.nfs.length, t.ctes.length, e.antigos, e.pedido, e.feito_ate, e.ultima.de, e.ultima.ate], ['01-01>01-02', '12-31>12-31', 4 + 183, 4 + 183, null, null, '2026-12-31', '2026-01-01', '2026-12-31']);
+    await t.p.passada(); t.x.ms = SP('2027-01-01T23:00'); await t.p.passada(); assert.strictEqual(t.nfs.length, 187, 'uma vez só'); }
+  /* o ML só entrega 18 meses: começa no que ele ainda tem; quem não puxa sozinho, ou não tem `desde`, não busca antigo nenhum */
+  { const t = peca({ desde: '2026-01-01', ms: SP('2028-03-10T10:00'), feito: '2028-03-09' }); await t.p.passada(); await t.p.passada(); assert.strictEqual(t.nfs.find((x) => /^10-01/.test(x)), '10-01>10-02'); assert.ok(!t.nfs.some((x) => /^0[1-9]-.*>0[1-9]/.test(x) && t.nfs.indexOf(x) < t.nfs.indexOf('10-01>10-02') && t.nfs.indexOf(x) > 3), t.nfs.slice(0, 8).join(' '));
+    const u = peca({ desde: '2026-01-01', sozinho: false }); await u.p.passada(); await u.p.passada(); assert.deepStrictEqual([u.nfs.length, u.p.estado().antigos], [0, null]); const v = peca(); await v.p.passada(); await v.p.passada(); assert.deepStrictEqual([v.nfs.length, v.p.estado().antigos], [4, null]);
+    assert.throws(() => M.criar({ empresa: 'x', dir: pasta(), raiz: () => '1', sozinho: () => true, desde: 'janeiro' }), /desde/); }
+  /* o deploy no meio dos antigos: continua de onde parou, não de janeiro */
+  { let n = 0; const t = peca({ desde: '2026-01-01', naPausa: () => { if (++n === 3 + 3) throw new Error('deploy'); } }); await t.p.passada(); await assert.rejects(t.p.passada()); const u = peca({ desde: '2026-01-01', dir: t.x.dir, feito: null }); await u.p.passada(); assert.strictEqual(u.nfs[0], '01-07>01-08'); assert.strictEqual(u.p.estado().antigos, null); }
+  /* as datas que a pessoa quiser */
+  { const t = peca({ feito: null, sozinho: false }); assert.deepStrictEqual(t.p.pedir({ de: '2026-12-10', ate: '2026-12-12' }, 'chefe'), { ok: true, de: '2026-12-10', ate: '2026-12-12' }); await acabar(t); assert.deepStrictEqual([t.nfs, t.ctes, t.p.estado().ultima.de, t.p.estado().ultima.ate], [['12-10>12-11', '12-12>12-12'], ['12-10>12-11', '12-12>12-12'], '2026-12-10', '2026-12-12']);
+    assert.deepStrictEqual(t.p.pedir({ de: '2026-12-30', ate: '2027-02-15' }, 'chefe'), { ok: true, de: '2026-12-30', ate: '2026-12-31' }, 'vai até ontem'); await acabar(t); assert.strictEqual(t.p.pedir('2026-11', 'chefe').ate, '2026-11-30', 'o mês inteiro continua valendo'); await acabar(t);
+    for (const [d, de, ate] of [[/início é depois/, '2026-12-12', '2026-12-10'], [/até ontem/, '2027-01-01', '2027-01-02'], [/18 meses.*01\/08\/2025/, '2025-07-31', '2025-08-02'], [/data inválida/, '2026-02-30', '2026-03-01'], [/data inválida/, '2026-12-01', undefined], [/data inválida/, '2026-12-1', '2026-12-02'], [/data inválida/, 20261201, '2026-12-02']]) { const r = t.p.pedir({ de, ate }, 'chefe'); assert.ok(r.status === 400 && d.test(r.erro), JSON.stringify(r)); }
+    assert.strictEqual(t.p.pedir({ de: '2025-08-01', ate: '2025-08-01' }, 'chefe').ok, true, 'o 1º dia que o ML ainda tem'); await acabar(t); assert.strictEqual(t.p.pedir({}, 'chefe').status, 400); assert.strictEqual(t.p.pedir(null, 'chefe').status, 400); }
+  /* o pedido da tela NO MEIO dos antigos passa na frente quando o pedaço acaba, e os antigos continuam depois de onde estavam */
+  { let n = 0, r = null; const t = peca({ desde: '2026-01-01', feito: '2026-12-31', naPausa: () => { if (++n === 2) { assert.strictEqual(t.p.estado().so_antigos, true); r = t.p.pedir({ de: '2026-06-10', ate: '2026-06-11' }, 'chefe'); } } }); fs.writeFileSync(path.join(t.x.dir, 'dre-notas-ml.json'), JSON.stringify({ feito_ate: '2026-12-31', noite: '2027-01-01' }));
+    await t.p.passada(); assert.deepStrictEqual(r, { ok: true, de: '2026-06-10', ate: '2026-06-11', depois: true }); assert.deepStrictEqual(t.nfs, ['01-01>01-02', '01-03>01-04', '06-10>06-11']); assert.strictEqual(t.p.estado().ultima.ate, '2026-06-11');
+    assert.ok(!fs.existsSync(path.join(t.x.dir, 'dre-notas-ml-na-frente.json'))); await t.p.passada(); assert.deepStrictEqual([t.nfs[3], t.p.estado().antigos, t.nfs.length], ['01-05>01-06', null, 3 + 181], 'os antigos seguem de 05/01'); }
+  /* o pedido guardado sobrevive ao deploy; e pedido da tela com a rodada do dia rodando continua sendo um por vez */
+  { const d = pasta(); fs.writeFileSync(path.join(d, 'dre-notas-ml.json'), JSON.stringify({ feito_ate: '2026-12-31', noite: '2027-01-01', antigos: '2026-01-01', antigos_falta: '2026-12-20' })); fs.writeFileSync(path.join(d, 'dre-notas-ml-na-frente.json'), JSON.stringify({ de: '2026-03-01', ate: '2026-03-01', por: 'chefe' }));
+    const t = peca({ desde: '2026-01-01', dir: d, feito: null }); await t.p.passada(); assert.deepStrictEqual([t.nfs, t.p.estado().antigos], [['03-01>03-01'], '2026-12-20']); await t.p.passada(); assert.strictEqual(t.nfs[1], '12-20>12-21');
+    fs.writeFileSync(path.join(d, 'dre-notas-ml-na-frente.json'), '{"de":"x"}'); await t.p.passada(); assert.ok(!fs.existsSync(path.join(d, 'dre-notas-ml-na-frente.json')), 'o estragado some');
+    let r = null, n = 0; const u = peca({ naPausa: () => { if (++n === 1) r = u.p.pedir({ de: '2026-06-10', ate: '2026-06-11' }, 'chefe'); } }); await u.p.passada(); assert.strictEqual(r.status, 409); assert.ok(!fs.existsSync(path.join(u.x.dir, 'dre-notas-ml-na-frente.json'))); }
+  /* o pedido guardado não atropela o pedido da tela que veio depois dele: espera a vez */
+  { const d = pasta(); fs.writeFileSync(path.join(d, 'dre-notas-ml.json'), JSON.stringify({ feito_ate: '2026-12-31', noite: '2027-01-01', pedido: { de: '2026-12-10', ate: '2026-12-10', inicio: '2026-12-10', novas: 0, cancelamentos: 0, recusadas: 0, porque: [], por: 'chefe' } })); fs.writeFileSync(path.join(d, 'dre-notas-ml-na-frente.json'), JSON.stringify({ de: '2026-03-01', ate: '2026-03-01', por: 'chefe' }));
+    const t = peca({ dir: d, feito: null }); await t.p.passada(); assert.deepStrictEqual(t.nfs, ['12-10>12-10', '03-01>03-01']); }
+  /* os antigos esperando o ML (não rodando): o pedido da tela entra na hora, e os antigos voltam depois */
+  { let ruim = true; const t = peca({ desde: '2026-01-01', nf: () => (ruim ? { ok: false, passa: true, resultado: 'erro', detalhe: 'caiu' } : okN()) }); fs.writeFileSync(path.join(t.x.dir, 'dre-notas-ml.json'), JSON.stringify({ feito_ate: '2026-12-31', noite: '2027-01-01' })); await t.p.passada(); assert.strictEqual(t.p.estado().pedido.de, '2026-01-01'); ruim = false;
+    assert.strictEqual(t.p.pedir({ de: '2026-06-10', ate: '2026-06-10' }, 'chefe').depois, undefined); await acabar(t); assert.deepStrictEqual([t.nfs[1], t.p.estado().antigos], ['06-10>06-10', '2026-01-01']); await t.p.passada(); assert.strictEqual(t.p.estado().antigos, null); }
 }); dirs.forEach((x) => fs.rmSync(x, { recursive: true, force: true })); console.log('✓ CT-e do Mercado Livre sozinho: o pedido como o schema aceita, o zip, a espera, o que dá errado, a soma em Fretes contratados e a nota que nunca fica esperando'); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

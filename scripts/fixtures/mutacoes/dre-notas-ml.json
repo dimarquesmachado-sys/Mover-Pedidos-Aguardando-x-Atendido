@@ -92,8 +92,8 @@
   {
    "nome": "m15 deploy no meio recomeça",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "p.de = mais(ate, 1);\n        if (p.de > p.ate) {",
-   "para": "p.de = mais(ate, 1);\n        const volta = p.de; if (p.de <= p.ate) { p.de = p.inicio; salvar(e); p.de = volta; await dorme(RESPIRO_MS); continue; }\n        if (p.de > p.ate) {"
+   "de": "if (p.antigos) e.antigos_falta = p.de > p.ate ? null : p.de;\n        if (p.de > p.ate) {",
+   "para": "if (p.antigos) e.antigos_falta = p.de > p.ate ? null : p.de;\n        const volta = p.de; if (p.de <= p.ate) { p.de = p.inicio; salvar(e); p.de = volta; await dorme(RESPIRO_MS); continue; }\n        if (p.de > p.ate) {"
   },
   {
    "nome": "m16 cancelada do ML soma",

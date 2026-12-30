@@ -178,6 +178,144 @@
    "arquivo": "lib/dre-notas-ml.js",
    "de": "if (!frio && !e.pedido && hoje.hora",
    "para": "if (!e.pedido && hoje.hora"
+  },
+  {
+   "nome": "e1 os antigos toda vez",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (e.antigos !== desde) { const lim",
+   "para": "if (true) { const lim"
+  },
+  {
+   "nome": "e2 antigos em quem não puxa sozinho",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (!frio && !e.pedido && desde && sozinho()) {",
+   "para": "if (!frio && !e.pedido && desde) {"
+  },
+  {
+   "nome": "e3 pede ao ML mais velho que 18 meses",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "e.antigos_falta = desde < lim ? lim : desde;",
+   "para": "e.antigos_falta = desde;"
+  },
+  {
+   "nome": "e4 o deploy recomeça de janeiro",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (p.antigos) e.antigos_falta = p.de > p.ate ? null : p.de;",
+   "para": ""
+  },
+  {
+   "nome": "e5 os antigos nunca acabam",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "e.antigos_falta = p.de > p.ate ? null : p.de;",
+   "para": "e.antigos_falta = p.de;"
+  },
+  {
+   "nome": "e6 o pedido no meio dos antigos é recusado",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (rodando && e.pedido && e.pedido.antigos) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "e7 fura a rodada do dia",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (rodando && e.pedido && e.pedido.antigos) {",
+   "para": "if (rodando && e.pedido) {"
+  },
+  {
+   "nome": "e8 o pedido guardado atropela o pedido da tela",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (e.pedido && !e.pedido.antigos) return false;",
+   "para": ""
+  },
+  {
+   "nome": "e10 data de início depois do fim",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (mes.de > mes.ate) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "e11 pede o dia de hoje",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (mes.de > ontem) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "e12 30 de fevereiro",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "|| mais(mes.de, 0) !== mes.de || mais(mes.ate, 0) !== mes.ate) return",
+   "para": ") return"
+  },
+  {
+   "nome": "e13 data além dos 18 meses",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (mes.de < maisAntigo(hoje)) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "e14 o fim passa de ontem",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "de = mes.de; ate = mes.ate < ontem ? mes.ate : ontem;",
+   "para": "de = mes.de; ate = mes.ate;"
+  },
+  {
+   "nome": "e15 a rota ignora as datas",
+   "arquivo": "lib/checkout/rotas-dre-notas.js",
+   "de": "corpo && (corpo.de !== undefined || corpo.ate !== undefined) ? { de: corpo.de, ate: corpo.ate } : corpo && corpo.mes",
+   "para": "corpo && corpo.mes"
+  },
+  {
+   "nome": "e16 nenhuma empresa busca os antigos",
+   "arquivo": "lib/checkout/rotas-dre-notas.js",
+   "de": "desde: ML_DESDE, agora: o.agora })",
+   "para": "agora: o.agora })"
+  },
+  {
+   "nome": "e17 a tela esconde o CT-e que falta",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "if (fc.length) t.push(",
+   "para": "if (false) t.push("
+  },
+  {
+   "nome": "e18 o CT-e que falta de outro mês aparece",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "Object.keys(m.faltam_cte || {}).filter((d) => d.slice(0, 7) === mes)",
+   "para": "Object.keys(m.faltam_cte || {})"
+  },
+  {
+   "nome": "e19 os antigos travam o botão",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "$('puxar').disabled = m.rodando && !m.so_antigos;",
+   "para": "$('puxar').disabled = m.rodando;"
+  },
+  {
+   "nome": "e20 manda sem data",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "if (!de || !ate) { diz('escolha as duas datas', 'erro'); return; }",
+   "para": ""
+  },
+  {
+   "nome": "e21 manda o mês no lugar das datas",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "body: JSON.stringify({ de, ate }) });",
+   "para": "body: JSON.stringify({ mes }) });"
+  },
+  {
+   "nome": "e22 o motivo do CT-e sem escapar",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "esc(m.faltam_cte[fc[0]])",
+   "para": "m.faltam_cte[fc[0]]"
+  },
+  {
+   "nome": "e23 as datas já vêm abertas",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "<div class=\"datas\" id=\"datas\" hidden>",
+   "para": "<div class=\"datas\" id=\"datas\">"
+  },
+  {
+   "nome": "e24 o mês 17 vira 5",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "const MESES_DO_ML = 17,",
+   "para": "const MESES_DO_ML = 5,"
   }
  ]
 }
