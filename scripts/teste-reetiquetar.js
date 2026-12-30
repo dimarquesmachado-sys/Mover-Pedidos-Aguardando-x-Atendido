@@ -65,6 +65,13 @@ async function montar() {
     for (const defeito of [false, true]) assert.ok(/Reetiquetar:.*VELHO.*\(EAN 789\).*agora são <b>Certo<\/b>.*✅ Reetiquetei/.test(L(x, 0, defeito))); assert.ok(/Sem etiqueta EAN.*✅ Etiquetei/.test(L({ sku: 'C', qtd: 1, sem_ean: { em: 'x' } }, 0, false))); assert.strictEqual(L({ sku: 'C', qtd: 1, sem_ean: { em: 'x' } }, 0, true), ''); }
   log('ok  a tarefa de reetiquetar em cada posição, e só o Reetiquetei a tira');
 
+  /* (Codex #2599) em cadeia: o VELHO virou o Certo, o Certo também foi excluído e virou o Novo — as duas etiquetas mandam pro Novo, e pro código de hoje dele */
+  { g = await montar(); g.CAT.push({ id: 9, codigo: 'Novo', nome: 'Luz nova', situacao: 'A', formato: 'S' }); g.conta(P1, 'VELHO', 1, 15); await g.exclui(1); assert.ok((await g.troca()).ok); await g.exclui(2); assert.ok((await g.troca({ sku: 'Certo', para: 'Novo' })).ok);
+    const diz = () => ['VELHO', 'Certo'].map((s) => /agora são o (\S+):/.exec(g.conta(P2, s, 1, 1).erro)[1]); assert.deepStrictEqual(diz(), ['Novo', 'Novo']); assert.deepStrictEqual(g.itens(P1).NOVO.sem_ean.de.map((x) => x.sku), ['Certo', 'VELHO'], 'a tarefa diz as duas etiquetas');
+    assert.ok(g.E.trocarSku({ id: '9', de: 'NOVO', para: 'Novo-2' }).ok); assert.deepStrictEqual(diz(), ['Novo-2', 'Novo-2']); }
+  /* (Codex #2599) o código do certo já foi de outro produto, que mudou de nome no Bling: as peças ficam no certo, não no outro */
+  { g = await montar(); g.conta(P2, 'Certo', 8, 5); assert.ok(g.E.trocarSku({ id: '8', de: 'CERTO', para: 'OUTRO' }).ok); g.conta(P1, 'VELHO', 1, 15); await g.exclui(1); assert.ok((await g.troca()).ok);
+    assert.deepStrictEqual(g.E.ondeEsta('Certo').locais.map((x) => [x.endereco, x.qtd]), [[P1, 15]]); assert.ok(g.E.mover({ de: P1, para: P3, sku: 'Certo', qtd: 15, quem: 'Lucas' }).ok); assert.strictEqual(g.itens(P2).OUTRO.qtd, 5); }
   /* 3. a aprovação: a foto do saldo era de outro cadastro — não serve de base, nem a aprovação de antes do certo */
   { g = await montar(); const foto = (x, bling) => assert.ok(g.E.referencia({ sku: x.referencia.sku, id: x.referencia.id, bling, produto_id: x.referencia.produto_id }).ok), base = () => require('../lib/checkout/rotas-galpao-aprovar').referenciaDe(g.E.resumo().produtos.find((x) => x.chave === 'CERTO'));
     foto(g.conta(P1, 'VELHO', 1, 10), 10); foto(g.conta(P3, 'Certo', 2, 7), 7); assert.deepStrictEqual([base().ok, base().bling], [true, 7], 'o cenário'); await g.exclui(1); assert.ok((await g.troca({ total: 10 })).ok);

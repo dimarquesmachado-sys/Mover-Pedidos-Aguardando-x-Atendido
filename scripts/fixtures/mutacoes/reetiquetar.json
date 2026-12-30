@@ -130,6 +130,24 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "      delete d.itens[e][k0];\n      if (antes) {",
    "para": "      if (antes) {"
+  },
+  {
+   "nome": "re23 a cadeia manda pra etiqueta que também não vale",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "chave(e.skus[v].virou.sku) === k) e.skus[v].virou.sku = g.para;",
+   "para": "false) e.skus[v].virou.sku = g.para;"
+  },
+  {
+   "nome": "re24 o código que já foi de outro leva ao outro",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (el) return el; delete d.trocados[k1]; }   /* (Codex #2599",
+   "para": "if (el) return el; }   /* (Codex #2599"
+  },
+  {
+   "nome": "re25 o recado não acompanha a troca de código",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ sku: skuDeHoje(sc.virou.sku) }",
+   "para": "{ sku: sc.virou.sku }"
   }
  ]
 }
