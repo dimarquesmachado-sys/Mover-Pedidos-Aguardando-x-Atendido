@@ -250,6 +250,7 @@ async function buscarProduto(txt){
   } catch (e) { if (minha === vez && mp === vezProd) { dizer('⚠️ ' + e.message, 'erro'); som(false); } }
 }
 function escolherProduto(p, lido){
+  if (p.excluido) { dizer(p.excluido, 'erro'); som(false); return; }   /* (30/12: o cadastro excluído no Bling não entra no galpão) */
   const e = EanBling.conferir(lido, p);
   if (e) { dizer('⛔ ' + e.lido + ' não é o EAN do ' + e.sku + ' no Bling — nada foi lançado', 'erro'); EanBling.mostrar(e, null, () => { const f = $('fProd'); if (f) f.focus(); }); som(false); return; }
   prod = p; dizer(''); som(true); desenhar();

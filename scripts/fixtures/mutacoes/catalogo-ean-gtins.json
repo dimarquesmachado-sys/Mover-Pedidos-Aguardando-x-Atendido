@@ -26,7 +26,7 @@
   {
    "nome": "g4 aceita o que o filtro devolver sem conferir o EAN",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (det && temOEan(det)) return det;",
+   "de": "if (det && temOEan(det) && vivo(det)) return det;",
    "para": "if (det) return det;"
   }
  ]

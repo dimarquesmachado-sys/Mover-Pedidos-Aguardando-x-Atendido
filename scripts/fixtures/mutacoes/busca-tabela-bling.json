@@ -7,8 +7,8 @@
   {
    "nome": "e1 o EAN da tabela sem conferir no Bling",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "prod = await daTabela(dig, 'ean', temOEan);",
-   "para": "prod = await daTabela(dig, 'ean', () => true);"
+   "de": "vivo(await daTabela(dig, 'ean', temOEan));",
+   "para": "vivo(await daTabela(dig, 'ean', () => true));"
   },
   {
    "nome": "e2 o código da tabela sem conferir no Bling",
@@ -19,7 +19,7 @@
   {
    "nome": "e3 o EAN sem o atalho da tabela",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        if (!prod) prod = await daTabela(dig, 'ean', temOEan);\n",
+   "de": "        if (!prod) prod = vivo(await daTabela(dig, 'ean', temOEan));\n",
    "para": ""
   },
   {
