@@ -162,9 +162,9 @@
    "para": ""
   },
   {
-   "nome": "ct27 o peso vazio da tabela apaga",
+   "nome": "ct27 o vazio sem resposta apaga o de antes",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "if (y.bruto == null && y.liquido == null) continue;",
+   "de": "if (y.bruto == null && y.liquido == null && !(x && y.respondeu)) continue;",
    "para": ""
   },
   {
@@ -262,6 +262,18 @@
    "arquivo": "lib/galpao-catalogo.js",
    "de": "x.t - (Number((y.dc || {})[c]) || 0) >= CONFIRMA_MS",
    "para": "x.t - (Number(y.d) || 0) >= CONFIRMA_MS"
+  },
+  {
+   "nome": "ct45 o peso apagado no Bling segue valendo",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "!(x && y.respondeu)) continue;",
+   "para": "true) continue;"
+  },
+  {
+   "nome": "ct46 a linha sem resposta apaga o peso da madrugada",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "respondeu: Number(x.emPeso) > 0 };",
+   "para": "respondeu: true };"
   }
  ]
 }
