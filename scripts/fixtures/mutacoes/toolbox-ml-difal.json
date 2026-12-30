@@ -73,8 +73,8 @@
   {
    "nome": "t13 de outra empresa manda de novo pra sempre",
    "arquivo": "toolbox-extensao/bg-ml-difal.js",
-   "de": "return { ok: false, entregue: true, texto: '\\u26a0\\ufe0f",
-   "para": "return { ok: false, entregue: false, texto: '\\u26a0\\ufe0f"
+   "de": "if (outra) return { ok: false, entregue: true, emp: emp, texto:",
+   "para": "if (outra) return { ok: false, entregue: false, emp: emp, texto:"
   },
   {
    "nome": "t14 sem empresa manda assim mesmo",
@@ -145,7 +145,7 @@
   {
    "nome": "t25 o lembrete não guarda o dia",
    "arquivo": "toolbox-extensao/bg-ml-difal.js",
-   "de": "g.lembrado[l.mes] = l.hoje;",
+   "de": "if (lembrou) lembrado[lembrou] = hoje;",
    "para": ""
   },
   {
@@ -189,6 +189,42 @@
    "arquivo": "toolbox-extensao/bg-ml-difal.js",
    "de": "if (meses[meses.length - 1] !== ate) return null;",
    "para": ""
+  },
+  {
+   "nome": "t32 o tirado parece guardado",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (tirado) return {",
+   "para": "if (false) return {"
+  },
+  {
+   "nome": "t33 o tirado deixa o mês feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (tirado) return { ok: false, entregue: false,",
+   "para": "if (tirado) return { ok: false, entregue: true,"
+  },
+  {
+   "nome": "t34 o que acabou de entrar conta como tirado",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "return a.situacao === 'ja' && a.tirado; })[0];",
+   "para": "return a.tirado; })[0];"
+  },
+  {
+   "nome": "t35 o guardado é um só pras empresas",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "var g = guardado && typeof guardado === 'object' ? guardado[emp] : null;",
+   "para": "var g = guardado && typeof guardado === 'object' ? guardado.girassol : null;"
+  },
+  {
+   "nome": "t36 marcar apaga as outras empresas",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "var todo = Object.assign({}, guardado && typeof guardado === 'object' ? guardado : null),",
+   "para": "var todo = {},"
+  },
+  {
+   "nome": "t37 o feito vai pra empresa da Central de agora",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "marcar(c && c.tbDifal, r.emp, z.meses,",
+   "para": "marcar(c && c.tbDifal, c && c.tb_empresa, z.meses,"
   }
  ]
 }

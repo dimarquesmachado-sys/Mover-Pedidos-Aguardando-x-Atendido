@@ -31,7 +31,7 @@
     return { id: partes[0], nome: nome, meses: meses };
   }
 
-  /* amb: { ler(chaves), fetch, ficha(emp) → { checkout, nome } } → { ok, texto (pra pessoa), entregue: o servidor guardou (ou já tinha) } */
+  /* amb: { ler(chaves), fetch, ficha(emp) → { checkout, nome } } → { ok, texto (pra pessoa), entregue: está no Financeiro e conta, emp: a empresa pra onde foi } */
   async function enviar(endereco, amb) {
     var z = doZip(endereco); if (!z) return { ok: false, entregue: false, texto: 'Toolbox: este arquivo n\u00e3o \u00e9 o dos comprovantes de DIFAL do Mercado Livre.' };
     var c = await amb.ler(['tb_empresa', 'tb_servidor', 'sceKey', 'tbBlingKey', 'chave']), emp = c && c.tb_empresa, nao = function (t) { return { ok: false, entregue: false, texto: 'Toolbox: ' + t + ' O zip est\u00e1 nos seus downloads: arraste no Financeiro.' }; };
@@ -55,18 +55,22 @@
     if (!as || !as.length) return nao(String((d && d.erro) || 'o servidor n\u00e3o guardou').slice(0, 140) + '.');
     var bons = as.filter(function (a) { return a && (a.situacao === 'guardado' || a.situacao === 'ja'); }), ruim = as.filter(function (a) { return !a || (a.situacao !== 'guardado' && a.situacao !== 'ja'); })[0];
     if (ruim) return nao('o Financeiro recusou ' + (as.length === 1 ? 'o zip' : 'um arquivo do zip') + ': ' + String((ruim && ruim.erro) || 'sem motivo dito').slice(0, 120) + '.');
-    var um = as.length === 1 ? as[0] : null, outra = bons.filter(function (a) { return a.outra; })[0];
-    if (outra) return { ok: false, entregue: true, texto: '\u26a0\ufe0f Toolbox: guardei os comprovantes de DIFAL, mas eles s\u00e3o de OUTRA empresa, n\u00e3o da ' + nome + '. Abra o Financeiro e confira (a empresa da Central deste navegador pode estar errada).' };
-    if (um && um.situacao === 'ja') return { ok: true, entregue: true, texto: '\u2705 Toolbox: estes comprovantes de DIFAL j\u00e1 estavam no Financeiro da ' + nome + '. Nada mudou.' };
-    return { ok: true, entregue: true, texto: '\u2705 Toolbox: guardei no Financeiro da ' + nome + ': ' + (um ? String(um.nome || 'os comprovantes de DIFAL').replace(/\.zip$/i, '') : as.length + ' arquivos dos comprovantes de DIFAL') + '.' };
+    var um = as.length === 1 ? as[0] : null, outra = bons.filter(function (a) { return a.outra; })[0], tirado = bons.filter(function (a) { return a.situacao === 'ja' && a.tirado; })[0];
+    /* já tinha subido e alguém TIROU no Financeiro: mandar de novo não devolve — não conta, e o mês não fica feito (Codex #2600) */
+    if (tirado) return { ok: false, entregue: false, emp: emp, texto: '\u26a0\ufe0f Toolbox: estes comprovantes de DIFAL j\u00e1 tinham subido e foram TIRADOS do Financeiro da ' + nome + ': est\u00e3o em "arquivos tirados" e n\u00e3o contam. Pra valer de novo, abra o Financeiro e volte o arquivo por l\u00e1.' };
+    if (outra) return { ok: false, entregue: true, emp: emp, texto: '\u26a0\ufe0f Toolbox: guardei os comprovantes de DIFAL, mas eles s\u00e3o de OUTRA empresa, n\u00e3o da ' + nome + '. Abra o Financeiro e confira (a empresa da Central deste navegador pode estar errada).' };
+    if (um && um.situacao === 'ja') return { ok: true, entregue: true, emp: emp, texto: '\u2705 Toolbox: estes comprovantes de DIFAL j\u00e1 estavam no Financeiro da ' + nome + '. Nada mudou.' };
+    return { ok: true, entregue: true, emp: emp, texto: '\u2705 Toolbox: guardei no Financeiro da ' + nome + ': ' + (um ? String(um.nome || 'os comprovantes de DIFAL').replace(/\.zip$/i, '') : as.length + ' arquivos dos comprovantes de DIFAL') + '.' };
   }
 
   /* o dia de hoje em São Paulo, 'AAAA-MM-DD' */
   function hojeSP(ms) { return new Date(ms - 3 * 3600000).toISOString().slice(0, 10); }
-  /* o lembrete do mês passado: do dia 3 ao 10, de 2 em 2 dias, enquanto não veio → { mes, titulo, texto } | null.  guardado: { feito: { mes: dia }, lembrado: { mes: dia } } */
+  /* o guardado é POR EMPRESA ({ <empresa>: { feito: { mes: dia }, lembrado: { mes: dia } } }): trocar a empresa da Central não herda o que a outra já entregou (Codex #2600) */
+  function daEmpresa(guardado, emp) { var g = guardado && typeof guardado === 'object' ? guardado[emp] : null; return g && typeof g === 'object' ? g : {}; }
+  /* o lembrete do mês passado: do dia 3 ao 10, de 2 em 2 dias, enquanto não veio → { mes, hoje, titulo, texto } | null */
   function lembrete(ms, emp, nome, guardado) {
     if (!emp) return null;
-    var hoje = hojeSP(ms), dia = +hoje.slice(8), g = guardado && typeof guardado === 'object' ? guardado : {}, feito = g.feito || {}, lembrado = g.lembrado || {};
+    var hoje = hojeSP(ms), dia = +hoje.slice(8), g = daEmpresa(guardado, emp), feito = g.feito || {}, lembrado = g.lembrado || {};
     if (dia < 3 || dia > 10) return null;
     var a = +hoje.slice(0, 4), m = +hoje.slice(5, 7) - 1; if (!m) { m = 12; a--; }
     var mes = a + '-' + (m < 10 ? '0' : '') + m;
@@ -76,13 +80,13 @@
     return { mes: mes, hoje: hoje, titulo: 'DIFAL de ' + mesBR(mes) + ' \u2014 ' + (nome || emp),
       texto: 'Falta guardar os comprovantes de DIFAL do Mercado Livre. Clique aqui pra abrir a tela, escolha ' + mesBR(mes) + ' e clique em "Baixar comprovantes": eu mando pro Financeiro. Se n\u00e3o teve DIFAL no m\u00eas, n\u00e3o precisa fazer nada.' };
   }
-  /* o que entrou → o guardado novo (os meses do zip ficam feitos) */
-  function marcar(guardado, meses, hoje) {
-    var g = guardado && typeof guardado === 'object' ? guardado : {}, feito = Object.assign({}, g.feito), lembrado = Object.assign({}, g.lembrado);
-    meses.forEach(function (m) { feito[m] = hoje; });
+  /* o que entrou (ou foi lembrado) → o guardado novo: os meses do zip ficam feitos, e `lembrou` é o mês avisado hoje. Só mexe na empresa dita */
+  function marcar(guardado, emp, meses, hoje, lembrou) {
+    var todo = Object.assign({}, guardado && typeof guardado === 'object' ? guardado : null), g = daEmpresa(guardado, emp), feito = Object.assign({}, g.feito), lembrado = Object.assign({}, g.lembrado);
+    meses.forEach(function (m) { feito[m] = hoje; }); if (lembrou) lembrado[lembrou] = hoje;
     /* (só os 14 meses mais novos: o guardado não cresce pra sempre) */
     var corta = function (o) { var s = {}; Object.keys(o).sort().slice(-14).forEach(function (k) { s[k] = o[k]; }); return s; };
-    return { feito: corta(feito), lembrado: corta(lembrado) };
+    todo[emp] = { feito: corta(feito), lembrado: corta(lembrado) }; return todo;
   }
 
   raiz.tbDifalEnviar = enviar;
@@ -100,7 +104,7 @@
       enviar(d.url, amb).then(function (r) {
         avisar(AVISO + 'r:' + z.id, r.ok ? 'DIFAL guardado' : 'DIFAL: olhe aqui', r.texto);
         if (!r.entregue) { delete vistos[z.id]; return null; }
-        return chrome.storage.local.get(['tbDifal']).then(function (c) { return chrome.storage.local.set({ tbDifal: marcar(c && c.tbDifal, z.meses, hojeSP(Date.now())) }); });
+        return chrome.storage.local.get(['tbDifal']).then(function (c) { return chrome.storage.local.set({ tbDifal: marcar(c && c.tbDifal, r.emp, z.meses, hojeSP(Date.now())) }); });
       }).catch(function () { delete vistos[z.id]; });
     }, { urls: ['https://*.s3.amazonaws.com/*'] });
   } catch (e) { console.log('[Toolbox/DIFAL] webRequest indisponivel:', (e && e.message) || e); }
@@ -110,8 +114,7 @@
       var emp = c && c.tb_empresa, f = null; try { f = amb.ficha(emp); } catch (e) { f = null; }
       var l = lembrete(Date.now(), emp, f && f.nome, c && c.tbDifal); if (!l) return null;
       avisar(AVISO + l.mes, l.titulo, l.texto);
-      var g = marcar(c && c.tbDifal, [], l.hoje); g.lembrado[l.mes] = l.hoje;
-      return chrome.storage.local.set({ tbDifal: g });
+      return chrome.storage.local.set({ tbDifal: marcar(c && c.tbDifal, emp, [], l.hoje, l.mes) });
     }).catch(function () { /* fica pra próxima olhada */ });
   }
   try {
