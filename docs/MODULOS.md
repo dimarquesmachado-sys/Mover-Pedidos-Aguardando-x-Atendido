@@ -393,7 +393,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/custo-empresa.js` — monta o custo de uma empresa (contexto de `lib/custo` e de `lib/vendas-ops`).
 - `lib/checkout/custo-recalculo.js` — recalcula as vendas já gravadas quando se lança ou apaga uma faixa de custo.
 - `lib/checkout/custo-sync-travado.js` — a sincronização de custo pegando a trava do processo (uma rodada pesada por vez).
-- `lib/checkout/custo-sync.js` — a sincronização de custo: busca no Bling o custo de cada SKU vendido, resolve kit e grava o vigente.
+- `lib/checkout/custo-sync.js` — a sincronização de custo: busca no Bling o custo de cada SKU vendido ou anunciado no Mercado Livre, resolve kit e grava o vigente.
 - `lib/checkout/danfe-simplificado.js` — gera o DANFE simplificado (PDF e ZPL) e a tira da NF.
 - `lib/checkout/dashboard-modelo.js` — gera o painel de vendas de cada empresa a partir da tela única; `lerModelo` devolve o texto da tela com as peças dela.
 - `lib/checkout/decodificar-zpl-shopee.js` — lê a chave da NF-e e o rastreio de dentro da etiqueta ZPL da Shopee (imagem).
