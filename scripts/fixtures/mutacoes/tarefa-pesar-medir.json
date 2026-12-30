@@ -14,7 +14,7 @@
   {
    "nome": "pm2 o produto em volumes é cobrado",
    "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": " || VOL.lerCodigo(p.sku) || VOL.volumesDe(dir, p.sku) !== 1",
+   "de": " || VOL.parteDe(dir, p.sku) || VOL.volumesDe(dir, p.sku) !== 1",
    "para": ""
   },
   {
