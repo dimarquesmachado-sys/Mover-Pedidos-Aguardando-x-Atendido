@@ -50,7 +50,7 @@
     {
       "nome": "k8 executar não confere o estado antes de enviar",
       "arquivo": "lib/mp-relatorios-comandos.js",
-      "de": "    if (!c.pode) return { ok: false, comando, enviado: false, erro: c.motivo, estado_agora: c.estado || null };\n    const r = await pedir(o, 'POST'",
+      "de": "    if (!c.pode) return { ok: false, comando, enviado: false, erro: c.motivo, ja_existe: c.ja_existe === true, estado_agora: c.estado || null };\n    const r = await pedir(o, 'POST'",
       "para": "    const r = await pedir(o, 'POST'"
     },
     {
