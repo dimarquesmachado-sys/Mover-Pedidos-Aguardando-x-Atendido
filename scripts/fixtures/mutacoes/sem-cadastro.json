@@ -178,6 +178,18 @@
    "arquivo": "lib/galpao-estoque.js",
    "de": "(r.produto_id ? String(r.produto_id) !== b : a !== '')",
    "para": "true"
+  },
+  {
+   "nome": "sc30 a caixa 2 não entra na quantidade",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "x.caixas[v.parte] = (x.caixas[v.parte] || 0) + p.total;",
+   "para": ";"
+  },
+  {
+   "nome": "sc31 só a caixa 2 diz 0 peças",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "x.total > 0 || !outras.length ?",
+   "para": "true ?"
   }
  ]
 }

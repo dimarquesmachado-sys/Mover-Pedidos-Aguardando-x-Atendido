@@ -32,7 +32,7 @@ function montar(o) {
   assert.strictEqual(C.daLista('good', g.CAT), 0, 'tudo vivo: nada'); assert.deepStrictEqual(await C.tocar('good'), { ok: true, marcados: 0, soltos: 0, religados: 0, faltam: 0 }); assert.strictEqual(g.urls.length, 0, 'e nenhuma pergunta ao Bling');
   g.excluir(1); assert.strictEqual(C.daLista('good', g.CAT), 1); assert.deepStrictEqual([g.suspeitos(), g.marcados(), g.urls.length], [['LUZ-1'], [], 0], 'suspeito não é marcado');
   assert.strictEqual((await C.tocar('good')).marcados, 1); assert.deepStrictEqual([g.marcados(), g.suspeitos()], [['LUZ-1'], []]);
-  assert.strictEqual(g.emails.length, 1); assert.ok(/LUZ-1[\s\S]*EXCLUÍDO[\s\S]*15 peça\(s\)[\s\S]*A-01-01-01-01 \(10\), B-02-01-01-01 \(5\)[\s\S]*Restaure[\s\S]*https:\/\/x\/good\/sem-cadastro/.test(g.emails[0].texto) && !/LUZ-2|NAO-CONTADO/.test(g.emails[0].texto), g.emails[0].texto);
+  assert.strictEqual(g.emails.length, 1); assert.ok(/LUZ-1[\s\S]*EXCLUÍDO[\s\S]*15 peças no galpão[\s\S]*A-01-01-01-01 \(10\), B-02-01-01-01 \(5\)[\s\S]*Restaure[\s\S]*https:\/\/x\/good\/sem-cadastro/.test(g.emails[0].texto) && !/LUZ-2|NAO-CONTADO/.test(g.emails[0].texto), g.emails[0].texto);
   C.daLista('good', g.CAT); await C.tocar('good'); await C.tocar('good'); assert.strictEqual(g.emails.length, 1, 'um e-mail só');
   /* 2. a trava: peça a mais não entra; contar menos, igual, mover e zerar seguem; o outro produto da posição, normal */
   { const r = g.conta('A-01-01-01-01', 'luz-1', 1, 11); assert.deepStrictEqual([r.ok, r.sem_cadastro, /EXCLUÍDO no Bling.*nada foi lançado/.test(r.erro)], [false, true, true]);
@@ -60,7 +60,9 @@ function montar(o) {
   C.daLista('good', g.CAT); await C.tocar('good'); assert.ok(g.emails.length > 1 && g.emails.every((m) => m.texto.length < 4000)); assert.strictEqual(new Set(g.emails.flatMap((m) => m.texto.match(/PRODUTO-COMPRIDO-\d+/g))).size, 20); { const n = g.emails.length; await C.tocar('good'); assert.strictEqual(g.emails.length, n); }
   /* (Codex #2591) o produto em 2 volumes: a caixa 2 é do cadastro dele — também barrada, e aparece na lista (até quando só ela está contada) */
   g = montar(); require('../lib/produto-volumes').marcar(g.dir, 'LUZ-1', 2, 'chefe'); g.conta('B-01-01-01-01', 'LUZ-1-parte2', null, 4); g.excluir(1); C.daLista('good', g.CAT, true); await C.tocar('good');
-  assert.deepStrictEqual([g.marcados(), g.conta('B-01-01-01-01', 'LUZ-1-parte2', null, 5).sem_cadastro, g.conta('B-01-01-01-01', 'LUZ-1-parte2', null, 3).ok, C.lista(g.dir).itens[0].locais], [['LUZ-1'], true, true, [{ endereco: 'B-01-01-01-01', qtd: 3, caixa: 2 }]]); assert.ok(/caixa 2/.test(g.emails[0].texto));
+  assert.deepStrictEqual([g.marcados(), g.conta('B-01-01-01-01', 'LUZ-1-parte2', null, 5).sem_cadastro, g.conta('B-01-01-01-01', 'LUZ-1-parte2', null, 3).ok, C.lista(g.dir).itens[0].locais], [['LUZ-1'], true, true, [{ endereco: 'B-01-01-01-01', qtd: 3, caixa: 2 }]]); assert.ok(g.emails[0].texto.includes('  4 da caixa 2 no galpão: B-01-01-01-01 (4, caixa 2)'), g.emails[0].texto);
+  { const q = () => C.lista(g.dir).itens[0].quantos; assert.strictEqual(q(), '3 da caixa 2'); g.conta('B-01-01-01-01', 'LUZ-1-parte2', null, 1); assert.strictEqual(q(), '1 da caixa 2'); }
+  { const h = montar(); require('../lib/produto-volumes').marcar(h.dir, 'LUZ-1', 2, 'chefe'); h.conta('A-01-01-01-01', 'LUZ-1', 1, 1); h.conta('B-01-01-01-01', 'LUZ-1-parte2', null, 4); h.excluir(1); C.suspeitar('good', ['1']); await C.tocar('good'); assert.deepStrictEqual([C.lista(h.dir).itens[0].quantos, C.lista(h.dir).itens[0].total], ['1 peça + 4 da caixa 2', 1]); }
   /* o e-mail que não saiu vai na próxima, até 5 vezes */
   g = montar({ email: { ok: false } }); g.conta('A-01-01-01-01', 'LUZ-1', 1, 10); g.excluir(1); C.daLista('good', g.CAT); for (let i = 0; i < 8; i++) await C.tocar('good'); assert.strictEqual(g.emails.length, 5, 'não insiste pra sempre');
 

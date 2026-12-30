@@ -104,7 +104,7 @@ let itens = [], ocupado = false; const falhas = new Map();
 function linha(x){
   const f = falhas.get(x.sku);
   return '<div class="it" data-sku="' + esc(x.sku) + '">' + (/^https:\/\//.test(x.img || '') ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="semfoto"></span>') +
-    '<div><div class="nome">' + esc(x.nome || x.sku) + '</div><div class="sub">SKU ' + esc(x.sku) + ' · ' + esc(x.total) + (x.total === 1 ? ' peça' : ' peças') + ' no galpão</div>' +
+    '<div><div class="nome">' + esc(x.nome || x.sku) + '</div><div class="sub">SKU ' + esc(x.sku) + ' · ' + esc(x.quantos) + ' no galpão</div>' +
     '<div class="motivo">' + (x.motivo === 'excluido' ? 'Excluído no Bling' : 'Não existe no Bling') + ' · visto em ' + esc(quando(x.desde)) + '</div>' +
     '<div class="pos">' + x.locais.map((l) => '<a href="' + MOD + '/localizacao?pos=' + encodeURIComponent(l.endereco) + '">📍 ' + esc(l.endereco) + ': ' + esc(l.qtd) + (l.caixa ? ' (caixa ' + esc(l.caixa) + ')' : '') + '</a>').join('') + '</div></div>' +
     '<div class="acoes"><button type="button" class="principal" data-acao="conferir"' + (ocupado ? ' disabled' : '') + '>🔄 Já restaurei</button></div>' +
