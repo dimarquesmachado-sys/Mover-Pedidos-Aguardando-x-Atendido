@@ -14,6 +14,7 @@ const path = require('path');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'peso-trava-'));
 process.env.GALPAO_ENDERECOS_FILE = path.join(tmp, 'cad.json');
 process.env.GALPAO_PLANTA_FILE = path.join(tmp, 'planta.json');
+process.env.GALPAO_LPN_FILE = path.join(tmp, 'lpn.json');
 const T = require('../lib/galpao-peso-trava');
 const P = require('../lib/galpao-planta');
 const G = require('../lib/galpao-enderecos');
@@ -166,6 +167,16 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
   assert.deepStrictEqual(await gira.h.conferirPesoGuardar('joao', 'A-01-01-01', { sku: 'X', qtd: 9999 }), { passa: true }, 'o chão: sem limite');
   /* (a rota do Guardar com a trava: scripts/teste-galpao-guardar.js) */
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'rotas-operacao.js'), 'utf8').includes('conferirPesoGuardar: _rotasGalpaoLocal.conferirPesoGuardar'), 'a peça local se apresenta com a trava');
+
+  /* ═══ 30/12 (Codex #2539) — o SKU trocado no Bling: o pedido com o código de antes passa pela MESMA trava, no ➡️ Mover, no 📥 Guardar e na leitura */
+  { const V9 = { codigo: 'A-01-01-02', sku: 'V-antes', qtd: 200, produto: { id: '9' } }; r = await gira.pedir('/localizacao-definir', V9); assert.strictEqual(r.st, 200, JSON.stringify(r.corpo));
+    assert.ok(require('../lib/galpao-estoque').criar({ arquivo: path.join(gira.dir, 'galpao-estoque.json') }).trocarSku({ id: '9', de: 'V-ANTES', para: 'V-hoje' }).ok); gira.pesos({ X: { bruto: 10 }, 'V-HOJE': { id: '9', bruto: 10 } });
+    for (const sku of ['V-hoje', 'v-antes']) { r = await gira.pedir('/localizacao-mover', { de: 'A-01-01-02', para: 'A-01-02-01', sku, qtd: 80 }); assert.deepStrictEqual([r.st, r.corpo.peso], [409, true], sku);
+      c = await gira.h.conferirPesoGuardar('joao', 'A-01-03-01', { sku, qtd: 200 }); assert.strictEqual(c.passa, false, sku); }
+    const casas = await gira.h.atender('joao', '/localizacao-casas', 'GET', { detalhe: '1', sku: 'V-ANTES' }); assert.deepStrictEqual([casas.corpo.produto.sku, casas.corpo.produto.kg_peca], ['V-HOJE', 10]);
+    /* a caixa nova (e as juntas dela) com o código velho: tudo no de hoje */
+    r = await gira.pedir('/localizacao-caixa-nova', { codigo: 'A-01-03-02', conteudo: { sku: 'V-ANTES', pecas: 5, medida: { l: 30, a: 20, p: 20 } }, produto: { id: '9' }, quantas: 2, pedido: 'pedido-troca-0001', acima: true });
+    assert.strictEqual(r.st, 200, JSON.stringify(r.corpo)); assert.deepStrictEqual((await ver('A-01-03-02')).itens.map((x) => [x.sku, x.qtd]).sort(), [['V-hoje', 10], ['X', 50]]); }
 
   _fim = true;
   console.log('ok — ⚖️ a trava do peso: o ➡️ Mover e o 📥 Guardar recusam o que se sabe passar do limite do dono (as duas empresas somadas no palete), o que não se sabe vai com o aviso, o chão não tem limite e a repetição não é travada');

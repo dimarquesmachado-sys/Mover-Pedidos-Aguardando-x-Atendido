@@ -49,7 +49,7 @@
   {
    "nome": "r8 o SKU com caixa diferente não confirma",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    if (chaveSku(l) === ln.chave) return null;",
+   "de": "    if (chaveSku(estoque().skuDeHoje(l)) === ln.chave) return null;",
    "para": "    if (l === ln.sku) return null;"
   },
   {
@@ -181,8 +181,8 @@
   {
    "nome": "r6c o código da caixa vai como da peça",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "    return { codigos: [...todos].filter((e) => !cx.has(e)), caixa_codigos: [...cx] };",
-   "para": "    return { codigos: [...todos], caixa_codigos: [...cx] };"
+   "de": "{ codigos: [...todos].filter((e) => !cx.has(e)), caixa_codigos: [...cx], skus_antes",
+   "para": "{ codigos: [...todos], caixa_codigos: [...cx], skus_antes"
   },
   {
    "nome": "r6d a marca da embalagem não lida",

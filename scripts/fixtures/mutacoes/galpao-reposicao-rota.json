@@ -127,7 +127,7 @@
     {
       "nome": "q1 o já separado conta na demanda",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "out[k] = Math.max(0, soma[k] - Math.min(soma[k], separadoDaFila(arqSeparacao(), k, ids, (kk) => estoque().recontagensDe(kk))));",
+      "de": "out[k] = Math.max(0, soma[k] - Math.min(soma[k], separadoDaFila(arqSeparacao(), k, ids, (kk) => estoque().recontagensDe(kk), estoque().skusDeAntes(k))));",
       "para": "out[k] = Math.max(0, soma[k]);",
       "testes": [
         "scripts/teste-galpao-reposicao-rota.js"

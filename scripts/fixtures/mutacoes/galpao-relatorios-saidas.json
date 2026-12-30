@@ -56,8 +56,8 @@
     {
       "nome": "s9 a contagem não repassa o pedido (tipos e data)",
       "arquivo": "lib/galpao-estoque.js",
-      "de": "function lancamentosDesde(o) { return hist.varrer(o); }",
-      "para": "function lancamentosDesde(o) { return hist.varrer({}); }"
+      "de": "hist.varrer(Object.assign({}, o, {",
+      "para": "hist.varrer(Object.assign({}, {"
     },
     {
       "nome": "s10 as rotas do Mapeamento não repassam o pedido",

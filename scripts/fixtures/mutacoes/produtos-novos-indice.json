@@ -8,7 +8,7 @@
   {
    "nome": "pn1 o que já está no índice é lido de novo",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "if (ids.has(id) || skus.has(chave(it.codigo))) continue;",
+   "de": "if (!trocou && (ids.has(id) || skus.has(chave(it.codigo)))) continue;",
    "para": "if (false) continue;"
   },
   {
@@ -110,8 +110,8 @@
   {
    "nome": "pn18 o apagado do Bling é pedido pra sempre",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "ids.has(id) || f.vezes >= 3 + MAX_DIAS",
-   "para": "ids.has(id)"
+   "de": " : ids.has(id)) || f.vezes >= 3 + MAX_DIAS)",
+   "para": " : ids.has(id)))"
   },
   {
    "nome": "pn19 o índice vazio é regravado com um produto só",
@@ -122,7 +122,7 @@
   {
    "nome": "pn20 a gravação que falhou é dada como feita",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "if (postos.some((id) => !la.has(id)))",
+   "de": "if (postos.some((x) => !la.has(x.id + '|' + x.sku)))",
    "para": "if (false)"
   },
   {
@@ -134,7 +134,7 @@
   {
    "nome": "pn22 o anotado que entrou nunca sai da fila",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "for (const id of postos) p.falhas.delete(id);",
+   "de": "for (const x of postos) p.falhas.delete(x.id);",
    "para": ""
   },
   {

@@ -110,12 +110,12 @@ function montar(nome, soRota) {
   CAT.importar(D, [CAB, ['1', 'X', 'KaQi', '3,000', '1', '1', '1', 'Centímetro', '9,9']], { quando: hora + 6500 }); assert.deepStrictEqual([CAT.porId(D).porId['1'].m3, CAT.pesos(D).X.bruto, CAT.porId(D).porId['1'].custo], [null, null, 9.9]);
   CAT.importar(D, [CAB, ['1', 'X', 'KaQi', '3,000', '1', '1', '1', 'Centímetro', '9,9']], { quando: hora + 9000 }); assert.deepStrictEqual([CAT.porId(D).porId['1'].m3, CAT.pesos(D).X.bruto], [0.000001, 3]);
 
-  /* 5. o peso da madrugada e o da tabela: vale o mais novo; o mesmo código em dois cadastros não vale; o peso que falta não apaga o que há */
+  /* 5. o peso da madrugada e o da tabela: vale o mais novo; o mesmo código em dois cadastros não vale; o que o Bling respondeu sem peso depois apaga o de antes */
   const W = path.join(tmp, 'w'); fs.mkdirSync(W);
   const guarda = (skus) => writeJson(path.join(W, GP.ARQUIVO), { skus }), em = (t) => new Date(t).toISOString();
   CAT.doDetalhe(W, [prod(1, 'N', { pesoBruto: 5 }), prod(2, 'DUPLO'), prod(3, 'duplo'), prod(4, 'ZERO', { pesoBruto: 0, pesoLiquido: 0 })], hora);
   guarda({ N: { id: '1', bruto: 4, liquido: null, em: em(hora + 1) }, ZERO: { id: '4', bruto: 8, liquido: null, em: em(hora - 9) } });
-  assert.deepStrictEqual([GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), GP.lerArquivo(W).skus.DUPLO, GP.kgDaPeca(GP.lerArquivo(W).skus.ZERO, 4)], [4, undefined, 8]);
+  assert.deepStrictEqual([GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), GP.lerArquivo(W).skus.DUPLO, GP.kgDaPeca(GP.lerArquivo(W).skus.ZERO, 4)], [4, undefined, null]);
   guarda({ N: { id: '1', bruto: 4, liquido: null, em: em(hora - 1) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), 5);
   guarda({ N: { id: '1', bruto: null, liquido: null, em: em(hora - 9) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), 5);
   guarda({ N: { id: '1', bruto: null, liquido: null, em: em(hora + 9) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), null, '(Codex #2536) a madrugada leu depois que o Bling ficou sem peso');
@@ -125,6 +125,10 @@ function montar(nome, soRota) {
     CAT.importar(V, [['ID', 'Código', 'Descrição'], ['1', 'X', 'novo nome']], { quando: hora + 20 }); assert.strictEqual(peso(), 2); CAT.doDetalhe(V, [{ id: 1, codigo: 'X', nome: 'n', formato: 'S' }], hora + 30); assert.strictEqual(peso(), 2);
     CAT.doDetalhe(V, [prod(1, 'X', { pesoBruto: 7 })], hora + 40); assert.strictEqual(peso(), 7); CAT.importar(V, [cab, ['1', 'X', '5,000']], { quando: hora + 35 }); assert.strictEqual(peso(), 7); CAT.importar(V, [cab, ['1', 'X', '5,000']], { quando: hora + 50 }); assert.strictEqual(peso(), 5);
     const j = readJson(path.join(V, CAT.ARQUIVO)); delete j.produtos['1'].emPeso; writeJson(path.join(V, CAT.ARQUIVO), j); assert.strictEqual(peso(), 5); CAT.importar(V, [['ID', 'Código', 'Descrição'], ['1', 'X', 'n']], { quando: hora + 90 }); writeJson(path.join(V, GP.ARQUIVO), { skus: { X: { id: '1', bruto: 6, liquido: null, em: em(hora + 60) } } }); assert.strictEqual(peso(), 6); }
+  /* (Codex #2539) o peso apagado no Bling depois da leitura da madrugada: sem peso, e o produto volta pra fila; o detalhe que não traz o peso não apaga nada, nem a linha de antes desta regra */
+  { const V = path.join(tmp, 'apagado'), kg = () => GP.kgDaPeca(GP.lerArquivo(V).skus.X, 1), noite = (t) => writeJson(path.join(V, GP.ARQUIVO), { skus: { X: { id: '1', bruto: 0.2, liquido: null, em: em(t) } } }), p0 = (m) => Object.assign({ id: 1, codigo: 'X', nome: 'n', formato: 'S' }, m); fs.mkdirSync(V);
+    noite(hora); CAT.doDetalhe(V, [p0()], hora + 10); assert.strictEqual(kg(), 0.2); CAT.doDetalhe(V, [p0({ pesoBruto: 0, pesoLiquido: 0 })], hora + 20); assert.strictEqual(kg(), null); noite(hora + 30); assert.strictEqual(kg(), 0.2);
+    const j = readJson(path.join(V, CAT.ARQUIVO)); delete j.produtos['1'].emPeso; j.produtos['1'].em = hora + 90; writeJson(path.join(V, CAT.ARQUIVO), j); assert.strictEqual(kg(), 0.2); }
   /* (Codex #2536) cada coluna com a hora dela: a resposta só com o peso não segura a medida da planilha exportada depois da medida; e a coluna que o Bling volta a responder igual conta como confirmada */
   { const V = path.join(tmp, 'campo'), m3 = () => CAT.porId(V).porId['1'].m3, so = (o, t) => CAT.doDetalhe(V, [Object.assign({ id: 1, codigo: 'X', nome: 'n', formato: 'S' }, o)], t), dim = (n) => ({ dimensoes: { largura: n, altura: n, profundidade: n, unidadeMedida: 1 } });
     const pl = (n, kg) => [['ID', 'Código', 'Peso bruto (Kg)', 'Largura do produto', 'Altura do Produto', 'Profundidade do produto', 'Unidade de Medida'], ['1', 'X', kg, n, n, n, 'Centímetro']], kg = () => GP.kgDaPeca(GP.lerArquivo(V).skus.X, 1); fs.mkdirSync(V);

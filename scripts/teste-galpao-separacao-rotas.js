@@ -119,6 +119,13 @@ const json = (res, st, corpo) => { res.st = st; res.corpo = corpo; };
     r = await ruim.pedir('POST', '/separar-criar', {});
     assert.deepStrictEqual([r.st, r.corpo.erro], [500, 'não consegui montar os pedidos da separação']); }
 
+  /* 30/12 — o SKU trocado no Bling: a etiqueta com o código de antes é do mesmo produto, e a tela recebe os códigos que ele já teve */
+  { const gt = empresa('troca'), est = GE.criar({ arquivo: path.join(tmp, 'troca', 'galpao-estoque.json') }); assert.ok(est.definir({ endereco: 'A-01-01-01', sku: 'Velho', qtd: 5, quem: 'x', produto: { id: 77 }, agora: agora() }).ok);
+    gt.setPedidos([{ id: 9101, numero: '601', marketplace: 'ml', itens: [{ sku: 'Velho', ean: '', descricao: 'x', qtd: 2 }] }]); const lt = (await gt.pedir('POST', '/separar-criar', {})).corpo.lista; assert.ok(est.trocarSku({ id: 77, de: 'VELHO', para: 'Novo' }).ok);
+    r = await gt.pedir('GET', '/separar-lista?id=' + lt.id); assert.deepStrictEqual(r.corpo.lista.linhas.map((l) => [l.sku, l.skus_antes]), [['Novo', ['VELHO']]]);
+    for (const [i, lido] of ['velho', 'Novo'].entries()) { r = await gt.pedir('POST', '/separar-bipar', { id: lt.id, sku: i ? 'Velho' : 'Novo', endereco: 'A-01-01-01', lido, qtd: 1, envio: 'bip-troca-000' + i }); assert.strictEqual(r.st, 200, JSON.stringify(r.corpo)); }
+    assert.strictEqual(gt.onde('Novo'), 'A-01-01-01:3'); }
+
   /* ═══ C — o bipe ═══ */
   const bip = (o, op) => gi.pedir('POST', '/separar-bipar', Object.assign({ id: L1.id, sku: 'P1', qtd: 1 }, o), op);
   r = await bip({ endereco: 'Z-99-99-99', lido: 'P1', envio: 'bip-rota-0001' });

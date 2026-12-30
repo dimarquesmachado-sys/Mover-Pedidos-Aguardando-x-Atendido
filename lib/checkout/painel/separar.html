@@ -662,7 +662,7 @@ window.addEventListener('popstate', (ev) => {
 /* ═══ A LISTA ABERTA ═══ */
 function guardarExtras(l){
   for (const ln of (l && l.linhas) || []) if ('img' in ln || 'loc_bling' in ln) {
-    extras[ln.chave || ln.sku] = { img: ln.img || null, loc_bling: ln.loc_bling || '', codigos: Array.isArray(ln.codigos) ? ln.codigos.map(String) : [], caixa: Array.isArray(ln.caixa_codigos) ? ln.caixa_codigos.map(String) : [] };
+    extras[ln.chave || ln.sku] = { img: ln.img || null, loc_bling: ln.loc_bling || '', codigos: Array.isArray(ln.codigos) ? ln.codigos.map(String) : [], caixa: Array.isArray(ln.caixa_codigos) ? ln.caixa_codigos.map(String) : [], antes: Array.isArray(ln.skus_antes) ? ln.skus_antes : [] };   /* (30/12: os códigos que ele já teve no Bling — a etiqueta velha vale) */
   }
 }
 const extraDe = (ln) => extras[ln.chave || ln.sku] || {};
@@ -1308,7 +1308,7 @@ function mostrarPosicao(){
 function codigoDe(ln, lido){
   const ex = extraDe(ln);
   if ((ex.caixa || []).indexOf(lido) >= 0) return 'caixa';
-  if (chave(lido) === chave(ln.sku) || (ln.ean && String(ln.ean).trim() === lido) || (ex.codigos || []).indexOf(lido) >= 0) return 'peca';
+  if (chave(lido) === chave(ln.sku) || (ln.ean && String(ln.ean).trim() === lido) || (ex.codigos || []).indexOf(lido) >= 0 || (ex.antes || []).indexOf(chave(lido)) >= 0) return 'peca';
   return null;
 }
 /* 2) o produto, UMA VEZ POR PEÇA (06/12 — o dono: "exigir que o estoquista bipe 5x. Ao invés de deixar ele digitar o número 5.

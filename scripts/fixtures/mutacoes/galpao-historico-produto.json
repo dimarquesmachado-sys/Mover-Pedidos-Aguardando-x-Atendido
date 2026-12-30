@@ -8,20 +8,20 @@
   {
    "nome": "h1 o sku não filtra",
    "arquivo": "lib/galpao-historico.js",
-   "de": "const doSku = (l) => !sku || String((l && (l.chave || l.sku)) || '').toUpperCase() === sku;",
+   "de": "const doSku = (l, i) => !chave || (dono ? dono[i].chave : alto(l && (l.chave || l.sku))) === chave;",
    "para": "const doSku = () => true;"
   },
   {
    "nome": "h2 o sku pega o parecido (KJGD-339 traz o KJGD-339-PRETO)",
    "arquivo": "lib/galpao-historico.js",
-   "de": "String((l && (l.chave || l.sku)) || '').toUpperCase() === sku;",
-   "para": "String((l && (l.chave || l.sku)) || '').toUpperCase().indexOf(sku) === 0;"
+   "de": "const doSku = (l, i) => !chave || (dono ? dono[i].chave : alto(l && (l.chave || l.sku))) === chave;",
+   "para": "const doSku = (l, i) => !chave || (dono ? dono[i].chave : alto(l && (l.chave || l.sku))).indexOf(chave) === 0;"
   },
   {
    "nome": "h3 o sku com diferença de caixa",
    "arquivo": "lib/galpao-historico.js",
-   "de": "const sku = String(op.sku == null ? '' : op.sku).trim().toUpperCase();",
-   "para": "const sku = String(op.sku == null ? '' : op.sku).trim();"
+   "de": "const chave = alto(op.sku), dono",
+   "para": "const chave = String(op.sku == null ? '' : op.sku).trim(), dono"
   },
   {
    "nome": "h4 a rota não passa o sku",
