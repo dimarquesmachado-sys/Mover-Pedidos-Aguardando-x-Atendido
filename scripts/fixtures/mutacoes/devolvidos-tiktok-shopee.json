@@ -1,0 +1,93 @@
+{
+ "origem": "As vendas do TikTok e da Shopee com dinheiro devolvido ao comprador (30/12/2026)",
+ "_nota": "lib/checkout/devolvidos-tiktok-shopee, o ligador e a tela",
+ "testes": [
+  "scripts/teste-devolvidos-tiktok-shopee.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o TikTok entra por qualquer débito, sem reembolso ao comprador",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "const r = reais(p.reembolso_cliente); if (!(r > 0)) continue;",
+   "para": "const r = reais(p.reembolso_cliente) || Math.abs(reais(p.ajustes_depois) || 0); if (!(r > 0)) continue;"
+  },
+  {
+   "nome": "m2 o registro só de ajuste entra com número incompleto",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "devolvido: p.so_ajuste ? null : cent(r) / 100",
+   "para": "devolvido: cent(r) / 100"
+  },
+  {
+   "nome": "m3 o dia do TikTok em UTC",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "return t.toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 10);",
+   "para": "return t.toISOString().slice(0, 10);"
+  },
+  {
+   "nome": "m5 a devolução em andamento da Shopee entra",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "if (st !== 'REFUND_PAID' && !(comDebito.get(String(d.return_sn).trim()) > 0)) continue;",
+   "para": "if (false) continue;"
+  },
+  {
+   "nome": "m6 a debitada na carteira fica de fora",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "if (st !== 'REFUND_PAID' && !(comDebito.get(String(d.return_sn).trim()) > 0)) continue;",
+   "para": "if (st !== 'REFUND_PAID') continue;"
+  },
+  {
+   "nome": "m7 a devolução sem valor vira zero",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "g.c = g.c === null || !(v > 0) ? null : g.c + cent(v);",
+   "para": "g.c = g.c + cent(v || 0);"
+  },
+  {
+   "nome": "m8 o pedido da Shopee que não começa com data ganha um dia",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "return !isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d ? d : null;",
+   "para": "return d;"
+  },
+  {
+   "nome": "m9 o arquivo estragado do TikTok fica calado",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "catch (e) { avisos.push('TikTok: não consegui ler o financeiro guardado, as vendas com dinheiro devolvido não entraram (' + porque(e) + ')'); }",
+   "para": "catch (e) { }"
+  },
+  {
+   "nome": "m10 o arquivo estragado da Shopee fica calado",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "catch (e) { avisos.push('Shopee: não consegui ler as devoluções guardadas, as vendas com dinheiro devolvido não entraram (' + porque(e) + ')'); }",
+   "para": "catch (e) { }"
+  },
+  {
+   "nome": "m11 a carteira estragada fica calada",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "catch (e) { avisos.push('Shopee: não consegui ler a carteira guardada, só entraram as devoluções que a Shopee já marca como pagas (' + porque(e) + ')'); }",
+   "para": "catch (e) { }"
+  },
+  {
+   "nome": "m12 a lista de pedidos do TikTok que não é lista passa",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "if (!objeto(fin.pedidos)) throw new Error('sem a lista de pedidos');",
+   "para": "if (!fin.pedidos) throw new Error('sem a lista de pedidos');"
+  },
+  {
+   "nome": "m13 a conferência não recebe o TikTok e a Shopee",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "return { pedidos: mg.pedidos.concat(ml.pedidos, ts.pedidos), avisos: mg.avisos.concat(ml.avisos, ts.avisos) };",
+   "para": "return { pedidos: mg.pedidos.concat(ml.pedidos), avisos: mg.avisos.concat(ml.avisos, ts.avisos) };"
+  },
+  {
+   "nome": "m14 a conta do TikTok da empresa não é passada",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "cacheDir: D().CACHE_DIR, tiktokConta: c.tiktokConta }",
+   "para": "cacheDir: D().CACHE_DIR, tiktokConta: 'outra' }"
+  },
+  {
+   "nome": "m15 a tela não diz o canal",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "tiktok: 'TikTok', shopee: 'Shopee' }",
+   "para": "}"
+  }
+ ]
+}
