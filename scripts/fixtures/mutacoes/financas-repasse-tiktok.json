@@ -646,6 +646,24 @@
       "arquivo": "lib/checkout/rotas-financas.js",
       "de": ", compensacoes: s.compensacoes.filter((x) => String(x.dia).slice(0, 4) === ano) })",
       "para": " })"
+    },
+    {
+      "nome": "s17 a compensação de um ano sem nenhuma esconde as vendas (Codex #2573)",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "(T3.ver === 'comp' && c.length) ||",
+      "para": "T3.ver === 'comp' ||"
+    },
+    {
+      "nome": "s18 a venda sem valor entra no total como zero (Codex #2573)",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "semValor = cobrar.filter((v) => v.valor === null).length",
+      "para": "semValor = 0"
+    },
+    {
+      "nome": "s19 só com venda sem valor, diz R$ 0,00 (Codex #2573)",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "semValor === cobrar.length ? 'sem o valor'",
+      "para": "0 ? 'sem o valor'"
     }
   ]
 }
