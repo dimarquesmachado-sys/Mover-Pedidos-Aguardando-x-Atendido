@@ -146,7 +146,7 @@
   {
    "nome": "m25 a venda desfeita sem o reembolso escrito fica de fora",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "desfeita = !incompleto && reais(p.receita_estornada) > 0;",
+   "de": "desfeita = reais(p.receita_estornada) > 0;",
    "para": "desfeita = false;"
   },
   {
@@ -166,6 +166,12 @@
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
    "de": "devolvido: incompleto || !(r > 0) || p.reembolso_incompleto ? null",
    "para": "devolvido: incompleto || !(r > 0) ? null"
+  },
+  {
+   "nome": "m29 a receita tirada numa linha lida não vale no pedido que ainda tem parte de antes",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "desfeita = reais(p.receita_estornada) > 0;",
+   "para": "desfeita = !incompleto && reais(p.receita_estornada) > 0;"
   }
  ]
 }

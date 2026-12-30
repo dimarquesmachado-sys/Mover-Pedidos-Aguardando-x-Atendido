@@ -14,20 +14,20 @@
   {
    "nome": "m2 a linha relida entra de novo",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "linhas[id + ':' + (String(t.id || t.adjustment_id || '').trim() || '#' + (++semNumero))] = linha;",
-   "para": "linhas[id + ':' + Math.random()] = linha;"
+   "de": "const chave = id + ':' + (String(t.id || t.adjustment_id || '').trim() || '#' + (++semNumero));",
+   "para": "const chave = id + ':' + Math.random();"
   },
   {
    "nome": "m3 duas linhas sem número viram uma",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "|| '#' + (++semNumero))] = linha;",
-   "para": "|| '#')] = linha;"
+   "de": "|| '#' + (++semNumero));",
+   "para": "|| '#');"
   },
   {
    "nome": "m4 o mesmo número em dois extratos vira uma linha",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "linhas[id + ':' + (String(",
-   "para": "linhas['' + (String("
+   "de": "const chave = id + ':' + (String(",
+   "para": "const chave = '' + (String("
   },
   {
    "nome": "m5 o reembolso ao comprador da linha não é guardado",
@@ -212,26 +212,26 @@
   {
    "nome": "m37 o extrato da venda guardada reaparece e a venda entra duas vezes",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (linhas.antigo && linhas.antigo.x && String(linhas.antigo.x) === id) { delete linhas.antigo;",
-   "para": "if (false) { delete linhas.antigo;"
+   "de": "if (linhas.antigo && linhas.antigo.x && String(linhas.antigo.x) === id) {\n            delete linhas.antigo;",
+   "para": "if (false) {\n            delete linhas.antigo;"
   },
   {
    "nome": "m38 qualquer linha nova apaga a venda guardada",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (linhas.antigo && linhas.antigo.x && String(linhas.antigo.x) === id) {",
-   "para": "if (linhas.antigo) {"
+   "de": "if (linhas.antigo && linhas.antigo.x && String(linhas.antigo.x) === id) {\n",
+   "para": "if (linhas.antigo) {\n"
   },
   {
    "nome": "m39 o pedido segue marcado depois de a venda ser relida",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "delete linhas.antigo; if (!linhas.antigo_depois) delete p.formato_antigo; }",
-   "para": "delete linhas.antigo; }"
+   "de": "            if (!linhas.antigo_depois) delete p.formato_antigo;\n",
+   "para": "\n"
   },
   {
    "nome": "m40 o pedido com soma de antes perde a marca",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "delete linhas.antigo; if (!linhas.antigo_depois) delete p.formato_antigo; }",
-   "para": "delete linhas.antigo; delete p.formato_antigo; }"
+   "de": "            if (!linhas.antigo_depois) delete p.formato_antigo;\n",
+   "para": "            delete p.formato_antigo;\n"
   },
   {
    "nome": "m41 o refazer no formato de antes relê por cima",
@@ -250,6 +250,30 @@
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "repasse: n('ajustes_depois'), rc: n('reembolso_cliente'), fd: n('frete_devolucao'), ta: n('taxa_adm_reembolso') });",
    "para": "repasse: n('ajustes_depois'), rc: 0, fd: n('frete_devolucao'), ta: n('taxa_adm_reembolso') });"
+  },
+  {
+   "nome": "m44 o reembolso guardado sozinho conta de novo quando o extrato reaparece",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "const d = linhas.antigo_depois; if (d && !d.repasse && !d.fee) delete linhas.antigo_depois;",
+   "para": "const d = linhas.antigo_depois;"
+  },
+  {
+   "nome": "m45 os ajustes somados de antes somem quando a venda é relida",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (d && !d.repasse && !d.fee) delete linhas.antigo_depois;",
+   "para": "if (d) delete linhas.antigo_depois;"
+  },
+  {
+   "nome": "m46 a linha sem número que mudou de posição fica duas vezes",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (k.startsWith(id + ':') && !chaves.has(k)) { delete p.lanc[k]; tirou = true; }",
+   "para": "if (false) { delete p.lanc[k]; tirou = true; }"
+  },
+  {
+   "nome": "m48 a limpeza das posições roda no extrato que falhou",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!falhouDetalhe) for (const [sn, chaves] of escritas) {",
+   "para": "for (const [sn, chaves] of escritas) {"
   }
  ]
 }

@@ -80,13 +80,15 @@ const por = (r) => Object.fromEntries(r.pedidos.map((p) => [p.codigo, p]));
        sem dizer o reembolso entra sem número; e o arquivo que ainda não foi reconstruído (sem `formato`) não dá número nenhum */
     const f3 = FIN(); f3.pedidos[TK(9)] = { order_id: TK(9), tipo: 'REFUND', so_ajuste: true, reembolso_cliente: 9, ajustes_depois: -9, criado_em: SEG('2026-08-04T15:00:00Z') }; f3.pedidos[TK(10)] = { order_id: TK(10), tipo: 'ADJUSTMENT', so_ajuste: true, reembolso_cliente: 0, receita_estornada: 0, ajustes_depois: -9, criado_em: SEG('2026-08-04T15:00:00Z') };
     f3.pedidos[TK(12)] = { order_id: TK(12), tipo: 'REFUND', so_ajuste: true, reembolso_cliente: 30, receita_estornada: 50, reembolso_incompleto: true, ajustes_depois: -44, criado_em: SEG('2026-08-05T15:00:00Z') };
+    f3.pedidos[TK(13)] = { order_id: TK(13), tipo: 'ORDER', formato_antigo: true, receita: 100, repasse: 88, reembolso_cliente: 0, receita_estornada: 50, reembolso_incompleto: true, ajustes_depois: -44, criado_em: SEG('2026-08-06T15:00:00Z') };
     f3.pedidos[TK(11)] = { order_id: TK(11), tipo: 'ORDER', receita: 100, repasse: 88, reembolso_cliente: 0, receita_estornada: 40, ajustes_depois: -35.2, criado_em: SEG('2026-11-22T15:00:00Z') };
     r = monta({ fin: f3, dev: null, car: null }).ler(); assert.deepStrictEqual([por(r)[TK(9)].devolvido, por(r)[TK(4)].devolvido, por(r)[TK(1)].devolvido], [9, null, 120]); assert.ok(!por(r)[TK(7)] && !por(r)[TK(10)], 'no formato 3, sem reembolso não é devolução');
     assert.deepStrictEqual([por(r)[TK(11)].devolvido, por(r)[TK(11)].dia], [null, '2026-11-22'], 'a receita tirada sem o reembolso escrito: entra, sem número');
+    assert.strictEqual(por(r)[TK(13)].devolvido, null, 'a venda que ainda tem parte da regra de antes, com a receita tirada numa linha lida: entra, sem número (Codex #2580)');
     assert.strictEqual(por(r)[TK(12)].devolvido, null, 'uma linha diz o reembolso e outra não: um pedaço não é o número (Codex #2580)');
     assert.deepStrictEqual(r.avisos, ['TikTok: 1 venda(s) antiga(s) com débito no extrato e sem a venda lida: não dá pra saber se o dinheiro voltou pro comprador, ficaram fora da conferência'], 'só a que ficou da regra de antes');
     const f2 = FIN(); delete f2.formato; f2.pedidos[TK(11)] = f3.pedidos[TK(11)]; r = monta({ fin: f2, dev: null, car: null }).ler();
-    assert.deepStrictEqual([por(r)[TK(1)].devolvido, por(r)[TK(2)].devolvido, por(r)[TK(4)].devolvido], [null, null, null], 'o arquivo da regra de antes: entra quem tem reembolso, sem número'); assert.ok(!por(r)[TK(11)] && !por(r)[TK(7)]); assert.ok(r.avisos.length === 1 && /^TikTok: 1 venda\(s\) antiga\(s\)/.test(r.avisos[0]), 'a venda comum com débito não é "não sei": ' + r.avisos.join(' | '));
+    assert.deepStrictEqual([por(r)[TK(1)].devolvido, por(r)[TK(2)].devolvido, por(r)[TK(4)].devolvido], [null, null, null], 'o arquivo da regra de antes: entra quem tem reembolso, sem número'); assert.ok(por(r)[TK(11)].devolvido === null && !por(r)[TK(7)]); assert.ok(r.avisos.length === 1 && /^TikTok: 1 venda\(s\) antiga\(s\)/.test(r.avisos[0]), 'a venda comum com débito não é "não sei": ' + r.avisos.join(' | '));
     assert.throws(() => T.ler({ empresa: 'x' }), /falta empresa\/cacheDir/); }
 
   /* ── D: as três empresas, pela conferência de verdade, e a tela ── */
