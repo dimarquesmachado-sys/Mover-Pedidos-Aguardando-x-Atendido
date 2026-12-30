@@ -97,7 +97,8 @@ Quatro peças que se ligam, e que o mercado chama assim:
 - **Nome de cliente só na tela do admin:** o log e o conector não mostram.
 - **O do Mercado Pago pela API (F2b):** a conta gera sozinha o relatório de Liberações. O mês fechado vira um CSV guardado, e a prova é a do próprio relatório: saldo do começo + lançamentos = total, e o saldo do começo de cada outro
   relatório que caia no meio. O relatório não diz pra quem foi o Pix: a saída só vira transferência entre contas suas se o depósito, no banco, disser que é da empresa. As outras são contadas e ditas ("suba o PDF do mês"), e não viram gasto.
-  O que cada mês respondeu (guardou, confere com o PDF, não entrou e por quê) sai na madrugada e na saúde do sistema, em `extrato do Mercado Pago pela API`. Mês sem relatório não é pedido sozinho: gerar é comando do admin.
+  O que cada mês respondeu (guardou, confere com o PDF, não entrou e por quê) sai na madrugada e na saúde do sistema, em `extrato do Mercado Pago pela API`. O mês fechado de 2026 em diante sem extrato nem relatório é
+  pedido sozinho ao Mercado Pago (`lib/financas-mp-pedir`). O dono, 30/12: "faça, sempre pedir, fechou um mês, já importar o extrato. e pegue todos então de 2026 pra todas empresas e suba no DRE".
 - **De uma conta sua pra outra (F4):** a saída do Mercado Pago ou do Magalu Pay é casada com a entrada no banco pelo valor e pelo dia verdadeiro (o banco lança na segunda o Pix do sábado, mas
   escreve o dia na descrição). O que não casa é dito: falta o extrato da outra conta, ou saiu e não caiu em conta nenhuma que tem extrato. O Cofrinho do Mercado Pago continua da empresa.
 - **Todas as contas juntas:** o mês com o que entrou e saiu de fora, sem contar duas vezes o dinheiro que passou de uma conta pra outra. O mês em que falta extrato de alguma aparece como parcial.
