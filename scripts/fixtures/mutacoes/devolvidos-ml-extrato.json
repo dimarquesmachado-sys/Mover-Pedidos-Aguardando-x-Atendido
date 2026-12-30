@@ -1,0 +1,105 @@
+{
+ "origem": "As vendas do Mercado Livre com dinheiro devolvido, pelo extrato do Mercado Pago (30/12/2026)",
+ "_nota": "lib/checkout/devolvidos-ml-extrato, a entrada na conferência das notas, o ligador e a tela",
+ "testes": [
+  "scripts/teste-devolvidos-ml-extrato.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a tarifa devolvida e a reserva contam como dinheiro do comprador",
+   "arquivo": "lib/checkout/devolvidos-ml-extrato.js",
+   "de": "if (!DEVOLVE.has(x.descricao)) continue;",
+   "para": "if (x.descricao === 'payment') continue;"
+  },
+  {
+   "nome": "m2 o valor ilegível vira zero",
+   "arquivo": "lib/checkout/devolvidos-ml-extrato.js",
+   "de": "c: x.credito == null || x.debito == null ? null : x.debito - x.credito };",
+   "para": "c: (x.debito || 0) - (x.credito || 0) };"
+  },
+  {
+   "nome": "m3 duas linhas iguais viram uma",
+   "arquivo": "lib/checkout/devolvidos-ml-extrato.js",
+   "de": "update(x._id + '\\u0001' + n)",
+   "para": "update(x._id)"
+  },
+  {
+   "nome": "m4 o que o ML desfez continua na lista",
+   "arquivo": "lib/checkout/devolvidos-ml-extrato.js",
+   "de": "g.cent !== null && g.cent <= 0",
+   "para": "g.cent !== null && g.cent < -1e9"
+  },
+  {
+   "nome": "m5 o carrinho sai venda a venda",
+   "arquivo": "lib/checkout/devolvidos-ml-extrato.js",
+   "de": "cod = v.dia && v.pacote ? v.pacote : k,",
+   "para": "cod = k,"
+  },
+  {
+   "nome": "m6 a recusa do ML conta como não achei",
+   "arquivo": "lib/checkout/devolvidos-ml-extrato.js",
+   "de": "if (r && (r.status === 404 || r.status === 403)) {",
+   "para": "if (r && r.status >= 400) {"
+  },
+  {
+   "nome": "m7 sem o acesso ao Mercado Pago fica calado",
+   "arquivo": "lib/checkout/devolvidos-ml-extrato.js",
+   "de": "if (!token) return ['Mercado Livre: sem o acesso ao Mercado Pago desta empresa, as vendas com dinheiro devolvido não foram procuradas'];",
+   "para": "if (!token) return [];"
+  },
+  {
+   "nome": "m8 o dia sem relatório no meio fica calado",
+   "arquivo": "lib/checkout/devolvidos-ml-extrato.js",
+   "de": "filter((d) => d > primeiro && d < ultimo)",
+   "para": "filter((d) => d > ultimo)"
+  },
+  {
+   "nome": "m9 o relatório que falhou fica calado",
+   "arquivo": "lib/checkout/devolvidos-ml-extrato.js",
+   "de": "faltou += a.falharam.length + a.semTempo + a.naoLidos;",
+   "para": "faltou += a.semTempo + a.naoLidos;"
+  },
+  {
+   "nome": "m10 a conferência não espera a fonte",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "veio = await o.cancelados()",
+   "para": "veio = o.cancelados()"
+  },
+  {
+   "nome": "m11 o desfeito continua na conferência",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "if (desfeitos.has(reg.linhas[k].codigo)) delete reg.linhas[k];",
+   "para": "if (false) delete reg.linhas[k];"
+  },
+  {
+   "nome": "m12 a fonte que não sabe mais deixa o número velho",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "if (typeof v === 'number' && isFinite(v)) l.devolvido = v; else delete l.devolvido;",
+   "para": "if (typeof v === 'number' && isFinite(v)) l.devolvido = v;"
+  },
+  {
+   "nome": "m13 soma o devolvido de quem não está valendo",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": "devolvido_valendo: soma(certas.filter((l) => typeof l.devolvido === 'number'), 'devolvido')",
+   "para": "devolvido_valendo: soma(linhas.filter((l) => typeof l.devolvido === 'number'), 'devolvido')"
+  },
+  {
+   "nome": "m14 o Mercado Livre que falha derruba a conferência do Magalu",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "try { ml = await devML.ler(); } catch (e) { ml = {",
+   "para": "ml = await devML.ler(); if (false) { const e = null; ml = {"
+  },
+  {
+   "nome": "m15 a conferência volta a ler só o Magalu",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "cancelados: canceladosEDevolvidos,",
+   "para": "cancelados: () => lerCanceladosDoMagalu(c.loja),"
+  },
+  {
+   "nome": "m16 a tela sem a coluna do devolvido",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "comDev = c.linhas.some((l) => l.devolvido != null)",
+   "para": "comDev = false"
+  }
+ ]
+}
