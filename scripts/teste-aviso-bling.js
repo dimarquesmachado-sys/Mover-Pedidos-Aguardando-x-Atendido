@@ -91,6 +91,12 @@ const assinar = (corpo, s) => 'sha256=' + crypto.createHmac('sha256', s || SEGRE
   g.fora = true; g.chamadas.length = 0; await avisar('product.updated', 2);
   { const n = g.chamadas.filter((u) => u === '/produtos/2').length; assert.ok(n >= 3 && n <= 6, 'três tentativas (cada uma insiste duas vezes): ' + n); }
   g.fora = false; g.CAT[2].gtin = '7890000000022'; await avisar('product.updated', 2); assert.ok(g.contado().includes('L060-PRETO-NOVO:20:7890000000022'));
+  /* (Codex #2577) a variação que vem só com o atributo não perde o nome do pai na busca — e o atributo trocado é o de agora; o nome inteiro (o pai renomeado) vale como veio */
+  { const doIndice = () => Object.values(g.lerIndiceEan()).filter((x) => String(x.id) === '7').map((x) => x.nome), poe = (nome) => { g.CAT[7] = { id: 7, codigo: 'V7', nome, gtin: '7890000000077', situacao: 'A', formato: 'S', variacao: { nome: 'x', produtoPai: { id: 70 } } }; };
+    g.P.salvarNoIndiceEan({ id: 8, codigo: 'V8', nome: 'Outro produto COR:azul', gtin: '7890000000070', situacao: 'A', formato: 'S' });
+    poe('Lustre 060 COR:preto'); g.conta('A-01-01-01-01', 7, 3); g.P.salvarNoIndiceEan(g.CAT[7]);
+    for (const [veio, fica] of [['COR:preto', 'Lustre 060 COR:preto'], ['Cor:Dourado; TAM:M', 'Lustre 060 Cor:Dourado; TAM:M'], ['Pendente 060 COR:preto', 'Pendente 060 COR:preto'], ['VOLTAGEM:110', 'VOLTAGEM:110']]) { poe(veio); await avisar('product.updated', 7); assert.deepStrictEqual(doIndice(), [fica], veio); }
+    delete g.CAT[7].variacao; g.CAT[7].nome = 'COR:x'; g.P.salvarNoIndiceEan(Object.assign({}, g.CAT[7], { nome: 'Lustre 060 COR:x' })); await avisar('product.updated', 7); assert.deepStrictEqual(doIndice(), ['COR:x'], 'o que não é variação: o nome dele'); }
   /* o inativo não mexe em nada */
   g.CAT[2].situacao = 'I'; g.CAT[2].gtin = EAN2; await avisar('product.updated', 2); assert.ok(g.contado().includes('L060-PRETO-NOVO:20:7890000000022'), 'inativo: a contagem fica'); g.CAT[2].situacao = 'A';
   /* o aviso que chega enquanto o produto é lido vale: é lido de novo */

@@ -166,6 +166,24 @@
    "arquivo": "lib/checkout/produtos-novos-indice.js",
    "de": "Number.isInteger(max) ? Math.max(0, Math.min(MAX_DETALHES, max)) : MAX_DETALHES",
    "para": "MAX_DETALHES"
+  },
+  {
+   "nome": "av28 a variação perde o nome do pai",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "nome: nomeComPai(prod, idx), id",
+   "para": "nome: prod.nome || '', id"
+  },
+  {
+   "nome": "av29 o nome do pai vem de outro produto",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "if (!it || String(it.id) !== String(prod.id)) continue;",
+   "para": "if (!it) continue;"
+  },
+  {
+   "nome": "av30 quem não é variação ganha nome de antes",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "if (!(prod.variacao && atributo &&",
+   "para": "if (!(atributo &&"
   }
  ]
 }
