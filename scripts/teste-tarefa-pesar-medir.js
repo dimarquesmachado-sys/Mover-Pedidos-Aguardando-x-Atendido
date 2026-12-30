@@ -27,6 +27,10 @@ const pesar = async () => (await lista()).tarefas.filter((t) => t.tipo === 'pesa
   b.produtos[8] = Object.assign({}, inteiro, { dimensoes: { largura: 2, altura: 2, profundidade: 2, unidadeMedida: 0 } }); hora += 3700000; await CT.tocar('good'); assert.ok((await pesar()).includes('Medir METADE em A-02-01-02')); assert.deepStrictEqual(PPM.falta(dir, b.produtos[8]), ['medida'], 'em metros: a tarefa e a tela pedem');
   const l = await lista(), t = l.tarefas.find((x) => x.sku === 'KJDD-gold');
   assert.deepStrictEqual([t.id, t.prioridade, t.link, /o peso e a medida de 1 peça embalada/.test(t.detalhe), !!t.criada_em, l.avisos], ['sis:pm:J-07-03-01|KJDD-gold', 'amarela', '/emp/localizacao?pos=J-07-03-01', true, true, []]);
+  /* o peso que a madrugada leu depois também vale */
+  { const GP = require('../lib/galpao-pesos'), f = path.join(dir, GP.ARQUIVO), pz = (em) => fs.writeFileSync(f, JSON.stringify({ skus: { 'KJDD-GOLD': { id: '1', bruto: 3, liquido: null, em: new Date(em).toISOString() } } })); pz(hora + 1000); assert.ok((await pesar()).includes('Medir KJDD-gold em J-07-03-01')); fs.unlinkSync(f); assert.ok((await pesar()).includes('Pesar e medir KJDD-gold em J-07-03-01')); }
+  /* (Codex #2540) a medida grande demais pro volume (mais de 3 m³) existe: a tela não pede, a tarefa também não */
+  poe(9, 'GRANDE', 1, 200, 'A-02-01-02'); hora += 60000; await CT.tocar('good'); assert.strictEqual(require('../lib/galpao-catalogo').porId(dir).porId['9'].m3, null); assert.deepStrictEqual([PPM.falta(dir, b.produtos[9]), (await pesar()).some((x) => /GRANDE/.test(x))], [[], false]);
   /* 3. informou tudo: some; informou só o peso: fica o que falta */
   assert.ok(PPM.definir(dir, 'KJDD-gold', { id: 1, kg: 2, medida: { l: 30, a: 20, p: 25 } }, 'ana', hora).ok); assert.ok(!(await pesar()).some((x) => /KJDD/.test(x)));
   b.produtos[7] = Object.assign({}, b.produtos[1], { id: 7, codigo: 'SUMIU' }); hora += 3700000; await CT.tocar('good'); assert.ok((await pesar()).includes('Pesar e medir SUMIU em A-02-01-02'));

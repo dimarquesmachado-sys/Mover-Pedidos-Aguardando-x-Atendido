@@ -18,16 +18,10 @@
    "para": ""
   },
   {
-   "nome": "pm3 o informado no WMS não conta (peso)",
-   "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": "pz = PPM.pesoComInformado(dir, GP.lerArquivo(dir)), r =",
-   "para": "pz = GP.lerArquivo(dir), r ="
-  },
-  {
    "nome": "pm4 o informado no WMS não conta (medida)",
-   "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": " || PPM.medidaDe(dir, { codigo: p.sku, id }) ? [] : ['medida']",
-   "para": " ? [] : ['medida']"
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "return x ? r.filter((c) => (c === 'kg' ? x.kg == null : !x.medida)) : r;",
+   "para": "return r;"
   },
   {
    "nome": "pm5 cada vez numa posição",
@@ -82,6 +76,18 @@
    "arquivo": "lib/produto-peso-medida.js",
    "de": "if (!d || d.u !== 1) r.push('medida');",
    "para": "if (!d) r.push('medida');"
+  },
+  {
+   "nome": "pm15 a medida grande demais pro volume é pedida de novo",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "const f = (PPM.falta(dir, doBling(id, p.sku)) || [])",
+   "para": "const f = (PPM.falta(dir, doBling(id, p.sku)) || []).concat(GCAT.porId(dir).porId[id].m3 == null ? ['medida'] : [])"
+  },
+  {
+   "nome": "pm16 o peso da madrugada não conta",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "c !== 'kg' || GP.kgDaPeca(pz.skus[p.chave], id) == null",
+   "para": "true"
   }
  ]
 }
