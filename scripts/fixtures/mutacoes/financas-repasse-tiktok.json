@@ -36,18 +36,6 @@
       "para": "acabou = true; break;"
     },
     {
-      "nome": "a6 só a 1ª página",
-      "arquivo": "lib/tiktok-pagamentos.js",
-      "de": "if (!proximo) { acabou = true; break; }",
-      "para": "acabou = true; break;"
-    },
-    {
-      "nome": "a7 a página repetida não é vista",
-      "arquivo": "lib/tiktok-pagamentos.js",
-      "de": "if (deAntes.has(proximo)) {",
-      "para": "if (false) {"
-    },
-    {
       "nome": "a8 a volta curta deixa buraco",
       "arquivo": "lib/tiktok-pagamentos.js",
       "de": "segue = seg(g.desde) && seg(g.ate) && g.ate >= curta",
@@ -70,12 +58,6 @@
       "arquivo": "lib/tiktok-pagamentos.js",
       "de": "if (!limitado(r) || t >= ESPERAS.length) break;",
       "para": "break;"
-    },
-    {
-      "nome": "a12 passar de 40 páginas é o fim",
-      "arquivo": "lib/tiktok-pagamentos.js",
-      "de": "if (!erro && !acabou && !vazio) erro =",
-      "para": "if (false) erro ="
     },
     {
       "nome": "a13 o arquivo estragado recomeça do zero",
@@ -140,14 +122,8 @@
     {
       "nome": "b7 sem extrato, diz que não caiu",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "if (!bancos.length || faltam.length) {",
+      "de": "if (!suas.length || faltam.length) {",
       "para": "if (false) {"
-    },
-    {
-      "nome": "b8 o extrato sem ler não conta",
-      "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "semExtrato(bancos, semLer, p.de, p.dia)",
-      "para": "semExtrato(bancos, [], p.de, p.dia)"
     },
     {
       "nome": "b9 solto fora dos dias garantidos",
@@ -164,8 +140,8 @@
     {
       "nome": "b11 o que está a caminho soma no mês",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "|| !PAGOU.includes(p.que)) continue;",
-      "para": ") continue;"
+      "de": "if (p.dia.slice(0, 4) !== ano || !PAGOU.includes(p.que)) continue;",
+      "para": "if (p.dia.slice(0, 4) !== ano) continue;"
     },
     {
       "nome": "b12 o mês é o de quando abriu",
@@ -176,8 +152,8 @@
     {
       "nome": "b13 o ano errado",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "pagamentos: r.pagamentos.filter(doAno)",
-      "para": "pagamentos: r.pagamentos"
+      "de": "l = r.pagamentos.filter(doAno);",
+      "para": "l = r.pagamentos;"
     },
     {
       "nome": "c1 a rota do TikTok responde a da Shopee",
@@ -216,18 +192,6 @@
       "para": "const r = {};"
     },
     {
-      "nome": "r1 só o mês em que foi pago",
-      "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "for (let d = de; d < dia; d = mais(d, FOLGA))",
-      "para": "for (let d = de; false; d = mais(d, FOLGA))"
-    },
-    {
-      "nome": "r2 pula o mês do meio",
-      "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "d < dia; d = mais(d, FOLGA))",
-      "para": "d < dia; d = dia)"
-    },
-    {
       "nome": "r3 solto sem a demora do pagamento",
       "arquivo": "lib/financas-repasse-tiktok.js",
       "de": "mais(b.dia, -DEMORA)",
@@ -244,6 +208,132 @@
       "arquivo": "lib/checkout/painel/financas.html",
       "de": "(s.desde ? ' (os abertos de ' + diaInteiro(s.desde) + ' pra cá)' : '')",
       "para": "''"
+    },
+    {
+      "nome": "a6 só a 1ª página",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (!d.next_page_token || d.payments.length === 0) { acabou = true; break; }",
+      "para": "acabou = true; break;"
+    },
+    {
+      "nome": "a7 fora da janela ou da ordem passa",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if ((ultimo !== null && criado > ultimo) || criado < desde) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "a7b mais velho que o pedido passa",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "|| criado < desde) {",
+      "para": ") {"
+    },
+    {
+      "nome": "a12 passar do máximo de páginas é o fim",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (!erro && !acabou && !vazio) erro =",
+      "para": "if (false) erro ="
+    },
+    {
+      "nome": "a17 a próxima página pula o mesmo segundo",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "String(teto + 1)",
+      "para": "String(teto)"
+    },
+    {
+      "nome": "a18 segundo cheio é o fim",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "if (d.payments.length >= POR_PAGINA) erro =",
+      "para": "if (false) erro ="
+    },
+    {
+      "nome": "a19 guarda o número inteiro",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": "(\\d{3,4})\\D*$",
+      "para": "(\\d+)\\D*$"
+    },
+    {
+      "nome": "b8 o extrato sem ler não conta",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "semExtrato(suas, semLer, p.de, p.dia,",
+      "para": "semExtrato(suas, [], p.de, p.dia,"
+    },
+    {
+      "nome": "r1 só o mês em que foi pago",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "for (let d = de; d < dia; d = mais(d, FOLGA))",
+      "para": "for (let d = de; false; d = mais(d, FOLGA))"
+    },
+    {
+      "nome": "r2 pula o mês do meio",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "d < dia; d = mais(d, FOLGA))",
+      "para": "d < dia; d = dia)"
+    },
+    {
+      "nome": "s1 sem a conta dele, diz que não caiu",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "if (p.final && !suas.length) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "s2 a conta onde já caiu não conta",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "donas.has(final) ? [...donas.get(final)] : usaveis",
+      "para": "usaveis"
+    },
+    {
+      "nome": "s3 o número com dígito não casa",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "[n, n.replace(/-[\\dX]$/, '')]",
+      "para": "[n]"
+    },
+    {
+      "nome": "s4 o final da agência serve",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "String(numero || '').split(' / ').pop()",
+      "para": "String(numero || '').split(' / ')[0]"
+    },
+    {
+      "nome": "s5 o buraco de outro banco atrapalha",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "const suas = p.final ? donas.get(p.final) : bancosDe(contas);",
+      "para": "const suas = p.final && donas.get(p.final).length ? contas : p.final ? [] : bancosDe(contas);"
+    },
+    {
+      "nome": "s6 o extrato sem ler de outra conta atrapalha",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "suas.some((c) => c.conta === d.conta && (!d.numero || c.numero === d.numero))",
+      "para": "true"
+    },
+    {
+      "nome": "s7 a carteira não recebe",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "contas.filter((c) => c.conta !== 'btg')",
+      "para": "bancosDe(contas)"
+    },
+    {
+      "nome": "s8 a conta investimento recebe",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "contas.filter((c) => c.conta !== 'btg')",
+      "para": "contas"
+    },
+    {
+      "nome": "s9 o que falhou conta na conta",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "if (!p.final || !PAGOU.includes(p.que)) continue;",
+      "para": "if (!p.final) continue;"
+    },
+    {
+      "nome": "t1 diz que falta o extrato enquanto lê",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "(s.faltam ? '' : s.onde.filter(",
+      "para": "(false ? '' : s.onde.filter("
+    },
+    {
+      "nome": "t2 não diz de que conta falta o extrato",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "s.outra ? 'falta o extrato da conta final ' + esc(s.final) : ",
+      "para": ""
     }
   ]
 }
