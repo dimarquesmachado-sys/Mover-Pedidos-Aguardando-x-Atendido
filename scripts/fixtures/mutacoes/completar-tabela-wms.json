@@ -122,14 +122,14 @@
   {
    "nome": "ct20 a planilha velha desfaz o detalhe",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "const depois = x && Number(x.d) > quando ? Number(x.d) : 0;",
-   "para": "const depois = 0;"
+   "de": "depois = (c) => Number(dc[c]) > quando;",
+   "para": "depois = () => false;"
   },
   {
    "nome": "ct21 a planilha nova não vale",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": "Number(x.d) > quando ? Number(x.d) : 0;",
-   "para": "Number(x.d) > 0 ? Number(x.d) : 0;"
+   "de": "depois = (c) => Number(dc[c]) > quando;",
+   "para": "depois = (c) => Number(dc[c]) > 0;"
   },
   {
    "nome": "ct22 a hora da medida",
@@ -224,14 +224,14 @@
   {
    "nome": "ct38 a confirmação não conta",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": " || x.t - (Number(y.d) || 0) >= CONFIRMA_MS;",
+   "de": " || Object.keys(x.l).some((c) => x.t - (Number((y.dc || {})[c]) || 0) >= CONFIRMA_MS);",
    "para": ";"
   },
   {
    "nome": "ct39 grava em todo bipe",
    "arquivo": "lib/galpao-catalogo.js",
-   "de": ">= CONFIRMA_MS;",
-   "para": ">= 0;"
+   "de": ">= CONFIRMA_MS);",
+   "para": ">= 0);"
   },
   {
    "nome": "ct40 a planilha sem o peso renova o de antes",
@@ -250,6 +250,18 @@
    "arquivo": "lib/galpao-catalogo.js",
    "de": "x.emPeso === undefined ? x.em : x.emPeso",
    "para": "x.emPeso"
+  },
+  {
+   "nome": "ct43 qualquer resposta confirma todas as colunas",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "depois = (c) => Number(dc[c]) > quando;",
+   "para": "depois = () => Number(x && x.d) > quando;"
+  },
+  {
+   "nome": "ct44 a hora da confirmação é a do produto, não a da coluna",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "x.t - (Number((y.dc || {})[c]) || 0) >= CONFIRMA_MS",
+   "para": "x.t - (Number(y.d) || 0) >= CONFIRMA_MS"
   }
  ]
 }
