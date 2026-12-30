@@ -190,6 +190,30 @@
    "arquivo": "lib/checkout/cadastro-excluido.js",
    "de": "x.total > 0 || !outras.length ?",
    "para": "true ?"
+  },
+  {
+   "nome": "sc32 a lista não acha o contado sem id",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "(!x.id && mortos.has(k) && !vivos.has(k))",
+   "para": "false"
+  },
+  {
+   "nome": "sc33 o excluído velho com outro vivo vira suspeita",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "mortos.has(k) && !vivos.has(k)",
+   "para": "mortos.has(k)"
+  },
+  {
+   "nome": "sc34 o aviso não acha o contado sem id",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (s.has(k) && !contados.has(id)) contados.set(id, k);",
+   "para": ";"
+  },
+  {
+   "nome": "sc35 o aviso achou, e a suspeita não vai pelo código",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "(x.id ? q.has(x.id) : qk.has(k))",
+   "para": "(x.id && q.has(x.id))"
   }
  ]
 }
