@@ -92,8 +92,8 @@
     {
       "nome": "b2 transferência própria é do TikTok",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "x.valor > 0 && !x.t &&",
-      "para": "x.valor > 0 &&"
+      "de": "const doTikTok = (x) => x.valor > 0 && !x.t &&",
+      "para": "const doTikTok = (x) => x.valor > 0 &&"
     },
     {
       "nome": "b3 depósito de antes de aberto",
@@ -194,8 +194,8 @@
     {
       "nome": "r3 solto sem a demora do pagamento",
       "arquivo": "lib/financas-repasse-tiktok.js",
-      "de": "mais(b.dia, -DEMORA)",
-      "para": "mais(b.dia, -FOLGA)"
+      "de": "!usado.has(b) && garante(mais(b.dia, -DEMORA), b.dia)",
+      "para": "!usado.has(b) && garante(b.dia, b.dia)"
     },
     {
       "nome": "r4 a lista vazia esconde o depósito",
@@ -424,6 +424,84 @@
       "arquivo": "lib/financas-repasse-tiktok.js",
       "de": "final.contas(p.final) : usaveis;",
       "para": "final.contas(p.final) : bancosDe(contas);"
+    },
+    {
+      "nome": "u1 pouco casamento prova",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "MINIMO = 5,",
+      "para": "MINIMO = 3,"
+    },
+    {
+      "nome": "u2 não importa quantos do nome não são",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "&& par.size >= depositos * QUASE_TODOS",
+      "para": ""
+    },
+    {
+      "nome": "u3 a lista não garantida prova",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "depositos >= MINIMO && ",
+      "para": ""
+    },
+    {
+      "nome": "u4 sem nome no extrato prova",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "if (g.nome && depositos",
+      "para": "if (depositos"
+    },
+    {
+      "nome": "u5 dinheiro entre contas conta",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "if (x.valor > 0 && !x.t && !doTikTok(x)) {",
+      "para": "if (x.valor > 0 && !doTikTok(x)) {"
+    },
+    {
+      "nome": "u6 a conta investimento fica de fora",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "for (const c of contas) for (const m of c.meses) for (const x of m.linhas)",
+      "para": "for (const c of usaveis) for (const m of c.meses) for (const x of m.linhas)"
+    },
+    {
+      "nome": "u7 coincidência é dita como achado",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "COINCIDE = 3;",
+      "para": "COINCIDE = 1;"
+    },
+    {
+      "nome": "u8 o documento faz parte do nome",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": ".replace(/\\d[\\d./:-]*/g, ' ')",
+      "para": ""
+    },
+    {
+      "nome": "u9 o texto do extrato sai",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "tipo: tipoDe(g.historico)",
+      "para": "tipo: g.historico"
+    },
+    {
+      "nome": "u10 a tela não diz o outro nome",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "(s.nomes || []).length ?",
+      "para": "false ?"
+    },
+    {
+      "nome": "u11 o nome vai cru pra tela",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "s.nomes.map((x) => esc(x.nome)",
+      "para": "s.nomes.map((x) => x.nome"
+    },
+    {
+      "nome": "u12 o desenho leva o número",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": ".replace(/\\d/g, '9')",
+      "para": ""
+    },
+    {
+      "nome": "u13 o desenho leva a letra",
+      "arquivo": "lib/tiktok-pagamentos.js",
+      "de": ".replace(/\\p{L}/gu, 'a')",
+      "para": ""
     }
   ]
 }
