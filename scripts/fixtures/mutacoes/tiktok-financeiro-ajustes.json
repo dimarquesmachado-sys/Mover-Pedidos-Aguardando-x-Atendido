@@ -98,8 +98,8 @@
   {
    "nome": "m16 a reconstrução não volta até o extrato mais velho",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "const dias = quandos.length ? Math.ceil((agora - Math.min(...quandos)) / 86400) + 2 : 400;",
-   "para": "const dias = 60;"
+   "de": "const dias = Math.max(Number(pedidos) || 0, quandos.length ? Math.ceil((agora - Math.min(...quandos)) / 86400) + 2 : 400);",
+   "para": "const dias = Math.max(Number(pedidos) || 0, 60);"
   },
   {
    "nome": "m17 a reconstrução com erro troca o arquivo",
@@ -124,24 +124,6 @@
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "if (!novo) { rascunho.pedidos[sn] = Object.assign({}, p, { formato_antigo: true });",
    "para": "if (!novo) { rascunho.pedidos[sn] = Object.assign({}, p);"
-  },
-  {
-   "nome": "m21 o estorno relido apaga a venda guardada",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (vendaRelida || !p || p.so_ajuste || !(Number(p.receita) > 0)) continue;",
-   "para": "if (true) continue;"
-  },
-  {
-   "nome": "m22 a venda guardada joga fora o estorno relido",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "comLinhas(junto); Object.assign(junto.lanc, novo.lanc); junto.formato_antigo = true;",
-   "para": "comLinhas(junto); junto.formato_antigo = true;"
-  },
-  {
-   "nome": "m24 o reembolso guardado por cima da venda é mantido no lugar da releitura",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "|| p.so_ajuste || !(Number(p.receita) > 0)) continue;",
-   "para": "|| p.so_ajuste) continue;"
   },
   {
    "nome": "m25 o arquivo novo passa por reconstrução",
@@ -174,12 +156,6 @@
    "para": "tentativas: 0,"
   },
   {
-   "nome": "m30 a venda guardada que já tinha linhas leva os ajustes de antes pra reconstrução",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "const junto = {}; for (const k of CAMPOS_DA_VENDA) if (k in p) junto[k] = p[k];",
-   "para": "const junto = Object.assign({}, p);"
-  },
-  {
    "nome": "m31 a linha que tira receita sem dizer o reembolso passa por completa",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "p.reembolso_incompleto = depois.some((x) => Number(x.receita) < 0 && !(Number(x.rc) > 0));",
@@ -192,16 +168,52 @@
    "para": "depois.some((x) => !(Number(x.rc) > 0));"
   },
   {
-   "nome": "m33 a parte da venda de extrato não relido some quando outra parte é relida",
+   "nome": "m21 o estorno relido apaga a venda guardada",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "const vendaRelida = !novo.so_ajuste && !(p && p.extrato_id && !rascunho.extratos[p.extrato_id]);",
-   "para": "const vendaRelida = !novo.so_ajuste;"
+   "de": "if (!venda || (venda.x ? !!rascunho.extratos[venda.x] : !novo.so_ajuste)) continue;",
+   "para": "if (true) continue;"
+  },
+  {
+   "nome": "m22 a venda guardada joga fora o que foi relido",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "lanc: Object.assign({ antigo: venda }, novo.lanc),",
+   "para": "lanc: Object.assign({ antigo: venda }),"
+  },
+  {
+   "nome": "m24 o reembolso guardado por cima da venda fica como venda",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "return l && ehVenda(l) ? Object.assign({}, l, { rc: 0, fd: 0, ta: 0 }) : null;",
+   "para": "return l ? Object.assign({}, l, { rc: 0, fd: 0, ta: 0 }) : null;"
+  },
+  {
+   "nome": "m30 a venda guardada com linhas leva tudo que já tinha somado",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (p.lanc) l = p.lanc.antigo || null;\n  else if (!p.so_ajuste) {",
+   "para": "if (!p.so_ajuste) {"
+  },
+  {
+   "nome": "m33 a venda de extrato não relido some quando outra parte é relida",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "(venda.x ? !!rascunho.extratos[venda.x] : !novo.so_ajuste)",
+   "para": "(!novo.so_ajuste)"
   },
   {
    "nome": "m34 a venda relida entra duas vezes",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "const vendaRelida = !novo.so_ajuste && !(p && p.extrato_id && !rascunho.extratos[p.extrato_id]);",
-   "para": "const vendaRelida = false;"
+   "de": "(venda.x ? !!rascunho.extratos[venda.x] : !novo.so_ajuste)",
+   "para": "(false)"
+  },
+  {
+   "nome": "m35 o reembolso que a venda guardada somava entra com os relidos",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "Object.assign({}, l, { rc: 0, fd: 0, ta: 0 }) : null;",
+   "para": "Object.assign({}, l) : null;"
+  },
+  {
+   "nome": "m36 a reconstrução ignora a janela que a rodada pediu",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "const dias = Math.max(Number(pedidos) || 0, quandos.length",
+   "para": "const dias = Math.max(0, quandos.length"
   }
  ]
 }
