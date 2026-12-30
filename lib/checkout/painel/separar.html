@@ -414,7 +414,7 @@ const MKT_BOTAO = { ml: ['ML', '#ffe600'], shopee: ['Shopee', '#ee4d2d'], tiktok
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const chave = (s) => String(s == null ? '' : s).trim().toUpperCase();
 const mktNome = (m) => (m ? MKT_NOME[m] || m : 'Todos os marketplaces');
-function quando(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function quando(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
 
 /* o pedido ao servidor: a resposta (ok) ou um erro com a resposta junto (`resposta`: a posição com outra pessoa, o produto
    errado…). A sessão cai todo dia à meia-noite: a tela recarrega e abre a de entrar ali mesmo, como o Mapeamento */

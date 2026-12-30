@@ -1214,7 +1214,7 @@ function desenharEspaco(){
   const r = eResp && eResp.retrato;
   $('eAviso').textContent = eCarregando ? 'Lendo o estoque contado e as medidas…' : eErro ? 'Não deu pra ler o espaço: ' + eErro : eResp && eResp.medidas_erro ? 'As medidas das posições não leram: tudo fica sem a conta.' : '';
   $('eAviso').className = 'msg' + (eErro || (eResp && eResp.medidas_erro) ? ' erro' : '');
-  $('eLido').textContent = eLido ? 'lido às ' + eLido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+  $('eLido').textContent = eLido ? 'lido às ' + eLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
   $('eNumeros').innerHTML = r ? ESP.numerosHtml(r) : '';
   $('eNotas').innerHTML = r ? ESP.notasHtml(r, eResp.vizinha) : '';
   $('eMal').innerHTML = r ? ESP.malUsadasHtml(r, MOD) : '';
@@ -1245,7 +1245,7 @@ function desenharResultado(){
   const m = rResp ? RES.montar(rResp, empresaVale() || null) : null;
   $('rAviso').textContent = rCarregando ? 'Lendo o resultado que a madrugada guardou…' : rErro ? 'Não deu pra ler o resultado: ' + rErro : '';
   $('rAviso').className = 'msg' + (rErro ? ' erro' : '');
-  $('rLido').textContent = rLido ? 'lido às ' + rLido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+  $('rLido').textContent = rLido ? 'lido às ' + rLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
   $('rTabela').innerHTML = m ? RES.tabelaHtml(m) : '';
   $('rNotas').innerHTML = m ? RES.notasHtml(m) : '';
 }
@@ -1318,7 +1318,7 @@ function desenharCasas(){
   const r = kResp;
   $('kAviso').textContent = kSalvando ? 'Gravando a casa…' : kMsg ? kMsg : kCarregando ? 'Lendo o giro, o estoque contado e as medidas…' : kErro ? 'Não deu pra ler as casas: ' + kErro : '';
   $('kAviso').className = 'msg' + ((kMsg && kMsgErro) || (!kMsg && kErro) ? ' erro' : '');
-  $('kLido').textContent = kLido ? 'lido às ' + kLido.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+  $('kLido').textContent = kLido ? 'lido às ' + kLido.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }) : '';
   $('kNumeros').innerHTML = r ? CSA.numerosHtml(r) : '';
   $('kNotas').innerHTML = r ? CSA.notasHtml(r) : '';
   const digitado = $('kCod') ? $('kCod').value : '';   /* (o redesenho no meio da digitação não apaga o que foi digitado) */

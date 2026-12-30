@@ -1,0 +1,105 @@
+{
+  "origem": "R19 da revisão do Codex de 14/12 (o mesmo defeito, do lado do Mover)",
+  "_nota": "A hora e o dia das telas são os de São Paulo em qualquer aparelho; no ponto, \"mês anterior\" no dia 31 anda.",
+  "testes": [
+    "scripts/teste-hora-sao-paulo-telas.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "ponto: o relógio volta a ser o do aparelho",
+      "arquivo": "public/ponto/index.html",
+      "de": "{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',second:'2-digit'}",
+      "para": "{hour:'2-digit',minute:'2-digit',second:'2-digit'}"
+    },
+    {
+      "nome": "ponto: o dia escrito volta a ser o do aparelho",
+      "arquivo": "public/ponto/index.html",
+      "de": "  const d = new Date(hojeSP()+'T12:00:00');",
+      "para": "  const d = new Date();"
+    },
+    {
+      "nome": "ponto: o mês do histórico volta a começar no dia de hoje (31 não anda)",
+      "arquivo": "public/ponto/index.html",
+      "de": "hojeSP().slice(0, 8) + '01T12:00:00'",
+      "para": "hojeSP() + 'T12:00:00'"
+    },
+    {
+      "nome": "ponto: \"esqueci de bater\" com o dia de UTC",
+      "arquivo": "public/ponto/index.html",
+      "de": "$('esqData').value = hojeSP();",
+      "para": "$('esqData').value = new Date().toISOString().slice(0, 10);"
+    },
+    {
+      "nome": "ponto: a hora do pedido sem fuso",
+      "arquivo": "public/ponto/index.html",
+      "de": "sols.map(s=>{ const h=new Date(s.momento).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',",
+      "para": "sols.map(s=>{ const h=new Date(s.momento).toLocaleTimeString('pt-BR',{"
+    },
+    {
+      "nome": "admin do ponto: a hora do pedido sem fuso",
+      "arquivo": "public/ponto/admin.html",
+      "de": "sols.map(s=>{ const h=new Date(s.momento).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',",
+      "para": "sols.map(s=>{ const h=new Date(s.momento).toLocaleTimeString('pt-BR',{"
+    },
+    {
+      "nome": "admin do ponto: o atalho do mês pelo relógio do aparelho",
+      "arquivo": "public/ponto/admin.html",
+      "de": "const h=hoje||new Date(hojeSP()+'T12:00:00');",
+      "para": "const h=hoje||new Date();"
+    },
+    {
+      "nome": "galpão: o \"visto em\" na hora do aparelho",
+      "arquivo": "lib/checkout/painel/painel-galpao.html",
+      "de": "if(/(Z|[+-]\\d{2}:?\\d{2})$/.test(String(dt).slice(10)))",
+      "para": "if(false)"
+    },
+    {
+      "nome": "galpão: a hora da NF (sem fuso) convertida como se fosse instante",
+      "arquivo": "lib/checkout/painel/painel-galpao.html",
+      "de": "if(/(Z|[+-]\\d{2}:?\\d{2})$/.test(String(dt).slice(10)))",
+      "para": "if(true)"
+    },
+    {
+      "nome": "galpão: a madrugada do ciclo pelo relógio do aparelho",
+      "arquivo": "lib/checkout/painel/painel-galpao.html",
+      "de": "{timeZone:'America/Sao_Paulo',hour:'2-digit',hourCycle:'h23'}",
+      "para": "{hour:'2-digit',hourCycle:'h23'}"
+    },
+    {
+      "nome": "DRE: o hoje do lançamento é o dia de UTC",
+      "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+      "de": "const hoje = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });",
+      "para": "const hoje = () => new Date().toISOString().slice(0, 10);"
+    },
+    {
+      "nome": "DRE: o hoje da configuração é o dia de UTC",
+      "arquivo": "lib/checkout/painel/dre-configuracao.html",
+      "de": "const HOJE = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })",
+      "para": "const HOJE = new Date().toISOString().slice(0, 10)"
+    },
+    {
+      "nome": "endereços: a data da marca sem fuso",
+      "arquivo": "lib/checkout/painel/enderecos.html",
+      "de": "new Date(u.ultima.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })",
+      "para": "new Date(u.ultima.em).toLocaleString('pt-BR')"
+    },
+    {
+      "nome": "dashboard: \"atualizado\" pela hora do aparelho",
+      "arquivo": "lib/checkout/painel/dashboard.html",
+      "de": "new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'})",
+      "para": "new Date().toTimeString().slice(0,5)"
+    },
+    {
+      "nome": "lixas: a data da venda sem fuso",
+      "arquivo": "lixas-combinar/painel.html",
+      "de": "new Date(v.data_venda).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })",
+      "para": "new Date(v.data_venda).toLocaleString('pt-BR')"
+    },
+    {
+      "nome": "frágil: a última atualização sem fuso",
+      "arquivo": "public/fragil/app.js",
+      "de": "new Date(ev.ts).toLocaleString(\"pt-BR\", { timeZone: \"America/Sao_Paulo\" })",
+      "para": "new Date(ev.ts).toLocaleString(\"pt-BR\")"
+    }
+  ]
+}

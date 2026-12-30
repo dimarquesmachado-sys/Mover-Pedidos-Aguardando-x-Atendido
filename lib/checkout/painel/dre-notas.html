@@ -108,7 +108,7 @@ function canceladas(c){
     '<p class="nota">A nota valendo de venda cancelada ainda paga imposto: passado o prazo de cancelar, o caminho é a nota de devolução.' + (comTri ? ' “Passou” é na triagem do Devoluções.' : '') + (c.ultimo && c.ultimo.parou ? ' A conferência continua sozinha amanhã.' : '') + '</p></details>';
 }
 /* as notas do Mercado Livre (lib/dre-notas-ml): até onde já vieram, e o que falta */
-const dia = (d) => d.slice(8) + '/' + d.slice(5, 7) + (d.slice(0, 4) === String(new Date().getFullYear()) ? '' : '/' + d.slice(0, 4));
+const dia = (d) => d.slice(8) + '/' + d.slice(5, 7) + (d.slice(0, 4) === new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 4) ? '' : '/' + d.slice(0, 4));
 let espia = null;
 function pintarML(m){
   clearTimeout(espia); $('puxar').hidden = $('ml').hidden = !m; if (!m) return;

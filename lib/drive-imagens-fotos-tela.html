@@ -248,7 +248,7 @@ function guardaJa(){anota();sujo++;versao++;clearTimeout(tGuarda);tGuarda=setTim
 function guarda(){clearTimeout(tGuarda);return filaG=filaG.then(async()=>{if(!sujo)return;const n=sujo;if(!banco){avisa('Este navegador não deixou guardar: baixe as fotos antes de fechar.');return}
  const fotos=cheias().map(i=>({i,blob:cfg[i].blob,modo:cfg[i].modo,logo:cfg[i].logo,lt:cfg[i].lt,larg:cfg[i].larg,aj:cfg[i].aj,clara:cfg[i].clara}));
  try{/* vazia e sem SKU: some, senão o que a pessoa tirou voltaria ao reabrir */
- await bd('readwrite',o=>!chaveAtual&&!naTela()?o.delete(''):o.put({chave:chaveAtual,sku:skuAtual,ped:$('ped').value,tam:$('tam').value,fotos,kit:kitGuarda(),ref:ref?ref.png:null,em:Date.now()}));if(sujo===n)sujo=0;localStorage.setItem(ULT,chaveAtual);avisa('Guardado neste navegador às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. Dá pra fechar e continuar depois.')}
+ await bd('readwrite',o=>!chaveAtual&&!naTela()?o.delete(''):o.put({chave:chaveAtual,sku:skuAtual,ped:$('ped').value,tam:$('tam').value,fotos,kit:kitGuarda(),ref:ref?ref.png:null,em:Date.now()}));if(sujo===n)sujo=0;localStorage.setItem(ULT,chaveAtual);avisa('Guardado neste navegador às '+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'})+'. Dá pra fechar e continuar depois.')}
  catch{avisa('⚠ Não consegui guardar neste navegador: baixe as fotos antes de fechar.')}})}
 const naTela=()=>!!(cheias().length||ref||$('ped').value.trim());
 /* antes de trocar o que está na tela: guardou? se não deu, só com o sim da pessoa */
@@ -269,7 +269,7 @@ $('nova').onclick=()=>emFila(async()=>{if(!await podeLargar())return msg('Nada m
    para o Bling, a gente tem que achar"): a mesma lista na linha de cima, no botão Abrir e no quadro de abertura — as pastas do Drive e as pastinhas deste navegador, uma linha por SKU */
 let noDriveSkus=null,lendoSkus=null,lidoEm=0,ordemSku='nova';
 function leSkus(){if(lendoSkus&&(!lidoEm||Date.now()-lidoEm<3e5))return lendoSkus;lidoEm=0;return lendoSkus=api('pastas-nomes').then(q=>{noDriveSkus=q.pastas;lidoEm=Date.now();return q}).catch(e=>{lendoSkus=null;throw e})}
-const quando=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),soLetra=s=>s.toUpperCase().replace(/[^\p{L}\p{N}]/gu,'');
+const quando=t=>new Date(t).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),soLetra=s=>s.toUpperCase().replace(/[^\p{L}\p{N}]/gu,'');
 /** Uma linha por SKU: { chave, sku, drive, local (quando foi guardada aqui), n (fotos guardadas aqui), em }. */
 function juntaSkus(drive,locais){const m=new Map();for(const p of drive||[])m.set(chaveDe(p.sku.trim()),{chave:chaveDe(p.sku.trim()),sku:p.sku.trim(),drive:true,em:Date.parse(p.em)||0});
  for(const g of locais)if(temAlgo(g)){const a=m.get(g.chave)||{chave:g.chave,sku:g.sku||'',drive:false,em:0};a.local=g.em;a.n=(g.fotos||[]).length;a.em=Math.max(a.em,g.em);m.set(g.chave,a)}return[...m.values()]}

@@ -795,7 +795,7 @@ function editarMontar(){
   ePl('eDefeitos').textContent = 'Área de defeito hoje: ' + (defs.length ? defs.join(', ') : 'nenhuma') + '. O que for contado nela é produto com defeito: fica fora do estoque bom (o GERAL) na ✅ Aprovação.';
   const nivelU = u.ultima && u.ultima.nivel ? 'nível ' + String(u.ultima.nivel).padStart(2, '0') : 'nível';
   ePl('eUltima').textContent = u.erro ? '⚠️ ' + u.erro : u.ultima ? 'Última mudança: ' + u.ultima.codigo + ' (' + ({ editar: 'medidas', novo: 'acrescentado', tirar: 'tirado', defeito: u.ultima.para && u.ultima.para.defeito ? 'virou área de defeito' : 'deixou de ser área de defeito',
-    chapa: nivelU + (u.ultima.para && u.ultima.para.chapa ? ' virou chapa' : ' deixou de ser chapa'), marco: u.ultima.para ? 'marcada no desenho' : 'marca tirada' }[u.ultima.acao] || u.ultima.acao) + ')' + (u.ultima.por ? ' por ' + u.ultima.por : '') + ' em ' + new Date(u.ultima.em).toLocaleString('pt-BR') : '';
+    chapa: nivelU + (u.ultima.para && u.ultima.para.chapa ? ' virou chapa' : ' deixou de ser chapa'), marco: u.ultima.para ? 'marcada no desenho' : 'marca tirada' }[u.ultima.acao] || u.ultima.acao) + ')' + (u.ultima.por ? ' por ' + u.ultima.por : '') + ' em ' + new Date(u.ultima.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
   ePl('eUltima').className = 'msg' + (u.erro ? ' erro' : '');
   marcosMontar();
   editarEscolheu(); novoMudou();
@@ -1657,7 +1657,7 @@ async function carregarLotes(){
   try { const j = await api('/enderecos-lpn'); lotesCxm = j.lotes || []; msg('msgCxm', ''); }
   catch (e) { lotesCxm = []; msg('msgCxm', '⚠️ ' + e.message, 'erro'); }
   $('cxmLista').innerHTML = lotesCxm.length ? lotesCxm.map((l) => '<div class="carrinho"><div class="car-dados"><span><b>📦 Lote ' + l.numero + '</b> · <span style="white-space:nowrap">' + esc(l.de) + '</span>' + (l.quantas > 1 ? ' a <span style="white-space:nowrap">' + esc(l.ate) + '</span>' : '') +
-    ' · ' + l.quantas + (l.quantas === 1 ? '&nbsp;etiqueta' : '&nbsp;etiquetas') + '</span><small class="car-info">' + esc((l.em ? new Date(l.em).toLocaleString('pt-BR') : '') + (l.por ? ' · por ' + l.por : '')) + '</small></div>' +
+    ' · ' + l.quantas + (l.quantas === 1 ? '&nbsp;etiqueta' : '&nbsp;etiquetas') + '</span><small class="car-info">' + esc((l.em ? new Date(l.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '') + (l.por ? ' · por ' + l.por : '')) + '</small></div>' +
     '<span class="acoes"><button onclick="cxmVer(' + l.numero + ')">👁️ Ver</button><button class="principal" onclick="cxmImprimir(' + l.numero + ', this)">🖨️ Imprimir de novo</button>' +
     (comEditor() ? '<button onclick="cxmApagar(' + l.numero + ')">🗑️ Apagar</button>' : '') + '</span></div>').join('')
     : '<div class="msg">Nenhum código gerado ainda — gere aqui em cima.</div>';
@@ -1711,7 +1711,7 @@ async function carregarFila(){
     esc(incertas.map((x) => x.codigo).join(', ')) + ') — saíram na Zebra? <span class="acoes"><button onclick="filaIncertas(true)">✅ Saíram</button><button onclick="filaIncertas(false)">🖨️ Não saíram — imprimir de novo</button></span></div>' : '') +
     (filaCxm.length ? filaCxm.map((x) => '<div class="carrinho"><div class="car-dados"><span><b>🔖 ' + esc(x.codigo) + '</b> · ' + esc(x.sku || '?') +
     (x.pecas ? ' · ' + x.pecas + '&nbsp;peças' : '') + (x.medida ? ' · <span style="white-space:nowrap">' + esc(textoMedida(x.medida)) + '</span>' : '') + '</span><small class="car-info">' +
-    esc((x.endereco ? '📍 ' + x.endereco : '') + (x.por ? ' · por ' + x.por : '') + (x.em ? ' · ' + new Date(x.em).toLocaleString('pt-BR') : '') + (pegaPorOutra(x) ? ' · ⏳ imprimindo em outra tela' + (x.pego.quem ? ' (' + x.pego.quem + ')' : '') : '')) + '</small></div></div>').join('')
+    esc((x.endereco ? '📍 ' + x.endereco : '') + (x.por ? ' · por ' + x.por : '') + (x.em ? ' · ' + new Date(x.em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '') + (pegaPorOutra(x) ? ' · ⏳ imprimindo em outra tela' + (x.pego.quem ? ' (' + x.pego.quem + ')' : '') : '')) + '</small></div></div>').join('')
     : '<div class="msg">Nenhuma etiqueta esperando — as caixas cadastradas no 📍 Mapeamento aparecem aqui.</div>');
   const livres = filaCxm.filter((x) => !pegaPorOutra(x) && !x.envio).length;   /* (item 5: a em dúvida não sai sozinha) */
   const baixaPendente = filaSemBaixa.some((c) => filaCxm.some((x) => x.codigo === c));   /* (Codex #1252: a baixa que falhou também reabilita o botão e o automático — o imprimir dá a baixa primeiro, sem mandar de novo) */

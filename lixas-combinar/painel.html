@@ -475,8 +475,8 @@ function renderCard(v) {
     ? `<span class="rotulo-bolsao"${v.motivo === 'humano' ? ' style="background:#fee2e2;color:#b91c1c;font-weight:600"' : ''}>${esc(v.rotulo_bolsao)}</span>`
     : '';
 
-  const dataVenda = v.data_venda ? new Date(v.data_venda).toLocaleString('pt-BR') : '';
-  const tempoResp = v.ultima_resposta_em ? new Date(v.ultima_resposta_em).toLocaleString('pt-BR') : '';
+  const dataVenda = v.data_venda ? new Date(v.data_venda).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
+  const tempoResp = v.ultima_resposta_em ? new Date(v.ultima_resposta_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
   const orderLink = `https://www.mercadolivre.com.br/vendas/${v.order_id}/detalhe`;
   const msgLink = v.pack_id ? `https://www.mercadolivre.com.br/mensagens/post-venda/${v.pack_id}` : orderLink;
 
@@ -504,7 +504,7 @@ function renderCard(v) {
   // Bloco BLING — mostra status edicao Bling
   let blingBlock = '';
   if (v.bling_editado_em) {
-    const dt = new Date(v.bling_editado_em).toLocaleString('pt-BR');
+    const dt = new Date(v.bling_editado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
     blingBlock = `<div class="bling-block">✅ <b>Pedido Bling editado</b> em ${dt} ${v.bling_pedido_id ? `(ID ${esc(v.bling_pedido_id)})` : ''}</div>`;
   } else if (v.bling_erro) {
     blingBlock = `<div class="bling-block-erro">❌ <b>Erro editando Bling:</b> ${esc(v.bling_erro)}</div>`;
@@ -587,7 +587,7 @@ function renderCard(v) {
   if (v.alerta_pos_venda) {
     alertaBlock = `<div class="alerta-pos-venda">🚨 ${esc(v.alerta_pos_venda)}</div>`;
   } else if (v.venda_cancelada_em || v.status === 'venda_cancelada') {
-    const dtc = v.venda_cancelada_em ? new Date(v.venda_cancelada_em).toLocaleString('pt-BR') : '';
+    const dtc = v.venda_cancelada_em ? new Date(v.venda_cancelada_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
     alertaBlock = `<div class="cancelada-block">❌ <b>Venda cancelada no Mercado Livre</b>${dtc ? ` · detectado em ${dtc}` : ''} — saiu do fluxo automático (não recebe mais mensagem nem NF).</div>`;
   }
 
@@ -595,7 +595,7 @@ function renderCard(v) {
   const botaoML = `<button class="btn-ml" title="Pergunta agora pro Mercado Livre se essa venda continua paga ou se foi cancelada" onclick="verificarML('${v.order_id}')">🔄 Verificar ML</button>`;
 
   const checadoEm = v.ml_status_atualizado_em
-    ? `<div class="card-info" style="font-size:11px;color:#9ca3af">🔎 ML checado em ${new Date(v.ml_status_atualizado_em).toLocaleString('pt-BR')}${v.ml_status ? ` · ${esc(v.ml_status)}` : ''}</div>`
+    ? `<div class="card-info" style="font-size:11px;color:#9ca3af">🔎 ML checado em ${new Date(v.ml_status_atualizado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}${v.ml_status ? ` · ${esc(v.ml_status)}` : ''}</div>`
     : '';
 
   return `

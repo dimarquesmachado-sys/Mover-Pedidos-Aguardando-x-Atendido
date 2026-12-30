@@ -577,6 +577,8 @@ function alertaFragil(ped){
 function blocoHora(p){
   var dt = p.nf_emissao || p.visto_em; if(!dt) return '';
   var d2 = new Date(String(dt).replace(' ','T')); if(isNaN(d2)) return '';
+  /* 29/12/2026: a hora da NF vem escrita sem fuso (a do Bling) e sai como está; o "visto em" é um instante, e sai na hora de São Paulo */
+  if(/(Z|[+-]\d{2}:?\d{2})$/.test(String(dt).slice(10))) d2 = new Date(d2.toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).replace(' ','T'));
   var f2 = ('0'+d2.getDate()).slice(-2)+'/'+('0'+(d2.getMonth()+1)).slice(-2)+'/'+d2.getFullYear()+' \u00e0s '+('0'+d2.getHours()).slice(-2)+':'+('0'+d2.getMinutes()).slice(-2)+'h';
   return '<div class="stime" title="'+(p.nf_emissao?'data e hora da EMISS\u00c3O da NF no Bling':'quando este pedido apareceu pro sistema (o Bling n\u00e3o d\u00e1 a hora do pedido)')+'">\ud83d\udd53 '+(p.nf_emissao?'NF ':'Bling ')+f2+'</div>';
 }
@@ -957,7 +959,7 @@ async function carregarLista(){
       const _min = d.ciclo_rodou_em ? Math.round((Date.now() - new Date(d.ciclo_rodou_em).getTime())/60000) : null;
       // 29/07: o ciclo roda de 10 em 10 min MAS S\u00d3 DAS 6h \u00c0S 23h. De madrugada ele dorme, e o
       // contador crescia at\u00e9 ~7h de espera pintado de VERMELHO — alarme falso todo santo dia.
-      const _h = new Date().getHours();
+      const _h = Number(new Date().toLocaleString('en-US',{timeZone:'America/Sao_Paulo',hour:'2-digit',hourCycle:'h23'}));
       const _dormindo = (_h < 6);                 // fora da janela do cron
       const _atrasado = (_min != null && _min > 25 && !_dormindo);
       const _vs  = d.versao ? String(d.versao).replace(/^\S+\s+/, '') : 'v?';   // (11/12/2026: "versão 11/12 14:05" — a versão automática, sem o nome da pasta)
@@ -2428,7 +2430,7 @@ function renderHist(lista){
   const pb = $('histPendBtn'); if(pb){ pb.textContent = (histPendOnly?'✕ ':'⚠️ ')+pend+' PENDENTE'+(pend>1?'S':'')+' DE ENVIO'; pb.style.display = pend? 'inline-block' : 'none'; }
   if(!lista.length){ $('histBody').innerHTML='<div class="sepempty">'+(histItens.length?'Nenhum resultado pro filtro.':'Nenhum pedido finalizado ainda.')+'</div>'; return; }
   $('histBody').innerHTML = mostra.map(h=>{
-    const dt = h.conferido_em ? new Date(h.conferido_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
+    const dt = h.conferido_em ? new Date(h.conferido_em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
     const mk = h.marketplace ? (MKT[h.marketplace]||MKT.outro) : null;
     const tag = h.sincronizado ? '<span class="hsync ok">✓ VERIFICADO</span>' : '<span class="hsync wait">⏳ na fila</span>';
     const aberto = histExpandAll || (histAberto===h.id);
@@ -2881,7 +2883,7 @@ async function verRelacaoLoc(){
   if(!r || !r.ok){ el.textContent = '📋 Localizações do Bling: não consegui ver agora'; return; }
   if(!r.tem){ el.innerHTML = '📋 <b>Relação das localizações do Bling</b>: ainda não foi lida. '+ler; return; }
   const n = (v)=>Number(v||0).toLocaleString('pt-BR'), quando = new Date(r.feito_em);
-  el.innerHTML = '📋 <b>Localizações do Bling</b> — foto de '+(isNaN(quando)?'?':quando.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))+
+  el.innerHTML = '📋 <b>Localizações do Bling</b> — foto de '+(isNaN(quando)?'?':quando.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))+
     ': '+n(r.total)+' produtos, '+n(r.com_local)+' com localização ('+n(r.locais)+' locais), '+n(r.sem_local)+' sem'+
     (r.sem_detalhe>0?' · <b style="color:#f2b33d">⚠ '+n(r.sem_detalhe)+' produto(s) o Bling não devolveu na varredura e ficaram de fora</b>':'')+'<br>'+
     '<a class="btn ok sm" href="{{PREFIXO}}/localizacoes-bling.csv?por=local" download>⬇ Planilha por localização</a> '+
@@ -2913,7 +2915,7 @@ function sepChip(label, n, val, cor){
 function imprimirSeparacao(){
   if(sepView === 'pedido') return imprimirSepPedido();
   if(!sepData || !sepData.linhas || !sepData.linhas.length){ toast('Nada a imprimir'); return; }
-  const agora = new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const agora = new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const filtroNome = sepMkt ? (MKT[sepMkt]||MKT.outro).n : 'Todas as lojas';
   const linhas = sepData.linhas.map(l =>
     '<tr><td class="l">'+esc(l.loc||'—')+'</td><td class="q">'+l.qtd+'</td><td class="s">'+esc(l.sku)+'</td><td>'+esc(l.descricao||'')+'</td><td class="e">'+esc(l.ean||'')+'</td></tr>'
@@ -2934,7 +2936,7 @@ function imprimirSeparacao(){
 }
 function imprimirSepPedido(){
   if(!sepData || !sepData.pedidos || !sepData.pedidos.length){ toast('Nada a imprimir'); return; }
-  const agora = new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const agora = new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const filtroNome = sepMkt ? (MKT[sepMkt]||MKT.outro).n : 'Todas as lojas';
   const blocos = sepData.pedidos.map(p => {
     const mk = (MKT[p.marketplace]||MKT.outro).n;

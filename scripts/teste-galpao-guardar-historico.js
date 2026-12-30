@@ -37,7 +37,7 @@ const NOTAS = () => [
   nota(2, '082738', 'devolucao', [it('KJDD-9', 'Lustre Fibonacci', 1, [], { devolucao: true })]),
   nota(3, '001213', 'importacao', [it('LUM-P', 'Luminária Preta', 3072, [gu('A-01-01-01', 1536, 'Ygor'), gu('F-02-01-01', 4, 'Lucas', { defeito: true })]), it('CUP', 'Cúpula', 84, [gu('A-01-02-01', 84, 'Adriano')]), it(null, 'linha sem sku', 1, [], { pendencia: 'sem_identificacao', dispensa: { quem: 'chefe', em: EM } })]),
   nota(4, '082709', 'devolucao', [it('418-VAR', 'Luminaria Mesa Prata', 1, [], { devolucao: true })], { fora: { quem: 'Diego', em: EM } })];
-const hora = new Date(EM).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const hora = '22/12, 19:10';   /* 29/12: a de São Paulo, escrita: calculada aqui, valia a do relógio de quem roda o teste (UTC no GitHub) */
 
 (async () => {
   assert.ok(HTML.includes('<input id="busca" type="search"') && HTML.indexOf('id="busca"') < HTML.indexOf('id="notas"') && HTML.includes('<div id="hist" class="hist" role="status"></div>'), 'o campo de pesquisa existe, em cima da lista');

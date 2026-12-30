@@ -283,7 +283,7 @@
       if (e.erro) return '<span class="badge badge-err" title="'+escapeAttr(e.erro)+'">❌ '+escapeHtml(e.erro.slice(0,60))+(e.erro.length>60?'...':'')+'</span>';
       if (e.ok) {
         const dt = e.enviadoEm ? new Date(e.enviadoEm) : null;
-        const hora = dt ? dt.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
+        const hora = dt ? dt.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
         let html = '<span class="badge badge-ok">✅ '+(e.qtdConfirmadas||e.qtdEnviadas)+' imgs '+hora+'</span>';
         if (e.temVariacoes && e.variacoes) {
           const cods = Object.keys(e.variacoes);
