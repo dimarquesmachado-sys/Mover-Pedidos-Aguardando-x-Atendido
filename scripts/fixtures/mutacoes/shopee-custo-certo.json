@@ -40,7 +40,7 @@
   {
    "nome": "6 qualquer negativo do pedido é devolução",
    "arquivo": "lib/shopee-devolucoes.js",
-   "de": "if (!x || !/RETURN|REFUND|_RR|ADJUSTMENT_FOR_RR/.test(String(x.tipo || '').toUpperCase())) continue;",
+   "de": "if (!x || !TIPO_DEVOLUCAO.test(String(x.tipo || '').toUpperCase())) continue;",
    "para": "if (!x) continue;"
   },
   {

@@ -20,6 +20,8 @@ const FIN = () => ({ extratos: {}, pedidos: {
   [TK(4)]: { order_id: TK(4), tipo: 'REFUND', so_ajuste: true, receita: 0, repasse: 0, reembolso_cliente: 12, ajustes_depois: -60, criado_em: SEG('2026-08-01T15:00:00Z') },
   [TK(5)]: { order_id: TK(5), tipo: 'ORDER', receita: 70, repasse: 60, reembolso_cliente: 70, ajustes_depois: -60, criado_em: null },
   [TK(6)]: { order_id: TK(6), tipo: 'ORDER', receita: 70, repasse: 60, ajustes_depois: -5 },   /* débito sem reembolso ao comprador: não é devolução de dinheiro */
+  [TK(7)]: { order_id: TK(7), tipo: 'REFUND', so_ajuste: true, receita: 0, repasse: 0, ajustes_depois: -60, criado_em: SEG('2026-08-02T15:00:00Z') },   /* só o 1º ajuste: a coleta não guardou se foi reembolso (Codex #2569) */
+  [TK(8)]: { order_id: TK(8), tipo: 'ADJUSTMENT', so_ajuste: true, receita: 0, repasse: 0, ajustes_depois: 5, reembolso_cliente: 0, criado_em: SEG('2026-08-03T15:00:00Z') },   /* compensação a favor da loja */
 } });
 const DEV = () => ({ devolucoes: {
   R1: { return_sn: 'R1', order_sn: '261120AAAA0001', status: 'REFUND_PAID', refund_amount: 80.5 },
@@ -30,8 +32,16 @@ const DEV = () => ({ devolucoes: {
   R7: { return_sn: 'R7', order_sn: '261125AAAA0007', status: 'REFUND_PAID', refund_amount: 0 },
   R8: { return_sn: 'R8', order_sn: '269940AAAA0008', status: 'REFUND_PAID', refund_amount: 5 },          /* o começo não é uma data */
   R9: { return_sn: 'R9', order_sn: null, status: 'REFUND_PAID', refund_amount: 5 },
+  /* Codex #2569: o débito do PEDIDO (sem o número da devolução) não diz de qual das devoluções é */
+  S1: { return_sn: 'S1', order_sn: '261126AAAA0011', status: 'REFUND_PAID', refund_amount: 40 }, S2: { return_sn: 'S2', order_sn: '261126AAAA0011', status: 'PROCESSING', refund_amount: 60 },   /* uma paga, uma em andamento, débito do pedido */
+  S3: { return_sn: 'S3', order_sn: '261127AAAA0012', status: 'ACCEPTED', refund_amount: 25.5 },                                                                                           /* a única do pedido, débito do pedido */
+  S4: { return_sn: 'S4', order_sn: '261128AAAA0013', status: 'REFUND_PAID', refund_amount: 10 }, S5: { return_sn: 'S5', order_sn: '261128AAAA0013', status: 'REFUND_PAID', refund_amount: 15 }, /* as duas pagas, débito do pedido */
+  S6: { return_sn: 'S6', order_sn: '261129AAAA0014', status: 'REFUND_PAID', refund_amount: 12 }, S7: { return_sn: 'S7', order_sn: '261129AAAA0014', status: 'PROCESSING', refund_amount: 30 },   /* uma paga, uma em andamento, SEM débito do pedido */
+  S8: { return_sn: 'S8', order_sn: '261130AAAA0015', status: 'PROCESSING', refund_amount: 30 },                                                                                           /* crédito de devolução na carteira não prova nada */
 } });
-const CAR = () => ({ transacoes: { 1: { id: '1', tipo: 'ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED', valor: -35.2, order_sn: '261121AAAA0002', refund_sn: 'R2', quando: 1 }, 2: { id: '2', tipo: 'ESCROW_VERIFIED_ADD', valor: 500, order_sn: '261123AAAA0004', quando: 1 }, 3: { id: '3', tipo: 'ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED', valor: -9, order_sn: '261122AAAA0003', refund_sn: 'R3', quando: 1 } } });
+const CAR = () => ({ transacoes: { 1: { id: '1', tipo: 'ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED', valor: -35.2, order_sn: '261121AAAA0002', refund_sn: 'R2', quando: 1 }, 2: { id: '2', tipo: 'ESCROW_VERIFIED_ADD', valor: 500, order_sn: '261123AAAA0004', quando: 1 }, 3: { id: '3', tipo: 'ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED', valor: -9, order_sn: '261122AAAA0003', refund_sn: 'R3', quando: 1 },
+  4: { id: '4', tipo: 'ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED', valor: -40, order_sn: '261126AAAA0011', quando: 1 }, 5: { id: '5', tipo: 'ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED', valor: -20, order_sn: '261127AAAA0012', quando: 1 },
+  6: { id: '6', tipo: 'ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED', valor: -25, order_sn: '261128AAAA0013', quando: 1 }, 7: { id: '7', tipo: 'ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED', valor: 30, order_sn: '261130AAAA0015', refund_sn: 'S8', quando: 1 } } });
 function monta(o) {
   const d = pasta(), tk = pasta(), x = Object.assign({ fin: FIN(), dev: DEV(), car: CAR() }, o);
   if (x.fin !== null) fs.writeFileSync(path.join(tk, '_tiktok_financeiro_conta.json'), typeof x.fin === 'string' ? x.fin : JSON.stringify(x.fin));
@@ -43,7 +53,11 @@ const por = (r) => Object.fromEntries(r.pedidos.map((p) => [p.codigo, p]));
 
 (async () => {
   /* ── A, B ── */
-  { const r = monta().ler(), p = por(r); assert.deepStrictEqual(r.avisos, []);
+  { const r = monta().ler(), p = por(r); assert.deepStrictEqual(r.avisos, ['TikTok: 1 venda(s) antiga(s) com débito no extrato e sem a venda lida: não dá pra saber se o dinheiro voltou pro comprador, ficaram fora da conferência']);
+    assert.ok(!p[TK(7)] && !p[TK(8)], 'o que não se sabe não entra como devolvida');
+    assert.strictEqual(p['261126AAAA0011'].devolvido, null, 'uma paga e uma em andamento com débito do pedido: entra, sem número (não soma a em andamento)');
+    assert.strictEqual(p['261127AAAA0012'].devolvido, 25.5, 'a única devolução do pedido: o débito do pedido é dela'); assert.strictEqual(p['261128AAAA0013'].devolvido, 25, 'as duas pagas: a soma');
+    assert.strictEqual(p['261129AAAA0014'].devolvido, 12, 'sem débito do pedido, só a paga conta'); assert.ok(!p['261130AAAA0015'], 'crédito não é prova de devolução paga');
     assert.deepStrictEqual(p[TK(1)], { marketplace: 'tiktok', codigo: TK(1), numeros: [TK(1)], dia: '2026-11-20', devolvido: 120 }, 'o dia da compra é o de Brasília');
     assert.strictEqual(p[TK(2)].devolvido, 30.1, 'devolução de parte da venda, no centavo'); assert.ok(!p[TK(3)] && !p[TK(6)], 'sem reembolso ao comprador não entra');
     assert.deepStrictEqual([p[TK(4)].devolvido, p[TK(4)].dia], [null, '2026-08-01'], 'só o ajuste (a venda é mais velha que o extrato): entra sem o número'); assert.deepStrictEqual([p[TK(5)].dia, p[TK(5)].devolvido], [null, 70]);
@@ -51,16 +65,16 @@ const por = (r) => Object.fromEntries(r.pedidos.map((p) => [p.codigo, p]));
     assert.deepStrictEqual([p['261121AAAA0002'].devolvido, p['261121AAAA0002'].dia], [40, '2026-11-21'], 'com o débito na carteira entra, e o devolvido é o que o comprador recebeu (não o débito)');
     assert.ok(!p['261122AAAA0003'], 'a cancelada não entra, nem com débito apontando pra ela'); assert.ok(!p['261123AAAA0004'], 'em andamento, sem débito, não entra');
     assert.strictEqual(p['261124AAAA0005'].devolvido, 30.3, 'duas devoluções do mesmo pedido: a soma'); assert.strictEqual(p['261125AAAA0007'].devolvido, null, 'sem valor é sem número, nunca zero');
-    assert.deepStrictEqual([p['269940AAAA0008'].dia, p['269940AAAA0008'].devolvido], [null, 5], 'o que não é data vai sem dia'); assert.strictEqual(r.pedidos.length, 9);
+    assert.deepStrictEqual([p['269940AAAA0008'].dia, p['269940AAAA0008'].devolvido], [null, 5], 'o que não é data vai sem dia'); assert.strictEqual(r.pedidos.length, 13);
     assert.deepStrictEqual(['261231ABCD12', '260230ABCD12', '2612311234567', 'X61231ABCD12', ''].map(T.diaDoPedidoShopee), ['2026-12-31', null, null, null, null]); }
 
   /* ── C ── */
   { assert.deepStrictEqual(monta({ fin: null, dev: null, car: null }).ler(), { pedidos: [], avisos: [] }, 'a empresa sem o canal: nada, sem aviso');
-    let r = monta({ fin: '{' }).ler(); assert.ok(r.avisos.length === 1 && /^TikTok: não consegui ler o financeiro guardado/.test(r.avisos[0])); assert.strictEqual(r.pedidos.filter((p) => p.marketplace === 'shopee').length, 5, 'o TikTok estragado não tira a Shopee');
+    let r = monta({ fin: '{' }).ler(); assert.ok(r.avisos.length === 1 && /^TikTok: não consegui ler o financeiro guardado/.test(r.avisos[0])); assert.strictEqual(r.pedidos.filter((p) => p.marketplace === 'shopee').length, 9, 'o TikTok estragado não tira a Shopee');
     r = monta({ fin: '{"pedidos":[]}' }).ler(); assert.ok(/^TikTok: /.test(r.avisos[0]) && r.pedidos.every((p) => p.marketplace === 'shopee'));
-    r = monta({ dev: '[]' }).ler(); assert.ok(r.avisos.length === 1 && /^Shopee: não consegui ler as devoluções guardadas/.test(r.avisos[0])); assert.strictEqual(r.pedidos.filter((p) => p.marketplace === 'tiktok').length, 4);
-    r = monta({ car: '{' }).ler(); assert.ok(r.avisos.length === 1 && /^Shopee: não consegui ler a carteira guardada, só entraram as devoluções que a Shopee já marca como pagas/.test(r.avisos[0])); assert.ok(!por(r)['261121AAAA0002'] && por(r)['261120AAAA0001']);
-    r = monta({ car: null }).ler(); assert.deepStrictEqual(r.avisos, []); assert.ok(!por(r)['261121AAAA0002']);
+    r = monta({ dev: '[]' }).ler(); assert.ok(r.avisos.length === 2 && /^Shopee: não consegui ler as devoluções guardadas/.test(r.avisos[1])); assert.strictEqual(r.pedidos.filter((p) => p.marketplace === 'tiktok').length, 4);
+    r = monta({ car: '{' }).ler(); assert.ok(r.avisos.length === 2 && /^Shopee: não consegui ler a carteira guardada, só entraram as devoluções que a Shopee já marca como pagas/.test(r.avisos[1])); assert.ok(!por(r)['261121AAAA0002'] && por(r)['261120AAAA0001']);
+    r = monta({ car: null }).ler(); assert.strictEqual(r.avisos.length, 1); assert.ok(!por(r)['261121AAAA0002'] && !por(r)['261127AAAA0012'] && por(r)['261126AAAA0011'].devolvido === 40, 'sem a carteira, só o que a Shopee marca como pago');
     assert.throws(() => T.ler({ empresa: 'x' }), /falta empresa\/cacheDir/); }
 
   /* ── D: as três empresas, pela conferência de verdade, e a tela ── */
