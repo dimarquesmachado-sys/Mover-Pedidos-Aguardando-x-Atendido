@@ -84,6 +84,12 @@
       "para": "if (!inteiro) continue;"
     },
     {
+      "nome": "b13 o ajuste de zero vira não sei",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "valor = v === null ? cent(t.adjustment_amount) : v;",
+      "para": "valor = v || cent(t.adjustment_amount);"
+    },
+    {
       "nome": "b6 um extrato que não responde segura os outros",
       "arquivo": "lib/tiktok-sem-pagamento.js",
       "de": "if (++falhas >= 3) break; continue;",
