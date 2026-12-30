@@ -2,7 +2,8 @@
  "origem": "O produto contado no galpão sem cadastro no Bling (30/12)",
  "_nota": "cadastro-excluido, galpao-sem-cadastro, galpao-estoque › definir/religar",
  "testes": [
-  "scripts/teste-sem-cadastro.js"
+  "scripts/teste-sem-cadastro.js",
+  "scripts/teste-galpao-aprovar.js"
  ],
  "mutacoes": [
   {
@@ -62,8 +63,8 @@
   {
    "nome": "sc10 quem foi restaurado fica marcado",
    "arquivo": "lib/checkout/cadastro-excluido.js",
-   "de": "else if (d.skus[k] && (sit !== undefined || vivos.has(k)))",
-   "para": "else if (false && (sit !== undefined || vivos.has(k)))"
+   "de": "if (d.skus[k] && vivo) s.push([k, x.id]);",
+   "para": "if (false) s.push([k, x.id]);"
   },
   {
    "nome": "sc11 o Desfazer volta o id do excluído",
@@ -214,6 +215,30 @@
    "arquivo": "lib/checkout/cadastro-excluido.js",
    "de": "(x.id ? q.has(x.id) : qk.has(k))",
    "para": "(x.id && q.has(x.id))"
+  },
+  {
+   "nome": "sc36 a aprovação do cadastro velho vale pro novo",
+   "arquivo": "lib/checkout/rotas-galpao-aprovar.js",
+   "de": "r && r.refeito)",
+   "para": "false)"
+  },
+  {
+   "nome": "sc38 o contado sem a foto segue aprovado",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (a && !x.ref && x.contado_em)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "sc39 o confirmado toma a vez de quem espera",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "else if (d.skus[k] && String(d.skus[k].id || '') === String(x.id || '')) continue;",
+   "para": ""
+  },
+  {
+   "nome": "sc40 a fila não é por ordem de chegada",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "em: (p.o.agora || Date.now)() }; n++;",
+   "para": "em: null }; n++;"
   }
  ]
 }
