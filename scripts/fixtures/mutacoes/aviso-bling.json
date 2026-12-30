@@ -184,6 +184,18 @@
    "arquivo": "lib/checkout/produtos.js",
    "de": "if (!(prod.variacao && atributo &&",
    "para": "if (!(atributo &&"
+  },
+  {
+   "nome": "av31 a AMBTotal guardada pelo apelido",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "pecas.set(quem(empresa), {",
+   "para": "pecas.set(empresa, {"
+  },
+  {
+   "nome": "av32 a passada pedida pelo id do contrato",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "tocar(p.nome, op)",
+   "para": "tocar(quem(p.nome), op)"
   }
  ]
 }
