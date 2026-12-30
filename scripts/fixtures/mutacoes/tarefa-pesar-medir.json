@@ -2,14 +2,15 @@
  "origem": "A tarefa de pesar e medir o contado sem peso ou medida no Bling (30/12)",
  "_nota": "completar-tabela-wms › semNoBling e rotas-galpao-tarefas",
  "testes": [
-  "scripts/teste-tarefa-pesar-medir.js"
+  "scripts/teste-tarefa-pesar-medir.js",
+  "scripts/teste-galpao-peso-trava.js"
  ],
  "mutacoes": [
   {
    "nome": "pm1 cobra sem ter perguntado ao Bling",
    "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": "!falta.has(id) || !respondeu(id) ||",
-   "para": "!falta.has(id) ||"
+   "de": "|| !respondeu(id) || VOL",
+   "para": "|| VOL"
   },
   {
    "nome": "pm2 o produto em volumes é cobrado",
@@ -32,8 +33,8 @@
   {
    "nome": "pm6 o que não lê vira nenhuma",
    "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": "catch (e) { return { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n}\n\n/* o id do Bling pelo",
-   "para": "catch (e) { return { ok: true, itens: [] }; }\n}\n\n/* o id do Bling pelo"
+   "de": "if (!f.ok) return f;",
+   "para": "if (!f.ok) return { ok: true, itens: [] };"
   },
   {
    "nome": "pm7 manda pra área de defeito",
@@ -80,14 +81,26 @@
   {
    "nome": "pm15 a medida grande demais pro volume é pedida de novo",
    "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": "const f = (PPM.falta(dir, doBling(id, p.sku)) || [])",
-   "para": "const f = (PPM.falta(dir, doBling(id, p.sku)) || []).concat(GCAT.porId(dir).porId[id].m3 == null ? ['medida'] : [])"
+   "de": "falta = (PPM.falta(dir, b) || [])",
+   "para": "falta = (PPM.falta(dir, b) || []).concat(GCAT.porId(dir).porId[id].m3 == null ? ['medida'] : [])"
   },
   {
    "nome": "pm16 o peso da madrugada não conta",
    "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": "c !== 'kg' || GP.kgDaPeca(pz.skus[p.chave], id) == null",
+   "de": "c !== 'kg' || GP.kgDaPeca(pz.skus[p.chave || String(p.sku).trim().toUpperCase()], id) == null",
    "para": "true"
+  },
+  {
+   "nome": "pm17 a posição não diz o que falta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "pmIt && pmIt.falta.length ? Object.assign(",
+   "para": "false ? Object.assign("
+  },
+  {
+   "nome": "pm18 sem o que o Bling já tem, o valor não é conferido",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "pmIt.bling ? { pm_bling: pmIt.bling } : {}",
+   "para": "{}"
   }
  ]
 }

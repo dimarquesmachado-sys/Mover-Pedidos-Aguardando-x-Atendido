@@ -178,6 +178,11 @@ process.on('exit', (c) => { try { fs.rmSync(tmp, { recursive: true, force: true 
     r = await gira.pedir('/localizacao-caixa-nova', { codigo: 'A-01-03-02', conteudo: { sku: 'V-ANTES', pecas: 5, medida: { l: 30, a: 20, p: 20 } }, produto: { id: '9' }, quantas: 2, pedido: 'pedido-troca-0001', acima: true });
     assert.strictEqual(r.st, 200, JSON.stringify(r.corpo)); assert.deepStrictEqual((await ver('A-01-03-02')).itens.map((x) => [x.sku, x.qtd]).sort(), [['V-hoje', 10], ['X', 50]]); }
 
+  /* ═══ 30/12 — a posição aberta diz, em cada produto, o que falta de peso e medida (o quadro no card); fora a área de defeito, e a tabela que não lê não pede nada */
+  { const CAT = require('../lib/galpao-catalogo'), V7 = { id: 9, codigo: 'V-hoje', nome: 'v', formato: 'S', pesoBruto: 10, pesoLiquido: 10, dimensoes: { largura: 0, altura: 0, profundidade: 0, unidadeMedida: 1 } }, pm = async () => (await gira.h.atender('joao', '/localizacao-ver', 'GET', { codigo: 'A-01-03-02' })).corpo.itens.map((x) => [x.sku, x.pm_falta, x.pm_bling]).sort();
+    assert.ok(CAT.doDetalhe(gira.dir, [V7]).ok); assert.deepStrictEqual(await pm(), [['V-hoje', ['medida'], { kg: 10 }], ['X', undefined, undefined]]);
+    const f = path.join(gira.dir, CAT.ARQUIVO), x = fs.readFileSync(f); fs.writeFileSync(f, '{'); assert.deepStrictEqual(await pm(), [['V-hoje', undefined, undefined], ['X', undefined, undefined]]); fs.writeFileSync(f, x); }
+
   _fim = true;
   console.log('ok — ⚖️ a trava do peso: o ➡️ Mover e o 📥 Guardar recusam o que se sabe passar do limite do dono (as duas empresas somadas no palete), o que não se sabe vai com o aviso, o chão não tem limite e a repetição não é travada');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -617,7 +617,7 @@ function desenharLocal(){
       /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
       (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') +
         (x.master ? '<span class="tag-master" title="caixa master fechada">📦 caixa master' + deCaixa(x) + '</span>' + OQueVai.tagHtml(x) + (x.medida ? '<span class="tag-master" title="a medida da caixa master">📏 ' + esc(MedidaCaixa.texto(x.medida)) + '</span>' : '') : '') + capTag(x.capacidade, it.length > 1) + '</div>' : '') +   /* 05/12; 09/12 (v138): a 📏 da caixa desta posição, num selo dela (quebra de linha no celular) */
-      '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' + Etiquetar.linha(x, i, atual.defeito) + SemEan.linha(x, i, atual.defeito) +   /* (11/12, v153: 🏷️ a caixa master sem etiqueta — etiquetar-caixas-galpao.js) */
+      '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' + Etiquetar.linha(x, i, atual.defeito) + SemEan.linha(x, i, atual.defeito) + PesoMedida.card(x, atual.defeito) +   /* (30/12: ⚠️ o produto sem peso ou medida, com os campos ali mesmo) */   /* (11/12, v153: 🏷️ a caixa master sem etiqueta — etiquetar-caixas-galpao.js) */
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
          sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO — na tela
@@ -1246,6 +1246,17 @@ function salvarContei(i){
   const x = atual.itens[i], s = sub(i);
   campoQtd(s.querySelector('.qc'), x, s.querySelector('[data-mc]'), () => gravarContei(i));   /* bipe do próprio produto soma aqui também */
 }
+/* 30/12 — ⚖️ o peso e a medida informados NO CARD do produto da posição (o dono: "AONDE ELE INFORMA A MEDIDA?"): o 💾 do quadro, o "medi de novo" e o ✏️ Total passam por aqui
+   → true: não falta nada, ou gravou; false: falta (o quadro diz o quê), está gravando, ou a pessoa saiu da posição */
+async function pesoDoCard(i, confirmo, dizer){
+  const x = atual && atual.itens[i], vez = vezTela, cod = atual && atual.endereco.codigo; if (!x) return false;
+  if (!PesoMedida.pendente(x, atual.defeito)) return true;
+  const onde = $('local').querySelector('.item[data-i="' + i + '"] .pm-card'); if (!onde) return true;
+  const ok = await PesoMedida.garantir(x, atual.defeito, () => vez === vezTela, confirmo, onde);
+  if (vez !== vezTela) { if (dizer) naoFoi(x.sku, cod); return false; }
+  if (ok === false && dizer) dizer('⚠️ antes, informe o peso e a medida do produto (no quadro ATENÇÃO)');
+  return ok === true;
+}
 async function gravarContei(i){
   const x = atual.itens[i], s = sub(i), m = s.querySelector('[data-mc]'), v = s.querySelector('.qc').value.trim();
   const vez = vezTela, cod = atual.endereco.codigo, qtd = Number(v);
@@ -1255,6 +1266,7 @@ async function gravarContei(i){
   if (sol.erro) { aviso(m, '⚠️ ' + sol.erro, 'erro'); return; }
   const master = resp === true, pc = master ? porCaixaDoCampo(s.querySelector('.qpc'), qtd - sol.soltas, m) : null, md = master && pc ? MedidaCaixa.pedir(s.querySelector('.med-caixa'), (t) => aviso(m, t, 'erro')) : null;   /* (09/12, v138: e a 📏) */
   if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */
+  if (qtd > 0 && !(await pesoDoCard(i, false, (t) => aviso(m, t, 'erro')))) return;   /* (30/12: o Total também só segue com o peso e a medida) */
   /* (03/12) a ✏️ Contagem Total também pergunta quando passa do Bling (acimaDoBling) */
   const gravar = async (acima) => {
     if (sol.soltas) se.soltas = sol.soltas;   /* (23/12, 6g4b: as soltas vão junto da contagem, com o 🏷️) */
@@ -1802,6 +1814,8 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cxnova') abrirCaixaNova();   /* (v149) */
   else if (a === 'cxpm') { const c = $('cxPM') && $('cxPM').querySelector('.cx-pm-campos'); if (c) { c.hidden = !c.hidden; if (!c.hidden) c.querySelector('.pm-kg').focus(); } }   /* (22/12: ⚖️📏 da caixa do volume) */
   else if (a === 'cxpm-salvar') salvarCaixaPM();
+  else if (a === 'pm-salvar') pesoDoCard(i, false);   /* (30/12: o 💾 do quadro no card) */
+  else if (a === 'pm-confirmo' && bt.closest('.pm-card')) pesoDoCard(i, true);
   else if (a === 'pm-confirmo') { const p = escolhido, v = vezTela; if (p && atual) PesoMedida.garantir(p, false, () => v === vezTela && escolhido === p, true); }   /* (24/12: mediu de novo) */
   else if (a === 'cxnova-ok') cadastrarCaixaNova();
   else if (a === 'cxnova-nao') fecharCaixaNova();
