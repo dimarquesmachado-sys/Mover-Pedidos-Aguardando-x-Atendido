@@ -106,6 +106,24 @@
       "arquivo": "lib/bb-extratos.js",
       "de": "if (r.http === 200) lidas++; ",
       "para": "lidas++; "
+    },
+    {
+      "nome": "a19 a senha errada vira certificado recusado",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "fim({ erro: cred && !abreCom(cred.pem, cred.senha) ? 'a senha do certificado (BB_CERT_SENHA) não abre o certificado' : 'o certificado",
+      "para": "fim({ erro: /decrypt/i.test(String(e && e.message)) ? 'a senha do certificado (BB_CERT_SENHA) não abre o certificado' : 'o certificado"
+    },
+    {
+      "nome": "a20 a senha errada vira falta de conexão",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "fim({ erro: cred && !abreCom(cred.pem, cred.senha) ? 'a senha do certificado (BB_CERT_SENHA) não abre o certificado' : 'não conectei",
+      "para": "fim({ erro: /decrypt/i.test(e.message) ? 'a senha do certificado (BB_CERT_SENHA) não abre o certificado' : 'não conectei"
+    },
+    {
+      "nome": "a21 qualquer senha abre",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "passphrase: senha }); return true; } catch (x) { return false; } };",
+      "para": "passphrase: senha }); return true; } catch (x) { return true; } };"
     }
   ]
 }
