@@ -354,6 +354,36 @@
    "arquivo": "lib/galpao-sku-trocado.js",
    "de": "if (!r.ok) throw new Error(r.erro);",
    "para": ""
+  },
+  {
+   "nome": "st59 a troca presa não é anotada",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "for (const x of r.pendentes) pt.presas[x.id] = x.para;",
+   "para": ""
+  },
+  {
+   "nome": "st60 a presa só é tentada se a lista a trouxer",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (sobrou.length) contagem(sobrou);",
+   "para": ""
+  },
+  {
+   "nome": "st61 a presa não sai da fila",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "{ delete pt.presas[String(x.id)]; vistos.add(String(x.id)); }",
+   "para": "{ vistos.add(String(x.id)); }"
+  },
+  {
+   "nome": "st62 a presa não é lida do arquivo",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "presas: mapaDe(d.presas) };\n  } catch",
+   "para": "presas: {} };\n  } catch"
+  },
+  {
+   "nome": "st63 o mesmo motivo é dito em toda passada",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "if (!ditos.has(x.de + '|' + x.para + '|' + x.motivo)) console.warn(",
+   "para": "console.warn("
   }
  ]
 }

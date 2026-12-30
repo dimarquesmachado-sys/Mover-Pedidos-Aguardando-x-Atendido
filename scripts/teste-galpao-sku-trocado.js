@@ -171,6 +171,15 @@ function galpao() {
     b.produtos = JSON.parse(JSON.stringify(b.produtos)); b.produtos[2].codigo = 'IGUAL-3'; for (let i = 0; i < 4; i++) await PN.tocar('girassol'); assert.ok(lerIndiceEan()['sku:IGUAL-2']);
     const so = b.produtos; b.produtos = []; mudo = false; hora += 86400000 + 1; const um = so[2]; b.produtos = { map: () => [], find: () => um }; await PN.tocar('girassol'); b.produtos = so;
     assert.deepStrictEqual([!!lerIndiceEan()['sku:IGUAL-3'], !!lerIndiceEan()['sku:IGUAL-2'], readJson(path.join(g.dir, PN.ARQUIVO)).falhas], [true, false, {}]); }
+  /* (Codex #2539) a troca que não pôde ser feita fica anotada: consertado o motivo muitos dias depois, com o produto já fora da lista dos alterados, a contagem passa — e o motivo igual é dito uma vez só */
+  { const nc = path.join(g.dir, 'produto-nao-coube.json'), guardado = () => readJson(path.join(g.dir, PN.ARQUIVO)).presas, so = b.produtos, avisos = [], w = console.warn; writeJson(nc, { skus: {} }); fs.writeFileSync(nc, '{'); console.warn = (m) => avisos.push(String(m));
+    try { b.produtos = JSON.parse(JSON.stringify(so)); b.produtos[0].codigo = 'LX-3'; r = await PN.tocar('girassol'); assert.deepStrictEqual([r.ok, r.trocas.pendentes.map((x) => [x.id, x.de, x.para]), guardado()], [true, [['100', NOVO.toUpperCase(), 'LX-3']], { 100: 'LX-3' }]);
+      const cheia = b.produtos; b.produtos = { map: () => [], find: (f) => cheia.find(f) }; for (let i = 0; i < 3; i++) { hora += 5 * 86400000; r = await PN.tocar('girassol'); assert.deepStrictEqual([r.ok, r.trocas.pendentes.length, guardado()], [true, 1, { 100: 'LX-3' }]); }
+      assert.strictEqual(avisos.filter((m) => /não passou/.test(m)).length, 1); fs.unlinkSync(nc);
+      r = await PN.tocar('girassol'); assert.deepStrictEqual([r.trocas, g.onde('LX-3'), guardado()], [{ trocados: [{ de: NOVO, para: 'LX-3' }], pendentes: [] }, A + ':140', {}]); assert.strictEqual((await PN.tocar('girassol')).trocas, undefined);
+      /* presa, e o Bling desfaz a troca (a lista diz o código de agora): sai da fila, e o conserto não troca mais nada */
+      fs.writeFileSync(nc, '{'); b.produtos = JSON.parse(JSON.stringify(cheia)); b.produtos[0].codigo = 'LX-4'; await PN.tocar('girassol'); assert.deepStrictEqual(guardado(), { 100: 'LX-4' }); b.produtos = JSON.parse(JSON.stringify(cheia)); r = await PN.tocar('girassol'); assert.deepStrictEqual([r.trocas, guardado()], [undefined, {}]);
+    } finally { console.warn = w; if (fs.existsSync(nc)) fs.unlinkSync(nc); } }
   /* a contagem que não lê: a passada diz, e o ponto não anda */
   { const e = path.join(g.dir, 'galpao-estoque.json'), t = fs.readFileSync(e), p0 = fs.readFileSync(path.join(g.dir, PN.ARQUIVO), 'utf8'); fs.writeFileSync(e, '{'); hora += 3 * 86400000; r = await PN.tocar('girassol'); assert.deepStrictEqual([r.ok, /contagem do galpão/.test(r.erro), fs.readFileSync(path.join(g.dir, PN.ARQUIVO), 'utf8')], [false, true, p0]); fs.writeFileSync(e, t); }
   console.log = log; console.log('ok — o SKU trocado no Bling: a contagem, a separação, o histórico e o que é guardado ao lado acompanham pelo id; quando não dá pra saber, nada muda e o motivo é dito');
