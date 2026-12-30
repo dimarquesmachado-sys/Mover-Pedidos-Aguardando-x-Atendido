@@ -158,7 +158,7 @@
   {
    "nome": "ct26 o peso mais velho da tabela vence",
    "arquivo": "lib/galpao-pesos.js",
-   "de": "if (x && kgDaPeca(x, null) != null && Date.parse(x.em) >= Date.parse(y.em)) continue;",
+   "de": "if (x && Date.parse(x.em) >= Date.parse(y.em)) continue;",
    "para": ""
   },
   {
@@ -166,12 +166,6 @@
    "arquivo": "lib/galpao-pesos.js",
    "de": "if (y.bruto == null && y.liquido == null) continue;",
    "para": ""
-  },
-  {
-   "nome": "ct28 só completa quem não existe",
-   "arquivo": "lib/galpao-pesos.js",
-   "de": "if (x && kgDaPeca(x, null) != null &&",
-   "para": "if (x &&"
   },
   {
    "nome": "ct29 o vazio do Bling volta pela planilha velha",
@@ -220,6 +214,24 @@
    "arquivo": "lib/checkout/completar-tabela-wms.js",
    "de": "Object.defineProperty(p, '_lido_em', { value: agora(), configurable: true }); ",
    "para": ""
+  },
+  {
+   "nome": "ct37 o sem peso lido depois é ignorado",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (x && Date.parse(x.em) >= Date.parse(y.em)) continue;",
+   "para": "if (x && kgDaPeca(x, null) != null && Date.parse(x.em) >= Date.parse(y.em)) continue;"
+  },
+  {
+   "nome": "ct38 a confirmação não conta",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": " || x.t - (Number(y.d) || 0) >= CONFIRMA_MS;",
+   "para": ";"
+  },
+  {
+   "nome": "ct39 grava em todo bipe",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": ">= CONFIRMA_MS;",
+   "para": ">= 0;"
   }
  ]
 }
