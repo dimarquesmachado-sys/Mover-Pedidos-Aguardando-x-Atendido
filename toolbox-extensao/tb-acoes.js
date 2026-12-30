@@ -48,9 +48,10 @@
      teste-toolbox-permissoes acusa o site do manifest que faltar aqui. */
   const ORIGENS = ORIGENS_BLING.concat(['https://*.shopee.com.br/*', 'https://painelmarketplace.madeiramadeira.com.br/*', 'https://seller.magalu.com/*',
     'https://www.mercadolivre.com.br/*', 'https://mercadolivre.com.br/*', 'https://vendedores.mercadolivre.com.br/*', HOST + '/*', 'https://good-devolucoes-x-marketplaces-x-nfsbling.onrender.com/*',
-    'https://chatgpt.com/*', 'https://gemini.google.com/*']);   /* 2.1.50: a tela Criar fotos preenche o pedido e a foto lá */
+    'https://chatgpt.com/*', 'https://gemini.google.com/*',   /* 2.1.50: a tela Criar fotos preenche o pedido e a foto lá */
+    'https://*.s3.amazonaws.com/*']);   /* 2.1.71: o zip de DIFAL que a pessoa baixa no Mercado Livre vem de um link da Amazon — sem essa permissão o fundo não vê o download (bg-ml-difal.js; Codex #2600) */
   /* os que o navegador ainda não deixou, pelo nome que a pessoa conhece ([] = todos liberados, ou o navegador não sabe dizer) */
-  const NOME_SITE = [[/good-devolucoes/, 'Devoluções'], [/bling/, 'Bling'], [/shopee/, 'Shopee'], [/madeira/, 'Madeira Madeira'], [/magalu/, 'Magalu'], [/mercadolivre/, 'Mercado Livre'], [/onrender/, 'o servidor (Render)'], [/chatgpt/, 'ChatGPT'], [/gemini/, 'Gemini']];
+  const NOME_SITE = [[/good-devolucoes/, 'Devoluções'], [/bling/, 'Bling'], [/shopee/, 'Shopee'], [/madeira/, 'Madeira Madeira'], [/magalu/, 'Magalu'], [/mercadolivre/, 'Mercado Livre'], [/onrender/, 'o servidor (Render)'], [/chatgpt/, 'ChatGPT'], [/gemini/, 'Gemini'], [/amazonaws/, 'o download do DIFAL do Mercado Livre (Amazon)']];
   async function sitesSemPermissao() {
     const faltam = [];
     for (const o of ORIGENS) { if (await temPermissao([o])) continue; const n = (NOME_SITE.find((x) => x[0].test(o)) || [null, o])[1]; if (faltam.indexOf(n) === -1) faltam.push(n); }

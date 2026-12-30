@@ -1,0 +1,302 @@
+{
+ "origem": "F7 do Financeiro (30/12/2026): a Toolbox manda o zip de DIFAL que a pessoa baixou no Mercado Livre",
+ "testes": [
+  "scripts/teste-toolbox-ml-difal.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 qualquer host serve",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "!/^[a-z0-9.-]+\\.s3\\.amazonaws\\.com$/i.test(u.hostname) || ",
+   "para": "/x^/.test(u.hostname) || "
+  },
+  {
+   "nome": "t2 link sem assinatura serve",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": " || !u.searchParams.get('X-Amz-Signature')) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "t3 http serve",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (u.protocol !== 'https:' || ",
+   "para": "if ("
+  },
+  {
+   "nome": "t4 qualquer zip serve",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (!m || partes.length !== 2) return null;",
+   "para": "if (partes.length !== 2) return null;"
+  },
+  {
+   "nome": "t6 busca o zip com cookie",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "{ credentials: 'omit' }",
+   "para": "{ credentials: 'include' }"
+  },
+  {
+   "nome": "t7 link vencido conta como zip",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (b.status !== 200) return nao('o link do Mercado Livre j\\u00e1 venceu (vale 10 minutos).');",
+   "para": ""
+  },
+  {
+   "nome": "t8 o que não é zip vai pro servidor",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (zip.length < 4 || zip[0] !== 0x50 || zip[1] !== 0x4b) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "t9 zip grande demais vai",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (zip.length > MAX) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "t10 chave recusada parece guardado",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (r.status === 404) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "t11 o recusado parece guardado",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (ruim) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "t12 de outra empresa passa calado",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (outra) return {",
+   "para": "if (false) return {"
+  },
+  {
+   "nome": "t13 de outra empresa manda de novo pra sempre",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (outra) return { ok: false, entregue: true, conta: false, emp: emp, texto:",
+   "para": "if (outra) return { ok: false, entregue: false, conta: false, emp: emp, texto:"
+  },
+  {
+   "nome": "t14 sem empresa manda assim mesmo",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (!emp) return nao('escolha",
+   "para": "if (false) return nao('escolha"
+  },
+  {
+   "nome": "t15 lembra antes do dia 3",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (dia < 3 || dia > 10) return null;",
+   "para": "if (dia > 10) return null;"
+  },
+  {
+   "nome": "t16 lembra o mês inteiro",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (dia < 3 || dia > 10) return null;",
+   "para": "if (dia < 3) return null;"
+  },
+  {
+   "nome": "t17 lembra mesmo depois de entregue",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (feito[mes]) return null;",
+   "para": ""
+  },
+  {
+   "nome": "t18 lembra toda hora",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "< 2 * 86400000) return null;",
+   "para": "< 0) return null;"
+  },
+  {
+   "nome": "t19 janeiro lembra o mês zero",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (!m) { m = 12; a--; }",
+   "para": ""
+  },
+  {
+   "nome": "t20 o pedido do próprio fundo conta",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "|| !(d.tabId >= 0)) return;",
+   "para": ") return;"
+  },
+  {
+   "nome": "t21 o mesmo download manda duas vezes",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (!z || vistos[z.id]) return;",
+   "para": "if (!z) return;"
+  },
+  {
+   "nome": "t22 o que falhou não tenta de novo",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (!r.entregue) { delete vistos[z.id]; return null; }",
+   "para": "if (!r.entregue) return null;"
+  },
+  {
+   "nome": "t23 o que falhou fica como feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (!r.entregue) { delete vistos[z.id]; return null; }",
+   "para": ""
+  },
+  {
+   "nome": "t24 o aviso do resultado abre a tela do ML",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (String(id).indexOf(AVISO + 'r:') !== 0) chrome.tabs.create",
+   "para": "chrome.tabs.create"
+  },
+  {
+   "nome": "t25 o lembrete não guarda o dia",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (lembrou) lembrado[lembrou] = hoje;",
+   "para": ""
+  },
+  {
+   "nome": "t26 o dia é o de Londres",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "new Date(ms - 3 * 3600000)",
+   "para": "new Date(ms)"
+  },
+  {
+   "nome": "t27 o guardado cresce pra sempre",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": ".sort().slice(-14).forEach(",
+   "para": ".sort().forEach("
+  },
+  {
+   "nome": "t28 o download com erro conta",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "d.method !== 'GET' || d.statusCode !== 200 ||",
+   "para": "d.method !== 'GET' ||"
+  },
+  {
+   "nome": "t29 zip de pasta mais funda serve",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (!m || partes.length !== 2) return null;",
+   "para": "if (!m) return null;"
+  },
+  {
+   "nome": "t30 sem permissão de notificação",
+   "arquivo": "toolbox-extensao/manifest.json",
+   "de": "    \"webRequest\",\n    \"notifications\"",
+   "para": "    \"webRequest\""
+  },
+  {
+   "nome": "t31 o Chrome não carrega o módulo",
+   "arquivo": "toolbox-extensao/bg-toolbox.js",
+   "de": "'bg-magalu-apuracao.js', 'bg-ml-difal.js', 'bg-fotos.js'",
+   "para": "'bg-magalu-apuracao.js', 'bg-fotos.js'"
+  },
+  {
+   "nome": "t5 período que não fecha serve",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (meses[meses.length - 1] !== ate || ",
+   "para": "if ("
+  },
+  {
+   "nome": "t32 o tirado parece guardado",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (tirado) return {",
+   "para": "if (false) return {"
+  },
+  {
+   "nome": "t33 o tirado deixa o mês feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (tirado) return { ok: false, entregue: false, conta: false,",
+   "para": "if (tirado) return { ok: false, entregue: true, conta: true,"
+  },
+  {
+   "nome": "t34 o que acabou de entrar conta como tirado",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "return a.situacao === 'ja' && a.tirado; })[0];",
+   "para": "return a.tirado; })[0];"
+  },
+  {
+   "nome": "t35 o guardado é um só pras empresas",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "var g = guardado && typeof guardado === 'object' ? guardado[emp] : null;",
+   "para": "var g = guardado && typeof guardado === 'object' ? guardado.girassol : null;"
+  },
+  {
+   "nome": "t36 marcar apaga as outras empresas",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "var todo = Object.assign({}, guardado && typeof guardado === 'object' ? guardado : null),",
+   "para": "var todo = {},"
+  },
+  {
+   "nome": "t37 o feito vai pra empresa da Central de agora",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "marcar(c && c.tbDifal, r.emp, feitos, hoje)",
+   "para": "marcar(c && c.tbDifal, c && c.tb_empresa, feitos, hoje)"
+  },
+  {
+   "nome": "t38 cada despertar do fundo recomeça o alarme",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (!tem) chrome.alarms.create(",
+   "para": "chrome.alarms.create("
+  },
+  {
+   "nome": "t39 de outra empresa deixa o mês desta feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (outra) return { ok: false, entregue: true, conta: false,",
+   "para": "if (outra) return { ok: false, entregue: true, conta: true,"
+  },
+  {
+   "nome": "t40 o fundo marca o mês sem olhar se conta",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "feitos = r.conta ? fechados(z.meses, hoje) : [];",
+   "para": "feitos = fechados(z.meses, hoje);"
+  },
+  {
+   "nome": "t41 meio mês no fim deixa o mês feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (+m[6] !== fim) meses.pop();",
+   "para": ""
+  },
+  {
+   "nome": "t42 meio mês no começo deixa o mês feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (+m[3] !== 1 && meses[0] === de) meses.shift();",
+   "para": ""
+  },
+  {
+   "nome": "t43 o mês de agora fica feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "return m < hoje.slice(0, 7); }); }",
+   "para": "return m <= hoje.slice(0, 7); }); }"
+  },
+  {
+   "nome": "t44 dia 32 passa",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": " || +m[6] > fim || ",
+   "para": " || "
+  },
+  {
+   "nome": "t45 fevereiro tem sempre 28",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "fim = new Date(Date.UTC(+m[4], +m[5], 0)).getUTCDate();",
+   "para": "fim = +m[5] === 2 ? 28 : new Date(Date.UTC(+m[4], +m[5], 0)).getUTCDate();"
+  },
+  {
+   "nome": "t46 o que o servidor ainda vai ler deixa o mês feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (bons.some(function (a) { return a.vai_ler; })) return {",
+   "para": "if (false) return {"
+  },
+  {
+   "nome": "t47 a Central não pede o site da Amazon",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": "    'https://*.s3.amazonaws.com/*']);",
+   "para": "    ]);",
+   "testes": [
+    "scripts/teste-toolbox-ml-difal.js"
+   ]
+  },
+  {
+   "nome": "t48 a Central não sabe dizer que o site da Amazon falta",
+   "arquivo": "toolbox-extensao/tb-acoes.js",
+   "de": ", [/amazonaws/, 'o download do DIFAL do Mercado Livre (Amazon)']];",
+   "para": "];",
+   "testes": [
+    "scripts/teste-toolbox-permissoes.js"
+   ]
+  }
+ ]
+}
