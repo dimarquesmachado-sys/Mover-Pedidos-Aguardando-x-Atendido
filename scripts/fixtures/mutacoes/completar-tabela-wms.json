@@ -232,6 +232,24 @@
    "arquivo": "lib/galpao-catalogo.js",
    "de": ">= CONFIRMA_MS;",
    "para": ">= 0;"
+  },
+  {
+   "nome": "ct40 a planilha sem o peso renova o de antes",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": ": comPeso ? quando : x ? horaDoPeso(x) : 0;",
+   "para": ": quando;"
+  },
+  {
+   "nome": "ct41 o detalhe sem o peso renova o de antes",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "{ emPeso: y ? horaDoPeso(y) : 0 }",
+   "para": "{ emPeso: x.t }"
+  },
+  {
+   "nome": "ct42 a linha de antes da regra fica sem hora",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "x.emPeso === undefined ? x.em : x.emPeso",
+   "para": "x.emPeso"
   }
  ]
 }

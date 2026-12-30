@@ -119,6 +119,12 @@ function montar(nome, soRota) {
   guarda({ N: { id: '1', bruto: 4, liquido: null, em: em(hora - 1) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), 5);
   guarda({ N: { id: '1', bruto: null, liquido: null, em: em(hora - 9) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), 5);
   guarda({ N: { id: '1', bruto: null, liquido: null, em: em(hora + 9) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), null, '(Codex #2536) a madrugada leu depois que o Bling ficou sem peso');
+  /* (Codex #2536) a planilha sem as colunas do peso, e o detalhe sem o peso, não fazem o de antes parecer novo; a linha de antes desta regra vale pela hora da planilha */
+  { const V = path.join(tmp, 'v'), peso = () => GP.kgDaPeca(GP.lerArquivo(V).skus.X, 1), cab = ['ID', 'Código', 'Peso bruto (Kg)']; fs.mkdirSync(V); CAT.importar(V, [cab, ['1', 'X', '1,000']], { quando: hora });
+    writeJson(path.join(V, GP.ARQUIVO), { skus: { X: { id: '1', bruto: 2, liquido: null, em: em(hora + 10) } } }); assert.strictEqual(peso(), 2);
+    CAT.importar(V, [['ID', 'Código', 'Descrição'], ['1', 'X', 'novo nome']], { quando: hora + 20 }); assert.strictEqual(peso(), 2); CAT.doDetalhe(V, [{ id: 1, codigo: 'X', nome: 'n', formato: 'S' }], hora + 30); assert.strictEqual(peso(), 2);
+    CAT.doDetalhe(V, [prod(1, 'X', { pesoBruto: 7 })], hora + 40); assert.strictEqual(peso(), 7); CAT.importar(V, [cab, ['1', 'X', '5,000']], { quando: hora + 35 }); assert.strictEqual(peso(), 7); CAT.importar(V, [cab, ['1', 'X', '5,000']], { quando: hora + 50 }); assert.strictEqual(peso(), 5);
+    const j = readJson(path.join(V, CAT.ARQUIVO)); delete j.produtos['1'].emPeso; writeJson(path.join(V, CAT.ARQUIVO), j); assert.strictEqual(peso(), 5); CAT.importar(V, [['ID', 'Código', 'Descrição'], ['1', 'X', 'n']], { quando: hora + 90 }); writeJson(path.join(V, GP.ARQUIVO), { skus: { X: { id: '1', bruto: 6, liquido: null, em: em(hora + 60) } } }); assert.strictEqual(peso(), 6); }
   assert.ok(!('tabela' in readJson(path.join(W, GP.ARQUIVO)).skus.N), 'só na leitura: o arquivo da madrugada não muda');
   fs.writeFileSync(path.join(W, CAT.ARQUIVO), '{'); guarda({ N: { id: '1', bruto: 4, liquido: null, em: em(1) } }); assert.strictEqual(GP.kgDaPeca(GP.lerArquivo(W).skus.N, 1), 4, 'a tabela que não lê não derruba os pesos');
   assert.strictEqual(CAT.doDetalhe(W, [prod(9, 'Q')]).ok, false); assert.strictEqual(fs.readFileSync(path.join(W, CAT.ARQUIVO), 'utf8'), '{', 'a tabela ilegível não é trocada');
