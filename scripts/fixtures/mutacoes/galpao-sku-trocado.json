@@ -4,7 +4,8 @@
  "testes": [
   "scripts/teste-galpao-sku-trocado.js",
   "scripts/teste-galpao-separacao-rotas.js",
-  "scripts/teste-galpao-separar-tela.js"
+  "scripts/teste-galpao-separar-tela.js",
+  "scripts/teste-galpao-peso-trava.js"
  ],
  "mutacoes": [
   {
@@ -244,8 +245,8 @@
   {
    "nome": "st40 a busca por nome mostra os dois",
    "arquivo": "lib/checkout/produtos.js",
-   "de": "{ delete idx[k]; mudou = true; }",
-   "para": "{ }"
+   "de": "if (k.startsWith('sku:')) delete idx[k]; else",
+   "para": "if (k.startsWith('sku:')) continue; else"
   },
   {
    "nome": "st41 a contagem que não lê passa calada",
@@ -384,6 +385,36 @@
    "arquivo": "lib/checkout/produtos-novos-indice.js",
    "de": "if (!ditos.has(x.de + '|' + x.para + '|' + x.motivo)) console.warn(",
    "para": "console.warn("
+  },
+  {
+   "nome": "st64 o EAN antigo fica com o código velho",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "else idx[k] = Object.assign({}, idx[k], { sku: prod.codigo });",
+   "para": ""
+  },
+  {
+   "nome": "st65 o Mover com o código velho passa sem a trava",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (b.sku != null) n.sku = deHoje(b.sku, b.produto);",
+   "para": ""
+  },
+  {
+   "nome": "st66 a caixa nova com o código velho",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (b.conteudo) n.conteudo = troca(b.conteudo);",
+   "para": ""
+  },
+  {
+   "nome": "st67 o Guardar com o código velho passa sem a trava",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "chaveSku(o && o.sku != null ? deHoje(o.sku) : '')",
+   "para": "chaveSku(o && o.sku)"
+  },
+  {
+   "nome": "st68 a casa do código velho sem o peso",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const ks = chaveSku(deHoje(",
+   "para": "const ks = chaveSku(String("
   }
  ]
 }
