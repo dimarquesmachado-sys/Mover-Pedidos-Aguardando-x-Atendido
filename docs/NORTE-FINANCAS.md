@@ -59,7 +59,29 @@ Quatro peças que se ligam, e que o mercado chama assim:
 | F5b | **O que a aplicação rendeu, no DRE** (`lib/financas-rendimentos`): o rendimento e o cashback do BTG como receita, o imposto retido como despesa, no mês do extrato. A taxa da carteira vai pelo F5, dita uma vez | o rendimento de cada mês do extrato está no DRE uma vez só | **feito em 29/12**. No Simples, o imposto retido é despesa. No Lucro Presumido (a Girassol em 2027) ele não é: o rendimento e o cashback entram na base do IRPJ e da CSLL do trimestre, no mês em que renderam, e o retido desconta do IRPJ a pagar (`docs/NORTE-DRE-PRESUMIDO.md`). O mês fechado, ou o que alguém tirou do DRE, não cobra o imposto |
 | F6 | **O repasse de cada canal × o que caiu**: Mercado Livre (extrato do Mercado Pago, já lido por `chat-extrato-mp`), Magalu (`magalu-financeiro-cofre`), Shopee (`shopee-escrow`), TikTok (`tiktok-financeiro`) × o banco e as carteiras | por canal e mês: devia pagar, pagou, falta, com a lista das vendas que não fecharam | **Shopee feito em 28/12** (`lib/financas-carteira-shopee`): saldo parado, saques e o banco. **TikTok feito em 29/12** (`lib/financas-repasse-tiktok`): cada pagamento que ele diz que fez × o depósito "BYTEDANCE" na conta em que ele paga (a API diz os últimos dígitos dela). Faltam Mercado Livre e Magalu |
 | F7 | **Área de cada marketplace**: faturas, notas e relatórios que o canal emite, puxados sozinhos onde há API (a fatura do ML já é guardada por `ml-billing-arquivo`) e subidos à mão onde não há; tudo aparece no mesmo quadro | o dono baixa a fatura e a NF do mês de cada canal num lugar só | a fazer |
+| F7a | **O que falta, pelas vendas** (o dono, 30/12: "analisar mes a mes e passar a falar se algo falta ou nao … um sistema anti falha, anti documento faltante"): o canal que vendeu no mês tem que ter guardado o que ele emite | o mês com venda no canal e sem a nota dele aparece na tela, com o caminho no painel; mês sem as vendas lidas é "não sei" | **feito em 30/12** (`lib/financas-conferente`) |
+| F7b | **A nota das tarifas do Mercado Livre entra sozinha**: `/billing/integration/periods/key/{mês}/documents` e `/billing/integration/legal_document/{file_id}` (PDF e XML) | a de cada mês fechado aparece guardada sem ninguém subir | a fazer |
+| F7c | **O CT-e do Mercado Livre entra sozinho** em DRE › Notas, pelo mesmo download em lote das notas de venda (`lib/ml-lote-notas`) | os do mês somam no grupo "Fretes contratados"; o que tem outro tomador é recusado e dito | espera o dono colar o que o Mercado Livre aceita no pedido (a sonda já existe: `/ml-full/sonda-lote`) |
+| F7d | **Shopee e TikTok**: ler a nota que o dono sobe (o desenho de cada uma), e ver se a Toolbox consegue baixar da página | a nota subida cai no mês certo sozinha, com o valor | espera a 1ª nota de cada um |
+| F7e | **Afiliados**: quanto cada canal cobrou de comissão de afiliado no mês, e os papéis de cada um (ver abaixo) | o número do mês por canal na tela, com o que falta de papel | a fazer |
 | F8 | **Fazer bater o DRE**: o mês do DRE mostra o que o banco confirma de cada linha, e a despesa do banco sem lançamento | o lucro do DRE e a variação do caixa do mês se explicam um pelo outro | a fazer |
+
+## Os documentos de cada marketplace (F7, levantado em 30/12/2026)
+
+| Canal | O que ele emite contra a loja | Onde está | Sozinho? |
+|---|---|---|---|
+| Mercado Livre | a fatura e a nota das tarifas do mês (PDF e XML) | Faturamento › Faturas e relatórios das suas tarifas | **dá**: a API de faturamento lista os documentos e entrega o arquivo (F7b) |
+| Mercado Livre | o CT-e dos envios entre cidades | Vendas › Baixar documentos fiscais › Outros documentos fiscais › CT-e | **deve dar**, pelo download em lote que já usamos pras notas de venda (F7c: falta ver o que o pedido aceita) |
+| Shopee | as notas das taxas e do frete | Central do Vendedor › Minha Renda › Meus Documentos Fiscais | **não se sabe**: a API que usamos só entrega as notas do Full, e o site de desenvolvedor da Shopee não abre pro Claude. Por ora, à mão |
+| TikTok Shop | a nota mensal das tarifas (Bytedance); o CT-e da logística entre cidades até 03/01/2027 e, dos pedidos de 04/01/2027 em diante, uma nota de serviço por mês com logística e taxas juntas | Central do Vendedor › Financeiro › Faturas | **não**: a API dele só tem o envio da nota de venda. À mão |
+| Magalu | as notas de serviço e a nota de débito | portal › Financeiro › Notas fiscais de serviço | **não** pela API; já se reconhecem sozinhas ao subir |
+
+**Afiliados (o que cada programa diz, lido em 30/12/2026; a regra do imposto é com a contabilidade):**
+
+- **Mercado Livre:** ele paga o afiliado e cobra da loja a "Tarifa de venda com afiliados", na fatura. O papel é a nota do próprio Mercado Livre. O sistema já conta na comissão da venda.
+- **Shopee:** desde 01/08/2026 o afiliado com CNPJ emite uma nota de serviço por loja que pagou comissão no mês, com a loja como tomadora; chega no e-mail fiscal do cadastro. O afiliado pessoa física não emite nota (a Shopee faz o recibo). O sistema já conta (`order_ams_commission_fee`).
+- **TikTok Shop:** o guia dele pro vendedor diz que quem contrata o criador é a loja: o TikTok paga em nome dela e não emite nota nem retém imposto. Criador com CNPJ emite nota contra a loja; pro criador pessoa física, o guia diz que a loja emite o recibo (RPA) e que, fora do Simples, há os 20% do INSS da empresa. O demonstrativo das comissões está em Financeiro › Faturas. O sistema já conta (`affiliate_*_commission_amount`).
+- **No Simples** nada disso vira crédito: é custo, e o papel é comprovante. **No Lucro Presumido**, de 01/03/2027 em diante, o crédito da CBS depende de nota com o imposto destacado (P7 de `docs/NORTE-DRE-PRESUMIDO.md`): pago a pessoa física não tem nota.
 
 ## O movimento das contas (F2, 27/12/2026)
 

@@ -42,6 +42,8 @@
   button.mv.aqui{background:var(--carta2);outline:1px solid var(--girassol)} button.mv:hover{background:var(--carta2)} .ent{color:var(--confere)} .sai{color:var(--difere)}
   .fl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px} .fl input,.fl select{font:inherit;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:6px;padding:4px 6px;min-height:32px;min-width:0} .fl input{flex:2 1 150px} .fl select{flex:1 1 90px}
   .ln{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:0 8px;padding:4px 0;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums} .ln small{color:var(--calmo);overflow-wrap:anywhere} #linhas{max-height:520px;overflow:auto}
+  /* 30/12 — o que falta, pelas vendas: fechado é uma linha só; aberto, um mês por bloco */
+  #falta summary{color:var(--texto);font-size:14px} #falta summary b.f{color:var(--difere)} #falta summary b.t{color:var(--confere)} #falta h3{font-size:13px;margin:8px 0 2px;color:var(--calmo);font-weight:600} #falta .fi{display:flex;flex-wrap:wrap;gap:0 8px;padding:3px 0;border-top:1px solid var(--linha)} #falta .fi b{font-weight:500} #falta .fi small{color:var(--calmo);overflow-wrap:anywhere;flex:1 1 260px;min-width:0}
   #arqs{max-height:340px;overflow:auto}   /* (a lista do ano passa de 30 arquivos: o movimento das contas ficava lá embaixo) */
   /* 28/12 — o que é cada gasto: uma linha por quem recebeu, com o que é do lado */
   .sq{display:grid;grid-template-columns:52px 104px minmax(0,1fr);gap:0 10px;padding:4px 6px;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums} .sq>:nth-child(2){text-align:right} #shopee .cab small,#tiktok .cab small{color:var(--calmo);font-weight:400} #sqlista,#tklista{max-height:360px;overflow:auto}
@@ -73,6 +75,7 @@
   <section class="carta" id="suspeitos" hidden style="margin-bottom:10px;border-color:var(--difere)"></section>
   <p class="nota" id="fotos" role="status" style="margin-bottom:8px" hidden></p>
   <details class="carta" id="resultado" hidden></details>
+  <details class="carta" id="falta" hidden></details>
   <div class="lados"><section class="carta" id="quadro"></section><section class="carta" id="lista"></section></div>
   <section class="carta" id="shopee" hidden style="margin-top:10px"></section>
   <section class="carta" id="tiktok" hidden></section>
@@ -98,7 +101,7 @@ async function api(rota, op){
   const r = await fetch(MOD + rota, Object.assign({ credentials: 'same-origin' }, op, { headers: Object.assign({}, COM_CHAVE, op && op.headers) })); let j = null; try { j = await r.json(); } catch (e) {}
   if (r.status === 404 || r.status === 401) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); return j;
 }
-async function abrir(ano){ const v = ++vez, faltam = ENVIO.flatMap((x) => x.dentro).filter((d) => d.vai_ler && d.id).map((d) => d.id), j = await api('/financas-ler?' + [ano && 'ano=' + ano, faltam.length && 'esperando=' + faltam.join(',')].filter(Boolean).join('&')); if (v !== vez) return; J = j; pintar(); movimento(v); gastos(v); shopee(v); tiktok(v); lerFotos(); }
+async function abrir(ano){ const v = ++vez, faltam = ENVIO.flatMap((x) => x.dentro).filter((d) => d.vai_ler && d.id).map((d) => d.id), j = await api('/financas-ler?' + [ano && 'ano=' + ano, faltam.length && 'esperando=' + faltam.join(',')].filter(Boolean).join('&')); if (v !== vez) return; J = j; pintar(); movimento(v); gastos(v); shopee(v); tiktok(v); oQueFalta(v); lerFotos(); }
 const cobre = (d, m) => d.de !== null && d.de <= m && m <= d.ate, mesDe = (i) => J.ano + '-' + String(i + 1).padStart(2, '0');
 /* (27/12) o que parece ser de OUTRA empresa: o dono: "se acontecer de subir um arquivo da girassol na amb, o sistema deixa eu apagar? ou até entende". Um quadro por empresa, em cima de tudo */
 const daCasa = (id) => (J.suspeitos || []).filter((d) => d.outra.id === id);
@@ -358,6 +361,26 @@ function pintarMes(tudo){
 }
 /* ── 28/12 (F6): o dinheiro da Shopee, da carteira dela até o banco (lib/financas-carteira-shopee) ── */
 let SP = null, S2 = { ver: '', ordem: 'dia' };
+/* 30/12 — o que falta, pelas vendas de cada mês (lib/financas-conferente). Lê 12 meses de vendas: só de novo se o ano mudou, se entrou ou saiu arquivo, ou depois de 10 min */
+let FT = null, ftDe = '';
+async function oQueFalta(v){
+  const de = J.ano + '|' + J.docs.map((d) => d.id + '.' + d.rev).join(',');
+  if (FT && ftDe === de && Date.now() - FT.em < 600000) return; if (ftDe !== de) { FT = null; pintarFalta(); }
+  let j; try { j = await api('/financas-falta?ano=' + J.ano); } catch (e) { if (v === vez) { FT = { erro: e.message, em: 0 }; ftDe = de; pintarFalta(); } return; }
+  if (v !== vez || !Array.isArray(j.meses)) return; FT = Object.assign(j, { em: Date.now() }); ftDe = de; pintarFalta();
+}
+function pintarFalta(){
+  const c = $('falta'); if (!FT) { c.hidden = true; return; } c.hidden = false;
+  if (FT.erro) { c.innerHTML = '<summary>📋 O que as vendas pedem: não consegui conferir (' + esc(FT.erro) + ')</summary>'; return; }
+  const mostra = (i) => i.situacao === 'falta' || i.situacao === 'ver', com = FT.meses.filter((m) => m.itens.some(mostra) && !m.cedo).reverse(), sei = FT.nao_sei.map(mesBR).join(', '), semCte = (FT.sem_conferir || []).map(mesBR).join(', ');
+  const comFalta = com.filter((m) => m.itens.some((i) => i.situacao === 'falta')).length, espera = FT.meses.filter((m) => m.cedo && m.itens.some(mostra)).map((m) => mesBR(m.mes)).join(', '), limpo = !FT.faltam && !sei && !semCte && !com.length && !espera;   /* (Codex #2543) o mês que acabou agora ainda não é cobrado, e também não é "tem" */
+  const peso = (i) => (i.peso === 'credito' ? ' É o documento que dá o crédito do imposto.' : '');
+  const cab = FT.faltam ? '<b class="f">Faltam ' + FT.faltam + ' documento' + (FT.faltam > 1 ? 's' : '') + '</b> de marketplace em ' + comFalta + (comFalta > 1 ? ' meses' : ' mês') + ' de ' + esc(FT.ano) : !FT.meses.some((m) => m.itens.length) && !sei ? 'Nenhum mês de ' + esc(FT.ano) + ' pra conferir ainda' : limpo ? '<b class="t">Todo canal que vendeu em ' + esc(FT.ano) + ' tem nota guardada no mês</b> (o sistema ainda não confere se estão todas)' : 'Documentos de marketplace de ' + esc(FT.ano) + ': nenhuma falta confirmada';
+  const linha = (i) => '<div class="fi"><b>' + esc(i.nome) + '</b><small>' + (i.situacao === 'ver' ? 'Há ' + i.quantos + ' CT-e lido' + (i.quantos > 1 ? 's' : '') + ' neste mês, mas o sistema ainda não sabe dizer se ' + (i.quantos > 1 ? 'são' : 'é') + ' do Mercado Livre. Confira no painel dele: ' + esc(i.onde) + '.' : i.pedidos.toLocaleString('pt-BR') + (i.pedidos > 1 ? ' pedidos' : ' pedido') + ' no mês. Onde pegar: ' + esc(i.onde) + '.' + peso(i)) + '</small></div>';
+  c.innerHTML = '<summary>📋 ' + cab + (sei ? ' · não consegui ler as vendas de ' + esc(sei) : '') + (semCte ? ' · não consegui conferir o CT-e de ' + esc(semCte) : '') + (espera ? ' · ' + esc(espera) + ' ainda no prazo das notas' : '') + '</summary>'
+    + com.map((m) => '<h3>' + esc(mesBR(m.mes)) + '</h3>' + m.itens.filter(mostra).map(linha).join('')).join('')
+    + (FT.faltam ? '<p class="nota">O sistema cobra pelo que vendeu: o canal teve pedido no mês e a nota dele não está guardada aqui. Suba o arquivo nesta tela (o CT-e, em Notas).</p>' : '');
+}
 async function shopee(v){ let j; try { j = await api('/financas-carteira-shopee?ano=' + J.ano); } catch (e) { if (v === vez) { SP = { erro: e.message }; pintarShopee(); } return; } if (v !== vez || !Array.isArray(j.saques)) return; SP = j; pintarShopee(); if (j.faltam) setTimeout(() => { if (v === vez) shopee(v); }, 4000); }
 const lidoEm = (s) => (s.ate ? '<small>lido em ' + new Date(s.ate).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às') + '</small>' : '');
 const diaInteiro = (d) => d.split('-').reverse().join('/'), noBanco = (s, de = SP) => { const cor = (c, t) => '<span style="color:var(--' + c + ')">' + t + '</span>';
