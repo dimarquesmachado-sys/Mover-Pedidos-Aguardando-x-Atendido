@@ -8,8 +8,8 @@
     {
       "nome": "x1 saldo inicial e total entram como lançamento",
       "arquivo": "lib/checkout/chat-extrato-mp.js",
-      "de": "if (cel(l, TEXTO.tipo) !== 'release') { fora++; continue; }",
-      "para": "if (false) { fora++; continue; }"
+      "de": "if (tipo !== 'release') {",
+      "para": "if (false) {"
     },
     {
       "nome": "x2 relatórios sobrepostos somam em dobro",

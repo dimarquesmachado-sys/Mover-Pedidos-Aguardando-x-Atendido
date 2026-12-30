@@ -169,7 +169,7 @@
   {
    "nome": "u33 uma ponta qualquer entra",
    "arquivo": "lib/financas-transferencias.js",
-   "de": "manda(x) && (c.conta === 'btg' || minha(x))",
+   "de": "manda(x) && (c.conta === 'btg' || x.sem_dono || minha(x))",
    "para": "manda(x)"
   },
   {
@@ -199,14 +199,14 @@
   {
    "nome": "w33 casa na mesma conta",
    "arquivo": "lib/financas-transferencias.js",
-   "de": "e.c !== s.c && e.devolve === s.devolve",
-   "para": "e.devolve === s.devolve"
+   "de": "e.c !== s.c && (s.talvez || e.talvez) === talvez &&",
+   "para": "(s.talvez || e.talvez) === talvez &&"
   },
   {
    "nome": "w34 devolução casa com transferência",
    "arquivo": "lib/financas-transferencias.js",
-   "de": "e.c !== s.c && e.devolve === s.devolve &&",
-   "para": "e.c !== s.c &&"
+   "de": "=== talvez && e.devolve === s.devolve &&",
+   "para": "=== talvez &&"
   },
   {
    "nome": "w35 sem a meia-noite",

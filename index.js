@@ -721,6 +721,9 @@ server.listen(PORT, () => {
   /* 29/12: os pagamentos que o TikTok diz que fez (lib/tiktok-pagamentos), pra conferir com o banco no Financeiro — na 1ª subida; depois, toda madrugada */
   agendas.depoisDe('depois-do-deploy.pagamentos-do-tiktok', 5 * 60000, () => require('./lib/tiktok-pagamentos').depoisDoDeploy(), { unref: true });
 
+  /* 30/12: o mês fechado do Mercado Pago vira extrato no Financeiro, pela API (lib/financas-mp-api) — a cada subida, só o que ainda falta; e toda madrugada */
+  agendas.depoisDe('depois-do-deploy.extrato-do-mercado-pago', 10 * 60000, () => require('./lib/financas-mp-api').depoisDoDeploy(), { unref: true });
+
   /* 27/12: o extrato do portal da Leroy (lib/checkout/mirakl-extrato) — na 1ª subida com a chave no Render; depois, toda madrugada */
   agendas.depoisDe('depois-do-deploy.extrato-da-leroy', 8 * 60000, () => require('./lib/checkout/mirakl-extrato').depoisDoDeploy(), { unref: true });
 
