@@ -32,8 +32,8 @@
   {
    "nome": "pm6 o que não lê vira nenhuma",
    "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": "catch (e) { return { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n}\n\nasync function passada",
-   "para": "catch (e) { return { ok: true, itens: [] }; }\n}\n\nasync function passada"
+   "de": "catch (e) { return { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }\n}\n\n/* o id do Bling pelo",
+   "para": "catch (e) { return { ok: true, itens: [] }; }\n}\n\n/* o id do Bling pelo"
   },
   {
    "nome": "pm7 manda pra área de defeito",
