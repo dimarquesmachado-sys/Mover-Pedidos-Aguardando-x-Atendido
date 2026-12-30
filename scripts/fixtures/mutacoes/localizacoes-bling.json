@@ -266,13 +266,13 @@
   {
    "nome": "x4 esquecer não esquece",
    "arquivo": "lib/checkout/produtos.js",
-   "de": "  function esquecerDetalhe(id) { _prodCache.delete(id); }",
+   "de": "  function esquecerDetalhe(id) { for (const k of [id, String(id), Number(id)]) _prodCache.delete(k); }",
    "para": "  function esquecerDetalhe(id) { }"
   },
   {
    "nome": "x5 esquecer um apaga todos",
    "arquivo": "lib/checkout/produtos.js",
-   "de": "  function esquecerDetalhe(id) { _prodCache.delete(id); }",
+   "de": "  function esquecerDetalhe(id) { for (const k of [id, String(id), Number(id)]) _prodCache.delete(k); }",
    "para": "  function esquecerDetalhe(id) { _prodCache = new Map(); }"
   },
   {

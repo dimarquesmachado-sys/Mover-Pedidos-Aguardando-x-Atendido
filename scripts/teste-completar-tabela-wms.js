@@ -28,7 +28,7 @@ function montar(nome, soRota) {
   const G = montar('girassol', true), IDX = path.join(G.dir, 'idx.json'), pre = require('../lib/checkout/config-empresa').prefixoDe('girassol'), lerIndiceEan = () => readJson(IDX, {});
   const P = require('../lib/checkout/produtos').criar({ tag: 'T', base: { blingGet: G.blingGet, sleep: async () => {}, PAUSA_MS: 0, lerIndiceEan, writeJson, readJson, EAN_INDEX_FILE: IDX, CACHE_DIR: G.dir } });
   const rota = require('../lib/checkout/rotas-catalogo').criar({ prefixo: pre, empresa: 'girassol', json: (r, st, c) => { r.c = c; }, ehAdmin: () => true, skuEanCache: () => ({}), getPossiveisGtins: P.getPossiveisGtins, primeiraImagem: P.primeiraImagem, locCache: () => ({}), localizacaoDeProduto: () => '',
-    indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({ fim: 'x' }), blingGet: G.blingGet, lerIndiceEan, salvarNoIndiceEan: P.salvarNoIndiceEan, produtoDetalhe: P.produtoDetalhe, CACHE_DIR: G.dir });
+    indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({ fim: 'x' }), blingGet: G.blingGet, lerIndiceEan, salvarNoIndiceEan: P.salvarNoIndiceEan, produtoDetalhe: P.produtoDetalhe, esquecerDetalhe: P.esquecerDetalhe, CACHE_DIR: G.dir });
   const pede = async (c) => { const r = {}; await rota({ headers: {} }, r, new URL('http://h' + pre + c), 'GET'); return r.c; };
   G.b.produtos = [prod(1, 'Capa-x', { gtin: '7898680308751' }), prod(2, 'KIT', { formato: 'E' }), prod(3, 'SEM', { pesoBruto: 0, pesoLiquido: 0, dimensoes: { largura: 0, altura: 0, profundidade: 0, unidadeMedida: 1 }, fornecedor: {} })];
   assert.deepStrictEqual([(await pede('/buscar-produto?q=Capa-x')).produto.pm_falta, G.peca('1'), G.kg('CAPA-X', 1)], [[], { m3: 0.00009, custo: 1.5, medida: { l: 10, a: 3, p: 3 } }, 0.2]);
@@ -41,6 +41,11 @@ function montar(nome, soRota) {
   /* o disco que não grava não derruba o bipe */
   { const w = fs.renameSync; fs.renameSync = (a, b) => { if (String(b).endsWith(CAT.ARQUIVO)) throw new Error('cheio'); return w(a, b); };
     G.b.produtos.push(prod(4, 'NOVO')); try { assert.strictEqual((await pede('/buscar-produto?q=NOVO')).produto.sku, 'NOVO'); } finally { fs.renameSync = w; } assert.strictEqual(G.peca('4'), null); }
+
+  /* (Codex #2536) o detalhe que ficou na memória do bipe não desfaz o que foi lido depois; e o seguinte já vem com o de agora */
+  { G.conta('SEM', 3, 1); await pede('/buscar-produto?q=SEM'); const velho = await P.produtoDetalhe(3); await P.produtoDetalhe('3'); G.b.produtos[2] = prod(3, 'SEM', { pesoBruto: 0.7 });
+    CT.tocar('girassol'); await new Promise((ok) => setTimeout(ok, 5)); const nOutra = G.b.pedidos.length; assert.deepStrictEqual([G.kg('SEM', 3), nOutra > 0], [0.7, true]);
+    CAT.doDetalhe(G.dir, [velho], velho._lido_em); assert.strictEqual(G.kg('SEM', 3), 0.7); assert.deepStrictEqual([(await P.produtoDetalhe(3)).pesoBruto, (await P.produtoDetalhe('3')).pesoBruto], [0.7, 0.7], 'a memória foi esquecida, pelo número e pelo texto'); }
 
   /* 2. quem já foi contado é completado sozinho; quem tem tudo e quem não está contado não gastam consulta */
   const M = montar('good');
@@ -71,6 +76,10 @@ function montar(nome, soRota) {
   r = await CT.tocar('amb'); assert.deepStrictEqual([r.ok, r.gravados, /429/.test(r.erro), A.b.pedidos.length, Object.keys(readJson(path.join(A.dir, CT.ARQUIVO)).ids).length], [false, 2, true, 3, 2]);
   A.b.falha = null; A.b.pedidos.length = 0; r = await CT.tocar('amb'); assert.deepStrictEqual([r.lidos, r.faltam, A.b.pedidos.length], [CT.MAX, 3, CT.MAX]);
   assert.strictEqual((await CT.tocar('amb')).lidos, 3);
+  /* (Codex #2536) muitos que o Bling não tem não prendem o último: o nunca perguntado vai antes do que já venceu */
+  { const Z = montar('leroy'); for (let i = 1; i <= CT.MAX * 2; i++) Z.conta('F' + String(i).padStart(3, '0'), 500 + i, 1);
+    await CT.tocar('leroy'); hora += 2 * 3600000; Z.b.pedidos.length = 0; await CT.tocar('leroy'); assert.deepStrictEqual([Z.b.pedidos.length, Z.b.pedidos.includes('/produtos/' + (500 + CT.MAX * 2)), Z.b.pedidos.includes('/produtos/501')], [CT.MAX, true, false]);
+    hora += 2 * 3600000; Z.b.pedidos.length = 0; await CT.tocar('leroy'); assert.ok(Z.b.pedidos.includes('/produtos/501'), 'e os de antes voltam, na vez deles'); }
   /* a tabela que não grava: diz, e ninguém fica marcado */
   { A.b.produtos.push(prod(300, 'Z')); A.conta('Z', 300, 1); const w = fs.renameSync; fs.renameSync = (a, b) => { if (String(b).endsWith(CAT.ARQUIVO)) throw new Error('cheio'); return w(a, b); };
     try { r = await CT.tocar('amb'); } finally { fs.renameSync = w; } assert.deepStrictEqual([r.ok, '300' in readJson(path.join(A.dir, CT.ARQUIVO)).ids], [false, false]); assert.strictEqual((await CT.tocar('amb')).gravados, 1); }
@@ -89,6 +98,9 @@ function montar(nome, soRota) {
   /* o campo que o detalhe não trouxe fica; a medida em outra unidade não vira centímetro; o peso zerado no Bling sai */
   CAT.doDetalhe(D, [{ id: 1, codigo: 'X', nome: 'n', formato: 'S' }], hora + 6000); assert.deepStrictEqual([CAT.porId(D).porId['1'].m3, CAT.produto(D, '1').produto['Peso bruto (Kg)']], [0.000001, '3,000']);
   CAT.doDetalhe(D, [prod(1, 'X', { pesoBruto: 0, pesoLiquido: 0, dimensoes: { largura: 2, altura: 2, profundidade: 2, unidadeMedida: 0 } })], hora + 7000); assert.deepStrictEqual([CAT.porId(D).porId['1'].m3, CAT.pesos(D).X.bruto], [null, null]);
+  /* (Codex #2536) o que o Bling respondeu vazio não volta pela planilha de antes; a de depois manda */
+  CAT.importar(D, [CAB, ['1', 'X', 'KaQi', '3,000', '1', '1', '1', 'Centímetro', '9,9']], { quando: hora + 6500 }); assert.deepStrictEqual([CAT.porId(D).porId['1'].m3, CAT.pesos(D).X.bruto, CAT.porId(D).porId['1'].custo], [null, null, 9.9]);
+  CAT.importar(D, [CAB, ['1', 'X', 'KaQi', '3,000', '1', '1', '1', 'Centímetro', '9,9']], { quando: hora + 9000 }); assert.deepStrictEqual([CAT.porId(D).porId['1'].m3, CAT.pesos(D).X.bruto], [0.000001, 3]);
 
   /* 5. o peso da madrugada e o da tabela: vale o mais novo; o mesmo código em dois cadastros não vale; o peso que falta não apaga o que há */
   const W = path.join(tmp, 'w'); fs.mkdirSync(W);

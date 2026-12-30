@@ -8,7 +8,7 @@
   {
    "nome": "ct1 o bipe não guarda",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "if (tabelaDir) { const g = require('../galpao-catalogo').doDetalhe(tabelaDir, prod);",
+   "de": "if (tabelaDir) { const g = require('../galpao-catalogo').doDetalhe(tabelaDir, prod, prod._lido_em);",
    "para": "if (tabelaDir) { const g = { ok: true };"
   },
   {
@@ -172,6 +172,42 @@
    "arquivo": "lib/galpao-pesos.js",
    "de": "if (x && kgDaPeca(x, null) != null &&",
    "para": "if (x &&"
+  },
+  {
+   "nome": "ct29 o vazio do Bling volta pela planilha velha",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (j >= 0 && c !== 'preco de custo') v[j]",
+   "para": "if (j >= 0 && c !== 'preco de custo' && x.v[j] != null) v[j]"
+  },
+  {
+   "nome": "ct30 o detalhe velho desfaz o novo",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (y && Number(y.d) > t) return false;",
+   "para": ""
+  },
+  {
+   "nome": "ct31 os que o Bling não tem prendem os outros",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": ".sort((a, b) => (tentados[a] || 0) - (tentados[b] || 0))",
+   "para": ""
+  },
+  {
+   "nome": "ct32 o detalhe do bipe não é esquecido",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "if (o.esquecerDetalhe) o.esquecerDetalhe(",
+   "para": "if (false) o.esquecerDetalhe("
+  },
+  {
+   "nome": "ct33 o detalhe sem a hora em que foi lido",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "'_lido_em', { value: Date.now()",
+   "para": "'_lido_em', { value: Date.now() + 9e9"
+  },
+  {
+   "nome": "ct34 só esquece por um dos jeitos",
+   "arquivo": "lib/checkout/produtos.js",
+   "de": "for (const k of [id, String(id), Number(id)]) _prodCache.delete(k);",
+   "para": "_prodCache.delete(id);"
   }
  ]
 }
