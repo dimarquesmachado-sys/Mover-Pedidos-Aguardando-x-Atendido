@@ -38,8 +38,8 @@
   {
    "nome": "nc6 a nota pergunta sempre",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "onde.ok && onde.total === 0 ?",
-   "para": "onde.ok ?"
+   "de": "onde && onde.ok && onde.total === 0 ?",
+   "para": "onde && onde.ok ?"
   },
   {
    "nome": "nc7 o bipe abre o excluído",
@@ -100,6 +100,24 @@
    "arquivo": "lib/checkout/rotas-catalogo.js",
    "de": "(tabelaDir && SC.doSku(tabelaDir, sku)) || {",
    "para": "{"
+  },
+  {
+   "nome": "nc17 o excluído daqui esconde o vivo novo da vizinha",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "!excluidoEm(viz.id)) pv",
+   "para": "!mortos.length) pv"
+  },
+  {
+   "nome": "nc18 o excluído da vizinha esconde o vivo novo daqui",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "!excluidoEm(_eu)) prod",
+   "para": "!mortos.length) prod"
+  },
+  {
+   "nome": "nc19 a espera no meio do guardar: passa do que a nota tem",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (sc && sc.motivo === 'excluido') return falha(409,",
+   "para": "    await new Promise((ok) => setTimeout(ok, 5)); if (sc && sc.motivo === 'excluido') return falha(409,"
   }
  ]
 }

@@ -62,6 +62,10 @@ function busca(empresa, CAT) {
     await eu.bipar(A, '&vizinha=1&empresa=girassol'); eu.exclui(1); { const r = await eu.bipar(A, '&vizinha=1&empresa=girassol'); assert.ok(/EXCLUÍDO/.test(r.produto.excluido) && !r.produto.empresa); }
     ela.CAT[0].gtin = A; await ela.bipar(A, '&vizinha=1&empresa=good'); { const r = await eu.bipar(A); assert.deepStrictEqual([r.produto.id, r.produto.empresa, 'ambas' in r, 'mesmo_sku_aqui' in r, 'excluido' in r.produto], [11, 'good', false, false, false], JSON.stringify(r)); }
     await ela.bipar('7890000000035', '&vizinha=1&empresa=good'); ela.exclui(12); for (const m of ['&vizinha=1', '&vizinha=1&empresa=good']) { const r = await eu.bipar('7890000000035', m); assert.ok(r.produto.sku === 'DELA' && r.produto.empresa === 'good' && /EXCLUÍDO/.test(r.produto.excluido), m + JSON.stringify(r)); } }
+  /* (Codex #2605) o excluído de uma empresa e o vivo da outra, ainda fora do índice dela: acha o vivo, dos dois lados */
+  for (const [de, em] of [['girassol', 'good'], ['good', 'girassol']]) { const eu = busca(de, [P(1, 'LUZ', A)]), ela = busca(em, [P(21, 'NOVA', A)]); await eu.bipar(A, '&vizinha=1&empresa=' + de); eu.exclui(1); const r = await eu.bipar(A); assert.deepStrictEqual([r.produto.sku, r.produto.empresa, 'excluido' in r.produto], ['NOVA', em, false], JSON.stringify(r));
+    const x = await ela.bipar(A, '&vizinha=1'); assert.deepStrictEqual([x.produto.sku, 'excluido' in x.produto], ['NOVA', false]); }
+  { const eu = busca('girassol', [P(1, 'NOVA', A)]), ela = busca('good', [P(21, 'LUZ', A)]); await ela.bipar(A, '&vizinha=1&empresa=good'); ela.exclui(21); const r = await eu.bipar(A); assert.deepStrictEqual([r.produto.sku, r.produto.empresa || null, 'excluido' in r.produto], ['NOVA', null, false], 'o excluído é da vizinha, o vivo é daqui: ' + JSON.stringify(r)); }
   log('ok  o bipe diz que foi excluído, e acha o vivo quando tem');
 
   /* 4. a contagem e a caixa com código, pela rota: recusa e nada grava; o Bling fora do ar segue como antes; o que já tem lugar não pergunta */
@@ -81,14 +85,18 @@ function busca(empresa, CAT) {
   log('ok  a contagem e a caixa com código recusam na hora');
 
   /* 5. a entrada da nota: o excluído não entra; o código que o Bling não conhece (o do fornecedor) segue entrando, e o Bling fora do ar também */
-  { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'excluido-nf-')), g = bling([P(1, 'VIVO', A), P(2, 'MORTO', B, { situacao: 'E' })]), get0 = g.get, itens = ['VIVO', 'MORTO', 'DO-FORNECEDOR'].map((codigo) => ({ codigo, descricao: codigo, unidade: 'PC', quantidade: 10, cfop: '3101' }));
-    const nota = { id: 12, numero: '012', serie: 1, tipo: 0, situacao: 6, dataEmissao: '2026-12-29 20:26:02' }, blingGet = async (u, ...r) => (/^\/nfe\?tipo=0&situacao=6&/.test(u) && /pagina=1$/.test(u) ? { ok: true, status: 200, data: { data: [nota] } } : u === '/nfe/12' ? { ok: true, status: 200, data: { data: Object.assign({}, nota, { situacao: { valor: 6 }, itens }) } } : get0(u, ...r));
-    const h = require('../lib/checkout/rotas-galpao-entradas').criar({ prefixo: '/x', json, readBody: async (q) => q.corpo, validarSessao: () => ({ nome: 'lucas' }), CACHE_DIR: dir, blingGet, empresaId: 'x', agora: () => Date.parse('2026-12-30T18:00:00Z'), souAdmin: () => false, marca: { NOME: 'X' }, avisarAdmin: async () => ({ ok: true }), depoisDaEntrada: async () => null,
-      ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }), conferirPeso: async () => ({ passa: true }) });
-    const pede = async (m, rota, corpo) => { const r = {}; await h({ headers: { cookie: 'u' }, corpo }, r, new URL('http://x/x' + rota), m); return r; }; await pede('GET', '/guardar-notas'); await h.rodada(); let n = 0;
-    const guarda = (item) => pede('POST', '/guardar-posicao', { nota: '12', item, codigo: 'A-01-01-01', qtd: 2, envio: 'gua-' + String(++n).padStart(8, '0') }), E = require('../lib/galpao-estoque').criar({ arquivo: path.join(dir, 'galpao-estoque.json') });
+  { const g = bling([P(1, 'VIVO', A), P(2, 'MORTO', B, { situacao: 'E' })]), get0 = g.get, itens = ['VIVO', 'MORTO', 'DO-FORNECEDOR'].map((codigo) => ({ codigo, descricao: codigo, unidade: 'PC', quantidade: 10, cfop: '3101' })); let n = 0;
+    const outra = async (its) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'excluido-nf-')), nota = { id: 12, numero: '012', serie: 1, tipo: 0, situacao: 6, dataEmissao: '2026-12-29 20:26:02' };
+      const blingGet = async (u, ...r) => (/^\/nfe\?tipo=0&situacao=6&/.test(u) && /pagina=1$/.test(u) ? { ok: true, status: 200, data: { data: [nota] } } : u === '/nfe/12' ? { ok: true, status: 200, data: { data: Object.assign({}, nota, { situacao: { valor: 6 }, itens: its.slice() }) } } : get0(u, ...r));
+      const h = require('../lib/checkout/rotas-galpao-entradas').criar({ prefixo: '/x', json, readBody: async (q) => q.corpo, validarSessao: () => ({ nome: 'lucas' }), CACHE_DIR: dir, blingGet, empresaId: 'x', agora: () => Date.parse('2026-12-30T18:00:00Z'), souAdmin: () => false, marca: { NOME: 'X' }, avisarAdmin: async () => ({ ok: true }), depoisDaEntrada: async () => null,
+        ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }), conferirPeso: async () => ({ passa: true }) });
+      const pede = async (m, rota, corpo) => { const r = {}; await h({ headers: { cookie: 'u' }, corpo }, r, new URL('http://x/x' + rota), m); return r; }; await pede('GET', '/guardar-notas'); await h.rodada();
+      return { guarda: (o) => pede('POST', '/guardar-posicao', Object.assign({ nota: '12', codigo: 'A-01-01-01', qtd: 2, envio: 'gua-' + String(++n).padStart(8, '0') }, o)), E: require('../lib/galpao-estoque').criar({ arquivo: path.join(dir, 'galpao-estoque.json') }) }; };
+    const h1 = await outra(itens), E = h1.E, guarda = (item) => h1.guarda({ item });
     { const r = await guarda(1); assert.deepStrictEqual([r.st, r.c.sem_cadastro, /MORTO.*EXCLUÍDO/.test(r.c.erro), E.ondeEsta('MORTO').total], [409, true, true, 0], JSON.stringify(r)); }
     for (const i of [0, 2]) assert.strictEqual((await guarda(i)).st, 200); g.urls.length = 0; assert.strictEqual((await guarda(0)).st, 200); assert.ok(!g.urls.some((u) => /criterio=5/.test(u)), 'o que já tem lugar não pergunta');
+    /* (Codex #2605) dois guardam o mesmo item ao mesmo tempo, em posições diferentes: nunca mais do que a nota tem */
+    itens.push({ codigo: 'VIVO-2', descricao: 'x', unidade: 'PC', quantidade: 10, cfop: '3101' }); g.CAT.push(P(4, 'VIVO-2', '')); const h2 = await outra(itens); { const rs = await Promise.all(['A-01-01-01', 'A-01-01-02'].map((codigo) => h2.guarda({ item: 3, codigo, qtd: 6 }))); assert.deepStrictEqual([rs.map((r) => r.st).sort(), h2.E.ondeEsta('VIVO-2').total], [[200, 409], 6]); }
     g.fora = /./; assert.strictEqual((await guarda(1)).st, 200); assert.strictEqual(E.ondeEsta('MORTO').total, 2); }
   log('ok  a entrada da nota recusa o excluído');
 

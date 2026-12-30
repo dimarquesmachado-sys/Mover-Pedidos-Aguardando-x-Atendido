@@ -339,13 +339,13 @@
   {
    "nome": "c7 não usa o caminho caro desta empresa",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        if (!prod && !pv && !mortos.length) prod = await acharProduto(q, 'caro', op);   /* (o excluído já disse de quem é o código: varrer o Bling atrás dele não acha outro) */\n",
+   "de": "        if (!prod && !pv && !excluidoEm(_eu)) prod = await acharProduto(q, 'caro', op);   /* (o excluído já disse de quem é o código NESTA empresa: varrer o Bling dela não acha outro. Na outra, sim — Codex #2605) */\n",
    "para": ""
   },
   {
    "nome": "c8 não usa o caminho caro da vizinha",
    "arquivo": "lib/checkout/rotas-catalogo.js",
-   "de": "        if (!prod && !pv && !soDaqui && !mortos.length) pv = await dela('caro');\n",
+   "de": "        if (!prod && !pv && !soDaqui && !excluidoEm(viz.id)) pv = await dela('caro');\n",
    "para": ""
   },
   {
