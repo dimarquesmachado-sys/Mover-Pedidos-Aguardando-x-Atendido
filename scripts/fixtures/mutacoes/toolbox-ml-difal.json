@@ -73,8 +73,8 @@
   {
    "nome": "t13 de outra empresa manda de novo pra sempre",
    "arquivo": "toolbox-extensao/bg-ml-difal.js",
-   "de": "if (outra) return { ok: false, entregue: true, emp: emp, texto:",
-   "para": "if (outra) return { ok: false, entregue: false, emp: emp, texto:"
+   "de": "if (outra) return { ok: false, entregue: true, conta: false, emp: emp, texto:",
+   "para": "if (outra) return { ok: false, entregue: false, conta: false, emp: emp, texto:"
   },
   {
    "nome": "t14 sem empresa manda assim mesmo",
@@ -187,8 +187,8 @@
   {
    "nome": "t5 período que não fecha serve",
    "arquivo": "toolbox-extensao/bg-ml-difal.js",
-   "de": "if (meses[meses.length - 1] !== ate) return null;",
-   "para": ""
+   "de": "if (meses[meses.length - 1] !== ate || ",
+   "para": "if ("
   },
   {
    "nome": "t32 o tirado parece guardado",
@@ -199,8 +199,8 @@
   {
    "nome": "t33 o tirado deixa o mês feito",
    "arquivo": "toolbox-extensao/bg-ml-difal.js",
-   "de": "if (tirado) return { ok: false, entregue: false,",
-   "para": "if (tirado) return { ok: false, entregue: true,"
+   "de": "if (tirado) return { ok: false, entregue: false, conta: false,",
+   "para": "if (tirado) return { ok: false, entregue: true, conta: true,"
   },
   {
    "nome": "t34 o que acabou de entrar conta como tirado",
@@ -223,14 +223,56 @@
   {
    "nome": "t37 o feito vai pra empresa da Central de agora",
    "arquivo": "toolbox-extensao/bg-ml-difal.js",
-   "de": "marcar(c && c.tbDifal, r.emp, z.meses,",
-   "para": "marcar(c && c.tbDifal, c && c.tb_empresa, z.meses,"
+   "de": "marcar(c && c.tbDifal, r.emp, feitos, hoje)",
+   "para": "marcar(c && c.tbDifal, c && c.tb_empresa, feitos, hoje)"
   },
   {
    "nome": "t38 cada despertar do fundo recomeça o alarme",
    "arquivo": "toolbox-extensao/bg-ml-difal.js",
    "de": "if (!tem) chrome.alarms.create(",
    "para": "chrome.alarms.create("
+  },
+  {
+   "nome": "t39 de outra empresa deixa o mês desta feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (outra) return { ok: false, entregue: true, conta: false,",
+   "para": "if (outra) return { ok: false, entregue: true, conta: true,"
+  },
+  {
+   "nome": "t40 o fundo marca o mês sem olhar se conta",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "feitos = r.conta ? fechados(z.meses, hoje) : [];",
+   "para": "feitos = fechados(z.meses, hoje);"
+  },
+  {
+   "nome": "t41 meio mês no fim deixa o mês feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (+m[6] !== fim) meses.pop();",
+   "para": ""
+  },
+  {
+   "nome": "t42 meio mês no começo deixa o mês feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "if (+m[3] !== 1 && meses[0] === de) meses.shift();",
+   "para": ""
+  },
+  {
+   "nome": "t43 o mês de agora fica feito",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "return m < hoje.slice(0, 7); }); }",
+   "para": "return m <= hoje.slice(0, 7); }); }"
+  },
+  {
+   "nome": "t44 dia 32 passa",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": " || +m[6] > fim || ",
+   "para": " || "
+  },
+  {
+   "nome": "t45 fevereiro tem sempre 28",
+   "arquivo": "toolbox-extensao/bg-ml-difal.js",
+   "de": "fim = new Date(Date.UTC(+m[4], +m[5], 0)).getUTCDate();",
+   "para": "fim = +m[5] === 2 ? 28 : new Date(Date.UTC(+m[4], +m[5], 0)).getUTCDate();"
   }
  ]
 }
