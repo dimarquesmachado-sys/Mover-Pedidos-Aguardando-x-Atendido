@@ -27,7 +27,7 @@ function montar(empresa, opc) {
   NOVOS.registrar(empresa, { blingGet, lerIndiceEan, salvarNoIndiceEan: P.salvarNoIndiceEan, produtoDetalhe: P.produtoDetalhe, esquecerDetalhe: P.esquecerDetalhe, CACHE_DIR: dir, agora, dorme, pausaMs: 0 });
   g.passadas = 0;
   const novos = async (op) => { g.passadas++; if (g.ocupada > 0) { g.ocupada--; return null; } return NOVOS.tocar(empresa, op); };
-  A.registrar(empresa, Object.assign({ produtoDetalhe: P.produtoDetalhe, esquecerDetalhe: P.esquecerDetalhe, salvarNoIndiceEan: P.salvarNoIndiceEan, lerIndiceEan, primeiroEan: P.primeiroEan, CACHE_DIR: dir, novos, agora, dorme }, o.segredosDaEmpresa ? {} : { segredos: () => [SEGREDO, OUTRO] }));
+  A.registrar(empresa, Object.assign({ produtoDetalhe: P.produtoDetalhe, esquecerDetalhe: P.esquecerDetalhe, salvarNoIndiceEan: P.salvarNoIndiceEan, lerIndiceEan, primeiroEan: P.primeiroEan, CACHE_DIR: dir, agora, dorme }, o.novosDeVerdade ? {} : { novos }, o.segredosDaEmpresa ? {} : { segredos: () => [SEGREDO, OUTRO] }));
   g.P = P; g.lerIndiceEan = lerIndiceEan; g.E = require('../lib/galpao-estoque').criar({ arquivo: path.join(dir, 'galpao-estoque.json') });
   g.conta = (endereco, id, qtd) => { const r = g.E.definir({ endereco, sku: CAT[id].codigo, qtd, quem: 'Lucas', produto: { id: String(id), nome: CAT[id].nome, ean: CAT[id].gtin } }); assert.ok(r.ok, JSON.stringify(r)); };
   g.contado = () => g.E.resumo().produtos.map((p) => p.sku + ':' + p.total + ':' + p.ean).sort();
@@ -130,6 +130,16 @@ const assinar = (corpo, s) => 'sha256=' + crypto.createHmac('sha256', s || SEGRE
       assert.deepStrictEqual([await vai('/bling-avisou', c, h), await vai('/bling-avisou', c), await vai('/bling-avisou/x', c, h), await vai('/buscar-produto', c, h)], [200, 401, 401, 401], emp); await A.parado(emp);
       assert.strictEqual(A.estado(emp).de_produto, 1, emp); s.close();
     } }
+  /* 5b. (30/12) os três checkouts de VERDADE montam o aviso — o da AMBTotal se apresenta como "amb", e a rota dele atendia "ambtotal": 404. O teste acima registrava pelo id do contrato e não via */
+  { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'aviso-checkouts-')), saida = path.join(d, 'saida.json'), raiz = path.join(__dirname, '..');
+    const codigo = "const A = require('./lib/checkout/aviso-bling'), s = {}; for (const m of ['amb-checkout-offline', 'good-checkout-offline', 'girassol-backup-offline/gbo-app']) require('./' + m); for (const e of ['ambtotal', 'amb', 'good', 'girassol', 'outra']) s[e] = !!A.estado(e); require('fs').writeFileSync(process.env.SAIDA_DO_TESTE, JSON.stringify(s)); process.exit(0);";
+    const r = require('child_process').spawnSync(process.execPath, ['-e', codigo], { cwd: raiz, encoding: 'utf8', timeout: 60000, env: Object.assign({}, process.env, { SAIDA_DO_TESTE: saida, AMBBKP_CACHE_DIR: path.join(d, 'a'), GOODBKP_CACHE_DIR: path.join(d, 'g'), GIRABKP_CACHE_DIR: path.join(d, 'i') }) });
+    assert.ok(fs.existsSync(saida), 'os checkouts não carregaram: ' + String(r.stderr).slice(-400));
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(saida, 'utf8')), { ambtotal: true, amb: true, good: true, girassol: true, outra: false }); }
+  /* e, registrada como "amb", a passada dos produtos novos é pedida pelo nome com que ela se registrou lá */
+  { const x = montar('amb', { novosDeVerdade: true }); x.P.salvarNoIndiceEan(x.CAT[1]); x.CAT[9] = { id: 9, codigo: 'NOVIDADE', nome: 'Produto novo', gtin: '7890000000099', situacao: 'A', formato: 'S' };
+    const c = aviso('product.created', 9); assert.strictEqual(A.receber('ambtotal', c, assinar(c)).status, 200); await A.parado('ambtotal');
+    assert.ok(x.lerIndiceEan()['7890000000099'], 'o produto novo da AMBTotal entrou'); }
   /* 6. e a saúde do sistema conta */
   { const s = await require('../lib/conector-leitura-consultas').criarSaude({ avisoBling: (id) => (id === 'good' ? A.estado('good') : null), shopeeEnvio: async () => ({}) })([{ id: 'good' }, { id: 'x' }]);
     assert.strictEqual(s.avisos_do_bling.por_empresa.good.recebidos, 1); assert.strictEqual(s.avisos_do_bling.por_empresa.x.disponivel, false); assert.ok(!JSON.stringify(s.avisos_do_bling).includes(SEGREDO)); }
