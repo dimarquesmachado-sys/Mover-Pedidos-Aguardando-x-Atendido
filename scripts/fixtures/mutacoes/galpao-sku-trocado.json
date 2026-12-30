@@ -2,7 +2,9 @@
  "origem": "O SKU trocado no Bling: o WMS acompanha sozinho (30/12)",
  "_nota": "galpao-sku-trocado, galpao-estoque › trocarSku, a separação e o relógio dos alterados",
  "testes": [
-  "scripts/teste-galpao-sku-trocado.js"
+  "scripts/teste-galpao-sku-trocado.js",
+  "scripts/teste-galpao-separacao-rotas.js",
+  "scripts/teste-galpao-separar-tela.js"
  ],
  "mutacoes": [
   {
@@ -266,8 +268,8 @@
   {
    "nome": "st44 o código dado a outro no Bling ainda leva ao primeiro",
    "arquivo": "lib/galpao-sku-trocado.js",
-   "de": "const s = E.soltarCodigos(vivos);",
-   "para": "const s = { ok: true };"
+   "de": "s = E.soltarCodigos(vivos, () => gravarCodigosDeHoje(path.join(dir, 'galpao-separacao.json'), E.skuDeHoje));",
+   "para": "s = { ok: true };"
   },
   {
    "nome": "st45 as duas linhas ficam na lista",
@@ -292,6 +294,54 @@
    "arquivo": "lib/checkout/produtos-novos-indice.js",
    "de": "!la.has(x.id + '|' + x.sku)",
    "para": "![...la].some((y) => y.startsWith(x.id + '|'))"
+  },
+  {
+   "nome": "st49 o velho solta antes de a lista passar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (typeof antes === 'function') antes();",
+   "para": ""
+  },
+  {
+   "nome": "st50 a lista que não lê é dada como passada",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "throw new Error('não consegui ler as listas de separação');\n  const novo",
+   "para": "return true;\n  const novo"
+  },
+  {
+   "nome": "st51 os 2 volumes só pelo que está contado",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "[x.de, x.para].some((s) => VOL.volumesDe(dir, s) !== 1)",
+   "para": "false"
+  },
+  {
+   "nome": "st52 o peso fica no código velho",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "  ['galpao-pesos.json', 'skus'],",
+   "para": "  ['galpao-pesos-nada.json', 'skus'],"
+  },
+  {
+   "nome": "st53 o trocado sai da fila sem entrar",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "(f.sku ? ids.has(id) && ids.get(id).has(f.sku) : ids.has(id))",
+   "para": "ids.has(id)"
+  },
+  {
+   "nome": "st54 a etiqueta velha é recusada",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (chaveSku(estoque().skuDeHoje(l)) === ln.chave) return null;",
+   "para": "if (chaveSku(l) === ln.chave) return null;"
+  },
+  {
+   "nome": "st55 a tela não conhece o código de antes",
+   "arquivo": "lib/checkout/painel/separar.html",
+   "de": " || (ex.antes || []).indexOf(chave(lido)) >= 0",
+   "para": ""
+  },
+  {
+   "nome": "st56 a rota não manda os códigos de antes",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": ", skus_antes: estoque().skusDeAntes(sku) };",
+   "para": " };"
   }
  ]
 }

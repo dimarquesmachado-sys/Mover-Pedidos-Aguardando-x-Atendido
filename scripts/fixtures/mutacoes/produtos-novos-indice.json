@@ -110,8 +110,8 @@
   {
    "nome": "pn18 o apagado do Bling é pedido pra sempre",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "ids.has(id) || f.vezes >= 3 + MAX_DIAS",
-   "para": "ids.has(id)"
+   "de": " : ids.has(id)) || f.vezes >= 3 + MAX_DIAS)",
+   "para": " : ids.has(id)))"
   },
   {
    "nome": "pn19 o índice vazio é regravado com um produto só",
