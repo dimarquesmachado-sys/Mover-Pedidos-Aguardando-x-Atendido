@@ -47,6 +47,28 @@ function montar(nome, soRota) {
     CT.tocar('girassol'); await new Promise((ok) => setTimeout(ok, 5)); const nOutra = G.b.pedidos.length; assert.deepStrictEqual([G.kg('SEM', 3), nOutra > 0], [0.7, true]);
     CAT.doDetalhe(G.dir, [velho]); assert.strictEqual(G.kg('SEM', 3), 0.7); assert.deepStrictEqual([(await P.produtoDetalhe(3)).pesoBruto, (await P.produtoDetalhe('3')).pesoBruto], [0.7, 0.7], 'a memória foi esquecida, pelo número e pelo texto'); }
 
+  /* (30/12, o LTJ40-BRANCO-A) o que só entrou pelo 📥 Guardar da nota, sem o id do Bling: ganha o dele pelo código, e a medida e o custo aparecem na mesma passada */
+  { const N = montar('nota'), E = GE.criar({ arquivo: path.join(N.dir, 'galpao-estoque.json') }), ids = () => { const m = {}; for (const p of E.resumo().produtos) m[p.sku] = p.id == null ? null : String(p.id); return m; };
+    const guarda = (sku, end, n) => { const r = E.guardar({ endereco: end, sku, qtd: 2, envio: 'guarda-000' + n, nota: '082754', quem: 'Lucas', agora: hora, produto: { nome: sku } }); assert.ok(r.ok, r.erro); };
+    N.b.produtos = [prod(21, 'LTJ40-BRANCO-A'), prod(22, 'novo-x'), prod(23, 'DUPLO'), prod(24, 'DUPLO'), prod(25, 'JA-TEM'), prod(26, 'BRIGA')]; CAT.doDetalhe(N.dir, [prod(21, 'LTJ40-BRANCO-A'), prod(23, 'DUPLO'), prod(27, 'BRIGA')], hora);
+    let idx = { 1: { id: 22, sku: 'novo-x' }, 'sku:novo-x': { id: 22, sku: 'novo-x' }, 'sku:DUPLO': { id: 24, sku: 'DUPLO' }, 'sku:BRIGA': { id: 26, sku: 'BRIGA' }, 'sku:JA-TEM': { id: 99, sku: 'JA-TEM' }, 'sku:VOL-PARTE2': { id: 28, sku: 'VOL-parte2' } }; N.liga({ lerIndiceEan: () => idx });
+    ['LTJ40-BRANCO-A', 'NOVO-X', 'DUPLO', 'NINGUEM', 'BRIGA'].forEach((s2, n) => guarda(s2, 'B-08-01-01', n)); assert.ok(VOL.marcar(N.dir, 'VOL', 2, 'x', hora).ok); guarda('VOL-parte2', 'B-08-01-01', 7);
+    N.conta('ZERADO', null, 1); N.conta('ZERADO', null, 0); idx['sku:ZERADO'] = { id: 29, sku: 'ZERADO' };
+    assert.strictEqual(ids()['LTJ40-BRANCO-A'], null); const foto = E.resumo().produtos.map((p) => [p.sku, p.total]);
+    const r1 = await CT.tocar('nota'); assert.deepStrictEqual([r1.ok, r1.ids.map((x) => x.sku + ':' + x.id).sort()], [true, ['LTJ40-BRANCO-A:21', 'NOVO-X:22', 'ZERADO:29']]);
+    assert.deepStrictEqual(ids(), { 'LTJ40-BRANCO-A': '21', 'NOVO-X': '22', DUPLO: null, NINGUEM: null, BRIGA: null, 'VOL-parte2': null, ZERADO: '29' }); assert.deepStrictEqual(E.resumo().produtos.map((p) => [p.sku, p.total]), foto, 'a contagem não muda');
+    assert.deepStrictEqual([N.peca('22').m3, N.kg('NOVO-X', 22), (await CT.tocar('nota')).ids], [0.00009, 0.2, undefined]);
+    /* o id que já está em outra posição vale antes do índice; e o SKU trocado depois acompanha */
+    N.conta('JA-TEM', 25, 1, 'A-01-01-02'); const f = path.join(N.dir, 'galpao-estoque.json'), j = readJson(f); j.itens['B-08-01-01']['JA-TEM'] = Object.assign({}, j.itens['A-01-01-02']['JA-TEM'], { id: null }); writeJson(f, j);
+    assert.deepStrictEqual((await CT.tocar('nota')).ids, [{ sku: 'JA-TEM', id: '25' }]); assert.deepStrictEqual(readJson(f).itens['B-08-01-01']['JA-TEM'].id, '25');
+    assert.strictEqual(require('../lib/galpao-sku-trocado').acompanhar({ CACHE_DIR: N.dir, produtos: [{ id: 21, codigo: 'LTJ40-NOVO' }], agora: hora }).trocados.length, 1);
+    /* a tabela que não lê, e a contagem que não grava: a passada diz, nada muda */
+    guarda('TARDE', 'B-08-01-01', 9); idx['sku:TARDE'] = { id: 30, sku: 'TARDE' }; const ren = fs.renameSync; fs.renameSync = (a, b2) => { if (path.basename(b2) === 'galpao-estoque.json') throw new Error('cheio'); return ren(a, b2); }; try { assert.strictEqual((await CT.tocar('nota')).ok, false); } finally { fs.renameSync = ren; } assert.strictEqual(ids().TARDE, null);
+    { const ft = path.join(N.dir, CAT.ARQUIVO), x = fs.readFileSync(ft); fs.writeFileSync(ft, '{'); assert.strictEqual((await CT.tocar('nota')).ok, false); assert.strictEqual(ids().TARDE, null); fs.writeFileSync(ft, x); } assert.strictEqual((await CT.tocar('nota')).ids.length, 1); }
+
+  /* pela rota de produção: o índice da busca vai junto */
+  { writeJson(IDX, Object.assign(lerIndiceEan(), { 'sku:SO-INDICE': { id: 40, sku: 'SO-INDICE' } })); G.b.produtos.push(prod(40, 'SO-INDICE')); G.conta('SO-INDICE', null, 2); assert.deepStrictEqual([(await CT.tocar('girassol')).ids, G.peca('40') && G.peca('40').m3], [[{ sku: 'SO-INDICE', id: '40' }], 0.00009]); }
+
   /* 2. quem já foi contado é completado sozinho; quem tem tudo e quem não está contado não gastam consulta */
   const M = montar('good');
   M.b.produtos = [prod(10, 'A'), prod(11, 'B'), prod(12, 'C'), prod(14, 'VAZIO', { pesoBruto: 0, pesoLiquido: 0 }), prod(15, 'GH1T')];
