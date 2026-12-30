@@ -538,6 +538,18 @@
       "arquivo": "lib/financas-repasse-tiktok.js",
       "de": "|| x.t.que === 'espera' || x.t.que === 'sozinho';",
       "para": "|| x.t.que === 'sozinho';"
+    },
+    {
+      "nome": "v1 o PIPO BRASIL não é o TikTok",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "QUEM_PAGA = /\\b(bytedance\\b|pipo bras)/i;",
+      "para": "QUEM_PAGA = /\\bbytedance\\b/i;"
+    },
+    {
+      "nome": "v2 qualquer pipo é o TikTok",
+      "arquivo": "lib/financas-repasse-tiktok.js",
+      "de": "QUEM_PAGA = /\\b(bytedance\\b|pipo bras)/i;",
+      "para": "QUEM_PAGA = /\\b(bytedance\\b|pipo)/i;"
     }
   ]
 }

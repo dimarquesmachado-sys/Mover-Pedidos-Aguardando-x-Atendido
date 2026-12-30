@@ -144,7 +144,8 @@ O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar
 
 ## O que já se sabe (medido em 25/12/2026 com os arquivos da AMBTotal, sem os valores)
 
-- **ByteDance é o TikTok**: o repasse dele cai direto no banco, em Pix quase diário.
+- **BYTEDANCE e PIPO BRASIL são o TikTok**: o repasse dele cai direto no banco, em Pix quase diário. Na AMBTotal vem como BYTEDANCE; na Girassol, como PIPO BRASIL (medido em 29/12/2026:
+  setembro e novembro inteiros, cada pagamento no valor exato e no mesmo dia).
 - **O Mercado Pago paga por saque** (Pix da própria empresa pro banco). De maio a dezembro, todo saque do extrato do Mercado Pago foi achado no
   banco, um a um, no centavo. Um saque devolvido no mesmo dia aparece como "Devolução de Pix enviado".
 - **O Magalu paga no Magalu Pay** (o crédito vem como "HUB PAGAMENTOS"), e de lá sai por Pix pro banco. A conta do Magalu Pay está no nome ANTIGO
