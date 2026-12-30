@@ -70,8 +70,8 @@
     {
       "nome": "t8 o juntar com data própria",
       "arquivo": "lib/galpao-tarefas.js",
-      "de": "const NASCE_NA_LISTA = ['rp', 'jt', 'cc'];",
-      "para": "const NASCE_NA_LISTA = ['rp', 'cc'];",
+      "de": "const NASCE_NA_LISTA = ['rp', 'jt', 'cc', 'pm'];",
+      "para": "const NASCE_NA_LISTA = ['rp', 'cc', 'pm'];",
       "testes": [
         "scripts/teste-galpao-tarefas.js"
       ]
