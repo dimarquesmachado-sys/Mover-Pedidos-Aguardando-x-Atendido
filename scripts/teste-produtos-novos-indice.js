@@ -61,7 +61,7 @@ const detalhes = (b) => b.pedidos.filter((u) => /^\/produtos\/\d+$/.test(u)).len
   /* 2. nada de novo: duas chamadas, nenhum detalhe; os alterados desde a véspera */
   M.b.pedidos.length = 0;
   assert.deepStrictEqual((await PN.tocar('girassol')).novos, []);
-  assert.deepStrictEqual(M.b.pedidos, ['/produtos?pagina=1&limite=100', '/produtos?pagina=1&limite=100&dataAlteracaoInicial=' + encodeURIComponent('2026-12-28 00:00:00')]);
+  assert.deepStrictEqual(M.b.pedidos, ['/produtos?pagina=1&limite=100', '/produtos?pagina=1&limite=100&criterio=5&dataAlteracaoInicial=' + encodeURIComponent('2026-12-28 00:00:00')]);
 
   /* 3. inativo, excluído e sem código não entram */
   M.b.produtos.unshift(prod(4, 'INAT', 'Furadeira i', { situacao: 'I' }), prod(5, 'EXC', 'Furadeira e', { situacao: 'E' }), prod(6, '', 'Furadeira s'));

@@ -553,6 +553,17 @@ function blingFalso() {
     M.B.parado = null;
     x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-1', contado: 3, bling: 1, um_a_um: true }] });
     assert.deepStrictEqual([x.o.itens[0].ok, M.B.saldo['901']], [true, 3], 'Bling de volta: aprova');
+    /* 30/12 (Codex #2591) o cadastro excluído e refeito no Bling (outro id): a aprovação era do velho — volta a pendente, contra o saldo de agora do novo. Mover e juntar não a revalida, nem a contagem antiga, sem a foto */
+    const naLista = async (k) => { const l = (await M.chama('GET', '/girassol-backup-offline/galpao-aprovar-lista')).o; return [l.produtos.find((p) => p.chave === k), l.aprovados.some((p) => p.chave === k)]; };
+    assert.strictEqual((await naLista('PAR-1'))[1], true); M.est.mover({ de: 'A-01-01-01', para: 'A-01-01-02', sku: 'par-1', qtd: 1, agora: T0 + 5 }); assert.strictEqual((await naLista('PAR-1'))[1], true, 'mover não é contagem');
+    M.B.add(951, 'PAR-1'); M.B.saldo['951'] = 1; assert.ok(M.est.religar('par-1', 901, 951).mudou > 0);
+    for (const v of ['refeito', 'juntou']) { const [p, ap] = await naLista('PAR-1'); assert.deepStrictEqual([ap, p && p.estado, p && p.base, p && p.bling, p && p.delta], [false, 'pendente', 'agora', 1, 2], v); if (v === 'refeito') M.est.mover({ de: 'A-01-01-02', para: 'A-01-01-01', sku: 'par-1', qtd: 1, agora: T0 + 9 }); }
+    M.est.mover({ de: 'A-01-01-01', para: 'A-01-01-02', sku: 'par-1', qtd: 1, agora: T0 + 12 });
+    x = await M.chama('POST', '/girassol-backup-offline/galpao-aprovar-aplicar', 'adm', { itens: [{ chave: 'PAR-1', contado: 3, bling: 1, base: 'agora', um_a_um: true }] });
+    assert.deepStrictEqual([x.o.itens[0].ok, M.B.saldo['951'], M.B.saldo['901'], (await naLista('PAR-1'))[1]], [true, 3, 3, true], 'aprovado no novo: ' + JSON.stringify(x.o));
+    { const arq = path.join(M.cache, 'galpao-estoque.json'), d = JSON.parse(fs.readFileSync(arq, 'utf8')); for (const e of Object.keys(d.itens)) if (d.itens[e]['PAR-1']) delete d.itens[e]['PAR-1'].ref; fs.writeFileSync(arq, JSON.stringify(d)); }
+    assert.strictEqual((await naLista('PAR-1'))[1], true, 'o cenário: sem a foto, vale a mesma contagem'); M.B.add(952, 'PAR-1'); M.B.saldo['952'] = 0; M.est.religar('par-1', 951, 952); assert.strictEqual((await naLista('PAR-1'))[1], false);
+    assert.ok(M.est.mover({ de: 'A-01-01-02', para: 'A-01-01-01', sku: 'par-1', qtd: 1, agora: T0 + 15 }).ok); assert.strictEqual((await naLista('PAR-1'))[1], false, 'juntar duas fotos diferentes não revalida');
     delete process.env[ENV]; }
 
   /* o alerta */

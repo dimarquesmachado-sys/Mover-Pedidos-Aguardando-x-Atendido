@@ -71,7 +71,7 @@ const assinar = (corpo, s) => 'sha256=' + crypto.createHmac('sha256', s || SEGRE
   /* vários avisos do mesmo salvar: uma leitura só; e outro recurso, a exclusão e o que não se entende são aceitos e ignorados */
   g.chamadas.length = 0; for (let i = 0; i < 4; i++) { const c = aviso('product.updated', 2); assert.strictEqual(A.receber('good', c, assinar(c)).status, 200); } await A.parado('good');
   assert.deepStrictEqual(g.chamadas, ['/produtos/2'], 'quatro avisos do mesmo salvar, uma leitura'); g.chamadas.length = 0;
-  for (const c of [aviso('stock.updated', 2), aviso('product.deleted', 2), aviso('product_supplier.updated', 2), aviso('product.updated', null), aviso('product.updated', '2/../3'), 'não é json', '[]', 'null']) assert.strictEqual((await mandar(c, assinar(c))).status, 200, c);
+  for (const c of [aviso('stock.updated', 2), aviso('product.deleted', 999), aviso('product_supplier.updated', 2), aviso('product.updated', null), aviso('product.updated', '2/../3'), 'não é json', '[]', 'null']) assert.strictEqual((await mandar(c, assinar(c))).status, 200, c);
   await A.parado('good'); assert.strictEqual(g.chamadas.length, 0, 'nada disso é lido');
   console.log('ok  o EAN corrigido chega na hora, com uma leitura');
 
