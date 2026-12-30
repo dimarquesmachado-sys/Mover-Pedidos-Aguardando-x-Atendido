@@ -167,8 +167,8 @@
   {
    "nome": "h4 o Total não pede a medida",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  /* (03/12)",
-   "para": "  if (master && !pc) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  /* (03/12)"
+   "de": "  if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  if (qtd > 0 && !(await pesoDoCard(i,",
+   "para": "  if (master && !pc) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */\n  if (qtd > 0 && !(await pesoDoCard(i,"
   },
   {
    "nome": "h5 a medida não vai no lançar",

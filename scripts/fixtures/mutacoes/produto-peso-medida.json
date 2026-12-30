@@ -195,6 +195,48 @@
    "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
    "de": "l = doCampo(v, f, !!c)",
    "para": "l = doCampo(v, f, false)"
+  },
+  {
+   "nome": "pc1 o Total lança sem pedir",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (qtd > 0 && !(await pesoDoCard(i, false, (t) => aviso(m, t, 'erro')))) return;",
+   "para": ""
+  },
+  {
+   "nome": "pc2 o card não mostra o quadro",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": " + PesoMedida.card(x, atual.defeito)",
+   "para": ""
+  },
+  {
+   "nome": "pc3 o quadro do card grava com os campos do lançar",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "var b = onde || lugar(); if (!b) return false;",
+   "para": "var b = lugar(); if (!b) return false;"
+  },
+  {
+   "nome": "pc4 o motivo aparece no quadro errado",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "diz(l.erro, onde);",
+   "para": "diz(l.erro);"
+  },
+  {
+   "nome": "pc5 saiu da posição e lança",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (vez !== vezTela) { if (dizer) naoFoi(x.sku, cod); return false; }\n  if (ok === false && dizer)",
+   "para": "  if (ok === false && dizer)"
+  },
+  {
+   "nome": "pc6 a área de defeito pede",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "var q = defeito ? '' : quadro(p, true);",
+   "para": "var q = quadro(p, true);"
+  },
+  {
+   "nome": "pc7 o do lançar ganha o botão do card",
+   "arquivo": "lib/checkout/painel/peso-medida-galpao.js",
+   "de": "(noCard ? '<button",
+   "para": "(true ? '<button"
   }
  ]
 }

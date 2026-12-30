@@ -26,7 +26,7 @@ const pesar = async () => (await lista()).tarefas.filter((t) => t.tipo === 'pesa
   poe(8, 'METADE', 1, 0, 'A-02-01-02'); const inteiro = b.produtos[8]; b.produtos[8] = Object.assign({}, inteiro); delete b.produtos[8].dimensoes; hora += 60000; await CT.tocar('good'); assert.ok(!(await pesar()).some((x) => /METADE/.test(x))); assert.strictEqual(PPM.falta(dir, b.produtos[8]), null);
   b.produtos[8] = Object.assign({}, inteiro, { dimensoes: { largura: 2, altura: 2, profundidade: 2, unidadeMedida: 0 } }); hora += 3700000; await CT.tocar('good'); assert.ok((await pesar()).includes('Medir METADE em A-02-01-02')); assert.deepStrictEqual(PPM.falta(dir, b.produtos[8]), ['medida'], 'em metros: a tarefa e a tela pedem');
   const l = await lista(), t = l.tarefas.find((x) => x.sku === 'KJDD-gold');
-  assert.deepStrictEqual([t.id, t.prioridade, t.link, /o peso e a medida de 1 peça embalada/.test(t.detalhe), !!t.criada_em, l.avisos], ['sis:pm:J-07-03-01|KJDD-gold', 'amarela', '/emp/localizacao?pos=J-07-03-01', true, true, []]);
+  assert.deepStrictEqual([t.id, t.prioridade, t.link, /pese e meça 1 peça embalada e preencha no quadro/.test(t.detalhe), !!t.criada_em, l.avisos], ['sis:pm:J-07-03-01|KJDD-gold', 'amarela', '/emp/localizacao?pos=J-07-03-01', true, true, []]);
   /* o peso que a madrugada leu depois também vale */
   { const GP = require('../lib/galpao-pesos'), f = path.join(dir, GP.ARQUIVO), pz = (em) => fs.writeFileSync(f, JSON.stringify({ skus: { 'KJDD-GOLD': { id: '1', bruto: 3, liquido: null, em: new Date(em).toISOString() } } })); pz(hora + 1000); assert.ok((await pesar()).includes('Medir KJDD-gold em J-07-03-01')); fs.unlinkSync(f); assert.ok((await pesar()).includes('Pesar e medir KJDD-gold em J-07-03-01')); }
   /* (Codex #2540) a medida grande demais pro volume (mais de 3 m³) existe: a tela não pede, a tarefa também não */
@@ -35,6 +35,8 @@ const pesar = async () => (await lista()).tarefas.filter((t) => t.tipo === 'pesa
   assert.ok(PPM.definir(dir, 'KJDD-gold', { id: 1, kg: 2, medida: { l: 30, a: 20, p: 25 } }, 'ana', hora).ok); assert.ok(!(await pesar()).some((x) => /KJDD/.test(x)));
   b.produtos[7] = Object.assign({}, b.produtos[1], { id: 7, codigo: 'SUMIU' }); hora += 3700000; await CT.tocar('good'); assert.ok((await pesar()).includes('Pesar e medir SUMIU em A-02-01-02'));
   assert.ok(PPM.definir(dir, 'SUMIU', { id: 7, kg: 2 }, 'ana', hora).ok); assert.ok((await pesar()).includes('Medir SUMIU em A-02-01-02'));
+  /* (30/12, "AONDE ELE INFORMA A MEDIDA?") o produto da posição aberta diz o que falta dele, com o que o Bling tem do outro */
+  { const f = CT.faltaDe(dir, agora()), de = (id, sku) => f.de({ id, sku }); assert.deepStrictEqual([de(3, 'SO-MEDIDA'), de(4, 'TEM'), de(6, 'GH1T'), de(null, 'SEMID'), de(777, 'NUNCA-LIDO')], [{ falta: ['medida'], bling: { kg: 1 } }, ...Array(4).fill({ falta: [], bling: null })]); }
   /* 4. preencheram no Bling: a pergunta da hora seguinte tira a tarefa */
   b.produtos[2].pesoBruto = 1; hora += 3700000; await CT.tocar('good'); assert.ok(!(await pesar()).some((x) => /SO-PESO/.test(x)));
   /* 5. o Bling fora do ar por mais de um dia: não se sabe mais, ninguém é cobrado; o arquivo que não lê vira aviso, nunca "nenhuma" */
