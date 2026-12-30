@@ -110,8 +110,8 @@
     {
       "nome": "c12 a conta do Render vale mais que a do PDF",
       "arquivo": "lib/financas-bb-api.js",
-      "de": "ct.numeros.length || !daEnv ? [] : [daEnv]",
-      "para": "!daEnv ? [] : [daEnv]"
+      "de": "ct.numeros.length || !daEnv ? [] : [comoNoPdf(daEnv)]",
+      "para": "!daEnv ? [] : [comoNoPdf(daEnv)]"
     },
     {
       "nome": "c13 o estragado vira recomeço",
@@ -160,6 +160,18 @@
       "arquivo": "lib/financas-mp-api.js",
       "de": "if (conta === 'mercado-pago') for",
       "para": "for"
+    },
+    {
+      "nome": "c15 a conta do Render fica de outro jeito",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "[comoNoPdf(daEnv)]",
+      "para": "[daEnv]"
+    },
+    {
+      "nome": "c16 a conta sem o dígito passa",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "(\\d[\\d.]*)-([\\dxX])\\s*\\/\\s*(\\d[\\d.]*)-([\\dxX])\\s*$/.exec(n || '')",
+      "para": "(\\d[\\d.]*)-?([\\dxX])\\s*\\/\\s*(\\d[\\d.]*)-?([\\dxX])\\s*$/.exec(n || '')"
     }
   ]
 }
