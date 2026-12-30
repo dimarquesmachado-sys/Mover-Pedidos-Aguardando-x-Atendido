@@ -195,6 +195,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/financas-foto.js` — (29/12) o que a leitura de uma foto do Financeiro pode dizer: tira do texto a linha digitável que não confere e a data que não existe, antes de classificar. Quem lê a foto, e o PDF que é só papel escaneado, é o navegador (`public/comum/leitor-de-foto.js`), com os arquivos do Tesseract servidos daqui; o texto não é guardado.
 - `lib/financas-guias.js` — (27/12, F5a de `docs/NORTE-FINANCAS.md`) lê as guias do Simples que estão guardadas no Financeiro e acha no extrato do banco a saída do valor exato que prova que cada uma foi paga. Quem lança no DRE é `lib/checkout/rotas-dre-das.js`.
 - `lib/financas-rendimentos.js` — (29/12, F5b de `docs/NORTE-FINANCAS.md`) o que a aplicação no BTG rendeu, o imposto retido e o cashback vão sozinhos pro DRE; no Lucro Presumido, guarda o que entra na base do IRPJ e da CSLL e o retido que desconta do IRPJ.
+- `lib/financas-repasse-tiktok.js` — (29/12, F6 de `docs/NORTE-FINANCAS.md`) cada pagamento que o TikTok diz que fez casado com o depósito no banco, onde ele aparece como "BYTEDANCE": o que caiu, o que não se achou e o que falta extrato pra dizer.
 - `lib/financas-transferencias.js` — (27/12, F4 de `docs/NORTE-FINANCAS.md`) casa a saída de uma conta da empresa com a entrada na outra (Mercado Pago e Magalu Pay × banco), diz o que não casou e soma o caixa de todas as contas sem contar duas vezes.
 - `lib/pdf-cifrado.js` — (27/12) abre o PDF que vem cifrado com a senha vazia (o extrato e a carta de saldo do Mercado Pago). Com senha de verdade, não tenta: diz.
 - `lib/pdf-texto-inteiro.js` — (27/12) o texto TODO de um PDF, seguindo a página comando por comando, ou o motivo de não dar (página de imagem, letra que não se entende, texto dentro de desenho). É de quem soma, como o movimento das contas; pra saber o mês e o dono, basta `financas-arquivo`.
@@ -270,6 +271,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/tiktok-devolucoes-rotina.js` — a rotina diária de devoluções do TikTok, das três empresas.
 - `lib/tiktok-eventos.js` — a linha do tempo de uma devolução do TikTok.
 - `lib/tiktok-financeiro.js` — financeiro do TikTok Shop (extratos, tarifa, devoluções), multiempresa.
+- `lib/tiktok-pagamentos.js` — (29/12) a lista dos pagamentos que o TikTok diz que fez (API oficial, só leitura): coleta de madrugada e uma vez depois do deploy, com o começo e o fim garantidos.
 - `lib/token-satelite-salvar.js` — grava o token dos módulos satélites sem apagar o que funcionava (resposta sem token não sobrescreve).
 - `lib/vendas-ops.js` — operações de venda: devoluções do ML, varredura de fornecedores e reaplicar custo, com estado por empresa.
 

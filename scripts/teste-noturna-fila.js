@@ -9,6 +9,7 @@ process.exitCode = 1;   /* promessa que não volta termina o processo calada: s�
 let respiros = 0; const st = global.setTimeout; global.setTimeout = (f, ms, ...a) => { const r = ms > 1000 && ms < 60000; if (r) respiros++; return st(f, r ? 0 : ms, ...a); };   /* os respiros entre as etapas */
 process.env.ADMIN_KEY = 'adm-teste-de-madrugada';
 const dirs = [], pasta = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nf-')); dirs.push(d); return d; };
+process.env.TIKTOK_CACHE_DIR = pasta();   /* 29/12: sem a conexão do TikTok que outro teste tenha deixado em /data: a etapa dos pagamentos não vai à rede */
 const preso = () => { let solta; const p = new Promise((r) => { solta = r; }); return { p, solta }; };
 const logo = (p) => Promise.race([p, new Promise((r) => st(() => r('não veio'), 1500))]);
 /* 27/12/2026 é domingo; a hora é a de São Paulo */
