@@ -21,17 +21,21 @@ const pesar = async () => (await lista()).tarefas.filter((t) => t.tipo === 'pesa
   assert.deepStrictEqual(await pesar(), []); b.mudo = true; await CT.tocar('good'); assert.deepStrictEqual(await pesar(), []);
   /* 2. o Bling respondeu que não tem: vira tarefa, uma por produto, fora a área de defeito, os volumes e quem tem */
   b.mudo = false; hora += 60000; await CT.tocar('good');
-  assert.deepStrictEqual(await pesar(), ['Medir SO-MEDIDA em A-01-01-02', 'Pesar SO-PESO em A-01-01-01', 'Pesar e medir KJDD-gold em J-07-03-01', 'Pesar e medir SUMIU em A-02-01-02']);
+  assert.deepStrictEqual(await pesar(), ['Medir SO-MEDIDA em A-01-01-02', 'Pesar SO-PESO em A-01-01-01', 'Pesar e medir KJDD-gold em J-07-03-01'], 'o SUMIU (404) não tem resposta de campo nenhum');
+  /* (Codex #2540) a resposta pela metade não diz que falta o resto; a tela do bipe pede exatamente o que a tarefa pede */
+  poe(8, 'METADE', 1, 0, 'A-02-01-02'); const inteiro = b.produtos[8]; b.produtos[8] = Object.assign({}, inteiro); delete b.produtos[8].dimensoes; hora += 60000; await CT.tocar('good'); assert.ok(!(await pesar()).some((x) => /METADE/.test(x))); assert.strictEqual(PPM.falta(dir, b.produtos[8]), null);
+  b.produtos[8] = Object.assign({}, inteiro, { dimensoes: { largura: 2, altura: 2, profundidade: 2, unidadeMedida: 0 } }); hora += 3700000; await CT.tocar('good'); assert.ok((await pesar()).includes('Medir METADE em A-02-01-02')); assert.deepStrictEqual(PPM.falta(dir, b.produtos[8]), ['medida'], 'em metros: a tarefa e a tela pedem');
   const l = await lista(), t = l.tarefas.find((x) => x.sku === 'KJDD-gold');
   assert.deepStrictEqual([t.id, t.prioridade, t.link, /o peso e a medida de 1 peça embalada/.test(t.detalhe), !!t.criada_em, l.avisos], ['sis:pm:J-07-03-01|KJDD-gold', 'amarela', '/emp/localizacao?pos=J-07-03-01', true, true, []]);
   /* 3. informou tudo: some; informou só o peso: fica o que falta */
   assert.ok(PPM.definir(dir, 'KJDD-gold', { id: 1, kg: 2, medida: { l: 30, a: 20, p: 25 } }, 'ana', hora).ok); assert.ok(!(await pesar()).some((x) => /KJDD/.test(x)));
+  b.produtos[7] = Object.assign({}, b.produtos[1], { id: 7, codigo: 'SUMIU' }); hora += 3700000; await CT.tocar('good'); assert.ok((await pesar()).includes('Pesar e medir SUMIU em A-02-01-02'));
   assert.ok(PPM.definir(dir, 'SUMIU', { id: 7, kg: 2 }, 'ana', hora).ok); assert.ok((await pesar()).includes('Medir SUMIU em A-02-01-02'));
   /* 4. preencheram no Bling: a pergunta da hora seguinte tira a tarefa */
   b.produtos[2].pesoBruto = 1; hora += 3700000; await CT.tocar('good'); assert.ok(!(await pesar()).some((x) => /SO-PESO/.test(x)));
   /* 5. o Bling fora do ar por mais de um dia: não se sabe mais, ninguém é cobrado; o arquivo que não lê vira aviso, nunca "nenhuma" */
   hora += 25 * 3600000; assert.deepStrictEqual(await pesar(), []); hora -= 25 * 3600000;
-  { const f = path.join(dir, 'produto-peso-medida.json'), x = fs.readFileSync(f); fs.writeFileSync(f, '{'); const r = await lista(); assert.deepStrictEqual([r.tarefas.filter((y) => y.tipo === 'pesar').length, r.avisos.filter((a) => /pesar e medir não carregaram/.test(a)).length], [0, 1]); fs.writeFileSync(f, x); }
+  for (const n of ['produto-peso-medida.json', 'produto-volumes.json']) { const f = path.join(dir, n), x = fs.readFileSync(f); fs.writeFileSync(f, '{'); const r = await lista(); assert.deepStrictEqual([r.tarefas.filter((y) => y.tipo === 'pesar').length, r.avisos.filter((a) => /pesar e medir não carregaram/.test(a)).length], [0, 1]); fs.writeFileSync(f, x); }
   assert.ok(E.definir({ endereco: 'A-01-01-02', sku: 'SO-MEDIDA', qtd: 0, quem: 'x', agora: hora }).ok); assert.ok(!(await pesar()).some((x) => /SO-MEDIDA/.test(x)), 'não está mais no galpão');
   console.log = log; console.log('ok — o contado sem peso ou medida no Bling e no WMS vira tarefa do estoquista, e só some com o dado informado');
 })().catch((e) => { console.log = log; console.warn = warn; console.error(e); process.exit(1); });

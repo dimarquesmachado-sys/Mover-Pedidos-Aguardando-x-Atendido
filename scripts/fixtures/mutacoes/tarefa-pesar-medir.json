@@ -8,7 +8,7 @@
   {
    "nome": "pm1 cobra sem ter perguntado ao Bling",
    "arquivo": "lib/checkout/completar-tabela-wms.js",
-   "de": "!falta.has(id) || !(t - Number(tentados[id]) < DIA_MS) ||",
+   "de": "!falta.has(id) || !respondeu(id) ||",
    "para": "!falta.has(id) ||"
   },
   {
@@ -58,6 +58,30 @@
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
    "de": "x.falta.length === 2 ? 'Pesar e medir '",
    "para": "true ? 'Pesar e medir '"
+  },
+  {
+   "nome": "pm11 só com o peso respondido, manda medir",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": " && novo('unidade de medida');",
+   "para": ";"
+  },
+  {
+   "nome": "pm12 a resposta velha vale pra sempre",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "t - Number(dc[c]) < DIA_MS",
+   "para": "Number(dc[c]) > 0"
+  },
+  {
+   "nome": "pm13 os volumes que não leem somem com as tarefas",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": ", lida, VOL.ler(dir)]",
+   "para": ", lida]"
+  },
+  {
+   "nome": "pm14 a tela não pede a medida em outra unidade",
+   "arquivo": "lib/produto-peso-medida.js",
+   "de": "if (!d || d.u !== 1) r.push('medida');",
+   "para": "if (!d) r.push('medida');"
   }
  ]
 }
