@@ -1,0 +1,117 @@
+{
+ "origem": "O produto contado no galpão sem cadastro no Bling (30/12)",
+ "_nota": "cadastro-excluido, galpao-sem-cadastro, galpao-estoque › definir/religar",
+ "testes": [
+  "scripts/teste-sem-cadastro.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "sc1 a trava não barra",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (q > antes) { const sc =",
+   "para": "if (false) { const sc ="
+  },
+  {
+   "nome": "sc2 a trava barra até contar menos",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (q > antes) { const sc =",
+   "para": "if (true) { const sc ="
+  },
+  {
+   "nome": "sc3 marca pela lista, sem perguntar",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "if (vivo && vivo === x.id) return 'vivo';",
+   "para": "if (vivo && vivo === x.id) return 'excluido';"
+  },
+  {
+   "nome": "sc4 sem resposta do Bling vira excluído",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "if (!vivo && r.inconclusivo) return null;",
+   "para": ""
+  },
+  {
+   "nome": "sc5 religa sem ver se o contado está vivo",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "  if (x.id) {\n    let det = null;",
+   "para": "  if (false) {\n    let det = null;"
+  },
+  {
+   "nome": "sc6 o kit vale como cadastro da peça",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "!['E', 'V'].includes(String(r.produto.formato || '').toUpperCase())",
+   "para": "true"
+  },
+  {
+   "nome": "sc7 um e-mail a cada passada",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "!d.skus[k].avisado && !(d.skus[k].tentativas >= MAX_EMAILS)); if",
+   "para": "!(d.skus[k].tentativas >= MAX_EMAILS)); if"
+  },
+  {
+   "nome": "sc8 insiste no e-mail pra sempre",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": " && !(d.skus[k].tentativas >= MAX_EMAILS)",
+   "para": ""
+  },
+  {
+   "nome": "sc9 o pedaço da lista prova ausência",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "(completo && sit === undefined",
+   "para": "(sit === undefined"
+  },
+  {
+   "nome": "sc10 quem foi restaurado fica marcado",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": "else if (d.skus[k] && (sit !== undefined ||",
+   "para": "else if (false && (sit !== undefined ||"
+  },
+  {
+   "nome": "sc11 o Desfazer volta o id do excluído",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "for (const c of s.celulas) poe(c && c.antes); poe(s.zerado);",
+   "para": ""
+  },
+  {
+   "nome": "sc12 a passada não pede os excluídos",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "&criterio=5&dataAlteracaoInicial=",
+   "para": "&dataAlteracaoInicial="
+  },
+  {
+   "nome": "sc13 o aviso do Bling não confere o excluído",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "if (!det || String(det.id) !== id || det.situacao === 'E') semCadastro.push(id);",
+   "para": ""
+  },
+  {
+   "nome": "sc14 a exclusão definitiva é ignorada",
+   "arquivo": "lib/checkout/aviso-bling.js",
+   "de": "'updated', 'deleted']",
+   "para": "'updated']"
+  },
+  {
+   "nome": "sc15 o estoquista abre a tela",
+   "arquivo": "lib/checkout/rotas-sem-cadastro.js",
+   "de": "if (souAdmin(quem) !== true) return nao(403, 'só admin');",
+   "para": ""
+  },
+  {
+   "nome": "sc16 o pedido de outro site vale",
+   "arquivo": "lib/checkout/rotas-sem-cadastro.js",
+   "de": "if (csrf) return nao(403, csrf);",
+   "para": ""
+  },
+  {
+   "nome": "sc17 zerado continua na lista",
+   "arquivo": "lib/checkout/cadastro-excluido.js",
+   "de": ".filter((k) => c.has(k)).map((k) => { const x = c.get(k), m",
+   "para": ".map((k) => { const x = c.get(k) || { sku: k, locais: [] }, m"
+  },
+  {
+   "nome": "sc18 o menu mostra pro estoquista",
+   "arquivo": "lib/checkout/painel/atalhos-galpao.js",
+   "de": "'/sem-cadastro', 'admin']",
+   "para": "'/sem-cadastro']"
+  }
+ ]
+}

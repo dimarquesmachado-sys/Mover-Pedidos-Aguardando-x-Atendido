@@ -36,10 +36,10 @@
    "para": "if ("
   },
   {
-   "nome": "av6 a exclusão é lida",
+   "nome": "av6 a exclusão de quem não está no galpão gasta uma passada",
    "arquivo": "lib/checkout/aviso-bling.js",
-   "de": "!['created', 'updated'].includes(acao)",
-   "para": "!acao"
+   "de": "if (!noIndice.has(id) && !f.apagado) passada",
+   "para": "if (!noIndice.has(id)) passada"
   },
   {
    "nome": "av7 o id sem conferir vai pro endereço do Bling",
@@ -56,7 +56,7 @@
   {
    "nome": "av9 o não contado gasta leitura",
    "arquivo": "lib/checkout/aviso-bling.js",
-   "de": "if (!contados.has(id)) { if (!noIndice.has(id)) passada = true; continue; }",
+   "de": "if (!contados.has(id)) { if (!noIndice.has(id) && !f.apagado) passada = true; continue; }",
    "para": ""
   },
   {
@@ -74,7 +74,7 @@
   {
    "nome": "av12 o produto novo espera os 10 minutos",
    "arquivo": "lib/checkout/aviso-bling.js",
-   "de": "if (!noIndice.has(id)) passada = true; continue;",
+   "de": "if (!noIndice.has(id) && !f.apagado) passada = true; continue;",
    "para": "continue;"
   },
   {

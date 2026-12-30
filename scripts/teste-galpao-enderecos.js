@@ -531,12 +531,12 @@ function canvasFalso(W, H) {
        ambos"): na barra, o dia a dia escrito; o resto no "Mais ▾"; o admin no "🔐 Admin ▾"; no celular, a mesma lista com um título por grupo */
     assert.deepStrictEqual([hrefs(h), atual(h)], [['/girassol-backup-offline/guardar', '/girassol-backup-offline/separar', '/girassol-backup-offline/localizacao-repor', '/girassol-backup-offline/localizacao-caixas', '/girassol-backup-offline/localizacao-caixa-codigo', '/girassol-backup-offline/enderecos', '/girassol-backup-offline/galpao-medidas', '/girassol-backup-offline/painel'], '📍 Mapeamento'], 'estoquista: o dia a dia, as caixas e o galpão (no Mais ▾) e o Checkout; o Mapeamento aceso; sem Aprovar');
     h = A.html('/amb-checkout-offline', 'enderecos', true);
-    assert.deepStrictEqual([hrefs(h), atual(h)], [['/amb-checkout-offline/localizacao', '/amb-checkout-offline/guardar', '/amb-checkout-offline/separar', '/amb-checkout-offline/localizacao-repor', '/amb-checkout-offline/localizacao-caixas', '/amb-checkout-offline/localizacao-caixa-codigo', '/amb-checkout-offline/galpao-medidas', '/amb-checkout-offline/galpao-aprovar', '/amb-checkout-offline/peso-medida', '/amb-checkout-offline/galpao-relatorios', '/amb-checkout-offline/galpao-configuracoes', '/amb-checkout-offline/logins-abertos'], '🏷️ Endereços'], 'admin: o grupo 🔐 Admin (✅ Aprovar, 📊 Relatórios, ⚙️ Configurações, 🔓 Logins), sem o Checkout (25/12: ele está na barra dos sistemas); os Endereços acesos dentro do Mais ▾');
+    assert.deepStrictEqual([hrefs(h), atual(h)], [['/amb-checkout-offline/localizacao', '/amb-checkout-offline/guardar', '/amb-checkout-offline/separar', '/amb-checkout-offline/localizacao-repor', '/amb-checkout-offline/localizacao-caixas', '/amb-checkout-offline/localizacao-caixa-codigo', '/amb-checkout-offline/galpao-medidas', '/amb-checkout-offline/galpao-aprovar', '/amb-checkout-offline/sem-cadastro', '/amb-checkout-offline/peso-medida', '/amb-checkout-offline/galpao-relatorios', '/amb-checkout-offline/galpao-configuracoes', '/amb-checkout-offline/logins-abertos'], '🏷️ Endereços'], 'admin: o grupo 🔐 Admin (✅ Aprovar, 📊 Relatórios, ⚙️ Configurações, 🔓 Logins), sem o Checkout (25/12: ele está na barra dos sistemas); os Endereços acesos dentro do Mais ▾');
     { const b = barra(h);   /* a tela em que se está dentro de um grupo: o botão do grupo aceso, com o nome dela */
       assert.ok(b.includes('<details data-grupo="mais" data-aqui="1"') && b.includes('<summary>🏷️ Endereços ▾</summary>') && b.includes('<details data-grupo="admin" ontoggle=') && b.includes('<summary>🔐 Admin ▾</summary>'), 'o Mais ▾ aceso com o nome da tela; o Admin, não');
       assert.ok(!/aria-label="[^"]*" title="/.test(b), 'NENHUM item só de ícone na barra (o nome sempre escrito)');
       const e = A.html('/amb-checkout-offline', 'enderecos', false);
-      assert.ok(!e.slice(e.indexOf('<nav')).includes('data-grupo="admin"') && !/Admin|galpao-aprovar|peso-medida|galpao-relatorios|galpao-configuracoes|logins-abertos/.test(e.slice(e.indexOf('<nav'))), 'o estoquista não recebe NADA do grupo Admin (nem o título)');
+      assert.ok(!e.slice(e.indexOf('<nav')).includes('data-grupo="admin"') && !/Admin|galpao-aprovar|sem-cadastro|peso-medida|galpao-relatorios|galpao-configuracoes|logins-abertos/.test(e.slice(e.indexOf('<nav'))), 'o estoquista não recebe NADA do grupo Admin (nem o título)');
       assert.deepStrictEqual(A.GRUPOS.map((g) => g[0]), ['dia', 'caixas', 'galpao', 'admin', 'outros']);
       assert.deepStrictEqual([].concat(...A.GRUPOS.map((g) => g[2])).sort(), A.TELAS.map((t) => t[0]).sort(), 'toda tela está em um grupo, uma vez');
       assert.deepStrictEqual(A.GRUPOS.find((g) => g[0] === 'admin')[2].slice().sort(), A.TELAS.filter((t) => t[3] === 'admin').map((t) => t[0]).sort(), 'o grupo Admin é exatamente as telas de admin'); }
@@ -570,7 +570,7 @@ function canvasFalso(W, H) {
          o ícone dele — o 📥 nas Devoluções, o ↩️ no Desfazer */
       for (const pre of Object.keys(A.DEVOLUCOES)) {
         const icones = [...(barra(A.html(pre, 'localizacao', true, { instrucoes: true, desfazer: true, sair: true })) + barra(A.html(pre, 'localizacao', false)).split('</details>').pop()).matchAll(/<(?:a|span|button)\b[^>]*>([^\s<]+)/g)].map((m) => m[1]);   /* (25/12: o 🛒 e o 📥, do menu do estoquista) (13/12: o ícone vai até o espaço ou a próxima etiqueta — o 📊 e a ⚙️ ficam colados, sem o tracinho entre eles) */
-        assert.deepStrictEqual([icones.length, new Set(icones).size, icones.includes('📥'), icones.includes('↩️'), icones.filter((x) => x === '📖').length], [19, 18, true, true, 2],   /* (22/12: as 📖 Instruções duas vezes — no Mais ▾ e, na janela larga, na barra) */ pre + ': um ícone diferente em cada item do menu: ' + icones.join(' '));   /* (09/12: e a ⚙️ das Configurações; 13/12: e o 📊 dos Relatórios; 15/12: e o 📏 das Medidas; 21/12: e o 📦 🗃️ 🔖 🚚 ⬇️ 🔓 — o mesmo menu no celular e no notebook) */
+        assert.deepStrictEqual([icones.length, new Set(icones).size, icones.includes('📥'), icones.includes('↩️'), icones.filter((x) => x === '📖').length], [20, 19, true, true, 2],   /* (22/12: as 📖 Instruções duas vezes — no Mais ▾ e, na janela larga, na barra) */ pre + ': um ícone diferente em cada item do menu: ' + icones.join(' '));   /* (09/12: e a ⚙️ das Configurações; 13/12: e o 📊 dos Relatórios; 15/12: e o 📏 das Medidas; 21/12: e o 📦 🗃️ 🔖 🚚 ⬇️ 🔓 — o mesmo menu no celular e no notebook) */
       }
       /* o ALTO DA TELA numa linha na tela larga (logo · empresa · área · menu), nas três telas: o estilo vem da barra */
       const est = A.html('/g', 'enderecos', true).split('</style>')[0];
@@ -619,13 +619,13 @@ function canvasFalso(W, H) {
         '<a href="/g/guardar">🚚 A guardar</a>' + TR + '<a href="/g/separar">📦 Separar</a>' + TR + '<a href="/g/localizacao-repor">⬇️ Reposição</a>' + TR +
         '<details data-grupo="mais" data-aqui="1"' + TG + '<summary>🏷️ Endereços ▾</summary><div><em>Caixas</em><a href="/g/localizacao-caixas">🗃️ Caixa master pendente</a><a href="/g/localizacao-caixa-codigo">🔖 Caixas com código</a>' +
         '<em>Galpão</em><span aria-current="page">🏷️ Endereços</span><a href="/g/galpao-medidas">📏 Medidas do galpão</a></div></details>' + TR +
-        '<details data-grupo="admin"' + TG + '<summary>🔐 Admin ▾</summary><div><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/peso-medida">⚖️ Peso e medida</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a><a href="/g/logins-abertos">🔓 Logins abertos</a></div></details></nav>');
+        '<details data-grupo="admin"' + TG + '<summary>🔐 Admin ▾</summary><div><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/sem-cadastro">🚫 Sem cadastro no Bling</a><a href="/g/peso-medida">⚖️ Peso e medida</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a><a href="/g/logins-abertos">🔓 Logins abertos</a></div></details></nav>');
       /* … e a do celular: UM botão com o nome da tela, que abre a MESMA lista, com um título em cada grupo */
       assert.strictEqual(h.slice(h.indexOf('<details class="atalhos-cel"')), '<details class="atalhos-cel" data-barra="galpao" ontoggle="' + A.FECHA_FORA.replace(/>/g, '&gt;') + '"><summary><span>🏷️ Endereços</span><small>opções</small><b aria-hidden="true">▾</b></summary>' +
         '<div><em>Dia a dia</em><a href="/g/localizacao">📍 Mapeamento de Estoque</a><a href="/g/guardar">🚚 A guardar</a><a href="/g/separar">📦 Separar pela posição</a><a href="/g/localizacao-repor">⬇️ Reposição</a>' +
         '<em>Caixas</em><a href="/g/localizacao-caixas">🗃️ Caixa master pendente</a><a href="/g/localizacao-caixa-codigo">🔖 Caixas com código</a>' +
         '<em>Galpão</em><span aria-current="page">🏷️ Endereços</span><a href="/g/galpao-medidas">📏 Medidas do galpão</a>' +
-        '<em>🔐 Admin</em><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/peso-medida">⚖️ Peso e medida</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a><a href="/g/logins-abertos">🔓 Logins abertos</a>' +
+        '<em>🔐 Admin</em><a href="/g/galpao-aprovar">✅ Aprovar contagem</a><a href="/g/sem-cadastro">🚫 Sem cadastro no Bling</a><a href="/g/peso-medida">⚖️ Peso e medida</a><a href="/g/galpao-relatorios">📊 Relatórios</a><a href="/g/galpao-configuracoes">⚙️ Configurações</a><a href="/g/logins-abertos">🔓 Logins abertos</a>' +
         '<small>WMS ' + A.VERSAO_TEXTO + '</small></div></details>' + BARRA_SIS);
       /* as mesmas telas na barra e no celular, pros dois papéis (o dono: "tudo tem q ter em ambos") */
       for (const adm of [false, true]) for (const tl of A.TELAS.filter((t) => !t[3] || adm).map((t) => t[0])) { const x = A.html('/g', tl, adm, { sair: true, instrucoes: true, desfazer: true });
@@ -694,7 +694,7 @@ function canvasFalso(W, H) {
       /* (22/12) o menu em grupos: a barra e o botão do celular com as MESMAS telas (nos Endereços, a tela em que se está não tem link). Na
          barra o 🛒 Checkout vem antes do grupo do admin; no celular, o Outros (com ele) fica no fim */
       const base = ['/g/localizacao', '/g/guardar', '/g/separar', '/g/localizacao-repor', '/g/localizacao-caixas', '/g/localizacao-caixa-codigo', '/g/galpao-medidas'];
-      const doAdmin = adm ? ['/g/galpao-aprovar', '/g/peso-medida', '/g/galpao-relatorios', '/g/galpao-configuracoes', '/g/logins-abertos'] : [];
+      const doAdmin = adm ? ['/g/galpao-aprovar', '/g/sem-cadastro', '/g/peso-medida', '/g/galpao-relatorios', '/g/galpao-configuracoes', '/g/logins-abertos'] : [];
       assert.deepStrictEqual([hrefs(x), hrefsCel(x)], [base.concat(adm ? [] : ['/g/painel'], doAdmin), base.concat(doAdmin, adm ? [] : ['/g/painel'])], 'a barra e o botão com as mesmas telas (admin=' + adm + ')');
     }
     assert.ok(A.html('/g', 'galpao-aprovar', false).includes('<summary><span>☰ Telas do galpão</span>'), 'tela que não está na lista de quem vê: o botão diz o que é');
@@ -774,7 +774,7 @@ function canvasFalso(W, H) {
         assert.ok(css.includes('input::placeholder{color:var(--calmo);opacity:1}') && razao(cor('calmo'), campo) >= 4.5, quem + 'o texto de exemplo do campo apagado');
         assert.ok(razao(cor('texto'), campo) >= 7, quem + 'o texto digitado com pouco contraste');
       }
-      { const base = [P + '/localizacao', P + '/guardar', P + '/separar', P + '/localizacao-repor', P + '/localizacao-caixas', P + '/localizacao-caixa-codigo', P + '/enderecos', P + '/galpao-medidas'], adm = [P + '/peso-medida', P + '/galpao-relatorios', P + '/galpao-configuracoes', P + '/logins-abertos'];
+      { const base = [P + '/localizacao', P + '/guardar', P + '/separar', P + '/localizacao-repor', P + '/localizacao-caixas', P + '/localizacao-caixa-codigo', P + '/enderecos', P + '/galpao-medidas'], adm = [P + '/sem-cadastro', P + '/peso-medida', P + '/galpao-relatorios', P + '/galpao-configuracoes', P + '/logins-abertos'];
         assert.deepStrictEqual([hrefs(ap), hrefsCel(ap), atual(ap)], [base.concat(adm), base.concat(adm), '✅ Aprovar contagem'], pasta + ': a aprovação leva pras outras (22/12: o menu em grupos — as mesmas telas na barra e no celular)'); }
     }
     /* a rota decide pela SESSÃO: o estoquista nem recebe o link; sem a peça souAdmin, ninguém */

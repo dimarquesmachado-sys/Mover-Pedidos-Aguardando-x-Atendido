@@ -139,6 +139,8 @@
   .pl-desenho button.pl.pl-defeito.tem{background:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0 3px,transparent 3px 8px);border:2px dashed #fff;outline:0}
   .pl-desenho button.pl.pl-defeito:hover,.pl-desenho button.pl.pl-defeito:focus-visible{border-color:#fff}
   .pl-desenho button.pl.pl-defeito[aria-pressed="true"]{background:rgba(255,255,255,.3);border:3px dashed #fff;outline:0;box-shadow:0 0 0 2px rgba(255,214,10,.45),0 0 16px rgba(255,214,10,.9)}
+  /* 30/12: 🚫 o produto sem cadastro no Bling, no card da posição */
+  .item>.sem-cad{flex:1 1 100%;grid-column:1/-1;min-width:0;border:2px solid var(--difere);border-radius:9px;padding:7px 10px;font-size:14px;line-height:1.35;margin-top:4px}
   /* 03/12 — o card MAIS ENXUTO (o dono, com o desenho no paint: "deixa mais enxuto. esse botão embaixo, traz ele mais
      linha de cima, assim economiza espaço … pega de exemplo e inspiração", nas cores do WMS): a linha de cima com o 📦, a
      posição (o tipo, o nível e o Apto embaixo dela) e o campo de buscar o produto; a caixa de LANÇAR com o título e o tanto
