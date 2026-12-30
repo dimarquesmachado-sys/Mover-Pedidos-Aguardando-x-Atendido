@@ -89,7 +89,7 @@ const MINUSCULO = { id: 7, codigo: 'abc', nome: 'O minúsculo', situacao: 'A' };
     const h = require('../lib/checkout/rotas-catalogo').criar({ prefixo: '/g', json: (res, st, b) => { corpo = b; }, readBody: async () => ({}), readJson: (f, p) => p, writeJson: () => {}, blingGet,
       sleep: async () => {}, PAUSA_MS: 0, skuEanCache: () => ({}), lerIndiceEan: () => ({}), produtoDetalhe: P.produtoDetalhe, getPossiveisGtins: P.getPossiveisGtins, primeiraImagem: () => '',
       localizacaoDeProduto: P.localizacaoDeProduto, salvarNoIndiceEan: () => {}, indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({}), blingWrite: async () => ({ ok: true }),
-      locCache: () => ({}), salvarLoc: () => {}, ehAdmin: () => false, validarSessao: () => null, CACHE_DIR: tmp, KIT_CACHE_FILE: path.join(tmp, 'k.json'), primeiroEan: P.primeiroEan, codigosDaEmbalagem: P.codigosDaEmbalagem, esquecerDetalhe: P.esquecerDetalhe });
+      locCache: () => ({}), salvarLoc: () => {}, ehAdmin: () => false, validarSessao: () => null, CACHE_DIR: fs.mkdtempSync(path.join(tmp, 'b-')), KIT_CACHE_FILE: path.join(tmp, 'k.json'), primeiroEan: P.primeiroEan, codigosDaEmbalagem: P.codigosDaEmbalagem, esquecerDetalhe: P.esquecerDetalhe });
     await h({ method: 'GET', headers: {} }, {}, new URL('http://x/g/buscar-produto?q=' + encodeURIComponent(q)), 'GET');
     return { corpo, vistos };
   };

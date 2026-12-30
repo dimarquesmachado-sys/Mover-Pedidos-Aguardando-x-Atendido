@@ -86,8 +86,8 @@
   {
    "nome": "pn14 o relógio não toca",
    "arquivo": "lib/checkout/agendador.js",
-   "de": "_si(() => require('./produtos-novos-indice').tocar(empresa), 10 * 60 * 1000);",
-   "para": "_si(() => null, 10 * 60 * 1000);"
+   "de": "_si(() => require('./produtos-novos-indice').tocar(empresa).then(",
+   "para": "_si(() => Promise.resolve().then("
   },
   {
    "nome": "pn15 a busca não registra a empresa",
