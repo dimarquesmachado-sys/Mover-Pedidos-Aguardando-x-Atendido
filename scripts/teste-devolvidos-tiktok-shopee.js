@@ -74,7 +74,8 @@ const por = (r) => Object.fromEntries(r.pedidos.map((p) => [p.codigo, p]));
     r = monta({ fin: '{"pedidos":[]}' }).ler(); assert.ok(/^TikTok: /.test(r.avisos[0]) && r.pedidos.every((p) => p.marketplace === 'shopee'));
     r = monta({ dev: '[]' }).ler(); assert.ok(r.avisos.length === 2 && /^Shopee: não consegui ler as devoluções guardadas/.test(r.avisos[1])); assert.strictEqual(r.pedidos.filter((p) => p.marketplace === 'tiktok').length, 4);
     r = monta({ car: '{' }).ler(); assert.ok(r.avisos.length === 2 && /^Shopee: não consegui ler a carteira guardada, só entraram as devoluções que a Shopee já marca como pagas/.test(r.avisos[1])); assert.ok(!por(r)['261121AAAA0002'] && por(r)['261120AAAA0001']);
-    r = monta({ car: null }).ler(); assert.strictEqual(r.avisos.length, 1); assert.ok(!por(r)['261121AAAA0002'] && !por(r)['261127AAAA0012'] && por(r)['261126AAAA0011'].devolvido === 40, 'sem a carteira, só o que a Shopee marca como pago');
+    for (const ruim of ['{"transacoes":[]}', '{}']) { r = monta({ car: ruim }).ler(); assert.ok(r.avisos.length === 2 && /^Shopee: não consegui ler a carteira guardada.*sem a lista de lançamentos/.test(r.avisos[1]), 'a carteira sem a lista é aviso (Codex #2569): ' + r.avisos.join(' | ')); assert.ok(!por(r)['261121AAAA0002'] && por(r)['261120AAAA0001']); }
+    r = monta({ car: null }).ler(); assert.ok(r.avisos.length === 2 && /ainda não foi guardada/.test(r.avisos[1])); assert.ok(!por(r)['261121AAAA0002'] && !por(r)['261127AAAA0012'] && por(r)['261126AAAA0011'].devolvido === 40, 'sem a carteira, só o que a Shopee marca como pago');
     assert.throws(() => T.ler({ empresa: 'x' }), /falta empresa\/cacheDir/); }
 
   /* ── D: as três empresas, pela conferência de verdade, e a tela ── */

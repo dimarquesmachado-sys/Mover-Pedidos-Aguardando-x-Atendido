@@ -38,8 +38,8 @@
   {
    "nome": "m11 a carteira estragada fica calada",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "catch (e) { avisos.push('Shopee: não consegui ler a carteira guardada, só entraram as devoluções que a Shopee já marca como pagas (' + porque(e) + ')'); }",
-   "para": "catch (e) { }"
+   "de": "catch (e) { car = null; avisos.push('Shopee: não consegui ler a carteira guardada, só entraram as devoluções que a Shopee já marca como pagas (' + porque(e) + ')'); }",
+   "para": "catch (e) { car = null; }"
   },
   {
    "nome": "m12 a lista de pedidos do TikTok que não é lista passa",
@@ -124,6 +124,18 @@
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
    "de": "if (p.so_ajuste && reais(p.ajustes_depois) < 0) naoSei++;",
    "para": "if (p.so_ajuste) naoSei++;"
+  },
+  {
+   "nome": "m22 a carteira sem a lista de lançamentos passa calada",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "if (!objeto(car.transacoes)) throw new Error('sem a lista de lançamentos'); }",
+   "para": "if (!objeto(car.transacoes)) car = { transacoes: {} }; }"
+  },
+  {
+   "nome": "m23 a Shopee sem a carteira guardada passa calada",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "if (!car) throw new Error('ainda não foi guardada'); ",
+   "para": "if (!car) car = { transacoes: {} }; "
   }
  ]
 }
