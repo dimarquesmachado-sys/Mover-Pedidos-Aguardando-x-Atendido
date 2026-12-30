@@ -1,0 +1,22 @@
+{
+ "origem": "F7a do Financeiro (30/12/2026): o que falta no mês, pelas vendas de cada canal",
+ "testes": ["scripts/teste-financas-conferente.js"],
+ "mutacoes": [
+  {"nome": "c1 arquivo tirado conta", "arquivo": "lib/financas-conferente.js", "de": "x && !x.tirado && !x.outra", "para": "x && !x.outra"},
+  {"nome": "c2 arquivo de outra empresa conta", "arquivo": "lib/financas-conferente.js", "de": "x && !x.tirado && !x.outra", "para": "x && !x.tirado"},
+  {"nome": "c3 qualquer mês serve", "arquivo": "lib/financas-conferente.js", "de": "d.guarda.tipos.includes(x.tipo) && cobre(x, mes)", "para": "d.guarda.tipos.includes(x.tipo)"},
+  {"nome": "c4 qualquer tipo serve", "arquivo": "lib/financas-conferente.js", "de": "x.origem === d.guarda.origem && d.guarda.tipos.includes(x.tipo)", "para": "x.origem === d.guarda.origem"},
+  {"nome": "c5 sem vendas lidas vira sem falta", "arquivo": "lib/financas-conferente.js", "de": "nao_sei.push(mes); continue;", "para": "continue;"},
+  {"nome": "c6 cedo conta como falta", "arquivo": "lib/financas-conferente.js", "de": "if (situacao === 'falta' && !cedo) faltam++;", "para": "if (situacao === 'falta') faltam++;"},
+  {"nome": "c7 notas sem ler viram falta", "arquivo": "lib/financas-conferente.js", "de": "quantos === null ? 'nao_sei' : quantos > 0 ? 'ver' : 'falta'", "para": "quantos > 0 ? 'ver' : 'falta'"},
+  {"nome": "c10 CT-e de qualquer um vira tem", "arquivo": "lib/financas-conferente.js", "de": "quantos === null ? 'nao_sei' : quantos > 0 ? 'ver' : 'falta'", "para": "quantos === null ? 'nao_sei' : quantos > 0 ? 'tem' : 'falta'"},
+  {"nome": "c11 o mês sem conferir não é dito", "arquivo": "lib/financas-conferente.js", "de": "if (situacao === 'nao_sei' && !sem_conferir.includes(mes)) sem_conferir.push(mes);", "para": ""},
+  {"nome": "r5 notas estragadas viram zero CT-e", "arquivo": "lib/checkout/rotas-financas-conferente.js", "de": "!n || n.erro || !Array.isArray(n.grupos) ? null :", "para": "!n || !Array.isArray(n.grupos) ? 0 :"},
+  {"nome": "c8 o mês de agora entra", "arquivo": "lib/financas-conferente.js", "de": "if (s > o.hoje.slice(0, 7)) break;", "para": "if (mes > o.hoje.slice(0, 7)) break;"},
+  {"nome": "c9 peso sempre crédito", "arquivo": "lib/financas-conferente.js", "de": "r === 'presumido' ? 'credito' : r === 'simples' ? 'comprovante' : null", "para": "'credito'"},
+  {"nome": "r1 resposta cortada vale", "arquivo": "lib/checkout/rotas-financas-conferente.js", "de": "r.corpo.ok === true && !r.corpo.truncado", "para": "r.corpo.ok === true"},
+  {"nome": "r2 canal sem contagem vira zero", "arquivo": "lib/checkout/rotas-financas-conferente.js", "de": "if (!Number.isInteger(n) || n < 0) return null;", "para": "if (!Number.isInteger(n) || n < 0) continue;"},
+  {"nome": "r3 lista estragada vira vazia", "arquivo": "lib/checkout/rotas-financas-conferente.js", "de": "if (!l.ok) { json(res, l.status || 500, { ok: false, erro: l.erro }); return true; }", "para": "if (!l.ok) l.docs = [];"},
+  {"nome": "r4 ano futuro passa", "arquivo": "lib/checkout/rotas-financas-conferente.js", "de": " || ano > hoje.slice(0, 4)", "para": ""}
+ ]
+}
