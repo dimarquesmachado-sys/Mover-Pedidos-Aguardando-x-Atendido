@@ -46,7 +46,7 @@ const raiz = path.join(__dirname, '..');
     }
     const ult = st && (st.ultima || st.ultimaRodada || st);
     const lista = (ult && (ult.etapas || ult.passos)) || [];
-    return { log, etapas: lista.map((e) => (e.nome || e.etapa) + ' => ' + (e.ok === false || e.erro ? 'ERRO ' + (e.erro || '') : 'ok ' + (e.resultado || e.msg || ''))) };
+    return { log, cruas: lista, etapas: lista.map((e) => (e.nome || e.etapa) + ' => ' + (e.ok === false || e.erro ? 'ERRO ' + (e.erro || '') : 'ok ' + (e.resultado || e.msg || ''))) };
   };
   const antigo = (pasta, fixture) => {
     const arq = path.join(raiz, pasta, '_noturna_antiga_teste.js');
@@ -71,6 +71,10 @@ const raiz = path.join(__dirname, '..');
     assert.deepStrictEqual(gn.log, gv.log, 'Girassol: as chamadas (ou a ordem) mudaram');
     assert.ok(gn.etapas.length >= 10, 'não li o resultado das etapas pela rota de status: ' + JSON.stringify(gn.etapas).slice(0, 200));
     assert.deepStrictEqual(gn.etapas, gv.etapas, 'Girassol: o resultado das etapas mudou');
+    /* 30/12: o extrato do Mercado Pago (lib/financas-mp-api), só na empresa que tem o Financeiro e o acesso; o que deu errado é erro da etapa */
+    { const MPA = require('../lib/financas-mp-api'), antes = [MPA.ligado, MPA.coletar], so = (r) => r.etapas.filter((x) => /Mercado Pago/.test(x)), pede = []; MPA.ligado = (e) => e === 'girassol'; try {
+      MPA.coletar = async (e) => { pede.push(e); return { guardados: ['2026-11'] }; }; const bom = await rodar(daEmpresa('girassol')); assert.deepStrictEqual([bom.etapas.indexOf('extrato do Mercado Pago => ok '), pede], [bom.etapas.indexOf('pagamentos do TikTok => ok ') + 1, ['girassol']]); assert.deepStrictEqual(so(await rodar(daEmpresa('amb'))), []);
+      MPA.coletar = async () => ({ erro: 'não li' }); const ruim = (await rodar(daEmpresa('girassol'))).cruas.find((x) => /Mercado Pago/.test(x.nome)); assert.strictEqual(ruim.estado, 'erro'); assert.ok(/não li/.test(JSON.stringify(ruim))); } finally { [MPA.ligado, MPA.coletar] = antes; } }
     // AMB: as mesmas chamadas, na ordem da Girassol
     const av = comTikTok120(await rodar(antigo('amb-checkout-offline', 'noturna-amb-antes.js')));
     const an = await rodar(daEmpresa('amb'));
