@@ -1,0 +1,201 @@
+{
+  "origem": "F2b de docs/NORTE-FINANCAS.md: o mês fechado sem extrato é pedido sozinho ao Mercado Pago",
+  "_nota": "O dono, 30/12/2026: \"faça, sempre pedir, fechou um mês, já importar o extrato\". Pede uma vez, só o que falta, e olha até chegar.",
+  "testes": [
+    "scripts/teste-financas-mp-pedir.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "a1 pede de antes de 2026",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "mes >= DESDE && hoje",
+      "para": "hoje"
+    },
+    {
+      "nome": "a2 pede o mês que ainda não fechou",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "&& hoje >= mais(fimDoMes(mes), FOLGA)",
+      "para": ""
+    },
+    {
+      "nome": "a3 falta a última hora do mês, e vale por inteiro",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "x.fim >= fim)",
+      "para": "x.fim >= fim - 36e5 * 4)"
+    },
+    {
+      "nome": "a5 falta o começo do mês, e vale por inteiro",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "x.ini <= ini && ",
+      "para": ""
+    },
+    {
+      "nome": "a4 a lista estragada vale por nunca pedi",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('a lista dos pedidos ao Mercado Pago está estragada'); return j; }",
+      "para": "return j; }"
+    },
+    {
+      "nome": "b1 não anota antes de pedir",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "vezes: (a ? a.vezes : 0) + 1 }; grava();",
+      "para": "vezes: (a ? a.vezes : 0) + 1 };"
+    },
+    {
+      "nome": "b2 repete o pedido todo dia, sem fim",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "if (a && a.vezes >= VEZES)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "b3 não espera o de antes",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "if (a && faz < ESPERA)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "b4 depois de parar, segue pedindo",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "if (r.parou) continue; ",
+      "para": ""
+    },
+    {
+      "nome": "b5 o que nem saiu conta como pedido",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "if (!x.enviado || x.http === 429) {",
+      "para": "if (x.http === 429) {"
+    },
+    {
+      "nome": "b6 o limite conta como pedido",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "if (!x.enviado || x.http === 429) {",
+      "para": "if (!x.enviado) {"
+    },
+    {
+      "nome": "b7 a recusa de um mês segura os outros",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "r.recusados.push({ mes, porque: jaFoi[mes].erro }); continue; }",
+      "para": "r.recusados.push({ mes, porque: jaFoi[mes].erro }); r.parou = x.erro; continue; }"
+    },
+    {
+      "nome": "b8 sem permissão, insiste nos outros",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "x.http < 500 && x.http !== 401 && x.http !== 403",
+      "para": "x.http < 500"
+    },
+    {
+      "nome": "b9 o que já existe na conta conta como recusado",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "if (x.ja_existe) { r.aguardam.push(mes); continue; }",
+      "para": ""
+    },
+    {
+      "nome": "b10 a recusa some no pedido seguinte",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "if (a.erro) r.recusados.push({ mes, porque: a.erro }); else r.aguardam.push(mes);",
+      "para": "r.aguardam.push(mes);"
+    },
+    {
+      "nome": "c1 pede o mês que já veio por PDF",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "const pede = !ja && PEDIR",
+      "para": "const pede = PEDIR"
+    },
+    {
+      "nome": "c2 pede o que já está na conta",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": " && !PEDIR.inteiro(lista.lista, mes);",
+      "para": ";"
+    },
+    {
+      "nome": "c3 pediu e não olha de novo",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "|| p.length || a.length)",
+      "para": ")"
+    },
+    {
+      "nome": "c4 parou e não olha de novo",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "r.erro || r.parou || r.passa",
+      "para": "r.erro || r.passa"
+    },
+    {
+      "nome": "c7 a lista que não respondeu acaba com a espera",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "r.erro || r.parou || r.passa",
+      "para": "r.parou || r.passa"
+    },
+    {
+      "nome": "c8 o arquivo que não baixou acaba com a espera",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (caiu) r.passa = true;",
+      "para": ""
+    },
+    {
+      "nome": "c9 não baixou, e já pede outro",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (pede && !caiu)",
+      "para": "if (pede)"
+    },
+    {
+      "nome": "c10 os que há não provam, e fica por isso",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (pede && !caiu) faltam.push(mes); else r",
+      "para": "r"
+    },
+    {
+      "nome": "c11 o PDF sendo lido acaba com a espera",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": " r.passa = true; continue; }",
+      "para": " continue; }"
+    },
+    {
+      "nome": "c5 a recusa parece tudo certo",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "(r.parou || (r.recusados && r.recusados.length) ? 'PARCIAL: ' : '')",
+      "para": "''"
+    },
+    {
+      "nome": "c6 o erro do pedido derruba a coleta",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": ".catch((e) => ({ parou: e.message }))",
+      "para": ""
+    },
+    {
+      "nome": "d1 dois relógios na mesma empresa",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (relogios.has(loja) || n >= RODADAS)",
+      "para": "if (n >= RODADAS)"
+    },
+    {
+      "nome": "d5 o dia seguinte não recomeça a conta",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "|| x.hoje !== hoje ? 0",
+      "para": "? 0"
+    },
+    {
+      "nome": "d2 olha pra sempre",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (relogios.has(loja) || n >= RODADAS)",
+      "para": "if (relogios.has(loja))"
+    },
+    {
+      "nome": "d3 a olhada mexe com as outras empresas",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "depoisDoDeploy({ lojas: [loja] })",
+      "para": "depoisDoDeploy({ lojas: [...CASAS.keys()] })"
+    },
+    {
+      "nome": "d4 só estas vale por todas",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "&& (!o || !o.lojas || o.lojas.includes(l))",
+      "para": ""
+    },
+    {
+      "nome": "e1 o que já existe não é dito",
+      "arquivo": "lib/mp-relatorios-comandos.js",
+      "de": "ja_existe: c.ja_existe === true",
+      "para": "ja_existe: false"
+    }
+  ]
+}
