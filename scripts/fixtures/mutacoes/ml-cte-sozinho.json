@@ -166,6 +166,18 @@
    "arquivo": "lib/ml-lote-notas.js",
    "de": "r[ev ? 'eventos_cte' : 'ctes']++;",
    "para": "r.ctes++;"
+  },
+  {
+   "nome": "c14 desistiu do CT-e e esquece a espera do ML",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "espera_ate: esfria ? agora() + pede : null, do_ml: !!esfria",
+   "para": "espera_ate: null, do_ml: false"
+  },
+  {
+   "nome": "c16 a rodada do dia começa no meio da espera",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (!frio && !e.pedido && hoje.hora",
+   "para": "if (!e.pedido && hoje.hora"
   }
  ]
 }

@@ -164,8 +164,8 @@
   {
    "nome": "m27 resgate em quem não puxa",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "if (!e.pedido && sozinho()) {",
-   "para": "if (!e.pedido) {"
+   "de": "if (!frio && !e.pedido && sozinho()) {",
+   "para": "if (!frio && !e.pedido) {"
   },
   {
    "nome": "m28 resgate de qualquer motivo",
