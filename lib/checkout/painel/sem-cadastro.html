@@ -58,6 +58,10 @@
   .it .pos{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px} .it .pos a{color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:7px;padding:3px 8px;font-size:13px;text-decoration:none}
   .it .diz{grid-column:2/-1} .it .diz:empty{display:none}
   .passos{margin:0 0 10px;padding-left:20px;font-size:14px;color:var(--calmo)} .passos b{color:var(--texto)}
+  .it .troca{grid-column:1/-1;background:var(--carta2);border:1px solid var(--linha);border-radius:10px;padding:10px;margin-top:4px}
+  .troca .linha{display:flex;gap:6px} .troca input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:9px;padding:6px 10px;min-height:40px}
+  .troca .op{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:6px;font-weight:500} .troca .op img,.troca .op .semfoto{width:40px;height:40px;flex:none}
+  .troca .op span{min-width:0;overflow-wrap:anywhere} .troca .certo{margin:0 0 8px;font-size:14px;overflow-wrap:anywhere}
   @media (max-width:600px){ .it .acoes,.it .diz{grid-column:1/-1} }
 </style>
 </head>
@@ -75,7 +79,7 @@
     <p class="intro">Produto com peça no galpão que não tem cadastro no Bling. Até resolver, o estoquista não consegue lançar mais peças dele.</p>
     <ul class="passos" id="passos" hidden>
       <li><b>Foi excluído errado?</b> No Bling: Produtos, Situação: Excluídos, e restaure. Depois toque em 🔄 Já restaurei.</li>
-      <li><b>É outro produto?</b> Abra a posição: o estoquista conta o produto certo, cola a etiqueta dele e 🗑️ deleta este.</li>
+      <li><b>É outro produto?</b> Toque em 🏷️ É outro produto e escolha o certo: a contagem passa pra ele, e o estoquista recebe a tarefa de trocar a etiqueta em cada posição.</li>
     </ul>
     <div id="msg" class="msg" role="status" aria-live="polite"></div>
     <div id="lista" class="msg">carregando…</div>
@@ -100,15 +104,25 @@ async function api(caminho, corpo){
 }
 function dizer(texto, tipo){ const m = $('msg'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 function quando(iso){ const d = new Date(iso); return isNaN(d) ? '?' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
-let itens = [], ocupado = false; const falhas = new Map();
+let itens = [], ocupado = false, troca = null; const falhas = new Map();   /* troca: { sku, achados: [], certo } — o quadro 🏷️ aberto */
+const fotoDe = (x) => (/^https:\/\//.test(x.img || '') ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="semfoto"></span>');
 function linha(x){
   const f = falhas.get(x.sku);
-  return '<div class="it" data-sku="' + esc(x.sku) + '">' + (/^https:\/\//.test(x.img || '') ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="semfoto"></span>') +
+  return '<div class="it" data-sku="' + esc(x.sku) + '">' + fotoDe(x) +
     '<div><div class="nome">' + esc(x.nome || x.sku) + '</div><div class="sub">SKU ' + esc(x.sku) + ' · ' + esc(x.quantos) + ' no galpão</div>' +
     '<div class="motivo">' + (x.motivo === 'excluido' ? 'Excluído no Bling' : 'Não existe no Bling') + ' · visto em ' + esc(quando(x.desde)) + '</div>' +
     '<div class="pos">' + x.locais.map((l) => '<a href="' + MOD + '/localizacao?pos=' + encodeURIComponent(l.endereco) + '">📍 ' + esc(l.endereco) + ': ' + esc(l.qtd) + (l.caixa ? ' (caixa ' + esc(l.caixa) + ')' : '') + '</a>').join('') + '</div></div>' +
-    '<div class="acoes"><button type="button" class="principal" data-acao="conferir"' + (ocupado ? ' disabled' : '') + '>🔄 Já restaurei</button></div>' +
+    '<div class="acoes"><button type="button" class="principal" data-acao="conferir"' + (ocupado ? ' disabled' : '') + '>🔄 Já restaurei</button><button type="button" data-acao="outro"' + (ocupado ? ' disabled' : '') + '>🏷️ É outro produto</button></div>' + quadro(x) +
     '<div class="diz msg erro">' + (f ? '⚠️ ' + esc(f) : '') + '</div></div>';
+}
+function quadro(x){
+  if (!troca || troca.sku !== x.sku) return '';
+  const c = troca.certo, d = ocupado ? ' disabled' : '';
+  if (c) return '<div class="troca"><p class="certo">As <b>' + esc(x.quantos) + '</b> do ' + esc(x.sku) + ' passam a ser <b>' + esc(c.nome || c.sku) + '</b>, SKU <b>' + esc(c.sku) + '</b>' + (c.ean ? ', EAN ' + esc(c.ean) : '') +
+    '. Em cada posição (' + x.locais.map((l) => esc(l.endereco)).join(', ') + ') o estoquista recebe a tarefa de trocar a etiqueta. Não dá pra desfazer.</p>' +
+    '<div class="linha"><button type="button" class="principal" data-acao="passar"' + d + '>✅ É este produto</button><button type="button" data-acao="voltar"' + d + '>Voltar</button></div></div>';
+  return '<div class="troca"><div class="linha"><input id="certo" autocomplete="off" placeholder="SKU, EAN ou nome do produto certo" value="' + esc(troca.texto || '') + '"' + d + '><button type="button" data-acao="buscar"' + d + '>Buscar</button></div>' +
+    (troca.achados || []).map((p, i) => '<button type="button" class="op" data-acao="escolher" data-i="' + i + '"' + d + '>' + fotoDe(p) + '<span><b>' + esc(p.nome || p.sku) + '</b><br>SKU ' + esc(p.sku) + (p.ean ? ' · EAN ' + esc(p.ean) : '') + '</span></button>').join('') + '</div>';
 }
 function desenhar(){
   $('lista').className = ''; $('passos').hidden = !itens.length;
@@ -126,6 +140,27 @@ async function conferir(x){
   } catch (e) { dizer(''); falhas.set(x.sku, e.message); }
   ocupado = false; await carregar();
 }
+async function buscar(x){
+  const q = String(($('certo') || {}).value || '').trim(); if (!q || !troca) return;
+  const minha = troca = { sku: x.sku, texto: q }; ocupado = true; falhas.delete(x.sku); desenhar(); dizer('buscando…');
+  let achados = [];
+  try {
+    const j = await api('/buscar-produto?q=' + encodeURIComponent(q)).catch((e) => { if (e.message === SEM_REDE) throw e; return null; });
+    if (j && j.produto) achados = [j.produto]; else if (q.length >= 3) achados = (await api('/buscar-produto-nome?limite=20&q=' + encodeURIComponent(q))).itens || [];
+    achados = achados.filter((p) => String(p.sku || '').toUpperCase() !== x.sku.toUpperCase());
+    dizer(''); if (!achados.length) falhas.set(x.sku, 'não achei outro produto com "' + q + '"');
+  } catch (e) { dizer(''); falhas.set(x.sku, e.message); }
+  ocupado = false; if (troca === minha) troca.achados = achados; desenhar(); if ($('certo') && !achados.length) $('certo').focus();
+}
+async function passar(x){
+  const c = troca && troca.certo; if (!c) return;
+  ocupado = true; falhas.delete(x.sku); desenhar(); dizer('conferindo os dois produtos no Bling…');
+  try {
+    const r = await api('/sem-cadastro-reetiquetar', { sku: x.sku, para: c.sku, total: x.total });
+    troca = null; dizer('✓ ' + r.qtd + (r.qtd === 1 ? ' peça agora é ' : ' peças agora são ') + r.para + '. O estoquista já tem a tarefa de trocar a etiqueta em ' + r.posicoes.join(', ') + '. Falta levar esse número pro Bling: confira ' + r.para + ' no ✅ Aprovar contagem.', 'ok');
+  } catch (e) { dizer(''); falhas.set(x.sku, e.message); }
+  ocupado = false; await carregar();
+}
 async function sair(){
   let r = null;
   try { r = await fetch(MOD + '/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }); } catch (e) { /* sem rede: abaixo */ }
@@ -137,7 +172,18 @@ document.addEventListener('click', (ev) => {
   if (!bt || bt.disabled) return;
   if (bt.dataset.acao === 'sair') { sair(); return; }
   const el = bt.closest('.it[data-sku]'), x = el && itens.find((y) => y.sku === el.dataset.sku);
-  if (x && !ocupado && bt.dataset.acao === 'conferir') conferir(x);
+  if (!x || ocupado) return;
+  const a = bt.dataset.acao;
+  if (a === 'conferir') conferir(x);
+  else if (a === 'outro') { troca = troca && troca.sku === x.sku ? null : { sku: x.sku }; falhas.delete(x.sku); dizer(''); desenhar(); if (troca) $('certo').focus(); }
+  else if (a === 'buscar') buscar(x);
+  else if (a === 'escolher') { troca.certo = troca.achados[Number(bt.dataset.i)]; desenhar(); }
+  else if (a === 'voltar') { troca.certo = null; falhas.delete(x.sku); desenhar(); }
+  else if (a === 'passar') passar(x);
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' || !ev.target || ev.target.id !== 'certo' || ocupado || !troca) return;
+  const x = itens.find((y) => y.sku === troca.sku); if (x) { ev.preventDefault(); buscar(x); }
 });
 carregar();
 </script>
