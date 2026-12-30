@@ -176,8 +176,8 @@
   {
    "nome": "c16 a rodada do dia começa no meio da espera",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "if (!frio && !e.pedido && hoje.hora",
-   "para": "if (!e.pedido && hoje.hora"
+   "de": "if (!frio && (!e.pedido || e.pedido.antigos) && hoje.hora",
+   "para": "if ((!e.pedido || e.pedido.antigos) && hoje.hora"
   },
   {
    "nome": "e1 os antigos toda vez",
@@ -334,6 +334,24 @@
    "arquivo": "lib/dre-notas-ml.js",
    "de": " && new Date(Date.parse(d + 'T12:00:00Z')).toISOString().slice(0, 10) === d;",
    "para": ";"
+  },
+  {
+   "nome": "e28 os antigos parados seguram a rodada do dia",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (!frio && (!e.pedido || e.pedido.antigos) && hoje.hora",
+   "para": "if (!frio && !e.pedido && hoje.hora"
+  },
+  {
+   "nome": "e29 os antigos rodando seguram a rodada do dia",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (h.hora >= HORA && e.noite !== h.dia && sozinho()) break; }",
+   "para": "}"
+  },
+  {
+   "nome": "e30 a rodada do dia atropela o pedido da tela",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (!frio && (!e.pedido || e.pedido.antigos) && hoje.hora",
+   "para": "if (!frio && hoje.hora"
   }
  ]
 }
