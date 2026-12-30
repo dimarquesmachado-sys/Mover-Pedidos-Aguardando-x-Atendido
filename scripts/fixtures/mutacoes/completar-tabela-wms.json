@@ -274,6 +274,48 @@
    "arquivo": "lib/galpao-catalogo.js",
    "de": "respondeu: Number(x.emPeso) > 0 };",
    "para": "respondeu: true };"
+  },
+  {
+   "nome": "ct50 código em dois cadastros: pega um",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "return s && s.size === 1 ? [...s][0] : null;",
+   "para": "return s ? [...s][0] : null;"
+  },
+  {
+   "nome": "ct51 o produto novo, só no índice, fica sem id",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "poe(alto(idx[k].sku), String(idx[k].id).trim());",
+   "para": ";"
+  },
+  {
+   "nome": "ct52 o da tabela fica sem id",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "poe(alto(t.produtos[id].v[iC]), id);",
+   "para": ";"
+  },
+  {
+   "nome": "ct54 a caixa 2 ganha id de produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "poe = (k, x) => { if (x && !ehVolume(k))",
+   "para": "poe = (k, x) => { if (x)"
+  },
+  {
+   "nome": "ct55 o índice passa por cima do id de outra posição",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "id = ja.length ? (ja.length === 1 ? ja[0] : '') : String(",
+   "para": "id = String("
+  },
+  {
+   "nome": "ct56 o contado zero fica sem id",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "for (const k of Object.keys(d.zerados)) poe(k, d.zerados[k]);\n    const dados",
+   "para": "const dados"
+  },
+  {
+   "nome": "ct57 a rota não passa o índice",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "registrar(_eu, { blingGet, lerIndiceEan, CACHE_DIR: tabelaDir, esquecerDetalhe });",
+   "para": "registrar(_eu, { blingGet, CACHE_DIR: tabelaDir, esquecerDetalhe });"
   }
  ]
 }
