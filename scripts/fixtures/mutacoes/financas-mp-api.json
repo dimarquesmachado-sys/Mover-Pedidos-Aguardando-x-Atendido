@@ -44,8 +44,8 @@
     {
       "nome": "b2 o saldo do seguinte não desmente",
       "arquivo": "lib/financas-mp-api.js",
-      "de": "if (errada) return nao(",
-      "para": "if (false) return nao("
+      "de": "const x = discorda(b); if (x) return",
+      "para": "const x = discorda(b); if (false) return"
     },
     {
       "nome": "b3 o dia pela metade vale",
@@ -116,8 +116,8 @@
     {
       "nome": "e2 a sem nome rouba o par da certa",
       "arquivo": "lib/financas-transferencias.js",
-      "de": "umaVez(folga, false); umaVez(folga, true);",
-      "para": "umaVez(folga, true); umaVez(folga, false);"
+      "de": "for (const talvez of [false, true]) {",
+      "para": "for (const talvez of [true, false]) {"
     },
     {
       "nome": "e3 a que foi pra fora vira alerta",
@@ -170,8 +170,56 @@
     {
       "nome": "h2 a tela não diz o que falta",
       "arquivo": "lib/checkout/painel/financas.html",
-      "de": "(m.sem_dono ? ' Do Mercado Pago, '",
-      "para": "(false ? ' Do Mercado Pago, '"
+      "de": "+ semDono + '</p><div class=\"fl\">",
+      "para": "+ '</p><div class=\"fl\">"
+    },
+    {
+      "nome": "k1 dois que começam no mesmo dia não se conferem",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "for (const d of [o.a, b.a, mais(",
+      "para": "for (const d of [mais("
+    },
+    {
+      "nome": "k2 o fim do mês de outro relatório não se confere",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "b.z, 1), de, mais(ate, 1)])",
+      "para": "b.z, 1), de])"
+    },
+    {
+      "nome": "k3 o que não se prova desmente",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "(d === o.a || (o.prova && d <= mais(o.prova, 1))) && ",
+      "para": ""
+    },
+    {
+      "nome": "k4 dezembro segura novembro",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (d >= de && d <= mais(ate, 1) && d >= o.a",
+      "para": "if (d >= o.a"
+    },
+    {
+      "nome": "k5 a virada que não bate prova",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": " && x.saldo === b.em(x.dia))",
+      "para": ")"
+    },
+    {
+      "nome": "k6 a devolução sem nome desfaz a saída de quem tem par",
+      "arquivo": "lib/financas-transferencias.js",
+      "de": "e.c === s.c && (s.talvez || e.talvez) === talvez && ",
+      "para": "e.c === s.c && "
+    },
+    {
+      "nome": "k7 a tela esconde o que a API não diz",
+      "arquivo": "lib/checkout/painel/financas.html",
+      "de": "m.quem.length || m.sem_dono); if",
+      "para": "m.quem.length); if"
+    },
+    {
+      "nome": "k8 o relatório de umas horas diz a virada",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": ".filter((b) => b.a <= b.z);",
+      "para": ";"
     }
   ]
 }
