@@ -98,8 +98,14 @@
     {
       "nome": "a17 a página que ele respondeu não é contada",
       "arquivo": "lib/bb-extratos.js",
-      "de": "lidas++; ",
+      "de": "if (r.http === 200) lidas++; ",
       "para": ""
+    },
+    {
+      "nome": "a18 (Codex #2567) o que não foi resposta da consulta também conta",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "if (r.http === 200) lidas++; ",
+      "para": "lidas++; "
     }
   ]
 }
