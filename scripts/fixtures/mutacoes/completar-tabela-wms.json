@@ -1,0 +1,177 @@
+{
+ "origem": "O WMS puxa sozinho do Bling o peso, a medida e o custo (30/12)",
+ "_nota": "completar-tabela-wms, galpao-catalogo › doDetalhe, galpao-pesos › comATabela",
+ "testes": [
+  "scripts/teste-completar-tabela-wms.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "ct1 o bipe não guarda",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (tabelaDir) { const g = require('../galpao-catalogo').doDetalhe(tabelaDir, prod);",
+   "para": "if (tabelaDir) { const g = { ok: true };"
+  },
+  {
+   "nome": "ct2 não registra a empresa",
+   "arquivo": "lib/checkout/rotas-catalogo.js",
+   "de": "if (_eu && tabelaDir) require('./completar-tabela-wms').registrar(",
+   "para": "if (false) require('./completar-tabela-wms').registrar("
+  },
+  {
+   "nome": "ct3 o agendador não toca",
+   "arquivo": "lib/checkout/agendador.js",
+   "de": ".then(() => require('./completar-tabela-wms').tocar(empresa))",
+   "para": ""
+  },
+  {
+   "nome": "ct4 o zerado também é lido",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "!(p.total > 0) || ",
+   "para": ""
+  },
+  {
+   "nome": "ct5 a caixa 2 é lida como produto",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": " || GVOL.parte(dir, p.chave)",
+   "para": ""
+  },
+  {
+   "nome": "ct6 sem medida não pede",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "y.m3 == null || ",
+   "para": ""
+  },
+  {
+   "nome": "ct7 sem peso não pede",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": " || GP.kgDaPeca(pz.skus[p.chave], id) == null",
+   "para": ""
+  },
+  {
+   "nome": "ct8 sem custo não pede",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "else if (y.custo == null)",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "ct9 sem custo de hora em hora",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "ids.set(id, DIA_MS)",
+   "para": "ids.set(id, HORA_MS)"
+  },
+  {
+   "nome": "ct10 sem peso só no outro dia",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "ids.set(id, HORA_MS)",
+   "para": "ids.set(id, DIA_MS)"
+  },
+  {
+   "nome": "ct11 sem teto",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "fila.slice(0, MAX)",
+   "para": "fila"
+  },
+  {
+   "nome": "ct12 o Bling que não respondeu fica marcado",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "?') + ')'; break; }",
+   "para": "?') + ')'; }"
+  },
+  {
+   "nome": "ct13 o 404 para a passada",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "new Set([400, 404, 422])",
+   "para": "new Set([])"
+  },
+  {
+   "nome": "ct14 não gravou e segue marcado",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "if (!g.ok) return { ok: false, erro: g.erro };",
+   "para": "if (false) return null;"
+  },
+  {
+   "nome": "ct15 duas passadas juntas",
+   "arquivo": "lib/checkout/completar-tabela-wms.js",
+   "de": "if (!p || p.rodando) return null;",
+   "para": "if (!p) return null;"
+  },
+  {
+   "nome": "ct16 kit entra na tabela",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "&& !['E', 'V'].includes(String(p.formato || '').toUpperCase())",
+   "para": ""
+  },
+  {
+   "nome": "ct17 grava sem mudar nada",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (!mudam.length) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "ct18 o custo da planilha é trocado",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (v && !vazio(v[ch0.indexOf('preco de custo')])) delete",
+   "para": "if (false) delete"
+  },
+  {
+   "nome": "ct19 outra unidade vira centímetro",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "d && d.u === 1 ? d : null;   /* (1",
+   "para": "d ? d : null;   /* (1"
+  },
+  {
+   "nome": "ct20 a planilha velha desfaz o detalhe",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "const depois = x && Number(x.d) > quando ? Number(x.d) : 0;",
+   "para": "const depois = 0;"
+  },
+  {
+   "nome": "ct21 a planilha nova não vale",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "Number(x.d) > quando ? Number(x.d) : 0;",
+   "para": "Number(x.d) > 0 ? Number(x.d) : 0;"
+  },
+  {
+   "nome": "ct22 a hora da medida",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "'unidade de medida' in x.l ? { emMedida: t } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "ct23 o código em dois cadastros vale",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "for (const k of rep) delete m[k];",
+   "para": ""
+  },
+  {
+   "nome": "ct24 a tabela ilegível é trocada",
+   "arquivo": "lib/galpao-catalogo.js",
+   "de": "if (!lida.ok) return lida;",
+   "para": "if (!lida.ok) Object.assign(lida, { colunas: [], produtos: {}, planilha: null });"
+  },
+  {
+   "nome": "ct25 os pesos não olham a tabela",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "return r.ok ? comATabela(CACHE_DIR, r) : r;",
+   "para": "return r;"
+  },
+  {
+   "nome": "ct26 o peso mais velho da tabela vence",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (x && kgDaPeca(x, null) != null && Date.parse(x.em) >= Date.parse(y.em)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "ct27 o peso vazio da tabela apaga",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (y.bruto == null && y.liquido == null) continue;",
+   "para": ""
+  },
+  {
+   "nome": "ct28 só completa quem não existe",
+   "arquivo": "lib/galpao-pesos.js",
+   "de": "if (x && kgDaPeca(x, null) != null &&",
+   "para": "if (x &&"
+  }
+ ]
+}

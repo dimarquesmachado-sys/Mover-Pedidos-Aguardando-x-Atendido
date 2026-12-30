@@ -94,10 +94,15 @@ const TABELA = [CAB,
   r = await b.pedir('7890000000999');
   assert.ok(r.ok && b.log.some((p) => /gtins\[\]=7890000000999/.test(p)), 'o EAN em dois produtos: a busca de sempre (o Bling)');
   /* o EAN trocado no Bling depois da planilha: o novo acha pelo Bling; o velho — que a tabela ainda tem — não acha (o Bling manda) */
-  r = await b.pedir('7890000000555');
-  assert.deepStrictEqual([r.ok, r.produto.sku], [true, 'TROCADO'], 'o EAN novo: o Bling acha');
   r = await b.pedir('7890000000105');
   assert.deepStrictEqual([r.ok, b.log[0]], [false, '/produtos/105'], 'o EAN velho: a tabela leva ao produto, o detalhe de agora não tem mais o código — não acha');
+  r = await b.pedir('7890000000555');
+  assert.deepStrictEqual([r.ok, r.produto.sku], [true, 'TROCADO'], 'o EAN novo: o Bling acha');
+  /* 30/12: o produto achado entra na tabela com o EAN de agora — o velho nem leva mais a ele */
+  r = await b.pedir('7890000000105');
+  assert.deepStrictEqual([r.ok, b.log.includes('/produtos/105')], [false, false]);
+  r = await b.pedir('7890000000555');
+  assert.deepStrictEqual([r.ok, b.log], [true, ['/produtos/105']], 'e o novo já é o atalho');
   /* o SKU renomeado no Bling depois da planilha: o velho não acha; o novo acha */
   r = await b.pedir('RENOMEADO-VELHO');
   assert.deepStrictEqual([r.ok, b.log[0]], [false, '/produtos/106'], 'o código velho: o detalhe de agora tem outro — não acha');
