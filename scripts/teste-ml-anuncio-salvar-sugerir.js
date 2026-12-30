@@ -214,7 +214,7 @@ const GANCHO = (n) => 'Kit ' + n + ' Ganchos Metálicos p/ Painel Lateral Porta 
       ['a sugerida da casa só vem escolhida quando é forte', /l\[0\]\.origem === 'casa' && l\[0\]\.forte && l\[0\]\.de \? l\[0\] : null/], ['começar do zero mantém o rascunho e o anúncio que existem', /novo\.fez = it\.fez;/], ['a categoria escolhida fica por salvar na hora do clique, antes de ela chegar', /a === 'cat'\) \{ var pc = porCat\(id, b\.dataset\.v\); tocou\(id\); pc\.then\(function \(\) \{ tocou\(id\); \}\); \}/],
       ['o rascunho apagado deixa de ser lembrado antes de criar o novo', /it\.fez\[t\] = f = \{ andando: f\.andando, sabia: f\.sabia \}; o\.tocou\(id, true\); if \(acao === 'apagar'\) return;/], ['começar do zero suspende o salvar do item até o apagar voltar, e retoma se não apagou', /S\.suspende\(id\); var r = null; try \{ r = await amb\.cadastrar\(\{ acao: 'esquecer'[\s\S]{0,400}S\.retoma\(id\); mudou\(id\); return; \}/],
       ['o estado do salvar é mostrado pela janela que está na tela agora (a que pediu pode ter sido fechada e reaberta)', /mudou: function \(\) \{ if \(naTelaSalvo\) naTelaSalvo\(\); \}[\s\S]*naTela = null; naTelaSalvo = null; tela\.remove\(\);[\s\S]*naTela = redesenha; naTelaSalvo = estado;/]]) assert.ok(re.test(src), nome);
-    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8')).version, '2.1.70'); }
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8')).version, '2.1.71'); }
 
   fs.rmSync(RAIZ, { recursive: true, force: true });
   console.log('✓ anunciar no ML: o que a pessoa preenche fica salvo e volta (sozinho e no botão), e a categoria vem sugerida pelo que a casa já usou em produto parecido'); process.exit(0);
