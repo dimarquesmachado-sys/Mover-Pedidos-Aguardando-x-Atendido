@@ -164,8 +164,8 @@
     {
       "nome": "c20 o débito aparece como compensação",
       "arquivo": "lib/tiktok-sem-pagamento.js",
-      "de": ".filter((a) => a.valor > 0)",
-      "para": ""
+      "de": ".filter((a) => a.valor > 0 && COMPENSA",
+      "para": ".filter((a) => COMPENSA"
     },
     {
       "nome": "c4 a venda de dois itens conta um só",
@@ -262,6 +262,120 @@
       "arquivo": "lib/checkout/rotas-financas.js",
       "de": "s.vendas.filter((v) => v.dia.slice(0, 4) === ano)",
       "para": "s.vendas"
+    },
+    {
+      "nome": "l1 a peça que faltou vira pacote perdido",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "|missing (package|parcel)|(package|parcel)( is| was)? missing/i",
+      "para": "|missing/i"
+    },
+    {
+      "nome": "l2 o acerto de saldo devedor passa por compensação",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "a.valor > 0 && COMPENSA.test(a.tipo)",
+      "para": "a.valor > 0"
+    },
+    {
+      "nome": "l3 a que foi paga fica na lista",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (soma > 0 && v.veredito !== 'compensada') { pagas++; lista.pop(); continue; }",
+      "para": ""
+    },
+    {
+      "nome": "l4 a compensada sai da lista",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (soma > 0 && v.veredito !== 'compensada')",
+      "para": "if (soma > 0)"
+    },
+    {
+      "nome": "l5 vale o do financeiro mesmo com os lançamentos lidos",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "no_extrato: x.l.length ? soma : null, lancamentos: x.l",
+      "para": "lancamentos: x.l"
+    },
+    {
+      "nome": "l6 sem lançamento vira zero",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "no_extrato: x.l.length ? soma : null",
+      "para": "no_extrato: soma"
+    },
+    {
+      "nome": "l7 não para de perguntar",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (seguidas >= 3) continue; const x",
+      "para": "const x"
+    },
+    {
+      "nome": "l8 a falha do meio conta como seguida",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "} seguidas = 0; const soma",
+      "para": "} const soma"
+    },
+    {
+      "nome": "l9 a falha não é dita",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "seguidas++; erro = erro || x.erro.slice(0, 160); continue;",
+      "para": "seguidas++; continue;"
+    },
+    {
+      "nome": "l10 só a primeira versão da rota",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "for (const v of [g.versao, ...VERSOES]",
+      "para": "for (const v of [VERSOES[0]]"
+    },
+    {
+      "nome": "l11 a versão que respondeu não fica",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (l) { g.versao = v; return { l }; }",
+      "para": "if (l) return { l };"
+    },
+    {
+      "nome": "l12 o nome de lista da outra versão não é lido",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "[d.statement_transactions, d.sku_transactions, d.transactions]",
+      "para": "[d.statement_transactions]"
+    },
+    {
+      "nome": "l13 lançamento sem valor passa",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (v === null) return null; const k",
+      "para": "const k"
+    },
+    {
+      "nome": "l14 dois produtos no mesmo extrato viram um só valor",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "x.valor += v; por.set",
+      "para": "x.valor = v; por.set"
+    },
+    {
+      "nome": "l15 a diferença com o financeiro não é contada",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "if (guardado !== null && guardado !== soma) diferentes++;",
+      "para": ""
+    },
+    {
+      "nome": "l16 a resposta com erro é lida",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "r && r.ok && c && c.code === 0 ? lancamentos(c.data) : null",
+      "para": "c ? lancamentos(c.data) : null"
+    },
+    {
+      "nome": "l17 os nomes dos campos não ficam",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "g.campos_do_pedido = Object.keys(c.data).sort();",
+      "para": ""
+    },
+    {
+      "nome": "l18 a rota que caiu derruba a lista",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "catch (e) { porque = porque || String((e && e.message) || e); continue; }",
+      "para": "catch (e) { throw e; }"
+    },
+    {
+      "nome": "l19 o acerto de saldo devedor compensa a venda",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": " && !/BILL_PAYMENT/.test(a.tipo)",
+      "para": ""
     }
   ]
 }
