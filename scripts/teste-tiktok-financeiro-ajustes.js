@@ -62,10 +62,12 @@ const VENDIDO = ['receita', 'tarifa', 'repasse'], SOMAS = ['ajustes_depois', 'ta
     await m.coleta(); const certo = so(m.p('P1'), SOMAS); assert.deepStrictEqual(certo, [-88, 12, 100, 8, 1.5]);
     await m.coleta(60, { refazer: true }); assert.deepStrictEqual(so(m.p('P1'), SOMAS), certo, 'reler tudo (&refazer=1) dá o mesmo número'); await m.coleta(60, { refazer: true }); assert.deepStrictEqual(so(m.p('P1'), SOMAS), certo);
     assert.deepStrictEqual(m.p('P1').tipos_vistos, ['ORDER', 'REFUND']); assert.deepStrictEqual(so(m.p('P1'), VENDIDO), [100, 12, 88]);
-    /* a página que falha: o extrato não fica pronto, é relido na próxima, e o que já tinha entrado dele não dobra */
+    /* a página que falha: o extrato entra inteiro ou não entra — não fica pronto, o pedido fica como estava antes dele, e a próxima rodada o relê */
     const f = mundo([{ st: ST('E1', 5), trs: [VENDA('T0', 'P1', 100, 12)] }, { st: ST('E2', 2), trs: [ESTORNO('T1', 'P1', 30, 3), ESTORNO('T2', 'P1', 20, 2)] }]);
     const chamar = f.ctx.chamar; let vez = 0; f.ctx.chamar = async (c, par) => { if (/E2\/statement_transactions/.test(c)) { vez++; if (vez === 1) return { ok: true, corpo: { code: 0, data: { statement_transactions: [ESTORNO('T1', 'P1', 30, 3)], next_page_token: 'pg2' } } }; if (vez === 2) return { ok: false, corpo: { code: 5, message: 'caiu' } }; } return chamar(c, par); };
-    let r = await f.coleta(); assert.ok(!r.ok && !f.arq.extratos.E2, 'o extrato que falhou não conta como pronto'); assert.deepStrictEqual(so(f.p('P1'), SOMAS), [-27, 3, 30, 0, 0]);
+    let r = await f.coleta(); assert.ok(!r.ok && !f.arq.extratos.E2, 'o extrato que falhou não conta como pronto'); assert.deepStrictEqual(so(f.p('P1'), VENDIDO).concat(so(f.p('P1'), SOMAS)), [100, 12, 88, 0, 0, 0, 0, 0], 'e não deixa metade dele no pedido');
+const so2 = mundo([{ st: ST('E9', 2), trs: [] }]), c2 = so2.ctx.chamar; let n2 = 0; so2.ctx.chamar = async (c, par) => { if (/E9\/statement_transactions/.test(c)) return ++n2 === 1 ? { ok: true, corpo: { code: 0, data: { statement_transactions: [ESTORNO('T1', 'P5', 30, 3)], next_page_token: 'pg2' } } } : { ok: false, corpo: { code: 5, message: 'caiu' } }; return c2(c, par); };
+    r = await so2.coleta(); assert.ok(!r.ok && r.pedidos_novos === 0 && r.guardados === 0 && !so2.arq.pedidos.P5, 'o pedido que só o extrato que falhou trazia não fica guardado pela metade: ' + JSON.stringify(r));
     r = await f.coleta(); assert.ok(r.ok && f.arq.extratos.E2); assert.deepStrictEqual(so(f.p('P1'), SOMAS), [-45, 5, 50, 0, 0], 'relido inteiro: 30 + 20, e não 30 + 30 + 20');
     /* e a releitura que falha no meio não tira do pedido o que ela ainda não releu */
     vez = 0; r = await f.coleta(60, { refazer: true }); assert.ok(!r.ok); assert.deepStrictEqual(so(f.p('P1'), SOMAS), [-45, 5, 50, 0, 0], 'o extrato que falhou no meio não perde linha');
@@ -107,6 +109,13 @@ const VENDIDO = ['receita', 'tarifa', 'repasse'], SOMAS = ['ajustes_depois', 'ta
     assert.deepStrictEqual(so(m.p('P11'), VENDIDO).concat(so(m.p('P11'), SOMAS), [m.p('P11').formato_antigo, m.p('P11').so_ajuste]), [0, 0, 0, -44, 6, 50, 0, 0, undefined, true], 'o reembolso guardado sozinho, com o extrato dele relido: uma vez só (Codex #2580)');
     assert.deepStrictEqual(so(m.p('P7'), VENDIDO).concat(so(m.p('P7'), SOMAS), [m.p('P7').formato_antigo]), [100, 12, 88, -27, 3, 30, 0, 0, undefined]); assert.deepStrictEqual(so(m.p('P8'), VENDIDO).concat([m.p('P8').formato_antigo]), [100, 12, 88, undefined]);
     assert.deepStrictEqual(so(m.p('P9'), VENDIDO).concat(so(m.p('P9'), SOMAS), [m.p('P9').formato_antigo]), [70, 7, 63, -13, 2, 15, 5, 0.5, true], 'a venda relida uma vez só; o que ainda tem soma do formato de antes continua marcado');
+
+    /* o extrato da venda guardada reaparece e FALHA no meio (Codex #2580): a venda guardada continua; relido inteiro, a de verdade toma o lugar dela */
+    { const w = mundo(EXT(), ANTIGO()); await w.coleta(60); assert.deepStrictEqual(so(w.p('P7'), VENDIDO).concat([w.p('P7').formato_antigo]), [100, 12, 88, true]);
+      w.extratos.push({ st: ST('E0', 250), trs: [ESTORNO('T71', 'P7', 5, 0.5), VENDA('T70', 'P7', 100, 12)] }); const cw = w.ctx.chamar; let n = 0;
+      w.ctx.chamar = async (c, par) => { if (/E0\/statement_transactions/.test(c)) { n++; if (n === 1) return { ok: true, corpo: { code: 0, data: { statement_transactions: [ESTORNO('T71', 'P7', 5, 0.5)], next_page_token: 'pg2' } } }; if (n === 2) return { ok: false, corpo: { code: 5, message: 'caiu' } }; } return cw(c, par); };
+      let rw = await w.coleta(300); assert.ok(!rw.ok); assert.deepStrictEqual(so(w.p('P7'), VENDIDO).concat(so(w.p('P7'), SOMAS), [w.p('P7').formato_antigo]), [100, 12, 88, -27, 3, 30, 0, 0, true], 'a leitura que não terminou não apaga a venda guardada');
+      rw = await w.coleta(300); assert.ok(rw.ok); assert.deepStrictEqual(so(w.p('P7'), VENDIDO).concat(so(w.p('P7'), SOMAS), [w.p('P7').formato_antigo]), [100, 12, 88, -31.5, 3.5, 35, 0, 0, undefined]); }
 
     /* a reconstrução que NÃO FECHA não troca o guardado: a coleta de sempre segue nele, e ela é tentada de novo, até 3 vezes */
     const igual = (f, porque) => { assert.strictEqual(f.arq.formato, 2, porque); for (const k of ['P1', 'P2', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11']) assert.deepStrictEqual(f.arq.pedidos[k], ANTIGO().pedidos[k], porque + ' ' + k); };

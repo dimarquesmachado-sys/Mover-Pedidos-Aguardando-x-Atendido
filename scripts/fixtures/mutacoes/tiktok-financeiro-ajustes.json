@@ -12,12 +12,6 @@
    "para": "const ehVenda = (l) => l.tipo === 'ORDER';"
   },
   {
-   "nome": "m2 a linha relida entra de novo",
-   "arquivo": "lib/tiktok-financeiro.js",
-   "de": "const chave = id + ':' + (String(t.id || t.adjustment_id || '').trim() || '#' + (++semNumero));",
-   "para": "const chave = id + ':' + Math.random();"
-  },
-  {
    "nome": "m3 duas linhas sem número viram uma",
    "arquivo": "lib/tiktok-financeiro.js",
    "de": "|| '#' + (++semNumero));",
@@ -270,10 +264,28 @@
    "para": "if (false) { delete p.lanc[k]; tirou = true; }"
   },
   {
-   "nome": "m48 a limpeza das posições roda no extrato que falhou",
+   "nome": "m48 o extrato que falhou no meio deixa metade dele no pedido",
    "arquivo": "lib/tiktok-financeiro.js",
-   "de": "if (!falhouDetalhe) for (const [sn, chaves] of escritas) {",
-   "para": "for (const [sn, chaves] of escritas) {"
+   "de": "if (falhouDetalhe) for (const [sn, como] of antes) {",
+   "para": "if (false) for (const [sn, como] of antes) {"
+  },
+  {
+   "nome": "m49 o pedido que só o extrato que falhou trazia fica guardado",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (como === null) { delete guardado.pedidos[sn]; novos--; } else",
+   "para": "if (como === null) { novos--; } else"
+  },
+  {
+   "nome": "m50 o pedido novo do extrato que falhou conta como novo",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (como === null) { delete guardado.pedidos[sn]; novos--; } else",
+   "para": "if (como === null) { delete guardado.pedidos[sn]; } else"
+  },
+  {
+   "nome": "m51 a limpeza das linhas roda no extrato que falhou",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "      else for (const [sn, chaves] of escritas) {",
+   "para": "      for (const [sn, chaves] of escritas) {"
   }
  ]
 }
