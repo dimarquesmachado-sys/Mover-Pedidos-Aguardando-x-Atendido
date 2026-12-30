@@ -26,8 +26,8 @@
     {
       "nome": "a4 a entregue parece em andamento",
       "arquivo": "lib/tiktok-sem-pagamento.js",
-      "de": "p.delivery_time || situacao === 'DELIVERED' || situacao === 'COMPLETED' ? 'entregue'",
-      "para": "situacao === 'DELIVERED' ? 'entregue'"
+      "de": "p.delivery_time || situacao === 'DELIVERED' || situacao === 'COMPLETED' ?",
+      "para": "situacao === 'DELIVERED' ?"
     },
     {
       "nome": "a5 sem resposta vira cancelada",
@@ -128,8 +128,44 @@
     {
       "nome": "c3 o ajuste vale por pagamento",
       "arquivo": "lib/tiktok-sem-pagamento.js",
-      "de": "return !!x && !x.so_ajuste; }",
-      "para": "return !!x; }"
+      "de": "return !!x && !x.so_ajuste && (",
+      "para": "return !!x && x.so_ajuste || !!x && ("
+    },
+    {
+      "nome": "c15 estar no extrato vale por paga",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "&& ((Number(x.receita) || 0) > 0 || (Number(x.repasse) || 0) > 0); }",
+      "para": "; }"
+    },
+    {
+      "nome": "c16 a de repasse negativo com receita parece não paga",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "(Number(x.receita) || 0) > 0 || ",
+      "para": ""
+    },
+    {
+      "nome": "c17 a devolvida parece dívida do TikTok",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "(devolvida ? 'devolvida' : 'entregue')",
+      "para": "'entregue'"
+    },
+    {
+      "nome": "c18 a devolução cancelada conta",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": " && !/CANCEL|REJECT/i.test(String(d.status || ''))",
+      "para": ""
+    },
+    {
+      "nome": "c19 o reembolso do extrato não conta",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": "voltou.has(n) || (Number(no(n) && no(n).reembolso_cliente) || 0) > 0",
+      "para": "voltou.has(n)"
+    },
+    {
+      "nome": "c20 o débito aparece como compensação",
+      "arquivo": "lib/tiktok-sem-pagamento.js",
+      "de": ".filter((a) => a.valor > 0)",
+      "para": ""
     },
     {
       "nome": "c4 a venda de dois itens conta um só",
@@ -182,8 +218,8 @@
     {
       "nome": "c11 a compensação do financeiro não conta",
       "arquivo": "lib/tiktok-sem-pagamento.js",
-      "de": "fin.pedidos[n].so_ajuste ? fin.pedidos[n].ajustes_depois : 0",
-      "para": "false ? 1 : 0"
+      "de": "((no(n) && cent(no(n).ajustes_depois)) || 0)",
+      "para": "0"
     },
     {
       "nome": "c12 o financeiro parado no meio passa calado",
