@@ -727,6 +727,9 @@ server.listen(PORT, () => {
   /* 30/12: o mês fechado do Mercado Pago vira extrato no Financeiro, pela API (lib/financas-mp-api) — a cada subida, só o que ainda falta; e toda madrugada */
   agendas.depoisDe('depois-do-deploy.extrato-do-mercado-pago', 10 * 60000, () => require('./lib/financas-mp-api').depoisDoDeploy(), { unref: true });
 
+  /* 30/12: e o do Banco do Brasil (lib/financas-bb-api), nas empresas com a credencial no Render. Salvar a variável reinicia o serviço: é aqui que a primeira leitura acontece */
+  agendas.depoisDe('depois-do-deploy.extrato-do-banco-do-brasil', 3 * 60000, () => require('./lib/financas-bb-api').depoisDoDeploy(), { unref: true });
+
   /* 27/12: o extrato do portal da Leroy (lib/checkout/mirakl-extrato) — na 1ª subida com a chave no Render; depois, toda madrugada */
   agendas.depoisDe('depois-do-deploy.extrato-da-leroy', 8 * 60000, () => require('./lib/checkout/mirakl-extrato').depoisDoDeploy(), { unref: true });
 

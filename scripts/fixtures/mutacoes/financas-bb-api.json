@@ -1,0 +1,177 @@
+{
+  "origem": "F2c de docs/NORTE-FINANCAS.md: o extrato do Banco do Brasil pela API",
+  "_nota": "Só entra o saldo provado; o PDF do dono manda; cada consulta é cobrada pelo banco.",
+  "testes": [
+    "scripts/teste-financas-bb-api.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "b1 o lançamento futuro entra",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "new Set(['2', '3',",
+      "para": "new Set(['3',"
+    },
+    {
+      "nome": "b2 o limite da conta entra como dinheiro",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "'SD', ",
+      "para": ""
+    },
+    {
+      "nome": "b3 o tipo que não se conhece passa calado",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "{ ruim = ruim || 'veio um tipo de lançamento que eu não conheço (' + tipo.slice(0, 4) + ')'; continue; }",
+      "para": "continue;"
+    },
+    {
+      "nome": "b4 o bloqueado conta como entrada",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "v === 0 ? 0 : sinal ? v * sinal : null",
+      "para": "v * (sinal || 1)"
+    },
+    {
+      "nome": "b5 a data que não existe passa",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "=== d ? d : null",
+      "para": "? d : null"
+    },
+    {
+      "nome": "b6 o extrato que para no meio do mês entra",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "(r.ate !== base.ate ? 'o extrato só vai até ' + dBR(r.ate) : null)",
+      "para": "null"
+    },
+    {
+      "nome": "c1 não confere com o PDF",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "if (prova && !e.provado[numero])",
+      "para": "if (false)"
+    },
+    {
+      "nome": "c2 o PDF diz outra coisa, e entra",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "bate = m.ok && m.inicial === prova.inicial && m.final === prova.final;",
+      "para": "bate = m.ok;"
+    },
+    {
+      "nome": "c3 confere com o PDF toda noite",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "e.provado[numero] = prova.mes; ",
+      "para": ""
+    },
+    {
+      "nome": "c4 pede o mês que o PDF já trouxe",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": " && !inteiros.some((x) => x.mes === mes)",
+      "para": ""
+    },
+    {
+      "nome": "c5 o mês guardado é pedido de novo",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "!l.docs.some((d) => d.marca === marca(mes)) && ",
+      "para": ""
+    },
+    {
+      "nome": "c6 o que não entrou é pedido toda hora",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "agora() - t.em >= DIA - 36e5",
+      "para": "true"
+    },
+    {
+      "nome": "c7 insiste pra sempre",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "t.vezes < VEZES && ",
+      "para": ""
+    },
+    {
+      "nome": "c8 o banco não respondeu, e segue perguntando",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "grava(); cai = true; break; }",
+      "para": "grava(); continue; }"
+    },
+    {
+      "nome": "c9 pede o mês que ainda não fechou",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "hoje >= mais(fimDoMes(mes), FOLGA)",
+      "para": "hoje >= mes + '-01'"
+    },
+    {
+      "nome": "c10 o certificado vencido ainda pergunta",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "if (v.dias < 0) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "c11 não avisa que vai vencer",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "if (v.dias <= AVISA) r.vence = v;",
+      "para": ""
+    },
+    {
+      "nome": "c12 a conta do Render vale mais que a do PDF",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "ct.numeros.length || !daEnv ? [] : [comoNoPdf(daEnv)]",
+      "para": "!daEnv ? [] : [comoNoPdf(daEnv)]"
+    },
+    {
+      "nome": "c13 o estragado vira recomeço",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "throw new Error('o que se sabe do extrato do banco está estragado'); return j;",
+      "para": "return { provado: {}, tentou: {} }; return j;"
+    },
+    {
+      "nome": "c14 o que entrou não vai pro DRE se o seguinte falha",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "} finally { if (r.guardados.length && casa.guardou) casa.guardou(); }",
+      "para": "} finally { }"
+    },
+    {
+      "nome": "d1 a madrugada entra sem a credencial",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "return CASAS.has(loja) && !c.falta; }",
+      "para": "return CASAS.has(loja); }"
+    },
+    {
+      "nome": "d2 quem nem começou ganha recado",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "!(c.falta && c.falta.length === 5)",
+      "para": "true"
+    },
+    {
+      "nome": "e1 o do Mercado Pago tira o lugar do do banco",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "outros.filter((r) => r.conta === api[0].conta)",
+      "para": "outros"
+    },
+    {
+      "nome": "e2 o PDF de outra conta tira o lugar",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "const uma = (r) => r.conta + '|' + r.numero,",
+      "para": "const uma = (r) => r.conta + '|',"
+    },
+    {
+      "nome": "e3 o arquivo do banco sem a conta passa",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (conta === 'banco-do-brasil' && !cc) return ruim('o arquivo do banco não diz a conta');",
+      "para": ""
+    },
+    {
+      "nome": "e4 o Pix do banco fica sem dono",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (conta === 'mercado-pago') for",
+      "para": "for"
+    },
+    {
+      "nome": "c15 a conta do Render fica de outro jeito",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "[comoNoPdf(daEnv)]",
+      "para": "[daEnv]"
+    },
+    {
+      "nome": "c16 a conta sem o dígito passa",
+      "arquivo": "lib/financas-bb-api.js",
+      "de": "(\\d[\\d.]*)-([\\dxX])\\s*\\/\\s*(\\d[\\d.]*)-([\\dxX])\\s*$/.exec(n || '')",
+      "para": "(\\d[\\d.]*)-?([\\dxX])\\s*\\/\\s*(\\d[\\d.]*)-?([\\dxX])\\s*$/.exec(n || '')"
+    }
+  ]
+}

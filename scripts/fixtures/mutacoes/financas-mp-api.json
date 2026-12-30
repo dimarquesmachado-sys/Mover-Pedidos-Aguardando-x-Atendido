@@ -110,7 +110,7 @@
     {
       "nome": "d3 o PDF do banco tira o do Mercado Pago",
       "arquivo": "lib/financas-mp-api.js",
-      "de": "outros.filter((r) => r.conta === 'mercado-pago')",
+      "de": "outros.filter((r) => r.conta === api[0].conta)",
       "para": "outros"
     },
     {
@@ -152,8 +152,8 @@
     {
       "nome": "g1 qualquer CSV vira extrato",
       "arquivo": "lib/financas-movimento.js",
-      "de": "if (d.ext !== 'pdf' && !String(d.marca || '').startsWith(API.MARCA))",
-      "para": "if (false)"
+      "de": "d.ext !== 'pdf' && !API.daApi(d.marca)",
+      "para": "false"
     },
     {
       "nome": "g2 o mês pela metade do PDF conta como inteiro",
