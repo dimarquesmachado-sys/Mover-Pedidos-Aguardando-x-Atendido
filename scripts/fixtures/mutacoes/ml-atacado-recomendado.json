@@ -68,8 +68,8 @@
   {
    "nome": "a11 não respondeu vira sem recomendação",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "foto.recomendado_nao_lidos++;",
-   "para": "foto.recomendado[a.id] = [];"
+   "de": "|| estranha) {\n        foto.recomendado_nao_lidos++;",
+   "para": "|| estranha) {\n        foto.recomendado[a.id] = [];"
   },
   {
    "nome": "a12 insiste em todos com a pergunta errada",
@@ -143,11 +143,35 @@
    "de": "typeof r.corpo !== 'object' || estranha",
    "para": "typeof r.corpo !== 'object'"
   },
-{
- "nome": "28/12 sem conteúdo vira não disse",
- "arquivo": "lib/ml-atacado-recomendado.js",
- "de": "if (r.status === 204) { foto.recomendado[a.id] = []; continue; }",
- "para": ""
-}
+  {
+   "nome": "28/12 sem conteúdo vira não disse",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "if (r.status === 204) { foto.recomendado[a.id] = []; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "b1 uma queda para tudo",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "if (caiu && ++quedas < SEGUIDOS) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "b2 fora do ar e não para",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "++quedas < SEGUIDOS",
+   "para": "++quedas < 99"
+  },
+  {
+   "nome": "b3 a que respondeu não zera a conta",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "if (!caiu) quedas = 0;",
+   "para": ""
+  },
+  {
+   "nome": "b4 a queda não é contada",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "{ foto.recomendado_nao_lidos++; if (!foto.recomendado_motivo) foto.recomendado_motivo = r.status == null",
+   "para": "{ if (!foto.recomendado_motivo) foto.recomendado_motivo = r.status == null"
+  }
  ]
 }

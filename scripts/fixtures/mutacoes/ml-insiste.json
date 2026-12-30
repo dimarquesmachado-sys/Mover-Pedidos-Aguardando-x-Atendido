@@ -1,0 +1,68 @@
+{
+ "origem": "O Mercado Livre caiu por um instante: espera e pergunta de novo (30/12/2026)",
+ "testes": [
+  "scripts/teste-ml-insiste.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "não insiste",
+   "arquivo": "lib/ml-insiste.js",
+   "de": "i >= ESPERAS_MS.length",
+   "para": "true"
+  },
+  {
+   "nome": "insiste sem espera",
+   "arquivo": "lib/ml-insiste.js",
+   "de": "await dorme(ESPERAS_MS[i]);",
+   "para": ""
+  },
+  {
+   "nome": "a rede que caiu passa direto",
+   "arquivo": "lib/ml-insiste.js",
+   "de": "(!erro && !CAIU.includes(r && r.status))",
+   "para": "(erro || !CAIU.includes(r && r.status))"
+  },
+  {
+   "nome": "insiste no 429",
+   "arquivo": "lib/ml-insiste.js",
+   "de": "CAIU = [500,",
+   "para": "CAIU = [429, 500,"
+  },
+  {
+   "nome": "não insiste no 502",
+   "arquivo": "lib/ml-insiste.js",
+   "de": "[500, 502, 503, 504]",
+   "para": "[500, 503, 504]"
+  },
+  {
+   "nome": "sem teto",
+   "arquivo": "lib/ml-insiste.js",
+   "de": " || gastas >= teto",
+   "para": ""
+  },
+  {
+   "nome": "o prazo acabou e tenta de novo",
+   "arquivo": "lib/ml-insiste.js",
+   "de": " || acabou()) { if (erro) throw erro; return r; }\n      gastas++",
+   "para": ") { if (erro) throw erro; return r; }\n      gastas++"
+  },
+  {
+   "nome": "dormiu além do prazo e tenta de novo",
+   "arquivo": "lib/ml-insiste.js",
+   "de": " if (acabou()) { if (erro) throw erro; return r; }\n",
+   "para": "\n"
+  },
+  {
+   "nome": "engole a queda",
+   "arquivo": "lib/ml-insiste.js",
+   "de": "acabou()) { if (erro) throw erro; return r; }\n      gastas++",
+   "para": "acabou()) { return r; }\n      gastas++"
+  },
+  {
+   "nome": "a leitura do dia não usa",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "{ fetch: require('./ml-insiste').insistir({ fetch: o.fetch, dorme: o.dorme }) }",
+   "para": "{}"
+  }
+ ]
+}
