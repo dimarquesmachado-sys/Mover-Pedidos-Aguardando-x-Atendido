@@ -165,8 +165,8 @@
   {
    "nome": "m27 EAN da caixa",
    "arquivo": "lib/checkout/rotas-estoque-foto.js",
-   "de": "&& !x.emb && !m.has(sku)",
-   "para": "&& !m.has(sku)"
+   "de": "&& !x.emb && !x.velho && !m.has(sku)",
+   "para": "&& !x.velho && !m.has(sku)"
   },
   {
    "nome": "m28 inativo fora",

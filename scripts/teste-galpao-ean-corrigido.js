@@ -29,7 +29,7 @@ function montar(opc) {
     indexarCatalogoCompleto: async () => {}, getIdxStatus: () => ({}), CACHE_DIR: dir }));
   const bipar = async (q, mais) => { saiu = null; chamadas.length = 0; await h({ headers: {} }, {}, { pathname: '/x/buscar-produto', searchParams: new URLSearchParams('q=' + q + (mais || '')) }, 'GET'); return saiu; };
   const E = require('../lib/galpao-estoque').criar({ arquivo: path.join(dir, 'galpao-estoque.json') });
-  return { dir, CAT, P, E, bipar, chamadas, lerIndiceEan, writeJson, IDX, cair: (v) => { fora = v; } };
+  return { h, saiu: () => saiu, dir, CAT, P, E, bipar, chamadas, lerIndiceEan, writeJson, IDX, cair: (v) => { fora = v; } };
 }
 const sku = (r) => (r && r.produto ? r.produto.sku : (r && r.erro) || null);
 
@@ -101,6 +101,19 @@ const sku = (r) => (r && r.produto ? r.produto.sku : (r && r.erro) || null);
     conta('D-06-02-02-01', 0); conta('C-03-03-02-01', 7); assert.ok(g.E.eanDoBling('2', PRETO).ok);
     { const r = g.E.desfazer({ quem: 'Lucas', id }); assert.ok(r.ok, JSON.stringify(r)); } assert.deepStrictEqual(agora(), [0, PRETO], 'o contado zero volta com o EAN de agora');
   }
+  /* 7. (30/12, o KJDD-E-076-GOLD) o EAN antigo é o MENOR dos dois, e vinha na frente: a busca por nome e a foto do estoque mostravam o antigo depois da correção */
+  { const VELHO = '7898680302803', NOVO = '7898680307983', g = montar(), porNome = async () => { await g.h({ headers: {} }, {}, { pathname: '/x/buscar-produto-nome', searchParams: new URLSearchParams('q=pendente') }, 'GET'); return g.saiu().itens.map((x) => [x.sku, x.ean]); };
+    const foto = () => require('../lib/checkout/rotas-estoque-foto').eansDoIndice(g.lerIndiceEan())('p076');
+    g.CAT[2] = { id: 2, codigo: 'P076', nome: 'Pendente 076', gtin: VELHO, situacao: 'A', formato: 'S' }; await g.bipar('P076'); assert.deepStrictEqual([await porNome(), foto()], [[['P076', VELHO]], VELHO]);
+    g.CAT[2].gtin = NOVO; g.P.limparProdCache(); await g.bipar('P076');
+    assert.deepStrictEqual([await porNome(), foto()], [[['P076', NOVO]], NOVO], 'o EAN de agora'); assert.strictEqual(sku(await g.bipar(VELHO)), 'P076', 'a etiqueta antiga segue achando');
+    /* o cadastro refeito (outro id, o mesmo SKU): o EAN do excluído também é antigo */
+    const idx = g.lerIndiceEan(); idx['7890000000001'] = { sku: 'P076', nome: 'Pendente 076 de antes', id: 77, ean: '7890000000001', kit: false, img: '' }; g.writeJson(g.IDX, idx); await g.bipar('P076');
+    assert.deepStrictEqual([await porNome(), foto()], [[['P076', NOVO]], NOVO], 'o do cadastro excluído');
+    /* o EAN que voltou ao cadastro deixa de ser antigo; e o produto que ficou sem EAN não mostra o antigo */
+    g.CAT[2].gtin = VELHO; g.P.limparProdCache(); await g.bipar('P076'); assert.deepStrictEqual([await porNome(), foto(), g.lerIndiceEan()[VELHO].velho, g.lerIndiceEan()[NOVO].velho], [[['P076', VELHO]], VELHO, undefined, true], 'voltou');
+    g.CAT[2].gtin = ''; g.P.limparProdCache(); await g.bipar('P076'); assert.deepStrictEqual([await porNome(), foto()], [[['P076', '']], null], 'sem EAN'); }
+  console.log('ok  quem mostra o EAN mostra o de agora');
   /* a contagem que não lê não impede o bipe */
   { const g = montar(), w = console.warn, ditos = []; fs.writeFileSync(path.join(g.dir, 'galpao-estoque.json'), '{quebrado'); console.warn = (m) => ditos.push(String(m));
     const r = await g.bipar('L060-GOLD'); console.warn = w;
