@@ -122,7 +122,7 @@
   {
    "nome": "pn20 a gravação que falhou é dada como feita",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "if (postos.some((id) => !la.has(id)))",
+   "de": "if (postos.some((x) => !la.has(x.id + '|' + x.sku)))",
    "para": "if (false)"
   },
   {
@@ -134,7 +134,7 @@
   {
    "nome": "pn22 o anotado que entrou nunca sai da fila",
    "arquivo": "lib/checkout/produtos-novos-indice.js",
-   "de": "for (const id of postos) p.falhas.delete(id);",
+   "de": "for (const x of postos) p.falhas.delete(x.id);",
    "para": ""
   },
   {

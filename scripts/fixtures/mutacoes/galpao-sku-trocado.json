@@ -98,8 +98,8 @@
   {
    "nome": "st16 a contagem velha vence a nova",
    "arquivo": "lib/galpao-estoque.js",
-   "de": " && String(d.itens[e][k1].contado_em) > String(d.itens[e][k0].contado_em)",
-   "para": ""
+   "de": " && novaEm(e) > String(d.itens[e][k0].contado_em);\n        if (recontou)",
+   "para": ";\n        if (recontou)"
   },
   {
    "nome": "st17 o admin lançando não segura",
@@ -250,6 +250,48 @@
    "arquivo": "lib/checkout/produtos-novos-indice.js",
    "de": "if (!r.ok) throw new Error(r.erro);",
    "para": ""
+  },
+  {
+   "nome": "st42 o zero novo é desfeito pela contagem velha",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(d.itens[e][k1] || novaEm(e) > String(d.itens[e][k0].contado_em))), sai",
+   "para": "d.itens[e][k1]), sai"
+  },
+  {
+   "nome": "st43 a posição vazia fica no arquivo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (!Object.keys(l).length) delete d.itens[e];\n    }\n    if (k0 !== k1) {",
+   "para": "    }\n    if (k0 !== k1) {"
+  },
+  {
+   "nome": "st44 o código dado a outro no Bling ainda leva ao primeiro",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "const s = E.soltarCodigos(vivos);",
+   "para": "const s = { ok: true };"
+  },
+  {
+   "nome": "st45 as duas linhas ficam na lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (ja) { juntarLinhas(ja, ln); l.linhas.splice(l.linhas.indexOf(ln), 1); } else Object",
+   "para": "if (!ja) Object"
+  },
+  {
+   "nome": "st46 a mesma posição fica repetida",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (!q) { a.pegar.push(p); continue; }",
+   "para": "if (p) { a.pegar.push(p); continue; }"
+  },
+  {
+   "nome": "st47 os pedidos da linha velha se perdem",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (b[c]) a[c] = mapa(a[c], b[c]);",
+   "para": "if (false) a[c] = b[c];"
+  },
+  {
+   "nome": "st48 a gravação do código novo não é conferida",
+   "arquivo": "lib/checkout/produtos-novos-indice.js",
+   "de": "!la.has(x.id + '|' + x.sku)",
+   "para": "![...la].some((y) => y.startsWith(x.id + '|'))"
   }
  ]
 }

@@ -39,12 +39,16 @@ function galpao() {
   g.conta(VELHO, null, A, 139); assert.ok(g.e.mover({ de: A, para: C, sku: VELHO, qtd: 9, quem: 'x', agora: agora() }).ok); assert.deepStrictEqual([g.onde(NOVO), g.e.resumo().produtos.length], [B + ':360 ' + A + ':130 ' + C + ':9', 2]);
   /* trocou de novo (o g1800 que virou g180): todos os códigos de antes levam ao de agora; e voltar pro primeiro também */
   g.troca([100, 'G180']); assert.deepStrictEqual([g.onde(VELHO), g.onde(NOVO), g.e.skuDeHoje(VELHO), g.e.skusDeAntes('g180').sort()], [g.onde('G180'), g.onde('G180'), 'G180', [VELHO.toUpperCase(), NOVO.toUpperCase()].sort()]);
-  g.troca([100, VELHO]); assert.deepStrictEqual([g.e.skuDeHoje(VELHO), g.e.skuDeHoje('G180'), g.e.ondeEsta('G180').total], [VELHO, VELHO, 499]);
+  g.troca([100, VELHO]); assert.deepStrictEqual([g.e.skuDeHoje(VELHO), g.e.skuDeHoje('G180'), g.e.ondeEsta('G180').total, g.e.skusDeAntes(VELHO).sort()], [VELHO, VELHO, 499, ['G180', NOVO.toUpperCase()].sort()], 'e ele não é um código de antes dele mesmo');
   /* só a grafia (o Bling diferencia maiúscula) */
   g.troca([200, 'Outro']); assert.deepStrictEqual([g.e.ondeEsta('OUTRO').codigo, g.e.skuDeHoje('OUTRO'), g.e.historico({ sku: 'OUTRO' }).linhas.length], ['Outro', 'OUTRO', 1]);
   /* o código velho dado a OUTRO produto: é o dele, e deixa de levar ao primeiro */
   g = galpao(); g.conta('A', 1, A, 5); g.troca([1, 'A2']); g.conta('A', 9, B, 3);
   assert.deepStrictEqual([g.onde('A'), g.onde('A2'), g.e.skuDeHoje('A')], [B + ':3', A + ':5', 'A']);
+
+  /* (Codex #2539) e sem ninguém ter contado o outro: o catálogo do Bling dizendo de quem é o código já solta */
+  g = galpao(); g.conta('A', 1, A, 5); g.troca([1, 'A2']); g.troca([1, 'A2'], [9, 'A']); assert.deepStrictEqual([g.onde('A'), g.onde('A2'), g.e.skuDeHoje('A')], ['', A + ':5', 'A']);
+  g.troca([1, 'A3']); g.troca([1, 'A3'], [9, 'A2', 'E']); assert.strictEqual(g.e.skuDeHoje('A2'), 'A3', 'o excluído não toma o código');
 
   /* 2. a repetição de um envio de antes da troca é a mesma: não conta nem tira duas vezes */
   g = galpao(); g.conta('A', 1, A, 10, { envio: 'envio-contagem-1' });
@@ -69,6 +73,12 @@ function galpao() {
   assert.deepStrictEqual([r.trocados, r.pendentes.length, /A-07-03-01 tem o produto contado com os dois códigos/.test(r.pendentes[0].motivo), fs.readFileSync(path.join(g.dir, 'galpao-estoque.json'), 'utf8') === antesTxt], [[], 1, true, true]);
   /* a contagem velha feita DEPOIS da nova também não */
   g = galpao(); g.conta('Z', 1, A, 9); g.conta('A', 1, A, 10); assert.strictEqual(g.troca([1, 'Z']).pendentes.length, 1);
+
+  /* (Codex #2539) o ZERO contado depois com o código novo vale; o de antes da contagem velha, não; e o que saiu de lá movido não é zero contado */
+  g = galpao(); g.conta('A', 1, A, 10); g.conta('A', 1, B, 2); g.conta('Z', 1, A, 0); assert.deepStrictEqual([g.troca([1, 'Z']).trocados.length, g.onde('Z'), g.e.resumo().produtos.length], [1, B + ':2', 1]);
+  g = galpao(); g.conta('A', 1, A, 10); g.conta('Z', 1, A, 0); g.troca([1, 'Z']); assert.deepStrictEqual([g.onde('Z'), g.e.ondeEsta('Z').zerado, g.cru().itens], ['', true, {}]);
+  g = galpao(); g.conta('Z', 1, A, 0); g.conta('A', 1, A, 10); g.troca([1, 'Z']); assert.strictEqual(g.onde('Z'), A + ':10');
+  g = galpao(); g.conta('A', 1, A, 10); g.conta('Z', 1, A, 4); assert.ok(g.e.mover({ de: A, para: C, sku: 'Z', quem: 'x', agora: agora() }).ok); assert.deepStrictEqual([g.troca([1, 'Z']).pendentes.length, g.onde('A')], [1, A + ':10']);
 
   /* 5. o que não dá pra saber não muda: o código novo é de outro produto; a troca em cadeia espera a vez; o cruzado fica dito; o de 2+ volumes; o excluído; o sem id */
   g = galpao(); g.conta('A', 1, A, 1); g.conta('B', 2, B, 2);
@@ -106,6 +116,18 @@ function galpao() {
   /* a lista fechada antes da troca, com o arquivo ainda no código velho */
   g = galpao(); g.conta('A', 1, A, 5); { const a2 = path.join(g.dir, 'galpao-separacao.json'), S2 = SEP.criar({ arquivo: a2, estoque: g.e, ehDefeito: () => false }); const l = S2.criarLista({ pedidos: [ped('P1', 'A', 1)], quem: 'x', agora: agora() }).lista; assert.ok(bipa(S2, l, 'A', A, 'envio-bipe-0009').ok); g.troca([1, 'Z']);
     assert.deepStrictEqual([SEP.separacaoDoPedido(a2, 'P1', [], itens('Z', 1), g.e.skuDeHoje).separado, SEP.separadoDaFila(a2, 'Z', ['P1'], (k) => g.e.recontagensDe(k), g.e.skusDeAntes('Z')), readJson(a2).listas[l.id].linhas[0].chave], [true, 1, 'A']); }
+  /* (Codex #2539) a lista com uma linha de cada código vira uma só: a reserva, os pedidos e o bipe nas duas posições */
+  g = galpao(); g.conta('A', 1, A, 5); g.conta('Z', 1, B, 5); { const a4 = path.join(g.dir, 'galpao-separacao.json'), S4 = SEP.criar({ arquivo: a4, estoque: g.e, ehDefeito: () => false }), l = S4.criarLista({ pedidos: [ped('P1', 'A', 3), ped('P2', 'Z', 2)], quem: 'x', agora: agora() }).lista; assert.strictEqual(l.linhas.length, 2);
+    assert.ok(bipa(S4, l, 'A', A, 'envio-bipe-0020').ok); g.troca([1, 'Z']);
+    assert.deepStrictEqual(S4.livres(['Z']).livres.Z.map((c) => c.endereco + ':' + c.livre).sort(), [B + ':3', A + ':2'].sort());
+    for (const [i, s, e] of [[21, 'A', A], [22, 'Z', A], [23, 'A', B], [24, 'Z', B]]) { const b = bipa(S4, l, s, e, 'envio-bipe-00' + i); assert.ok(b.ok, b.erro); }
+    const ln = readJson(a4).listas[l.id]; assert.deepStrictEqual([ln.linhas.length, ln.linhas[0].qtd, ln.linhas[0].por_pedido, ln.linhas[0].pegar.map((p) => p.endereco + ':' + p.pegou).sort(), ln.estado !== 'aberta', g.onde('Z')], [1, 5, { P1: 3, P2: 2 }, [A + ':3', B + ':2'].sort(), true, B + ':3 ' + A + ':2']);
+    assert.deepStrictEqual(['P1', 'P2'].map((p) => SEP.separacaoDoPedido(a4, p, [], itens('Z', p === 'P1' ? 3 : 2), g.e.skuDeHoje).separado), [true, true]); }
+  /* a mesma posição nas duas linhas: as peças e o que já foi pego somam */
+  { const a5 = path.join(tmp, 'mesma.json'), p = (chave, qtd, pid) => ({ chave, sku: chave, descricao: '', ean: '', qtd, sem_posicao: 1, por_pedido: { [pid]: qtd + 1 }, pegar: [{ endereco: A, qtd, pegou: 1, falta: 0, envios: [{ e: 'e' + pid, q: 1 }] }] });
+    g = galpao(); g.conta('A', 1, A, 9); g.troca([1, 'Z']); writeJson(a5, { listas: { L: { id: 'L', estado: 'aberta', criada_em: new Date(hora).toISOString(), pedidos: [{ id: 'P1' }, { id: 'P2' }], linhas: [p('A', 2, 'P1'), p('Z', 3, 'P2')] } }, recontar: {} });
+    const S5 = SEP.criar({ arquivo: a5, estoque: g.e, ehDefeito: () => false }); assert.deepStrictEqual(S5.livres(['Z']).livres.Z.map((c) => c.livre), [6]); assert.ok(S5.bipar({ id: 'L', sku: 'Z', endereco: A, qtd: 3, quem: 'x', envio: 'envio-bipe-0030', agora: agora() }).ok);
+    const ln = readJson(a5).listas.L.linhas; assert.deepStrictEqual([ln.length, ln[0].qtd, ln[0].sem_posicao, ln[0].pegar.length, ln[0].pegar[0].qtd, ln[0].pegar[0].pegou, ln[0].pegar[0].envios.length], [1, 5, 2, 1, 5, 5, 3]); }
   /* o "não tem aqui" de antes da troca continua valendo */
   g = galpao(); g.conta('A', 1, A, 5); { const S3 = SEP.criar({ arquivo: path.join(g.dir, 'galpao-separacao.json'), estoque: g.e, ehDefeito: () => false }), l = S3.criarLista({ pedidos: [ped('P1', 'A', 1)], quem: 'x', agora: agora() }).lista;
     const nt = S3.naoTem({ id: l.id, sku: 'A', endereco: A, posicao: A, quem: 'x', agora: agora() }); assert.ok(nt.ok, nt.erro); g.troca([1, 'Z']); assert.deepStrictEqual([S3.livres(['Z']).livres.Z, S3.recontarAbertos().itens.map((x) => x.sku)], [[], ['Z']]); }
@@ -122,6 +144,11 @@ function galpao() {
   assert.deepStrictEqual([r.trocas, g.onde(NOVO), Object.keys(lerIndiceEan()).sort(), lerIndiceEan()['7908840105165'].sku], [{ trocados: [{ de: VELHO, para: NOVO }], pendentes: [] }, A + ':140', ['7908840105165', 'sku:' + NOVO, 'sku:IGUAL', 'sku:X'], 'COM-EAN-2']);
   assert.ok(b.pedidos.some((u) => u.includes('dataAlteracaoInicial=2026-12-23')), 'volta 7 dias uma vez'); assert.deepStrictEqual(b.pedidos.filter((u) => /\/\d+$/.test(u)).sort(), ['/produtos/100', '/produtos/101']);
   b.pedidos.length = 0; r = await PN.tocar('girassol'); assert.deepStrictEqual([r.trocas, b.pedidos.length, b.pedidos[1].includes('2026-12-29'), PN.estado('girassol').trocas.trocados.length], [undefined, 2, true, 1]);
+  /* (Codex #2539) o índice que não gravou o código novo: diz, o ponto não anda, e a próxima grava */
+  { const p0 = fs.readFileSync(path.join(g.dir, PN.ARQUIVO), 'utf8'), dep = { blingGet, lerIndiceEan, produtoDetalhe: P.produtoDetalhe, esquecerDetalhe: P.esquecerDetalhe, CACHE_DIR: g.dir, agora: () => hora, dorme: async () => {} };
+    b.produtos = JSON.parse(JSON.stringify(b.produtos)); b.produtos[2].codigo = 'IGUAL-2'; hora += 3 * 86400000; PN.registrar('girassol', Object.assign({}, dep, { salvarNoIndiceEan: () => {} })); r = await PN.tocar('girassol');
+    assert.deepStrictEqual([r.ok, /não consegui gravar o índice/.test(r.erro), fs.readFileSync(path.join(g.dir, PN.ARQUIVO), 'utf8')], [false, true, p0]);
+    PN.registrar('girassol', Object.assign({}, dep, { salvarNoIndiceEan: P.salvarNoIndiceEan })); assert.deepStrictEqual([(await PN.tocar('girassol')).ok, lerIndiceEan()['sku:IGUAL-2'].id], [true, 102]); }
   /* a contagem que não lê: a passada diz, e o ponto não anda */
   { const e = path.join(g.dir, 'galpao-estoque.json'), t = fs.readFileSync(e), p0 = fs.readFileSync(path.join(g.dir, PN.ARQUIVO), 'utf8'); fs.writeFileSync(e, '{'); hora += 3 * 86400000; r = await PN.tocar('girassol'); assert.deepStrictEqual([r.ok, /contagem do galpão/.test(r.erro), fs.readFileSync(path.join(g.dir, PN.ARQUIVO), 'utf8')], [false, true, p0]); fs.writeFileSync(e, t); }
   console.log = log; console.log('ok — o SKU trocado no Bling: a contagem, a separação, o histórico e o que é guardado ao lado acompanham pelo id; quando não dá pra saber, nada muda e o motivo é dito');
