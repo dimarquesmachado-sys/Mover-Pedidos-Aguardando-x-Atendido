@@ -94,6 +94,12 @@
       "arquivo": "lib/bb-extratos.js",
       "de": "if (!abre(c.senha.trim())) return { erro: 'a senha do certificado (BB_CERT_SENHA_' + L + ') não abre o BB_CERT_' + L }; c.senha = c.senha.trim(); }",
       "para": "return { erro: 'a senha do certificado (BB_CERT_SENHA_' + L + ') não abre o BB_CERT_' + L }; }"
+    },
+    {
+      "nome": "a17 a página que ele respondeu não é contada",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "lidas++; ",
+      "para": ""
     }
   ]
 }
