@@ -160,6 +160,24 @@
    "arquivo": "lib/checkout/cadastro-excluido.js",
    "de": "u.tam + t.length < 3000",
    "para": "true"
+  },
+  {
+   "nome": "sc27 a foto do saldo velho vale pro cadastro novo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (x && idTxt(x) === b) semFoto(x.ref); };",
+   "para": "};"
+  },
+  {
+   "nome": "sc28 a do não está aqui fica",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(d.refZero[k] || []).forEach(semFoto);",
+   "para": ""
+  },
+  {
+   "nome": "sc29 a foto do cadastro novo também cai",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(r.produto_id ? String(r.produto_id) !== b : a !== '')",
+   "para": "true"
   }
  ]
 }
