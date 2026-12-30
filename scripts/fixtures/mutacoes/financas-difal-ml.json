@@ -1,0 +1,182 @@
+{
+ "origem": "F7 do Financeiro (30/12/2026): o zip dos comprovantes de DIFAL do Mercado Livre",
+ "testes": [
+  "scripts/teste-financas-difal-ml.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 qualquer zip com pasta de venda é DIFAL",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "if (!Array.from(vendas.values()).some((v) => v.arquivos.some(([n]) => /^(guia|comprovante)-de-pagamento.*\\.pdf$/.test(n)))) return null;",
+   "para": "if (!vendas.size) return null;"
+  },
+  {
+   "nome": "d2 lê a 2ª via da guia",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "const pega = (t, re) => { const m = re.exec(t); return m ? m[1] : null; };",
+   "para": "const pega = (t, re) => { const m = [...t.matchAll(new RegExp(re.source, 'g'))].pop(); return m ? m[1] : null; };"
+  },
+  {
+   "nome": "d3 o que não leu vira zero",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "centavos = (t) => (t ? Number(t.replace(/\\D/g, '')) : null);",
+   "para": "centavos = (t) => (t ? Number(t.replace(/\\D/g, '')) : 0);"
+  },
+  {
+   "nome": "d4 total com venda sem número",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "todos ? itens.reduce((s, i) => s + valor(i), 0) : null, encargos",
+   "para": "itens.reduce((s, i) => s + (valor(i) || 0), 0), encargos"
+  },
+  {
+   "nome": "d5 vale a guia e não o banco",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "(i.pago !== null ? i.pago : i.total)",
+   "para": "(i.total !== null ? i.total : i.pago)"
+  },
+  {
+   "nome": "d6 confere sem os dois",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "if (it.total !== null && it.pago !== null) it.confere = it.total === it.pago;",
+   "para": "it.confere = it.total === it.pago;"
+  },
+  {
+   "nome": "d7 o mês é o do pagamento",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "(i.dia || i.pago_em || '')",
+   "para": "(i.pago_em || i.dia || '')"
+  },
+  {
+   "nome": "d8 mês com venda sem dia",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "de: meses.length === itens.length ? meses[0] : null",
+   "para": "de: meses.length ? meses[0] : null"
+  },
+  {
+   "nome": "d9 a nota de outra chave vale",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "d.tipo === 'nfe' && d.chave === v.chave",
+   "para": "d.tipo === 'nfe'"
+  },
+  {
+   "nome": "d10 a marca muda com a ordem",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "itens.sort((a, b) => (a.dia || '').localeCompare(b.dia || '') || a.chave.localeCompare(b.chave));",
+   "para": ""
+  },
+  {
+   "nome": "d11 lê venda por venda mesmo com vendas demais",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "if (!muitas) for (const [n, e] of v.arquivos) {",
+   "para": "for (const [n, e] of v.arquivos) {"
+  },
+  {
+   "nome": "d12 dia que não existe passa",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "&& new Date(Date.parse(s + 'T12:00:00Z')).toISOString().slice(0, 10) === s ? s : null; };",
+   "para": "? s : null; };"
+  },
+  {
+   "nome": "d13 a multa estoura o nome",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "(base.length + enc.length <= MAX_NOME ? base + enc : base)",
+   "para": "(base + enc)"
+  },
+  {
+   "nome": "d14 multa zero aparece no nome",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "enc = r.encargos > 0 ?",
+   "para": "enc = r.encargos !== null ?"
+  },
+  {
+   "nome": "d15 a empresa da guia mesmo com guias de empresas diferentes",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "if (donos.size === 1) raiz = Array.from(donos)[0];",
+   "para": "if (donos.size) raiz = Array.from(donos)[0];"
+  },
+  {
+   "nome": "d16 o leitor que cai derruba tudo",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "let t = ''; try { t = await lerPdf(b); } catch (x) { t = ''; }",
+   "para": "let t = await lerPdf(b);"
+  },
+  {
+   "nome": "f1 o Financeiro não reconhece o zip",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const difal = ext === 'zip' && !semLer ? await DIFAL.doZip(conteudo, textoDoPdf) : null;",
+   "para": "const difal = null;"
+  },
+  {
+   "nome": "f2 abre o zip que não pôde ler",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const difal = ext === 'zip' && !semLer ? await",
+   "para": "const difal = ext === 'zip' ? await"
+  },
+  {
+   "nome": "f3 não diz de quem é",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "outra: deOutra({ nome, raiz: difal.raiz, eu, empresas }) }; }",
+   "para": "outra: null }; }"
+  },
+  {
+   "nome": "f4 sem o mês do nome",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const de = difal.de || doNome[0] || null,",
+   "para": "const de = difal.de || null,"
+  },
+  {
+   "nome": "f5 sem a marca das vendas",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "sha, marca: difal.marca, de, ate,",
+   "para": "sha, de, ate,"
+  },
+  {
+   "nome": "d17 a guia vale mais que a nota",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "const r = i.raiz_da_nota || i.raiz_da_guia;",
+   "para": "const r = i.raiz_da_guia || i.raiz_da_nota;"
+  },
+  {
+   "nome": "r1 a rota abre o zip do DIFAL arquivo por arquivo",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "=== 'zip' && !(conteudo.length <= F.MAX_BYTES && F.zipInteiro(conteudo)) /*",
+   "para": "=== 'zip' /*"
+  },
+  {
+   "nome": "r2 todo zip é guardado inteiro",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "zipInteiro: DIFAL.ehDoDifal,",
+   "para": "zipInteiro: () => true,"
+  },
+  {
+   "nome": "r3 o zip do DIFAL grande é recusado inteiro",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "!(conteudo.length <= F.MAX_BYTES && F.zipInteiro(conteudo)) /*",
+   "para": "!F.zipInteiro(conteudo) /*"
+  },
+  {
+   "nome": "d18 o documento que veio junto some",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "if (!m) { if (!caminho.split('/').some((x) => x.startsWith('.') || x === '__MACOSX')) return null; continue; }",
+   "para": "if (!m) continue;"
+  },
+  {
+   "nome": "d19 o lixo do Mac desfaz o zip",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "if (!caminho.split('/').some((x) => x.startsWith('.') || x === '__MACOSX')) return null; continue; }",
+   "para": "return null; }"
+  },
+  {
+   "nome": "d20 a chave com letra não conta",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "chave da nf-e (\\d{6}[0-9a-z]{12}\\d{26})",
+   "para": "chave da nf-e (\\d{44})"
+  },
+  {
+   "nome": "d21 a chave fica em minúscula",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "chave = m[4].toUpperCase(),",
+   "para": "chave = m[4],"
+  }
+ ]
+}
