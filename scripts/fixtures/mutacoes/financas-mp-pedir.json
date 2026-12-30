@@ -18,10 +18,16 @@
       "para": ""
     },
     {
-      "nome": "a3 um dia sem relatório passa por coberto",
+      "nome": "a3 falta a última hora do mês, e vale por inteiro",
       "arquivo": "lib/financas-mp-pedir.js",
-      "de": "if (!lista.some((x) => x.de <= d && x.ate >= d)) return false; return true; }",
-      "para": "if (lista.some((x) => x.de <= d && x.ate >= d)) return true; return false; }"
+      "de": "x.fim >= fim)",
+      "para": "x.fim >= fim - 36e5 * 4)"
+    },
+    {
+      "nome": "a5 falta o começo do mês, e vale por inteiro",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "x.ini <= ini && ",
+      "para": ""
     },
     {
       "nome": "a4 a lista estragada vale por nunca pedi",
@@ -92,26 +98,56 @@
     {
       "nome": "c1 pede o mês que já veio por PDF",
       "arquivo": "lib/financas-mp-api.js",
-      "de": "if (!PEDIR.coberto(lista.lista, mes) && !ja && PEDIR",
-      "para": "if (!PEDIR.coberto(lista.lista, mes) && PEDIR"
+      "de": "const pede = !ja && PEDIR",
+      "para": "const pede = PEDIR"
     },
     {
-      "nome": "c2 pede o que já está coberto",
+      "nome": "c2 pede o que já está na conta",
       "arquivo": "lib/financas-mp-api.js",
-      "de": "if (!PEDIR.coberto(lista.lista, mes) && !ja && PEDIR",
-      "para": "if (!ja && PEDIR"
+      "de": " && !PEDIR.inteiro(lista.lista, mes);",
+      "para": ";"
     },
     {
       "nome": "c3 pediu e não olha de novo",
       "arquivo": "lib/financas-mp-api.js",
-      "de": "if (r.pedidos.length || r.aguardam.length || r.parou) (o.vigiar || vigiar)(loja, r.pedidos.length > 0);",
-      "para": ""
+      "de": "|| p.length || a.length)",
+      "para": ")"
     },
     {
       "nome": "c4 parou e não olha de novo",
       "arquivo": "lib/financas-mp-api.js",
-      "de": "r.aguardam.length || r.parou)",
-      "para": "r.aguardam.length)"
+      "de": "r.erro || r.parou || r.passa",
+      "para": "r.erro || r.passa"
+    },
+    {
+      "nome": "c7 a lista que não respondeu acaba com a espera",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "r.erro || r.parou || r.passa",
+      "para": "r.parou || r.passa"
+    },
+    {
+      "nome": "c8 o arquivo que não baixou acaba com a espera",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (caiu) r.passa = true;",
+      "para": ""
+    },
+    {
+      "nome": "c9 não baixou, e já pede outro",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (pede && !caiu)",
+      "para": "if (pede)"
+    },
+    {
+      "nome": "c10 os que há não provam, e fica por isso",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (pede && !caiu) faltam.push(mes); else r",
+      "para": "r"
+    },
+    {
+      "nome": "c11 o PDF sendo lido acaba com a espera",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": " r.passa = true; continue; }",
+      "para": " continue; }"
     },
     {
       "nome": "c5 a recusa parece tudo certo",
@@ -130,6 +166,12 @@
       "arquivo": "lib/financas-mp-api.js",
       "de": "if (relogios.has(loja) || n >= RODADAS)",
       "para": "if (n >= RODADAS)"
+    },
+    {
+      "nome": "d5 o dia seguinte não recomeça a conta",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "|| x.hoje !== hoje ? 0",
+      "para": "? 0"
     },
     {
       "nome": "d2 olha pra sempre",
