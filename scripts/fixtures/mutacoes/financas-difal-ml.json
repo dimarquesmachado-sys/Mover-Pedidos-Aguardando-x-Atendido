@@ -153,6 +153,30 @@
    "arquivo": "lib/checkout/rotas-financas.js",
    "de": "!(conteudo.length <= F.MAX_BYTES && F.zipInteiro(conteudo)) /*",
    "para": "!F.zipInteiro(conteudo) /*"
+  },
+  {
+   "nome": "d18 o documento que veio junto some",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "if (!m) { if (!caminho.split('/').some((x) => x.startsWith('.') || x === '__MACOSX')) return null; continue; }",
+   "para": "if (!m) continue;"
+  },
+  {
+   "nome": "d19 o lixo do Mac desfaz o zip",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "if (!caminho.split('/').some((x) => x.startsWith('.') || x === '__MACOSX')) return null; continue; }",
+   "para": "return null; }"
+  },
+  {
+   "nome": "d20 a chave com letra não conta",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "chave da nf-e (\\d{6}[0-9a-z]{12}\\d{26})",
+   "para": "chave da nf-e (\\d{44})"
+  },
+  {
+   "nome": "d21 a chave fica em minúscula",
+   "arquivo": "lib/financas-difal-ml.js",
+   "de": "chave = m[4].toUpperCase(),",
+   "para": "chave = m[4],"
   }
  ]
 }

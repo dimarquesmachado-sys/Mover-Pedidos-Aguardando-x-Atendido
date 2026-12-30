@@ -45,8 +45,12 @@ const V1 = { n: 4321, dia: '19 de dezembro 2026', uf: 'TO', principal: '150,00',
   /* ═══ C ═══ */
   { const z = new Zip(); z.addFile('Autorizadas/1_' + CH(1) + '-procNFe.xml', Buffer.from(nfe(1))); z.addFile('leia.txt', Buffer.from('x'));
     for (const b of [z.toBuffer(), Buffer.from('não é zip'), Buffer.from('PK\u0003\u0004estragado'), Buffer.alloc(0), null, await zipa([Object.assign({}, V1, { guia: false, recibo: false })]), await zipa([Object.assign({}, V1, { pasta: 'vendas de dezembro' })])]) assert.strictEqual(await D.doZip(b, F.textoDoPdf), null);
-    /* sem a pasta de cima (a pessoa zipou de novo) e com arquivo solto junto, continua sendo */
-    const r = await D.doZip(await zipa([V1], { raiz: '', mais: [['leia.txt', 'x']] }), F.textoDoPdf); assert.deepStrictEqual([r.vendas, r.total], [1, 16250]); }
+    /* sem a pasta de cima (a pessoa zipou de novo no Mac), continua sendo; com OUTRO documento junto, não: cada arquivo entra por si (Codex #2587) */
+    const r = await D.doZip(await zipa([V1], { raiz: '', mais: [['__MACOSX/._x', 'x'], ['.DS_Store', 'x']] }), F.textoDoPdf); assert.deepStrictEqual([r.vendas, r.total], [1, 16250]);
+    for (const mais of [[['Extrato Banco 2026-11.csv', 'a;b']], [[RAIZ + 'leia.txt', 'x']], [[RAIZ + 'outra pasta/guia-de-pagamento1.pdf', 'x']]]) { const b = await zipa([V1], { mais }); assert.deepStrictEqual([await D.doZip(b, F.textoDoPdf), D.ehDoDifal(b)], [null, false]); }
+    /* a chave de empresa com CNPJ de letra e número: a venda conta, em maiúscula */
+    { const k = '352611AB12CD34000181550010000045001123456780', z2 = new Zip(); z2.addFile(RAIZ + '2 de dezembro 2026 - Chave da NF-e ' + k + '/guia-de-pagamento1.pdf', await pdf(GUIA({ uf: 'RJ', principal: '100,00', total: '100,00' }))); z2.addFile(RAIZ + '4 de dezembro 2026 - Chave da NF-e ' + CH(4400) + '/guia-de-pagamento1.pdf', await pdf(GUIA({ uf: 'RJ', principal: '100,00', total: '100,00' })));
+      const a = await D.doZip(z2.toBuffer(), F.textoDoPdf); assert.deepStrictEqual([a.vendas, a.total, a.itens[0].chave], [2, 20000, k]); } }
   /* ═══ D ═══ o que não deu pra ler é null, nunca zero */
   { const le = F.textoDoPdf;
     let r = await D.doZip(await zipa([Object.assign({}, V1, { recibo: 'não é pdf' })]), le); assert.deepStrictEqual([r.itens[0].pago, r.itens[0].pago_em, r.itens[0].confere, r.total, r.encargos], [null, null, null, 16250, 1250], 'sem o recibo, vale o total da guia');
@@ -89,8 +93,10 @@ const V1 = { n: 4321, dia: '19 de dezembro 2026', uf: 'TO', principal: '150,00',
       assert.deepStrictEqual([r.st, r.corpo.arquivos.length, r.corpo.arquivos[0].situacao, r.corpo.arquivos[0].nome, r.corpo.arquivos[0].origem, r.corpo.arquivos[0].tipo, r.corpo.arquivos[0].de], [200, 1, 'guardado', 'Mercado Livre DIFAL dez-2026 - 2 vendas - R$ 1.162,50 (multa e juros R$ 12,50).zip', 'mercado-livre', 'comprovante', '2026-12'], JSON.stringify(r.corpo));
       r = await sobe('baixei de novo.zip', await zipa([V2, V1])); assert.deepStrictEqual([r.corpo.arquivos.length, r.corpo.arquivos[0].situacao], [1, 'ja'], 'a mesma seleção baixada de novo não entra repetida');
       const z = new Zip(); z.addFile('a.txt', Buffer.from('um')); z.addFile('b.txt', Buffer.from('dois')); r = await sobe('coisas.zip', z.toBuffer()); assert.strictEqual(r.corpo.arquivos.length, 2, 'o zip comum continua aberto arquivo por arquivo');
+      /* o DIFAL com outro documento junto: nada some — cada arquivo entra por si */
+      r = await sobe('misturado.zip', await zipa([Object.assign({}, V1, { n: 4600 })], { mais: [['Extrato do banco 2026-11.csv', 'data;valor\n01/11/2026;10,00']] })); assert.ok(r.corpo.arquivos.length === 5 && r.corpo.arquivos.some((a) => /Extrato do banco/.test(a.nome)), JSON.stringify(r.corpo.arquivos.map((a) => a.nome)));
       /* o zip do DIFAL maior que um arquivo (25 MB) não é recusado inteiro: abre um a um, como sempre foi */
-      const grande = await zipa([Object.assign({}, V1, { n: 4500 })], { mais: [[RAIZ + 'peso.bin', require('crypto').randomBytes(F.MAX_BYTES + 1024)]] }); assert.ok(grande.length > F.MAX_BYTES && D.ehDoDifal(grande)); r = await sobe('grande.zip', grande); assert.ok(r.st === 200 && r.corpo.arquivos.length > 1 && r.corpo.arquivos.some((a) => a.situacao === 'guardado'), JSON.stringify(r.corpo).slice(0, 300));
+      const grande = await zipa([Object.assign({}, V1, { n: 4500 })], { mais: [[RAIZ + '19 de dezembro 2026 - Chave da NF-e ' + CH(4500) + '/peso.bin', require('crypto').randomBytes(F.MAX_BYTES + 1024)]] }); assert.ok(grande.length > F.MAX_BYTES && D.ehDoDifal(grande)); r = await sobe('grande.zip', grande); assert.ok(r.st === 200 && r.corpo.arquivos.length > 1 && r.corpo.arquivos.some((a) => a.situacao === 'guardado'), JSON.stringify(r.corpo).slice(0, 300));
     } finally { console.log = log; fs.rmSync(dir, { recursive: true, force: true }); } }
   console.log('✓ zip do DIFAL do Mercado Livre no Financeiro: o que se lê da guia e do recibo, as letras separadas, o que não é, o que não deu pra ler, e de quem é');
   process.exit(0);   /* (a rota do Financeiro deixa relógios ligados) */
