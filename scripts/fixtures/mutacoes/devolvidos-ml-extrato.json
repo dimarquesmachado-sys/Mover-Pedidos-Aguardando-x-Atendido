@@ -80,8 +80,8 @@
   {
    "nome": "m13 soma o devolvido de quem não está valendo",
    "arquivo": "lib/checkout/notas-cancelados-mkt.js",
-   "de": "devolvido_valendo: soma(certas.filter((l) => typeof l.devolvido === 'number'), 'devolvido')",
-   "para": "devolvido_valendo: soma(linhas.filter((l) => typeof l.devolvido === 'number'), 'devolvido')"
+   "de": "const vendasCom = [...new Map(certas.filter(",
+   "para": "const vendasCom = [...new Map(linhas.filter("
   },
   {
    "nome": "m14 o Mercado Livre que falha derruba a conferência do Magalu",
@@ -100,6 +100,12 @@
    "arquivo": "lib/checkout/painel/dre-notas.html",
    "de": "comDev = c.linhas.some((l) => l.devolvido != null)",
    "para": "comDev = false"
+  },
+  {
+   "nome": "m17 soma o devolvido uma vez por nota, não por venda",
+   "arquivo": "lib/checkout/notas-cancelados-mkt.js",
+   "de": ".map((l) => [l.marketplace + ' ' + l.codigo, l])",
+   "para": ".map((l, i) => [i, l])"
   }
  ]
 }

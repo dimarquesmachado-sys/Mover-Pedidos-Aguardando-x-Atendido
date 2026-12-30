@@ -143,6 +143,13 @@ const porCodigo = (r) => Object.fromEntries(r.pedidos.map((p) => [p.codigo, p]))
     const semDev = JSON.parse(JSON.stringify(N.lista())); semDev.linhas.forEach((x) => { x.devolvido = null; x.marketplace = 'magalu'; }); semDev.com_devolvido = 0; const h2 = canceladas(semDev);
     assert.ok(!/Devolvido/.test(h2) && /Magalu /.test(h2), 'sem nenhum devolvido, sem a coluna'); assert.ok(/\.canc td\.dev ~ td\.tri\{grid-row:4\}/.test(html), 'no celular o devolvido tem a linha dele'); }
 
+  /* ── E (Codex #2544): o mesmo pedido duas vezes no Bling, cada um com a nota dele valendo: são duas notas, e UMA devolução de dinheiro ── */
+  { const B = bling(); B.venda(1, V(7), '2026-11-24', 74.9); B.venda(2, V(7), '2026-11-25', 74.9); B.venda(3, V(8), '2026-11-26', 30);
+    const d = pasta(), N = NC.criar({ empresa: 'girassol', cacheDir: () => d, blingGet: B.get, fetch: async () => ({ ok: false, status: 500 }), agora: () => Date.parse('2026-12-20T23:00:00Z'), noGalpao: () => false,
+      cancelados: async () => ({ pedidos: [{ marketplace: 'ml', codigo: V(7), numeros: [V(7)], dia: '2026-11-25', devolvido: 74.9 }, { marketplace: 'ml', codigo: V(8), numeros: [V(8)], dia: '2026-11-26', devolvido: 30 }], avisos: [] }) });
+    await N.conferir(); const l = N.lista();
+    assert.deepStrictEqual([l.valendo, l.valor_valendo, l.com_devolvido, l.devolvido_valendo], [3, 179.8, 2, 104.9], 'as duas notas pagam imposto; o dinheiro devolvido é um só'); assert.deepStrictEqual(l.linhas.map((x) => x.devolvido), [74.9, 74.9, 30], 'cada linha mostra o devolvido da venda dela'); }
+
   /* ── F: as três empresas ligadas. O livro pronto na pasta: o Mercado Livre entra junto do Magalu; estragado, o Magalu segue e a tela avisa ── */
   { const CE = require('../lib/checkout/cancelados-empresa'), CF = require('../lib/checkout/contexto-fundo'), jan = CF.janelaRotinaPesada, log = console.log, bus = globalThis.fetch, mg = pasta(); process.env.MAGALU_DATA_DIR = mg; console.log = () => {}; CF.janelaRotinaPesada = () => ({ ok: true });
     globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => ({}), text: async () => '' });
