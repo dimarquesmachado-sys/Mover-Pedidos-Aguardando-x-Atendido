@@ -87,10 +87,20 @@ const sku = (r) => (r && r.produto ? r.produto.sku : (r && r.erro) || null);
     for (const [i, e] of [['2', ''], ['2', 'SEM GTIN'], ['2', '123'], ['', PRETO], [null, PRETO], ['2', null]]) assert.deepStrictEqual(g.E.eanDoBling(i, e), { ok: true, mudou: 0 }, 'não é EAN ou não é id: ' + i + ' ' + e);
     /* o contado zero */
     g.E.definir({ endereco: 'D-06-02-02-01', sku: 'L060-PRETO', qtd: 0, quem: 'T' }); g.E.definir({ endereco: 'C-03-03-02-01', sku: 'L060-PRETO', qtd: 0, quem: 'T' });
-    assert.strictEqual(g.E.eanDoBling('2', DOURADO).mudou, 1, 'o zerado'); assert.strictEqual(de('L060-PRETO').ean, DOURADO);
+    assert.ok(g.E.eanDoBling('2', DOURADO).mudou >= 1, 'o zerado'); assert.strictEqual(de('L060-PRETO').ean, DOURADO);
     /* o produto que o admin está lançando no Bling agora fica pra próxima */
     assert.strictEqual(g.E.travar('L060-GOLD'), true); assert.strictEqual(g.E.eanDoBling('1', '7890000000011').mudou, 0, 'travado'); g.E.soltar('L060-GOLD');
-    assert.strictEqual(g.E.eanDoBling('1', '7890000000011').mudou, 1, 'solto'); }
+    assert.ok(g.E.eanDoBling('1', '7890000000011').mudou >= 1, 'solto'); }
+  /* (Codex #2566) o ↩️ Desfazer de antes da correção volta a quantidade, nunca o EAN velho — com e sem o EAN do Bling no lançamento, e no "contado zero" */
+  for (const ean_bling of [DOURADO, undefined]) {
+    let id = null; const g = montar(), conta = (endereco, qtd) => { const r = g.E.definir({ endereco, sku: 'L060-PRETO', qtd, quem: 'Lucas', produto: { id: '2', nome: 'preto', ean: DOURADO, ean_bling } }); assert.ok(r.ok, JSON.stringify(r)); id = r.referencia.id; };
+    const agora = () => { const x = g.E.resumo().produtos.find((y) => y.sku === 'L060-PRETO'); return [x.total, x.ean]; };
+    conta('D-06-02-02-01', 4); conta('D-06-02-02-01', 5); assert.ok(g.E.eanDoBling('2', PRETO).ok);
+    assert.deepStrictEqual(g.E.eanDoBling('2', PRETO), { ok: true, mudou: 0 }, 'não fica regravando');
+    { const r = g.E.desfazer({ quem: 'Lucas', id }); assert.ok(r.ok, JSON.stringify(r)); } assert.deepStrictEqual(agora(), [4, PRETO], 'a quantidade volta, o EAN fica');
+    conta('D-06-02-02-01', 0); conta('C-03-03-02-01', 7); assert.ok(g.E.eanDoBling('2', PRETO).ok);
+    { const r = g.E.desfazer({ quem: 'Lucas', id }); assert.ok(r.ok, JSON.stringify(r)); } assert.deepStrictEqual(agora(), [0, PRETO], 'o contado zero volta com o EAN de agora');
+  }
   /* a contagem que não lê não impede o bipe */
   { const g = montar(), w = console.warn, ditos = []; fs.writeFileSync(path.join(g.dir, 'galpao-estoque.json'), '{quebrado'); console.warn = (m) => ditos.push(String(m));
     const r = await g.bipar('L060-GOLD'); console.warn = w;

@@ -44,8 +44,8 @@
   {
    "nome": "ec7 a contagem muda o EAN de outro produto",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "if (x && idTxt(x) === i && !ehVolume(k) && x.ean !== e",
-   "para": "if (x && !ehVolume(k) && x.ean !== e"
+   "de": "const dele = (k, x) => !!x && idTxt(x) === i &&",
+   "para": "const dele = (k, x) => !!x &&"
   },
   {
    "nome": "ec8 aceita o que não é código de barras",
@@ -56,20 +56,32 @@
   {
    "nome": "ec9 mexe no produto travado",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "x.ean !== e && !_travas.has(travaDe(k))) {",
-   "para": "x.ean !== e) {"
+   "de": "idTxt(x) === i && !ehVolume(k) && !_travas.has(travaDe(k)), poe",
+   "para": "idTxt(x) === i && !ehVolume(k), poe"
   },
   {
    "nome": "ec10 o contado zero fica com o velho",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "for (const k of Object.keys(d.zerados)) poe(k, d.zerados[k]);\n    return !mudou ||",
-   "para": "return !mudou ||"
+   "de": "for (const k of Object.keys(d.zerados)) poe(k, d.zerados[k]);\n    /* (Codex #2566)",
+   "para": "/* (Codex #2566)"
   },
   {
    "nome": "ec11 regrava sem mudar",
    "arquivo": "lib/galpao-estoque.js",
    "de": "return !mudou || gravar(d) ? { ok: true, mudou }",
    "para": "return gravar(d) ? { ok: true, mudou }"
+  },
+  {
+   "nome": "ec12 o desfazer volta o EAN que o lançamento espalhou",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ s.ean = e; mudou++; }",
+   "para": "{ }"
+  },
+  {
+   "nome": "ec13 o desfazer volta o EAN do item de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "for (const x of antes) poe(s.chave, x);",
+   "para": ""
   }
  ]
 }
