@@ -58,7 +58,7 @@
   {"nome": "e3 o já lido por outro atrapalha", "arquivo": "lib/financas-carteira-shopee.js", "de": "!bancos.some((c) => c.conta === d.conta && !!d.numero && c.numero === d.numero && !alcanca(c))", "para": "true"},
   {"nome": "e6 outra conta do mesmo banco dispensa", "arquivo": "lib/financas-carteira-shopee.js", "de": " && !!d.numero && c.numero === d.numero", "para": ""},
   {"nome": "e7 a rota não diz o número da conta", "arquivo": "lib/checkout/rotas-financas.js", "de": "(x && x.r && x.r.numero) || null", "para": "null"},
-  {"nome": "e4 a carteira atrapalha", "arquivo": "lib/financas-carteira-shopee.js", "de": "!CARTEIRAS.includes(d.conta) && !bancos", "para": "!bancos"},
+  {"nome": "e4 a carteira atrapalha", "arquivo": "lib/financas-carteira-shopee.js", "de": "serve = (d) => !CARTEIRAS.includes(d.conta)", "para": "serve = () => true"},
   {"nome": "e5 só o mês do saque", "arquivo": "lib/financas-carteira-shopee.js", "de": "meses = [dia.slice(0, 7), mais(dia, FOLGA).slice(0, 7)]", "para": "meses = [dia.slice(0, 7)]"}
  ]
 }
