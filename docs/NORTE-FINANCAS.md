@@ -171,6 +171,8 @@ O dono: "tem q armazenar, e sempre ser consultado por qqer conversa qdo precisar
 
 ## O que já se sabe (medido em 25/12/2026 com os arquivos da AMBTotal, sem os valores)
 
+- **A venda antiga do TikTok sem pagamento (30/12):** com mais de 45 dias e fora de todo extrato, o sistema pergunta ao TikTok o que houve: perdida, entregue, cancelada antes ou depois de sair (`lib/tiktok-sem-pagamento`). A compensação do
+  pacote perdido vem no extrato como AJUSTE (`LOGISTICS_REIMBURSEMENT`), sem `order_id`: o pedido vai em `adjustment_order_id`. O dono, de uma amostra de R$ 997,90 que se perdeu: "deveria ter um reembolso ou algo do tipo".
 - **BYTEDANCE e PIPO BRASIL são o TikTok**: o repasse dele cai direto no banco, em Pix quase diário. Na AMBTotal vem como BYTEDANCE; na Girassol, como PIPO BRASIL (medido em 29/12/2026:
   setembro e novembro inteiros, cada pagamento no valor exato e no mesmo dia).
 - **O Mercado Pago paga por saque** (Pix da própria empresa pro banco). De maio a dezembro, todo saque do extrato do Mercado Pago foi achado no

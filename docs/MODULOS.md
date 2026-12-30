@@ -276,6 +276,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/tiktok-eventos.js` — a linha do tempo de uma devolução do TikTok.
 - `lib/tiktok-financeiro.js` — financeiro do TikTok Shop (extratos, tarifa, devoluções), multiempresa.
 - `lib/tiktok-pagamentos.js` — (29/12) a lista dos pagamentos que o TikTok diz que fez (API oficial, só leitura): coleta de madrugada e uma vez depois do deploy, com o começo e o fim garantidos.
+- `lib/tiktok-sem-pagamento.js` — (30/12) a venda do TikTok com mais de 45 dias que não está em extrato nenhum: pergunta ao TikTok o que houve (perdida, entregue, cancelada) e lê os ajustes do extrato, que vêm sem o `order_id` (a compensação do pacote perdido é um deles). Só leitura; de madrugada e na 1ª subida.
 - `lib/token-satelite-salvar.js` — grava o token dos módulos satélites sem apagar o que funcionava (resposta sem token não sobrescreve).
 - `lib/vendas-ops.js` — operações de venda: devoluções do ML, varredura de fornecedores e reaplicar custo, com estado por empresa.
 

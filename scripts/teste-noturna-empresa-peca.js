@@ -75,6 +75,10 @@ const raiz = path.join(__dirname, '..');
     { const MPA = require('../lib/financas-mp-api'), antes = [MPA.ligado, MPA.coletar], so = (r) => r.etapas.filter((x) => /Mercado Pago/.test(x)), pede = []; MPA.ligado = (e) => e === 'girassol'; try {
       MPA.coletar = async (e) => { pede.push(e); return { guardados: ['2026-11'] }; }; const bom = await rodar(daEmpresa('girassol')); assert.deepStrictEqual([bom.etapas.indexOf('extrato do Mercado Pago => ok '), pede], [bom.etapas.indexOf('pagamentos do TikTok => ok ') + 1, ['girassol']]); assert.deepStrictEqual(so(await rodar(daEmpresa('amb'))), []);
       MPA.coletar = async () => ({ erro: 'não li' }); const ruim = (await rodar(daEmpresa('girassol'))).cruas.find((x) => /Mercado Pago/.test(x.nome)); assert.strictEqual(ruim.estado, 'erro'); assert.ok(/não li/.test(JSON.stringify(ruim))); } finally { [MPA.ligado, MPA.coletar] = antes; } }
+    /* 30/12: as vendas do TikTok sem pagamento (lib/tiktok-sem-pagamento), depois do financeiro e só onde ele já foi lido */
+    { const SP = require('../lib/tiktok-sem-pagamento'), antes = [SP.ligado, SP.coletar], pede = [], N = 'vendas do TikTok sem pagamento'; SP.ligado = (e) => e === 'girassol'; try {
+      SP.coletar = async (e) => { pede.push(e); return { vendas: 0, conferidas: 3, por: {}, ajustes: 0 }; }; const bom = await rodar(daEmpresa('girassol')); assert.deepStrictEqual([bom.etapas.indexOf(N + ' => ok '), pede], [bom.etapas.indexOf('pagamentos do TikTok => ok ') + 1, ['girassol']]); assert.ok(!(await rodar(daEmpresa('amb'))).etapas.some((x) => x.startsWith(N)));
+      SP.coletar = async () => ({ erro: 'não li' }); const ruim = (await rodar(daEmpresa('girassol'))).cruas.find((x) => x.nome === N); assert.strictEqual(ruim.estado, 'erro'); assert.ok(/não li/.test(JSON.stringify(ruim))); } finally { [SP.ligado, SP.coletar] = antes; } }
     // AMB: as mesmas chamadas, na ordem da Girassol
     const av = comTikTok120(await rodar(antigo('amb-checkout-offline', 'noturna-amb-antes.js')));
     const an = await rodar(daEmpresa('amb'));
