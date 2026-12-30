@@ -242,8 +242,8 @@
   {
    "nome": "e12 30 de fevereiro",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "|| mais(mes.de, 0) !== mes.de || mais(mes.ate, 0) !== mes.ate) return",
-   "para": ") return"
+   "de": "if (!diaReal(mes.de) || !diaReal(mes.ate)) return nao('data inválida', 400);",
+   "para": "if (!ehDia(mes.de) || !ehDia(mes.ate)) return nao('data inválida', 400);"
   },
   {
    "nome": "e13 data além dos 18 meses",
@@ -316,6 +316,24 @@
    "arquivo": "lib/dre-notas-ml.js",
    "de": "const MESES_DO_ML = 17,",
    "para": "const MESES_DO_ML = 5,"
+  },
+  {
+   "nome": "e25 o pedido guardado esquece a espera do ML",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "frio ? null : { espera_ate: null, do_ml: false }); salvar(e); }",
+   "para": "{ espera_ate: null, do_ml: false }); salvar(e); }"
+  },
+  {
+   "nome": "e26 o 2º pedido apaga o 1º",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (ja && diaReal(ja.de) && diaReal(ja.ate) && ja.de <= ja.ate) return nao(",
+   "para": "if (false) return nao("
+  },
+  {
+   "nome": "e27 30 de fevereiro passa",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": " && new Date(Date.parse(d + 'T12:00:00Z')).toISOString().slice(0, 10) === d;",
+   "para": ";"
   }
  ]
 }
