@@ -150,6 +150,7 @@ Da auditoria de prontidão, mantida na íntegra porque está certa:
 2. envs no Render → `preflight-empresa <nova>` **no Render**, depois `--escrever` pra provar
    o isolamento do Supabase
 3. autorizar Bling e ML → a primeira NF já ensina o emitente
+   (30/12) e, no aplicativo do Bling, aba Webhooks: servidor `https://<o serviço no Render>/<pasta do checkout>/bling-avisou`, recurso **Produto**, ações criado e alterado — o Bling avisa na hora que um SKU ou EAN mudou (`lib/checkout/aviso-bling.js`). Sem isso, vale a passada de 10 em 10 minutos
 4. **fiscal manual primeiro**, sem cron
 5. leitura de histórico
 6. um marketplace só
