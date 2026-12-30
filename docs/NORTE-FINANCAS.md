@@ -77,6 +77,9 @@ Quatro peças que se ligam, e que o mercado chama assim:
   relatório que caia no meio. O relatório não diz pra quem foi o Pix: a saída só vira transferência entre contas suas se o depósito, no banco, disser que é da empresa. As outras são contadas e ditas ("suba o PDF do mês"), e não viram gasto.
   O que cada mês respondeu (guardou, confere com o PDF, não entrou e por quê) sai na madrugada e na saúde do sistema, em `extrato do Mercado Pago pela API`. O mês fechado de 2026 em diante sem extrato nem relatório é
   pedido sozinho ao Mercado Pago (`lib/financas-mp-pedir`). O dono, 30/12: "faça, sempre pedir, fechou um mês, já importar o extrato. e pegue todos então de 2026 pra todas empresas e suba no DRE".
+- **O do Banco do Brasil pela API (F2c, 30/12):** API Extratos v2 do Portal Developers BB (só ela, só leitura), com mTLS. Credencial por empresa no Render: `BB_APP_KEY_`, `BB_CLIENT_ID_`, `BB_CLIENT_SECRET_`, `BB_CERT_` e `BB_CERT_SENHA_` +
+  GIRASSOL, GOOD ou AMB. O `BB_CERT_` é a chave do e-CNPJ A1 trancada com a senha, mais a cadeia, em base64; a página que prepara isso roda no computador do dono, sem internet. Limites do banco: 31 dias por consulta, até 5 anos pra trás, e cada
+  consulta é cobrada. A agência e a conta saem dos PDFs já guardados. O certificado da Girassol vence em 27/01/2027: o novo tem que ir pro BB e pro Render.
 - **De uma conta sua pra outra (F4):** a saída do Mercado Pago ou do Magalu Pay é casada com a entrada no banco pelo valor e pelo dia verdadeiro (o banco lança na segunda o Pix do sábado, mas
   escreve o dia na descrição). O que não casa é dito: falta o extrato da outra conta, ou saiu e não caiu em conta nenhuma que tem extrato. O Cofrinho do Mercado Pago continua da empresa.
 - **Todas as contas juntas:** o mês com o que entrou e saiu de fora, sem contar duas vezes o dinheiro que passou de uma conta pra outra. O mês em que falta extrato de alguma aparece como parcial.

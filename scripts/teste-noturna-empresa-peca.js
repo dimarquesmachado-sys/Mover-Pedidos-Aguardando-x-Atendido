@@ -75,6 +75,10 @@ const raiz = path.join(__dirname, '..');
     { const MPA = require('../lib/financas-mp-api'), antes = [MPA.ligado, MPA.coletar], so = (r) => r.etapas.filter((x) => /Mercado Pago/.test(x)), pede = []; MPA.ligado = (e) => e === 'girassol'; try {
       MPA.coletar = async (e) => { pede.push(e); return { guardados: ['2026-11'] }; }; const bom = await rodar(daEmpresa('girassol')); assert.deepStrictEqual([bom.etapas.indexOf('extrato do Mercado Pago => ok '), pede], [bom.etapas.indexOf('pagamentos do TikTok => ok ') + 1, ['girassol']]); assert.deepStrictEqual(so(await rodar(daEmpresa('amb'))), []);
       MPA.coletar = async () => ({ erro: 'não li' }); const ruim = (await rodar(daEmpresa('girassol'))).cruas.find((x) => /Mercado Pago/.test(x.nome)); assert.strictEqual(ruim.estado, 'erro'); assert.ok(/não li/.test(JSON.stringify(ruim))); } finally { [MPA.ligado, MPA.coletar] = antes; } }
+    /* 30/12: o extrato do Banco do Brasil (lib/financas-bb-api), só na empresa com a credencial */
+    { const BBA = require('../lib/financas-bb-api'), antes = [BBA.ligado, BBA.coletar], pede = [], N = 'extrato do Banco do Brasil'; BBA.ligado = (e) => e === 'girassol'; try {
+      BBA.coletar = async (e) => { pede.push(e); return { guardados: ['2026-11'], esperam: [], parou: null, consultas: 1 }; }; const bom = await rodar(daEmpresa('girassol')); assert.ok(bom.etapas.includes(N + ' => ok ')); assert.deepStrictEqual(pede, ['girassol']); assert.ok(!(await rodar(daEmpresa('amb'))).etapas.some((x) => x.startsWith(N)));
+      BBA.coletar = async () => ({ erro: 'não li' }); const ruim = (await rodar(daEmpresa('girassol'))).cruas.find((x) => x.nome === N); assert.strictEqual(ruim.estado, 'erro'); assert.ok(/não li/.test(JSON.stringify(ruim))); } finally { [BBA.ligado, BBA.coletar] = antes; } }
     // AMB: as mesmas chamadas, na ordem da Girassol
     const av = comTikTok120(await rodar(antigo('amb-checkout-offline', 'noturna-amb-antes.js')));
     const an = await rodar(daEmpresa('amb'));

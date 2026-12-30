@@ -1,0 +1,81 @@
+{
+  "origem": "F2c de docs/NORTE-FINANCAS.md: o cliente da API Extratos do Banco do Brasil",
+  "_nota": "Só leitura; a credencial não sai em erro nenhum; o extrato pela metade não passa por inteiro.",
+  "testes": [
+    "scripts/teste-bb-extratos.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "a1 pede mais de 31 dias",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "/ DIA + 1 > MAX_DIAS)",
+      "para": "/ DIA + 1 > 400)"
+    },
+    {
+      "nome": "a2 o zero na frente da data",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "return String(Number(m[3] + m[2] + m[1]));",
+      "para": "return m[3] + m[2] + m[1];"
+    },
+    {
+      "nome": "a3 a página pulada passa",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "if (prox !== pag + 1) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "a4 a página errada passa",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "if (Number(j.numeroPaginaAtual) !== pag) return",
+      "para": "if (false) return"
+    },
+    {
+      "nome": "a5 o total que não bate passa",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "total !== lancamentos.length) return",
+      "para": "false) return"
+    },
+    {
+      "nome": "a6 o erro do banco sai com a chave",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "t = t.split(cred[k]).join('***');",
+      "para": ""
+    },
+    {
+      "nome": "a8 a autorização velha vale pra sempre",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "if (g && g.ate > agora)",
+      "para": "if (g)"
+    },
+    {
+      "nome": "a9 não espera o limite",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "r.http === 429 || r.http >= 500",
+      "para": "false"
+    },
+    {
+      "nome": "a10 o 404 da 2ª página vira vazio",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "r.http === 404 && pag === 1",
+      "para": "r.http === 404"
+    },
+    {
+      "nome": "a11 o endereço sai no erro",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "'não conectei no banco (' + (e.code || 'erro') + ')'",
+      "para": "'não conectei no banco (' + e.message + ')'"
+    },
+    {
+      "nome": "a12 vai sem o certificado",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "{ cert: cred.pem, key: cred.pem, passphrase: cred.senha }",
+      "para": "{}"
+    },
+    {
+      "nome": "a13 a chave sem senha passa",
+      "arquivo": "lib/bb-extratos.js",
+      "de": "!/-----BEGIN ENCRYPTED PRIVATE KEY-----/.test(t) || ",
+      "para": ""
+    }
+  ]
+}
