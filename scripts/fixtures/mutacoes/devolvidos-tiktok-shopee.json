@@ -8,7 +8,7 @@
   {
    "nome": "m2 o registro só de ajuste entra com número incompleto",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "devolvido: p.so_ajuste ? null : cent(r) / 100",
+   "de": "devolvido: incompleto ? null : cent(r) / 100",
    "para": "devolvido: cent(r) / 100"
   },
   {
@@ -68,7 +68,7 @@
   {
    "nome": "m1 o TikTok entra por qualquer débito, sem reembolso ao comprador",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "if (!(r > 0)) { if (p.so_ajuste && reais(p.ajustes_depois) < 0) naoSei++; continue; }",
+   "de": "if (!(r > 0)) { if (incompleto && reais(p.ajustes_depois) < 0) naoSei++; continue; }",
    "para": "if (!(r > 0) && !(reais(p.ajustes_depois) < 0)) continue;"
   },
   {
@@ -122,8 +122,8 @@
   {
    "nome": "m21 a compensação a favor da loja conta como não sei",
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
-   "de": "if (p.so_ajuste && reais(p.ajustes_depois) < 0) naoSei++;",
-   "para": "if (p.so_ajuste) naoSei++;"
+   "de": "if (incompleto && reais(p.ajustes_depois) < 0) naoSei++;",
+   "para": "if (incompleto) naoSei++;"
   },
   {
    "nome": "m22 a carteira sem a lista de lançamentos passa calada",
@@ -136,6 +136,18 @@
    "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
    "de": "if (!car) throw new Error('ainda não foi guardada'); ",
    "para": "if (!car) car = { transacoes: {} }; "
+  },
+  {
+   "nome": "m24 o registro só de ajuste do formato novo segue sem número",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "incompleto = !!p.so_ajuste && (!inteiro || !!p.formato_antigo);",
+   "para": "incompleto = !!p.so_ajuste;"
+  },
+  {
+   "nome": "m25 o pedido que a reconstrução não releu vale como inteiro",
+   "arquivo": "lib/checkout/devolvidos-tiktok-shopee.js",
+   "de": "incompleto = !!p.so_ajuste && (!inteiro || !!p.formato_antigo);",
+   "para": "incompleto = !!p.so_ajuste && !inteiro;"
   }
  ]
 }

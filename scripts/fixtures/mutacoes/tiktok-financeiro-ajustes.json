@@ -1,0 +1,99 @@
+{
+ "origem": "A coleta do financeiro do TikTok guarda cada ajuste pelo número dele (formato 3, 30/12/2026)",
+ "_nota": "lib/tiktok-financeiro › coletarFinanceiro",
+ "testes": [
+  "scripts/teste-tiktok-financeiro-ajustes.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 o 1º estorno da venda antiga não guarda o reembolso",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "rc: Math.abs(_n(t.customer_refund_amount)),\n  fd:",
+   "para": "rc: 0,\n  fd:"
+  },
+  {
+   "nome": "m2 o lançamento relido soma de novo",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "const chaveAj = String(t.id || t.adjustment_id || '').trim() || (id + '#' + (++semNumero));",
+   "para": "const chaveAj = 'x' + Math.random();"
+  },
+  {
+   "nome": "m3 a venda que chega depois apaga os estornos",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "aj: !jaTem ? {} : jaTem.aj || (",
+   "para": "aj: !jaTem || jaTem.so_ajuste ? {} : jaTem.aj || ("
+  },
+  {
+   "nome": "m4 dois lançamentos sem número viram um",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "|| (id + '#' + (++semNumero));",
+   "para": "|| (id + '#');"
+  },
+  {
+   "nome": "m5 o que a venda traz de reembolso some",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "p.reembolso_cliente = _r2((Number(p.venda_reembolso) || 0) + soma('rc'));",
+   "para": "p.reembolso_cliente = soma('rc');"
+  },
+  {
+   "nome": "m6 a troca de formato relê por cima do guardado",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "guardado = Object.assign({}, antigo, { pedidos: {}, extratos: {} });",
+   "para": "guardado = Object.assign({}, antigo, { extratos: {} });"
+  },
+  {
+   "nome": "m7 a reconstrução não volta até o extrato mais velho",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "desde = Math.min(desde, maisVelho - 86400);",
+   "para": "desde = Math.min(desde, desde);"
+  },
+  {
+   "nome": "m8 a reconstrução que falhou troca o arquivo",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (erro || truncou) return { ok: false, loja,",
+   "para": "if (false) return { ok: false, loja,"
+  },
+  {
+   "nome": "m9 o pedido que a releitura não trouxe some",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!guardado.pedidos[sn]) guardado.pedidos[sn] = Object.assign({}, p, { formato_antigo: true });",
+   "para": "if (false) guardado.pedidos[sn] = Object.assign({}, p, { formato_antigo: true });"
+  },
+  {
+   "nome": "m10 o pedido antigo sem marca",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "Object.assign({}, p, { formato_antigo: true });",
+   "para": "Object.assign({}, p);"
+  },
+  {
+   "nome": "m11 o pedido antigo perde as somas ao receber lançamento",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "comLancamentos(jaTem).aj[chaveAj] = lancamentoDe(t, feeCru, tipoT);",
+   "para": "(jaTem.aj = jaTem.aj || {})[chaveAj] = lancamentoDe(t, feeCru, tipoT);"
+  },
+  {
+   "nome": "m12 os extratos antigos não relidos somem do índice",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "if (!guardado.extratos[k]) { guardado.extratos[k] = x; naoRelidos++; }",
+   "para": "if (!guardado.extratos[k]) { naoRelidos++; }"
+  },
+  {
+   "nome": "m13 o frete da devolução do estorno não entra",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "p.frete_devolucao = _r2((Number(p.venda_frete_devolucao) || 0) + soma('fd'));",
+   "para": "p.frete_devolucao = _r2(Number(p.venda_frete_devolucao) || 0);"
+  },
+  {
+   "nome": "m14 a tarifa devolvida do estorno não entra",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "p.ajustes_depois = soma('s'); p.tarifa_devolvida = soma('tf');",
+   "para": "p.ajustes_depois = soma('s'); p.tarifa_devolvida = 0;"
+  },
+  {
+   "nome": "m15 o arquivo novo passa por reconstrução",
+   "arquivo": "lib/tiktok-financeiro.js",
+   "de": "&& (Object.keys(guardado.pedidos).length || Object.keys(guardado.extratos).length)) {",
+   "para": ") {"
+  }
+ ]
+}

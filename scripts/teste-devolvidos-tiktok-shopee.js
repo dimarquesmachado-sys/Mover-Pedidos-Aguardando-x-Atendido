@@ -76,6 +76,10 @@ const por = (r) => Object.fromEntries(r.pedidos.map((p) => [p.codigo, p]));
     r = monta({ car: '{' }).ler(); assert.ok(r.avisos.length === 2 && /^Shopee: não consegui ler a carteira guardada, só entraram as devoluções que a Shopee já marca como pagas/.test(r.avisos[1])); assert.ok(!por(r)['261121AAAA0002'] && por(r)['261120AAAA0001']);
     for (const ruim of ['{"transacoes":[]}', '{}']) { r = monta({ car: ruim }).ler(); assert.ok(r.avisos.length === 2 && /^Shopee: não consegui ler a carteira guardada.*sem a lista de lançamentos/.test(r.avisos[1]), 'a carteira sem a lista é aviso (Codex #2569): ' + r.avisos.join(' | ')); assert.ok(!por(r)['261121AAAA0002'] && por(r)['261120AAAA0001']); }
     r = monta({ car: null }).ler(); assert.ok(r.avisos.length === 2 && /ainda não foi guardada/.test(r.avisos[1])); assert.ok(!por(r)['261121AAAA0002'] && !por(r)['261127AAAA0012'] && por(r)['261126AAAA0011'].devolvido === 40, 'sem a carteira, só o que a Shopee marca como pago');
+    /* a coleta do formato 3 guarda o reembolso inteiro: o registro só de ajuste vale o número, e sem reembolso não é devolução; o que a reconstrução não releu segue pela regra de antes */
+    const f3 = FIN(); f3.formato = 3; f3.pedidos[TK(9)] = { order_id: TK(9), tipo: 'REFUND', so_ajuste: true, formato_antigo: true, reembolso_cliente: 9, ajustes_depois: -9, criado_em: SEG('2026-08-04T15:00:00Z') }; f3.pedidos[TK(10)] = { order_id: TK(10), tipo: 'REFUND', so_ajuste: true, formato_antigo: true, ajustes_depois: -9, criado_em: SEG('2026-08-04T15:00:00Z') };
+    r = monta({ fin: f3, dev: null, car: null }).ler(); assert.deepStrictEqual([por(r)[TK(4)].devolvido, por(r)[TK(9)].devolvido], [12, null]); assert.ok(!por(r)[TK(7)] && !por(r)[TK(10)]);
+    assert.deepStrictEqual(r.avisos, ['TikTok: 1 venda(s) antiga(s) com débito no extrato e sem a venda lida: não dá pra saber se o dinheiro voltou pro comprador, ficaram fora da conferência'], 'só a que a reconstrução não releu');
     assert.throws(() => T.ler({ empresa: 'x' }), /falta empresa\/cacheDir/); }
 
   /* ── D: as três empresas, pela conferência de verdade, e a tela ── */
