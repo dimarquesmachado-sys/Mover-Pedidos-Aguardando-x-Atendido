@@ -733,6 +733,9 @@ server.listen(PORT, () => {
   /* 27/12: o extrato do portal da Leroy (lib/checkout/mirakl-extrato) — na 1ª subida com a chave no Render; depois, toda madrugada */
   agendas.depoisDe('depois-do-deploy.extrato-da-leroy', 8 * 60000, () => require('./lib/checkout/mirakl-extrato').depoisDoDeploy(), { unref: true });
 
+  /* 31/12: as vendas que a Shopee desfez, o ano inteiro na 1ª subida (lib/shopee-vendas-desfeitas; só leitura, nada vai ao Bling) — depois, toda madrugada */
+  agendas.depoisDe('depois-do-deploy.vendas-desfeitas-da-shopee', 2 * 60000, () => require('./lib/shopee-vendas-desfeitas').depoisDoDeploy(), { unref: true });
+
   /* 27/12: a madrugada que o reinício cortou (ou que o serviço perdeu a hora de começar) continua — só de madrugada, uma empresa de cada vez (lib/checkout/noturna-fila) */
   const _retomarNoturnas = () => { try { const r = require('./lib/checkout/noturna-fila').depoisDoBoot(); if (Object.values(r).some(Boolean)) console.log('[NOTURNA] depois do reinício:', JSON.stringify(r)); } catch (e) { console.error('[NOTURNA] retomada:', e && e.message); } };
   agendas.depoisDe('madrugada.retomada', 5 * 60000, _retomarNoturnas, { unref: true }); agendas.aCada('madrugada.retomada', 10 * 60000, _retomarNoturnas, { unref: true });
