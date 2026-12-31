@@ -1,0 +1,129 @@
+{
+ "origem": "31/12/2026 — as fotos do kit que o Bling aceita e não grava: a tela diz o que o Bling respondeu (o dono: 'não tá conseguindo copiar as imagens, pq será?')",
+ "testes": [
+  "scripts/teste-imagens-girassol.js",
+  "scripts/teste-imagens-kit-fotos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "d1 o aviso do Bling não vai pra tela",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "(disse ? ' — o Bling respondeu: ' + disse : ' (e não disse por quê)')",
+   "para": "' (e não disse por quê)'"
+  },
+  {
+   "nome": "d2 sem aviso, a tela não diz que o Bling ficou calado",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "(disse ? ' — o Bling respondeu: ' + disse : ' (e não disse por quê)')",
+   "para": "(disse ? ' — o Bling respondeu: ' + disse : '')"
+  },
+  {
+   "nome": "d3 a resposta lida é a da leitura de volta, não a do PATCH",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "const disse = oQueDisse(resposta);",
+   "para": "const disse = oQueDisse(null);"
+  },
+  {
+   "nome": "d4 quem chama não fica sabendo que foi conferido e não gravou",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "{ naoGravou: true }); }",
+   "para": "{}); }"
+  },
+  {
+   "nome": "d5 só o primeiro aviso do Bling",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (avisos.length) return avisos.join('; ').slice(0, 400);",
+   "para": "if (avisos.length) return avisos[0].slice(0, 400);"
+  },
+  {
+   "nome": "d6 o aviso do Bling sem teto de tamanho",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (avisos.length) return avisos.join('; ').slice(0, 400);",
+   "para": "if (avisos.length) return avisos.join('; ');"
+  },
+  {
+   "nome": "d7 o aviso vazio ou nulo entra na lista",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (t != null && String(t).trim()) avisos.push(String(t).trim());",
+   "para": "avisos.push(String(t).trim());"
+  },
+  {
+   "nome": "d8 o aviso que é objeto sai como [object Object]",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "(a.message || a.mensagem || a.msg || a.description || a.descricao || JSON.stringify(a))",
+   "para": "(a.message || String(a))"
+  },
+  {
+   "nome": "d9 só olha os avisos de dentro do data",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "for (const x of [d, dentro || {}]) for (const k of Object.keys(x)) {",
+   "para": "for (const x of [dentro || {}]) for (const k of Object.keys(x)) {"
+  },
+  {
+   "nome": "d10 só olha os avisos de fora do data",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "for (const x of [d, dentro || {}]) for (const k of Object.keys(x)) {",
+   "para": "for (const x of [d]) for (const k of Object.keys(x)) {"
+  },
+  {
+   "nome": "d11 a resposta só com o id vira texto na tela",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "Object.keys(dentro || {}).some((k) => k !== 'id');",
+   "para": "Object.keys(dentro || {}).length > 0;"
+  },
+  {
+   "nome": "d12 a resposta sem aviso reconhecido some (a tela diz que o Bling ficou calado)",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "  return mais ? JSON.stringify(dentro && Object.keys(d).length === 1 ? dentro : d).slice(0, 300) : '';",
+   "para": "  return '';"
+  },
+  {
+   "nome": "d13 a resposta crua sem teto de tamanho",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "JSON.stringify(dentro && Object.keys(d).length === 1 ? dentro : d).slice(0, 300) : '';",
+   "para": "JSON.stringify(dentro && Object.keys(d).length === 1 ? dentro : d) : '';"
+  },
+  {
+   "nome": "d14 o data nulo vira texto na tela",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "Object.keys(d).some((k) => k !== 'data' && d[k] != null)",
+   "para": "Object.keys(d).some((k) => k !== 'id')"
+  },
+  {
+   "nome": "d15 a resposta que não é objeto quebra",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "  if (!d || typeof d !== 'object') return '';\n",
+   "para": "  if (!d) return '';\n"
+  },
+  {
+   "nome": "d16 o campo de erro do Bling não conta como aviso",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (!/warn|avis|alert|erro/i.test(k)) continue;",
+   "para": "if (!/warn|avis|alert/i.test(k)) continue;"
+  },
+  {
+   "nome": "d17 o campo de alerta do Bling não conta como aviso",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (!/warn|avis|alert|erro/i.test(k)) continue;",
+   "para": "if (!/warn|avis|erro/i.test(k)) continue;"
+  },
+  {
+   "nome": "f1 a foto que não entrou sai como \"não consegui conferir\"",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "erro: e.naoGravou ? 'a foto não entrou: ' + t.slice(0, 560) : 'não consegui conferir se a foto entrou (' + t.slice(0, 140) + ')'",
+   "para": "erro: 'não consegui conferir se a foto entrou (' + t.slice(0, 140) + ')'"
+  },
+  {
+   "nome": "f2 o Bling que caiu na conferência sai como \"a foto não entrou\"",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "erro: e.naoGravou ? 'a foto não entrou: ' + t.slice(0, 560) : 'não consegui conferir se a foto entrou (' + t.slice(0, 140) + ')'",
+   "para": "erro: 'a foto não entrou: ' + t.slice(0, 560)"
+  },
+  {
+   "nome": "f3 o aviso do Bling chega cortado na tela",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "'a foto não entrou: ' + t.slice(0, 560)",
+   "para": "'a foto não entrou: ' + t.slice(0, 140)"
+  }
+ ]
+}

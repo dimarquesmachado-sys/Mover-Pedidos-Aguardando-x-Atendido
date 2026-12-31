@@ -32,7 +32,7 @@ function montar(pasta, o = {}) {
       if (!o.fornNaoGrava) { const nova = Object.assign({}, c, o.fornTorto); if (id) Object.assign(forn.find((l) => l.id === id), nova); else forn.push(Object.assign(nova, { id: proxF++ })); }
       if (o.fornPerdida) throw new Error('socket hang up'); return resp(id ? 200 : 201, { data: { id: id || proxF - 1 } });
     }
-    if (m === 'PATCH') { const id = u.pathname.split('/').pop(), c = JSON.parse(op.body); posts.push(c); if (!o.naoGrava) Object.assign(banco[id], c, o.torto ? o.torto(c) : {}); return resp(200, { data: { id } }); }
+    if (m === 'PATCH') { const id = u.pathname.split('/').pop(), c = JSON.parse(op.body); posts.push(c); if (!o.naoGrava) Object.assign(banco[id], c, o.torto ? o.torto(c) : {}); return resp(200, { data: Object.assign({ id }, o.avisa) }); }   /* (`avisa`: o que o Bling manda junto do 200, ex.: { warnings: [...] }) */
     if (m === 'POST') {
       const c = JSON.parse(op.body); posts.push(c);
       if (o.recusa) return resp(400, { error: 'campo inválido' });
