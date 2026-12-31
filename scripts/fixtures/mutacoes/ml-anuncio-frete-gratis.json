@@ -228,6 +228,24 @@
    "para": "comuns.length && ref.preco != null) avisos.push("
   },
   {
+   "nome": "p15 a previsão do preço pela margem usa o frete do anúncio de referência (o preço sai mais alto que o necessário)",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "rapido: Object.prototype.hasOwnProperty.call(doTipos, tipo) ? doTipos[tipo] : rapido }));",
+   "para": "rapido }));"
+  },
+  {
+   "nome": "p16 a previsão não diz de qual tipo é",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const f = freteEm(preco, tipo); return",
+   "para": "const f = freteEm(preco); return"
+  },
+  {
+   "nome": "p17 a previsão usa o frete do OUTRO tipo",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "Object.prototype.hasOwnProperty.call(doTipos, tipo) ? doTipos[tipo] : rapido }));",
+   "para": "Object.prototype.hasOwnProperty.call(doTipos, tipo) ? !doTipos[tipo] : rapido }));"
+  },
+  {
    "nome": "t1 a opção nasce ligada",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
    "de": "medidas: medidasDe(prod), rapido: { c: false, p: false } };",

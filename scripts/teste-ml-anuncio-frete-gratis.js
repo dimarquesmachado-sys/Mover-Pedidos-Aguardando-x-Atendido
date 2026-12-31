@@ -206,6 +206,23 @@ const fmt = (n) => n.toFixed(2).replace('.', ',');
     m = await conta([P(true, { preco: 99 })]); assert.deepStrictEqual([frete(m), comum(m)], [[6.85, 6.85], ['abaixo de R$ 79 o frete grátis rápido é opcional: a conta é com o envio comum (se for oferecer frete grátis, o envio é o da coluna de R$ 79)']], 'nenhum dos dois com anúncio abaixo de R$ 79: o aviso de sempre');
     m = await conta([P(true, { preco: 99 }), C(true), P(true, { id: 'MLB1000000004', preco: 50 })]); assert.deepStrictEqual([frete(m), comum(m)], [[12.95, 12.95], []], 'os dois tipos com o frete grátis ligado abaixo de R$ 79: não há conta com o envio comum pra avisar');
     m = await conta([P(true, { preco: 99 }), C(true)], 89); assert.deepStrictEqual(comum(m), [], 'de R$ 79 pra cima não há o que avisar'); m = await conta([C(false), P(true)]); assert.deepStrictEqual(comum(m), [], 'o anúncio de referência abaixo de R$ 79 já diz a escolha dele: não é simulação, não há o que avisar');
+    /* o caminho de volta (precoPelaMargem, "a quanto vender pra dar X%"): a PREVISÃO usa o frete do mesmo tipo que a conta confirmada. Com o frete grátis só no Clássico (o de
+       referência), a previsão do Premium saía pelo envio do Clássico e o preço vinha mais alto que o necessário — R$ 48,90 onde R$ 35,90 já dava os 30% (Codex #2610).
+       O menor preço que dá o lucro pedido é conferido contra a conta feita preço a preço, nos dois tipos, em toda combinação */
+    {
+      const comTarifa = (anuncios, pct) => async (caminho) => { const t = /^\/sites\/MLB\/listing_prices\?price=([\d.]+)&listing_type_id=(gold_special|gold_pro)&/.exec(caminho); return t ? { corpo: [{ listing_type_id: t[2], sale_fee_amount: Math.round(Number(t[1]) * pct) / 100, sale_fee_details: { percentage_fee: pct, fixed_fee: 0 } }] } : mlFalso(anuncios)(caminho); };
+      const base = { sku: 'K10G', custo: 10, pesoG: 200, aliquota: { valor: 8, fonte: 'painel' }, dia: '2026-12-30' }, PRECO = require('../lib/preco-pela-margem'); let casos = 0;
+      for (const anuncios of [[C(true), P(false)], [C(false), P(true)], [P(true), C(false)], [C(true), P(true)], [C(false), P(false)], [P(true, { preco: 99 }), C(true)]]) for (const alvo of [20, 30, 40]) {
+        const calc = MARGEM.criar({ pedirML: comTarifa(anuncios, 15) }), r = (await calc.precoPelaMargem(Object.assign({ alvo, em: 'pct', canais: ['ml'] }, base))).canais.ml;
+        for (const nome of ['classico', 'premium']) {
+          let menor = null; for (let q = PRECO.finalNoventa(base.custo); menor == null && q < 400; q = Math.round((q + 1) * 100) / 100) if ((await calc.doProduto(Object.assign({ precos: { ml: q } }, base))).canais.ml[nome].mc_pct >= alvo) menor = q;
+          assert.ok(menor != null, 'o teste achou o menor preço'); assert.strictEqual(r[nome].ok ? r[nome].preco_por : null, menor, nome + ' a ' + alvo + '% com ' + JSON.stringify(anuncios.map((a) => [a.tipo, a.preco, a.gratis]))); casos++;
+        }
+      }
+      assert.strictEqual(casos, 36);
+      const r = (await MARGEM.criar({ pedirML: comTarifa([C(true), P(false)], 15) }).precoPelaMargem(Object.assign({ alvo: 30, em: 'pct', canais: ['ml'] }, base))).canais.ml;
+      assert.deepStrictEqual([r.premium.preco_por, r.premium.mc_pct >= 30 && r.premium.mc_pct < 31, r.classico.preco_por > r.premium.preco_por], [35.9, true, true], 'o caso do Codex: o Premium (sem frete grátis) a R$ 35,90; o Clássico (com) precisa de mais');
+    }
     /* o Flex acompanha o tipo: sem o frete grátis, o frete que o comprador paga entra na nota e o imposto pega nele; com ele, não (lib/ml-margem-no-preco › margemNoFlex) */
     const comFlex = async (anuncios) => (await MARGEM.criar({ pedirML: mlFalso(anuncios) }).doProduto({ sku: 'K10G', custo: 10, pesoG: 200, aliquota: { valor: 8, fonte: 'painel' }, dia: '2026-12-30', precos: { ml: 44.9 }, motoboy: { ml: 12 } })).canais.ml;
     const [a, b] = [await comFlex([C(false), P(true)]), await comFlex([C(false), P(false)])]; assert.ok(a.classico.flex.ok && a.premium.flex.ok && b.premium.flex.ok, JSON.stringify([a.classico.flex, a.premium.flex]));
