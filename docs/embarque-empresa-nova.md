@@ -188,12 +188,19 @@ Cada etapa com rollback por `EMPRESAS` / `SKIP_EMPRESAS`, e observação por emp
 >    |---|---|---|
 >    | Usuários | Leitura e escrita | — |
 >    | Comunicações pré e pós-vendas | Leitura e escrita | reclamações e devoluções (o índice do Devoluções) |
->    | Publicação e sincronização | Leitura | consulta de anúncio (retiro do Full, no Devoluções) |
+>    | Publicação e sincronização | Leitura e escrita | consulta de anúncio (o Devoluções e a foto do dia); a Esteira exclui o anúncio e o painel de Agentes muda o preço |
+>    | Publicidade de um produto | Leitura e escrita | o Ads do painel de Agentes |
 >    | Faturamento de uma venda | Leitura e escrita | o F3 daqui (NF → ML) |
+>    | Métricas do negócio | Leitura | — |
+>    | Promoções, cupons e descontos de uma venda | Leitura e escrita | a foto das promoções e o ATIVAR/DESATIVAR do painel de Agentes |
 >    | Venda e envios de um produto | Leitura e escrita | pedidos, pacotes e envios |
 >
 >    Na GOOD faltavam a segunda e a terceira: o token estava vivo aqui e o ML negava lá, com
->    `403` e `blocked_by: PolicyAgent`, toda busca de reclamação e de anúncio.
+>    `403` e `blocked_by: PolicyAgent`, toda busca de reclamação e de anúncio. Em 31/12/2026 aconteceu de
+>    novo: "Publicação e sincronização" estava em Sem acesso na hora de salvar, e autorizar assim cortou
+>    os anúncios na hora. **Antes de salvar, confira as linhas TODAS**, não só a que você foi mudar.
 > 4. **mudou permissão → autorizar de novo.** O token antigo não ganha a permissão sozinho:
 >    `/<pasta do checkout>/setup-ml?k=<ADMIN_KEY>`, no navegador logado no ML com a conta **da
->    empresa** (`/<empresa>/setup-ml` responde "not found").
+>    empresa** (sem a chave, responde "not found"). Sem pôr a chave no endereço, o link direto do ML faz o
+>    mesmo: `https://auth.mercadolivre.com.br/authorization?response_type=code&client_id=<o ID do app>&redirect_uri=<a volta
+>    cadastrada nele, codificada>`. Na volta, a tela "Confirmar a troca do login" pede a `ADMIN_KEY` (só na 1ª vez no navegador).
