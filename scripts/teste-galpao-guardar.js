@@ -1340,6 +1340,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
         if (quebra && quebra(sku)) return { _st: 502, ok: false, erro: 'sem a resposta da GOOD Import' };
         const comCasa = sku === 'LUM-P', pc = 100;
         const divisao = W.dividir({ chegam: qtd, por_caixa: pc, classe: 'A', casa: comCasa ? { codigo: 'A-01-01-01', tem: 506, alvo: 800, minimo: 300, capacidade: 1000 } : null });
+        if (!comCasa) { assert.deepStrictEqual(divisao.avisos, [], '(31/12) sem casa ainda: sem aviso'); divisao.avisos.push('um aviso deste produto'); }
         const base = { por_caixa: pc, classe: 'A', tem_casa: comCasa, casa: comCasa ? { codigo: 'A-01-01-01', rua: 'A', andar: 1 } : null, posicoes: POS, ocupacao: {}, casasDeOutros: comCasa ? [] : ['A-01-01-01'],
           eu: { empresa: 'gira', sku }, livre: (c) => (c === 'C-01-05-01' ? null : livreDe(c)) };
         const L = (o) => W.lugares(Object.assign({}, base, o));
@@ -1370,7 +1371,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
       assert.strictEqual(bloco, '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF 012648 <span class="sub">· sugestão: nada fica reservado</span></div>' +
         '<div class="pl-it"><div><b>Luminária</b> <span class="nw">· SKU LUM-P</span> <span class="nw">· 2.572</span></div><div>🏠 <b>372</b> → <b class="nw">A-01-01-01</b> · abra 3 caixas</div>' +
         '<div>📦 <b>22 caixas fechadas</b> → <b class="nw">A-01-02-01</b> 12 cx · <b class="nw">A-02-02-01</b> 10 cx</div></div>' +
-        '<div class="pl-it"><div><b>Cúpula</b> <span class="nw">· SKU CUP</span> <span class="nw">· 84</span></div><div>🧩 <b>84 soltas</b> → <b class="nw">B-01-01-01</b> 84</div><div class="pl-av">⚠️ produto que vende muito e ainda sem um lugar fixo de separação: guarde tudo embaixo (🟢 entre o joelho e o ombro, ou 🟡 no alcance da mão), onde a separação pega sem escada</div></div>' +
+        '<div class="pl-it"><div><b>Cúpula</b> <span class="nw">· SKU CUP</span> <span class="nw">· 84</span></div><div>🧩 <b>84 soltas</b> → <b class="nw">B-01-01-01</b> 84</div><div class="pl-av">⚠️ um aviso deste produto</div></div>' +
         '<div class="pl-tot">Total: 🏠 1 casa · 📦 22 caixas em 2 posições · 🧩 1 posição de soltas</div><div class="pl-av">⚠️ o giro da GOOD não leu (x): as classes e as casas dela ficam de fora — confira a sugestão</div></div>', bloco);
       assert.ok(h.includes('data-acao="plano" data-id="12" aria-expanded="true"'), 'o botão aberto');
       /* o botão fecha; abrir de novo monta outro (pede de novo) */
