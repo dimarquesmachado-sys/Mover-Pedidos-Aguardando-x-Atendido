@@ -24,6 +24,12 @@ const PERGUNTA = /Confirmar a troca do login/;
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const P = srv.address().port, G = (c, h) => pedir(P, 'GET', c, null, h), B = (c, b, h) => pedir(P, 'POST', c, b, h);
   let r = await G('/good/callback?code=DE-FORA&state=1');
   assert.ok(r.code === 200 && PERGUNTA.test(r.body) && /name="k"/.test(r.body) && r.cab['x-frame-options'] === 'DENY' && r.cab['cache-control'] === 'no-store'); assert.deepStrictEqual(chamadas, [], 'sem confirmar, a rota não é chamada');
+  /* 31/12 — o dono: "qual chave de admin q é? não diz": a tela diz qual é e em que serviço do Render ela fica (o nome que o próprio Render dá), nunca o valor */
+  { const servico = process.env.RENDER_SERVICE_NAME, diz = async () => (/<p class="d">(.*?)<\/p>/.exec((await G('/good/callback?code=X')).body) || [])[1];
+    delete process.env.RENDER_SERVICE_NAME; assert.strictEqual(await diz(), 'É a <b>ADMIN_KEY</b> do Mover-Pedidos. No Render: serviço <b>mover-pedidos</b> › <b>Environment</b>.');
+    process.env.RENDER_SERVICE_NAME = 'outro<b>'; assert.ok((await diz()).includes('serviço <b>outro&lt;b&gt;</b> ›'));
+    if (servico === undefined) delete process.env.RENDER_SERVICE_NAME; else process.env.RENDER_SERVICE_NAME = servico;
+    assert.ok(!r.body.includes(CHAVE) && /O código da autorização vence rápido \(o do Bling, em 1 minuto\)/.test(r.body)); }
   for (const [k, st] of [[undefined, 403], ['', 403], ['errada', 403], [CHAVE + 'x', 403]]) { r = await B('/good/callback', form('code=DE-FORA&state=1', k)); assert.ok(r.code === st && !r.cab['set-cookie'] && !r.cab.location, 'chave ' + k); }
   r = await G('/good/callback?code=DE-FORA&state=1&confirmado=inventado'); assert.ok(PERGUNTA.test(r.body));
   r = await G('/good/callback?code=%22%3E%3Cscript%3Ealert(1)%3C/script%3E&state=1'); assert.ok(!/<script/.test(r.body), 'o que vem no endereço é texto');
@@ -39,7 +45,7 @@ const PERGUNTA = /Confirmar a troca do login/;
   r = await B('/good/callback', form('code=MEU&state=1', CHAVE)); t += 3 * 60000; assert.ok(PERGUNTA.test((await G(r.cab.location)).body), 'e por 2 minutos');
   /* o navegador lembrado: não pede a chave, mas o toque continua sendo preciso */
   const lembra = { cookie: 'x=1; ' + ck.split(';')[0] };
-  r = await G('/amb/callback-ml?code=Z', lembra); assert.ok(PERGUNTA.test(r.body) && !/name="k"/.test(r.body)); assert.deepStrictEqual(chamadas, [], 'o link sozinho não troca nada, nem no navegador do admin');
+  r = await G('/amb/callback-ml?code=Z', lembra); assert.ok(PERGUNTA.test(r.body) && !/name="k"|ADMIN_KEY/.test(r.body), 'lembrado: sem o campo e sem a explicação da chave'); assert.deepStrictEqual(chamadas, [], 'o link sozinho não troca nada, nem no navegador do admin');
   r = await B('/amb/callback-ml', form('code=Z'), lembra); assert.strictEqual(r.code, 303); await G(r.cab.location, lembra); assert.deepStrictEqual(chamadas.splice(0), ['GET /amb/callback-ml Z']);
   const [ate, ass] = ck.split(';')[0].split('=')[1].split('.');
   for (const c of [(Number(ate) + 1) + '.' + ass, ate + '.' + '0'.repeat(64)]) assert.strictEqual((await B('/amb/callback-ml', form('code=Z'), { cookie: 'conf_autorizacao=' + c })).code, 403, 'cookie mexido');
