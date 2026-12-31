@@ -131,9 +131,17 @@ const plNum=(t)=>{const s=String(t==null?'':t).trim();return /^\d+([.,]\d+)?$/.t
 /* da planilha pra tela: o número vira o texto que a tela usa (o preço com 2 casas, o peso com até 3); o SKU e o código de barras nunca ganham vírgula; texto vai como veio */
 const plTxt=(v,casas)=>typeof v==='number'&&Number.isFinite(v)?(casas?v.toFixed(casas):String(Math.round(v*1000)/1000)).replace('.',','):String(v==null?'':v).trim();
 const plId=(v)=>typeof v==='number'&&Number.isFinite(v)?String(v):String(v==null?'':v).trim();
+/* o SKU se compara como o servidor compara: sem ligar pra caixa nem pra sobra de espaço — e o acento É parte dele ("CAFE" e "CAFÉ" são dois produtos; Codex #2626) */
+const plSku=(t)=>String(t==null?'':t).trim().toUpperCase();
+/* acha UM da lista por SKU: o escrito igual; sem ele, o único que só difere na caixa; dois que servem, nenhum (não se escolhe por ordem) */
+const plAcha=(lista,sku,de)=>{const s=String(sku==null?'':sku).trim(),ig=lista.filter(y=>String(de(y)).trim()===s);if(ig.length)return ig.length===1?ig[0]:null;const cx=lista.filter(y=>plSku(de(y))===plSku(s));return cx.length===1?cx[0]:null};
+/* a folha do Excel: as colunas de TEXTO (o que é, a variação, o componente, o SKU e o código de barras) vão com o formato Texto, as vazias também — senão, ao editar, o Excel tira o zero
+   da frente do código de barras e faz de "10-12" uma data, e a tela receberia outro SKU sem ninguém ver (Codex #2626) */
+const PL_TEXTO=[1,2,3,5,8];
+function plFolha(X,L){const ws=X.utils.aoa_to_sheet(L);for(let i=1;i<L.length;i++)PL_TEXTO.forEach(j=>{const a=X.utils.encode_cell({r:i,c:j}),c=ws[a]||(ws[a]={t:'s',v:''});if(c.t==='s')c.z='@'});ws['!cols']=[10,10,22,30,11,34,10,9,24].map(w=>({wch:w}));return ws}
 function plLinhas(lista){const L=[PL_CAB.slice()];lista.forEach(k=>{L.push([k.vezes,'kit','',k.pai,'',k.sku,'','','']);k.variacoes.forEach(v=>L.push([k.vezes,'variação',v.nome,v.doPai,k.vezes,v.sku,plNum(v.preco),plNum(v.peso),v.ean]));
   if(k.extra)L.push([k.vezes,'extra',k.extra.nome,PL_SEM,'',k.extra.sku,plNum(k.extra.preco),plNum(k.extra.peso),k.extra.ean])});return L}
-/* as linhas da planilha → { linhas:[{ n, vezes, tipo, comp, sku?, preco?, peso?, ean? }], ruins:[nº da linha] } | { erro }. As colunas são achadas pelo NOME (a ordem pode mudar); a coluna
+/* as linhas da planilha → { linhas:[{ n, vezes, tipo, comp, sku?, skuNum?, preco?, peso?, ean? }], ruins:[nº da linha] } | { erro }. `skuNum`: o SKU veio como NÚMERO (o Excel pode ter mexido). As colunas são achadas pelo NOME (a ordem pode mudar); a coluna
    que não está na planilha não mexe no campo dela */
 function plLer(aoa){const COL={vezes:/^QUANTOS DO PAI/,tipo:/^O QUE E/,comp:/^COMPONENTE/,sku:/^SKU$/,preco:/^PRECO/,peso:/^PESO/,ean:/^CODIGO DE BARRAS|^EAN/},TIPO={KIT:'kit',VARIACAO:'var',EXTRA:'extra'};
  let cab=-1,onde={};for(let i=0;i<Math.min(aoa.length,20)&&cab<0;i++){const o={};(aoa[i]||[]).forEach((c,j)=>{const t=plChave(c);for(const k in COL)if(!(k in o)&&COL[k].test(t))o[k]=j});if('vezes' in o&&'tipo' in o&&'comp' in o){cab=i;onde=o}}
@@ -142,34 +150,39 @@ function plLer(aoa){const COL={vezes:/^QUANTOS DO PAI/,tipo:/^O QUE E/,comp:/^CO
  const linhas=[],ruins=[];
  for(let i=cab+1;i<aoa.length;i++){const r=aoa[i]||[];if(!r.some(c=>String(c==null?'':c).trim()))continue;const tipo=TIPO[plChave(r[onde.tipo])],vezes=Number(String(r[onde.vezes]==null?'':r[onde.vezes]).trim()||NaN);
   if(!tipo||!Number.isInteger(vezes)||vezes<2){ruins.push(i+1);continue}
-  const l={n:i+1,vezes,tipo,comp:plId(r[onde.comp])};if('sku' in onde)l.sku=plId(r[onde.sku]);if('preco' in onde)l.preco=plTxt(r[onde.preco],2);if('peso' in onde)l.peso=plTxt(r[onde.peso]);if('ean' in onde)l.ean=plId(r[onde.ean]);linhas.push(l)}
+  const l={n:i+1,vezes,tipo,comp:plId(r[onde.comp])};if('sku' in onde){l.sku=plId(r[onde.sku]);if(typeof r[onde.sku]==='number')l.skuNum=true}if('preco' in onde)l.preco=plTxt(r[onde.preco],2);if('peso' in onde)l.peso=plTxt(r[onde.peso]);if('ean' in onde)l.ean=plId(r[onde.ean]);linhas.push(l)}
  return{linhas,ruins}}
 /* os kits NOVOS de produto com variações que estão na tela, com o que está escrito neles agora */
 function plDaTela(){if(!atual)return[];const g=(e,m,a)=>{const x=e.querySelector('[data-'+m+'='+a+']');return x?x.value.trim():''};
  return [...document.querySelectorAll('#lista .card')].filter(c=>{const m=c.querySelector('[data-marca]');return m&&!m.disabled&&c.querySelector('[data-var]')}).map(c=>{const k=atual.kits[c.dataset.i],ex=c.querySelector('[data-extra]'),X=ex&&ex.checked?ex.closest('.var'):null;
   return{c,vezes:k.vezes,pai:atual.base.sku,sku:g(c,'c','sku'),variacoes:[...c.querySelectorAll('[data-var]')].map(d=>{const v=k.variacoes.find(y=>String(y.id)===d.dataset.var);return{d,nome:v.nome,doPai:v.doPai,sku:g(d,'v','sku'),preco:g(d,'v','preco'),peso:g(d,'v','peso'),ean:g(d,'v','ean')}}),
    extra:X?{d:X,nome:g(X,'x','nome'),sku:g(X,'x','sku'),preco:g(X,'x','preco'),peso:g(X,'x','peso'),ean:g(X,'x','ean')}:null}})}
-/* preenche a tela com as linhas lidas → { kits, vars, av:[o que ficou de fora] } | { erro } (a planilha de outro produto não preenche nada) */
-function plAplicar(linhas,ruins){const cards=plDaTela(),porVezes=new Map(cards.map(k=>[k.vezes,k])),pai=plChave(atual.base.sku),poe=(x,v)=>{if(x&&v!==undefined&&!x.disabled){x.value=v;if(x.oninput)x.oninput()}};
- const outro=linhas.find(l=>l.tipo==='kit'&&plChave(l.comp)!==pai);if(outro)return{erro:'esta planilha é do produto '+(outro.comp||'(sem SKU)')+', e na tela está o '+atual.base.sku+': nada foi preenchido'};
- let kits=0,vars=0;const semKit=new Set(),semVar=[],extraFora=[],vistos=new Set(),CAMPOS4=['sku','preco','peso','ean'];
+/* preenche a tela com as linhas lidas → { kits, vars, av:[o que ficou de fora ou pede conferência] } | { erro } (a planilha de outro produto não preenche nada). A linha repetida (o mesmo
+   kit e o mesmo componente) não entra: vale a primeira, e a outra é dita */
+function plAplicar(linhas,ruins){const cards=plDaTela(),porVezes=new Map(cards.map(k=>[k.vezes,k])),poe=(x,v)=>{if(x&&v!==undefined&&!x.disabled){x.value=v;if(x.oninput)x.oninput()}};
+ const outro=linhas.find(l=>l.tipo==='kit'&&plSku(l.comp)!==plSku(atual.base.sku));if(outro)return{erro:'esta planilha é do produto '+(outro.comp||'(sem SKU)')+', e na tela está o '+atual.base.sku+': nada foi preenchido'};
+ let kits=0,vars=0;const semKit=new Set(),semVar=[],extraFora=[],repetidas=[],numeros=[],vistos=new Set(),feitos=new Set(),CAMPOS4=['sku','preco','peso','ean'];
  linhas.forEach(l=>{const k=porVezes.get(l.vezes);if(!k){semKit.add(l.vezes);return}
+  const v=l.tipo==='var'?plAcha(k.variacoes,l.comp,y=>y.doPai):null;if(l.tipo==='var'&&!v){semVar.push(l.comp||('linha '+l.n));return}
+  if(l.tipo==='extra'&&!k.extra){extraFora.push(l.vezes);return}
+  const alvo=l.tipo==='kit'?k:l.tipo==='extra'?k.extra:v;if(feitos.has(alvo)){repetidas.push(l.n);return}feitos.add(alvo);if(l.skuNum)numeros.push(l.n);
   if(l.tipo==='kit'){poe(k.c.querySelector('[data-c=sku]'),l.sku);kits++;return}
-  if(l.tipo==='extra'){if(!k.extra){extraFora.push(l.vezes);return}CAMPOS4.forEach(a=>poe(k.extra.d.querySelector('[data-x='+a+']'),l[a]));vars++;return}
-  const v=k.variacoes.find(y=>plChave(y.doPai)===plChave(l.comp));if(!v){semVar.push(l.comp||('linha '+l.n));return}
-  CAMPOS4.forEach(a=>poe(v.d.querySelector('[data-v='+a+']'),l[a]));vistos.add(k.vezes+'|'+plChave(v.doPai));vars++});
- let faltou=0;cards.forEach(k=>k.variacoes.forEach(v=>{if(!vistos.has(k.vezes+'|'+plChave(v.doPai)))faltou++}));
- const av=[];if(semKit.size)av.push('não há na tela kit novo de '+[...semKit].join(', ')+' x '+atual.base.sku+' (essas linhas não entraram)');
+  if(l.tipo==='extra'){CAMPOS4.forEach(a=>poe(k.extra.d.querySelector('[data-x='+a+']'),l[a]));vars++;return}
+  CAMPOS4.forEach(a=>poe(v.d.querySelector('[data-v='+a+']'),l[a]));vistos.add(v);vars++});
+ let faltou=0;cards.forEach(k=>k.variacoes.forEach(v=>{if(!vistos.has(v))faltou++}));
+ const av=[],lista=(l,n)=>l.slice(0,n).join(', ')+(l.length>n?'…':'');if(semKit.size)av.push('não há na tela kit novo de '+[...semKit].join(', ')+' x '+atual.base.sku+' (essas linhas não entraram)');
  if(semVar.length)av.push('não é variação deste produto: '+semVar.slice(0,5).join(', ')+(semVar.length>5?' e mais '+(semVar.length-5):''));
  if(extraFora.length)av.push('a variação extra do kit de '+extraFora.join(', ')+' não está marcada na tela: marque e suba de novo');
- if(ruins.length)av.push((ruins.length>1?'as linhas ':'a linha ')+ruins.slice(0,8).join(', ')+(ruins.length>8?'…':'')+' da planilha não '+(ruins.length>1?'dizem':'diz')+' "kit", "variação" ou "extra", ou está sem quantos do pai');
+ if(repetidas.length)av.push((repetidas.length>1?'as linhas ':'a linha ')+lista(repetidas,8)+' da planilha '+(repetidas.length>1?'repetem':'repete')+' um kit ou um componente que já tinha vindo: valeu a primeira');
+ if(numeros.length)av.push('o SKU '+(numeros.length>1?'das linhas ':'da linha ')+lista(numeros,8)+' veio como número: confira na tela se o Excel não mexeu nele');
+ if(ruins.length)av.push((ruins.length>1?'as linhas ':'a linha ')+lista(ruins,8)+' da planilha não '+(ruins.length>1?'dizem':'diz')+' "kit", "variação" ou "extra", ou está sem quantos do pai');
  if(faltou)av.push(faltou+(faltou>1?' variações da tela não estavam na planilha e ficaram como estavam':' variação da tela não estava na planilha e ficou como estava'));
  return{kits,vars,av}}
 const plLib=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,nao)=>{const s=document.createElement('script');s.src='/comum/terceiros/xlsx-0.18.5.js';s.onload=()=>(window.XLSX?ok(window.XLSX):nao(new Error('o leitor de planilha não carregou')));s.onerror=()=>nao(new Error('não consegui carregar o leitor de planilha'));document.head.append(s)});
 /* o recado da planilha fica no lugar da explicação (um ou outro: sem gastar altura no celular) */
 const plDiz=(t,c)=>{$('plDiz').className='estado '+(c||'');$('plDiz').textContent=t||'';$('plDiz').hidden=!t;$('plNota').hidden=!!t};
 $('plBaixar').onclick=async()=>{const ks=plDaTela();if(!ks.length)return plDiz('Não há kit novo com variações na tela.','av');trava(1);plDiz('Montando a planilha…');
- try{const X=await plLib(),ws=X.utils.aoa_to_sheet(plLinhas(ks));ws['!cols']=[10,10,22,30,11,34,10,9,24].map(w=>({wch:w}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Kits');X.writeFile(wb,'kits-'+atual.base.sku.replace(/[^A-Za-z0-9._-]+/g,'_')+'.xlsx');
+ try{const X=await plLib(),ws=plFolha(X,plLinhas(ks)),wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Kits');X.writeFile(wb,'kits-'+atual.base.sku.replace(/[^A-Za-z0-9._-]+/g,'_')+'.xlsx');
   plDiz('✔ Planilha baixada ('+ks.length+(ks.length>1?' kits':' kit')+'). Edite no Excel e suba de volta por aqui.','ok')}catch(e){plDiz('Não deu pra montar a planilha: '+e.message,'err')}finally{trava(-1)}};
 $('plSubir').onclick=()=>$('plArq').click();
 $('plArq').onchange=async()=>{const f=$('plArq').files[0];$('plArq').value='';if(!f)return;trava(1);plDiz('Lendo a planilha…');

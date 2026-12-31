@@ -157,8 +157,14 @@
   {
    "nome": "p26 o SKU lido como se fosse número",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "if('sku' in onde)l.sku=plId(r[onde.sku]);",
-   "para": "if('sku' in onde)l.sku=plTxt(r[onde.sku]);"
+   "de": "if('sku' in onde){l.sku=plId(r[onde.sku]);",
+   "para": "if('sku' in onde){l.sku=plTxt(r[onde.sku]);"
+  },
+  {
+   "nome": "p26b o SKU que chegou como número não é marcado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(typeof r[onde.sku]==='number')l.skuNum=true}",
+   "para": "if(false)l.skuNum=true}"
   },
   {
    "nome": "p27 \"variação\" com acento não é reconhecida",
@@ -217,8 +223,14 @@
   {
    "nome": "p36 o produto da planilha é comparado com a caixa que veio",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "const outro=linhas.find(l=>l.tipo==='kit'&&plChave(l.comp)!==pai);",
+   "de": "const outro=linhas.find(l=>l.tipo==='kit'&&plSku(l.comp)!==plSku(atual.base.sku));",
    "para": "const outro=linhas.find(l=>l.tipo==='kit'&&l.comp!==atual.base.sku);"
+  },
+  {
+   "nome": "p36b o produto da planilha é comparado sem o acento",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const outro=linhas.find(l=>l.tipo==='kit'&&plSku(l.comp)!==plSku(atual.base.sku));",
+   "para": "const outro=linhas.find(l=>l.tipo==='kit'&&plChave(l.comp)!==plChave(atual.base.sku));"
   },
   {
    "nome": "p37 a linha vai pro 1º kit da tela, seja de quantos for",
@@ -233,16 +245,106 @@
    "para": "if(l.tipo==='kit'){kits++;return}"
   },
   {
-   "nome": "p39 a variação é achada com a caixa que veio",
+   "nome": "p39 a variação só é achada com a caixa que veio",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "const v=k.variacoes.find(y=>plChave(y.doPai)===plChave(l.comp));",
-   "para": "const v=k.variacoes.find(y=>y.doPai===l.comp);"
+   "de": "const v=l.tipo==='var'?plAcha(k.variacoes,l.comp,y=>y.doPai):null;",
+   "para": "const v=l.tipo==='var'?(k.variacoes.find(y=>y.doPai===l.comp)||null):null;"
   },
   {
    "nome": "p40 a variação é achada pela ordem das linhas",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "const v=k.variacoes.find(y=>plChave(y.doPai)===plChave(l.comp));",
-   "para": "const v=k.variacoes[vars%k.variacoes.length];"
+   "de": "const v=l.tipo==='var'?plAcha(k.variacoes,l.comp,y=>y.doPai):null;",
+   "para": "const v=l.tipo==='var'?k.variacoes[vars%k.variacoes.length]:null;"
+  },
+  {
+   "nome": "p40b o SKU se compara sem o acento (\"CAFE\" = \"CAFÉ\")",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const plSku=(t)=>String(t==null?'':t).trim().toUpperCase();",
+   "para": "const plSku=(t)=>plChave(t);"
+  },
+  {
+   "nome": "p40c o componente é achado sem o acento",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const cx=lista.filter(y=>plSku(de(y))===plSku(s));",
+   "para": "const cx=lista.filter(y=>plChave(de(y))===plChave(s));"
+  },
+  {
+   "nome": "p40d o escrito igual não ganha do que só difere na caixa",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(ig.length)return ig.length===1?ig[0]:null;const cx",
+   "para": "const cx"
+  },
+  {
+   "nome": "p40e dois que servem: fica com o primeiro",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return cx.length===1?cx[0]:null};",
+   "para": "return cx[0]||null};"
+  },
+  {
+   "nome": "p40f dois escritos iguais: fica com o primeiro",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(ig.length)return ig.length===1?ig[0]:null;const cx",
+   "para": "if(ig.length)return ig[0];const cx"
+  },
+  {
+   "nome": "p40g a linha repetida entra por cima da primeira",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(feitos.has(alvo)){repetidas.push(l.n);return}",
+   "para": "if(false){repetidas.push(l.n);return}"
+  },
+  {
+   "nome": "p40h a linha repetida não é dita",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(repetidas.length)av.push(",
+   "para": "if(false)av.push("
+  },
+  {
+   "nome": "p40i o mesmo componente em outro kit é dito repetido",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const alvo=l.tipo==='kit'?k:l.tipo==='extra'?k.extra:v;",
+   "para": "const alvo=l.tipo==='kit'?k:l.tipo==='extra'?k.extra:l.comp;"
+  },
+  {
+   "nome": "p40j o SKU que veio como número não é dito",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(numeros.length)av.push(",
+   "para": "if(false)av.push("
+  },
+  {
+   "nome": "p40k a linha que não entrou é citada no aviso do número",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "feitos.add(alvo);if(l.skuNum)numeros.push(l.n);",
+   "para": "feitos.add(alvo);"
+  },
+  {
+   "nome": "p40l as colunas de texto saem sem o formato Texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(c.t==='s')c.z='@'});",
+   "para": "if(false)c.z='@'});"
+  },
+  {
+   "nome": "p40m o código de barras sai sem o formato Texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const PL_TEXTO=[1,2,3,5,8];",
+   "para": "const PL_TEXTO=[1,2,3,5];"
+  },
+  {
+   "nome": "p40n o SKU sai sem o formato Texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const PL_TEXTO=[1,2,3,5,8];",
+   "para": "const PL_TEXTO=[1,2,3,8];"
+  },
+  {
+   "nome": "p40o o preço sai com o formato Texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const PL_TEXTO=[1,2,3,5,8];",
+   "para": "const PL_TEXTO=[1,2,3,5,6,8];"
+  },
+  {
+   "nome": "p40p a planilha baixada não usa a folha com o formato Texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "ws=plFolha(X,plLinhas(ks)),wb=X.utils.book_new();",
+   "para": "ws=X.utils.aoa_to_sheet(plLinhas(ks)),wb=X.utils.book_new();"
   },
   {
    "nome": "p41 o campo travado é mexido",
@@ -283,14 +385,20 @@
   {
    "nome": "p47 a conta do que ficou de fora sai invertida",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "if(!vistos.has(k.vezes+'|'+plChave(v.doPai)))faltou++",
-   "para": "if(vistos.has(k.vezes+'|'+plChave(v.doPai)))faltou++"
+   "de": "if(!vistos.has(v))faltou++",
+   "para": "if(vistos.has(v))faltou++"
   },
   {
    "nome": "p48 a variação preenchida não entra na conta",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "vistos.add(k.vezes+'|'+plChave(v.doPai));vars++});",
-   "para": "vistos.add(k.vezes+'|'+plChave(v.doPai))});"
+   "de": "vistos.add(v);vars++});",
+   "para": "vistos.add(v)});"
+  },
+  {
+   "nome": "p48b a variação preenchida é contada como de fora",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "vistos.add(v);vars++});",
+   "para": "vars++});"
   },
   {
    "nome": "p49 a linha de kit que não está na tela não é dita",
@@ -325,8 +433,8 @@
   {
    "nome": "p54 a lista das linhas com defeito sai inteira",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "ruins.slice(0,8).join(', ')",
-   "para": "ruins.join(', ')"
+   "de": "lista(ruins,8)+' da planilha não '",
+   "para": "ruins.join(', ')+' da planilha não '"
   },
   {
    "nome": "p55 as variações que ficaram como estavam não são ditas",
