@@ -73,7 +73,7 @@
   {
    "nome": "o aviso do frete grátis opcional some",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "if (e.preco < PISO && !rapido && ref.preco != null && ref.preco >= PISO) avisos.push(",
+   "de": "if (e.preco < PISO && comuns.length && ref.preco != null && ref.preco >= PISO) avisos.push(",
    "para": "if (false) avisos.push("
   },
   {

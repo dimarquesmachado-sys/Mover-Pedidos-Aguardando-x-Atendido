@@ -74,6 +74,8 @@ const BASE = { sku: 'MARTELO', custo: 30, pesoG: 800, aliquota: AL, dia: '2026-1
     const comGratis = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 60, gratis: true }] } }).pedir }).doProduto(Object.assign({ precos: { ml: 60 } }, BASE))).canais.ml;
     const semGratis = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 60, gratis: false }] } }).pedir }).doProduto(Object.assign({ precos: { ml: 60 } }, BASE))).canais.ml;
     assert.ok(comGratis.classico.componentes.frete > semGratis.classico.componentes.frete, 'com frete grátis abaixo de R$ 79 o envio é mais caro: ' + comGratis.classico.componentes.frete + ' × ' + semGratis.classico.componentes.frete);
+    /* 30/12: o frete grátis é de cada anúncio. O Premium, que aqui não tem anúncio, segue o de referência (o Clássico) — com e sem */
+    assert.deepStrictEqual([comGratis.premium.componentes.frete, semGratis.premium.componentes.frete], [comGratis.classico.componentes.frete, semGratis.classico.componentes.frete], 'o tipo sem anúncio próprio segue o anúncio de referência');
     assert.ok(!semGratis.avisos.some((a) => /opcional/.test(a)));
     /* o anúncio hoje a R$ 100 tem frete grátis por OBRIGAÇÃO: simulado a R$ 60, a conta é a do envio comum (igual ao sem frete grátis) */
     const obrigado = (await MARGEM.criar({ pedirML: mlFalso({ anuncios: { MARTELO: [{ id: 'MLB1000000001', preco: 100, gratis: true }] } }).pedir }).doProduto(Object.assign({ precos: { ml: 60 } }, BASE))).canais.ml;

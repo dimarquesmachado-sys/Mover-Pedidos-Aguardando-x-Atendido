@@ -211,8 +211,8 @@
   {
    "nome": "p7 sugerir junto com outro pedido passa",
    "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
-   "de": "['produto', 'categoria', 'buscar', 'sugerir', 'salvas'].filter(q).length !== 1",
-   "para": "['produto', 'categoria', 'buscar', 'salvas'].filter(q).length > 1"
+   "de": "['produto', 'categoria', 'buscar', 'sugerir', 'salvas', 'frete'].filter(q).length !== 1",
+   "para": "['produto', 'categoria', 'buscar', 'salvas', 'frete'].filter(q).length > 1"
   },
   {
    "nome": "p8 o que a casa não leu fica calado",
