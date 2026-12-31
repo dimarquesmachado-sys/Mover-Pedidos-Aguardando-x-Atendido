@@ -96,12 +96,6 @@
       "para": "r.aguardam.push(mes);"
     },
     {
-      "nome": "c1 pede o mês que já veio por PDF",
-      "arquivo": "lib/financas-mp-api.js",
-      "de": "const pede = !ja && PEDIR",
-      "para": "const pede = PEDIR"
-    },
-    {
       "nome": "c2 pede o que já está na conta",
       "arquivo": "lib/financas-mp-api.js",
       "de": " && !PEDIR.inteiro(lista.lista, mes);",
@@ -128,7 +122,7 @@
     {
       "nome": "c8 o arquivo que não baixou acaba com a espera",
       "arquivo": "lib/financas-mp-api.js",
-      "de": "if (caiu) r.passa = true;",
+      "de": "if (caiu && (!ja || pede)) r.passa = true;",
       "para": ""
     },
     {
@@ -140,8 +134,8 @@
     {
       "nome": "c10 os que há não provam, e fica por isso",
       "arquivo": "lib/financas-mp-api.js",
-      "de": "if (pede && !caiu) faltam.push(mes); else r",
-      "para": "r"
+      "de": "if (pede && !caiu) faltam.push(mes); else if (!ja)",
+      "para": "if (!ja)"
     },
     {
       "nome": "c11 o PDF sendo lido acaba com a espera",
@@ -226,6 +220,84 @@
       "arquivo": "lib/checkout/chat-extrato-mp.js",
       "de": "String(x.status || 'sem estado').slice(0, 30)",
       "para": "String(x.status || 'sem estado')"
+    },
+    {
+      "nome": "g1 o mês que veio em PDF não é pedido",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "const pede = PEDIR.podePedir(mes, hoje)",
+      "para": "const pede = !ja && PEDIR.podePedir(mes, hoje)"
+    },
+    {
+      "nome": "g2 o mês em PDF que ninguém pediu ganha um 'não entrou'",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "else if (!ja) r.esperam",
+      "para": "else r.esperam"
+    },
+    {
+      "nome": "g3 chegou o relatório e o Flex não é acertado",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "const flex = novos.length ?",
+      "para": "const flex = false ?"
+    },
+    {
+      "nome": "g4 o Flex é acertado a cada olhada",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "!j[m].chegou && inteiro(lista, m)",
+      "para": "inteiro(lista, m)"
+    },
+    {
+      "nome": "g5 o mês que ainda não chegou vale por chegado",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "!j[m].chegou && inteiro(lista, m)",
+      "para": "!j[m].chegou"
+    },
+    {
+      "nome": "g6 não anota que chegou",
+      "arquivo": "lib/financas-mp-pedir.js",
+      "de": "for (const m of meses) j[m].chegou = true; gravarAtomico(path.join(dir, ARQUIVO), JSON.stringify(j));",
+      "para": "for (const m of meses) j[m].chegou = true;"
+    },
+    {
+      "nome": "g7 o Flex que falha derruba a coleta do extrato",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "r.flex = await flex.rodar().catch((e) => 'não acertei agora (' + String((e && e.message) || e).slice(0, 160) + ')');",
+      "para": "r.flex = await flex.rodar();"
+    },
+    {
+      "nome": "g8 o acerto do Flex não é dito",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (r.flex) t.push(",
+      "para": "if (false) t.push("
+    },
+    {
+      "nome": "g9 a peça da empresa não é achada",
+      "arquivo": "lib/checkout/flex-historico-acerto.js",
+      "de": "_pecas.get(empresa) || null;",
+      "para": "null;"
+    },
+    {
+      "nome": "g10 a lista dos pedidos estragada derruba a coleta",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "catch (e) { /* a lista dos pedidos está estragada: quem pede é que diz */ }",
+      "para": "catch (e) { throw e; }"
+    },
+    {
+      "nome": "g11 o mês em PDF que não baixou é pedido por cima",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (pede && !caiu) faltam.push(mes); else if (!ja)",
+      "para": "if (pede && (ja || !caiu)) faltam.push(mes); else if (!ja)"
+    },
+    {
+      "nome": "g12 o mês em PDF que não baixou não é olhado de novo",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (caiu && (!ja || pede)) r.passa = true;",
+      "para": "if (caiu && !ja) r.passa = true;"
+    },
+    {
+      "nome": "g13 o mês em PDF com o relatório inteiro que não baixou faz olhar sem parar",
+      "arquivo": "lib/financas-mp-api.js",
+      "de": "if (caiu && (!ja || pede)) r.passa = true;",
+      "para": "if (caiu) r.passa = true;"
     }
   ]
 }
