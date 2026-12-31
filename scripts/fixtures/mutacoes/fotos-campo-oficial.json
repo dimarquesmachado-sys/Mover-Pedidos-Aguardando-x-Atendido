@@ -1,0 +1,165 @@
+{
+ "origem": "31/12/2026 — as fotos que o Bling aceita pelo campo de sempre (\"externa\") e não grava: a 2ª tentativa pelo campo oficial da API, \"imagensURL\" (o dono, com o kit de variações: 'não tá conseguindo copiar as imagens, pq será?')",
+ "testes": [
+  "scripts/teste-imagens-campo-oficial.js",
+  "scripts/teste-imagens-kit-fotos.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o1 o campo oficial nunca é tentado (o kit de variações segue sem foto)",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (r.depois !== urls.length && !r.depois) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "o3 o oficial vai por cima do produto que ficou com ALGUMA foto (o que tinha e segue com ela; o que ficou com uma das duas)",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (r.depois !== urls.length && !r.depois) {",
+   "para": "if (r.depois !== urls.length) {"
+  },
+  {
+   "nome": "o4 o oficial vai mesmo quando era pra ficar sem foto e ficou",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (r.depois !== urls.length && !r.depois) {",
+   "para": "if (!r.depois) {"
+  },
+  {
+   "nome": "o5 a 2ª tentativa repete o campo de sempre",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "try { r = await mandar('imagensURL', urls.map",
+   "para": "try { r = await mandar('externa', urls.map"
+  },
+  {
+   "nome": "o6 o kit perde a composição na 2ª tentativa",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "{ [campo]: lista } } }, junto)",
+   "para": "{ [campo]: lista } } }, campo === 'externa' ? junto : {})"
+  },
+  {
+   "nome": "o7 o resultado da 2ª tentativa é ignorado",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "try { r = await mandar('imagensURL'",
+   "para": "try { await mandar('imagensURL'"
+  },
+  {
+   "nome": "o8 não diz por qual campo a foto entrou",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "via = 'imagensURL';\n",
+   "para": "via = 'externa';\n"
+  },
+  {
+   "nome": "o9 o retorno não traz o campo que gravou",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "return { ok: true, via, qtdExternas",
+   "para": "return { ok: true, qtdExternas"
+  },
+  {
+   "nome": "o10 o Bling recusou o oficial e a tela diz 'não consegui conferir'",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (!recusou(err)) throw err; throw Object.assign",
+   "para": "throw err; throw Object.assign"
+  },
+  {
+   "nome": "o11 o Bling caiu no oficial e a tela diz que a foto não entrou",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (!recusou(err)) throw err; throw Object.assign",
+   "para": "throw Object.assign"
+  },
+  {
+   "nome": "o12 a recusa do oficial não é marcada como conferida",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": ".slice(0, 300)), { naoGravou: true }); }",
+   "para": ".slice(0, 300)), {}); }"
+  },
+  {
+   "nome": "o13 a recusa do oficial sem o que o Bling disse",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "ele recusou: ' + String(err.message).slice(0, 300))",
+   "para": "ele recusou')"
+  },
+  {
+   "nome": "o14 o 400 não conta como recusa",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "e && e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;",
+   "para": "e && e.noPatch && e.status > 400 && e.status < 500 && e.status !== 408 && e.status !== 429;"
+  },
+  {
+   "nome": "o15 o 399 conta como recusa",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "e && e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;",
+   "para": "e && e.noPatch && e.status >= 300 && e.status < 500 && e.status !== 408 && e.status !== 429;"
+  },
+  {
+   "nome": "o16 o 500 conta como recusa",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "e && e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;",
+   "para": "e && e.noPatch && e.status >= 400 && e.status <= 500 && e.status !== 408 && e.status !== 429;"
+  },
+  {
+   "nome": "o17 o 499 não conta como recusa",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "e && e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;",
+   "para": "e && e.noPatch && e.status >= 400 && e.status < 499 && e.status !== 408 && e.status !== 429;"
+  },
+  {
+   "nome": "o18 o 408 (o Bling demorou) conta como recusa",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "e && e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;",
+   "para": "e && e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 429;"
+  },
+  {
+   "nome": "o19 o 429 (a cota) conta como recusa",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "e && e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;",
+   "para": "e && e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 408;"
+  },
+  {
+   "nome": "o20 a queda sem código (503, rede) conta como recusa",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "e && e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;",
+   "para": "!e || !e.status || (e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429);"
+  },
+  {
+   "nome": "o21 os dois campos falharam e a tela não diz que foram os dois",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "(via === 'imagensURL' ? ', pelos dois campos de foto da API dele' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "o22 a tela diz 'pelos dois campos' quando só um foi tentado",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "(via === 'imagensURL' ? ', pelos dois campos de foto da API dele' : '')",
+   "para": "', pelos dois campos de foto da API dele'"
+  },
+  {
+   "nome": "o23 o registro diz que entrou pelo oficial mesmo quando não entrou",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (r.depois === urls.length) console.log('['",
+   "para": "console.log('['"
+  },
+  {
+   "nome": "o24 o registro não diz que entrou pelo oficial",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (r.depois === urls.length) console.log('['",
+   "para": "if (false) console.log('['"
+  },
+  {
+   "nome": "o25 a 2ª tentativa não é conferida lendo de volta (aceito vira gravado)",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "depois: imagens(await buscarProdutoPorId(id), 'externas').length }; };",
+   "para": "depois: campo === 'imagensURL' ? lista.length : imagens(await buscarProdutoPorId(id), 'externas').length }; };"
+  },
+  {
+   "nome": "o26 a leitura de volta negada (4xx) depois do PATCH aceito vira 'o Bling recusou'",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "e && e.noPatch && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;",
+   "para": "e && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;"
+  },
+  {
+   "nome": "o27 o erro do PATCH não é marcado: a recusa do oficial vira 'não consegui conferir'",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": ".catch((err) => { throw Object.assign(err, { noPatch: true }); });",
+   "para": ";"
+  }
+ ]
+}
