@@ -20,14 +20,14 @@
   {
    "nome": "d3 a resposta lida é a da leitura de volta, não a do PATCH",
    "arquivo": "lib/drive-imagens-bling.js",
-   "de": "const disse = oQueDisse(resposta);",
+   "de": "const disse = oQueDisse(r.resposta);",
    "para": "const disse = oQueDisse(null);"
   },
   {
    "nome": "d4 quem chama não fica sabendo que foi conferido e não gravou",
    "arquivo": "lib/drive-imagens-bling.js",
-   "de": "{ naoGravou: true }); }",
-   "para": "{}); }"
+   "de": "' (e não disse por quê)')), { naoGravou: true }); }",
+   "para": "' (e não disse por quê)')), {}); }"
   },
   {
    "nome": "d5 só o primeiro aviso do Bling",
