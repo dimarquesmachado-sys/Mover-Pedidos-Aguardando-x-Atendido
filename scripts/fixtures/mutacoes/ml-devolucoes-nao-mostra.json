@@ -38,44 +38,44 @@
   {
    "nome": "n6 o 404 do retorno guardado não é recusa",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        if (tinhaRetorno) falhou('o ML respondeu 404 pro retorno de uma devolução que já tinha o retorno guardado', true);",
-   "para": "        if (tinhaRetorno) falhou('o ML respondeu 404 pro retorno de uma devolução que já tinha o retorno guardado');"
+   "de": "já tinha o retorno guardado', 'retorno');",
+   "para": "já tinha o retorno guardado');"
   },
   {
    "nome": "n7 o 403 do retorno não é recusa",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "falhou('o retorno: HTTP ' + r1.status, r1.status === 403)",
+   "de": "falhou('o retorno: HTTP ' + r1.status, r1.status === 403 ? 'retorno' : null)",
    "para": "falhou('o retorno: HTTP ' + r1.status)"
   },
   {
    "nome": "n8 qualquer erro do retorno é recusa",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "falhou('o retorno: HTTP ' + r1.status, r1.status === 403)",
-   "para": "falhou('o retorno: HTTP ' + r1.status, true)"
+   "de": "falhou('o retorno: HTTP ' + r1.status, r1.status === 403 ? 'retorno' : null)",
+   "para": "falhou('o retorno: HTTP ' + r1.status, 'retorno')"
   },
   {
    "nome": "n9 o 403 do pedido não é recusa",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "': HTTP ' + ro.status, ro.status === 403)",
+   "de": "': HTTP ' + ro.status, ro.status === 403 ? 'pedido' : null)",
    "para": "': HTTP ' + ro.status)"
   },
   {
    "nome": "n10 qualquer erro do pedido é recusa",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "': HTTP ' + ro.status, ro.status === 403)",
-   "para": "': HTTP ' + ro.status, true)"
+   "de": "': HTTP ' + ro.status, ro.status === 403 ? 'pedido' : null)",
+   "para": "': HTTP ' + ro.status, 'pedido')"
   },
   {
    "nome": "n11 uma recusa vale por todas as leituras",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "if (recusa !== true) soRecusa = false;",
-   "para": "if (recusa !== true && !falha) soRecusa = false;"
+   "de": "if (!recusa) recusou = null; else if (recusou) recusou.push(recusa);",
+   "para": "if (recusa) (recusou = recusou || []).push(recusa); else if (!recusou.length) recusou = null;"
   },
   {
    "nome": "n12 a permissão da conta conta como recusa",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    if (soRecusa && mlRespondeu) {",
-   "para": "    if (soRecusa) {"
+   "de": "if (recusou && recusou.every(x => leu.has(x))) {",
+   "para": "if (recusou) {"
   },
   {
    "nome": "n13 o mesmo dia conta de novo",
@@ -98,13 +98,13 @@
   {
    "nome": "n16 a recusada continua reprovando",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    if (soRecusa && naoMostra(d)) continue;",
+   "de": "    if (recusou && naoMostra(d)) continue;",
    "para": "    "
   },
   {
    "nome": "n17 a que falha por outro motivo é calada",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    if (soRecusa && naoMostra(d)) continue;",
+   "de": "    if (recusou && naoMostra(d)) continue;",
    "para": "    if (naoMostra(d)) continue;"
   },
   {
@@ -175,6 +175,30 @@
    "arquivo": "lib/ml-devolucoes.js",
    "de": "if (semDetalhe(d) && !naoMostra(d)) falharamSemDetalhe++;",
    "para": "if (semDetalhe(d)) falharamSemDetalhe++;"
+  },
+  {
+   "nome": "n29 (Codex #2615) o retorno lido vale pelo pedido",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "recusou.every(x => leu.has(x))",
+   "para": "leu.size > 0"
+  },
+  {
+   "nome": "n30 (Codex #2615) basta ter lido um dos dois",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "recusou.every(x => leu.has(x))",
+   "para": "recusou.some(x => leu.has(x))"
+  },
+  {
+   "nome": "n31 (Codex #2615) o pedido lido não é anotado",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": " leu.add('pedido'); }",
+   "para": " }"
+  },
+  {
+   "nome": "n32 (Codex #2615) o retorno lido não é anotado",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": " leu.add('retorno');",
+   "para": ""
   }
  ]
 }

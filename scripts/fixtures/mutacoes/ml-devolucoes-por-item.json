@@ -98,7 +98,7 @@
   {
    "nome": "f2 o retorno em 5xx é dado por lido (a regra de antes: carimbava)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      } else falhou('o retorno: HTTP ' + r1.status, r1.status === 403);",
+   "de": "      } else falhou('o retorno: HTTP ' + r1.status, r1.status === 403 ? 'retorno' : null);",
    "para": "      } else linhas = [];"
   },
   {
@@ -110,13 +110,13 @@
   {
    "nome": "f4 o pedido em 5xx não é falha",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        else if (ro.status !== 404) falhou('o pedido ' + id + ': HTTP ' + ro.status, ro.status === 403);",
+   "de": "        else if (ro.status !== 404) falhou('o pedido ' + id + ': HTTP ' + ro.status, ro.status === 403 ? 'pedido' : null);",
    "para": "        else if (false) falhou('o pedido ' + id + ': HTTP ' + ro.status);"
   },
   {
    "nome": "f5 o pedido que não existe (404) é falha: nunca detalha",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        else if (ro.status !== 404) falhou('o pedido ' + id + ': HTTP ' + ro.status, ro.status === 403);",
+   "de": "        else if (ro.status !== 404) falhou('o pedido ' + id + ': HTTP ' + ro.status, ro.status === 403 ? 'pedido' : null);",
    "para": "        else falhou('o pedido ' + id + ': HTTP ' + ro.status);"
   },
   {
@@ -563,7 +563,7 @@
   {
    "nome": "x11 (Codex #1284) o 404 do retorno apaga o retorno que estava guardado",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        if (tinhaRetorno) falhou('o ML respondeu 404 pro retorno de uma devolução que já tinha o retorno guardado', true);\n        else semRetorno = true;",
+   "de": "        if (tinhaRetorno) falhou('o ML respondeu 404 pro retorno de uma devolução que já tinha o retorno guardado', 'retorno');\n        else semRetorno = true;",
    "para": "        semRetorno = true;"
   },
   {

@@ -15,6 +15,7 @@ let adianta = 0; Date.now = () => agoraDeVerdade() + adianta;
 
 /* m = { claims: { id: { status, mexeu } }, retorno: { id: status HTTP | 'rede' }, pedido: { id: status HTTP } } — sem nada: responde bem */
 function mundo(claims) {
+  adianta = 0;   /* cada mundo começa hoje: a janela da coleta é de 60 dias */
   const arquivo = { v: null }, idas = [], m = { claims, retorno: {}, pedido: {} };
   const inicio = new Date(agoraDeVerdade() - 2 * DIA).toISOString();
   const quando = (st) => { if (st === 'rede') throw new Error('rede'); return st ? resp({}, st) : null; };
@@ -88,6 +89,12 @@ const FECHADA = () => ({ status: 'closed' }), ABERTA = () => ({ status: 'opened'
   assert.deepStrictEqual([r.ok, r.ml_nao_mostra], [false, 0], 'recusou o retorno, mas o pedido falhou: ainda não se sabe');
   w = mundo({ X: ABERTA(), Y: ABERTA() }); await w.coleta(); w.m.retorno.X = 403; w.m.retorno.Y = 403; r = await w.dias(5);
   assert.deepStrictEqual([r.ok, r.detalhes_falharam, r.ml_nao_mostra, r.pediu], [false, 2, 0, 'X,Y'], 'recusou TODAS: é a permissão da conta, e segue sendo erro');
+  /* (Codex #2615) o retorno responde, mas o pedido é recusado em todas: é a permissão dos pedidos — não some como recusa de cada uma */
+  w = mundo({ X: ABERTA(), Y: ABERTA() }); await w.coleta(); w.m.pedido.X = 403; w.m.pedido.Y = 403; r = await w.dias(5);
+  assert.deepStrictEqual([r.ok, r.detalhes_falharam, r.ml_nao_mostra, r.pediu, w.dev('X').recusado], [false, 2, 0, 'X,Y', undefined], 'nenhum pedido lido: segue sendo erro');
+  delete w.m.pedido.Y; r = await w.dias(3); assert.deepStrictEqual([r.ok, r.ml_nao_mostra], [true, 1], 'o pedido da outra responde: aí é só aquela');
+  w = mundo({ X: ABERTA(), Y: ABERTA() }); await w.coleta(); w.m.retorno.X = 403; w.m.pedido.X = 403; w.m.pedido.Y = 403; r = await w.dias(5);
+  assert.deepStrictEqual([r.ok, r.ml_nao_mostra], [false, 0], 'recusou o retorno e o pedido dela: precisa ter mostrado os dois de outra');
   w = mundo({ A: ABERTA(), X: ABERTA() }); await w.coleta(); w.m.retorno.X = 404; for (let i = 0; i < 5; i++) r = await w.coleta();
   assert.deepStrictEqual([r.ok, w.dev('X').recusado.dias], [false, 1], 'cinco vezes no mesmo dia é um dia');
 
