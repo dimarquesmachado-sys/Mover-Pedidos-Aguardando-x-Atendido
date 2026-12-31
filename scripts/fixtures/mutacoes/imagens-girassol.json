@@ -44,20 +44,20 @@
   {
    "nome": "g7 as fotos velhas ficam no produto",
    "arquivo": "lib/drive-imagens-bling.js",
-   "de": "while (externa.length < imagens(antes, 'externas').length)",
+   "de": "while (externa.length < tinha)",
    "para": "while (false)"
   },
   {
    "nome": "g8 o kit perde a composição",
    "arquivo": "lib/drive-imagens-bling.js",
-   "de": "if (antes.formato === 'E' && e)",
-   "para": "if (false)"
+   "de": "junto = antes.formato === 'E' && e ? {",
+   "para": "junto = false ? {"
   },
   {
    "nome": "g9 não confere se gravou",
    "arquivo": "lib/drive-imagens-bling.js",
-   "de": "if (depois !== urls.length)",
-   "para": "if (false)"
+   "de": "if (r.depois !== urls.length) { const disse",
+   "para": "if (false) { const disse"
   },
   {
    "nome": "g10 gasta outra renovação",
