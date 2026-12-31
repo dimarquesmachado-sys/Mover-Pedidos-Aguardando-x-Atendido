@@ -141,6 +141,72 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": "ps.forEach(p=>{p.oninput=junta});",
    "para": ""
+  },
+  {
+   "nome": "hv1 as variações voltam a sair numa linha só, sem o que está hoje",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "for (const p of planos) { const chave = JSON.stringify(semSku(p, () => 0));",
+   "para": "for (const p of planos) { const chave = '';"
+  },
+  {
+   "nome": "hv2 cada variação sai numa linha, mesmo mudando igual",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "for (const p of planos) { const chave = JSON.stringify(semSku(p, () => 0));",
+   "para": "for (const p of planos) { const chave = p.qual;"
+  },
+  {
+   "nome": "hv3 na linha de várias aparece o SKU de UMA delas",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "FORN.emTexto(semSku(g[0], (tem) => (tem == null ? 'iguais ao SKU de cada uma' : 'o SKU de cada uma')))",
+   "para": "FORN.emTexto(g[0].pl.partes)"
+  },
+  {
+   "nome": "hv4 o SKU de outra variação é tomado pelo dela",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "[r, tem, ehSku && String(vai) === String(p.sku) ? troca(tem) : vai]",
+   "para": "[r, tem, ehSku ? troca(tem) : vai]"
+  },
+  {
+   "nome": "hv5 qualquer campo igual ao SKU vira \"o SKU de cada uma\"",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "[r, tem, ehSku && String(vai) === String(p.sku) ? troca(tem) : vai]",
+   "para": "[r, tem, String(vai) === String(p.sku) ? troca(tem) : vai]"
+  },
+  {
+   "nome": "hv6 a linha de uma variação só não diz qual é",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "(g.length === 1 ? 'Fornecedor da ' + g[0].qual + ': '",
+   "para": "(g.length === 1 ? 'Fornecedor: '"
+  },
+  {
+   "nome": "hv7 a linha de várias não diz quais são",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "' variações (' + g.map((p) => p.qual).join(', ') + '): '",
+   "para": "' variações: '"
+  },
+  {
+   "nome": "hv8 o fornecedor de cada variação é dito pelo SKU dela (não junta as que mudam igual)",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "vezes, origem: 'o da variação igual do ' + base.codigo });",
+   "para": "vezes });"
+  },
+  {
+   "nome": "hv9 o plano da variação perde o SKU dela",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "planos.push({ id: x.id, qual, sku: x.codigo, pl });",
+   "para": "planos.push({ id: x.id, qual, pl });"
+  },
+  {
+   "nome": "hv10 no campo que ainda não existe, o SKU de cada uma é dito como no que já existe",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "(tem == null ? 'iguais ao SKU de cada uma' : 'o SKU de cada uma')",
+   "para": "('o SKU de cada uma')"
+  },
+  {
+   "nome": "hv11 a conta de quantas variações mudam sai errada",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": ": 'Fornecedor de ' + g.length + ' variações ('",
+   "para": ": 'Fornecedor de ' + planos.length + ' variações ('"
   }
  ]
 }

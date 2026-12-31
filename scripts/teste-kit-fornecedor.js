@@ -93,6 +93,25 @@ const calado = console.log; console.log = (t, ...r) => (/KIT\]/.test(String(t)) 
     await t.ver('K5G', '8, 2'); const lote = t.ids.corrigirTodos.onclick(); assert.deepStrictEqual([t.ids.ver.disabled, t.ids.criar.disabled], [true, true]); await lote; assert.deepStrictEqual([t.ids.ver.disabled, m.gravou.length], [false, 2]);
     m = montar('amb-drive-imagens', { forn: [PAI()], banco: dois() }); t = await abrir(m); await t.ver('K5G', '8, 2'); m.forn.length = 0; await t.ids.corrigirTodos.onclick(); assert.match(t.ids.andaTodos.textContent, /^0 de 2/); assert.match(t.card(0), /⚠ nada foi gravado\. Sem fornecedor: o K5G não tem fornecedor/); }
   assert.deepStrictEqual(F.plano({ linhas: [], pai: { id: 1, nome: '', custo: 0.001 }, sku: 'A', skuPai: 'B', vezes: 2 }), { nada: true, aviso: 'Sem fornecedor: o custo do B é baixo demais pra somar' });
+  /* ═ 31/12 — o dono, vendo "Fornecedor de 16 variações (…): o do produto de origem, custo e compra 3 × o dele…": "podia dizer o q tá hj no Bling, e pelo q vai alterar, pra eu
+     conferir". O plano diz o que está HOJE e como VAI FICAR, em texto (`mudar`) e campo a campo (`partes`: [rótulo, hoje | null = ainda não existe, vai, é o SKU?]) ═ */
+  { const P = { id: 900, nome: '', custo: 1.27 }, pl = (linhas, o) => F.plano(Object.assign({ linhas, pai: P, sku: 'K40G', skuPai: 'K5G', vezes: 8 }, o)), ND2 = (o) => Object.assign({ id: 9, fornecedor: { id: 0 }, codigo: '', descricao: '', precoCusto: 10.16, precoCompra: 0, padrao: true }, o);
+    /* sem linha nenhuma: vazio */
+    assert.deepStrictEqual([pl([]).mudar, pl([]).partes], [['Fornecedor: vazio → o do K5G, custo e compra R$ 10,16 (8 × R$ 1,27), código e descrição K40G, garantia 3'],
+      [['', 'vazio', 'o do K5G'], ['custo e compra', null, 'R$ 10,16 (8 × R$ 1,27)'], ['código e descrição', null, 'K40G', true], ['garantia', null, 3]]], 'o kit sem fornecedor');
+    /* só a linha "Não definido" que o próprio Bling põe: é o que ele vê hoje na aba Fornecedores, com o custo que ela tem — e sem custo lido, não se inventa um */
+    assert.deepStrictEqual(pl([ND2()]).mudar, ['Fornecedor: vazio (o Bling tem só a linha "Não definido", com custo R$ 10,16) → o do K5G, custo e compra R$ 10,16 (8 × R$ 1,27), código e descrição K40G, garantia 3']);
+    assert.deepStrictEqual([pl([ND2({ precoCusto: 3 })]).partes[0][1], pl([ND2({ precoCusto: null })]).partes[0][1], pl([ND2({ precoCusto: '' })]).partes[0][1], pl([ND2({ precoCusto: 0 })]).partes[0][1]],
+      ['vazio (o Bling tem só a linha "Não definido", com custo R$ 3,00)', 'vazio (o Bling tem só a linha "Não definido")', 'vazio (o Bling tem só a linha "Não definido")', 'vazio (o Bling tem só a linha "Não definido", com custo R$ 0,00)'], 'o custo de hoje é o que o Bling tem; sem ele, não se diz');
+    /* quem junta várias variações diz de quem é o fornecedor do jeito dele */
+    assert.strictEqual(pl([], { origem: 'o da variação igual do PAI' }).mudar[0], 'Fornecedor: vazio → o da variação igual do PAI, custo e compra R$ 10,16 (8 × R$ 1,27), código e descrição K40G, garantia 3');
+    /* a linha dele, com o que não bate: campo a campo, o que está → o que vai; o preço que o Bling não tem é "vazio", nunca R$ 0,00 */
+    const DELE = (o) => Object.assign({ id: 2, fornecedor: { id: 900 }, codigo: 'K40G', descricao: 'K40G', garantia: 3, precoCusto: 10.16, precoCompra: 10.16, padrao: true }, o);
+    assert.deepStrictEqual(pl([DELE({ precoCusto: null, precoCompra: '', codigo: 'VELHO', garantia: null })]).partes, [['preço de custo', 'vazio', 'R$ 10,16'], ['preço de compra', 'vazio', 'R$ 10,16'], ['código', 'VELHO', 'K40G', true], ['garantia', 'vazio', 3]]);
+    assert.deepStrictEqual(pl([DELE({ precoCusto: 0 })]).mudar, ['Fornecedor, preço de custo: R$ 0,00 → R$ 10,16'], 'o zero que o Bling TEM é zero');
+    assert.deepStrictEqual([pl([DELE()]), 'partes' in pl([DELE()])], [{ nada: true }, false]);
+    assert.strictEqual(F.emTexto([['preço de custo', 'R$ 1,00', 'R$ 4,00'], ['garantia', 0, 3]]), 'preço de custo: R$ 1,00 → R$ 4,00 · garantia: 0 → 3'); assert.strictEqual(F.emTexto([]), ''); }
   const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'drive-imagens-kit-tela.html'), 'utf8'); assert.ok(!/fornecedor não vai/i.test(html), 'a tela não diz mais que o fornecedor não vai');
+  assert.ok(html.includes("c.append(el('div','nota','Dá pra acertar no Bling (o que está hoje → como vai ficar):'));k.acertar.forEach(t=>c.append(el('div','','• '+t)))"), 'a tela diz como ler a lista: o que está hoje → como vai ficar');
   console.log = calado; console.log('✓ o fornecedor do kit: o do pai, custo e compra no total da estrutura, código e descrição do kit, garantia 3 — ao criar e ao corrigir, nas três');
 })().catch((e) => { console.error = erro; console.error(e); process.exit(1); });
