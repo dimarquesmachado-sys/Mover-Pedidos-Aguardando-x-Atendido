@@ -180,6 +180,10 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
     }
     admin = false;
     assert.deepStrictEqual(est.entradasPendentes().pendentes, [], id + ': e nada fica pendente');
+    /* (Codex #2667) a posição somou e a nota não gravou: a troca já fica anotada — quem registra depois não passa por ali de novo */
+    { const T = require('../lib/galpao-trocados'), arqT = path.join(cache, T.ARQUIVO), tmpG = path.join(cache, 'galpao-guardados.json.tmp'); fs.renameSync(arqT, arqT + '.antes'); fs.mkdirSync(tmpG);
+      r = await pedir('POST', '/guardar-posicao', { nota: '42', item: 0, codigo: 'A-01-01-01', qtd: 1, envio: 'gua-00000004' }); assert.deepStrictEqual([r.st, r.o.na_posicao], [500, true], JSON.stringify(r.o)); fs.rmdirSync(tmpG);
+      const f = T.ler(cache, relogio).produtos; assert.deepStrictEqual([Object.keys(f).sort(), f['G12-B-G9'] && f['G12-B-G9'].nota], [['A', 'B', 'G12-B-G9'], '042'], '⚠️ ' + id + ': os produtos da nota 42 anotados mesmo sem ela gravar'); }
     /* a tela de antes (sem o sku) segue guardando */
     r = await pedir('POST', '/guardar-posicao', { nota: '42', item: 0, codigo: 'A-01-01-01', qtd: 1, envio: 'gua-00000004' });
     assert.strictEqual(r.st, 200, id + ': a tela de antes, sem o sku no pedido, guarda como era');

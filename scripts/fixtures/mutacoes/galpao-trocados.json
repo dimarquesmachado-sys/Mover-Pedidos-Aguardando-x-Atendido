@@ -107,6 +107,12 @@
       "arquivo": "lib/checkout/rotas-galpao-entradas.js",
       "de": "{ veio: it.codigo, dizia: it.trocado.map((x) => x.codigo),",
       "para": "{ veio: it.trocado[0].codigo, dizia: [it.codigo],"
+    },
+    {
+      "nome": "d3 só anota se a nota gravou",
+      "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+      "de": "    if (Array.isArray(it.trocado) && it.trocado.length) { const at",
+      "para": "    if (Array.isArray(it.trocado) && it.trocado.length && !require('fs').existsSync(path.join(CACHE_DIR, 'galpao-guardados.json.tmp'))) { const at"
     }
   ]
 }
