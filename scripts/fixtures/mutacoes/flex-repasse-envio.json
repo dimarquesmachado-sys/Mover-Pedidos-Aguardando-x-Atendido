@@ -217,6 +217,12 @@
       "para": "x.dia >= relerDesde"
     },
     {
+      "nome": "d11 o zero que o extrato confirma não é prova",
+      "arquivo": "lib/checkout/flex-historico-acerto.js",
+      "de": "else if (p.repasse != null) sabidas",
+      "para": "else if (p.repasse > 0) sabidas"
+    },
+    {
       "nome": "d7 pergunta mesmo quando é só pra conferir",
       "arquivo": "lib/checkout/flex-historico-acerto.js",
       "de": "if (gravar && o.garantirTokenML",
