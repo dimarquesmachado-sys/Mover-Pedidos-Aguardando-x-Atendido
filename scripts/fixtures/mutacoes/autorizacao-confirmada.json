@@ -87,6 +87,24 @@
    "arquivo": "lib/http/autorizacao-confirmada.js",
    "de": "'X-Frame-Options': 'DENY', ",
    "para": ""
+  },
+  {
+   "nome": "(31/12) a tela não diz qual é a chave",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "É a <b>ADMIN_KEY</b> do Mover-Pedidos.",
+   "para": "É a chave de admin."
+  },
+  {
+   "nome": "(31/12) não usa o nome que o Render dá ao serviço",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "process.env.RENDER_SERVICE_NAME || 'mover-pedidos'",
+   "para": "'mover-pedidos'"
+  },
+  {
+   "nome": "(31/12) o nome do serviço vai cru",
+   "arquivo": "lib/http/autorizacao-confirmada.js",
+   "de": "esc(process.env.RENDER_SERVICE_NAME || 'mover-pedidos')",
+   "para": "(process.env.RENDER_SERVICE_NAME || 'mover-pedidos')"
   }
  ]
 }
