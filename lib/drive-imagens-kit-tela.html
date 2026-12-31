@@ -68,10 +68,12 @@ function extra(c,q,k){const X=k.extra;if(!X)return;if(!X.pode){q.append(el('div'
 /* o robô das lixas (o dono, 31/12: "seria mto mais facil se eu criando os kits, marcar a variação extra A COMBINAR e o sistema ja saber que tal kit sku já é pra ativar o
    robô"). Só na empresa que tem o robô (o servidor manda `robo`), só com "A COMBINAR" no nome da extra (é como ele reconhece a compra) e só o admin liga. Já vem marcado. */
 const ehAC=(t)=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase().includes('A COMBINAR');
-const dizRobo=(vezes,por,graos)=>{const u=/^\d{1,4}$/.test(por)?Number(por):0;return u?'O cliente escolhe '+vezes*u+' lixas, de '+u+' em '+u+(graos&&graos.length?', entre os grãos '+graos.join(', ')+' (os que tiverem estoque na hora)':'')+'.':''};
-function camposRobo(R,vezes,marca){const f=el('div','linha'),lp=el('label','c2','Lixas em 1 unidade do pai'),P=el('input'),ld=el('label','c3','Como o robô chama o produto na conversa'),D=el('input'),n=el('div','nota');
+/* (31/12) o dono, na dúvida do que pôr no campo ("os campos na tela confundem … qto eu coloco ali?"): o número é o do PACOTE DA ORIGEM, não o total do kit — a tela diz de
+   qual produto é, quantos vão no kit e a conta */
+const dizRobo=(vezes,por,graos,pai)=>{const u=/^\d{1,4}$/.test(por)?Number(por):0;return u?'O '+pai+' é '+(u===1?'1 lixa':'pacote de '+u+' lixas')+' e este kit leva '+vezes+': o cliente escolhe '+vezes*u+' lixas, de '+u+' em '+u+(graos&&graos.length?', entre os grãos '+graos.join(', ')+' (os que tiverem estoque na hora)':'')+'.':''};
+function camposRobo(R,vezes,marca){const f=el('div','linha'),lp=el('label','c1','Lixas em 1 pacote da origem'),P=el('input'),ld=el('label','c3','Como o robô chama o produto na conversa'),D=el('input'),n=el('div','nota');
  P.inputMode='numeric';P.value=R.porPacote==null?'':String(R.porPacote);D.maxLength=R.max||50;D.value=R.descricao||'';D.placeholder='7 polegadas Lisa';if(marca){P.dataset.r='porPacote';D.dataset.r='descricao'}lp.append(P);ld.append(D);f.append(lp,ld);
- const diz=()=>{const t=dizRobo(vezes,P.value.trim(),R.graos);n.className=t?'nota':'av';n.textContent=t||'Diga quantas lixas vêm em 1 unidade do '+atual.base.sku+'.'};P.oninput=diz;diz();return{f,n,P,D}}
+ const diz=()=>{const t=dizRobo(vezes,P.value.trim(),R.graos,atual.base.sku);n.className=t?'nota':'av';n.textContent=t||'Diga quantas lixas vêm em 1 pacote do '+atual.base.sku+' (não o total do kit).'};P.oninput=diz;diz();return{f,n,P,D}}
 function roboNovo(X,k,I,m){const R=X.robo,w=el('div','robo');w.hidden=true;if(!R)return{w,ve:()=>{}};const ve=()=>{w.hidden=!m.checked||!ehAC(I.nome.value)};
  if(!R.pode){w.append(el('div','nota','🤖 O robô das lixas não vai ser avisado por aqui: '+R.motivo+'.'));return{w,ve}}
  const l=el('label','fotos'),t=el('input'),C=camposRobo(R,k.vezes,true);t.type='checkbox';t.checked=true;t.dataset.robo=1;l.append(t,el('span','','🤖 avisar o robô das lixas: ele conversa com quem comprar esta variação'));
