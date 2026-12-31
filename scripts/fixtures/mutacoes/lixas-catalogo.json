@@ -336,15 +336,15 @@
   },
   {
    "nome": "c55 o marcador exige o hífen",
-   "arquivo": "lib/lixas-catalogo.js",
-   "de": "const MARCADOR = /A-?COMBINAR/i;",
-   "para": "const MARCADOR = /A-COMBINAR/i;"
+   "arquivo": "lib/fiscal/lixas-a-combinar.js",
+   "de": "const MARCADOR = /A-?COMBINAR|",
+   "para": "const MARCADOR = /A-COMBINAR|"
   },
   {
    "nome": "c56 o marcador liga pra caixa",
-   "arquivo": "lib/lixas-catalogo.js",
-   "de": "const MARCADOR = /A-?COMBINAR/i;",
-   "para": "const MARCADOR = /A-?COMBINAR/;"
+   "arquivo": "lib/fiscal/lixas-a-combinar.js",
+   "de": "(?![A-Za-z0-9])/i;",
+   "para": "(?![A-Za-z0-9])/;"
   },
   {
    "nome": "j1 o SKU novo do kit 7 pol anti-empastamento some do catálogo",
@@ -387,6 +387,60 @@
    "arquivo": "lixas-combinar/lixasService.js",
    "de": "return CATALOGO.ler().catalogo || {};",
    "para": "return CATALOGO.ler().catalogo;"
+  },
+  {
+   "nome": "m1 o SKU terminado em -COMBINAR (sem o A-) não é mais marcador: a tela recusa e a nota sai",
+   "arquivo": "lib/fiscal/lixas-a-combinar.js",
+   "de": "/A-?COMBINAR|(?:^|[^A-Za-z0-9])COMBINAR(?![A-Za-z0-9])/i",
+   "para": "/A-?COMBINAR/i"
+  },
+  {
+   "nome": "m2 \"COMBINAR\" grudado na palavra de antes vale (RECOMBINAR)",
+   "arquivo": "lib/fiscal/lixas-a-combinar.js",
+   "de": "|(?:^|[^A-Za-z0-9])COMBINAR(",
+   "para": "|COMBINAR("
+  },
+  {
+   "nome": "m3 \"COMBINAR\" grudado no que vem depois vale (COMBINARIA, COMBINAR2)",
+   "arquivo": "lib/fiscal/lixas-a-combinar.js",
+   "de": "COMBINAR(?![A-Za-z0-9])/i",
+   "para": "COMBINAR/i"
+  },
+  {
+   "nome": "m4 o \"COMBINAR\" só vale no fim do SKU",
+   "arquivo": "lib/fiscal/lixas-a-combinar.js",
+   "de": "COMBINAR(?![A-Za-z0-9])/i",
+   "para": "COMBINAR$/i"
+  },
+  {
+   "nome": "m5 o \"COMBINAR\" só vale depois de hífen (no começo ou depois de _ não)",
+   "arquivo": "lib/fiscal/lixas-a-combinar.js",
+   "de": "(?:^|[^A-Za-z0-9])COMBINAR",
+   "para": "-COMBINAR"
+  },
+  {
+   "nome": "m6 a trava da nota fica com a regra antiga, diferente da da tela",
+   "arquivo": "lib/fiscal/lixas-a-combinar.js",
+   "de": "if (lista.some(it => MARCADOR.test(skuDoItem(it)))) return true;",
+   "para": "if (lista.some(it => /A-?COMBINAR/i.test(skuDoItem(it)))) return true;"
+  },
+  {
+   "nome": "m7 o catálogo volta a ter uma regra dele (a tela aceita o que a trava da nota não segura, ou o contrário)",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const { MARCADOR } = require('./fiscal/lixas-a-combinar');",
+   "para": "const MARCADOR = /A-?COMBINAR/i;"
+  },
+  {
+   "nome": "m8 o catálogo aceita qualquer SKU com COMBINAR (mais do que a trava da nota segura)",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const { MARCADOR } = require('./fiscal/lixas-a-combinar');",
+   "para": "const MARCADOR = /COMBINAR/i;"
+  },
+  {
+   "nome": "m9 a mensagem não mostra o exemplo curto",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "(ex.: ' + s + '-COMBINAR ou ' + s + '-A-COMBINAR)'",
+   "para": "(ex.: ' + s + '-A-COMBINAR)'"
   }
  ]
 }

@@ -107,6 +107,9 @@ process.on('beforeExit', () => { if (!_fim) { console.error('FALHOU: o teste ter
     assert.strictEqual(lx.temLixaACombinar([{ codigo: '100-lisa-225mm-A-COMBINAR' }]), true);
     assert.strictEqual(lx.temLixaACombinar([{ produto: { codigo: '100-AE-8F-180mm-KIT97' } }]), true, 'SKU do catálogo sem o marcador passou');
     assert.strictEqual(lx.temLixaACombinar([{ codigo: 'KP28' }]), false);
+    /* 31/12/2026 — o SKU que termina em "-COMBINAR", sem o "A-" (o dono: "pra economizar letras"): segurado pelo marcador; "COMBINAR" grudado em outra palavra, não */
+    assert.strictEqual(lx.temLixaACombinar([{ codigo: '100-225x275-SECO-COMBINAR' }]), true, 'o SKU terminado em -COMBINAR ganharia nota antes de o cliente escolher os grãos');
+    assert.deepStrictEqual(['RECOMBINAR-1', '100-COMBINARIA', '100-XCOMBINAR'].map((codigo) => lx.temLixaACombinar([{ codigo }])), [false, false, false]);
     /* o nome da variável de desligar vem da empresa (prefixo registrado) */
     const lsrc = fs.readFileSync(path.join(raiz, 'lib', 'fiscal', 'fluxos-pedidos.js'), 'utf8');
     assert.ok(/envLigada: cfg\.envEmitirNfMl \|\| \(rotulo \+ '_EMITIR_NF_QUANDO_ML_PEDIR'\)/.test(lsrc), 'a lib não lê o nome da variável pela configuração da empresa');

@@ -7,6 +7,8 @@ const assert = require('assert'), fs = require('fs'), os = require('os'), path =
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'lixas-cat-')), ARQ_TELA = path.join(pasta, 'sub', 'catalogo-da-tela.json');
 process.env.LIXAS_CATALOGO_DA_TELA = ARQ_TELA;
 const CAT = require('../lib/lixas-catalogo'), SERVICO = require('../lixas-combinar/lixasService'), FISCAL = require('../lib/fiscal/lixas-a-combinar'), ML = require('../auto-mensagens/mlApi');
+/* 31/12/2026 — o dono: "pra economizar letras, o final, pode ser também 100-225x275-SECO-COMBINAR ao invés de 100-225x275-SECO-A-COMBINAR?": "COMBINAR" como um pedaço inteiro */
+const CURTOS = ['100-225x275-SECO-COMBINAR', 'combinar-100-lisa', 'X_Combinar.Y', '100-AE-8F-180mm-COMBINAR'];
 const calado = console.log, erroDe = console.error; console.log = () => {}; const erros = []; console.error = (...a) => { erros.push(a.join(' ')); };
 const doCodigo = JSON.parse(fs.readFileSync(CAT.ARQ, 'utf8')).catalogo, UM_DO_CODIGO = Object.keys(doCodigo)[0];
 const noDisco = () => JSON.parse(fs.readFileSync(ARQ_TELA, 'utf8')).catalogo;
@@ -54,18 +56,24 @@ const BOM = { sku: '100-LIXA-A-COMBINAR', pai: '10-LIXA', lixasPorKit: 100, porP
 
   /* ── o que serve pra cadastrar ── */
   assert.deepStrictEqual(CAT.conferir(BOM), { sku: '100-LIXA-A-COMBINAR', entrada: { descricao: '9 polegadas Lisa', pai_10_lixas_codigo: '10-LIXA', lixas_por_kit: 100, unidades_por_pacote: 10, ativo: true } });
+  /* 31/12 — o SKU que termina em "-COMBINAR" (sem o "A-") passou a servir: o dono, "pra economizar letras". Até então este teste dizia que "100-DISCO-COMBINAR" não entrava */
+  for (const sku of [...CURTOS, '100-DISCO-COMBINAR', '100-LIXA-A COMBINAR']) assert.deepStrictEqual([CAT.conferir(Object.assign({}, BOM, { sku })).sku, CAT.conferir(Object.assign({}, BOM, { sku })).erro], [sku, undefined], sku);
   for (const [muda, diz] of [[{ sku: '' }, /o SKU da variação "A COMBINAR" não serve/], [{ sku: null }, /não serve/], [{ sku: 'x'.repeat(121) + '-A-COMBINAR' }, /não serve/], [{ sku: 'A\nCOMBINAR-A-COMBINAR' }, /não serve/],
-    [{ sku: '100-LIXA-KIT97' }, /o SKU 100-LIXA-KIT97 não tem "A-COMBINAR" no nome: é esse pedaço que segura a nota automática .* \(ex\.: 100-LIXA-KIT97-A-COMBINAR\)/], [{ sku: '100-DISCO-COMBINAR' }, /não tem "A-COMBINAR"/], [{ sku: '100-LIXA-A COMBINAR' }, /não tem "A-COMBINAR"/],
+    [{ sku: '100-LIXA-KIT97' }, /o SKU 100-LIXA-KIT97 não tem "COMBINAR" no nome: é esse pedaço que segura a nota automática .* \(ex\.: 100-LIXA-KIT97-COMBINAR ou 100-LIXA-KIT97-A-COMBINAR\)/], [{ sku: '100-DISCO-COMBINARIA' }, /não tem "COMBINAR"/], [{ sku: '100-DISCOCOMBINAR' }, /não tem "COMBINAR"/], [{ sku: 'RECOMBINAR-100' }, /não tem "COMBINAR"/],
     [{ pai: '' }, /o SKU do produto pai não serve/], [{ pai: undefined }, /produto pai não serve/], [{ pai: '100-lixa-a-combinar' }, /não podem ter o mesmo SKU/],
     [{ porPacote: 0 }, /quantas lixas vêm em cada unidade do produto pai \(de 1 a 1000\)/], [{ porPacote: 1001 }, /de 1 a 1000/], [{ porPacote: 2.5 }, /de 1 a 1000/], [{ porPacote: '10' }, /de 1 a 1000/], [{ porPacote: null }, /de 1 a 1000/],
     [{ lixasPorKit: 95 }, /o total de lixas do kit \(95\) tem que ser um múltiplo do que vem em cada unidade do produto pai \(10\)/], [{ lixasPorKit: 0 }, /o total de lixas do kit \(0\) não serve: de 1 a 100000/], [{ lixasPorKit: 100010 }, /\(100010\) não serve/], [{ lixasPorKit: '100' }, /não serve: de 1 a 100000/], [{ lixasPorKit: 100.5 }, /não serve/],
     [{ descricao: '' }, /diga como o robô chama este produto na conversa com o cliente/], [{ descricao: ' \n ' }, /diga como o robô chama/], [{ descricao: undefined }, /diga como o robô chama/], [{ descricao: 'x'.repeat(51) }, /tem 51 letras: cabe até 50/]]) assert.match(CAT.conferir(Object.assign({}, BOM, muda)).erro, diz, JSON.stringify(muda));
   assert.deepStrictEqual([CAT.conferir(Object.assign({}, BOM, { sku: ' 100-furo-ACOMBINAR ' })).sku, CAT.conferir(Object.assign({}, BOM, { sku: 'a-combinar-100' })).sku, CAT.conferir(Object.assign({}, BOM, { descricao: 'x'.repeat(50) })).entrada.descricao.length, CAT.conferir(Object.assign({}, BOM, { lixasPorKit: 7, porPacote: 1 })).entrada.lixas_por_kit], ['100-furo-ACOMBINAR', 'a-combinar-100', 50, 7], 'o marcador em qualquer lugar e em qualquer caixa, com ou sem o hífen; o nome no limite; folha avulsa (de 1 em 1)');
-  assert.deepStrictEqual([CAT.motivoDoSku('100-LIXA-A-COMBINAR'), /não serve/.test(CAT.motivoDoSku('')), /não tem "A-COMBINAR"/.test(CAT.motivoDoSku('X'))], [null, true, true]);
+  assert.deepStrictEqual([CAT.motivoDoSku('100-LIXA-A-COMBINAR'), /não serve/.test(CAT.motivoDoSku('')), /não tem "COMBINAR"/.test(CAT.motivoDoSku('X'))], [null, true, true]);
   /* a trava da nota (lib/fiscal) reconhece TODO SKU que entra pela tela, sem depender de arquivo nenhum: é por isso que a tela exige o marcador */
   { const leu = fs.readFileSync; fs.readFileSync = () => { throw new Error('disco fora'); };
-    try { for (const sku of ['100-LIXA-A-COMBINAR', '100-furo-ACOMBINAR', 'a-combinar-100', 'X-a-Combinar-Y']) { assert.strictEqual(CAT.motivoDoSku(sku), null); assert.strictEqual(FISCAL.temLixaACombinar([{ codigo: sku }]), true, sku + ': a nota automática é segurada mesmo sem ler catálogo nenhum'); } }
+    try { for (const sku of ['100-LIXA-A-COMBINAR', '100-furo-ACOMBINAR', 'a-combinar-100', 'X-a-Combinar-Y', ...CURTOS]) { assert.strictEqual(CAT.motivoDoSku(sku), null, sku); assert.strictEqual(FISCAL.temLixaACombinar([{ codigo: sku }]), true, sku + ': a nota automática é segurada mesmo sem ler catálogo nenhum'); assert.strictEqual(FISCAL.temLixaACombinar([{ codigo: 'KP28' }, { produto: { codigo: ' ' + sku + ' ' } }]), true, sku + ': no meio de um carrinho, com o SKU aninhado'); } }
     finally { fs.readFileSync = leu; } }
+  /* o que NÃO é o marcador: "COMBINAR" grudado em outra palavra. Não entra pela tela, e a trava da nota não segura o pedido (com o catálogo lido: "não" mesmo, não "não sei") */
+  for (const sku of ['RECOMBINAR-1', '100-COMBINARIA', '100-COMBINAR2', '100-XCOMBINAR', 'COMBINADO-100', '100-LIXA-KIT97', 'KP28', '']) { assert.notStrictEqual(CAT.motivoDoSku(sku), null, sku); assert.strictEqual(FISCAL.temLixaACombinar([{ codigo: sku }]), false, sku + ': a trava da nota não segura'); assert.strictEqual(CAT.MARCADOR.test(sku), false, sku); }
+  assert.strictEqual(CAT.MARCADOR, FISCAL.MARCADOR, 'o marcador da tela É o da trava da nota (o mesmo objeto): não há duas regras');
+  assert.ok(!CAT.MARCADOR.global && !CAT.MARCADOR.sticky, 'e não guarda posição entre uma conferência e outra');
   assert.strictEqual(FISCAL.ARQ, CAT.ARQ, 'os dois leem o mesmo arquivo do código');
 
   /* ── cadastrar: grava em disco, lê de volta, e o robô vê NA HORA (a leitura guardada de 1 minuto é zerada) ── */
@@ -78,6 +86,17 @@ const BOM = { sku: '100-LIXA-A-COMBINAR', pai: '10-LIXA', lixasPorKit: 100, porP
   CAT.registrar(Object.assign({}, BOM, { sku: '50-LIXA-A-COMBINAR', lixasPorKit: 50 }), 'diego');
   r = CAT.registrar(Object.assign({}, BOM, { porPacote: 5, descricao: 'outra' }), 'ana');
   assert.deepStrictEqual([r.ok, r.novo, r.entrada.unidades_por_pacote, r.entrada.cadastrado_por, Object.keys(noDisco()).sort(), noDisco()['50-LIXA-A-COMBINAR'].lixas_por_kit, noDisco()['100-LIXA-A-COMBINAR'].descricao], [true, false, 5, 'ana', ['100-LIXA-A-COMBINAR', '50-LIXA-A-COMBINAR'], 50, 'outra']);
+  /* 31/12 — o SKU terminado em "-COMBINAR" (sem o "A-"), de ponta a ponta: a tela cadastra, o arquivo é lido de volta (a linha vale), o robô enxerga, a venda desse SKU é
+     reconhecida e a chave tirada dela é a do catálogo, e a trava da nota segura o pedido */
+  { const CURTO = '100-225x275-SECO-COMBINAR', rc = CAT.registrar(Object.assign({}, BOM, { sku: CURTO, pai: '10-225x275-SECO-PAI', descricao: 'Folha Seco 225x275' }), 'diego');
+    assert.deepStrictEqual([rc.ok, rc.sku, rc.de, rc.novo], [true, CURTO, 'tela', true], JSON.stringify(rc)); CAT.esquecer();
+    assert.deepStrictEqual([CAT.estado(CURTO).estado, CAT.estado(CURTO).de, CURTO in CAT.ler().daTela, SERVICO.listarCatalogo()[CURTO].pai_10_lixas_codigo], ['ligado', 'tela', true, '10-225x275-SECO-PAI'], 'lido do disco de novo, o SKU curto vale');
+    const venda = (nome) => ({ order_items: [{ quantity: 1, item: { title: '100 Folhas de Lixa Seco', seller_sku: CURTO, variation_attributes: [{ name: 'GRÃO', value_name: nome }] } }] });
+    for (const nome of ['A COMBINAR', 'COMBINAR', 'Sortido']) assert.deepStrictEqual([ML.temVariacaoACombinar(venda(nome)), ML.extrairSkuACombinar(venda(nome)).sku], [true, CURTO], 'a venda, com a variação chamada "' + nome + '"');
+    assert.strictEqual(FISCAL.temLixaACombinar([{ codigo: CURTO }]), true, 'e a nota automática não sai antes de o cliente escolher');
+    assert.deepStrictEqual([CAT.desligar(CURTO, 'diego').ok, CAT.estado(CURTO).estado, Object.keys(noDisco()).sort()], [true, 'desligado', ['100-225x275-SECO-COMBINAR', '100-LIXA-A-COMBINAR', '50-LIXA-A-COMBINAR']]);
+    /* tira do arquivo pra o resto do teste seguir com os dois de sempre */
+    { const d = noDisco(); delete d[CURTO]; fs.writeFileSync(ARQ_TELA, JSON.stringify({ catalogo: d })); CAT.esquecer(); } }
   /* o que não serve não chega ao disco */
   { const antes = fs.readFileSync(ARQ_TELA, 'utf8'); assert.match(CAT.registrar(Object.assign({}, BOM, { porPacote: 0 }), 'diego').erro, /quantas lixas/); assert.match(CAT.registrar(null, 'diego').erro, /não serve/); assert.strictEqual(fs.readFileSync(ARQ_TELA, 'utf8'), antes); }
 
