@@ -735,6 +735,42 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": "if(k.robo)roboDoKit(c,k);",
    "para": ""
+  },
+  {
+   "nome": "a1 o kit com variações que nasceu com o SKU de antes não é mais reconhecido",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "const antes = K.skuDeAntes(base, s.vezes), ka = antes ?",
+   "para": "const antes = null, ka = antes ?"
+  },
+  {
+   "nome": "a2 o SKU de antes vale pra produto que não é o kit deste pai",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (aa && (aa.naoLeu || (!aa.erro && aa.casadas))) { a = aa; k.sku = antes; }",
+   "para": "if (aa) { a = aa; k.sku = antes; }"
+  },
+  {
+   "nome": "a3 achou o SKU de antes e não leu: oferece criar outro",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (aa && (aa.naoLeu || (!aa.erro && aa.casadas))) { a = aa; k.sku = antes; }",
+   "para": "if (aa && (!aa.erro && aa.casadas)) { a = aa; k.sku = antes; }"
+  },
+  {
+   "nome": "a4 o kit de antes aparece com o SKU de hoje",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "{ a = aa; k.sku = antes; }",
+   "para": "{ a = aa; }"
+  },
+  {
+   "nome": "a5 o kit que o Bling não devolveu não é marcado como não lido",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "aperte \"Ver os kits\" de novo', naoLeu: true };",
+   "para": "aperte \"Ver os kits\" de novo' };"
+  },
+  {
+   "nome": "a6 o kit novo das lixas sai com o -PAI na extra (o robô ficaria com outro SKU)",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "String(skuKit).replace(/(.)-PAI$/i, '$1') + '-' + s : ''",
+   "para": "String(skuKit) + '-' + s : ''"
   }
  ]
 }

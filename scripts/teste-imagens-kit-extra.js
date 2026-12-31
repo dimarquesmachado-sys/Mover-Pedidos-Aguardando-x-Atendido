@@ -38,6 +38,10 @@ const previa = async (m) => semRobo((await m.pedir('/api/kit-previa', { skuBase:
   for (const [n, pai, diz] of [['', [], /diga o nome/], [null, [], /diga o nome/], ['x'.repeat(41), [], /até 40 letras/], ['A:B', [], /dois-pontos/], ['A;B', [], /ponto e vírgula/], ['à combinar', ['GRÃO:40', 'grão: A COMBINAR'], /já tem a variação "à combinar"/], ['40', ['GRÃO:40'], /já tem a variação "40"/]]) assert.match(E.nomeServe(n, 'GRÃO', pai).erro, diz);
   assert.strictEqual(E.nomeServe('x'.repeat(40), 'GRÃO', []).nome.length, 40);
   assert.deepStrictEqual([E.skuSugerido('100x-LIXA', 'A COMBINAR'), E.skuSugerido('K', ' À  combinar / grão! '), E.skuSugerido('K', '***'), E.skuSugerido('K', '')], ['100x-LIXA-A-COMBINAR', 'K-A-COMBINAR-GRAO', '', '']);
+  /* 31/12 — o dono: "-PAI eu uso só no produto pai mesmo no Bling … As variações eu tiro o -PAI do final": a extra é uma variação. Só o do fim, e só quando sobra SKU antes */
+  assert.deepStrictEqual(['20-AE-8F-180mm-PAI', '20-ae-8f-180mm-pai', '10-lisa-PAI-X', 'PAI', '-PAI', 'X-PAI-PAI', 'PAINEL-PAI2'].map((k) => E.skuSugerido(k, 'A COMBINAR')),
+    ['20-AE-8F-180mm-A-COMBINAR', '20-ae-8f-180mm-A-COMBINAR', '10-lisa-PAI-X-A-COMBINAR', 'PAI-A-COMBINAR', '-PAI-A-COMBINAR', 'X-PAI-A-COMBINAR', 'PAINEL-PAI2-A-COMBINAR'], 'a extra sem o -PAI do kit');
+  assert.strictEqual(E.skuSugerido('20-AE-PAI', '***'), '', 'sem nome que vire SKU, continua sem sugestão');
   { const a = { id: 900, nome: 'F', custo: 3 };
     assert.strictEqual(E.fornecedor([a, { id: '900', custo: 3 }]), a, 'todas com o mesmo fornecedor e o mesmo custo: é ele');
     assert.match(E.fornecedor([a, { id: 901, custo: 3 }]).motivo, /fornecedores diferentes/); assert.strictEqual(E.fornecedor([a, { id: 900, custo: 4.5 }]).motivo, 'as variações do produto pai têm custos diferentes (de R$ 3,00 a R$ 4,50)');
@@ -164,7 +168,8 @@ const previa = async (m) => semRobo((await m.pedir('/api/kit-previa', { skuBase:
   /* ── a tela de produção: a linha da extra, o pedido, a pergunta e o resultado ── */
   const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'drive-imagens-kit-tela.html'), 'utf8'), tem = (re, o) => assert.ok(re.test(html), 'a tela: ' + o);
   { const fonte = /const skuDaExtra=[\s\S]*?\n(?=function extra\()/.exec(html)[0], sku = new Function(fonte + ';return skuDaExtra')();
-    for (const [kit, n] of [['100x-LIXA', 'A COMBINAR'], ['K', ' À  combinar / grão! '], ['K', '***'], ['K', ''], ['10-AE-8f', 'Sortido 2']]) assert.strictEqual(sku(kit, n), E.skuSugerido(kit, n), 'o SKU que a tela sugere é o do servidor: ' + n);
+    for (const [kit, n] of [['100x-LIXA', 'A COMBINAR'], ['K', ' À  combinar / grão! '], ['K', '***'], ['K', ''], ['10-AE-8f', 'Sortido 2'], ['20-AE-8F-180mm-PAI', 'A COMBINAR'], ['20-ae-pai', 'Sortido'], ['10-lisa-PAI-X', 'A COMBINAR'], ['-PAI', 'A COMBINAR'], ['PAI', 'A COMBINAR'], ['20-AE-PAI', '***']]) assert.strictEqual(sku(kit, n), E.skuSugerido(kit, n), 'o SKU que a tela sugere é o do servidor: ' + kit + ' + ' + n);
+    assert.strictEqual(sku('20-AE-8F-180mm-PAI', 'A COMBINAR'), '20-AE-8F-180mm-A-COMBINAR', 'a tela também tira o -PAI do kit');
     /* a função da tela, com uma página de mentira: desmarcada e escondida; marcada, aparece; o SKU acompanha o nome até a pessoa mexer nele */
     const fn = /function extra\(c,q,k\)\{[\s\S]*?\n(?=function el\()/.exec(html)[0], feitos = [];
     const el = (t, cl, tx) => { const e = { tag: t, className: cl || '', textContent: tx == null ? '' : tx, dataset: {}, value: '', hidden: false, filhos: [], append(...f) { e.filhos.push(...f); } }; feitos.push(e); return e; };

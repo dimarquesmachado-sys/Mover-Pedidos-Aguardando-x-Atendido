@@ -62,7 +62,7 @@
   {
    "nome": "k10 troca a medida junto com a quantidade",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "new RegExp('(^|[^\\\\d.,])' + pecasBase + '(\\\\s+' + escRe(palavra) + ')', 'gi')",
+   "de": "new RegExp('(^|[^\\\\d.,])' + pecasBase + '((?:\\\\s*x)?\\\\s+' + escRe(palavra) + ')', 'gi')",
    "para": "new RegExp('(^|[^\\\\d.,])' + pecasBase + '()', 'gi')"
   },
   {
@@ -154,6 +154,120 @@
    "arquivo": "lib/drive-imagens-kit.js",
    "de": "  faltas.push(...naoGravou(p, corpo));\n",
    "para": ""
+  },
+  {
+   "nome": "k26 o título que começa pela contagem (\"10 X Lixas\") não conta",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": " || (soKit ? null : DO_COMECO.exec(t));",
+   "para": ";"
+  },
+  {
+   "nome": "k27 a contagem \"N X\" vale em qualquer lugar do título",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "const DO_COMECO = /^\\s*(\\d{1,4})",
+   "para": "const DO_COMECO = /\\s*(\\d{1,4})"
+  },
+  {
+   "nome": "k28 medida depois do X (\"10 X 20 cm\") vira contagem",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "\\s*x\\s+([A-Za-zÀ-ÿ]{3,})/i;",
+   "para": "\\s*x\\s+([A-Za-zÀ-ÿ0-9 ]{3,})/i;"
+  },
+  {
+   "nome": "k29 a palavra contada não aceita o X: o título vira \"Kit 20 10 X Lixas\"",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "pecasBase + '(?:\\\\s*x)?\\\\s+([A-Za-zÀ-ÿ]{3,})', 'i')",
+   "para": "pecasBase + '\\\\s+([A-Za-zÀ-ÿ]{3,})', 'i')"
+  },
+  {
+   "nome": "k30 o título e a descrição ficam com a contagem do pai (\"10 X Lixas\")",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "pecasBase + '((?:\\\\s*x)?\\\\s+' + escRe(palavra) + ')', 'gi')",
+   "para": "pecasBase + '(\\\\s+' + escRe(palavra) + ')', 'gi')"
+  },
+  {
+   "nome": "k31 o SKU que começa pela contagem cai na regra antiga (2x10-…)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (!deAntes && pecasBase > 1 && new RegExp('^' + pecasBase",
+   "para": "if (!deAntes && pecasBase > 9999 && new RegExp('^' + pecasBase"
+  },
+  {
+   "nome": "k32 a medida \"10x10\" do começo do SKU é tratada como contagem",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "'(?=[-_.]|x(?!\\\\d))', 'i')",
+   "para": "'(?=[-_.]|x)', 'i')"
+  },
+  {
+   "nome": "k33 só o hífen separa a contagem do resto do SKU",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "'(?=[-_.]|x(?!\\\\d))'",
+   "para": "'(?=[-]|x(?!\\\\d))'"
+  },
+  {
+   "nome": "k34 a troca do número da frente come o SKU errado",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "String(skuBase).slice(String(pecasBase).length);",
+   "para": "String(skuBase).slice(1);"
+  },
+  {
+   "nome": "k35 a frente do SKU fica só com quantos vão (2-…), não com o total",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "return pecasBase * vezes + String(skuBase).slice(",
+   "para": "return vezes + String(skuBase).slice("
+  },
+  {
+   "nome": "k36 o X maiúsculo depois da contagem do SKU não vale",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "x(?!\\\\d))', 'i').test(skuBase)",
+   "para": "x(?!\\\\d))').test(skuBase)"
+  },
+  {
+   "nome": "k37 o kit que nasceu com o SKU de antes não é mais reconhecido (a tela oferece criar outro)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "const antes = skuDeAntes(base, k.vezes), ra = antes ? await",
+   "para": "const antes = null, ra = antes ? await"
+  },
+  {
+   "nome": "k38 o SKU de antes vale mesmo no produto que não é N x o pai",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (!ka || !acertos(ka, base, k.vezes).erro) { r = ra;",
+   "para": "if (!ka || ka) { r = ra;"
+  },
+  {
+   "nome": "k39 achou o SKU de antes e não leu o produto: trata como se não existisse",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (!ka || !acertos(ka, base, k.vezes).erro) { r = ra;",
+   "para": "if (ka && !acertos(ka, base, k.vezes).erro) { r = ra;"
+  },
+  {
+   "nome": "k40 o kit de antes aparece com o SKU de hoje (o conserto iria pro SKU errado)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "kit = ka; k.sku = antes; if (!ka)",
+   "para": "kit = ka; if (!ka)"
+  },
+  {
+   "nome": "k41 o SKU de antes é procurado mesmo quando é o mesmo de hoje",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "return antes !== skuKit(base.codigo, itensDoPai(base.nome), vezes) ? antes : null;",
+   "para": "return antes;"
+  },
+  {
+   "nome": "k42 a regra de antes lê o título com a contagem de hoje",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "skuKit(base.codigo, contar(base.nome, true), vezes, true);",
+   "para": "skuKit(base.codigo, contar(base.nome, false), vezes, true);"
+  },
+  {
+   "nome": "k43 a regra de antes troca o número da frente, como a de hoje",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "contar(base.nome, true), vezes, true);",
+   "para": "contar(base.nome, true), vezes, false);"
+  },
+  {
+   "nome": "k44 sem ler o kit de antes, a tela mostra a conta do acerto de um produto vazio",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "const a = semLer ? { erro: semLer } : acertos(kit || {}, base, k.vezes);",
+   "para": "const a = acertos(kit || {}, base, k.vezes);"
   }
  ]
 }
