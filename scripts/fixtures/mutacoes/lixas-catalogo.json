@@ -1,0 +1,362 @@
+{
+ "origem": "31/12/2026 — o catálogo do robô das lixas num lugar só: o do código mais o que a tela Criar kits cadastra em disco; \"não sei\" não vira \"ninguém cadastrou\"",
+ "testes": [
+  "scripts/teste-lixas-catalogo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 o arquivo da tela que ainda não existe vira erro",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "return podeFaltar && e.code === 'ENOENT' ? { catalogo: {} } : { erro:",
+   "para": "return false ? { catalogo: {} } : { erro:"
+  },
+  {
+   "nome": "c2 o arquivo da tela que existe e não abre vira \"ninguém cadastrou\"",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "return podeFaltar && e.code === 'ENOENT' ? { catalogo: {} } : { erro:",
+   "para": "return podeFaltar ? { catalogo: {} } : { erro:"
+  },
+  {
+   "nome": "c3 o arquivo que não é JSON vira catálogo vazio",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "catch (e) { return { erro: 'o conteúdo não é um JSON' }; }",
+   "para": "catch (e) { return { catalogo: {} }; }"
+  },
+  {
+   "nome": "c4 o arquivo sem a lista vira catálogo vazio",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "return objeto(j) && objeto(j.catalogo) ? { catalogo: j.catalogo } : { erro: 'falta a lista \"catalogo\"' };",
+   "para": "return objeto(j) && objeto(j.catalogo) ? { catalogo: j.catalogo } : { catalogo: {} };"
+  },
+  {
+   "nome": "c5 o catálogo do código que não abriu vira vazio",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (c.erro) return { catalogo: null, daTela: {}, completo: false, erro: 'o catálogo das lixas no código: ' + c.erro };",
+   "para": "if (c.erro) c.catalogo = {};"
+  },
+  {
+   "nome": "c6 a linha do disco que não é um cadastro entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (objeto(e) && MARCADOR.test(sku) && !tem(c.catalogo, sku)) daTela[sku] = e;",
+   "para": "if (MARCADOR.test(sku) && !tem(c.catalogo, sku)) daTela[sku] = e;"
+  },
+  {
+   "nome": "c7 a linha do disco sem o marcador no SKU entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (objeto(e) && MARCADOR.test(sku) && !tem(c.catalogo, sku)) daTela[sku] = e;",
+   "para": "if (objeto(e) && !tem(c.catalogo, sku)) daTela[sku] = e;"
+  },
+  {
+   "nome": "c8 o SKU do código repetido no disco é dito da tela",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (objeto(e) && MARCADOR.test(sku) && !tem(c.catalogo, sku)) daTela[sku] = e;",
+   "para": "if (objeto(e) && MARCADOR.test(sku)) daTela[sku] = e;"
+  },
+  {
+   "nome": "c9 o arquivo da tela ilegível é dito completo",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "daTela, completo: !t.erro, erro:",
+   "para": "daTela, completo: true, erro:"
+  },
+  {
+   "nome": "c10 gravar não zera a leitura guardada",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "  esquecer();\n  const de = lerArquivo(arq, false);",
+   "para": "  const de = lerArquivo(arq, false);"
+  },
+  {
+   "nome": "c11 a leitura não é guardada (o erro vai pro log a cada consulta)",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (guardado && agora - guardadoEm < TTL_MS) return guardado;",
+   "para": "if (false) return guardado;"
+  },
+  {
+   "nome": "c11b a falha de leitura do catálogo do código fica guardada por 1 minuto",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (r.catalogo) { guardado = r; guardadoEm = agora; }",
+   "para": "guardado = r; guardadoEm = agora;"
+  },
+  {
+   "nome": "c12 a leitura guardada nunca vence",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (guardado && agora - guardadoEm < TTL_MS) return guardado;",
+   "para": "if (guardado) return guardado;"
+  },
+  {
+   "nome": "c13 o desligado é dito ligado",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "estado: e.ativo ? 'ligado' : 'desligado',",
+   "para": "estado: 'ligado',"
+  },
+  {
+   "nome": "c14 o da tela é dito do código",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "de: tem(r.daTela, s) ? 'tela' : 'codigo',",
+   "para": "de: 'codigo',"
+  },
+  {
+   "nome": "c15 o que não deu pra ler é dito fora do catálogo",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "return r.completo ? { estado: 'fora', de: null, entrada: null } : { erro: r.erro };",
+   "para": "return { estado: 'fora', de: null, entrada: null };"
+  },
+  {
+   "nome": "c16 o SKU é procurado sem tirar os espaços",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const r = ler(), s = String(sku == null ? '' : sku).trim();\n  if (!r.catalogo)",
+   "para": "const r = ler(), s = String(sku == null ? '' : sku);\n  if (!r.catalogo)"
+  },
+  {
+   "nome": "c17 o grão é o PRIMEIRO número do texto",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "return ms && ms.length ? ms[ms.length - 1] : null;",
+   "para": "return ms && ms.length ? ms[0] : null;"
+  },
+  {
+   "nome": "c18 o SKU sem o marcador entra pela tela",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (!MARCADOR.test(s)) return 'o SKU ' + s + ' não tem",
+   "para": "if (false) return 'o SKU ' + s + ' não tem"
+  },
+  {
+   "nome": "c19 o SKU comprido demais entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (!s || s.length > MAX_SKU || /[\\r\\n]/.test(s)) return 'o SKU da variação \"A COMBINAR\" não serve';",
+   "para": "if (!s || /[\\r\\n]/.test(s)) return 'o SKU da variação \"A COMBINAR\" não serve';"
+  },
+  {
+   "nome": "c20 o SKU com quebra de linha entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (!s || s.length > MAX_SKU || /[\\r\\n]/.test(s)) return 'o SKU da variação \"A COMBINAR\" não serve';",
+   "para": "if (!s || s.length > MAX_SKU) return 'o SKU da variação \"A COMBINAR\" não serve';"
+  },
+  {
+   "nome": "c21 o SKU vazio é dito \"sem o marcador\"",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (!s || s.length > MAX_SKU || /[\\r\\n]/.test(s)) return 'o SKU da variação \"A COMBINAR\" não serve';",
+   "para": "if (s.length > MAX_SKU || /[\\r\\n]/.test(s)) return 'o SKU da variação \"A COMBINAR\" não serve';"
+  },
+  {
+   "nome": "c22 o pai vazio entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (!p || p.length > MAX_SKU || /[\\r\\n]/.test(p)) return { erro: 'o SKU do produto pai não serve' };",
+   "para": ""
+  },
+  {
+   "nome": "c23 o pai igual à variação entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (p.toUpperCase() === s.toUpperCase()) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c24 o pai igual à variação com outra caixa entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (p.toUpperCase() === s.toUpperCase()) return",
+   "para": "if (p === s) return"
+  },
+  {
+   "nome": "c25 zero lixas por unidade do pai entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (!u) return { erro: 'diga quantas lixas vêm em cada unidade do produto pai (de 1 a ' + MAX_POR_PACOTE + ')' };",
+   "para": ""
+  },
+  {
+   "nome": "c26 o total de lixas que não serve entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (!n) return { erro: 'o total de lixas do kit (' + lixasPorKit + ') não serve: de 1 a ' + MAX_LIXAS };",
+   "para": ""
+  },
+  {
+   "nome": "c27 o total que não é múltiplo do pacote entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (n % u) return { erro: 'o total de lixas do kit",
+   "para": "if (false) return { erro: 'o total de lixas do kit"
+  },
+  {
+   "nome": "c28 o número em texto entra como número",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const inteiro = (v, max) => (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= max ? v : null);",
+   "para": "const inteiro = (v, max) => (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= max ? Number(v) : null);"
+  },
+  {
+   "nome": "c29 o total acima do limite entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const inteiro = (v, max) => (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= max ? v : null);",
+   "para": "const inteiro = (v, max) => (typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : null);"
+  },
+  {
+   "nome": "c30 o nome da conversa vazio entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (!d) return { erro: 'diga como o robô chama este produto",
+   "para": "if (false) return { erro: 'diga como o robô chama este produto"
+  },
+  {
+   "nome": "c31 o nome da conversa comprido entra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (d.length > MAX_DESCRICAO) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c32 o nome da conversa de 50 letras é recusado",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (d.length > MAX_DESCRICAO) return",
+   "para": "if (d.length >= MAX_DESCRICAO) return"
+  },
+  {
+   "nome": "c33 o nome da conversa vai com os espaços como vieram",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const d = String(descricao == null ? '' : descricao).replace(/\\s+/g, ' ').trim();",
+   "para": "const d = String(descricao == null ? '' : descricao).trim();"
+  },
+  {
+   "nome": "c34 o cadastro nasce desligado",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "lixas_por_kit: n, unidades_por_pacote: u, ativo: true } };",
+   "para": "lixas_por_kit: n, unidades_por_pacote: u, ativo: false } };"
+  },
+  {
+   "nome": "c35 grava por cima do arquivo da tela que não deu pra ler",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (t.erro) return { erro: 'o cadastro das lixas feito pela tela não pôde ser lido (' + t.erro + '): não gravei por cima dele' };",
+   "para": "if (t.erro) t.catalogo = {};"
+  },
+  {
+   "nome": "c36 grava sem conseguir ler o catálogo do código",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (c.erro) return { erro: 'não consegui ler o catálogo das lixas no código (' + c.erro + '): não gravei' };",
+   "para": "if (c.erro) c.catalogo = {};"
+  },
+  {
+   "nome": "c37 o SKU do código com OUTROS dados é dito avisado",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (objeto(e) && e.ativo && mesma(e, c.entrada)) return { ok: true, sku: c.sku, entrada: e, de: 'codigo', novo: false };",
+   "para": "if (objeto(e)) return { ok: true, sku: c.sku, entrada: e, de: 'codigo', novo: false };"
+  },
+  {
+   "nome": "c38 o SKU do código é gravado de novo no disco",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (tem(l.codigo, c.sku)) {\n    const e = l.codigo[c.sku];",
+   "para": "if (false) {\n    const e = l.codigo[c.sku];"
+  },
+  {
+   "nome": "c39 comparar com o do código ignora o pai",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const mesma = (e, n) => String(e.pai_10_lixas_codigo || '') === n.pai_10_lixas_codigo && Number(e.lixas_por_kit)",
+   "para": "const mesma = (e, n) => Number(e.lixas_por_kit)"
+  },
+  {
+   "nome": "c40 comparar com o do código ignora o total",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "=== n.pai_10_lixas_codigo && Number(e.lixas_por_kit) === n.lixas_por_kit && Number(e.unidades_por_pacote)",
+   "para": "=== n.pai_10_lixas_codigo && Number(e.unidades_por_pacote)"
+  },
+  {
+   "nome": "c41 cadastrar um SKU apaga os outros da tela",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const falhou = gravar(Object.assign({}, l.tela, { [c.sku]: entrada }), c.sku, entrada);",
+   "para": "const falhou = gravar({ [c.sku]: entrada }, c.sku, entrada);"
+  },
+  {
+   "nome": "c42 acertar um cadastro é dito novo",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "de: 'tela', novo: !antes };",
+   "para": "de: 'tela', novo: true };"
+  },
+  {
+   "nome": "c43 quem cadastrou não fica anotado",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "{ cadastrado_por: String(quem || '').slice(0, 80),",
+   "para": "{ cadastrado_por: '',"
+  },
+  {
+   "nome": "c44 gravou diferente do pedido e diz que gravou",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (de.erro || !objeto(de.catalogo[sku]) || !mesma(de.catalogo[sku], espera) || !!de.catalogo[sku].ativo !== !!espera.ativo) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "c45 o temporário fica na pasta depois de gravar",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "fs.renameSync(tmp, arq);",
+   "para": "fs.copyFileSync(tmp, arq);"
+  },
+  {
+   "nome": "c46 a troca do arquivo falhou e diz que gravou",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "esquecer(); return 'não consegui gravar o cadastro das lixas no disco (' + (e.code || e.message) + ')'; }",
+   "para": "esquecer(); return null; }"
+  },
+  {
+   "nome": "c47 a troca do arquivo falhou e o temporário fica",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "try { fs.unlinkSync(tmp); } catch (x) { /* não chegou a existir */ } esquecer(); return 'não consegui gravar",
+   "para": "esquecer(); return 'não consegui gravar"
+  },
+  {
+   "nome": "c48 desligar o que está no código passa",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (tem(l.codigo, s)) return { erro: 'o ' + s + ' está no catálogo do robô pelo código",
+   "para": "if (false) return { erro: 'o ' + s + ' está no catálogo do robô pelo código"
+  },
+  {
+   "nome": "c49 desligar o que não existe cria um cadastro",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "if (!objeto(l.tela[s])) return { erro: 'o ' + s + ' não está no catálogo do robô' };",
+   "para": ""
+  },
+  {
+   "nome": "c50 desligar deixa ligado",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "{ ativo: false, desligado_por:",
+   "para": "{ ativo: true, desligado_por:"
+  },
+  {
+   "nome": "c51 desligar um SKU apaga os outros da tela",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const falhou = gravar(Object.assign({}, l.tela, { [s]: entrada }), s, entrada);",
+   "para": "const falhou = gravar({ [s]: entrada }, s, entrada);"
+  },
+  {
+   "nome": "c52 desligar sem dizer o SKU passa",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const s = String(sku == null ? '' : sku).trim(); if (!s) return { erro: 'diga o SKU' };",
+   "para": "const s = String(sku == null ? '' : sku).trim();"
+  },
+  {
+   "nome": "c53 o arquivo da variável é ignorado",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "process.env.LIXAS_CATALOGO_DA_TELA || '/data/lixas-combinar/catalogo-da-tela.json'",
+   "para": "'/data/lixas-combinar/catalogo-da-tela.json'"
+  },
+  {
+   "nome": "c54 a empresa do robô é outra",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const EMPRESA = 'girassol';",
+   "para": "const EMPRESA = 'good';"
+  },
+  {
+   "nome": "c55 o marcador exige o hífen",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const MARCADOR = /A-?COMBINAR/i;",
+   "para": "const MARCADOR = /A-COMBINAR/i;"
+  },
+  {
+   "nome": "c56 o marcador liga pra caixa",
+   "arquivo": "lib/lixas-catalogo.js",
+   "de": "const MARCADOR = /A-?COMBINAR/i;",
+   "para": "const MARCADOR = /A-?COMBINAR/;"
+  },
+  {
+   "nome": "s1 o robô lê só o arquivo do código",
+   "arquivo": "lixas-combinar/lixasService.js",
+   "de": "return CATALOGO.ler().catalogo || {};",
+   "para": "return require('./lixas-catalogo.json').catalogo;"
+  },
+  {
+   "nome": "s2 sem catálogo o robô recebe nulo",
+   "arquivo": "lixas-combinar/lixasService.js",
+   "de": "return CATALOGO.ler().catalogo || {};",
+   "para": "return CATALOGO.ler().catalogo;"
+  }
+ ]
+}

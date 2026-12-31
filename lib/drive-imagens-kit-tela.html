@@ -12,6 +12,7 @@ button{font-size:14px;padding:8px 12px;border:0;border-radius:5px;background:#0d
 .fotos{display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:13px;color:#222}.fotos img{width:30px;height:30px;object-fit:contain;border:1px solid #e2e4ea;border-radius:4px;flex:none}
 .ok{color:#176b2c}.err{color:#b3261e}.av{color:#7a4d00}.c6{flex:1;min-width:240px}.c7{flex:2;min-width:240px}.linha+.av{margin-top:6px}.vars{border-top:1px solid #e2e4ea;margin-top:8px}.var{border-bottom:1px solid #eef0f4;padding:6px 0}.var b{display:block;font-size:13px}
 [hidden]{display:none!important}.todas{margin-top:8px;font-weight:600;color:#0d47a1}.todas input{width:110px;margin-left:6px}.nota{font-size:12px;color:#555;margin-top:6px}#msg{min-height:18px;margin:6px 0}
+button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10px;font-size:13px}button.sec:disabled{color:#999;border-color:#999;background:#fff}.robo{margin-top:6px}.robo .linha{margin-top:4px}
 </style></head><body>
 <div class="topo"><h1>Criar kits no Bling — {{EMPRESA}}</h1><a href="/{{PASTA}}/">← Imagens</a></div>
 <div class="card"><div class="linha">
@@ -47,8 +48,35 @@ function extra(c,q,k){const X=k.extra;if(!X)return;if(!X.pode){q.append(el('div'
  const diz=()=>{n.textContent='Entra como "'+X.atributo+': '+(I.nome.value.trim()||'…')+'"'+(X.custo==null?'':' · custo R$ '+X.custo.toFixed(2).replace('.',','))+'. Sem composição: no Bling o estoque dela nasce 0.'};
  let sug=I.sku.value;I.nome.oninput=()=>{if(I.sku.value.trim()===sug){sug=skuDaExtra(c.querySelector('[data-c=sku]').value.trim(),I.nome.value);I.sku.value=sug}diz()};
  /* desmarcada, o preço dela volta a acompanhar o das outras: senão seguraria em branco o "preço de todas" lá de cima */
- m.onchange=()=>{f.hidden=n.hidden=!m.checked;if(!m.checked){const p=q.querySelector('[data-var] [data-v=preco]');if(p){I.preco.value=p.value;if(I.preco.oninput)I.preco.oninput()}}};
- f.hidden=n.hidden=true;diz();d.append(l,f,n);q.append(d)}
+ const rb=roboNovo(X,k,I,m);const antes=I.nome.oninput;I.nome.oninput=()=>{antes();rb.ve()};
+ m.onchange=()=>{f.hidden=n.hidden=!m.checked;rb.ve();if(!m.checked){const p=q.querySelector('[data-var] [data-v=preco]');if(p){I.preco.value=p.value;if(I.preco.oninput)I.preco.oninput()}}};
+ f.hidden=n.hidden=true;diz();d.append(l,f,n,rb.w);rb.ve();q.append(d)}
+/* o robô das lixas (o dono, 31/12: "seria mto mais facil se eu criando os kits, marcar a variação extra A COMBINAR e o sistema ja saber que tal kit sku já é pra ativar o
+   robô"). Só na empresa que tem o robô (o servidor manda `robo`), só com "A COMBINAR" no nome da extra (é como ele reconhece a compra) e só o admin liga. Já vem marcado. */
+const ehAC=(t)=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase().includes('A COMBINAR');
+const dizRobo=(vezes,por,graos)=>{const u=/^\d{1,4}$/.test(por)?Number(por):0;return u?'O cliente escolhe '+vezes*u+' lixas, de '+u+' em '+u+(graos&&graos.length?', entre os grãos '+graos.join(', ')+' (os que tiverem estoque na hora)':'')+'.':''};
+function camposRobo(R,vezes,marca){const f=el('div','linha'),lp=el('label','c2','Lixas em 1 unidade do pai'),P=el('input'),ld=el('label','c3','Como o robô chama o produto na conversa'),D=el('input'),n=el('div','nota');
+ P.inputMode='numeric';P.value=R.porPacote==null?'':String(R.porPacote);D.maxLength=R.max||50;D.value=R.descricao||'';D.placeholder='7 polegadas Lisa';if(marca){P.dataset.r='porPacote';D.dataset.r='descricao'}lp.append(P);ld.append(D);f.append(lp,ld);
+ const diz=()=>{const t=dizRobo(vezes,P.value.trim(),R.graos);n.className=t?'nota':'av';n.textContent=t||'Diga quantas lixas vêm em 1 unidade do '+atual.base.sku+'.'};P.oninput=diz;diz();return{f,n,P,D}}
+function roboNovo(X,k,I,m){const R=X.robo,w=el('div','robo');w.hidden=true;if(!R)return{w,ve:()=>{}};const ve=()=>{w.hidden=!m.checked||!ehAC(I.nome.value)};
+ if(!R.pode){w.append(el('div','nota','🤖 O robô das lixas não vai ser avisado por aqui: '+R.motivo+'.'));return{w,ve}}
+ const l=el('label','fotos'),t=el('input'),C=camposRobo(R,k.vezes,true);t.type='checkbox';t.checked=true;t.dataset.robo=1;l.append(t,el('span','','🤖 avisar o robô das lixas: ele conversa com quem comprar esta variação'));
+ t.onchange=()=>{C.f.hidden=C.n.hidden=!t.checked};w.append(l,C.f,C.n);return{w,ve}}
+/* o kit que já existe e tem a "A COMBINAR": o que o robô das lixas sabe dela, e ligar ou desligar (o servidor diz o que pode; desligar não depende do Bling) */
+function roboDoKit(c,k){const w=el('div','robo');c.append(w);
+ const des=(R)=>{w.textContent='';w.append(el('div',R.estado==='ligado'&&!R.difere?'ok':'av','🤖 '+R.texto));if(R.motivo)w.append(el('div','nota','Não dá pra ligar por aqui: '+R.motivo+'.'));
+  const s=el('div','estado'),g=el('div','linha');
+  if(R.podeLigar){const C=camposRobo(R,k.vezes),b=el('button','',R.estado==='ligado'?'Acertar o robô':'Ligar o robô');C.f.append(b);w.append(C.f,C.n);
+   b.onclick=async()=>{b.disabled=true;s.className='estado';s.textContent='Lendo o kit no Bling e gravando…';
+    try{const q=await api('kit-robo',{skuBase:atual.base.sku,sku:k.sku,vezes:k.vezes,porPacote:C.P.value.trim(),descricao:C.D.value.trim(),ligar:true});
+     if(q.erro||!q.robo){s.className='estado err';s.textContent='✖ '+(q.erro||'não consegui conferir: aperte "Ver os kits"');b.disabled=false;return}k.robo=q.robo;des(q.robo)}
+    catch(e){s.className='estado err';s.textContent='Não sei se gravou ('+e.message+'). Aperte "Ver os kits" pra conferir.';b.disabled=false}}}
+  if(R.podeDesligar){const b=el('button','sec','Desligar o robô');g.append(b);w.append(g);
+   b.onclick=async()=>{b.disabled=true;s.className='estado';s.textContent='Desligando…';
+    try{const q=await api('kit-robo',{extra:R.sku,ligar:false});if(q.erro){s.className='estado err';s.textContent='✖ '+q.erro;b.disabled=false;return}
+     w.textContent='';w.append(el('div','av','🤖 Robô das lixas desligado pra '+R.sku+': ele não conversa mais por essa variação. Pra ligar de novo, aperte "Ver os kits".'))}
+    catch(e){s.className='estado err';s.textContent='Não sei se desligou ('+e.message+'). Aperte "Ver os kits" pra conferir.';b.disabled=false}}}
+  w.append(s)};des(k.robo)}
 /* o dono, 29/12: "Coloco no topo um preço só e ele replica". Vale pra este kit (o de 2 e o de 5 têm preços diferentes); depois dá pra mudar o de uma, e aí o de cima fica vazio */
 function precoPraTodas(c,q){const l=el('label','todas','Preço R$ de todas as variações'),x=el('input'),ps=[...q.querySelectorAll('[data-v=preco]')];x.inputMode='decimal';x.dataset.todas=1;x.placeholder='vários';
  const junta=()=>{x.value=ps.every(p=>p.value.trim()===ps[0].value.trim())?ps[0].value:''};junta();x.oninput=()=>{if(x.value.trim())ps.forEach(p=>{p.value=x.value})};ps.forEach(p=>{p.oninput=junta});l.append(x);c.insertBefore(l,q)}
@@ -62,7 +90,7 @@ function desenhar(){const L=$('lista');L.textContent='';let algum=false;fila=[];
   if(k.erro){t.append(el('span','err','✖ '+k.erro));c.append(t);L.append(c);return}
   const m=el('input');m.type='checkbox';m.checked=!k.jaExiste;m.disabled=!!k.jaExiste;m.dataset.marca=1;t.append(m,el('span','',k.sku+' = '+k.vezes+' x '+atual.base.sku));
   t.append(el('span','estado '+(k.jaExiste?'av':''),k.jaExiste?'já existe no Bling':''));c.append(t);
-  if(!k.jaExiste){algum=true;c.append(marcaFotos(k));if(k.variacoes)variacoes(c,k);else{c.append(campos(el('div','linha'),k,CAMPOS,'c'));c.append(el('div','nota',k.custo==null?'':'Fornecedor: o do '+atual.base.sku+' · custo e compra R$ '+k.custo.toFixed(2).replace('.',',')))}}else{if(k.extras&&k.extras.length)c.append(el('div','nota','Variação extra, sem composição: '+k.extras.join(', ')+'.'));acertar(c,k);if(k.semFotos&&!k.naoAcerta)botaoFotos(c,k)}
+  if(!k.jaExiste){algum=true;c.append(marcaFotos(k));if(k.variacoes)variacoes(c,k);else{c.append(campos(el('div','linha'),k,CAMPOS,'c'));c.append(el('div','nota',k.custo==null?'':'Fornecedor: o do '+atual.base.sku+' · custo e compra R$ '+k.custo.toFixed(2).replace('.',',')))}}else{if(k.extras&&k.extras.length)c.append(el('div','nota','Variação extra, sem composição: '+k.extras.join(', ')+'.'));if(k.robo)roboDoKit(c,k);acertar(c,k);if(k.semFotos&&!k.naoAcerta)botaoFotos(c,k)}
   L.append(c)});$('fim').hidden=!algum;$('todos').hidden=fila.length<2;$('corrigirTodos').textContent='Corrigir os '+fila.length+' no Bling';$('andaTodos').textContent=''}
 /* as fotos do produto de origem (o dono, 29/12: "por cada kit no topo quando cria, se deseja copiar a foto do produto original") */
 function marcaFotos(k){const F=atual.base.fotos||{n:0,motivo:''};if(!F.n)return el('div','fotos nota',F.motivo?'Sem foto pra copiar: '+F.motivo+'.':'');
@@ -100,13 +128,15 @@ $('criar').onclick=async()=>{const cs=[...document.querySelectorAll('#lista .car
  if(!cs.length)return msg('Marque pelo menos um kit.','err');
  const kits=cs.map(c=>{const o={vezes:atual.kits[c.dataset.i].vezes};c.querySelectorAll('[data-c]').forEach(x=>o[x.dataset.c]=x.value.trim());const vs=[...c.querySelectorAll('[data-var]')];if(vs.length)o.variacoes=vs.map(d=>{const v={id:d.dataset.var};d.querySelectorAll('[data-v]').forEach(x=>v[x.dataset.v]=x.value.trim());return v});
   const ex=c.querySelector('[data-extra]');if(ex&&ex.checked){o.extra={};c.querySelectorAll('[data-x]').forEach(x=>o.extra[x.dataset.x]=x.value.trim())}return o});
- if(!confirm('Criar no Bling: '+kits.map(k=>k.sku+(k.variacoes?' com '+k.variacoes.length+' variações'+(k.extra?' e a extra "'+k.extra.nome+'", sem composição':''):' (R$ '+k.preco+')')).join(', ')+'?'))return;
+ /* avisar o robô das lixas: só com a extra marcada, a linha do robô à vista (o nome é "A COMBINAR") e a caixinha dele marcada */
+ cs.forEach((c,i)=>{const rb=c.querySelector('[data-robo]');if(kits[i].extra&&rb&&rb.checked&&!rb.closest('[hidden]')){const o={};c.querySelectorAll('[data-r]').forEach(x=>o[x.dataset.r]=x.value.trim());kits[i].extra.robo=o}});
+ if(!confirm('Criar no Bling: '+kits.map(k=>k.sku+(k.variacoes?' com '+k.variacoes.length+' variações'+(k.extra?' e a extra "'+k.extra.nome+'", sem composição':'')+(k.extra&&k.extra.robo?' (avisa o robô das lixas)':''):' (R$ '+k.preco+')')).join(', ')+'?'))return;
  trava(1);msg('Criando no Bling…');
  try{const r=await api('kit-criar',{skuBase:atual.base.sku,kits});if(r.erro)return msg(r.erro,'err');let ok=0;
   r.resultados.forEach((x,i)=>{const s=cs[i].querySelector('.estado'),m=cs[i].querySelector('[data-marca]');
    if(x.ok){ok++;s.className='estado ok';s.textContent='✔ criado e conferido'}else if(x.criado){s.className='estado av';s.textContent='⚠ criado, mas confira: '+x.faltas.join('; ')}else{s.className='estado err';s.textContent='✖ '+x.erro}
-   if(x.criado&&x.avisos)x.avisos.forEach(t=>cs[i].append(el('div','av',t)));
-   if(x.criado||x.jaExiste||x.incerto){m.checked=false;m.disabled=true;cs[i].querySelectorAll('[data-c],[data-x],[data-extra],[data-v],[data-todas],[data-fotos]').forEach(e=>e.disabled=true)}});
+   if(x.criado&&x.avisos)x.avisos.forEach(t=>cs[i].append(el('div','av',t)));if(x.criado&&x.robo)cs[i].append(el('div','ok','🤖 '+x.robo));
+   if(x.criado||x.jaExiste||x.incerto){m.checked=false;m.disabled=true;cs[i].querySelectorAll('[data-c],[data-x],[data-extra],[data-v],[data-todas],[data-fotos]').forEach(e=>e.disabled=true);cs[i].querySelectorAll('[data-robo],[data-r]').forEach(e=>e.disabled=true)}});
   $('fim').hidden=!document.querySelector('[data-marca]:not(:disabled)');
   /* as fotos, depois de todos criados: a falha de uma foto não é falha do kit */
   let foto=true;for(let i=0;i<r.resultados.length;i++){if(!r.resultados[i].criado)continue;const q=cs[i].querySelector('[data-fotos]'),s=cs[i].querySelector('.estado');

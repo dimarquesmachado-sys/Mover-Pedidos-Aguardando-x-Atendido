@@ -23,7 +23,9 @@ const abrirFilhas = (m, mexe) => { let id = 700; return (c) => ({ variacoes: (c.
 const faz = (pasta, o = {}) => { let m; m = montar(pasta, Object.assign({ banco: banco(o), forn: FORN(o), deforma: abrirFilhas(() => m, o.mexe), torto: grava }, o.rede)); return m; };
 const pedido = (k, extra, o) => Object.assign({ vezes: k.vezes, sku: k.sku, nome: k.nome, altura: k.altura, largura: k.largura, profundidade: k.profundidade, variacoes: k.variacoes.map((v) => ({ id: v.id, sku: v.sku, preco: v.preco, peso: v.peso })) }, extra === undefined ? {} : { extra }, o);
 const X = (k, o) => Object.assign({ nome: k.extra.nome, sku: k.extra.sku, preco: k.extra.preco == null ? '80' : k.extra.preco, peso: k.extra.peso }, o);
-const previa = async (m) => (await m.pedir('/api/kit-previa', { skuBase: '10-LIXA', vezes: [10] })).j, criar = async (m, q) => (await m.pedir('/api/kit-criar', { skuBase: '10-LIXA', kits: [q] })).j.resultados[0];
+/* o aviso ao robô das lixas (só na empresa dele) é do teste-imagens-kit-robo.js: aqui a extra é conferida sem ele */
+const semRobo = (j) => { for (const k of (j && j.kits) || []) { if (k.extra) delete k.extra.robo; delete k.robo; } return j; };
+const previa = async (m) => semRobo((await m.pedir('/api/kit-previa', { skuBase: '10-LIXA', vezes: [10] })).j), criar = async (m, q) => (await m.pedir('/api/kit-criar', { skuBase: '10-LIXA', kits: [q] })).j.resultados[0];
 
 (async () => {
   /* ── as contas, sem rede ── */
@@ -180,7 +182,7 @@ const previa = async (m) => (await m.pedir('/api/kit-previa', { skuBase: '10-LIX
   tem(/const ex=c\.querySelector\('\[data-extra\]'\);if\(ex&&ex\.checked\)\{o\.extra=\{\};c\.querySelectorAll\('\[data-x\]'\)\.forEach\(x=>o\.extra\[x\.dataset\.x\]=x\.value\.trim\(\)\)\}return o\}\);/, 'só vai no pedido quando está marcada');
   tem(/\(k\.extra\?' e a extra "'\+k\.extra\.nome\+'", sem composição':''\)/, 'a pergunta antes de criar diz a extra'); tem(/if\(x\.criado&&x\.avisos\)x\.avisos\.forEach\(t=>cs\[i\]\.append\(el\('div','av',t\)\)\);/, 'os avisos (o estoque) aparecem no kit criado');
   tem(/querySelectorAll\('\[data-c\],\[data-x\],\[data-extra\],\[data-v\],\[data-todas\],\[data-fotos\]'\)\.forEach\(e=>e\.disabled=true\)/, 'criado o kit, a extra trava junto'); tem(/const n=1\+\(kits\[i\]\.variacoes\|\|\[\]\)\.length\+\(kits\[i\]\.extra\?1:0\),/, 'a conta das fotos inclui a extra');
-  tem(/else\{if\(k\.extras&&k\.extras\.length\)c\.append\(el\('div','nota','Variação extra, sem composição: '\+k\.extras\.join\(', '\)\+'\.'\)\);acertar\(c,k\);/, 'o kit que já existe diz a extra');
+  tem(/else\{if\(k\.extras&&k\.extras\.length\)c\.append\(el\('div','nota','Variação extra, sem composição: '\+k\.extras\.join\(', '\)\+'\.'\)\);if\(k\.robo\)roboDoKit\(c,k\);acertar\(c,k\);/, 'o kit que já existe diz a extra (e, logo abaixo, o que o robô das lixas sabe dela)');
   assert.ok(typeof KIT.criar === 'function');
   console.log = calado; console.error = erroDe; console.log('✓ variação extra, sem composição, no kit com variações: a pessoa escolhe o kit e o nome (vem "A COMBINAR"); nasce junto com as outras, conferida; no Bling o estoque dela nasce 0 e nada é lançado; no kit que já existe não é aviso e leva as fotos do produto pai'); process.exit(0);
 })().catch((e) => { console.log = calado; console.error = erroDe; console.error(e); process.exit(1); });
