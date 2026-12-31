@@ -1502,21 +1502,29 @@ const grava = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs
         const corpos = []; let kit = UM; respostaFetch = async (u, o) => { if (/\/localizacao-definir/.test(String(u))) corpos.push(JSON.parse(o.body)); return /\/buscar-produto\?vizinha=1&(fresco=1&)?q=(7890000000500|500-PA)$/.test(String(u)) ? { ok: true, status: 200, json: async () => ({ ok: true, produto: kit }) } : _rf(u, o); };
         const bipa = async () => { await F.abrirLocal('A-01-01-01'); await espera(); elems.fQtd = Object.assign(el(), { value: '', ouv: {}, addEventListener(tp, f) { this.ouv[tp] = f; } }); SONS.length = 0; elems.fAdd.value = '7890000000500'; await F.buscarProduto(); await espera(); };
         await bipa();
-        assert.deepStrictEqual([elems.msgAdd.className, elems.msgAdd.textContent, SONS], ['msg ok', '📦 500-PA é um pacote com 500× 1x-PA. Conte os pacotes: o sistema grava as peças.', [true]], 'o kit bipado abre no produto dele');
-        assert.ok(/data-acao="lancar"/.test(elems.escolha.innerHTML) && elems.escolha.innerHTML.includes('Quantos <b>pacotes de 500</b> nesta posição') && /SKU 1x-PA/.test(elems.escolha.innerHTML) && /data-acao="kit-pecas"/.test(elems.escolha.innerHTML), elems.escolha.innerHTML);
+        assert.deepStrictEqual([elems.msgAdd.className, elems.msgAdd.textContent, SONS], ['msg ok', '📦 KIT bipado: 500-PA = 500× 1x-PA. Conte os KITS: o sistema grava as peças do 1x-PA.', [true]], 'o kit bipado abre no produto dele');
+        assert.ok(/data-acao="lancar"/.test(elems.escolha.innerHTML) && elems.escolha.innerHTML.includes('Quantos <b>KITS</b> nesta posição') && /SKU 1x-PA/.test(elems.escolha.innerHTML) && /data-acao="kit-pecas"/.test(elems.escolha.innerHTML), elems.escolha.innerHTML);
+        /* 31/12 — o KIT na cara (o dono: "vc vai confundir o estoquista … Tem q ser mais similar ao checkout offline qdo tem kit"): a faixa do kit EM CIMA do produto dele, com o nome, o SKU
+           e o EAN do kit; e a conta do que está no campo, na hora — digitando ou bipando */
+        assert.ok(elems.escolha.innerHTML.startsWith('<div class="kit-bipado"><div class="kb-kit">') && elems.escolha.innerHTML.includes('<span class="ktag">KIT</span>500 Panos<div class="ids">SKU 500-PA · <span class="ean-cod">EAN 7890000000500</span></div>') && elems.escolha.innerHTML.includes('1 kit = <b>500 × 1x-PA</b>') && elems.escolha.innerHTML.indexOf('kit-bipado') < elems.escolha.innerHTML.indexOf('lancar-prod') && elems.escolha.innerHTML.includes('<div id="contaKit" class="conta-kit"></div><div id="msgQtd"'), elems.escolha.innerHTML.slice(0, 900));
+        assert.strictEqual(elems.contaKit.textContent, 'Cada kit vale 500 do 1x-PA.', 'campo vazio: a tela já diz quanto vale cada kit');
+        elems.fQtd.value = '3'; elems.fQtd.ouv.input(); assert.strictEqual(elems.contaKit.textContent, '3 kits × 500 = 1500 peças do 1x-PA', 'digitou: a conta aparece'); elems.fQtd.value = ''; elems.fQtd.ouv.input(); assert.strictEqual(elems.contaKit.textContent, 'Cada kit vale 500 do 1x-PA.');
         /* cada bipe do pacote soma 1; o código da peça solta não conta como pacote */
         const q = elems.fQtd, enter = async () => { q.ouv.keydown({ key: 'Enter', preventDefault() {} }); await espera(); };
-        q.value = '7890000000500'; await enter(); q.value += '7890000000500'; await enter(); assert.strictEqual(q.value, '2', 'dois bipes do pacote');
+        q.value = '7890000000500'; await enter(); assert.strictEqual(elems.contaKit.textContent, '1 kit × 500 = 500 peças do 1x-PA', 'bipou o kit: a conta acompanha'); q.value += '7890000000500'; await enter(); assert.deepStrictEqual([q.value, elems.contaKit.textContent], ['2', '2 kits × 500 = 1000 peças do 1x-PA'], 'dois bipes do pacote');
         q.value = '7890000000001'; await enter(); assert.deepStrictEqual([q.value, /não é deste produto/.test(elems.msgQtd.textContent)], ['', true], 'a peça solta não vira pacote');
         elems.fMasterN.checked = true; q.value = '2'; await F.lancar(); await espera();
-        assert.ok(!corpos.length && elems.caixaTxt.innerHTML.includes('<p><b>2 pacotes × 500 = 1000 peças</b></p>') && elems.caixaTxt.innerHTML.includes('Não o kit 500-PA.'), 'a conta à vista antes de gravar: ' + elems.caixaTxt.innerHTML);
+        assert.ok(!corpos.length && elems.caixaTxt.innerHTML.includes('<p><b>2 kits × 500 = 1000 peças</b></p>') && elems.caixaTxt.innerHTML.includes('Não o kit 500-PA.'), 'a conta à vista antes de gravar: ' + elems.caixaTxt.innerHTML);
         await F.fecharCaixa(true); await espera();
         assert.deepStrictEqual(corpos.map((c) => [c.sku, c.qtd, c.produto.ean_bling]), [['1x-PA', 1000, '7890000000001']], 'grava as peças do produto, nunca o kit');
         /* o número absurdo de pacotes não vai */
-        await bipa(); elems.fMasterN.checked = true; elems.fQtd.value = '2001'; corpos.length = 0; await F.lancar(); await espera(); assert.deepStrictEqual([corpos.length, elems.msgQtd.textContent], [0, '⚠️ 2001 pacotes dão 1000500 peças: confira o número']);
+        await bipa(); elems.fMasterN.checked = true; elems.fQtd.value = '2001'; corpos.length = 0; await F.lancar(); await espera(); assert.deepStrictEqual([corpos.length, elems.msgQtd.textContent], [0, '⚠️ 2001 kits dão 1000500 peças: confira o número']);
         /* 🔎 Onde está: mostra o produto dele, com a etiqueta do produto */
         elems.fIr.value = '500-PA'; await F.ir(); await espera();
-        assert.deepStrictEqual([elems.msgIr.textContent, /data-sku="1x-PA"/.test(elems.produto.innerHTML), /data-sku="500-PA"/.test(elems.produto.innerHTML)], ['📦 500-PA é um pacote com 500× 1x-PA: aqui é onde está o 1x-PA, em peças.', true, false]);
+        assert.deepStrictEqual([elems.msgIr.textContent, /data-sku="1x-PA"/.test(elems.produto.innerHTML), /data-sku="500-PA"/.test(elems.produto.innerHTML)], ['📦 500-PA é KIT de 500× 1x-PA: o estoque fica no 1x-PA (abaixo), em peças.', true, false]);
+        assert.ok(elems.produto.innerHTML.startsWith('<div class="kit-bipado">') && elems.produto.innerHTML.includes('<span class="ktag">KIT</span>500 Panos<div class="ids">SKU 500-PA · <span class="ean-cod">EAN 7890000000500</span>') && elems.produto.innerHTML.indexOf('kit-bipado') < elems.produto.innerHTML.indexOf('class="item"'), '🔎 Onde está: a faixa do KIT em cima do produto dele: ' + elems.produto.innerHTML.slice(0, 500));
+        /* o produto comum não ganha faixa nem a linha da conta — nem o kit que a pessoa mandou contar "Em peças" */
+        await bipa(); elems.escolha.resultados = null; F.escolher(Object.assign({}, UM.grade[0])); assert.ok(!/kit-bipado|contaKit|KITS/.test(elems.escolha.innerHTML) && elems.escolha.innerHTML.includes('Qtd. nesta posição'), 'o produto comum fica como era');
         /* sem o Bling dizer quantas vão nele: não multiplica, segue no toque */
         kit = Object.assign({}, UM, { grade: [Object.assign({}, UM.grade[0], { qtd_no_kit: 1, qtd_no_kit_nao_dita: true })] }); await bipa();
         assert.deepStrictEqual([elems.msgAdd.className, /data-acao="lancar"/.test(elems.escolha.innerHTML)], ['msg erro', false], 'a quantidade que o Bling não disse não vira conta'); }

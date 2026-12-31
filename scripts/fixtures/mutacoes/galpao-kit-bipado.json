@@ -1,0 +1,159 @@
+{
+ "origem": "31/12/2026 — o KIT bipado na cara no Mapeamento do WMS: a faixa de KIT como no checkout, o campo contando kits e a conta à vista (o dono: 'vc vai confundir o estoquista … Tem q ser mais similar ao checkout offline qdo tem kit')",
+ "testes": [
+  "scripts/teste-galpao-inventario.js",
+  "scripts/teste-galpao-localizacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "kb1 a faixa não diz KIT",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<div class=\"kb-txt\"><span class=\"ktag\">KIT</span>' + esc(k.nome || k.sku) +",
+   "para": "'<div class=\"kb-txt\">' + esc(k.nome || k.sku) +"
+  },
+  {
+   "nome": "kb2 a faixa mostra o EAN da etiqueta, não o do Bling (o que se bipa)",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var ean = k.ean_bling || k.ean || '';\n    return '<div class=\"kit-bipado\">",
+   "para": "var ean = k.ean || '';\n    return '<div class=\"kit-bipado\">"
+  },
+  {
+   "nome": "kb3 sem o EAN do Bling a faixa fica sem EAN",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var ean = k.ean_bling || k.ean || '';\n    return '<div class=\"kit-bipado\">",
+   "para": "var ean = k.ean_bling || '';\n    return '<div class=\"kit-bipado\">"
+  },
+  {
+   "nome": "kb4 a faixa mostra o nome do PRODUTO, não o do kit",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "<span class=\"ktag\">KIT</span>' + esc(k.nome || k.sku) +",
+   "para": "<span class=\"ktag\">KIT</span>' + esc(p.nome || p.sku) +"
+  },
+  {
+   "nome": "kb5 a faixa não diz de que o kit é feito",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<div class=\"kb-de\">1 kit = <b>' + k.pecas + ' × ' + esc(p.sku) + '</b>: o estoque",
+   "para": "'<div class=\"kb-de\">O estoque"
+  },
+  {
+   "nome": "kb6 o nome do kit vai pra tela sem escapar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "<span class=\"ktag\">KIT</span>' + esc(k.nome || k.sku) +",
+   "para": "<span class=\"ktag\">KIT</span>' + (k.nome || k.sku) +"
+  },
+  {
+   "nome": "kb7 o SKU do kit vai pra tela sem escapar",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "'<div class=\"ids\">SKU ' + esc(k.sku) + (ean ?",
+   "para": "'<div class=\"ids\">SKU ' + k.sku + (ean ?"
+  },
+  {
+   "nome": "kb8 o produto comum ganha a faixa de kit",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var k = p && p.pacote; if (!k) return '';\n    var ean",
+   "para": "var k = (p && p.pacote) || { sku: '?' };\n    var ean"
+  },
+  {
+   "nome": "kb9 a foto do kit não chega na faixa",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "ean_bling: p.ean_bling, img: p.img, pecas: x.qtd_no_kit }",
+   "para": "ean_bling: p.ean_bling, pecas: x.qtd_no_kit }"
+  },
+  {
+   "nome": "kb10 a conta à vista não multiplica",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "pecas(Number(t) * k.pecas) + ' do ' + p.sku;",
+   "para": "pecas(Number(t)) + ' do ' + p.sku;"
+  },
+  {
+   "nome": "kb11 a conta aparece com o código bipado ainda no campo",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "if (!k || !/^\\d{1,6}$/.test(t)) return '';",
+   "para": "if (!k) return '';"
+  },
+  {
+   "nome": "kb12 a conta não diz de qual produto são as peças",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "pecas(Number(t) * k.pecas) + ' do ' + p.sku;",
+   "para": "pecas(Number(t) * k.pecas);"
+  },
+  {
+   "nome": "kb13 \"1 kits\"",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "function kits(n) { return n + (n === 1 ? ' kit' : ' kits'); }",
+   "para": "function kits(n) { return n + ' kits'; }"
+  },
+  {
+   "nome": "kb14 a conta do produto comum (sem kit) aparece",
+   "arquivo": "lib/checkout/painel/inventario-galpao.js",
+   "de": "var k = p && p.pacote, t = String(v == null ? '' : v).trim(); if (!k ||",
+   "para": "var k = (p && p.pacote) || { pecas: 1 }, t = String(v == null ? '' : v).trim(); if (!p ||"
+  },
+  {
+   "nome": "kb15 o card de lançar não mostra a faixa do kit",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "$('escolha').innerHTML = INV.faixaDoKit(p) + '<div class=\"lancar-prod\">'",
+   "para": "$('escolha').innerHTML = '<div class=\"lancar-prod\">'"
+  },
+  {
+   "nome": "kb16 o campo não diz que são KITS",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(p.pacote ? 'Quantos <b>KITS</b> nesta posição' : 'Qtd. nesta posição')",
+   "para": "'Qtd. nesta posição'"
+  },
+  {
+   "nome": "kb17 a linha da conta do kit não existe",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "(p.pacote ? '<div id=\"contaKit\" class=\"conta-kit\"></div>' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "kb18 a conta não acompanha o que se digita",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "contaKit(); q.addEventListener('input', contaKit);",
+   "para": "contaKit();"
+  },
+  {
+   "nome": "kb19 a conta não acompanha o bipe do kit",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "campoQtd(q, p.pacote || p, $('msgQtd'), () => lancar()); contaKit(); } });",
+   "para": "campoQtd(q, p.pacote || p, $('msgQtd'), () => lancar()); } });"
+  },
+  {
+   "nome": "kb20 com o campo vazio a tela não diz quanto vale cada kit",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "|| 'Cada kit vale ' + p.pacote.pecas + ' do ' + p.sku + '.'; }; contaKit();",
+   "para": "|| ''; }; contaKit();"
+  },
+  {
+   "nome": "kb21 a busca (Onde está) não mostra a faixa do kit",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "let h = INV.faixaDoKit(p) + '<div class=\"item\" style=\"border:0;padding:0\">'",
+   "para": "let h = '<div class=\"item\" style=\"border:0;padding:0\">'"
+  },
+  {
+   "nome": "kb22 o aviso do kit bipado não diz que se contam KITS",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "'. Conte os KITS: o sistema grava as peças do ' + kt.sku + '.', 'ok')",
+   "para": "'.', 'ok')"
+  },
+  {
+   "nome": "kb23 a conta do kit é escrita no produto comum (quebra)",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "const c = p.pacote && $('contaKit');",
+   "para": "const c = $('contaKit');"
+  },
+  {
+   "nome": "kb24 o aviso de número absurdo fala em pacotes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "' kits dão ' + qtd + ' peças: confira o número'",
+   "para": "' pacotes dão ' + qtd + ' peças: confira o número'"
+  },
+  {
+   "nome": "kb25 o \"Onde está\" não diz que é KIT",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "' é KIT de ' + kt.pacote.pecas + '× ' + p.sku + ': o estoque fica no '",
+   "para": "' é um pacote com ' + kt.pacote.pecas + '× ' + p.sku + ': o estoque fica no '"
+  }
+ ]
+}

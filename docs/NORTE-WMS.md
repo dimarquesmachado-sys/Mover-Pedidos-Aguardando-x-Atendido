@@ -288,6 +288,13 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   OK mostra a conta ("2 pacotes × 500 = 1000 peças") e o que se grava são as peças do produto — nunca o kit. O kit de produtos
   diferentes, ou sem o Bling dizer quantos vão nele (`qtd_no_kit_nao_dita`), continua no toque. No 🔎 Onde está, o kit mostra onde
   está o produto dele (`inventario-galpao › kitDeUm`).
+  **31/12 — o KIT bipado na cara.** O dono, com o EAN do pacote de 100 lixas (kit de 20 × o pacote de 5) que abria o produto de 5 sem
+  deixar claro que o bipado era o kit: "vc vai confundir o estoquista … Tem q ser mais similar ao checkout offline qdo tem kit. pra
+  ficar fácil do estoquista bater o olho, e saber que aquele determinado EAN é do kit". A conta já saía certa (5 × 20 = 100 do
+  produto); faltava a tela dizer. Agora, no card de lançar e no 🔎 Onde está, a faixa do KIT vem em cima do produto dele (a etiqueta
+  KIT, a foto, o nome, o SKU e o EAN do kit, e "1 kit = 20 × o produto"); o campo pede "Quantos KITS nesta posição" e a conta
+  aparece enquanto se digita ou bipa ("5 kits × 20 = 100 peças do 5x…"); o OK diz "5 kits × 20 = 100 peças"
+  (`inventario-galpao › faixaDoKit`, `contaDoKit`).
   **31/12 — o produto contado ANTES de virar pacote.** O dono tinha as lixas folha contadas no SKU de 100 (200 em A-09-03-01), criou o
   pacote de 5 pra vender no marketplace e fez do de 100 um kit de 20 × o de 5: a busca passou a levar pro de 5, que não tinha nada
   contado — a contagem de antes ficou no código do pacote. "Tem q fazer essa passagem sim acontecer, senão some com o q o Adriano
