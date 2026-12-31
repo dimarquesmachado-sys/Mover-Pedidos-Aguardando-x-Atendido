@@ -73,8 +73,8 @@
   {
    "nome": "b19 o alvo é a nota já guardada",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "if (guardavel(it) && chave(it.codigo) === k && faltaDe(it) > 0) return { id: n.id, i, falta: faltaDe(it) }; }",
-   "para": "if (guardavel(it) && chave(it.codigo) === k) return { id: n.id, i, falta: faltaDe(it) }; }"
+   "de": "if (guardavel(it) && chave(it.codigo) === k && boaDe(it) > 0) return { id: n.id, i, falta: boaDe(it) }; }",
+   "para": "if (guardavel(it) && chave(it.codigo) === k) return { id: n.id, i, falta: boaDe(it) }; }"
   },
   {
    "nome": "b20 a próxima é sempre a 1ª",

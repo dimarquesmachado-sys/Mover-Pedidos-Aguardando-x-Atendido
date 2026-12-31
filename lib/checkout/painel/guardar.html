@@ -109,7 +109,7 @@
   .tipo.devolucao{border-color:var(--pedido);color:var(--pedido)}
   .itens{margin:0 0 10px}
   /* um produto da nota: a foto, o nome, o SKU e o EAN, quantas peças (o quadrado laranja) e onde já está no WMS */
-  .item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"f n q" "f s q" "f e q" "t t t" "o o o" "p p p" "g g g";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
+  .item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"f n q" "f s q" "f e q" "d d d" "t t t" "o o o" "p p p" "g g g";column-gap:10px;row-gap:3px;align-items:center;padding:10px 0;border-top:1px solid var(--linha)}
   .item:first-child{border-top:0}
   .foto{grid-area:f;align-self:start;width:56px;height:56px;border-radius:7px;background:#fff center/contain no-repeat}
   .foto.vazia{background:var(--carta)}
@@ -120,6 +120,13 @@
   .item .qq small{display:block;font-size:11px;font-weight:600;opacity:.85}
   .item .trocado{grid-area:t;font-size:13px;margin-top:3px;padding:4px 8px;border-radius:7px;border:1px solid var(--pedido);color:var(--texto);overflow-wrap:anywhere}
   .item .onde{grid-area:o;font-size:13px;color:var(--calmo);margin-top:2px}
+  /* 31/12 — O ITEM QUE VOLTOU COM DEFEITO EM OUTRA COR (o dono: "tem q fazer uma cor diferente pro card quando for defeito, pro visual tb
+     ficar fácil de bater o olho e saber"): a faixa vermelha do lado, o fundo avermelhado e o aviso dizendo pra onde vai */
+  .item.com-def{border-left:5px solid #e5484d;padding-left:8px;background:rgba(229,72,77,.12);border-radius:6px}
+  .item .tri{grid-area:d;font-size:13px;margin-top:3px;padding:4px 8px;border-radius:7px;overflow-wrap:anywhere}
+  .item .tri.def{background:#e5484d;color:#fff;font-weight:700}
+  .item .tri.av{border:1px solid var(--pedido);color:var(--texto)}
+  .pl-def{font-weight:700;color:#ff8f8f}
   .item .onde b{color:var(--texto);white-space:nowrap}
   /* 15/12 (passo 6a) — COMO MONTAR O PALETE: a caixa master do produto, quantas a nota traz e quantas vão em cada camada, com o
      desenho da camada vista de cima (o palete montado: 103 de largura × 125 de fundo — lib/galpao-palete) */
@@ -189,7 +196,7 @@
     .top h1{font-size:clamp(13px,3.9vw,15px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .top .wms,.top .empresa{display:none}
     .carta{padding:12px 10px;margin:10px 0}
-    .item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"n n n" "f s q" "f e q" "t t t" "o o o" "p p p" "g g g"}
+    .item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"n n n" "f s q" "f e q" "d d d" "t t t" "o o o" "p p p" "g g g"}
     .foto{width:44px;height:44px}
     .item .qq{font-size:20px;min-width:58px;padding:6px 4px}
   }
@@ -348,6 +355,27 @@ const guardavel = (it) => !!(it && it.codigo && Number(it.quantidade) > 0 && it.
 const trocadoHtml = (it) => (Array.isArray(it.trocado) ? '<div class="trocado">🔄 Veio trocado: ' + (it.trocado.length ? 'a nota diz ' + it.trocado.map((x) => '<b>' + num(x.qtd) + '× ' + esc(x.codigo) + '</b>').join(' + ') : 'não está na nota') + '. Guarde este aqui.</div>' : '');
 const itensVivos = (n) => n.itens.filter((it) => it.nao_veio !== true);
 const faltaDe = (it) => Math.max(0, (Number(it.quantidade) || 0) - (Number(it.guardado) || 0));
+/* ═══ 31/12 — A SUGESTÃO OBEDECE A TRIAGEM (o dono, com os cards de defeito sugerindo posição de venda: "nada pode vazar deixar guardar
+   produto DEFEITO em lugar de estoque BOM" · "item por item, o roteiro tb"). O servidor manda, em cada item de devolução, o `tri` do que
+   falta dele (lib/checkout/rotas-galpao-entradas › triDasLinhas — a mesma regra do bipe): { boa, defeito, sobra } · { sem_triagem } ·
+   { sabe: false }. Aqui nada é decidido: a tela só pede posição pras BOAS e diz pra onde vai o resto. Item sem `tri` (compra, importação,
+   o serviço sem a ligação com o Devoluções): como sempre ═══ */
+const triDe = (it) => (it && it.devolucao === true && it.tri && typeof it.tri === 'object' ? it.tri : null);
+const triSabe = (it) => { const t = triDe(it); return !!(t && Number.isInteger(t.boa) && t.boa >= 0); };
+const boaDe = (it) => (triSabe(it) ? Math.min(faltaDe(it), triDe(it).boa) : faltaDe(it));   /* quantas das que faltam pedem posição de venda */
+const defDe = (it) => (triSabe(it) && Number.isInteger(triDe(it).defeito) ? Math.max(0, Math.min(faltaDe(it) - boaDe(it), triDe(it).defeito)) : 0);
+const sobraDe = (it) => (triSabe(it) ? faltaDe(it) - boaDe(it) - defDe(it) : 0);   /* a nota diz mais do que a triagem recebeu */
+const areaDefTxt = () => (ultima && Array.isArray(ultima.area_defeito) && ultima.area_defeito.length ? ' (' + ultima.area_defeito.map(esc).join(', ') + ')' : '');
+/* o que dizer das peças que NÃO vão pra posição de venda — a mesma frase no card, no plano, no roteiro e no 📥 Guardar */
+function triFrases(def, sobra, semTri, naoSabe){
+  const f = [];
+  if (def > 0) f.push({ def: true, txt: '⚠️ ' + plural(def, 'peça voltou', 'peças voltaram') + ' COM DEFEITO — só na área de defeito' + areaDefTxt() + ', nunca em posição de venda' });
+  if (sobra > 0) f.push({ txt: '⚠️ A triagem não recebeu ' + plural(sobra, 'peça', 'peças') + ' deste produto: não há o que guardar ' + (sobra === 1 ? 'dela' : 'delas') + ' — peça pro admin remover do A guardar' });
+  if (semTri) f.push({ txt: '⚠️ Esta devolução ainda não passou pela triagem: em posição de venda só o admin guarda. Se voltou com defeito, vai pra área de defeito' + areaDefTxt() });
+  if (naoSabe) f.push({ txt: '⚠️ Não deu pra saber agora o que a triagem decidiu (o Devoluções não respondeu). A posição sugerida vale só pra peça BOA — o bipe confere' });
+  return f;
+}
+const triFrasesDoItem = (it) => { const t = triDe(it); return t && faltaDe(it) > 0 ? triFrases(defDe(it), sobraDe(it), t.sem_triagem === true, t.sabe === false) : []; };
 /* 21/12 (auditoria do Codex A004) a linha que não dá pra guardar (sem o SKU no Bling, ou sem a quantidade): segura a nota em
    "A guardar" até alguém dizer que ela não vai pro estoque (✋, com quem e quando) — e dá pra voltar atrás */
 function semDestinoHtml(n, it, i){
@@ -368,9 +396,11 @@ function guHtml(n, it, i){
 }
 function itemHtml(n, it, i){
   const foto = it.img ? '<div class="foto" style="background-image:url(&quot;' + esc(it.img) + '&quot;)"></div>' : '<div class="foto vazia"></div>';
-  return '<div class="item">' + foto + '<div class="nome">' + esc(it.descricao || it.codigo || '(sem descrição)') + '</div>' +
+  const tf = triFrasesDoItem(it), comDef = tf.some((x) => x.def);
+  const triH = tf.map((x) => '<div class="tri ' + (x.def ? 'def' : 'av') + '">' + esc(x.txt) + '</div>').join('');
+  return '<div class="item' + (comDef ? ' com-def' : '') + '">' + foto + '<div class="nome">' + esc(it.descricao || it.codigo || '(sem descrição)') + '</div>' +
     '<div class="sku">SKU ' + esc(it.codigo || '—') + '</div><div class="ean">' + (it.gtin && it.gtin !== 'SEM GTIN' ? 'EAN ' + esc(it.gtin) : '') + '</div>' +
-    '<div class="qq" title="peças que entraram">' + (it.quantidade == null ? '?' : num(it.quantidade)) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + trocadoHtml(it) + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
+    '<div class="qq" title="peças que entraram">' + (it.quantidade == null ? '?' : num(it.quantidade)) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + triH + trocadoHtml(it) + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
 }
 /* (v119) a nota: o que já foi guardado dela; a "não vem pro galpão" (quem, quando) */
 function progNota(n){
@@ -495,13 +525,26 @@ function gruposDoRoteiro(notas){
   for (const n of notas) {
     if (!temPlano(n)) continue;
     for (const it of n.itens) {
-      const f = faltaDe(it);
-      if (!guardavel(it) || !f) continue;
+      const f = guardavel(it) ? boaDe(it) : 0;   /* (31/12) o roteiro é das peças BOAS: a que voltou com defeito não entra em parada de venda */
+      if (!f) continue;
       const k = chave(it.codigo), nf = String(n.numero || '—'), g = grupos.find((x) => x.k === k);
       if (g) { g.falta += f; if (g.nfs.indexOf(nf) < 0) g.nfs.push(nf); } else grupos.push({ k, it, falta: f, nfs: [nf] });
     }
   }
   return grupos;
+}
+/* (31/12) o que ficou FORA do roteiro por causa da triagem: por produto, o que dizer (defeito, o que não chegou, sem triagem, sem resposta) */
+function foraDoRoteiroPelaTriagem(notas){
+  const lista = [];
+  for (const n of notas) {
+    if (!temPlano(n)) continue;
+    for (const it of n.itens) {
+      if (!guardavel(it) || !faltaDe(it)) continue;
+      const tf = triFrasesDoItem(it);
+      if (tf.length) lista.push({ it, nf: String(n.numero || '—'), tf });
+    }
+  }
+  return lista;
 }
 async function abrirRoteiro(refazer){
   if (roteiro && !refazer) { roteiro = null; mostrar(ultima); return; }
@@ -583,7 +626,7 @@ const feitoNa = (rt, k, pos, agora) => Math.max(0, (agora[chaveRot(k, pos)] || 0
 function alvoDoRoteiro(k){
   for (const n of (ultima && Array.isArray(ultima.notas) ? ultima.notas : [])) {
     if (!temPlano(n)) continue;
-    for (let i = 0; i < n.itens.length; i++) { const it = n.itens[i]; if (guardavel(it) && chave(it.codigo) === k && faltaDe(it) > 0) return { id: n.id, i, falta: faltaDe(it) }; }
+    for (let i = 0; i < n.itens.length; i++) { const it = n.itens[i]; if (guardavel(it) && chave(it.codigo) === k && boaDe(it) > 0) return { id: n.id, i, falta: boaDe(it) }; }   /* (31/12: a linha que ainda tem peça BOA) */
   }
   return null;
 }
@@ -653,6 +696,10 @@ function roteiroHtml(){
   }).join('');
   if (rt.carregando) h += '<div class="pl-it">montando o roteiro… (' + rt.linhas.length + ' de ' + rt.total + (rt.total === 1 ? ' produto' : ' produtos') + ')</div>';
   if (rt.parado) h += '<div class="pl-it pl-av">⚠️ O roteiro parou aqui: ' + esc(rt.parado) + '</div>';
+  /* (31/12) o que a triagem tirou do roteiro: dito aqui, por produto — nunca some */
+  const foraTri = foraDoRoteiroPelaTriagem(ultima.notas);
+  if (foraTri.length) h += '<div class="pl-it"><div class="pl-def">⚠️ Fora do roteiro (não vai pra posição de venda):</div>' + foraTri.map((x) => '<div class="lin"><b>' + esc(x.it.descricao || x.it.codigo) + '</b> <span class="sub">· SKU ' + esc(x.it.codigo) + ' · NF ' + esc(x.nf) + '</span>' +
+    x.tf.map((y) => '<div class="' + (y.def ? 'pl-def' : 'pl-av') + '">' + esc(y.txt) + '</div>').join('') + '</div>').join('') + '</div>';
   if (sem.length) h += '<div class="pl-it"><div class="pl-av">⚠️ Sem lugar no roteiro — escolha na hora, pelo 📥 Guardar de cada um:</div>' + sem.map((x) => '<div class="lin">' + nomeDe(x.g) + ' — ' + esc(x.texto) + '</div>').join('') + '</div>';
   if (!rt.carregando && !rt.parado) h += '<div class="pl-tot">' + (paradas.length ? 'Total: ' + plural(paradas.length, 'parada', 'paradas') + ' · ' + plural(rt.linhas.length, 'produto', 'produtos') + (() => {
       /* (o Codex, #1571) "tudo guardado" só com TUDO guardado: as paradas feitas com peça ainda por guardar (o que ficou sem lugar no roteiro) é dito */
@@ -826,19 +873,24 @@ async function montarPlano(n, p, vivo){
   for (const it of n.itens) {
     const f = faltaDe(it);
     if (!guardavel(it) || !f) continue;
+    /* (31/12) a posição é pedida só pras BOAS; o que voltou com defeito (e o resto) é dito na linha do produto */
+    const t = triDe(it), tr = { boa: boaDe(it), def: defDe(it), sobra: sobraDe(it), semTri: !!(t && t.sem_triagem === true), naoSabe: !!(t && t.sabe === false) };
     const k = chave(it.codigo), g = grupos.find((x) => x.k === k);
-    if (g) { g.falta += f; g.linhas++; } else grupos.push({ k, it, falta: f, linhas: 1 });
+    if (g) { g.falta += f; g.linhas++; g.tri.boa += tr.boa; g.tri.def += tr.def; g.tri.sobra += tr.sobra; g.tri.semTri = g.tri.semTri || tr.semTri; g.tri.naoSabe = g.tri.naoSabe || tr.naoSabe; }
+    else grupos.push({ k, it, falta: f, linhas: 1, tri: tr });
   }
   const usadas = [];
-  for (const { it, falta, linhas } of grupos) {
-    if (!Number.isInteger(falta) || falta > 1000000) { p.linhas.push({ it, linhas, pula: 'a quantidade não é em peças' }); continue; }
+  for (const { it, falta: total, linhas, tri } of grupos) {
+    const falta = tri.boa;
+    if (!Number.isInteger(total) || total > 1000000) { p.linhas.push({ it, linhas, pula: 'a quantidade não é em peças' }); continue; }
+    if (!falta) { p.linhas.push({ it, falta: 0, linhas, tri }); mostrar(ultima); continue; }   /* (31/12) nenhuma peça boa: nada a pedir — a linha diz pra onde vai */
     /* (a rota aceita até 300 posições a evitar: passou disso, o plano para — dito — e cada produto se guarda pelo 📥 Guardar dele) */
     if (usadas.length > 300) { p.parado = 'a nota é grande demais pro plano (mais de 300 posições já planejadas) — guarde cada produto pelo 📥 Guardar dele'; p.carregando = false; mostrar(ultima); return; }
     let r;
     try { r = await api('/localizacao-guardar-onde?sku=' + encodeURIComponent(it.codigo) + '&qtd=' + falta + '&encher=1' + (usadas.length ? '&evitar=' + encodeURIComponent(usadas.join(',')) : '')); }
     catch (e) { if (vivo()) { p.parado = e.message; p.carregando = false; mostrar(ultima); } return; }
     if (!vivo()) return;   /* (fechado no meio: o resto não é pedido) */
-    p.linhas.push({ it, falta, linhas, r });
+    p.linhas.push({ it, falta, linhas, r, tri });
     for (const c of usadasDe(r)) if (usadas.indexOf(c) < 0) usadas.push(c);
     mostrar(ultima);
   }
@@ -933,6 +985,10 @@ function planoItemHtml(l){
   const nome = '<div><b>' + esc(l.it.descricao || l.it.codigo) + '</b> <span class="nw">· SKU ' + esc(l.it.codigo) + '</span>' + (l.falta ? ' <span class="nw">· ' + num(l.falta) + '</span>' : '') +
     (l.linhas > 1 ? ' <span class="nw">· ' + num(l.linhas) + ' linhas da nota</span>' : '') + '</div>';
   if (l.pula) return '<div class="pl-it">' + nome + '<div>sem plano: ' + esc(l.pula) + '</div></div>';
+  /* (31/12) o que NÃO vai pra posição de venda (defeito, o que a triagem não recebeu, sem triagem, sem resposta) — dito ANTES das posições */
+  const tf = l.tri ? triFrases(l.tri.def, l.tri.sobra, l.tri.semTri, l.tri.naoSabe) : [];
+  const triH = tf.map((x) => '<div class="' + (x.def ? 'pl-def' : 'pl-av') + '">' + esc(x.txt) + '</div>').join('');
+  if (l.tri && !l.r) return '<div class="pl-it">' + nome + triH + '</div>';   /* nenhuma peça boa: não há posição de venda a sugerir */
   const r = l.r || {}, d = r.divisao || {}, partes = [];
   if (d.casa && inteiroPos(d.casa.pecas)) partes.push('<div>🏠 <b>' + num(d.casa.pecas) + '</b> → <b class="nw">' + esc(d.casa.codigo) + '</b>' + (inteiroPos(d.casa.caixas_abertas) ? ' · abra ' + plural(d.casa.caixas_abertas, 'caixa', 'caixas') : '') + '</div>');
   if (d.reserva && inteiroPos(d.reserva.caixas)) partes.push('<div>📦 <b>' + plural(d.reserva.caixas, 'caixa fechada', 'caixas fechadas') + '</b>' + planoParte(r.reserva, true) + '</div>');
@@ -940,7 +996,7 @@ function planoItemHtml(l){
   /* os avisos DESTE produto (a divisão e as partes), cada um uma vez; os gerais (o que não leu) vão no fim do plano */
   const av = [];
   for (const x of [].concat(d.avisos || [], (r.reserva && r.reserva.avisos) || [], (r.solta && r.solta.avisos) || [])) if (typeof x === 'string' && x && av.indexOf(x) < 0) av.push(x);
-  return '<div class="pl-it">' + nome + (partes.length ? partes.join('') : '<div>sem plano pra este produto</div>') + jaEstaHtml(r) + av.map((x) => '<div class="pl-av">⚠️ ' + esc(x) + '</div>').join('') + '</div>';
+  return '<div class="pl-it">' + nome + triH + (partes.length ? partes.join('') : '<div>sem plano pra este produto</div>') + jaEstaHtml(r) + av.map((x) => '<div class="pl-av">⚠️ ' + esc(x) + '</div>').join('') + '</div>';
 }
 /* (23/12) a posição que MUDOU numa atualização sozinha: dita no alto do plano, com a de antes */
 function mudouHtml(p, n){
@@ -1076,8 +1132,12 @@ function mostrarSugestao(){
    O que não veio é uma linha; o 401 recarrega a tela (api) */
 async function carregarSugestao(g0){
   let h, r = null;
-  try { r = await api('/localizacao-guardar-onde?sku=' + encodeURIComponent(g0.sku) + '&qtd=' + g0.falta); h = sugestaoHtml(r); }
-  catch (e) { r = null; h = e.status === 401 ? '' : '<div class="sg-av">💡 Sem sugestão agora (' + esc(e.message) + ') — bipe onde você guardar</div>'; }
+  /* (31/12) a dica é pras peças BOAS deste item; o que voltou com defeito é dito em cima dela (e, sem peça boa, nenhuma posição de venda é pedida) */
+  const n0 = ultima && Array.isArray(ultima.notas) ? ultima.notas.find((x) => x.id === g0.nota) : null, it0 = n0 && n0.itens ? n0.itens[g0.i] : null;
+  const tf = it0 ? triFrasesDoItem(it0) : [], triH = tf.map((x) => '<div class="sg-av">' + esc(x.txt) + '</div>').join(''), boas = it0 && triDe(it0) ? boaDe(it0) : g0.falta;
+  if (!boas) { g0.sug = null; g0.sugHtml = triH; mostrarSugestao(); return; }
+  try { r = await api('/localizacao-guardar-onde?sku=' + encodeURIComponent(g0.sku) + '&qtd=' + boas); h = triH + sugestaoHtml(r); }
+  catch (e) { r = null; h = e.status === 401 ? '' : triH + '<div class="sg-av">💡 Sem sugestão agora (' + esc(e.message) + ') — bipe onde você guardar</div>'; }
   if (gu !== g0) return;
   g0.sug = r;   /* (6g2b2: com o que o bipe se compara — a que não veio, nada) */
   g0.sugHtml = h;

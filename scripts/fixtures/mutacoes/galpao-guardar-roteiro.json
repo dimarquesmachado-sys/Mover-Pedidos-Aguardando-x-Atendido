@@ -26,8 +26,8 @@
   {
    "nome": "r4 a nota guardada/removida entra no roteiro",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    if (!temPlano(n)) continue;\n    for (const it of n.itens) {\n      const f = faltaDe(it);\n      if (!guardavel(it) || !f) continue;\n      const k = chave(it.codigo), nf",
-   "para": "    for (const it of n.itens) {\n      const f = faltaDe(it);\n      if (!guardavel(it) || !f) continue;\n      const k = chave(it.codigo), nf"
+   "de": "    if (!temPlano(n)) continue;\n    for (const it of n.itens) {\n      const f = guardavel(it) ? boaDe(it) : 0;",
+   "para": "    for (const it of n.itens) {\n      const f = guardavel(it) ? boaDe(it) : 0;"
   },
   {
    "nome": "r5 sem evitar as posições já dadas",

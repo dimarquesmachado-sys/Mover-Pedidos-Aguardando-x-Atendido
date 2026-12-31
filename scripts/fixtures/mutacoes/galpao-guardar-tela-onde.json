@@ -13,8 +13,8 @@
   {
    "nome": "t2 pede pra nota inteira, não pro que falta",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "'&qtd=' + g0.falta)",
-   "para": "'&qtd=' + (g0.falta + 500))"
+   "de": "'&qtd=' + boas)",
+   "para": "'&qtd=' + (boas + 500))"
   },
   {
    "nome": "t3 a sugestão fica na quantidade",
@@ -79,8 +79,8 @@
   {
    "nome": "t13 a que não veio fica calada",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "catch (e) { r = null; h = e.status === 401 ? '' : '<div class=\"sg-av\">💡 Sem sugestão agora ('",
-   "para": "catch (e) { r = null; h = true ? '' : '<div class=\"sg-av\">💡 Sem sugestão agora ('"
+   "de": "catch (e) { r = null; h = e.status === 401 ? '' : triH + '<div class=\"sg-av\">💡 Sem sugestão agora (",
+   "para": "catch (e) { r = null; h = true ? '' : triH + '<div class=\"sg-av\">💡 Sem sugestão agora ("
   },
   {
    "nome": "t14 a resposta vazia fica em branco",

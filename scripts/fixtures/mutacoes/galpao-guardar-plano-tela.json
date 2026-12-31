@@ -55,7 +55,7 @@
   {
    "nome": "q10 a quantidade em kg pede plano",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    if (!Number.isInteger(falta) || falta > 1000000) { p.linhas.push({ it, linhas, pula: 'a quantidade não é em peças' }); continue; }",
+   "de": "    if (!Number.isInteger(total) || total > 1000000) { p.linhas.push({ it, linhas, pula: 'a quantidade não é em peças' }); continue; }",
    "para": ""
   },
   {
@@ -103,8 +103,8 @@
   {
    "nome": "k1 o mesmo produto em duas linhas, dois planos (o Codex, #1387)",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    if (g) { g.falta += f; g.linhas++; } else grupos.push({ k, it, falta: f, linhas: 1 });",
-   "para": "    grupos.push({ k, it, falta: f, linhas: 1 });"
+   "de": "    const k = chave(it.codigo), g = grupos.find((x) => x.k === k);\n    if (g) { g.falta += f; g.linhas++; g.tri.boa += tr.boa;",
+   "para": "    const k = chave(it.codigo), g = null;\n    if (g) { g.falta += f; g.linhas++; g.tri.boa += tr.boa;"
   },
   {
    "nome": "k2 os avisos gerais somem com o plano parado (o Codex, #1387)",
