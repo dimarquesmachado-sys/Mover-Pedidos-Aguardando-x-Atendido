@@ -1,6 +1,6 @@
 {
   "_descricao": "Mapeamento dos SKUs A COMBINAR para o produto pai das variacoes filhas correspondente.",
-  "_atualizado_em": "2026-06-04",
+  "_atualizado_em": "2026-12-31",
   "_observacao": "Quando um cliente compra um anuncio A COMBINAR no ML, o sistema usa este mapa para descobrir quais variacoes filhas estao disponiveis em estoque para oferecer ao cliente.",
   "_cadastro_da_tela": "Desde 31/12/2026 a tela Criar kits (admin, Girassol) tambem cadastra SKUs A COMBINAR, num arquivo no disco do servico (/data/lixas-combinar/catalogo-da-tela.json). O robo le os dois juntos por lib/lixas-catalogo.js; o que esta AQUI ganha do disco no mesmo SKU e so muda aqui.",
   "_campos": {
@@ -59,6 +59,14 @@
       "ativo": true
     },
     "100-AE-8F-180mm-KIT97": {
+      "descricao": "7 polegadas Anti-Empastamento 8 Furos",
+      "pai_10_lixas_codigo": "10-AE-8F-180mm-PAI",
+      "lixas_por_kit": 100,
+      "unidades_por_pacote": 10,
+      "ativo": true
+    },
+    "100-AE-8F-180mm-COMBINAR": {
+      "_origem": "31/12/2026: o dono trocou o SKU da variacao GRAO:COMBINAR deste kit, no Bling e nos anuncios MLB5320956644 e MLB5320787740, de 100-AE-8F-180mm-KIT97 para este (com o SKU antigo o robo nao reconhecia a venda). O antigo fica acima, por garantia.",
       "descricao": "7 polegadas Anti-Empastamento 8 Furos",
       "pai_10_lixas_codigo": "10-AE-8F-180mm-PAI",
       "lixas_por_kit": 100,

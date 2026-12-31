@@ -347,6 +347,36 @@
    "para": "const MARCADOR = /A-?COMBINAR/;"
   },
   {
+   "nome": "j1 o SKU novo do kit 7 pol anti-empastamento some do catálogo",
+   "arquivo": "lixas-combinar/lixas-catalogo.json",
+   "de": "\"100-AE-8F-180mm-COMBINAR\": {",
+   "para": "\"100-AE-8F-180mm-COMBINADO\": {"
+  },
+  {
+   "nome": "j2 o SKU novo aponta pra outro produto pai",
+   "arquivo": "lixas-combinar/lixas-catalogo.json",
+   "de": "por garantia.\",\n      \"descricao\": \"7 polegadas Anti-Empastamento 8 Furos\",\n      \"pai_10_lixas_codigo\": \"10-AE-8F-180mm-PAI\",",
+   "para": "por garantia.\",\n      \"descricao\": \"7 polegadas Anti-Empastamento 8 Furos\",\n      \"pai_10_lixas_codigo\": \"10-AE-8F-125mm-PAI\","
+  },
+  {
+   "nome": "j3 o SKU novo nasce desligado",
+   "arquivo": "lixas-combinar/lixas-catalogo.json",
+   "de": "\"ativo\": true\n    }\n  }\n}",
+   "para": "\"ativo\": false\n    }\n  }\n}"
+  },
+  {
+   "nome": "j4 o SKU antigo sai do catálogo",
+   "arquivo": "lixas-combinar/lixas-catalogo.json",
+   "de": "\"100-AE-8F-180mm-KIT97\": {",
+   "para": "\"100-AE-8F-180mm-KIT98\": {"
+  },
+  {
+   "nome": "j5 o total do SKU novo não é múltiplo do pacote",
+   "arquivo": "lixas-combinar/lixas-catalogo.json",
+   "de": "\"lixas_por_kit\": 100,\n      \"unidades_por_pacote\": 10,\n      \"ativo\": true\n    }\n  }\n}",
+   "para": "\"lixas_por_kit\": 105,\n      \"unidades_por_pacote\": 10,\n      \"ativo\": true\n    }\n  }\n}"
+  },
+  {
    "nome": "s1 o robô lê só o arquivo do código",
    "arquivo": "lixas-combinar/lixasService.js",
    "de": "return CATALOGO.ler().catalogo || {};",
