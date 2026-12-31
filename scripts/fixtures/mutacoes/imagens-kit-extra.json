@@ -657,6 +657,36 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": ".replace(/(.)-PAI$/i,'$1')+'-'",
    "para": ".replace(/-PAI$/i,'')+'-'"
+  },
+  {
+   "nome": "t24 o SKU da variação volta a ser espremido pelo preço e o peso no celular",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const CAMPOS_VAR=[['sku','SKU','c8'],",
+   "para": "const CAMPOS_VAR=[['sku','SKU','c3'],"
+  },
+  {
+   "nome": "t25 o campo do SKU da variação fica estreito demais pro SKU de 20 letras",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ".c8{flex:1;min-width:min(210px,",
+   "para": ".c8{flex:1;min-width:min(150px,"
+  },
+  {
+   "nome": "t26 o SKU da variação empurra o preço pra outra linha no celular pequeno",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "calc(100% - 104px))}",
+   "para": "calc(100% - 60px))}"
+  },
+  {
+   "nome": "t27 o SKU da variação extra volta aos 240 px (corta o -A-COMBINAR)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ".c7{flex:2;min-width:min(276px,100%)}",
+   "para": ".c7{flex:2;min-width:240px}"
+  },
+  {
+   "nome": "t28 a regra da largura do SKU da variação some do CSS",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ".c8{flex:1;min-width:min(210px,calc(100% - 104px))}",
+   "para": ""
   }
  ]
 }
