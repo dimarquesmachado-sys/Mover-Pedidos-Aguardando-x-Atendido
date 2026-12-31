@@ -73,19 +73,19 @@
   {
    "nome": "a prévia desfaz o liquidado",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "if (atual.liquidado && !novo.liquidado) vence = zeroSemProva && novo.fonte === 'api';",
+   "de": "if (atual.liquidado && !novo.liquidado) vence = zeroSemProva(atual) && novo.fonte === 'api';",
    "para": "if (false) vence = false;"
   },
   {
    "nome": "o relatório vence a API liquidada",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "vence = !(atual.fonte === 'api' && novo.fonte === 'relatorio') || zeroSemProva;",
+   "de": "vence = !(atual.fonte === 'api' && novo.fonte === 'relatorio') || zeroSemProva(atual);",
    "para": "vence = true;"
   },
   {
    "nome": "a API não vence o relatório",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "vence = !(atual.fonte === 'api' && novo.fonte === 'relatorio') || zeroSemProva;",
+   "de": "vence = !(atual.fonte === 'api' && novo.fonte === 'relatorio') || zeroSemProva(atual);",
    "para": "vence = false;"
   },
   {
@@ -361,26 +361,26 @@
   {
    "nome": "o relatorio nao corrige o zero sem prova",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "novo.fonte === 'relatorio') || zeroSemProva;",
+   "de": "novo.fonte === 'relatorio') || zeroSemProva(atual);",
    "para": "novo.fonte === 'relatorio');"
   },
   {
    "nome": "a API nova nao desfaz o zero sem prova",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "vence = zeroSemProva && novo.fonte === 'api';",
+   "de": "vence = zeroSemProva(atual) && novo.fonte === 'api';",
    "para": "vence = false;"
   },
   {
    "nome": "a previa do relatorio desfaz",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "vence = zeroSemProva && novo.fonte === 'api';",
-   "para": "vence = zeroSemProva;"
+   "de": "vence = zeroSemProva(atual) && novo.fonte === 'api';",
+   "para": "vence = zeroSemProva(atual);"
   },
   {
    "nome": "todo fechado da API vira sem prova",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": "atual.fonte === 'api' && atual.coparticipacao === 0 && atual.frete_dito !== true;",
-   "para": "atual.fonte === 'api';"
+   "de": "(r) => r.fonte === 'api' && r.coparticipacao === 0 && r.frete_dito !== true;",
+   "para": "(r) => r.fonte === 'api';"
   },
   {
    "nome": "a devolucao se perde",
@@ -397,7 +397,7 @@
   {
    "nome": "o zero dito vira sem prova",
    "arquivo": "lib/magalu-financeiro-cofre.js",
-   "de": " && atual.frete_dito !== true;",
+   "de": " && r.frete_dito !== true;",
    "para": ";"
   },
   {

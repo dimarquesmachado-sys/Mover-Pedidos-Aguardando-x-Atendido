@@ -56,14 +56,32 @@
     {
       "nome": "b3 o frete da devolvida vale",
       "arquivo": "lib/checkout/magalu-cobrado.js",
-      "de": "frete: situacao === 'liquidado' && r.coparticipacao != null ?",
-      "para": "frete: r && situacao !== 'cancelado' && r.coparticipacao != null ?"
+      "de": "frete: situacao === 'liquidado' && r.coparticipacao != null && !zeroSemProva(r) ?",
+      "para": "frete: r && situacao !== 'cancelado' && r.coparticipacao != null && !zeroSemProva(r) ?"
     },
     {
       "nome": "b4 a comissão zero do cofre vira real",
       "arquivo": "lib/checkout/magalu-cobrado.js",
       "de": "&& r.servicos > 0 ? cent",
       "para": "? cent"
+    },
+    {
+      "nome": "b5 o zero sem prova vale por frete zero",
+      "arquivo": "lib/checkout/magalu-cobrado.js",
+      "de": " && !zeroSemProva(r) ?",
+      "para": " ?"
+    },
+    {
+      "nome": "b6 o zero dito pela API não vale",
+      "arquivo": "lib/magalu-financeiro-cofre.js",
+      "de": " && r.frete_dito !== true;",
+      "para": ";"
+    },
+    {
+      "nome": "b7 o zero do relatório não vale",
+      "arquivo": "lib/magalu-financeiro-cofre.js",
+      "de": "r.fonte === 'api' && r.coparticipacao === 0",
+      "para": "r.coparticipacao === 0"
     }
   ]
 }
