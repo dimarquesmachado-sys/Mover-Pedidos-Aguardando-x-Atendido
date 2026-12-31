@@ -55,10 +55,10 @@
       "para": ""
     },
     {
-      "nome": "b2 só o primeiro envio conta",
+      "nome": "b2 a que saiu em vários envios vale pelo primeiro",
       "arquivo": "lib/checkout/flex-repasse-envio.js",
-      "de": "total = cent(total + v); }",
-      "para": "total = v; }"
+      "de": "if (r.envios.length !== 1) return { motivo: 'varios_envios' };",
+      "para": ""
     },
     {
       "nome": "b3 o que não é Flex passa",
