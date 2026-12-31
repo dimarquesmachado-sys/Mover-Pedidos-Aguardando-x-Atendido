@@ -1,0 +1,232 @@
+{
+  "origem": "O dono, 31/12/2026: ~490 vendas do ML \"estimadas\" no Ano da AMBTotal",
+  "_nota": "\"MLivre disponibiliza na hora a comissão frete etc. … Não aguento mais fazer backfill toda hora\". O repasse do Flex é perguntado ao ML na hora; o extrato manda quando chega.",
+  "testes": [
+    "scripts/teste-flex-repasse-envio.js",
+    "scripts/teste-flex-historico-acerto.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "a1 a compensação do ML é ignorada",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "compensa > 0 ? compensa : ",
+      "para": ""
+    },
+    {
+      "nome": "a2 o bruto vale mesmo com a loja pagando",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "cobra === 0 && pos(custos.gross_amount) > 0",
+      "para": "pos(custos.gross_amount) > 0"
+    },
+    {
+      "nome": "a3 não desconta o que o ML cobra",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "? base - cobra : null",
+      "para": "? base : null"
+    },
+    {
+      "nome": "a4 a loja pagando no fim vira repasse negativo",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "cent(v) < 0 || ",
+      "para": ""
+    },
+    {
+      "nome": "a5 qualquer valor vale",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": " || cent(v) > TETO ? null",
+      "para": " ? null"
+    },
+    {
+      "nome": "a6 com dois remetentes, vale o primeiro",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": " || custos.senders.length !== 1",
+      "para": ""
+    },
+    {
+      "nome": "a7 sem o que a loja paga, vale zero",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "s.cost == null ? null : Number(s.cost)",
+      "para": "Number(s.cost || 0)"
+    },
+    {
+      "nome": "b1 a parte do carrinho é adivinhada",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "if (r.pacote && r.envios.some((e) => e.irmas.length)) return { motivo: 'carrinho' };",
+      "para": ""
+    },
+    {
+      "nome": "b2 só o primeiro envio conta",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "total = cent(total + v); }",
+      "para": "total = v; }"
+    },
+    {
+      "nome": "b3 o que não é Flex passa",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "if (!r.flex) return { motivo: 'nao_e_flex' };",
+      "para": ""
+    },
+    {
+      "nome": "b4 pergunta de novo a que já respondeu",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "typeof x.ja.valor === 'number' || ",
+      "para": ""
+    },
+    {
+      "nome": "b5 a antiga é perguntada todo dia",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "antiga: 30 }",
+      "para": "antiga: 1 }"
+    },
+    {
+      "nome": "b6 a sem resposta nunca mais é perguntada",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "recente: 1,",
+      "para": "recente: 999,"
+    },
+    {
+      "nome": "b7 a que falhou segura as novas",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "((a.ja || {}).n || 0) - ((b.ja || {}).n || 0) || ",
+      "para": ""
+    },
+    {
+      "nome": "b8 a pausa do ML não para",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "if (e instanceof F.Parar) { res.parou = e.message; res.restam = fila.length - i; break; }",
+      "para": ""
+    },
+    {
+      "nome": "b9 o ML fora do ar é perguntado até o fim",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "if (++seguidas >= 10)",
+      "para": "if (++seguidas >= 1e9)"
+    },
+    {
+      "nome": "b10 o tempo da rodada não vale",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "if (agora() >= prazo)",
+      "para": "if (false)"
+    },
+    {
+      "nome": "b11 o que já veio se perde quando para",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "} finally { guarda(); }",
+      "para": "} finally { /* */ }"
+    },
+    {
+      "nome": "b12 valor de outro mês vale",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "DIA.test(String(dia || '')) ? lerMes",
+      "para": "true ? lerMes"
+    },
+    {
+      "nome": "c1 não bate, e usa assim mesmo",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "pares.length < MINIMO || bateram / pares.length >= BATE",
+      "para": "true"
+    },
+    {
+      "nome": "c2 uma comparação só já condena",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "pares.length < MINIMO || ",
+      "para": ""
+    },
+    {
+      "nome": "c3 o que não bate segue valendo no livro",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "v !== null && vale(dir) ? v : null",
+      "para": "v"
+    },
+    {
+      "nome": "c4 não bate, e segue perguntando as outras",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "const r = c.vale && !(a && a.parou) && q.faltam.length",
+      "para": "const r = !(a && a.parou) && q.faltam.length"
+    },
+    {
+      "nome": "c5 o ML pediu pausa na comparação, e segue",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "c.vale && !(a && a.parou) && q.faltam.length",
+      "para": "c.vale && q.faltam.length"
+    },
+    {
+      "nome": "c6 a comparação pergunta todas",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "Math.max(0, AMOSTRA - tem)",
+      "para": "999"
+    },
+    {
+      "nome": "d1 a dúvida do extrato vale pelo ML",
+      "arquivo": "lib/checkout/flex-repasse-mp.js",
+      "de": "const ml = !sabe && !(s && s.duvida) && o.CACHE_DIR",
+      "para": "const ml = !sabe && o.CACHE_DIR"
+    },
+    {
+      "nome": "d2 o ML passa na frente do comprador",
+      "arquivo": "lib/checkout/flex-historico-acerto.js",
+      "de": "if (x.comprador != null) continue; const p = await partesDe(x)",
+      "para": "const p = await partesDe(x)"
+    },
+    {
+      "nome": "d3 o do ML vira 'o extrato já disse'",
+      "arquivo": "lib/checkout/flex-repasse-mp.js",
+      "de": " && !l.do_ml && (l.estado",
+      "para": " && (l.estado"
+    },
+    {
+      "nome": "d4 o do ML não é marcado",
+      "arquivo": "lib/checkout/flex-repasse-mp.js",
+      "de": "estado: 'provisorio', do_ml: true };",
+      "para": "estado: 'provisorio' };"
+    },
+    {
+      "nome": "d6 a antiga não é relida quando o relatório chega",
+      "arquivo": "lib/checkout/flex-historico-acerto.js",
+      "de": "(x.dia >= relerDesde || fraco(x))",
+      "para": "x.dia >= relerDesde"
+    },
+    {
+      "nome": "d7 pergunta mesmo quando é só pra conferir",
+      "arquivo": "lib/checkout/flex-historico-acerto.js",
+      "de": "if (gravar && o.garantirTokenML",
+      "para": "if (o.garantirTokenML"
+    },
+    {
+      "nome": "d8 o ML quebrado derruba o acerto",
+      "arquivo": "lib/checkout/flex-historico-acerto.js",
+      "de": "catch (e) { res.ml = { erro: String((e && e.message) || e).slice(0, 160) }; }",
+      "para": "catch (e) { throw e; }"
+    },
+    {
+      "nome": "d9 não diz que não usou",
+      "arquivo": "lib/checkout/flex-historico-acerto.js",
+      "de": "(c.vale ? '' : ': NÃO USEI')",
+      "para": "''"
+    },
+    {
+      "nome": "d10 o ML que parou some do texto",
+      "arquivo": "lib/checkout/flex-historico-acerto.js",
+      "de": "(m.parou ? ' · parei de perguntar: ' + m.parou : '')",
+      "para": "''"
+    },
+    {
+      "nome": "e1 o Flex do frete que faltava não traz o custo",
+      "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+      "de": "if (op && op.flex) {",
+      "para": "if (false) {"
+    },
+    {
+      "nome": "e3 o custo pela metade vale",
+      "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+      "de": "este.custos = await pedir('/shipments/' + id + '/costs', 'o custo inteiro')",
+      "para": "este.custos = await pedir('/shipments/' + id + '/costs', '')"
+    },
+    {
+      "nome": "e2 a empresa não passa o login do ML",
+      "arquivo": "lib/checkout/noturna-empresa.js",
+      "de": "garantirTokenML: () => c.garantirTokenML(), fetchML: require('node-fetch') })) : null,",
+      "para": "})) : null,"
+    }
+  ]
+}
