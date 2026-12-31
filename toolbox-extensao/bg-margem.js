@@ -99,13 +99,16 @@
   }
 
   /* 2.1.64 — o cadastro de anúncio novo: { produto } | { categoria } | { buscar } → GET <checkout>/ml-anuncio-novo
-     2.1.69 — { sugerir: nome do produto, sku } → a categoria que a casa já usou em produto parecido, e as que o Mercado Livre sugere pelo nome */
+     2.1.69 — { sugerir: nome do produto, sku } → a categoria que a casa já usou em produto parecido, e as que o Mercado Livre sugere pelo nome
+     2.1.72 — { frete: peso da embalagem em gramas, precos: [até 30] } → quanto a loja paga de envio por venda em cada preço, com e sem o frete grátis (a opção que a tela dá abaixo de R$ 79) */
   function tbAnuncioNovoPedir(msg, amb) {
     return pedir(amb, function (b, c) {
       var m = msg || {};
       if (m.produto != null) return /^\d{1,20}$/.test(String(m.produto)) ? naPasta(b, c, '/ml-anuncio-novo?produto=' + m.produto) : null;
       if (m.salvas != null) { var ids = (Array.isArray(m.salvas) ? m.salvas : []).map(String); return ids.length && ids.length <= 100 && ids.every(function (x) { return /^\d{1,20}$/.test(x); }) ? naPasta(b, c, '/ml-anuncio-novo?salvas=' + ids.join(',')) : null; }   /* 2.1.70: a categoria escolhida de cada produto da grade */
       if (m.categoria != null) return /^MLB\d{1,12}$/.test(String(m.categoria)) ? naPasta(b, c, '/ml-anuncio-novo?categoria=' + m.categoria) : null;
+      if (m.frete != null) { var peso = Number(m.frete), ps = (Array.isArray(m.precos) ? m.precos : []).map(function (x) { return typeof x === 'number' && isFinite(x) ? Math.round(x * 100) / 100 : NaN; });
+        return Number.isInteger(peso) && peso > 0 && peso < 1e6 && ps.length && ps.length <= 30 && ps.every(function (x) { return x > 0 && x < 1e6; }) ? naPasta(b, c, '/ml-anuncio-novo?frete=' + peso + '&precos=' + ps.join(',')) : null; }
       if (m.sugerir != null) { var n = String(m.sugerir).trim().slice(0, 200); return n.length >= 3 ? naPasta(b, c, '/ml-anuncio-novo?sugerir=' + encodeURIComponent(n) + '&sku=' + encodeURIComponent(String(m.sku == null ? '' : m.sku).trim().slice(0, 80))) : null; }
       var t = String(m.buscar == null ? '' : m.buscar).trim().slice(0, 120); return t.length >= 3 ? naPasta(b, c, '/ml-anuncio-novo?buscar=' + encodeURIComponent(t)) : null;
     }, 'pedido inválido', 'o cadastro de anúncio');

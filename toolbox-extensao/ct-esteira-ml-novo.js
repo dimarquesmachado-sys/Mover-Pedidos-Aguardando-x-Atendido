@@ -6,6 +6,10 @@
    volta), e o tipo fica livre. "Teria que … consultar, ver o que tem de anúncio linkado … e ele entender que esse clássico que ele está mostrando aqui na tela já foi excluído" · "continua mostrando
    como pausado" → a tela PERGUNTA ao servidor o que existe agora (no Bling e no Mercado Livre) toda vez que abre e depois de cada ação, e o que acabou por fora sai dela. "Se a gente quiser … criar
    mais um premium, tem que dar essa opção" → "+ Publicar outro" (este também pergunta: anúncio repetido é punido lá). A pergunta só ficou onde o clique errado custa caro.
+   2.1.72 (30/12). O dono, lendo "frete grátis só a partir de R$ 79" na tela: "e como vc sabe se é frete grátis ou não? pq da pra escolher qdo abaixo de 79 reais, se o frete é pago pelo vendedor ou
+   se sem frete grátis, paga pelo comprador" · "pode ser q usemos. é bom deixar, se existe essa possibilidade, deixa a gente escolher" → abaixo de R$ 79 cada tipo que vai tem a opção "frete grátis",
+   DESLIGADA por padrão, e ao lado dela o que a loja paga de envio por venda com e sem (a conta é do servidor, pela tabela do Mercado Livre: lib/ml-anuncio-novo › custoDoEnvio — aqui não há
+   tabela nem conta). Ligada, o pedido leva `frete_gratis: true` e a planilha de reserva sai com "S"; depois de publicar, o servidor confere no Mercado Livre se ficou como pedido.
    A planilha continua como reserva, escondida no rodapé. O dono: "tem como tb cadastrar usando a esteira, anúncio ml? Definindo titulo pro classico/premium,
    valor q ja pega da grade, categoria, ate exportação?". Marca os SKUs na grade, "Anunciar no ML", confere, e a Esteira monta a planilha que a tela "Criar anúncios" do Bling recebe
    (seta pra cima). QUEM PUBLICA É A PESSOA, lá. As leituras são do servidor (lib/ml-anuncio-novo).
@@ -13,7 +17,7 @@
      · UM ARQUIVO POR TIPO: com o Clássico e o Premium juntos, o Bling pôs o título do Premium nos grãos do Clássico e o preço do Premium no produto pai;
      · uma aba por categoria ("MLB236755 - Ferramentas Manuais": o código e o 2º nível do caminho, como ele exporta); a variação que não vai leva "N", com a linha 1 de títulos e a 2 de instruções; condição "Novo" (o "0" que o próprio Bling exporta não está na lista dele);
      · as medidas vão inteiras, pra cima (22,5 → 23, como a tela dele mostra); a tela abre SEM o produto no endereço, senão a planilha não entra.
-     · frete grátis: ligado a partir de R$ 79 (a partir daí o ML obriga), desligado abaixo.
+     · frete grátis: ligado a partir de R$ 79 (a partir daí o ML obriga); abaixo, desligado — a não ser que a loja ligue (2.1.72, acima).
    As regras da casa: garantia de fábrica de 3 meses; "nunca deixa retirada em mãos"; a descrição é a do cadastro (eles escrevem); a categoria sugerida é a que o cadastro do Bling já liga ao
    Mercado Livre, e a pessoa troca; medida só é pedida quando falta. O que falta é dito, e sem isso a planilha não sai. */
 (function (raiz) {
@@ -59,7 +63,7 @@
     var ml = linha.ml || {}, tem = function (t) { return (ml.an || []).filter(function (a) { return a.tipo === t; }).length; }, vars = {};
     prod.variacoes.forEach(function (v) { vars[v.sku] = { vai: true, c: null, p: null }; });
     return { idp: linha.idp, fez: { c: null, p: null }, prod: prod, cat: null, valores: {}, eixo: {}, vars: vars, ja: { c: tem('c'), p: tem('p') }, vai: { c: !tem('c'), p: !tem('p') }, titulos: { c: '', p: '' }, precos: { c: ml.precoC > 0 ? ml.precoC : null, p: ml.precoP > 0 ? ml.precoP : null },
-      medidas: medidasDe(prod) };
+      medidas: medidasDe(prod), rapido: { c: false, p: false } };
   }
   function medidasDe(prod) { var m = prod.medidas || {}, up = function (n) { return n > 0 ? Math.ceil(n) : null; }; return { largura: up(m.largura), altura: up(m.altura), profundidade: up(m.profundidade), peso_g: up(m.peso_g) }; }
 
@@ -78,13 +82,16 @@
     TIPOS.forEach(function (t) { var f = it.fez[t[0]]; fez[t[0]] = f && (f.id || f.mlb) ? { id: String(f.id || ''), pedido: String(f.pedido || ''), mlb: String(f.mlb || ''), situacao: f.situacao == null ? null : f.situacao, aguardando: !!f.aguardando, aviso: curto(f.aviso), faltas: (f.faltas || []).slice(0, 30).map(curto) } : null; });
     Object.keys(it.vars).forEach(function (k) { var x = it.vars[k]; vars[k] = { vai: !!x.vai, c: x.c > 0 ? x.c : null, p: x.p > 0 ? x.p : null }; });
     MEDIDAS.forEach(function (m) { if (it.medidas[m] > 0 && it.medidas[m] !== doCadastro[m]) med[m] = it.medidas[m]; });
-    return { v: 1, cat: it.cat && it.cat.id ? it.cat.id : String(it.catPedida || ''), vai: { c: !!it.vai.c, p: !!it.vai.p }, titulos: { c: curto(it.titulos.c), p: curto(it.titulos.p) }, valores: Object.assign({}, it.valores), medidas: med, eixo: Object.assign({}, it.eixo), vars: vars, fez: fez };
+    var g = { v: 1, cat: it.cat && it.cat.id ? it.cat.id : String(it.catPedida || ''), vai: { c: !!it.vai.c, p: !!it.vai.p }, titulos: { c: curto(it.titulos.c), p: curto(it.titulos.p) }, valores: Object.assign({}, it.valores), medidas: med, eixo: Object.assign({}, it.eixo), vars: vars, fez: fez };
+    /* 2.1.72: o frete gr\u00e1tis que a loja ligou. S\u00f3 entra quando algu\u00e9m ligou \u2014 o que est\u00e1 salvo de quem n\u00e3o usa a op\u00e7\u00e3o fica igual ao de antes */
+    var r = it.rapido || {}; if (r.c === true || r.p === true) g.rapido = { c: r.c === true, p: r.p === true };
+    return g;
   }
   /* p\u00f5e de volta no item (rec\u00e9m-lido do Bling) o que estava salvo. O que n\u00e3o serve mais \u2014 varia\u00e7\u00e3o que saiu do produto, valor fora do formato \u2014 fica de fora, sem derrubar o resto */
   function esteiraVoltar(it, g) {
     if (!g || typeof g !== 'object' || g.v !== 1) return it; var s = function (v) { return typeof v === 'string' ? v : ''; }, o = function (v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
     TIPOS.forEach(function (t) {
-      var k = t[0], f = o(g.fez)[k]; if (typeof o(g.vai)[k] === 'boolean') it.vai[k] = g.vai[k]; it.titulos[k] = s(o(g.titulos)[k]);
+      var k = t[0], f = o(g.fez)[k]; if (typeof o(g.vai)[k] === 'boolean') it.vai[k] = g.vai[k]; it.titulos[k] = s(o(g.titulos)[k]); if (o(g.rapido)[k] === true) it.rapido[k] = true;
       if (f && typeof f === 'object' && (/^\d{1,20}$/.test(s(f.id)) || MLB.test(s(f.mlb)))) it.fez[k] = { id: /^\d{1,20}$/.test(s(f.id)) ? f.id : '', pedido: s(f.pedido), mlb: MLB.test(s(f.mlb)) ? f.mlb : '', situacao: f.situacao == null ? null : f.situacao, aguardando: !!f.aguardando, aviso: s(f.aviso), faltas: (Array.isArray(f.faltas) ? f.faltas : []).filter(function (x) { return typeof x === 'string'; }) };
     });
     Object.keys(o(g.valores)).forEach(function (id) { if (typeof g.valores[id] === 'string') it.valores[id] = g.valores[id]; });
@@ -178,6 +185,53 @@
     return f;
   }
   function precoDa(it, v, t) { var x = it.vars[v.sku][t]; return x > 0 ? x : it.precos[t]; }
+  /* 2.1.72 \u2014 O FRETE GR\u00c1TIS ABAIXO DE R$ 79 \u00c9 ESCOLHA DA LOJA (ver o cabe\u00e7alho). Os pre\u00e7os deste tipo que v\u00e3o: o do an\u00fancio, ou o de cada varia\u00e7\u00e3o marcada */
+  function precosDo(it, t) { return (temVar(it) ? marcadas(it).map(function (v) { return precoDa(it, v, t); }) : [it.precos[t]]).filter(function (x) { return x > 0; }).map(cent); }
+  /* h\u00e1 o que escolher: algum pre\u00e7o deste tipo est\u00e1 abaixo de R$ 79 (da\u00ed pra cima o Mercado Livre obriga, e a op\u00e7\u00e3o n\u00e3o muda nada) */
+  function esteiraPodeFreteGratis(it, t) { return precosDo(it, t).some(function (x) { return x < GRATIS_DE; }); }
+  /* a loja ligou, E a escolha vale. \u00c9 isto que vai no pedido e na planilha: a op\u00e7\u00e3o que ficou marcada num pre\u00e7o que depois subiu pra R$ 79 n\u00e3o muda nada */
+  function esteiraFreteGratisLigado(it, t) { return !!it.rapido && it.rapido[t] === true && esteiraPodeFreteGratis(it, t); }
+  /* o que perguntar ao servidor pra dizer quanto a loja paga de envio: o peso da embalagem e os pre\u00e7os abaixo de R$ 79 dos tipos marcados \u2192 { peso, precos } | { muitos: true } | null (nada a perguntar) */
+  var MAX_PRECOS_FRETE = 30;
+  /* perguntar o custo ao servidor? \u2192 'nova' (a pergunta mudou: outro peso, outros pre\u00e7os), 'denovo' (a mesma, que deu erro h\u00e1 meio minuto ou mais) ou '' (j\u00e1 perguntada).
+     O erro pode ser s\u00f3 a rede ou o Mercado Livre fora do ar por um instante: n\u00e3o fica na tela pra sempre \u2014 a pr\u00f3xima mexida, passado o meio minuto, pergunta de novo.
+     "S\u00e3o muitos pre\u00e7os" n\u00e3o \u00e9 falha de leitura: perguntar de novo n\u00e3o muda nada */
+  var FRETE_DE_NOVO = 30000;
+  function esteiraFretePergunta(it, q, chave, agora) {
+    if (chave !== (it.freteChave || '')) return 'nova';
+    return q && !q.muitos && it.frete && it.frete.erro && agora - (it.freteEm || 0) >= FRETE_DE_NOVO ? 'denovo' : '';
+  }
+  function esteiraPedidoDoFrete(it) {
+    if (!it || !it.prod || !(it.medidas.peso_g > 0)) return null; var ps = [];
+    TIPOS.forEach(function (t) { if (it.vai[t[0]]) precosDo(it, t[0]).forEach(function (x) { if (x < GRATIS_DE && ps.indexOf(x) < 0) ps.push(x); }); });
+    ps.sort(function (a, b) { return a - b; }); return !ps.length ? null : ps.length > MAX_PRECOS_FRETE ? { muitos: true } : { peso: it.medidas.peso_g, precos: ps };
+  }
+  /* a resposta do servidor \u2192 o que a tela guarda: { peso, reputacao, linhas: { '42.9': { sem, com, sem_especial?, com_especial? } } } | { erro }. Resposta que n\u00e3o traz TODOS os pre\u00e7os pedidos n\u00e3o serve:
+     o n\u00famero que falta n\u00e3o pode ser tomado pelo de outro pre\u00e7o */
+  function esteiraCustoDoFrete(r, q) {
+    var f = r && r.ok && r.dados && r.dados.frete; if (!f || !Array.isArray(f.linhas)) return { erro: String((r && r.motivo) || 'o servidor n\u00e3o respondeu').slice(0, 160) };
+    var n = function (v) { return typeof v === 'number' && isFinite(v) && v > 0; }, linhas = {};
+    f.linhas.forEach(function (x) { if (!x || !n(x.preco) || !n(x.sem) || !n(x.com)) return; var y = { sem: x.sem, com: x.com }; if (n(x.sem_especial)) y.sem_especial = x.sem_especial; if (n(x.com_especial)) y.com_especial = x.com_especial; linhas[String(x.preco)] = y; });
+    if (f.peso_g !== q.peso || q.precos.some(function (p) { return !linhas[String(p)]; })) return { erro: 'a resposta do servidor n\u00e3o trouxe todos os pre\u00e7os' };
+    return { peso: q.peso, reputacao: typeof f.reputacao === 'string' ? f.reputacao.slice(0, 20) : '', linhas: linhas };
+  }
+  /* o que dizer do frete gr\u00e1tis de um tipo \u2192 { escolhe (tem a op\u00e7\u00e3o), ligado, texto, dica?, duvida? }. custo: o de cima, { lendo: true } ou null; fmt(n) \u2192 "12,95".
+     Nas categorias que o Mercado Livre chama de especiais o envio com frete gr\u00e1tis \u00e9 mais caro, e antes da 1\u00aa venda n\u00e3o se sabe em qual tabela a categoria cai: quando o servidor manda os dois
+     valores, os DOIS s\u00e3o ditos \u2014 nunca o mais barato sozinho. Sem o custo, a op\u00e7\u00e3o continua l\u00e1 (a escolha \u00e9 da loja); o que n\u00e3o se sabe \u00e9 dito, n\u00e3o vira n\u00famero */
+  function esteiraFreteDoTipo(it, t, custo, fmt) {
+    var ps = precosDo(it, t), baixos = ps.filter(function (x) { return x < GRATIS_DE; }); if (!ps.length) return { escolhe: false, ligado: false, texto: '' };
+    if (!baixos.length) return { escolhe: false, ligado: true, texto: 'de R$ 79 pra cima o Mercado Livre obriga: j\u00e1 vai ligado' };
+    var r = { escolhe: true, ligado: esteiraFreteGratisLigado(it, t), texto: '' }, calc = 'calculando quanto a loja paga de envio...';
+    if (!(it.medidas.peso_g > 0)) { r.texto = 'informe o peso da embalagem pra ver quanto a loja paga de envio'; return r; }
+    if (!custo || custo.lendo) { r.texto = calc; return r; }
+    if (custo.erro) { r.texto = 'n\u00e3o consegui calcular quanto a loja paga de envio (' + custo.erro + ')'; r.duvida = true; return r; }
+    var l = baixos.map(function (x) { return custo.linhas && custo.linhas[String(x)]; }); if (custo.peso !== it.medidas.peso_g || l.some(function (x) { return !x; })) { r.texto = calc; return r; }
+    var de = function (v) { var a = Math.min.apply(null, v), b = Math.max.apply(null, v); return a === b ? 'R$ ' + fmt(a) : 'de R$ ' + fmt(a) + ' a R$ ' + fmt(b); };
+    var diz = function (k) { var esp = l.some(function (x) { return x[k + '_especial'] != null; }); return de(l.map(function (x) { return x[k]; })) + (esp ? ' (ou ' + de(l.map(function (x) { return x[k + '_especial'] != null ? x[k + '_especial'] : x[k]; })) + ', se a categoria for das que o Mercado Livre cobra mais caro)' : ''); };
+    r.texto = 'com ele a loja paga ' + diz('com') + ' de envio por venda; sem ele, ' + diz('sem');
+    r.dica = 'O envio pelo Mercado Livre (Coleta, Ag\u00eancias ou Full), pela tabela dele: embalagem de ' + custo.peso + ' g' + (custo.reputacao ? ', reputa\u00e7\u00e3o ' + custo.reputacao : '') + '. Abaixo de R$ 79 o frete gr\u00e1tis \u00e9 escolha da loja; de R$ 79 pra cima \u00e9 obrigat\u00f3rio. No Flex a conta \u00e9 outra: o lucro do Flex aparece na grade depois de publicar.';
+    return r;
+  }
   function fotosDa(it, v) { var max = (it.cat && it.cat.fotos_max) || 12, l = v && v.fotos.links.length ? v.fotos.links : it.prod.fotos.links; return l.slice(0, max); }
 
   /* "t\u00edtulo - 40". O do an\u00fancio usa o limite inteiro; o da varia\u00e7\u00e3o, que leva o valor no fim, encurta o t\u00edtulo numa palavra inteira pra caber (Codex #2439) */
@@ -197,7 +251,7 @@
           var ops = {}; if (f) f.opcoes.forEach(function (o) { ops[it.eixo[o.nome]] = o.valor; });
           var semEan = !gtin && (f || !v), nome = f ? tituloDaVar(titulo, f, limite(a.cat)) : titulo;
           /* o pai com variações só leva o frete grátis se TODAS custam R$ 79 ou mais: ligado nele, valeria também pras baratas */
-          var preco = cent(f ? precoDa(it, f, t) : it.precos[t] > 0 ? it.precos[t] : precoDa(it, vs[0], t)), gratis = f || !v ? preco >= GRATIS_DE : vs.every(function (y) { return precoDa(it, y, t) >= GRATIS_DE; });
+          var preco = cent(f ? precoDa(it, f, t) : it.precos[t] > 0 ? it.precos[t] : precoDa(it, vs[0], t)), gratis = (f || !v ? preco >= GRATIS_DE : vs.every(function (y) { return precoDa(it, y, t) >= GRATIS_DE; })) || esteiraFreteGratisLigado(it, t);
           return [sku, f ? p.sku : null, f ? (it.vars[f.sku].vai ? 'S' : 'N') : null, Number(loja), nome, 'Marketplace', null, preco, NOME[t], f || !v ? fotosDa(it, f).join('|') : null, p.descricao, 'Novo', DE_FABRICA, '3 meses']
             .concat(campos.map(function (c) {
               if (c.id === 'GTIN') return gtin || null; if (c.id === 'EMPTY_GTIN_REASON') return semEan ? SEM_EAN : null;
@@ -212,8 +266,11 @@
   /* o pedido de cadastro deste tipo (lib/ml-anuncio-bling › montar). Fotos, descri\u00e7\u00e3o, SKU e EAN o servidor l\u00ea do Bling */
   function esteiraPedidoNovo(it, t, loja) {
     var eu = usados(it), campos = {}, v = temVar(it); it.cat.campos.forEach(function (c) { var x = eu.indexOf(c.id) < 0 && c.id !== 'GTIN' && c.id !== 'EMPTY_GTIN_REASON' ? comUnidade(c, it.valores[c.id]) : ''; if (x) campos[c.id] = x; });
-    return { acao: 'criar', produto: String(it.idp), loja: String(loja), tipo: t, titulo: it.titulos[t].trim(), preco: it.precos[t] > 0 ? cent(it.precos[t]) : null, categoria: it.cat.id, campos: campos, medidas: Object.assign({}, it.medidas),
+    var pd = { acao: 'criar', produto: String(it.idp), loja: String(loja), tipo: t, titulo: it.titulos[t].trim(), preco: it.precos[t] > 0 ? cent(it.precos[t]) : null, categoria: it.cat.id, campos: campos, medidas: Object.assign({}, it.medidas),
       variacoes: v ? marcadas(it).map(function (x) { var c = {}; x.opcoes.forEach(function (o) { var k = it.eixo[o.nome]; c[k || '?'] = comUnidade(campoDe(it.cat, k) || {}, o.valor); });   /* sem o campo escolhido o pedido n\u00e3o serve, e quem compara v\u00ea que mudou (Codex #2481) */ return { sku: x.sku, preco: it.vars[x.sku][t] > 0 ? cent(it.vars[x.sku][t]) : null, campos: c }; }) : [] };
+    /* 2.1.72: o frete gr\u00e1tis que a loja ligou (abaixo de R$ 79). S\u00f3 vai quando ligado: o pedido de quem n\u00e3o usa a op\u00e7\u00e3o \u00e9 o mesmo de antes, e o rascunho que j\u00e1 existe n\u00e3o passa a parecer mudado */
+    if (esteiraFreteGratisLigado(it, t)) pd.frete_gratis = true;
+    return pd;
   }
   /* o que impede esta a\u00e7\u00e3o agora \u2192 texto ou ''. Conferir, apagar o rascunho e acertar o que j\u00e1 est\u00e1 publicado n\u00e3o dependem do que est\u00e1 na tela; publicar depende sempre */
   function esteiraParaCadastro(it, t, acao, piso) {
@@ -415,16 +472,16 @@
     '#gNovo .n-c{overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:10px}#gNovo .n-p{background:#171a22;border:1px solid #2a2f3a;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}#gNovo .n-l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}' +
     '#gNovo input,#gNovo select{background:#0d1117;border:1px solid #363c4a;border-radius:5px;padding:5px 7px;color:#e7e9ee;font:inherit;font-size:12.5px}#gNovo input[type=checkbox]{padding:0;width:15px;height:15px}#gNovo .n-tit{flex:1 1 320px}#gNovo .n-pr{width:84px;text-align:right}#gNovo .n-md{width:62px}#gNovo label{display:inline-flex;gap:5px;align-items:center}' +
     '#gNovo .n-b{cursor:pointer;border:1px solid #363c4a;border-radius:6px;padding:6px 11px;background:#1e222c;color:#e7e9ee;font:inherit;font-size:12px}#gNovo .n-b.v{background:#2ea043;border-color:#2ea043;font-weight:700}#gNovo .n-b:disabled{opacity:.45;cursor:default}#gNovo .n-s{color:#9aa2b1;font-size:12px}#gNovo .n-x{color:#f0b429;font-size:12px}#gNovo .n-ok{color:#4ade80;font-size:12px}#gNovo .n-er{color:#f87171}#gNovo .n-tipo{min-width:92px;font-weight:600}' +
-    '#gNovo .n-at{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 10px}#gNovo .n-at label{flex-direction:column;align-items:stretch;gap:2px}#gNovo table{border-collapse:collapse;font-size:12px}#gNovo td,#gNovo th{padding:3px 8px;text-align:left;border-bottom:1px solid #232834}#gNovo .n-cat{display:flex;flex-direction:column;gap:3px;align-items:flex-start}#gNovo .n-cat .n-b{text-align:left}#gNovo .n-bl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}#gNovo .n-tb{display:flex;flex-direction:column;align-items:flex-start;gap:4px}#gNovo .n-bl:empty,#gNovo .n-tb:empty{display:none}';
+    '#gNovo .n-at{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 10px}#gNovo .n-at label{flex-direction:column;align-items:stretch;gap:2px}#gNovo table{border-collapse:collapse;font-size:12px}#gNovo td,#gNovo th{padding:3px 8px;text-align:left;border-bottom:1px solid #232834}#gNovo .n-cat{display:flex;flex-direction:column;gap:3px;align-items:flex-start}#gNovo .n-cat .n-b{text-align:left}#gNovo .n-bl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}#gNovo .n-tb{display:flex;flex-direction:column;align-items:flex-start;gap:4px}#gNovo .n-bl:empty,#gNovo .n-tb:empty,#gNovo [data-fr]:empty{display:none}';
   /* amb: { doc, linhas, guarda, loja: { id, nome }, pedir(msg) \u2192 { ok, dados } | { ok: false, motivo }, categoriaDe(linha) \u2192 Promise 'MLB\u2026' | '', piso(it, preco), esc, num(texto), fmt(n), cadastrar(pedido) \u2192 { ok, dados } | { ok: false, motivo, dados?, sem_resposta? }, confirma(texto), baixar(nome, arquivos), abrir(url), xlsx: { esc, letra } } */
   /* a janela que est\u00e1 na tela AGORA. A leitura que come\u00e7ou numa janela j\u00e1 fechada termina no mesmo item (`guarda`), e quem se redesenha \u00e9 a aberta (Codex #2439) */
-  var naTela = null, naTelaSalvo = null, aoSair = null, SALVA_EM = 1500;   /* salva sozinho 1,5 s depois da \u00faltima mudan\u00e7a */
+  var naTela = null, naTelaSalvo = null, aoSair = null, SALVA_EM = 1500, FRETE_EM = 400, naTelaFrete = null;   /* salva sozinho 1,5 s depois da \u00faltima mudan\u00e7a */
   function esteiraAbrirNovoML(amb) {
     var d = amb.doc, e = amb.esc, itens = amb.guarda, velho = d.getElementById('gNovo'); if (velho) velho.remove();
     var tela = d.createElement('div'); tela.id = 'gNovo';
     tela.innerHTML = '<style>' + CSS + '</style><div class="n-q"><div class="n-t"><b style="flex:1">Anunciar no Mercado Livre</b><button class="n-b" data-a="fechar">\u2715 Fechar</button></div><div class="n-c"></div><div class="n-r"></div></div>';
     var corpo = tela.querySelector('.n-c'), rod = tela.querySelector('.n-r');
-    amb.linhas.forEach(function (l) { var p = d.createElement('div'); p.className = 'n-p'; p.dataset.i = l.idp; corpo.appendChild(p); if (!itens[l.idp] || itens[l.idp].erro) itens[l.idp] = { lendo: true, linha: l }; else if (itens[l.idp].prod) { var ml = l.ml || {}; itens[l.idp].precos = { c: ml.precoC > 0 ? ml.precoC : null, p: ml.precoP > 0 ? ml.precoP : null }; itens[l.idp].linha = l; } });   /* a linha \u00e9 a de AGORA: o "cancelar tudo" da grade troca as linhas por c\u00f3pias */
+    amb.linhas.forEach(function (l) { var p = d.createElement('div'); p.className = 'n-p'; p.dataset.i = l.idp; corpo.appendChild(p); if (!itens[l.idp] || itens[l.idp].erro) itens[l.idp] = { lendo: true, linha: l }; else if (itens[l.idp].prod) { var ml = l.ml || {}; itens[l.idp].precos = { c: ml.precoC > 0 ? ml.precoC : null, p: ml.precoP > 0 ? ml.precoP : null }; if (!itens[l.idp].rapido) itens[l.idp].rapido = { c: false, p: false }; itens[l.idp].linha = l; } });   /* a linha \u00e9 a de AGORA: o "cancelar tudo" da grade troca as linhas por c\u00f3pias */
     function meus() { return amb.linhas.map(function (l) { return itens[l.idp]; }); }
     function falta(it, t) { return esteiraFaltaNovo(it, t, amb.piso); }
 
@@ -461,7 +518,7 @@
         h += '<div class="n-at">' + pede.map(um).join('') + '</div>' + (mais.length ? '<details' + (it.mais ? ' open' : '') + '><summary class="n-s" style="cursor:pointer">mais campos da ficha t\u00e9cnica (' + mais.length + ', opcionais)</summary><div class="n-at" style="margin-top:6px">' + mais.map(um).join('') + '</div></details>' : '');
         eixos(it).forEach(function (n) { h += '<div class="n-l">"' + e(n) + '" no Mercado Livre \u00e9: <select data-c="eixo" data-v="' + e(n) + '"><option value="">escolha</option>' + cat.campos.filter(function (x) { return x.variacao || x.varia || x.obrigatorio || x.pode_ser || x.id === it.eixo[n]; }).map(function (x) { return '<option value="' + e(x.id) + '"' + (x.id === it.eixo[n] ? ' selected' : '') + '>' + e(x.nome) + '</option>'; }).join('') + '</select></div>'; });
       }
-      h += '<div class="n-l"><b>Embalagem:</b>' + [['largura', 'larg.'], ['altura', 'alt.'], ['profundidade', 'comp.'], ['peso_g', 'peso']].map(function (m) { return '<label>' + m[1] + ' <input class="n-md" inputmode="numeric" data-c="medida" data-v="' + m[0] + '" value="' + e(it.medidas[m[0]] || '') + '">' + (m[0] === 'peso_g' ? 'g' : 'cm') + '</label>'; }).join('') + '<span class="n-s">frete gr\u00e1tis s\u00f3 a partir de R$ 79 \u00b7 garantia de f\u00e1brica 3 meses \u00b7 sem retirada em m\u00e3os</span></div>';
+      h += '<div class="n-l"><b>Embalagem:</b>' + [['largura', 'larg.'], ['altura', 'alt.'], ['profundidade', 'comp.'], ['peso_g', 'peso']].map(function (m) { return '<label>' + m[1] + ' <input class="n-md" inputmode="numeric" data-c="medida" data-v="' + m[0] + '" value="' + e(it.medidas[m[0]] || '') + '">' + (m[0] === 'peso_g' ? 'g' : 'cm') + '</label>'; }).join('') + '<span class="n-s">garantia de f\u00e1brica 3 meses \u00b7 sem retirada em m\u00e3os</span></div><div class="n-l" data-fr></div>';
       if (temVar(it)) h += '<details' + (it.abriu ? ' open' : '') + ' data-d="vars"><summary style="cursor:pointer"><b>Varia\u00e7\u00f5es</b> <span class="n-s" data-nvar></span></summary><table><tr><th></th><th>SKU</th><th>Varia\u00e7\u00e3o</th><th>Fotos</th><th>Cl\u00e1ssico R$</th><th>Premium R$</th></tr>' + p.variacoes.map(function (v) {
         var x = it.vars[v.sku], cel = function (t) { return '<td><input class="n-pr" inputmode="decimal" data-c="vpreco" data-t="' + t + '" data-v="' + e(v.sku) + '" value="' + (x[t] > 0 ? amb.fmt(x[t]) : '') + '" placeholder="' + (it.precos[t] > 0 ? amb.fmt(it.precos[t]) : '') + '"></td>'; };
         return '<tr><td><input type="checkbox" data-c="var" data-v="' + e(v.sku) + '"' + (x.vai ? ' checked' : '') + '></td><td>' + e(v.sku) + '</td><td>' + e(v.opcoes.map(function (o) { return o.valor; }).join(' ')) + (v.estoque != null && v.estoque <= 0 ? ' <span class="n-x">sem estoque</span>' : '') + '</td><td>' + fotosDa(it, v).length + '</td>' + cel('c') + cel('p') + '</tr>';
@@ -474,7 +531,32 @@
       TIPOS.forEach(function (t) { var s = c.querySelector('[data-conta="' + t[0] + '"]'), n = it.titulos[t[0]].trim().length, m = limite(it.cat); s.textContent = n + '/' + m; s.className = n > m ? 'n-er' : 'n-s'; });
       var nv = c.querySelector('[data-nvar]'); if (nv) nv.textContent = marcadas(it).length + ' de ' + it.prod.variacoes.length + ' v\u00e3o';
       var f = []; TIPOS.forEach(function (t) { if (it.vai[t[0]]) falta(it, t[0]).forEach(function (x) { if (f.indexOf(x) < 0) f.push(x); }); });
-      var q = c.querySelector('[data-falta]'), nenhum = !it.vai.c && !it.vai.p; q.className = f.length || nenhum ? 'n-x' : 'n-ok'; q.textContent = nenhum ? (quantosNoAr(it, 'c') || quantosNoAr(it, 'p') ? '' : 'Nenhum tipo marcado: este n\u00e3o vai.') : f.length ? 'Falta: ' + f.join('; ') + '.' : '\u2714 pronto'; noBling(id, 'c'); noBling(id, 'p'); resto(id); rodape();
+      var q = c.querySelector('[data-falta]'), nenhum = !it.vai.c && !it.vai.p; q.className = f.length || nenhum ? 'n-x' : 'n-ok'; q.textContent = nenhum ? (quantosNoAr(it, 'c') || quantosNoAr(it, 'p') ? '' : 'Nenhum tipo marcado: este n\u00e3o vai.') : f.length ? 'Falta: ' + f.join('; ') + '.' : '\u2714 pronto'; noBling(id, 'c'); noBling(id, 'p'); resto(id); freteLinha(id); rodape();
+    }
+    /* 2.1.72 \u2014 a linha do frete gr\u00e1tis: a op\u00e7\u00e3o de cada tipo marcado (abaixo de R$ 79) e, ao lado, quanto a loja paga de envio por venda com e sem ela. S\u00f3 \u00e9 redesenhada quando muda
+       (a pessoa pode estar com o cursor nela) */
+    function freteLinha(id) {
+      var it = itens[id], c = corpo.querySelector('[data-i="' + id + '"] [data-fr]'); if (!c || !it.prod) return; pedeFrete(id);
+      var l = TIPOS.filter(function (t) { return it.vai[t[0]]; }).map(function (t) { var x = esteiraFreteDoTipo(it, t[0], it.frete, amb.fmt); x.t = t[0]; x.nome = t[1]; return x; }).filter(function (x) { return x.escolhe || x.texto; }), h = '';
+      var um = function (x, comTexto) {
+        return (x.escolhe ? '<label' + (x.dica ? ' title="' + e(x.dica) + '"' : '') + '><input type="checkbox" data-c="rapido" data-t="' + x.t + '"' + (x.ligado ? ' checked' : '') + '>no ' + x.nome + '</label>' : '<span>' + x.nome + ':</span>') +
+          (comTexto && x.texto ? '<span class="' + (x.duvida ? 'n-x' : 'n-s') + '">' + e(x.texto) + '</span>' : '');
+      };
+      /* os dois tipos na mesma faixa de pre\u00e7o pagam o mesmo: o texto aparece uma vez s\u00f3 */
+      if (l.length) h = '<b title="Abaixo de R$ 79 quem escolhe \u00e9 a loja; de R$ 79 pra cima o Mercado Livre obriga.">Frete gr\u00e1tis:</b>' + (l.length === 2 && l[0].escolhe && l[1].escolhe && l[0].texto === l[1].texto ? um(l[0], false) + um(l[1], true) : l.map(function (x) { return um(x, true); }).join(''));
+      if (c._h !== h) { var a = d.activeElement, foco = a && a.dataset && c.contains(a) ? a.dataset.t : ''; c._h = h; c.innerHTML = h; var op = foco ? c.querySelector('[data-c="rapido"][data-t="' + foco + '"]') : null; if (op) op.focus(); }   /* refeita, o cursor volta pra op\u00e7\u00e3o em que estava */
+    }
+    /* o custo \u00e9 do servidor (a tabela do envio e a reputa\u00e7\u00e3o da conta): pergunta quando o peso ou os pre\u00e7os abaixo de R$ 79 mudam \u2014 uma vez por mudan\u00e7a, depois de a pessoa parar de digitar \u2014
+       e a resposta de uma pergunta que j\u00e1 n\u00e3o \u00e9 a de agora n\u00e3o vale. A que deu erro \u00e9 feita de novo depois de meio minuto (`esteiraFretePergunta`): enquanto a resposta nova n\u00e3o chega,
+       o erro fica na tela (a linha n\u00e3o pisca). Quando o custo chega, s\u00f3 a linha do frete \u00e9 refeita, na janela que est\u00e1 na tela AGORA \u2014 o cart\u00e3o inteiro n\u00e3o (fecharia o que a pessoa abriu) */
+    function pedeFrete(id) {
+      var it = itens[id], q = esteiraPedidoDoFrete(it), chave = q ? JSON.stringify(q) : '', como = esteiraFretePergunta(it, q, chave, Date.now()); if (!como) return;
+      it.freteChave = chave; clearTimeout(it.freteRel); it.freteEm = Date.now();
+      if (como === 'nova') it.frete = !q ? null : q.muitos ? { erro: 's\u00e3o muitos pre\u00e7os diferentes abaixo de R$ 79' } : { lendo: true }; if (!q || q.muitos) return;
+      it.freteRel = setTimeout(async function () {
+        var r = null; try { r = await amb.pedir({ frete: q.peso, precos: q.precos }); } catch (x) { r = null; }
+        if (itens[id] !== it || it.freteChave !== chave) return; it.frete = esteiraCustoDoFrete(r, q); it.freteEm = Date.now(); if (naTelaFrete) naTelaFrete(id);
+      }, FRETE_EM);
     }
     function bt(a, x, mais, verde) { return '<button class="n-b' + (verde ? ' v' : '') + '" data-a="' + a + '"' + (mais || '') + '>' + x + '</button>'; }
     /* um an\u00fancio que j\u00e1 tem n\u00famero no Mercado Livre: o que ele \u00e9, como est\u00e1 AGORA, e os bot\u00f5es dele. t: o tipo do bloco em que aparece ('' = n\u00e3o se sabe) */
@@ -582,7 +664,7 @@
     }
     tela.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, c = b.closest('.n-p'), id = c && c.dataset.i;
-      if (a === 'fechar') { saindo(); naTela = null; naTelaSalvo = null; tela.remove(); } else if (a === 'buscar') buscar(id); else if (a === 'cat') { var pc = porCat(id, b.dataset.v); tocou(id); pc.then(function () { tocou(id); }); }   /* a escolha j\u00e1 fica por salvar NA HORA (quem sai da p\u00e1gina antes da categoria chegar n\u00e3o a perde); quando ela chega a ficha t\u00e9cnica muda, e vai de novo */ else if (a === 'gerar') gerar(b.dataset.t);
+      if (a === 'fechar') { saindo(); naTela = null; naTelaSalvo = null; tela.remove(); naTelaFrete = null; } else if (a === 'buscar') buscar(id); else if (a === 'cat') { var pc = porCat(id, b.dataset.v); tocou(id); pc.then(function () { tocou(id); }); }   /* a escolha j\u00e1 fica por salvar NA HORA (quem sai da p\u00e1gina antes da categoria chegar n\u00e3o a perde); quando ela chega a ficha t\u00e9cnica muda, e vai de novo */ else if (a === 'gerar') gerar(b.dataset.t);
       else if (a === 'salvar') { S.tudo(osIds(), true); estado(true); }   /* pediu pra salvar: vai o que est\u00e1 na tela, mexido ou n\u00e3o */
       else if (a === 'zerar') zerar(id);
       else if (a === 'verml') amb.abrir('https://www.mercadolivre.com.br/anuncios/lista?search=' + encodeURIComponent(b.dataset.mlb)); else if (['publicar', 'assim', 'mesmo', 'trocar', 'conferir', 'apagar', 'acertar'].indexOf(a) >= 0) MT.cadastra(id, b.dataset.t, a);
@@ -593,11 +675,11 @@
     tela.addEventListener('toggle', function (ev) { var c = ev.target.closest && ev.target.closest('.n-p'), it = c && itens[c.dataset.i]; if (rod.contains(ev.target)) rod.dataset.pl = ev.target.open ? '1' : ''; if (it) it[ev.target.dataset.d ? 'abriu' : 'mais'] = ev.target.open; }, true);
     tela.addEventListener('input', function (ev) {
       var x = ev.target, q = x.dataset.c, c = x.closest('.n-p'), it = c && itens[c.dataset.i]; if (!q || !it || !it.prod) return; var t = x.dataset.t, v = x.dataset.v;
-      if (q === 'busca') { it.busca = x.value; return; } if (q === 'vai') it.vai[t] = x.checked; else if (q === 'titulo') it.titulos[t] = x.value; else if (q === 'campo') it.valores[v] = x.value; else if (q === 'var') { it.vars[v].vai = x.checked; redesenha(c.dataset.i); tocou(c.dataset.i); return; }
+      if (q === 'busca') { it.busca = x.value; return; } if (q === 'vai') it.vai[t] = x.checked; else if (q === 'rapido') { if (!it.rapido) it.rapido = { c: false, p: false }; it.rapido[t] = x.checked; } else if (q === 'titulo') it.titulos[t] = x.value; else if (q === 'campo') it.valores[v] = x.value; else if (q === 'var') { it.vars[v].vai = x.checked; redesenha(c.dataset.i); tocou(c.dataset.i); return; }
       else if (q === 'medida') { var n = amb.num(x.value); it.medidas[v] = n > 0 ? Math.ceil(n) : null; } else if (q === 'vpreco') it.vars[v][t] = amb.num(x.value); else if (q === 'eixo') { it.eixo[v] = x.value; cartao(c.dataset.i); tocou(c.dataset.i); return; }
       situacao(c.dataset.i); tocou(c.dataset.i);
     });
-    naTela = redesenha; naTelaSalvo = estado; d.body.appendChild(tela); amb.linhas.forEach(function (l) { cartao(l.idp); }); rodape();
+    naTelaFrete = freteLinha; naTela = redesenha; naTelaSalvo = estado; d.body.appendChild(tela); amb.linhas.forEach(function (l) { cartao(l.idp); }); rodape();
     /* 2.1.70: toda vez que abre, pergunta o que existe agora \u2014 um produto por vez, pra n\u00e3o despejar trinta consultas juntas no servidor (o produto que ainda est\u00e1 sendo lido pergunta quando chegar) */
     (async function () { for (var i = 0; i < amb.linhas.length && aberta(); i++) if (itens[amb.linhas[i].idp].prod) await ver(amb.linhas[i].idp); })();
     /* saiu da p\u00e1gina (F5, fechou a aba) com algo por salvar: vai agora \u2014 quem manda ao servidor \u00e9 o fundo da extens\u00e3o, que n\u00e3o morre com a p\u00e1gina. Um ouvinte s\u00f3 por p\u00e1gina, que
@@ -615,7 +697,7 @@
     })();
   }
 
-  var tudo = { esteiraItemNovo: esteiraItemNovo, esteiraPorCategoria: esteiraPorCategoria, esteiraFaltaNovo: esteiraFaltaNovo, esteiraAbasNovo: esteiraAbasNovo, esteiraXlsxNovo: esteiraXlsxNovo, esteiraPedidoNovo: esteiraPedidoNovo, esteiraParaCadastro: esteiraParaCadastro, esteiraAbrirNovoML: esteiraAbrirNovoML, esteiraGuardar: esteiraGuardar, esteiraVoltar: esteiraVoltar, esteiraQuandoFoi: quandoFoi, esteiraSalvador: esteiraSalvador, esteiraAcertar: esteiraAcertar, esteiraNoAr: esteiraNoAr, esteiraOutros: esteiraOutros, esteiraMotor: esteiraMotor };
+  var tudo = { esteiraItemNovo: esteiraItemNovo, esteiraPorCategoria: esteiraPorCategoria, esteiraFaltaNovo: esteiraFaltaNovo, esteiraAbasNovo: esteiraAbasNovo, esteiraXlsxNovo: esteiraXlsxNovo, esteiraPedidoNovo: esteiraPedidoNovo, esteiraParaCadastro: esteiraParaCadastro, esteiraAbrirNovoML: esteiraAbrirNovoML, esteiraGuardar: esteiraGuardar, esteiraVoltar: esteiraVoltar, esteiraQuandoFoi: quandoFoi, esteiraSalvador: esteiraSalvador, esteiraAcertar: esteiraAcertar, esteiraNoAr: esteiraNoAr, esteiraOutros: esteiraOutros, esteiraMotor: esteiraMotor, esteiraPodeFreteGratis: esteiraPodeFreteGratis, esteiraFreteGratisLigado: esteiraFreteGratisLigado, esteiraPedidoDoFrete: esteiraPedidoDoFrete, esteiraCustoDoFrete: esteiraCustoDoFrete, esteiraFreteDoTipo: esteiraFreteDoTipo, esteiraFretePergunta: esteiraFretePergunta };
   for (var k in tudo) raiz[k] = tudo[k];
   if (typeof module !== 'undefined' && module.exports) module.exports = tudo;
 })(typeof window !== 'undefined' ? window : globalThis);

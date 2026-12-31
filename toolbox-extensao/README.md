@@ -78,6 +78,17 @@ a 1ª leitura é barrada pelo navegador e a chave vai como ia — nenhuma import
 `bg-toolbox.js` (que o Firefox não roda) pro `bg-vivo.js`, nas duas listas do fundo: **o que o fundo faz mora nos arquivos da lista
 `background.scripts`; o `bg-toolbox.js` só junta**. O texto que vem do servidor entra como texto nas telas da Shopee, do Frágil e das respostas.
 
+**Abaixo de R$ 79 a loja escolhe o frete grátis (2.1.72, 30/12/2026)**: a tela "Anunciar no Mercado Livre" dizia "frete grátis só a partir de R$ 79" e decidia sozinha
+(ligado de R$ 79 pra cima, onde o Mercado Livre obriga; desligado abaixo). O dono: "da pra escolher qdo abaixo de 79 reais, se o frete é pago pelo vendedor ou se sem frete
+grátis, paga pelo comprador" · "é bom deixar, se existe essa possibilidade, deixa a gente escolher". Agora há a linha **Frete grátis**, com uma opção por tipo marcado
+(Clássico, Premium), **desligada por padrão**, e ao lado o que a loja paga de envio por venda com ela e sem ela — no K10G (200 g, R$ 44,90), R$ 12,95 × R$ 6,85. A conta é do
+servidor, pela tabela oficial do Custo dos Envios, com o peso da embalagem e a reputação da conta (`GET <checkout>/ml-anuncio-novo?frete=<gramas>&precos=…`); quando a categoria
+pode ser das que o Mercado Livre chama de especiais (o envio com frete grátis é mais caro nelas, e antes da 1ª venda não se sabe), a tela mostra os DOIS valores. O que não deu
+pra calcular é dito, a opção continua lá, e a tela pergunta de novo meio minuto depois, na próxima mexida (a falha de um instante não fica na tela). Quando o custo chega, só
+a linha do frete é refeita: o que a pessoa abriu ou está digitando fica como está. A escolha fica salva com o resto do produto, vai no botão verde e na planilha de reserva, e depois de publicar o servidor confere no
+Mercado Livre se o frete ficou como pedido (se o Bling não repassar, a tela diz "o frete grátis ficou desligado no Mercado Livre, e era pra ficar ligado: a escolha não chegou lá — ligue no próprio anúncio, pelo ↗ Ver"). Marcada num preço que
+depois subiu pra R$ 79, não muda nada. No lucro da grade, cada tipo passa a usar o frete do anúncio DAQUELE tipo (antes, o de um anúncio de referência valia pros dois).
+
 **Um botão pra publicar, excluir o publicado, e a tela que confere o que existe (2.1.70, 29/12/2026)**: na tela "Anunciar no Mercado Livre", o botão verde de cada
 tipo cria o anúncio no Bling, confere e publica no Mercado Livre de uma vez, sem pergunta (só para no meio se o Bling guardou diferente do que está na tela). Toda vez
 que abre, e depois de cada ação, a tela pergunta ao servidor o que existe AGORA deste produto no Bling e no Mercado Livre: mostra cada anúncio com a situação de

@@ -283,20 +283,20 @@
   {
    "nome": "ML: o frete da 1ª faixa vale pra todas",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "const f = freteEm(preco);",
-   "para": "const f = freteEm(79);"
+   "de": "const f = freteEm(preco, tipo);",
+   "para": "const f = freteEm(79, tipo);"
   },
   {
    "nome": "ML: a previsão ignora o peso",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "MLM.freteDaTabela({ pesoG: e.pesoG, preco, nivel: l.nivel, logistica: ref.logistica, rapido })",
-   "para": "MLM.freteDaTabela({ pesoG: 100, preco, nivel: l.nivel, logistica: ref.logistica, rapido })"
+   "de": "(preco, tipo) => MLM.freteDaTabela({ pesoG: e.pesoG, preco, nivel: l.nivel,",
+   "para": "(preco, tipo) => MLM.freteDaTabela({ pesoG: 100, preco, nivel: l.nivel,"
   },
   {
    "nome": "ML: a previsão ignora a reputação",
    "arquivo": "lib/margem-do-produto.js",
-   "de": "preco, nivel: l.nivel, logistica: ref.logistica, rapido }));",
-   "para": "preco, nivel: '5_green', logistica: ref.logistica, rapido }));"
+   "de": "preco, nivel: l.nivel, logistica: ref.logistica, rapido: Object.prototype.hasOwnProperty.call(doTipos, tipo)",
+   "para": "preco, nivel: '5_green', logistica: ref.logistica, rapido: Object.prototype.hasOwnProperty.call(doTipos, tipo)"
   },
   {
    "nome": "q1 para no primeiro preço que serve (o R$ 54,90 do dono)",

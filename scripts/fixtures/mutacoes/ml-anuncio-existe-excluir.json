@@ -482,8 +482,8 @@
   {
    "nome": "c15 salvas junto com outro pedido passa",
    "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
-   "de": "['produto', 'categoria', 'buscar', 'sugerir', 'salvas'].filter(q).length !== 1",
-   "para": "['produto', 'categoria', 'buscar', 'sugerir'].filter(q).length > 1"
+   "de": "['produto', 'categoria', 'buscar', 'sugerir', 'salvas', 'frete'].filter(q).length !== 1",
+   "para": "['produto', 'categoria', 'buscar', 'sugerir', 'frete'].filter(q).length > 1"
   },
   {
    "nome": "b1 o id torto vai pro servidor",

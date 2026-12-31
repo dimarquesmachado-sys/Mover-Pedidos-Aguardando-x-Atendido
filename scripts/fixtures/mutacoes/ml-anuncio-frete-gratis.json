@@ -1,0 +1,597 @@
+{
+ "origem": "abaixo de R$ 79 a loja escolhe o frete grátis na tela de anunciar no Mercado Livre, com o custo do envio à vista; o lucro da grade usa o frete do anúncio de cada tipo (Toolbox 2.1.72, 30/12/2026)",
+ "testes": [
+  "scripts/teste-ml-anuncio-frete-gratis.js",
+  "scripts/teste-ml-anuncio-bling.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a escolha da loja é ignorada (sai como antes: desligado abaixo de R$ 79)",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const gratis = p.frete_gratis === true || (vars.length",
+   "para": "const gratis = (vars.length"
+  },
+  {
+   "nome": "a2 a escolha torta é tomada por \"não\"",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "if (p.frete_gratis != null && typeof p.frete_gratis !== 'boolean') throw falha(",
+   "para": "if (false) throw falha("
+  },
+  {
+   "nome": "a3 de R$ 79 pra cima o \"não\" desliga o frete grátis",
+   "arquivo": "lib/ml-anuncio-bling.js",
+   "de": "const gratis = p.frete_gratis === true || (vars.length",
+   "para": "const gratis = p.frete_gratis === true || p.frete_gratis !== false && (vars.length"
+  },
+  {
+   "nome": "n1 a reputação que o Mercado Livre não disse segue adiante",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "if (!Object.prototype.hasOwnProperty.call(MLM.NIVEL_NA_TABELA, nivel) || nivel === 'sem_reputacao') throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "n2 \"sem reputação\" é lida como verde",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "|| nivel === 'sem_reputacao') throw",
+   "para": ") throw"
+  },
+  {
+   "nome": "n3 o nível torto passa pela tabela dos níveis",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "!Object.prototype.hasOwnProperty.call(MLM.NIVEL_NA_TABELA, nivel) ||",
+   "para": "!MLM.NIVEL_NA_TABELA[nivel] ||"
+  },
+  {
+   "nome": "n4 o preço repetido vem duas vezes",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "precos = [...new Set((Array.isArray(x.precos)",
+   "para": "precos = [...((Array.isArray(x.precos)"
+  },
+  {
+   "nome": "n5 mais de 30 preços de uma vez",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "precos.length > MAX_PRECOS ||",
+   "para": "precos.length > 300 ||"
+  },
+  {
+   "nome": "n6 o preço que não serve vai pra tabela",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "precos.some((v) => !(v > 0 && v < 1e6))",
+   "para": "precos.some(() => false)"
+  },
+  {
+   "nome": "n7 sem o peso a conta segue",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "if (!peso || peso >= 1e6) throw new Error('falta o peso da embalagem');",
+   "para": "if (false) throw new Error('falta o peso da embalagem');"
+  },
+  {
+   "nome": "n8 o preço escrito como texto vira número",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "(typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) / 100 : NaN)",
+   "para": "(Math.round(Number(v) * 100) / 100)"
+  },
+  {
+   "nome": "n9 o valor da tabela especial some (fica só o mais barato)",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "comE !== com ? { com_especial: comE } : null",
+   "para": "null"
+  },
+  {
+   "nome": "n10 a tabela especial vem mesmo quando dá o mesmo",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "comE !== com ? { com_especial: comE } : null",
+   "para": "{ com_especial: comE }"
+  },
+  {
+   "nome": "n11 o \"sem\" da tabela especial some",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "semE !== sem ? { sem_especial: semE } : null",
+   "para": "null"
+  },
+  {
+   "nome": "n12 o com e o sem trocados",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "sem = um(preco, false, false), com = um(preco, true, false)",
+   "para": "sem = um(preco, true, false), com = um(preco, false, false)"
+  },
+  {
+   "nome": "n13 a especial é calculada na tabela comum",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "semE = um(preco, false, true), comE = um(preco, true, true)",
+   "para": "semE = um(preco, false, false), comE = um(preco, true, false)"
+  },
+  {
+   "nome": "n14 o aviso do que foi leitura some",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "r.avisos.forEach((a) => avisos.add(a)); return r.valor;",
+   "para": "return r.valor;"
+  },
+  {
+   "nome": "n15 a reputação vai como o código do Mercado Livre",
+   "arquivo": "lib/ml-anuncio-novo.js",
+   "de": "reputacao: MLM.NIVEL_NA_TABELA[nivel], linhas",
+   "para": "reputacao: nivel, linhas"
+  },
+  {
+   "nome": "r1 o peso torto vai adiante",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "if (!/^\\d{1,6}$/.test(q('frete')) || !precos.length",
+   "para": "if (!precos.length"
+  },
+  {
+   "nome": "r2 o preço torto vai adiante",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "!precos.every((v) => /^\\d{1,6}(\\.\\d{1,2})?$/.test(v))",
+   "para": "false"
+  },
+  {
+   "nome": "r3 mais de 30 preços chegam à conta",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "precos.length > N.MAX_PRECOS || !precos.every",
+   "para": "!precos.every"
+  },
+  {
+   "nome": "r4 sem preço nenhum chega à conta",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "|| !precos.length || precos.length > N.MAX_PRECOS",
+   "para": "|| precos.length > N.MAX_PRECOS"
+  },
+  {
+   "nome": "r5 o custo junto com outro pedido passa",
+   "arquivo": "lib/checkout/rotas-ml-anuncios-preco.js",
+   "de": "['produto', 'categoria', 'buscar', 'sugerir', 'salvas', 'frete'].filter(q).length !== 1",
+   "para": "['produto', 'categoria', 'buscar', 'sugerir', 'salvas'].filter(q).length > 1"
+  },
+  {
+   "nome": "p1 o lucro de cada tipo usa o frete do anúncio de referência",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "nivel: l.nivel, rapido: doTipo });",
+   "para": "nivel: l.nivel, rapido });"
+  },
+  {
+   "nome": "p2 o Flex de cada tipo usa o frete do anúncio de referência",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "frete_gratis: doTipo });",
+   "para": "frete_gratis: rapido });"
+  },
+  {
+   "nome": "p3 o frete do Premium vale pro Clássico",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "candidatos.filter((x) => x.tipo === tipo && x.preco != null",
+   "para": "candidatos.filter((x) => x.preco != null"
+  },
+  {
+   "nome": "p4 o anúncio de R$ 79 ou mais conta como escolha da loja",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "x.preco != null && x.preco < PISO && typeof x.frete_gratis === 'boolean'",
+   "para": "x.preco != null && typeof x.frete_gratis === 'boolean'"
+  },
+  {
+   "nome": "p5 o frete que o Mercado Livre não disse conta como \"sem\"",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "&& typeof x.frete_gratis === 'boolean'); if (!meus.length) return rapido;",
+   "para": "); if (!meus.length) return rapido;"
+  },
+  {
+   "nome": "p6 havendo com e sem, vale o envio mais barato",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "      return com > 0;\n",
+   "para": "      return com === meus.length;\n"
+  },
+  {
+   "nome": "p7 o aviso de que há dos dois jeitos some",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "if (com && com < meus.length) avisos.push(",
+   "para": "if (false) avisos.push("
+  },
+  {
+   "nome": "p8 tipo sem anúncio sai sem o frete grátis do de referência",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "if (!meus.length) return rapido;",
+   "para": "if (!meus.length) return false;"
+  },
+  {
+   "nome": "p9 o frete que o Mercado Livre não disse é guardado como \"sem frete grátis\"",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "frete_gratis: b.shipping && typeof b.shipping.free_shipping === 'boolean' ? b.shipping.free_shipping : null",
+   "para": "frete_gratis: b.shipping ? b.shipping.free_shipping === true : null"
+  },
+  {
+   "nome": "p10 o aviso do envio comum não diz de qual tipo é",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "(comuns.length < Object.keys(MLM.TIPOS).length ? 'do ' + comuns.map((t) => MLM.TIPOS[t]).join(' e do ') + ' ' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "p11 o aviso do envio comum sai com os dois tipos no frete grátis",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "if (e.preco < PISO && comuns.length && ref.preco != null",
+   "para": "if (e.preco < PISO && ref.preco != null"
+  },
+  {
+   "nome": "p12 o aviso do envio comum aparece de R$ 79 pra cima",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "if (e.preco < PISO && comuns.length",
+   "para": "if (comuns.length"
+  },
+  {
+   "nome": "p13 o aviso nomeia o tipo que sai COM o frete grátis",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const comuns = Object.keys(MLM.TIPOS).filter((t) => !doTipos[t]);",
+   "para": "const comuns = Object.keys(MLM.TIPOS).filter((t) => doTipos[t]);"
+  },
+  {
+   "nome": "p14 o aviso do envio comum sai com o anúncio de referência abaixo de R$ 79",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "comuns.length && ref.preco != null && ref.preco >= PISO) avisos.push(",
+   "para": "comuns.length && ref.preco != null) avisos.push("
+  },
+  {
+   "nome": "p15 a previsão do preço pela margem usa o frete do anúncio de referência (o preço sai mais alto que o necessário)",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "rapido: Object.prototype.hasOwnProperty.call(doTipos, tipo) ? doTipos[tipo] : rapido }));",
+   "para": "rapido }));"
+  },
+  {
+   "nome": "p16 a previsão não diz de qual tipo é",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "const f = freteEm(preco, tipo); return",
+   "para": "const f = freteEm(preco); return"
+  },
+  {
+   "nome": "p17 a previsão usa o frete do OUTRO tipo",
+   "arquivo": "lib/margem-do-produto.js",
+   "de": "Object.prototype.hasOwnProperty.call(doTipos, tipo) ? doTipos[tipo] : rapido }));",
+   "para": "Object.prototype.hasOwnProperty.call(doTipos, tipo) ? !doTipos[tipo] : rapido }));"
+  },
+  {
+   "nome": "t1 a opção nasce ligada",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "medidas: medidasDe(prod), rapido: { c: false, p: false } };",
+   "para": "medidas: medidasDe(prod), rapido: { c: true, p: false } };"
+  },
+  {
+   "nome": "t2 o que está salvo de quem não usa a opção muda",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (r.c === true || r.p === true) g.rapido = {",
+   "para": "g.rapido = {"
+  },
+  {
+   "nome": "t3 a escolha não é guardada",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var r = it.rapido || {}; if (r.c === true || r.p === true) g.rapido = { c: r.c === true, p: r.p === true };",
+   "para": "var r = it.rapido || {};"
+  },
+  {
+   "nome": "t4 a escolha é guardada no outro tipo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "g.rapido = { c: r.c === true, p: r.p === true };",
+   "para": "g.rapido = { c: r.p === true, p: r.c === true };"
+  },
+  {
+   "nome": "t5 o item de antes da versão quebra o salvar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var r = it.rapido || {}; if",
+   "para": "var r = it.rapido; if"
+  },
+  {
+   "nome": "t6 a escolha salva não volta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (o(g.rapido)[k] === true) it.rapido[k] = true;",
+   "para": ""
+  },
+  {
+   "nome": "t7 o que veio salvo torto liga a opção",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (o(g.rapido)[k] === true) it.rapido[k] = true;",
+   "para": "if (o(g.rapido)[k]) it.rapido[k] = true;"
+  },
+  {
+   "nome": "t8 a opção marcada vale de R$ 79 pra cima",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return !!it.rapido && it.rapido[t] === true && esteiraPodeFreteGratis(it, t); }",
+   "para": "return !!it.rapido && it.rapido[t] === true; }"
+  },
+  {
+   "nome": "t9 o valor torto conta como ligado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.rapido[t] === true && esteiraPodeFreteGratis(it, t)",
+   "para": "!!it.rapido[t] && esteiraPodeFreteGratis(it, t)"
+  },
+  {
+   "nome": "t10 R$ 79 ainda é tratado como escolha",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return precosDo(it, t).some(function (x) { return x < GRATIS_DE; }); }",
+   "para": "return precosDo(it, t).some(function (x) { return x <= GRATIS_DE; }); }"
+  },
+  {
+   "nome": "t11 a variação desmarcada conta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "(temVar(it) ? marcadas(it).map(function (v) { return precoDa(it, v, t); }) : [it.precos[t]]).filter(",
+   "para": "(temVar(it) ? it.prod.variacoes.map(function (v) { return precoDa(it, v, t); }) : [it.precos[t]]).filter("
+  },
+  {
+   "nome": "t12 o pedido leva o campo mesmo desligado (o rascunho antigo passa a parecer mudado)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (esteiraFreteGratisLigado(it, t)) pd.frete_gratis = true;",
+   "para": "pd.frete_gratis = esteiraFreteGratisLigado(it, t);"
+  },
+  {
+   "nome": "t13 o pedido não leva a escolha",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (esteiraFreteGratisLigado(it, t)) pd.frete_gratis = true;",
+   "para": ""
+  },
+  {
+   "nome": "t14 a planilha não segue a escolha",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "})) || esteiraFreteGratisLigado(it, t);",
+   "para": "}));"
+  },
+  {
+   "nome": "t15 o tipo desmarcado é perguntado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (it.vai[t[0]]) precosDo(it, t[0]).forEach(",
+   "para": "precosDo(it, t[0]).forEach("
+  },
+  {
+   "nome": "t16 pergunta o custo dos preços de R$ 79 pra cima",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (x < GRATIS_DE && ps.indexOf(x) < 0) ps.push(x);",
+   "para": "if (ps.indexOf(x) < 0) ps.push(x);"
+  },
+  {
+   "nome": "t17 o mesmo preço é perguntado duas vezes",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (x < GRATIS_DE && ps.indexOf(x) < 0) ps.push(x);",
+   "para": "if (x < GRATIS_DE) ps.push(x);"
+  },
+  {
+   "nome": "t18 os preços vão fora de ordem (a mesma pergunta parece outra)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "ps.sort(function (a, b) { return a - b; }); return !ps.length",
+   "para": "return !ps.length"
+  },
+  {
+   "nome": "t19 sem o peso pergunta assim mesmo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!it || !it.prod || !(it.medidas.peso_g > 0)) return null;",
+   "para": "if (!it || !it.prod) return null;"
+  },
+  {
+   "nome": "t20 mais de 30 preços vão ao servidor",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "ps.length > MAX_PRECOS_FRETE ? { muitos: true }",
+   "para": "false ? { muitos: true }"
+  },
+  {
+   "nome": "t21 a resposta sem todos os preços serve",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (f.peso_g !== q.peso || q.precos.some(function (p) { return !linhas[String(p)]; })) return { erro:",
+   "para": "if (f.peso_g !== q.peso) return { erro:"
+  },
+  {
+   "nome": "t22 a resposta de outro peso serve",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (f.peso_g !== q.peso || q.precos.some(",
+   "para": "if (q.precos.some("
+  },
+  {
+   "nome": "t23 a linha sem o valor com frete grátis entra",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!x || !n(x.preco) || !n(x.sem) || !n(x.com)) return;",
+   "para": "if (!x || !n(x.preco) || !n(x.sem)) return;"
+  },
+  {
+   "nome": "t24 o valor torto da tabela especial entra",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (n(x.com_especial)) y.com_especial = x.com_especial;",
+   "para": "if (x.com_especial != null) y.com_especial = x.com_especial;"
+  },
+  {
+   "nome": "t25 o motivo que o servidor deu some",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return { erro: String((r && r.motivo) || 'o servidor n\\u00e3o respondeu').slice(0, 160) };",
+   "para": "return { erro: 'o servidor n\\u00e3o respondeu' };"
+  },
+  {
+   "nome": "t26 o erro do custo não é dito",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (custo.erro) { r.texto = 'n\\u00e3o consegui calcular",
+   "para": "if (false) { r.texto = 'n\\u00e3o consegui calcular"
+  },
+  {
+   "nome": "t27 o custo de outro peso é mostrado",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (custo.peso !== it.medidas.peso_g || l.some(function (x) { return !x; })) { r.texto = calc; return r; }",
+   "para": "if (l.some(function (x) { return !x; })) { r.texto = calc; return r; }"
+  },
+  {
+   "nome": "t28 a tabela especial não é dita (aparece só o mais barato)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var esp = l.some(function (x) { return x[k + '_especial'] != null; });",
+   "para": "var esp = false;"
+  },
+  {
+   "nome": "t29 a média no lugar do \"de … a …\"",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return a === b ? 'R$ ' + fmt(a) : 'de R$ ' + fmt(a) + ' a R$ ' + fmt(b); };",
+   "para": "return 'R$ ' + fmt((a + b) / 2); };"
+  },
+  {
+   "nome": "t30 de R$ 79 pra cima a opção aparece",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!baixos.length) return { escolhe: false, ligado: true,",
+   "para": "if (false) return { escolhe: false, ligado: true,"
+  },
+  {
+   "nome": "t31 sem o peso não diz que falta",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!(it.medidas.peso_g > 0)) { r.texto = 'informe o peso",
+   "para": "if (false) { r.texto = 'informe o peso"
+  },
+  {
+   "nome": "t32 o preço de R$ 79 pra cima entra na conta do custo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "baixos = ps.filter(function (x) { return x < GRATIS_DE; }); if (!ps.length)",
+   "para": "baixos = ps; if (!ps.length)"
+  },
+  {
+   "nome": "t33 a variação da tabela especial é dita pelo valor comum",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "x[k + '_especial'] != null ? x[k + '_especial'] : x[k]; })) + ', se a categoria",
+   "para": "x[k]; })) + ', se a categoria"
+  },
+  {
+   "nome": "t34 a resposta de uma pergunta velha vale",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (itens[id] !== it || it.freteChave !== chave) return; it.frete =",
+   "para": "it.frete ="
+  },
+  {
+   "nome": "t35 pergunta o custo sem parar",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "como = esteiraFretePergunta(it, q, chave, Date.now()); if (!como) return;",
+   "para": "como = esteiraFretePergunta(it, q, chave, Date.now());"
+  },
+  {
+   "nome": "f1 o custo que deu erro nunca é perguntado de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "&& agora - (it.freteEm || 0) >= FRETE_DE_NOVO ? 'denovo' : '';",
+   "para": "&& false ? 'denovo' : '';"
+  },
+  {
+   "nome": "f2 o erro é perguntado de novo sem esperar o meio minuto",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": ">= FRETE_DE_NOVO ? 'denovo' : '';",
+   "para": ">= 0 ? 'denovo' : '';"
+  },
+  {
+   "nome": "f3 o custo que chegou certo (ou ainda não chegou) é perguntado de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.frete && it.frete.erro && agora -",
+   "para": "it.frete && agora -"
+  },
+  {
+   "nome": "f4 \"são muitos preços\" é perguntado de novo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "return q && !q.muitos && it.frete &&",
+   "para": "return q && it.frete &&"
+  },
+  {
+   "nome": "f5 a pergunta que mudou não é feita",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (chave !== (it.freteChave || '')) return 'nova';",
+   "para": ""
+  },
+  {
+   "nome": "f6 sem a hora guardada, o erro fica pra sempre",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "agora - (it.freteEm || 0) >= FRETE_DE_NOVO",
+   "para": "agora - it.freteEm >= FRETE_DE_NOVO"
+  },
+  {
+   "nome": "f7 tentando de novo a linha pisca \"calculando\"",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (como === 'nova') it.frete = !q ? null",
+   "para": "it.frete = !q ? null"
+  },
+  {
+   "nome": "f8 a hora da tentativa não é guardada (pergunta a cada tecla)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "clearTimeout(it.freteRel); it.freteEm = Date.now();",
+   "para": "clearTimeout(it.freteRel);"
+  },
+  {
+   "nome": "f9 a resposta refaz o cartão inteiro (fecha o que a pessoa abriu)",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.freteEm = Date.now(); if (naTelaFrete) naTelaFrete(id);",
+   "para": "it.freteEm = Date.now(); mudou(id);"
+  },
+  {
+   "nome": "f10 a linha refeita perde o cursor",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (op) op.focus(); }   /* refeita, o cursor volta",
+   "para": "}   /* refeita, o cursor volta"
+  },
+  {
+   "nome": "f11 a janela fechada segue refazendo a linha",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "tela.remove(); naTelaFrete = null; }",
+   "para": "tela.remove(); }"
+  },
+  {
+   "nome": "f12 a janela aberta não refaz a linha quando o custo chega",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "naTelaFrete = freteLinha; naTela = redesenha;",
+   "para": "naTela = redesenha;"
+  },
+  {
+   "nome": "t36 o tipo desmarcado aparece na linha do frete",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "var l = TIPOS.filter(function (t) { return it.vai[t[0]]; }).map(function (t) { var x = esteiraFreteDoTipo(",
+   "para": "var l = TIPOS.map(function (t) { var x = esteiraFreteDoTipo("
+  },
+  {
+   "nome": "t37 marcar a opção não muda o item",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "it.rapido[t] = x.checked; }",
+   "para": "}"
+  },
+  {
+   "nome": "t38 a linha do frete não é refeita",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "resto(id); freteLinha(id); rodape();",
+   "para": "resto(id); rodape();"
+  },
+  {
+   "nome": "t39 a frase da regra fixa volta pra tela",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "<span class=\"n-s\">garantia de f\\u00e1brica 3 meses",
+   "para": "<span class=\"n-s\">frete gr\\u00e1tis s\\u00f3 a partir de R$ 79 \\u00b7 garantia de f\\u00e1brica 3 meses"
+  },
+  {
+   "nome": "t40 o item que já estava na memória fica sem o campo",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!itens[l.idp].rapido) itens[l.idp].rapido = { c: false, p: false }; itens[l.idp].linha = l;",
+   "para": "itens[l.idp].linha = l;"
+  },
+  {
+   "nome": "b1 o peso quebrado sai do navegador",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "return Number.isInteger(peso) && peso > 0 && peso < 1e6 && ps.length",
+   "para": "return peso > 0 && peso < 1e6 && ps.length"
+  },
+  {
+   "nome": "b2 o pedido sem preços sai do navegador",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "peso < 1e6 && ps.length && ps.length <= 30",
+   "para": "peso < 1e6 && ps.length <= 30"
+  },
+  {
+   "nome": "b3 mais de 30 preços saem do navegador",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "ps.length <= 30 && ps.every(function (x) { return x > 0 && x < 1e6; })",
+   "para": "ps.length <= 300 && ps.every(function (x) { return x > 0 && x < 1e6; })"
+  },
+  {
+   "nome": "b4 o preço que não serve sai do navegador",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "ps.every(function (x) { return x > 0 && x < 1e6; }) ? naPasta(b, c, '/ml-anuncio-novo?frete='",
+   "para": "true ? naPasta(b, c, '/ml-anuncio-novo?frete='"
+  },
+  {
+   "nome": "b5 o preço escrito como texto vira número",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "typeof x === 'number' && isFinite(x) ? Math.round(x * 100) / 100 : NaN; });",
+   "para": "Math.round(Number(x) * 100) / 100; });"
+  },
+  {
+   "nome": "b6 o preço da grade vai sem arredondar ao centavo",
+   "arquivo": "toolbox-extensao/bg-margem.js",
+   "de": "isFinite(x) ? Math.round(x * 100) / 100 : NaN; });",
+   "para": "isFinite(x) ? x : NaN; });"
+  }
+ ]
+}
