@@ -47,10 +47,10 @@
    "para": "if (!c) {"
   },
   {
-   "nome": "d8 o A sem casa calado",
+   "nome": "d8 o aviso do lugar fixo volta (o dono, 31/12: desnecessário)",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "    if (COM_CASA.indexOf(classe) >= 0) avisos.push(",
-   "para": "    if (false) avisos.push("
+   "de": "    return { casa: null, reserva: { caixas, pecas: caixas * (pc || 0) }, solta: { pecas: soltas }, avisos };",
+   "para": "    if (COM_CASA.indexOf(classe) >= 0) avisos.push('produto que vende e ainda sem um lugar fixo de separação'); return { casa: null, reserva: { caixas, pecas: caixas * (pc || 0) }, solta: { pecas: soltas }, avisos };"
   },
   {
    "nome": "d9 sem meta calado",
@@ -257,10 +257,10 @@
    "para": "  if (false) {"
   },
   {
-   "nome": "d14 o aviso do sem classe como se fosse B",
+   "nome": "d14 sem posição nenhuma, não diz que tem que ser embaixo",
    "arquivo": "lib/galpao-guardar-onde.js",
-   "de": "(classe === 'A' && classe === x.classe ? 'produto que vende muito' : 'produto que vende')",
-   "para": "'produto que vende'"
+   "de": "(soBaixo ? '🟢/🟡 ' : '')",
+   "para": "''"
   },
   {
    "nome": "l31 a caixa de outra medida junta",

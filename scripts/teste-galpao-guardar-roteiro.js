@@ -55,7 +55,7 @@ const paradas = (h) => (h.match(/<b class="pos">[^<]+<\/b>/g) || []).map((x) => 
       nota(50, [it('JAFOI', 2, 2)], { completa: true }), nota(49, [it('FORA', 5, 0)], { fora: { quem: 'chefe', em: EM } })],
     lista() { return LISTA(this.notas); },
     onde(sku, qtd) {
-      if (sku === 'LTJ30') return { ok: true, divisao: { casa: null, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: qtd }, avisos: ['produto que vende e ainda sem um lugar fixo de separação'] }, reserva: null, solta: { encher: { posicoes: [{ codigo: 'E-01-01-02', zona: 'ouro', pecas: qtd }], falta: 0 }, avisos: [] }, avisos: ['o giro da Girassol não leu'] };
+      if (sku === 'LTJ30') return { ok: true, divisao: { casa: null, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: qtd }, avisos: ['sem a medida da casa: confira se cabe'] }, reserva: null, solta: { encher: { posicoes: [{ codigo: 'E-01-01-02', zona: 'ouro', pecas: qtd }], falta: 0 }, avisos: [] }, avisos: ['o giro da Girassol não leu'] };
       if (sku === 'GLOBO12') return { ok: true, divisao: { casa: { codigo: 'C-08-01-01', pecas: qtd, soltas: qtd, caixas_abertas: 0 }, reserva: { caixas: 0, pecas: 0 }, solta: { pecas: 0 }, avisos: [] }, reserva: null, solta: null, avisos: ['o giro da Girassol não leu'] };
       if (sku === 'MESA') return { ok: true, divisao: { casa: { codigo: 'B-03-01-01', pecas: 10, soltas: 0, caixas_abertas: 1 }, reserva: { caixas: 2, pecas: 20 }, solta: { pecas: 0 }, avisos: [] },
         reserva: { encher: { posicoes: [{ codigo: 'B-03-04-01', zona: 'alto', pecas: 10, caixas: 1 }, { codigo: 'A-12-03-02', zona: 'alto', pecas: 10, caixas: 1 }], falta: 0 }, avisos: [] }, solta: null, avisos: [] };
@@ -77,7 +77,7 @@ const paradas = (h) => (h.match(/<b class="pos">[^<]+<\/b>/g) || []).map((x) => 
   assert.ok(h.includes('<b class="pos">C-08-01-01</b><div class="lin">🏠 <b>3</b> × <b>Produto GLOBO12</b> <span class="sub">· SKU GLOBO12 · NF 082756, 082755</span> <button type="button" class="rot-g" data-acao="rot-guardar" data-k="GLOBO12" data-pos="C-08-01-01">📥 Guardar</button></div>'), 'o produto das duas notas: uma parada só, com as duas notas');
   assert.ok(h.includes('<div class="pl-tot">Total: 5 paradas · 3 produtos</div>') && !h.includes('montando') && !h.includes('Sem lugar no roteiro') && !h.includes('A lista mudou'), 'o total; nada sem lugar; não está velho');
   assert.strictEqual((h.match(/o giro da Girassol não leu/g) || []).length, 1, 'o aviso do servidor, uma vez só');
-  assert.ok(h.includes('<div class="pl-av">⚠️ produto que vende e ainda sem um lugar fixo de separação</div>'), 'o aviso do produto');
+  assert.ok(h.includes('<div class="pl-av">⚠️ sem a medida da casa: confira se cabe</div>'), 'o aviso do produto');
   assert.strictEqual(p.el('rotBt').innerHTML, '<button type="button" data-acao="roteiro" aria-expanded="true">▴ Fechar roteiro</button>');
   await p.clicar({ acao: 'roteiro' });
   assert.deepStrictEqual([p.el('roteiro').innerHTML, p.pedidos.length], ['', 3], 'o botão fecha, sem pedir nada');
