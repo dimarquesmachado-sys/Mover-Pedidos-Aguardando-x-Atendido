@@ -184,6 +184,12 @@ const ANO = { de: '2026-01-01', ate: '2026-12-27' }, patches = (b) => b.idas.fil
       /* sem o carrinho, e sem saber se é isso que falta: o envio pode ser dividido */
       for (const diz of [undefined, 'feedback,pack_id']) { q = await rodada(parcial('/orders/' + V(3), venda3, diz), 3); assert.deepStrictEqual(q.slice(0, 3), [[null], 'HTTP 206 sem o carrinho' + (diz ? ' (o ML diz que falta: feedback,pack_id)' : '') + ': 1', true]); }
       q = await rodada(parcial('/shipments/3', {}, 'x<b>"' + 'y'.repeat(90)), 3); assert.strictEqual(q[1], 'HTTP 206 sem a modalidade do envio (o ML diz que falta: xb' + 'y'.repeat(58) + '): 1', 'o texto do ML vai limpo e curto');
+      /* (Codex #2617) o corte é só do texto: o carrinho que falta conta mesmo no fim da lista */
+      q = await rodada(parcial('/orders/' + V(3), venda3, 'feedback,'.repeat(8) + 'pack_id'), 3); assert.deepStrictEqual([q[0], q[2], /^HTTP 206 sem o carrinho \(o ML diz que falta: (feedback,)+feed.*\): 1$/.test(q[1])], [[null], true, true], q[1]);
+      /* (Codex #2617) mais de um remetente, e a venda veio sem a loja: não se sabe qual é o nosso, e pergunta de novo (não vira "sem o valor" por 30 dias) */
+      const dois = { senders: [{ user_id: 5, cost: 99 }, { user_id: 77, cost: 7 }] }, comDois = (venda) => (r) => (r === '/orders/' + V(3) ? { parcial: venda, diz: 'seller' } : r === '/shipments/3/costs' ? dois : tudo[r]);
+      q = await rodada(comDois(venda3), 3); assert.deepStrictEqual([q[0], q[1], q[2], q[3].livro().get(V(3)).motivo], [[null], 'a venda veio sem a loja, e o envio tem mais de um remetente: 1', true, undefined]);
+      q = await rodada(comDois(Object.assign({}, venda3, { seller: { id: 77 } })), 3); assert.deepStrictEqual(q[0], [7]);
       q = await rodada(parcial('/shipments/3', e3), 3); assert.deepStrictEqual(q.slice(0, 3), [[7], '', false]);
       q = await rodada(parcial('/shipments/3', { mode: 'me2', logistic_type: 'drop_off' }), 3); assert.deepStrictEqual(q[0], [7], 'o envio no outro formato');
       q = await rodada(parcial('/orders/' + V(3), { id: 1, status: 'cancelled' }), 3); assert.deepStrictEqual([q[0], q[1], q[3].livro().get(V(3)).motivo], [[null], '', 'cancelada'], 'cancelada não precisa do resto');

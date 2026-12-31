@@ -753,26 +753,44 @@
   {
    "nome": "p22 o que o ML diz que falta não vai no texto",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": "(diz ? ' (o ML diz que falta: ' + diz + ')' : '')",
+   "de": "(diz ? ' (o ML diz que falta: ' + diz.slice(0, 60) + ')' : '')",
    "para": "''"
   },
   {
    "nome": "p23 o texto do ML vai cru",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": ".replace(/[^\\w .,-]/g, '').slice(0, 60)",
-   "para": ".slice(0, 60)"
+   "de": ".replace(/[^\\w .,-]/g, ''), f =",
+   "para": ", f ="
   },
   {
    "nome": "p24 o texto do ML vai inteiro",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": ".replace(/[^\\w .,-]/g, '').slice(0, 60)",
-   "para": ".replace(/[^\\w .,-]/g, '')"
+   "de": "diz.slice(0, 60)",
+   "para": "diz"
   },
   {
    "nome": "p25 o transporte não traz o que falta",
    "arquivo": "lib/ads-coleta.js",
    "de": "r.headers.get('x-content-missing')",
    "para": "r.headers.get('x-outro')"
+  },
+  {
+   "nome": "p26 (Codex #2617) a conferência usa o texto cortado",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": ".replace(/[^\\w .,-]/g, ''), f =",
+   "para": ".replace(/[^\\w .,-]/g, '').slice(0, 60), f ="
+  },
+  {
+   "nome": "p27 (Codex #2617) sem a loja vira \"sem o valor\"",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (quem.length > 1 && eu == null) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "p28 (Codex #2617) com um remetente só, a loja também é exigida",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (quem.length > 1 && eu == null) throw",
+   "para": "if (eu == null) throw"
   }
  ]
 }
