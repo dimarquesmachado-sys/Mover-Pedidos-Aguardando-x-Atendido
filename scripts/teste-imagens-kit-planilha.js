@@ -8,7 +8,7 @@ const raiz = path.join(__dirname, '..'), html = fs.readFileSync(path.join(raiz, 
 const LIB = 'public/comum/terceiros/xlsx-0.18.5.js', X = require(path.join(raiz, LIB));
 const fonte = /const PL_CAB=[\s\S]*?\n(?=const plLib=)/.exec(html)[0];
 /* as funções da tela, com a página e os kits que o teste der */
-const tela = (atual, document) => new Function('atual', 'document', fonte + ';return {PL_CAB,PL_SEM,PL_TEXTO,plChave,plNum,plTxt,plId,plSku,plAcha,plFolha,plLinhas,plLer,plDaTela,plAplicar}')(atual, document);
+const tela = (atual, document) => new Function('atual', 'document', fonte + ';return {PL_CAB,PL_SEM,PL_TEXTO,PL_EAN,roboLigado,plChave,plNum,plTxt,plId,plSku,plAcha,plFolha,plLinhas,plLer,plDaTela,plAplicar}')(atual, document);
 const P = tela(null, { querySelectorAll: () => [] });
 
 /* ── a página de mentira: só o que as funções procuram ── */
@@ -16,9 +16,12 @@ const campo = (v, o) => Object.assign({ value: v, disabled: false, mexeu: 0, oni
 const achar = (mapa) => (sel) => { const m = /^\[data-([a-z]+)(?:=([a-z]+))?\]$/.exec(sel); if (!m) throw new Error('seletor que o teste não conhece: ' + sel); const v = mapa[m[1]]; return m[2] ? (v && v[m[2]]) || null : v || null; };
 function cartao(i, o) {
   const vars = (o.vars || []).map((v) => { const f = { sku: campo(v.sku), preco: campo(v.preco), peso: campo(v.peso), ean: campo(v.ean || '') }; return { dataset: { var: String(v.id) }, f, querySelector: achar({ v: f }) }; });
-  const fx = o.extra ? { nome: campo(o.extra.nome), sku: campo(o.extra.sku), preco: campo(o.extra.preco), peso: campo(o.extra.peso), ean: campo('') } : null, divX = fx ? { f: fx, querySelector: achar({ x: fx }) } : null;
-  const c = { dataset: { i: String(i) }, sku: campo(o.sku, { oninput: undefined }), marca: { disabled: !!o.criado }, vars, divX, caixa: o.extra ? { checked: !!o.extra.marcada, closest: (s) => (s === '.var' ? divX : null) } : null };
-  c.querySelector = (sel) => (sel === '[data-var]' ? vars[0] || null : sel === '[data-marca]' ? (o.semMarca ? null : c.marca) : sel === '[data-extra]' ? c.caixa : sel === '[data-c=sku]' ? c.sku : (() => { throw new Error('seletor que o teste não conhece: ' + sel); })());
+  /* a extra: os campos dela e, na empresa do robô das lixas, a caixinha "avisar o robô" com o nome que ele usa (`robo`: o nome; `roboFora`: a caixinha desmarcada; `roboSome`: a linha
+     dele escondida — o nome da extra não é "A COMBINAR") */
+  const fx = o.extra ? { nome: campo(o.extra.nome), sku: campo(o.extra.sku), preco: campo(o.extra.preco), peso: campo(o.extra.peso), ean: campo('') } : null, fr = o.extra && o.extra.robo != null ? { descricao: campo(o.extra.robo) } : null;
+  const cxRobo = fr ? { checked: !o.extra.roboFora, closest: (s) => { assert.strictEqual(s, '[hidden]'); return o.extra.roboSome ? {} : null; } } : null, divX = fx ? { f: fx, fr, querySelector: achar({ x: fx, r: fr, robo: cxRobo }) } : null;
+  const c = { dataset: { i: String(i) }, sku: campo(o.sku, { oninput: undefined }), nome: campo(o.nome || 'Kit ' + o.sku), marca: { disabled: !!o.criado }, vars, divX, caixa: o.extra ? { checked: !!o.extra.marcada, closest: (s) => (s === '.var' ? divX : null) } : null };
+  c.querySelector = (sel) => (sel === '[data-var]' ? vars[0] || null : sel === '[data-marca]' ? (o.semMarca ? null : c.marca) : sel === '[data-extra]' ? c.caixa : sel === '[data-c=sku]' ? c.sku : sel === '[data-c=nome]' ? c.nome : (() => { throw new Error('seletor que o teste não conhece: ' + sel); })());
   c.querySelectorAll = (sel) => (sel === '[data-var]' ? vars : (() => { throw new Error('seletor que o teste não conhece: ' + sel); })());
   return c;
 }
@@ -26,10 +29,11 @@ const G = [40, 60, 100], V = (vezes) => G.map((g, j) => ({ id: 301 + j, nome: 'G
 /* a tela com o kit de 10 (com a extra marcada) e o de 2 (sem) do 10-LIXA */
 function pagina(o = {}) {
   const kits = [{ vezes: 10, variacoes: V(10) }, { vezes: 2, variacoes: V(2) }].concat(o.maisKits || []);
-  const cards = [cartao(0, Object.assign({ sku: '100-LIXA', vars: V(10), extra: { nome: 'A COMBINAR', sku: '100-LIXA-A-COMBINAR', preco: '78,90', peso: '2', marcada: o.extra !== false } }, o.c0)), cartao(1, Object.assign({ sku: '20-LIXA', vars: V(2), extra: { nome: 'A COMBINAR', sku: '20-LIXA-A-COMBINAR', preco: '15,78', peso: '0,4', marcada: false } }, o.c1))].concat(o.maisCards || []);
+  const cards = [cartao(0, Object.assign({ sku: '100-LIXA', vars: V(10), extra: Object.assign({ nome: 'A COMBINAR', sku: '100-LIXA-A-COMBINAR', preco: '78,90', peso: '2', marcada: o.extra !== false, robo: 'Lixa Folha 225x275mm' }, o.x0) }, o.c0)), cartao(1, Object.assign({ sku: '20-LIXA', vars: V(2), extra: { nome: 'A COMBINAR', sku: '20-LIXA-A-COMBINAR', preco: '15,78', peso: '0,4', marcada: false } }, o.c1))].concat(o.maisCards || []);
   const atual = { base: { sku: '10-LIXA' }, kits };
   return { cards, T: tela(atual, { querySelectorAll: (sel) => { assert.strictEqual(sel, '#lista .card'); return cards; } }) };
 }
+const ROBO = 'Lixa Folha 225x275mm';
 const valores = (c) => [c.sku.value].concat(c.vars.map((v) => [v.f.sku.value, v.f.preco.value, v.f.peso.value, v.f.ean.value].join('|')));
 /* a planilha de verdade: escreve o .xlsx e lê de volta, como o navegador faz */
 const idaEVolta = (aoa) => { const ws = X.utils.aoa_to_sheet(aoa), wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Kits'); const de = X.read(X.write(wb, { type: 'buffer', bookType: 'xlsx' }), { type: 'buffer' }); return X.utils.sheet_to_json(de.Sheets[de.SheetNames[0]], { header: 1, raw: true, defval: '' }); };
@@ -48,29 +52,40 @@ assert.deepStrictEqual([P.plSku(' cafe '), P.plSku('café'), P.plSku('CAFE') ===
 /* ── baixar: o que está na tela vira as linhas da planilha ── */
 { const { T } = pagina(), ks = T.plDaTela(), L = T.plLinhas(ks);
   assert.deepStrictEqual(ks.map((k) => [k.vezes, k.pai, k.sku, k.variacoes.length, k.extra && k.extra.sku]), [[10, '10-LIXA', '100-LIXA', 3, '100-LIXA-A-COMBINAR'], [2, '10-LIXA', '20-LIXA', 3, null]], 'os dois kits; a extra só onde está marcada');
-  assert.deepStrictEqual(L[0], ['Quantos do pai no kit', 'O que é', 'Variação', 'Componente (SKU no produto pai)', 'Quantidade', 'SKU', 'Preço R$', 'Peso kg', 'Código de barras (EAN)']);
-  assert.deepStrictEqual(L.slice(1), [[10, 'kit', '', '10-LIXA', '', '100-LIXA', '', '', ''], [10, 'variação', 'GRÃO:40', '10-LIXA-40', 10, '100-LIXA-40', 78.9, 2, ''], [10, 'variação', 'GRÃO:60', '10-LIXA-60', 10, '100-LIXA-60', 78.9, 2, ''], [10, 'variação', 'GRÃO:100', '10-LIXA-100', 10, '100-LIXA-100', 78.9, 2, ''],
-    [10, 'extra', 'A COMBINAR', '(sem composição)', '', '100-LIXA-A-COMBINAR', 78.9, 2, ''], [2, 'kit', '', '10-LIXA', '', '20-LIXA', '', '', ''], [2, 'variação', 'GRÃO:40', '10-LIXA-40', 2, '20-LIXA-40', 78.9, 2, ''], [2, 'variação', 'GRÃO:60', '10-LIXA-60', 2, '20-LIXA-60', 78.9, 2, ''], [2, 'variação', 'GRÃO:100', '10-LIXA-100', 2, '20-LIXA-100', 78.9, 2, '']],
-  'uma linha por kit, por variação (com o componente e a quantidade) e pela extra');
+  /* (31/12) mais duas colunas, pra editar na planilha também — o dono: "deixa campo tb pra título, e campo pra como o robô vai chamar o produto … pra poder editar na planilha tb" */
+  assert.deepStrictEqual(L[0], ['Quantos do pai no kit', 'O que é', 'Variação', 'Componente (SKU no produto pai)', 'Quantidade', 'SKU', 'Preço R$', 'Peso kg', 'Código de barras (EAN)', 'Título do kit', 'Nome que o robô usa (A COMBINAR)']);
+  assert.deepStrictEqual(L.slice(1), [[10, 'kit', '', '10-LIXA', '', '100-LIXA', '', '', '', 'Kit 100-LIXA', ''], [10, 'variação', 'GRÃO:40', '10-LIXA-40', 10, '100-LIXA-40', 78.9, 2, '', '', ''], [10, 'variação', 'GRÃO:60', '10-LIXA-60', 10, '100-LIXA-60', 78.9, 2, '', '', ''], [10, 'variação', 'GRÃO:100', '10-LIXA-100', 10, '100-LIXA-100', 78.9, 2, '', '', ''],
+    [10, 'extra', 'A COMBINAR', '(sem composição)', '', '100-LIXA-A-COMBINAR', 78.9, 2, '', '', ROBO], [2, 'kit', '', '10-LIXA', '', '20-LIXA', '', '', '', 'Kit 20-LIXA', ''], [2, 'variação', 'GRÃO:40', '10-LIXA-40', 2, '20-LIXA-40', 78.9, 2, '', '', ''], [2, 'variação', 'GRÃO:60', '10-LIXA-60', 2, '20-LIXA-60', 78.9, 2, '', '', ''], [2, 'variação', 'GRÃO:100', '10-LIXA-100', 2, '20-LIXA-100', 78.9, 2, '', '', '']],
+  'uma linha por kit (com o título dele), por variação (com o componente e a quantidade) e pela extra (com o nome que o robô usa)');
+  /* o nome do robô só desce do kit que VAI avisar o robô: a caixinha dele marcada e a linha à vista (a mesma conta do "Criar no Bling") — senão a coluna fica vazia */
+  for (const x0 of [{ roboFora: true }, { roboSome: true }, { robo: null }]) { const q = pagina({ x0 }); assert.deepStrictEqual([q.T.plDaTela()[0].extra.robo, q.T.plLinhas(q.T.plDaTela())[5][10]], [null, ''], JSON.stringify(x0)); }
+  assert.deepStrictEqual([P.roboLigado({ querySelector: () => null }), P.roboLigado({ querySelector: () => ({ checked: true, closest: () => null }) }), P.roboLigado({ querySelector: () => ({ checked: false, closest: () => null }) }), P.roboLigado({ querySelector: () => ({ checked: true, closest: () => ({}) }) })], [false, true, false, false]);
   /* o que a pessoa já digitou na tela é o que desce */
   const p2 = pagina(); p2.cards[0].vars[1].f.sku.value = ' MEU-SKU '; p2.cards[0].vars[1].f.preco.value = 'oitenta'; p2.cards[0].vars[1].f.ean.value = '7891234567895'; p2.cards[0].sku.value = 'KIT-MEU';
-  assert.deepStrictEqual([p2.T.plLinhas(p2.T.plDaTela())[3], p2.T.plLinhas(p2.T.plDaTela())[1][5]], [[10, 'variação', 'GRÃO:60', '10-LIXA-60', 10, 'MEU-SKU', 'oitenta', 2, '7891234567895'], 'KIT-MEU']);
+  assert.deepStrictEqual([p2.T.plLinhas(p2.T.plDaTela())[3], p2.T.plLinhas(p2.T.plDaTela())[1][5]], [[10, 'variação', 'GRÃO:60', '10-LIXA-60', 10, 'MEU-SKU', 'oitenta', 2, '7891234567895', '', ''], 'KIT-MEU']);
+  p2.cards[0].nome.value = ' 100 x Lixas Meu Título '; p2.cards[0].divX.fr.descricao.value = ' Lixa do meu jeito '; { const l2 = p2.T.plLinhas(p2.T.plDaTela()); assert.deepStrictEqual([l2[1][9], l2[5][10]], ['100 x Lixas Meu Título', 'Lixa do meu jeito'], 'o título e o nome do robô que estão na tela'); }
   /* só os kits NOVOS de produto com variações: o já criado, o cartão de erro e o kit simples ficam fora */
   assert.deepStrictEqual(pagina({ c0: { criado: true } }).T.plDaTela().map((k) => k.vezes), [2]); assert.deepStrictEqual(pagina({ c1: { semMarca: true } }).T.plDaTela().map((k) => k.vezes), [10]);
   assert.deepStrictEqual(pagina({ c1: { vars: [] } }).T.plDaTela().map((k) => k.vezes), [10]); assert.deepStrictEqual(P.plDaTela(), [], 'antes de "Ver os kits" não há o que baixar'); assert.deepStrictEqual(tela(null, { querySelectorAll: () => pagina().cards }).plDaTela(), [], 'nem com cartões velhos na página'); assert.deepStrictEqual(P.plLinhas([]), [P.PL_CAB]); }
 
-/* ── a folha do Excel: as colunas de texto vão com o formato TEXTO, as vazias também — é o que impede o Excel de tirar o zero da frente do código de barras e de fazer de "10-12"
-   uma data quando a pessoa edita (Codex #2626). Lido de volta do .xlsx de verdade ── */
+/* ── a folha do Excel: as colunas de texto vão com o formato TEXTO, as vazias também — é o que impede o Excel de fazer de "10-12" uma data quando a pessoa edita (Codex #2626).
+   (31/12) A do CÓDIGO DE BARRAS saiu do Texto: o dono foi usar =PROCV() nela e o Excel mostrou a fórmula escrita ("me trava as fórmulas" — célula Texto não calcula). Ela vai como
+   número inteiro ("0": os 13 dígitos aparecem inteiros); o título e o nome do robô, sem formato (aceitam fórmula). Lido de volta do .xlsx de verdade ── */
 { const { T } = pagina(), L = T.plLinhas(T.plDaTela()), wb = X.utils.book_new(); X.utils.book_append_sheet(wb, T.plFolha(X, L), 'Kits'); const de = X.read(X.write(wb, { type: 'buffer', bookType: 'xlsx' }), { type: 'buffer', cellNF: true }).Sheets.Kits, em = (r, c) => de[X.utils.encode_cell({ r, c })];
-  assert.deepStrictEqual(T.PL_TEXTO, [1, 2, 3, 5, 8], 'o que é, a variação, o componente, o SKU e o código de barras');
-  for (let i = 1; i < L.length; i++) { for (const c of [1, 2, 3, 5, 8]) assert.ok(em(i, c) && em(i, c).z === '@', 'linha ' + (i + 1) + ', coluna ' + L[0][c] + ': formato Texto' + (L[i][c] === '' ? ' (mesmo vazia)' : '')); for (const c of [0, 4, 6, 7]) assert.ok(!em(i, c) || em(i, c).z !== '@', 'linha ' + (i + 1) + ', coluna ' + L[0][c] + ': número segue número'); }
-  assert.deepStrictEqual([em(2, 8).v, em(2, 8).t, em(2, 6).t, em(2, 6).v, T.plFolha(X, L)['!cols'].length], ['', 's', 'n', 78.9, 9]); }
+  assert.deepStrictEqual([T.PL_TEXTO, T.PL_EAN, L[0][T.PL_EAN]], [[1, 2, 3, 5], 8, 'Código de barras (EAN)'], 'Texto: o que é, a variação, o componente e o SKU; o código de barras, não');
+  for (let i = 1; i < L.length; i++) { for (const c of [1, 2, 3, 5]) assert.ok(em(i, c) && em(i, c).z === '@', 'linha ' + (i + 1) + ', coluna ' + L[0][c] + ': formato Texto' + (L[i][c] === '' ? ' (mesmo vazia)' : ''));
+    assert.ok(em(i, 8) && em(i, 8).z === '0', 'linha ' + (i + 1) + ': a célula do código de barras existe (mesmo vazia) e NÃO é Texto — a fórmula digitada ali calcula');
+    for (const c of [0, 4, 6, 7, 9, 10]) assert.ok(!em(i, c) || em(i, c).z !== '@', 'linha ' + (i + 1) + ', coluna ' + L[0][c] + ': sem o formato Texto'); }
+  assert.deepStrictEqual([em(2, 8).v, em(2, 8).t, em(2, 6).t, em(2, 6).v, T.plFolha(X, L)['!cols'].length, em(1, 9).v, em(5, 10).v], ['', 's', 'n', 78.9, 11, 'Kit 100-LIXA', ROBO]);
+  /* o código de barras que a tela já tinha desce inteiro (texto: o zero da frente fica); o que o Excel calculou por fórmula (um número) sobe inteiro, sem vírgula nem "E+12" */
+  const L2 = L.map((l) => l.slice()); L2[2][8] = '0789123456789'; const ws2 = T.plFolha(X, L2), wb2 = X.utils.book_new(); ws2[X.utils.encode_cell({ r: 3, c: 8 })] = { t: 'n', v: 7908840106407, f: 'PROCV(F4;Planilha1!A:B;2;0)', z: '0' }; X.utils.book_append_sheet(wb2, ws2, 'Kits');
+  const lido = T.plLer(X.utils.sheet_to_json(X.read(X.write(wb2, { type: 'buffer', bookType: 'xlsx' }), { type: 'buffer' }).Sheets.Kits, { header: 1, raw: true, defval: '' })); assert.deepStrictEqual([lido.linhas[1].ean, lido.linhas[2].ean], ['0789123456789', '7908840106407'], 'o texto como estava; o resultado da fórmula, os 13 dígitos'); }
 
 /* ── a planilha de verdade, ida e volta: o SKU e o código de barras voltam como texto, sem virar data nem número ── */
 { const { T } = pagina(); const L = T.plLinhas(T.plDaTela()); L[2][5] = '10-12'; L[2][8] = '7891234567895'; L[3][5] = '01/02'; L[3][6] = 80; L[3][7] = 0.25; const volta = idaEVolta(L), r = T.plLer(volta);
   assert.deepStrictEqual([volta[2][5], volta[2][8], volta[3][5], typeof volta[2][6]], ['10-12', '7891234567895', '01/02', 'number']);
-  assert.deepStrictEqual([r.ruins, r.linhas.length, r.linhas[0], r.linhas[1], r.linhas[2], r.linhas[4]], [[], 9, { n: 2, vezes: 10, tipo: 'kit', comp: '10-LIXA', sku: '100-LIXA', preco: '', peso: '', ean: '' }, { n: 3, vezes: 10, tipo: 'var', comp: '10-LIXA-40', sku: '10-12', preco: '78,90', peso: '2', ean: '7891234567895' },
-    { n: 4, vezes: 10, tipo: 'var', comp: '10-LIXA-60', sku: '01/02', preco: '80,00', peso: '0,25', ean: '' }, { n: 6, vezes: 10, tipo: 'extra', comp: '(sem composição)', sku: '100-LIXA-A-COMBINAR', preco: '78,90', peso: '2', ean: '' }]); }
+  assert.deepStrictEqual([r.ruins, r.linhas.length, r.linhas[0], r.linhas[1], r.linhas[2], r.linhas[4]], [[], 9, { n: 2, vezes: 10, tipo: 'kit', comp: '10-LIXA', sku: '100-LIXA', preco: '', peso: '', ean: '', nome: 'Kit 100-LIXA', robo: '' }, { n: 3, vezes: 10, tipo: 'var', comp: '10-LIXA-40', sku: '10-12', preco: '78,90', peso: '2', ean: '7891234567895', nome: '', robo: '' },
+    { n: 4, vezes: 10, tipo: 'var', comp: '10-LIXA-60', sku: '01/02', preco: '80,00', peso: '0,25', ean: '', nome: '', robo: '' }, { n: 6, vezes: 10, tipo: 'extra', comp: '(sem composição)', sku: '100-LIXA-A-COMBINAR', preco: '78,90', peso: '2', ean: '', nome: '', robo: ROBO }]); }
 
 /* ── ler: as colunas pelo nome, onde estiverem ── */
 { const CAB = P.PL_CAB, linha = [10, 'variação', 'GRÃO:40', '10-LIXA-40', 10, 'S-40', 80, 2, 7891234567895];
@@ -80,11 +95,16 @@ assert.deepStrictEqual([P.plSku(' cafe '), P.plSku('café'), P.plSku('CAFE') ===
   assert.deepStrictEqual(P.plLer([[' quantos do pai no kit ', 'O QUE É', 'componente', 'sku', 'preço', 'PESO', 'ean'], ['2', ' Variacao ', ' 10-lixa-40 ', ' s ', ' 9,90 ', '', '']]).linhas, [{ n: 2, vezes: 2, tipo: 'var', comp: '10-lixa-40', sku: 's', preco: '9,90', peso: '', ean: '' }], 'o nome da coluna sem ligar pra caixa, acento ou sobra; o texto do preço vai como a pessoa escreveu');
   /* o que não é a planilha dos kits */
   assert.strictEqual(P.plLer([CAB, [10, 'variação', '', '10-LIXA-40', 10, 10.5, 80, 2, '']]).linhas[0].sku, '10.5', 'o SKU que o Excel guardou como número não ganha vírgula');
-  for (const [aoa, diz] of [[[[CAB[0], 'SKU'], [10, 'X']], /não parece a planilha dos kits/], [[], /não parece a planilha dos kits: não achei as colunas "Quantos do pai no kit", "O que é" e "Componente \(SKU no produto pai\)"/], [[['SKU', 'Preço'], ['A', 1]], /não parece a planilha dos kits/], [[CAB.slice(0, 5), [10, 'kit', '', '10-LIXA', '']], /não tem nenhuma das colunas que a tela lê/],
+  for (const [aoa, diz] of [[[[CAB[0], 'SKU'], [10, 'X']], /não parece a planilha dos kits/], [[], /não parece a planilha dos kits: não achei as colunas "Quantos do pai no kit", "O que é" e "Componente \(SKU no produto pai\)"/], [[['SKU', 'Preço'], ['A', 1]], /não parece a planilha dos kits/], [[CAB.slice(0, 5), [10, 'kit', '', '10-LIXA', '']], /não tem nenhuma das colunas que a tela lê \(SKU, Preço, Peso, Código de barras, Título do kit, Nome que o robô usa\)/],
     [Array.from({ length: 25 }, () => ['x']).concat([CAB, linha]), /não parece a planilha dos kits/]]) assert.match(P.plLer(aoa).erro, diz);
   /* a linha que não diz o que é, ou sem quantos do pai, é dita pelo número dela — e não entra */
   const r = P.plLer([CAB, linha, [10, 'kits', '', '10-LIXA', '', 'K'], ['', 'variação', '', '10-LIXA-60', '', 'S'], [1, 'variação', '', '10-LIXA-60', '', 'S'], [2.5, 'kit', '', '10-LIXA', '', 'K'], ['dez', 'kit', '', '10-LIXA', '', 'K'], [3, 'EXTRA', '', '', '', 'E']]);
   assert.deepStrictEqual([r.ruins, r.linhas.map((l) => [l.n, l.tipo, l.vezes])], [[3, 4, 5, 6, 7], [[2, 'var', 10], [8, 'extra', 3]]]); }
+
+/* (31/12) a planilha só com o título, ou só com o nome do robô, também serve; e a planilha de ANTES (sem as duas colunas) continua lendo, sem mexer no título nem no nome do robô */
+{ const CAB = P.PL_CAB, so = (cols, linha) => P.plLer([cols.map((i) => CAB[i]), linha]);
+  assert.deepStrictEqual([so([0, 1, 3, 9], [10, 'kit', '10-LIXA', ' 100 x Lixas ']).linhas, so([0, 1, 3, 10], [10, 'extra', '', ' Lixa X ']).linhas], [[{ n: 2, vezes: 10, tipo: 'kit', comp: '10-LIXA', nome: '100 x Lixas' }], [{ n: 2, vezes: 10, tipo: 'extra', comp: '', robo: 'Lixa X' }]]);
+  assert.deepStrictEqual(Object.keys(P.plLer([CAB.slice(0, 9), [10, 'kit', '', '10-LIXA', '', 'K', '', '', '']]).linhas[0]), ['n', 'vezes', 'tipo', 'comp', 'sku', 'preco', 'peso', 'ean'], 'a planilha de antes: sem `nome` nem `robo` na linha'); }
 
 /* ── subir: a tela é preenchida pelo kit (quantos do pai) + o componente ── */
 { const { cards, T } = pagina(), CAB = P.PL_CAB;
@@ -93,7 +113,19 @@ assert.deepStrictEqual([P.plSku(' cafe '), P.plSku('café'), P.plSku('CAFE') ===
   assert.deepStrictEqual(valores(cards[0]), ['KIT-100', 'N-40|79,90||', 'N-60|81,50|2,25|7891234567895', '100-LIXA-100|78,90|2|'], 'pelo componente, não pela ordem das linhas; a célula vazia esvazia o campo; a variação que não veio fica como estava');
   assert.deepStrictEqual([cards[0].divX.f.sku.value, cards[0].divX.f.preco.value, cards[0].divX.f.nome.value, valores(cards[1])], ['N-EXTRA', '70,00', 'A COMBINAR', ['20-LIXA', '20-LIXA-40|78,90|2|', '20-LIXA-60|78,90|2|', 'D-100|16,00|0,4|']], 'a extra marcada é preenchida (o nome dela é da tela); o kit de 2 recebe só a linha dele');
   assert.deepStrictEqual([cards[0].vars[1].f.preco.mexeu, cards[0].vars[2].f.preco.mexeu, cards[0].divX.f.preco.mexeu], [1, 0, 1], 'o campo preenchido avisa a tela (é o que acerta o "preço de todas")');
-  assert.deepStrictEqual(r, { kits: 1, vars: 4, av: ['3 variações da tela não estavam na planilha e ficaram como estavam'] }); }
+  assert.deepStrictEqual(r, { kits: 1, vars: 4, av: ['3 variações da tela não estavam na planilha e ficaram como estavam'] });
+  assert.deepStrictEqual([cards[0].nome.value, cards[0].divX.fr.descricao.value, cards[0].nome.mexeu], ['Kit 100-LIXA', ROBO, 0], 'a planilha sem as colunas do título e do nome do robô não mexe neles'); }
+/* (31/12) o TÍTULO do kit e o NOME QUE O ROBÔ USA sobem da planilha: o título na linha do kit, o nome na linha da extra. Em branco, fica o da tela (não apaga) */
+{ const { cards, T } = pagina(), L = T.plLinhas(T.plDaTela()); L[1][9] = ' 100 x Lixas Folha Seco 225x275mm '; L[5][10] = ' Lixa Folha a Seco 225x275mm '; L[6][9] = '';
+  const r = T.plAplicar(T.plLer(idaEVolta(L)).linhas, []);
+  assert.deepStrictEqual([cards[0].nome.value, cards[0].nome.mexeu, cards[0].divX.fr.descricao.value, cards[0].divX.fr.descricao.mexeu, cards[1].nome.value, cards[1].nome.mexeu, r], ['100 x Lixas Folha Seco 225x275mm', 1, 'Lixa Folha a Seco 225x275mm', 1, 'Kit 20-LIXA', 0, { kits: 2, vars: 7, av: [] }], 'o título em branco não apaga o da tela; o campo preenchido avisa a tela (é o que refaz o exemplo do robô)');
+  /* o nome do robô da planilha pro kit que NÃO vai avisar o robô (a caixinha desmarcada, ou a extra com outro nome): não entra, e é dito — não some calado */
+  for (const x0 of [{ roboFora: true }, { roboSome: true }]) { const q = pagina({ x0 }), r2 = q.T.plAplicar([{ n: 6, vezes: 10, tipo: 'extra', comp: '', sku: 'E', robo: 'Outro nome' }], []);
+    assert.deepStrictEqual([q.cards[0].divX.fr.descricao.value, q.cards[0].divX.f.sku.value, r2.av[0]], [ROBO, 'E', 'o nome do robô do kit de 10 não entrou: esse kit não está marcado pra avisar o robô das lixas'], JSON.stringify(x0)); }
+  /* a empresa sem o robô das lixas (a extra não tem a linha dele): o nome da planilha não entra, é dito, e nada quebra; em branco, nem aviso */
+  { const q = pagina({ x0: { robo: null } }); assert.deepStrictEqual([q.T.plAplicar([{ n: 6, vezes: 10, tipo: 'extra', comp: '', sku: 'E', robo: 'N' }], []).av[0], q.T.plAplicar([{ n: 6, vezes: 10, tipo: 'extra', comp: '', sku: 'F', robo: '' }], []).av.filter((t) => /robô/.test(t))], ['o nome do robô do kit de 10 não entrou: esse kit não está marcado pra avisar o robô das lixas', []]); }
+  /* o campo travado (kit já criado nesta tela) não recebe o título */
+  { const q = pagina(); q.cards[0].nome.disabled = true; q.T.plAplicar([{ n: 2, vezes: 10, tipo: 'kit', comp: '10-LIXA', sku: 'K', nome: 'Novo' }], []); assert.strictEqual(q.cards[0].nome.value, 'Kit 100-LIXA'); } }
 /* o que fica de fora é dito */
 { const { cards, T } = pagina({ extra: false }), antes = cards.map(valores);
   const r = T.plAplicar([{ n: 2, vezes: 5, tipo: 'var', comp: '10-LIXA-40', sku: 'X' }, { n: 3, vezes: 10, tipo: 'var', comp: 'OUTRO-40', sku: 'X' }, { n: 4, vezes: 10, tipo: 'var', comp: '', sku: 'X' }, { n: 5, vezes: 10, tipo: 'extra', comp: '', sku: 'E' }, { n: 6, vezes: 7, tipo: 'kit', comp: '10-LIXA', sku: 'K' }], [9, 12]);
@@ -138,7 +170,9 @@ tem(/<div class="nota" id="plNota">[^<]+<\/div><div class="estado" id="plDiz" ar
 tem(/\$\('plan'\)\.hidden=!atual\.kits\.some\(k=>!k\.erro&&!k\.jaExiste&&k\.variacoes\);plDiz\(''\)\}/, 'o cartão da planilha só aparece com kit novo de produto com variações na tela'); tem(/\$\('fim'\)\.hidden=\$\('plan'\)\.hidden=true;/, 'e some enquanto a tela lê o Bling');
 tem(/\$\('fim'\)\.hidden=!document\.querySelector\('\[data-marca\]:not\(:disabled\)'\);\$\('plan'\)\.hidden=!plDaTela\(\)\.length;/, 'criados os kits, some se não sobrou kit novo');
 tem(/for\(const b of \['ver','criar','corrigirTodos','plBaixar','plSubir'\]\)\$\(b\)\.disabled=ocupado>0/, 'enquanto a tela grava, a planilha não baixa nem sobe');
-tem(/const ks=plDaTela\(\);if\(!ks\.length\)return plDiz\('Não há kit novo com variações na tela\.','av'\);/, 'baixar sem kit na tela diz por quê'); tem(/const X=await plLib\(\),ws=plFolha\(X,plLinhas\(ks\)\),wb=X\.utils\.book_new\(\);/, 'a planilha é a das linhas da tela, com as colunas de texto no formato Texto'); tem(/X\.writeFile\(wb,'kits-'\+atual\.base\.sku\.replace\(\/\[\^A-Za-z0-9\._-\]\+\/g,'_'\)\+'\.xlsx'\)/, 'o arquivo leva o SKU do produto pai');
+tem(/const ks=plDaTela\(\);if\(!ks\.length\)return plDiz\('Não há kit novo com variações na tela\.','av'\);/, 'baixar sem kit na tela diz por quê'); tem(/const X=await plLib\(\),ws=plFolha\(X,plLinhas\(ks\)\),wb=X\.utils\.book_new\(\);/, 'a planilha é a das linhas da tela, com as colunas de texto no formato Texto');
+tem(/<div class="nota" id="plNota">Pra muitas variações: baixe a planilha dos kits, troque no Excel o título do kit, o SKU, o preço, o peso, o código de barras e o nome que o robô usa, e suba de volta\. A tela é preenchida pra você conferir antes de criar\. Fórmula do Excel funciona em todas essas colunas, menos na do SKU \(ela é Texto, pra o Excel não trocar "10-12" por data\)\.<\/div>/, 'a explicação diz o que dá pra trocar e onde a fórmula funciona');
+tem(/a\.kits\+\(a\.kits===1\?' kit preenchidos':' kits preenchidos'\)/, 'o recado conta os kits (o título também sobe, não só o SKU)'); tem(/X\.writeFile\(wb,'kits-'\+atual\.base\.sku\.replace\(\/\[\^A-Za-z0-9\._-\]\+\/g,'_'\)\+'\.xlsx'\)/, 'o arquivo leva o SKU do produto pai');
 tem(/\$\('plSubir'\)\.onclick=\(\)=>\$\('plArq'\)\.click\(\);/, 'subir abre a escolha do arquivo'); tem(/const f=\$\('plArq'\)\.files\[0\];\$\('plArq'\)\.value='';if\(!f\)return;/, 'o mesmo arquivo pode ser subido de novo');
 tem(/X\.read\(await f\.arrayBuffer\(\),\{type:'array'\}\),ws=wb\.Sheets\[wb\.SheetNames\[0\]\],r=plLer\(ws\?X\.utils\.sheet_to_json\(ws,\{header:1,raw:true,defval:''\}\):\[\]\);/, 'lê a 1ª aba, célula por célula, sem formatar');
 tem(/if\(r\.erro\)return plDiz\('✖ '\+r\.erro,'err'\);const a=plAplicar\(r\.linhas,r\.ruins\);if\(a\.erro\)return plDiz\('✖ '\+a\.erro,'err'\);/, 'o erro da leitura e o da planilha de outro produto aparecem em vermelho');
