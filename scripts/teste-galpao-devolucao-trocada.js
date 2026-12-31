@@ -120,6 +120,14 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
       r = await ge.atualizar({ ler: bling(det), leituras: 40, presas, trocas: async () => ({ ok: true, triagens: { 34: T(TR('Q', 1)) } }) });
       assert.deepStrictEqual([r.ok, resumo(nota(34).itens)], [true, quer], '⚠️ a nota com peça na posição ainda sem registro não troca de produto');
     }
+    /* (Codex #2651) o guardar que cai ENTRE a resposta da triagem e a gravação da lista: em qualquer ponto da espera, o que foi guardado como X fica na linha do X */
+    for (let k = 0; k <= 12; k++) {
+      const g2 = GE.criar({ arquivo: path.join(dir, 'k' + k + '.json'), guardados: path.join(dir, 'k' + k + '-g.json'), agora: () => AGORA }), so = { 51: NOTA(51, [L('X', 2)]) }, le = () => g2.lista().notas.find((n) => n.id === '51').itens[0];
+      await g2.atualizar({ ler: bling(so), leituras: 40 }); let guardou = null, passos = Promise.resolve();
+      const guardar = () => { const it = le(); if (it.codigo === 'X') { assert.ok(g2.registrarGuarda({ nota: '51', item: 0, endereco: 'A-01', qtd: 1, envio: 'envio-k' + k }).ok); guardou = 'X'; } };   /* como a rota: lê o produto da linha e guarda, sem esperar no meio */
+      await g2.atualizar({ ler: bling(so), leituras: 40, presas: () => [], trocas: () => { const p = Promise.resolve({ ok: true, triagens: { 51: T(TR('Y', 2, 2)) } }); passos = p; for (let i = 0; i < k; i++) passos = passos.then(() => {}); passos = passos.then(guardar); return p; } }); await passos;
+      const fim = le(); assert.ok(guardou === 'X' ? fim.codigo === 'X' && fim.guardado === 1 : fim.codigo === 'Y' && !fim.guardado, '⚠️ guardou ' + guardou + ' no passo ' + k + ', e a linha virou ' + fim.codigo + ' com ' + fim.guardado);
+    }
     /* a triagem corrigida (não era trocada): volta a ser a nota */
     resp = { ok: true, triagens: { 34: T(TR('Q', 1)) } };
     await ge.atualizar({ ler: bling(det), leituras: 40, presas: () => ['31'], trocas: async () => resp });
