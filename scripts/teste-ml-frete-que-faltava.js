@@ -25,7 +25,7 @@ function banco(linhas) {
 function ml(rotas) {
   const m = { rotas, idas: [] };
   m.fetch = async (url, op) => { assert.strictEqual(op.method, 'GET'); assert.strictEqual(op.headers.Authorization, 'Bearer tk'); const r = url.replace('https://api.mercadolibre.com', ''); m.idas.push(r); const c = typeof m.rotas === 'function' ? m.rotas(r) : m.rotas[r];
-    if (c === 'cai') throw new Error('rede'); if (typeof c === 'number') return { status: c, json: async () => ({ message: 'x' }) }; return c === undefined ? { status: 404, json: async () => ({ message: 'nada' }) } : { status: 200, json: async () => JSON.parse(JSON.stringify(c)) }; };
+    if (c === 'cai') throw new Error('rede'); if (c && typeof c === 'object' && 'parcial' in c) return { status: 206, headers: { get: (n) => (n === 'x-content-missing' && c.diz) || null }, json: async () => JSON.parse(c.parcial === null ? '' : JSON.stringify(c.parcial)) }; if (typeof c === 'number') return { status: c, json: async () => ({ message: 'x' }) }; return c === undefined ? { status: 404, json: async () => ({ message: 'nada' }) } : { status: 200, json: async () => JSON.parse(JSON.stringify(c)) }; };
   return m;
 }
 const ordem = (n, envio, o) => ({ ['/orders/' + V(n)]: Object.assign({ id: Number(V(n)), status: 'paid', pack_id: null, seller: { id: 77 }, shipping: envio == null ? { id: null } : { id: envio } }, o) });
@@ -174,6 +174,28 @@ const ANO = { de: '2026-01-01', ate: '2026-12-27' }, patches = (b) => b.idas.fil
       t.m.rotas = Object.assign({}, R, ordem(4, 4), envio(4, 'drop_off', 9)); await perguntou(31); assert.deepStrictEqual([t.de(1)[0].frete_vendedor, t.de(4)[0].frete_vendedor], [5, 9], 'liberou: entra na conta');
       for (const st of [408, 500]) { t = monta([linha(1)], () => st); await t.p.acertar(ANO); assert.strictEqual(t.livro().get(V(1)).motivo, undefined, st + ' é queda, não resposta'); }
       t = monta(Array.from({ length: 14 }, (_, i) => linha(i + 1)), () => 403); await assert.rejects(t.p.rodar(), /não respondeu 10 vendas seguidas \(HTTP 403/, 'negou todas: é o acesso da conta, e a madrugada acusa'); }
+    /* 31/12: a resposta parcial do ML (HTTP 206) vale quando traz o que a conta lê; senão a venda fica sem resposta, e o texto diz o que faltou */
+    { const tudo = Object.assign({}, ordem(1, 1, { pack_id: Number(P(1)) }), ordem(2, 1, { pack_id: Number(P(1)) }), envio(1, 'drop_off', 9), { ['/packs/' + P(1)]: { orders: [{ id: Number(V(1)) }, { id: Number(V(2)) }] } }, ordem(3, 3), envio(3, 'drop_off', 7));
+      const parcial = (rota, corpo, diz) => (r) => (r === rota ? { parcial: corpo, diz } : tudo[r]), so = (o, ...campos) => Object.fromEntries(Object.entries(o).filter(([k]) => campos.includes(k)));
+      const rodada = async (rotas, ...vendas) => { const x = monta(vendas.map((v) => linha(v)), rotas), tx = await x.p.rodar(); return [vendas.map((v) => x.de(v)[0].frete_vendedor), (/ \[(.*)\]/.exec(tx) || [])[1] || '', /^PARCIAL/.test(tx), x]; };
+      const o3 = tudo['/orders/' + V(3)], e3 = tudo['/shipments/3'], c1 = '/packs/' + P(1);
+      const venda3 = so(o3, 'id', 'status', 'shipping', 'pack_id'); let q = await rodada(parcial('/orders/' + V(3), venda3, 'feedback'), 3); assert.deepStrictEqual(q.slice(0, 3), [[7], '', false], 'faltou o que a conta não usa: vale');
+      q = await rodada(parcial('/orders/' + V(1), so(tudo['/orders/' + V(1)], 'id', 'status', 'shipping', 'pack_id')), 1); assert.deepStrictEqual([q[0], q[1], q[3].livro().get(V(1)).de], [[9], '', 'envio'], 'trouxe o carrinho: vale mesmo sem o ML dizer o que falta');
+      /* sem o carrinho, e sem saber se é isso que falta: o envio pode ser dividido */
+      for (const diz of [undefined, 'feedback,pack_id']) { q = await rodada(parcial('/orders/' + V(3), venda3, diz), 3); assert.deepStrictEqual(q.slice(0, 3), [[null], 'HTTP 206 sem o carrinho' + (diz ? ' (o ML diz que falta: feedback,pack_id)' : '') + ': 1', true]); }
+      q = await rodada(parcial('/shipments/3', {}, 'x<b>"' + 'y'.repeat(90)), 3); assert.strictEqual(q[1], 'HTTP 206 sem a modalidade do envio (o ML diz que falta: xb' + 'y'.repeat(58) + '): 1', 'o texto do ML vai limpo e curto');
+      q = await rodada(parcial('/shipments/3', e3), 3); assert.deepStrictEqual(q.slice(0, 3), [[7], '', false]);
+      q = await rodada(parcial('/shipments/3', { mode: 'me2', logistic_type: 'drop_off' }), 3); assert.deepStrictEqual(q[0], [7], 'o envio no outro formato');
+      q = await rodada(parcial('/orders/' + V(3), { id: 1, status: 'cancelled' }), 3); assert.deepStrictEqual([q[0], q[1], q[3].livro().get(V(3)).motivo], [[null], '', 'cancelada'], 'cancelada não precisa do resto');
+      for (const [rota, corpo, falta, vendas] of [['/orders/' + V(3), so(o3, 'status', 'shipping', 'pack_id'), 'sem o número da venda', [3]], ['/orders/' + V(3), so(o3, 'id', 'shipping', 'pack_id'), 'sem a situação da venda', [3]], ['/orders/' + V(3), so(o3, 'id', 'status', 'pack_id'), 'sem o envio', [3]], ['/orders/' + V(3), { id: 1, status: 'paid', pack_id: null, shipping: { id: null } }, 'sem o envio', [3]],
+        ['/orders/' + V(3), so(o3, 'id', 'status', 'shipping'), 'sem o carrinho', [3]], ['/orders/' + V(3), null, 'vazio', [3]], ['/orders/' + V(3), [], 'vazio', [3]], ['/shipments/3', { logistic: { type: 'drop_off' } }, 'sem a modalidade do envio', [3]], ['/shipments/3', { logistic: { mode: 'me2' } }, 'sem o tipo do envio', [3]],
+        ['/shipments/3/costs', { senders: [{ user_id: 77, cost: 0 }] }, 'sem o custo inteiro', [3]], [c1, { orders: [{ id: Number(V(1)) }] }, 'sem a lista do carrinho', [1]], ['/orders/' + V(2), so(tudo['/orders/' + V(2)], 'id', 'status'), 'sem o envio', [1]]]) {
+        q = await rodada(parcial(rota, corpo), ...vendas); assert.deepStrictEqual(q.slice(0, 3), [[null], 'HTTP 206 ' + falta + ': 1', true], rota + ' ' + falta); assert.strictEqual(q[3].livro().get(V(vendas[0])).motivo, undefined, 'e pergunta de novo na próxima noite'); }
+      /* o número do carrinho no lugar do da venda */
+      const doCarrinho = Object.assign({}, tudo, { ['/packs/' + V(5)]: { parcial: { orders: [{ id: Number(V(3)) }] } } }); q = await rodada((r) => doCarrinho[r], 5); assert.deepStrictEqual(q.slice(0, 2), [[null], 'HTTP 206 sem a lista do carrinho: 1']);
+      Object.assign(doCarrinho, { ['/packs/' + V(5)]: { orders: [{ id: Number(V(3)) }] }, ['/orders/' + V(3)]: { parcial: so(o3, 'id', 'status', 'pack_id') } }); q = await rodada((r) => doCarrinho[r], 5); assert.deepStrictEqual(q.slice(0, 2), [[null], 'HTTP 206 sem o envio: 1']);
+      /* e a que ficou de fora entra quando ele responde inteiro */
+      q[3].m.rotas = Object.assign({}, doCarrinho, { ['/orders/' + V(3)]: o3 }); await q[3].p.rodar(); assert.strictEqual(q[3].de(5)[0].frete_vendedor, 7); }
     /* 429 e 401: para na hora, grava o que já sabia e diz */
     for (const [st, txt] of [[429, /pediu pausa/], [401, /recusou o login/]]) { t = monta([linha(1, { data_venda: '2026-01-20' }), linha(2), linha(3)], (x) => (x === '/orders/' + V(2) || x === '/orders/' + V(3) ? st : R[x])); r = await t.p.acertar(ANO); assert.ok(txt.test(r.parou)); assert.deepStrictEqual([r.restam, t.de(1)[0].frete_vendedor, t.m.idas.filter((x) => /orders/.test(x)).length], [2, 5, 2]); await assert.rejects(t.p.rodar(), txt); assert.ok(!t.p.jaRodou()); }
     /* fora do ar: 10 seguidas e para */
