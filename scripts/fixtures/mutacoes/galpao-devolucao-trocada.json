@@ -157,7 +157,7 @@
   {
    "nome": "e11 sem as variáveis fica perguntando",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "    if (r && r.sem_config) return;\n",
+   "de": "    if (r && r.sem_config) return null;\n",
    "para": ""
   },
   {
@@ -291,6 +291,12 @@
    "arquivo": "lib/galpao-no-caminho.js",
    "de": " && it.nao_veio !== true ? Number",
    "para": " ? Number"
+  },
+  {
+   "nome": "e16 troca numa volta e grava na outra",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    if (aplicarTrocas) aplicarTrocas();\n",
+   "para": "    if (aplicarTrocas) aplicarTrocas();\n    await null;\n"
   }
  ]
 }
