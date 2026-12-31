@@ -73,8 +73,8 @@
   {
    "nome": "e12 o SKU sugerido fica com hífen nas pontas",
    "arquivo": "lib/drive-imagens-kit-extra.js",
-   "de": "replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');",
-   "para": "replace(/[^A-Z0-9]+/g, '-');"
+   "de": ".replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/(^|-)A-COMBINAR",
+   "para": ".replace(/[^A-Z0-9]+/g, '-').replace(/(^|-)A-COMBINAR"
   },
   {
    "nome": "e13 o nome sem letra vira SKU só com hífen",
@@ -687,6 +687,42 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": ".c8{flex:1;min-width:min(210px,calc(100% - 104px))}",
    "para": ""
+  },
+  {
+   "nome": "e43 a extra \"A COMBINAR\" volta a sair -A-COMBINAR",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": ".replace(/(^|-)A-COMBINAR(?=-|$)/, '$1COMBINAR');",
+   "para": ";"
+  },
+  {
+   "nome": "e44 tira o A do fim de outra palavra (NA COMBINAR → N-COMBINAR)",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "/(^|-)A-COMBINAR(?=-|$)/, '$1COMBINAR')",
+   "para": "/()A-COMBINAR(?=-|$)/, '$1COMBINAR')"
+  },
+  {
+   "nome": "e45 encurta também o que só começa com COMBINAR (A COMBINARIA)",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "A-COMBINAR(?=-|$)/, '$1COMBINAR')",
+   "para": "A-COMBINAR/, '$1COMBINAR')"
+  },
+  {
+   "nome": "t29 a tela continua sugerindo -A-COMBINAR (diferente do servidor)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ".replace(/(^|-)A-COMBINAR(?=-|$)/,'$1COMBINAR');return s?",
+   "para": ";return s?"
+  },
+  {
+   "nome": "t30 a tela tira o A do fim de outra palavra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "/(^|-)A-COMBINAR(?=-|$)/,'$1COMBINAR')",
+   "para": "/()A-COMBINAR(?=-|$)/,'$1COMBINAR')"
+  },
+  {
+   "nome": "t31 a tela encurta também A COMBINARIA",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "A-COMBINAR(?=-|$)/,'$1COMBINAR')",
+   "para": "A-COMBINAR/,'$1COMBINAR')"
   }
  ]
 }

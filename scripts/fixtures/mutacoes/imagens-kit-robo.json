@@ -737,28 +737,28 @@
    "para": ""
   },
   {
-   "nome": "a1 o kit com variações que nasceu com o SKU de antes não é mais reconhecido",
+   "nome": "a1 o kit com variações que nasceu com o SKU de uma regra de antes não é mais reconhecido",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "const antes = K.skuDeAntes(base, s.vezes), ka = antes ?",
-   "para": "const antes = null, ka = antes ?"
+   "de": "for (const antes of K.skusDeAntes(base, s.vezes)) { const ka = await",
+   "para": "for (const antes of []) { const ka = await"
   },
   {
    "nome": "a2 o SKU de antes vale pra produto que não é o kit deste pai",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "if (aa && (aa.naoLeu || (!aa.erro && aa.casadas))) { a = aa; k.sku = antes; }",
-   "para": "if (aa) { a = aa; k.sku = antes; }"
+   "de": "if (aa && (aa.naoLeu || (!aa.erro && aa.casadas))) { a = aa; k.sku = antes; break; }",
+   "para": "if (aa) { a = aa; k.sku = antes; break; }"
   },
   {
    "nome": "a3 achou o SKU de antes e não leu: oferece criar outro",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "if (aa && (aa.naoLeu || (!aa.erro && aa.casadas))) { a = aa; k.sku = antes; }",
-   "para": "if (aa && (!aa.erro && aa.casadas)) { a = aa; k.sku = antes; }"
+   "de": "if (aa && (aa.naoLeu || (!aa.erro && aa.casadas))) { a = aa; k.sku = antes; break; }",
+   "para": "if (aa && (!aa.erro && aa.casadas)) { a = aa; k.sku = antes; break; }"
   },
   {
    "nome": "a4 o kit de antes aparece com o SKU de hoje",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "{ a = aa; k.sku = antes; }",
-   "para": "{ a = aa; }"
+   "de": "{ a = aa; k.sku = antes; break; }",
+   "para": "{ a = aa; break; }"
   },
   {
    "nome": "a5 o kit que o Bling não devolveu não é marcado como não lido",
@@ -771,6 +771,18 @@
    "arquivo": "lib/drive-imagens-kit-extra.js",
    "de": "String(skuKit).replace(/(.)-PAI$/i, '$1') + '-' + s : ''",
    "para": "String(skuKit) + '-' + s : ''"
+  },
+  {
+   "nome": "a7 a extra do kit novo volta a sair -A-COMBINAR (não é o SKU que o dono escolheu)",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": ".replace(/(^|-)A-COMBINAR(?=-|$)/, '$1COMBINAR');",
+   "para": ";"
+  },
+  {
+   "nome": "a8 o kit das lixas volta a sair com o número trocado (40-AE-…)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "  if (!regra && pecasBase > 1 && new RegExp('^' + pecasBase + '[-_.]').test(skuBase)) return vezes + 'x' + skuBase;\n",
+   "para": ""
   }
  ]
 }

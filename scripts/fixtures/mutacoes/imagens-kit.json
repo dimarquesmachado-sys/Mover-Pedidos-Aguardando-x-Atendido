@@ -186,10 +186,10 @@
    "para": "pecasBase + '(\\\\s+' + escRe(palavra) + ')', 'gi')"
   },
   {
-   "nome": "k31 o SKU que começa pela contagem cai na regra antiga (2x10-…)",
+   "nome": "k31 o SKU que começa pela contagem volta a trocar o número (40-AE-…), em vez de 4x10-AE-…",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "if (!deAntes && pecasBase > 1 && new RegExp('^' + pecasBase",
-   "para": "if (!deAntes && pecasBase > 9999 && new RegExp('^' + pecasBase"
+   "de": "  if (!regra && pecasBase > 1 && new RegExp('^' + pecasBase + '[-_.]').test(skuBase)) return vezes + 'x' + skuBase;\n",
+   "para": ""
   },
   {
    "nome": "k32 a medida \"10x10\" do começo do SKU é tratada como contagem",
@@ -222,22 +222,22 @@
    "para": "x(?!\\\\d))').test(skuBase)"
   },
   {
-   "nome": "k37 o kit que nasceu com o SKU de antes não é mais reconhecido (a tela oferece criar outro)",
+   "nome": "k37 o kit que nasceu com o SKU de uma regra de antes não é mais reconhecido (a tela oferece criar outro)",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "const antes = skuDeAntes(base, k.vezes), ra = antes ? await",
-   "para": "const antes = null, ra = antes ? await"
+   "de": "for (const antes of skusDeAntes(base, k.vezes)) { const ra = await",
+   "para": "for (const antes of []) { const ra = await"
   },
   {
    "nome": "k38 o SKU de antes vale mesmo no produto que não é N x o pai",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "if (!ka || !acertos(ka, base, k.vezes).erro) { r = ra;",
-   "para": "if (!ka || ka) { r = ra;"
+   "de": "if (ka && acertos(ka, base, k.vezes).erro) continue;",
+   "para": ""
   },
   {
    "nome": "k39 achou o SKU de antes e não leu o produto: trata como se não existisse",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "if (!ka || !acertos(ka, base, k.vezes).erro) { r = ra;",
-   "para": "if (ka && !acertos(ka, base, k.vezes).erro) { r = ra;"
+   "de": "if (ka && acertos(ka, base, k.vezes).erro) continue;",
+   "para": "if (!ka || acertos(ka, base, k.vezes).erro) continue;"
   },
   {
    "nome": "k40 o kit de antes aparece com o SKU de hoje (o conserto iria pro SKU errado)",
@@ -248,26 +248,44 @@
   {
    "nome": "k41 o SKU de antes é procurado mesmo quando é o mesmo de hoje",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "return antes !== skuKit(base.codigo, itensDoPai(base.nome), vezes) ? antes : null;",
-   "para": "return antes;"
+   "de": ".filter((sku) => sku !== hoje);",
+   "para": ";"
   },
   {
-   "nome": "k42 a regra de antes lê o título com a contagem de hoje",
+   "nome": "k42 a regra de antes de 31/12 lê o título com a contagem de hoje",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "skuKit(base.codigo, contar(base.nome, true), vezes, true);",
-   "para": "skuKit(base.codigo, contar(base.nome, false), vezes, true);"
+   "de": "skuKit(base.codigo, contar(base.nome, true), vezes, 'antiga')",
+   "para": "skuKit(base.codigo, contar(base.nome, false), vezes, 'antiga')"
   },
   {
-   "nome": "k43 a regra de antes troca o número da frente, como a de hoje",
+   "nome": "k43 o SKU da manhã de 31/12 (40-AE-…) não é mais procurado",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "contar(base.nome, true), vezes, true);",
-   "para": "contar(base.nome, true), vezes, false);"
+   "de": "[...new Set([skuKit(base.codigo, itensDoPai(base.nome), vezes, 'manha'), ",
+   "para": "[...new Set(["
   },
   {
    "nome": "k44 sem ler o kit de antes, a tela mostra a conta do acerto de um produto vazio",
    "arquivo": "lib/drive-imagens-kit.js",
    "de": "const a = semLer ? { erro: semLer } : acertos(kit || {}, base, k.vezes);",
    "para": "const a = acertos(kit || {}, base, k.vezes);"
+  },
+  {
+   "nome": "k45 a contagem seguida de x também vira NxSKU (10x-LIXA → 2x10x-LIXA)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "'[-_.]').test(skuBase)) return vezes + 'x' + skuBase;",
+   "para": "'[-_.x]').test(skuBase)) return vezes + 'x' + skuBase;"
+  },
+  {
+   "nome": "k46 só o hífen conta como separador depois da contagem",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "'[-_.]').test(skuBase)) return vezes + 'x' + skuBase;",
+   "para": "'[-]').test(skuBase)) return vezes + 'x' + skuBase;"
+  },
+  {
+   "nome": "k47 o kit sai NxSKU sem o x (410-AE-…)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "'[-_.]').test(skuBase)) return vezes + 'x' + skuBase;",
+   "para": "'[-_.]').test(skuBase)) return vezes + skuBase;"
   }
  ]
 }
