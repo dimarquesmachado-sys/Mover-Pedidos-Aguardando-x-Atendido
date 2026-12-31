@@ -1,0 +1,117 @@
+{
+ "origem": "31/12/2026 — a sugestão do 🚚 A guardar obedece a triagem (o dono: \"nada pode vazar deixar guardar produto DEFEITO em lugar de estoque BOM\" · \"item por item, o roteiro tb\" · \"tem q fazer uma cor diferente pro card quando for defeito\")",
+ "_nota": "lib/checkout/rotas-galpao-entradas.js › triagensDaLista, triDasLinhas (o `tri` de cada item na lista) · lib/checkout/painel/guardar.html › boaDe, triFrases, itemHtml, montarPlano, planoItemHtml, gruposDoRoteiro, roteiroHtml, carregarSugestao · lib/galpao-triagem-devolucao.js › cabemAinda",
+ "testes": [
+  "scripts/teste-galpao-guardar-obedece-triagem.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 o Devoluções não respondeu vira 'sem triagem'",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!tri) { for (const i of linhas) saida[i] = { sabe: false }; continue; }",
+   "para": "if (!tri) { for (const i of linhas) saida[i] = { sem_triagem: true }; continue; }"
+  },
+  {
+   "nome": "s2 as boas não olham a triagem",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "let boas = cabe.boa, defs = cabe.defeito;",
+   "para": "let boas = falta, defs = cabe.defeito;"
+  },
+  {
+   "nome": "s3 cada linha do mesmo SKU com a franquia inteira",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "        boas -= boa; defs -= defeito;\n",
+   "para": ""
+  },
+  {
+   "nome": "s4 a resposta boa nunca é reaproveitada",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "t - _triLista.em < TRI_LISTA_MS",
+   "para": "t - _triLista.em < 0"
+  },
+  {
+   "nome": "s5 a compra também ganha tri",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "|| it.nao_veio === true || !ehDevolucao(it.cfop)) return;\n      const k = chaveSku(it.codigo);",
+   "para": "|| it.nao_veio === true) return;\n      const k = chaveSku(it.codigo);"
+  },
+  {
+   "nome": "s6 sem a ligação com o Devoluções vira 'não sei'",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!(tl && tl.sem_config)) {",
+   "para": "if (true) {"
+  },
+  {
+   "nome": "s7 a peça que a triagem não sabe dizer vale duas vezes (boa E defeito)",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": ", recebidas - jb - jd - boa));",
+   "para": ", recebidas - jb - jd));"
+  },
+  {
+   "nome": "t1 a tela pede posição pro que falta, não pras boas",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(triSabe(it) ? Math.min(faltaDe(it), triDe(it).boa) : faltaDe(it));   /* quantas",
+   "para": "(faltaDe(it));   /* quantas"
+  },
+  {
+   "nome": "t2 o card do defeito sem a cor",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "'<div class=\"item' + (comDef ? ' com-def' : '') + '\">'",
+   "para": "'<div class=\"item\">'"
+  },
+  {
+   "nome": "t3 sem peça boa, o plano pede posição mesmo assim",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (!falta) { p.linhas.push({ it, falta: 0, linhas, tri }); mostrar(ultima); continue; }",
+   "para": ""
+  },
+  {
+   "nome": "t4 o roteiro leva o defeito pra parada de venda",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const f = guardavel(it) ? boaDe(it) : 0;",
+   "para": "const f = guardavel(it) ? faltaDe(it) : 0;"
+  },
+  {
+   "nome": "t5 o roteiro não diz o que ficou fora",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (foraTri.length) h +=",
+   "para": "if (false) h +="
+  },
+  {
+   "nome": "t6 a dica do Guardar sugere posição de venda pro defeito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "  if (!boas) { g0.sug = null; g0.sugHtml = triH; mostrarSugestao(); return; }\n",
+   "para": ""
+  },
+  {
+   "nome": "t7 o plano cala o defeito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "if (l.tri && !l.r) return '<div class=\"pl-it\">' + nome + triH + '</div>';",
+   "para": "if (l.tri && !l.r) return '<div class=\"pl-it\">' + nome + '</div>';"
+  },
+  {
+   "nome": "t8 o card cala a frase do defeito",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "'</div>' + triH + trocadoHtml(it)",
+   "para": "'</div>' + trocadoHtml(it)"
+  },
+  {
+   "nome": "t9 no celular o aviso fica sem lugar no desenho do item",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "grid-template-areas:\"n n n\" \"f s q\" \"f e q\" \"d d d\" \"t t t\"",
+   "para": "grid-template-areas:\"n n n\" \"f s q\" \"f e q\" \"t t t\""
+  },
+  {
+   "nome": "s8 as boas passam do que a triagem recebeu",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "- jb, recebidas - jb - jd));",
+   "para": "- jb));"
+  },
+  {
+   "nome": "t10 os avisos do card soltos no desenho (um em cima do outro)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "'<div class=\"tris\">' + tf.map",
+   "para": "'<div>' + tf.map"
+  }
+ ]
+}

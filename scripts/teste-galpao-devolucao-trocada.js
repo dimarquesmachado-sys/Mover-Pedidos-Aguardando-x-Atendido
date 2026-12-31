@@ -149,7 +149,8 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
     const rota = RE.criar({ prefixo: '/' + id, json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (req) => req.corpo, validarSessao: () => ({ nome: 'lucas' }), CACHE_DIR: cache, blingGet: bling(det), empresaId: id,
       agora: () => relogio, esperaAgoraMs: 2000, souAdmin: () => admin, depoisDaEntrada: async (o) => { bl.push(o.sku); return null; }, ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }), conferirPeso: async () => ({ passa: true }), embaixoDe: () => true,
       lerIndiceEan: () => ({ 7898680308188: { sku: 'G12-B-G9', img: 'https://foto/g9.jpg' }, 'sku:G12-B-G9': { sku: 'G12-B-G9' }, 7890000000001: { sku: 'GLOBO12-BRANCO', img: 'https://foto/x.jpg' } }),
-      triagemDaDevolucao: { triagemDe: async (o) => Object.assign({ ok: true }, tri[o.nota]), triagensDe: async (o) => { lotes.push(o); return responde ? { ok: true, triagens: tri } : { ok: false, triagens: {} }; } } });
+      triagemDaDevolucao: { triagemDe: async (o) => Object.assign({ ok: true }, tri[o.nota]), triagensDe: async (o) => { if (o.pra !== 'lista') lotes.push(o);   /* (31/12: a LISTA também pergunta — o `tri` de cada item; aqui contam só as idas da rodada) */
+        return responde ? { ok: true, triagens: tri } : { ok: false, triagens: {} }; } } });
     const pedir = async (metodo, caminho, corpo) => { const res = {}; await rota({ headers: { cookie: 'u' }, corpo }, res, new URL('http://x/' + id + caminho), metodo); return res; };
     await pedir('GET', '/guardar-notas'); await rota.rodada();
     let l = (await pedir('GET', '/guardar-notas')).o, n = l.notas.find((x) => x.id === '41');
