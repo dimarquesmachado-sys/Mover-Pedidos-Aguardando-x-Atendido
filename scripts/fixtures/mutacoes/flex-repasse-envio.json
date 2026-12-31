@@ -153,8 +153,38 @@
     {
       "nome": "c6 a comparação pergunta todas",
       "arquivo": "lib/checkout/flex-repasse-envio.js",
-      "de": "Math.max(0, AMOSTRA - tem)",
+      "de": "antes ? Math.max(0, AMOSTRA - tem) : AMOSTRA",
       "para": "999"
+    },
+    {
+      "nome": "c7 a rodada sem prova devolve a confiança",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "if (c.comparadas < MINIMO) c.vale = antes;",
+      "para": ""
+    },
+    {
+      "nome": "c8 a prova sai com a venda conferida",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "f.set(x.venda, Object.assign({}, y, { extrato: x.extrato }));",
+      "para": "void 0;"
+    },
+    {
+      "nome": "c9 reprovado, não procura prova nova",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "antes ? Math.max(0, AMOSTRA - tem) : AMOSTRA",
+      "para": "Math.max(0, AMOSTRA - tem)"
+    },
+    {
+      "nome": "c10 a prova velha pesa pra sempre",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": ".slice(0, PROVAS);",
+      "para": ";"
+    },
+    {
+      "nome": "c11 o extrato que mudou depois não atualiza a prova",
+      "arquivo": "lib/checkout/flex-repasse-envio.js",
+      "de": "&& y.extrato !== x.extrato",
+      "para": "&& y.extrato === undefined"
     },
     {
       "nome": "d1 a dúvida do extrato vale pelo ML",
