@@ -8,6 +8,8 @@ const calado = console.log; console.log = () => {};
 const url = (n) => 'https://lh3.googleusercontent.com/d/' + n, fora = (...n) => ({ imagens: { externas: n.map((x) => ({ link: url(x) })), internas: [] } }), dentro = (n) => ({ imagens: { externas: [], internas: Array.from({ length: n }, () => ({ link: 'https://orgbling.s3.amazonaws.com/x?Expires=1', validade: '2026-12-30' })) } });
 /* como o Bling de verdade: manda-se `externa`, lê-se `externas`; o link vazio tira a foto daquela posição */
 const grava = (c) => (c.midia ? { midia: { imagens: { externas: c.midia.imagens.externa.filter((x) => x.link), internas: [] } } } : {});
+/* (31/12) o kit de variações do dono: o Bling aceita o "externa" e NÃO grava; pelo campo oficial da API ("imagensURL"), grava */
+const soOficial = (c) => (c.midia ? { midia: { imagens: { externas: (c.midia.imagens.imagensURL || []).filter((x) => x.link), internas: [] } } } : {});
 const comp = (id, q) => ({ tipoEstoque: 'V', lancamentoEstoque: 'P', componentes: [{ produto: { id }, quantidade: q }] });
 const fotosDe = (p) => (((p.midia || {}).imagens || {}).externas || []).map((x) => x.link.split('/').pop());
 const grao = (id, g, midia) => ({ id, codigo: '10-G' + g, nome: 'Lixa', formato: 'S', situacao: 'A', preco: 10, estrutura: { componentes: [] }, variacao: { nome: 'GRÃO:' + g }, midia });
@@ -31,6 +33,8 @@ function lixas(o = {}) {
     /* de novo: já tem foto, nada é mexido */
     r = await copia(m); assert.deepStrictEqual([r.itens.map((x) => x.jaTinha), m.posts.length], [[2, 2, 2, 2], 4], T + 'mexeu em quem já tinha foto');
     p = (await m.pedir('/api/kit-previa', { skuBase: '10-PAI', vezes: [3] })).j; assert.strictEqual(p.kits[0].semFotos, 0);
+    /* (31/12) e no Bling que só grava pelo campo oficial (o kit de variações do dono), nas três empresas */
+    { const mo = montar(pasta, { banco: lixas(), torto: soOficial }), ro = await copia(mo); assert.deepStrictEqual([ro.itens.map((x) => x.copiadas), fotosDe(mo.banco[401]), mo.posts.length], [[2, 2, 2, 2], ['v40', 'medida'], 8], T + JSON.stringify(ro)); }
     /* o produto simples */
     m = montar(pasta, { banco: { 50: Object.assign({}, K5G, { midia: fora('a', 'b', 'c') }), 70: { id: 70, codigo: 'K10G', formato: 'E', situacao: 'A', estrutura: comp(50, 2) }, 71: { id: 71, codigo: 'K15G', formato: 'E', situacao: 'A', estrutura: comp(50, 3), midia: fora('minha') }, 72: { id: 72, codigo: 'OUTRO2', formato: 'E', situacao: 'A', estrutura: comp(99, 2) } }, torto: grava });
     p = (await m.pedir('/api/kit-previa', { skuBase: 'K5G', vezes: [2, 3] })).j; assert.deepStrictEqual([p.base.fotos.n, p.kits.map((k) => [k.produtos, k.semFotos])], [3, [[1, 1], [1, 0]]]);
@@ -68,11 +72,24 @@ function lixas(o = {}) {
   { const m = montar(G, { banco: lixas(), naoGrava: true }), r = await copia(m); assert.ok(r.itens.every((x) => x.erro && !x.copiadas), JSON.stringify(r));
     /* (31/12) conferido e a foto não está lá: a tela diz que NÃO entrou (não "não consegui conferir") e o que o Bling respondeu junto do 200 — o dono, com 7 de 7 que não copiavam:
        "não tá conseguindo copiar as imagens, pq será?" */
-    assert.deepStrictEqual([...new Set(r.itens.map((x) => x.erro))], ['a foto não entrou: o Bling aceitou, mas ficou com 0 foto(s) em vez de 2 (e não disse por quê)'], 'sem aviso do Bling, diz que ele não disse por quê');
+    assert.deepStrictEqual([...new Set(r.itens.map((x) => x.erro))], ['a foto não entrou: o Bling aceitou, mas ficou com 0 foto(s) em vez de 2, pelos dois campos de foto da API dele (e não disse por quê)'], 'sem aviso do Bling, diz que ele não disse por quê');
+    assert.deepStrictEqual(m.posts.map((c) => Object.keys(c.midia.imagens)[0]), ['externa', 'imagensURL', 'externa', 'imagensURL', 'externa', 'imagensURL', 'externa', 'imagensURL'], 'antes de dizer que não entrou, tentou pelo campo oficial também');
     const r2 = await copia(montar(G, { banco: lixas(), naoGrava: true, avisa: { warnings: [{ message: 'A imagem não pôde ser salva: dimensões abaixo do mínimo' }, 'e mais esta'] } }));
-    assert.strictEqual(r2.itens[1].erro, 'a foto não entrou: o Bling aceitou, mas ficou com 0 foto(s) em vez de 2 — o Bling respondeu: A imagem não pôde ser salva: dimensões abaixo do mínimo; e mais esta', 'com aviso, o aviso do Bling vai inteiro pra tela');
+    assert.strictEqual(r2.itens[1].erro, 'a foto não entrou: o Bling aceitou, mas ficou com 0 foto(s) em vez de 2, pelos dois campos de foto da API dele — o Bling respondeu: A imagem não pôde ser salva: dimensões abaixo do mínimo; e mais esta', 'com aviso, o aviso do Bling vai inteiro pra tela');
     /* o aviso comprido cabe (até 400 letras dele); e o Bling que caiu na leitura de volta continua "não consegui conferir", sem dizer que não entrou */
     const longo = 'x'.repeat(390), r3 = await copia(montar(G, { banco: lixas(), naoGrava: true, avisa: { warnings: [longo] } })); assert.ok(r3.itens[1].erro.endsWith('o Bling respondeu: ' + longo), r3.itens[1].erro); }
+  /* (31/12) O CASO DO DONO ("não tá conseguindo copiar as imagens, pq será?"): no kit de variações o Bling aceitava o campo de sempre e os 7 produtos seguiam sem foto — o pai do
+     kit, as variações com composição e a extra. Pelo campo oficial da API (imagensURL) a 2ª tentativa vai na hora, com a composição junto, e a foto é conferida de novo */
+  { const m = montar(G, { banco: lixas(), torto: soOficial }); let r = await copia(m);
+    assert.deepStrictEqual([r.itens, [400, 401, 402, 403].map((id) => fotosDe(m.banco[id]))], [[{ qual: '3x10-PAI', copiadas: 2 }, { qual: 'GRÃO:40', copiadas: 2 }, { qual: 'GRÃO:60', copiadas: 2 }, { qual: 'GRÃO:80', copiadas: 2 }], [['capa', 'medida'], ['v40', 'medida'], ['v60', 'medida'], ['capa', 'medida']]], JSON.stringify(r));
+    assert.deepStrictEqual(m.posts.map((c) => Object.keys(c.midia.imagens)[0]), ['externa', 'imagensURL', 'externa', 'imagensURL', 'externa', 'imagensURL', 'externa', 'imagensURL'], 'o de sempre primeiro; o oficial só depois de conferir que não ficou');
+    assert.deepStrictEqual([m.posts[1], m.posts[3].estrutura.componentes, m.posts[3].midia], [{ midia: { imagens: { imagensURL: [{ link: url('capa') }, { link: url('medida') }] } } }, [{ componente: { id: 301 }, quantidade: 3 }], { imagens: { imagensURL: [{ link: url('v40') }, { link: url('medida') }] } }], 'os mesmos links, na ordem, e a composição junto');
+    r = await copia(m); assert.deepStrictEqual([r.itens.map((x) => x.jaTinha), m.posts.length], [[2, 2, 2, 2], 8], 'de novo: já tem foto, nada é mexido');
+    /* o Bling RECUSA o oficial: a foto não entrou, com o que ele disse; o Bling CAI no oficial, ou segura a cota (429) até a última tentativa: não se sabe ("não consegui conferir") */
+    const no2o = (st, c) => { const n = {}; return (me, u) => { if (me !== 'PATCH') return null; const id = u.pathname.split('/').pop(); n[id] = (n[id] || 0) + 1; return n[id] >= 2 ? [st, c] : null; }; };
+    r = await copia(montar(G, { banco: lixas(), torto: soOficial, antes: no2o(400, { error: { type: 'VALIDATION_ERROR', description: 'a URL da imagem é inválida' } }) }));
+    assert.ok(r.itens.every((x) => !x.copiadas && x.erro.startsWith('a foto não entrou: o Bling aceitou pelo campo de sempre e não gravou; pelo campo oficial (imagensURL) ele recusou: Bling PATCH /produtos/40') && x.erro.includes('a URL da imagem é inválida')), JSON.stringify(r));
+    for (const st of [500, 429]) { r = await copia(montar(G, { banco: lixas(), torto: soOficial, antes: no2o(st, {}) })); assert.ok(r.itens.every((x) => !x.copiadas && new RegExp('^não consegui conferir se a foto entrou \\(Bling PATCH /produtos/40\\d ' + st).test(x.erro)), st + ': ' + JSON.stringify(r)); } }
   /* o pai com variações e um "kit" simples com aquele SKU: não mexe. Dois cliques juntos: um só copia */
   { const b = lixas(); b[400] = { id: 400, codigo: '3x10-PAI', formato: 'E', estrutura: comp(300, 3) }; assert.match((await copia(montar(G, { banco: b, torto: grava }))).erro, /não é 3 x 10-PAI/); }
   { const m = montar(G, { banco: lixas(), torto: grava }), dois = await Promise.all([copia(m), copia(m)]); assert.deepStrictEqual([dois.filter((x) => x.erro === 'este SKU já está sendo gravado agora').length, m.posts.length], [1, 4]); assert.ok((await copia(m)).itens, 'a trava solta no fim'); }
