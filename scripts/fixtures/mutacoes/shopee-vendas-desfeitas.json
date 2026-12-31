@@ -62,8 +62,8 @@
   {
    "nome": "m10 a marca anda por cima do buraco",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (primeira && !buraco) G.proximo",
-   "para": "if (primeira) G.proximo"
+   "de": "if (primeira && !buraco && l[",
+   "para": "if (primeira && l["
   },
   {
    "nome": "m11 diz que terminou com buraco",
@@ -154,6 +154,36 @@
    "arquivo": "lib/checkout/shopee-empresa.js",
    "de": "      if (method === 'GET' && p === PREFIXO + '/shopee/vendas-desfeitas') {\n        if (!admOk(req, urlObj)) {",
    "para": "      if (method === 'GET' && p === PREFIXO + '/shopee/vendas-desfeitas') {\n        if (false) {"
+  },
+  {
+   "nome": "m26 a que a Shopee não respondeu vira sem repasse",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "return f && f.situacao ? 'sem_repasse' : 'sem_resposta';",
+   "para": "return 'sem_repasse';"
+  },
+  {
+   "nome": "m27 a antiga em aberto não é perguntada de novo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "const vendas = abertas.concat(await",
+   "para": "const vendas = [].concat(await"
+  },
+  {
+   "nome": "m28 a terminada é perguntada toda noite",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "&& !TERMINOU.test(String(f.situacao || '')) && (f.tentativas",
+   "para": "&& (f.tentativas"
+  },
+  {
+   "nome": "m29 pergunta pra sempre",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "&& (f.tentativas || 0) < TENTATIVAS)",
+   "para": ")"
+  },
+  {
+   "nome": "m30 a em aberto puxa a marca pra trás",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": " && l[l.length - 1].dia >= de) G.proximo",
+   "para": ") G.proximo"
   }
  ]
 }

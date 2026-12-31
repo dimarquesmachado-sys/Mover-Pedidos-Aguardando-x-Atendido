@@ -23,6 +23,7 @@ const renda = (x) => { const o = Object.assign({ order_discounted_price: 100, ne
   const tipo = (situacao, x) => V.classificar({ situacao, repasse: x ? V.lerRepasse(renda(x)) : null });
   assert.deepStrictEqual([tipo('COMPLETED', { seller_return_refund: -100 }), tipo('COMPLETED', { seller_return_refund: 100 }), tipo('COMPLETED', { seller_return_refund: -99.98 }), tipo('COMPLETED', { seller_return_refund: -99.97 }), tipo('COMPLETED', { seller_return_refund: -30 }), tipo('CANCELLED', null), tipo('CANCELLED', {}), tipo('IN_CANCEL', null), tipo('COMPLETED', null), tipo('COMPLETED', { escrow_amount: 50 }), tipo(null, { seller_return_refund: -100 })],
     ['desfeita', 'desfeita', 'desfeita', 'parcial', 'parcial', 'cancelada', 'cancelada', 'sem_repasse', 'sem_repasse', 'nao_fecha', 'desfeita']);
+  assert.deepStrictEqual([tipo(null, null), V.classificar(null), V.classificar({})], ['sem_resposta', 'sem_resposta', 'sem_resposta'], 'sem repasse e sem situação = ninguém disse nada dela');
   assert.strictEqual(V.classificar({ situacao: 'COMPLETED', repasse: { produtos: 0, devolvido: 5 } }), 'parcial', 'sem o valor dos produtos não dá pra dizer que voltou tudo');
   const n = V.numerosDe({ escrow_amount: 10.5, zero: 0, buyer_user_name: '5511988887777', buyer_user_id: 998877, texto: 'x', codigo_do_parcelamento: '40302010', seller_product_rebate: { amount: 3, nada: 0, commission_fee_offset: 2 }, buyer_info: { name_code: 7, total: 4 }, items: [{ a: 1 }], order_adjustment: [{ amount: -2.5, adjustment_reason: 'Correção de frete', order_sn: 'X' }, null], torto: NaN });
   assert.deepStrictEqual(n, { escrow_amount: 10.5, 'seller_product_rebate.amount': 3, 'seller_product_rebate.commission_fee_offset': 2, 'buyer_info.total': 4, ajustes: [{ valor: -2.5, motivo: 'Correção de frete' }] }, 'só número, nada de quem comprou');
@@ -30,7 +31,7 @@ const renda = (x) => { const o = Object.assign({ order_discounted_price: 100, ne
 
 /* ═══ a Shopee e o histórico de mentira ═══ */
 function mundo(empresa, vendas, op) {
-  const o = op || {}, pasta = fs.mkdtempSync(path.join(dir, empresa + '-')), pedidos = [], leituras = [], M = { pedidos, leituras, pasta, vendas, cair: o.cair || (() => false), calar: new Set(o.calar || []), relogio: AGORA };
+  const o = op || {}, pasta = fs.mkdtempSync(path.join(dir, empresa + '-')), pedidos = [], leituras = [], M = { pedidos, leituras, pasta, vendas, cair: o.cair || (() => false), calar: new Set(o.calar || []), mudas: new Set(o.mudas || []), relogio: AGORA };
   M.peca = V.criar({ empresa, CACHE_DIR: pasta, readJson, pausa: 0, agora: () => M.relogio, coletarDevolucoes: o.coletarDevolucoes,
     supaReq: async (e, metodo, q) => { leituras.push(q); assert.strictEqual(metodo, 'GET'); assert.ok(q.includes('empresa=eq.' + empresa) && q.includes('canal=eq.shopee')); if (o.semHistorico) return { ok: false, status: 503 };
       const de = /gte\.([\d-]+)/.exec(q)[1], ate = /lte\.([\d-]+)/.exec(q)[1], off = Number(/offset=(\d+)/.exec(q)[1]); const l = M.vendas.filter((v) => v.dia >= de && v.dia <= ate).flatMap((v) => Array.from({ length: v.linhas || 1 }, () => ({ numero_loja: v.sn, data_venda: v.dia }))).concat({ numero_loja: '', data_venda: de }, { numero_loja: '123', data_venda: de });
@@ -39,7 +40,7 @@ function mundo(empresa, vendas, op) {
       const sns = String(p.sns || p.order_sns).split(','); pedidos.push([oQue, sns]); if (M.cair(oQue, sns, pedidos.length)) return { ok: false, status: 502 };
       const de = (sn) => M.vendas.find((v) => v.sn === sn);
       if (oQue === 'escrow-lote') { assert.ok(sns.length <= 50); return { ok: true, dados: { ok: true, resposta: { response: sns.filter((s) => !M.calar.has(s) && de(s).renda).map((s) => ({ escrow_detail: { order_sn: s, order_income: Object.assign({ buyer_user_name: 'fulana.' + s }, de(s).renda) } })) } } }; }
-      assert.strictEqual(oQue, 'margem-pedidos'); assert.ok(sns.length <= 20); return { ok: true, dados: { ok: true, pedidos: sns.map((s) => ({ order_sn: s, order_status: de(s).situacao || 'COMPLETED', escrow: de(s).renda || null })) } };
+      assert.strictEqual(oQue, 'margem-pedidos'); assert.ok(sns.length <= 20); return { ok: true, dados: { ok: true, pedidos: sns.filter((s) => !M.mudas.has(s)).map((s) => ({ order_sn: s, order_status: de(s).situacao || 'COMPLETED', escrow: de(s).renda || null })) } };
     } });
   M.guardado = () => readJson(V.arquivo(pasta), null); return M;
 }
@@ -87,6 +88,19 @@ const normais = (n, base, d) => Array.from({ length: n }, (_, i) => ({ sn: sn(ba
     const M = mundo('good', [{ sn: '260108SEMREPA', dia: dia(5) }], { cair: (q) => q === 'margem-pedidos' }); const t = await M.peca.rodar(); assert.ok(/^PARCIAL: 0 de 1 .*situação dos pedidos/.test(t), t); assert.strictEqual(M.peca.jaRodou(), false);
     /* o lote calou sobre a venda, e a pergunta dela mostrou que está normal */
     const N = mundo('good', [{ sn: '260109CALADAX', dia: dia(5), renda: renda({}) }, { sn: '260110CALADAX', dia: dia(5), renda: renda({}), situacao: 'CANCELLED' }], { calar: ['260109CALADAX', '260110CALADAX'] }); await N.peca.rodar(); assert.deepStrictEqual(Object.keys(N.guardado().vendas), ['260110CALADAX'], 'a cancelada fica, mesmo com o repasse normal'); }
+  { /* a Shopee respondeu, e não disse nada da venda: não é "sem repasse", e ela é perguntada de novo mesmo sendo velha (Codex #2673) */
+    const velha = '260113SUMIDAX', emAberto = '260114ABERTAX', M = mundo('good', [{ sn: velha, dia: dia(300) }, { sn: emAberto, dia: dia(290), situacao: 'SHIPPED' }, { sn: '260115CANCELA', dia: dia(280), situacao: 'CANCELLED' }, { sn: '260116REPASSE', dia: dia(270), renda: renda({ seller_return_refund: -100 }) }, ...normais(1, 0, 3)], { mudas: [velha, '260116REPASSE'] });
+    const t = await M.peca.rodar(); assert.ok(/1 sem repasse · 1 sem resposta da Shopee/.test(t) && M.peca.jaRodou(), t); let G = M.guardado(); assert.deepStrictEqual([V.classificar(G.vendas[velha]), G.vendas[velha].tentativas, G.vendas['260115CANCELA'].tentativas], ['sem_resposta', 1, undefined]);
+    assert.ok(/não dá pra afirmar nada dela/.test(V.paraTela({ CACHE_DIR: M.pasta, readJson }).leia));
+    M.pedidos.length = 0; const t2 = await M.peca.rodar(); assert.ok(/ · 3 antiga\(s\) em aberto perguntada\(s\) de novo$/.test(t2), t2); assert.deepStrictEqual(M.pedidos[0][1], [velha, emAberto, '260116REPASSE', sn(0)], 'as em aberto voltam; a cancelada, não'); assert.strictEqual(M.guardado().vendas[velha].tentativas, 2);
+    M.mudas.clear(); M.vendas[0].renda = renda({}); M.vendas[1].situacao = 'CANCELLED'; await M.peca.rodar(); G = M.guardado(); assert.deepStrictEqual([G.vendas[velha], G.vendas[emAberto].situacao, G.vendas['260116REPASSE'].situacao, G.vendas['260116REPASSE'].tentativas], [undefined, 'CANCELLED', 'COMPLETED', undefined], 'quando ela responde, vale a resposta');
+    M.pedidos.length = 0; await M.peca.rodar(); assert.deepStrictEqual(M.pedidos[0][1], [sn(0)], 'terminadas, não voltam mais');
+    /* e não pergunta pra sempre */
+    const N = mundo('good', [{ sn: velha, dia: dia(300) }], { mudas: [velha] }); for (let i = 0; i < 31; i++) await N.peca.rodar(); N.pedidos.length = 0; await N.peca.rodar(); assert.deepStrictEqual([N.pedidos.length, V.classificar(N.guardado().vendas[velha])], [0, 'sem_resposta']); }
+  { /* a em aberto não puxa pra trás a marca de onde a primeira rodada continua */
+    const somem = Array.from({ length: 60 }, (_, k) => sn(700 + k)), M = mundo('good', [...somem.map((x) => ({ sn: x, dia: dia(300) })), ...[290, 280, 270, 260].flatMap((d, k) => normais(50, k * 100, d))], { mudas: somem, cair: (q, s) => s.includes(sn(200)) });
+    await M.peca.rodar(); const antes = M.guardado().proximo; assert.strictEqual(antes, dia(280));
+    M.cair = (q, s) => !somem.includes(s[0]) || s.includes(sn(100)); await M.peca.rodar(); assert.strictEqual(M.guardado().proximo, antes); }
   { const M = mundo('good', [], { semHistorico: true }); await assert.rejects(() => M.peca.rodar(), /não li o histórico \(503\)/); assert.strictEqual(M.guardado(), null); }
   { /* o tempo acabou: PARCIAL, e continua do dia em que parou */
     const M = mundo('amb', [...normais(50, 0, 90), ...normais(50, 200, 80)]); const real = Date.now; let passou = 0; Date.now = () => real() + (M.pedidos.length ? passou : 0); passou = 26 * 60000;
