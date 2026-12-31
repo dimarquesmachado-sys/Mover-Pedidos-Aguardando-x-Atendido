@@ -115,8 +115,14 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
     assert.ok(ge.registrarGuarda({ nota: '33', item: 0, endereco: 'A-01', qtd: 1, envio: 'envio-0003' }).ok);
     assert.strictEqual(nota(33).completa, true, 'guardou os 2 W: a nota está completa (a linha que não veio não segura)');
     assert.strictEqual(ge.jaGuardado({ nota: '33', item: 0, envio: 'envio-0003' }).repetido, true);
+    /* (Codex #2651) a peça que entrou na posição e a nota ainda não registrou aponta pra linha: a nota dela não troca; sem saber, nenhuma troca */
+    for (const [presas, quer] of [[() => ['34', 99], ['Y:1:no lugar de 1xQ']], [() => null, ['Y:1:no lugar de 1xQ']], [() => { throw new Error('x'); }, ['Y:1:no lugar de 1xQ']]]) {
+      r = await ge.atualizar({ ler: bling(det), leituras: 40, presas, trocas: async () => ({ ok: true, triagens: { 34: T(TR('Q', 1)) } }) });
+      assert.deepStrictEqual([r.ok, resumo(nota(34).itens)], [true, quer], '⚠️ a nota com peça na posição ainda sem registro não troca de produto');
+    }
     /* a triagem corrigida (não era trocada): volta a ser a nota */
-    resp = { ok: true, triagens: { 34: T(TR('Q', 1)) } }; await rodada();
+    resp = { ok: true, triagens: { 34: T(TR('Q', 1)) } };
+    await ge.atualizar({ ler: bling(det), leituras: 40, presas: () => ['31'], trocas: async () => resp });
     assert.deepStrictEqual(resumo(nota(34).itens), ['Q:1'], 'a triagem corrigida desfaz a troca (nada tinha sido guardado)');
     /* a nota que "não vem pro galpão" não é perguntada; sem a função, tudo como antes */
     assert.ok(ge.foraDoGalpao({ nota: '34' }).ok);
@@ -131,9 +137,9 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
     const cache = path.join(dir, id); fs.mkdirSync(cache);
     const det = { 41: NOTA(41, [L('GLOBO12-BRANCO', 2)]), 42: NOTA(42, [L('A', 1), L('B', 1)]) };
     const tri = { 41: T(TR('G12-B-G9', 2, 2)), 42: T(TR('G12-B-G9', 2, 2)) }, lotes = [], bl = [];
-    let responde = false;
+    let responde = false, admin = false;
     const rota = RE.criar({ prefixo: '/' + id, json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (req) => req.corpo, validarSessao: () => ({ nome: 'lucas' }), CACHE_DIR: cache, blingGet: bling(det), empresaId: id,
-      agora: () => relogio, esperaAgoraMs: 2000, souAdmin: () => false, depoisDaEntrada: async (o) => { bl.push(o.sku); return null; }, ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }), conferirPeso: async () => ({ passa: true }), embaixoDe: () => true,
+      agora: () => relogio, esperaAgoraMs: 2000, souAdmin: () => admin, depoisDaEntrada: async (o) => { bl.push(o.sku); return null; }, ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }), conferirPeso: async () => ({ passa: true }), embaixoDe: () => true,
       lerIndiceEan: () => ({ 7898680308188: { sku: 'G12-B-G9', img: 'https://foto/g9.jpg' }, 'sku:G12-B-G9': { sku: 'G12-B-G9' }, 7890000000001: { sku: 'GLOBO12-BRANCO', img: 'https://foto/x.jpg' } }),
       triagemDaDevolucao: { triagemDe: async (o) => Object.assign({ ok: true }, tri[o.nota]), triagensDe: async (o) => { lotes.push(o); return responde ? { ok: true, triagens: tri } : { ok: false, triagens: {} }; } } });
     const pedir = async (metodo, caminho, corpo) => { const res = {}; await rota({ headers: { cookie: 'u' }, corpo }, res, new URL('http://x/' + id + caminho), metodo); return res; };
@@ -157,6 +163,14 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
     assert.deepStrictEqual([r.st, r.o.ok, r.o.guardado, r.o.falta], [200, true, 2, 0], '⚠️ ' + id + ': guarda os 2 Y em posição boa (o divergente é boa): ' + JSON.stringify(r.o));
     const est = GEst.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
     assert.deepStrictEqual([est.ondeEsta('G12-B-G9').total, est.ondeEsta('GLOBO12-BRANCO').total, bl], [2, 0, ['G12-B-G9']], '⚠️ ' + id + ': a posição tem 2 Y e nenhum X; a localização no Bling é a do Y');
+    /* (Codex #2651) a linha que não chegou: nem o admin, com o quadro dela aberto de antes, põe na posição */
+    admin = true;
+    for (const corpo of [{ sku: 'B' }, {}]) {
+      r = await pedir('POST', '/guardar-posicao', Object.assign({ nota: '42', item: 1, codigo: 'A-01-01-01', qtd: 1, envio: 'gua-00000010' }, corpo));
+      assert.ok(r.st === 409 && r.o.outro_produto === true && /B não chegou nesta nota/.test(r.o.erro) && est.ondeEsta('B').total === 0, '⚠️ ' + id + ': a linha que não chegou não soma na posição: ' + JSON.stringify(r.o));
+    }
+    admin = false;
+    assert.deepStrictEqual(est.entradasPendentes().pendentes, [], id + ': e nada fica pendente');
     /* a tela de antes (sem o sku) segue guardando */
     r = await pedir('POST', '/guardar-posicao', { nota: '42', item: 0, codigo: 'A-01-01-01', qtd: 1, envio: 'gua-00000004' });
     assert.strictEqual(r.st, 200, id + ': a tela de antes, sem o sku no pedido, guarda como era');
@@ -167,6 +181,30 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
 
   { const { eanDe, fotoDe } = require('../lib/checkout/galpao-foto-indice').criar({ lerIndice: () => ({ 7891: { sku: 'CURTO' }, 78911111: { sku: 'oito' }, 7891000000001: { sku: 'CAIXA-E-PECA' }, 17891000000008: { sku: 'caixa-e-peca' }, 'sku:SO-SKU': { sku: 'SO-SKU' } }) });
     assert.deepStrictEqual([eanDe('OITO'), eanDe('CAIXA-E-PECA'), eanDe('SO-SKU'), eanDe('CURTO'), eanDe('nao-tem'), eanDe(null), fotoDe('OITO')], ['78911111', null, null, null, null, null, null], 'o EAN do produto; com dois códigos (a caixa e a peça) não se sabe qual é'); }
+
+  /* o que vai junto na lista de separação (as 2 vias): o que chegou, nunca a linha que não veio */
+  assert.deepStrictEqual(require('../lib/galpao-no-caminho').candidatos(listaDoServidor.notas, () => [], ['A'], GE.ehDevolucao).map((c) => c.nota + ':' + c.i + ':' + c.sku + ':' + c.falta), ['42:0:G12-B-G9:1'], 'no caminho da separação só vai o que chegou');
+  /* (Codex #2651) a posição somou o X e a nota não gravou, com a resposta do Devoluções no caminho: a rodada não troca a linha — senão a
+     conferência seguinte registraria o X guardado como se fosse Y */
+  { const cache = path.join(dir, 'presa'); fs.mkdirSync(cache);
+    const det = { 51: NOTA(51, [L('X', 2)]) }, arqG = path.join(cache, 'galpao-guardados.json');
+    let soltar = null, tri = { ok: true, triada: false, itens: [] };
+    const rota = RE.criar({ prefixo: '/p', json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (req) => req.corpo, validarSessao: () => ({ nome: 'chefe' }), CACHE_DIR: cache, blingGet: bling(det), empresaId: 'good',
+      agora: () => relogio, souAdmin: () => true, depoisDaEntrada: async () => null, ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }), conferirPeso: async () => ({ passa: true }), embaixoDe: () => true,
+      triagemDaDevolucao: { triagemDe: async () => tri, triagensDe: () => new Promise((ok) => { soltar = () => ok({ ok: true, triagens: { 51: T(TR('Y', 2, 2)) } }); }) } });
+    const pedir = async (metodo, caminho, corpo) => { const res = {}; await rota({ headers: { cookie: 'u' }, corpo }, res, new URL('http://x/p' + caminho), metodo); return res; };
+    await pedir('GET', '/guardar-notas'); while (!soltar) await folga(); soltar(); await rota.rodada();
+    let n = (await pedir('GET', '/guardar-notas')).o.notas[0];
+    assert.deepStrictEqual(resumo(n.itens), ['Y:2:no lugar de 2xX']);
+    /* de novo do começo, agora com o X entrando na posição (sem a nota gravar) enquanto a pergunta está no ar */
+    const arqN = path.join(cache, 'galpao-entradas.json'), J = JSON.parse(fs.readFileSync(arqN, 'utf8')); delete J.notas[51].veio; fs.writeFileSync(arqN, JSON.stringify(J));
+    soltar = null; relogio += 11 * 60 * 1000; await pedir('GET', '/guardar-notas'); while (!soltar) await folga();
+    fs.mkdirSync(arqG + '.tmp');   /* (a nota não grava) */
+    let r = await pedir('POST', '/guardar-posicao', { nota: '51', item: 0, sku: 'X', codigo: 'A-01-01-01', qtd: 1, envio: 'gua-00000020' });
+    assert.ok(r.st === 500 && r.o.na_posicao === true, 'o X entrou na posição e a nota não gravou: ' + JSON.stringify(r.o));
+    soltar(); await rota.rodada(); fs.rmdirSync(arqG + '.tmp');
+    n = (await pedir('GET', '/guardar-notas')).o.notas[0];
+    assert.deepStrictEqual([resumo(n.itens), n.itens[0].guardado, GEst.criar({ arquivo: path.join(cache, 'galpao-estoque.json') }).ondeEsta('X').total], [['X:2'], 1, 1], '⚠️ a nota conta o X que está na posição — não vira Y guardado'); }
 
   /* ═══ E — a tela ═══ */
   const marca = require('../good-checkout-offline/painel-marca.js');

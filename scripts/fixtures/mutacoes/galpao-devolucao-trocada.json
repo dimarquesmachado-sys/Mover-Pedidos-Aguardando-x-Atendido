@@ -109,8 +109,8 @@
   {
    "nome": "e3 troca a nota guardada enquanto se esperava",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "      if (!semGuarda(g, id)) continue;\n",
-   "para": ""
+   "de": "      if (!semGuarda(g, id) || presas.has(id)) continue;\n",
+   "para": "      if (presas.has(id)) continue;\n"
   },
   {
    "nome": "e4 o Devoluções que não respondeu apaga a troca",
@@ -175,8 +175,8 @@
   {
    "nome": "r1 a rota não pergunta",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "leituras: LEITURAS, trocas }))",
-   "para": "leituras: LEITURAS }))"
+   "de": "leituras: LEITURAS, trocas, presas }))",
+   "para": "leituras: LEITURAS, presas }))"
   },
   {
    "nome": "r2 sem resposta, só daqui a 10 min",
@@ -261,6 +261,36 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": ".filter((it) => it.nao_veio !== true).filter(",
    "para": ".filter("
+  },
+  {
+   "nome": "e14 a nota com peça pendente na posição troca",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": " || presas.has(id)) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "e15 sem saber das pendentes, troca",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    if (!Array.isArray(presas)) return;\n",
+   "para": "    if (!Array.isArray(presas)) presas = [];\n"
+  },
+  {
+   "nome": "r6 a rota não diz quais notas têm peça pendente",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "leituras: LEITURAS, trocas, presas }))",
+   "para": "leituras: LEITURAS, trocas }))"
+  },
+  {
+   "nome": "r7 a linha que não chegou soma na posição",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (it.nao_veio === true) return falha(409,",
+   "para": "    if (false) return falha(409,"
+  },
+  {
+   "nome": "c1 a linha que não veio vai no caminho da separação",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": " && it.nao_veio !== true ? Number",
+   "para": " ? Number"
   }
  ]
 }
