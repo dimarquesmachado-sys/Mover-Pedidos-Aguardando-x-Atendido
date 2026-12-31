@@ -567,7 +567,7 @@ const ok = (r) => { assert.ok(r && r.ok, JSON.stringify(r).slice(0, 300)); retur
     let ouvClique = null;
     const fetch = async (u, op) => {
       const c = String(u).slice(marca.PREFIXO.length), corpo = op && op.body ? JSON.parse(op.body) : undefined;   /* (25/12: o `visto` do corpo tem teste próprio — teste-galpao-guardar-conferido.js) */
-      if (corpo) delete corpo.visto;
+      if (corpo) { delete corpo.visto; delete corpo.sku; }   /* (31/12: e o `sku` que a tela mostrava — teste-galpao-devolucao-trocada.js) */
       pedidos.push({ c, corpo, metodo: (op && op.method) || 'GET' });
       const f = rotas[c.split('?')[0]];
       if (!f) throw new Error('Failed to fetch');

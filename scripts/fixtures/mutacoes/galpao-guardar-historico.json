@@ -74,8 +74,8 @@
   {
    "nome": "h12 por pessoa, traz a nota inteira",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "(n.itens || []).filter((it) => daNota || tem(it.codigo)",
-   "para": "(n.itens || []).filter((it) => true || tem(it.codigo)"
+   "de": "filter((it) => it.nao_veio !== true).filter((it) => daNota || tem(it.codigo)",
+   "para": "filter((it) => it.nao_veio !== true).filter((it) => true || tem(it.codigo)"
   },
   {
    "nome": "h13 só zeros casa com todas as notas",

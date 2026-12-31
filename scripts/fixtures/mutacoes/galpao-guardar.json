@@ -133,8 +133,8 @@
   {
    "nome": "n6 completa conta o frete",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "(it.pendencia ? !!it.dispensa : it.guardado >= it.quantidade)",
-   "para": "(it.pendencia ? true : it.guardado >= it.quantidade)"
+   "de": "(it.nao_veio ? true : it.pendencia ? !!it.dispensa : it.guardado >= it.quantidade)",
+   "para": "(it.nao_veio ? true : it.pendencia ? true : it.guardado >= it.quantidade)"
   },
   {
    "nome": "n7 os guardados ilegíveis viram nada guardado",
@@ -727,7 +727,7 @@
   {
    "nome": "a004-1 a sem quantidade não segura",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "const pendenciaDe = (it) => (guardavel(it) ? null : !(it && it.codigo) ? 'sem_identificacao' : 'qtd_desconhecida');",
+   "de": "const pendenciaDe = (it) => (guardavel(it) || (it && it.nao_veio === true) ? null : !(it && it.codigo) ? 'sem_identificacao' : 'qtd_desconhecida');",
    "para": "const pendenciaDe = (it) => (guardavel(it) || (it && it.codigo) ? null : 'sem_identificacao');"
   },
   {
@@ -745,7 +745,7 @@
   {
    "nome": "a004-4 dispensa a linha que se guarda",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "    if (guardavel(n.itens[i])) return { ok: false, erro: 'esse produto tem SKU e quantidade — ele se guarda numa posição' };\n",
+   "de": "    if (guardavel(itensDe(n)[i])) return { ok: false, erro: 'esse produto tem SKU e quantidade — ele se guarda numa posição' };\n",
    "para": ""
   },
   {

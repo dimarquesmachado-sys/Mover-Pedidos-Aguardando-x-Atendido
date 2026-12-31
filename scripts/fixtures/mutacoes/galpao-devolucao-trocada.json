@@ -1,0 +1,266 @@
+{
+ "origem": "31/12/2026 — o dono: \"no WMS, no A GUARDAR, refletisse os produtos que de fato vieram divergentes\" (a nota de devolução continua com o produto da venda)",
+ "testes": [
+  "scripts/teste-galpao-devolucao-trocada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 sem peça trocada também mexe na nota",
+   "arquivo": "lib/galpao-devolucao-trocada.js",
+   "de": "  if (!trocadas) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "t2 a peça sem SKU é ignorada",
+   "arquivo": "lib/galpao-devolucao-trocada.js",
+   "de": "    if (!k) return null;",
+   "para": "    if (!k) continue;"
+  },
+  {
+   "nome": "t3 o defeito e o indefinido não contam como chegados",
+   "arquivo": "lib/galpao-devolucao-trocada.js",
+   "de": "q = n(t && t.boas) + n(t && t.defeito) + n(t && t.indefinido);",
+   "para": "q = n(t && t.boas);"
+  },
+  {
+   "nome": "t4 a linha importada entra na troca",
+   "arquivo": "lib/galpao-devolucao-trocada.js",
+   "de": " && ehDevolucao(it.cfop)) dev.push(i);",
+   "para": ") dev.push(i);"
+  },
+  {
+   "nome": "t5 a nota já corrigida no Bling é trocada de novo",
+   "arquivo": "lib/galpao-devolucao-trocada.js",
+   "de": "  if (naNota.size === veio.size && [...naNota].every(([k, x]) => veio.has(k) && veio.get(k).qtd === x.qtd)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "t6 o que veio certo e não está na nota vira trocado",
+   "arquivo": "lib/galpao-devolucao-trocada.js",
+   "de": "  if ([...veio].some(([k, v]) => !naNota.has(k) && !v.trocadas)) return null;\n",
+   "para": ""
+  },
+  {
+   "nome": "t7 a linha que não veio some (o índice muda)",
+   "arquivo": "lib/galpao-devolucao-trocada.js",
+   "de": "  for (const i of livres) saida[i] = Object.assign({}, itens[i], { nao_veio: true });\n  return saida;",
+   "para": "  return saida.filter((_, i) => livres.indexOf(i) < 0);"
+  },
+  {
+   "nome": "t8 o produto novo leva o EAN do da nota",
+   "arquivo": "lib/galpao-devolucao-trocada.js",
+   "de": "unidade: modelo.unidade || null, gtin: null,",
+   "para": "unidade: modelo.unidade || null, gtin: modelo.gtin,"
+  },
+  {
+   "nome": "t9 o excesso do mesmo produto some",
+   "arquivo": "lib/galpao-devolucao-trocada.js",
+   "de": "const q = j === x.linhas.length - 1 ? resta : Math.min(resta, itens[i].quantidade);",
+   "para": "const q = Math.min(resta, itens[i].quantidade);"
+  },
+  {
+   "nome": "t10 o que faltou não desconta o que veio",
+   "arquivo": "lib/galpao-devolucao-trocada.js",
+   "de": "qtd: x.qtd - Math.min(x.qtd, veio.has(k) ? veio.get(k).qtd : 0)",
+   "para": "qtd: x.qtd"
+  },
+  {
+   "nome": "l1 lote maior que o teto do Devoluções",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "const LOTE = 50;",
+   "para": "const LOTE = 51;"
+  },
+  {
+   "nome": "l2 o lote que falhou apaga o que já veio",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "return Object.assign(naoSei(p.erro), { triagens });",
+   "para": "return Object.assign(naoSei(p.erro), { triagens: {} });"
+  },
+  {
+   "nome": "l3 fora do combinado vira sem triagem",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "if (c) triagens[id] = c; }",
+   "para": "triagens[id] = c || { triada: false, itens: [] }; }"
+  },
+  {
+   "nome": "l4 a troca não passa",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "if (trocadas) { it.trocadas = trocadas;",
+   "para": "if (trocadas && false) { it.trocadas = trocadas;"
+  },
+  {
+   "nome": "l5 trocadas inválida passa",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": " || trocadas === null) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "e1 pergunta também pela nota de importação",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": " && n.itens.some((it) => ehDevolucao(it.cfop)) && semGuarda(g, id); });",
+   "para": " && semGuarda(g, id); });"
+  },
+  {
+   "nome": "e2 pergunta pela nota que já tem peça guardada",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "ehDevolucao(it.cfop)) && semGuarda(g, id); });",
+   "para": "ehDevolucao(it.cfop)); });"
+  },
+  {
+   "nome": "e3 troca a nota guardada enquanto se esperava",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "      if (!semGuarda(g, id)) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "e4 o Devoluções que não respondeu apaga a troca",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "      if (!t) { sem++; continue; }",
+   "para": "      if (!t) { sem++; delete idx.notas[id].veio; continue; }"
+  },
+  {
+   "nome": "e5 a falha não é dita",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    if (sem) resumo.trocas_sem_resposta = sem;\n",
+   "para": ""
+  },
+  {
+   "nome": "e6 a triagem corrigida não desfaz a troca",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": " else delete idx.notas[id].veio;",
+   "para": ""
+  },
+  {
+   "nome": "e7 a lista mostra o da nota",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "        const itens = itensDe(n).map((it, i) =>",
+   "para": "        const itens = n.itens.map((it, i) =>"
+  },
+  {
+   "nome": "e8 o registro confere pela nota",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "itensDe(n)[i] : null;\n    if (!guardavel(it)) return",
+   "para": "n.itens[i] : null;\n    if (!guardavel(it)) return"
+  },
+  {
+   "nome": "e9 a linha que não veio se guarda",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": " && it.quantidade > 0 && it.nao_veio !== true);",
+   "para": " && it.quantidade > 0);"
+  },
+  {
+   "nome": "e10 a linha que não veio segura a nota",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "itens.every((it) => (it.nao_veio ? true : it.pendencia",
+   "para": "itens.every((it) => (it.pendencia"
+  },
+  {
+   "nome": "e11 sem as variáveis fica perguntando",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "    if (r && r.sem_config) return;\n",
+   "para": ""
+  },
+  {
+   "nome": "e12 a última rodada não guarda que faltou",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "      resumo.trocas_sem_resposta ? { trocas_sem_resposta: resumo.trocas_sem_resposta } : {});",
+   "para": "      {});"
+  },
+  {
+   "nome": "e13 a que não vem pro galpão é perguntada",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "return !(x && (x.fora || (x.itens",
+   "para": "return !(x && ((x.itens"
+  },
+  {
+   "nome": "r1 a rota não pergunta",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "leituras: LEITURAS, trocas }))",
+   "para": "leituras: LEITURAS }))"
+  },
+  {
+   "nome": "r2 sem resposta, só daqui a 10 min",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": " || u.ficaram_pra_proxima > 0 || u.trocas_sem_resposta > 0));",
+   "para": " || u.ficaram_pra_proxima > 0));"
+  },
+  {
+   "nome": "r3 o quadro do X guarda Y",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "    if (body.sku != null && chaveSku(body.sku) !== chaveSku(it.codigo)) return",
+   "para": "    if (false) return"
+  },
+  {
+   "nome": "r4 o SKU em outra caixa é recusado",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "chaveSku(body.sku) !== chaveSku(it.codigo)",
+   "para": "String(body.sku) !== it.codigo"
+  },
+  {
+   "nome": "r5 sem o EAN do que veio",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "it.trocado && !it.gtin ? { gtin: eanDe(it.codigo) } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "f1 o EAN de dois códigos é chutado",
+   "arquivo": "lib/checkout/galpao-foto-indice.js",
+   "de": "e13.set(sku, e13.has(sku) && e13.get(sku) !== k ? null : k);",
+   "para": "e13.set(sku, k);"
+  },
+  {
+   "nome": "h1 a tela não diz que veio trocado",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "+ trocadoHtml(it) + ondeHtml(it)",
+   "para": "+ ondeHtml(it)"
+  },
+  {
+   "nome": "h2 a linha que não veio aparece",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "(it.nao_veio === true ? '' : itemHtml(n, it, i))",
+   "para": "itemHtml(n, it, i)"
+  },
+  {
+   "nome": "h3 a linha que não veio conta como sem SKU",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "      if (it.nao_veio === true) continue;\n",
+   "para": ""
+  },
+  {
+   "nome": "h4 a linha que não veio conta no título da nota",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "const vivos = itensVivos(n),",
+   "para": "const vivos = n.itens,"
+  },
+  {
+   "nome": "h5 a pesquisa não acha pelo que a nota diz",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": " || (it.trocado || []).some((x) => tem(x.codigo))",
+   "para": ""
+  },
+  {
+   "nome": "h6 o pedido não diz o produto da tela",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "item: g0.i, sku: g0.sku, codigo",
+   "para": "item: g0.i, codigo"
+  },
+  {
+   "nome": "h7 a recusa deixa o quadro aberto",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "    if (j.outro_produto) { fecharGuardar();",
+   "para": "    if (false) { fecharGuardar();"
+  },
+  {
+   "nome": "h8 no celular o trocado não tem lugar",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "\"n n n\" \"f s q\" \"f e q\" \"t t t\"",
+   "para": "\"n n n\" \"f s q\" \"f e q\""
+  },
+  {
+   "nome": "h9 a pesquisa mostra a linha que não veio",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": ".filter((it) => it.nao_veio !== true).filter(",
+   "para": ".filter("
+  }
+ ]
+}

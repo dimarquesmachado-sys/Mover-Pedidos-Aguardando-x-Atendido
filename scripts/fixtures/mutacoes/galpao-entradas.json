@@ -103,8 +103,8 @@
   {
    "nome": "e25 as pendentes não ficam no arquivo",
    "arquivo": "lib/galpao-entradas.js",
-   "de": ",\n      resumo.a_ler_de_novo ? { a_ler_de_novo: resumo.a_ler_de_novo, detalhe_incompleto: resumo.detalhe_incompleto } : {});",
-   "para": ");"
+   "de": ",\n      resumo.a_ler_de_novo ? { a_ler_de_novo: resumo.a_ler_de_novo, detalhe_incompleto: resumo.detalhe_incompleto } : {},",
+   "para": ","
   },
   {
    "nome": "e26 a deixada de lado conta pendente",
@@ -229,8 +229,8 @@
   {
    "nome": "r10 a que falhou espera 10 min",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "!!(u && (problemaDe(u) || u.ficaram_pra_proxima > 0))",
-   "para": "!!(u && u.ficaram_pra_proxima > 0)"
+   "de": "!!(u && (problemaDe(u) || u.ficaram_pra_proxima > 0 || u.trocas_sem_resposta > 0))",
+   "para": "!!(u && (u.ficaram_pra_proxima > 0 || u.trocas_sem_resposta > 0))"
   },
   {
    "nome": "r11 depois de reiniciar, sem a leitura do arquivo",
@@ -277,8 +277,8 @@
   {
    "nome": "p2 as peças contadas por produto",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "n.itens.reduce((s, it) => s + (Number(it.quantidade) || 0), 0)",
-   "para": "n.itens.reduce((s, it) => s + 1, 0)"
+   "de": "vivos.reduce((s, it) => s + (Number(it.quantidade) || 0), 0)",
+   "para": "vivos.reduce((s, it) => s + 1, 0)"
   },
   {
    "nome": "p3 1 peças",
