@@ -1,0 +1,180 @@
+{
+ "origem": "a reclamação que o Mercado Livre não deixa mais ler reprovava a madrugada toda noite (31/12)",
+ "_nota": "lib/ml-devolucoes.js: a recusa em 3 dias tira da fila, o que estava guardado não muda; painel-devolucoes-ml: é dito na tela",
+ "testes": [
+  "scripts/teste-ml-devolucoes-nao-mostra.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "n1 dois dias já bastam",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "DIAS_DE_RECUSA = 3",
+   "para": "DIAS_DE_RECUSA = 2"
+  },
+  {
+   "nome": "n2 nunca descansa",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "const falta = d => d && !descansando(d) && (",
+   "para": "const falta = d => d && ("
+  },
+  {
+   "nome": "n3 descansa pra sempre",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "Date.parse(diaDeHoje()) - Date.parse(d.recusado.ultimo) < RELER_EM_DIAS * 86400000",
+   "para": "true"
+  },
+  {
+   "nome": "n4 a que mudou não volta",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "        if (reg.recusado && mudou) reg.recusado.reler = true;",
+   "para": "        "
+  },
+  {
+   "nome": "n5 toda vez que aparece, volta",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (reg.recusado && mudou)",
+   "para": "if (reg.recusado)"
+  },
+  {
+   "nome": "n6 o 404 do retorno guardado não é recusa",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "        if (tinhaRetorno) falhou('o ML respondeu 404 pro retorno de uma devolução que já tinha o retorno guardado', true);",
+   "para": "        if (tinhaRetorno) falhou('o ML respondeu 404 pro retorno de uma devolução que já tinha o retorno guardado');"
+  },
+  {
+   "nome": "n7 o 403 do retorno não é recusa",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "falhou('o retorno: HTTP ' + r1.status, r1.status === 403)",
+   "para": "falhou('o retorno: HTTP ' + r1.status)"
+  },
+  {
+   "nome": "n8 qualquer erro do retorno é recusa",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "falhou('o retorno: HTTP ' + r1.status, r1.status === 403)",
+   "para": "falhou('o retorno: HTTP ' + r1.status, true)"
+  },
+  {
+   "nome": "n9 o 403 do pedido não é recusa",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "': HTTP ' + ro.status, ro.status === 403)",
+   "para": "': HTTP ' + ro.status)"
+  },
+  {
+   "nome": "n10 qualquer erro do pedido é recusa",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "': HTTP ' + ro.status, ro.status === 403)",
+   "para": "': HTTP ' + ro.status, true)"
+  },
+  {
+   "nome": "n11 uma recusa vale por todas as leituras",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (recusa !== true) soRecusa = false;",
+   "para": "if (recusa !== true && !falha) soRecusa = false;"
+  },
+  {
+   "nome": "n12 a permissão da conta conta como recusa",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    if (soRecusa && mlRespondeu) {",
+   "para": "    if (soRecusa) {"
+  },
+  {
+   "nome": "n13 o mesmo dia conta de novo",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (r.ultimo !== hoje) { r.dias++; r.ultimo = hoje; }",
+   "para": "{ r.dias++; r.ultimo = hoje; }"
+  },
+  {
+   "nome": "n14 o dia da recusa não anda",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "{ r.dias++; r.ultimo = hoje; }",
+   "para": "{ r.dias++; r.ultimo = r.ultimo || hoje; }"
+  },
+  {
+   "nome": "n15 a releitura pedida fica marcada",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      r.motivo = falha; delete r.reler;",
+   "para": "      r.motivo = falha;"
+  },
+  {
+   "nome": "n16 a recusada continua reprovando",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    if (soRecusa && naoMostra(d)) continue;",
+   "para": "    "
+  },
+  {
+   "nome": "n17 a que falha por outro motivo é calada",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    if (soRecusa && naoMostra(d)) continue;",
+   "para": "    if (naoMostra(d)) continue;"
+  },
+  {
+   "nome": "n18 a que voltou a responder segue marcada",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": " delete d.detalhe_falhou_em; delete d.recusado;\n",
+   "para": " delete d.detalhe_falhou_em;\n"
+  },
+  {
+   "nome": "n19 o refazer não tenta a que descansa",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": " if (d && d.recusado) d.recusado.reler = true; }",
+   "para": " }"
+  },
+  {
+   "nome": "n20 o pedido de refazer fica preso",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      if (naoMostra(d)) delete d.refazer;",
+   "para": "      "
+  },
+  {
+   "nome": "n21 conta como sem detalhe",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "filter(d => semDetalhe(d) && !naoMostra(d)).length",
+   "para": "filter(d => semDetalhe(d)).length"
+  },
+  {
+   "nome": "n22 conta como regra antiga na coleta",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "d.regra !== REGRA && !naoMostra(d)).length",
+   "para": "d.regra !== REGRA).length"
+  },
+  {
+   "nome": "n23 a madrugada não diz quantas são",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "  if (r.ml_nao_mostra) t +=",
+   "para": "  if (false) t +="
+  },
+  {
+   "nome": "n24 conta como regra antiga no painel",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      if (!naoMostra(d)) naRegraAntiga++;",
+   "para": "      naRegraAntiga++;"
+  },
+  {
+   "nome": "n25 o resumo não conta",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    if (naoMostra(d)) mlNaoMostra++;\n",
+   "para": ""
+  },
+  {
+   "nome": "n26 a sem valor nenhum não é dita",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "      } else if (naoMostra(d)) semValor++;",
+   "para": "      }"
+  },
+  {
+   "nome": "n27 a tela não diz",
+   "arquivo": "lib/checkout/painel-devolucoes-ml.js",
+   "de": "          (d.ml_nao_mostra ? ' · '",
+   "para": "          (false ? ' · '",
+   "testes": [
+    "scripts/teste-devolucoes-ml-painel.js"
+   ]
+  },
+  {
+   "nome": "n28 a que falhou por outro motivo desconta da fila",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "if (semDetalhe(d) && !naoMostra(d)) falharamSemDetalhe++;",
+   "para": "if (semDetalhe(d)) falharamSemDetalhe++;"
+  }
+ ]
+}
