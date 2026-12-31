@@ -188,6 +188,14 @@ const previa = async (m) => semRobo((await m.pedir('/api/kit-previa', { skuBase:
   tem(/\(k\.extra\?' e a extra "'\+k\.extra\.nome\+'", sem composição':''\)/, 'a pergunta antes de criar diz a extra'); tem(/if\(x\.criado&&x\.avisos\)x\.avisos\.forEach\(t=>cs\[i\]\.append\(el\('div','av',t\)\)\);/, 'os avisos (o estoque) aparecem no kit criado');
   tem(/querySelectorAll\('\[data-c\],\[data-x\],\[data-extra\],\[data-v\],\[data-todas\],\[data-fotos\]'\)\.forEach\(e=>e\.disabled=true\)/, 'criado o kit, a extra trava junto'); tem(/const n=1\+\(kits\[i\]\.variacoes\|\|\[\]\)\.length\+\(kits\[i\]\.extra\?1:0\),/, 'a conta das fotos inclui a extra');
   tem(/else\{if\(k\.extras&&k\.extras\.length\)c\.append\(el\('div','nota','Variação extra, sem composição: '\+k\.extras\.join\(', '\)\+'\.'\)\);if\(k\.robo\)roboDoKit\(c,k\);acertar\(c,k\);/, 'o kit que já existe diz a extra (e, logo abaixo, o que o robô das lixas sabe dela)');
+  /* 31/12 — no celular o SKU de cada variação aparece INTEIRO (o fim dele é o grão: "100-AE-8F-180mm-G150"). Com 412 px de tela o preço e o peso cabiam ao lado e deixavam o
+     campo com 150 px. A largura mínima dele dá pro SKU, sem nunca tirar o preço do lado; a prova de verdade é no navegador (está no PR), aqui fica o que não pode se perder */
+  tem(/const CAMPOS_VAR=\[\['sku','SKU','c8'\],\['preco','Preço R\$','c2'\],/, 'o SKU da variação usa a largura dele (c8), com o preço ao lado');
+  { const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1], px = (re) => Number((re.exec(css) || [])[1]);
+    const c8 = /\.c8\{flex:1;min-width:min\((\d+)px,calc\(100% - (\d+)px\)\)\}/.exec(css); assert.ok(c8, 'a tela: a largura mínima do SKU da variação');
+    assert.ok(Number(c8[1]) >= 206, 'cabe um SKU de 20 letras (188 px de texto na fonte mais larga medida, mais a borda do campo)');
+    assert.strictEqual(Number(c8[2]), px(/\.c2\{width:(\d+)px\}/) + px(/\.linha\{display:flex;gap:(\d+)px/), 'e nunca tira o preço do lado: o que fica pra ele é a largura dele mais o espaço entre os campos');
+    assert.ok(px(/\.c7\{flex:2;min-width:min\((\d+)px,100%\)\}/) >= 272, 'o SKU da variação extra ("…-A-COMBINAR", 26 letras) também, sem passar da largura da tela'); }
   assert.ok(typeof KIT.criar === 'function');
   console.log = calado; console.error = erroDe; console.log('✓ variação extra, sem composição, no kit com variações: a pessoa escolhe o kit e o nome (vem "A COMBINAR"); nasce junto com as outras, conferida; no Bling o estoque dela nasce 0 e nada é lançado; no kit que já existe não é aviso e leva as fotos do produto pai'); process.exit(0);
 })().catch((e) => { console.log = calado; console.error = erroDe; console.error(e); process.exit(1); });
