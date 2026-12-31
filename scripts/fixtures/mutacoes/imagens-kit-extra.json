@@ -1,0 +1,548 @@
+{
+ "origem": "31/12/2026 — a variação extra, sem composição, do kit de um produto com variações (a \"A COMBINAR\" das lixas): a pessoa escolhe o kit e o nome",
+ "testes": [
+  "scripts/teste-imagens-kit-extra.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 produto com duas características ganha a extra",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (i < 1 || /[;]/.test(t)) return null;",
+   "para": "if (i < 1) return null;"
+  },
+  {
+   "nome": "e2 o valor com dois-pontos passa por característica",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "return atributo && valor && !valor.includes(':') ? { atributo, valor } : null;",
+   "para": "return atributo && valor ? { atributo, valor } : null;"
+  },
+  {
+   "nome": "e3 variações com características diferentes passam",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (ps.some((p) => igual(p.atributo) !== igual(ps[0].atributo))) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "e4 produto sem variação lida passa",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (!ps.length || ps.some((p) => !p)) return",
+   "para": "if (ps.some((p) => !p)) return"
+  },
+  {
+   "nome": "e5 o nome vazio passa",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (!n) return { erro: 'diga o nome da variação extra' };",
+   "para": ""
+  },
+  {
+   "nome": "e6 o nome comprido passa",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (n.length > MAX_NOME) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "e7 o nome de 40 letras é recusado",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (n.length > MAX_NOME) return",
+   "para": "if (n.length >= MAX_NOME) return"
+  },
+  {
+   "nome": "e8 dois-pontos no nome passa",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (/[:;]/.test(n)) return",
+   "para": "if (/[;]/.test(n)) return"
+  },
+  {
+   "nome": "e9 ponto e vírgula no nome passa",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (/[:;]/.test(n)) return",
+   "para": "if (/[:]/.test(n)) return"
+  },
+  {
+   "nome": "e10 o nome de uma variação do pai passa",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if ((valores || []).some((v) => igual(v) === igual(n))) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "e11 a comparação dos nomes liga pro acento",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "String(s == null ? '' : s).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/\\s+/g, ' ')",
+   "para": "String(s == null ? '' : s).replace(/\\s+/g, ' ')"
+  },
+  {
+   "nome": "e12 o SKU sugerido fica com hífen nas pontas",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');",
+   "para": "replace(/[^A-Z0-9]+/g, '-');"
+  },
+  {
+   "nome": "e13 o nome sem letra vira SKU só com hífen",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "return s ? String(skuKit) + '-' + s : '';",
+   "para": "return String(skuKit) + '-' + s;"
+  },
+  {
+   "nome": "e14 o fornecedor que não foi lido passa",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "const i = l.findIndex((f) => !f || f.motivo); if (i >= 0) return",
+   "para": "const i = -1; if (i >= 0) return"
+  },
+  {
+   "nome": "e15 variações com fornecedores diferentes ganham um",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (l.some((f) => String(f.id) !== String(l[0].id))) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "e16 variações com custos diferentes ganham o da 1ª",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (custos.some((c) => c !== custos[0])) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "e17 sem variação nenhuma o fornecedor não é dito",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (!l.length) return { motivo: 'não há variação pra dizer o fornecedor' };",
+   "para": ""
+  },
+  {
+   "nome": "e18 o preço sugerido é o da 1ª mesmo com preços diferentes",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "ps.every((p) => p != null && p === ps[0]) ? ps[0] : null",
+   "para": "ps.every((p) => p != null) ? ps[0] : null"
+  },
+  {
+   "nome": "e19 o peso sugerido é o da 1ª, não o da mais pesada",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "pesos.length ? Math.max(...pesos) : null",
+   "para": "pesos.length ? pesos[0] : null"
+  },
+  {
+   "nome": "e20 o pai que já tem \"A COMBINAR\" ganha a mesma sugestão",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "const nome = nomeServe(PADRAO, c.valores).nome || '';",
+   "para": "const nome = PADRAO;"
+  },
+  {
+   "nome": "e21 a característica que não serve vira sugestão",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (c.erro) return { pode: false, motivo: c.erro };",
+   "para": ""
+  },
+  {
+   "nome": "e22 o pedido torto da extra passa",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (typeof e !== 'object' || Array.isArray(e)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "e23 o pedido forçado em produto de duas características passa",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "const c = caracteristica(vs.map(nomeDe)); if (c.erro) return { erro: c.erro };",
+   "para": "const c = caracteristica(vs.map(nomeDe));"
+  },
+  {
+   "nome": "e24 o nome ruim passa no pedido",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "const n = nomeServe(e.nome, c.valores); if (n.erro) return { erro: n.erro };",
+   "para": "const n = nomeServe(e.nome, c.valores);"
+  },
+  {
+   "nome": "e25 o código de barras do pai ou de uma variação dele passa na extra",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "for (const p of [base, ...vs]) { const ruim = K.motivoEan(r.kit.ean, p); if (ruim) return { erro: n.nome + ': ' + ruim }; }",
+   "para": ""
+  },
+  {
+   "nome": "e26 a extra nasce com a composição do modelo",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "const c = K.montarCorpo(modelo, extra.k); delete c.estrutura; c.formato = 'S';",
+   "para": "const c = K.montarCorpo(modelo, extra.k); c.formato = 'S';"
+  },
+  {
+   "nome": "e27 a extra nasce com o formato de composição",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "const c = K.montarCorpo(modelo, extra.k); delete c.estrutura; c.formato = 'S';",
+   "para": "const c = K.montarCorpo(modelo, extra.k); delete c.estrutura;"
+  },
+  {
+   "nome": "e28 a extra nasce sem a característica no nome",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "{ variacao: { nome: extra.nomeVar, ordem, produtoPai: { cloneInfo: false } } }",
+   "para": "{ variacao: { nome: extra.nome, ordem, produtoPai: { cloneInfo: false } } }"
+  },
+  {
+   "nome": "e29 a variação com composição é tomada por extra",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (!x || x.formato === 'E' || K.componentesDe(x).length) return false;",
+   "para": "if (!x) return false;"
+  },
+  {
+   "nome": "e30 a variação do pai que perdeu a composição é tomada por extra",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "return !!n && !(nomesDoPai || []).some((p) => igual(p) === n);",
+   "para": "return !!n;"
+  },
+  {
+   "nome": "e31 a variação sem nome é tomada por extra",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "return !!n && !(nomesDoPai || []).some((p) => igual(p) === n);",
+   "para": "return !(nomesDoPai || []).some((p) => igual(p) === n);"
+  },
+  {
+   "nome": "e32 a extra que nasceu com composição não é acusada",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (x.formato === 'E' || K.componentesDe(x).length) f.push('ficou com composição, e era pra ficar sem');",
+   "para": ""
+  },
+  {
+   "nome": "e33 só os componentes acusam a composição (o formato não)",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (x.formato === 'E' || K.componentesDe(x).length) f.push(",
+   "para": "if (K.componentesDe(x).length) f.push("
+  },
+  {
+   "nome": "e34 só o formato acusa a composição (os componentes não)",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (x.formato === 'E' || K.componentesDe(x).length) f.push(",
+   "para": "if (x.formato === 'E') f.push("
+  },
+  {
+   "nome": "e35 a extra que nasceu com outro nome não é acusada",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (igual(nome) && igual(nome) !== igual(extra.nomeVar)) f.push(",
+   "para": "if (false) f.push("
+  },
+  {
+   "nome": "e36 unidade, volumes e caixa da extra não são conferidos",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "f.push(...K.naoGravou(x, mandado));",
+   "para": ""
+  },
+  {
+   "nome": "e37 o preço que o Bling gravou na extra não é conferido",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (cent(num(x.preco) || 0) !== extra.k.preco) f.push(",
+   "para": "if (false) f.push("
+  },
+  {
+   "nome": "e38 a extra que o Bling não devolveu não é dita",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (!x) return ['o Bling não devolveu a variação'];",
+   "para": ""
+  },
+  {
+   "nome": "v1 a prévia não diz o custo da extra",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "{ custo: f.motivo ? null : FORN.totalDoKit(f, s.vezes) }); }",
+   "para": "{ custo: null }); }"
+  },
+  {
+   "nome": "v2 o custo da extra é o de uma unidade do pai",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "{ custo: f.motivo ? null : FORN.totalDoKit(f, s.vezes) }); }",
+   "para": "{ custo: f.motivo ? null : f.custo }); }"
+  },
+  {
+   "nome": "v3 no kit que já existe a extra vira aviso",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x) || nomeDaVariacao(f), doPaiNomes)) { extras.push(qual); dele.push([true, !FOTOS.quantas(x)]); continue; }",
+   "para": ""
+  },
+  {
+   "nome": "v4 a extra não conta pras fotos do kit que já existe",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "{ extras.push(qual); dele.push([true, !FOTOS.quantas(x)]); continue; }",
+   "para": "{ extras.push(qual); continue; }"
+  },
+  {
+   "nome": "v5 a extra que já tem foto é contada como sem",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "{ extras.push(qual); dele.push([true, !FOTOS.quantas(x)]); continue; }",
+   "para": "{ extras.push(qual); dele.push([true, true]); continue; }"
+  },
+  {
+   "nome": "v6 a extra só é reconhecida quando o cadastro lido traz o nome",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x) || nomeDaVariacao(f), doPaiNomes)) {",
+   "para": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x), doPaiNomes)) {"
+  },
+  {
+   "nome": "v7 a prévia do kit que já existe não devolve as extras",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "aviso: a.aviso || null, extras: a.extras || [] }",
+   "para": "aviso: a.aviso || null }"
+  },
+  {
+   "nome": "v8 o kit novo que não pode nascer (SKU usado) ganha a extra mesmo assim",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "      else { const f = EXTRA.fornecedor(vs.map((v) => forn.get(v.id)));",
+   "para": "      { const f = EXTRA.fornecedor(vs.map((v) => forn.get(v.id)));"
+  },
+  {
+   "nome": "v9 o SKU da extra igual ao de uma irmã passa",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (skus.has(x.extra.k.sku.toUpperCase())) return { erro: 'a variação extra não pode ter o SKU de outra variação: ' + x.extra.k.sku }; skus.add(",
+   "para": "skus.add("
+  },
+  {
+   "nome": "v10 o SKU da extra igual ao do kit passa",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "+ x.extra.k.sku }; skus.add(x.extra.k.sku.toUpperCase());",
+   "para": "+ x.extra.k.sku };"
+  },
+  {
+   "nome": "v11 o código de barras de uma irmã passa na extra",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (x.extra.k.ean && eans.has(x.extra.k.ean)) return { erro: 'duas variações com o mesmo código de barras: ' + x.extra.k.ean };",
+   "para": ""
+  },
+  {
+   "nome": "v12 o preço do kit ignora o da extra",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "precos.push(x.extra.k.preco);",
+   "para": ""
+  },
+  {
+   "nome": "v13 a extra pedida não vai no cadastro",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (extra) { const v = itens[0].v; c.variacoes.push(",
+   "para": "if (false) { const v = itens[0].v; c.variacoes.push("
+  },
+  {
+   "nome": "v14 a extra leva a marca e a categoria do pai, não as das irmãs",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "marca: v.marca || base.marca, categoria: (v.categoria && v.categoria.id) ? v.categoria : base.categoria }), extra, itens.length + 1)",
+   "para": "marca: base.marca, categoria: base.categoria }), extra, itens.length + 1)"
+  },
+  {
+   "nome": "v15 a extra leva o cadastro fiscal do pai, não o das irmãs",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "Object.assign({}, base, { tributacao: v.tributacao || base.tributacao,",
+   "para": "Object.assign({}, base, { tributacao: base.tributacao,"
+  },
+  {
+   "nome": "v16 a extra leva a descrição do grão 40, não a do pai",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "c.variacoes.push(EXTRA.corpo(K, Object.assign({}, base, { tributacao",
+   "para": "c.variacoes.push(EXTRA.corpo(K, Object.assign({}, v, { nome: base.nome, tributacao"
+  },
+  {
+   "nome": "v17 a extra entra com a ordem de outra variação",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "}), extra, itens.length + 1)); }",
+   "para": "}), extra, itens.length)); }"
+  },
+  {
+   "nome": "v18 o SKU da extra não é procurado no Bling antes de criar",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "todos = [k.sku, ...itens.map((i) => i.k.sku), ...(extra ? [extra.k.sku] : [])]",
+   "para": "todos = [k.sku, ...itens.map((i) => i.k.sku)]"
+  },
+  {
+   "nome": "v19 a conta das variações criadas esquece a extra",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "esperadas = itens.length + (extra ? 1 : 0)",
+   "para": "esperadas = itens.length"
+  },
+  {
+   "nome": "v20 a conta das variações criadas espera a extra sem ela ter sido pedida",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "esperadas = itens.length + (extra ? 1 : 0)",
+   "para": "esperadas = itens.length + 1"
+  },
+  {
+   "nome": "v21 a extra criada não é conferida",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "faltas.push(...EXTRA.conferirCriada(K, x, nomeDaVariacao(x) || nomeDaVariacao(f), extra, corpo.variacoes[itens.length]).map((t) => qual + t));",
+   "para": ""
+  },
+  {
+   "nome": "v22 a extra que não está no kit criado não é acusada",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (!f || !f.id) faltas.push(qual + 'não achei a ' + extra.k.sku + ' no kit criado');",
+   "para": "if (!f || !f.id) faltas.length;"
+  },
+  {
+   "nome": "v23 a extra ganha fornecedor mesmo com custos diferentes",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "const forn = EXTRA.fornecedor(forns);",
+   "para": "const forn = forns[0];"
+  },
+  {
+   "nome": "v24 a extra sem fornecedor não é dita",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (forn.motivo) avisos.push('A variação \"' + extra.nome + '\" ficou sem fornecedor: ' + forn.motivo + '.');",
+   "para": "if (forn.motivo) avisos.length;"
+  },
+  {
+   "nome": "v25 o fornecedor da extra não é gravado",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "vezes: extra.k.vezes }); if (pl.mudar) faltas.push(",
+   "para": "vezes: extra.k.vezes }); if (false) faltas.push("
+  },
+  {
+   "nome": "v26 o custo no fornecedor da extra é o de uma unidade",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "skuPai: base.codigo, vezes: extra.k.vezes });",
+   "para": "skuPai: base.codigo, vezes: 1 });"
+  },
+  {
+   "nome": "v28 o kit sem extra passa a responder com avisos",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "return extra ? { ok: !faltas.length, faltas, avisos } : { ok: !faltas.length, faltas };",
+   "para": "return { ok: !faltas.length, faltas, avisos };"
+  },
+  {
+   "nome": "v29 os avisos da extra não voltam pra tela",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "return extra ? { ok: !faltas.length, faltas, avisos } : { ok: !faltas.length, faltas };",
+   "para": "return { ok: !faltas.length, faltas };"
+  },
+  {
+   "nome": "v30 a extra não é lida de volta com o nome da lista do kit",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "EXTRA.conferirCriada(K, x, nomeDaVariacao(x) || nomeDaVariacao(f), extra,",
+   "para": "EXTRA.conferirCriada(K, x, 'GRÃO:OUTRA', extra,"
+  },
+  {
+   "nome": "f1 a extra segura as fotos do pai do kit",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "else if (!extraDe(K, x, f, base)) outras.push(nomeDe(f));",
+   "para": "else outras.push(nomeDe(f));"
+  },
+  {
+   "nome": "f2 a extra não leva as fotos do produto pai",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "if (!v && extraDe(K, alvo, f, base)) return por(alvo, base, base);",
+   "para": ""
+  },
+  {
+   "nome": "f3 a variação do pai que perdeu a composição passa por extra nas fotos",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "EXTRA.ehExtra(K, x, nomeVar(x) || nomeVar(f), filhas(base).map(nomeVar));",
+   "para": "EXTRA.ehExtra(K, x, nomeVar(x) || nomeVar(f), []);"
+  },
+  {
+   "nome": "f4 nas fotos a extra só é reconhecida quando o cadastro lido traz o nome",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "EXTRA.ehExtra(K, x, nomeVar(x) || nomeVar(f), filhas(base).map(nomeVar));",
+   "para": "EXTRA.ehExtra(K, x, nomeVar(x), filhas(base).map(nomeVar));"
+  },
+  {
+   "nome": "t1 a linha escondida aparece (o display:flex ganha do hidden)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "[hidden]{display:none!important}",
+   "para": ""
+  },
+  {
+   "nome": "t2 a extra marcada não vai no pedido",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(ex&&ex.checked){o.extra={};",
+   "para": "if(false){o.extra={};"
+  },
+  {
+   "nome": "t3 a extra desmarcada vai no pedido",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(ex&&ex.checked){o.extra={};",
+   "para": "if(ex){o.extra={};"
+  },
+  {
+   "nome": "t4 os avisos do kit criado não aparecem",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(x.criado&&x.avisos)x.avisos.forEach(t=>cs[i].append(el('div','av',t)));",
+   "para": ""
+  },
+  {
+   "nome": "t5 a linha da extra nasce aberta",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "f.hidden=n.hidden=true;diz();",
+   "para": "diz();"
+  },
+  {
+   "nome": "t6 marcar não abre a linha da extra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "m.onchange=()=>{f.hidden=n.hidden=!m.checked;",
+   "para": "m.onchange=()=>{"
+  },
+  {
+   "nome": "t7 o SKU não acompanha o nome",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(I.sku.value.trim()===sug){sug=skuDaExtra(",
+   "para": "if(false){sug=skuDaExtra("
+  },
+  {
+   "nome": "t8 o SKU que a pessoa escreveu é trocado quando ela muda o nome",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(I.sku.value.trim()===sug){sug=skuDaExtra(",
+   "para": "if(true){sug=skuDaExtra("
+  },
+  {
+   "nome": "t9 desmarcada, o preço da extra segura o \"preço de todas\"",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!m.checked){const p=q.querySelector('[data-var] [data-v=preco]');",
+   "para": "if(false){const p=q.querySelector('[data-var] [data-v=preco]');"
+  },
+  {
+   "nome": "t10 o preço da extra fica fora do \"preço de todas\"",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(a==='preco')x.dataset.v='preco';",
+   "para": ""
+  },
+  {
+   "nome": "t11 o SKU que a tela sugere perde a letra com acento",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "String(nome).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase()",
+   "para": "String(nome).toUpperCase()"
+  },
+  {
+   "nome": "t12 criado o kit, a extra segue editável",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "'[data-c],[data-x],[data-extra],[data-v],[data-todas],[data-fotos]'",
+   "para": "'[data-c],[data-v],[data-todas],[data-fotos]'"
+  },
+  {
+   "nome": "t13 o kit que já existe não diz a extra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(k.extras&&k.extras.length)c.append(el('div','nota','Variação extra, sem composição: '+k.extras.join(', ')+'.'));",
+   "para": ""
+  },
+  {
+   "nome": "t14 o motivo de a extra não entrar some da tela",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!X.pode){q.append(el('div','var nota','Variação extra: '+X.motivo+'.'));return}",
+   "para": "if(!X.pode)return;"
+  },
+  {
+   "nome": "t15 a pergunta antes de criar não diz a extra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "+(k.extra?' e a extra \"'+k.extra.nome+'\", sem composição':'')",
+   "para": ""
+  },
+  {
+   "nome": "t16 a conta das fotos depois de criar esquece a extra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "+(kits[i].extra?1:0),b=(o)=>",
+   "para": ",b=(o)=>"
+  },
+  {
+   "nome": "t17 a linha da extra fica fora da lista das variações",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "q.append(d)});extra(c,q,k);c.append(q);",
+   "para": "q.append(d)});c.append(q);"
+  },
+  {
+   "nome": "t18 o nome da extra sem limite de letras na tela",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(a==='nome')x.maxLength=40;",
+   "para": ""
+  },
+  {
+   "nome": "t19 a nota não diz como a extra entra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "n.textContent='Entra como \"'+X.atributo+': '+(I.nome.value.trim()||'…')+'\"'",
+   "para": "n.textContent='Entra'"
+  }
+ ]
+}

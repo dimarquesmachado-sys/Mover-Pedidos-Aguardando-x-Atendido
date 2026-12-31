@@ -19,7 +19,7 @@
   {
    "nome": "cria com variação que já existe",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "for (const s of [k.sku, ...itens.map((i) => i.k.sku)]) if",
+   "de": "for (const s of todos) if",
    "para": "for (const s of [k.sku]) if"
   },
   {
