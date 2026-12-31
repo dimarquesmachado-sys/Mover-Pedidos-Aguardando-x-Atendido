@@ -21,8 +21,8 @@
   {
    "nome": "prévia com frete real",
    "arquivo": "lib/checkout/magalu-cobrado.js",
-   "de": "if (situacao === 'liquidado' && r.coparticipacao != null)",
-   "para": "if (r)"
+   "de": "frete: situacao === 'liquidado' && r.coparticipacao != null ? r.coparticipacao : null };",
+   "para": "frete: r ? r.coparticipacao || 0 : null };"
   },
   {
    "nome": "a regra sem a tarifa por unidade",
