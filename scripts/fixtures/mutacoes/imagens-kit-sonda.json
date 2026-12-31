@@ -1,0 +1,206 @@
+{
+ "origem": "31/12/2026 — a sonda das fotos no kit de variações: tenta os jeitos de gravar a foto em produto de TESTE que ela cria e apaga (o dono, com as fotos que o Bling aceita e não grava: 'não tá conseguindo copiar as imagens, pq será?')",
+ "testes": [
+  "scripts/teste-imagens-kit-sonda.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 a sonda atende quem não é admin",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (perfil !== 'admin') return { st: 403",
+   "para": "if (false) return { st: 403"
+  },
+  {
+   "nome": "s2 a rota passa o perfil errado (todo mundo vira admin)",
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "perfil: s.perfil }); return json(res, r.st, r.r); }",
+   "para": "perfil: 'admin' }); return json(res, r.st, r.r); }"
+  },
+  {
+   "nome": "s3 duas sondas rodam juntas",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (estado && estado.rodando) return { st: 409",
+   "para": "if (false) return { st: 409"
+  },
+  {
+   "nome": "s4 aceita link que não é https",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (!/^https:\\/\\/[^\\s\"'<>\\\\]{8,400}$/.test(link)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "s5 começa sem o componente dito",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (!sku) return { st: 400",
+   "para": "if (false) return { st: 400"
+  },
+  {
+   "nome": "s6 o produto de teste nasce ATIVO",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "c.situacao = 'I'; c.formato = formato;",
+   "para": "c.situacao = 'A'; c.formato = formato;"
+  },
+  {
+   "nome": "s7 a variação de OUTRO produto entra na conta da sonda (e seria alterada e apagada)",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (cod.startsWith(pre + '-') && Object.prototype.hasOwnProperty.call(filhas, a)) f.ids[a] = v.id;",
+   "para": "if (Object.prototype.hasOwnProperty.call(filhas, a)) f.ids[a] = v.id;"
+  },
+  {
+   "nome": "s8 ao apagar, a variação que não é da sonda entra como 'recriada' (e é apagada)",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (cod.startsWith(f.pre + '-')) f.ids[cod.slice(f.pre.length + 1) + ' (recriada, id '",
+   "para": "if (true) f.ids[cod.slice(f.pre.length + 1) + ' (recriada, id '"
+  },
+  {
+   "nome": "s9 as variações recriadas com outro id ficam vivas no Bling",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (!v || !v.id || Object.values(f.ids).some((x) => Number(x) === Number(v.id))) continue; const cod",
+   "para": "if (true) continue; const cod"
+  },
+  {
+   "nome": "s10 quebrou no meio e não apagou o que criou",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "    } finally {\n      /* apaga o que criou",
+   "para": "    } catch (x) { throw x; }\n    {\n      /* apaga o que criou"
+  },
+  {
+   "nome": "s11 não apaga nada no fim",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "      for (const f of fams) {\n        /* o PUT pode ter RECRIADO",
+   "para": "      for (const f of []) {\n        /* o PUT pode ter RECRIADO"
+  },
+  {
+   "nome": "s12 o Bling que apaga um de cada vez fica com as variações vivas",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "for (const a of filhas) if (await vivo(a) !== 'nao') await tenta(a);",
+   "para": ";"
+  },
+  {
+   "nome": "s13 o pai que só apaga depois das variações fica vivo",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (await vivo('PAI') !== 'nao') await tenta('PAI');",
+   "para": ";"
+  },
+  {
+   "nome": "s14 o que não deu pra reler é dado por apagado",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "catch (e) { return 'nao sei'; } };",
+   "para": "catch (e) { return 'nao'; } };"
+  },
+  {
+   "nome": "s15 o que continua vivo é dado por apagado",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "return p && p.situacao !== 'E' ? 'sim' : 'nao';",
+   "para": "return 'nao';"
+  },
+  {
+   "nome": "s16 a criação que não se sabe se aconteceu não é dita",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (!recusa) incertas.push(",
+   "para": "if (false) incertas.push("
+  },
+  {
+   "nome": "s17 a criação RECUSADA é dita como incerta",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (!recusa) incertas.push(",
+   "para": "incertas.push("
+  },
+  {
+   "nome": "s18 a resposta da sonda leva o link da foto",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "const semLink = (t) => String(t).split(foto).join('(o link da foto)');",
+   "para": "const semLink = (t) => String(t);"
+  },
+  {
+   "nome": "s19 o retrato deixa de fora o campo que SUMIU (só olha os que ficaram)",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "[...new Set(Object.keys(antes).concat(Object.keys(depois)))].filter(",
+   "para": "Object.keys(depois).filter("
+  },
+  {
+   "nome": "s20 o retrato não entra nos campos de dentro (tributacao, fornecedor…)",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (x && typeof x === 'object' && !Array.isArray(x)) for (const k of Object.keys(x)) anda(x[k], cam ? cam + '.' + k : k); else r[cam] = x;",
+   "para": "if (cam && x && typeof x === 'object' && !Array.isArray(x)) r[cam] = 1; else if (!cam) for (const k of Object.keys(x)) anda(x[k], k); else r[cam] = x;"
+  },
+  {
+   "nome": "s21 o retrato não olha quantas variações o pai tem",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (Array.isArray(c.variacoes)) c.variacoes = c.variacoes.length;",
+   "para": "delete c.variacoes;"
+  },
+  {
+   "nome": "s22 o produto que some não é dito",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (!depois) return ['SUMIU (não se lê mais no Bling)'];",
+   "para": "if (!depois) return [];"
+  },
+  {
+   "nome": "s23 o PUT leva a ordem de mexer no estoque",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "delete c.actionEstoque; ",
+   "para": ""
+  },
+  {
+   "nome": "s24 o PUT leva o saldo lido",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (c.estoque) delete c.estoque.saldoVirtualTotal; ",
+   "para": ""
+  },
+  {
+   "nome": "s25 o PUT perde um dos nomes do componente",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "produto: { id: idDoComp(x) }, componente: { id: idDoComp(x) }, quantidade",
+   "para": "produto: { id: idDoComp(x) }, quantidade"
+  },
+  {
+   "nome": "s26 o PUT 'sem a lista' vai com a lista",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (filhas === null) delete c.variacoes; else",
+   "para": "if (false) delete c.variacoes; else"
+  },
+  {
+   "nome": "s27 o PUT do pai apaga a foto das variações que já tinham",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "x === 'E2' || x === 'S3' ? [foto] : linksDe(a[x])",
+   "para": "x === 'E2' || x === 'S3' ? [foto] : []"
+  },
+  {
+   "nome": "s28 a foto por upload não entra na conta",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "linksDe(p).length + ((((p && p.midia) || {}).imagens || {}).internas || []).length;",
+   "para": "linksDe(p).length;"
+  },
+  {
+   "nome": "s29 a família 3 nasce sem a foto",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "await nasce(pre + 'C', { E1: 'E', S1: 'S' }, true);",
+   "para": "await nasce(pre + 'C', { E1: 'E', S1: 'S' }, false);"
+  },
+  {
+   "nome": "s30 a variação simples nasce com composição",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (formato !== 'E') delete c.estrutura;",
+   "para": ""
+  },
+  {
+   "nome": "s31 a foto entra no retrato (toda foto gravada viraria 'campo que mudou')",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "const r = {}, c = Object.assign({}, p); delete c.midia; delete c.imagemURL;",
+   "para": "const r = {}, c = Object.assign({}, p);"
+  },
+  {
+   "nome": "s32 o campo que APARECEU não é dito",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "[...new Set(Object.keys(antes).concat(Object.keys(depois)))].filter(",
+   "para": "Object.keys(antes).filter("
+  },
+  {
+   "nome": "s33 a lista do que mudou não tem teto",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (p.mudou.length > MAX_MUDOU) p.mudou = ",
+   "para": "if (false) p.mudou = "
+  }
+ ]
+}
