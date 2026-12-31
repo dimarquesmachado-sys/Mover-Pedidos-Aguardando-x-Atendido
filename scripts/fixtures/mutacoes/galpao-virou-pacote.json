@@ -216,16 +216,16 @@
    "para": ""
   },
   {
-   "nome": "m16 o saldo que não deu pra ler vira zero",
+   "nome": "m16 o saldo que o Bling não devolveu vira zero",
    "arquivo": "lib/checkout/galpao-virou-pacote.js",
-   "de": "Number.isFinite(Number(sv)) ? Number(sv) : null;\n    } catch (e) { return null; }",
-   "para": "Number.isFinite(Number(sv)) ? Number(sv) : 0;\n    } catch (e) { return 0; }"
+   "de": "return s.saldos[String(id)] == null ? { erro: 'o Bling não devolveu o saldo dele nesse depósito' } : { saldo: s.saldos[String(id)] };",
+   "para": "return { saldo: s.saldos[String(id)] == null ? 0 : s.saldos[String(id)] };"
   },
   {
-   "nome": "m17 o saldo é o do primeiro produto que o Bling devolveu",
+   "nome": "m17 sem o depósito da contagem configurado, pergunta o saldo assim mesmo",
    "arquivo": "lib/checkout/galpao-virou-pacote.js",
-   "de": "Array.isArray(arr) ? arr.find((y) => y && y.produto && String(y.produto.id) === String(id)) : null",
-   "para": "Array.isArray(arr) ? arr[0] : null"
+   "de": "    if (!dep) return { erro: 'o depósito desta empresa não está configurado (' + (o.envDeposito || '?') + ')' };\n",
+   "para": ""
   },
   {
    "nome": "m18 a tela não fica sabendo do que o produto já tem contado",
@@ -234,9 +234,9 @@
    "para": "contado: 0 }"
   },
   {
-   "nome": "m19 a contagem que mudou depois da tela passa",
+   "nome": "m19 a marca que não é a do que o Bling e a contagem dizem agora passa (Codex #2647)",
    "arquivo": "lib/checkout/galpao-virou-pacote.js",
-   "de": "if (!y || y.total !== a.total) return nao(409, MUDOU);",
+   "de": "if (!y || marcaDe(y, v.comp, v.n, ja) !== a.marca) return nao(409, MUDOU);",
    "para": "if (!y) return nao(409, MUDOU);"
   },
   {
@@ -266,8 +266,8 @@
   {
    "nome": "m24 passar gasta a chamada do saldo",
    "arquivo": "lib/checkout/galpao-virou-pacote.js",
-   "de": "      const v = await olhar(a.sku); if (!v.ok) return v;\n      const y = contados()",
-   "para": "      const v = await olhar(a.sku); if (!v.ok) return v; await saldoDe(v.comp.id);\n      const y = contados()"
+   "de": "      const v = await noBling(a.sku); if (!v.ok) return v;\n      /* daqui até gravar",
+   "para": "      const v = await noBling(a.sku); if (!v.ok) return v; await saldoFisico(v.comp.id);\n      /* daqui até gravar"
   },
   {
    "nome": "m25 a aprovação não diz de que pacote vieram as peças",
@@ -300,16 +300,16 @@
    "para": "const SO_POST = [R.conferir, R.reetiquetar, R.pcPassar],"
   },
   {
-   "nome": "r4 o total que veio como texto passa da rota",
+   "nome": "r4 a rota não repassa a marca do que a tela mostrou",
    "arquivo": "lib/checkout/rotas-sem-cadastro.js",
-   "de": "(!Number.isInteger(body.total) || !Number.isInteger(body.vezes))) return nao(400,",
-   "para": "(!Number.isInteger(body.vezes))) return nao(400,"
+   "de": "PC.passar({ sku: body.sku, marca: body.marca, vezes: body.vezes, quem });",
+   "para": "PC.passar({ sku: body.sku, vezes: body.vezes, quem });"
   },
   {
    "nome": "r5 a passagem não diz quem fez",
    "arquivo": "lib/checkout/rotas-sem-cadastro.js",
-   "de": "PC.passar({ sku: body.sku, total: body.total, vezes: body.vezes, quem });",
-   "para": "PC.passar({ sku: body.sku, total: body.total, vezes: body.vezes });"
+   "de": "PC.passar({ sku: body.sku, marca: body.marca, vezes: body.vezes, quem });",
+   "para": "PC.passar({ sku: body.sku, marca: body.marca, vezes: body.vezes });"
   },
   {
    "nome": "r6 o erro sai com mais do que o texto",
@@ -374,8 +374,8 @@
   {
    "nome": "t9 passar manda o número do Bling, não o do campo",
    "arquivo": "lib/checkout/painel/sem-cadastro.html",
-   "de": "await api('/virou-pacote-passar', { sku: x.sku, total: x.total, vezes: n });",
-   "para": "await api('/virou-pacote-passar', { sku: x.sku, total: x.total, vezes: a.v.por_pacote });"
+   "de": "await api('/virou-pacote-passar', { sku: x.sku, marca: a.v.marca, vezes: n });",
+   "para": "await api('/virou-pacote-passar', { sku: x.sku, marca: a.v.marca, vezes: a.v.por_pacote });"
   },
   {
    "nome": "t10 a tela não avisa que não dá pra desfazer",
@@ -394,6 +394,162 @@
    "arquivo": "lib/checkout/painel/sem-cadastro.html",
    "de": "  if (!n) return '<span class=\"msg erro\">Diga quantas do '",
    "para": "  if (false) return '<span class=\"msg erro\">Diga quantas do '"
+  },
+  {
+   "nome": "k1 a marca não olha o cadastro do produto de destino (Codex #2647)",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "String(comp.id), chave(comp.codigo), n,",
+   "para": "chave(comp.codigo), n,"
+  },
+  {
+   "nome": "k2 a marca não olha o código do produto de destino (Codex #2647)",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "String(comp.id), chave(comp.codigo), n,",
+   "para": "String(comp.id), n,"
+  },
+  {
+   "nome": "k3 a marca não olha quantos o Bling diz que vão no pacote",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "chave(comp.codigo), n,\n  ja ? ja.total : 0]",
+   "para": "chave(comp.codigo),\n  ja ? ja.total : 0]"
+  },
+  {
+   "nome": "k4 a marca não olha o que o produto já tinha contado",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "  ja ? ja.total : 0])).digest('hex')",
+   "para": "  0])).digest('hex')"
+  },
+  {
+   "nome": "k5 a marca não olha a contagem de cada posição",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "y.locais.map((l) => l.endereco + '=' + l.qtd).sort(), ",
+   "para": "y.total, "
+  },
+  {
+   "nome": "k6 a marca muda com a ordem das posições no arquivo",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "y.locais.map((l) => l.endereco + '=' + l.qtd).sort(), ",
+   "para": "y.locais.map((l) => l.endereco + '=' + l.qtd), "
+  },
+  {
+   "nome": "k7 a marca de um pacote serve pra outro",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "JSON.stringify([chave(y.sku), y.locais",
+   "para": "JSON.stringify([y.locais"
+  },
+  {
+   "nome": "k8 sem a marca do \"Ver no Bling\", passar segue pra conferência",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "      if (typeof a.marca !== 'string' || !a.marca) return nao(400, SEM_VER);\n",
+   "para": ""
+  },
+  {
+   "nome": "k9 a marca que não é texto serve",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (typeof a.marca !== 'string' || !a.marca) return nao(400, SEM_VER);",
+   "para": "if (!a.marca) return nao(400, SEM_VER);"
+  },
+  {
+   "nome": "z1 o Bling sem prazo: parado, segura a fila da empresa",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "const noBling = (sku) => noPrazo(prazoMs, nao(502, FORA), (sinal) => olhar(sku, (u) => blingGet(u, 3, sinal)));",
+   "para": "const noBling = (sku) => olhar(sku, (u) => blingGet(u));"
+  },
+  {
+   "nome": "z2 o prazo estoura e as chamadas ao Bling seguem vivas",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "relogio = setTimeout(() => { ctl.abort(); ok(estourou); }, ms);",
+   "para": "relogio = setTimeout(() => { ok(estourou); }, ms);"
+  },
+  {
+   "nome": "z3 as chamadas do kit vão sem o sinal do prazo",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "(sinal) => olhar(sku, (u) => blingGet(u, 3, sinal)));",
+   "para": "(sinal) => olhar(sku, (u) => blingGet(u, 3)));"
+  },
+  {
+   "nome": "z4 a leitura do saldo vai sem o sinal do prazo",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "s = await lib().saldosNoDeposito([id], dep, sinal);",
+   "para": "s = await lib().saldosNoDeposito([id], dep);"
+  },
+  {
+   "nome": "z5 o prazo do Bling estourado vira \"não é kit\" (409)",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "const noBling = (sku) => noPrazo(prazoMs, nao(502, FORA),",
+   "para": "const noBling = (sku) => noPrazo(prazoMs, nao(409, FORA),"
+  },
+  {
+   "nome": "z6 a tela recebe a contagem de antes da espera do Bling",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "      return { ok: true, pacote: y, produto: {",
+   "para": "      return { ok: true, pacote: v.x, produto: {"
+  },
+  {
+   "nome": "z7 zeraram durante a espera e a tela recebe erro de programa",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "      if (!y) return nao(409, NAO_CONTADO);\n      return { ok: true, pacote: y,",
+   "para": "      return { ok: true, pacote: y,"
+  },
+  {
+   "nome": "z8 a tela não fica sabendo por que não tem o saldo",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "bling_erro: s.saldo == null ? s.erro : null,",
+   "para": "bling_erro: null,"
+  },
+  {
+   "nome": "z9 o depósito da env vai com espaço sobrando",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "String(process.env[o.envDeposito] || '').trim() : '';",
+   "para": "String(process.env[o.envDeposito] || '') : '';"
+  },
+  {
+   "nome": "z10 o saldo que o Bling recusou vira número",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "      if (!s || !s.ok) return { erro: String((s && s.erro) || 'não consegui ler o saldo no Bling').slice(0, 160) };\n",
+   "para": ""
+  },
+  {
+   "nome": "z11 a marca da tela é a da contagem de antes da espera",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "bling_erro: s.saldo == null ? s.erro : null, marca: marcaDe(y, v.comp, v.n, ja) };",
+   "para": "bling_erro: s.saldo == null ? s.erro : null, marca: marcaDe(v.x, v.comp, v.n, ja) };"
+  },
+  {
+   "nome": "o1 a montagem de produção não diz o depósito da contagem",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "lerIndiceEan, envDeposito: cfg.tag + '_DEPOSITO_GERAL', PAUSA_MS, sleep }) });",
+   "para": "lerIndiceEan, PAUSA_MS, sleep }) });"
+  },
+  {
+   "nome": "t13 a tela não manda a marca do que mostrou",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "{ sku: x.sku, marca: a.v.marca, vezes: n });",
+   "para": "{ sku: x.sku, vezes: n });"
+  },
+  {
+   "nome": "t14 não passou e o quadro continua aberto com o que pode ter mudado",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "} catch (e) { pcAberto = { sku: x.sku, v: null }; dizerPc(''); pcFalhas.set(x.sku, e.message); }",
+   "para": "} catch (e) { dizerPc(''); pcFalhas.set(x.sku, e.message); }"
+  },
+  {
+   "nome": "t15 sem o saldo, a tela não diz por quê",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "(v.bling_erro ? ' (' + esc(v.bling_erro) + ')' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "t16 o motivo do saldo vai pra tela sem escapar",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "' (' + esc(v.bling_erro) + ')'",
+   "para": "' (' + v.bling_erro + ')'"
+  },
+  {
+   "nome": "t17 a tela não diz que o saldo é o físico do depósito da contagem",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "'No Bling agora (saldo físico, depósito GERAL) o '",
+   "para": "'No Bling agora o '"
   }
  ]
 }

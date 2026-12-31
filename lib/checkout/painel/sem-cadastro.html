@@ -205,15 +205,15 @@ carregar();
 let pcs = [], pcOcupado = false, pcAberto = null; const pcFalhas = new Map();   /* pcAberto: { sku, v: o que o Bling disse, vezes: o que está no campo } */
 function dizerPc(texto, tipo){ const m = $('msgPc'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
 const pcVezes = (t) => (/^\d{1,5}$/.test(String(t == null ? '' : t).trim()) && Number(t) >= 1 && Number(t) <= 10000 ? Number(t) : null);
-/* a conta com o número do campo: posição por posição, o total e o saldo do Bling ao lado → HTML */
+/* a conta com o número do campo: posição por posição, o total e o saldo do Bling ao lado (o FÍSICO do depósito da contagem: é com ele que o contado se compara) → HTML */
 function pcConta(x, a){
   const v = a.v, n = pcVezes(a.vezes), p = v.produto.sku;
   if (!n) return '<span class="msg erro">Diga quantas do ' + esc(p) + ' vale cada unidade contada do ' + esc(x.sku) + ' (um número inteiro, de 1 a 10000).</span>';
   const total = x.total * n, ja = v.produto.contado || 0;
   return x.locais.map((l) => '📍 ' + esc(l.endereco) + ': ' + esc(l.qtd) + ' → <b>' + l.qtd * n + '</b>').join(' · ') +
     '<br>Total: ' + x.total + ' × ' + n + ' = <b>' + total + '</b> do ' + esc(p) + (ja ? ' (mais ' + ja + ' que ele já tem contadas)' : '') + '. ' +
-    (v.bling == null ? 'Não consegui ler o saldo do ' + esc(p) + ' no Bling agora.'
-      : 'No Bling agora o ' + esc(p) + ' tem <b>' + esc(v.bling) + '</b>' + (v.bling === total + ja ? ' <span class="bate">✓ bate</span>.' : ' <span class="difere">⚠️ não bate: confira o número (a contagem pode ter sido feita em outra unidade).</span>'));
+    (v.bling == null ? 'Não consegui ler o saldo do ' + esc(p) + ' no Bling agora' + (v.bling_erro ? ' (' + esc(v.bling_erro) + ')' : '') + ': confira lá antes de passar.'
+      : 'No Bling agora (saldo físico, depósito GERAL) o ' + esc(p) + ' tem <b>' + esc(v.bling) + '</b>' + (v.bling === total + ja ? ' <span class="bate">✓ bate</span>.' : ' <span class="difere">⚠️ não bate: confira o número (a contagem pode ter sido feita em outra unidade).</span>'));
 }
 function pcQuadro(x){
   const a = pcAberto; if (!a || a.sku !== x.sku || !a.v) return '';
@@ -256,9 +256,10 @@ async function pcPassar(x){
   const a = pcAberto, n = a && pcVezes(a.vezes); if (!a || !n) return;
   pcOcupado = true; pcFalhas.delete(x.sku); pcDesenhar(); dizerPc('conferindo no Bling e passando…');
   try {
-    const r = await api('/virou-pacote-passar', { sku: x.sku, total: x.total, vezes: n });
+    /* vai a MARCA do que o "Ver no Bling" mostrou: o servidor só passa se o Bling e a contagem ainda disserem o mesmo */
+    const r = await api('/virou-pacote-passar', { sku: x.sku, marca: a.v.marca, vezes: n });
     pcAberto = null; dizerPc('✓ ' + r.de_qtd + ' do ' + x.sku + ' viraram ' + r.qtd + ' do ' + r.para + ', em ' + r.posicoes.join(', ') + '. O estoquista já tem a tarefa de trocar a etiqueta. Falta conferir o ' + r.para + ' no ✅ Aprovar contagem.', 'ok');
-  } catch (e) { dizerPc(''); pcFalhas.set(x.sku, e.message); }
+  } catch (e) { pcAberto = { sku: x.sku, v: null }; dizerPc(''); pcFalhas.set(x.sku, e.message); }   /* não passou: o quadro fecha (o que ele mostrava pode ter mudado) e a linha fica, com o motivo e o "Ver no Bling" */
   pcOcupado = false; await pcCarregar();
 }
 document.addEventListener('click', (ev) => {

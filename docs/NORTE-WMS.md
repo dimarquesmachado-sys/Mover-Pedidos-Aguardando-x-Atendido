@@ -293,10 +293,11 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
   contado — a contagem de antes ficou no código do pacote. "Tem q fazer essa passagem sim acontecer, senão some com o q o Adriano
   contou e local". Na tela 🚫 Sem cadastro no Bling (só admin), a seção 📦 Contado antes de virar pacote lista o contado que o
   índice de produtos diz que é kit; "Ver no Bling" confirma (kit de UM produto, quantos vão nele) e mostra a conta com o saldo do
-  Bling ao lado; o admin diz quantas do produto vale cada unidade contada (o Bling sugere, mas ali o estoquista tinha contado de 10 em
+  Bling ao lado (o físico do depósito da contagem — o mesmo da aprovação); o admin diz quantas do produto vale cada unidade contada (o Bling sugere, mas ali o estoquista tinha contado de 10 em
   10: 200 × 2 = 400, não × 20) e passa — a contagem vai pro produto na mesma posição, com a tarefa 🏷️ de trocar a etiqueta
   (`lib/checkout/galpao-virou-pacote`, `galpao-estoque › passarPara` com `vezes`). Kit de vários produtos, pai de grade e caixa com
-  código não passam por ali (a tela diz por quê).
+  código não passam por ali (a tela diz por quê). O "Passar" só vale pro que o admin viu: se entre o "Ver no Bling" e o "Passar"
+  trocarem o produto do kit no Bling ou contarem de novo, nada passa e ele vê de novo (Codex #2647).
 - **A impressora da etiqueta de produto no 📍 Mapeamento** (10/12, v142). Num notebook com duas Zebras a de 4×2,5 "não saiu":
   a etiqueta foi pra uma ZD220 numa porta USB velha (a certa era a ZD230, escolhida depois no 🖨️ do Endereços), e o Mapeamento
   não tinha onde escolher — sem nenhuma escolhida, o produto caía na Zebra das etiquetas grandes. O dono: "Tinha q ver de conseguir escolher a impressora pro WMS". O 🖨️ no alto (só na tela larga: o
