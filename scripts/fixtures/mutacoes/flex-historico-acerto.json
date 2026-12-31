@@ -38,25 +38,25 @@
   {
    "nome": "h6 definitiva relida",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "x.estado !== 'final' && x.dia >= relerDesde",
-   "para": "x.dia >= relerDesde"
+   "de": "(x.estado !== 'final' && (x.dia >= relerDesde || fraco(x)))",
+   "para": "(x.dia >= relerDesde || fraco(x))"
   },
   {
    "nome": "h7 relida pra sempre",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "x.estado !== 'final' && x.dia >= relerDesde",
-   "para": "x.estado !== 'final'"
+   "de": "(x.dia >= relerDesde || fraco(x))",
+   "para": "true"
   },
   {
    "nome": "h8 anda pra trás",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "if (x.ja && x.ja.estado !== 'sem_dado' && !x.ja.do_comprador && (p.estado === 'sem_dado' || p.do_comprador)) continue;",
+   "de": "if (x.ja && x.ja.estado !== 'sem_dado' && !fraco(x.ja) && (p.estado === 'sem_dado' || fraco(p))) continue;",
    "para": ""
   },
   {
    "nome": "h9 a do comprador não muda nunca mais",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "x.ja.estado !== 'sem_dado' && !x.ja.do_comprador &&",
+   "de": "x.ja.estado !== 'sem_dado' && !fraco(x.ja) &&",
    "para": "x.ja.estado !== 'sem_dado' &&"
   },
   {
@@ -236,8 +236,8 @@
   {
    "nome": "h39 a marcada definitiva não volta",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "x.a_gravar || (x.estado !== 'final' && x.dia >= relerDesde)",
-   "para": "(x.estado !== 'final' && x.dia >= relerDesde)"
+   "de": "x.a_gravar || (x.estado !== 'final'",
+   "para": "(x.estado !== 'final'"
   },
   {
    "nome": "h40 sem a marca",

@@ -127,7 +127,8 @@ Três vendas da AMBTotal, a tela "Detalhe da venda" do ML × o dashboard:
    **A conferir no ar**: `/ml-flex-debug?venda=…` mostra `pago_pelo_comprador` em cada linha de envio — se vier vazio depois da
    releitura, a fatura real não traz o campo e o plano B é o `senders[0].cost` do envio de cada venda.
 3. **Flex sem frete na lista** — já tratado no #b3a3e7c (o motoboy da ⚙️ entra no frete do histórico) e, em 27/12, o repasse do ML abatendo o motoboy no ano todo
-   (`lib/checkout/flex-historico-acerto`).
+   (`lib/checkout/flex-historico-acerto`). Em 31/12, o que ele paga na venda com frete grátis (R$ 0,80 a R$ 1,50) passou a ser perguntado ao ML na hora, no custo do envio (`lib/checkout/flex-repasse-envio`): `base_cost` −
+   `senders[0].cost`, ou o `gross_amount` quando a loja não paga nada. O extrato do Mercado Pago confere depois, e manda.
 4. **Afiliados**: confirmar que a "Tarifa de venda com afiliados" entra na tarifa da venda.
 
 ### A venda sem linha de envio na fatura (27/12/2026)

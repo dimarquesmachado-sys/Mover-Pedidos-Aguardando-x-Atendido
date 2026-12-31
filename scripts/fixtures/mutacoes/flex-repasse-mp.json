@@ -163,8 +163,8 @@
   {
    "nome": "o que o livro só sabe pelo comprador passa por extrato",
    "arquivo": "lib/checkout/flex-repasse-mp.js",
-   "de": " && !l.do_comprador && (l.estado",
-   "para": " && (l.estado",
+   "de": " && !l.do_comprador && !l.do_ml && (l.estado",
+   "para": " && !l.do_ml && (l.estado",
    "testes": [
     "scripts/teste-flex-repasse-livro.js"
    ]

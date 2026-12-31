@@ -51,8 +51,8 @@
   {
    "nome": "a8 o Flex não é visto",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": "if (tipo === 'self_service') { flex++; continue; }",
-   "para": ""
+   "de": "if (tipo === 'self_service') { flex++; if (op",
+   "para": "if (false) { flex++; if (op"
   },
   {
    "nome": "a9 custo nulo vira zero",
@@ -465,8 +465,8 @@
   {
    "nome": "j1 o repasse do carrinho vai inteiro pra cada venda",
    "arquivo": "lib/checkout/flex-historico-acerto.js",
-   "de": "await leitor.partes(x.venda, x.dia,",
-   "para": "await leitor.partes(x.nl, x.dia,"
+   "de": "return leitor.partes(x.venda, x.dia,",
+   "para": "return leitor.partes(x.nl, x.dia,"
   },
   {
    "nome": "j2 a fatura na irmã não conta no motor",
@@ -705,8 +705,8 @@
   {
    "nome": "p14 o custo pela metade vale",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": "/costs', 'o custo inteiro')",
-   "para": "/costs', '')"
+   "de": "const c = await pedir('/shipments/' + id + '/costs', 'o custo inteiro')",
+   "para": "const c = await pedir('/shipments/' + id + '/costs', '')"
   },
   {
    "nome": "p15 a lista do carrinho pela metade vale (o número é o do carrinho)",

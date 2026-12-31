@@ -97,8 +97,10 @@ Quatro peças que se ligam, e que o mercado chama assim:
 - **Nome de cliente só na tela do admin:** o log e o conector não mostram.
 - **O do Mercado Pago pela API (F2b):** a conta gera sozinha o relatório de Liberações. O mês fechado vira um CSV guardado, e a prova é a do próprio relatório: saldo do começo + lançamentos = total, e o saldo do começo de cada outro
   relatório que caia no meio. O relatório não diz pra quem foi o Pix: a saída só vira transferência entre contas suas se o depósito, no banco, disser que é da empresa. As outras são contadas e ditas ("suba o PDF do mês"), e não viram gasto.
-  O que cada mês respondeu (guardou, confere com o PDF, não entrou e por quê) sai na madrugada e na saúde do sistema, em `extrato do Mercado Pago pela API`. O mês fechado de 2026 em diante sem extrato nem relatório é
-  pedido sozinho ao Mercado Pago (`lib/financas-mp-pedir`). O dono, 30/12: "faça, sempre pedir, fechou um mês, já importar o extrato. e pegue todos então de 2026 pra todas empresas e suba no DRE".
+  O que cada mês respondeu (guardou, confere com o PDF, não entrou e por quê) sai na madrugada e na saúde do sistema, em `extrato do Mercado Pago pela API`. O mês fechado de 2026 em diante sem o relatório inteiro é
+  pedido sozinho ao Mercado Pago (`lib/financas-mp-pedir`). O dono, 30/12: "faça, sempre pedir, fechou um mês, já importar o extrato. e pegue todos então de 2026 pra todas empresas e suba no DRE". Desde 31/12, **o mês que veio em PDF
+  também**: pro Financeiro o PDF basta (e manda), mas ele não diz a venda, e um mês sem relatório no meio deixava o Flex do ML "estimado" em tudo que vinha antes (AMBTotal 487 vendas, Girassol 476; a GOOD, sem PDF, 0). Chegou o
+  relatório, o Flex da empresa é acertado na hora, sem o Bling.
 - **O do Banco do Brasil pela API (F2c, 30/12):** API Extratos v2 do Portal Developers BB (só ela, só leitura), com mTLS. Credencial por empresa no Render: `BB_APP_KEY_`, `BB_CLIENT_ID_`, `BB_CLIENT_SECRET_`, `BB_CERT_` e `BB_CERT_SENHA_` +
   GIRASSOL, GOOD ou AMB. O `BB_CERT_` é a chave do e-CNPJ A1 trancada com a senha, mais a cadeia, em base64; a página que prepara isso roda no computador do dono, sem internet. Limites do banco: 31 dias por consulta, até 5 anos pra trás, e cada
   consulta é cobrada. A agência e a conta saem dos PDFs já guardados. O certificado da Girassol vence em 27/01/2027: o novo tem que ir pro BB e pro Render.
