@@ -1,0 +1,446 @@
+{
+ "origem": "31/12/2026 — a tela Criar kits: o andamento do \"Criar no Bling\" (um kit por pedido), os \"em todos os kits\" do topo e os 20 kits por vez, lidos em partes (o dono: 'tenta mostrar uma telinha de atualização de quanto tá indo funcionando'; 'faz um botão no topo tb'; 'não tem como aumentar, até 20 ?')",
+ "testes": [
+  "scripts/teste-imagens-kit-andamento.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o lote inteiro vai num pedido só",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "kits:[kits[i]]})}catch",
+   "para": "kits})}catch"
+  },
+  {
+   "nome": "a2 sem resposta, a fila segue pro próximo kit",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "}catch(e){return{res,parou:{i,incerto:true,texto:e.message}}}",
+   "para": "}catch(e){continue}"
+  },
+  {
+   "nome": "a3 a rede que caiu sai como recusa (certeza de que não criou)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "parou:{i,incerto:true,texto:e.message}",
+   "para": "parou:{i,incerto:false,texto:e.message}"
+  },
+  {
+   "nome": "a4 a recusa do servidor não é reconhecida",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "  if(r&&r.erro)return{res,parou:{i,incerto:false,texto:r.erro}};\n",
+   "para": ""
+  },
+  {
+   "nome": "a5 a recusa do servidor sai como \"não sei\"",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "parou:{i,incerto:false,texto:r.erro}",
+   "para": "parou:{i,incerto:true,texto:r.erro}"
+  },
+  {
+   "nome": "a6 a resposta sem o resultado passa como kit criado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!x)return{res,parou:{i,incerto:true,texto:'o servidor respondeu sem o resultado'}};",
+   "para": ""
+  },
+  {
+   "nome": "a7 a resposta com dois resultados vale o primeiro",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "r.resultados.length===1?r.resultados[0]:null",
+   "para": "r.resultados.length?r.resultados[0]:null"
+  },
+  {
+   "nome": "a8 o resultado do kit não chega no cartão dele",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "res.push(x);ao.feito(i,x)}",
+   "para": "res.push(x)}"
+  },
+  {
+   "nome": "a9 o quadro não é avisado do kit que começou",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "{ao.indo(i);let r;",
+   "para": "{let r;"
+  },
+  {
+   "nome": "a10 o resultado não é guardado (as fotos não sabem quem foi criado)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "res.push(x);ao.feito(i,x)}",
+   "para": "ao.feito(i,x)}"
+  },
+  {
+   "nome": "a11 a resposta que não é lista quebra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const x=r&&Array.isArray(r.resultados)&&r.resultados.length===1?",
+   "para": "const x=r&&r.resultados.length===1?"
+  },
+  {
+   "nome": "b1 o quadro não abre",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$('andaFechar').hidden=true;$('anda').hidden=false;",
+   "para": "$('andaFechar').hidden=true;"
+  },
+  {
+   "nome": "b2 o \"Fechar\" de antes fica à vista na criação seguinte",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$('andaFechar').hidden=true;$('anda').hidden=false;",
+   "para": "$('anda').hidden=false;"
+  },
+  {
+   "nome": "b3 a lista de antes fica no quadro",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "L.textContent='';B.max=passos;",
+   "para": "B.max=passos;"
+  },
+  {
+   "nome": "b4 a barra não zera",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "B.max=passos;B.value=0;",
+   "para": "B.max=passos;"
+  },
+  {
+   "nome": "b5 a página não ganha fundo (o quadro tapa o último kit)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "document.body.style.paddingBottom='58vh';",
+   "para": ""
+  },
+  {
+   "nome": "b6 o relógio aparece desde o 1º segundo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "(s>=3?' ('+s+' s)':'')",
+   "para": "(s>=1?' ('+s+' s)':'')"
+  },
+  {
+   "nome": "b7 o relógio nunca aparece",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "(s>=3?' ('+s+' s)':'')",
+   "para": "''"
+  },
+  {
+   "nome": "b8 o passo não tem relógio (parece travado)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "p();rel=setInterval(p,1000);",
+   "para": "p();"
+  },
+  {
+   "nome": "b9 o relógio do passo anterior continua vivo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "indo(i,t){para();const t0",
+   "para": "indo(i,t){const t0"
+  },
+  {
+   "nome": "b10 terminado o passo, o relógio continua escrevendo na linha",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "fim(i,c,t,passos){para();ls[i]",
+   "para": "fim(i,c,t,passos){ls[i]"
+  },
+  {
+   "nome": "b11 a barra não anda",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "feitos+=passos;B.value=Math.min(feitos,B.max)}",
+   "para": "feitos+=passos}"
+  },
+  {
+   "nome": "b12 a barra passa do fim",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "feitos+=passos;B.value=Math.min(feitos,B.max)}",
+   "para": "feitos+=passos;B.value=feitos}"
+  },
+  {
+   "nome": "b13 a barra anda sempre um passo (o kit sem fotos fica devendo)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "feitos+=passos;B.value",
+   "para": "feitos+=1;B.value"
+  },
+  {
+   "nome": "b14 acabou e o \"Fechar\" não aparece",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "acabou(t,c){para();tit(t,c);$('andaFechar').hidden=false}",
+   "para": "acabou(t,c){para();tit(t,c)}"
+  },
+  {
+   "nome": "b15 acabou e o relógio fica vivo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "acabou(t,c){para();tit(t,c);",
+   "para": "acabou(t,c){tit(t,c);"
+  },
+  {
+   "nome": "b16 o texto que vem do cartão sai como código",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "(typeof t==='function'?t():t)",
+   "para": "t"
+  },
+  {
+   "nome": "b17 fechar não devolve o fundo da página",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const fechaAnda=()=>{$('anda').hidden=true;document.body.style.paddingBottom=''};",
+   "para": "const fechaAnda=()=>{$('anda').hidden=true};"
+  },
+  {
+   "nome": "b18 a cor do resumo não muda",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "tit=(t,c)=>{$('andaTit').className=c||'';",
+   "para": "tit=(t,c)=>{"
+  },
+  {
+   "nome": "b19 a linha do passo não rola pra vista",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "ls[i].scrollIntoView({block:'nearest'})}",
+   "para": "}"
+  },
+  {
+   "nome": "b20 fechar não fecha",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const fechaAnda=()=>{$('anda').hidden=true;",
+   "para": "const fechaAnda=()=>{"
+  },
+  {
+   "nome": "c1 o \"em todos\" não marca ninguém",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "dosKits(sel).forEach(x=>{if(x.checked!==on){x.checked=on;if(x.onchange)x.onchange()}});verTodos()}",
+   "para": "verTodos()}"
+  },
+  {
+   "nome": "c2 marca mas não avisa o kit (os campos da extra não abrem)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "{x.checked=on;if(x.onchange)x.onchange()}",
+   "para": "{x.checked=on}"
+  },
+  {
+   "nome": "c3 quem já estava marcado é tocado de novo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(x.checked!==on){x.checked=on;",
+   "para": "{x.checked=on;"
+  },
+  {
+   "nome": "c4 a caixinha sem onchange (a das fotos) quebra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(x.onchange)x.onchange()",
+   "para": "x.onchange()"
+  },
+  {
+   "nome": "c5 o kit já criado (travado) é mexido e contado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ".filter(x=>!x.disabled);",
+   "para": ";"
+  },
+  {
+   "nome": "c6 o meio-termo não aparece",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$(id).indeterminate=n>0&&n<bs.length})",
+   "para": "$(id).indeterminate=false})"
+  },
+  {
+   "nome": "c7 com um kit marcado de três, o de cima aparece marcado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$(id).checked=bs.length>0&&n===bs.length;",
+   "para": "$(id).checked=n>0;"
+  },
+  {
+   "nome": "c8 com um kit só a linha aparece",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$(r).hidden=bs.length<2;if(bs.length>=2)algum=true;",
+   "para": "$(r).hidden=bs.length<1;if(bs.length>=1)algum=true;"
+  },
+  {
+   "nome": "c9 a linha \"em todos\" nunca aparece",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$('praTodos').hidden=!algum}",
+   "para": "$('praTodos').hidden=true}"
+  },
+  {
+   "nome": "c10 sem kit nenhum o de cima fica marcado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$(id).checked=bs.length>0&&n===bs.length;",
+   "para": "$(id).checked=n===bs.length;"
+  },
+  {
+   "nome": "c11 a pessoa desmarca um kit e o de cima não fica sabendo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$('lista').addEventListener('change',(e)=>{if(e.target&&e.target.matches&&e.target.matches('[data-extra],[data-fotos]'))verTodos()});",
+   "para": ""
+  },
+  {
+   "nome": "c12 qualquer mudança na lista refaz a conta",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(e.target&&e.target.matches&&e.target.matches('[data-extra],[data-fotos]'))verTodos()",
+   "para": "verTodos()"
+  },
+  {
+   "nome": "c13 a mudança sem alvo quebra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(e.target&&e.target.matches&&e.target.matches(",
+   "para": "if(e.target.matches("
+  },
+  {
+   "nome": "c14 depois de marcar em todos, o de cima não se acerta",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(x.onchange)x.onchange()}});verTodos()}});",
+   "para": "if(x.onchange)x.onchange()}})}});"
+  },
+  {
+   "nome": "c15 a linha de quem não tem a caixinha continua à vista",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$(r).hidden=bs.length<2;",
+   "para": "$(r).hidden=false;"
+  },
+  {
+   "nome": "d1 21 kits passam",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(vs.length>MAX_KITS)return{erro:",
+   "para": "if(false)return{erro:"
+  },
+  {
+   "nome": "d2 o teto da tela volta a 10",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const MAX_KITS=20,PARTE=5;",
+   "para": "const MAX_KITS=10,PARTE=5;"
+  },
+  {
+   "nome": "d3 tudo num pedido só (o que pendurava a tela)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const MAX_KITS=20,PARTE=5;",
+   "para": "const MAX_KITS=20,PARTE=50;"
+  },
+  {
+   "nome": "d4 o repetido é pedido duas vezes",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const vs=[...new Set(q)];",
+   "para": "const vs=q;"
+  },
+  {
+   "nome": "d5 a parte que falhou não para a leitura",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!p||p.erro||!p.base||!Array.isArray(p.kits))return{erro:(p&&p.erro)||'o servidor respondeu sem os kits'};",
+   "para": "if(!p||p.erro||!p.base||!Array.isArray(p.kits))continue;"
+  },
+  {
+   "nome": "d6 a parte sem a lista dos kits quebra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "||!p.base||!Array.isArray(p.kits))return{erro:",
+   "para": "||!p.base)return{erro:"
+  },
+  {
+   "nome": "d7 os kits das partes seguintes somem",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(r)r.kits.push(...p.kits);else r=p}",
+   "para": "if(!r)r=p}"
+  },
+  {
+   "nome": "d8 a leitura em partes não diz onde está",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(vs.length>PARTE)diz(",
+   "para": "if(false)diz("
+  },
+  {
+   "nome": "d9 o recado de parte aparece mesmo com uma parte só",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(vs.length>PARTE)diz(",
+   "para": "if(true)diz("
+  },
+  {
+   "nome": "d10 o recado da última parte passa do total",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "Math.min(i+PARTE,vs.length)",
+   "para": "(i+PARTE)"
+  },
+  {
+   "nome": "d11 a parte sem o produto pai passa",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "||!p.base||!Array.isArray(p.kits))return{erro:",
+   "para": "||!Array.isArray(p.kits))return{erro:"
+  },
+  {
+   "nome": "d12 o erro do teto não diz quantos vieram",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "' kits por vez (aqui tem '+vs.length+')'}",
+   "para": "' kits por vez'}"
+  },
+  {
+   "nome": "g1 parou sem saber se criou e o botão de criar continua lá",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(parou&&parou.incerto)$('fim').hidden=true;",
+   "para": ""
+  },
+  {
+   "nome": "g2 os kits de depois do que parou ficam \"na fila\" pra sempre",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "for(let j=i+1;j<tot;j++)A.fim(j,'av','não foi enviado',pesa(j))}",
+   "para": "}"
+  },
+  {
+   "nome": "g3 \"Ver os kits\" deixa o quadro da criação de antes aberto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "trava(1);semFila();fechaAnda();",
+   "para": "trava(1);semFila();"
+  },
+  {
+   "nome": "g4 acabou e o quadro não diz o resumo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "msg(fim[0],fim[1]);A.acabou(fim[0],fim[1])}",
+   "para": "msg(fim[0],fim[1])}"
+  },
+  {
+   "nome": "g5 desenhada a lista, a linha \"em todos\" não acompanha",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$('fim').hidden=!algum;verTodos();",
+   "para": "$('fim').hidden=!algum;"
+  },
+  {
+   "nome": "g6 o quadro de andamento nasce aberto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "<div id=\"anda\" hidden>",
+   "para": "<div id=\"anda\">"
+  },
+  {
+   "nome": "g7 \"Ver os kits\" volta a ler tudo num pedido",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const r=await lerEmPartes(api,$('base').value.trim(),q,(t)=>msg(t));",
+   "para": "const r=await api('kit-previa',{skuBase:$('base').value.trim(),vezes:q});"
+  },
+  {
+   "nome": "g8 o que parou sem resposta aparece como recusa (parece que não criou)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "s.textContent=parou.incerto?'✖ não sei se foi criado ('+parou.texto+')':'✖ '+parou.texto;",
+   "para": "s.textContent='✖ '+parou.texto;"
+  },
+  {
+   "nome": "g9 a linha das fotos no quadro não repete o cartão",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "A.indo(i,()=>s.textContent.split(' · ').pop());",
+   "para": "A.indo(i,'copiando as fotos…');"
+  },
+  {
+   "nome": "g10 a linha \"em todos\" nasce à vista",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "<div class=\"card\" id=\"praTodos\" hidden>",
+   "para": "<div class=\"card\" id=\"praTodos\">"
+  },
+  {
+   "nome": "s1 o teto do servidor volta a 10",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "const MAX_KITS = 20;",
+   "para": "const MAX_KITS = 10;"
+  },
+  {
+   "nome": "s2 a prévia do servidor não tem teto",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "    if (qs.length > MAX_KITS) return { erro: 'no máximo ' + MAX_KITS + ' kits por vez' };\n",
+   "para": ""
+  },
+  {
+   "nome": "s3 criar não tem teto no servidor",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "|| !kits.length || kits.length > MAX_KITS) return { erro: 'escolha de 1 a '",
+   "para": "|| !kits.length) return { erro: 'escolha de 1 a '"
+  },
+  {
+   "nome": "g11 o kit sem fotos por copiar pesa dois passos na barra (ela enche antes da hora)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "pesa=(i)=>comFoto[i]?2:1;",
+   "para": "pesa=(i)=>2;"
+  },
+  {
+   "nome": "g12 o kit criado já conta o passo das fotos que ainda vai rodar",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "A.fim(i,cor(i),s.textContent,x.criado?1:pesa(i))};",
+   "para": "A.fim(i,cor(i),s.textContent,pesa(i))};"
+  }
+ ]
+}
