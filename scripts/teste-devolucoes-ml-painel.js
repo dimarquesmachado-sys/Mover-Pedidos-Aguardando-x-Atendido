@@ -83,7 +83,7 @@ for (const base of PREFIXOS) {
     /* a embutida da AMB/Girassol lista os SKUs que mais voltaram */
     assert.ok(/SKU que mais voltou/.test(t) && /SKU-A/.test(t) && /50%/.test(t), 'faltam os SKUs que mais voltaram');
     /* (13/12) sem nada sem valor, nada pela conta antiga e tudo cabendo na tabela: nenhum aviso, nenhuma linha "demais" */
-    assert.ok(!/sem valor|conta antiga/.test(info) && !/dvDemais/.test(t), 'aviso ou linha "demais" sem motivo');
+    assert.ok(!/sem valor|conta antiga|não deixa mais/.test(info) && !/dvDemais/.test(t), 'aviso ou linha "demais" sem motivo');
 
     /* 28/12 (Codex A113): o clique no mesmo período PERGUNTA de novo — a retida que a madrugada viu cancelada some da tela */
     { const antes = global.fetch; global.fetch = async (u) => { urls.push(u); return resp({ quantidade: 6, ainda_com_dinheiro_retido: 0, nao_concretizadas: 4, por_sku: [{ sku: 'SKU-A', qtd: 6, valor: 0 }] }); };
@@ -152,11 +152,12 @@ for (const base of PREFIXOS) {
     {
       global.PERIODO = 'novo';
       const lista = []; for (let i = 1; i <= 12; i++) lista.push({ sku: 'S' + i, nome: 'n', qtd: 20 - i, valor: 10 * i });
-      global.fetch = async () => resp({ quantidade: 40, valor_devolvido: 880, sem_valor: 2, na_regra_antiga: 3, por_sku: lista, demais_skus: { skus: 4, qtd: 9, valor: 100 } });
+      global.fetch = async () => resp({ quantidade: 40, valor_devolvido: 880, sem_valor: 2, na_regra_antiga: 3, ml_nao_mostra: 4, por_sku: lista, demais_skus: { skus: 4, qtd: 9, valor: 100 } });
       els['dvCalc'].click(); await pausa();
       const inf = els['dvInfo'].textContent, tab = els['dvTab'].innerHTML;
       assert.ok(/ · 2 com item sem valor \(não deu pra casar com o pedido: fora do total\)/.test(inf), 'não diz as devoluções sem valor: ' + inf);
       assert.ok(/ · ⚠️ 3 ainda pela conta antiga \(1º item × quantidade comprada\) — a madrugada refaz/.test(inf), 'não avisa das que ainda estão pela conta antiga: ' + inf);
+      assert.ok(/ · 4 que o Mercado Livre não deixa mais consultar \(ficam como estavam\)/.test(inf), '(31/12) não diz as que o ML não deixa mais ler: ' + inf);
       /* as linhas do corpo da tabela dos SKUs, célula por célula */
       const linhas = tab.slice(tab.indexOf('<tbody>', tab.indexOf('SKU que mais voltou'))).split('<tr').slice(1).map((l) => ('<tr' + l).replace(/<[^>]+>/g, '|').split('|').filter(Boolean));
       assert.deepStrictEqual([linhas.length, linhas[9][0], linhas[10]], [11, 'S10', ['demais 6 SKU(s)', '26', 'R$ 330,00', '37.5%']],

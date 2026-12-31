@@ -98,7 +98,7 @@
   {
    "nome": "f2 o retorno em 5xx é dado por lido (a regra de antes: carimbava)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      } else falhou('o retorno: HTTP ' + r1.status);",
+   "de": "      } else falhou('o retorno: HTTP ' + r1.status, r1.status === 403 ? 'retorno' : null);",
    "para": "      } else linhas = [];"
   },
   {
@@ -110,13 +110,13 @@
   {
    "nome": "f4 o pedido em 5xx não é falha",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        else if (ro.status !== 404) falhou('o pedido ' + id + ': HTTP ' + ro.status);",
+   "de": "        else if (ro.status !== 404) falhou('o pedido ' + id + ': HTTP ' + ro.status, ro.status === 403 ? 'pedido' : null);",
    "para": "        else if (false) falhou('o pedido ' + id + ': HTTP ' + ro.status);"
   },
   {
    "nome": "f5 o pedido que não existe (404) é falha: nunca detalha",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        else if (ro.status !== 404) falhou('o pedido ' + id + ': HTTP ' + ro.status);",
+   "de": "        else if (ro.status !== 404) falhou('o pedido ' + id + ': HTTP ' + ro.status, ro.status === 403 ? 'pedido' : null);",
    "para": "        else falhou('o pedido ' + id + ': HTTP ' + ro.status);"
   },
   {
@@ -272,8 +272,8 @@
   {
    "nome": "s5 as que ainda estão pela regra antiga não são contadas",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      naRegraAntiga++;\n",
-   "para": ""
+   "de": "      if (!naoMostra(d)) naRegraAntiga++;",
+   "para": "      ;"
   },
   {
    "nome": "s6 o histórico é perguntado de todas as guardadas (como antes)",
@@ -431,8 +431,8 @@
   {
    "nome": "p2 a tela não avisa das que estão pela conta antiga",
    "arquivo": "lib/checkout/painel-devolucoes-ml.js",
-   "de": "          (d.na_regra_antiga ? ' · ⚠️ ' + num(d.na_regra_antiga) + ' ainda pela conta antiga (1º item × quantidade comprada) — a madrugada refaz' : '') + aviso +",
-   "para": "          aviso +",
+   "de": "          (d.na_regra_antiga ? ' · ⚠️ ' + num(d.na_regra_antiga) + ' ainda pela conta antiga (1º item × quantidade comprada) — a madrugada refaz' : '') +\n",
+   "para": "          '' +\n",
    "testes": [
     "scripts/teste-devolucoes-ml-painel.js"
    ]
@@ -539,31 +539,31 @@
   {
    "nome": "x7 (Codex #1284) a que falhou conta como na fila (só esperando a vez)",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "na_fila: aindaSemDetalhe - falharamSemDetalhe, erro };",
-   "para": "na_fila: aindaSemDetalhe, erro };"
+   "de": "na_fila: aindaSemDetalhe - falharamSemDetalhe,",
+   "para": "na_fila: aindaSemDetalhe,"
   },
   {
    "nome": "x8 (Codex #1284) a coleta diz a ÚLTIMA devolução que falhou, não a 1ª",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      if (!primeiraFalha) primeiraFalha = 'reclamação '",
-   "para": "      primeiraFalha = 'reclamação '"
+   "de": "    if (!primeiraFalha) primeiraFalha = 'reclamação '",
+   "para": "    primeiraFalha = 'reclamação '"
   },
   {
    "nome": "x9 (Codex #1284) o motivo é o da última leitura que falhou, não o da 1ª",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "const falhou = (o) => { if (!falha) falha = o; };",
-   "para": "const falhou = (o) => { falha = o; };"
+   "de": "const falhou = (o, recusa) => { if (!falha) falha = o; if",
+   "para": "const falhou = (o, recusa) => { falha = o; if"
   },
   {
    "nome": "x10 (Codex #1284) a falha não é contada",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "      detalhesFalharam++;\n",
-   "para": ""
+   "de": "    detalhesFalharam++;\n",
+   "para": "    ;\n"
   },
   {
    "nome": "x11 (Codex #1284) o 404 do retorno apaga o retorno que estava guardado",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "        if (tinhaRetorno) falhou('o ML respondeu 404 pro retorno de uma devolução que já tinha o retorno guardado');\n        else semRetorno = true;",
+   "de": "        if (tinhaRetorno) falhou('o ML respondeu 404 pro retorno de uma devolução que já tinha o retorno guardado', 'retorno');\n        else semRetorno = true;",
    "para": "        semRetorno = true;"
   },
   {
@@ -683,8 +683,8 @@
   {
    "nome": "d1 a reclamação que mudou não é relida",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "String(reg.atualizado_em || '') !== String(c.last_updated || ''))) reg.reconsultar = true;",
-   "para": "String(reg.atualizado_em || '') !== String(c.last_updated || ''))) reg.reconsultar = false;",
+   "de": "if (reg.detalhe_em && mudou) reg.reconsultar = true;",
+   "para": "if (reg.detalhe_em && mudou) reg.reconsultar = false;",
    "testes": [
     "scripts/teste-ml-devolucoes-por-item.js"
    ]
@@ -701,8 +701,8 @@
   {
    "nome": "d3 a mudança da hora não conta",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "            String(reg.atualizado_em || '') !== String(c.last_updated || ''))) reg.reconsultar = true;",
-   "para": "            false)) reg.reconsultar = true;",
+   "de": "          String(reg.atualizado_em || '') !== String(c.last_updated || '');",
+   "para": "          false;",
    "testes": [
     "scripts/teste-ml-devolucoes-por-item.js"
    ]
@@ -755,7 +755,7 @@
   {
    "nome": "d9 a aberta conta como sem detalhe",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "const aindaSemDetalhe = Object.values(arq.devolucoes).filter(semDetalhe).length;",
+   "de": "const aindaSemDetalhe = Object.values(arq.devolucoes).filter(d => semDetalhe(d) && !naoMostra(d)).length;",
    "para": "const aindaSemDetalhe = Object.values(arq.devolucoes).filter(falta).length;",
    "testes": [
     "scripts/teste-ml-devolucoes-por-item.js"
@@ -791,7 +791,7 @@
   {
    "nome": "d13 (Codex #1308) a relida que falhou sai do na_fila",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "if (semDetalhe(d)) falharamSemDetalhe++;",
+   "de": "if (semDetalhe(d) && !naoMostra(d)) falharamSemDetalhe++;",
    "para": "falharamSemDetalhe++;",
    "testes": [
     "scripts/teste-ml-devolucoes-por-item.js"
@@ -800,8 +800,8 @@
   {
    "nome": "d14 (Codex #1308) o na_fila desconta todas as que falharam",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "na_fila: aindaSemDetalhe - falharamSemDetalhe, erro };",
-   "para": "na_fila: aindaSemDetalhe - detalhesFalharam, erro };",
+   "de": "na_fila: aindaSemDetalhe - falharamSemDetalhe,",
+   "para": "na_fila: aindaSemDetalhe - detalhesFalharam,",
    "testes": [
     "scripts/teste-ml-devolucoes-por-item.js"
    ]
@@ -827,8 +827,8 @@
   {
    "nome": "d17 (Codex #1308) a falha fica depois de relida",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": " delete d.detalhe_falhou_em;\n",
-   "para": "\n",
+   "de": " delete d.detalhe_falhou_em; delete d.recusado;\n",
+   "para": " delete d.recusado;\n",
    "testes": [
     "scripts/teste-ml-devolucoes-por-item.js"
    ]
