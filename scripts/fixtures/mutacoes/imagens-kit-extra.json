@@ -79,8 +79,8 @@
   {
    "nome": "e13 o nome sem letra vira SKU só com hífen",
    "arquivo": "lib/drive-imagens-kit-extra.js",
-   "de": "return s ? String(skuKit) + '-' + s : '';",
-   "para": "return String(skuKit) + '-' + s;"
+   "de": "return s ? String(skuKit).replace(/(.)-PAI$/i, '$1') + '-' + s : '';",
+   "para": "return String(skuKit).replace(/(.)-PAI$/i, '$1') + '-' + s;"
   },
   {
    "nome": "e14 o fornecedor que não foi lido passa",
@@ -609,6 +609,54 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": "n.textContent='Entra como \"'+X.atributo+': '+(I.nome.value.trim()||'…')+'\"'",
    "para": "n.textContent='Entra'"
+  },
+  {
+   "nome": "e39 a extra leva o -PAI do kit",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "String(skuKit).replace(/(.)-PAI$/i, '$1') + '-' + s : ''",
+   "para": "String(skuKit) + '-' + s : ''"
+  },
+  {
+   "nome": "e40 o -PAI do meio do SKU do kit também sai",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "/(.)-PAI$/i, '$1')",
+   "para": "/(.)-PAI/i, '$1')"
+  },
+  {
+   "nome": "e41 o -pai em minúsculas fica",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "-PAI$/i, '$1') + '-' + s",
+   "para": "-PAI$/, '$1') + '-' + s"
+  },
+  {
+   "nome": "e42 o SKU que é só \"-PAI\" fica vazio na frente",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": ".replace(/(.)-PAI$/i, '$1') + '-'",
+   "para": ".replace(/-PAI$/i, '') + '-'"
+  },
+  {
+   "nome": "t20 a tela não tira o -PAI do kit (o SKU dela não é o do servidor)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return s?String(kit).replace(/(.)-PAI$/i,'$1')+'-'+s:''};",
+   "para": "return s?kit+'-'+s:''};"
+  },
+  {
+   "nome": "t21 a tela tira o -PAI do meio",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "String(kit).replace(/(.)-PAI$/i,'$1')",
+   "para": "String(kit).replace(/(.)-PAI/i,'$1')"
+  },
+  {
+   "nome": "t22 a tela só tira o -PAI em maiúsculas",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "/(.)-PAI$/i,'$1')+'-'+s",
+   "para": "/(.)-PAI$/,'$1')+'-'+s"
+  },
+  {
+   "nome": "t23 na tela o SKU que é só \"-PAI\" fica vazio na frente",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ".replace(/(.)-PAI$/i,'$1')+'-'",
+   "para": ".replace(/-PAI$/i,'')+'-'"
   }
  ]
 }

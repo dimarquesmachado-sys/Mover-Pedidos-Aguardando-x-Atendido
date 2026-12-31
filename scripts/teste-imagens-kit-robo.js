@@ -215,6 +215,36 @@ const SKU = '100-LIXA-A-COMBINAR', CONHECE = 'O robô das lixas conhece a ' + SK
   tem(/if\(k\.robo\)roboDoKit\(c,k\);acertar\(c,k\);/, 'o kit que já existe mostra o que o robô sabe da "A COMBINAR" dele');
   tem(/if\(R\.podeLigar\)\{/, 'o botão de ligar só quando o servidor diz que pode'); tem(/if\(R\.podeDesligar\)\{const b=el\('button','sec','Desligar o robô'\)/, 'desligar é um botão pequeno, e só quando pode');
 
+  /* ── 31/12 — as lixas como o dono cadastra: o título "10 X Lixas …", o pai "10-…-PAI" e o grão no SKU da variação ("-PAI eu uso só no produto pai … As variações eu tiro
+     o -PAI do final" · "sempre coloco G40, G60 ou G80 no SKU da variação"). No kit: o número da frente multiplica, o -PAI fica só no pai do kit, cada variação leva o grão
+     dela, a extra sai sem o -PAI — e é ESSE SKU que o robô passa a conhecer e reconhece na venda ── */
+  { zera(); const PAI = '10-AE-8F-180mm-PAI', T = 'Lixas Disco Anti-Empastamento 7 Polegadas 180mm 8 Furos KaQi', GS = [40, 60, 100];
+    const m3 = faz(GIR, { muda: (b, f) => { Object.assign(b[300], { codigo: PAI, nome: '10 X ' + T, descricaoCurta: 'São 10 X Lixas. ' + PAI + '.' }); f.forEach((v, i) => Object.assign(v, { codigo: '10-AE-8F-180mm-G' + GS[i], nome: '10 X ' + T + ' GRÃO: ' + GS[i] })); } });
+    const ks = (await m3.pedir('/api/kit-previa', { skuBase: PAI, vezes: [2, 10] })).j.kits, vars = (n) => GS.map((g) => n + '-AE-8F-180mm-G' + g);
+    assert.deepStrictEqual(ks.map((x) => [x.sku, x.nome, x.variacoes.map((v) => v.sku), x.extra.sku, x.extra.robo.porPacote, x.extra.robo.graos]), [
+      ['20-AE-8F-180mm-PAI', '20 X ' + T, vars(20), '20-AE-8F-180mm-A-COMBINAR', 10, ['40', '60', '100']],
+      ['100-AE-8F-180mm-PAI', '100 X ' + T, vars(100), '100-AE-8F-180mm-A-COMBINAR', 10, ['40', '60', '100']]], 'a sugestão no padrão das lixas');
+    const k3 = ks[0], S3 = '20-AE-8F-180mm-A-COMBINAR';
+    const r3 = (await m3.pedir('/api/kit-criar', { skuBase: PAI, kits: [pedido(k3, X(k3, { preco: '80', robo: { porPacote: String(k3.extra.robo.porPacote), descricao: k3.extra.robo.descricao } }))] })).j.resultados[0], e3 = (noDisco() || {})[S3] || {}, p3 = m3.posts[0];
+    assert.deepStrictEqual([r3.ok, r3.faltas, r3.robo], [true, [], 'O robô das lixas conhece a ' + S3 + ': o cliente escolhe 20 lixas, de 10 em 10, entre os grãos do ' + PAI + '.'], JSON.stringify(r3));
+    assert.deepStrictEqual([Object.keys(noDisco()), e3.pai_10_lixas_codigo, e3.lixas_por_kit, e3.unidades_por_pacote, e3.descricao], [[S3], PAI, 20, 10, 'Disco Anti-Empastamento 7 Polegadas 180mm 8 Furos'], 'o catálogo do robô com o SKU sem o -PAI');
+    assert.deepStrictEqual([p3.codigo, p3.nome, p3.variacoes.map((v) => v.codigo), p3.descricaoCurta], ['20-AE-8F-180mm-PAI', '20 X ' + T, [...vars(20), S3], 'São 20 X Lixas. 20-AE-8F-180mm-PAI.'], 'o que vai pro Bling');
+    const venda = { order_items: [{ quantity: 1, item: { title: '20 X ' + T, seller_sku: S3, variation_attributes: [{ name: 'GRÃO', value_name: 'A COMBINAR' }] } }] };
+    assert.deepStrictEqual([ML.temVariacaoACombinar(venda), ML.extrairSkuACombinar(venda).sku, SERVICO.listarCatalogo()[S3].lixas_por_kit, CAT.motivoDoSku(S3)], [true, S3, 20, null], 'a venda desse SKU acorda o robô, e a trava da nota o enxerga pelo marcador');
+
+    /* o kit que nasceu com o SKU que a regra de ANTES sugeria (2x10-…-PAI): continua sendo "o que já existe", tratado pelo SKU dele — a tela não oferece criar outro igual */
+    zera(); const muda = (b, f) => { Object.assign(b[300], { codigo: PAI, nome: '10 X ' + T }); f.forEach((v, i) => Object.assign(v, { codigo: '10-AE-8F-180mm-G' + GS[i], nome: '10 X ' + T + ' GRÃO: ' + GS[i] })); }, ANTES = '2x' + PAI;
+    const ver = async (mm) => (await mm.pedir('/api/kit-previa', { skuBase: PAI, vezes: [2, 10] })).j.kits.map((x) => [x.sku, !!x.jaExiste, x.naoAcerta || null]);
+    const m4 = faz(GIR, { muda }), k4 = (await m4.pedir('/api/kit-previa', { skuBase: PAI, vezes: [2] })).j.kits[0], velho = pedido(k4, X(k4, { sku: ANTES + '-A-COMBINAR', preco: '80' }), { sku: ANTES }); velho.variacoes.forEach((v, i) => { v.sku = '2x10-AE-8F-180mm-G' + GS[i]; });
+    assert.strictEqual((await m4.pedir('/api/kit-criar', { skuBase: PAI, kits: [velho] })).j.resultados[0].ok, true, 'o kit com os SKUs de antes');
+    assert.deepStrictEqual(await ver(m4), [[ANTES, true, null], ['100-AE-8F-180mm-PAI', false, null]], 'o kit de antes já existe; o de 10, que não existe, sai com o SKU de hoje');
+    { const kk = (await m4.pedir('/api/kit-previa', { skuBase: PAI, vezes: [2] })).j.kits[0]; assert.deepStrictEqual([kk.extras, kk.robo.sku, kk.robo.podeLigar], [['GRÃO:A COMBINAR'], ANTES + '-A-COMBINAR', true], 'e o robô é ligado nele pelo SKU que ele tem');
+      const lig = await m4.pedir('/api/kit-robo', { skuBase: PAI, sku: kk.sku, vezes: 2, porPacote: '10', descricao: '7 polegadas', ligar: true }); assert.deepStrictEqual([lig.j.ok, Object.keys(noDisco())], [true, [ANTES + '-A-COMBINAR']], JSON.stringify(lig.j)); }
+    /* o SKU de antes num produto que não é este kit: não vale; achou e o Bling não devolveu o produto: não sabe, e não oferece criar outro */
+    const outro = (b, f) => { muda(b, f); b[900] = { id: 900, codigo: ANTES, nome: 'Outra coisa', formato: 'S', situacao: 'A' }; };
+    assert.deepStrictEqual((await ver(faz(GIR, { muda: outro })))[0], ['20-AE-8F-180mm-PAI', false, null], 'o SKU de antes num produto simples');
+    assert.deepStrictEqual((await ver(faz(GIR, { muda: outro, antes: (met, u) => (met === 'GET' && /\/produtos\/900$/.test(u.pathname) ? [200, { data: null }] : null) })))[0], [ANTES, true, 'o Bling não devolveu o kit que já existe: aperte "Ver os kits" de novo'], 'achou o SKU de antes e não leu'); }
+
   fs.rmSync(dir, { recursive: true, force: true }); console.log = calado; console.error = erroDe;
   console.log('[KIT-ROBO] ok — a variação "A COMBINAR" do kit avisa o robô das lixas: só na empresa dele, só o admin, conferido antes de criar e gravado depois');
   process.exit(0);

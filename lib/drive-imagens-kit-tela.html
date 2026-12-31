@@ -42,7 +42,7 @@ function variacoes(c,k){c.append(campos(el('div','linha'),k,CAMPOS.filter(x=>!['
  k.variacoes.forEach(v=>{const d=el('div','var');d.dataset.var=v.id;d.append(el('b','',v.nome+' = '+k.vezes+' x '+v.doPai+(v.custo==null?'':' · custo R$ '+v.custo.toFixed(2).replace('.',','))),campos(el('div','linha'),v,CAMPOS_VAR,'v'));q.append(d)});extra(c,q,k);c.append(q);if(k.variacoes.length>1)precoPraTodas(c,q)}
 /* a variação extra, sem composição (o dono, 31/12: "escolher em qual dos kit quero adicionar uma variação extra sem composição e o nome dela. Hj nos anúncios de lixa eu chamo essa
    variação de A COMBINAR"). Quem marca é a pessoa, kit por kit. O SKU acompanha o nome enquanto ninguém mexeu nele: a mesma conta do servidor (lib/drive-imagens-kit-extra) */
-const skuDaExtra=(kit,nome)=>{const s=String(nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-+|-+$/g,'');return s?kit+'-'+s:''};
+const skuDaExtra=(kit,nome)=>{const s=String(nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-+|-+$/g,'');return s?String(kit).replace(/(.)-PAI$/i,'$1')+'-'+s:''};
 function extra(c,q,k){const X=k.extra;if(!X)return;if(!X.pode){q.append(el('div','var nota','Variação extra: '+X.motivo+'.'));return}
  const d=el('div','var'),l=el('label','fotos'),m=el('input'),f=el('div','linha'),n=el('div','nota'),I={};m.type='checkbox';m.dataset.extra=1;l.append(m,el('span','','＋ variação extra, sem composição'));
  [['nome','Nome','c1'],['sku','SKU','c7'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['ean','Código de barras (EAN), opcional','c3']].forEach(([a,r,w])=>{const b=el('label',w,r),x=el('input');x.dataset.x=a;x.value=valor(X,a);
