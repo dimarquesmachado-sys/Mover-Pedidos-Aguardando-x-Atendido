@@ -1,0 +1,189 @@
+{
+ "origem": "As vendas desfeitas da Shopee (31/12/2026) — o dono: \"Tem.q ser no centavo, real, com prova e conferência\"",
+ "_nota": "lib/shopee-vendas-desfeitas e a rota",
+ "testes": [
+  "scripts/teste-shopee-vendas-desfeitas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a devolução não entra na conta",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "sobra: cent(c.sobra - devolvido)",
+   "para": "sobra: cent(c.sobra)"
+  },
+  {
+   "nome": "m2 a devolvida some da suspeita",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "!r || r.devolvido > 0 || r.recebido <= 0",
+   "para": "!r || r.recebido <= 0"
+  },
+  {
+   "nome": "m3 a sem repasse vira normal",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "const mexeu = (r) => !r ||",
+   "para": "const mexeu = (r) => r &&"
+  },
+  {
+   "nome": "m4 a conta que não fecha passa calada",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "|| Math.abs(r.sobra) > 0.02;",
+   "para": ";"
+  },
+  {
+   "nome": "m5 pedido de cancelamento vira cancelada",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "/^cancelled$/i",
+   "para": "/cancel/i"
+  },
+  {
+   "nome": "m6 a parte vira inteira",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "r.devolvido >= r.produtos - 0.02 ?",
+   "para": "r.devolvido > 0 ?"
+  },
+  {
+   "nome": "m7 sem o valor dos produtos vira inteira",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "r.produtos > 0 && r.devolvido",
+   "para": "r.devolvido"
+  },
+  {
+   "nome": "m8 texto só de dígitos vai pro disco",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "typeof v === 'number' && isFinite(v)",
+   "para": "isFinite(Number(v))"
+  },
+  {
+   "nome": "m9 o id de quem comprou vai pro disco",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "&& !DE_ALGUEM.test(k)) out[k] = v;",
+   "para": ") out[k] = v;"
+  },
+  {
+   "nome": "m10 a marca anda por cima do buraco",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (primeira && !buraco && l[",
+   "para": "if (primeira && l["
+  },
+  {
+   "nome": "m11 diz que terminou com buraco",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!res.parou && buraco) res.parou = res.erro;",
+   "para": ""
+  },
+  {
+   "nome": "m12 não continua de onde parou",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "DIA.test(String(G.proximo || '')) ? G.proximo : mais",
+   "para": "false ? G.proximo : mais"
+  },
+  {
+   "nome": "m13 toda noite lê o ano",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": ": mais(hoje, -JANELA_DIAS);",
+   "para": ": mais(hoje, -VOLTA_DIAS);"
+  },
+  {
+   "nome": "m14 insiste com a Shopee fora do ar",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (++seguidas >= SEGUIDAS)",
+   "para": "if (++seguidas >= 999)"
+  },
+  {
+   "nome": "m15 a que voltou ao normal fica na lista",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "else delete G.vendas[v.sn]; }",
+   "para": "}"
+  },
+  {
+   "nome": "m16 a que o lote calou e está normal fica",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!mexeu(r) && !CANCELADA.test(String(x.situacao || '')))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m17 a cancelada de repasse normal some",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!mexeu(r) && !CANCELADA.test(String(x.situacao || '')))",
+   "para": "if (!mexeu(r))"
+  },
+  {
+   "nome": "m18 lista que não veio = nenhuma",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!Array.isArray(l)) throw new Error('a Shopee não respondeu os repasses",
+   "para": "if (false) throw new Error('a Shopee não respondeu os repasses"
+  },
+  {
+   "nome": "m19 histórico que não veio = vazio",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!Array.isArray(l)) throw new Error('não li o histórico",
+   "para": "if (!Array.isArray(l)) l = []; if (false) throw new Error('não li o histórico"
+  },
+  {
+   "nome": "m20 sem limite de tempo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (Date.now() > fim)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "m21 duas rodadas ao mesmo tempo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (_rodando.has(o.empresa)) return { ocupado: true };",
+   "para": ""
+  },
+  {
+   "nome": "m22 só a primeira página do histórico",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (l.length < 1000) break;",
+   "para": "break;"
+  },
+  {
+   "nome": "m23 a regra velha vale",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "v.regra === REGRA &&",
+   "para": ""
+  },
+  {
+   "nome": "m24 a tela não avisa que falta",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "+ (G.inteira ? '' : ' AINDA NÃO",
+   "para": "+ (true ? '' : ' AINDA NÃO"
+  },
+  {
+   "nome": "m25 a rota sem chave",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "      if (method === 'GET' && p === PREFIXO + '/shopee/vendas-desfeitas') {\n        if (!admOk(req, urlObj)) {",
+   "para": "      if (method === 'GET' && p === PREFIXO + '/shopee/vendas-desfeitas') {\n        if (false) {"
+  },
+  {
+   "nome": "m26 a que a Shopee não respondeu vira sem repasse",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "return f && f.situacao ? 'sem_repasse' : 'sem_resposta';",
+   "para": "return 'sem_repasse';"
+  },
+  {
+   "nome": "m27 a antiga em aberto não é perguntada de novo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "const vendas = abertas.concat(await",
+   "para": "const vendas = [].concat(await"
+  },
+  {
+   "nome": "m28 a terminada é perguntada toda noite",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "&& !TERMINOU.test(String(f.situacao || '')) && (f.tentativas",
+   "para": "&& (f.tentativas"
+  },
+  {
+   "nome": "m29 pergunta pra sempre",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "&& (f.tentativas || 0) < TENTATIVAS)",
+   "para": ")"
+  },
+  {
+   "nome": "m30 a em aberto puxa a marca pra trás",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": " && l[l.length - 1].dia >= de) G.proximo",
+   "para": ") G.proximo"
+  }
+ ]
+}
