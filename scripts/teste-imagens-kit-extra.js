@@ -37,18 +37,24 @@ const previa = async (m) => semRobo((await m.pedir('/api/kit-previa', { skuBase:
   assert.deepStrictEqual([E.nomeServe('  A   combinar ', 'GRÃO', ['GRÃO:40']), E.nomeServe('Sortido', 'GRÃO', []), E.nomeServe('40', 'Cor', ['GRÃO:40'])], [{ nome: 'A combinar' }, { nome: 'Sortido' }, { nome: '40' }]);
   for (const [n, pai, diz] of [['', [], /diga o nome/], [null, [], /diga o nome/], ['x'.repeat(41), [], /até 40 letras/], ['A:B', [], /dois-pontos/], ['A;B', [], /ponto e vírgula/], ['à combinar', ['GRÃO:40', 'grão: A COMBINAR'], /já tem a variação "à combinar"/], ['40', ['GRÃO:40'], /já tem a variação "40"/]]) assert.match(E.nomeServe(n, 'GRÃO', pai).erro, diz);
   assert.strictEqual(E.nomeServe('x'.repeat(40), 'GRÃO', []).nome.length, 40);
-  assert.deepStrictEqual([E.skuSugerido('100x-LIXA', 'A COMBINAR'), E.skuSugerido('K', ' À  combinar / grão! '), E.skuSugerido('K', '***'), E.skuSugerido('K', '')], ['100x-LIXA-A-COMBINAR', 'K-A-COMBINAR-GRAO', '', '']);
+  /* 31/12 — "A COMBINAR" vira "-COMBINAR" no SKU, sem o "A-" (o dono: "pra economizar letras … pros novos kits, ao invés de vc montar -A-COMBINAR, vc monta assim:
+     4x10-AE-8f-225mm-COMBINAR"). Só o "A" que é a palavra inteira antes de COMBINAR; os outros nomes saem como eram */
+  assert.deepStrictEqual([E.skuSugerido('100x-LIXA', 'A COMBINAR'), E.skuSugerido('K', ' À  combinar / grão! '), E.skuSugerido('K', '***'), E.skuSugerido('K', '')], ['100x-LIXA-COMBINAR', 'K-COMBINAR-GRAO', '', '']);
+  assert.deepStrictEqual(['A COMBINAR', 'a combinar', 'Grãos a combinar', 'A COMBINAR 2', 'COMBINAR', 'LIXA COMBINAR', 'NA COMBINAR', 'A COMBINARIA', 'A-B', 'Sortido'].map((n) => E.skuSugerido('40xAE-8f-225mm-PAI', n)),
+    ['COMBINAR', 'COMBINAR', 'GRAOS-COMBINAR', 'COMBINAR-2', 'COMBINAR', 'LIXA-COMBINAR', 'NA-COMBINAR', 'A-COMBINARIA', 'A-B', 'SORTIDO'].map((f) => '40xAE-8f-225mm-' + f), 'o SKU da extra, nome por nome');
+  /* e o SKU sugerido pra "A COMBINAR" é um que a trava da nota segura e que o robô aceita (o marcador de lib/fiscal/lixas-a-combinar) */
+  { const M = require('../lib/fiscal/lixas-a-combinar').MARCADOR; for (const kit of ['40xAE-8f-225mm-PAI', '100xLIXA', 'K10G', '250x-ESPJ', 'X']) assert.ok(M.test(E.skuSugerido(kit, 'A COMBINAR')), kit); }
   /* 31/12 — o dono: "-PAI eu uso só no produto pai mesmo no Bling … As variações eu tiro o -PAI do final": a extra é uma variação. Só o do fim, e só quando sobra SKU antes */
   assert.deepStrictEqual(['20-AE-8F-180mm-PAI', '20-ae-8f-180mm-pai', '10-lisa-PAI-X', 'PAI', '-PAI', 'X-PAI-PAI', 'PAINEL-PAI2'].map((k) => E.skuSugerido(k, 'A COMBINAR')),
-    ['20-AE-8F-180mm-A-COMBINAR', '20-ae-8f-180mm-A-COMBINAR', '10-lisa-PAI-X-A-COMBINAR', 'PAI-A-COMBINAR', '-PAI-A-COMBINAR', 'X-PAI-A-COMBINAR', 'PAINEL-PAI2-A-COMBINAR'], 'a extra sem o -PAI do kit');
+    ['20-AE-8F-180mm-COMBINAR', '20-ae-8f-180mm-COMBINAR', '10-lisa-PAI-X-COMBINAR', 'PAI-COMBINAR', '-PAI-COMBINAR', 'X-PAI-COMBINAR', 'PAINEL-PAI2-COMBINAR'], 'a extra sem o -PAI do kit');
   assert.strictEqual(E.skuSugerido('20-AE-PAI', '***'), '', 'sem nome que vire SKU, continua sem sugestão');
   { const a = { id: 900, nome: 'F', custo: 3 };
     assert.strictEqual(E.fornecedor([a, { id: '900', custo: 3 }]), a, 'todas com o mesmo fornecedor e o mesmo custo: é ele');
     assert.match(E.fornecedor([a, { id: 901, custo: 3 }]).motivo, /fornecedores diferentes/); assert.strictEqual(E.fornecedor([a, { id: 900, custo: 4.5 }]).motivo, 'as variações do produto pai têm custos diferentes (de R$ 3,00 a R$ 4,50)');
     assert.deepStrictEqual(E.fornecedor([a, { motivo: 'não li', naoLeu: true }]), { motivo: 'não li', naoLeu: true }); assert.deepStrictEqual(E.fornecedor([a, { motivo: 'sem custo' }]), { motivo: 'sem custo', naoLeu: false }); assert.ok(E.fornecedor([]).motivo && E.fornecedor([a, null]).motivo); }
-  { const k = (ps, pesos) => ({ sku: '100-LIXA', variacoes: ps.map((preco, i) => ({ preco, peso: pesos[i] })) });
+  { const k = (ps, pesos) => ({ sku: '100xLIXA', variacoes: ps.map((preco, i) => ({ preco, peso: pesos[i] })) });
     const G = ['GRÃO:40', 'GRÃO:60'];
-    assert.deepStrictEqual(E.sugerir(k([78.9, 78.9], [2, 2.4]), G, G), { pode: true, atributo: 'GRÃO', nome: 'A COMBINAR', sku: '100-LIXA-A-COMBINAR', preco: 78.9, peso: 2.4 }, 'o preço das outras; o peso da mais pesada');
+    assert.deepStrictEqual(E.sugerir(k([78.9, 78.9], [2, 2.4]), G, G), { pode: true, atributo: 'GRÃO', nome: 'A COMBINAR', sku: '100xLIXA-COMBINAR', preco: 78.9, peso: 2.4 }, 'o preço das outras; o peso da mais pesada');
     assert.deepStrictEqual([E.sugerir(k([78.9, 80], [null, null]), G, G).preco, E.sugerir(k([78.9, 80], [null, null]), G, G).peso, E.sugerir(k([null, null], [1, 1]), ['G:1', 'G:2'], ['G:1', 'G:2']).preco], [null, null, null], 'preços diferentes (ou sem preço): em branco, a pessoa diz');
     assert.deepStrictEqual(E.sugerir(k([1], [1]), ['GRÃO:40'], ['GRÃO:40', 'Grão: a combinar']), { pode: true, atributo: 'GRÃO', nome: '', sku: '', preco: 1, peso: 1 }, 'o pai já tem "A COMBINAR" (nem que inativa): a pessoa dá outro nome');
     assert.deepStrictEqual(E.sugerir(k([1], [1]), ['Cor:Azul;Tamanho:M'], ['Cor:Azul;Tamanho:M']), { pode: false, motivo: E.caracteristica(['Cor:Azul;Tamanho:M']).erro });
@@ -66,8 +72,8 @@ const previa = async (m) => semRobo((await m.pedir('/api/kit-previa', { skuBase:
     const T = pasta + ': ';
     /* ── a prévia diz o que a extra seria ── */
     let m = faz(pasta), p = await previa(m), k = p.kits[0];
-    assert.deepStrictEqual([k.sku, k.variacoes.map((v) => v.sku), k.extra], ['100-LIXA', ['100-LIXA-40', '100-LIXA-60', '100-LIXA-100'], { pode: true, atributo: 'GRÃO', nome: 'A COMBINAR', sku: '100-LIXA-A-COMBINAR', preco: null, peso: 3, custo: null }], T + 'preços e custos diferentes: em branco');
-    m = faz(pasta, { igual: true }); p = await previa(m); k = p.kits[0]; assert.deepStrictEqual(k.extra, { pode: true, atributo: 'GRÃO', nome: 'A COMBINAR', sku: '100-LIXA-A-COMBINAR', preco: 78.9, peso: 2, custo: 30 }, T + 'o preço e o custo das outras, quando são um só');
+    assert.deepStrictEqual([k.sku, k.variacoes.map((v) => v.sku), k.extra], ['100xLIXA', ['100xLIXA-40', '100xLIXA-60', '100xLIXA-100'], { pode: true, atributo: 'GRÃO', nome: 'A COMBINAR', sku: '100xLIXA-COMBINAR', preco: null, peso: 3, custo: null }], T + 'preços e custos diferentes: em branco');
+    m = faz(pasta, { igual: true }); p = await previa(m); k = p.kits[0]; assert.deepStrictEqual(k.extra, { pode: true, atributo: 'GRÃO', nome: 'A COMBINAR', sku: '100xLIXA-COMBINAR', preco: 78.9, peso: 2, custo: 30 }, T + 'o preço e o custo das outras, quando são um só');
     assert.strictEqual(m.posts.length, 0, T + 'olhar não grava');
 
     /* ── sem pedir, nada muda: 3 variações, e a resposta de antes ── */
@@ -77,20 +83,20 @@ const previa = async (m) => semRobo((await m.pedir('/api/kit-previa', { skuBase:
     m = faz(pasta, { igual: true }); k = (await previa(m)).kits[0]; r = await criar(m, pedido(k, X(k)));
     assert.deepStrictEqual([r.ok, r.criado, r.faltas, r.avisos], [true, true, [], []], T + 'criada e conferida; o estoque nasce 0 e não é aviso (nas lixas é assim que fica) — ' + JSON.stringify(r));
     assert.strictEqual(m.posts.length, 1, T + 'um cadastro só, com tudo dentro'); const c = m.posts[0], x = c.variacoes[3];
-    assert.deepStrictEqual([c.formato, c.codigo, c.variacoes.length, c.variacoes.slice(0, 3).map((v) => [v.formato, v.estrutura.componentes.length]), c.preco], ['V', '100-LIXA', 4, [['E', 1], ['E', 1], ['E', 1]], 78.9], T + 'as outras como sempre');
-    assert.deepStrictEqual([x.formato, 'estrutura' in x, x.codigo, x.variacao, x.nome, x.preco, x.unidade, x.volumes, x.itensPorCaixa, x.tipo, x.situacao], ['S', false, '100-LIXA-A-COMBINAR', { nome: 'GRÃO:A COMBINAR', ordem: 4, produtoPai: { cloneInfo: false } }, 'Kit 100 Lixas Disco GRÃO:A COMBINAR', 78.9, 'KIT', 1, 1, 'P', 'A'], T + JSON.stringify(x));
-    assert.deepStrictEqual([x.tributacao, x.marca, x.categoria, x.descricaoCurta, x.pesoBruto, x.dimensoes, 'gtin' in x], [{ ncm: '6805.20.00' }, 'Vellcro', { id: 9 }, 'Pacote 100-LIXA-A-COMBINAR.', 2, c.variacoes[0].dimensoes, false], T + 'o fiscal da 1ª variação, a descrição do pai (não a do grão 40), a caixa do kit, sem EAN');
+    assert.deepStrictEqual([c.formato, c.codigo, c.variacoes.length, c.variacoes.slice(0, 3).map((v) => [v.formato, v.estrutura.componentes.length]), c.preco], ['V', '100xLIXA', 4, [['E', 1], ['E', 1], ['E', 1]], 78.9], T + 'as outras como sempre');
+    assert.deepStrictEqual([x.formato, 'estrutura' in x, x.codigo, x.variacao, x.nome, x.preco, x.unidade, x.volumes, x.itensPorCaixa, x.tipo, x.situacao], ['S', false, '100xLIXA-COMBINAR', { nome: 'GRÃO:A COMBINAR', ordem: 4, produtoPai: { cloneInfo: false } }, 'Kit 100 Lixas Disco GRÃO:A COMBINAR', 78.9, 'KIT', 1, 1, 'P', 'A'], T + JSON.stringify(x));
+    assert.deepStrictEqual([x.tributacao, x.marca, x.categoria, x.descricaoCurta, x.pesoBruto, x.dimensoes, 'gtin' in x], [{ ncm: '6805.20.00' }, 'Vellcro', { id: 9 }, 'Pacote 100xLIXA-COMBINAR.', 2, c.variacoes[0].dimensoes, false], T + 'o fiscal da 1ª variação, a descrição do pai (não a do grão 40), a caixa do kit, sem EAN');
     assert.ok(!('estoque' in x) && !/estoque|saldo|deposito/i.test(Object.keys(x).join(' ')) && m.posts.length === 1 && !m.gravou.some((g) => /estoque/i.test(JSON.stringify(g))), T + 'nada lança estoque nela: nasce 0 no Bling (o dono: "la no bling pro sku deixo o estoque zerado da variacao a combinar")');
-    assert.deepStrictEqual(m.gravou.map((g) => [g[2].codigo, g[2].precoCusto, g[2].fornecedor.id]), [['100-LIXA-40', 30, 900], ['100-LIXA-60', 30, 900], ['100-LIXA-100', 30, 900], ['100-LIXA-A-COMBINAR', 30, 900]], T + 'o fornecedor das irmãs, quando é um só');
+    assert.deepStrictEqual(m.gravou.map((g) => [g[2].codigo, g[2].precoCusto, g[2].fornecedor.id]), [['100xLIXA-40', 30, 900], ['100xLIXA-60', 30, 900], ['100xLIXA-100', 30, 900], ['100xLIXA-COMBINAR', 30, 900]], T + 'o fornecedor das irmãs, quando é um só');
     /* de novo: já existe, nada é criado; e a prévia do kit que já existe diz a extra sem avisar */
     r = await criar(m, pedido(k, X(k))); assert.ok(r.jaExiste && m.posts.length === 1, T + JSON.stringify(r));
     r = (await previa(m)).kits[0]; assert.deepStrictEqual([r.jaExiste, r.naoAcerta, r.acertar, r.aviso, r.extras, r.produtos, 'extra' in r], [true, null, [], null, ['GRÃO:A COMBINAR'], 5, false], T + JSON.stringify(r));
-    r = (await m.pedir('/api/kit-corrigir', { skuBase: '10-LIXA', sku: '100-LIXA', vezes: 10 })).j; assert.ok(r.ok && !r.mudou.length && r.aviso === null, T + JSON.stringify(r));
+    r = (await m.pedir('/api/kit-corrigir', { skuBase: '10-LIXA', sku: '100xLIXA', vezes: 10 })).j; assert.ok(r.ok && !r.mudou.length && r.aviso === null, T + JSON.stringify(r));
 
     /* ── as fotos: a extra não segura as do pai do kit, e leva as do produto pai ── */
     assert.strictEqual((await previa(m)).kits[0].semFotos, 5, T + 'o kit, as 3 e a extra, sem foto');
-    r = (await m.pedir('/api/kit-fotos', { skuBase: '10-LIXA', sku: '100-LIXA', vezes: 10, desde: 0 })).j; assert.deepStrictEqual([r.total, r.itens.map((i) => [i.qual, i.copiadas || i.semFoto || i.erro])], [5, [['100-LIXA', 2], ['GRÃO:40', 1], ['GRÃO:60', 2], ['GRÃO:100', 2], ['GRÃO:A COMBINAR', 2]]], T + JSON.stringify(r));
-    assert.deepStrictEqual(fotosDe(Object.values(m.banco).find((q) => q.codigo === '100-LIXA-A-COMBINAR')), ['capa', 'medida'], T + 'as do produto pai');
+    r = (await m.pedir('/api/kit-fotos', { skuBase: '10-LIXA', sku: '100xLIXA', vezes: 10, desde: 0 })).j; assert.deepStrictEqual([r.total, r.itens.map((i) => [i.qual, i.copiadas || i.semFoto || i.erro])], [5, [['100xLIXA', 2], ['GRÃO:40', 1], ['GRÃO:60', 2], ['GRÃO:100', 2], ['GRÃO:A COMBINAR', 2]]], T + JSON.stringify(r));
+    assert.deepStrictEqual(fotosDe(Object.values(m.banco).find((q) => q.codigo === '100xLIXA-COMBINAR')), ['capa', 'medida'], T + 'as do produto pai');
     assert.strictEqual((await previa(m)).kits[0].semFotos, 0, T + 'copiadas: ninguém mais sem foto');
 
     /* ── preços e custos diferentes: a pessoa diz o preço; sem fornecedor, e fica dito (não é falta) ── */
@@ -100,15 +106,15 @@ const previa = async (m) => semRobo((await m.pedir('/api/kit-previa', { skuBase:
 
     /* ── o que não serve, não cria ── */
     m = faz(pasta, { igual: true }); k = (await previa(m)).kits[0];
-    for (const [q, diz] of [[X(k, { nome: '' }), /^diga o nome da variação extra$/], [X(k, { nome: 'A:B' }), /dois-pontos/], [X(k, { nome: '60' }), /já tem a variação "60"/], [X(k, { nome: ' 100 ' }), /já tem a variação "100"/], [X(k, { sku: '' }), /^A COMBINAR: SKU vazio/], [X(k, { sku: '100-LIXA-60' }), /não pode ter o SKU de outra variação: 100-LIXA-60/],
-      [X(k, { sku: '100-lixa' }), /igual ao de uma variação/], [X(k, { sku: '10-LIXA' }), /^A COMBINAR: o SKU do kit não pode ser o do produto pai/], [X(k, { preco: '' }), /^A COMBINAR: falta o preço/], [X(k, { ean: '123' }), /^A COMBINAR: o código de barras não confere/],
+    for (const [q, diz] of [[X(k, { nome: '' }), /^diga o nome da variação extra$/], [X(k, { nome: 'A:B' }), /dois-pontos/], [X(k, { nome: '60' }), /já tem a variação "60"/], [X(k, { nome: ' 100 ' }), /já tem a variação "100"/], [X(k, { sku: '' }), /^A COMBINAR: SKU vazio/], [X(k, { sku: '100xLIXA-60' }), /não pode ter o SKU de outra variação: 100xLIXA-60/],
+      [X(k, { sku: '100xlixa' }), /igual ao de uma variação/], [X(k, { sku: '10-LIXA' }), /^A COMBINAR: o SKU do kit não pode ser o do produto pai/], [X(k, { preco: '' }), /^A COMBINAR: falta o preço/], [X(k, { ean: '123' }), /^A COMBINAR: o código de barras não confere/],
       [X(k, { ean: '7891234567895' }), /^A COMBINAR: esse código de barras é o do 10-LIXA-40/], ['sim', /não dá pra entender/], [[1], /não dá pra entender/]]) { r = await criar(m, pedido(k, q)); assert.match(r.erro, diz, T + JSON.stringify(q)); }
     r = await criar(m, Object.assign(pedido(k, X(k, { ean: BOM })), { variacoes: k.variacoes.map((v, i) => ({ id: v.id, sku: v.sku, preco: v.preco, peso: v.peso, ean: i ? '' : BOM })) })); assert.match(r.erro, /duas variações com o mesmo código de barras/, T + 'o EAN de uma irmã');
     assert.strictEqual(m.posts.length, 0, T + 'nada foi ao Bling');
     /* o kit que não pode nascer porque o SKU de uma variação já é de outro produto: a prévia não oferece a extra */
-    { const m2 = faz(pasta, { igual: true }); m2.banco[80] = { id: 80, codigo: '100-LIXA-60', formato: 'S' }; const k2 = (await previa(m2)).kits[0]; assert.deepStrictEqual([k2.jaExiste, /Já existe no Bling: 100-LIXA-60/.test(k2.naoAcerta), 'extra' in k2], [true, true, false], T + JSON.stringify(k2.extra)); }
+    { const m2 = faz(pasta, { igual: true }); m2.banco[80] = { id: 80, codigo: '100xLIXA-60', formato: 'S' }; const k2 = (await previa(m2)).kits[0]; assert.deepStrictEqual([k2.jaExiste, /Já existe no Bling: 100xLIXA-60/.test(k2.naoAcerta), 'extra' in k2], [true, true, false], T + JSON.stringify(k2.extra)); }
     /* o SKU da extra já é de outro produto: nada nasce */
-    m.banco[80] = { id: 80, codigo: '100-LIXA-A-COMBINAR', formato: 'S' }; r = await criar(m, pedido(k, X(k))); assert.ok(r.jaExiste && /100-LIXA-A-COMBINAR já existe no Bling — não criei nada/.test(r.erro) && !m.posts.length, T + JSON.stringify(r));
+    m.banco[80] = { id: 80, codigo: '100xLIXA-COMBINAR', formato: 'S' }; r = await criar(m, pedido(k, X(k))); assert.ok(r.jaExiste && /100xLIXA-COMBINAR já existe no Bling — não criei nada/.test(r.erro) && !m.posts.length, T + JSON.stringify(r));
     /* o pai com duas características: a prévia diz que não entra, e o pedido forçado é recusado */
     m = faz(pasta, { igual: true, graos: [40, 60] }); for (const id of [301, 302]) { m.banco[id].variacao.nome += ';Cor:Azul'; } m.banco[300].variacoes.forEach((v) => { v.variacao = m.banco[v.id].variacao; });
     k = (await previa(m)).kits[0]; assert.deepStrictEqual([k.extra.pode, /uma característica só/.test(k.extra.motivo)], [false, true], T + JSON.stringify(k.extra));
@@ -122,41 +128,41 @@ const previa = async (m) => semRobo((await m.pedir('/api/kit-previa', { skuBase:
   [r] = await com((n) => { if (/COMBINAR/.test(n.codigo)) n.variacao = { nome: 'GRÃO:COMBINAR' }; }); assert.deepStrictEqual(r.faltas, ['A COMBINAR: ficou com o nome "GRÃO:COMBINAR", e não "GRÃO:A COMBINAR"']);
   [r] = await com((n) => { if (/COMBINAR/.test(n.codigo)) n.preco = 70; }); assert.deepStrictEqual(r.faltas, ['A COMBINAR: o Bling gravou o preço R$ 70,00, e não R$ 78,90']);
   [r] = await com((n) => { if (/COMBINAR/.test(n.codigo)) n.unidade = 'UN'; }); assert.deepStrictEqual(r.faltas, ['A COMBINAR: unidade ficou UN, e não KIT']);
-  [r] = await com((n) => { if (/COMBINAR/.test(n.codigo)) n.codigo = 'OUTRO'; }); assert.deepStrictEqual(r.faltas, ['A COMBINAR: não achei a 100-LIXA-A-COMBINAR no kit criado']);
+  [r] = await com((n) => { if (/COMBINAR/.test(n.codigo)) n.codigo = 'OUTRO'; }); assert.deepStrictEqual(r.faltas, ['A COMBINAR: não achei a 100xLIXA-COMBINAR no kit criado']);
   /* o Bling engoliu a extra: a conta das variações acusa */
   { let m; const f = abrirFilhas(() => m); m = montar('girassol-drive-imagens', { banco: banco({ igual: true }), forn: FORN({ igual: true }), deforma: (c) => f(Object.assign({}, c, { variacoes: c.variacoes.slice(0, 3) })) }); const k = (await previa(m)).kits[0]; r = await criar(m, pedido(k, X(k)));
-    assert.deepStrictEqual([r.criado, r.ok, r.faltas], [true, false, ['ficou com 3 variações, e não 4', 'A COMBINAR: não achei a 100-LIXA-A-COMBINAR no kit criado']]); }
+    assert.deepStrictEqual([r.criado, r.ok, r.faltas], [true, false, ['ficou com 3 variações, e não 4', 'A COMBINAR: não achei a 100xLIXA-COMBINAR no kit criado']]); }
   /* o Bling devolveu vazio no lugar da extra */
   { const m = faz('girassol-drive-imagens', { igual: true, rede: { antes: (me, u) => (me === 'GET' && /\/produtos\/703$/.test(u.pathname) ? [200, { data: null }] : null) } }), k = (await previa(m)).kits[0]; r = await criar(m, pedido(k, X(k))); assert.deepStrictEqual([r.criado, r.ok, r.faltas], [true, false, ['A COMBINAR: o Bling não devolveu a variação']]); }
   /* o cadastro lido de cada variação não traz o nome dela (acontece no Bling de verdade): vale o da lista do kit — na conferência, na prévia do kit que já existe e nas fotos */
   { let m, id = 700; const d = (c) => ({ variacoes: c.variacoes.map((v) => { const n = Object.assign({}, v, { id: id++ }); delete n.variacao; m.banco[n.id] = n; return { id: n.id, codigo: n.codigo, variacao: v.variacao }; }) });
     m = montar('girassol-drive-imagens', { banco: banco({ igual: true }), forn: FORN({ igual: true }), deforma: d, torto: grava }); const k = (await previa(m)).kits[0]; r = await criar(m, pedido(k, X(k))); assert.deepStrictEqual([r.ok, r.faltas], [true, []], JSON.stringify(r));
     r = (await previa(m)).kits[0]; assert.deepStrictEqual([r.extras, r.aviso, r.produtos], [['GRÃO:A COMBINAR'], null, 5], JSON.stringify(r));
-    r = (await m.pedir('/api/kit-fotos', { skuBase: '10-LIXA', sku: '100-LIXA', vezes: 10, desde: 0 })).j; assert.deepStrictEqual([r.itens[0].copiadas, r.itens[4].copiadas], [2, 2], JSON.stringify(r)); }
+    r = (await m.pedir('/api/kit-fotos', { skuBase: '10-LIXA', sku: '100xLIXA', vezes: 10, desde: 0 })).j; assert.deepStrictEqual([r.itens[0].copiadas, r.itens[4].copiadas], [2, 2], JSON.stringify(r)); }
   /* não deu pra ler a extra de volta, ou o fornecedor dela não gravou: fica dito */
   { const m = faz('girassol-drive-imagens', { igual: true, rede: { antes: (me, u) => (me === 'GET' && /\/produtos\/703$/.test(u.pathname) ? [500, {}] : null) } }), k = (await previa(m)).kits[0]; r = await criar(m, pedido(k, X(k))); assert.ok(r.criado && !r.ok && r.faltas.length === 1 && /^A COMBINAR: não consegui conferir/.test(r.faltas[0]), JSON.stringify(r)); }
   { const m = faz('girassol-drive-imagens', { igual: true, rede: { antes: (me, u) => (me === 'GET' && u.pathname.includes('/fornecedores') && u.searchParams.get('idProduto') === '302' ? [500, {}] : null) } }), k = (await previa(m)).kits[0]; assert.strictEqual(k.extra.custo, null, 'não leu o fornecedor de uma: não há custo pra dizer');
     r = await criar(m, pedido(k, X(k))); assert.ok(r.criado && !r.ok && r.faltas.length === 1 && /^GRÃO:60: Sem fornecedor: não consegui ler/.test(r.faltas[0]) && /^A variação "A COMBINAR" ficou sem fornecedor: não consegui ler o fornecedor do 10-LIXA-60/.test(r.avisos[0]) && m.gravou.length === 2, JSON.stringify(r)); }
 
   /* ── no kit que já existe: a "Grão:60" SEM composição continua sendo defeito; a extra, não ── */
-  { const [, m] = await com(); const f = Object.values(m.banco).find((q) => q.codigo === '100-LIXA-60'); f.estrutura = { componentes: [] }; f.formato = 'S';
+  { const [, m] = await com(); const f = Object.values(m.banco).find((q) => q.codigo === '100xLIXA-60'); f.estrutura = { componentes: [] }; f.formato = 'S';
     r = (await previa(m)).kits[0]; assert.deepStrictEqual([r.extras, /^GRÃO:60: não é 10 x uma variação ativa/.test(r.aviso), r.produtos], [['GRÃO:A COMBINAR'], true, 3], JSON.stringify(r));
-    r = (await m.pedir('/api/kit-fotos', { skuBase: '10-LIXA', sku: '100-LIXA', vezes: 10, desde: 0 })).j; assert.match(r.itens[0].semFoto, /tem variação que não é 10 x uma do 10-LIXA \(GRÃO:60\)/, 'só a quebrada segura as fotos do pai do kit'); assert.strictEqual(r.itens[4].copiadas, 2); }
+    r = (await m.pedir('/api/kit-fotos', { skuBase: '10-LIXA', sku: '100xLIXA', vezes: 10, desde: 0 })).j; assert.match(r.itens[0].semFoto, /tem variação que não é 10 x uma do 10-LIXA \(GRÃO:60\)/, 'só a quebrada segura as fotos do pai do kit'); assert.strictEqual(r.itens[4].copiadas, 2); }
 
   /* ── Codex #2613: a LISTA do produto pai não traz o nome das variações (só o cadastro de cada uma traz). A extra continua extra, e a "GRÃO:60" que perdeu a composição
         continua sendo defeito — na prévia e nas fotos ── */
   { const m = faz('girassol-drive-imagens', { igual: true }); m.banco[300].variacoes = m.banco[300].variacoes.map((v) => ({ id: v.id, codigo: v.codigo }));
     let k = (await previa(m)).kits[0]; assert.deepStrictEqual([k.extra.pode, k.extra.nome], [true, 'A COMBINAR'], JSON.stringify(k.extra)); r = await criar(m, pedido(k, X(k))); assert.deepStrictEqual([r.ok, r.faltas], [true, []], JSON.stringify(r));
     r = (await previa(m)).kits[0]; assert.deepStrictEqual([r.extras, r.aviso, r.produtos], [['GRÃO:A COMBINAR'], null, 5], JSON.stringify(r));
-    const f = Object.values(m.banco).find((q) => q.codigo === '100-LIXA-60'); f.estrutura = { componentes: [] }; f.formato = 'S';
+    const f = Object.values(m.banco).find((q) => q.codigo === '100xLIXA-60'); f.estrutura = { componentes: [] }; f.formato = 'S';
     r = (await previa(m)).kits[0]; assert.deepStrictEqual([r.extras, /^GRÃO:60: não é 10 x uma variação ativa/.test(r.aviso), r.produtos], [['GRÃO:A COMBINAR'], true, 3], 'a que perdeu a composição não vira extra: ' + JSON.stringify(r));
-    r = (await m.pedir('/api/kit-fotos', { skuBase: '10-LIXA', sku: '100-LIXA', vezes: 10, desde: 0 })).j; assert.deepStrictEqual([/tem variação que não é 10 x uma do 10-LIXA \(GRÃO:60\)/.test(r.itens[0].semFoto), /não é 10 x uma variação/.test(r.itens[2].semFoto), r.itens[4].copiadas], [true, true, 2], 'nas fotos também: ' + JSON.stringify(r.itens)); }
+    r = (await m.pedir('/api/kit-fotos', { skuBase: '10-LIXA', sku: '100xLIXA', vezes: 10, desde: 0 })).j; assert.deepStrictEqual([/tem variação que não é 10 x uma do 10-LIXA \(GRÃO:60\)/.test(r.itens[0].semFoto), /não é 10 x uma variação/.test(r.itens[2].semFoto), r.itens[4].copiadas], [true, true, 2], 'nas fotos também: ' + JSON.stringify(r.itens)); }
   /* a lista traz o nome e o cadastro de cada variação do pai não: vale o da lista */
   { const m = faz('girassol-drive-imagens', { igual: true }); for (const id of [301, 302, 303]) delete m.banco[id].variacao; const k = (await previa(m)).kits[0]; assert.deepStrictEqual([k.extra.pode, k.extra.nome, k.variacoes.map((v) => v.nome)], [true, 'A COMBINAR', ['GRÃO:40', 'GRÃO:60', 'GRÃO:100']], JSON.stringify(k.extra)); }
   /* o nome de uma variação do pai que não dá pra saber (inativa, sem nome na lista nem no cadastro): ninguém é dito extra, e a extra não é oferecida nem aceita */
   { const [, m] = await com(); m.banco[304] = { id: 304, codigo: '10-LIXA-220', formato: 'S', situacao: 'I', estrutura: { componentes: [] } }; m.banco[300].variacoes.push({ id: 304, codigo: '10-LIXA-220' });
     r = (await previa(m)).kits[0]; assert.deepStrictEqual([r.extras, /GRÃO:A COMBINAR: não é 10 x uma variação ativa/.test(r.aviso), r.produtos], [[], true, 3], JSON.stringify(r));
-    r = (await m.pedir('/api/kit-fotos', { skuBase: '10-LIXA', sku: '100-LIXA', vezes: 10, desde: 0 })).j; assert.deepStrictEqual([/tem variação que não é 10 x uma do 10-LIXA \(GRÃO:A COMBINAR\)/.test(r.itens[0].semFoto), /não é 10 x uma variação/.test(r.itens[4].semFoto)], [true, true], JSON.stringify(r.itens));
+    r = (await m.pedir('/api/kit-fotos', { skuBase: '10-LIXA', sku: '100xLIXA', vezes: 10, desde: 0 })).j; assert.deepStrictEqual([/tem variação que não é 10 x uma do 10-LIXA \(GRÃO:A COMBINAR\)/.test(r.itens[0].semFoto), /não é 10 x uma variação/.test(r.itens[4].semFoto)], [true, true], JSON.stringify(r.itens));
     const k = (await m.pedir('/api/kit-previa', { skuBase: '10-LIXA', vezes: [2] })).j.kits[0]; assert.deepStrictEqual([k.extra.pode, /não consegui ler o nome de todas as variações do produto pai/.test(k.extra.motivo)], [false, true], JSON.stringify(k.extra));
     const antes = m.posts.length; r = await criar(m, pedido(k, { nome: 'A COMBINAR', sku: '20-LIXA-A-COMBINAR', preco: 15.78 })); assert.ok(/não consegui ler o nome de todas as variações do produto pai/.test(r.erro) && m.posts.length === antes, JSON.stringify(r)); }
   /* a variação INATIVA do pai que já se chama "A COMBINAR": a extra precisa de outro nome (senão seria lida, depois, como defeito) */
@@ -169,18 +175,19 @@ const previa = async (m) => semRobo((await m.pedir('/api/kit-previa', { skuBase:
   const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'drive-imagens-kit-tela.html'), 'utf8'), tem = (re, o) => assert.ok(re.test(html), 'a tela: ' + o);
   { const fonte = /const skuDaExtra=[\s\S]*?\n(?=function extra\()/.exec(html)[0], sku = new Function(fonte + ';return skuDaExtra')();
     for (const [kit, n] of [['100x-LIXA', 'A COMBINAR'], ['K', ' À  combinar / grão! '], ['K', '***'], ['K', ''], ['10-AE-8f', 'Sortido 2'], ['20-AE-8F-180mm-PAI', 'A COMBINAR'], ['20-ae-pai', 'Sortido'], ['10-lisa-PAI-X', 'A COMBINAR'], ['-PAI', 'A COMBINAR'], ['PAI', 'A COMBINAR'], ['20-AE-PAI', '***']]) assert.strictEqual(sku(kit, n), E.skuSugerido(kit, n), 'o SKU que a tela sugere é o do servidor: ' + kit + ' + ' + n);
-    assert.strictEqual(sku('20-AE-8F-180mm-PAI', 'A COMBINAR'), '20-AE-8F-180mm-A-COMBINAR', 'a tela também tira o -PAI do kit');
+    assert.strictEqual(sku('40xAE-8f-225mm-PAI', 'A COMBINAR'), '40xAE-8f-225mm-COMBINAR', 'a tela também tira o -PAI do kit e o "A-" do COMBINAR');
+    for (const n of ['a combinar', 'Grãos a combinar', 'A COMBINAR 2', 'COMBINAR', 'NA COMBINAR', 'A COMBINARIA', 'A-B']) assert.strictEqual(sku('40xAE-8f-225mm-PAI', n), E.skuSugerido('40xAE-8f-225mm-PAI', n), 'a tela e o servidor, com o nome ' + n);
     /* a função da tela, com uma página de mentira: desmarcada e escondida; marcada, aparece; o SKU acompanha o nome até a pessoa mexer nele */
     const fn = /function extra\(c,q,k\)\{[\s\S]*?\n(?=function el\()/.exec(html)[0], feitos = [];
     const el = (t, cl, tx) => { const e = { tag: t, className: cl || '', textContent: tx == null ? '' : tx, dataset: {}, value: '', hidden: false, filhos: [], append(...f) { e.filhos.push(...f); } }; feitos.push(e); return e; };
-    const kitSku = { value: '100-LIXA' }, primeira = { value: '65,00' }, q = { filhos: [], append(...f) { q.filhos.push(...f); }, querySelector: () => primeira }, c = { querySelector: () => kitSku };
+    const kitSku = { value: '100xLIXA' }, primeira = { value: '65,00' }, q = { filhos: [], append(...f) { q.filhos.push(...f); }, querySelector: () => primeira }, c = { querySelector: () => kitSku };
     const roda = (X2) => { feitos.length = 0; q.filhos.length = 0; new Function('el', 'valor', 'c', 'q', 'k', fonte + fn + ';extra(c,q,k)')(el, (k2, n) => (n === 'preco' && k2[n] != null ? k2[n].toFixed(2).replace('.', ',') : k2[n] == null ? '' : String(k2[n])), c, q, { extra: X2 }); return feitos; };
     assert.strictEqual(roda(undefined).length, 0, 'kit sem a opção: nada na tela'); let es = roda({ pode: false, motivo: 'não entra' }); assert.deepStrictEqual([es.length, es[0].textContent, q.filhos.length], [1, 'Variação extra: não entra.', 1]);
-    es = roda({ pode: true, atributo: 'GRÃO', nome: 'A COMBINAR', sku: '100-LIXA-A-COMBINAR', preco: 78.9, peso: 2, custo: 30 }); const por = (a) => es.find((e) => e.dataset.x === a), marca = es.find((e) => e.dataset.extra), linha = es.find((e) => e.className === 'linha'), nota = es.find((e) => e.className === 'nota');
-    assert.deepStrictEqual([marca.type, !!marca.checked, linha.hidden, nota.hidden, ['nome', 'sku', 'preco', 'peso', 'ean'].map((a) => por(a).value), por('preco').dataset.v, por('nome').maxLength], ['checkbox', false, true, true, ['A COMBINAR', '100-LIXA-A-COMBINAR', '78,90', '2', ''], 'preco', 40], 'desmarcada e escondida; o preço entra no "preço de todas"');
+    es = roda({ pode: true, atributo: 'GRÃO', nome: 'A COMBINAR', sku: '100xLIXA-COMBINAR', preco: 78.9, peso: 2, custo: 30 }); const por = (a) => es.find((e) => e.dataset.x === a), marca = es.find((e) => e.dataset.extra), linha = es.find((e) => e.className === 'linha'), nota = es.find((e) => e.className === 'nota');
+    assert.deepStrictEqual([marca.type, !!marca.checked, linha.hidden, nota.hidden, ['nome', 'sku', 'preco', 'peso', 'ean'].map((a) => por(a).value), por('preco').dataset.v, por('nome').maxLength], ['checkbox', false, true, true, ['A COMBINAR', '100xLIXA-COMBINAR', '78,90', '2', ''], 'preco', 40], 'desmarcada e escondida; o preço entra no "preço de todas"');
     assert.strictEqual(nota.textContent, 'Entra como "GRÃO: A COMBINAR" · custo R$ 30,00. Sem composição: no Bling o estoque dela nasce 0.');
     marca.checked = true; marca.onchange(); assert.deepStrictEqual([linha.hidden, nota.hidden], [false, false]);
-    por('nome').value = 'Sortido'; por('nome').oninput(); assert.deepStrictEqual([por('sku').value, /"GRÃO: Sortido"/.test(nota.textContent)], ['100-LIXA-SORTIDO', true], 'o SKU acompanha o nome');
+    por('nome').value = 'Sortido'; por('nome').oninput(); assert.deepStrictEqual([por('sku').value, /"GRÃO: Sortido"/.test(nota.textContent)], ['100xLIXA-SORTIDO', true], 'o SKU acompanha o nome');
     por('sku').value = 'MEU-SKU'; por('nome').value = 'Outro'; por('nome').oninput(); assert.strictEqual(por('sku').value, 'MEU-SKU', 'o SKU que a pessoa escreveu não é trocado');
     let chamou = 0; por('preco').oninput = () => { chamou++; }; por('preco').value = '99'; marca.checked = false; marca.onchange(); assert.deepStrictEqual([linha.hidden, por('preco').value, chamou], [true, '65,00', 1], 'desmarcada, o preço dela volta a acompanhar as outras'); }
   tem(/\[hidden\]\{display:none!important\}/, 'o que está escondido some mesmo dentro de uma linha'); tem(/q\.append\(d\)\}\);extra\(c,q,k\);c\.append\(q\);if\(k\.variacoes\.length>1\)precoPraTodas\(c,q\)\}/, 'a linha da extra entra na lista das variações, antes do "preço de todas"');

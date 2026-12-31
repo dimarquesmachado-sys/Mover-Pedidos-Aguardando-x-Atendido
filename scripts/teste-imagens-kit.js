@@ -21,26 +21,41 @@ const { BOM, K5G, montar, kit } = require('./_kit-bling-falso');
   assert.deepStrictEqual(sug('K5G', 'Kit 5 Ganchos K5G', 5), ['K25G', 'Kit 25 Ganchos K25G'], '[IMAGENS-KIT] 5 x K5G');
   assert.deepStrictEqual(sug('E27-9W', 'Lâmpada 9 Watts 1 Metro', 2), ['2xE27-9W', 'Kit 2 Lâmpada 9 Watts 1 Metro'], '[IMAGENS-KIT] produto comum: a medida não muda');
   assert.deepStrictEqual(sug('GAN', 'Kit 5 Ganchos', 2), ['2xGAN', 'Kit 10 Ganchos'], '[IMAGENS-KIT] SKU sem a quantidade');
-  /* 31/12 — as lixas da Girassol: o título e o SKU COMEÇAM pela contagem (o dono: "quando eu vou criar o kit com 20, eu geralmente faço isso mesmo 20 na frente, e termino
-     com o -PAI no final"). Só no começo do título; medida não é contagem; o pai de 1 unidade fica como era */
+  /* 31/12 — as lixas da Girassol: o título COMEÇA pela contagem ("10 X Lixas …"). Só no começo do título; medida não é contagem; o pai de 1 unidade fica como era */
   assert.deepStrictEqual(['10 X Lixas Disco 180mm', '20x Discos Flap', ' 10 X Lixas', '1 X Lixa D´água', '10 X 20 cm Chapa', '12 X Volts Farol', 'Lixa 10 X Disco', '10 Lixas Disco', '10 X de Lixa', '12345 X Lixas'].map(K.itensDoPai),
     [10, 20, 10, 1, 1, 1, 1, 1, 1, 1], '[IMAGENS-KIT] o título que começa pela contagem');
-  { const T = 'Lixas Disco Anti-Empastamento 7 Polegadas 180mm 8 Furos KaQi';
-    assert.deepStrictEqual(sug('10-AE-8F-180mm-PAI', '10 X ' + T, 2), ['20-AE-8F-180mm-PAI', '20 X ' + T], '[IMAGENS-KIT] 2 x o pacote de 10 lixas');
-    assert.deepStrictEqual(sug('10-AE-8F-180mm-PAI', '10 X ' + T, 10), ['100-AE-8F-180mm-PAI', '100 X ' + T], '[IMAGENS-KIT] 10 x o pacote de 10 lixas');
-    assert.deepStrictEqual(['10-AE-8F-180mm-G40', '10-lisa-g100-225mm', '10x-LIXA', '10X-LIXA'].map((c) => sug(c, '10x ' + T, 2)), [['20-AE-8F-180mm-G40', '20x ' + T], ['20-lisa-g100-225mm', '20x ' + T], ['20x-LIXA', '20x ' + T], ['20X-LIXA', '20x ' + T]], '[IMAGENS-KIT] a variação leva o grão dela');
-    /* a contagem que aparece de novo no SKU (10 furos, o grão 10): só a da frente troca — antes o SKU virava 2x10-… */
-    assert.deepStrictEqual(['10-AE-10F-180mm-PAI', '10_LX-10', '10.LX-10', '10x-LX-10', '10X-LX-10'].map((c) => sug(c, '10 X ' + T, 2)[0]), ['20-AE-10F-180mm-PAI', '20_LX-10', '20.LX-10', '20x-LX-10', '20X-LX-10'], '[IMAGENS-KIT] só o número da frente');
-    /* "10x10" é medida, "100-" não é 10, e o SKU que não começa pela contagem segue a regra de sempre */
-    assert.deepStrictEqual(['10x10-CHAPA', '100-lisa-PAI', 'AE-8F-PAI', 'LIXA-10-PAI'].map((c) => sug(c, '10 X ' + T, 2)[0]), ['2x10x10-CHAPA', '2x100-lisa-PAI', '2xAE-8F-PAI', 'LIXA-20-PAI'], '[IMAGENS-KIT] o que não começa pela contagem');
+  { const T = 'Lixas 9 Pol. 225mm Anti Empastamento 8 Furos Pluma', F = 'Lixas Folha 225x275mm Massa Parede Madeira Gesso';
+    /* O SKU do kit é TOTAL x CÓDIGO DO ITEM — o dono, depois de ver os três jeitos (40-…, 4x10-…, 40x…): "Pra daqui pra frente eu iria de total x código da lixa:
+       40xAE-8f-225mm-G100 e 20x225x275-SECO-G100. = ok vamos assim". Os SKUs são os da planilha de produtos dele (31/12). O título diz o mesmo total: "40 x Lixas" */
+    assert.deepStrictEqual(sug('10-AE-8f-225mm-PAI', '10 x ' + T, 4), ['40xAE-8f-225mm-PAI', '40 x ' + T], '[IMAGENS-KIT] 4 x o pacote de 10 lixas');
+    assert.deepStrictEqual(sug('10-AE-8f-225mm-PAI', '10 x ' + T, 10), ['100xAE-8f-225mm-PAI', '100 x ' + T], '[IMAGENS-KIT] 10 x o pacote de 10 lixas');
+    assert.deepStrictEqual(['10-AE-8f-g100-225mm', '10-AE-8f-225mm-G100', '10_LX', '10.LX'].map((c) => sug(c, '10 x ' + T, 4)[0]), ['40xAE-8f-g100-225mm', '40xAE-8f-225mm-G100', '40xLX', '40xLX'], '[IMAGENS-KIT] a variação: o total, o x e o resto do SKU dela, com o grão');
+    /* o pai que já é "contagem x código" troca só o número (nunca 2x5x…); o X maiúsculo fica como está */
+    assert.deepStrictEqual(sug('5-225x275-SECO-PAI', '5 x ' + F, 4), ['20x225x275-SECO-PAI', '20 x ' + F], '[IMAGENS-KIT] 4 x o pacote de 5 folhas');
+    assert.deepStrictEqual([['5x225x275-SECO-G100', 2], ['5x225x275-SECO-G100', 4], ['5x225x275-SECO-G100', 20], ['5X225x275-SECO-G100', 4]].map(([c, v]) => sug(c, '5 x ' + F, v)[0]), ['10x225x275-SECO-G100', '20x225x275-SECO-G100', '100x225x275-SECO-G100', '20X225x275-SECO-G100'], '[IMAGENS-KIT] 5x… vira 10x…, 20x…, 100x…');
+    assert.deepStrictEqual(sug('10-LIXA', 'Kit 10 Lixas Disco', 10), ['100xLIXA', 'Kit 100 Lixas Disco'], '[IMAGENS-KIT] vale também quando o título diz "Kit 10 Lixas"');
+    /* a contagem que aparece de novo no SKU (10 furos, 10x10) não atrapalha: só a da frente é a contagem */
+    /* o ponto só separa a contagem quando vem letra depois: o de um número quebrado ("10.5mm") não é separador — o SKU não perde o ponto (fica como já era antes de 31/12) */
+    assert.deepStrictEqual(['10.5mm-CABO', '10.LX'].map((c) => sug(c, '10 x Cabos', 4)[0]), ['40.5mm-CABO', '40xLX'], '[IMAGENS-KIT] o ponto de um número quebrado não some');
+    assert.deepStrictEqual(['10-AE-10F-180mm-PAI', '10_LX-10', '10.LX-10', '10x-LX-10', '10X-LX-10', '10x10-CHAPA', '10x-LIXA'].map((c) => sug(c, '10 x ' + T, 2)[0]), ['20xAE-10F-180mm-PAI', '20xLX-10', '20xLX-10', '20x-LX-10', '20X-LX-10', '20x10-CHAPA', '20x-LIXA'], '[IMAGENS-KIT] só o número da frente');
+    /* o que NÃO começa pela contagem segue a regra de sempre: a contagem uma vez só, em outro lugar, troca ali (K5G → K20G); sem ela, quantos vão x o SKU do pai. E o
+       separador solto ("10--AE") não vira "20x-AE" */
+    assert.deepStrictEqual(['100-lisa-PAI', 'AE-8F-PAI', 'LIXA-10-PAI', '10--AE', '10-'].map((c) => sug(c, '10 x ' + T, 2)[0]), ['2x100-lisa-PAI', '2xAE-8F-PAI', 'LIXA-20-PAI', '20--AE', '20-'], '[IMAGENS-KIT] o que não começa pela contagem');
+    assert.deepStrictEqual([sug('K5G', 'Kit 5 Ganchos K5G', 4)[0], sug('K5G', 'Kit 5 Ganchos K5G', 5)[0]], ['K20G', 'K25G'], '[IMAGENS-KIT] os ganchos: o número de dentro do nome é o total');
+    assert.deepStrictEqual(sug('10-AE-8f-225mm-PAI', 'Lixas sem contagem no título', 4), ['4x10-AE-8f-225mm-PAI', 'Kit 4 Lixas sem contagem no título'], '[IMAGENS-KIT] sem a contagem no título não dá pra saber que o 10 é contagem: quantos vão x o SKU');
     assert.deepStrictEqual(sug('1-folha-225x275mm-PAI', '1 X Lixa D´água 225x275mm', 100), ['100x1-folha-225x275mm-PAI', 'Kit 100 1 X Lixa D´água 225x275mm'], '[IMAGENS-KIT] o pai de 1 unidade: como era');
-    assert.deepStrictEqual(sug('10-XIC', 'Kit 10 Xícaras de Café', 2), ['20-XIC', 'Kit 20 Xícaras de Café'], '[IMAGENS-KIT] a palavra que começa com X não é o "X" da contagem');
+    assert.deepStrictEqual(sug('10-XIC', 'Kit 10 Xícaras de Café', 2), ['20xXIC', 'Kit 20 Xícaras de Café'], '[IMAGENS-KIT] a palavra que começa com X não é o "X" da contagem');
     /* a descrição acompanha: "10 X Lixas" e "10x lixas" trocam; a medida e o que conta outra coisa, não */
-    const c = K.montarCorpo({ id: 1, codigo: '10-AE-PAI', nome: '10 X Lixas Disco', descricaoCurta: 'São 10 X Lixas (10x lixas) de 10 mm e 10 furos. 10-AE-PAI', descricaoComplementar: '' }, { vezes: 2, sku: '20-AE-PAI', nome: 'n', preco: 1 });
-    assert.strictEqual(c.descricaoCurta, 'São 20 X Lixas (20x lixas) de 10 mm e 10 furos. 20-AE-PAI', '[IMAGENS-KIT] a contagem na descrição'); }
-  /* o SKU que a regra de antes de 31/12 sugeria pro mesmo kit, quando é outro (pra tela continuar reconhecendo o kit que nasceu com ele) */
-  assert.deepStrictEqual([['10-AE-PAI', '10 X Lixas Disco', 2], ['LIXA-10-PAI', '10 X Lixas Disco', 2], ['10-AE-10F-PAI', 'Kit 10 Lixas Disco', 2], ['K5G', 'Kit 5 Ganchos K5G', 2], ['AE-PAI', '10 X Lixas Disco', 2], ['1x-ESPJ', 'Espelho', 250], ['E27', 'Lâmpada', 3]].map(([codigo, nome, v]) => K.skuDeAntes({ codigo, nome }, v)),
-    ['2x10-AE-PAI', '2xLIXA-10-PAI', '2x10-AE-10F-PAI', null, null, null, null], '[IMAGENS-KIT] o SKU de antes, só quando é outro');
+    const c = K.montarCorpo({ id: 1, codigo: '10-AE-PAI', nome: '10 X Lixas Disco', descricaoCurta: 'São 10 X Lixas (10x lixas) de 10 mm e 10 furos. 10-AE-PAI', descricaoComplementar: '' }, { vezes: 2, sku: '20xAE-PAI', nome: 'n', preco: 1 });
+    assert.strictEqual(c.descricaoCurta, 'São 20 X Lixas (20x lixas) de 10 mm e 10 furos. 20xAE-PAI', '[IMAGENS-KIT] a contagem na descrição'); }
+  /* os SKUs que as regras de ANTES sugeriam pro mesmo kit, quando são outros (pra tela continuar reconhecendo o kit que nasceu com um deles): a de 31/12 de manhã trocava o
+     número e deixava o hífen (40-AE-…); a de antes de 31/12 não lia "10 x Lixas" no título (4x10-AE-…: é como estão os kits que o dono já tem no Bling) */
+  assert.deepStrictEqual([['10-AE-8f-225mm-PAI', '10 x Lixas 9 Pol.', 4], ['LIXA-10-PAI', '10 X Lixas Disco', 2], ['10-AE-10F-PAI', 'Kit 10 Lixas Disco', 2], ['10-LIXA', 'Kit 10 Lixas', 10], ['10x-LX', '10 X Lixas', 2], ['10x-LX-10', '10 X Lixas', 2], ['10X-LX-10', '10 X Lixas', 2], ['10_LX-10', '10 X Lixas', 2], ['10x10-CHAPA', '10 X Chapas', 2], ['5x225x275-SECO-G100', '5 x Lixas Folha', 4],
+    ['K5G', 'Kit 5 Ganchos K5G', 2], ['AE-PAI', '10 X Lixas Disco', 2], ['1x-ESPJ', 'Espelho', 250], ['E27', 'Lâmpada', 3]].map(([codigo, nome, v]) => K.skusDeAntes({ codigo, nome }, v)),
+    [['40-AE-8f-225mm-PAI', '4x10-AE-8f-225mm-PAI', '40x10-AE-8f-225mm-PAI'], ['2xLIXA-10-PAI'], ['20-AE-10F-PAI', '2x10-AE-10F-PAI', '20x10-AE-10F-PAI'], ['100-LIXA', '100x10-LIXA'], ['2x10x-LX'], ['2x10x-LX-10'], ['2x10X-LX-10'], ['20_LX-10', '2x10_LX-10', '20x10_LX-10'], ['2x10x10-CHAPA'], ['4x5x225x275-SECO-G100'], [], [], [], []], '[IMAGENS-KIT] os SKUs de antes, só os que são outros, o mais novo primeiro');
+  /* o "digitado": o TOTAL na frente do SKU inteiro do pai — o kit de 2 do dono está no Bling como 20x10-AE-8f-225mm-PAI, e fica ("esses q já subi no Bling, paciência, já tão
+     lá, ficam assim mm, até pq cadastrei eles desse jeito no GS1 Brasil pra pegar o EAN") */
+  assert.deepStrictEqual(K.skusDeAntes({ codigo: '10-AE-8f-225mm-PAI', nome: '10 x Lixas 9 Pol.' }, 2), ['20-AE-8f-225mm-PAI', '2x10-AE-8f-225mm-PAI', '20x10-AE-8f-225mm-PAI'], '[IMAGENS-KIT] o kit de 2 que já está no Bling');
 
   for (const pasta of ['amb-drive-imagens', 'good-drive-imagens']) {
     const T = '[IMAGENS-KIT] ' + pasta + ': ';
@@ -50,6 +65,15 @@ const { BOM, K5G, montar, kit } = require('./_kit-bling-falso');
     const tela = await m.pedir('/kits', null, '', 'GET');
     assert.ok(!/pe[çc]as/i.test(tela.txt), T + 'a tela não fala em peças');
     assert.ok(tela.st === 200 && tela.txt.includes(pasta) && !tela.txt.includes('{{'), T + 'a tela abre preenchida');
+    /* 31/12 — o dono: "Deixa uns dizeres na tela do Criar Kits, informando o padrão ouro nosso d como tem q ser". O padrão fica escrito (uma linha à vista, o resto abre quando
+       a pessoa toca), e os exemplos do texto são os que a regra de produção dá: se a regra mudar e o texto não, este teste cai */
+    { const padrao = (/<details class="padrao">([\s\S]*?)<\/details>/.exec(tela.txt) || [])[1] || '', limpo = padrao.replace(/<[^>]+>/g, ''), X = require('../lib/drive-imagens-kit-extra');
+      assert.match(padrao, /<summary>📏 Padrão ouro do SKU: <b>TOTAL x código do item<\/b> — ex\.: <span>40xAE-8f-225mm-G100<\/span><\/summary>/, T + 'o padrão do SKU, numa linha, à vista');
+      const kitDe4 = sug('10-AE-8f-225mm-PAI', '10 x Lixas 9 Pol. 225mm', 4);
+      for (const [oQue, texto] of [['o kit', kitDe4[0]], ['a variação', 'com o grão no fim → ' + sug('10-AE-8f-225mm-G100', '10 x Lixas 9 Pol. 225mm', 4)[0] + '.'], ['a extra', X.skuSugerido(kitDe4[0], X.PADRAO)], ['o título', kitDe4[1].slice(0, 10)], ['os ganchos', 'K5G x 4 = ' + sug('K5G', 'Kit 5 Ganchos K5G', 4)[0]], ['o nome da extra', X.PADRAO], ['o pai', '10-AE-8f-225mm-PAI (origem)'], ['o teto', 'Até 28 letras no SKU']]) assert.ok(limpo.includes(texto), T + 'o padrão escrito na tela diz ' + oQue + ' como a regra faz: ' + texto);
+      assert.deepStrictEqual([kitDe4[0], X.skuSugerido(kitDe4[0], X.PADRAO)], ['40xAE-8f-225mm-PAI', '40xAE-8f-225mm-COMBINAR']);
+      assert.ok(/nada de 4x10-… nem de 2x5x…/.test(limpo) && /composição no Bling/.test(limpo), T + 'e diz o que NÃO é o padrão, e onde fica a conta dos pacotes');
+      assert.match(tela.txt, /\.padrao span,\.padrao b\{white-space:nowrap\}/, T + 'o SKU de exemplo não quebra no meio no celular'); assert.ok((padrao.match(/<span>/g) || []).length >= 7, T + 'e cada SKU de exemplo está inteiro num pedaço só'); }
 
     let r = await m.pedir('/api/kit-previa', { skuBase: 'k5g', vezes: [2, 2.5, 3, 1] });
     const [a, b, c, d] = r.j.kits;
@@ -73,19 +97,25 @@ const { BOM, K5G, montar, kit } = require('./_kit-bling-falso');
     assert.ok(p.unidade === 'KIT' && p.volumes === 1 && p.itensPorCaixa === 1 && !('gtin' in p) && !p.fornecedor, T + 'KIT, 1 volume, 1 por caixa, sem EAN');
     assert.deepStrictEqual([a.altura, a.largura, a.profundidade], [6, 10, 12], T + 'a menor medida dobra');
 
-    /* 31/12 — a sugestão mudou ("10 X Lixas": 2x10-LX → 20-LX), e o kit que nasceu com o SKU de antes continua sendo "o que já existe": a tela trata dele por esse SKU, não
-       oferece criar outro igual. Só quando é mesmo 2 x o pai; achou o SKU e não leu o produto, não sabe — e diz */
+    /* 31/12 — a sugestão mudou no mesmo dia ("10 X Lixas" + 10-LX: antes 2x10-LX, de manhã 20-LX, agora 20xLX), e o kit que nasceu com um SKU de antes continua sendo "o
+       que já existe": a tela trata dele por esse SKU, não oferece criar outro igual. Só quando é mesmo 2 x o pai; achou o SKU e não leu o produto, não sabe — e diz */
     { const LX = { id: 80, codigo: '10-LX', nome: '10 X Lixas Folha', formato: 'S', situacao: 'A', preco: 5, unidade: 'UN', pesoBruto: 0.1, pesoLiquido: 0.1, dimensoes: { altura: 1, largura: 10, profundidade: 10, unidadeMedida: 1 }, tributacao: {}, estrutura: { componentes: [] } };
       const feito = (codigo, id, deQuem, qt) => ({ id, codigo, nome: 'Kit', formato: 'E', situacao: 'A', unidade: 'KIT', volumes: 1, itensPorCaixa: 1, dimensoes: { altura: 2, largura: 10, profundidade: 10, unidadeMedida: 1 }, estrutura: { componentes: [{ produto: { id: deQuem }, quantidade: qt }] } });
       const ve = async (banco, antes, sku) => { const cods = []; const mm = montar(pasta, { banco: Object.assign({ 80: LX }, banco), antes: (met, u) => { if (met === 'GET' && u.searchParams.get('codigo')) cods.push(u.searchParams.get('codigo')); return antes ? antes(met, u) : null; } });
         const k = (await mm.pedir('/api/kit-previa', { skuBase: sku || '10-LX', vezes: [2] })).j.kits[0]; return [k.sku, !!k.jaExiste, k.naoAcerta || null, cods.slice(1)]; };
-      assert.deepStrictEqual(await ve({}), ['20-LX', false, null, ['20-LX', '2x10-LX']], T + 'kit novo: o SKU de hoje (e olha se existe o de antes)');
-      assert.deepStrictEqual(await ve({ 81: feito('2x10-LX', 81, 80, 2) }), ['2x10-LX', true, null, ['20-LX', '2x10-LX']], T + 'o kit que nasceu com o SKU de antes já existe');
-      assert.deepStrictEqual(await ve({ 81: feito('2x10-LX', 81, 50, 2) }), ['20-LX', false, null, ['20-LX', '2x10-LX']], T + 'o SKU de antes num produto que não é 2 x este pai: não é o kit');
-      assert.deepStrictEqual(await ve({ 81: feito('2x10-LX', 81, 80, 3) }), ['20-LX', false, null, ['20-LX', '2x10-LX']], T + 'nem o que leva outra quantidade');
-      assert.deepStrictEqual(await ve({ 81: feito('2x10-LX', 81, 80, 2), 82: feito('20-LX', 82, 80, 2) }), ['20-LX', true, null, ['20-LX']], T + 'existindo o de hoje, é ele (e nem procura o de antes)');
-      assert.deepStrictEqual(await ve({ 81: feito('2x10-LX', 81, 80, 2) }, (met, u) => (met === 'GET' && /\/produtos\/81$/.test(u.pathname) ? [200, { data: null }] : null)),
-        ['2x10-LX', true, 'não consegui ler no Bling o 2x10-LX, que pode ser este kit: aperte "Ver os kits" de novo', ['20-LX', '2x10-LX']], T + 'achou o SKU de antes e não leu o produto: não sabe, e não oferece criar outro');
+      const TODOS = ['20xLX', '20-LX', '2x10-LX', '20x10-LX'];
+      assert.deepStrictEqual(await ve({}), ['20xLX', false, null, TODOS], T + 'kit novo: o SKU de hoje (e olha se existe com os de antes)');
+      assert.deepStrictEqual(await ve({ 81: feito('20-LX', 81, 80, 2) }), ['20-LX', true, null, ['20xLX', '20-LX']], T + 'o kit que nasceu com o SKU da manhã já existe (e para de procurar)');
+      assert.deepStrictEqual(await ve({ 81: feito('2x10-LX', 81, 80, 2) }), ['2x10-LX', true, null, ['20xLX', '20-LX', '2x10-LX']], T + 'o kit que nasceu com o SKU de antes de 31/12 já existe');
+      assert.deepStrictEqual(await ve({ 81: feito('20-LX', 81, 50, 2), 82: feito('2x10-LX', 82, 80, 2) }), ['2x10-LX', true, null, ['20xLX', '20-LX', '2x10-LX']], T + 'o 1º SKU de antes é de outro produto: segue pro seguinte, que é o kit');
+      assert.deepStrictEqual(await ve({ 81: feito('20x10-LX', 81, 80, 2) }), ['20x10-LX', true, null, TODOS], T + 'o kit digitado com o total na frente do SKU do pai (20x10-…) já existe');
+      assert.deepStrictEqual(await ve({ 81: feito('20-LX', 81, 50, 2) }), ['20xLX', false, null, TODOS], T + 'o SKU de antes num produto que não é 2 x este pai: não é o kit');
+      assert.deepStrictEqual(await ve({ 81: feito('20-LX', 81, 80, 3) }), ['20xLX', false, null, TODOS], T + 'nem o que leva outra quantidade');
+      assert.deepStrictEqual(await ve({ 81: feito('20-LX', 81, 80, 2), 82: feito('20xLX', 82, 80, 2) }), ['20xLX', true, null, ['20xLX']], T + 'existindo o de hoje, é ele (e nem procura os de antes)');
+      assert.deepStrictEqual(await ve({ 81: feito('20-LX', 81, 80, 2) }, (met, u) => (met === 'GET' && /\/produtos\/81$/.test(u.pathname) ? [200, { data: null }] : null)),
+        ['20-LX', true, 'não consegui ler no Bling o 20-LX, que pode ser este kit: aperte "Ver os kits" de novo', ['20xLX', '20-LX']], T + 'achou o SKU de antes e não leu o produto: não sabe, e não oferece criar outro');
+      /* e o pai sem a contagem na frente do SKU: de antes de 31/12, quando a tela não lia "10 X Lixas" no título (o SKU saía 2xSKU) */
+      assert.deepStrictEqual(await ve({ 85: Object.assign({}, LX, { id: 85, codigo: 'LX-10' }), 86: feito('2xLX-10', 86, 85, 2) }, null, 'LX-10'), ['2xLX-10', true, null, ['LX-20', '2xLX-10']], T + 'o kit com o SKU da regra de antes de 31/12');
       assert.deepStrictEqual((await ve({}, null, 'K5G')).slice(0, 2).concat([(await ve({}, null, 'K5G'))[3]]), ['K10G', false, ['K10G']], T + 'onde a sugestão não mudou, nenhuma consulta a mais ao Bling'); }
 
     /* o EAN digitado: vai nos dois campos; errado ou igual ao do pai, não cria */
