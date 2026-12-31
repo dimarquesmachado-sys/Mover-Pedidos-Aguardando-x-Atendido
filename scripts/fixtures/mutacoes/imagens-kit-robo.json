@@ -1,0 +1,740 @@
+{
+ "origem": "31/12/2026 — a variação extra \"A COMBINAR\" de um kit avisa o robô das lixas: só na empresa dele, só o admin, conferido antes de criar e gravado depois",
+ "testes": [
+  "scripts/teste-imagens-kit-robo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 todas as empresas têm o robô",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const atende = (conta) => String(conta == null ? '' : conta).trim().toLowerCase() === CAT.EMPRESA;",
+   "para": "const atende = (conta) => true;"
+  },
+  {
+   "nome": "r2 a empresa é comparada com a caixa que veio",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "String(conta == null ? '' : conta).trim().toLowerCase() === CAT.EMPRESA;",
+   "para": "String(conta == null ? '' : conta) === CAT.EMPRESA;"
+  },
+  {
+   "nome": "r3 o funcionário pode mexer no robô",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "(!atende(conta) ? OUTRA : perfil !== 'admin' ? SO_ADMIN : null);",
+   "para": "(!atende(conta) ? OUTRA : null);"
+  },
+  {
+   "nome": "r4 só o nome exato \"A COMBINAR\" serve",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const ehACombinar = (nome) => EXTRA.igual(nome).includes(A_COMBINAR);",
+   "para": "const ehACombinar = (nome) => EXTRA.igual(nome) === A_COMBINAR;"
+  },
+  {
+   "nome": "r5 \"COMBINAR\" sozinho serve",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const A_COMBINAR = 'A COMBINAR', SO_ADMIN",
+   "para": "const A_COMBINAR = 'COMBINAR', SO_ADMIN"
+  },
+  {
+   "nome": "r6 o valor da variação é trocado pela característica",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "return p ? p.valor : ''; };",
+   "para": "return p ? p.atributo : ''; };"
+  },
+  {
+   "nome": "r7 \"1e2\" passa por número de lixas",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "return /^\\d{1,4}$/.test(t) && Number(t) >= 1",
+   "para": "return /^\\d/.test(t) && Number(t) >= 1"
+  },
+  {
+   "nome": "r8 título e SKU discordam: vale o título",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (doTitulo && doSku) return doTitulo === doSku ? doTitulo : null;",
+   "para": "if (doTitulo && doSku) return doTitulo;"
+  },
+  {
+   "nome": "r9 o começo do SKU não sugere",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "return doTitulo || doSku || null;",
+   "para": "return doTitulo || null;"
+  },
+  {
+   "nome": "r10 o \"10 X\" do título não sugere",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "inteiro((/^\\s*(\\d{1,4})\\s*x\\s/i.exec(nome) || [])[1] || '');\n  const doSku",
+   "para": "null;\n  const doSku"
+  },
+  {
+   "nome": "r11 o título sem contagem sugere 1",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const doTitulo = inteiro(itens) > 1 ? inteiro(itens)",
+   "para": "const doTitulo = inteiro(itens) >= 1 ? inteiro(itens)"
+  },
+  {
+   "nome": "r12 o nome sugerido leva o grão",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": ".replace(/\\s*gr[ãa]os?\\s*:.*$/i, '').trim();",
+   "para": ".trim();"
+  },
+  {
+   "nome": "r13 o nome sugerido é cortado no meio da palavra",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "t = (i > 0 ? c.slice(0, i) : c.slice(0, CAT.MAX_DESCRICAO)).trim(); }",
+   "para": "t = c.slice(0, CAT.MAX_DESCRICAO).trim(); }"
+  },
+  {
+   "nome": "r14 o nome sugerido passa do limite",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (t.length > CAT.MAX_DESCRICAO) { const c",
+   "para": "if (false) { const c"
+  },
+  {
+   "nome": "r15 o nome sugerido de 2 letras vai",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "return t.length >= 3 ? t : '';",
+   "para": "return t;"
+  },
+  {
+   "nome": "r16 a contagem sai do \"125mm\"",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "\\d{1,4}(?:\\s*x\\s+(?:(?:lixas?|folhas?)\\s+(?:de\\s+lixa\\s+)?)?|\\s+(?:lixas?|folhas?)\\s+(?:de\\s+lixa\\s+)?)/i, '')",
+   "para": "\\d{1,4}\\s*/i, '')"
+  },
+  {
+   "nome": "r17 a variação ativa sem grão que se leia é pulada",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (!g) { if (ativa) return { erro: 'o robô não consegue ler o grão da variação ' + quem",
+   "para": "if (!g) { if (false) return { erro: 'o robô não consegue ler o grão da variação ' + quem"
+  },
+  {
+   "nome": "r18 a variação inativa sem grão trava",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (!g) { if (ativa) return { erro: 'o robô não consegue ler o grão da variação ' + quem",
+   "para": "if (!g) { if (true) return { erro: 'o robô não consegue ler o grão da variação ' + quem"
+  },
+  {
+   "nome": "r19 duas variações com o mesmo grão passam",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (vistos.has(g)) return { erro: 'o robô leria o mesmo grão",
+   "para": "if (false) return { erro: 'o robô leria o mesmo grão"
+  },
+  {
+   "nome": "r20 a inativa com o mesmo grão não conta",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "vistos.set(g, quem); if (ativa) graos.push(g);",
+   "para": "if (ativa) { vistos.set(g, quem); graos.push(g); }"
+  },
+  {
+   "nome": "r21 o grão da inativa entra na lista",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "vistos.set(g, quem); if (ativa) graos.push(g);",
+   "para": "vistos.set(g, quem); graos.push(g);"
+  },
+  {
+   "nome": "r22 o grão não é procurado no SKU",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const g = CAT.extrairGrao(f.nome || (f.variacao || {}).nome || '') || CAT.extrairGrao(f.codigo || '');",
+   "para": "const g = CAT.extrairGrao(f.nome || (f.variacao || {}).nome || '');"
+  },
+  {
+   "nome": "r23 o grão não é procurado no nome da variação",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const g = CAT.extrairGrao(f.nome || (f.variacao || {}).nome || '') || CAT.extrairGrao(f.codigo || '');",
+   "para": "const g = CAT.extrairGrao(f.nome || '') || CAT.extrairGrao(f.codigo || '');"
+  },
+  {
+   "nome": "r24 os grãos saem em ordem de texto",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "graos.sort((a, b) => Number(a) - Number(b))",
+   "para": "graos.sort()"
+  },
+  {
+   "nome": "r25 sem variação ativa devolve lista vazia",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "return graos.length ? { graos:",
+   "para": "return true ? { graos:"
+  },
+  {
+   "nome": "r26 quem diz a inativa não é dito",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "String(f.codigo || f.id) + (ativa ? '' : ' (inativa)');",
+   "para": "String(f.codigo || f.id);"
+  },
+  {
+   "nome": "r27 na prévia o funcionário pode ligar",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (perfil !== 'admin') return { pode: false, motivo: SO_ADMIN };",
+   "para": ""
+  },
+  {
+   "nome": "r28 na prévia o pai que o robô não lê é oferecido",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const g = graosDoPai(base, vs); if (g.erro) return { pode: false, motivo: g.erro };",
+   "para": "const g = graosDoPai(base, vs);"
+  },
+  {
+   "nome": "r29 a prévia não sugere as lixas por unidade",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "porPacote: sugerirPorPacote(base, itens), descricao: sugerirDescricao(base.nome), graos: g.graos, max:",
+   "para": "porPacote: null, descricao: sugerirDescricao(base.nome), graos: g.graos, max:"
+  },
+  {
+   "nome": "r30 a prévia não sugere o nome da conversa",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "porPacote: sugerirPorPacote(base, itens), descricao: sugerirDescricao(base.nome), graos: g.graos, max:",
+   "para": "porPacote: sugerirPorPacote(base, itens), descricao: '', graos: g.graos, max:"
+  },
+  {
+   "nome": "r31 o pedido com o pai que o robô não lê passa",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const g = graosDoPai(base, vs); if (g.erro) return { erro: g.erro };",
+   "para": "const g = graosDoPai(base, vs);"
+  },
+  {
+   "nome": "r32 o total do kit é o de uma unidade do pai",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "lixasPorKit: vezes * u, porPacote: u, descricao: pedido.descricao });",
+   "para": "lixasPorKit: u, porPacote: u, descricao: pedido.descricao });"
+  },
+  {
+   "nome": "r33 o nome da conversa do pedido é ignorado",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "lixasPorKit: vezes * u, porPacote: u, descricao: pedido.descricao });",
+   "para": "lixasPorKit: vezes * u, porPacote: u, descricao: 'kit' });"
+  },
+  {
+   "nome": "r34 o pedido torto do robô passa",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (!objeto(pedido)) return { erro: 'o pedido de avisar o robô das lixas veio",
+   "para": "if (false) return { erro: 'o pedido de avisar o robô das lixas veio"
+  },
+  {
+   "nome": "r35 quem não pode avisa o robô ao criar",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const np = naoPode(o.conta, o.perfil); if (np) return { erro: 'Robô das lixas: ' + np };",
+   "para": ""
+  },
+  {
+   "nome": "r36 a extra com outro nome avisa o robô",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (!ehACombinar(extra.nome)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "r37 o catálogo ilegível não segura a criação",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (e.erro) return { erro: 'Robô das lixas: não consegui ler o catálogo dele (' + e.erro + ')' };",
+   "para": ""
+  },
+  {
+   "nome": "r38 o SKU do código com outros dados não segura a criação",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (e.de === 'codigo' && !(e.estado === 'ligado'",
+   "para": "if (false && !(e.estado === 'ligado'"
+  },
+  {
+   "nome": "r39 o robô recebe o SKU planejado, não o do Bling",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "CAT.registrar({ sku: skuNoBling, pai: robo.pai,",
+   "para": "CAT.registrar({ sku: robo.sku, pai: robo.pai,"
+  },
+  {
+   "nome": "r40 o aviso que falhou é dito feito",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "return r.erro ? { erro: r.erro } : { ok: true, texto: dizer(r.sku, r.entrada) };\n}\n\n/* as extras",
+   "para": "return { ok: true, texto: 'avisado' };\n}\n\n/* as extras"
+  },
+  {
+   "nome": "r41 a extra com outro nome é alvo do robô",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "filter((x) => x && x.sku && ehACombinar(valorDe(x.nome)));",
+   "para": "filter((x) => x && x.sku);"
+  },
+  {
+   "nome": "r42 a extra sem SKU é alvo do robô",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "filter((x) => x && x.sku && ehACombinar(valorDe(x.nome)));",
+   "para": "filter((x) => x && ehACombinar(valorDe(x.nome)));"
+  },
+  {
+   "nome": "r43 o kit sem \"A COMBINAR\" mostra o robô",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const alvo = alvos(extras); if (!alvo.length) return null;",
+   "para": "const alvo = alvos(extras);"
+  },
+  {
+   "nome": "r44 duas \"A COMBINAR\": fica com a primeira",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (alvo.length > 1) return parado(null,",
+   "para": "if (false) return parado(null,"
+  },
+  {
+   "nome": "r45 o catálogo ilegível é dito \"ainda não conhece\"",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (e.erro) return parado(sku, 'Não consegui ler o catálogo do robô das lixas agora (' + e.erro + ').', g.graos);",
+   "para": ""
+  },
+  {
+   "nome": "r46 outro pai no catálogo não é dito",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "(String(en.pai_10_lixas_codigo) !== String(base.codigo) || Number(en.lixas_por_kit)",
+   "para": "(Number(en.lixas_por_kit)"
+  },
+  {
+   "nome": "r47 outro total no catálogo não é dito",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "!== String(base.codigo) || Number(en.lixas_por_kit) !== vezes * Number(en.unidades_por_pacote));",
+   "para": "!== String(base.codigo));"
+  },
+  {
+   "nome": "r48 no kit que existe o funcionário pode ligar",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const naoLiga = !admin ? SO_ADMIN : e.de === 'codigo'",
+   "para": "const naoLiga = false ? SO_ADMIN : e.de === 'codigo'"
+  },
+  {
+   "nome": "r49 o que está no código pode ser mudado pela tela",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "e.de === 'codigo' ? 'o cadastro dele está no código: só muda lá' : g.erro || CAT.motivoDoSku(sku);",
+   "para": "false ? 'o cadastro dele está no código: só muda lá' : g.erro || CAT.motivoDoSku(sku);"
+  },
+  {
+   "nome": "r50 o SKU sem o marcador pode ser ligado",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "'o cadastro dele está no código: só muda lá' : g.erro || CAT.motivoDoSku(sku);",
+   "para": "'o cadastro dele está no código: só muda lá' : g.erro;"
+  },
+  {
+   "nome": "r51 o pai que o robô não lê pode ser ligado",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "'o cadastro dele está no código: só muda lá' : g.erro || CAT.motivoDoSku(sku);",
+   "para": "'o cadastro dele está no código: só muda lá' : CAT.motivoDoSku(sku);"
+  },
+  {
+   "nome": "r52 o ligado e certo ganha o botão de ligar",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "podeLigar: !naoLiga && (!ligado || difere),",
+   "para": "podeLigar: !naoLiga,"
+  },
+  {
+   "nome": "r53 o ligado que não bate não ganha o botão de acertar",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "podeLigar: !naoLiga && (!ligado || difere),",
+   "para": "podeLigar: !naoLiga && !ligado,"
+  },
+  {
+   "nome": "r54 o funcionário ganha o botão de desligar",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "podeDesligar: admin && ligado && e.de === 'tela',",
+   "para": "podeDesligar: ligado && e.de === 'tela',"
+  },
+  {
+   "nome": "r55 o desligado ganha o botão de desligar",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "podeDesligar: admin && ligado && e.de === 'tela',",
+   "para": "podeDesligar: admin && e.de === 'tela',"
+  },
+  {
+   "nome": "r56 o do código ganha o botão de desligar",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "podeDesligar: admin && ligado && e.de === 'tela',",
+   "para": "podeDesligar: admin && ligado,"
+  },
+  {
+   "nome": "r57 o ligado e certo mostra motivo de não ligar",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "motivo: ligado && !difere ? null : naoLiga,",
+   "para": "motivo: naoLiga,"
+  },
+  {
+   "nome": "r58 o desligado é dito \"ainda não conhece\"",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "e.estado === 'desligado' ? 'O robô das lixas está DESLIGADO pra '",
+   "para": "false ? 'O robô das lixas está DESLIGADO pra '"
+  },
+  {
+   "nome": "r59 o que não bate com o kit não é dito no texto",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "+ (difere ? ' Isso não bate com este kit (' + vezes + ' x ' + base.codigo + ').' : ''),",
+   "para": "+ '',"
+  },
+  {
+   "nome": "r60 o campo de lixas mostra o do catálogo mesmo quando não bate",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "porPacote: (en && !difere && inteiro(Number(en.unidades_por_pacote)))",
+   "para": "porPacote: (en && inteiro(Number(en.unidades_por_pacote)))"
+  },
+  {
+   "nome": "r61 o campo do nome não mostra o do catálogo",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "descricao: (en && String(en.descricao || '').slice(0, CAT.MAX_DESCRICAO)) || sugerirDescricao(base.nome),",
+   "para": "descricao: sugerirDescricao(base.nome),"
+  },
+  {
+   "nome": "r62 quem não pode liga o robô",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const np = naoPode(o.conta, o.perfil); if (np) return { erro: np };",
+   "para": ""
+  },
+  {
+   "nome": "r63 o pedido torto de ligar passa",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (!objeto(pedido)) return { erro: 'o pedido de ligar o robô veio",
+   "para": "if (false) return { erro: 'o pedido de ligar o robô veio"
+  },
+  {
+   "nome": "r64 ligar sem a \"A COMBINAR\" no kit não diz o motivo",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (alvo.length !== 1) return { erro: alvo.length ?",
+   "para": "if (alvo.length > 1) return { erro: alvo.length ?"
+  },
+  {
+   "nome": "r65 quem não pode desliga o robô",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "const np = naoPode(quemPede.conta, quemPede.perfil); if (np) return { erro: np };",
+   "para": ""
+  },
+  {
+   "nome": "r66 desligar sem o SKU passa",
+   "arquivo": "lib/drive-imagens-kit-robo.js",
+   "de": "if (typeof sku !== 'string' || !sku.trim()) return { erro: 'diga o SKU da variação \"A COMBINAR\"' };",
+   "para": ""
+  },
+  {
+   "nome": "v1 o robô aparece no kit que não é deste pai",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "const rb = a.erro || !a.casadas ? null :",
+   "para": "const rb = a.erro ? null :"
+  },
+  {
+   "nome": "v2 a prévia do kit novo não oferece o robô",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (k.extra && k.extra.pode) { const rb = ROBO.doNovo(paraORobo(perfil, base, vs, s.vezes)); if (rb) k.extra.robo = rb; }",
+   "para": ""
+  },
+  {
+   "nome": "v2b o robô é oferecido na extra que não pode nascer",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (k.extra && k.extra.pode) { const rb = ROBO.doNovo(",
+   "para": "if (k.extra) { const rb = ROBO.doNovo("
+  },
+  {
+   "nome": "v3 o pedido do robô que não serve não segura a criação",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (rb.erro) return { erro: rb.erro };",
+   "para": ""
+  },
+  {
+   "nome": "v4 o robô não é avisado depois de criar",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "      if (q.robo) {",
+   "para": "      if (false) {"
+  },
+  {
+   "nome": "v5 avisa o robô sem a variação no kit criado",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "a = noBling ? ROBO.avisar(q.robo, noBling, quem) :",
+   "para": "a = true ? ROBO.avisar(q.robo, noBling || extra.k.sku, quem) :"
+  },
+  {
+   "nome": "v6 o aviso que falhou deixa o kit \"conferido\"",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (a.erro) { r.ok = false; r.faltas.push(",
+   "para": "if (a.erro) { r.faltas.push("
+  },
+  {
+   "nome": "v7 o aviso que falhou não aparece nas faltas",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (a.erro) { r.ok = false; r.faltas.push('o robô das lixas NÃO foi avisado: ' + a.erro + '. Aperte \"Ver os kits\": o kit que já existe tem o botão de ligar'); } else r.robo = a.texto;",
+   "para": "if (a.erro) { r.ok = false; } else r.robo = a.texto;"
+  },
+  {
+   "nome": "v8 a tela não fica sabendo o que o robô aprendeu",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "} else r.robo = a.texto;\n      }",
+   "para": "}\n      }"
+  },
+  {
+   "nome": "v9 o SKU da extra vem do pedido, não do Bling",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "extraSku = String(f.codigo).trim();",
+   "para": "extraSku = extra.k.sku;"
+  },
+  {
+   "nome": "v10 o SKU da extra vaza na resposta",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "noBling = r.extraSku; delete r.extraSku;",
+   "para": "noBling = r.extraSku;"
+  },
+  {
+   "nome": "v11 liga o robô no kit que não é deste pai",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (!a.casadas) return { erro: 'o ' + sku + ' do Bling não é '",
+   "para": "if (false) return { erro: 'o ' + sku + ' do Bling não é '"
+  },
+  {
+   "nome": "v12 ligar no kit que não existe segue adiante",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "if (!kit.encontrado) return { erro: 'o ' + sku + ' não existe no Bling' };",
+   "para": ""
+  },
+  {
+   "nome": "v13 ligar não devolve o estado novo",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "return { ok: true, robo: ROBO.doKit(o, a.extrasInfo) };",
+   "para": "return { ok: true };"
+  },
+  {
+   "nome": "v14 o kit que existe não diz o SKU da extra",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "sku: String(x.codigo || f.codigo || '').trim() });",
+   "para": "sku: '' });"
+  },
+  {
+   "nome": "v15 a empresa não chega ao robô",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "=> ({ conta, perfil, base, vs, vezes, itens:",
+   "para": "=> ({ perfil, base, vs, vezes, itens:"
+  },
+  {
+   "nome": "v16 o perfil não chega ao robô",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "=> ({ conta, perfil, base, vs, vezes, itens:",
+   "para": "=> ({ conta, base, vs, vezes, itens:"
+  },
+  {
+   "nome": "v17 desligar passa por admin sempre",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "ROBO.desligar({ conta, perfil }, skuDaExtra, quem);",
+   "para": "ROBO.desligar({ conta, perfil: 'admin' }, skuDaExtra, quem);"
+  },
+  {
+   "nome": "k1 desligar vai pelo caminho que lê o Bling",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "    if (ligar === false) return VAR.desligarRobo(extra, quem, perfil);\n",
+   "para": ""
+  },
+  {
+   "nome": "k2 \"ligar\" que não é sim nem não liga",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (ligar !== true) return { erro: 'diga se é pra ligar ou desligar o robô' };",
+   "para": ""
+  },
+  {
+   "nome": "k3 ligar em produto sem variações segue adiante",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (base.formato !== 'V') return { erro: 'o robô das lixas é pra kit de produto com variações' };",
+   "para": ""
+  },
+  {
+   "nome": "k4 a rota do robô não existe",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "['kit-previa', 'kit-criar', 'kit-corrigir', 'kit-fotos', 'kit-robo']",
+   "para": "['kit-previa', 'kit-criar', 'kit-corrigir', 'kit-fotos']"
+  },
+  {
+   "nome": "k5 a rota do robô trata todos como admin",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "sub === 'kit-robo' ? await robo(corpo || {}, quem, perfil)",
+   "para": "sub === 'kit-robo' ? await robo(corpo || {}, quem, 'admin')"
+  },
+  {
+   "nome": "k6 a prévia trata todos como admin",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "sub === 'kit-previa' ? await previa(corpo || {}, perfil)",
+   "para": "sub === 'kit-previa' ? await previa(corpo || {}, 'admin')"
+  },
+  {
+   "nome": "k7 criar trata todos como admin",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": ": await criarKits(corpo || {}, quem, perfil);",
+   "para": ": await criarKits(corpo || {}, quem, 'admin');"
+  },
+  {
+   "nome": "k8 o perfil não chega à criação do kit",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "await VAR.criarUm(base, k, quem, emCurso, perfil)",
+   "para": "await VAR.criarUm(base, k, quem, emCurso)"
+  },
+  {
+   "nome": "k9 o perfil não chega à prévia",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "return VAR.previa(base, qs, perfil);",
+   "para": "return VAR.previa(base, qs);"
+  },
+  {
+   "nome": "k10 a empresa não chega ao kit com variações",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": ".criar({ bling, rotulo, conta, K: {",
+   "para": ".criar({ bling, rotulo, K: {"
+  },
+  {
+   "nome": "k11 ligar não confere quantos do pai",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (!vezesServe(v)) return { erro: 'diga quantos do ' + (skuBase || 'produto pai') + ' vão no kit' };",
+   "para": ""
+  },
+  {
+   "nome": "k12 ligar sem o SKU do kit segue adiante",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "    if (!s) return { erro: 'diga o SKU do kit' };\n    if (!vezesServe(v)) return { erro: 'diga quantos do ' +",
+   "para": "    if (!vezesServe(v)) return { erro: 'diga quantos do ' +"
+  },
+  {
+   "nome": "e1 a empresa não chega aos kits",
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "kits.criar({ bling, rotulo: pasta, conta: o.conta })",
+   "para": "kits.criar({ bling, rotulo: pasta })"
+  },
+  {
+   "nome": "e2 a sessão de todo mundo é dita admin",
+   "arquivo": "lib/drive-imagens-empresa.js",
+   "de": "quem, perfil: s.perfil, json, res })",
+   "para": "quem, perfil: 'admin', json, res })"
+  },
+  {
+   "nome": "t1 a tela só aceita o nome exato",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ".trim().toUpperCase().includes('A COMBINAR');",
+   "para": ".trim().toUpperCase()==='A COMBINAR';"
+  },
+  {
+   "nome": "t2 a tela diz o total de uma unidade só",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "'O cliente escolhe '+vezes*u+' lixas, de '",
+   "para": "'O cliente escolhe '+u+' lixas, de '"
+  },
+  {
+   "nome": "t3 a tela diz os grãos sem dizer do estoque",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "+' (os que tiverem estoque na hora)':''",
+   "para": "+'':''"
+  },
+  {
+   "nome": "t4 a linha do robô aparece com a extra desmarcada",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const ve=()=>{w.hidden=!m.checked||!ehAC(I.nome.value)};",
+   "para": "const ve=()=>{w.hidden=!ehAC(I.nome.value)};"
+  },
+  {
+   "nome": "t5 a linha do robô aparece com outro nome",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const ve=()=>{w.hidden=!m.checked||!ehAC(I.nome.value)};",
+   "para": "const ve=()=>{w.hidden=!m.checked};"
+  },
+  {
+   "nome": "t6 o robô nasce desmarcado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "t.type='checkbox';t.checked=true;t.dataset.robo=1;",
+   "para": "t.type='checkbox';t.checked=false;t.dataset.robo=1;"
+  },
+  {
+   "nome": "t7 desmarcar o robô não esconde os campos dele",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "t.onchange=()=>{C.f.hidden=C.n.hidden=!t.checked};",
+   "para": "t.onchange=()=>{};"
+  },
+  {
+   "nome": "t8 quem não pode não vê o motivo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!R.pode){w.append(el('div','nota','🤖 O robô das lixas não vai ser avisado por aqui: '+R.motivo+'.'));return{w,ve}}",
+   "para": "if(!R.pode){return{w,ve}}"
+  },
+  {
+   "nome": "t9 os campos do robô não vão no pedido",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(marca){P.dataset.r='porPacote';D.dataset.r='descricao'}",
+   "para": "if(false){P.dataset.r='porPacote';D.dataset.r='descricao'}"
+  },
+  {
+   "nome": "t10 o nome da conversa sem limite na tela",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "D.maxLength=R.max||50;",
+   "para": ""
+  },
+  {
+   "nome": "t11 sem as lixas por unidade a tela não pede",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "n.className=t?'nota':'av';n.textContent=t||'Diga quantas lixas vêm em 1 unidade do '+atual.base.sku+'.'",
+   "para": "n.className='nota';n.textContent=t"
+  },
+  {
+   "nome": "t12 a conta da tela não acompanha o campo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "P.oninput=diz;diz();return{f,n,P,D}}",
+   "para": "diz();return{f,n,P,D}}"
+  },
+  {
+   "nome": "t13 o robô vai no pedido com a linha dele escondida",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(kits[i].extra&&rb&&rb.checked&&!rb.closest('[hidden]')){",
+   "para": "if(kits[i].extra&&rb&&rb.checked){"
+  },
+  {
+   "nome": "t14 o robô vai no pedido desmarcado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(kits[i].extra&&rb&&rb.checked&&!rb.closest('[hidden]')){",
+   "para": "if(kits[i].extra&&rb&&!rb.closest('[hidden]')){"
+  },
+  {
+   "nome": "t15 a pergunta não diz que avisa o robô",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "+(k.extra&&k.extra.robo?' (avisa o robô das lixas)':'')",
+   "para": ""
+  },
+  {
+   "nome": "t16 a tela não diz o que o robô aprendeu",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(x.criado&&x.robo)cs[i].append(el('div','ok','🤖 '+x.robo));",
+   "para": ""
+  },
+  {
+   "nome": "t17 criado o kit, a linha do robô segue editável",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "cs[i].querySelectorAll('[data-robo],[data-r]').forEach(e=>e.disabled=true)",
+   "para": ""
+  },
+  {
+   "nome": "t18 mudar o nome da extra não mexe na linha do robô",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "I.nome.oninput=()=>{antes();rb.ve()};",
+   "para": "I.nome.oninput=()=>{antes()};"
+  },
+  {
+   "nome": "t19 marcar a extra não mostra a linha do robô",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "m.onchange=()=>{f.hidden=n.hidden=!m.checked;rb.ve();",
+   "para": "m.onchange=()=>{f.hidden=n.hidden=!m.checked;"
+  },
+  {
+   "nome": "t20 o botão de ligar aparece sempre",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(R.podeLigar){const C=camposRobo(R,k.vezes)",
+   "para": "if(true){const C=camposRobo(R,k.vezes)"
+  },
+  {
+   "nome": "t21 o botão de desligar aparece sempre",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(R.podeDesligar){const b=el('button','sec','Desligar o robô')",
+   "para": "if(true){const b=el('button','sec','Desligar o robô')"
+  },
+  {
+   "nome": "t22 ligar manda desligar",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "descricao:C.D.value.trim(),ligar:true})",
+   "para": "descricao:C.D.value.trim(),ligar:false})"
+  },
+  {
+   "nome": "t23 desligar manda ligar",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "await api('kit-robo',{extra:R.sku,ligar:false})",
+   "para": "await api('kit-robo',{extra:R.sku,ligar:true})"
+  },
+  {
+   "nome": "t24 o kit que existe não mostra o robô",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(k.robo)roboDoKit(c,k);",
+   "para": ""
+  }
+ ]
+}

@@ -10,6 +10,9 @@
  */
 
 const tokenMgr = require('./tokenManager');
+/* O número do grão de uma variação (o último número do texto: "GRÃO:g24" → "24", "10-lisa-125mm-24" → "24"). A definição é uma só, em lib/lixas-catalogo: a tela
+   Criar kits usa a mesma pra dizer, antes de ligar o robô num kit novo, que grãos ele vai ler (31/12/2026). */
+const { extrairGrao } = require('../lib/lixas-catalogo');
 
 const BLING_BASE = 'https://api.bling.com.br/Api/v3';
 
@@ -189,20 +192,6 @@ async function listarVariacoesComEstoque(codigoPai) {
     variacoes: comEstoque,
     todas: lista
   };
-}
-
-/**
- * Extrai o número do grão de uma string.
- * Exemplos: "GRÃO:g24" → "24"
- *           "10-lisa-125mm-24" → "24"
- *           "GRÃO:g1500" → "1500"
- */
-function extrairGrao(str) {
-  if (!str) return null;
-  // Tenta pegar o último número da string
-  const matches = String(str).match(/(\d+)/g);
-  if (!matches || matches.length === 0) return null;
-  return matches[matches.length - 1];
 }
 
 module.exports = {

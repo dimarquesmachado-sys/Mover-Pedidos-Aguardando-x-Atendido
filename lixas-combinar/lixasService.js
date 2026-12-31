@@ -11,32 +11,14 @@
  *     → retorna lista de grãos disponíveis
  */
 
-const fs   = require('fs');
-const path = require('path');
 const blingProdutos = require('./blingProdutos');
 const { graosSemLer } = require('./substituicao');
+const CATALOGO = require('../lib/lixas-catalogo');
 
-const CATALOGO_PATH = path.join(__dirname, 'lixas-catalogo.json');
-
-let _catalogoCache = null;
-let _catalogoCacheTs = 0;
-const CATALOGO_TTL_MS = 60 * 1000; // 1 min — pra mudanças no JSON refletirem rápido
-
+/* 31/12/2026 — o catálogo é o do código (lixas-catalogo.json) MAIS o que a tela Criar kits cadastrou (lib/lixas-catalogo: quem junta, guarda por 1 minuto e zera a cada
+   gravação — o SKU cadastrado pela tela vale na hora). Sem o do código, vazio, como sempre foi; o erro sai no log de lá. */
 function carregarCatalogo() {
-  const agora = Date.now();
-  if (_catalogoCache && (agora - _catalogoCacheTs) < CATALOGO_TTL_MS) {
-    return _catalogoCache;
-  }
-  try {
-    const raw = fs.readFileSync(CATALOGO_PATH, 'utf8');
-    const json = JSON.parse(raw);
-    _catalogoCache = json.catalogo || {};
-    _catalogoCacheTs = agora;
-    return _catalogoCache;
-  } catch (e) {
-    console.error('[lixas-combinar lixasService] Erro ao carregar catalogo:', e.message);
-    return {};
-  }
+  return CATALOGO.ler().catalogo || {};
 }
 
 function listarCatalogo() {
@@ -57,7 +39,7 @@ async function getGraosDisponiveisPorSkuACombinar(sku) {
   if (!entry) {
     return {
       ok: false,
-      erro: `SKU "${sku}" não está cadastrado no catalogo lixas-combinar/lixas-catalogo.json`,
+      erro: `SKU "${sku}" não está cadastrado no catalogo das lixas (lixas-combinar/lixas-catalogo.json ou o cadastro da tela Criar kits)`,
       skus_cadastrados: Object.keys(catalogo)
     };
   }

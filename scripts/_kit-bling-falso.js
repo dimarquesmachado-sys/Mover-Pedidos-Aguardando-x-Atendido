@@ -17,7 +17,7 @@ function montar(pasta, o = {}) {
   /* a aba Fornecedores: o K5G a R$ 1,27 no fornecedor 900, e o K10G (id 70) já com o dele certo */
   const forn = o.forn || [{ id: 1, produto: { id: 50 }, fornecedor: { id: 900 }, codigo: 'XPTO', precoCusto: 1.27, precoCompra: 1.1, padrao: true }, { id: 2, produto: { id: 70 }, fornecedor: { id: 900 }, codigo: 'K10G', descricao: 'K10G', garantia: 3, precoCusto: 2.54, precoCompra: 2.54, padrao: true }], gravou = []; let proxF = 500;
   const falso = (n, exp) => { const f = /^\//.test(n) ? n : path.join(dir, n + '.js'); require.cache[f] = { id: f, filename: f, loaded: true, exports: exp }; };
-  falso('auth', { DISCO: require('os').tmpdir(), validarSessao: (t) => (t === 't' ? { usuario: 'diego', perfil: 'admin' } : null), SESSAO_HORAS: 1, listarUsuarios: () => [] });
+  falso('auth', { DISCO: require('os').tmpdir(), validarSessao: (t) => (t === 't' ? { usuario: 'diego', perfil: 'admin' } : t === 'f' ? { usuario: 'lucas', perfil: 'funcionario' } : null),   /* 't': o admin; 'f': um funcionário */ SESSAO_HORAS: 1, listarUsuarios: () => [] });
   const rede = async (url, op) => {
     const u = new URL(url); const m = (op && op.method) || 'GET';
     const resp = (st, c) => ({ ok: st < 300, status: st, headers: { get: () => null }, text: async () => JSON.stringify(c) });
