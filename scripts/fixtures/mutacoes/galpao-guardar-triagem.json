@@ -91,14 +91,14 @@
   {
    "nome": "m13 a triagem de outra nota vale pra esta",
    "arquivo": "lib/galpao-triagem-devolucao.js",
-   "de": "    if (!Object.prototype.hasOwnProperty.call(j.triagens, nota)) resp = { ok: true, triada: false, itens: [] };",
-   "para": "    if (!Object.keys(j.triagens).length) resp = { ok: true, triada: false, itens: [] };"
+   "de": "    if (!Object.prototype.hasOwnProperty.call(triagens, nota)) return { triada: false, itens: [] };\n    const t = triagens[nota];",
+   "para": "    if (!Object.keys(triagens).length) return { triada: false, itens: [] };\n    const t = triagens[nota] || Object.values(triagens)[0];"
   },
   {
    "nome": "m14 o não sei fica guardado",
    "arquivo": "lib/galpao-triagem-devolucao.js",
-   "de": "      if (!r || r.status !== 200) return naoSei(",
-   "para": "      if (!r || r.status !== 200) return guardadas.set(k, { em: agora(), r: naoSei('HTTP 500') }) && naoSei("
+   "de": "    if (p.erro) return naoSei(p.erro);",
+   "para": "    if (p.erro) { guardadas.set(k, { em: agora(), r: naoSei('HTTP 500') }); return naoSei(p.erro); }"
   },
   {
    "nome": "m15 a resposta boa nunca é guardada",

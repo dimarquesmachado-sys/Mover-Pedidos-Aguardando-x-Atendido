@@ -50,8 +50,8 @@
   {
    "nome": "m8 as devoluções sem contar",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    if (ehDevolucaoNota(n)) dev++;\n    for (const it of n.itens) {\n      if (!guardavel(it))",
-   "para": "    for (const it of n.itens) {\n      if (!guardavel(it))"
+   "de": "    if (ehDevolucaoNota(n)) dev++;\n    for (const it of n.itens) {\n      if (it.nao_veio === true) continue;",
+   "para": "    for (const it of n.itens) {\n      if (it.nao_veio === true) continue;"
   },
   {
    "nome": "m9 o mostrador conta a nota guardada e a removida",

@@ -1,0 +1,118 @@
+{
+  "origem": "O dono, 31/12/2026: devolução trocada (NF 81895, GLOBO12-BRANCO por G12-B-G9) e a conta do WMS",
+  "_nota": "No Bling fica elas por elas; no WMS, a posição contada antes da troca fica com o X a menos e o Y a mais. Guardou a trocada: os dois entram na fila de contar.",
+  "testes": [
+    "scripts/teste-galpao-trocados.js",
+    "scripts/teste-galpao-devolucao-trocada.js"
+  ],
+  "mutacoes": [
+    {
+      "nome": "a1 só anota o que veio",
+      "arquivo": "lib/galpao-trocados.js",
+      "de": "for (const s of [veio].concat(dizia)) produtos[s]",
+      "para": "for (const s of [veio]) produtos[s]"
+    },
+    {
+      "nome": "a2 a troca de antes se perde",
+      "arquivo": "lib/galpao-trocados.js",
+      "de": "const produtos = l.ok ? l.produtos : {};",
+      "para": "const produtos = {};"
+    },
+    {
+      "nome": "a3 a anotação nunca caduca",
+      "arquivo": "lib/galpao-trocados.js",
+      "de": " && Number(agora) - em < VALE_DIAS * 86400000",
+      "para": ""
+    },
+    {
+      "nome": "a4 o estragado vale por nunca houve troca",
+      "arquivo": "lib/galpao-trocados.js",
+      "de": "return { ok: false, erro: 'o arquivo dos produtos trocados está estragado' };",
+      "para": "return { ok: true, produtos: {} };"
+    },
+    {
+      "nome": "a5 anota sem saber o que a nota diz",
+      "arquivo": "lib/galpao-trocados.js",
+      "de": "if (!veio || !dizia.length) return { ok: true };",
+      "para": "if (!veio) return { ok: true };"
+    },
+    {
+      "nome": "a6 o SKU como foi escrito",
+      "arquivo": "lib/galpao-trocados.js",
+      "de": "const veio = chaveSku(o.veio)",
+      "para": "const veio = String(o.veio || '')"
+    },
+    {
+      "nome": "b1 a contada depois da troca é pedida de novo",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "Number.isFinite(y.em) && !(y.c >= y.em)",
+      "para": "Number.isFinite(y.em)"
+    },
+    {
+      "nome": "b2 a caixa fechada entra",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "it.fechada !== true && trocados[it.sku]",
+      "para": "trocados[it.sku]"
+    },
+    {
+      "nome": "b3 a troca vai pro fim da fila",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "motivo: 'trocado', _ordem: [-1, tr.em]",
+      "para": "motivo: 'trocado', _ordem: [9, tr.em]"
+    },
+    {
+      "nome": "b4 a mais nova primeiro",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "motivo: 'trocado', _ordem: [-1, tr.em]",
+      "para": "motivo: 'trocado', _ordem: [-1, -tr.em]"
+    },
+    {
+      "nome": "b5 a troca não diz qual",
+      "arquivo": "lib/galpao-ciclica.js",
+      "de": "troca: { nota: tr.t.nota, veio: tr.t.veio, dizia: tr.t.dizia } }",
+      "para": "troca: null }"
+    },
+    {
+      "nome": "c1 a rota não lê as trocas",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "trocados: tr.ok ? tr.produtos : {},",
+      "para": "trocados: {},"
+    },
+    {
+      "nome": "c2 o estragado não avisa",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "tr.ok ? {} : { aviso: tr.erro }",
+      "para": "{}"
+    },
+    {
+      "nome": "c3 a caixa fechada não é dita",
+      "arquivo": "lib/checkout/rotas-galpao-local.js",
+      "de": "fechada: it.master === true && !(it.soltas > 0)",
+      "para": "fechada: false"
+    },
+    {
+      "nome": "c4 a tarefa sai verde",
+      "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+      "de": "x.motivo === 'divergencia' || x.motivo === 'trocado' ?",
+      "para": "x.motivo === 'divergencia' ?"
+    },
+    {
+      "nome": "d1 guardar não anota a troca",
+      "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+      "de": "if (Array.isArray(it.trocado) && it.trocado.length) { const at",
+      "para": "if (false) { const at"
+    },
+    {
+      "nome": "d2 anota o que a nota diz como o que veio",
+      "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+      "de": "{ veio: it.codigo, dizia: it.trocado.map((x) => x.codigo),",
+      "para": "{ veio: it.trocado[0].codigo, dizia: [it.codigo],"
+    },
+    {
+      "nome": "d3 só anota se a nota gravou",
+      "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+      "de": "    if (Array.isArray(it.trocado) && it.trocado.length) { const at",
+      "para": "    if (Array.isArray(it.trocado) && it.trocado.length && !require('fs').existsSync(path.join(CACHE_DIR, 'galpao-guardados.json.tmp'))) { const at"
+    }
+  ]
+}

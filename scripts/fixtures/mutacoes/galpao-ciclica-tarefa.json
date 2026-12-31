@@ -43,7 +43,7 @@
     {
       "nome": "l15 o arquivo estragado não avisa",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    let aviso = lf.ok ? null : lf.erro + ' — a fila recomeçou pela ordem de agora';",
+      "de": "    let aviso = [p.aviso, lf.ok ? null : lf.erro + ' — a fila recomeçou pela ordem de agora'].filter(Boolean).join('; ') || null;",
       "para": "    let aviso = null;"
     },
     {
@@ -55,8 +55,8 @@
     {
       "nome": "l17 a posição excluída entra",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": "    const p = GCIC.propor({ posicoes, classes, excluir, agora: t,",
-      "para": "    const p = GCIC.propor({ posicoes, classes, agora: t,"
+      "de": "    const p = GCIC.propor({ posicoes, classes, excluir, trocados:",
+      "para": "    const p = GCIC.propor({ posicoes, classes, trocados:"
     },
     {
       "nome": "l18 a classe do giro ignorada",
@@ -73,8 +73,8 @@
     {
       "nome": "l20 sem a marca da contagem que mudou o número",
       "arquivo": "lib/checkout/rotas-galpao-local.js",
-      "de": ", divergiu_em: it.divergiu_em || null }));",
-      "para": ", divergiu_em: null }));"
+      "de": ", divergiu_em: it.divergiu_em || null, fechada:",
+      "para": ", divergiu_em: null, fechada:"
     },
     {
       "nome": "l21 a caixa com código entra (a tarefa que nunca sai)",
@@ -121,8 +121,8 @@
     {
       "nome": "t6 a divergência verde",
       "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-      "de": "prioridade: x.motivo === 'divergencia' ? 'amarela' : 'verde',",
-      "para": "prioridade: 'verde',"
+      "de": "prioridade: x.motivo === 'divergencia' || x.motivo === 'trocado' ? 'amarela' : 'verde',",
+      "para": "prioridade: x.motivo === 'trocado' ? 'amarela' : 'verde',"
     },
     {
       "nome": "t10 o link sem a posição",

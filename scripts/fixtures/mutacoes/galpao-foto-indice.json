@@ -32,8 +32,8 @@
   {
    "nome": "i5 a pergunta não ignora maiúscula/minúscula",
    "arquivo": "lib/checkout/galpao-foto-indice.js",
-   "de": "    const k = chaveSku(sku);\n    if (!k) return null;",
-   "para": "    const k = String(sku == null ? '' : sku).trim();\n    if (!k) return null;"
+   "de": "  function fotoDe(sku) {\n    const k = chaveSku(sku);\n    if (!k) return null;",
+   "para": "  function fotoDe(sku) {\n    const k = String(sku == null ? '' : sku).trim();\n    if (!k) return null;"
   },
   {
    "nome": "i6 o índice não ignora maiúscula/minúscula",
