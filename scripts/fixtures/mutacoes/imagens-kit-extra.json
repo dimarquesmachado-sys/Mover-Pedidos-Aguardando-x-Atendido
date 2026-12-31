@@ -61,7 +61,7 @@
   {
    "nome": "e10 o nome de uma variação do pai passa",
    "arquivo": "lib/drive-imagens-kit-extra.js",
-   "de": "if ((valores || []).some((v) => igual(v) === igual(n))) return",
+   "de": "if ((nomesDoPai || []).some((p) => chave(p) === chave(atributo + ':' + n))) return",
    "para": "if (false) return"
   },
   {
@@ -121,7 +121,7 @@
   {
    "nome": "e20 o pai que já tem \"A COMBINAR\" ganha a mesma sugestão",
    "arquivo": "lib/drive-imagens-kit-extra.js",
-   "de": "const nome = nomeServe(PADRAO, c.valores).nome || '';",
+   "de": "const nome = nomeServe(PADRAO, c.atributo, todos).nome || '';",
    "para": "const nome = PADRAO;"
   },
   {
@@ -145,8 +145,8 @@
   {
    "nome": "e24 o nome ruim passa no pedido",
    "arquivo": "lib/drive-imagens-kit-extra.js",
-   "de": "const n = nomeServe(e.nome, c.valores); if (n.erro) return { erro: n.erro };",
-   "para": "const n = nomeServe(e.nome, c.valores);"
+   "de": "const n = nomeServe(e.nome, c.atributo, nomes); if (n.erro) return { erro: n.erro };",
+   "para": "const n = nomeServe(e.nome, c.atributo, nomes);"
   },
   {
    "nome": "e25 o código de barras do pai ou de uma variação dele passa na extra",
@@ -181,14 +181,56 @@
   {
    "nome": "e30 a variação do pai que perdeu a composição é tomada por extra",
    "arquivo": "lib/drive-imagens-kit-extra.js",
-   "de": "return !!n && !(nomesDoPai || []).some((p) => igual(p) === n);",
-   "para": "return !!n;"
+   "de": "return !!n && !faltaNome(nomes) && !nomes.some((p) => chave(p) === n);",
+   "para": "return !!n && !faltaNome(nomes);"
   },
   {
    "nome": "e31 a variação sem nome é tomada por extra",
    "arquivo": "lib/drive-imagens-kit-extra.js",
-   "de": "return !!n && !(nomesDoPai || []).some((p) => igual(p) === n);",
-   "para": "return !(nomesDoPai || []).some((p) => igual(p) === n);"
+   "de": "return !!n && !faltaNome(nomes) && !nomes.some((p) => chave(p) === n);",
+   "para": "return !faltaNome(nomes) && !nomes.some((p) => chave(p) === n);"
+  },
+  {
+   "nome": "x1 faltando o nome de uma variação do pai, ainda se diz quem é extra (Codex #2613)",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "return !!n && !faltaNome(nomes) && !nomes.some((p) => chave(p) === n);",
+   "para": "return !!n && !(nomes || []).some((p) => chave(p) === n);"
+  },
+  {
+   "nome": "x2 a extra é oferecida sem o nome de todas as variações do pai",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (faltaNome(todos)) return { pode: false, motivo: SEM_NOME };",
+   "para": ""
+  },
+  {
+   "nome": "x3 o pedido da extra passa sem o nome de todas as variações do pai",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "if (faltaNome(nomes)) return { erro: SEM_NOME };",
+   "para": ""
+  },
+  {
+   "nome": "x4 os nomes do pai vêm só da lista do produto: o cadastro não é lido (Codex #2613)",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "let n = nomeDe(f); if (!n) { try { n = nomeDe(await bling.buscarProdutoPorId(f.id)); } catch (e) { n = ''; } } nomes.push(n);",
+   "para": "let n = nomeDe(f); nomes.push(n);"
+  },
+  {
+   "nome": "x5 sem variação nenhuma no pai, ainda se diz quem é extra",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "const faltaNome = (nomes) => !(nomes || []).length || nomes.some((n) => !igual(n));",
+   "para": "const faltaNome = (nomes) => (nomes || []).some((n) => !igual(n));"
+  },
+  {
+   "nome": "x6 \"GRÃO: 60\" e \"Grão:60\" passam por nomes diferentes",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "const chave = (nome) => { const p = partes(nome); return p ? igual(p.atributo) + ':' + igual(p.valor) : igual(nome); };",
+   "para": "const chave = (nome) => igual(nome);"
+  },
+  {
+   "nome": "x7 o cadastro que não respondeu derruba a leitura dos nomes",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": "try { n = nomeDe(await bling.buscarProdutoPorId(f.id)); } catch (e) { n = ''; }",
+   "para": "n = nomeDe(await bling.buscarProdutoPorId(f.id));"
   },
   {
    "nome": "e32 a extra que nasceu com composição não é acusada",
@@ -247,7 +289,7 @@
   {
    "nome": "v3 no kit que já existe a extra vira aviso",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x) || nomeDaVariacao(f), doPaiNomes)) { extras.push(qual); dele.push([true, !FOTOS.quantas(x)]); continue; }",
+   "de": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x) || nomeDaVariacao(f), nomes)) { extras.push(qual); dele.push([true, !FOTOS.quantas(x)]); continue; }",
    "para": ""
   },
   {
@@ -265,8 +307,32 @@
   {
    "nome": "v6 a extra só é reconhecida quando o cadastro lido traz o nome",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x) || nomeDaVariacao(f), doPaiNomes)) {",
-   "para": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x), doPaiNomes)) {"
+   "de": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x) || nomeDaVariacao(f), nomes)) {",
+   "para": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x), nomes)) {"
+  },
+  {
+   "nome": "v6a os nomes das variações do pai só da lista do produto (o apontamento do Codex #2613)",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "nomes.push(nomeDaVariacao(f) || nomeDaVariacao(v));",
+   "para": "nomes.push(nomeDaVariacao(f));"
+  },
+  {
+   "nome": "v6b os nomes das variações do pai só do cadastro lido",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "nomes.push(nomeDaVariacao(f) || nomeDaVariacao(v));",
+   "para": "nomes.push(nomeDaVariacao(v));"
+  },
+  {
+   "nome": "v6c a prévia sugere a extra olhando só as variações ativas",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "EXTRA.sugerir(k, vs.map(nomeDaVariacao), nomes)",
+   "para": "EXTRA.sugerir(k, vs.map(nomeDaVariacao), vs.map(nomeDaVariacao))"
+  },
+  {
+   "nome": "v6d o pedido confere o nome da extra só contra as variações ativas",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "EXTRA.doPedido({ K, base, vs, nomes, titulo:",
+   "para": "EXTRA.doPedido({ K, base, vs, nomes: vs.map(nomeDaVariacao), titulo:"
   },
   {
    "nome": "v7 a prévia do kit que já existe não devolve as extras",
@@ -409,26 +475,26 @@
   {
    "nome": "f1 a extra segura as fotos do pai do kit",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "else if (!extraDe(K, x, f, base)) outras.push(nomeDe(f));",
+   "de": "else if (!(await ehExtra(x, f))) outras.push(nomeDe(f));",
    "para": "else outras.push(nomeDe(f));"
   },
   {
    "nome": "f2 a extra não leva as fotos do produto pai",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "if (!v && extraDe(K, alvo, f, base)) return por(alvo, base, base);",
+   "de": "if (!v && await ehExtra(alvo, f)) return por(alvo, base, base);",
    "para": ""
   },
   {
-   "nome": "f3 a variação do pai que perdeu a composição passa por extra nas fotos",
+   "nome": "f3 nas fotos os nomes do pai vêm só da lista do produto (Codex #2613)",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "EXTRA.ehExtra(K, x, nomeVar(x) || nomeVar(f), filhas(base).map(nomeVar));",
-   "para": "EXTRA.ehExtra(K, x, nomeVar(x) || nomeVar(f), []);"
+   "de": "if (!nomes) nomes = await EXTRA.nomesDoPai(bling, base);",
+   "para": "if (!nomes) nomes = filhas(base).map(nomeVar);"
   },
   {
    "nome": "f4 nas fotos a extra só é reconhecida quando o cadastro lido traz o nome",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "EXTRA.ehExtra(K, x, nomeVar(x) || nomeVar(f), filhas(base).map(nomeVar));",
-   "para": "EXTRA.ehExtra(K, x, nomeVar(x), filhas(base).map(nomeVar));"
+   "de": "return EXTRA.ehExtra(K, x, nomeVar(x) || nomeVar(f), nomes); }; };",
+   "para": "return EXTRA.ehExtra(K, x, nomeVar(x), nomes); }; };"
   },
   {
    "nome": "t1 a linha escondida aparece (o display:flex ganha do hidden)",

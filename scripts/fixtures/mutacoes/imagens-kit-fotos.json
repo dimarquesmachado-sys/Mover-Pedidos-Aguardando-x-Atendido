@@ -109,8 +109,8 @@
   {
    "nome": "uma que cai derruba todas",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "        try { itens.push(Object.assign({ qual }, f ? await daVariacao(f, t.lidas.get(f.id), base, vezes) : (!quantas(kit) && t.pai) || await por(kit, base, base))); }\n        catch (e) {",
-   "para": "        itens.push(Object.assign({ qual }, f ? await daVariacao(f, t.lidas.get(f.id), base, vezes) : (!quantas(kit) && t.pai) || await por(kit, base, base)));\n        if (0) { const e = {};"
+   "de": "        try { itens.push(Object.assign({ qual }, f ? await daVariacao(f, t.lidas.get(f.id), base, vezes, ehExtra) : (!quantas(kit) && t.pai) || await por(kit, base, base))); }\n        catch (e) {",
+   "para": "        itens.push(Object.assign({ qual }, f ? await daVariacao(f, t.lidas.get(f.id), base, vezes, ehExtra) : (!quantas(kit) && t.pai) || await por(kit, base, base)));\n        if (0) { const e = {};"
   },
   {
    "nome": "a capa é a do pai mesmo sem foto",
