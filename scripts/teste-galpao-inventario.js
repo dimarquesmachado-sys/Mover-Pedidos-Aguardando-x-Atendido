@@ -385,10 +385,25 @@ process.on('exit', (c) => { if (!c && !terminou) { console.error('✗ o teste pa
       { aviso: '⛔ KIT-100 É KIT — NÃO PODE TER LANÇAMENTO nem etiqueta. No kit: 10× 10-G40, 1× LAMP. Toque no produto:', grade: [{ sku: '10-G40', qtd_no_kit: 10, grade_de: 'KIT-100', grade_tipo: 'kit' }, { sku: 'LAMP', qtd_no_kit: 1, grade_de: 'KIT-100', grade_tipo: 'kit' }],
         skus: '10-G40, LAMP', ondeEsta: '⛔ KIT-100 É KIT — o estoque e a etiqueta são dos produtos dele: 10× 10-G40, 1× LAMP' }, 'o kit: os produtos dele com quantos vão no kit (o que também é kit, não)');
     /* 28/12 — o kit que conta em pacotes: um produto só, com a quantidade dita */
-    { const g = (o) => ({ sku: '10-PA', nome: '10 Panos', ean: '1', ean_bling: '2', kit: true, empresa: 'good', empresa_nome: 'GOOD', grade_total: 1, grade: [Object.assign({ sku: '1x-PA', qtd_no_kit: 10 }, o)] });
-      assert.deepStrictEqual(INV.kitDeUm(g()), { sku: '1x-PA', qtd_no_kit: 10, empresa: 'good', empresa_nome: 'GOOD', grade_de: '10-PA', grade_tipo: 'kit', pacote: { sku: '10-PA', nome: '10 Panos', ean: '1', ean_bling: '2', pecas: 10 } });
+    { const g = (o) => ({ sku: '10-PA', nome: '10 Panos', ean: '1', ean_bling: '2', img: 'https://x/kit.jpg', kit: true, empresa: 'good', empresa_nome: 'GOOD', grade_total: 1, grade: [Object.assign({ sku: '1x-PA', qtd_no_kit: 10 }, o)] });
+      assert.deepStrictEqual(INV.kitDeUm(g()), { sku: '1x-PA', qtd_no_kit: 10, empresa: 'good', empresa_nome: 'GOOD', grade_de: '10-PA', grade_tipo: 'kit', pacote: { sku: '10-PA', nome: '10 Panos', ean: '1', ean_bling: '2', img: 'https://x/kit.jpg', pecas: 10 } });
       assert.deepStrictEqual([g({ qtd_no_kit_nao_dita: true }), g({ qtd_no_kit: 2.5 }), g({ kit: true }), Object.assign(g(), { grade_total: 2 }), Object.assign(g(), { kit: false, pai: true }), { sku: 'X' }, null].map(INV.kitDeUm), [null, null, null, null, null, null, null], 'na dúvida, segue no toque');
-      assert.ok(INV.confirmaDoKit(INV.kitDeUm(g()), 1).html.startsWith('<p><b>1 pacote × 10 = 10 peças</b></p><p>O item a ser cadastrado é')); }
+      assert.ok(INV.confirmaDoKit(INV.kitDeUm(g()), 1).html.startsWith('<p><b>1 kit × 10 = 10 peças</b></p><p>O item a ser cadastrado é')); assert.ok(INV.confirmaDoKit(INV.kitDeUm(g()), 5).html.startsWith('<p><b>5 kits × 10 = 50 peças</b></p>'));
+      /* 31/12 — O KIT BIPADO NA CARA (o dono, com o EAN do pacote de 100 lixas que abria o produto de 5 sem dizer que era kit: "vc vai confundir o estoquista … Tem q ser mais similar
+         ao checkout offline qdo tem kit. pra ficar fácil do estoquista bater o olho, e saber que aquele determinado EAN é do kit"): a faixa do kit, com a etiqueta KIT, a foto, o nome,
+         o SKU e o EAN DELE (o do Bling, que é o que se bipa), e de que ele é feito */
+      const k = INV.kitDeUm(g());
+      assert.strictEqual(INV.faixaDoKit(k), '<div class="kit-bipado"><div class="kb-kit"><div class="foto" style="background-image:url(&quot;https://x/kit.jpg&quot;)"></div><div class="kb-txt"><span class="ktag">KIT</span>10 Panos<div class="ids">SKU 10-PA · <span class="ean-cod">EAN 2</span></div></div></div>' +
+        '<div class="kb-de">1 kit = <b>10 × 1x-PA</b>: o estoque fica nele (abaixo), em peças.</div></div>');
+      const semEanBling = INV.kitDeUm(Object.assign(g(), { ean_bling: undefined, img: undefined })), semNada = INV.kitDeUm(Object.assign(g(), { ean: '', ean_bling: '', nome: '' }));
+      assert.ok(INV.faixaDoKit(semEanBling).includes('SKU 10-PA · <span class="ean-cod">EAN 1</span>') && INV.faixaDoKit(semEanBling).includes('<div class="foto vazia"></div>'), 'sem o EAN do Bling, o da etiqueta; sem foto, o quadro vazio');
+      assert.ok(INV.faixaDoKit(semNada).includes('<span class="ktag">KIT</span>10-PA<div class="ids">SKU 10-PA</div>'), 'sem nome, o SKU; sem EAN, só o SKU');
+      assert.ok(INV.faixaDoKit(INV.kitDeUm(Object.assign(g(), { sku: '<b>K', nome: '<i>N' }))).includes('<span class="ktag">KIT</span>&lt;i&gt;N<div class="ids">SKU &lt;b&gt;K'), 'o nome e o SKU do kit vão escapados');
+      assert.deepStrictEqual([INV.faixaDoKit({ sku: '1x-PA' }), INV.faixaDoKit(null), INV.faixaDoKit(Object.assign({}, k, { pacote: undefined }))], ['', '', ''], 'o produto comum (e o kit contado em peças) não tem faixa');
+      assert.ok(!/data-sku=|data-acao=/.test(INV.faixaDoKit(k)), 'a faixa não tem botão nem etiqueta do kit: o kit não se etiqueta nem se lança');
+      /* a conta do que o estoquista digitou, à vista antes de lançar */
+      assert.deepStrictEqual([INV.contaDoKit(k, '5'), INV.contaDoKit(k, ' 1 '), INV.contaDoKit(k, '0'), INV.contaDoKit(k, ''), INV.contaDoKit(k, '5x'), INV.contaDoKit(k, '7890000000500'), INV.contaDoKit(k, null), INV.contaDoKit({ sku: 'X' }, '5'), INV.contaDoKit(null, '5')],
+        ['5 kits × 10 = 50 peças do 1x-PA', '1 kit × 10 = 10 peças do 1x-PA', '0 kits × 10 = 0 peças do 1x-PA', '', '', '', '', '', ''], 'só com número (o código bipado que ainda está no campo não é conta)'); }
     /* o OK do produto do kit, na hora de lançar (o dono: "o item a ser cadastrado é o X, SKU tal, EAN tal. e nao o KIT") — só o que
        veio de um kit; o filho de um pai e o produto comum lançam como sempre */
     assert.deepStrictEqual(INV.confirmaDoKit({ sku: '10-G40', nome: '10 lixas <40>', ean: '111', ean_bling: '7890000000118', grade_de: 'KIT-100', grade_tipo: 'kit' }),

@@ -715,14 +715,14 @@ async function escolherDaLista(r){
 function escolher(p){
   if (p.excluido) { escolhido = null; $('escolha').innerHTML = ''; msg('msgAdd', p.excluido, 'erro'); return false; }   /* (30/12: o cadastro excluído no Bling não entra no galpão) */
   /* 28/12 — o kit de um produto só: conta em pacotes (INV.kitDeUm) */
-  const kt = INV.kitDeUm(p); if (kt) { escolher(kt); msg('msgAdd', '📦 ' + p.sku + ' é um pacote com ' + kt.pacote.pecas + '× ' + kt.sku + '. Conte os pacotes: o sistema grava as peças.', 'ok'); return true; }
+  const kt = INV.kitDeUm(p); if (kt) { escolher(kt); msg('msgAdd', '📦 KIT bipado: ' + p.sku + ' = ' + kt.pacote.pecas + '× ' + kt.sku + '. Conte os KITS: o sistema grava as peças do ' + kt.sku + '.', 'ok'); return true; }   /* (31/12: o KIT na cara — INV.faixaDoKit) */
   const gp = INV.gradeDoPai(p); if (gp) { escolhido = null; msg('msgAdd', gp.aviso, 'erro'); $('escolha').innerHTML = (p.kit ? htmlProdutoCaixa(p, true) : '') + (gp.grade.length ? '<div class="resultados">' + gp.grade.map(opcaoDeProduto('escolher')).join('') + '</div>' : ''); $('escolha').resultados = gp.grade; return false; }   /* (10/12, v139: o PRODUTO PAI não se lança — o aviso e os filhos da grade pra tocar → false; v141: nem o KIT — ele em cima, com a foto, o SKU e o EAN, e os produtos dele) */
   escolhido = p;
   { const avCx = INV.avisoCaixaUm(p); if (avCx) msg('msgAdd', avCx); }   /* (22/12) o produto de 2+ caixas: aqui é a caixa 1 */
   const ja = atual.itens.find((x) => x.sku.toUpperCase() === String(p.sku || '').toUpperCase() && mesmoDono(x, p));
   /* 03/12 — numa linha: a foto, o nome com os códigos, o saldo no Bling (GERAL em verde, DEFEITOS em vermelho) e a 🏷️
      etiqueta; à direita a quantidade, o Lançar e o Cancelar (o dono: "esse botão embaixo, traz ele mais linha de cima") */
-  $('escolha').innerHTML = '<div class="lancar-prod">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
+  $('escolha').innerHTML = INV.faixaDoKit(p) + '<div class="lancar-prod">' + foto(p.img) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
     '<div class="ids">' + selo(p) + 'SKU ' + esc(p.sku) + (p.ean ? ' · <span class="ean-cod">EAN ' + esc(p.ean) + '</span>' : '') + ' · ' +
     '<span class="dep-bling dep-geral" title="o saldo no depósito GERAL do Bling">Bling GERAL:<b id="saldoGeral">…</b></span>' +
     '<span class="dep-bling dep-defeito" id="linhaDefeito" title="o saldo no depósito DEFEITOS do Bling" hidden> · Bling DEFEITOS:<b id="saldoDefeito">…</b></span>' +
@@ -733,8 +733,8 @@ function escolher(p){
        ou não": Sim ou Não, já marcada com a resposta de antes desta posição */
     perguntaMaster('fMasterR', ja ? ja.master : undefined, 'fMaster', 'fMasterN') + porCaixaHtml('fPorCaixa') + OQueVai.soltasHtml('fSoltas') + MedidaCaixa.html('fMedCaixa') + SemEan.check('fSemEan', atual && atual.defeito) +   /* (09/12, v138: e a 📏 da caixa) */
     '<div class="cx-dif" id="cxDifR" hidden><button type="button" data-acao="cxnova">🔖 Caixa de tamanho diferente? Cadastrar com código</button></div></div><div id="cxNova"></div>' +   /* (10/12, v149: o quadro dela na largura do card) */
-    '<div class="lancar-acao"><label class="quem">' + (p.pacote ? 'Quantos <b>pacotes de ' + p.pacote.pecas + '</b> nesta posição' : 'Qtd. nesta posição') + '<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada ' + (p.pacote ? 'pacote' : 'unidade do produto') + ' (cada bipe soma 1) ou digite a quantidade e Enter"></label>' +
-    '<button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button>' + (p.pacote ? '<button data-acao="kit-pecas" title="Tem peça fora do pacote: conte tudo em peças">Em peças</button>' : '') + '</div><div id="msgQtd" class="msg"></div></div>';
+    '<div class="lancar-acao"><label class="quem">' + (p.pacote ? 'Quantos <b>KITS</b> nesta posição' : 'Qtd. nesta posição') + '<input id="fQtd" inputmode="numeric" autocomplete="off" placeholder="bipe ou digite" title="Bipe cada ' + (p.pacote ? 'kit' : 'unidade do produto') + ' (cada bipe soma 1) ou digite a quantidade e Enter"></label>' +
+    '<button class="principal" data-acao="lancar">Lançar</button><button data-acao="cancelar">Cancelar</button>' + (p.pacote ? '<button data-acao="kit-pecas" title="Tem peça fora do kit: conte tudo em peças">Em peças</button>' : '') + '</div>' + (p.pacote ? '<div id="contaKit" class="conta-kit"></div>' : '') + '<div id="msgQtd" class="msg"></div></div>';
   saldoDepositos(p); { const v = vezTela; PesoMedida.ler(p, atual.defeito, () => v === vezTela && escolhido === p); }   /* (24/12: o que veio da lista por nome) */
   /* (v149) o 🔖 da caixa de tamanho diferente aparece com o Sim (é caixa master) e some com o quadro dela aberto */
   ligarPorCaixa($('fMaster'), $('fPorCaixaR'), $('fPorCaixa'), p, ja && ja.master ? ja.por_caixa : null, $('fMasterN'), $('msgQtd'), $('fMedCaixa'), ja && ja.master ? ja.medida : null, verDif);
@@ -742,7 +742,9 @@ function escolher(p){
      selecionar e ser substituído por um bipe (Codex #1020) */
   const q = $('fQtd');
   q.value = '';
-  q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); campoQtd(q, p.pacote || p, $('msgQtd'), () => lancar()); } });
+  /* (31/12) no KIT, a conta do que está no campo aparece na hora — digitando ou bipando (cada bipe soma 1): "5 kits × 20 = 100 peças do 5x…" */
+  const contaKit = () => { const c = p.pacote && $('contaKit'); if (c) c.textContent = INV.contaDoKit(p, q.value) || 'Cada kit vale ' + p.pacote.pecas + ' do ' + p.sku + '.'; }; contaKit(); q.addEventListener('input', contaKit);
+  q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); campoQtd(q, p.pacote || p, $('msgQtd'), () => lancar()); contaKit(); } });
   if (typeof botaoCamera === 'function') botaoCamera(q, { somar: true, depoisDe: q.closest('label') });   /* 03/12 — contar com a câmera: cada leitura soma 1 */
   q.focus();
 }
@@ -1039,7 +1041,7 @@ async function lancar(){
   const v = $('fQtd').value.trim();
   if (!/^\d{1,6}$/.test(v)) { msg('msgQtd', '⚠️ digite só o número (0 a 999999)', 'erro'); return; }
   const p = escolhido, qtd = Number(v) * (p.pacote ? p.pacote.pecas : 1), cod = atual.endereco.codigo, vez = vezTela;   /* (28/12: contado em pacotes do kit, grava as peças) */
-  if (qtd > 999999) { msg('msgQtd', '⚠️ ' + v + ' pacotes dão ' + qtd + ' peças: confira o número', 'erro'); return; }
+  if (qtd > 999999) { msg('msgQtd', '⚠️ ' + v + ' kits dão ' + qtd + ' peças: confira o número', 'erro'); return; }
   const master = qtd > 0 ? respostaMaster($('fMaster'), $('fMasterN'), $('msgQtd')) : undefined; if (master === null) return;   /* 05/12 (passo 3b): obrigatória com peça */
   /* (Codex #1231) onde o produto é contado pelas caixas com código, o total junta caixas de tamanhos diferentes (a diferente de 10 + a padrão
      de 12 = 22): não precisa fechar em caixas inteiras — o servidor recusa e o 🔖 abre com as caixas novas (ver definir) */
@@ -1677,9 +1679,9 @@ async function ondeEsta(q, escolhido){
     const achou = b && b.produto ? b.produto : { sku: q }, kt = INV.kitDeUm(achou), p = kt || achou;   /* (28/12: o pacote do kit bipado mostra onde está o produto dele) */
     const j = await api('/localizacao-produto?sku=' + encodeURIComponent(p.sku) + donoUrl(p));
     if (vez !== vezTela) return { ok: false, velha: true };   /* o estoquista já foi pra outro lugar: não puxa ele de volta */
-    msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro'); if (kt) msg('msgIr', '📦 ' + achou.sku + ' é um pacote com ' + kt.pacote.pecas + '× ' + p.sku + ': aqui é onde está o ' + p.sku + ', em peças.'); else if (INV.gradeDoPai(p)) msg('msgIr', INV.gradeDoPai(p).ondeEsta, 'erro');   /* (v139) */
+    msg('msgIr', b && b.produto ? '' : '⚠️ não achei "' + q + '" no Bling — mostrando o que está contado com esse SKU', b && b.produto ? '' : 'erro'); if (kt) msg('msgIr', '📦 ' + achou.sku + ' é KIT de ' + kt.pacote.pecas + '× ' + p.sku + ': o estoque fica no ' + p.sku + ' (abaixo), em peças.'); else if (INV.gradeDoPai(p)) msg('msgIr', INV.gradeDoPai(p).ondeEsta, 'erro');   /* (v139) */
     const f = textoFila(j.fila);
-    let h = '<div class="item" style="border:0;padding:0">' + fotoComSelo(p.img, b && b.produto ? p : null) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
+    let h = INV.faixaDoKit(p) + '<div class="item" style="border:0;padding:0">' + fotoComSelo(p.img, b && b.produto ? p : null) + '<div class="info"><div class="nome">' + esc(p.nome || p.sku) + '</div>' +
       /* 04/12 — o selo da dona só no produto que o Bling achou (embaixo da foto: fotoComSelo). O que não achou é só o CÓDIGO (o
          card mostra o que está contado com ele): o dono, com o print do EAN de um produto novo — "Pq mostra q não achou, mas
          embaixo mostra o produto?!" — o "GIRASSOL" do selo fazia o código parecer um produto */

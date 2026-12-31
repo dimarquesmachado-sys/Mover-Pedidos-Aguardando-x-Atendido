@@ -160,6 +160,17 @@
   .zona-lancar .resultados{padding:4px 14px 12px;border-top:1px solid var(--borda-caixa)}
   .lancar-prod{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:12px 14px;border-top:1px solid var(--borda-caixa)}
   .lancar-prod .foto{width:78px;height:78px}
+  /* 31/12 — o KIT bipado na cara, como o KIT do checkout offline (o dono: "pra ficar fácil do estoquista bater o olho, e saber que aquele determinado EAN é do kit"): a faixa
+     em cima do produto dele, com a etiqueta KIT, o nome, o SKU e o EAN do kit, e de que ele é feito */
+  .kit-bipado{border:1px solid #6b5514;border-radius:10px;background:#221c0c;padding:8px 12px;margin:8px 0}
+  .kb-kit{display:flex;align-items:center;gap:10px}
+  .kb-kit .foto{width:56px;height:56px}
+  .kb-txt{flex:1;min-width:0;font-size:16px;font-weight:700;overflow-wrap:anywhere}
+  .kb-txt .ids{font-weight:400;margin-top:2px}
+  .ktag{display:inline-block;font-size:13px;font-weight:800;line-height:19px;background:var(--girassol);color:#1a1205;padding:0 7px;border-radius:5px;margin-right:7px;vertical-align:1px}
+  .kb-de{margin-top:6px;font-size:14px}
+  .conta-kit{flex-basis:100%;font-size:15px;font-weight:700;color:var(--girassol);text-align:right}   /* no notebook o campo fica à direita: a conta fica embaixo dele */
+  @media (max-width:720px){ .kit-bipado{padding:6px 10px} .kb-kit .foto{width:44px;height:44px} .kb-txt{font-size:14px;line-height:1.3} .kb-de{font-size:13px;margin-top:4px} .conta-kit{text-align:left} }
   .lancar-prod .info{flex:1 1 320px;min-width:0}
   .lancar-prod .nome{font-size:16px;font-weight:700}
   .lancar-prod .ids{margin-top:4px;line-height:1.9}

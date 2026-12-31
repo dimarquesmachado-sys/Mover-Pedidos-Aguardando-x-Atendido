@@ -167,8 +167,8 @@
   {
    "nome": "k27 a conta não aparece antes de gravar",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(p.pacote ? '<p><b>' + pacotes",
-   "para": "(false ? '<p><b>' + pacotes"
+   "de": "(p.pacote ? '<p><b>' + kits(pacotes)",
+   "para": "(false ? '<p><b>' + kits(pacotes)"
   },
   {
    "nome": "k28 pacotes demais vão assim mesmo",
