@@ -1,0 +1,555 @@
+{
+ "origem": "31/12/2026 — o produto contado no galpão que depois virou pacote no Bling: o admin passa a contagem e o lugar pro produto do pacote (o dono: 'Tem q fazer essa passagem sim acontecer, senão some com o q o Adriano contou e local')",
+ "testes": [
+  "scripts/teste-galpao-virou-pacote.js",
+  "scripts/teste-reetiquetar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "e1 a passagem ignora por quanto multiplicar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "id = idTxt(p), vezes = o && o.vezes != null ? o.vezes : 1;",
+   "para": "id = idTxt(p), vezes = 1;"
+  },
+  {
+   "nome": "e2 qualquer coisa serve de multiplicador (texto, quebrado, zero)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!Number.isInteger(vezes) || vezes < 1 || vezes > MAX_QTD) return { ok: false, erro: 'diga quantas do '",
+   "para": "if (false) return { ok: false, erro: 'diga quantas do '"
+  },
+  {
+   "nome": "e3 o multiplicador quebrado passa (1,5)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!Number.isInteger(vezes) || vezes < 1 || vezes > MAX_QTD)",
+   "para": "if (vezes < 1 || vezes > MAX_QTD)"
+  },
+  {
+   "nome": "e4 o zero passa como se fosse 1",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!Number.isInteger(vezes) || vezes < 1 || vezes > MAX_QTD)",
+   "para": "if (!Number.isInteger(vezes) || vezes < 0 || vezes > MAX_QTD)"
+  },
+  {
+   "nome": "e5 a quantidade não multiplica",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "        novo.qtd = x.qtd * vezes;\n",
+   "para": "        novo.qtd = x.qtd;\n"
+  },
+  {
+   "nome": "e6 na posição que já tinha o produto, entra a quantidade de antes de multiplicar",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const lv = levar(d, tmp, e, k1, novo.qtd, quando, quem);",
+   "para": "const lv = levar(d, tmp, e, k1, x.qtd, quando, quem);"
+  },
+  {
+   "nome": "e7 a resposta diz a quantidade de antes como se fosse a nova",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "qtd += novo.qtd; deQtd += x.qtd;",
+   "para": "qtd += x.qtd; deQtd += x.qtd;"
+  },
+  {
+   "nome": "e8 as peças por caixa fechada não multiplicam",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "porCaixaValida(x.por_caixa * vezes) : null, soltas",
+   "para": "porCaixaValida(x.por_caixa) : null, soltas"
+  },
+  {
+   "nome": "e9 as soltas não multiplicam",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (soltas) novo.soltas = soltas * vezes; }",
+   "para": "if (soltas) novo.soltas = soltas; }"
+  },
+  {
+   "nome": "e10 a caixa que passou do que uma caixa leva segue como caixa master (com as peças de antes)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (x.master === true && x.por_caixa && !pc) { for (const c of ['master', 'por_caixa', 'medida', 'soltas']) delete novo[c]; } else {",
+   "para": "if (false) { for (const c of ['master', 'por_caixa', 'medida', 'soltas']) delete novo[c]; } else {"
+  },
+  {
+   "nome": "e11 o produto em caixa com código passa multiplicado sem as caixas saberem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (vezes > 1 && Object.keys(d.lpn).some((c) => d.lpn[c] && d.lpn[c].chave === k0 && !d.lpn[c].saiu && !d.lpn[c].apagada)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "e12 a caixa com código que já saiu segura a passagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "d.lpn[c].chave === k0 && !d.lpn[c].saiu && !d.lpn[c].apagada)) return",
+   "para": "d.lpn[c].chave === k0 && !d.lpn[c].apagada)) return"
+  },
+  {
+   "nome": "e13 a caixa com código apagada segura a passagem",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "d.lpn[c].chave === k0 && !d.lpn[c].saiu && !d.lpn[c].apagada)) return",
+   "para": "d.lpn[c].chave === k0 && !d.lpn[c].saiu)) return"
+  },
+  {
+   "nome": "e14 a conta que não cabe numa posição passa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (vezes > 1 && (comCodigo(x) || x.qtd * vezes > MAX_QTD)) return",
+   "para": "if (vezes > 1 && (comCodigo(x))) return"
+  },
+  {
+   "nome": "e15 a última caixa conhecida do pacote vira a do produto, com as peças de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (vezes === 1 && d.caixas[k0] && !d.caixas[k1]) d.caixas[k1] = d.caixas[k0];",
+   "para": "if (d.caixas[k0] && !d.caixas[k1]) d.caixas[k1] = d.caixas[k0];"
+  },
+  {
+   "nome": "e16 a caixa com código que já saiu vira do produto, com as peças de antes",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (vezes === 1) for (const c of Object.keys(d.lpn)) if ((d.lpn[c] || {}).chave === k0)",
+   "para": "for (const c of Object.keys(d.lpn)) if ((d.lpn[c] || {}).chave === k0)"
+  },
+  {
+   "nome": "e17 com a mesma quantidade, a caixa com código deixa de passar junto (a de 30/12)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (vezes === 1) for (const c of Object.keys(d.lpn)) if ((d.lpn[c] || {}).chave === k0)",
+   "para": "if (false) for (const c of Object.keys(d.lpn)) if ((d.lpn[c] || {}).chave === k0)"
+  },
+  {
+   "nome": "e18 a aprovação não diz que as peças vieram do pacote",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(texto(o.porque, 160) || 'que não tem cadastro no Bling')",
+   "para": "('que não tem cadastro no Bling')"
+  },
+  {
+   "nome": "e19 a resposta com `vezes` não diz quantas eram",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "o.vezes != null ? { de_qtd: deQtd } : {});",
+   "para": "{});"
+  },
+  {
+   "nome": "e20 a resposta de 30/12 ganha um campo a mais",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "o.vezes != null ? { de_qtd: deQtd } : {});",
+   "para": "{ de_qtd: deQtd });"
+  },
+  {
+   "nome": "m1 a lista traz todo produto contado",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": ".filter((k) => kits.has(k)).map((k) => c.get(k))",
+   "para": ".map((k) => c.get(k))"
+  },
+  {
+   "nome": "m2 o \"não sei\" do índice vira kit",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (v && v.kit === true && v.sku) s.add(chave(v.sku));",
+   "para": "if (v && v.kit !== false && v.sku) s.add(chave(v.sku));"
+  },
+  {
+   "nome": "m3 o contado zero entra na lista",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (p.total > 0 && !V.parte(CACHE_DIR, p.sku)) m.set(",
+   "para": "if (!V.parte(CACHE_DIR, p.sku)) m.set("
+  },
+  {
+   "nome": "m4 o índice que veio vazio vira \"ninguém virou pacote\"",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (!idx || typeof idx !== 'object') throw new Error('não consegui ler o índice de produtos');",
+   "para": ""
+  },
+  {
+   "nome": "m5 o Bling fora do ar vira \"não achei no Bling\"",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (!r.ativo) return r.inconclusivo ? nao(502, FORA) : nao(409,",
+   "para": "if (!r.ativo) return false ? nao(502, FORA) : nao(409,"
+  },
+  {
+   "nome": "m6 o cadastro inativo passa",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (!r.ativo) return r.inconclusivo ? nao(502, FORA)",
+   "para": "if (!r.produto) return r.inconclusivo ? nao(502, FORA)"
+  },
+  {
+   "nome": "m7 o detalhe de outro código é aceito",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (!q || chave(q.codigo) !== k) return nao(502, FORA);",
+   "para": "if (!q) return nao(502, FORA);"
+  },
+  {
+   "nome": "m8 o pai de grade é tratado como produto comum",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (maiusc(q.formato) === 'V') return nao(409,",
+   "para": "if (false) return nao(409,"
+  },
+  {
+   "nome": "m9 o produto que não é kit passa",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "    if (!cs.length) return nao(409, x.sku + (maiusc(q.formato) === 'E' ?",
+   "para": "    if (false) return nao(409, x.sku + (maiusc(q.formato) === 'E' ?"
+  },
+  {
+   "nome": "m10 o kit sem composição é dito como \"não é kit\"",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "(maiusc(q.formato) === 'E' ? ' é kit no Bling, mas sem nenhum produto na composição: preencha a composição dele lá' :",
+   "para": "(false ? ' é kit no Bling, mas sem nenhum produto na composição: preencha a composição dele lá' :"
+  },
+  {
+   "nome": "m11 o kit de vários produtos passa pro primeiro",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (cs.length !== 1) return nao(409,",
+   "para": "if (false) return nao(409,"
+  },
+  {
+   "nome": "m12 a quantidade quebrada do pacote passa",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (!idC || !(Number.isInteger(n) && n > 0)) return",
+   "para": "if (!idC || !(n > 0)) return"
+  },
+  {
+   "nome": "m13 o produto do pacote parado passa",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (maiusc(d.situacao) !== 'A') return nao(409, cod + ' não está ativo no Bling');",
+   "para": ""
+  },
+  {
+   "nome": "m14 o produto do pacote que também é kit passa",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (['E', 'V'].includes(maiusc(d.formato)) || componentesDe(d).length) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "m15 o produto do pacote sem código passa",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "    if (!cod) return nao(409, 'o produto do ' + x.sku + ' está sem código (SKU) no Bling: preencha lá primeiro');\n",
+   "para": ""
+  },
+  {
+   "nome": "m16 o saldo que o Bling não devolveu vira zero",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "return s.saldos[String(id)] == null ? { erro: 'o Bling não devolveu o saldo dele nesse depósito' } : { saldo: s.saldos[String(id)] };",
+   "para": "return { saldo: s.saldos[String(id)] == null ? 0 : s.saldos[String(id)] };"
+  },
+  {
+   "nome": "m17 sem o depósito da contagem configurado, pergunta o saldo assim mesmo",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "    if (!dep) return { erro: 'o depósito desta empresa não está configurado (' + (o.envDeposito || '?') + ')' };\n",
+   "para": ""
+  },
+  {
+   "nome": "m18 a tela não fica sabendo do que o produto já tem contado",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "contado: ja ? ja.total : 0 }",
+   "para": "contado: 0 }"
+  },
+  {
+   "nome": "m19 a marca que não é a do que o Bling e a contagem dizem agora passa (Codex #2647)",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (!y || marcaDe(y, v.comp, v.n, ja) !== a.marca) return nao(409, MUDOU);",
+   "para": "if (!y) return nao(409, MUDOU);"
+  },
+  {
+   "nome": "m20 o número do admin não é conferido",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (!Number.isInteger(vezes) || vezes < 1 || vezes > MAX_VEZES) return nao(400,",
+   "para": "if (false) return nao(400,"
+  },
+  {
+   "nome": "m21 o número do admin não tem teto",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (!Number.isInteger(vezes) || vezes < 1 || vezes > MAX_VEZES) return nao(400,",
+   "para": "if (!Number.isInteger(vezes) || vezes < 1) return nao(400,"
+  },
+  {
+   "nome": "m22 o servidor troca o número do admin pelo do Bling",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "ean: eanDe(v.comp), img: fotoDe(v.comp.id) }, vezes,\n",
+   "para": "ean: eanDe(v.comp), img: fotoDe(v.comp.id) }, vezes: v.n,\n"
+  },
+  {
+   "nome": "m23 a contagem travada pela aprovação sai como recusa comum",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "return g.ok ? g : nao(g.travado ? 423 : 409, g.erro);",
+   "para": "return g.ok ? g : nao(409, g.erro);"
+  },
+  {
+   "nome": "m24 passar gasta a chamada do saldo",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "      const v = await noBling(a.sku); if (!v.ok) return v;\n      /* daqui até gravar",
+   "para": "      const v = await noBling(a.sku); if (!v.ok) return v; await saldoFisico(v.comp.id);\n      /* daqui até gravar"
+  },
+  {
+   "nome": "m25 a aprovação não diz de que pacote vieram as peças",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "porque: 'contado antes de virar pacote de ' + v.n + ' × ' + v.comp.codigo, quem: a.quem,",
+   "para": "quem: a.quem,"
+  },
+  {
+   "nome": "m26 o EAN do produto não vai junto",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "nome: v.comp.nome, ean: eanDe(v.comp), img: fotoDe(v.comp.id) }, vezes,",
+   "para": "nome: v.comp.nome, ean: null, img: fotoDe(v.comp.id) }, vezes,"
+  },
+  {
+   "nome": "r1 a empresa sem a peça quebra em vez de dizer 404",
+   "arquivo": "lib/checkout/rotas-sem-cadastro.js",
+   "de": "    if (DO_PACOTE.indexOf(p) >= 0 && !PC) return nao(404, 'esta empresa não tem a passagem do pacote ligada');\n",
+   "para": ""
+  },
+  {
+   "nome": "r2 passar aceita GET",
+   "arquivo": "lib/checkout/rotas-sem-cadastro.js",
+   "de": "const SO_POST = [R.conferir, R.reetiquetar, R.pcVer, R.pcPassar],",
+   "para": "const SO_POST = [R.conferir, R.reetiquetar, R.pcVer],"
+  },
+  {
+   "nome": "r3 ver aceita GET",
+   "arquivo": "lib/checkout/rotas-sem-cadastro.js",
+   "de": "const SO_POST = [R.conferir, R.reetiquetar, R.pcVer, R.pcPassar],",
+   "para": "const SO_POST = [R.conferir, R.reetiquetar, R.pcPassar],"
+  },
+  {
+   "nome": "r4 a rota não repassa a marca do que a tela mostrou",
+   "arquivo": "lib/checkout/rotas-sem-cadastro.js",
+   "de": "PC.passar({ sku: body.sku, marca: body.marca, vezes: body.vezes, quem });",
+   "para": "PC.passar({ sku: body.sku, vezes: body.vezes, quem });"
+  },
+  {
+   "nome": "r5 a passagem não diz quem fez",
+   "arquivo": "lib/checkout/rotas-sem-cadastro.js",
+   "de": "PC.passar({ sku: body.sku, marca: body.marca, vezes: body.vezes, quem });",
+   "para": "PC.passar({ sku: body.sku, marca: body.marca, vezes: body.vezes });"
+  },
+  {
+   "nome": "r6 o erro sai com mais do que o texto",
+   "arquivo": "lib/checkout/rotas-sem-cadastro.js",
+   "de": "      json(res, t.ok ? 200 : t.st || 500, t.ok ? t : { ok: false, erro: t.erro });\n      return true;\n    }\n    if (p === R.reetiquetar) {",
+   "para": "      json(res, t.ok ? 200 : t.st || 500, t);\n      return true;\n    }\n    if (p === R.reetiquetar) {"
+  },
+  {
+   "nome": "r7 a lista do pacote responde a da outra seção",
+   "arquivo": "lib/checkout/rotas-sem-cadastro.js",
+   "de": "if (p === R.pcLista) { const l = PC.lista();",
+   "para": "if (p === R.pcLista) { const l = C.lista(CACHE_DIR);"
+  },
+  {
+   "nome": "t1 a tela compara com o Bling sem o que o produto já tem contado",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "(v.bling === total + ja ? ' <span class=\"bate\">",
+   "para": "(v.bling === total ? ' <span class=\"bate\">"
+  },
+  {
+   "nome": "t2 a conta de cada posição não multiplica",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "': ' + esc(l.qtd) + ' → <b>' + l.qtd * n + '</b>').join(' · ') +",
+   "para": "': ' + esc(l.qtd) + ' → <b>' + l.qtd + '</b>').join(' · ') +"
+  },
+  {
+   "nome": "t3 o total da tela não multiplica",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "const total = x.total * n, ja = v.produto.contado || 0;",
+   "para": "const total = x.total, ja = v.produto.contado || 0;"
+  },
+  {
+   "nome": "t4 o saldo zero do Bling vira \"não consegui ler\"",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "(v.bling == null ? 'Não consegui ler o saldo do '",
+   "para": "(!v.bling ? 'Não consegui ler o saldo do '"
+  },
+  {
+   "nome": "t5 o campo aceita número acima do teto",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "Number(t) >= 1 && Number(t) <= 10000 ? Number(t) : null);",
+   "para": "Number(t) >= 1 ? Number(t) : null);"
+  },
+  {
+   "nome": "t6 o campo aceita o zero",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "Number(t) >= 1 && Number(t) <= 10000 ? Number(t) : null);",
+   "para": "Number(t) >= 0 && Number(t) <= 10000 ? Number(t) : null);"
+  },
+  {
+   "nome": "t7 o campo não abre com o que o Bling diz",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "pcAberto = { sku: v.pacote.sku, v, vezes: String(v.por_pacote) };",
+   "para": "pcAberto = { sku: v.pacote.sku, v, vezes: '' };"
+  },
+  {
+   "nome": "t8 o botão de passar aperta sem número",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "data-pc=\"passar\"' + (pcOcupado || !pcVezes(a.vezes) ? ' disabled' : '')",
+   "para": "data-pc=\"passar\"' + (pcOcupado ? ' disabled' : '')"
+  },
+  {
+   "nome": "t9 passar manda o número do Bling, não o do campo",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "await api('/virou-pacote-passar', { sku: x.sku, marca: a.v.marca, vezes: n });",
+   "para": "await api('/virou-pacote-passar', { sku: x.sku, marca: a.v.marca, vezes: a.v.por_pacote });"
+  },
+  {
+   "nome": "t10 a tela não avisa que não dá pra desfazer",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "O estoquista recebe a tarefa de trocar a etiqueta em cada posição. Não dá pra desfazer.</p>",
+   "para": "O estoquista recebe a tarefa de trocar a etiqueta em cada posição.</p>"
+  },
+  {
+   "nome": "t11 a seção do pacote some da tela",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "<h2 class=\"sec\">📦 Contado antes de virar pacote</h2>",
+   "para": "<h2 class=\"sec\">📦</h2>"
+  },
+  {
+   "nome": "t12 sem número no campo a tela mostra uma conta",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "  if (!n) return '<span class=\"msg erro\">Diga quantas do '",
+   "para": "  if (false) return '<span class=\"msg erro\">Diga quantas do '"
+  },
+  {
+   "nome": "k1 a marca não olha o cadastro do produto de destino (Codex #2647)",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "String(comp.id), chave(comp.codigo), n,",
+   "para": "chave(comp.codigo), n,"
+  },
+  {
+   "nome": "k2 a marca não olha o código do produto de destino (Codex #2647)",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "String(comp.id), chave(comp.codigo), n,",
+   "para": "String(comp.id), n,"
+  },
+  {
+   "nome": "k3 a marca não olha quantos o Bling diz que vão no pacote",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "chave(comp.codigo), n,\n  ja ? ja.total : 0]",
+   "para": "chave(comp.codigo),\n  ja ? ja.total : 0]"
+  },
+  {
+   "nome": "k4 a marca não olha o que o produto já tinha contado",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "  ja ? ja.total : 0])).digest('hex')",
+   "para": "  0])).digest('hex')"
+  },
+  {
+   "nome": "k5 a marca não olha a contagem de cada posição",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "y.locais.map((l) => l.endereco + '=' + l.qtd).sort(), ",
+   "para": "y.total, "
+  },
+  {
+   "nome": "k6 a marca muda com a ordem das posições no arquivo",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "y.locais.map((l) => l.endereco + '=' + l.qtd).sort(), ",
+   "para": "y.locais.map((l) => l.endereco + '=' + l.qtd), "
+  },
+  {
+   "nome": "k7 a marca de um pacote serve pra outro",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "JSON.stringify([chave(y.sku), y.locais",
+   "para": "JSON.stringify([y.locais"
+  },
+  {
+   "nome": "k8 sem a marca do \"Ver no Bling\", passar segue pra conferência",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "      if (typeof a.marca !== 'string' || !a.marca) return nao(400, SEM_VER);\n",
+   "para": ""
+  },
+  {
+   "nome": "k9 a marca que não é texto serve",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "if (typeof a.marca !== 'string' || !a.marca) return nao(400, SEM_VER);",
+   "para": "if (!a.marca) return nao(400, SEM_VER);"
+  },
+  {
+   "nome": "z1 o Bling sem prazo: parado, segura a fila da empresa",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "const noBling = (sku) => noPrazo(prazoMs, nao(502, FORA), (sinal) => olhar(sku, (u) => blingGet(u, 3, sinal)));",
+   "para": "const noBling = (sku) => olhar(sku, (u) => blingGet(u));"
+  },
+  {
+   "nome": "z2 o prazo estoura e as chamadas ao Bling seguem vivas",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "relogio = setTimeout(() => { ctl.abort(); ok(estourou); }, ms);",
+   "para": "relogio = setTimeout(() => { ok(estourou); }, ms);"
+  },
+  {
+   "nome": "z3 as chamadas do kit vão sem o sinal do prazo",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "(sinal) => olhar(sku, (u) => blingGet(u, 3, sinal)));",
+   "para": "(sinal) => olhar(sku, (u) => blingGet(u, 3)));"
+  },
+  {
+   "nome": "z4 a leitura do saldo vai sem o sinal do prazo",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "s = await lib().saldosNoDeposito([id], dep, sinal);",
+   "para": "s = await lib().saldosNoDeposito([id], dep);"
+  },
+  {
+   "nome": "z5 o prazo do Bling estourado vira \"não é kit\" (409)",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "const noBling = (sku) => noPrazo(prazoMs, nao(502, FORA),",
+   "para": "const noBling = (sku) => noPrazo(prazoMs, nao(409, FORA),"
+  },
+  {
+   "nome": "z6 a tela recebe a contagem de antes da espera do Bling",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "      return { ok: true, pacote: y, produto: {",
+   "para": "      return { ok: true, pacote: v.x, produto: {"
+  },
+  {
+   "nome": "z7 zeraram durante a espera e a tela recebe erro de programa",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "      if (!y) return nao(409, NAO_CONTADO);\n      return { ok: true, pacote: y,",
+   "para": "      return { ok: true, pacote: y,"
+  },
+  {
+   "nome": "z8 a tela não fica sabendo por que não tem o saldo",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "bling_erro: s.saldo == null ? s.erro : null,",
+   "para": "bling_erro: null,"
+  },
+  {
+   "nome": "z9 o depósito da env vai com espaço sobrando",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "String(process.env[o.envDeposito] || '').trim() : '';",
+   "para": "String(process.env[o.envDeposito] || '') : '';"
+  },
+  {
+   "nome": "z10 o saldo que o Bling recusou vira número",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "      if (!s || !s.ok) return { erro: String((s && s.erro) || 'não consegui ler o saldo no Bling').slice(0, 160) };\n",
+   "para": ""
+  },
+  {
+   "nome": "z11 a marca da tela é a da contagem de antes da espera",
+   "arquivo": "lib/checkout/galpao-virou-pacote.js",
+   "de": "bling_erro: s.saldo == null ? s.erro : null, marca: marcaDe(y, v.comp, v.n, ja) };",
+   "para": "bling_erro: s.saldo == null ? s.erro : null, marca: marcaDe(v.x, v.comp, v.n, ja) };"
+  },
+  {
+   "nome": "o1 a montagem de produção não diz o depósito da contagem",
+   "arquivo": "lib/checkout/rotas-operacao.js",
+   "de": "lerIndiceEan, envDeposito: cfg.tag + '_DEPOSITO_GERAL', PAUSA_MS, sleep }) });",
+   "para": "lerIndiceEan, PAUSA_MS, sleep }) });"
+  },
+  {
+   "nome": "t13 a tela não manda a marca do que mostrou",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "{ sku: x.sku, marca: a.v.marca, vezes: n });",
+   "para": "{ sku: x.sku, vezes: n });"
+  },
+  {
+   "nome": "t14 não passou e o quadro continua aberto com o que pode ter mudado",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "} catch (e) { pcAberto = { sku: x.sku, v: null }; dizerPc(''); pcFalhas.set(x.sku, e.message); }",
+   "para": "} catch (e) { dizerPc(''); pcFalhas.set(x.sku, e.message); }"
+  },
+  {
+   "nome": "t15 sem o saldo, a tela não diz por quê",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "(v.bling_erro ? ' (' + esc(v.bling_erro) + ')' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "t16 o motivo do saldo vai pra tela sem escapar",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "' (' + esc(v.bling_erro) + ')'",
+   "para": "' (' + v.bling_erro + ')'"
+  },
+  {
+   "nome": "t17 a tela não diz que o saldo é o físico do depósito da contagem",
+   "arquivo": "lib/checkout/painel/sem-cadastro.html",
+   "de": "'No Bling agora (saldo físico, depósito GERAL) o '",
+   "para": "'No Bling agora o '"
+  }
+ ]
+}
