@@ -7,6 +7,8 @@
 <!--
   🚫 SEM CADASTRO NO BLING (30/12/2026) — só admin. O dono: "Nunca pode ter produto no WMS q não esteja vinculado no Bling. Nunca!" … "Se foi excluído, é por alguma razão.
   Mas se tem caixa no WMS, tem q sinalizar." As rotas: lib/checkout/rotas-sem-cadastro.
+  📦 CONTADO ANTES DE VIRAR PACOTE (31/12/2026), embaixo: o produto contado que depois virou kit de um produto só no Bling. O dono, das lixas contadas no SKU de 100 que virou
+  20 × o pacote de 5: "Tem q fazer essa passagem sim acontecer, senão some com o q o Adriano contou e local". O admin vê a conta e passa (lib/checkout/galpao-virou-pacote).
 -->
 <style>
   :root{
@@ -63,6 +65,10 @@
   .troca .op{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:6px;font-weight:500} .troca .op img,.troca .op .semfoto{width:40px;height:40px;flex:none}
   .troca .op span{min-width:0;overflow-wrap:anywhere} .troca .certo{margin:0 0 8px;font-size:14px;overflow-wrap:anywhere}
   @media (max-width:600px){ .it .acoes,.it .diz{grid-column:1/-1} }
+  .sec{font-size:15px;font-weight:600;margin:0 0 6px}
+  .pc .linha{align-items:center;flex-wrap:wrap} .pc .linha label,.pc .linha span{font-size:14px} .pc input.vz{flex:none;width:84px;text-align:center}
+  .pc .conta{margin:8px 0;font-size:14px;overflow-wrap:anywhere} .pc .bate{color:var(--confere)} .pc .difere{color:var(--pedido)}
+  .pc-busca{margin:10px 0 0} .pc-busca input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--texto);background:var(--noite);border:1px solid var(--linha);border-radius:9px;padding:6px 10px;min-height:36px}
 </style>
 </head>
 <body>
@@ -83,6 +89,13 @@
     </ul>
     <div id="msg" class="msg" role="status" aria-live="polite"></div>
     <div id="lista" class="msg">carregando…</div>
+  </section>
+  <section class="carta">
+    <h2 class="sec">📦 Contado antes de virar pacote</h2>
+    <p class="intro">Produto que foi contado no galpão e depois virou pacote no Bling (kit de um produto só). A contagem ficou no código do pacote, e a separação procura o produto dele. Passe a contagem pro produto, na mesma posição.</p>
+    <div id="msgPc" class="msg" role="status" aria-live="polite"></div>
+    <div id="listaPc" class="msg">carregando…</div>
+    <div class="barra pc-busca"><input id="skuPc" autocomplete="off" placeholder="Não está na lista? Digite o SKU do pacote"><button type="button" data-pc="buscar">📦 Ver no Bling</button></div>
   </section>
 </div>
 <script>
@@ -186,6 +199,92 @@ document.addEventListener('keydown', (ev) => {
   const x = itens.find((y) => y.sku === troca.sku); if (x) { ev.preventDefault(); buscar(x); }
 });
 carregar();
+
+/* ── 📦 O CONTADO ANTES DE VIRAR PACOTE (31/12) ── a lista vem do que o índice de produtos já sabe (nenhuma pergunta ao Bling); "Ver no Bling" pergunta, e a conta aparece
+   antes de passar. Quantas do produto vale cada unidade contada, quem diz é o admin: o Bling sugere (1 pacote = N), mas a contagem pode ter sido feita em outra unidade */
+let pcs = [], pcOcupado = false, pcAberto = null; const pcFalhas = new Map();   /* pcAberto: { sku, v: o que o Bling disse, vezes: o que está no campo } */
+function dizerPc(texto, tipo){ const m = $('msgPc'); m.textContent = texto || ''; m.className = 'msg' + (tipo ? ' ' + tipo : ''); }
+const pcVezes = (t) => (/^\d{1,5}$/.test(String(t == null ? '' : t).trim()) && Number(t) >= 1 && Number(t) <= 10000 ? Number(t) : null);
+/* a conta com o número do campo: posição por posição, o total e o saldo do Bling ao lado (o FÍSICO do depósito da contagem: é com ele que o contado se compara) → HTML */
+function pcConta(x, a){
+  const v = a.v, n = pcVezes(a.vezes), p = v.produto.sku;
+  if (!n) return '<span class="msg erro">Diga quantas do ' + esc(p) + ' vale cada unidade contada do ' + esc(x.sku) + ' (um número inteiro, de 1 a 10000).</span>';
+  const total = x.total * n, ja = v.produto.contado || 0;
+  return x.locais.map((l) => '📍 ' + esc(l.endereco) + ': ' + esc(l.qtd) + ' → <b>' + l.qtd * n + '</b>').join(' · ') +
+    '<br>Total: ' + x.total + ' × ' + n + ' = <b>' + total + '</b> do ' + esc(p) + (ja ? ' (mais ' + ja + ' que ele já tem contadas)' : '') + '. ' +
+    (v.bling == null ? 'Não consegui ler o saldo do ' + esc(p) + ' no Bling agora' + (v.bling_erro ? ' (' + esc(v.bling_erro) + ')' : '') + ': confira lá antes de passar.'
+      : 'No Bling agora (saldo físico, depósito GERAL) o ' + esc(p) + ' tem <b>' + esc(v.bling) + '</b>' + (v.bling === total + ja ? ' <span class="bate">✓ bate</span>.' : ' <span class="difere">⚠️ não bate: confira o número (a contagem pode ter sido feita em outra unidade).</span>'));
+}
+function pcQuadro(x){
+  const a = pcAberto; if (!a || a.sku !== x.sku || !a.v) return '';
+  const v = a.v, d = pcOcupado ? ' disabled' : '';
+  return '<div class="troca pc"><p class="certo">No Bling, 1 <b>' + esc(x.sku) + '</b> = <b>' + esc(v.por_pacote) + ' × ' + esc(v.produto.sku) + '</b>' + (v.produto.nome ? ' (' + esc(v.produto.nome) + ')' : '') + '.</p>' +
+    '<div class="linha"><label for="vezesPc">Cada unidade contada vale</label><input id="vezesPc" class="vz" inputmode="numeric" autocomplete="off" value="' + esc(a.vezes) + '"' + d + '><span>do ' + esc(v.produto.sku) + '</span></div>' +
+    '<p class="conta" id="contaPc">' + pcConta(x, a) + '</p>' +
+    '<p class="conta">O estoquista recebe a tarefa de trocar a etiqueta em cada posição. Não dá pra desfazer.</p>' +
+    '<div class="linha"><button type="button" class="principal" data-pc="passar"' + (pcOcupado || !pcVezes(a.vezes) ? ' disabled' : '') + '>✅ Passar pro ' + esc(v.produto.sku) + '</button><button type="button" data-pc="voltar"' + d + '>Voltar</button></div></div>';
+}
+function pcLinha(x){
+  const f = pcFalhas.get(x.sku);
+  return '<div class="it" data-pc-sku="' + esc(x.sku) + '">' + fotoDe(x) +
+    '<div><div class="nome">' + esc(x.nome || x.sku) + '</div><div class="sub">SKU ' + esc(x.sku) + ' · ' + esc(x.total) + (x.total === 1 ? ' contada' : ' contadas') + ' no galpão</div>' +
+    '<div class="pos">' + x.locais.map((l) => '<a href="' + MOD + '/localizacao?pos=' + encodeURIComponent(l.endereco) + '">📍 ' + esc(l.endereco) + ': ' + esc(l.qtd) + '</a>').join('') + '</div></div>' +
+    '<div class="acoes"><button type="button" class="principal" data-pc="ver"' + (pcOcupado ? ' disabled' : '') + '>📦 Ver no Bling</button></div>' + pcQuadro(x) +
+    '<div class="diz msg erro">' + (f ? '⚠️ ' + esc(f) : '') + '</div></div>';
+}
+function pcDesenhar(){
+  $('listaPc').className = '';
+  $('listaPc').innerHTML = pcs.length ? pcs.map(pcLinha).join('') : '<div class="vazio">✅ Nenhum produto contado aparece como pacote no Bling.</div>';
+}
+/* a lista do servidor; o que o admin digitou e ainda está aberto (o índice não sabia dele) continua na tela */
+async function pcCarregar(){
+  try {
+    const l = (await api('/virou-pacote-lista')).itens || [], a = pcAberto && pcs.find((y) => y.sku === pcAberto.sku && y.digitado);
+    pcs = a && !l.some((y) => y.sku === a.sku) ? l.concat([a]) : l; pcDesenhar();
+  } catch (e) { $('listaPc').className = 'msg erro'; $('listaPc').textContent = 'Não carregou: ' + e.message; }
+}
+async function pcVer(sku, digitado){
+  pcOcupado = true; pcFalhas.delete(sku); pcDesenhar(); dizerPc('perguntando ao Bling…');
+  try {
+    const v = await api('/virou-pacote-ver', { sku });
+    pcs = pcs.some((y) => y.sku === v.pacote.sku) ? pcs.map((y) => (y.sku === v.pacote.sku ? Object.assign({}, y, v.pacote) : y)) : pcs.concat([Object.assign({ digitado: true }, v.pacote)]);
+    pcAberto = { sku: v.pacote.sku, v, vezes: String(v.por_pacote) }; dizerPc(''); if (digitado) $('skuPc').value = '';
+  } catch (e) { pcAberto = null; if (digitado) dizerPc('⚠️ ' + e.message, 'erro'); else { dizerPc(''); pcFalhas.set(sku, e.message); } }
+  pcOcupado = false; pcDesenhar(); if (pcAberto && $('vezesPc')) $('vezesPc').focus();
+}
+async function pcPassar(x){
+  const a = pcAberto, n = a && pcVezes(a.vezes); if (!a || !n) return;
+  pcOcupado = true; pcFalhas.delete(x.sku); pcDesenhar(); dizerPc('conferindo no Bling e passando…');
+  try {
+    /* vai a MARCA do que o "Ver no Bling" mostrou: o servidor só passa se o Bling e a contagem ainda disserem o mesmo */
+    const r = await api('/virou-pacote-passar', { sku: x.sku, marca: a.v.marca, vezes: n });
+    pcAberto = null; dizerPc('✓ ' + r.de_qtd + ' do ' + x.sku + ' viraram ' + r.qtd + ' do ' + r.para + ', em ' + r.posicoes.join(', ') + '. O estoquista já tem a tarefa de trocar a etiqueta. Falta conferir o ' + r.para + ' no ✅ Aprovar contagem.', 'ok');
+  } catch (e) { pcAberto = { sku: x.sku, v: null }; dizerPc(''); pcFalhas.set(x.sku, e.message); }   /* não passou: o quadro fecha (o que ele mostrava pode ter mudado) e a linha fica, com o motivo e o "Ver no Bling" */
+  pcOcupado = false; await pcCarregar();
+}
+document.addEventListener('click', (ev) => {
+  const bt = ev.target && ev.target.closest ? ev.target.closest('button[data-pc]') : null;
+  if (!bt || bt.disabled || pcOcupado) return;
+  const a = bt.dataset.pc;
+  if (a === 'buscar') { const q = String($('skuPc').value || '').trim(); if (q) pcVer(q, true); return; }
+  const el = bt.closest('[data-pc-sku]'), x = el && pcs.find((y) => y.sku === el.dataset.pcSku);
+  if (!x) return;
+  if (a === 'ver') pcVer(x.sku, false);
+  else if (a === 'voltar') { pcAberto = null; pcFalhas.delete(x.sku); pcDesenhar(); }
+  else if (a === 'passar') pcPassar(x);
+});
+document.addEventListener('input', (ev) => {
+  if (!ev.target || ev.target.id !== 'vezesPc' || !pcAberto) return;
+  pcAberto.vezes = ev.target.value;
+  const x = pcs.find((y) => y.sku === pcAberto.sku), b = document.querySelector('button[data-pc="passar"]');
+  if (x) $('contaPc').innerHTML = pcConta(x, pcAberto);
+  if (b) b.disabled = !pcVezes(pcAberto.vezes);
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' || !ev.target || ev.target.id !== 'skuPc' || pcOcupado) return;
+  const q = String(ev.target.value || '').trim(); if (q) { ev.preventDefault(); pcVer(q, true); }
+});
+pcCarregar();
 </script>
 </body>
 </html>
