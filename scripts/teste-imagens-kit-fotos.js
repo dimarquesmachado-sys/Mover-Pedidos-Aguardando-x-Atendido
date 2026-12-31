@@ -65,7 +65,14 @@ function lixas(o = {}) {
   /* o Bling cai em uma: fica dita, e as outras vão; aceitou e não gravou: não é "copiada" */
   { let cai = ['402']; const m = montar(G, { banco: lixas(), torto: grava, antes: (me, u) => (me === 'GET' && cai.includes(u.pathname.split('/').pop()) ? [500, {}] : null) }), r = await copia(m); assert.deepStrictEqual(r.itens.map((x) => !!x.copiadas), [false, true, false, true]); assert.strictEqual(r.itens[0].erro, 'não consegui ler no Bling: GRÃO:60', 'sem ler todas, o pai do kit espera'); assert.match(r.itens[2].erro, /não consegui conferir se a foto entrou/);
     cai = []; assert.deepStrictEqual((await copia(m)).itens.map((x) => x.copiadas || x.jaTinha), [2, 2, 2, 2], 'tentar de novo completa'); cai = ['401', '402', '403']; assert.match((await copia(m)).erro, /não consegui ler as variações do 3x10-PAI/); }
-  { const m = montar(G, { banco: lixas(), naoGrava: true }), r = await copia(m); assert.ok(r.itens.every((x) => x.erro && !x.copiadas), JSON.stringify(r)); }
+  { const m = montar(G, { banco: lixas(), naoGrava: true }), r = await copia(m); assert.ok(r.itens.every((x) => x.erro && !x.copiadas), JSON.stringify(r));
+    /* (31/12) conferido e a foto não está lá: a tela diz que NÃO entrou (não "não consegui conferir") e o que o Bling respondeu junto do 200 — o dono, com 7 de 7 que não copiavam:
+       "não tá conseguindo copiar as imagens, pq será?" */
+    assert.deepStrictEqual([...new Set(r.itens.map((x) => x.erro))], ['a foto não entrou: o Bling aceitou, mas ficou com 0 foto(s) em vez de 2 (e não disse por quê)'], 'sem aviso do Bling, diz que ele não disse por quê');
+    const r2 = await copia(montar(G, { banco: lixas(), naoGrava: true, avisa: { warnings: [{ message: 'A imagem não pôde ser salva: dimensões abaixo do mínimo' }, 'e mais esta'] } }));
+    assert.strictEqual(r2.itens[1].erro, 'a foto não entrou: o Bling aceitou, mas ficou com 0 foto(s) em vez de 2 — o Bling respondeu: A imagem não pôde ser salva: dimensões abaixo do mínimo; e mais esta', 'com aviso, o aviso do Bling vai inteiro pra tela');
+    /* o aviso comprido cabe (até 400 letras dele); e o Bling que caiu na leitura de volta continua "não consegui conferir", sem dizer que não entrou */
+    const longo = 'x'.repeat(390), r3 = await copia(montar(G, { banco: lixas(), naoGrava: true, avisa: { warnings: [longo] } })); assert.ok(r3.itens[1].erro.endsWith('o Bling respondeu: ' + longo), r3.itens[1].erro); }
   /* o pai com variações e um "kit" simples com aquele SKU: não mexe. Dois cliques juntos: um só copia */
   { const b = lixas(); b[400] = { id: 400, codigo: '3x10-PAI', formato: 'E', estrutura: comp(300, 3) }; assert.match((await copia(montar(G, { banco: b, torto: grava }))).erro, /não é 3 x 10-PAI/); }
   { const m = montar(G, { banco: lixas(), torto: grava }), dois = await Promise.all([copia(m), copia(m)]); assert.deepStrictEqual([dois.filter((x) => x.erro === 'este SKU já está sendo gravado agora').length, m.posts.length], [1, 4]); assert.ok((await copia(m)).itens, 'a trava solta no fim'); }
