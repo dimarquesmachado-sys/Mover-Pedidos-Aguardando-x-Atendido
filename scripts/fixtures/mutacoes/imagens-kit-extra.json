@@ -289,20 +289,20 @@
   {
    "nome": "v3 no kit que já existe a extra vira aviso",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x) || nomeDaVariacao(f), nomes)) { extras.push(qual); dele.push([true, !FOTOS.quantas(x)]); continue; }",
+   "de": "if (EXTRA.ehExtra(K, x, nomeDaVariacao(x) || nomeDaVariacao(f), nomes)) { extras.push(qual); extrasInfo.push({ nome: nomeDaVariacao(x) || nomeDaVariacao(f), sku: String(x.codigo || f.codigo || '').trim() }); dele.push([true, !FOTOS.quantas(x)]); continue; }",
    "para": ""
   },
   {
    "nome": "v4 a extra não conta pras fotos do kit que já existe",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "{ extras.push(qual); dele.push([true, !FOTOS.quantas(x)]); continue; }",
-   "para": "{ extras.push(qual); continue; }"
+   "de": "{ extras.push(qual); extrasInfo.push({ nome: nomeDaVariacao(x) || nomeDaVariacao(f), sku: String(x.codigo || f.codigo || '').trim() }); dele.push([true, !FOTOS.quantas(x)]); continue; }",
+   "para": "{ extras.push(qual); extrasInfo.push({ nome: nomeDaVariacao(x) || nomeDaVariacao(f), sku: String(x.codigo || f.codigo || '').trim() }); continue; }"
   },
   {
    "nome": "v5 a extra que já tem foto é contada como sem",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "{ extras.push(qual); dele.push([true, !FOTOS.quantas(x)]); continue; }",
-   "para": "{ extras.push(qual); dele.push([true, true]); continue; }"
+   "de": "{ extras.push(qual); extrasInfo.push({ nome: nomeDaVariacao(x) || nomeDaVariacao(f), sku: String(x.codigo || f.codigo || '').trim() }); dele.push([true, !FOTOS.quantas(x)]); continue; }",
+   "para": "{ extras.push(qual); extrasInfo.push({ nome: nomeDaVariacao(x) || nomeDaVariacao(f), sku: String(x.codigo || f.codigo || '').trim() }); dele.push([true, true]); continue; }"
   },
   {
    "nome": "v6 a extra só é reconhecida quando o cadastro lido traz o nome",
@@ -457,13 +457,13 @@
   {
    "nome": "v28 o kit sem extra passa a responder com avisos",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "return extra ? { ok: !faltas.length, faltas, avisos } : { ok: !faltas.length, faltas };",
-   "para": "return { ok: !faltas.length, faltas, avisos };"
+   "de": "return extra ? { ok: !faltas.length, faltas, avisos, extraSku } : { ok: !faltas.length, faltas };",
+   "para": "return { ok: !faltas.length, faltas, avisos, extraSku };"
   },
   {
    "nome": "v29 os avisos da extra não voltam pra tela",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "return extra ? { ok: !faltas.length, faltas, avisos } : { ok: !faltas.length, faltas };",
+   "de": "return extra ? { ok: !faltas.length, faltas, avisos, extraSku } : { ok: !faltas.length, faltas };",
    "para": "return { ok: !faltas.length, faltas };"
   },
   {

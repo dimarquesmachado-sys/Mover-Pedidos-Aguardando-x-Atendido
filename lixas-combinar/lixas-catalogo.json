@@ -2,6 +2,7 @@
   "_descricao": "Mapeamento dos SKUs A COMBINAR para o produto pai das variacoes filhas correspondente.",
   "_atualizado_em": "2026-06-04",
   "_observacao": "Quando um cliente compra um anuncio A COMBINAR no ML, o sistema usa este mapa para descobrir quais variacoes filhas estao disponiveis em estoque para oferecer ao cliente.",
+  "_cadastro_da_tela": "Desde 31/12/2026 a tela Criar kits (admin, Girassol) tambem cadastra SKUs A COMBINAR, num arquivo no disco do servico (/data/lixas-combinar/catalogo-da-tela.json). O robo le os dois juntos por lib/lixas-catalogo.js; o que esta AQUI ganha do disco no mesmo SKU e so muda aqui.",
   "_campos": {
     "pai_10_lixas_codigo": "SKU do produto pai cujas variacoes serao listadas (apesar do nome, pode ser pai de pacotes de 1, 10 ou outro tamanho)",
     "lixas_por_kit": "Total de lixas no kit que o cliente comprou (ex: 100 lixas no kit A COMBINAR)",
