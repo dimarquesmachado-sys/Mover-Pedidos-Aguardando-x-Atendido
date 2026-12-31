@@ -6,7 +6,7 @@
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'lixas-cat-')), ARQ_TELA = path.join(pasta, 'sub', 'catalogo-da-tela.json');
 process.env.LIXAS_CATALOGO_DA_TELA = ARQ_TELA;
-const CAT = require('../lib/lixas-catalogo'), SERVICO = require('../lixas-combinar/lixasService'), FISCAL = require('../lib/fiscal/lixas-a-combinar');
+const CAT = require('../lib/lixas-catalogo'), SERVICO = require('../lixas-combinar/lixasService'), FISCAL = require('../lib/fiscal/lixas-a-combinar'), ML = require('../auto-mensagens/mlApi');
 const calado = console.log, erroDe = console.error; console.log = () => {}; const erros = []; console.error = (...a) => { erros.push(a.join(' ')); };
 const doCodigo = JSON.parse(fs.readFileSync(CAT.ARQ, 'utf8')).catalogo, UM_DO_CODIGO = Object.keys(doCodigo)[0];
 const noDisco = () => JSON.parse(fs.readFileSync(ARQ_TELA, 'utf8')).catalogo;
@@ -26,6 +26,24 @@ const BOM = { sku: '100-LIXA-A-COMBINAR', pai: '10-LIXA', lixasPorKit: 100, porP
     assert.ok(/v\.grao = extrairGrao\(v\.nome\) \|\| extrairGrao\(v\.codigo\);/.test(fonte), 'e do mesmo jeito de sempre: o nome; sem número nele, o SKU'); }
   /* o robô é de UMA empresa, a dona do módulo das lixas */
   assert.strictEqual(CAT.EMPRESA, require('../config/empresas').DONO_DA_APLICACAO['lixas-combinar'], 'a empresa do robô é a dona de lixas-combinar em config/empresas');
+
+  /* ── o catálogo do CÓDIGO, SKU por SKU: as três relações de que o robô depende (31/12/2026 — o dono: "pra nao quebrar nada, rele por favor todas as relações onde o robô
+     mensageiro atua hoje") ── */
+  { const venda = (sku, nome) => ({ order_items: [{ quantity: 1, item: { title: '100 Lixas Disco', seller_sku: sku, variation_attributes: [{ name: 'GRÃO', value_name: nome }] } }] });
+    /* o único SKU que o robô NÃO reconhece pelo SKU é o antigo do kit 7 pol anti-empastamento: a variação se chamava "COMBINAR" (sem o "A") e o SKU não dizia. O dono trocou o
+       SKU no Bling e nos dois anúncios em 31/12; o antigo fica no catálogo por garantia */
+    const ANTIGO = '100-AE-8F-180mm-KIT97', NOVO = '100-AE-8F-180mm-COMBINAR';
+    for (const [sku, e] of Object.entries(doCodigo)) {
+      assert.ok(e.ativo === true && e.pai_10_lixas_codigo && Number.isInteger(e.lixas_por_kit) && Number.isInteger(e.unidades_por_pacote) && e.lixas_por_kit % e.unidades_por_pacote === 0 && e.descricao, sku + ': o cadastro está inteiro');
+      assert.strictEqual(FISCAL.temLixaACombinar([{ codigo: sku }]), true, sku + ': a trava da nota automática enxerga o pedido');
+      /* 1) a venda é reconhecida mesmo que só o SKU diga (a variação com o nome que o dono pôs: "A COMBINAR" ou, no kit antigo, "COMBINAR") */
+      assert.strictEqual(ML.temVariacaoACombinar(venda(sku, 'COMBINAR')), sku !== ANTIGO, sku + ': a venda reconhecida pelo SKU');
+      /* 2) e o SKU que o robô tira da venda é a chave do catálogo */
+      if (sku !== ANTIGO) assert.deepStrictEqual([ML.extrairSkuACombinar(venda(sku, 'COMBINAR')).sku, CAT.estado(sku).estado, CAT.estado(sku).de], [sku, 'ligado', 'codigo'], sku + ': da venda ao catálogo');
+    }
+    assert.deepStrictEqual([doCodigo[NOVO].pai_10_lixas_codigo, doCodigo[NOVO].lixas_por_kit, doCodigo[NOVO].unidades_por_pacote, doCodigo[NOVO].descricao, ANTIGO in doCodigo], [doCodigo[ANTIGO].pai_10_lixas_codigo, doCodigo[ANTIGO].lixas_por_kit, doCodigo[ANTIGO].unidades_por_pacote, doCodigo[ANTIGO].descricao, true],
+      'o SKU novo do kit 7 pol anti-empastamento leva ao mesmo produto pai do antigo, que segue no catálogo');
+    assert.deepStrictEqual([doCodigo[NOVO].pai_10_lixas_codigo, Object.keys(doCodigo).length], ['10-AE-8F-180mm-PAI', 9]); }
 
   /* ── sem nada em disco: o catálogo é o do código, inteiro ── */
   zera(); let r = CAT.ler();
