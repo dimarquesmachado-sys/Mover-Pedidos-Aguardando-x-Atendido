@@ -151,7 +151,7 @@
   {
    "nome": "a tela diz tudo certo com falta",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "else{nao.push(x.qual+': '+(x.semFoto||x.erro));if(x.erro)erro=true}",
+   "de": "else{nao.push([x.qual,x.semFoto||x.erro]);if(x.erro)erro=true}",
    "para": "else{}"
   },
   {
@@ -207,6 +207,36 @@
    "arquivo": "lib/drive-imagens-kit-fotos.js",
    "de": "(!quantas(kit) && t.pai) || await",
    "para": "t.pai || await"
+  },
+  {
+   "nome": "ft1 os motivos iguais saem repetidos, um por produto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const juntaFaltas=(nao)=>{const g=new Map();nao.forEach(([q,m])=>{if(!g.has(m))g.set(m,[]);if(q)g.get(m).push(q)});return [...g].map(([m,qs])=>(qs.length>1?qs.join(', ')+' ('+qs.length+'): ':qs.length?qs[0]+': ':'')+m).join('; ')};",
+   "para": "const juntaFaltas=(nao)=>nao.map(([q,m])=>(q?q+': ':'')+m).join('; ');"
+  },
+  {
+   "nome": "ft2 o grupo não diz quantos produtos são",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "qs.join(', ')+' ('+qs.length+'): '",
+   "para": "qs.join(', ')+': '"
+  },
+  {
+   "nome": "ft3 o erro do pedido (sem produto) entra na conta dos produtos",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(q)g.get(m).push(q)",
+   "para": "g.get(m).push(q)"
+  },
+  {
+   "nome": "ft4 a caixinha de copiar as fotos nasce desmarcada",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "m.type='checkbox';m.checked=true;m.dataset.fotos=1;",
+   "para": "m.type='checkbox';m.dataset.fotos=1;"
+  },
+  {
+   "nome": "ft5 criar copia as fotos mesmo com a caixinha desmarcada",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return !!(q&&q.checked)})",
+   "para": "return !!q})"
   }
  ]
 }

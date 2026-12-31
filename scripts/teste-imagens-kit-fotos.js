@@ -65,7 +65,14 @@ function lixas(o = {}) {
   /* o Bling cai em uma: fica dita, e as outras vão; aceitou e não gravou: não é "copiada" */
   { let cai = ['402']; const m = montar(G, { banco: lixas(), torto: grava, antes: (me, u) => (me === 'GET' && cai.includes(u.pathname.split('/').pop()) ? [500, {}] : null) }), r = await copia(m); assert.deepStrictEqual(r.itens.map((x) => !!x.copiadas), [false, true, false, true]); assert.strictEqual(r.itens[0].erro, 'não consegui ler no Bling: GRÃO:60', 'sem ler todas, o pai do kit espera'); assert.match(r.itens[2].erro, /não consegui conferir se a foto entrou/);
     cai = []; assert.deepStrictEqual((await copia(m)).itens.map((x) => x.copiadas || x.jaTinha), [2, 2, 2, 2], 'tentar de novo completa'); cai = ['401', '402', '403']; assert.match((await copia(m)).erro, /não consegui ler as variações do 3x10-PAI/); }
-  { const m = montar(G, { banco: lixas(), naoGrava: true }), r = await copia(m); assert.ok(r.itens.every((x) => x.erro && !x.copiadas), JSON.stringify(r)); }
+  { const m = montar(G, { banco: lixas(), naoGrava: true }), r = await copia(m); assert.ok(r.itens.every((x) => x.erro && !x.copiadas), JSON.stringify(r));
+    /* (31/12) conferido e a foto não está lá: a tela diz que NÃO entrou (não "não consegui conferir") e o que o Bling respondeu junto do 200 — o dono, com 7 de 7 que não copiavam:
+       "não tá conseguindo copiar as imagens, pq será?" */
+    assert.deepStrictEqual([...new Set(r.itens.map((x) => x.erro))], ['a foto não entrou: o Bling aceitou, mas ficou com 0 foto(s) em vez de 2 (e não disse por quê)'], 'sem aviso do Bling, diz que ele não disse por quê');
+    const r2 = await copia(montar(G, { banco: lixas(), naoGrava: true, avisa: { warnings: [{ message: 'A imagem não pôde ser salva: dimensões abaixo do mínimo' }, 'e mais esta'] } }));
+    assert.strictEqual(r2.itens[1].erro, 'a foto não entrou: o Bling aceitou, mas ficou com 0 foto(s) em vez de 2 — o Bling respondeu: A imagem não pôde ser salva: dimensões abaixo do mínimo; e mais esta', 'com aviso, o aviso do Bling vai inteiro pra tela');
+    /* o aviso comprido cabe (até 400 letras dele); e o Bling que caiu na leitura de volta continua "não consegui conferir", sem dizer que não entrou */
+    const longo = 'x'.repeat(390), r3 = await copia(montar(G, { banco: lixas(), naoGrava: true, avisa: { warnings: [longo] } })); assert.ok(r3.itens[1].erro.endsWith('o Bling respondeu: ' + longo), r3.itens[1].erro); }
   /* o pai com variações e um "kit" simples com aquele SKU: não mexe. Dois cliques juntos: um só copia */
   { const b = lixas(); b[400] = { id: 400, codigo: '3x10-PAI', formato: 'E', estrutura: comp(300, 3) }; assert.match((await copia(montar(G, { banco: b, torto: grava }))).erro, /não é 3 x 10-PAI/); }
   { const m = montar(G, { banco: lixas(), torto: grava }), dois = await Promise.all([copia(m), copia(m)]); assert.deepStrictEqual([dois.filter((x) => x.erro === 'este SKU já está sendo gravado agora').length, m.posts.length], [1, 4]); assert.ok((await copia(m)).itens, 'a trava solta no fim'); }
@@ -74,7 +81,7 @@ function lixas(o = {}) {
     [{ n: 0, motivo: 'o A está sem foto no Bling' }, { n: 0, motivo: 'as fotos do A foram subidas direto no Bling, e essas não dá pra copiar' }, { n: 1, capa: url('b') }, 0]);
 
   /* a tela: pede todos os pedaços e diz o que aconteceu */
-  { const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'drive-imagens-kit-tela.html'), 'utf8'), fonte = /async function copiarFotos\(k,s,antes\)\{[\s\S]*?\n(?=\/\* o kit que já está)/.exec(html)[0];
+  { const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'drive-imagens-kit-tela.html'), 'utf8'), fonte = /const juntaFaltas=[\s\S]*?\n(?=\/\* o kit que já está)/.exec(html)[0];
     const roda = async (respostas, antes) => { const pedidos = [], textos = [], s = { set textContent(t) { textos.push(t); }, get textContent() { return textos[textos.length - 1]; } }, api = async (rota, c) => { pedidos.push([rota, c]); const r = respostas.shift(); if (r instanceof Error) throw r; return r; };
       const ok = await new Function('api', 'atual', fonte + ';return copiarFotos')(api, { base: { sku: '10-PAI' } })({ sku: '3x10-PAI', vezes: 3 }, s, antes); return { ok, pedidos, textos, fim: s.textContent, cor: s.className }; };
     const c = (n, o) => Array.from({ length: n }, (_, i) => Object.assign({ qual: 'G' + i, copiadas: 2 }, o));
@@ -86,6 +93,23 @@ function lixas(o = {}) {
     x = await roda([{ total: 1, proximo: null, itens: c(1, { faltou: 2 }) }]); assert.ok(x.ok === 'falta' && /2 foto\(s\) subidas direto no Bling não vão/.test(x.fim), x.fim);
     x = await roda([{ total: 8, proximo: 6, itens: c(6) }, new Error('caiu')]); assert.ok(x.ok === 'erro' && /em 6 de 8\. Faltou: caiu \(o que já tem foto fica como está/.test(x.fim), x.fim); x = await roda([{ erro: 'não existe' }]); assert.ok(x.ok === 'erro' && /em 0\. Faltou: não existe/.test(x.fim), x.fim);
     x = await roda([{ total: 1, proximo: null, itens: [{ qual: 'K', erro: 'o Bling caiu' }] }]); assert.strictEqual(x.ok, 'erro');
-    x = await roda([{ total: 8, proximo: 0, itens: c(6) }]); assert.strictEqual(x.pedidos.length, 1, 'pedaço que não anda não vira volta sem fim'); }
+    x = await roda([{ total: 8, proximo: 0, itens: c(6) }]); assert.strictEqual(x.pedidos.length, 1, 'pedaço que não anda não vira volta sem fim');
+    /* (31/12) o que faltou sai AGRUPADO pelo motivo: os 7 produtos de um kit com o mesmo motivo (o Bling aceitou e não gravou nenhum) eram o texto repetido 7 vezes */
+    const M = 'a foto não entrou: o Bling aceitou, mas ficou com 0 foto(s) em vez de 1 (e não disse por quê)';
+    x = await roda([{ total: 4, proximo: null, itens: [{ qual: '80x-PAI', erro: M }, { qual: 'GRÃO:600', erro: M }, { qual: 'GRÃO:800', semFoto: 'o 5x-800 está sem foto no Bling' }, { qual: 'GRÃO:A COMBINAR', erro: M }] }]);
+    assert.deepStrictEqual([x.ok, x.fim], ['erro', '⚠ fotos copiadas em 0 de 4. Faltou: 80x-PAI, GRÃO:600, GRÃO:A COMBINAR (3): ' + M + '; GRÃO:800: o 5x-800 está sem foto no Bling'], 'o mesmo motivo uma vez, com os produtos dele e quantos são; a ordem é a de quem apareceu primeiro');
+    x = await roda([{ total: 8, proximo: 6, itens: [{ qual: 'A', erro: 'x' }, ...c(5)] }, new Error('x')]); assert.match(x.fim, /Faltou: A: x; x \(o que já tem foto fica como está: dá pra tentar de novo\)$/, 'o erro do pedido (sem produto) não se junta ao do produto');
+    const J = new Function(fonte + ';return juntaFaltas')(); assert.deepStrictEqual([J([]), J([['', 'caiu']]), J([['A', 'm'], ['B', 'm']]), J([['A', 'm'], ['', 'm']]), J([['', 'm'], ['', 'm']])], ['', 'caiu', 'A, B (2): m', 'A: m', 'm']); }
+  /* (31/12) a caixinha de copiar as fotos do pai JÁ VEM MARCADA no kit novo — o dono, com os kits que nasceram sem foto: "sempre copia a imagem do produto pai origem, olha como tá, não tá
+     vindo a imagem(ns)". Desmarcar continua valendo (quem escolhe é a pessoa); sem foto na origem, não há caixinha */
+  { const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'drive-imagens-kit-tela.html'), 'utf8'), fonte = /function marcaFotos\(k\)\{[\s\S]*?\n(?=\/\* \(31\/12\) o que faltou sai AGRUPADO)/.exec(html)[0];
+    const el = (t, cl, tx) => { const e = { tag: t, className: cl || '', textContent: tx == null ? '' : tx, dataset: {}, filhos: [], append(...x) { e.filhos.push(...x); } }; return e; };
+    const marca = (fotos, k) => new Function('el', 'atual', fonte + ';return marcaFotos')(el, { base: { sku: '5x-PAI', fotos } })(k || {});
+    const l = marca({ n: 2, capa: 'https://x/1.jpg' }), cx = l.filhos[0];
+    assert.deepStrictEqual([l.tag, l.className, cx.type, cx.checked, cx.dataset.fotos, l.filhos[1].src, l.filhos[2].textContent], ['label', 'fotos', 'checkbox', true, 1, 'https://x/1.jpg', 'Copiar as fotos do 5x-PAI'], 'já marcada');
+    assert.strictEqual(marca({ n: 1, capa: 'u' }, { variacoes: [] }).filhos[2].textContent, 'Copiar as fotos do 5x-PAI (cada variação leva as dela)');
+    assert.deepStrictEqual([marca({ n: 0, motivo: 'o 5x-PAI está sem foto no Bling' }).textContent, marca({ n: 0, motivo: 'm' }).filhos.length, marca(undefined).textContent], ['Sem foto pra copiar: o 5x-PAI está sem foto no Bling.', 0, ''], 'sem foto na origem: o motivo, e nenhuma caixinha');
+    /* e o "Criar no Bling" copia só onde a caixinha está marcada NA HORA do clique (a pessoa pode ter desmarcado) */
+    assert.ok(/const comFoto=cs\.map\(c=>\{const q=c\.querySelector\('\[data-fotos\]'\);return !!\(q&&q\.checked\)\}\)/.test(html) && /if\(!comFoto\[i\]\)\{b\(\);continue\}/.test(html), 'a tela: desmarcada, não copia (e deixa o botão de copiar depois)'); }
   console.log = calado; console.log('[KIT-FOTOS] ok — as fotos do produto de origem pro kit, variação com variação; quem já tem foto não é mexido; o link que vence não vai; nas três empresas'); process.exit(0);
 })().catch((e) => { console.log = calado; console.error('FALHOU', e); process.exit(1); });
