@@ -99,7 +99,7 @@
   {
    "nome": "a16 o carrinho não é aberto",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": "const c = await pedir('/packs/' + nl); if (!c || !Array.isArray(c.orders) || !c.orders.length) return { motivo: 'nao_achou' };",
+   "de": "const c = await pedir('/packs/' + nl, 'a lista do carrinho'); if (!c || !Array.isArray(c.orders) || !c.orders.length) return { motivo: 'nao_achou' };",
    "para": "const c = { orders: [] }; if (!c.orders.length) return { motivo: 'nao_achou' };"
   },
   {
@@ -291,8 +291,8 @@
   {
    "nome": "f6 sem saber da irmã, reparte assim mesmo",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": "if (k === nl) continue; const y = await pedir('/orders/' + k); if (!y) return { motivo: 'nao_achou' };",
-   "para": "if (k === nl) continue; const y = await pedir('/orders/' + k); if (!y) continue;"
+   "de": "if (k === nl) continue; const y = await pedir('/orders/' + k, faltaNaVenda); if (!y) return { motivo: 'nao_achou' };",
+   "para": "if (k === nl) continue; const y = await pedir('/orders/' + k, faltaNaVenda); if (!y) continue;"
   },
   {
    "nome": "f7 o pedido do carrinho inteiro não conta",
@@ -567,14 +567,14 @@
   {
    "nome": "p1 o tempo acabou e não sai como parcial",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": "(r.parou || r.sem_resposta ? 'PARCIAL: ' : '')",
-   "para": "(r.sem_resposta ? 'PARCIAL: ' : '')"
+   "de": "      if (!f) return r.body; throw new Falhou(",
+   "para": "      throw new Falhou("
   },
   {
    "nome": "p2 a venda sem resposta não sai como parcial",
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
-   "de": "(r.parou || r.sem_resposta ? 'PARCIAL: ' : '')",
-   "para": "(r.parou ? 'PARCIAL: ' : '')"
+   "de": "typeof falta === 'function' ? falta(r.body, diz) : falta;",
+   "para": "'';"
   },
   {
    "nome": "q1 o 403 e queda",
@@ -623,6 +623,174 @@
    "arquivo": "lib/checkout/ml-frete-que-faltava.js",
    "de": "'HTTP ' + s + disse(r.body)",
    "para": "'HTTP ' + s"
+  },
+  {
+   "nome": "p1 a parcial nunca vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "      if (!f) return r.body; throw new Falhou(",
+   "para": "      throw new Falhou("
+  },
+  {
+   "nome": "p2 a parcial vale sempre",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "typeof falta === 'function' ? falta(r.body, diz) : falta;",
+   "para": "'';"
+  },
+  {
+   "nome": "p3 a parcial vazia vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "f = !ehObj(r.body) ? 'nada' : typeof falta",
+   "para": "f = typeof falta"
+  },
+  {
+   "nome": "p4 não diz o que faltou",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(f === 'nada' ? 'HTTP 206 vazio' : 'HTTP 206 sem ' + f)",
+   "para": "'HTTP 206'"
+  },
+  {
+   "nome": "p5 sem a situação, vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "typeof x.status !== 'string' || !x.status ? 'a situação da venda' : ",
+   "para": ""
+  },
+  {
+   "nome": "p6 a cancelada precisa do envio",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "x.status === 'cancelled' ? '' : !x.shipping",
+   "para": "!x.shipping"
+  },
+  {
+   "nome": "p7 sem o envio, vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "!x.shipping || x.shipping.id == null ? 'o envio'\n  : ",
+   "para": ""
+  },
+  {
+   "nome": "p8 o envio sem número vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "!x.shipping || x.shipping.id == null ? 'o envio'",
+   "para": "!x.shipping ? 'o envio'"
+  },
+  {
+   "nome": "p9 sem dizer do carrinho, vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "  : x.pack_id == null && (!diz || /pack/i.test(diz)) ? 'o carrinho' : '');",
+   "para": "  : '');"
+  },
+  {
+   "nome": "p10 sem a modalidade, vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "!((x.logistic || {}).mode || x.mode) ? 'a modalidade do envio' : ",
+   "para": ""
+  },
+  {
+   "nome": "p11 sem o tipo, vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "!((x.logistic || {}).type || x.logistic_type) ? 'o tipo do envio' : ''",
+   "para": "''"
+  },
+  {
+   "nome": "p12 a modalidade fora do logistic não conta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(x.logistic || {}).mode || x.mode)",
+   "para": "(x.logistic || {}).mode)"
+  },
+  {
+   "nome": "p13 o tipo fora do logistic não conta",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(x.logistic || {}).type || x.logistic_type)",
+   "para": "(x.logistic || {}).type)"
+  },
+  {
+   "nome": "p14 o custo pela metade vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "/costs', 'o custo inteiro')",
+   "para": "/costs', '')"
+  },
+  {
+   "nome": "p15 a lista do carrinho pela metade vale (o número é o do carrinho)",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "'/packs/' + nl, 'a lista do carrinho')",
+   "para": "'/packs/' + nl, '')"
+  },
+  {
+   "nome": "p16 a lista do carrinho pela metade vale (a venda é de um carrinho)",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "'/packs/' + pacote, 'a lista do carrinho')",
+   "para": "'/packs/' + pacote, '')"
+  },
+  {
+   "nome": "p17 a venda do carrinho não é conferida",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "String((x && x.id) || x), faltaNaVenda)",
+   "para": "String((x && x.id) || x), () => '')"
+  },
+  {
+   "nome": "p18 a irmã não é conferida",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "'/orders/' + k, faltaNaVenda)",
+   "para": "'/orders/' + k, () => '')"
+  },
+  {
+   "nome": "p19 sem o número da venda, vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "x.id == null ? 'o número da venda' : ",
+   "para": ""
+  },
+  {
+   "nome": "p20 sem o ML dizer o que falta, vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(!diz || /pack/i.test(diz))",
+   "para": "/pack/i.test(diz)"
+  },
+  {
+   "nome": "p21 o ML diz que falta o carrinho, e vale",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(!diz || /pack/i.test(diz))",
+   "para": "!diz"
+  },
+  {
+   "nome": "p22 o que o ML diz que falta não vai no texto",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "(diz ? ' (o ML diz que falta: ' + diz.slice(0, 60) + ')' : '')",
+   "para": "''"
+  },
+  {
+   "nome": "p23 o texto do ML vai cru",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": ".replace(/[^\\w .,-]/g, ''), f =",
+   "para": ", f ="
+  },
+  {
+   "nome": "p24 o texto do ML vai inteiro",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "diz.slice(0, 60)",
+   "para": "diz"
+  },
+  {
+   "nome": "p25 o transporte não traz o que falta",
+   "arquivo": "lib/ads-coleta.js",
+   "de": "r.headers.get('x-content-missing')",
+   "para": "r.headers.get('x-outro')"
+  },
+  {
+   "nome": "p26 (Codex #2617) a conferência usa o texto cortado",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": ".replace(/[^\\w .,-]/g, ''), f =",
+   "para": ".replace(/[^\\w .,-]/g, '').slice(0, 60), f ="
+  },
+  {
+   "nome": "p27 (Codex #2617) sem a loja vira \"sem o valor\"",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (quem.length > 1 && eu == null) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "p28 (Codex #2617) com um remetente só, a loja também é exigida",
+   "arquivo": "lib/checkout/ml-frete-que-faltava.js",
+   "de": "if (quem.length > 1 && eu == null) throw",
+   "para": "if (eu == null) throw"
   }
  ]
 }
