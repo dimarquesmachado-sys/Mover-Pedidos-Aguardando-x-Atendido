@@ -74,8 +74,8 @@
   {
    "nome": "n12 a permissão da conta conta como recusa",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "if (recusou && recusou.every(x => leu.has(x))) {",
-   "para": "if (recusou) {"
+   "de": "const soDela = Boolean(recusou && recusou.every(x => leu.has(x)));",
+   "para": "const soDela = Boolean(recusou);"
   },
   {
    "nome": "n13 o mesmo dia conta de novo",
@@ -98,13 +98,13 @@
   {
    "nome": "n16 a recusada continua reprovando",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    if (recusou && naoMostra(d)) continue;",
+   "de": "    if (soDela && naoMostra(d)) continue;",
    "para": "    "
   },
   {
    "nome": "n17 a que falha por outro motivo é calada",
    "arquivo": "lib/ml-devolucoes.js",
-   "de": "    if (recusou && naoMostra(d)) continue;",
+   "de": "    if (soDela && naoMostra(d)) continue;",
    "para": "    if (naoMostra(d)) continue;"
   },
   {
@@ -199,6 +199,12 @@
    "arquivo": "lib/ml-devolucoes.js",
    "de": " leu.add('retorno');",
    "para": ""
+  },
+  {
+   "nome": "n33 (Codex #2615, 2ª) a que já estava fora da fila esconde a permissão perdida",
+   "arquivo": "lib/ml-devolucoes.js",
+   "de": "    if (soDela && naoMostra(d)) continue;",
+   "para": "    if (recusou && naoMostra(d)) continue;"
   }
  ]
 }

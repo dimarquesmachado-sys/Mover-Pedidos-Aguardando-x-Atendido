@@ -95,6 +95,12 @@ const FECHADA = () => ({ status: 'closed' }), ABERTA = () => ({ status: 'opened'
   delete w.m.pedido.Y; r = await w.dias(3); assert.deepStrictEqual([r.ok, r.ml_nao_mostra], [true, 1], 'o pedido da outra responde: aí é só aquela');
   w = mundo({ X: ABERTA(), Y: ABERTA() }); await w.coleta(); w.m.retorno.X = 403; w.m.pedido.X = 403; w.m.pedido.Y = 403; r = await w.dias(5);
   assert.deepStrictEqual([r.ok, r.ml_nao_mostra], [false, 0], 'recusou o retorno e o pedido dela: precisa ter mostrado os dois de outra');
+  /* (Codex #2615, 2ª) as que já estavam fora da fila, na releitura: a conta perdeu a permissão dos pedidos (ou de tudo) — tem que aparecer */
+  for (const de of ['pedido', 'retorno']) {
+    w = mundo({ A: ABERTA(), X: ABERTA(), Y: ABERTA() }); await w.coleta(); w.m.retorno.X = 403; w.m.retorno.Y = 403; r = await w.dias(3); assert.deepStrictEqual([r.ok, r.ml_nao_mostra], [true, 2]);
+    w.m.retorno = {}; for (const k of ['A', 'X', 'Y']) w.m[de][k] = 403; r = await w.dias(7);
+    assert.deepStrictEqual([r.pediu, r.ok, r.detalhes_falharam, r.na_fila], ['A,X,Y', false, 3, 0], de + ': ' + JSON.stringify(r)); assert.strictEqual(w.dev('X').recusado.dias, 3, 'e o dia não conta');
+    r = await w.dias(1); assert.strictEqual(r.pediu, 'A,X,Y', 'sem a prova, tenta de novo na noite seguinte'); }
   w = mundo({ A: ABERTA(), X: ABERTA() }); await w.coleta(); w.m.retorno.X = 404; for (let i = 0; i < 5; i++) r = await w.coleta();
   assert.deepStrictEqual([r.ok, w.dev('X').recusado.dias], [false, 1], 'cinco vezes no mesmo dia é um dia');
 
