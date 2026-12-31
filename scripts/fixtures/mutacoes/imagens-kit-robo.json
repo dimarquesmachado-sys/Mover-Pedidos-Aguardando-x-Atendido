@@ -737,28 +737,28 @@
    "para": ""
   },
   {
-   "nome": "a1 o kit com variações que nasceu com o SKU de antes não é mais reconhecido",
+   "nome": "a1 o kit com variações que nasceu com o SKU de uma regra de antes não é mais reconhecido",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "const antes = K.skuDeAntes(base, s.vezes), ka = antes ?",
-   "para": "const antes = null, ka = antes ?"
+   "de": "for (const antes of K.skusDeAntes(base, s.vezes)) { const ka = await",
+   "para": "for (const antes of []) { const ka = await"
   },
   {
    "nome": "a2 o SKU de antes vale pra produto que não é o kit deste pai",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "if (aa && (aa.naoLeu || (!aa.erro && aa.casadas))) { a = aa; k.sku = antes; }",
-   "para": "if (aa) { a = aa; k.sku = antes; }"
+   "de": "if (aa && (aa.naoLeu || (!aa.erro && aa.casadas))) { a = aa; k.sku = antes; break; }",
+   "para": "if (aa) { a = aa; k.sku = antes; break; }"
   },
   {
    "nome": "a3 achou o SKU de antes e não leu: oferece criar outro",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "if (aa && (aa.naoLeu || (!aa.erro && aa.casadas))) { a = aa; k.sku = antes; }",
-   "para": "if (aa && (!aa.erro && aa.casadas)) { a = aa; k.sku = antes; }"
+   "de": "if (aa && (aa.naoLeu || (!aa.erro && aa.casadas))) { a = aa; k.sku = antes; break; }",
+   "para": "if (aa && (!aa.erro && aa.casadas)) { a = aa; k.sku = antes; break; }"
   },
   {
    "nome": "a4 o kit de antes aparece com o SKU de hoje",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "{ a = aa; k.sku = antes; }",
-   "para": "{ a = aa; }"
+   "de": "{ a = aa; k.sku = antes; break; }",
+   "para": "{ a = aa; break; }"
   },
   {
    "nome": "a5 o kit que o Bling não devolveu não é marcado como não lido",
@@ -771,6 +771,90 @@
    "arquivo": "lib/drive-imagens-kit-extra.js",
    "de": "String(skuKit).replace(/(.)-PAI$/i, '$1') + '-' + s : ''",
    "para": "String(skuKit) + '-' + s : ''"
+  },
+  {
+   "nome": "a7 a extra do kit novo volta a sair -A-COMBINAR (não é o SKU que o dono escolheu)",
+   "arquivo": "lib/drive-imagens-kit-extra.js",
+   "de": ".replace(/(^|-)A-COMBINAR(?=-|$)/, '$1COMBINAR');",
+   "para": ";"
+  },
+  {
+   "nome": "a8 o kit das lixas volta a sair com o hífen (40-AE-…), e não total x código",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "  if (!regra && comeca('(?:[-_](?=[A-Za-z0-9])|[.](?=[A-Za-z]))')) return total + 'x' + s.slice(n + 1);\n",
+   "para": ""
+  },
+  {
+   "nome": "a9 a folha a seco empilha os multiplicadores (4x5x225x275-…)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "  if (!regra && comeca('x')) return total + s.slice(n);\n  if (!regra && comeca('(?:[-_](?=[A-Za-z0-9])|[.](?=[A-Za-z]))')) return total + 'x' + s.slice(n + 1);\n",
+   "para": ""
+  },
+  {
+   "nome": "a10 o kit digitado (20x10-AE-…-PAI) deixa de ser reconhecido",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "skuKit(base.codigo, contar(base.nome, true), vezes, 'antiga'), digitado])",
+   "para": "skuKit(base.codigo, contar(base.nome, true), vezes, 'antiga')])"
+  },
+  {
+   "nome": "a11 a variação do kit das lixas volta a sair com o grão no meio (40xAE-8f-g100-225mm)",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "sku: skuDoGrao(s.sku, v, x.sku), preco: x.preco,",
+   "para": "sku: x.sku, preco: x.preco,"
+  },
+  {
+   "nome": "a12 o grão no fim vale até no kit que não termina em -PAI",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "return g && /.-PAI$/i.test(skuDoKit) ?",
+   "para": "return g ?"
+  },
+  {
+   "nome": "a13 \"GRÃO:60 fina\" e \"GRÃO:40;COR:Azul\" passam por um grão em número",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "/^GRAO ?: ?(\\d{1,5})$/.exec(",
+   "para": "/^GRAO ?: ?(\\d{1,5})/.exec("
+  },
+  {
+   "nome": "a14 qualquer característica com número vira grão (COR:100 → -G100)",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "/^GRAO ?: ?(\\d{1,5})$/.exec(",
+   "para": "/: ?(\\d{1,5})$/.exec("
+  },
+  {
+   "nome": "a15 o grão sai com g minúsculo",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "+ '-G' + g[1] : sugerido;",
+   "para": "+ '-g' + g[1] : sugerido;"
+  },
+  {
+   "nome": "a16 o -pai em minúsculas fica no SKU da variação",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "String(skuDoKit).replace(/-PAI$/i, '') + '-G'",
+   "para": "String(skuDoKit).replace(/-PAI$/, '') + '-G'"
+  },
+  {
+   "nome": "a17 o nome do grão só vale escrito \"GRÃO:100\" (sem acento, com espaço ou em minúsculas não)",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": ".exec(EXTRA.igual(nomeDaVariacao(v)));",
+   "para": ".exec(nomeDaVariacao(v));"
+  },
+  {
+   "nome": "a18 o SKU da variação fica com o -PAI no meio (40xAE-8f-225mm-PAI-G100)",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "String(skuDoKit).replace(/-PAI$/i, '') + '-G'",
+   "para": "String(skuDoKit) + '-G'"
+  },
+  {
+   "nome": "a19 o padrão escrito na tela mostra a variação com o grão no meio",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "com o grão no fim → <span>40xAE-8f-225mm-<b>G100</b></span>.",
+   "para": "com o grão no fim → <span>40xAE-8f-g100-225mm</span>."
+  },
+  {
+   "nome": "a20 o padrão escrito na tela mostra o kit com outro SKU",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "(origem) → <span>40xAE-8f-225mm-PAI</span> (kit)",
+   "para": "(origem) → <span>4x10-AE-8f-225mm-PAI</span> (kit)"
   }
  ]
 }
