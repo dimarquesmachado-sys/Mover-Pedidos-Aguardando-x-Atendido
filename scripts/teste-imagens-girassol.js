@@ -18,7 +18,12 @@ falso('node-fetch', async (url, op) => {
   if (op.headers.Authorization !== 'Bearer ' + B.vale) return resp(401, {});
   if (id === 'produtos') return resp(200, { data: Object.values(B.banco).filter((p) => p.codigo && p.codigo.startsWith(u.searchParams.get('codigo'))) });
   const p = B.banco[id]; if (!p) return resp(404, {});
-  if (op.method === 'PATCH') { const c = JSON.parse(op.body); p.patch = c; const e = p.midia.imagens.externas; c.midia.imagens.externa.forEach((f, i) => { e[i] = f; }); p.midia.imagens.externas = e.filter((f) => f.link); return resp(200, {}); }
+  /* como o Bling de verdade: pelo "externa" cada posição troca a que estava lá (o link vazio tira); pelo "imagensURL", o campo oficial, fica a lista mandada. `comExterna` e
+     `comOficial`: o que ESTE produto grava de cada campo (o kit de variações do dono aceitava o "externa" e não gravava nada); `diz`: o que vem junto do 200 */
+  if (op.method === 'PATCH') { const c = JSON.parse(op.body), im = c.midia.imagens, campo = Object.keys(im)[0]; p.patch = c; (p.patches = p.patches || []).push(campo);
+    if (campo === 'imagensURL') p.midia.imagens.externas = (p.comOficial || ((l) => l))(im.imagensURL).filter((f) => f.link);
+    else { const e = p.midia.imagens.externas; (p.comExterna || ((l) => l))(im.externa).forEach((f, i) => { e[i] = f; }); p.midia.imagens.externas = e.filter((f) => f.link); }
+    return resp(200, p.diz || {}); }
   return resp(200, { data: JSON.parse(JSON.stringify(p)) });
 });
 const prod = (id, codigo, o) => { B.banco[id] = Object.assign({ id, codigo, nome: codigo, formato: 'S', midia: { imagens: { externas: [], internas: [] } } }, o); };
@@ -87,6 +92,11 @@ const pede = async (method, rota, corpo, token) => { const r = { cab: {}, setHea
     assert.deepStrictEqual([D2({ data: { id: 5, warnings: ['a', 'b'] } }), D2({ warnings: 'solto' }), D2({ data: { alertas: [{ descricao: 'd' }] } }), D2({ data: { avisos: [{ outro: 1 }] } }), D2({ error: { description: 'recusei' } })], ['a; b', 'solto', 'd', '{"outro":1}', 'recusei']);
     assert.deepStrictEqual([D2({ data: { id: 5, variations: { saved: [1] } } }), D2({ _raw: '<html>' }), D2({ data: { warnings: ['w'.repeat(500)] } }).length, D2({ data: { x: 'y'.repeat(500) } }).length], ['{"id":5,"variations":{"saved":[1]}}', '{"_raw":"<html>"}', 400, 300], 'sem aviso reconhecido, a resposta crua e curta'); }
   B.antes = () => resp(503, {}); assert.match((await manda()).erro, /fora do ar/); B.antes = () => resp(400, { error: 'x' }); assert.match((await manda()).erro, /400/); B.antes = null;
+  /* (31/12) o campo oficial da API, quando o Bling aceita o "externa" e não grava (o kit de variações do dono: "não tá conseguindo copiar as imagens, pq será?"): aqui, pela
+     rota da tela e com o módulo de verdade; os casos, um por um, estão no teste-imagens-campo-oficial (sem o porteiro, que põe cada chamada na fila da conta) */
+  { prod(70, 'KV70', { comExterna: () => [] }); const ditos = [], fala = console.log; console.log = (...a) => ditos.push(a.join(' '));
+    try { r = (await pede('POST', '/api/enviar-bling', { items: [{ sku: 'KV70', urls: ['u1', 'u2'] }] }, D)).j.resultados.KV70; } finally { console.log = fala; }
+    assert.deepStrictEqual([r.ok, r.qtdEnviadas, r.qtdConfirmadas, B.banco[70].patches, B.banco[70].midia.imagens.externas, ditos.filter((t) => /campo oficial/.test(t))], [true, 2, 2, ['externa', 'imagensURL'], [{ link: 'u1' }, { link: 'u2' }], ['[girassol-drive-imagens] fotos do produto 70: o Bling aceitou o "externa" e não gravou; entraram pelo campo oficial (imagensURL)']], T(JSON.stringify(r))); }
   let n = 0; B.antes = () => (n++ < 1 ? resp(401, {}) : null); assert.ok((await manda()).ok && tk.renovou === 2); n = 0; B.vale = 'doutro'; B.antes = (op) => { if (op.headers.Authorization !== 'Bearer doutro') { tk.access = 'doutro'; } return null; }; tk.access = 'x'; assert.ok((await manda()).ok && tk.renovou === 2, T('o Estoque já tinha renovado: usa o dele, sem gastar outra renovação')); B.antes = null;
   /* a tela Criar kits usa o mesmo acesso */
   r = await pede('POST', '/api/kit-previa', { skuBase: 'CAMISA-P', vezes: [2] }, D); assert.ok(r.st === 200 && r.j.base, T('kits ' + r.b));
