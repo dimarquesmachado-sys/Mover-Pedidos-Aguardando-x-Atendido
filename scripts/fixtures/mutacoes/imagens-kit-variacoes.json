@@ -67,7 +67,7 @@
   {
    "nome": "250x1x no SKU",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "if (pecasBase === 1 && /^1x(?!\\d)/i.test(skuBase))",
+   "de": "if (pecasBase === 1 && /^1x(?!\\d)/i.test(s))",
    "para": "if (false)"
   },
   {

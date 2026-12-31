@@ -26,8 +26,8 @@ const faz = (pasta, o = {}) => { let m; const pedidos = { n: 0 }; m = montar(pas
 const pedido = (k, extra, o) => Object.assign({ vezes: k.vezes, sku: k.sku, nome: k.nome, altura: k.altura, largura: k.largura, profundidade: k.profundidade, variacoes: k.variacoes.map((v) => ({ id: v.id, sku: v.sku, preco: v.preco, peso: v.peso })) }, extra === undefined ? {} : { extra }, o);
 const X = (k, o) => Object.assign({ nome: k.extra.nome, sku: k.extra.sku, preco: k.extra.preco, peso: k.extra.peso }, o), ROBO = (o) => Object.assign({ porPacote: '10', descricao: '5 polegadas Lisa' }, o);
 const previa = async (m, tok) => (await m.pedir('/api/kit-previa', { skuBase: '10-LIXA', vezes: [10] }, tok)).j, criar = async (m, q, tok) => (await m.pedir('/api/kit-criar', { skuBase: '10-LIXA', kits: [q] }, tok)).j.resultados[0];
-const rota = async (m, c, tok) => (await m.pedir('/api/kit-robo', c, tok)).j, LIGAR = (o) => Object.assign({ skuBase: '10-LIXA', sku: '10x10-LIXA', vezes: 10, porPacote: '10', descricao: '5 polegadas Lisa', ligar: true }, o);
-const SKU = '10x10-LIXA-COMBINAR', CONHECE = 'O robô das lixas conhece a ' + SKU + ': o cliente escolhe 100 lixas, de 10 em 10, entre os grãos do 10-LIXA.';
+const rota = async (m, c, tok) => (await m.pedir('/api/kit-robo', c, tok)).j, LIGAR = (o) => Object.assign({ skuBase: '10-LIXA', sku: '100xLIXA', vezes: 10, porPacote: '10', descricao: '5 polegadas Lisa', ligar: true }, o);
+const SKU = '100xLIXA-COMBINAR', CONHECE = 'O robô das lixas conhece a ' + SKU + ': o cliente escolhe 100 lixas, de 10 em 10, entre os grãos do 10-LIXA.';
 
 (async () => {
   assert.strictEqual(CAT.arquivoDaTela(), ARQ_TELA, 'o catálogo de mentira é o da pasta do teste: nada aqui escreve fora dela');
@@ -64,8 +64,8 @@ const SKU = '10x10-LIXA-COMBINAR', CONHECE = 'O robô das lixas conhece a ' + SK
     assert.deepStrictEqual([dois.estado, dois.sku, dois.podeLigar, dois.podeDesligar, dois.texto], ['nao_sei', null, false, false, 'Este kit tem mais de uma variação extra "A COMBINAR" (A1-A-COMBINAR, A2-A-COMBINAR): o robô das lixas não é ligado por aqui.']);
     assert.match(R.ligar(o(), [{ nome: 'GRÃO:A COMBINAR', sku: 'A1-A-COMBINAR' }, { nome: 'GRÃO:A COMBINAR 2', sku: 'A2-A-COMBINAR' }], ROBO(), 'diego').erro, /mais de uma variação extra "A COMBINAR"/);
     /* a extra sem o marcador no SKU (kit antigo, feito à mão): não liga por aqui, e diz o que falta */
-    const sem = R.doKit(o(), [{ nome: 'GRÃO: A COMBINAR', sku: '10x10-LIXA-KIT97' }]); assert.deepStrictEqual([sem.estado, sem.podeLigar, /não tem "COMBINAR" no nome/.test(sem.motivo)], ['fora', false, true]);
-    assert.match(R.ligar(o(), [{ nome: 'GRÃO:A COMBINAR', sku: '10x10-LIXA-KIT97' }], ROBO(), 'diego').erro, /não tem "COMBINAR" no nome/);
+    const sem = R.doKit(o(), [{ nome: 'GRÃO: A COMBINAR', sku: '100xLIXA-KIT97' }]); assert.deepStrictEqual([sem.estado, sem.podeLigar, /não tem "COMBINAR" no nome/.test(sem.motivo)], ['fora', false, true]);
+    assert.match(R.ligar(o(), [{ nome: 'GRÃO:A COMBINAR', sku: '100xLIXA-KIT97' }], ROBO(), 'diego').erro, /não tem "COMBINAR" no nome/);
     /* 31/12 — a extra com o SKU terminado em "-COMBINAR", sem o "A-" (o dono: "pra economizar letras"): dá pra ligar, como a "-A-COMBINAR" */
     { const curto = R.doKit(o(), [{ nome: 'GRÃO: A COMBINAR', sku: '100-DISCO-SECO-COMBINAR' }]); assert.deepStrictEqual([curto.estado, curto.podeLigar, curto.motivo, curto.sku], ['fora', true, null, '100-DISCO-SECO-COMBINAR']); }
     for (const ruim of [null, 'sim', [], 7]) assert.match(R.ligar(o(), [{ nome: 'GRÃO:A COMBINAR', sku: SKU }], ruim, 'diego').erro, /não dá pra entender/);
@@ -101,7 +101,7 @@ const SKU = '10x10-LIXA-COMBINAR', CONHECE = 'O robô das lixas conhece a ' + SK
 
   /* ── 31/12 — o SKU da extra terminado em "-COMBINAR" (a pessoa tira o "A-" pra economizar letras): o kit nasce, o robô fica sabendo desse SKU, a venda dele é reconhecida,
      a trava da nota o segura, e no kit que já existe a tela mostra o robô ligado ── */
-  { zera(); const mc = faz(GIR), kc = (await previa(mc)).kits[0], CURTO = '10x10-LIXA-SECO-COMBINAR', FISCAL = require('../lib/fiscal/lixas-a-combinar');
+  { zera(); const mc = faz(GIR), kc = (await previa(mc)).kits[0], CURTO = '100xLIXA-SECO-COMBINAR', FISCAL = require('../lib/fiscal/lixas-a-combinar');
     const rc = await criar(mc, pedido(kc, X(kc, { sku: CURTO, preco: '80', robo: ROBO() })));
     assert.deepStrictEqual([rc.ok, rc.faltas, rc.robo, Object.keys(noDisco()), mc.posts[0].variacoes[3].codigo], [true, [], 'O robô das lixas conhece a ' + CURTO + ': o cliente escolhe 100 lixas, de 10 em 10, entre os grãos do 10-LIXA.', [CURTO], CURTO], JSON.stringify(rc));
     const venda = { order_items: [{ quantity: 1, item: { title: 'Kit 100 Lixas Disco', seller_sku: CURTO, variation_attributes: [{ name: 'GRÃO', value_name: 'A COMBINAR' }] } }] };
@@ -115,8 +115,8 @@ const SKU = '10x10-LIXA-COMBINAR', CONHECE = 'O robô das lixas conhece a ' + SK
   for (const [extra, diz, tok] of [[{ robo: ROBO({ porPacote: '' }) }, /^Robô das lixas: diga quantas lixas vêm em cada unidade do produto pai \(de 1 a 1000\)$/], [{ robo: ROBO({ porPacote: '0' }) }, /de 1 a 1000/], [{ robo: ROBO({ porPacote: 'dez' }) }, /de 1 a 1000/], [{ robo: ROBO({ porPacote: '1e2' }) }, /de 1 a 1000/],
     [{ robo: ROBO({ porPacote: '10,5' }) }, /de 1 a 1000/], [{ robo: ROBO({ porPacote: 1001 }) }, /de 1 a 1000/], [{ robo: {} }, /de 1 a 1000/], [{ robo: ROBO({ descricao: ' ' }) }, /^Robô das lixas: diga como o robô chama este produto na conversa com o cliente/], [{ robo: ROBO({ descricao: 'x'.repeat(51) }) }, /tem 51 letras: cabe até 50/],
     [{ robo: 'sim' }, /^o pedido de avisar o robô das lixas veio de um jeito que não dá pra entender$/], [{ robo: [] }, /não dá pra entender/], [{ robo: true }, /não dá pra entender/],
-    [{ nome: 'Sortido', sku: '10x10-LIXA-SORTIDO-A-COMBINAR', robo: ROBO() }, /^o robô das lixas só reconhece a variação com "A COMBINAR" no nome \(esta se chama "Sortido"\)$/],
-    [{ sku: '10x10-LIXA-SORTIDO', robo: ROBO() }, /^Robô das lixas: o SKU 10x10-LIXA-SORTIDO não tem "COMBINAR" no nome: é esse pedaço que segura a nota automática .* \(ex\.: 10x10-LIXA-SORTIDO-COMBINAR ou 10x10-LIXA-SORTIDO-A-COMBINAR\)$/],
+    [{ nome: 'Sortido', sku: '100xLIXA-SORTIDO-A-COMBINAR', robo: ROBO() }, /^o robô das lixas só reconhece a variação com "A COMBINAR" no nome \(esta se chama "Sortido"\)$/],
+    [{ sku: '100xLIXA-SORTIDO', robo: ROBO() }, /^Robô das lixas: o SKU 100xLIXA-SORTIDO não tem "COMBINAR" no nome: é esse pedaço que segura a nota automática .* \(ex\.: 100xLIXA-SORTIDO-COMBINAR ou 100xLIXA-SORTIDO-A-COMBINAR\)$/],
     [{ sku: Object.keys(doCodigo).find((s) => CAT.MARCADOR.test(s)), robo: ROBO() }, /^Robô das lixas: o .* já está no catálogo dele, no código, com outros dados \(pai .*\)$/],
     [{ robo: ROBO() }, new RegExp('^Robô das lixas: ' + SO_ADMIN + '$'), 'f']]) {
     zera(); m = faz(GIR); k = (await previa(m)).kits[0]; r = await criar(m, pedido(k, X(k, Object.assign({ preco: '80' }, extra))), tok);
@@ -147,7 +147,7 @@ const SKU = '10x10-LIXA-COMBINAR', CONHECE = 'O robô das lixas conhece a ' + SK
   assert.deepStrictEqual([r.criado, r.ok, 'robo' in r, noDisco()], [true, false, false, null]); assert.ok(r.faltas.includes('o robô das lixas NÃO foi avisado: não consegui confirmar a variação "A COMBINAR" no kit criado. Aperte "Ver os kits": o kit que já existe tem o botão de ligar'), JSON.stringify(r.faltas));
   /* o Bling gravou o SKU de outro jeito: o que vai pro robô é o que está no Bling (é o que chega na venda) */
   zera(); m = faz(GIR, { mexe: (n) => { if (/COMBINAR/.test(n.codigo)) n.codigo = n.codigo.toLowerCase(); } }); k = (await previa(m)).kits[0]; r = await criar(m, pedido(k, X(k, { preco: '80', robo: ROBO() })));
-  assert.deepStrictEqual([r.criado, Object.keys(noDisco()), /conhece a 10x10-lixa-combinar:/.test(r.robo)], [true, ['10x10-lixa-combinar'], true], JSON.stringify(r));
+  assert.deepStrictEqual([r.criado, Object.keys(noDisco()), /conhece a 100xlixa-combinar:/.test(r.robo)], [true, ['100xlixa-combinar'], true], JSON.stringify(r));
 
   /* ── o kit que JÁ existe: o que o robô sabe da "A COMBINAR" dele, ligar e desligar ── */
   zera(); m = faz(GIR); k = (await previa(m)).kits[0]; r = await criar(m, pedido(k, X(k, { preco: '80' }))); assert.deepStrictEqual([r.ok, noDisco()], [true, null]);
@@ -158,7 +158,7 @@ const SKU = '10x10-LIXA-COMBINAR', CONHECE = 'O robô das lixas conhece a ' + SK
   const gravado = [m.posts.length, m.gravou.length];
   for (const [c, diz, tok] of [[LIGAR(), new RegExp('^' + SO_ADMIN + '$'), 'f'], [LIGAR({ ligar: undefined }), /^diga se é pra ligar ou desligar o robô$/], [LIGAR({ ligar: 'sim' }), /ligar ou desligar/], [LIGAR({ ligar: 1 }), /ligar ou desligar/], [{}, /ligar ou desligar/],
     [LIGAR({ vezes: 1 }), /^diga quantos do 10-LIXA vão no kit$/], [LIGAR({ sku: ' ' }), /diga o SKU do kit/], [LIGAR({ skuBase: 'NAO-EXISTE' }), /não existe no Bling/], [LIGAR({ skuBase: '10-LIXA-40' }), /^o robô das lixas é pra kit de produto com variações$/], [LIGAR({ sku: 'OUTRO-KIT' }), /^o OUTRO-KIT não existe no Bling$/],
-    [LIGAR({ vezes: 5 }), /^o 10x10-LIXA do Bling não é 5 x nenhuma variação do 10-LIXA: não mexo no robô por ele$/], [LIGAR({ porPacote: '' }), /^diga quantas lixas vêm em cada unidade do produto pai/], [LIGAR({ porPacote: '3,5' }), /de 1 a 1000/], [LIGAR({ descricao: '' }), /^diga como o robô chama este produto/], [LIGAR({ descricao: 'x'.repeat(51) }), /cabe até 50/],
+    [LIGAR({ vezes: 5 }), /^o 100xLIXA do Bling não é 5 x nenhuma variação do 10-LIXA: não mexo no robô por ele$/], [LIGAR({ porPacote: '' }), /^diga quantas lixas vêm em cada unidade do produto pai/], [LIGAR({ porPacote: '3,5' }), /de 1 a 1000/], [LIGAR({ descricao: '' }), /^diga como o robô chama este produto/], [LIGAR({ descricao: 'x'.repeat(51) }), /cabe até 50/],
     [{ extra: SKU, ligar: false }, new RegExp('^' + SO_ADMIN + '$'), 'f'], [{ ligar: false }, /^diga o SKU da variação "A COMBINAR"$/], [{ extra: ' ', ligar: false }, /diga o SKU da variação/], [{ extra: 7, ligar: false }, /diga o SKU da variação/], [{ extra: SKU, ligar: false }, new RegExp('^o ' + SKU + ' não está no catálogo do robô$')],
     [{ extra: Object.keys(doCodigo)[0], ligar: false }, /está no catálogo do robô pelo código: quem desliga é uma mudança no código/]]) { r = await rota(m, c, tok); assert.match(String(r.erro), diz, JSON.stringify(c)); assert.strictEqual('ok' in r, false); }
   assert.deepStrictEqual([noDisco(), m.posts.length, m.gravou.length], [null].concat(gravado));
@@ -193,7 +193,7 @@ const SKU = '10x10-LIXA-COMBINAR', CONHECE = 'O robô das lixas conhece a ' + SK
   zera(); m = faz(GIR); k = (await previa(m)).kits[0]; await criar(m, pedido(k)); k2 = (await previa(m)).kits[0]; assert.deepStrictEqual([k2.jaExiste, 'robo' in k2], [true, false]);
   assert.strictEqual((await rota(m, LIGAR())).erro, 'este kit não tem a variação extra "A COMBINAR" no Bling');
   /* a extra com outro nome: o robô não a reconheceria na venda, então não aparece */
-  zera(); m = faz(GIR); k = (await previa(m)).kits[0]; await criar(m, pedido(k, X(k, { nome: 'Sortido', sku: '10x10-LIXA-SORTIDO', preco: '80' }))); k2 = (await previa(m)).kits[0]; assert.deepStrictEqual([k2.extras, 'robo' in k2], [['GRÃO:Sortido'], false]);
+  zera(); m = faz(GIR); k = (await previa(m)).kits[0]; await criar(m, pedido(k, X(k, { nome: 'Sortido', sku: '100xLIXA-SORTIDO', preco: '80' }))); k2 = (await previa(m)).kits[0]; assert.deepStrictEqual([k2.extras, 'robo' in k2], [['GRÃO:Sortido'], false]);
   /* a "A COMBINAR" que já está no catálogo pelo CÓDIGO, de outro pai: a tela diz, e por aqui não muda */
   { zera(); const doCod = Object.keys(doCodigo).find((s) => CAT.MARCADOR.test(s)); m = faz(GIR); k = (await previa(m)).kits[0]; r = await criar(m, pedido(k, X(k, { sku: doCod, preco: '80' }))); assert.strictEqual(r.ok, true, JSON.stringify(r));
     k2 = (await previa(m)).kits[0]; assert.deepStrictEqual([k2.robo.sku, k2.robo.estado, k2.robo.difere, k2.robo.podeLigar, k2.robo.podeDesligar, k2.robo.motivo], [doCod, 'ligado', true, false, false, 'o cadastro dele está no código: só muda lá']);
@@ -226,42 +226,75 @@ const SKU = '10x10-LIXA-COMBINAR', CONHECE = 'O robô das lixas conhece a ' + SK
   tem(/if\(k\.robo\)roboDoKit\(c,k\);acertar\(c,k\);/, 'o kit que já existe mostra o que o robô sabe da "A COMBINAR" dele');
   tem(/if\(R\.podeLigar\)\{/, 'o botão de ligar só quando o servidor diz que pode'); tem(/if\(R\.podeDesligar\)\{const b=el\('button','sec','Desligar o robô'\)/, 'desligar é um botão pequeno, e só quando pode');
 
-  /* ── 31/12 — as lixas como o dono cadastra: o título "10 X Lixas …", o pai "10-…-PAI" e o grão no SKU da variação ("-PAI eu uso só no produto pai … As variações eu tiro
-     o -PAI do final" · "sempre coloco G40, G60 ou G80 no SKU da variação"). No kit: QUANTOS VÃO x O SKU DO PAI (o kit 10x10-AE-8f-225mm-G100 que ele já tinha no Bling, e o
-     "4x10-AE-8f-225mm-COMBINAR" que escolheu: "o x q dá ideia de multiplicação"), o -PAI fica só no pai do kit, cada variação leva o grão dela, e a extra sai sem o -PAI e
-     termina em -COMBINAR, sem o "A-" ("pra economizar letras") — é ESSE SKU que o robô passa a conhecer e reconhece na venda, e que a trava da nota segura ── */
-  { zera(); const PAI = '10-AE-8f-225mm-PAI', T = 'Lixas Disco Anti-Empastamento 9 Polegadas 225mm 8 Furos KaQi', GS = [40, 60, 100], FISCAL = require('../lib/fiscal/lixas-a-combinar');
-    const muda = (b, f) => { Object.assign(b[300], { codigo: PAI, nome: '10 X ' + T, descricaoCurta: 'São 10 X Lixas. ' + PAI + '.' }); f.forEach((v, i) => Object.assign(v, { codigo: '10-AE-8f-225mm-G' + GS[i], nome: '10 X ' + T + ' GRÃO: ' + GS[i] })); };
-    const m3 = faz(GIR, { muda }), ks = (await m3.pedir('/api/kit-previa', { skuBase: PAI, vezes: [4, 10] })).j.kits, vars = (n) => GS.map((g) => n + 'x10-AE-8f-225mm-G' + g);
+  /* ── 31/12 — as lixas como o dono cadastra (os SKUs e os títulos são os da planilha de produtos dele): o título "10 x Lixas …", o pai "10-AE-8f-225mm-PAI", as variações
+     "10-AE-8f-g100-225mm". O SKU do kit é TOTAL x CÓDIGO DO ITEM ("Pra daqui pra frente eu iria de total x código da lixa: 40xAE-8f-225mm-G100 e 20x225x275-SECO-G100. = ok
+     vamos assim"), o -PAI fica só no pai do kit, cada variação leva o grão dela, e a extra sai sem o -PAI e termina em -COMBINAR, sem o "A-" ("pra economizar letras") —
+     é ESSE SKU que o robô passa a conhecer e reconhece na venda, e que a trava da nota segura ── */
+  { zera(); const PAI = '10-AE-8f-225mm-PAI', T = 'Lixas 9 Pol. 225mm Anti Empastamento 8 Furos Pluma Roto Orbital Parede Teto Politriz Polimento', GS = [40, 60, 100], FISCAL = require('../lib/fiscal/lixas-a-combinar');
+    const muda = (b, f) => { Object.assign(b[300], { codigo: PAI, nome: '10 x ' + T, descricaoCurta: 'São 10 x Lixas. ' + PAI + '.' }); f.forEach((v, i) => Object.assign(v, { codigo: '10-AE-8f-g' + GS[i] + '-225mm', nome: '10 x ' + T + ' GRÃO:' + GS[i] })); };
+    const m3 = faz(GIR, { muda }), ks = (await m3.pedir('/api/kit-previa', { skuBase: PAI, vezes: [4, 10] })).j.kits, vars = (n) => GS.map((g) => n + 'xAE-8f-225mm-G' + g);
     assert.deepStrictEqual(ks.map((x) => [x.sku, x.nome, x.variacoes.map((v) => v.sku), x.extra.nome, x.extra.sku, x.extra.robo.porPacote, x.extra.robo.graos]), [
-      ['4x10-AE-8f-225mm-PAI', '40 X ' + T, vars(4), 'A COMBINAR', '4x10-AE-8f-225mm-COMBINAR', 10, ['40', '60', '100']],
-      ['10x10-AE-8f-225mm-PAI', '100 X ' + T, vars(10), 'A COMBINAR', '10x10-AE-8f-225mm-COMBINAR', 10, ['40', '60', '100']]], 'a sugestão no padrão das lixas');
-    const k3 = ks[0], S3 = '4x10-AE-8f-225mm-COMBINAR';
-    const r3 = (await m3.pedir('/api/kit-criar', { skuBase: PAI, kits: [pedido(k3, X(k3, { preco: '80', robo: { porPacote: String(k3.extra.robo.porPacote), descricao: k3.extra.robo.descricao } }))] })).j.resultados[0], e3 = (noDisco() || {})[S3] || {}, p3 = m3.posts[0];
+      ['40xAE-8f-225mm-PAI', '40 x ' + T, vars(40), 'A COMBINAR', '40xAE-8f-225mm-COMBINAR', 10, ['40', '60', '100']],
+      ['100xAE-8f-225mm-PAI', '100 x ' + T, vars(100), 'A COMBINAR', '100xAE-8f-225mm-COMBINAR', 10, ['40', '60', '100']]], 'a sugestão: total x código');
+    assert.ok(ks.every((x) => [x.sku, x.extra.sku, ...x.variacoes.map((v) => v.sku)].every((c) => c.length <= 28)), 'e nenhum SKU passa das 28 letras que o dono usa de teto ("o ideal é não passar acho q de 28 caracteres")');
+    /* "Deixa uns dizeres na tela do Criar Kits, informando o padrão ouro nosso d como tem q ser": os exemplos escritos na tela são os que a prévia de produção dá pra esta
+       família (o kit, a variação com o grão no fim, a extra) — mudou a regra e não mudou o texto, este teste cai */
+    { const padrao = ((/<details class="padrao">([\s\S]*?)<\/details>/.exec(html) || [])[1] || '').replace(/<[^>]+>/g, '');
+      for (const c of ['(origem) → ' + ks[0].sku + ' (kit)', 'com o grão no fim → ' + ks[0].variacoes[2].sku + '.', 'termina em -COMBINAR → ' + ks[0].extra.sku + '.']) assert.ok(padrao.includes(c), 'o padrão escrito na tela mostra o que a tela sugere: ' + c); }
+    /* a variação do kit: o SKU do KIT sem o -PAI + "-G" + o grão ("As variações eu tiro o -PAI do final", "sempre coloco G40, G60 ou G80 no SKU da variação") — o grão vai pro
+       fim mesmo com o do pai no meio ("10-AE-8f-g100-225mm"). Só quando se sabe: o que não é UM grão em número, ou o kit que não termina em -PAI, segue o SKU da variação do pai */
+    { const daVar = async (codigoPai, nomes) => { zera(); const mm = faz(GIR, { muda: (b, f) => { Object.assign(b[300], { codigo: codigoPai, nome: '10 x ' + T }); f.forEach((v, i) => { Object.assign(v, { codigo: '10-AE-8f-g' + GS[i] + '-225mm', nome: '10 x ' + T + ' ' + nomes[i], variacao: Object.assign({}, v.variacao, { nome: nomes[i] }) }); }); } });
+        const r = (await mm.pedir('/api/kit-previa', { skuBase: codigoPai, vezes: [4] })).j; return r.kits ? r.kits[0].variacoes.map((v) => v.sku) : r; };
+      assert.deepStrictEqual(await daVar(PAI, ['Grão: 40', 'GRAO:60', 'GRÃO : 100']), ['40xAE-8f-225mm-G40', '40xAE-8f-225mm-G60', '40xAE-8f-225mm-G100'], 'o nome do grão escrito de outro jeito');
+      assert.deepStrictEqual(await daVar(PAI, ['GRÃO:P40', 'GRÃO:60 fina', 'COR:100']), ['40xAE-8f-g40-225mm', '40xAE-8f-g60-225mm', '40xAE-8f-g100-225mm'], 'o que não é um grão em número segue o SKU da variação do pai');
+      assert.deepStrictEqual(await daVar(PAI, ['GRÃO:40;COR:Azul', 'GRÃO:60;COR:Azul', 'GRÃO:100;COR:Azul']), ['40xAE-8f-g40-225mm', '40xAE-8f-g60-225mm', '40xAE-8f-g100-225mm'], 'duas características: não é só o grão');
+      assert.deepStrictEqual(await daVar('10-AE-8f-225mm', ['GRÃO:40', 'GRÃO:60', 'GRÃO:100']), ['40xAE-8f-g40-225mm', '40xAE-8f-g60-225mm', '40xAE-8f-g100-225mm'], 'o kit que não termina em -PAI: o SKU da variação do pai');
+      assert.deepStrictEqual(await daVar('10-AE-8f-225mm-pai', ['GRÃO:40', 'GRÃO:60', 'GRÃO:100']), ['40xAE-8f-225mm-G40', '40xAE-8f-225mm-G60', '40xAE-8f-225mm-G100'], 'o -pai em minúsculas também sai');
+      zera(); }
+    const k3 = ks[0], S3 = '40xAE-8f-225mm-COMBINAR';
+    const r3 = (await m3.pedir('/api/kit-criar', { skuBase: PAI, kits: [pedido(k3, X(k3, { preco: '134,90', robo: { porPacote: String(k3.extra.robo.porPacote), descricao: k3.extra.robo.descricao } }))] })).j.resultados[0], e3 = (noDisco() || {})[S3] || {}, p3 = m3.posts[0];
     assert.deepStrictEqual([r3.ok, r3.faltas, r3.robo], [true, [], 'O robô das lixas conhece a ' + S3 + ': o cliente escolhe 40 lixas, de 10 em 10, entre os grãos do ' + PAI + '.'], JSON.stringify(r3));
-    assert.deepStrictEqual([Object.keys(noDisco()), e3.pai_10_lixas_codigo, e3.lixas_por_kit, e3.unidades_por_pacote, e3.descricao], [[S3], PAI, 40, 10, 'Disco Anti-Empastamento 9 Polegadas 225mm 8 Furos'], 'o catálogo do robô com o SKU curto');
-    assert.deepStrictEqual([p3.codigo, p3.nome, p3.variacoes.map((v) => v.codigo), p3.variacoes[3].variacao.nome, p3.descricaoCurta], ['4x10-AE-8f-225mm-PAI', '40 X ' + T, [...vars(4), S3], 'GRÃO:A COMBINAR', 'São 40 X Lixas. 4x10-AE-8f-225mm-PAI.'], 'o que vai pro Bling: o SKU encurta, o nome da variação continua "A COMBINAR"');
-    const venda = { order_items: [{ quantity: 1, item: { title: '40 X ' + T, seller_sku: S3, variation_attributes: [{ name: 'GRÃO', value_name: 'A COMBINAR' }] } }] };
+    assert.deepStrictEqual([Object.keys(noDisco()), e3.pai_10_lixas_codigo, e3.lixas_por_kit, e3.unidades_por_pacote, e3.descricao], [[S3], PAI, 40, 10, k3.extra.robo.descricao], 'o catálogo do robô com o SKU curto');
+    assert.deepStrictEqual([p3.codigo, p3.nome, p3.variacoes.map((v) => v.codigo), p3.variacoes[3].variacao.nome, p3.descricaoCurta], ['40xAE-8f-225mm-PAI', '40 x ' + T, [...vars(40), S3], 'GRÃO:A COMBINAR', 'São 40 x Lixas. 40xAE-8f-225mm-PAI.'], 'o que vai pro Bling: o SKU encurta, o nome da variação continua "A COMBINAR"');
+    const venda = { order_items: [{ quantity: 1, item: { title: '40 x ' + T, seller_sku: S3, variation_attributes: [{ name: 'GRÃO', value_name: 'A COMBINAR' }] } }] };
     assert.deepStrictEqual([ML.temVariacaoACombinar(venda), ML.extrairSkuACombinar(venda).sku, SERVICO.listarCatalogo()[S3].lixas_por_kit, CAT.motivoDoSku(S3), FISCAL.temLixaACombinar([{ codigo: S3 }])], [true, S3, 40, null, true], 'a venda desse SKU acorda o robô, e a trava da nota o segura pelo marcador');
 
-    /* o kit que o dono JÁ TINHA no Bling nesse formato (10x10-AE-8f-225mm-PAI, com a "A COMBINAR" de SKU 10x10-AE-8f-225mm-COMBINAR), feito sem o robô: a tela o reconhece
-       e deixa ligar o robô nele */
-    { zera(); const m5 = faz(GIR, { muda }), k5 = (await m5.pedir('/api/kit-previa', { skuBase: PAI, vezes: [10] })).j.kits[0]; assert.strictEqual((await m5.pedir('/api/kit-criar', { skuBase: PAI, kits: [pedido(k5, X(k5, { preco: '337,90' }))] })).j.resultados[0].ok, true);
-      const ja = (await m5.pedir('/api/kit-previa', { skuBase: PAI, vezes: [10] })).j.kits[0], S5 = '10x10-AE-8f-225mm-COMBINAR'; assert.deepStrictEqual([ja.sku, ja.jaExiste, ja.extras, ja.robo.sku, ja.robo.estado, ja.robo.podeLigar, ja.robo.motivo, noDisco()], ['10x10-AE-8f-225mm-PAI', true, ['GRÃO:A COMBINAR'], S5, 'fora', true, null, null], JSON.stringify(ja.robo));
-      const lig = (await m5.pedir('/api/kit-robo', { skuBase: PAI, sku: ja.sku, vezes: 10, porPacote: '10', descricao: '9 polegadas', ligar: true })).j; assert.deepStrictEqual([lig.ok, lig.robo.estado, Object.keys(noDisco()), noDisco()[S5].lixas_por_kit, noDisco()[S5].pai_10_lixas_codigo], [true, 'ligado', [S5], 100, PAI], JSON.stringify(lig)); }
+    /* os kits que o dono JÁ TEM no Bling, feitos à mão antes disto (10x10-AE-8f-225mm-PAI, as variações 10x10-AE-8f-225mm-G100, a "A COMBINAR" 10x10-AE-8f-225mm-COMBINAR,
+       sem o robô): a tela os reconhece pelo SKU da regra de antes e pela composição, e deixa ligar o robô neles */
+    { zera(); const m5 = faz(GIR, { muda }), k5 = (await m5.pedir('/api/kit-previa', { skuBase: PAI, vezes: [10] })).j.kits[0], dele = pedido(k5, X(k5, { sku: '10x10-AE-8f-225mm-COMBINAR', preco: '337,90' }), { sku: '10x10-AE-8f-225mm-PAI' }); dele.variacoes.forEach((v, i) => { v.sku = '10x10-AE-8f-225mm-G' + GS[i]; });
+      assert.strictEqual((await m5.pedir('/api/kit-criar', { skuBase: PAI, kits: [dele] })).j.resultados[0].ok, true);
+      const ja = (await m5.pedir('/api/kit-previa', { skuBase: PAI, vezes: [10] })).j.kits[0], S5 = '10x10-AE-8f-225mm-COMBINAR'; assert.deepStrictEqual([ja.sku, ja.jaExiste, ja.naoAcerta, ja.extras, ja.robo.sku, ja.robo.estado, ja.robo.podeLigar, ja.robo.motivo, noDisco()], ['10x10-AE-8f-225mm-PAI', true, null, ['GRÃO:A COMBINAR'], S5, 'fora', true, null, null], JSON.stringify(ja.robo));
+      const lig = (await m5.pedir('/api/kit-robo', { skuBase: PAI, sku: ja.sku, vezes: 10, porPacote: '10', descricao: '9 Pol. 225mm Anti Empastamento 8 Furos Pluma', ligar: true })).j; assert.deepStrictEqual([lig.ok, lig.robo.estado, Object.keys(noDisco()), noDisco()[S5].lixas_por_kit, noDisco()[S5].pai_10_lixas_codigo], [true, 'ligado', [S5], 100, PAI], JSON.stringify(lig));
+      /* o kit de 2 dele saiu "20x10-AE-8f-225mm-PAI" (o total na frente do SKU inteiro do pai), com as variações 20x10-…-G100 e a extra 2x10-AE-8f-225mm-COMBINAR, e fica
+         assim ("paciência, já tão lá … cadastrei eles desse jeito no GS1 Brasil pra pegar o EAN"): a tela o reconhece também, e não oferece criar outro kit de 2 */
+      const k2 = (await m5.pedir('/api/kit-previa', { skuBase: PAI, vezes: [2] })).j.kits[0], de2 = pedido(k2, X(k2, { sku: '2x10-AE-8f-225mm-COMBINAR', preco: '67,90' }), { sku: '20x10-AE-8f-225mm-PAI' }); de2.variacoes.forEach((v, i) => { v.sku = '20x10-AE-8f-225mm-G' + GS[i]; });
+      assert.deepStrictEqual([k2.sku, !!k2.jaExiste], ['20xAE-8f-225mm-PAI', false], 'antes de existir, o de 2 sai com o SKU de hoje');
+      assert.strictEqual((await m5.pedir('/api/kit-criar', { skuBase: PAI, kits: [de2] })).j.resultados[0].ok, true);
+      const ja2 = (await m5.pedir('/api/kit-previa', { skuBase: PAI, vezes: [2] })).j.kits[0]; assert.deepStrictEqual([ja2.sku, ja2.jaExiste, ja2.naoAcerta, ja2.robo.sku, ja2.robo.podeLigar], ['20x10-AE-8f-225mm-PAI', true, null, '2x10-AE-8f-225mm-COMBINAR', true], JSON.stringify(ja2.robo));
+      /* e esse "20x10-…" (o kit de 2) não é o kit de 20 pacotes, que pela regra de antes de 31/12 teria o mesmo SKU: a composição não bate, a tela oferece criar o de 20 */
+      const k20 = (await m5.pedir('/api/kit-previa', { skuBase: PAI, vezes: [20] })).j.kits[0]; assert.deepStrictEqual([k20.sku, !!k20.jaExiste, k20.variacoes[0].sku, k20.extra.sku], ['200xAE-8f-225mm-PAI', false, '200xAE-8f-225mm-G40', '200xAE-8f-225mm-COMBINAR'], JSON.stringify([k20.sku, k20.jaExiste, k20.naoAcerta])); }
 
-    /* o kit que nasceu com o SKU que a tela sugeriu na manhã de 31/12 (40-…-PAI, a extra 40-…-A-COMBINAR): continua sendo "o que já existe", tratado pelo SKU dele — a tela
-       não oferece criar outro igual */
+    /* o kit que nasceu com o SKU que a tela sugeriu na manhã de 31/12 (40-…-PAI, a extra 40-…-A-COMBINAR): continua sendo "o que já existe", tratado pelo SKU dele */
     zera(); const ANTES = '40-AE-8f-225mm-PAI', ver = async (mm) => (await mm.pedir('/api/kit-previa', { skuBase: PAI, vezes: [4, 10] })).j.kits.map((x) => [x.sku, !!x.jaExiste, x.naoAcerta || null]);
     const m4 = faz(GIR, { muda }), k4 = (await m4.pedir('/api/kit-previa', { skuBase: PAI, vezes: [4] })).j.kits[0], velho = pedido(k4, X(k4, { sku: '40-AE-8f-225mm-A-COMBINAR', preco: '80' }), { sku: ANTES }); velho.variacoes.forEach((v, i) => { v.sku = '40-AE-8f-225mm-G' + GS[i]; });
     assert.strictEqual((await m4.pedir('/api/kit-criar', { skuBase: PAI, kits: [velho] })).j.resultados[0].ok, true, 'o kit com os SKUs de antes');
-    assert.deepStrictEqual(await ver(m4), [[ANTES, true, null], ['10x10-AE-8f-225mm-PAI', false, null]], 'o kit de antes já existe; o de 10, que não existe, sai com o SKU de hoje');
+    assert.deepStrictEqual(await ver(m4), [[ANTES, true, null], ['100xAE-8f-225mm-PAI', false, null]], 'o kit de antes já existe; o de 10, que não existe, sai com o SKU de hoje');
     { const kk = (await m4.pedir('/api/kit-previa', { skuBase: PAI, vezes: [4] })).j.kits[0]; assert.deepStrictEqual([kk.extras, kk.robo.sku, kk.robo.podeLigar], [['GRÃO:A COMBINAR'], '40-AE-8f-225mm-A-COMBINAR', true], 'e o robô é ligado nele pelo SKU que ele tem');
       const lig = await m4.pedir('/api/kit-robo', { skuBase: PAI, sku: kk.sku, vezes: 4, porPacote: '10', descricao: '9 polegadas', ligar: true }); assert.deepStrictEqual([lig.j.ok, Object.keys(noDisco())], [true, ['40-AE-8f-225mm-A-COMBINAR']], JSON.stringify(lig.j)); }
     /* o SKU de antes num produto que não é este kit: não vale; achou e o Bling não devolveu o produto: não sabe, e não oferece criar outro */
     const outro = (b, f) => { muda(b, f); b[900] = { id: 900, codigo: ANTES, nome: 'Outra coisa', formato: 'S', situacao: 'A' }; };
-    assert.deepStrictEqual((await ver(faz(GIR, { muda: outro })))[0], ['4x10-AE-8f-225mm-PAI', false, null], 'o SKU de antes num produto simples');
-    assert.deepStrictEqual((await ver(faz(GIR, { muda: outro, antes: (met, u) => (met === 'GET' && /\/produtos\/900$/.test(u.pathname) ? [200, { data: null }] : null) })))[0], [ANTES, true, 'o Bling não devolveu o kit que já existe: aperte "Ver os kits" de novo'], 'achou o SKU de antes e não leu'); }
+    assert.deepStrictEqual((await ver(faz(GIR, { muda: outro })))[0], ['40xAE-8f-225mm-PAI', false, null], 'o SKU de antes num produto simples');
+    assert.deepStrictEqual((await ver(faz(GIR, { muda: outro, antes: (met, u) => (met === 'GET' && /\/produtos\/900$/.test(u.pathname) ? [200, { data: null }] : null) })))[0], [ANTES, true, 'o Bling não devolveu o kit que já existe: aperte "Ver os kits" de novo'], 'achou o SKU de antes e não leu');
+
+    /* a folha de lixa a seco (o pai 5-225x275-SECO-PAI, as variações 5x225x275-SECO-G100): 4 pacotes = 20x225x275-SECO-…, 20 pacotes = 100x…; nunca 4x5x… */
+    zera(); const SECO = '5-225x275-SECO-PAI', TS = 'Lixas Folha 225x275mm Massa Parede Madeira Gesso Grão Multiuso';
+    const mudaSeco = (b, f) => { Object.assign(b[300], { codigo: SECO, nome: '5 x ' + TS }); f.forEach((v, i) => Object.assign(v, { codigo: '5x225x275-SECO-G' + GS[i], nome: '5 x ' + TS + ' GRÃO:' + GS[i] })); };
+    const m6 = faz(GIR, { muda: mudaSeco }), ss = (await m6.pedir('/api/kit-previa', { skuBase: SECO, vezes: [4, 20] })).j.kits;
+    assert.deepStrictEqual(ss.map((x) => [x.sku, x.nome, x.variacoes.map((v) => v.sku), x.extra.sku, x.extra.robo.porPacote]), [
+      ['20x225x275-SECO-PAI', '20 x ' + TS, GS.map((g) => '20x225x275-SECO-G' + g), '20x225x275-SECO-COMBINAR', 5],
+      ['100x225x275-SECO-PAI', '100 x ' + TS, GS.map((g) => '100x225x275-SECO-G' + g), '100x225x275-SECO-COMBINAR', 5]], 'a folha a seco: total x código');
+    const k6 = ss[1], r6 = (await m6.pedir('/api/kit-criar', { skuBase: SECO, kits: [pedido(k6, X(k6, { preco: '250', robo: { porPacote: '5', descricao: k6.extra.robo.descricao } }))] })).j.resultados[0], e6 = (noDisco() || {})['100x225x275-SECO-COMBINAR'] || {};
+    assert.deepStrictEqual([r6.ok, e6.pai_10_lixas_codigo, e6.lixas_por_kit, e6.unidades_por_pacote, FISCAL.temLixaACombinar([{ codigo: '100x225x275-SECO-COMBINAR' }])], [true, SECO, 100, 5, true], JSON.stringify(r6)); }
 
   fs.rmSync(dir, { recursive: true, force: true }); console.log = calado; console.error = erroDe;
   console.log('[KIT-ROBO] ok — a variação "A COMBINAR" do kit avisa o robô das lixas: só na empresa dele, só o admin, conferido antes de criar e gravado depois');

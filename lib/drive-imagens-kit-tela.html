@@ -13,6 +13,7 @@ button{font-size:14px;padding:8px 12px;border:0;border-radius:5px;background:#0d
 .ok{color:#176b2c}.err{color:#b3261e}.av{color:#7a4d00}.c6{flex:1;min-width:240px}.c7{flex:2;min-width:min(276px,100%)}.c8{flex:1;min-width:min(210px,calc(100% - 104px))}.linha+.av{margin-top:6px}.vars{border-top:1px solid #e2e4ea;margin-top:8px}.var{border-bottom:1px solid #eef0f4;padding:6px 0}.var b{display:block;font-size:13px}
 [hidden]{display:none!important}.todas{margin-top:8px;font-weight:600;color:#0d47a1}.todas input{width:110px;margin-left:6px}.nota{font-size:12px;color:#555;margin-top:6px}#msg{min-height:18px;margin:6px 0}
 button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10px;font-size:13px}button.sec:disabled{color:#999;border-color:#999;background:#fff}.robo{margin-top:6px}.robo .linha{margin-top:4px}#plDiz{margin-top:6px}
+.padrao{margin-top:6px;font-size:12px;color:#555}.padrao summary{cursor:pointer;color:#0d47a1}.padrao .nota{margin-top:4px;line-height:1.5}.padrao span,.padrao b{white-space:nowrap}
 </style></head><body>
 <div class="topo"><h1>Criar kits no Bling — {{EMPRESA}}</h1><a href="/{{PASTA}}/">← Imagens</a></div>
 <div class="card"><div class="linha">
@@ -20,6 +21,14 @@ button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10
 <label class="c3">Quantos dele em cada kit?<input id="qtds" placeholder="2, 3, 5"></label>
 <button id="ver">Ver os kits</button></div>
 <div class="nota">Exemplo: <b>2</b> cria um kit com 2 do produto pai. Pra criar vários de uma vez, separe por vírgula. Se o pai tem variações, o kit sai com as mesmas, e em cada kit dá pra pedir mais uma, sem composição.</div>
+<details class="padrao"><summary>📏 Padrão ouro do SKU: <b>TOTAL x código do item</b> — ex.: <span>40xAE-8f-225mm-G100</span></summary>
+<div class="nota">• O número na frente do <b>x</b> é o <b>total</b> que o cliente recebe, o mesmo do título: "40 x Lixas…" → <span><b>40x</b>AE-8f-225mm-G100</span>. Um número só: nada de 4x10-… nem de 2x5x…<br>
+• Quantos pacotes saem do estoque quem diz é a composição no Bling (4 do pacote de 10), não o SKU.<br>
+• O <b>-PAI</b> fica só no produto pai: <span>10-AE-8f-225mm-PAI</span> (origem) → <span>40xAE-8f-225mm-PAI</span> (kit).<br>
+• Variação: sem o -PAI, com o grão no fim → <span>40xAE-8f-225mm-<b>G100</b></span>.<br>
+• Variação extra: o nome é <b>A COMBINAR</b> e o SKU termina em <b>-COMBINAR</b> → <span>40xAE-8f-225mm-COMBINAR</span>.<br>
+• Quando o número já faz parte do nome, ele também é o total: <span>K5G x 4 = K20G</span>.<br>
+• Até 28 letras no SKU. A tela já sugere assim; o que vier diferente, acerte no campo antes de criar.</div></details>
 <div id="msg" aria-live="polite"></div></div>
 <div class="card" id="plan" hidden><div class="linha"><button class="sec" id="plBaixar">⬇ Baixar planilha</button><button class="sec" id="plSubir">⬆ Subir planilha</button><input type="file" id="plArq" accept=".xlsx,.xls" hidden></div>
 <div class="nota" id="plNota">Pra muitas variações: baixe a planilha dos kits, troque no Excel o SKU, o preço, o peso e o código de barras, e suba de volta. A tela é preenchida pra você conferir antes de criar.</div><div class="estado" id="plDiz" aria-live="polite" hidden></div></div>

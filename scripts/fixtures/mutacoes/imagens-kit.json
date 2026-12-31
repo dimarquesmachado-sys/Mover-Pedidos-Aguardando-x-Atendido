@@ -92,8 +92,8 @@
   {
    "nome": "k15 o SKU sem quantidade conta itens",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": ": vezes + 'x' + skuBase;",
-   "para": ": pecasBase * vezes + 'x' + skuBase;"
+   "de": ": vezes + 'x' + s;",
+   "para": ": pecasBase * vezes + 'x' + s;"
   },
   {
    "nome": "k16 dobra a maior medida",
@@ -186,40 +186,40 @@
    "para": "pecasBase + '(\\\\s+' + escRe(palavra) + ')', 'gi')"
   },
   {
-   "nome": "k31 o SKU que começa pela contagem volta a trocar o número (40-AE-…), em vez de 4x10-AE-…",
+   "nome": "k31 o SKU que começa pela contagem e um separador não vira total x código (sai 40-AE-…, com o hífen)",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "  if (!regra && pecasBase > 1 && new RegExp('^' + pecasBase + '[-_.]').test(skuBase)) return vezes + 'x' + skuBase;\n",
+   "de": "  if (!regra && comeca('(?:[-_](?=[A-Za-z0-9])|[.](?=[A-Za-z]))')) return total + 'x' + s.slice(n + 1);\n",
    "para": ""
   },
   {
-   "nome": "k32 a medida \"10x10\" do começo do SKU é tratada como contagem",
+   "nome": "k32 o pai \"contagem x código\" com a contagem repetida empilha os multiplicadores (2x10x10-…)",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "'(?=[-_.]|x(?!\\\\d))', 'i')",
-   "para": "'(?=[-_.]|x)', 'i')"
+   "de": "  if (!regra && comeca('x')) return total + s.slice(n);\n",
+   "para": ""
   },
   {
-   "nome": "k33 só o hífen separa a contagem do resto do SKU",
+   "nome": "k33 na regra da manhã de 31/12 só o hífen separa a contagem",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "'(?=[-_.]|x(?!\\\\d))'",
-   "para": "'(?=[-]|x(?!\\\\d))'"
+   "de": "if (regra === 'manha' && comeca('[-_.]'))",
+   "para": "if (regra === 'manha' && comeca('[-]'))"
   },
   {
-   "nome": "k34 a troca do número da frente come o SKU errado",
+   "nome": "k34 a regra da manhã de 31/12 come o SKU errado",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "String(skuBase).slice(String(pecasBase).length);",
-   "para": "String(skuBase).slice(1);"
+   "de": "comeca('[-_.]')) return total + s.slice(n);",
+   "para": "comeca('[-_.]')) return total + s.slice(1);"
   },
   {
-   "nome": "k35 a frente do SKU fica só com quantos vão (2-…), não com o total",
+   "nome": "k35 a regra da manhã de 31/12 põe quantos vão, não o total",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "return pecasBase * vezes + String(skuBase).slice(",
-   "para": "return vezes + String(skuBase).slice("
+   "de": "comeca('[-_.]')) return total + s.slice(n);",
+   "para": "comeca('[-_.]')) return vezes + s.slice(n);"
   },
   {
    "nome": "k36 o X maiúsculo depois da contagem do SKU não vale",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "x(?!\\\\d))', 'i').test(skuBase)",
-   "para": "x(?!\\\\d))').test(skuBase)"
+   "de": "new RegExp('^' + pecasBase + re, 'i').test(s);",
+   "para": "new RegExp('^' + pecasBase + re).test(s);"
   },
   {
    "nome": "k37 o kit que nasceu com o SKU de uma regra de antes não é mais reconhecido (a tela oferece criar outro)",
@@ -260,7 +260,7 @@
   {
    "nome": "k43 o SKU da manhã de 31/12 (40-AE-…) não é mais procurado",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "[...new Set([skuKit(base.codigo, itensDoPai(base.nome), vezes, 'manha'), ",
+   "de": "[...new Set([skuKit(base.codigo, itens, vezes, 'manha'), ",
    "para": "[...new Set(["
   },
   {
@@ -270,22 +270,112 @@
    "para": "const a = acertos(kit || {}, base, k.vezes);"
   },
   {
-   "nome": "k45 a contagem seguida de x também vira NxSKU (10x-LIXA → 2x10x-LIXA)",
+   "nome": "k45 só o hífen conta como separador depois da contagem (10_LX fica 40_LX)",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "'[-_.]').test(skuBase)) return vezes + 'x' + skuBase;",
-   "para": "'[-_.x]').test(skuBase)) return vezes + 'x' + skuBase;"
+   "de": "comeca('(?:[-_](?=[A-Za-z0-9])|[.](?=[A-Za-z]))')) return total + 'x'",
+   "para": "comeca('(?:[-](?=[A-Za-z0-9])|[.](?=[A-Za-z]))')) return total + 'x'"
   },
   {
-   "nome": "k46 só o hífen conta como separador depois da contagem",
+   "nome": "k46 o separador solto vira x (10--AE → 20x-AE)",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "'[-_.]').test(skuBase)) return vezes + 'x' + skuBase;",
-   "para": "'[-]').test(skuBase)) return vezes + 'x' + skuBase;"
+   "de": "if (!regra && comeca('(?:[-_](?=[A-Za-z0-9])|[.](?=[A-Za-z]))'))",
+   "para": "if (!regra && comeca('[-_.]'))"
   },
   {
-   "nome": "k47 o kit sai NxSKU sem o x (410-AE-…)",
+   "nome": "k47 o kit sai sem o x (40AE-8f-…)",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "'[-_.]').test(skuBase)) return vezes + 'x' + skuBase;",
-   "para": "'[-_.]').test(skuBase)) return vezes + skuBase;"
+   "de": "return total + 'x' + s.slice(n + 1);",
+   "para": "return total + s.slice(n + 1);"
+  },
+  {
+   "nome": "k48 o separador do pai fica junto do x (40x-AE-8f-…)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "return total + 'x' + s.slice(n + 1);",
+   "para": "return total + 'x' + s.slice(n);"
+  },
+  {
+   "nome": "k49 o pai \"contagem x código\" ganha quantos vão, não o total (4x225x275-…)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (!regra && comeca('x')) return total + s.slice(n);",
+   "para": "if (!regra && comeca('x')) return vezes + s.slice(n);"
+  },
+  {
+   "nome": "k50 a regra de hoje entra nas de antes (a tela para de procurar o kit 2x10-… que já existe)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "if (!regra && comeca('(?:[-_](?=[A-Za-z0-9])|[.](?=[A-Za-z]))'))",
+   "para": "if (comeca('(?:[-_](?=[A-Za-z0-9])|[.](?=[A-Za-z]))'))"
+  },
+  {
+   "nome": "k51 a contagem trocada no meio do SKU usa quantos vão, não o total (K5G x 4 = K4G)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "s.replace(re, (_, a) => a + total)",
+   "para": "s.replace(re, (_, a) => a + vezes)"
+  },
+  {
+   "nome": "k52 o kit digitado é procurado com quantos vão na frente, não com o total (20x10-… deixa de ser achado)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "? itens * vezes + 'x' + base.codigo : hoje;",
+   "para": "? vezes + 'x' + base.codigo : hoje;"
+  },
+  {
+   "nome": "k53 o SKU digitado é procurado até no pai que já é \"contagem x código\" (20x5x225x275-…)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "new RegExp('^' + itens + '[-_.]').test(String(base.codigo)) ? itens",
+   "para": "true ? itens"
+  },
+  {
+   "nome": "k54 a lista dos SKUs de antes traz o SKU de hoje junto",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": ", digitado])].filter((sku) => sku !== hoje);",
+   "para": ", digitado])];"
+  },
+  {
+   "nome": "k55 o padrão ouro escrito na tela diz outra regra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "<summary>📏 Padrão ouro do SKU: <b>TOTAL x código do item</b>",
+   "para": "<summary>📏 Padrão ouro do SKU: <b>quantos x SKU do pai</b>"
+  },
+  {
+   "nome": "k56 o padrão escrito na tela ensina a extra com -A-COMBINAR",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "→ <span>40xAE-8f-225mm-COMBINAR</span>.<br>",
+   "para": "→ <span>40xAE-8f-225mm-A-COMBINAR</span>.<br>"
+  },
+  {
+   "nome": "k57 o padrão escrito na tela ensina os ganchos de outro jeito",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "<span>K5G x 4 = K20G</span>.<br>",
+   "para": "<span>K5G x 4 = 4xK5G</span>.<br>"
+  },
+  {
+   "nome": "k58 o padrão escrito na tela some",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "<details class=\"padrao\"><summary>",
+   "para": "<details class=\"padra\"><summary>"
+  },
+  {
+   "nome": "k59 o padrão escrito na tela ensina o kit com o -PAI na variação",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "com o grão no fim → <span>40xAE-8f-225mm-<b>G100</b></span>.",
+   "para": "com o grão no fim → <span>40xAE-8f-225mm-PAI-<b>G100</b></span>."
+  },
+  {
+   "nome": "k60 o SKU de exemplo do padrão quebra no meio no celular",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ".padrao span,.padrao b{white-space:nowrap}",
+   "para": ""
+  },
+  {
+   "nome": "k61 o ponto de um número quebrado some do SKU (10.5mm-CABO → 40x5mm-CABO)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "|[.](?=[A-Za-z]))')) return total + 'x'",
+   "para": "|[.](?=[A-Za-z0-9]))')) return total + 'x'"
+  },
+  {
+   "nome": "k62 o ponto antes de letra não separa mais a contagem (10.LX fica 40.LX)",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "(?:[-_](?=[A-Za-z0-9])|[.](?=[A-Za-z]))')) return total + 'x'",
+   "para": "(?:[-_](?=[A-Za-z0-9]))')) return total + 'x'"
   }
  ]
 }
