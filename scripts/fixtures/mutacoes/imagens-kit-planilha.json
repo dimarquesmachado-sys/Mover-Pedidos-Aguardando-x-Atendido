@@ -1,0 +1,488 @@
+{
+ "origem": "31/12/2026 — a planilha dos kits na tela Criar kits: baixar o que está na tela, editar no Excel (SKU, preço, peso, código de barras) e subir de volta pra preencher a tela",
+ "testes": [
+  "scripts/teste-imagens-kit-planilha.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 tudo vira número na planilha",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return /^\\d+([.,]\\d+)?$/.test(s)?Number(s.replace(',','.')):s};",
+   "para": "return Number(s.replace(',','.'))};"
+  },
+  {
+   "nome": "p2 o preço com vírgula não vira número",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return /^\\d+([.,]\\d+)?$/.test(s)?Number(s.replace(',','.')):s};",
+   "para": "return /^\\d+([.,]\\d+)?$/.test(s)?Number(s):s};"
+  },
+  {
+   "nome": "p3 o preço volta sem as 2 casas",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "(casas?v.toFixed(casas):String(Math.round(v*1000)/1000)).replace('.',',')",
+   "para": "(String(Math.round(v*1000)/1000)).replace('.',',')"
+  },
+  {
+   "nome": "p4 o peso volta com a sujeira da conta",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "(casas?v.toFixed(casas):String(Math.round(v*1000)/1000)).replace('.',',')",
+   "para": "(casas?v.toFixed(casas):String(v)).replace('.',',')"
+  },
+  {
+   "nome": "p5 o número volta com ponto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "(casas?v.toFixed(casas):String(Math.round(v*1000)/1000)).replace('.',','):String(v==null?'':v).trim();",
+   "para": "(casas?v.toFixed(casas):String(Math.round(v*1000)/1000)):String(v==null?'':v).trim();"
+  },
+  {
+   "nome": "p6 o texto do preço volta com os espaços",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ".replace('.',','):String(v==null?'':v).trim();\nconst plId",
+   "para": ".replace('.',','):String(v==null?'':v);\nconst plId"
+  },
+  {
+   "nome": "p7 o SKU numérico ganha vírgula",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const plId=(v)=>typeof v==='number'&&Number.isFinite(v)?String(v):String(v==null?'':v).trim();",
+   "para": "const plId=(v)=>typeof v==='number'&&Number.isFinite(v)?String(v).replace('.',','):String(v==null?'':v).trim();"
+  },
+  {
+   "nome": "p8 o SKU volta com os espaços",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const plId=(v)=>typeof v==='number'&&Number.isFinite(v)?String(v):String(v==null?'':v).trim();",
+   "para": "const plId=(v)=>typeof v==='number'&&Number.isFinite(v)?String(v):String(v==null?'':v);"
+  },
+  {
+   "nome": "p9 a planilha sai sem a linha do kit",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "L.push([k.vezes,'kit','',k.pai,'',k.sku,'','','']);",
+   "para": ""
+  },
+  {
+   "nome": "p10 a variação sai sem o componente",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "L.push([k.vezes,'variação',v.nome,v.doPai,k.vezes,v.sku,",
+   "para": "L.push([k.vezes,'variação',v.nome,'',k.vezes,v.sku,"
+  },
+  {
+   "nome": "p11 a variação sai sem a quantidade",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "L.push([k.vezes,'variação',v.nome,v.doPai,k.vezes,v.sku,",
+   "para": "L.push([k.vezes,'variação',v.nome,v.doPai,'',v.sku,"
+  },
+  {
+   "nome": "p12 a extra marcada não sai na planilha",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(k.extra)L.push([k.vezes,'extra',",
+   "para": "if(false)L.push([k.vezes,'extra',"
+  },
+  {
+   "nome": "p13 o preço sai como texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "plNum(v.preco),plNum(v.peso),v.ean]));",
+   "para": "v.preco,plNum(v.peso),v.ean]));"
+  },
+  {
+   "nome": "p14 o cabeçalho só é procurado na 1ª linha",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "for(let i=0;i<Math.min(aoa.length,20)&&cab<0;i++)",
+   "para": "for(let i=0;i<1&&cab<0;i++)"
+  },
+  {
+   "nome": "p15 o cabeçalho é procurado na planilha inteira",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "for(let i=0;i<Math.min(aoa.length,20)&&cab<0;i++)",
+   "para": "for(let i=0;i<aoa.length&&cab<0;i++)"
+  },
+  {
+   "nome": "p16 qualquer planilha com \"quantos do pai\" passa por a dos kits",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if('vezes' in o&&'tipo' in o&&'comp' in o){cab=i;onde=o}",
+   "para": "if('vezes' in o){cab=i;onde=o}"
+  },
+  {
+   "nome": "p17 a planilha sem coluna de campo nenhum passa",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!['sku','preco','peso','ean'].some(k=>k in onde))return{erro:",
+   "para": "if(false)return{erro:"
+  },
+  {
+   "nome": "p18 a linha vazia vira linha com defeito",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!r.some(c=>String(c==null?'':c).trim()))continue;",
+   "para": ""
+  },
+  {
+   "nome": "p19 a linha que não diz o que é entra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!tipo||!Number.isInteger(vezes)||vezes<2){ruins.push(i+1);continue}",
+   "para": "if(!Number.isInteger(vezes)||vezes<2){ruins.push(i+1);continue}"
+  },
+  {
+   "nome": "p20 a linha com \"quantos do pai\" quebrado entra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!tipo||!Number.isInteger(vezes)||vezes<2){ruins.push(i+1);continue}",
+   "para": "if(!tipo||vezes<2){ruins.push(i+1);continue}"
+  },
+  {
+   "nome": "p21 a linha de 1 do pai entra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!tipo||!Number.isInteger(vezes)||vezes<2){ruins.push(i+1);continue}",
+   "para": "if(!tipo||!Number.isInteger(vezes)){ruins.push(i+1);continue}"
+  },
+  {
+   "nome": "p22 o número da linha com defeito sai errado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "{ruins.push(i+1);continue}",
+   "para": "{ruins.push(i);continue}"
+  },
+  {
+   "nome": "p23 o número da linha lida sai errado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const l={n:i+1,vezes,tipo,",
+   "para": "const l={n:i,vezes,tipo,"
+  },
+  {
+   "nome": "p24 a coluna que não veio esvazia o campo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if('peso' in onde)l.peso=plTxt(r[onde.peso]);",
+   "para": "l.peso=plTxt(r[onde.peso]);"
+  },
+  {
+   "nome": "p25 o preço lido sem as 2 casas",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if('preco' in onde)l.preco=plTxt(r[onde.preco],2);",
+   "para": "if('preco' in onde)l.preco=plTxt(r[onde.preco]);"
+  },
+  {
+   "nome": "p26 o SKU lido como se fosse número",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if('sku' in onde){l.sku=plId(r[onde.sku]);",
+   "para": "if('sku' in onde){l.sku=plTxt(r[onde.sku]);"
+  },
+  {
+   "nome": "p26b o SKU que chegou como número não é marcado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(typeof r[onde.sku]==='number')l.skuNum=true}",
+   "para": "if(false)l.skuNum=true}"
+  },
+  {
+   "nome": "p27 \"variação\" com acento não é reconhecida",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "TIPO={KIT:'kit',VARIACAO:'var',EXTRA:'extra'}",
+   "para": "TIPO={KIT:'kit','VARIAÇÃO':'var',EXTRA:'extra'}"
+  },
+  {
+   "nome": "p28 a coluna do componente é lida como a do SKU",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "comp:/^COMPONENTE/,sku:/^SKU$/,",
+   "para": "comp:/^COMPONENTE/,sku:/SKU/,"
+  },
+  {
+   "nome": "p29 o nome da coluna liga pro acento",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const plChave=(t)=>String(t==null?'':t).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ').trim().toUpperCase();",
+   "para": "const plChave=(t)=>String(t==null?'':t).replace(/\\s+/g,' ').trim().toUpperCase();"
+  },
+  {
+   "nome": "p30 o kit já criado entra na planilha",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return m&&!m.disabled&&c.querySelector('[data-var]')}",
+   "para": "return m&&c.querySelector('[data-var]')}"
+  },
+  {
+   "nome": "p31 o kit sem variações entra na planilha",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return m&&!m.disabled&&c.querySelector('[data-var]')}",
+   "para": "return m&&!m.disabled}"
+  },
+  {
+   "nome": "p32 a extra desmarcada entra na planilha",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "X=ex&&ex.checked?ex.closest('.var'):null;",
+   "para": "X=ex?ex.closest('.var'):null;"
+  },
+  {
+   "nome": "p33 sem \"Ver os kits\" a planilha tenta ler a tela",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "function plDaTela(){if(!atual)return[];",
+   "para": "function plDaTela(){"
+  },
+  {
+   "nome": "p34 a planilha lê o SKU sem tirar os espaços da tela",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const x=e.querySelector('[data-'+m+'='+a+']');return x?x.value.trim():''};",
+   "para": "const x=e.querySelector('[data-'+m+'='+a+']');return x?x.value:''};"
+  },
+  {
+   "nome": "p35 a planilha de outro produto preenche a tela",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(outro)return{erro:'esta planilha é do produto '",
+   "para": "if(false)return{erro:'esta planilha é do produto '"
+  },
+  {
+   "nome": "p36 o produto da planilha é comparado com a caixa que veio",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const outro=linhas.find(l=>l.tipo==='kit'&&plSku(l.comp)!==plSku(atual.base.sku));",
+   "para": "const outro=linhas.find(l=>l.tipo==='kit'&&l.comp!==atual.base.sku);"
+  },
+  {
+   "nome": "p36b o produto da planilha é comparado sem o acento",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const outro=linhas.find(l=>l.tipo==='kit'&&plSku(l.comp)!==plSku(atual.base.sku));",
+   "para": "const outro=linhas.find(l=>l.tipo==='kit'&&plChave(l.comp)!==plChave(atual.base.sku));"
+  },
+  {
+   "nome": "p37 a linha vai pro 1º kit da tela, seja de quantos for",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const k=porVezes.get(l.vezes);if(!k){semKit.add(l.vezes);return}",
+   "para": "const k=cards[0];if(!k){semKit.add(l.vezes);return}"
+  },
+  {
+   "nome": "p38 o SKU do kit da planilha não é posto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(l.tipo==='kit'){poe(k.c.querySelector('[data-c=sku]'),l.sku);kits++;return}",
+   "para": "if(l.tipo==='kit'){kits++;return}"
+  },
+  {
+   "nome": "p39 a variação só é achada com a caixa que veio",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const v=l.tipo==='var'?plAcha(k.variacoes,l.comp,y=>y.doPai):null;",
+   "para": "const v=l.tipo==='var'?(k.variacoes.find(y=>y.doPai===l.comp)||null):null;"
+  },
+  {
+   "nome": "p40 a variação é achada pela ordem das linhas",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const v=l.tipo==='var'?plAcha(k.variacoes,l.comp,y=>y.doPai):null;",
+   "para": "const v=l.tipo==='var'?k.variacoes[vars%k.variacoes.length]:null;"
+  },
+  {
+   "nome": "p40b o SKU se compara sem o acento (\"CAFE\" = \"CAFÉ\")",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const plSku=(t)=>String(t==null?'':t).trim().toUpperCase();",
+   "para": "const plSku=(t)=>plChave(t);"
+  },
+  {
+   "nome": "p40c o componente é achado sem o acento",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const cx=lista.filter(y=>plSku(de(y))===plSku(s));",
+   "para": "const cx=lista.filter(y=>plChave(de(y))===plChave(s));"
+  },
+  {
+   "nome": "p40d o escrito igual não ganha do que só difere na caixa",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(ig.length)return ig.length===1?ig[0]:null;const cx",
+   "para": "const cx"
+  },
+  {
+   "nome": "p40e dois que servem: fica com o primeiro",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return cx.length===1?cx[0]:null};",
+   "para": "return cx[0]||null};"
+  },
+  {
+   "nome": "p40f dois escritos iguais: fica com o primeiro",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(ig.length)return ig.length===1?ig[0]:null;const cx",
+   "para": "if(ig.length)return ig[0];const cx"
+  },
+  {
+   "nome": "p40g a linha repetida entra por cima da primeira",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(feitos.has(alvo)){repetidas.push(l.n);return}",
+   "para": "if(false){repetidas.push(l.n);return}"
+  },
+  {
+   "nome": "p40h a linha repetida não é dita",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(repetidas.length)av.push(",
+   "para": "if(false)av.push("
+  },
+  {
+   "nome": "p40i o mesmo componente em outro kit é dito repetido",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const alvo=l.tipo==='kit'?k:l.tipo==='extra'?k.extra:v;",
+   "para": "const alvo=l.tipo==='kit'?k:l.tipo==='extra'?k.extra:l.comp;"
+  },
+  {
+   "nome": "p40j o SKU que veio como número não é dito",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(numeros.length)av.push(",
+   "para": "if(false)av.push("
+  },
+  {
+   "nome": "p40k a linha que não entrou é citada no aviso do número",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "feitos.add(alvo);if(l.skuNum)numeros.push(l.n);",
+   "para": "feitos.add(alvo);"
+  },
+  {
+   "nome": "p40l as colunas de texto saem sem o formato Texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(c.t==='s')c.z='@'});",
+   "para": "if(false)c.z='@'});"
+  },
+  {
+   "nome": "p40m o código de barras sai sem o formato Texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const PL_TEXTO=[1,2,3,5,8];",
+   "para": "const PL_TEXTO=[1,2,3,5];"
+  },
+  {
+   "nome": "p40n o SKU sai sem o formato Texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const PL_TEXTO=[1,2,3,5,8];",
+   "para": "const PL_TEXTO=[1,2,3,8];"
+  },
+  {
+   "nome": "p40o o preço sai com o formato Texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const PL_TEXTO=[1,2,3,5,8];",
+   "para": "const PL_TEXTO=[1,2,3,5,6,8];"
+  },
+  {
+   "nome": "p40p a planilha baixada não usa a folha com o formato Texto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "ws=plFolha(X,plLinhas(ks)),wb=X.utils.book_new();",
+   "para": "ws=X.utils.aoa_to_sheet(plLinhas(ks)),wb=X.utils.book_new();"
+  },
+  {
+   "nome": "p41 o campo travado é mexido",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "poe=(x,v)=>{if(x&&v!==undefined&&!x.disabled){",
+   "para": "poe=(x,v)=>{if(x&&v!==undefined){"
+  },
+  {
+   "nome": "p42 a coluna que não veio põe \"undefined\" no campo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "poe=(x,v)=>{if(x&&v!==undefined&&!x.disabled){",
+   "para": "poe=(x,v)=>{if(x&&!x.disabled){"
+  },
+  {
+   "nome": "p43 o campo preenchido não avisa a tela",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "{x.value=v;if(x.oninput)x.oninput()}};",
+   "para": "{x.value=v}};"
+  },
+  {
+   "nome": "p44 o campo sem aviso quebra a subida",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "{x.value=v;if(x.oninput)x.oninput()}};",
+   "para": "{x.value=v;x.oninput()}};"
+  },
+  {
+   "nome": "p45 só o SKU sobe da planilha",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "CAMPOS4=['sku','preco','peso','ean'];",
+   "para": "CAMPOS4=['sku'];"
+  },
+  {
+   "nome": "p46 a extra da planilha não é posta",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "CAMPOS4.forEach(a=>poe(k.extra.d.querySelector('[data-x='+a+']'),l[a]));vars++;return}",
+   "para": "vars++;return}"
+  },
+  {
+   "nome": "p47 a conta do que ficou de fora sai invertida",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!vistos.has(v))faltou++",
+   "para": "if(vistos.has(v))faltou++"
+  },
+  {
+   "nome": "p48 a variação preenchida não entra na conta",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "vistos.add(v);vars++});",
+   "para": "vistos.add(v)});"
+  },
+  {
+   "nome": "p48b a variação preenchida é contada como de fora",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "vistos.add(v);vars++});",
+   "para": "vars++});"
+  },
+  {
+   "nome": "p49 a linha de kit que não está na tela não é dita",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(semKit.size)av.push(",
+   "para": "if(false)av.push("
+  },
+  {
+   "nome": "p50 o componente que não é do produto não é dito",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(semVar.length)av.push(",
+   "para": "if(false)av.push("
+  },
+  {
+   "nome": "p51 a lista do que não é do produto sai inteira",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "semVar.slice(0,5).join(', ')",
+   "para": "semVar.join(', ')"
+  },
+  {
+   "nome": "p52 a extra ignorada não é dita",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(extraFora.length)av.push(",
+   "para": "if(false)av.push("
+  },
+  {
+   "nome": "p53 as linhas com defeito não são ditas",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(ruins.length)av.push(",
+   "para": "if(false)av.push("
+  },
+  {
+   "nome": "p54 a lista das linhas com defeito sai inteira",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "lista(ruins,8)+' da planilha não '",
+   "para": "ruins.join(', ')+' da planilha não '"
+  },
+  {
+   "nome": "p55 as variações que ficaram como estavam não são ditas",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(faltou)av.push(",
+   "para": "if(false)av.push("
+  },
+  {
+   "nome": "p56 o mesmo arquivo não pode ser subido de novo",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const f=$('plArq').files[0];$('plArq').value='';if(!f)return;",
+   "para": "const f=$('plArq').files[0];if(!f)return;"
+  },
+  {
+   "nome": "p57 a planilha é lida já formatada pelo Excel",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})",
+   "para": "X.utils.sheet_to_json(ws,{header:1,raw:false,defval:''})"
+  },
+  {
+   "nome": "p58 a planilha sobe e baixa enquanto a tela grava",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "for(const b of ['ver','criar','corrigirTodos','plBaixar','plSubir'])",
+   "para": "for(const b of ['ver','criar','corrigirTodos'])"
+  },
+  {
+   "nome": "p59 o cartão da planilha aparece só com kit que já existe",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$('plan').hidden=!atual.kits.some(k=>!k.erro&&!k.jaExiste&&k.variacoes);",
+   "para": "$('plan').hidden=!atual.kits.some(k=>!k.erro&&k.variacoes);"
+  },
+  {
+   "nome": "p60 o recado e a explicação aparecem juntos",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$('plDiz').hidden=!t;$('plNota').hidden=!!t};",
+   "para": "$('plDiz').hidden=!t};"
+  },
+  {
+   "nome": "p61 o aviso do que ficou de fora sai verde",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "fez&&!a.av.length?'ok':'av')}",
+   "para": "fez?'ok':'av')}"
+  },
+  {
+   "nome": "p62 o erro da planilha de outro produto não aparece",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const a=plAplicar(r.linhas,r.ruins);if(a.erro)return plDiz('✖ '+a.erro,'err');",
+   "para": "const a=plAplicar(r.linhas,r.ruins);"
+  }
+ ]
+}

@@ -12,7 +12,7 @@ button{font-size:14px;padding:8px 12px;border:0;border-radius:5px;background:#0d
 .fotos{display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:13px;color:#222}.fotos img{width:30px;height:30px;object-fit:contain;border:1px solid #e2e4ea;border-radius:4px;flex:none}
 .ok{color:#176b2c}.err{color:#b3261e}.av{color:#7a4d00}.c6{flex:1;min-width:240px}.c7{flex:2;min-width:240px}.linha+.av{margin-top:6px}.vars{border-top:1px solid #e2e4ea;margin-top:8px}.var{border-bottom:1px solid #eef0f4;padding:6px 0}.var b{display:block;font-size:13px}
 [hidden]{display:none!important}.todas{margin-top:8px;font-weight:600;color:#0d47a1}.todas input{width:110px;margin-left:6px}.nota{font-size:12px;color:#555;margin-top:6px}#msg{min-height:18px;margin:6px 0}
-button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10px;font-size:13px}button.sec:disabled{color:#999;border-color:#999;background:#fff}.robo{margin-top:6px}.robo .linha{margin-top:4px}
+button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10px;font-size:13px}button.sec:disabled{color:#999;border-color:#999;background:#fff}.robo{margin-top:6px}.robo .linha{margin-top:4px}#plDiz{margin-top:6px}
 </style></head><body>
 <div class="topo"><h1>Criar kits no Bling — {{EMPRESA}}</h1><a href="/{{PASTA}}/">← Imagens</a></div>
 <div class="card"><div class="linha">
@@ -21,6 +21,8 @@ button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10
 <button id="ver">Ver os kits</button></div>
 <div class="nota">Exemplo: <b>2</b> cria um kit com 2 do produto pai. Pra criar vários de uma vez, separe por vírgula. Se o pai tem variações, o kit sai com as mesmas, e em cada kit dá pra pedir mais uma, sem composição.</div>
 <div id="msg" aria-live="polite"></div></div>
+<div class="card" id="plan" hidden><div class="linha"><button class="sec" id="plBaixar">⬇ Baixar planilha</button><button class="sec" id="plSubir">⬆ Subir planilha</button><input type="file" id="plArq" accept=".xlsx,.xls" hidden></div>
+<div class="nota" id="plNota">Pra muitas variações: baixe a planilha dos kits, troque no Excel o SKU, o preço, o peso e o código de barras, e suba de volta. A tela é preenchida pra você conferir antes de criar.</div><div class="estado" id="plDiz" aria-live="polite" hidden></div></div>
 <div class="card" id="todos" hidden><button id="corrigirTodos"></button> <span class="estado" id="andaTodos"></span></div>
 <div id="lista"></div>
 <div class="card" id="fim" hidden><button id="criar">Criar no Bling</button>
@@ -28,7 +30,7 @@ button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10
 <script>
 const API='/{{PASTA}}/api/',$=(i)=>document.getElementById(i);let atual=null,fila=[],ocupado=0;
 /* enquanto grava, nenhum outro botão de lote responde; a fila é sempre a dos kits que estão na tela */
-const trava=(d)=>{ocupado+=d;for(const b of ['ver','criar','corrigirTodos'])$(b).disabled=ocupado>0};
+const trava=(d)=>{ocupado+=d;for(const b of ['ver','criar','corrigirTodos','plBaixar','plSubir'])$(b).disabled=ocupado>0};
 const semFila=()=>{fila=[];$('todos').hidden=true};
 const CAMPOS=[['nome','Título','c5'],['sku','SKU','c1'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['altura','Alt. cm','c4'],['largura','Larg. cm','c4'],['profundidade','Fundo cm','c4'],['ean','Código de barras (EAN), opcional','c3']];
 const CAMPOS_VAR=[['sku','SKU','c3'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['ean','Código de barras (EAN), opcional','c3']];
@@ -91,7 +93,7 @@ function desenhar(){const L=$('lista');L.textContent='';let algum=false;fila=[];
   const m=el('input');m.type='checkbox';m.checked=!k.jaExiste;m.disabled=!!k.jaExiste;m.dataset.marca=1;t.append(m,el('span','',k.sku+' = '+k.vezes+' x '+atual.base.sku));
   t.append(el('span','estado '+(k.jaExiste?'av':''),k.jaExiste?'já existe no Bling':''));c.append(t);
   if(!k.jaExiste){algum=true;c.append(marcaFotos(k));if(k.variacoes)variacoes(c,k);else{c.append(campos(el('div','linha'),k,CAMPOS,'c'));c.append(el('div','nota',k.custo==null?'':'Fornecedor: o do '+atual.base.sku+' · custo e compra R$ '+k.custo.toFixed(2).replace('.',',')))}}else{if(k.extras&&k.extras.length)c.append(el('div','nota','Variação extra, sem composição: '+k.extras.join(', ')+'.'));if(k.robo)roboDoKit(c,k);acertar(c,k);if(k.semFotos&&!k.naoAcerta)botaoFotos(c,k)}
-  L.append(c)});$('fim').hidden=!algum;$('todos').hidden=fila.length<2;$('corrigirTodos').textContent='Corrigir os '+fila.length+' no Bling';$('andaTodos').textContent=''}
+  L.append(c)});$('fim').hidden=!algum;$('todos').hidden=fila.length<2;$('corrigirTodos').textContent='Corrigir os '+fila.length+' no Bling';$('andaTodos').textContent='';$('plan').hidden=!atual.kits.some(k=>!k.erro&&!k.jaExiste&&k.variacoes);plDiz('')}
 /* as fotos do produto de origem (o dono, 29/12: "por cada kit no topo quando cria, se deseja copiar a foto do produto original") */
 function marcaFotos(k){const F=atual.base.fotos||{n:0,motivo:''};if(!F.n)return el('div','fotos nota',F.motivo?'Sem foto pra copiar: '+F.motivo+'.':'');
  const l=el('label','fotos'),m=el('input'),g=el('img');m.type='checkbox';m.dataset.fotos=1;g.src=F.capa;g.alt='';g.onerror=()=>g.remove();l.append(m,g,el('span','','Copiar as fotos do '+atual.base.sku+(k.variacoes?' (cada variação leva as dela)':'')));return l}
@@ -119,9 +121,78 @@ function acertar(c,k){const pai=atual.base.sku;if(k.naoAcerta)return c.append(el
 $('corrigirTodos').onclick=async()=>{const n=fila.filter(x=>!x.b.disabled);if(!n.length)return;let ok=0;trava(1);
  for(let i=0;i<n.length;i++){$('andaTodos').className='estado';$('andaTodos').textContent='Corrigindo '+(i+1)+' de '+n.length+'…';if(await n[i].faz())ok++}
  $('andaTodos').className='estado '+(ok===n.length?'ok':'av');$('andaTodos').textContent=ok===n.length?'✔ '+ok+' corrigidos e conferidos':ok+' de '+n.length+' corrigidos: veja o motivo em cada um, aqui embaixo';trava(-1);$('corrigirTodos').disabled=ok===n.length};
+/* a planilha dos kits (o dono, 31/12: "disponibiliza tb uma planilha q mostre os componentes e suas quantidades, e o sku pra edição, q eu consiga download e depois eu subindo … ajudaria
+   pra casos em q forem dezenas de variacoes"). Tudo no navegador: baixar monta o .xlsx com o que está na tela; subir PREENCHE a tela — quem cria é o botão de sempre, e o servidor confere o
+   que veio da planilha como confere o que é digitado. Vale pros kits novos de produto com variações. A linha é achada por quantos do pai vão no kit + o SKU do componente. */
+const PL_CAB=['Quantos do pai no kit','O que é','Variação','Componente (SKU no produto pai)','Quantidade','SKU','Preço R$','Peso kg','Código de barras (EAN)'],PL_SEM='(sem composição)';
+const plChave=(t)=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase();
+/* da tela pra planilha: "78,90" → 78.9 (número, pra dar pra fazer conta no Excel); o que não é um número simples vai como texto, igual */
+const plNum=(t)=>{const s=String(t==null?'':t).trim();return /^\d+([.,]\d+)?$/.test(s)?Number(s.replace(',','.')):s};
+/* da planilha pra tela: o número vira o texto que a tela usa (o preço com 2 casas, o peso com até 3); o SKU e o código de barras nunca ganham vírgula; texto vai como veio */
+const plTxt=(v,casas)=>typeof v==='number'&&Number.isFinite(v)?(casas?v.toFixed(casas):String(Math.round(v*1000)/1000)).replace('.',','):String(v==null?'':v).trim();
+const plId=(v)=>typeof v==='number'&&Number.isFinite(v)?String(v):String(v==null?'':v).trim();
+/* o SKU se compara como o servidor compara: sem ligar pra caixa nem pra sobra de espaço — e o acento É parte dele ("CAFE" e "CAFÉ" são dois produtos; Codex #2626) */
+const plSku=(t)=>String(t==null?'':t).trim().toUpperCase();
+/* acha UM da lista por SKU: o escrito igual; sem ele, o único que só difere na caixa; dois que servem, nenhum (não se escolhe por ordem) */
+const plAcha=(lista,sku,de)=>{const s=String(sku==null?'':sku).trim(),ig=lista.filter(y=>String(de(y)).trim()===s);if(ig.length)return ig.length===1?ig[0]:null;const cx=lista.filter(y=>plSku(de(y))===plSku(s));return cx.length===1?cx[0]:null};
+/* a folha do Excel: as colunas de TEXTO (o que é, a variação, o componente, o SKU e o código de barras) vão com o formato Texto, as vazias também — senão, ao editar, o Excel tira o zero
+   da frente do código de barras e faz de "10-12" uma data, e a tela receberia outro SKU sem ninguém ver (Codex #2626) */
+const PL_TEXTO=[1,2,3,5,8];
+function plFolha(X,L){const ws=X.utils.aoa_to_sheet(L);for(let i=1;i<L.length;i++)PL_TEXTO.forEach(j=>{const a=X.utils.encode_cell({r:i,c:j}),c=ws[a]||(ws[a]={t:'s',v:''});if(c.t==='s')c.z='@'});ws['!cols']=[10,10,22,30,11,34,10,9,24].map(w=>({wch:w}));return ws}
+function plLinhas(lista){const L=[PL_CAB.slice()];lista.forEach(k=>{L.push([k.vezes,'kit','',k.pai,'',k.sku,'','','']);k.variacoes.forEach(v=>L.push([k.vezes,'variação',v.nome,v.doPai,k.vezes,v.sku,plNum(v.preco),plNum(v.peso),v.ean]));
+  if(k.extra)L.push([k.vezes,'extra',k.extra.nome,PL_SEM,'',k.extra.sku,plNum(k.extra.preco),plNum(k.extra.peso),k.extra.ean])});return L}
+/* as linhas da planilha → { linhas:[{ n, vezes, tipo, comp, sku?, skuNum?, preco?, peso?, ean? }], ruins:[nº da linha] } | { erro }. `skuNum`: o SKU veio como NÚMERO (o Excel pode ter mexido). As colunas são achadas pelo NOME (a ordem pode mudar); a coluna
+   que não está na planilha não mexe no campo dela */
+function plLer(aoa){const COL={vezes:/^QUANTOS DO PAI/,tipo:/^O QUE E/,comp:/^COMPONENTE/,sku:/^SKU$/,preco:/^PRECO/,peso:/^PESO/,ean:/^CODIGO DE BARRAS|^EAN/},TIPO={KIT:'kit',VARIACAO:'var',EXTRA:'extra'};
+ let cab=-1,onde={};for(let i=0;i<Math.min(aoa.length,20)&&cab<0;i++){const o={};(aoa[i]||[]).forEach((c,j)=>{const t=plChave(c);for(const k in COL)if(!(k in o)&&COL[k].test(t))o[k]=j});if('vezes' in o&&'tipo' in o&&'comp' in o){cab=i;onde=o}}
+ if(cab<0)return{erro:'esta não parece a planilha dos kits: não achei as colunas "'+PL_CAB[0]+'", "'+PL_CAB[1]+'" e "'+PL_CAB[3]+'"'};
+ if(!['sku','preco','peso','ean'].some(k=>k in onde))return{erro:'a planilha não tem nenhuma das colunas que a tela lê (SKU, Preço, Peso, Código de barras)'};
+ const linhas=[],ruins=[];
+ for(let i=cab+1;i<aoa.length;i++){const r=aoa[i]||[];if(!r.some(c=>String(c==null?'':c).trim()))continue;const tipo=TIPO[plChave(r[onde.tipo])],vezes=Number(String(r[onde.vezes]==null?'':r[onde.vezes]).trim()||NaN);
+  if(!tipo||!Number.isInteger(vezes)||vezes<2){ruins.push(i+1);continue}
+  const l={n:i+1,vezes,tipo,comp:plId(r[onde.comp])};if('sku' in onde){l.sku=plId(r[onde.sku]);if(typeof r[onde.sku]==='number')l.skuNum=true}if('preco' in onde)l.preco=plTxt(r[onde.preco],2);if('peso' in onde)l.peso=plTxt(r[onde.peso]);if('ean' in onde)l.ean=plId(r[onde.ean]);linhas.push(l)}
+ return{linhas,ruins}}
+/* os kits NOVOS de produto com variações que estão na tela, com o que está escrito neles agora */
+function plDaTela(){if(!atual)return[];const g=(e,m,a)=>{const x=e.querySelector('[data-'+m+'='+a+']');return x?x.value.trim():''};
+ return [...document.querySelectorAll('#lista .card')].filter(c=>{const m=c.querySelector('[data-marca]');return m&&!m.disabled&&c.querySelector('[data-var]')}).map(c=>{const k=atual.kits[c.dataset.i],ex=c.querySelector('[data-extra]'),X=ex&&ex.checked?ex.closest('.var'):null;
+  return{c,vezes:k.vezes,pai:atual.base.sku,sku:g(c,'c','sku'),variacoes:[...c.querySelectorAll('[data-var]')].map(d=>{const v=k.variacoes.find(y=>String(y.id)===d.dataset.var);return{d,nome:v.nome,doPai:v.doPai,sku:g(d,'v','sku'),preco:g(d,'v','preco'),peso:g(d,'v','peso'),ean:g(d,'v','ean')}}),
+   extra:X?{d:X,nome:g(X,'x','nome'),sku:g(X,'x','sku'),preco:g(X,'x','preco'),peso:g(X,'x','peso'),ean:g(X,'x','ean')}:null}})}
+/* preenche a tela com as linhas lidas → { kits, vars, av:[o que ficou de fora ou pede conferência] } | { erro } (a planilha de outro produto não preenche nada). A linha repetida (o mesmo
+   kit e o mesmo componente) não entra: vale a primeira, e a outra é dita */
+function plAplicar(linhas,ruins){const cards=plDaTela(),porVezes=new Map(cards.map(k=>[k.vezes,k])),poe=(x,v)=>{if(x&&v!==undefined&&!x.disabled){x.value=v;if(x.oninput)x.oninput()}};
+ const outro=linhas.find(l=>l.tipo==='kit'&&plSku(l.comp)!==plSku(atual.base.sku));if(outro)return{erro:'esta planilha é do produto '+(outro.comp||'(sem SKU)')+', e na tela está o '+atual.base.sku+': nada foi preenchido'};
+ let kits=0,vars=0;const semKit=new Set(),semVar=[],extraFora=[],repetidas=[],numeros=[],vistos=new Set(),feitos=new Set(),CAMPOS4=['sku','preco','peso','ean'];
+ linhas.forEach(l=>{const k=porVezes.get(l.vezes);if(!k){semKit.add(l.vezes);return}
+  const v=l.tipo==='var'?plAcha(k.variacoes,l.comp,y=>y.doPai):null;if(l.tipo==='var'&&!v){semVar.push(l.comp||('linha '+l.n));return}
+  if(l.tipo==='extra'&&!k.extra){extraFora.push(l.vezes);return}
+  const alvo=l.tipo==='kit'?k:l.tipo==='extra'?k.extra:v;if(feitos.has(alvo)){repetidas.push(l.n);return}feitos.add(alvo);if(l.skuNum)numeros.push(l.n);
+  if(l.tipo==='kit'){poe(k.c.querySelector('[data-c=sku]'),l.sku);kits++;return}
+  if(l.tipo==='extra'){CAMPOS4.forEach(a=>poe(k.extra.d.querySelector('[data-x='+a+']'),l[a]));vars++;return}
+  CAMPOS4.forEach(a=>poe(v.d.querySelector('[data-v='+a+']'),l[a]));vistos.add(v);vars++});
+ let faltou=0;cards.forEach(k=>k.variacoes.forEach(v=>{if(!vistos.has(v))faltou++}));
+ const av=[],lista=(l,n)=>l.slice(0,n).join(', ')+(l.length>n?'…':'');if(semKit.size)av.push('não há na tela kit novo de '+[...semKit].join(', ')+' x '+atual.base.sku+' (essas linhas não entraram)');
+ if(semVar.length)av.push('não é variação deste produto: '+semVar.slice(0,5).join(', ')+(semVar.length>5?' e mais '+(semVar.length-5):''));
+ if(extraFora.length)av.push('a variação extra do kit de '+extraFora.join(', ')+' não está marcada na tela: marque e suba de novo');
+ if(repetidas.length)av.push((repetidas.length>1?'as linhas ':'a linha ')+lista(repetidas,8)+' da planilha '+(repetidas.length>1?'repetem':'repete')+' um kit ou um componente que já tinha vindo: valeu a primeira');
+ if(numeros.length)av.push('o SKU '+(numeros.length>1?'das linhas ':'da linha ')+lista(numeros,8)+' veio como número: confira na tela se o Excel não mexeu nele');
+ if(ruins.length)av.push((ruins.length>1?'as linhas ':'a linha ')+lista(ruins,8)+' da planilha não '+(ruins.length>1?'dizem':'diz')+' "kit", "variação" ou "extra", ou está sem quantos do pai');
+ if(faltou)av.push(faltou+(faltou>1?' variações da tela não estavam na planilha e ficaram como estavam':' variação da tela não estava na planilha e ficou como estava'));
+ return{kits,vars,av}}
+const plLib=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,nao)=>{const s=document.createElement('script');s.src='/comum/terceiros/xlsx-0.18.5.js';s.onload=()=>(window.XLSX?ok(window.XLSX):nao(new Error('o leitor de planilha não carregou')));s.onerror=()=>nao(new Error('não consegui carregar o leitor de planilha'));document.head.append(s)});
+/* o recado da planilha fica no lugar da explicação (um ou outro: sem gastar altura no celular) */
+const plDiz=(t,c)=>{$('plDiz').className='estado '+(c||'');$('plDiz').textContent=t||'';$('plDiz').hidden=!t;$('plNota').hidden=!!t};
+$('plBaixar').onclick=async()=>{const ks=plDaTela();if(!ks.length)return plDiz('Não há kit novo com variações na tela.','av');trava(1);plDiz('Montando a planilha…');
+ try{const X=await plLib(),ws=plFolha(X,plLinhas(ks)),wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Kits');X.writeFile(wb,'kits-'+atual.base.sku.replace(/[^A-Za-z0-9._-]+/g,'_')+'.xlsx');
+  plDiz('✔ Planilha baixada ('+ks.length+(ks.length>1?' kits':' kit')+'). Edite no Excel e suba de volta por aqui.','ok')}catch(e){plDiz('Não deu pra montar a planilha: '+e.message,'err')}finally{trava(-1)}};
+$('plSubir').onclick=()=>$('plArq').click();
+$('plArq').onchange=async()=>{const f=$('plArq').files[0];$('plArq').value='';if(!f)return;trava(1);plDiz('Lendo a planilha…');
+ try{const X=await plLib(),wb=X.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],r=plLer(ws?X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}):[]);
+  if(r.erro)return plDiz('✖ '+r.erro,'err');const a=plAplicar(r.linhas,r.ruins);if(a.erro)return plDiz('✖ '+a.erro,'err');const fez=a.vars||a.kits;
+  plDiz((fez?'✔ Planilha lida: '+a.vars+(a.vars===1?' variação':' variações')+' e '+a.kits+(a.kits===1?' SKU de kit preenchidos':' SKUs de kit preenchidos')+'. Confira na tela e aperte "Criar no Bling".':'⚠ Nada da planilha é dos kits novos que estão na tela.')+(a.av.length?' Atenção: '+a.av.join('; ')+'.':''),fez&&!a.av.length?'ok':'av')}
+ catch(e){plDiz('Não consegui ler a planilha: '+e.message,'err')}finally{trava(-1)}};
 $('ver').onclick=async()=>{const q=$('qtds').value.split(/[^0-9]+/).filter(Boolean).map(Number);
  if(!$('base').value.trim()||!q.length)return msg('Preencha o SKU do produto pai e quantos dele vão no kit.','err');
- trava(1);semFila();$('fim').hidden=true;$('lista').textContent='';msg('Lendo no Bling…');
+ trava(1);semFila();$('fim').hidden=$('plan').hidden=true;$('lista').textContent='';msg('Lendo no Bling…');
  try{const r=await api('kit-previa',{skuBase:$('base').value.trim(),vezes:q});
   if(r.erro)return msg(r.erro,'err');atual=r;msg(r.base.nome+' — R$ '+br((r.base.preco||0).toFixed(2))+(r.base.variacoes?' · '+r.base.variacoes+' variações':'')+(r.base.fornecedor?' · custo R$ '+br(r.base.fornecedor.custo.toFixed(2))+(r.base.fornecedor.nome?' · fornecedor '+r.base.fornecedor.nome:''):'')+(r.base.semFornecedor?(r.base.variacoes?'. Vai ter variação sem fornecedor: ':'. O kit vai ficar sem fornecedor: ')+r.base.semFornecedor:''),r.base.semFornecedor?'av':'');desenhar()}catch(e){msg('Não deu: '+e.message,'err')}finally{trava(-1)}};
 $('criar').onclick=async()=>{const cs=[...document.querySelectorAll('#lista .card')].filter(c=>{const m=c.querySelector('[data-marca]');return m&&m.checked&&!m.disabled});
@@ -137,7 +208,7 @@ $('criar').onclick=async()=>{const cs=[...document.querySelectorAll('#lista .car
    if(x.ok){ok++;s.className='estado ok';s.textContent='✔ criado e conferido'}else if(x.criado){s.className='estado av';s.textContent='⚠ criado, mas confira: '+x.faltas.join('; ')}else{s.className='estado err';s.textContent='✖ '+x.erro}
    if(x.criado&&x.avisos)x.avisos.forEach(t=>cs[i].append(el('div','av',t)));if(x.criado&&x.robo)cs[i].append(el('div','ok','🤖 '+x.robo));
    if(x.criado||x.jaExiste||x.incerto){m.checked=false;m.disabled=true;cs[i].querySelectorAll('[data-c],[data-x],[data-extra],[data-v],[data-todas],[data-fotos]').forEach(e=>e.disabled=true);cs[i].querySelectorAll('[data-robo],[data-r]').forEach(e=>e.disabled=true)}});
-  $('fim').hidden=!document.querySelector('[data-marca]:not(:disabled)');
+  $('fim').hidden=!document.querySelector('[data-marca]:not(:disabled)');$('plan').hidden=!plDaTela().length;
   /* as fotos, depois de todos criados: a falha de uma foto não é falha do kit */
   let foto=true;for(let i=0;i<r.resultados.length;i++){if(!r.resultados[i].criado)continue;const q=cs[i].querySelector('[data-fotos]'),s=cs[i].querySelector('.estado');
    if(!q)continue;const n=1+(kits[i].variacoes||[]).length+(kits[i].extra?1:0),b=(o)=>botaoFotos(cs[i],Object.assign({sku:kits[i].sku,vezes:kits[i].vezes,produtos:n,semFotos:n},o));if(!q.checked){b();continue}
