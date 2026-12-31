@@ -74,8 +74,8 @@
   {
    "nome": "cria outra linha em vez de acertar",
    "arquivo": "lib/drive-imagens-kit-fornecedor.js",
-   "de": "return { mudar, id: dele.id, corpo };",
-   "para": "return { mudar, corpo };"
+   "de": "return { mudar, partes, id: dele.id, corpo };",
+   "para": "return { mudar, partes, corpo };"
   },
   {
    "nome": "nao confere depois de gravar",
@@ -274,6 +274,102 @@
    "arquivo": "lib/drive-imagens-kit-fornecedor.js",
    "de": "linhas = linhas.filter((x) => !semDono(x));",
    "para": ""
+  },
+  {
+   "nome": "h1 a linha \"Não definido\" do Bling não é dita no que está hoje",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "const hoje = !vazia ? 'vazio' : 'vazio (o Bling tem só a linha",
+   "para": "const hoje = true ? 'vazio' : 'vazio (o Bling tem só a linha"
+  },
+  {
+   "nome": "h2 o custo que a linha \"Não definido\" não tem vira R$ 0,00",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "(num(vazia.precoCusto) == null ? '' : ', com custo ' + reais(vazia.precoCusto))",
+   "para": "(', com custo ' + reais(vazia.precoCusto))"
+  },
+  {
+   "nome": "h3 o custo de hoje da linha \"Não definido\" some do texto",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "(num(vazia.precoCusto) == null ? '' : ', com custo ' + reais(vazia.precoCusto))",
+   "para": "('')"
+  },
+  {
+   "nome": "h4 o custo de hoje dito é o que vai ficar, não o que o Bling tem",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "', com custo ' + reais(vazia.precoCusto))",
+   "para": "', com custo ' + reais(total))"
+  },
+  {
+   "nome": "h5 quem junta as variações não consegue dizer de quem é o fornecedor",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "const partes = [['', hoje, origem || 'o do ' + skuPai]",
+   "para": "const partes = [['', hoje, 'o do ' + skuPai]"
+  },
+  {
+   "nome": "h6 o preço de custo que o Bling não tem aparece como R$ 0,00",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "d.push([r, num(l[c]) == null ? 'vazio' : reais(l[c]), reais(corpo[c])]);",
+   "para": "d.push([r, reais(l[c]), reais(corpo[c])]);"
+  },
+  {
+   "nome": "h7 o zero que o Bling tem vira vazio",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "d.push([r, num(l[c]) == null ? 'vazio' : reais(l[c]), reais(corpo[c])]);",
+   "para": "d.push([r, !num(l[c]) ? 'vazio' : reais(l[c]), reais(corpo[c])]);"
+  },
+  {
+   "nome": "h8 o código e a descrição não são marcados como o SKU",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "d.push([r, v(l[c]), corpo[c], true]);",
+   "para": "d.push([r, v(l[c]), corpo[c]]);"
+  },
+  {
+   "nome": "h9 o plano da linha que existe sai sem as partes",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "return { mudar, partes, id: dele.id, corpo };",
+   "para": "return { mudar, id: dele.id, corpo };"
+  },
+  {
+   "nome": "h10 o plano do kit sem fornecedor sai sem as partes",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "return { mudar: ['Fornecedor: ' + emTexto(partes)], partes, id: vazia",
+   "para": "return { mudar: ['Fornecedor: ' + emTexto(partes)], id: vazia"
+  },
+  {
+   "nome": "h11 o texto junta os campos sem dizer o que está hoje",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "(t ? t + ' · ' : '') + (r ? r + ': ' : '') + tem + ' → ' + vai), '');",
+   "para": "(t ? t + ' · ' : '') + (r ? r + ': ' : '') + vai), '');"
+  },
+  {
+   "nome": "h12 o texto troca o que está pelo que vai",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "(r ? r + ': ' : '') + tem + ' → ' + vai), '');",
+   "para": "(r ? r + ': ' : '') + vai + ' → ' + tem), '');"
+  },
+  {
+   "nome": "h13 o campo que ainda não existe ganha uma seta do nada",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "(tem == null ? t + ', ' + r + ' ' + vai :",
+   "para": "(false ? t + ', ' + r + ' ' + vai :"
+  },
+  {
+   "nome": "h14 a tela não diz como ler a lista (hoje → como vai ficar)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "'Dá pra acertar no Bling (o que está hoje → como vai ficar):'",
+   "para": "'Dá pra acertar no Bling:'"
+  },
+  {
+   "nome": "h15 a garantia do kit sem fornecedor some do que vai ficar",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": ", ['código e descrição', null, sku, true], ['garantia', null, GARANTIA]];",
+   "para": ", ['código e descrição', null, sku, true]];"
+  },
+  {
+   "nome": "h16 o custo que vai ficar não diz a conta (N × o do pai)",
+   "arquivo": "lib/drive-imagens-kit-fornecedor.js",
+   "de": "['custo e compra', null, reais(total) + ' (' + vezes + ' × ' + reais(pai.custo) + ')']",
+   "para": "['custo e compra', null, reais(total)]"
   }
  ]
 }
