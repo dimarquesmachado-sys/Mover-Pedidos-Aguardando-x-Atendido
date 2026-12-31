@@ -163,6 +163,7 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
     assert.deepStrictEqual([r.st, r.o.ok, r.o.guardado, r.o.falta], [200, true, 2, 0], '⚠️ ' + id + ': guarda os 2 Y em posição boa (o divergente é boa): ' + JSON.stringify(r.o));
     const est = GEst.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
     assert.deepStrictEqual([est.ondeEsta('G12-B-G9').total, est.ondeEsta('GLOBO12-BRANCO').total, bl], [2, 0, ['G12-B-G9']], '⚠️ ' + id + ': a posição tem 2 Y e nenhum X; a localização no Bling é a do Y');
+    { const T = require('../lib/galpao-trocados').ler(cache, relogio); assert.deepStrictEqual([T.ok, Object.keys(T.produtos).sort(), T.produtos['G12-B-G9'].dizia, T.produtos['G12-B-G9'].nota != null, Date.parse(T.produtos['G12-B-G9'].em) <= relogio], [true, ['G12-B-G9', 'GLOBO12-BRANCO'], ['GLOBO12-BRANCO'], true, true], '⚠️ ' + id + ': os dois produtos ficam anotados pra recontar'); }
     /* (Codex #2651) a linha que não chegou: nem o admin, com o quadro dela aberto de antes, põe na posição */
     admin = true;
     for (const corpo of [{ sku: 'B' }, {}]) {

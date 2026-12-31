@@ -157,8 +157,8 @@
     {
       "nome": "c26 o resumo depois do limite",
       "arquivo": "lib/galpao-ciclica.js",
-      "de": "  for (const t of todas) resumo[t.motivo]++;\n  resumo.total = todas.length;",
-      "para": "  for (const t of todas.slice(0, limite)) resumo[t.motivo]++;\n  resumo.total = Math.min(todas.length, limite);"
+      "de": "  for (const t of todas) resumo[t.motivo] = (resumo[t.motivo] || 0) + 1;\n  resumo.total = todas.length;",
+      "para": "  for (const t of todas.slice(0, limite)) resumo[t.motivo] = (resumo[t.motivo] || 0) + 1;\n  resumo.total = Math.min(todas.length, limite);"
     },
     {
       "nome": "c27 sem as peças",
