@@ -1,6 +1,6 @@
 {
  "origem": "31/12/2026 — a sugestão do 🚚 A guardar obedece a triagem (o dono: \"nada pode vazar deixar guardar produto DEFEITO em lugar de estoque BOM\" · \"item por item, o roteiro tb\" · \"tem q fazer uma cor diferente pro card quando for defeito\")",
- "_nota": "lib/checkout/rotas-galpao-entradas.js › triagensDaLista, triDasLinhas (o `tri` de cada item na lista) · lib/checkout/painel/guardar.html › boaDe, triFrases, itemHtml, montarPlano, planoItemHtml, gruposDoRoteiro, roteiroHtml, carregarSugestao",
+ "_nota": "lib/checkout/rotas-galpao-entradas.js › triagensDaLista, triDasLinhas (o `tri` de cada item na lista) · lib/checkout/painel/guardar.html › boaDe, triFrases, itemHtml, montarPlano, planoItemHtml, gruposDoRoteiro, roteiroHtml, carregarSugestao · lib/galpao-triagem-devolucao.js › cabemAinda",
  "testes": [
   "scripts/teste-galpao-guardar-obedece-triagem.js"
  ],
@@ -14,8 +14,8 @@
   {
    "nome": "s2 as boas não olham a triagem",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "let boas = cabem(false), defs",
-   "para": "let boas = falta, defs"
+   "de": "let boas = cabe.boa, defs = cabe.defeito;",
+   "para": "let boas = falta, defs = cabe.defeito;"
   },
   {
    "nome": "s3 cada linha do mesmo SKU com a franquia inteira",
@@ -42,10 +42,10 @@
    "para": "if (true) {"
   },
   {
-   "nome": "s7 o que a triagem não recebeu vira defeito",
-   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "defs = Math.min(cabem(true), falta - boas);",
-   "para": "defs = falta - boas;"
+   "nome": "s7 a peça que a triagem não sabe dizer vale duas vezes (boa E defeito)",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": ", recebidas - jb - jd - boa));",
+   "para": ", recebidas - jb - jd));"
   },
   {
    "nome": "t1 a tela pede posição pro que falta, não pras boas",
@@ -100,6 +100,18 @@
    "arquivo": "lib/checkout/painel/guardar.html",
    "de": "grid-template-areas:\"n n n\" \"f s q\" \"f e q\" \"d d d\" \"t t t\"",
    "para": "grid-template-areas:\"n n n\" \"f s q\" \"f e q\" \"t t t\""
+  },
+  {
+   "nome": "s8 as boas passam do que a triagem recebeu",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "- jb, recebidas - jb - jd));",
+   "para": "- jb));"
+  },
+  {
+   "nome": "t10 os avisos do card soltos no desenho (um em cima do outro)",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "'<div class=\"tris\">' + tf.map",
+   "para": "'<div>' + tf.map"
   }
  ]
 }

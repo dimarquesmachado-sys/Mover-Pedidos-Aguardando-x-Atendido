@@ -123,7 +123,8 @@
   /* 31/12 — O ITEM QUE VOLTOU COM DEFEITO EM OUTRA COR (o dono: "tem q fazer uma cor diferente pro card quando for defeito, pro visual tb
      ficar fácil de bater o olho e saber"): a faixa vermelha do lado, o fundo avermelhado e o aviso dizendo pra onde vai */
   .item.com-def{border-left:5px solid #e5484d;padding-left:8px;background:rgba(229,72,77,.12);border-radius:6px}
-  .item .tri{grid-area:d;font-size:13px;margin-top:3px;padding:4px 8px;border-radius:7px;overflow-wrap:anywhere}
+  .item .tris{grid-area:d;min-width:0}   /* (Codex #2669) UM lugar no desenho pra todos os avisos: dois avisos soltos caíam um em cima do outro */
+  .item .tri{font-size:13px;margin-top:3px;padding:4px 8px;border-radius:7px;overflow-wrap:anywhere}
   .item .tri.def{background:#e5484d;color:#fff;font-weight:700}
   .item .tri.av{border:1px solid var(--pedido);color:var(--texto)}
   .pl-def{font-weight:700;color:#ff8f8f}
@@ -397,7 +398,7 @@ function guHtml(n, it, i){
 function itemHtml(n, it, i){
   const foto = it.img ? '<div class="foto" style="background-image:url(&quot;' + esc(it.img) + '&quot;)"></div>' : '<div class="foto vazia"></div>';
   const tf = triFrasesDoItem(it), comDef = tf.some((x) => x.def);
-  const triH = tf.map((x) => '<div class="tri ' + (x.def ? 'def' : 'av') + '">' + esc(x.txt) + '</div>').join('');
+  const triH = tf.length ? '<div class="tris">' + tf.map((x) => '<div class="tri ' + (x.def ? 'def' : 'av') + '">' + esc(x.txt) + '</div>').join('') + '</div>' : '';
   return '<div class="item' + (comDef ? ' com-def' : '') + '">' + foto + '<div class="nome">' + esc(it.descricao || it.codigo || '(sem descrição)') + '</div>' +
     '<div class="sku">SKU ' + esc(it.codigo || '—') + '</div><div class="ean">' + (it.gtin && it.gtin !== 'SEM GTIN' ? 'EAN ' + esc(it.gtin) : '') + '</div>' +
     '<div class="qq" title="peças que entraram">' + (it.quantidade == null ? '?' : num(it.quantidade)) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + triH + trocadoHtml(it) + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
