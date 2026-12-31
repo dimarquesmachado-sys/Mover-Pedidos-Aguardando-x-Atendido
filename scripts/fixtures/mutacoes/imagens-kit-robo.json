@@ -601,8 +601,8 @@
   {
    "nome": "t2 a tela diz o total de uma unidade só",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "'O cliente escolhe '+vezes*u+' lixas, de '",
-   "para": "'O cliente escolhe '+u+' lixas, de '"
+   "de": "': o cliente escolhe '+vezes*u+' lixas, de '",
+   "para": "': o cliente escolhe '+u+' lixas, de '"
   },
   {
    "nome": "t3 a tela diz os grãos sem dizer do estoque",
@@ -655,14 +655,14 @@
   {
    "nome": "t11 sem as lixas por unidade a tela não pede",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "n.className=t?'nota':'av';n.textContent=t||'Diga quantas lixas vêm em 1 unidade do '+atual.base.sku+'.'",
-   "para": "n.className='nota';n.textContent=t"
+   "de": "n.className=t?'nota':'av';n.textContent=t?t+dizNome(D.value.trim(),R.graos):'Diga quantas lixas vêm em 1 pacote do '+atual.base.sku+' (não o total do kit).'",
+   "para": "n.className='nota';n.textContent=t+dizNome(D.value.trim(),R.graos)"
   },
   {
    "nome": "t12 a conta da tela não acompanha o campo",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "P.oninput=diz;diz();return{f,n,P,D}}",
-   "para": "diz();return{f,n,P,D}}"
+   "de": "P.oninput=D.oninput=diz;diz();return{f,n,P,D}}",
+   "para": "D.oninput=diz;diz();return{f,n,P,D}}"
   },
   {
    "nome": "t13 o robô vai no pedido com a linha dele escondida",
@@ -855,6 +855,96 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": "(origem) → <span>40xAE-8f-225mm-PAI</span> (kit)",
    "para": "(origem) → <span>4x10-AE-8f-225mm-PAI</span> (kit)"
+  },
+  {
+   "nome": "p1 o campo volta a se chamar \"unidade do pai\" (o dono não sabia o que pôr)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "lp=el('label','c1','Lixas em 1 pacote da origem')",
+   "para": "lp=el('label','c1','Lixas em 1 unidade do pai')"
+  },
+  {
+   "nome": "p2 a frase não diz de qual produto é o pacote",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return u?'O '+pai+' é '+(u===1?'1 lixa':'pacote de '+u+' lixas')+' e este kit leva '+vezes+': o cliente",
+   "para": "return u?'O cliente"
+  },
+  {
+   "nome": "p3 a frase diz o total do kit como se fosse o do pacote da origem",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "(u===1?'1 lixa':'pacote de '+u+' lixas')+' e este kit leva '",
+   "para": "(u===1?'1 lixa':'pacote de '+vezes*u+' lixas')+' e este kit leva '"
+  },
+  {
+   "nome": "p4 a frase diz quantos pacotes vão no kit com o número errado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "+' e este kit leva '+vezes+': o cliente escolhe '",
+   "para": "+' e este kit leva '+u+': o cliente escolhe '"
+  },
+  {
+   "nome": "p5 o pacote de 1 lixa vira \"pacote de 1 lixas\"",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "(u===1?'1 lixa':'pacote de '+u+' lixas')",
+   "para": "('pacote de '+u+' lixas')"
+  },
+  {
+   "nome": "p6 a tela do campo vazio não diz que não é o total do kit",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "'Diga quantas lixas vêm em 1 pacote do '+atual.base.sku+' (não o total do kit).'",
+   "para": "'Diga quantas lixas vêm em 1 pacote do '+atual.base.sku+'.'"
+  },
+  {
+   "nome": "p7 a frase da tela não recebe o SKU do produto de origem",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const t=dizRobo(vezes,P.value.trim(),R.graos,atual.base.sku);",
+   "para": "const t=dizRobo(vezes,P.value.trim(),R.graos);"
+  },
+  {
+   "nome": "p8 o rótulo do campo volta pra largura em que quebra em 3 linhas",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "lp=el('label','c1','Lixas em 1 pacote da origem')",
+   "para": "lp=el('label','c2','Lixas em 1 pacote da origem')"
+  },
+  {
+   "nome": "n1 o exemplo do robô não acompanha o nome digitado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "P.oninput=D.oninput=diz;",
+   "para": "P.oninput=diz;"
+  },
+  {
+   "nome": "n2 a tela não mostra o exemplo de como o robô usa o nome",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "n.textContent=t?t+dizNome(D.value.trim(),R.graos):",
+   "para": "n.textContent=t?t:"
+  },
+  {
+   "nome": "n3 o exemplo usa sempre o grão 80, não um do kit",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const g=graos&&graos.length?graos[0]:'80';",
+   "para": "const g='80';"
+  },
+  {
+   "nome": "n4 sem a lista dos grãos o exemplo quebra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const g=graos&&graos.length?graos[0]:'80';",
+   "para": "const g=graos[0];"
+  },
+  {
+   "nome": "n5 sem nome, a tela mostra um exemplo vazio em vez de pedir o nome",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return nome?' Exemplo: no pedido do Bling",
+   "para": "return true?' Exemplo: no pedido do Bling"
+  },
+  {
+   "nome": "n6 o exemplo não avisa que o nome não vai na mensagem pro cliente",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "'\" (esse nome não aparece na mensagem pro cliente; não ponha a quantidade do kit nele).'",
+   "para": "'\".'"
+  },
+  {
+   "nome": "n7 o exemplo não é a linha que o robô grava (\"<nome> GRÃO <grão>\")",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "+nome+' GRÃO '+g+'\" (esse",
+   "para": "+nome+' grão '+g+'\" (esse"
   }
  ]
 }

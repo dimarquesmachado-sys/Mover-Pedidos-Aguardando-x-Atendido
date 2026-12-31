@@ -55,7 +55,7 @@
   {
    "nome": "p9 a planilha sai sem a linha do kit",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "L.push([k.vezes,'kit','',k.pai,'',k.sku,'','','']);",
+   "de": "L.push([k.vezes,'kit','',k.pai,'',k.sku,'','','',k.nome,'']);",
    "para": ""
   },
   {
@@ -79,8 +79,8 @@
   {
    "nome": "p13 o preço sai como texto",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "plNum(v.preco),plNum(v.peso),v.ean]));",
-   "para": "v.preco,plNum(v.peso),v.ean]));"
+   "de": "plNum(v.preco),plNum(v.peso),v.ean,'','']));",
+   "para": "v.preco,plNum(v.peso),v.ean,'','']));"
   },
   {
    "nome": "p14 o cabeçalho só é procurado na 1ª linha",
@@ -103,7 +103,7 @@
   {
    "nome": "p17 a planilha sem coluna de campo nenhum passa",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "if(!['sku','preco','peso','ean'].some(k=>k in onde))return{erro:",
+   "de": "if(!['sku','preco','peso','ean','nome','robo'].some(k=>k in onde))return{erro:",
    "para": "if(false)return{erro:"
   },
   {
@@ -241,8 +241,8 @@
   {
    "nome": "p38 o SKU do kit da planilha não é posto",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "if(l.tipo==='kit'){poe(k.c.querySelector('[data-c=sku]'),l.sku);kits++;return}",
-   "para": "if(l.tipo==='kit'){kits++;return}"
+   "de": "if(l.tipo==='kit'){poe(k.c.querySelector('[data-c=sku]'),l.sku);",
+   "para": "if(l.tipo==='kit'){"
   },
   {
    "nome": "p39 a variação só é achada com a caixa que veio",
@@ -319,26 +319,26 @@
   {
    "nome": "p40l as colunas de texto saem sem o formato Texto",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "if(c.t==='s')c.z='@'});",
-   "para": "if(false)c.z='@'});"
+   "de": "if(c.t==='s')c.z=j===PL_EAN?'0':'@'});",
+   "para": "if(false)c.z=j===PL_EAN?'0':'@'});"
   },
   {
-   "nome": "p40m o código de barras sai sem o formato Texto",
+   "nome": "p40m o código de barras sai com o formato Texto (a fórmula digitada nele não calcula)",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "const PL_TEXTO=[1,2,3,5,8];",
-   "para": "const PL_TEXTO=[1,2,3,5];"
+   "de": "c.z=j===PL_EAN?'0':'@'});",
+   "para": "c.z='@'});"
   },
   {
    "nome": "p40n o SKU sai sem o formato Texto",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "const PL_TEXTO=[1,2,3,5,8];",
-   "para": "const PL_TEXTO=[1,2,3,8];"
+   "de": "const PL_TEXTO=[1,2,3,5],PL_EAN=8;",
+   "para": "const PL_TEXTO=[1,2,3],PL_EAN=8;"
   },
   {
    "nome": "p40o o preço sai com o formato Texto",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "const PL_TEXTO=[1,2,3,5,8];",
-   "para": "const PL_TEXTO=[1,2,3,5,6,8];"
+   "de": "const PL_TEXTO=[1,2,3,5],PL_EAN=8;",
+   "para": "const PL_TEXTO=[1,2,3,5,6],PL_EAN=8;"
   },
   {
    "nome": "p40p a planilha baixada não usa a folha com o formato Texto",
@@ -379,8 +379,8 @@
   {
    "nome": "p46 a extra da planilha não é posta",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "CAMPOS4.forEach(a=>poe(k.extra.d.querySelector('[data-x='+a+']'),l[a]));vars++;return}",
-   "para": "vars++;return}"
+   "de": "if(l.tipo==='extra'){CAMPOS4.forEach(a=>poe(k.extra.d.querySelector('[data-x='+a+']'),l[a]));",
+   "para": "if(l.tipo==='extra'){"
   },
   {
    "nome": "p47 a conta do que ficou de fora sai invertida",
@@ -483,6 +483,120 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": "const a=plAplicar(r.linhas,r.ruins);if(a.erro)return plDiz('✖ '+a.erro,'err');",
    "para": "const a=plAplicar(r.linhas,r.ruins);"
+  },
+  {
+   "nome": "q1 a planilha sai sem o título do kit",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "'','','',k.nome,'']);",
+   "para": "'','','','','']);"
+  },
+  {
+   "nome": "q2 a planilha sai sem o nome que o robô usa",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "k.extra.ean,'',k.extra.robo||''])",
+   "para": "k.extra.ean,'',''])"
+  },
+  {
+   "nome": "q3 o nome do robô desce mesmo do kit que não avisa o robô",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "robo:roboLigado(X)?g(X,'r','descricao'):null}",
+   "para": "robo:g(X,'r','descricao')}"
+  },
+  {
+   "nome": "q4 o robô desmarcado conta como ligado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return !!(rb&&rb.checked&&!rb.closest('[hidden]'))};",
+   "para": "return !!(rb&&!rb.closest('[hidden]'))};"
+  },
+  {
+   "nome": "q5 a linha do robô escondida conta como ligada",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return !!(rb&&rb.checked&&!rb.closest('[hidden]'))};",
+   "para": "return !!(rb&&rb.checked)};"
+  },
+  {
+   "nome": "q6 o título da planilha não sobe pra tela",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "poe(k.c.querySelector('[data-c=nome]'),l.nome||undefined);",
+   "para": ""
+  },
+  {
+   "nome": "q7 o título em branco na planilha apaga o da tela",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "poe(k.c.querySelector('[data-c=nome]'),l.nome||undefined);",
+   "para": "poe(k.c.querySelector('[data-c=nome]'),l.nome);"
+  },
+  {
+   "nome": "q8 o nome do robô da planilha não sobe pra tela",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(roboLigado(k.extra.d))poe(k.extra.d.querySelector('[data-r=descricao]'),l.robo);else semRobo.push(l.vezes)",
+   "para": "if(!roboLigado(k.extra.d))semRobo.push(l.vezes)"
+  },
+  {
+   "nome": "q9 o nome do robô entra no kit que não avisa o robô",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(l.robo){if(roboLigado(k.extra.d))poe(",
+   "para": "if(l.robo){if(true)poe("
+  },
+  {
+   "nome": "q10 o nome do robô que não entrou some calado",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "else semRobo.push(l.vezes)}",
+   "para": "}"
+  },
+  {
+   "nome": "q11 o aviso do nome do robô sai mesmo com a célula em branco",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(l.robo){if(roboLigado(k.extra.d))poe(",
+   "para": "{if(roboLigado(k.extra.d))poe("
+  },
+  {
+   "nome": "q12 a coluna do título não é lida",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ",nome:/^TITULO/",
+   "para": ""
+  },
+  {
+   "nome": "q13 a coluna do nome do robô não é lida",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": ",robo:/^NOME QUE O ROBO/}",
+   "para": "}"
+  },
+  {
+   "nome": "q14 a planilha só com o título não serve",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "['sku','preco','peso','ean','nome','robo'].some(",
+   "para": "['sku','preco','peso','ean','robo'].some("
+  },
+  {
+   "nome": "q15 a planilha só com o nome do robô não serve",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "['sku','preco','peso','ean','nome','robo'].some(",
+   "para": "['sku','preco','peso','ean','nome'].some("
+  },
+  {
+   "nome": "q16 as colunas novas saem sem largura",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "[10,10,22,30,11,34,10,9,24,60,34]",
+   "para": "[10,10,22,30,11,34,10,9,24]"
+  },
+  {
+   "nome": "q17 a célula vazia do código de barras sai sem formato (ou nem existe)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "PL_TEXTO.concat([PL_EAN]).forEach(",
+   "para": "PL_TEXTO.forEach("
+  },
+  {
+   "nome": "q18 o cabeçalho sai sem a coluna do nome do robô",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "'Título do kit','Nome que o robô usa (A COMBINAR)'],PL_SEM",
+   "para": "'Título do kit'],PL_SEM"
+  },
+  {
+   "nome": "q19 o título da linha lida vem com sobra de espaço ou como número com vírgula",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if('nome' in onde)l.nome=plId(r[onde.nome]);",
+   "para": "if('nome' in onde)l.nome=r[onde.nome];"
   }
  ]
 }
