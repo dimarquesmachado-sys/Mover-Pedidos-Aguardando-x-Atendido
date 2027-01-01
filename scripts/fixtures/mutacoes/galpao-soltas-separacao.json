@@ -2,7 +2,8 @@
  "origem": "WMS 6g4c (23/12) — a lista de separação na posição com 📦 caixas fechadas e soltas do produto (D22; o dono, 05/12: \"a separação tira primeiro da unidade solta\")",
  "_nota": "a posição mista entra na regra como as duas coisas (soltas e caixas); nada do que sai dela é \"caixa aberta esperando fechar\"; sem soltas, nada muda; (sem mutação pro teto das caixas no `das_soltas`: quando o pedido passa das caixas, todas saem e a posição fica sem a marca de qualquer jeito — mutação equivalente)",
  "testes": [
-  "scripts/teste-galpao-soltas-separacao.js"
+  "scripts/teste-galpao-soltas-separacao.js",
+  "scripts/teste-galpao-recontou-caixa.js"
  ],
  "mutacoes": [
   {
@@ -230,7 +231,7 @@
   {
    "nome": "q40 a posição recontada em caixas no meio não volta a contar a caixa aberta",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "    if ((forma === 'master' || forma === 'mista') && !(p.por_caixa >= 2) && r.por_caixa_antes >= 2) {",
+   "de": "    if ((forma === 'master' || forma === 'mista') && r.por_caixa_antes >= 2 && p.por_caixa !== r.por_caixa_antes) {",
    "para": "    if (false) {"
   },
   {
@@ -248,8 +249,8 @@
   {
    "nome": "q43 a posição recontada como mista não volta a ser de caixa na lista",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if ((forma === 'master' || forma === 'mista') && !(p.por_caixa >= 2)",
-   "para": "if ((forma === 'master') && !(p.por_caixa >= 2)"
+   "de": "if ((forma === 'master' || forma === 'mista') && r.por_caixa_antes >= 2",
+   "para": "if ((forma === 'master') && r.por_caixa_antes >= 2"
   },
   {
    "nome": "q45 a posição que a lista tem como de peça solta manda tirar de caixa (abre caixa à toa)",
