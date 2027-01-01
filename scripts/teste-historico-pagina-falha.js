@@ -11,6 +11,7 @@ const path = require('path');
 let roteiro = [];   // respostas em ordem: número = HTTP, 'lixo' = corpo ilegível, array = linhas
 const chamadas = [];
 const fakeFetch = async (url) => {
+  if (String(url).includes('/vendas_historico_trocas?')) return { ok: false, status: 404, json: async () => ({}) };   /* 01/01/2027: o registro das trocas do período é perguntado antes das linhas */
   chamadas.push(url);
   const r = roteiro.length ? roteiro.shift() : [];
   if (typeof r === 'number') return { ok: r < 400, status: r, json: async () => ({ message: 'erro' }), text: async () => 'erro' };

@@ -61,8 +61,8 @@
   {
    "nome": "as vendas sem número somem",
    "arquivo": "lib/checkout/historico-paginas.js",
-   "de": "if (nums.length < alvos.length) linhas.push(",
-   "para": "if (false) linhas.push("
+   "de": "  if (semNum) linhas.push(",
+   "para": "  if (false) linhas.push("
   },
   {
    "nome": "o número com vírgula quebra a lista",
@@ -111,6 +111,42 @@
    "arquivo": "lib/checkout/historico.js",
    "de": "['numero_pedido', 'numero_loja', 'sku', 'descricao'].map(c => c + '.ilike.'",
    "para": "['numero_pedido', 'numero_loja', 'sku'].map(c => c + '.ilike.'"
+  },
+  {
+   "nome": "a linha velha do pedido na frente",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "String(b.data_venda || '').localeCompare(String(a.data_venda || '')) || ",
+   "para": ""
+  },
+  {
+   "nome": "o número vazio fora da leitura",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "semNum.vazio ? '&or=(numero_pedido.is.null,numero_pedido.eq.%22%22)' : '&numero_pedido=is.null'",
+   "para": "'&numero_pedido=is.null'"
+  },
+  {
+   "nome": "a troca do período no meio não é vista",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "if (trocas !== null && trocas !== idx.trocas) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "troca que não deu pra ler vira troca",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "if (trocas !== null && trocas !== idx.trocas) throw",
+   "para": "if (trocas !== idx.trocas) throw"
+  },
+  {
+   "nome": "as trocas lidas depois do índice",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "return { trocas, versao:",
+   "para": "return { trocas: o.assinar ? await o.assinar() : null, versao:"
+  },
+  {
+   "nome": "a rota sem o registro das trocas",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          assinar: () => require('./historico-troca-no-meio').assinatura({ fetch, url: uR,",
+   "para": "          assinatura: () => require('./historico-troca-no-meio').assinatura({ fetch, url: uR,"
   }
  ]
 }

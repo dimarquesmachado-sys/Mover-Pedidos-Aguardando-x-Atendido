@@ -328,7 +328,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
     /* ───── 4) os três leitores ───── */
     {
       let roteiro = [];
-      const fakeFetch = async () => { const r = roteiro.length ? roteiro.shift() : []; return { ok: true, status: 200, json: async () => r, text: async () => JSON.stringify(r) }; };
+      const fakeFetch = async (url) => { if (String(url).includes('/vendas_historico_trocas?')) return { ok: false, status: 404, json: async () => ({}) }; const r = roteiro.length ? roteiro.shift() : []; return { ok: true, status: 200, json: async () => r, text: async () => JSON.stringify(r) }; };
       require.cache[require.resolve('node-fetch')].exports = fakeFetch;
       process.env.ADMIN_KEY = 'chave-teste';
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-'));
