@@ -14,8 +14,14 @@
   {
    "nome": "a2 a base é o valor dos produtos",
    "arquivo": "lib/dre-simulador.js",
-   "de": "l.vn * i.pct / 100",
-   "para": "l.vp * i.pct / 100"
+   "de": "cent(l.vn * i.pct / 100)",
+   "para": "cent(l.vp * i.pct / 100)"
+  },
+  {
+   "nome": "a2b sem arredondar cada venda, a diferença acumula",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "cent(l.vn * i.pct / 100)",
+   "para": "(l.vn * i.pct / 100)"
   },
   {
    "nome": "a3 conta sem imposto vira zero calado",

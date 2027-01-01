@@ -1,7 +1,7 @@
 'use strict';
 /* AS VENDAS DE 90 DIAS COM O IMPOSTO DO LUCRO PRESUMIDO (01/01/2027 — P8 de docs/NORTE-DRE-PRESUMIDO.md), com o código de produção de ponta a ponta: o histórico (Supabase
    simulado) soma, a rota do DRE pede e a tela mostra. Números inventados. A venda de R$ 100 em SP, custo 40, tarifa 12, imposto de 10: deixou 38. Com o imposto de janeiro
-   (18% + 3,65% sobre os 82 = R$ 20,993) deixa 27,007; com o de março (T3 do pedido do dono: sobram 74,208 de cada 100, imposto de 25,792) deixa 22,208. */
+   (18% + 3,65% sobre os 82 = R$ 20,99) deixa 27,01; com o de março (T3 do pedido do dono: sobram 74,208 de cada 100, imposto de R$ 25,79) deixa 22,21. */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'sim-')); process.env.TIKTOK_CACHE_DIR = TMP; process.env.ADMIN_KEY = 'chave-teste'; process.on('exit', () => { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* já foi */ } });
 let base = [], pedidosAoBanco = [], falha = false;
@@ -28,23 +28,25 @@ const acha = (l, id) => l.find((x) => x.id === id);
   assert.deepStrictEqual([c.ano, c.de, c.ate, c.periodos.map((p) => [p.de, p.ate]), c.cortado, c.sem_estado, c.fora, c.estimado], [2027, '2026-10-04', '2027-01-01', [['2027-01', '2027-02'], ['2027-03', '2027-12']], false, 1, { pedidos: 1, faturamento: 100 }, false]);
   assert.strictEqual(L.chamadas[0], '/g/historico-longo?de=2026-10-04&ate=2027-01-01&so_leitura=1&simular=2027-02-28,2027-12-31', '90 dias até ontem, com o imposto do último dia de cada período');
   /* o produto A: 38 + 38 + 27,01 → três vendas de R$ 100 em SP (uma sem o estado: usa o de SP) */
-  assert.deepStrictEqual(acha(c.skus, 'A'), { id: 'A', desc: 'Martelo', mar: 103.01, un: 3, fat: 300, sim: [81.02, 66.62] }); assert.ok(!acha(c.skus, 'C'), 'sem custo, sem margem: fora das duas contas');
+  assert.deepStrictEqual(acha(c.skus, 'A'), { id: 'A', desc: 'Martelo', mar: 103.01, un: 3, fat: 300, sim: [81.03, 66.63] }); assert.ok(!acha(c.skus, 'C'), 'sem custo, sem margem: fora das duas contas');
   /* o B, na BA (20,5%): jan 79,5 − 3,65% = 76,598 → 18 − 23,402; março: 79,5 ÷ 1,105 = 71,946 → 18 − 28,054 */
   assert.deepStrictEqual(acha(c.skus, 'B'), { id: 'B', desc: 'Escada', mar: 8, un: 1, fat: 100, sim: [-5.4, -10.05] }); assert.deepStrictEqual(acha(c.canais, 'shopee').sim, [-5.4, -10.05]); assert.deepStrictEqual(c.ufs.map((x) => [x.id, x.fat]), [['SP', 200], ['BA', 100], ['—', 100]]);
-  assert.deepStrictEqual([c.total.fat, c.total.mar, c.total.sim], [400, 111.01, [75.62, 56.57]]); for (const g of ['canais', 'ufs', 'skus']) for (const i of [0, 1]) assert.ok(Math.abs(c[g].reduce((s, x) => s + x.sim[i], 0) - c.total.sim[i]) < 0.03, g + ' soma o total');
+  assert.deepStrictEqual([c.total.fat, c.total.mar, c.total.sim], [400, 111.01, [75.63, 56.58]]); for (const g of ['canais', 'ufs', 'skus']) for (const i of [0, 1]) assert.ok(Math.abs(c[g].reduce((s, x) => s + x.sim[i], 0) - c.total.sim[i]) < 0.03, g + ' soma o total');
   assert.deepStrictEqual(c.periodos.map((p) => p.lucro), [[2.28, 3.08], [2.28, 3.08]], 'IRPJ e CSLL: 8% × 15% + 12% × 9%; com o adicional, mais 0,8%');
   /* o dashboard não muda, não recebe a simulação e não usa a resposta guardada dela (nem ela a dele) */
   const dash = (await L.chamar('GET', '/g/historico-longo?de=2026-10-04&ate=2027-01-01&so_leitura=1')).corpo; assert.ok(!('simulacao' in dash) && !dash.cache); assert.deepStrictEqual([dash.totais.margem, dash.totais.faturamento], [111.01, 500]); assert.ok((await L.chamar('GET', L.chamadas[0])).corpo.cache, 'a 2ª leitura sai do guardado');
   for (const q of ['x', '2027-02-28,', '2027-2-28', '2027-02-28;2027-12-31', Array(13).fill('2027-02-28').join(',')]) assert.strictEqual((await L.chamar('GET', '/g/historico-longo?de=2026-10-04&ate=2027-01-01&simular=' + q)).status, 400, q);
+  /* a venda que já teve o imposto de janeiro não muda de margem com ele, por mais que sejam (Codex #2783) */
+  { base = Array.from({ length: 300 }, () => venda({ data_venda: '2027-01-01', imposto: 20.99, margem: 0, custo: 67.01 })); const x = (await loja(CFG, '2027-01-02').pede('/dre-simulador-ler')).corpo; assert.deepStrictEqual([x.total.mar, x.total.sim], [0, [0, -1440]]); for (const g of [x.skus[0], x.canais[0], x.ufs[0]]) assert.deepStrictEqual(g.sim, [0, -1440]); }
 
   /* ═══ 2. os acertos do histórico valem pra simulação: a tarifa do TikTok (que vem do extrato) e o frete previsto ═══ */
   { base = [venda({ canal: 'tiktok', numero_loja: 'TK1' })]; fs.writeFileSync(path.join(TMP, '_tiktok_financeiro_girassol.json'), JSON.stringify({ pedidos: { TK1: { receita: 100, tarifa_total: -20, repasse: 80 } } }));
-    const T = loja(CFG), x = (await T.pede('/dre-simulador-ler')).corpo, d = (await T.chamar('GET', '/g/historico-longo?de=2026-10-03&ate=2026-12-31&so_leitura=1')).corpo; assert.strictEqual(x.total.mar, d.totais.margem); assert.ok(d.totais.margem < 38, 'o extrato mudou a margem (' + d.totais.margem + ')'); const q = (v) => Math.round((d.totais.margem + 10 - v) * 100) / 100; for (const g of [x.total, x.skus[0], x.canais[0], x.ufs[0]]) assert.deepStrictEqual([g.mar, g.sim], [d.totais.margem, [q(20.993), q(25.792)]]); }
+    const T = loja(CFG), x = (await T.pede('/dre-simulador-ler')).corpo, d = (await T.chamar('GET', '/g/historico-longo?de=2026-10-03&ate=2026-12-31&so_leitura=1')).corpo; assert.strictEqual(x.total.mar, d.totais.margem); assert.ok(d.totais.margem < 38, 'o extrato mudou a margem (' + d.totais.margem + ')'); const q = (v) => Math.round((d.totais.margem + 10 - v) * 100) / 100; for (const g of [x.total, x.skus[0], x.canais[0], x.ufs[0]]) assert.deepStrictEqual([g.mar, g.sim], [d.totais.margem, [q(20.99), q(25.79)]]); }
   /* a da Magalu sem o frete gravado: a margem dela só nasce no fim da leitura, com o frete previsto — e aí entra na simulação; sem previsão, fica fora das duas */
   for (const previsto of [true, false]) {
     base = [venda({ canal: 'magalu', sku: 'M1', frete_vendedor: null, frete_fonte: 'ausente', margem: null }), venda()]; const M = loja(CFG); if (previsto) fs.writeFileSync(path.join(M.d, '_magalu_frete_sku.json'), JSON.stringify({ M1: { soma: 20, n: 1, media: 20 } }));
     const x = (await M.pede('/dre-simulador-ler')).corpo, d = (await M.chamar('GET', '/g/historico-longo?de=2026-10-03&ate=2026-12-31&so_leitura=1')).corpo, m = acha(x.canais, 'magalu'); assert.strictEqual(x.total.mar, d.totais.margem); assert.strictEqual(x.total.un, previsto ? 2 : 1);
-    if (!previsto) { assert.ok(!m); assert.strictEqual(x.fora.pedidos, 1); continue; } assert.ok(d.canais.magalu.fre > 0); assert.strictEqual(m.mar, d.canais.magalu.mar); const q = (v) => Math.round((m.mar + 10 - v) * 100) / 100; for (const g of [m, acha(x.skus, 'M1')]) assert.deepStrictEqual(g.sim, [q(20.993), q(25.792)]);
+    if (!previsto) { assert.ok(!m); assert.strictEqual(x.fora.pedidos, 1); continue; } assert.ok(d.canais.magalu.fre > 0); assert.strictEqual(m.mar, d.canais.magalu.mar); const q = (v) => Math.round((m.mar + 10 - v) * 100) / 100; for (const g of [m, acha(x.skus, 'M1')]) assert.deepStrictEqual(g.sim, [q(20.99), q(25.79)]);
   }
 
   /* ═══ 3. a peça sozinha ═══ */
