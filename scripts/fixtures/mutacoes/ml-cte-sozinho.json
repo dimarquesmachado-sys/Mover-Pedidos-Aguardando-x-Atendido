@@ -182,7 +182,7 @@
   {
    "nome": "e1 os antigos toda vez",
    "arquivo": "lib/dre-notas-ml.js",
-   "de": "if (e.antigos !== desde) { const lim",
+   "de": "if (e.antigos !== desde || e.antigos_v !== ANTIGOS_V) { const lim",
    "para": "if (true) { const lim"
   },
   {
@@ -352,6 +352,60 @@
    "arquivo": "lib/dre-notas-ml.js",
    "de": "if (!frio && (!e.pedido || e.pedido.antigos) && hoje.hora",
    "para": "if (!frio && hoje.hora"
+  },
+  {
+   "nome": "f1 quem puxou os antigos antes da anotação não refaz",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (e.antigos !== desde || e.antigos_v !== ANTIGOS_V) { const lim",
+   "para": "if (e.antigos !== desde) { const lim"
+  },
+  {
+   "nome": "f2 refaz os antigos toda vez",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "e.antigos = desde; e.antigos_v = ANTIGOS_V; e.antigos_falta",
+   "para": "e.antigos = desde; e.antigos_falta"
+  },
+  {
+   "nome": "f3 o mês sem CT-e do ML fica anotado",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (ic.ctes[m] > 0) e.cte_do_ml[m] = true;",
+   "para": "e.cte_do_ml[m] = true;"
+  },
+  {
+   "nome": "f4 o envio que o DRE não leu anota",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "if (!ic.erro && !ic.estrago) for (const m of Object.keys(ic.ctes || {}))",
+   "para": "for (const m of Object.keys(ic.ctes || {}))"
+  },
+  {
+   "nome": "f5 a anotação se perde ao ler",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "cte_do_ml: d.cte_do_ml && typeof d.cte_do_ml === 'object' && !Array.isArray(d.cte_do_ml) ? d.cte_do_ml : {},",
+   "para": "cte_do_ml: {},"
+  },
+  {
+   "nome": "f7 a tela diz que os antigos acabaram antes de refazer",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "(e.antigos === desde && e.antigos_v === ANTIGOS_V ? e.antigos_falta : desde)",
+   "para": "(e.antigos === desde ? e.antigos_falta : desde)"
+  },
+  {
+   "nome": "f8 a versão dos antigos se perde ao ler",
+   "arquivo": "lib/dre-notas-ml.js",
+   "de": "antigos_v: d.antigos_v === ANTIGOS_V ? ANTIGOS_V : 0,",
+   "para": "antigos_v: 0,"
+  },
+  {
+   "nome": "f9 o envio não conta os CT-e",
+   "arquivo": "lib/dre-notas.js",
+   "de": "(r.ctes[d.dia.slice(0, 7)] || 0) + 1;",
+   "para": "(r.ctes[d.dia.slice(0, 7)] || 0);"
+  },
+  {
+   "nome": "f10 o CT-e já guardado não conta",
+   "arquivo": "lib/dre-notas.js",
+   "de": "      if (d.tipo === 'cte') r.ctes[d.dia.slice(0, 7)] = (r.ctes[d.dia.slice(0, 7)] || 0) + 1;\n      const g = abre(d.dia.slice(0, 7)), antes = g.tem.get(d.chave);\n      if (antes !== undefined && (FORCA[d.situacao] || 0) <= (FORCA[antes] || 0)) { r.repetidas++; continue; }",
+   "para": "      const g = abre(d.dia.slice(0, 7)), antes = g.tem.get(d.chave);\n      if (antes !== undefined && (FORCA[d.situacao] || 0) <= (FORCA[antes] || 0)) { r.repetidas++; continue; }\n      if (d.tipo === 'cte') r.ctes[d.dia.slice(0, 7)] = (r.ctes[d.dia.slice(0, 7)] || 0) + 1;"
   }
  ]
 }
