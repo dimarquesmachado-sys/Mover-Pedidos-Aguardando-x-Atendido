@@ -181,8 +181,8 @@
   {
    "nome": "a alíquota é a de outro mês",
    "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "    let al = lerAliquota(D.CACHE_DIR, mes), mesDaAliquota = mes;",
-   "para": "    let al = lerAliquota(D.CACHE_DIR, '2026-11'), mesDaAliquota = mes;"
+   "de": "IMPOSTO.deAgora(D.CACHE_DIR, agora())",
+   "para": "IMPOSTO.deAgora(D.CACHE_DIR, Date.parse('2026-11-10T12:00:00Z'))"
   },
   {
    "nome": "a rota rouba as outras",

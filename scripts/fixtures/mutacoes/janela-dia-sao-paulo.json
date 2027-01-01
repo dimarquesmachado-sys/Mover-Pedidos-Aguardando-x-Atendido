@@ -1,0 +1,32 @@
+{
+ "origem": "01/01/2027 — GPT GD07: às 21h de São Paulo o filtro Semana trocava de fonte, e o servidor podava o dia pela conta em UTC",
+ "testes": [
+  "scripts/teste-janela-dia-sao-paulo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a tela volta ao dia em UTC",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  return String(de) < spDate(Date.now() - HIST_JANELA_DIAS*86400000);",
+   "para": "  return String(de) < new Date(Date.now() - HIST_JANELA_DIAS*86400000).toISOString().slice(0,10);"
+  },
+  {
+   "nome": "a coleta poda pelo dia em UTC",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "const corteS = require('./dia-venda-ml').diaSP(new Date(hoje.getTime() - 6 * 86400000).toISOString());",
+   "para": "const corteS = isoD(new Date(hoje.getTime() - 6 * 86400000));"
+  },
+  {
+   "nome": "a coleta guarda um dia a menos",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "new Date(hoje.getTime() - 6 * 86400000)",
+   "para": "new Date(hoje.getTime() - 5 * 86400000)"
+  },
+  {
+   "nome": "a tela espera um dia a mais",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const HIST_JANELA_DIAS = 6;",
+   "para": "const HIST_JANELA_DIAS = 7;"
+  }
+ ]
+}

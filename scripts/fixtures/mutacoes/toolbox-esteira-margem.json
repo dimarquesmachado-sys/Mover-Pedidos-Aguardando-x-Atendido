@@ -289,15 +289,15 @@
   },
   {
    "nome": "a alíquota do último mês lançado não é usada",
-   "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "for (let n = 1; al.valor == null && n <= 12; n++) {",
-   "para": "for (let n = 1; al.valor == null && n <= 0; n++) {"
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "n <= 12; n++",
+   "para": "n <= 0; n++"
   },
   {
    "nome": "vale alíquota de mais de 12 meses",
-   "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "for (let n = 1; al.valor == null && n <= 12; n++) {",
-   "para": "for (let n = 1; al.valor == null && n <= 24; n++) {"
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "n <= 12; n++",
+   "para": "n <= 24; n++"
   },
   {
    "nome": "a alíquota de outro mês não é dita",
@@ -307,9 +307,9 @@
   },
   {
    "nome": "procura a alíquota no futuro",
-   "arquivo": "lib/checkout/rotas-margem-produto.js",
-   "de": "Number(mes.slice(5, 7)) - 1 - n, 15));",
-   "para": "Number(mes.slice(5, 7)) - 1 + n, 15));"
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "- 1 - n, 15))",
+   "para": "- 1 + n, 15))"
   },
   {
    "nome": "a resposta do preço velho aparece durante a espera",

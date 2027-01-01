@@ -134,7 +134,7 @@ function provar(emp) {
       recorte(js, 'function freteDoPedido(h){', '/* 14/12 (o Diego:', 'a decisão do frete'), MM].join('\n');
     const mcSrc = recorte(js, '  const MC = (function(){', '\n  })();', 'o cálculo dos cards (MC)') + '\n  })();';
     const plSrc = recorte(js, 'function calcPL(h){', '\n/* de onde veio a tarifa do pedido', 'o cálculo do pedido (calcPL)');
-    const fonte = new Function(recorte(js, 'function fonteDaTarifa(P){', '\nlet _bqTimer', 'a fonte da tarifa') + '\nreturn fonteDaTarifa;')();
+    const fonte = new Function('nomeCanal', recorte(js, 'function fonteDaTarifa(P){', '\nlet _bqTimer', 'a fonte da tarifa') + '\nreturn fonteDaTarifa;')((k) => k);
     const rodar = (h, taxas) => new Function('TODOS', 'SKUINFO', 'CFG', 'aliqDe', 'diaVenda', 'tarifaEstimadaTikTok', 'nomeCanal', '_plMLFee', 'h',
       require('./_imposto-da-tela') + pecas + '\n' + mcSrc + '\n' + plSrc + '\nconst p = calcPL(h); return { MC, p };')([h], {}, { taxas: taxas || {}, aliquotas: {}, flex: {} }, () => 10, () => '2026-12-01', () => null, (k) => k, {}, h);
     /* venda 100, imposto 10 (10%), custo 40 → margem = 50 − comissão − R$ 5 */
@@ -167,7 +167,7 @@ function provar(emp) {
     assert.strictEqual(fonte(rodar(ped('Lixa', { taxa_mkt: 17.6 })).p), 'Bling + R$ 5,00 do Madeira Envios', emp + ': a planilha diz de onde veio');
     /* a planilha diz de onde veio a tarifa */
     assert.deepStrictEqual([fonte(lum), fonte(sem), fonte(rodar(ped('Lixa', { tarifa_ml: 11 })).p), fonte(rodar(ped('Lixa', { taxa_mkt: 13 })).p), fonte(rodar({ numero: 2, marketplace: 'shopee', valor: 100, vprod_nf: 100, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100 }] }, { shopee: 20 }).p), fonte({})],
-      ['tabela MM por grupo', 'tabela MM por grupo (1 item(ns) sem grupo: % do canal)', 'REAL (ML)', 'Bling', '% configurada', ''], emp + ': a coluna "fonte da tarifa" da planilha');
+      ['tabela MM por grupo', 'tabela MM por grupo (1 item(ns) sem grupo: % do canal)', 'REAL (madeira)', 'Bling', '% configurada', ''], emp + ': a coluna "fonte da tarifa" da planilha');
     /* os outros canais não mudam: o nome do produto não interessa */
     bate('Shopee com % do canal: igual a antes', { numero: 2, marketplace: 'shopee', valor: 100, vprod_nf: 100, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100, descricao: 'Lixa' }] }, { shopee: 20 }, 30, 20);
     assert.strictEqual(rodar({ numero: 2, marketplace: 'shopee', valor: 100, vprod_nf: 100, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100, descricao: 'Lixa' }] }, { shopee: 20 }).p.mmTaxa, null, emp + ': fora do MM não há taxa por grupo');
