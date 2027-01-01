@@ -77,6 +77,9 @@ async function resumo(q) {
     /* 01/01/2027: as do TikTok, pela mesma porta; a indenizada segue no DRE, como a devolvida */
     banco = [['5', '', 'N5'], ['6', '~devolvida', 'N6'], ['7', '~cancelada', 'N7'], ['8', '~indenizada', 'N8']].map(([n, r, nl]) => L({ canal: 'tiktok', empresa: emp + r, numero_pedido: n, numero_loja: nl })); for (const k of Object.keys(histCache)) delete histCache[k];
     const d = await pede('historico-longo', q + '&devolvidas=dentro'); assert.deepStrictEqual([(await pede('historico-longo', q)).totais.pedidos, d.totais.pedidos, d.devolvidas_dentro], [1, 3, { pedidos: 2, faturamento: 200, margem: 60 }]);
+    /* a tarifa do extrato muda a margem do total: a parte das que saíram muda junto (Codex #2687) */
+    const TK = path.join(pasta, 'tk'); fs.mkdirSync(TK); const antesTk = process.env.TIKTOK_CACHE_DIR; process.env.TIKTOK_CACHE_DIR = TK; writeJson(path.join(TK, '_tiktok_financeiro_' + emp + '.json'), { pedidos: { N6: { order_id: 'N6', tarifa: 23, frete_liquido: 0 }, N5: { order_id: 'N5', tarifa: 25, frete_liquido: 0 } } }); for (const k of Object.keys(histCache)) delete histCache[k];
+    const so = (await pede('historico-longo', q)).totais.margem, t = await pede('historico-longo', q + '&devolvidas=dentro'); assert.deepStrictEqual([so, t.totais.margem, t.devolvidas_dentro.margem], [25, 82, 57], emp + ': o que o DRE tira pra chegar no dashboard é exatamente a margem delas'); if (antesTk === undefined) delete process.env.TIKTOK_CACHE_DIR; else process.env.TIKTOK_CACHE_DIR = antesTk;
     assert.deepStrictEqual([await acha('N6'), await acha('N7'), await acha('N8')].map((l) => l[0][2]), ['Devolvida no TikTok', 'Cancelado no TikTok', 'Indenizada pelo TikTok']);
   }
 

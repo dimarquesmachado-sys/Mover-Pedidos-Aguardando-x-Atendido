@@ -23,8 +23,8 @@
   {
    "nome": "a3 a guardada pela regra antiga vale como inteira",
    "arquivo": "lib/tiktok-vendas-desfeitas.js",
-   "de": " && !p.formato_antigo }",
-   "para": " }"
+   "de": " && !p.formato_antigo }, volta =",
+   "para": " }, volta ="
   },
   {
    "nome": "a4 sem arredondar, o resto da conta vira receita",
@@ -355,6 +355,42 @@
    "arquivo": "lib/checkout/rotas-comuns.js",
    "de": "sD = validarSessao(req.headers['cookie']);\n      if (!((process.env.ADMIN_KEY && kD === process.env.ADMIN_KEY) || (sD && ehAdmin(sD)))) { json(res, 404, { error: 'not found' }); return true; }\n      json(res, 200, require('../tiktok-vendas-desfeitas')",
    "para": "sD = null;\n      json(res, 200, require('../tiktok-vendas-desfeitas')"
+  },
+  {
+   "nome": "j1 o frete da volta que o extrato não tem some",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "cent(freteFora(f) - ((",
+   "para": "cent(0 - (("
+  },
+  {
+   "nome": "j2 o frete da volta conta duas vezes",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "(f.extrato && f.extrato.frete_volta > 0 ? 0 : f.frete_volta || 0)",
+   "para": "(f.frete_volta || 0)"
+  },
+  {
+   "nome": "j3 a devolução cancelada paga frete",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " && !/CANCEL/i.test(String(x.status || ''))",
+   "para": ""
+  },
+  {
+   "nome": "j4 só o frete da última devolução do pedido",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "soma(volta, String(x.order_id), Number(x.frete_devolucao_vendedor) * 100);",
+   "para": "volta.set(String(x.order_id), Number(x.frete_devolucao_vendedor));"
+  },
+  {
+   "nome": "j5 a coleta que nunca terminou vale como zero",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
+   "de": " && !d.nunca_coletou;",
+   "para": ";"
+  },
+  {
+   "nome": "j6 o acerto da tarifa não chega na parte das que saíram",
+   "arquivo": "lib/checkout/historico.js",
+   "de": " if (x.dev) _dev.margem -= mud[i];",
+   "para": ""
   }
  ]
 }
