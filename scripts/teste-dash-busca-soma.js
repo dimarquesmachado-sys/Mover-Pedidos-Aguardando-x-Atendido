@@ -49,6 +49,9 @@ assert.deepStrictEqual(c, ['Σ do card 3 pedido(s) · cancelado fora', '4', 'R$1
   'a soma das três (o cancelado fora): unidades 1 + 2 + 1; a M.C. 95,42 + 74,79 + 32,55; o MC% sobre os produtos dos três');
 assert.ok(!/⚠/.test(h) && !/\(\d+\/\d+\)/.test(h), 'todos com custo e margem: sem ⚠ e sem o x/y');
 
+/* 31/12: a devolvida na Shopee que saiu da conta aparece na busca e fica fora da soma */
+c = celulas(soma([loc[0]], [Object.assign({}, extra[0], { cancelado: 1, situacao_mkt: 'Devolvida na Shopee' })])); assert.deepStrictEqual([c[0], c[1], c[9]], ['Σ do card 1 pedido(s) · devolvido ou cancelado fora', '1', 'R$95.42']);
+
 /* um sem custo (sem margem), um ainda sem os itens e um do histórico com o custo parcial */
 const loc2 = loc.concat([Object.assign({ id: 'c' }, it(1)), { id: 's', sintetico: true, itens: [], valor: 100 }]);
 const extra2 = extra.concat([{ numero: '5000', itens: [{ qtd: 1 }], vnota: 50, vprod: 50, custo: 10, sem_custo: true, imposto: 5, comissao: 5, frete: 5, mc: 25 }]);

@@ -107,7 +107,7 @@ const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l
   let x = await pede('', 'chefe'); assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.em_andamento, x.corpo.margem_contribuicao], [200, '2026-12', true, noDashboard], 'ainda é dezembro em São Paulo');
   { const DL = require('../lib/dre-lancamentos'), DC = require('../lib/dre-config'), r2 = DL.agir(DL.arquivo(dir), DC.ler(DC.arquivo(dir)).config, { acao: 'criar', pedido: 'guia-da-rota', dados: { categoria: 'simples-nacional-das', descricao: 'DAS', centavos: 12000, mes: '2026-11', vencimento: '2026-12-20', status: 'confirmado' } }, 'chefe', Date.parse('2027-01-01T01:00:00Z')); assert.ok(r2.ok, r2.erro);
     const y = await pede('?mes=2026-11', 'chefe'); assert.deepStrictEqual([y.corpo.imposto.apurado, y.corpo.margem_contribuicao], [12000, noDashboard - 2199], 'a rota leva a guia lançada'); pedidos.splice(3); }
-  assert.deepStrictEqual(pedidos, ['GET /g/historico-longo?de=2026-12-01&ate=2026-12-31&so_leitura=1', 'GET /g/ml-billing-resumo?de=2026-12-01&ate=2026-12-31', 'GET /g/shopee/resumo?de=2026-12-01&ate=2026-12-31']);
+  assert.deepStrictEqual(pedidos, ['GET /g/historico-longo?de=2026-12-01&ate=2026-12-31&so_leitura=1&devolvidas=dentro', 'GET /g/ml-billing-resumo?de=2026-12-01&ate=2026-12-31', 'GET /g/shopee/resumo?de=2026-12-01&ate=2026-12-31&devolvidas=dentro']);
   for (const m of ['2027-01', '2026-13', 'x', '']) { x = await pede('?mes=' + m, 'chefe'); assert.strictEqual(x.st, 400, m); }
   assert.strictEqual(pedidos.length, 3);
   fs.rmSync(dir, { recursive: true, force: true });

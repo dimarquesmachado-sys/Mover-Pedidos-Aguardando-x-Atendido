@@ -58,7 +58,7 @@
   {
    "nome": "9 o débito solto de qualquer dia",
    "arquivo": "lib/checkout/shopee-empresa.js",
-   "de": "semDevolucao.filter(x => x.quando >= ini && x.quando <= fim)",
+   "de": "semDevolucao.filter(x => x.quando >= ini && x.quando <= fim && !doQueSaiu(x))",
    "para": "semDevolucao"
   },
   {

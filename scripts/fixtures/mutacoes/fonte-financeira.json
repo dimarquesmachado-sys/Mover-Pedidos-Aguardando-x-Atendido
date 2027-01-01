@@ -151,7 +151,7 @@
   {
    "nome": "h1 historico: agregado nao le as colunas",
    "arquivo": "lib/checkout/historico.js",
-   "de": "      const campos = 'numero_pedido,numero_loja,canal,data_venda,sku,descricao,quantidade,valor_produto,valor_nota,custo,comissao,frete_vendedor,imposto,margem,uf,comissao_fonte,frete_fonte'   // 17/08: sem isto o historico-longo",
+   "de": "      const campos = 'numero_pedido,numero_loja,canal,data_venda,sku,descricao,quantidade,valor_produto,valor_nota,custo,comissao,frete_vendedor,imposto,margem,uf,comissao_fonte,frete_fonte' + (_comDev ? ',empresa' : '')   // 17/08: sem isto o historico-longo",
    "para": "      const campos = 'numero_pedido,numero_loja,canal,data_venda,sku,descricao,quantidade,valor_produto,valor_nota,custo,comissao,frete_vendedor,imposto,margem,uf'   // 17/08: sem isto o historico-longo"
   },
   {

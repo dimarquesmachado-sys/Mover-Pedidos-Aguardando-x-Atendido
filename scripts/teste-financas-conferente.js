@@ -44,7 +44,7 @@ const C = require('../lib/financas-conferente'), R = require('../lib/checkout/ro
   const rotas = R.criar({ prefixo: '/x', CACHE_DIR: dir, agora: () => Date.parse('2026-12-30T12:00:00Z'), chamar, json: (res, st, j) => { res.st = st; res.j = j; } });
   const pedir = async (q, metodo) => { const res = {}, u = new URL('http://x/x/financas-falta' + (q || '')); const foi = await rotas({}, res, u, metodo || 'GET'); return Object.assign(res, { foi }); };
   r = await pedir('?ano=2026');
-  assert.deepStrictEqual([r.st, r.j.ok, r.j.faltam, so(r.j, '2026-11'), so(r.j, '2026-10'), r.j.nao_sei, idas.length, idas[10]], [200, true, 1, ['ml-tarifas:falta', 'ml-cte:ver', 'shopee-taxas:tem'], [], [], 11, '/x/historico-longo?de=2026-11-01&ate=2026-11-30&so_leitura=1'], JSON.stringify(r.j));
+  assert.deepStrictEqual([r.st, r.j.ok, r.j.faltam, so(r.j, '2026-11'), so(r.j, '2026-10'), r.j.nao_sei, idas.length, idas[10]], [200, true, 1, ['ml-tarifas:falta', 'ml-cte:ver', 'shopee-taxas:tem'], [], [], 11, '/x/historico-longo?de=2026-11-01&ate=2026-11-30&so_leitura=1&devolvidas=dentro'], JSON.stringify(r.j));
   assert.ok(!JSON.stringify(r.j).includes('faturamento'), 'nenhum valor em dinheiro');
   /* a resposta cortada, a que falhou e a sem canal não são "não vendeu" */
   for (const ruim of [{ status: 200, corpo: { ok: true, truncado: true, canais: { ml: { pedidos: 1 } } } }, { status: 502, corpo: { ok: false } }, { status: 200, corpo: { ok: true } }, { status: 200, corpo: { ok: true, canais: { ml: {} } } }, { status: 0, corpo: null }]) {
