@@ -72,6 +72,7 @@ const DO_GALPAO = new Set(['/', '/arq-info/', '/buscar-produto', '/buscar-produt
   /* 10/12 (WMS v145): a 📏 caixa master sem medida, pro dia sem tarefa (posição, produto, nome, EAN, foto, quantidade, as peças por
      caixa e a medida conhecidas); é o estoquista quem mede. Nada de preço, pedido, cliente nem da referência da aprovação */
   '/localizacao-caixa-semmedida',
+  '/localizacao-caixa-cabe',   /* (01/01/2027: 📦 o aviso das caixas que não caberiam, antes de lançar) */
   /* 11/12 (WMS v153): a caixa master contada SEM código — o 🏢 prédio todo do 🏷️ Etiquetar (o mesmo formato da sem medida: posição,
      produto, nome, EAN, foto, quantidade, as peças por caixa e a medida); é o estoquista quem etiqueta. Nada de preço, pedido,
      cliente nem da referência da aprovação */

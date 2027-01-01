@@ -233,7 +233,7 @@
 <script>/*{{SOM_JS}}*/</script>
 <script>/*{{EAN_BLING_JS}}*/</script>
 <script>/*{{CAIXA_MEDIDA_JS}}*/</script>
-<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script><script>/*{{OCUPACAO_JS}}*/</script><script>/*{{SOLTAS_MOVER_JS}}*/</script><script>/*{{PESO_MEDIDA_JS}}*/</script><script>/*{{MEDIDA_PECA_JS}}*/</script><script>/*{{ACERTAR_CAIXAS_JS}}*/</script>
+<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script><script>/*{{OCUPACAO_JS}}*/</script><script>/*{{SOLTAS_MOVER_JS}}*/</script><script>/*{{PESO_MEDIDA_JS}}*/</script><script>/*{{MEDIDA_PECA_JS}}*/</script><script>/*{{ACERTAR_CAIXAS_JS}}*/</script><script>/*{{CAIXA_CABE_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -873,6 +873,7 @@ async function cadastrarCaixaNova(){
   const defCaixa = ver && ver.endereco ? ver.defeito === true : pos === aqui && atual.defeito === true;
   PesoMedida.ler(p, defCaixa, () => vez === vezTela && escolhido === p);
   if (PesoMedida.pendente(p, defCaixa) && !(await pesoMedidaAntes(p, vez, pos, (t) => msg('msgNova', t, 'erro'), defCaixa))) return;
+  if (!(await caixaPode(p, pos, quantas, pecas, medida, true, vez))) return;   /* (01/01/2027: 📦 caixas demais pro espaço: pergunta antes) */
   const a = ver && ver.endereco ? await acimaDoBling(p, pecas * quantas, '', ver.defeito === true) : null;   /* (v151: as iguais somam; as daqui já estavam contadas) */
   if (vez !== vezTela) { naoFoi(p.sku, pos); return; }
   if (!a) { await vai(null); return; }
@@ -1052,6 +1053,7 @@ async function lancar(){
   const pc = master ? porCaixaDoCampo($('fPorCaixa'), comCod ? 0 : qtd - sol.soltas, $('msgQtd')) : null, md = master && pc ? MedidaCaixa.pedir($('fMedCaixa'), (t) => aviso($('msgQtd'), t, 'erro')) : null;   /* (09/12, v138: e a 📏 da caixa) */
   if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo($('fSemEan')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */
   if (qtd > 0 && PesoMedida.pendente(p, atual.defeito) && !(await pesoMedidaAntes(p, vez, cod, (t) => aviso($('msgQtd'), t, 'erro'), atual.defeito))) return;
+  if (master && !comCod && !(await caixaPode(p, cod, (qtd - sol.soltas) / pc, pc, md, false, vez))) return;   /* (01/01/2027: 📦 caixas demais pro espaço: pergunta antes) */
   const vai = () => umEnvio(async () => {
     if (sol.soltas) se.soltas = sol.soltas;   /* (23/12, 6g4b: as soltas vão junto da contagem, com o 🏷️) */
     const a = await acimaDoBling(p, qtd, cod);
@@ -1117,6 +1119,19 @@ function perguntarAcima(p, qtd, a, cod, feito){
       (a.outros ? ' e o WMS já tem <b>' + a.outros + '</b> em outras posições' : '') + ': fica com <b>' + a.total + '</b> — <b>' + (a.total - a.bling) + ' a mais</b> que o Bling.</p>' +
       '<p><b>Você confirma a inclusão?</b></p><p class="caixa-obs">Confirmando, este produto aparece destacado pro admin na aprovação.</p>',
     sim: '✅ Sim, confirmo ' + qtd, feito });
+}
+/* 01/01/2027 — 📦 AS CAIXAS QUE NÃO CABERIAM (painel/caixa-cabe-galpao): pergunta ANTES de gravar. → true: pode lançar (cabe, não se sabe, ou a pessoa disse que são
+   essas mesmo); false: ela voltou pra corrigir, ou a tela mudou. A pergunta ao servidor passa pelo umEnvio: o Enter repetido não abre outra */
+async function caixaPode(p, cod, caixas, pc, medida, somar, vez){
+  if (!(caixas > 1)) return true;
+  let d = null, foi = false;
+  await umEnvio(async () => { foi = true; d = await CaixaCabe.ver(api, { codigo: cod, sku: p.sku, caixas, medida, somar }, donoUrl(p)); });
+  if (!foi) return false;
+  if (vez !== vezTela) { naoFoi(p.sku, cod); return false; }
+  if (!d) return true;
+  return new Promise((ok) => perguntar({ tipo: 'atencao', titulo: '📦 São mesmo ' + d.caixas + ' caixas?',
+    html: htmlProdutoCaixa(p) + '<p>' + esc(CaixaCabe.frase(d, pc, cod)) + '</p>', sim: '✅ São ' + d.caixas + ' caixas mesmo',
+    feito: () => { if (vez !== vezTela) naoFoi(p.sku, cod); ok(vez === vezTela); }, nao: () => ok(false) }));
 }
 /* a tela mudou com o lançamento no meio (conferindo o Bling, ou a caixa aberta): ele NÃO foi — diz */
 function naoFoi(sku, cod){ msg('msgIr', '⚠️ ' + sku + ' NÃO foi lançado em ' + cod + ' — a tela mudou antes de gravar: lance de novo', 'erro'); }
@@ -1270,6 +1285,7 @@ async function gravarContei(i){
   const master = resp === true, pc = master ? porCaixaDoCampo(s.querySelector('.qpc'), qtd - sol.soltas, m) : null, md = master && pc ? MedidaCaixa.pedir(s.querySelector('.med-caixa'), (t) => aviso(m, t, 'erro')) : null;   /* (09/12, v138: e a 📏) */
   if (master && !(pc && md)) return; const se = qtd > 0 ? SemEan.doCampo(s.querySelector('.qsemean')) : {};   /* (11/12, v155: 🏷️ sem etiqueta EAN) */
   if (qtd > 0 && !(await pesoDoCard(i, false, (t) => aviso(m, t, 'erro')))) return;   /* (30/12: o Total também só segue com o peso e a medida) */
+  if (master && !(await caixaPode(x, cod, (qtd - sol.soltas) / pc, pc, md, false, vez))) return;   /* (01/01/2027: 📦 caixas demais pro espaço: pergunta antes) */
   /* (03/12) a ✏️ Contagem Total também pergunta quando passa do Bling (acimaDoBling) */
   const gravar = async (acima) => {
     if (sol.soltas) se.soltas = sol.soltas;   /* (23/12, 6g4b: as soltas vão junto da contagem, com o 🏷️) */

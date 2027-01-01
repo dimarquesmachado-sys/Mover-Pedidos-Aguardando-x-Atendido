@@ -140,6 +140,8 @@ const PESO_MEDIDA = "lib/checkout/painel/peso-medida-galpao.js";
 const MEDIDA_PECA = "lib/checkout/painel/medida-peca-galpao.js";
 // 01/01/2027: 📦 quantas caixas são de verdade — localizacao.js põe no lugar do ACERTAR_CAIXAS_JS (e os testes, no Node)
 const ACERTAR_CAIXAS = "lib/checkout/painel/acertar-caixas-galpao.js";
+// 01/01/2027: 📦 o aviso das caixas que não caberiam — localizacao.js e caixa-pendente.js põem no lugar do CAIXA_CABE_JS (e os testes, no Node)
+const CAIXA_CABE = "lib/checkout/painel/caixa-cabe-galpao.js";
 // 03/12: a câmera do celular como leitor — localizacao.js põe no lugar do CAMERA_JS, num <script> da tela
 const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
 // 06/12: o som do bipe — separar.js, localizacao.js e contagem.js põem no lugar do SOM_JS, num <script> da tela
@@ -177,14 +179,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", DASH_PASTA + "dashboard-*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, MEDIDA_PECA, ACERTAR_CAIXAS, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", DASH_PASTA + "dashboard-*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, MEDIDA_PECA, ACERTAR_CAIXAS, CAIXA_CABE, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", DASH_PASTA + "dashboard-*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, MEDIDA_PECA, ACERTAR_CAIXAS, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", DASH_PASTA + "dashboard-*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, MEDIDA_PECA, ACERTAR_CAIXAS, CAIXA_CABE, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -219,6 +221,10 @@ export default [
   { // 09/12 (WMS v138): MedidaCaixa vem de caixa-medida-galpao.js, posto no lugar do CAIXA_MEDIDA_JS (localizacao.js, caixa-pendente.js)
     files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/caixa-pendente.html", "lib/checkout/painel/caixa-codigo.html"],   /* (10/12, v144: e a 🔖 Caixas com código) */
     languageOptions: { globals: { MedidaCaixa: "readonly" } }
+  },
+  { // 01/01/2027: CaixaCabe vem de caixa-cabe-galpao.js, posto no lugar do CAIXA_CABE_JS (caixa-pendente.js; o Mapeamento, lá embaixo)
+    files: ["lib/checkout/painel/caixa-pendente.html"],
+    languageOptions: { globals: { CaixaCabe: "readonly" } }
   },
   { // 06/12: somBipe vem de som-bipe.js, posto no lugar do SOM_JS (a câmera só usa se a tela tem: typeof)
     files: ["lib/checkout/painel/localizacao.html", "lib/checkout/painel/separar.html", "lib/checkout/painel/contagem.html", "lib/checkout/painel/guardar.html", "lib/checkout/painel/caixa-codigo.html", CAMERA_GALPAO, "lib/checkout/painel/repor.html"],   /* (10/12, v144: e a 🔖 Caixas com código; 18/12: e a ⬇️ Reposição) */
@@ -286,12 +292,12 @@ export default [
     languageOptions: { globals: { api: "readonly", dono: "readonly", donoUrl: "readonly", INV: "readonly", module: "readonly" } }
   },
   { // 01/01/2027: o 📏 medir a peça usa o que o 📍 Mapeamento declara; `module` só no Node (os testes)
-    files: [MEDIDA_PECA, ACERTAR_CAIXAS],
+    files: [MEDIDA_PECA, ACERTAR_CAIXAS, CAIXA_CABE],
     languageOptions: { globals: { MedidaCaixa: "readonly", api: "readonly", atual: "readonly", dono: "readonly", esc: "readonly", msg: "readonly", quando: "readonly", recarregar: "readonly", umEnvio: "readonly", vezTela: "readonly", $: "readonly", module: "readonly" } }
   },
   { // e a tela que injeta eles chama o Etiquetar (a linha do produto e o clique "etq-…") e, v155, o SemEan (o check, a linha e o "ean-…"); e o Pendente
     files: ["lib/checkout/painel/localizacao.html"],
-    languageOptions: { globals: { Etiquetar: "readonly", SemEan: "readonly", Pendente: "readonly", OcupacaoMapa: "readonly", OQueVai: "readonly", PesoMedida: "readonly", MedidaPeca: "readonly", AcertarCaixas: "readonly" } }
+    languageOptions: { globals: { Etiquetar: "readonly", SemEan: "readonly", Pendente: "readonly", OcupacaoMapa: "readonly", OQueVai: "readonly", PesoMedida: "readonly", MedidaPeca: "readonly", AcertarCaixas: "readonly", CaixaCabe: "readonly" } }
   },
   { // 11/12 (passo 8 do WMS): as 📋 tarefas do estoquista usam o que o painel declara (o WMS ligado, o operador, as chamadas, o aviso)
     files: [PAINEL_TAREFAS],

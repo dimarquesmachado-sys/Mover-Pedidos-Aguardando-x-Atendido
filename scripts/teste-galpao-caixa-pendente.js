@@ -302,8 +302,10 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
       back: () => history.go(-1),
       go: (n) => { Promise.resolve().then(() => { ip = Math.max(0, Math.min(pilha.length - 1, ip + n)); if (ouvPop) ouvPop({ state: pilha[ip] }); }); },
     };
+    const cabes = []; pedidos.cabes = cabes;
     const fetch = async (u, op) => {
       const url = String(u), caminho = url.slice(marca.PREFIXO.length);
+      if (caminho.startsWith('/localizacao-caixa-cabe?')) { cabes.push(caminho); return { ok: true, status: 200, json: async () => ({ ok: true, demais: rotas.cabe || null }) }; }   /* (01/01/2027: o aviso das caixas que não caberiam — fora da conta dos pedidos) */
       const p = { caminho, corpo: op && op.body ? JSON.parse(op.body) : null };
       pedidos.push(p);
       const f = rotas[caminho];
@@ -410,7 +412,15 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
   t.med().querySelector('.cx-p').value = '10';
   t.enter('BUTTON'); await folga();   /* (Codex #1146: o Enter no "voltar" é o voltar, não o Confirmar — com tudo preenchido) */
   assert.strictEqual(t.pedidos.length, 1, 'o Enter fora do campo não responde');
+  /* 01/01/2027 — 📦 as caixas que não caberiam: diz, e só grava no 2º toque com os MESMOS números */
+  t.rotas.cabe = { vezes: 2.5, caixas: 2 };
   t.enter(); await folga();
+  assert.deepStrictEqual([t.pedidos.length, t.pedidos.cabes, t.el('msg').className], [1, ['/localizacao-caixa-cabe?codigo=A-01-01-01&sku=G1&caixas=2&l=30&a=20&p=10&empresa=good'], 'msg erro'], 'avisou e não gravou');
+  assert.ok(/^⚠️ G1: 2 caixas de 4 peças, com essa medida, deixariam a A-01-01-01 com 2,5 vezes o espaço.*Se são mesmo 2 caixas, toque em Confirmar de novo\.$/.test(t.el('msg').textContent), t.el('msg').textContent);
+  t.campo.value = '2'; t.rotas.cabe = { vezes: 5, caixas: 4 }; t.enter(); await folga(); assert.deepStrictEqual([t.pedidos.length, t.pedidos.cabes.length], [1, 2], 'mudou o número: avisa de novo');
+  t.campo.value = '4'; t.rotas.cabe = { vezes: 2.5, caixas: 2 }; t.enter(); await folga(); assert.strictEqual(t.pedidos.length, 1);
+  t.enter(); await folga();
+  assert.strictEqual(t.pedidos.cabes.length, 3, 'o 2º toque não pergunta de novo'); t.rotas.cabe = null;
   assert.deepStrictEqual(t.pedidos[1], { caminho: '/localizacao-caixa-responder', corpo: { codigo: 'A-01-01-01', sku: 'G1', qtd: 8, contado_em: '2026-12-05T10:00:02.000Z', master: true, por_caixa: 4, medida: { l: 30, a: 20, p: 10 }, empresa: 'good' } }, 'com a versão que a lista mostrou (e a 📏)');
   assert.ok(!L().includes('A-01-01-01|good|G1') && !L().includes('<div class="sim">') && t.el('msg').textContent === '✅ G1 em A-01-01-01: caixa master de 4 · 30 × 20 × 10 cm' && t.el('msg').className === 'msg ok', 'respondido');
   assert.strictEqual(t.el('conta').textContent, '3 produtos em 2 posições');
