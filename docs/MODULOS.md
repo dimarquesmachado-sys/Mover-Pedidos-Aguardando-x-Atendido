@@ -389,7 +389,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/chat-olhos.js` — o que o chat de análise enxerga além das vendas (estoque, Ads, reputação, expedição) — só leitura.
 - `lib/checkout/ciclo-empresa.js` — o ciclo do checkout: traz os pedidos do Bling, etiquetas e notas, e mantém a fila do galpão. (25/12, Codex A019) resposta malformada do Bling não é fim da lista, e em todas as empresas o pedido que sumiu da lista só sai do cache com o Bling confirmando, um a um
 - `lib/checkout/com-prazo.js` — prazo pro pedido inteiro: uma ida à rede que não volta não prende a rotina.
-- `lib/checkout/compras-a-caminho.js` — o que está a caminho: os Pedidos de Compra em aberto no Bling, somados por SKU.
+- `lib/checkout/compras-a-caminho.js` — o que está a caminho: os Pedidos de Compra em aberto no Bling, somados por SKU. (01/01/2027, GPT GD06) `doProduto`: de qual produto é o que está vindo — pelo ID do Bling, não pelo texto do código; o mesmo SKU em outro cadastro que não se conhece pede pra conferir, sem sugestão de compra.
 - `lib/checkout/compras-bling-sonda.js` — sonda se o app da empresa no Bling tem permissão de Pedido de Compra.
 - `lib/checkout/compras-fornecedores-sonda.js` — sonda como achar o fornecedor no cadastro de contatos do Bling.
 - `lib/checkout/compras-lancar.js` — lança o Pedido de Compra no Bling a partir dos itens marcados no Plano de Compra: só o que foi conferido (com o mesmo preço), e o reinício não esquece o que já foi criado.
@@ -497,7 +497,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/pescaria-empresa.js` — pescaria retroativa das tarifas do ML no histórico (comissão zerada vira a real).
 - `lib/checkout/pedido-sem-nf.js` — (24/12) pedido sem nota fiscal não entra na fila, na separação nem finaliza, nas três; a liberação do admin com o motivo.
 - `lib/checkout/pick-pedido.js` — o que o estoquista pega, com a quantidade (kit vira os componentes).
-- `lib/checkout/plano-compra-mesmo-produto.js` — no Plano de Compra, dois códigos do mesmo produto do Bling (SKU trocado) viram uma linha só.
+- `lib/checkout/plano-compra-mesmo-produto.js` — no Plano de Compra, dois códigos do mesmo produto do Bling (SKU trocado) viram uma linha só. (01/01/2027) `codigosPraCompra`: dos códigos antigos, quais ainda valem pro pedido de compra sem id e quais pedem conferência.
 - `lib/checkout/plano-compra-periodo.js` — o período em que o Plano de Compra mede o ritmo, e a última venda.
 - `lib/checkout/plano-compra-saldos.js` — o saldo de cada produto do Plano de Compra, lido em lote no Bling, com o produto conferido pelo código. (01/01/2027, GPT GD10) O saldo, o nome e a foto só valem pro cadastro conferido pelo código: o guardado de outro produto fica fora da conta, com o porquê.
 - `lib/checkout/passe-rotas.js` — (27/12) o login único no checkout, dashboard, DRE e WMS das três: `<empresa>/entrar-em` (dá o passe a quem é admin) e `<empresa>/passe` (recebe e abre a sessão).

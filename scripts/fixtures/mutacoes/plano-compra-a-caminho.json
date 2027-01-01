@@ -272,8 +272,8 @@
   {
    "nome": "b15 fora do plano conta todo mundo",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "Object.keys(caminho.porSku).filter((k) => !itens.some((i) => [i.sku].concat(i.junta || []).some((c) => String(c).trim() === k))).length",
-   "para": "Object.keys(caminho.porSku).length"
+   "de": "filter((u) => u.codigo && !vindoUsados.has(u)).map((u) => u.codigo)",
+   "para": "filter((u) => u.codigo).map((u) => u.codigo)"
   },
   {
    "nome": "b16 o item não leva a data de chegada",
@@ -314,8 +314,8 @@
   {
    "nome": "t2 zero a caminho aparece como número",
    "arquivo": "lib/checkout/painel-plano-compra.js",
-   "de": ": (!(Number(i.a_caminho) > 0) ? '<span style=\"opacity:.6\">—</span>'",
-   "para": ": (false ? '<span style=\"opacity:.6\">—</span>'"
+   "de": "(!(Number(i.a_caminho) > 0) ? (i.a_caminho_conferir ? '' : '<span",
+   "para": "(false ? (i.a_caminho_conferir ? '' : '<span"
   },
   {
    "nome": "t3 o atraso não aparece",
