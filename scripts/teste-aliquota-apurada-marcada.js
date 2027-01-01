@@ -166,7 +166,7 @@ for (const emp of ['amb', 'girassol']) {
   assert.ok(prep, emp + ': não achei o preparo da varredura');
   const pendentes = (CFG, APURADAS, DEFAULT_ALIQ, hojeSP) =>
     new Function('CFG', 'APURADAS', 'DEFAULT_ALIQ', 'hojeSP',
-      'const window = {};\n' + prep[0] + '\n' + m[0] + '\nreturn window._aliqEstimadas;')(CFG, APURADAS, DEFAULT_ALIQ, hojeSP);
+      require('./_imposto-da-tela') + 'const window = {};\n' + prep[0] + '\n' + m[0] + '\nreturn window._aliqEstimadas;')(CFG, APURADAS, DEFAULT_ALIQ, hojeSP);
 
   const hoje = () => '2026-09-22';
   const FABRICA = { '2026-07': 8.58, '2026-08': 8.82, '2026-09': 8.82, '2026-10': 8.82 };

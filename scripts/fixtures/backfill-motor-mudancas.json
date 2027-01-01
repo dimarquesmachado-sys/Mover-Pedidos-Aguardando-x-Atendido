@@ -116,6 +116,26 @@
    "nova": "        if (nl0 && require('./cancelados-empresa').cancelouNoMarketplace(canceladosMkt, nl0, (_D.LOJA_MKT || {})[String((p.loja && p.loja.id) || '')])) { _backfill.cancelados = (_backfill.cancelados||0) + 1; continue; }\n",
    "velha": "        if (nl0 && canceladosMkt.has(nl0)) { _backfill.cancelados = (_backfill.cancelados||0) + 1; continue; }\n",
    "porque": "25/12/2026 (Codex #1862): a marca do Magalu só cancela venda do canal dele"
+  },
+  {
+   "nova": "  const _impV = require('./imposto-da-venda').criar(_CACHE_DIR), pctDaVenda = (dia, uf, doMes) => { const i = _impV.da(dia, uf); return i && i.pct != null ? i.pct : doMes((dia || '').slice(0, 7)); };   /* 01/01/2027: no Lucro Presumido, o % do estado do cliente; senão (ou se a conta não sai) a alíquota do mês. Quem lê refaz a conta */\n",
+   "velha": "",
+   "porque": "01/01/2027: no Lucro Presumido, o imposto da venda é o do estado do cliente (lib/checkout/imposto-da-venda)"
+  },
+  {
+   "nova": "        const imposto = total * pctDaVenda(dataV, ufPed, aliqBk)/100;\n",
+   "velha": "",
+   "porque": "01/01/2027: no Lucro Presumido, o imposto da venda é o do estado do cliente (lib/checkout/imposto-da-venda): a conta desceu pra depois de achar o estado"
+  },
+  {
+   "nova": "        const ljId = String((det.loja&&det.loja.id)||",
+   "velha": "        const imposto = total * aliqBk((dataV||'').slice(0,7))/100;\n        const ljId = String((det.loja&&det.loja.id)||",
+   "porque": "01/01/2027: de onde a conta do imposto saiu"
+  },
+  {
+   "nova": "const aq = pctDaVenda(dv, null, aliqDe);",
+   "velha": "const aq = aliqDe(dv.slice(0, 7));",
+   "porque": "01/01/2027: no Lucro Presumido, o imposto da venda é o do estado do cliente (lib/checkout/imposto-da-venda); a venda direta do ML ainda não tem o estado: quando o Bling a traz, acerta"
   }
  ]
 }

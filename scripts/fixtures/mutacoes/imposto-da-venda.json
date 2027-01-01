@@ -1,0 +1,266 @@
+{
+ "origem": "01/01/2027 — o dono: \"o dashboard da girassol não é um a alíquota única agora, é lucro presumido. veja o DRE\"",
+ "testes": [
+  "scripts/teste-imposto-da-venda.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "sem o estado, outro que não SP",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "const SEM_ESTADO = 'SP'",
+   "para": "const SEM_ESTADO = 'RJ'"
+  },
+  {
+   "nome": "sem o estado, calado",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "Object.assign({ uf: u }, conta(",
+   "para": "Object.assign({ uf: u || SEM_ESTADO }, conta("
+  },
+  {
+   "nome": "o FCP fica de fora",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "fcp: est.fcp }",
+   "para": "fcp: 0 }"
+  },
+  {
+   "nome": "a configuração que não se lê vira Simples",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "    if (!c.ok) return { pct: null, uf: ufDe(uf), motivo: c.erro };\n",
+   "para": "    if (!c.ok) return null;\n"
+  },
+  {
+   "nome": "os tributos que não se leem viram o padrão da lei",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "!t.ok ? { motivo: t.erro } : ",
+   "para": ""
+  },
+  {
+   "nome": "as alíquotas dos estados que não se leem",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "!e.ok ? { motivo: e.erro } : ",
+   "para": ""
+  },
+  {
+   "nome": "o estado que muda no meio do mês não chega à tela",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "if (d) dias.push(d); }",
+   "para": "}"
+  },
+  {
+   "nome": "um estado que não fecha derruba a tabela inteira",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "if (l.every(([, v]) => v.pct === null))",
+   "para": "if (l.some(([, v]) => v.pct === null))"
+  },
+  {
+   "nome": "a marca não muda",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "return s.mtimeMs + ':' + s.size;",
+   "para": "return '1';"
+  },
+  {
+   "nome": "a marca em empresa do Simples",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "const marca = !usa ? '' : ",
+   "para": "const marca = "
+  },
+  {
+   "nome": "a lista segue com a alíquota do mês",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "i = _impR.da(d, l.uf); return i ? i.pct : _aliqR(d.slice(0, 7));",
+   "para": "i = null; return i ? i.pct : _aliqR(d.slice(0, 7));"
+  },
+  {
+   "nome": "o agregado segue com a alíquota do mês",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "i = _impL.da(d, l.uf); if (!i)",
+   "para": "i = null; if (!i)"
+  },
+  {
+   "nome": "a busca segue com a alíquota do mês",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "i = _impB.da(d, l.uf); return i",
+   "para": "i = null; return i"
+  },
+  {
+   "nome": "a margem da lista não acompanha",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "        { const _aqL = _pctR(l);\n",
+   "para": "        { const _aqL = _aliqR(String(l.data_venda || '').slice(0, 7));\n"
+  },
+  {
+   "nome": "o agregado guardado com a configuração velha",
+   "arquivo": "lib/checkout/historico.js",
+   "de": " + (_impL.marca && '|' + _impL.marca)",
+   "para": ""
+  },
+  {
+   "nome": "a busca guardada com a configuração velha",
+   "arquivo": "lib/checkout/historico.js",
+   "de": " + (_impB.marca && '|' + _impB.marca)",
+   "para": ""
+  },
+  {
+   "nome": "não conta as vendas sem o estado",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (!i.uf) _semEstado.add(",
+   "para": "if (false) _semEstado.add("
+  },
+  {
+   "nome": "o motivo não chega à tela",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (i.motivo) o.motivo = i.motivo; ",
+   "para": ""
+  },
+  {
+   "nome": "o backfill sem o estado",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "pctDaVenda(dataV, ufPed, aliqBk)",
+   "para": "pctDaVenda(dataV, null, aliqBk)"
+  },
+  {
+   "nome": "a venda direta do ML com a reserva do Simples",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "const aq = pctDaVenda(dv, null, aliqDe);",
+   "para": "const aq = aliqDe(dv.slice(0, 7));"
+  },
+  {
+   "nome": "a caça do Magalu com a reserva do Simples",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "= pctDaVenda(dv);",
+   "para": "= aliqDe2(dv.slice(0, 7));"
+  },
+  {
+   "nome": "a reaplicação com a alíquota do mês",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "pct = iv ? iv.pct : aq;",
+   "para": "pct = aq;"
+  },
+  {
+   "nome": "a reaplicação pula o mês do Presumido",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "if (aq == null && !I.da(mes + '-01')) {",
+   "para": "if (aq == null) {"
+  },
+  {
+   "nome": "a reaplicação sem pedir o estado",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "select=id,data_venda,uf,valor_nota",
+   "para": "select=id,data_venda,valor_nota"
+  },
+  {
+   "nome": "a tela não recebe os estados",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "\n  presumido: require('./imposto-da-venda').criar(CACHE_DIR).paraTela(",
+   "para": "\n  nada: require('./imposto-da-venda').criar(CACHE_DIR).paraTela("
+  },
+  {
+   "nome": "marcar dezembro apaga o resto do ano",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "apuradasAntigas.filter(m => !chavesAno.includes(m) && !novasApuradas.includes(m))",
+   "para": "apuradasAntigas.filter(m => m.slice(0, 4) !== chavesAno[0].slice(0, 4))"
+  },
+  {
+   "nome": "a tela não guarda os estados",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "presumido: dc.presumido||null",
+   "para": "presumido: null"
+  },
+  {
+   "nome": "salvar a ⚙️ perde os estados",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": ",presumido:CFG.presumido};",
+   "para": "};"
+  },
+  {
+   "nome": "o pedido sem o estado do cliente",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
+   "de": "impostoDe(diaVenda(h), h.uf)",
+   "para": "impostoDe(diaVenda(h), '')"
+  },
+  {
+   "nome": "os cards sem o estado do cliente",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "_imp = impostoDe(diaVenda(h), h.uf)",
+   "para": "_imp = impostoDe(diaVenda(h), '')"
+  },
+  {
+   "nome": "os cards não contam as vendas sem o estado",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(!_imp.uf) semEstado++;",
+   "para": ""
+  },
+  {
+   "nome": "o card manda cadastrar a alíquota do mês",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "else if(aliq==null && !_imp.pres)",
+   "para": "else if(aliq==null)"
+  },
+  {
+   "nome": "a tela usa a alíquota do Simples quando a conta não sai",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": ": { pct: null, pres: true, uf: sabe ? u : null, motivo:",
+   "para": ": { pct: aliqDe(dia.slice(0,7)), pres: true, uf: sabe ? u : null, motivo:"
+  },
+  {
+   "nome": "a volta pro Simples não é vista",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": "return p && p.regime === 'presumido' ? p : null;",
+   "para": "return p;"
+  },
+  {
+   "nome": "a ⚙️ pede a alíquota de um mês do Presumido",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": ".filter(m => !trechoPresumido(m+'-01'))",
+   "para": ""
+  },
+  {
+   "nome": "a alíquota velha de um mês do Presumido vira pendência",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": " || trechoPresumido(mm+'-01')) return false;",
+   "para": ") return false;"
+  },
+  {
+   "nome": "o período misto dito como Presumido",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": "? 'presumido' : 'misto'",
+   "para": "? 'presumido' : 'presumido'"
+  },
+  {
+   "nome": "o pedido do histórico sem dizer a conta",
+   "arquivo": "lib/checkout/painel/dashboard-buscar-pedido.js",
+   "de": "textoPresumido(impostoDe(String(h.data||''), h.uf))",
+   "para": "''"
+  },
+  {
+   "nome": "a venda de hoje sem o estado do Bling",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "{ const uf = require('./imposto-da-venda').ufDoPedido(det); if (uf) v.uf = uf; }",
+   "para": ""
+  },
+  {
+   "nome": "a venda de hoje sem o estado do envio",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (reg.uf && !v.uf) v.uf = reg.uf;",
+   "para": ""
+  },
+  {
+   "nome": "o estado do envio passa por cima do Bling",
+   "arquivo": "lib/checkout/vendas-dia.js",
+   "de": "if (reg.uf && !v.uf) v.uf",
+   "para": "if (reg.uf) v.uf"
+  },
+  {
+   "nome": "a pesca não traz o estado",
+   "arquivo": "lib/ml-pesca.js",
+   "de": "if (uf) reg.uf = uf;",
+   "para": ""
+  },
+  {
+   "nome": "o endereço do formato novo do envio",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "e.receiver_address || (e.destination && e.destination.shipping_address) || {}",
+   "para": "e.receiver_address || {}"
+  }
+ ]
+}
