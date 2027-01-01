@@ -63,7 +63,7 @@
 <script>
 'use strict';
 const MOD = '{{PREFIXO}}', $ = (id) => document.getElementById(id), MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-const CHAVE = new URLSearchParams(location.search).get('k') || ''; if (CHAVE) history.replaceState(null, '', location.pathname);
+const CHAVE = new URLSearchParams(location.search).get('k') || '', MES_PEDIDO = (/^\d{4}-\d\d$/.exec(new URLSearchParams(location.search).get('mes') || '') || [])[0]; if (CHAVE) history.replaceState(null, '', location.pathname);
 globalThis.__chaveNav = CHAVE;   /* a barra dos sistemas leva a chave de quem abriu por ela */
 const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {}, MB = 1048576, LOTE = 100, LOTE_BYTES = 20 * MB, MAX_ZIP = 40 * MB;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -86,6 +86,7 @@ function pintar(j){
     '<tr><td>' + esc(g.nome) + '<small>' + n(g.notas) + (g.notas === 1 ? ' nota' : ' notas') + '</small></td><td><i>Valor</i>' + reais(g.valor) + '</td>' + tem.map(([k]) => g.impostos[k] === undefined ? '<td class="nd">—</td>' : '<td><i>' + esc(NOMES[k]) + '</i>' + reais(g.impostos[k]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
     '<p class="nota">O imposto é o que está escrito em cada nota, pelo mês da emissão.' + (fora.length ? ' Fora da soma: ' + fora.join(', ') + '.' : '') + '</p></section>';
   else h += '<section class="carta"><p class="msg" style="margin:0">Nenhuma nota de ' + $('mes').textContent + ' ainda.' + (fora.length ? ' Fora da soma: ' + fora.join(', ') + '.' : ' Suba os XMLs que você manda pra contabilidade: venda, devolução, compra, importação, frete, serviço e cancelamento.') + (j.meses.length && !j.meses.includes(mes) ? ' Há notas em ' + j.meses.slice(0, 6).map((m) => MESES[+m.slice(5) - 1] + '/' + m.slice(0, 4)).join(', ') + '.' : '') + '</p></section>';
+  h += contraARegra(j.regra);
   /* o imposto das vendas nas notas × o que a contabilidade apurou (lib/dre-notas-apurado) */
   const cp = j.comparacao, val = (nome, v) => (v === null ? '<td class="nd">—</td>' : '<td><i>' + nome + '</i>' + reais(v) + '</td>');
   if (cp && cp.erro) h += '<p class="msg erro">Não comparei com a contabilidade: ' + esc(cp.erro) + '</p>';
@@ -101,6 +102,19 @@ function pintar(j){
   if (r.diferencas_total) h += '<details class="carta"><summary>' + n(r.diferencas_total) + (r.diferencas_total === 1 ? ' nota em que os itens não somam o total' : ' notas em que os itens não somam o total') + '</summary><ul>' + r.diferencas.map((d) => '<li>Nota ' + n(d.numero) + ' série ' + d.serie + ' (' + d.dia.split('-').reverse().join('/') + ', ' + d.papel + '): ' + d.o_que.map((x) => esc(NOMES[x.o_que] || x.o_que) + ' ' + reais(x.itens) + ' nos itens, ' + reais(x.nota) + ' no total').join('; ') + '</li>').join('') + '</ul></details>';
   const nl = Object.entries(r.nao_lidos); if (nl.length) h += '<p class="nota alerta">Há imposto nestas notas que ainda não sei somar: ' + nl.map(([k, q]) => esc(k) + ' (' + n(q) + ')').join(', ') + '</p>';
   $('vista').innerHTML = h + canceladas(j.canceladas); pintarML(j.ml);
+}
+/* as notas de venda contra a regra do mês (lib/dre-notas-regra): só aponta, com o número da nota */
+function juntas(p){   /* o mesmo achado em várias notas é uma linha só */
+  const g = new Map(); for (const e of p.exemplos) { const k = 'Veio ' + esc(e.veio) + ', a regra diz ' + esc(e.esperado) + (p.tipo === 'regime' && e.quem ? ' (emitida por: ' + esc(e.quem) + ')' : ''); if (!g.has(k)) g.set(k, []);
+    g.get(k).push(esc(e.numero) + ' (' + [e.serie == null ? '' : 'série ' + esc(e.serie), dia(e.dia), esc(e.uf || ''), esc(e.sku || '')].filter(Boolean).join(', ') + ')'); }
+  return Array.from(g, ([k, v]) => k + ': ' + (v.length > 1 ? 'notas ' : 'nota ') + v.join('; ')).join('<br>');
+}
+function contraARegra(g){
+  if (!g) return ''; if (g.erro) return '<p class="msg erro">Não conferi as notas com a regra: ' + esc(g.erro) + '</p>'; if (!g.notas) return '';
+  const nome = g.regime === 'simples' ? 'Simples Nacional' : 'Lucro Presumido', q = (v) => n(v) + (v === 1 ? ' nota' : ' notas'), propria = g.propria ? ' ' + q(g.propria) + ' com produto de regra própria (substituição tributária, monofásico, isento): dele, só a contabilidade confere.' : '';
+  if (!g.problemas.length) return g.regime === 'simples' ? '' : '<p class="msg bom">✓ ' + (g.notas === 1 ? 'A nota de venda do mês confere' : 'As ' + n(g.notas) + ' notas de venda conferem') + ' com a regra do ' + nome + '.<span class="nd">' + propria + '</span></p>';
+  return '<details class="carta" open><summary>⚠ ' + n(g.notas - g.certas) + ' de ' + q(g.notas) + ' de venda fora da regra do ' + nome + '</summary><ul>' + g.problemas.map((p) => '<li><strong>' + q(p.notas) + ' ' + esc(p.diz) + '</strong><br>' + juntas(p) +
+    (p.notas > p.exemplos.length ? '; e mais ' + n(p.notas - p.exemplos.length) : '') + '</li>').join('') + '</ul><p class="nota">' + (g.problemas[0].tipo === 'regime' ? 'O regime se muda em quem emite a nota: no Bling e no Mercado Livre. ' : '') + 'Antes de corrigir, confira com a contabilidade: produto com regra própria pode ter outra alíquota.' + propria + '</p></details>';
 }
 /* as notas das vendas que o marketplace cancelou ou devolveu (o Magalu, o Mercado Livre pelo extrato do Mercado Pago, o TikTok e a Shopee), do ano todo (lib/checkout/notas-cancelados-mkt): só leitura, a conferência roda sozinha todo dia */
 function canceladas(c){
@@ -164,7 +178,7 @@ const erro = (e) => diz(e.message, 'erro'), vai = (q) => { if (!mes) return; diz
 $('antes').onclick = () => vai(-1); $('depois').onclick = () => vai(1); $('puxar').onclick = datas; $('pvai').onclick = puxar; $('subir').onclick = () => $('arquivos').click(); $('arquivos').onchange = () => enviar($('arquivos').files);
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('solta'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('solta'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('solta'); enviar(e.dataTransfer.files); });
-abrir().then(() => diz('')).catch(erro);
+abrir(MES_PEDIDO).then(() => diz('')).catch(erro);
 if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
 </script>
 </body>

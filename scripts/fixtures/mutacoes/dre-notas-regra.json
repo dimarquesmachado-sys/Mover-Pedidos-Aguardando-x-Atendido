@@ -1,0 +1,243 @@
+{
+ "origem": "As notas de venda contra a regra do mês (P6c do Lucro Presumido)",
+ "_nota": "lib/dre-notas-regra.js, a rota, a tela das notas e o lembrete",
+ "testes": [
+  "scripts/teste-dre-notas-regra.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 nota do Simples no Presumido passa",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "regra.regime === 'simples' ? ['1', '2'] : ['3']",
+   "para": "['1', '2', '3']"
+  },
+  {
+   "nome": "a2 sublimite do Simples vira erro",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "? ['1', '2'] : ['3']",
+   "para": "? ['1'] : ['3']"
+  },
+  {
+   "nome": "a3 com regime errado confere os itens também",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "    else if (regra.regime === 'presumido') for",
+   "para": "    if (regra.regime === 'presumido') for"
+  },
+  {
+   "nome": "a4 nota sem regime é acusada",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "if (crt && !esperado",
+   "para": "if (!esperado"
+  },
+  {
+   "nome": "b1 importado a 12%",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "IMPORTADO.has(ic.origem) ? c.importado : ",
+   "para": ""
+  },
+  {
+   "nome": "b2 o importado sem similar entra nos 4%",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "new Set(['1', '2', '3', '8'])",
+   "para": "new Set(['1', '2', '3', '6', '8'])"
+  },
+  {
+   "nome": "b3 MG a 7%",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "new Set(['MG', 'PR',",
+   "para": "new Set(['PR',"
+  },
+  {
+   "nome": "b4 CST de regra própria é acusado",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "if (ic.cst && ic.cst !== '00') propria();",
+   "para": "if (false) propria();"
+  },
+  {
+   "nome": "b5 regra própria não é contada",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "    if (propria) r.propria++;\n",
+   "para": ""
+  },
+  {
+   "nome": "c1 DIFAL de quem tem inscrição",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "d.consumidor_final && d.destinatario.contribuinte === '9'",
+   "para": "d.consumidor_final"
+  },
+  {
+   "nome": "c2 DIFAL na revenda",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "!sp && d.consumidor_final && ",
+   "para": "!sp && "
+  },
+  {
+   "nome": "c3 DIFAL que falta não é dito",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "e.interna > certo && !(df.valor > 0)",
+   "para": "false"
+  },
+  {
+   "nome": "c4 alíquota do destino errada passa",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "df.valor > 0 && !igual(df.pct_destino, e.interna)",
+   "para": "false"
+  },
+  {
+   "nome": "c5 FCP que falta não é dito",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "e.fcp > 0 && !(df.fcp > 0)",
+   "para": "false"
+  },
+  {
+   "nome": "c6 a alíquota do estado é sempre a de hoje",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "regra.estado(uf, d.dia)",
+   "para": "regra.estado(uf, '2027-01-01')"
+  },
+  {
+   "nome": "d1 PIS zerado como no Simples passa",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "['01', '49', '99'].includes(x.cst)",
+   "para": "['01'].includes(x.cst)"
+  },
+  {
+   "nome": "d2 monofásico é acusado",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "{ propria(); continue; }",
+   "para": "{ }"
+  },
+  {
+   "nome": "d3 percentual do PIS não conta",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "!igual(x.pct, t[id].campos.percentual) || !(x.valor > 0)",
+   "para": "!(x.valor > 0)"
+  },
+  {
+   "nome": "d4 ICMS na base passa",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "ic.valor > 0 && x.base > venda - ic.valor + 1",
+   "para": "false"
+  },
+  {
+   "nome": "d5 o desconto não sai da venda",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "it.valor - (it.desconto || 0)",
+   "para": "it.valor"
+  },
+  {
+   "nome": "d6 PIS cobrado depois que acabou",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "if (!conta(id)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "e1 CBS cobrada no mês de teste",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "if (conta('cbs'))",
+   "para": "if (t.cbs)"
+  },
+  {
+   "nome": "e2 CBS errada passa",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "else if (!igual(x.cbs_pct, t.cbs.campos.percentual))",
+   "para": "else if (false)"
+  },
+  {
+   "nome": "f1 a nota conta uma vez por item",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "for (const tipo of new Set(achados.map((x) => x[0])))",
+   "para": "for (const tipo of achados.map((x) => x[0]))"
+  },
+  {
+   "nome": "f2 o brinde é conferido como venda",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "!it.fora_do_total && N.grupoDoItem(d, it.cfop) === 'vendas'",
+   "para": "!it.fora_do_total"
+  },
+  {
+   "nome": "f3 exemplos sem teto",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "p.exemplos.length < EXEMPLOS",
+   "para": "true"
+  },
+  {
+   "nome": "f4 sem estado do Brasil é acusada",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "if (!UFS.includes(uf)) return r;",
+   "para": "if (!uf) return r;"
+  },
+  {
+   "nome": "g1 toda nota do mês conta como venda",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "d.itens.some((i) => N.grupoDoItem(d, i.cfop) === 'vendas')",
+   "para": "true"
+  },
+  {
+   "nome": "g1b a nota complementar é conferida",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "d.finalidade === 'normal' && ",
+   "para": ""
+  },
+  {
+   "nome": "g2 nota nova não refaz a conta",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "s = N.seloDoMes(dir, mes) + '|' + marca",
+   "para": "s = marca"
+  },
+  {
+   "nome": "g3 configuração nova não refaz a conta",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "N.seloDoMes(dir, mes) + '|' + marca",
+   "para": "N.seloDoMes(dir, mes)"
+  },
+  {
+   "nome": "g4 o mês guardado não entrega as notas",
+   "arquivo": "lib/dre-notas.js",
+   "de": "if (!cada && ja && ja.s === s) return ja.r;",
+   "para": "if (ja && ja.s === s) return ja.r;"
+  },
+  {
+   "nome": "h1 a UF que não se lê vira tudo certo",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (!t.ok || !e.ok) return { erro: t.ok ? e.erro : t.erro };",
+   "para": "if (!t.ok || !e.ok) return null;"
+  },
+  {
+   "nome": "h2 a rota esconde o erro",
+   "arquivo": "lib/checkout/rotas-dre-notas.js",
+   "de": ": cf && { erro: cf.erro };",
+   "para": ": null;"
+  },
+  {
+   "nome": "i1 o lembrete olha só o mês passado",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "(i === 0 || i === -1)",
+   "para": "(i === -1)"
+  },
+  {
+   "nome": "i2 o lembrete de dois meses atrás",
+   "arquivo": "lib/dre-lembretes.js",
+   "de": "(i === 0 || i === -1)",
+   "para": "(i <= 0)"
+  },
+  {
+   "nome": "j1 a tela cala o erro",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "if (g.erro) return '<p class=\"msg erro\">Não conferi as notas com a regra: ' + esc(g.erro) + '</p>';",
+   "para": "if (g.erro) return '';"
+  },
+  {
+   "nome": "j2 o Simples certo vira aviso",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "return g.regime === 'simples' ? '' : '<p class=\"msg bom\">",
+   "para": "return '<p class=\"msg bom\">"
+  },
+  {
+   "nome": "j3 o lembrete abre outra tela",
+   "arquivo": "lib/checkout/painel/dre.html",
+   "de": "x.tipo === 'nota' ? '/dre-notas?mes=' : ",
+   "para": ""
+  }
+ ]
+}
