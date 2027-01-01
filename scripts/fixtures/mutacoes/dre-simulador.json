@@ -1,0 +1,141 @@
+{
+ "origem": "As vendas de 90 dias com o imposto do Lucro Presumido (P8)",
+ "_nota": "lib/dre-simulador.js, o histórico, a rota e a tela",
+ "testes": [
+  "scripts/teste-dre-simulador.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o imposto que a venda teve não volta",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "return l.im - (l.vn > 0",
+   "para": "return 0 - (l.vn > 0"
+  },
+  {
+   "nome": "a2 a base é o valor dos produtos",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "l.vn * i.pct / 100",
+   "para": "l.vp * i.pct / 100"
+  },
+  {
+   "nome": "a3 conta sem imposto vira zero calado",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "{ erro = erro || (",
+   "para": "{ erro = null && ("
+  },
+  {
+   "nome": "a5 o grupo sem venda com margem entra",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "lista.filter((x) => g.has(x.id))",
+   "para": "lista.filter(() => true)"
+  },
+  {
+   "nome": "a6 o valor do produto é o da nota",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "poe(grupos.skus, l.sku, l, l.vp)",
+   "para": "poe(grupos.skus, l.sku, l, l.vn)"
+  },
+  {
+   "nome": "a7 a linha sem custo entra no produto",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "if (noSku) poe(",
+   "para": "poe("
+  },
+  {
+   "nome": "b1 o imposto do 1º dia do período",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "periodos.map((p) => fimDoMes(p.ate))",
+   "para": "periodos.map((p) => p.de + '-01')"
+  },
+  {
+   "nome": "b2 o dia de hoje entra",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "'&ate=' + menos(hoje, 1)",
+   "para": "'&ate=' + hoje"
+  },
+  {
+   "nome": "b3 o adicional do IRPJ some",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "cent(ir + cs + mais)",
+   "para": "cent(ir + cs)"
+  },
+  {
+   "nome": "b4 o erro da conta vira tela vazia",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "  if (s.erro) return { ok: false, erro: 'o imposto não saiu: ' + s.erro };\n",
+   "para": ""
+  },
+  {
+   "nome": "c1 a venda sem margem entra na simulação",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (mg != null) _simula.entrou(_lS, _noSku); else if",
+   "para": "_simula.entrou(_lS, _noSku); if"
+  },
+  {
+   "nome": "c2 a simulação sai do guardado do dashboard",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "(_diasSim && '|simula:' + _diasSim) + ",
+   "para": ""
+  },
+  {
+   "nome": "c3 dia inválido passa",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (_diasSim && !/^20",
+   "para": "if (false && !/^20"
+  },
+  {
+   "nome": "c4 a margem do produto é a de antes dos acertos",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "skus: _todosSku.map((x) => ({ id: x.sku, desc: x.desc, mar: x.mar }))",
+   "para": "skus: _todosSku.map((x) => ({ id: x.sku, desc: x.desc, mar: x.fat }))"
+  },
+  {
+   "nome": "d1 no Simples lê o histórico à toa",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "if (!periodos.length) { json(res, 200, { ok: true, ano, periodos: [] }); return true; }",
+   "para": ""
+  },
+  {
+   "nome": "d2 a leitura que falhou vira 200",
+   "arquivo": "lib/checkout/rotas-dre.js",
+   "de": "json(res, s.ok ? 200 : 502, s.ok ?",
+   "para": "json(res, 200, s.ok ?"
+  },
+  {
+   "nome": "e1 quem já dava prejuízo conta como virou",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "virou = (x) => x.mar >= 0 && ",
+   "para": "virou = (x) => "
+  },
+  {
+   "nome": "e2 a ordem não é a de quem perde mais",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "(fimDe(a) - a.mar) - (fimDe(b) - b.mar)",
+   "para": "(fimDe(b) - b.mar) - (fimDe(a) - a.mar)"
+  },
+  {
+   "nome": "e3 o filtro do produto esconde canal",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "so = por === 'skus' && $('virou').checked",
+   "para": "so = $('virou').checked"
+  },
+  {
+   "nome": "e4 o nome do produto entra cru",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "'<small>' + esc(x.desc) + '</small>'",
+   "para": "'<small>' + x.desc + '</small>'"
+  },
+  {
+   "nome": "e5 não diz quem ficou fora",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "(sv.fora.pedidos ? ' Fora da conta: '",
+   "para": "(false ? ' Fora da conta: '"
+  },
+  {
+   "nome": "e6 a tela esconde a falha",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "if (v === vez) diz('Não calculou: ' + e.message, true); return; }\n  if (!j.periodos.length) { $('filtros')",
+   "para": "return; }\n  if (!j.periodos.length) { $('filtros')"
+  }
+ ]
+}

@@ -7,6 +7,7 @@
 <!--
   O IMPOSTO DE UMA VENDA, POR ESTADO (25/12/2026 — docs/NORTE-DRE-PRESUMIDO.md, P6b), só admin. Digita o preço e vê quanto sobra depois do imposto em
   cada estado, em cada período do Lucro Presumido (jan–fev × mar–dez). É simulação: a conta é de lib/dre-venda-imposto, e nada aqui muda o DRE nem anúncio.
+  01/01/2027 (P8): a outra metade da tela, "Vendas de 90 dias": as vendas de verdade com o imposto de cada período, por produto, canal e estado (lib/dre-simulador).
 -->
 <style>
   :root{ --noite:#0b1020; --carta:#141b2e; --carta2:#1b2439; --linha:#273149; --texto:#e8ecf5; --calmo:#8d9ab8; --girassol:#f2b33d; --confere:#3ddc84; --difere:#ff6b6b; --pedido:#ffb35c; }
@@ -27,6 +28,14 @@
   .pior{color:var(--difere)} .melhor{color:var(--confere)} .sem{color:var(--pedido)}
   .d{padding:2px 0} .d h2{font-size:15px;margin:0 0 4px;font-weight:600} .d .l{padding:4px 0;grid-template-columns:minmax(0,1.3fr) repeat(var(--n),minmax(0,1fr))} .d .l>:first-child{font-weight:400} .d .l.fim>*{font-weight:600!important} .d p{margin:6px 0 0;color:var(--calmo);font-size:13px} .dentro{display:none}
   .msg{color:var(--calmo);margin:0 0 8px;overflow-wrap:anywhere} .msg:empty{display:none} .msg.erro{color:var(--difere)} .nota{color:var(--calmo);font-size:13px;margin:6px 0 0}
+  /* as vendas de 90 dias (P8) */
+  .modos{display:flex;border:1px solid var(--linha);border-radius:7px;overflow:hidden} .modos button{font:inherit;height:32px;padding:0 10px;border:0;background:var(--carta);color:var(--calmo);cursor:pointer} .modos button[aria-pressed=true]{background:var(--girassol);color:#1a1303;font-weight:600}
+  #filtros{display:contents} #busca{width:190px} .marca{cursor:pointer} .marca input{height:16px;width:16px;margin:0}
+  .v{display:grid;grid-template-columns:minmax(0,1fr) 110px repeat(var(--n),142px);gap:2px 10px;padding:6px 4px;border-top:1px solid var(--linha);text-align:right;font-variant-numeric:tabular-nums;align-items:baseline} .v.t{border-top:0;color:var(--calmo);font-size:12px} .v.fim{font-weight:600;background:var(--carta2);border-radius:7px;border-top:0}
+  .v>*{white-space:nowrap} .v>:first-child{white-space:normal;text-align:left;overflow-wrap:anywhere;min-width:0} .v small{color:var(--calmo);font-weight:400} .v .nome small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .v .n small{margin-left:5px} .mais{display:block;margin:8px auto 2px;font:inherit;height:32px;padding:0 12px;border-radius:7px;border:1px solid var(--linha);background:var(--carta2);color:var(--texto);cursor:pointer}
+  @media (max-width:860px){
+    .v{grid-template-columns:repeat(var(--n),minmax(0,1fr));padding:6px 4px} .v>:first-child{grid-column:1/-1} .v .un{display:none} .v.t>:first-child{display:none} .v .n{text-align:left} .v .n small{display:block;margin:0} .modos button{height:36px} .mais{height:38px} #busca{width:130px;flex:1 1 130px} #ordem{flex:1 1 110px;min-width:0}
+  }
   @media (max-width:860px){
     body{padding:0 10px 40px} .top{gap:8px;padding:10px 0 8px} .top h1{font-size:15px} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top nav{gap:10px;font-size:13px}
     .lado{grid-template-columns:minmax(0,1fr)} #detalhe{display:none} .dentro{display:block;background:var(--carta2);border-radius:0 0 8px 8px;padding:6px 8px 8px} .carta{padding:6px 8px} button.l{min-height:38px} .l small{display:none}
@@ -41,12 +50,22 @@
 <body>
 <div class="wrap">
   <div class="top"><div class="logo"></div><div class="tit"><h1>DRE: imposto da venda</h1><span class="empresa">{{NOME}}</span></div><nav><a href="{{PREFIXO}}/dre">DRE</a><a href="{{PREFIXO}}/dre-lancamentos">Lançamentos</a><a href="{{PREFIXO}}/dre-notas">Notas</a><a href="{{PREFIXO}}/financas">Financeiro</a><a href="{{PREFIXO}}/dre-configuracao">Configurar</a></nav></div>
+  <div class="barra">
+    <div class="modos" role="group" aria-label="O que calcular"><button type="button" data-modo="uma" aria-pressed="true">Uma venda</button><button type="button" data-modo="vendas" aria-pressed="false">Vendas de 90 dias</button></div>
+    <div id="filtros" hidden>
+      <div class="modos" role="group" aria-label="Ver por"><button type="button" data-por="skus" aria-pressed="true">Produto</button><button type="button" data-por="canais" aria-pressed="false">Canal</button><button type="button" data-por="ufs" aria-pressed="false">Estado</button></div>
+      <select id="ordem" aria-label="Ordem"><option value="perde">Perde mais</option><option value="menor">Menor margem</option><option value="vende">Vende mais</option><option value="az">A a Z</option></select>
+      <input type="search" id="busca" placeholder="SKU ou nome" aria-label="Procurar produto" autocomplete="off">
+      <label class="marca" id="so-virou" title="Davam lucro e, com o imposto novo, passam a dar prejuízo"><input type="checkbox" id="virou"> <span id="virou-t">Viram prejuízo</span></label>
+    </div>
+  </div>
   <div class="barra" id="barra">
     <label>Preço R$ <input type="text" id="preco" inputmode="decimal" maxlength="12" value="100,00" autocomplete="off"></label>
     <select id="importado" aria-label="Origem do produto"><option value="1">Importado</option><option value="0">Nacional</option></select>
     <label title="O percentual do produto na tabela do IPI. Vazio: fica fora da conta">IPI % <input type="text" id="ipi" inputmode="decimal" maxlength="6" autocomplete="off"></label>
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
+  <div id="vendas" hidden><section class="carta" id="tabela"></section><p class="nota" id="avisos"></p></div>
   <div id="vista" hidden><div class="lado"><section class="carta" id="lista"></section><section class="carta" id="detalhe"></section></div><p class="nota" id="nota"></p></div>
 </div>
 <script>
@@ -84,6 +103,40 @@ function pintar(){
   $('nota').textContent = 'O que sobra do preço depois do imposto da venda pra consumidor final, saindo de SP. Ainda falta tirar o custo, a tarifa do canal e o frete. Não entram: o crédito da compra (de março em diante a CBS e o IBS que você pagou na compra abatem o da venda), IRPJ e CSLL, ST e produto com alíquota própria.' + (r.sem_ipi ? ' O IPI está fora da conta: se o produto tem, ponha o percentual (de março em diante ele é zero na regra geral).' : '');
   $('vista').hidden = false;
 }
+/* ── as vendas de 90 dias (P8): só o imposto muda; a margem de partida é a do dashboard ── */
+const CANAL = { ml: 'Mercado Livre', shopee: 'Shopee', magalu: 'Magalu', tiktok: 'TikTok Shop', amazon: 'Amazon', madeira: 'Madeira Madeira', leroy: 'Leroy Merlin', shein: 'Shein', outro: 'Outro' };
+let modo = 'uma', por = 'skus', sv = null, quantas = 60;
+const din = (v) => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 }), taxa = (m, x) => (x.fat > 0 ? m / x.fat * 100 : null), pc = (v) => (v === null ? 'sem dado' : v.toFixed(1).replace('.', ',').replace('-', '−') + '%');
+const fimDe = (x) => x.sim[x.sim.length - 1], virou = (x) => x.mar >= 0 && x.sim.some((m) => m < 0), nomeDoGrupo = (x) => (por === 'canais' ? CANAL[x.id] || x.id : por === 'ufs' ? (x.id === '—' ? 'Sem o estado' : x.id) : x.id);
+const celula = (m, x) => '<span class="n"><span class="' + (m < 0 ? 'pior' : '') + '">' + pc(taxa(m, x)) + '</span><small>' + din(m) + '</small></span>';
+const linhaV = (x, nome, c) => '<div class="v' + (c || '') + '"><span class="nome">' + nome + '</span><span class="un">' + din(x.fat) + '</span>' + [x.mar].concat(x.sim).map((m) => celula(m, x)).join('') + '</div>';
+function pintarVendas(){
+  const q = $('busca').value.trim().toLowerCase(), ordem = $('ordem').value, todos = sv[por], N = sv.skus.filter(virou).length, so = por === 'skus' && $('virou').checked, menor = (x) => { const t = taxa(fimDe(x), x); return t === null ? Infinity : t; };
+  const l = todos.filter((x) => (!so || virou(x)) && (por !== 'skus' || !q || (x.id + ' ' + (x.desc || '')).toLowerCase().includes(q)));
+  l.sort((a, b) => (ordem === 'az' ? 0 : ordem === 'vende' ? b.fat - a.fat : ordem === 'menor' ? menor(a) - menor(b) : (fimDe(a) - a.mar) - (fimDe(b) - b.mar)) || nomeDoGrupo(a).localeCompare(nomeDoGrupo(b), 'pt-BR'));
+  $('busca').hidden = $('so-virou').hidden = por !== 'skus'; $('virou-t').textContent = 'Viram prejuízo (' + N.toLocaleString('pt-BR') + ')';
+  $('tabela').style.cssText = '--n:' + (1 + sv.periodos.length);
+  $('tabela').innerHTML = '<div class="v t"><span>' + (por === 'skus' ? 'Produto' : por === 'canais' ? 'Canal' : 'Estado') + '</span><span class="un">Vendeu</span><span class="n">Como foi</span>' + sv.periodos.map((p) => '<span class="n">Com ' + nomeDe(p) + '</span>').join('') + '</div>' +
+    linhaV(sv.total, 'Todas as vendas', ' fim') + (l.length ? l.slice(0, quantas).map((x) => linhaV(x, esc(nomeDoGrupo(x)) + (x.desc ? '<small>' + esc(x.desc) + '</small>' : ''))).join('') : '<p class="msg" style="margin:8px 0 2px">Nenhum produto assim.</p>') +
+    (l.length > quantas ? '<button type="button" class="mais" data-mais="1">Mostrar mais (' + (l.length - quantas).toLocaleString('pt-BR') + ')</button>' : '');
+  const leva = sv.periodos.map((p) => (p.lucro ? pct(p.lucro[0]) + ' a ' + pct(p.lucro[1]) + ' da venda' : null)).find(Boolean);
+  $('avisos').textContent = 'As vendas de ' + diaBR(sv.de) + ' a ' + diaBR(sv.ate) + ' com a margem do dashboard; só o imposto muda. Não muda preço nem anúncio. Ainda sai da margem o IRPJ e a CSLL' + (leva ? ' (' + leva + ')' : '') + ' e o INSS da folha, que no Simples vinham na guia. Não entra o crédito da compra, que diminui o que se paga.' +
+    (sv.fora.pedidos ? ' Fora da conta: ' + sv.fora.pedidos.toLocaleString('pt-BR') + (sv.fora.pedidos > 1 ? ' pedidos' : ' pedido') + ' (' + din(sv.fora.faturamento) + ') sem custo ou sem tarifa.' : '') + (sv.sem_estado ? ' ' + sv.sem_estado.toLocaleString('pt-BR') + (sv.sem_estado > 1 ? ' pedidos sem o estado do cliente usam' : ' pedido sem o estado do cliente usa') + ' o imposto de SP.' : '') +
+    (sv.estimado ? ' Parte das tarifas e dos fretes ainda é estimada.' : '') + (sv.cortado ? ' O período tem vendas demais e veio cortado.' : '');
+  $('vendas').hidden = false;
+}
+async function buscarVendas(){
+  if (sv) { pintarVendas(); return; }
+  const v = ++vez; $('vendas').hidden = true; diz('somando as vendas…'); let j = null;
+  try { const q = await fetch(MOD + '/dre-simulador-ler', { credentials: 'same-origin', cache: 'no-store', headers: COM_CHAVE }); try { j = await q.json(); } catch (e) { /* corpo vazio */ }
+    if (v !== vez) return; if (q.status === 401 || q.status === 404) throw new Error('entre de novo como admin'); if (!j || !j.ok) throw new Error((j && j.erro) || 'o servidor não respondeu'); }
+  catch (e) { if (v === vez) diz('Não calculou: ' + e.message, true); return; }
+  if (!j.periodos.length) { $('filtros').hidden = true; diz('Esta conta é do Lucro Presumido, e a empresa não tem esse regime na Configuração.', true); return; }
+  if (!j.total) { $('filtros').hidden = true; diz('Nenhuma venda com margem de ' + diaBR(j.de) + ' a ' + diaBR(j.ate) + '.'); return; }
+  sv = j; diz(''); pintarVendas();
+}
+const aperta = (attr, v) => { for (const b of document.querySelectorAll('button[data-' + attr + ']')) b.setAttribute('aria-pressed', String(b.dataset[attr] === v)); };
+function trocar(m){ modo = m; aperta('modo', m); const vendas = m === 'vendas'; vez++; clearTimeout(espera); diz(''); $('barra').hidden = vendas; $('filtros').hidden = !vendas; $('vista').hidden = $('vendas').hidden = true; if (vendas) buscarVendas(); else buscar(); }
 async function buscar(){
   const v = ++vez, preco = centavos($('preco').value), cru = $('ipi').value.trim(), ipi = cru ? percentual(cru) : null;
   const nao = (t) => { $('vista').hidden = true; diz(t, true); };
@@ -95,7 +148,9 @@ async function buscar(){
   if (!j.periodos.length) { $('barra').hidden = true; nao('Esta conta é do Lucro Presumido, e a empresa não tem esse regime na Configuração.'); return; }
   r = j; diz(''); pintar();
 }
-document.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(buscar, 350); });
+document.addEventListener('input', () => { clearTimeout(espera); if (modo === 'vendas') { quantas = 60; if (sv) espera = setTimeout(pintarVendas, 120); } else espera = setTimeout(buscar, 350); });
+document.addEventListener('click', (ev) => { const x = ev.target.closest ? ev.target.closest('button[data-modo],button[data-por],button[data-mais]') : null; if (!x) return;
+  if (x.dataset.modo) { if (x.dataset.modo !== modo) trocar(x.dataset.modo); return; } if (!sv) return; if (x.dataset.por) { por = x.dataset.por; quantas = 60; aperta('por', por); } else quantas += 200; pintarVendas(); });
 document.addEventListener('click', (ev) => { const b = ev.target.closest ? ev.target.closest('button[data-uf]') : null; if (!b || !r) return; aberto = aberto === b.dataset.uf ? null : b.dataset.uf; pintar(); });
 if (CHAVE && document.querySelectorAll) for (const a of document.querySelectorAll('.top nav a')) a.href += '?k=' + encodeURIComponent(CHAVE);
 buscar();
