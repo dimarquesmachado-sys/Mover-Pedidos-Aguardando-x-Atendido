@@ -122,12 +122,12 @@
   {
    "nome": "m20 não diz que o imposto é de outro mês",
    "arquivo": "lib/ml-anuncios-margem.js",
-   "de": "aliquota.mes !== mesSP(agora) }",
-   "para": "false }"
+   "de": "aliquota.mes !== null && aliquota.mes !== mesSP(agora),",
+   "para": "false,"
   },
   {
    "nome": "m21 sem a alíquota do mês desiste",
-   "arquivo": "lib/ml-anuncios-margem.js",
+   "arquivo": "lib/checkout/imposto-medio.js",
    "de": "n <= 12; n++",
    "para": "n <= 0; n++"
   },

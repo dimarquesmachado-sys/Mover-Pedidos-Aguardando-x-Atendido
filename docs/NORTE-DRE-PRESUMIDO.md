@@ -108,4 +108,7 @@ imposto do estado do cliente, com a conta da tela Imposto da venda e os percentu
 - **Fora da conta, e a tela diz**: IRPJ e CSLL (do trimestre, no DRE), IPI e ST (só a nota diz) e o crédito do ICMS da importação — que abate o imposto a pagar, não o da venda.
 - **Percentual que falta ou arquivo que não se lê**: sem número e com o motivo; no histórico fica o que estava gravado. Nunca a alíquota do Simples no lugar.
 - **O DRE não muda**: ele devolve o que o dashboard descontou e põe o que a contabilidade apurou.
-- **A fazer**: as calculadoras de preço (Esteira, agentes, promoções, margem por anúncio) ainda usam uma alíquota só; e trocar a regra pelo imposto da nota, venda a venda, quando o P5 estiver conferido.
+- **As calculadoras de preço** (Esteira, margem por anúncio, promoções, atacado, agentes) não sabem o estado do cliente: usam a média dos estados pra onde a loja vendeu nos últimos 90 dias, cada um com o peso do que
+  faturou (`lib/checkout/imposto-medio.js`, medida de madrugada). Na entrega Flex o motoboy só vai até a região da loja: a conta usa o de SP, e as vendas Flex do Mercado Livre ficam fora da média (as da Entrega
+  Direta da Shopee e do Vapt do Magalu entram: o histórico não diz quais são). As telas dizem quanto é a média e de quanto a quanto vai.
+- **A fazer**: trocar a regra pelo imposto da nota, venda a venda, quando o P5 estiver conferido.
