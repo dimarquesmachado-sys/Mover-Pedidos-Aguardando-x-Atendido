@@ -2,9 +2,26 @@
 /* 01/01/2027 — GPT GD02 (docs/AUDITORIA-GPT-2027-01.md, D02): na Análise de vendas, "Lucro (1)" mostrava uma venda e o Excel baixava DUAS, com a devolvida levando a margem dela: somar a coluna dobrava
    o lucro. A venda que não aconteceu (cancelada, devolvida inteira, indenizada) não tem número em lugar nenhum da Análise: contador, filtro, resumo, tabela, cartões e planilha leem a mesma conta.
    Roda as funções de PRODUÇÃO da tela gerada de cada empresa (calcPL, renderAnalise e baixarCSV), com os dados de mentira do roteiro do GPT. */
-const assert = require('assert'), { tela } = require('./_analise-na-tela'), DIA = '2026-12-10';
+const assert = require('assert'), vm = require('vm'), T = require('./_tela-empresa');
+const DIA = '2026-12-10', trecho = (h, de, ate) => { const a = h.indexOf(de), b = h.indexOf(ate, a); assert.ok(a >= 0 && b > a, 'não achei ' + de); return h.slice(a, b); };
+const copia = (x) => JSON.parse(JSON.stringify(x));   /* (o que vem do contexto do vm tem outro Array) */
 const COL = { pedido: 3, situacao: 9, skus: 10, unidades: 11, nf: 12, mc: 21, pct: 22 }, NUMEROS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
 
+function tela(emp, vendas, o) {
+  const html = T.telaDaEmpresa(emp), els = {}, el = (id) => (els[id] = els[id] || { id, innerHTML: '', textContent: '', style: {}, dataset: {}, options: [], querySelectorAll: () => [], insertAdjacentHTML: () => {}, addEventListener: () => {}, classList: { add() {}, remove() {}, toggle() {} } });
+  const sai = { cards: null, linhas: null, cab: null, alertas: [] };
+  const amb = Object.assign({ HIST: null, HLIN: null, DADOS: vendas.filter((v) => !v.sintetico), SINT: vendas.filter((v) => v.sintetico), CFG: { taxas: { ml: 10 }, aliquotas: { '2026-12': 10 }, flex: {} }, DEFAULT_ALIQ: {}, SKUINFO: {}, _plMLFee: {}, _anTried: {}, _nomesErro: '', _anLP: [], _anLoading: false, _anMudouMM: false,
+    anPer: 'dia', anCanal: '', anPage: 0, anLP: '', anAg: true, anSku: '', anPDe: '', anPAte: '', _perAnterior: null, MOD: '/x', EMPRESA: emp, console, setTimeout: () => 0, clearTimeout: () => {}, Date, Math, JSON, Number, String, Set, Map, Object, Array, isFinite, encodeURIComponent,
+    N: (x) => String(x), BRL: (v) => 'R$ ' + Number(v).toFixed(2), esc: (x) => String(x == null ? '' : x), tMs: () => 0, hojeSP: () => DIA, spDate: () => DIA, diaVenda: () => DIA, dtBR: () => '10/12 10:00', canalKey: (k) => k, nomeCanal: (k) => k, ehFantasmaReg: () => false, selAtiva: () => false,
+    fetch: async () => ({ ok: false, json: async () => null }), window: {}, document: { getElementById: el, querySelectorAll: () => [] }, $: el, alert: (x) => sai.alertas.push(x), baixarPlanilha: (nome, cab, l) => { sai.cab = copia(cab); sai.linhas = copia(l); }, notaBateCard: () => '', garantirNomes: () => {}, renderCardsVenda: (l) => { sai.cards = copia(l); },
+    estiloLinha: () => '', linkMkt: () => '', blingId: () => null, freteAguardandoTexto: () => ({ aviso: '', mc: '' }), nomesMudamMadeira: () => false }, o);
+  vm.createContext(amb);
+  /* as duas peças inteiras (como a tela as recebe) e o nome da situação */
+  const ler = (n) => require('fs').readFileSync(require('path').join(__dirname, '..', 'lib/checkout/painel', n), 'utf8');
+  for (const n of ['dashboard-analise.js', 'dashboard-conta-do-pedido.js']) assert.ok(html.includes(ler(n).slice(0, 400)), emp + ': a tela gerada não traz a peça ' + n);
+  vm.runInContext(trecho(html, 'const _aliqHerdadas', 'const NOME_CANAL') + trecho(html, 'const flexDe = ', '\n};') + '\n};\n' + trecho(html, 'function rotuloFora(h){', '\nfunction prepararVendas(') + '\n' + require('./_imposto-da-tela') + ler('dashboard-conta-do-pedido.js') + '\n' + ler('dashboard-analise.js'), amb);
+  return { amb, els, sai, pintar: () => vm.runInContext('renderAnalise()', amb), baixar: () => vm.runInContext('baixarCSV()', amb) };
+}
 const venda = (numero, o) => Object.assign({ id: numero, numero, marketplace: 'shopee', valor: 100, conferido_em: DIA, venda_dia: DIA, itens: [{ sku: 'SK-' + numero, qtd: 2, valor_total: 100, custo: 20 }], taxa_mkt: 12, frete_mkt: 1 }, o);
 
 (async () => {
