@@ -233,7 +233,7 @@
 <script>/*{{SOM_JS}}*/</script>
 <script>/*{{EAN_BLING_JS}}*/</script>
 <script>/*{{CAIXA_MEDIDA_JS}}*/</script>
-<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script><script>/*{{OCUPACAO_JS}}*/</script><script>/*{{SOLTAS_MOVER_JS}}*/</script><script>/*{{PESO_MEDIDA_JS}}*/</script>
+<script>/*{{ETIQUETAR_JS}}*/</script><script>/*{{SEM_EAN_JS}}*/</script><script>/*{{PENDENTE_JS}}*/</script><script>/*{{OCUPACAO_JS}}*/</script><script>/*{{SOLTAS_MOVER_JS}}*/</script><script>/*{{PESO_MEDIDA_JS}}*/</script><script>/*{{MEDIDA_PECA_JS}}*/</script>
 <script>
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
@@ -617,7 +617,7 @@ function desenharLocal(){
       /* 03/12 — "consegue colocar o h de hora? e a palavra dia, de contado dia" */
       (x.contado_em ? '<div class="quem">contado dia ' + esc(quando(x.contado_em)) + 'h' + (x.contado_por ? ' por ' + esc(x.contado_por) : '') +
         (x.master ? '<span class="tag-master" title="caixa master fechada">📦 caixa master' + deCaixa(x) + '</span>' + OQueVai.tagHtml(x) + (x.medida ? '<span class="tag-master" title="a medida da caixa master">📏 ' + esc(MedidaCaixa.texto(x.medida)) + '</span>' : '') : '') + capTag(x.capacidade, it.length > 1) + '</div>' : '') +   /* 05/12; 09/12 (v138): a 📏 da caixa desta posição, num selo dela (quebra de linha no celular) */
-      '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' + Etiquetar.linha(x, i, atual.defeito) + SemEan.linha(x, i, atual.defeito) + PesoMedida.card(x, atual.defeito) + (x.sem_cadastro ? '<div class="sem-cad">🚫 <b>' + (x.sem_cadastro.motivo === 'excluido' ? 'Cadastro EXCLUÍDO no Bling' : 'Sem cadastro no Bling') + '.</b> Não lance mais peças dele. Separe e avise o admin.</div>' : '') +   /* (30/12: ⚠️ o produto sem peso ou medida, com os campos ali mesmo) */   /* (11/12, v153: 🏷️ a caixa master sem etiqueta — etiquetar-caixas-galpao.js) */
+      '<span class="fila" id="fila' + i + '"' + (f ? '' : ' hidden') + '>' + esc(f) + '</span></div>' + Etiquetar.linha(x, i, atual.defeito) + SemEan.linha(x, i, atual.defeito) + PesoMedida.card(x, atual.defeito) + MedidaPeca.card(x, atual.defeito) + (x.sem_cadastro ? '<div class="sem-cad">🚫 <b>' + (x.sem_cadastro.motivo === 'excluido' ? 'Cadastro EXCLUÍDO no Bling' : 'Sem cadastro no Bling') + '.</b> Não lance mais peças dele. Separe e avise o admin.</div>' : '') +   /* (30/12: ⚠️ o produto sem peso ou medida, com os campos ali mesmo) */   /* (11/12, v153: 🏷️ a caixa master sem etiqueta — etiquetar-caixas-galpao.js) */
       /* 01/12 — o dono: "pra ficar mais rápido, o card já vir com possibilidade de mover e contei, já virem aberto"; e
          depois, no mesmo dia: "deixa um dos campos contagem e o mover, sempre um aberto e outro fechado. tipo o contei
          sempre aberto. se a pessoa quiser o mover, ela clica e digita a quantidade e local". O ✏️ Contei nasce ABERTO — na tela
@@ -908,7 +908,7 @@ const capTag = (c, varios) => {
      do Bling */
   const un = c.fonte === 'unidade';
   const cx = (n) => n + (un ? ' un.' : n === 1 ? ' caixa' : ' caixas');
-  const caixaTxt = c.caixa ? (un ? 'do produto ' : '') + MedidaCaixa.texto(c.caixa) + (c.fonte === 'produto' ? ' (a última medida do produto)' : un ? ' (medida do Bling)' : '') : '';
+  const caixaTxt = c.caixa ? (un ? 'do produto ' : '') + MedidaCaixa.texto(c.caixa) + (c.fonte === 'produto' ? ' (a última medida do produto)' : c.monte ? ' (o monte de ' + c.monte + ' peças, medido pela equipe)' : c.equipe ? ' (medida pela equipe)' : un ? ' (medida do Bling)' : '') : '';
   const tem0 = c.tem != null ? ' · tem ' + c.tem : '';
   /* 16/12 (passo 6c3) — o que JÁ COUBE passou da conta das medidas: vale ele — "já couberam 25 caixas · tem 20"; no título, a conta e
      de onde veio (a posição de mesma medida e a data da contagem). Cortado por uma trava (peso, empilhamento): "cabem N", e o porquê */
@@ -1823,6 +1823,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cxnova-ok') cadastrarCaixaNova();
   else if (a === 'cxnova-nao') fecharCaixaNova();
   else if (a.indexOf('etq-') === 0) Etiquetar.acao(a, i);   /* (v153: 🏷️ Etiquetar as caixas master) */ else if (a.indexOf('ean-') === 0) SemEan.acao(a, i);   /* (v155: ✅ Etiquetei o EAN) */
+  else if (a.indexOf('mp-') === 0) MedidaPeca.acao(a, i);   /* (01/01/2027: 📏 a peça solta medida pela equipe) */
   else if (a === 'salvarq') salvarContei(i);
   else if (a === 'salvarm') salvarMover(i);
   else if (a === 'abrirm') abrirMover(i);

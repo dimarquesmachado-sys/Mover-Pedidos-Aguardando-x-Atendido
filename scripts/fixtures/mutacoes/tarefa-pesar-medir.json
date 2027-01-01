@@ -45,8 +45,8 @@
   {
    "nome": "pm9 sem a data de quando apareceu",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "['rp', 'jt', 'cc', 'pm']",
-   "para": "['rp', 'jt', 'cc']"
+   "de": "['rp', 'jt', 'cc', 'pm', 'mm']",
+   "para": "['rp', 'jt', 'cc', 'mm']"
   },
   {
    "nome": "pm10 pede os dois quando falta um",
