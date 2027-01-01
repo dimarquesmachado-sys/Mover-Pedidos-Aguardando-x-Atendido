@@ -266,8 +266,8 @@
   {
    "nome": "b2 recusou de verdade e tenta de novo",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "const antigo = recusou(r) && !ja.length && t.fixas.length && !t.pct.length &&",
-   "para": "const antigo = recusou(r) && !ja.length &&"
+   "de": "const antigo = recusou(r) && r.status !== 409 && !ja.length && t.fixas.length && !t.pct.length &&",
+   "para": "const antigo = recusou(r) && r.status !== 409 && !ja.length &&"
   },
   {
    "nome": "b3 na dúvida vai pelo caminho antigo",
