@@ -44,8 +44,8 @@
   {
    "nome": "a1 janela vazia vira cobertura",
    "arquivo": "lib/shopee-devolucoes.js",
-   "de": "if ((trouxe || arq.ano.completo) && Q.campo",
-   "para": "if (Q.campo"
+   "de": "if (daCarteira && (trouxe || arq.ano.completo) &&",
+   "para": "if (daCarteira &&"
   },
   {
    "nome": "a2 recusa com lista vazia = acabou",
@@ -92,8 +92,8 @@
   {
    "nome": "a9 a recusa anda a marca",
    "arquivo": "lib/shopee-devolucoes.js",
-   "de": "{ desde: new Date(fim * 1000).toISOString(), parou: erro, em }",
-   "para": "{ desde, parou: erro, em }"
+   "de": "if (erro) arq.ano = { desde: new Date(fim * 1000).toISOString(),",
+   "para": "if (erro) arq.ano = { desde,"
   },
   {
    "nome": "a10 a devolução antiga fica com a situação velha",
@@ -104,32 +104,56 @@
   {
    "nome": "b1 lida inteira, a vazia do começo não conta",
    "arquivo": "lib/shopee-devolucoes.js",
-   "de": "(trouxe || arq.ano.completo) && Q.campo",
-   "para": "trouxe && Q.campo"
+   "de": "(trouxe || arq.ano.completo) && !buraco",
+   "para": "trouxe && !buraco"
   },
   {
    "nome": "b2 a que terminou antes da regra fica como estava",
    "arquivo": "lib/shopee-devolucoes.js",
-   "de": "if (Q.campo === 'transacoes' && ano.desde < a0.ok_desde)",
+   "de": "if (daCarteira && ano.desde < a0.ok_desde)",
    "para": "if (false)"
   },
   {
    "nome": "b3 a cobertura encolhe",
    "arquivo": "lib/shopee-devolucoes.js",
-   "de": "Q.campo === 'transacoes' && ano.desde < a0.ok_desde",
-   "para": "Q.campo === 'transacoes'"
+   "de": "daCarteira && ano.desde < a0.ok_desde",
+   "para": "daCarteira"
   },
   {
    "nome": "b4 a marca vai pras devoluções",
    "arquivo": "lib/shopee-devolucoes.js",
-   "de": "if ((trouxe || arq.ano.completo) && Q.campo === 'transacoes' &&",
-   "para": "if ((trouxe || arq.ano.completo) &&"
+   "de": "if (daCarteira && (trouxe || arq.ano.completo)",
+   "para": "if ((trouxe || arq.ano.completo)"
   },
   {
    "nome": "b5 disco cheio passa por acertado",
    "arquivo": "lib/shopee-devolucoes.js",
    "de": "if (ctx.writeJson(ARQ(), a0) === false) return { novas: 0, parou: 'não gravei' };",
    "para": "ctx.writeJson(ARQ(), a0);"
+  },
+  {
+   "nome": "b6 a volta de antes vale por cima do buraco",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "ano = a0.ano && !buraco(a0, a0.ano.ate || a0.ano.em) ? a0.ano : null",
+   "para": "ano = a0.ano || null"
+  },
+  {
+   "nome": "b7 o buraco que abriu no meio da volta",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": " && !buraco(arq, ate0)",
+   "para": ""
+  },
+  {
+   "nome": "b8 a volta nova recusada herda o inteira da velha",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "arq.ano = { desde: new Date(fim * 1000).toISOString(), parou: erro, em, completo: false, ate: ate0 };",
+   "para": "arq.ano = Object.assign({}, arq.ano, { desde: new Date(fim * 1000).toISOString(), parou: erro, em, ate: ate0 });"
+  },
+  {
+   "nome": "b9 não guarda até onde a noite tinha lido",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "completo: de <= limite, ate: ate0 }",
+   "para": "completo: de <= limite }"
   }
  ]
 }
