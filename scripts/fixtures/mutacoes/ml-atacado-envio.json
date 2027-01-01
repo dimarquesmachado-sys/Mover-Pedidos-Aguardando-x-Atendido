@@ -340,6 +340,12 @@
    "arquivo": "lib/ml-atacado-envio.js",
    "de": "catch (e) { s = null; }   /* sem resposta",
    "para": "catch (e) { throw e; }   /* sem resposta"
+  },
+  {
+   "nome": "b15 a faixa vai sem o eligible que o ML exige",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "min_purchase_unit: f.min, eligible: true }",
+   "para": "min_purchase_unit: f.min }"
   }
  ]
 }

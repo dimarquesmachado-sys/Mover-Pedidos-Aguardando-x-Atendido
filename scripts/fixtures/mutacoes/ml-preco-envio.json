@@ -510,10 +510,10 @@
    "para": "{ /* segue */ }"
   },
   {
-   "nome": "q23 a tela: a fila segue depois do sem confirmação",
+   "nome": "q23 a tela: a fila para no primeiro erro",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if ((q === 'nao_confirmado' || (q === 'recusado' && /^atacado/.test(v.fim))) && eu.faltam.length) {",
-   "para": "if (false) {"
+   "de": "if (igual >= 3 && eu.faltam.length) {",
+   "para": "if (igual >= 1 && eu.faltam.length) {"
   },
   {
    "nome": "q24 a tela: a fila não espera um acabar",
@@ -524,7 +524,7 @@
   {
    "nome": "q25 a tela: concorda de novo com quem já respondeu",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "if (!p || p.resposta) continue; await mandarP",
+   "de": "if (!p || !soOpina(p)) continue; await mandarP",
    "para": "if (!p) continue; await mandarP"
   },
   {
@@ -610,6 +610,24 @@
    "arquivo": "lib/ml-preco-envio.js",
    "de": "if (leu && leu.price !== preco) return",
    "para": "if (false) return"
+  },
+  {
+   "nome": "q40 a tela: o Concordo volta ao lado do botão que faz",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(acaoP(p) ? '' : botaoP(p, 'sim', 'Concordo'))",
+   "para": "(botaoP(p, 'sim', 'Concordo'))"
+  },
+  {
+   "nome": "q41 a tela: o botão que faz perde o amarelo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "class=\"mudar forte\" data-mudar=\"' + esc(p.chave) + '\"' + (mudandoP ? ' disabled' : '') + '>Mudar no ML",
+   "para": "class=\"mudar\" data-mudar=\"' + esc(p.chave) + '\"' + (mudandoP ? ' disabled' : '') + '>Mudar no ML"
+  },
+  {
+   "nome": "q42 a tela: a barra oferece concordar com o que tem botão",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "m.filter(soOpina).length",
+   "para": "m.filter((p) => !p.resposta).length"
   }
  ]
 }
