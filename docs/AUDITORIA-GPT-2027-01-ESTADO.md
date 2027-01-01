@@ -120,7 +120,9 @@ Sobre GD01: o critério do histórico (custo próprio de cada SKU) é o que comb
 por média"). O rateio pela receita do período curto é o que tem de mudar — ou, se ficar por algum motivo, sair escrito na tela e fora de decisão de preço.
 Perguntas de campo nº 4 e 6 do relatório são desta conversa (limite de linhas por resposta de cada Supabase; períodos conciliados por canal).
 O aviso antigo do `docs/TARIFAS-MARKETPLACES.md` sobre o cofre do Magalu foi corrigido junto com esta tabela.
-A medida das linhas por resposta de cada Supabase sai depois de cada deploy e aparece na saúde do conector, "linhas por resposta do banco" (`lib/checkout/supabase-teto.js`).
+**Medido em 01/01/2027** (pergunta nº 4): o Supabase das três empresas devolve **no máximo 1.000 linhas por resposta**. É o que as leituras do histórico contam, e confirma
+o terceiro furo da GD05 (200 pedidos de seis itens não cabiam numa resposta). A medida se refaz depois de cada deploy e aparece na saúde do conector,
+"linhas por resposta do banco" (`lib/checkout/supabase-teto.js`); menos de 1.000 sai como erro.
 
 ### Agentes vendedores — uma conferência, sem ficha
 
