@@ -2,7 +2,7 @@
 /* scripts/teste-galpao-soltas-mover.js — 23/12/2026 — O ➡️ MOVER DA POSIÇÃO COM CAIXAS FECHADAS E SOLTAS do produto (lib/galpao-estoque ›
    levar, num arquivo) — o passo 6g4a2 do docs/NORTE-ESTOQUE-INTELIGENTE.md (a decisão D22 do dono: "pede pra colocar junto sim, é
    melhor"). Quem move diz O QUE vai (`forma`: 'caixas' | 'soltas'); sem dizer, só vai tudo. O mover mantém a posição mista e nunca cria
-   uma onde não havia (isso é o 📥 Guardar da solta junto, o 6g4d).
+   uma onde não havia NO ALTO (`junto: false`); embaixo, a solta junta (01/01/2027, GW07: scripts/teste-galpao-mover-solta-junto.js).
      A  a ORIGEM mista: uma parte sem dizer o que → recusa com o que a posição tem; as soltas (até as que há); as caixas (inteiras, até as
         que há); tudo, sem dizer → a posição inteira muda de lugar, igual;
      B  o que FICA na origem: saíram as soltas → só caixas; saíram todas as caixas → só peça solta ("não");
@@ -76,8 +76,8 @@ mista('A-02-01-01', 'LUM');
 /* de caixas fechadas (sem soltas): a solta que chegaria lá criaria a mistura — recusado (o 6g4d); as caixas entram */
 { conta('B-04-01-01', 'LUM', 20, { master: true, por_caixa: 10, medida: MED });
   const antes = fs.readFileSync(arq, 'utf8');
-  nao(mv('B-02-01-01', 'B-04-01-01', 'LUM', 2, 'soltas'), /^B-04-01-01 é de 📦 caixa master fechada desse produto — leve as soltas pra posição das soltas$/);
-  nao(mv('B-02-01-01', 'B-04-01-01', 'LUM'), /^B-04-01-01 é de 📦 caixa master fechada desse produto — leve só as caixas fechadas pra lá, e as soltas pra posição das soltas$/);
+  nao(mv('B-02-01-01', 'B-04-01-01', 'LUM', 2, 'soltas', { junto: false }), /^B-04-01-01 é de 📦 caixa fechada deste produto e fica no alto: peça solta fica embaixo, fácil de pegar$/);
+  nao(mv('B-02-01-01', 'B-04-01-01', 'LUM', null, null, { junto: false }), /^B-04-01-01 é de 📦 caixa fechada deste produto e fica no alto: peça solta fica embaixo, fácil de pegar — leve só as caixas fechadas pra lá$/);
   assert.strictEqual(fs.readFileSync(arq, 'utf8'), antes, 'C — a recusa não grava');
   ok(mv('B-02-01-01', 'B-04-01-01', 'LUM', 10, 'caixas'));
   assert.deepStrictEqual([item('B-02-01-01', 'LUM'), item('B-04-01-01', 'LUM')], [[22, true, 10, 2], [30, true, 10, undefined]], 'as caixas entram na posição de caixas (sem soltas lá)'); }
@@ -163,4 +163,4 @@ mista('A-02-01-01', 'LUM');
   assert.deepStrictEqual(['forma' in r0.lancamento, INV.fraseLancamento(r0.lancamento)], [false, '➡️ Mover 3 de HIS2: H-02-01-01 → H-02-02-01']); }
 
 _fim = true;
-console.log('ok — ➡️ o mover da posição com caixas fechadas e soltas: diz o que vai (caixas ou soltas), mantém a posição mista e não cria uma onde não havia');
+console.log('ok — ➡️ o mover da posição com caixas fechadas e soltas: diz o que vai (caixas ou soltas), mantém a posição mista e não cria uma no alto');
