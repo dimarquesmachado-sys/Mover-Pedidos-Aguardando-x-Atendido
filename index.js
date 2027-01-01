@@ -704,6 +704,9 @@ server.listen(PORT, () => {
   try { require('./lib/dre-notas-ml').iniciarRelogio(); console.log('[DRE] notas do Mercado Livre: agendada (5h)'); }
   catch (e) { console.error('[DRE] notas do Mercado Livre: nao iniciou:', e.message); }
 
+  /* 01/01/2027: quantas linhas cada banco devolve por resposta (lib/checkout/supabase-teto): uma leitura por empresa, e o resultado na saúde do conector */
+  agendas.depoisDe('depois-do-deploy.teto-do-banco', 2 * 60000, () => require('./lib/checkout/supabase-teto').depoisDoDeploy(), { unref: true });
+
   /* 27/12: o Flex do ML que já está gravado — uma vez por regra, minutos depois do deploy (lib/checkout/flex-historico-acerto; a madrugada segue conferindo) */
   agendas.depoisDe('depois-do-deploy.flex', 4 * 60000, () => require('./lib/checkout/flex-historico-acerto').depoisDoDeploy());
 
@@ -717,9 +720,6 @@ server.listen(PORT, () => {
 
   /* 27/12: o valor da etiqueta nas vendas em que a loja contrata o frete (Leroy) — uma vez por regra (lib/checkout/etiqueta-frete-bling); poucas consultas ao Bling */
   agendas.depoisDe('depois-do-deploy.frete-da-etiqueta', 6 * 60000, () => require('./lib/checkout/etiqueta-frete-bling').depoisDoDeploy(), { unref: true });
-
-  /* 01/01/2027: quantas linhas cada banco devolve por resposta (lib/checkout/supabase-teto): uma leitura por empresa, e o resultado na saúde do conector */
-  agendas.depoisDe('depois-do-deploy.teto-do-banco', 2 * 60000, () => require('./lib/checkout/supabase-teto').depoisDoDeploy(), { unref: true });
 
   /* 29/12: os pagamentos que o TikTok diz que fez (lib/tiktok-pagamentos), pra conferir com o banco no Financeiro — na 1ª subida; depois, toda madrugada */
   agendas.depoisDe('depois-do-deploy.pagamentos-do-tiktok', 5 * 60000, () => require('./lib/tiktok-pagamentos').depoisDoDeploy(), { unref: true });
