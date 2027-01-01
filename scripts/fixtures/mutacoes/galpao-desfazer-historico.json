@@ -371,8 +371,8 @@
   {
    "nome": "e34 o lançamento do mover não vai na resposta",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k), lancamento });\n  }\n\n  /* 06/12 — A 📦 CAIXA ABERTA PELA SEPARAÇÃO",
-   "para": "    return Object.assign({ ok: true }, feito, { locais: locaisDe(d, k) });\n  }\n\n  /* 06/12 — A 📦 CAIXA ABERTA PELA SEPARAÇÃO"
+   "de": "{ locais: locaisDe(d, k), lancamento }, feito.juntou ?",
+   "para": "{ locais: locaisDe(d, k) }, feito.juntou ?"
   },
   {
    "nome": "e35 a linha do mover com as quantidades do destino na origem",
@@ -593,8 +593,8 @@
   {
    "nome": "t3 o Mover não leva o lançamento pra barra",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "' → ' + j.para.endereco + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : ''), vez, cod);",
-   "para": "' → ' + j.para.endereco + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : ''), vez, cod);"
+   "de": "+ OQueVai.juntouTxt(j) + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : ''), vez, cod);",
+   "para": "+ OQueVai.juntouTxt(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : ''), vez, cod);"
   },
   {
    "nome": "t4 o deletar não leva o lançamento pra barra",
@@ -605,8 +605,8 @@
   {
    "nome": "t5 o Mover daqui (produto) não leva o lançamento pra barra",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "j.de.endereco + ' → ' + j.para.endereco + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : '');   /* (21/12, 6h2) */",
-   "para": "j.de.endereco + ' → ' + j.para.endereco + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : '');   /* (21/12, 6h2) */"
+   "de": "+ OQueVai.juntouTxt(j) + lancou(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : '');   /* (21/12, 6h2) */",
+   "para": "+ OQueVai.juntouTxt(j) + (j.peso_aviso ? ' · ⚖️ ' + j.peso_aviso : '');   /* (21/12, 6h2) */"
   },
   {
    "nome": "t6 ao abrir a tela não pergunta o último lançamento",
