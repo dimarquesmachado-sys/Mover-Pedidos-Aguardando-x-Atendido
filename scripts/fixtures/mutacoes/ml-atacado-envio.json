@@ -346,6 +346,36 @@
    "arquivo": "lib/ml-atacado-envio.js",
    "de": "min_purchase_unit: f.min, eligible: true }",
    "para": "min_purchase_unit: f.min }"
+  },
+  {
+   "nome": "b16 a versão que mudou no meio vira recusa",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (r.status === 409 && /version/i.test(PE.recusaDoML(r))) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "b17 qualquer 409 manda de novo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "r.status === 409 && /version/i.test(PE.recusaDoML(r))",
+   "para": "r.status === 409"
+  },
+  {
+   "nome": "b18 manda de novo sem olhar o preço",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (w.amount !== a.preco || que(n) !== que(t))",
+   "para": "if (que(n) !== que(t))"
+  },
+  {
+   "nome": "b19 manda de novo por cima do atacado que mudou",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (w.amount !== a.preco || que(n) !== que(t))",
+   "para": "if (w.amount !== a.preco)"
+  },
+  {
+   "nome": "b20 manda de novo com a versão velha",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "t = n; r = await escreve",
+   "para": "r = await escreve"
   }
  ]
 }
