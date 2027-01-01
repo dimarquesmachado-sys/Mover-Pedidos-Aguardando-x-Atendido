@@ -45,7 +45,7 @@
   {
    "nome": "r1 a rota não diz a zona ao estoque",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "motivo, junto: junto === true ? true : junto === false ? false : undefined,",
+   "de": "motivo, junto: junto !== false,",
    "para": "motivo,"
   },
   {
@@ -62,15 +62,15 @@
   },
   {
    "nome": "r4 o alto conta como embaixo",
-   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "    return GW.ZONAS_BAIXO.indexOf(z) >= 0 ? true : GW.ZONAS_ALTO.indexOf(z) >= 0 ? false : null;",
-   "para": "    return GW.ZONAS_BAIXO.indexOf(z) >= 0 || GW.ZONAS_ALTO.indexOf(z) >= 0 ? true : null;"
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "  if (p.zona === 'escada' || p.zona === 'fora') return false;\n  if (p.zona === 'empilhadeira') return Number.isFinite(p.altura) ? p.altura <= OURO_ATE : false;",
+   "para": "  if (p.zona === 'escada' || p.zona === 'fora') return true;\n  if (p.zona === 'empilhadeira') return true;"
   },
   {
    "nome": "r5 o chão conta como alto",
-   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "    return GW.ZONAS_BAIXO.indexOf(z) >= 0 ? true : GW.ZONAS_ALTO.indexOf(z) >= 0 ? false : null;",
-   "para": "    return GW.ZONAS_BAIXO.indexOf(z) >= 0 ? false : GW.ZONAS_ALTO.indexOf(z) >= 0 ? false : null;"
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "  if (p.zona === 'ouro' || p.zona === 'mao') return true;",
+   "para": "  if (p.zona === 'ouro' || p.zona === 'mao') return false;"
   },
   {
    "nome": "r6 a resposta não diz as soltas",

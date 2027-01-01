@@ -133,8 +133,8 @@
   {
    "nome": "n6 completa conta o frete",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "(it.nao_veio ? true : it.pendencia ? !!it.dispensa : it.guardado >= it.quantidade)",
-   "para": "(it.nao_veio ? true : it.pendencia ? true : it.guardado >= it.quantidade)"
+   "de": "pendenciaDe(it) ? !!dispensaDe(g, id, i) : soma(",
+   "para": "pendenciaDe(it) ? true : soma("
   },
   {
    "nome": "n7 os guardados ilegíveis viram nada guardado",
