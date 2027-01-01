@@ -422,7 +422,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/etiquetas.js` — etiquetas do checkout (leitura, gravação, estado).
 - `lib/checkout/etiqueta-zip-registro.js` — anota se o arquivo zipado da etiqueta, que vem do Bling, traz mais de uma dentro (Codex A042); quem lê é a saúde do sistema.
 - `lib/checkout/etiqueta-valida.js` — a régua de "etiqueta disponível": PDF que abre com página, ZPL com cada ^XA fechado; o arquivo defeituoso sai do caminho (Codex A041).
-- `lib/checkout/expedicao-consulta.js` — pergunta ao app de Expedição se o pacote saiu do galpão: saiu, está bipado num lote ainda aberto, ou estava lá sem bipe.
+- `lib/checkout/expedicao-consulta.js` — pergunta ao app de Expedição se o pacote saiu do galpão: saiu, está bipado num lote ainda aberto, ou estava lá sem bipe. (01/01/2027, GPT GW04) O "expedido" do pacote que ainda não chegou como coletado não fica na guarda de 2 min.
 - `lib/checkout/expedicao-saida-dia.js` — (26/12) a conta por dia de coleta: dos pedidos conferidos no checkout, quantos a Expedição diz que saíram (bipados, com o lote FECHADO), e a frase da tela. Domingo não tem coleta; sábado, só ML e Shopee. "Não sei" nunca vira "não saiu".
 - `lib/checkout/shopee-envio.js` — (28/12) o que travou no envio da Shopee de cada empresa: lê o `/estado-ciclo` do serviço da Shopee (uma leitura pra todas, 5 min) e monta os avisos da faixa e do conector.
 - `lib/checkout/rotas-shopee-envio.js` — (28/12) `GET <prefixo>/shopee-envio`, só o admin: os avisos do envio da Shopee; o `POST` é o OK de quem viu.
