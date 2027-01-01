@@ -10,7 +10,8 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 ## `lib/` — peças gerais
 
 - `lib/drive-imagens-empresa.js` — (28/12) o módulo de imagens de UMA empresa, montado das peças do lib (tela de Imagens, Criar fotos, kits, Drive e Canva): as três são só a ficha delas (Codex A338).
-- `lib/drive-imagens-app-bling.js` — (28/12) o app do Bling só das imagens de uma empresa (a GOOD e a AMB): a página de autorizar, a volta do Bling, o token com UMA renovação por vez e a renovação da madrugada.
+- `lib/drive-imagens-app-bling.js` — (28/12) o app do Bling só das imagens de uma empresa (as três): a página de autorizar, a volta do Bling, o token com UMA renovação por vez e a renovação da madrugada; `enquanto` = o acesso que vale só até o app ser autorizado.
+- `lib/drive-imagens-token-bling.js` — (01/01/2027) o gerenciador de token desse app, com a empresa como parâmetro (a Girassol usa; a GOOD e a AMB têm o da pasta delas).
 - `lib/drive-imagens-acesso.js` — quem entra na tela de Imagens: a lista `<PREFIXO>_USUARIOS` ou, sem ela, só os administradores do checkout da empresa.
 - `lib/drive-imagens-google.js` — o Google Drive pela conta de serviço: lê a pasta da empresa, confere se ela foi compartilhada como Editor e publica as fotos.
 - `lib/drive-imagens-pastas.js` — (28/12) as pastinhas de SKU da empresa na pasta das imagens e na antiga (só leitura): a lista da tela, só os nomes (a busca de SKU da Criar fotos), de onde se lê e onde se grava.
