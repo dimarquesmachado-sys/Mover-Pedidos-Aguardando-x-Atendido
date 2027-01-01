@@ -665,6 +665,13 @@ function buscaNoPeriodoInteiro(hist, termo){
     });
   return meu;
 }
+/* 01/01/2027 (GPT GD09) — a parte de um SKU na M.C. do período. Ela só quer dizer alguma coisa quando o período deu lucro: com um SKU em +R$ 30 e outro em −R$ 30 o total é zero, e a conta dividia por 1
+   (3.000% e −3.000%); com o total negativo o sinal se inverte; e com um total quase zero a parte passa de 1.000%. Nesses casos não há número (a M.C. e a M.C. % do próprio SKU continuam ao lado). */
+function parteDaMargem(mc, total){
+  if(mc==null) return '—';
+  const p = total>0 ? Math.round(mc/total*100) : NaN;
+  return Math.abs(p)<1000 ? (p||0)+'%' : '<span title="o lucro do período é zero, negativo ou pequeno demais pra dividir entre os produtos">—</span>';
+}
 /* o que a tabela diz sobre a busca: `b` é o estado da busca no período inteiro (ou null), `casam` quantos produtos casam */
 function notaDaBuscaTop(b, termo, casam, hist){
   const t = String(termo||'').trim();
@@ -1909,7 +1916,7 @@ function render(){
   /* 29/10: as bases dos "%" são o PERÍODO INTEIRO — no longo, os totais do servidor (a lista é só uma parte dos SKUs);
      no curto, todos os produtos do período, antes da busca (buscar não muda a participação de ninguém) */
   const fatTot = (usaHist && HIST.totais && Number(HIST.totais.produtos) > 0) ? Number(HIST.totais.produtos) : (_todosProds.reduce((s,p)=>s+(p.fat||0),0)||1);
-  const mcTot = (usaHist && HIST.totais && HIST.totais.margem != null && Number(HIST.totais.margem) !== 0) ? Number(HIST.totais.margem) : (_todosProds.reduce((s,p)=>s+(p.mc!=null?p.mc:0),0)||1);   // pra a coluna "% da M.C. total"
+  const mcTot = (usaHist && HIST.totais && HIST.totais.margem != null) ? Number(HIST.totais.margem) : _todosProds.reduce((s,p)=>s+(p.mc!=null?p.mc:0),0);   // pra a coluna "% da M.C. total"
   _topProds = prods;   // guardado pro Excel
   /* 29/10: o período longo com mais SKUs do que a lista leva — diz que a tabela é o topo de cada ordem, e quantos há */
   const _notaTop = (usaHist && Number(HIST.skus_total) > (HIST.skus||[]).length)
@@ -1927,7 +1934,7 @@ function render(){
     '<th class="num sort" onclick="setSortProd(\'mc\')" title="Lucro Bruto = margem de contribuição rateada dos pedidos deste SKU no período (o que sobra depois de imposto, comissão e custo)">💎 Lucro Bruto'+seta(sortProd,'mc')+'</th>'+
     '<th class="num sort" onclick="setSortProd(\'mcpct\')" title="margem de contribuição ÷ faturamento do SKU (quanto sobra por real vendido)">M.C. %'+seta(sortProd,'mcpct')+'</th>'+
     '<th class="num sort" onclick="setSortProd(\'mcusto\')" title="Retorno sobre o custo: quanto de lucro cada R$1 gasto no produto devolve. Ex.: 200% = pra cada R$1 de custo, o produto gera R$2 de lucro. Quanto maior, mais eficiente é o dinheiro parado nesse SKU">Retorno/custo'+seta(sortProd,'mcusto')+'</th>'+
-    '<th class="num" title="quanto este SKU representa da M.C. total do período">% M.C.</th>'+
+    '<th class="num" title="quanto este SKU representa da M.C. total do período (sem número quando o total do período é zero ou prejuízo)">% M.C.</th>'+
     '<th class="num" title="quanto esse produto representa do faturamento do período">% fat.</th><th style="width:12%"></th></tr>'+
     ord.slice(0,50).map((p,i)=>{
       const pf=Math.round(p.fat/fatTot*100);
@@ -1945,7 +1952,7 @@ function render(){
       '<td class="num" style="font-weight:700">'+(p.mc!=null?('<span class="'+(p.mc>=0?'ok':'bad')+'">'+BRL(p.mc)+'</span>'+((p.qtdM||0)<p.qtd?'<span class="cvg">'+N(p.qtdM||0)+'/'+N(p.qtd)+' un. c/ margem</span>':'')):'<span class="dim" title="pedidos deste SKU ainda sem margem fechada (custo/tarifa)">—</span>')+'</td>'+
       '<td class="num">'+((p.mc!=null&&p.fat>0)?('<span class="'+(p.mc>=0?'ok':'bad')+'">'+Math.round(p.mc/p.fat*100)+'%</span>'):'<span class="dim">—</span>')+'</td>'+
       '<td class="num">'+((p.mc!=null&&p.custo>0)?('<span class="'+(p.mc>=0?'ok':'bad')+'">'+Math.round(p.mc/p.custo*100)+'%</span>'):'<span class="dim">—</span>')+'</td>'+
-      '<td class="num dim">'+(p.mc!=null?Math.round((p.mc||0)/mcTot*100)+'%':'—')+'</td>'+
+      '<td class="num dim">'+parteDaMargem(p.mc, mcTot)+'</td>'+
       '<td class="num dim">'+(p.fat?pf+'%':'—')+'</td>'+
       '<td><div class="bar"><i class="g" style="width:'+pf+'%"></i></div></td></tr>';
     }).join('')
