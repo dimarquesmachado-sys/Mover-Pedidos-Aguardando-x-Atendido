@@ -250,6 +250,24 @@
    "arquivo": "lib/drive-imagens-kit-achar.js",
    "de": "if (x.situacao && x.situacao !== 'A') continue; const d",
    "para": "const d"
+  },
+  {
+   "nome": "s12 para na 1ª que é de outro produto",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "r = r || d; }",
+   "para": "r = r || d; if (composto(x) && !d) return r; }"
+  },
+  {
+   "nome": "s13 o provisório em outros não é aberto",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "const tem = new Set(kits.map((k) => k.sku.toUpperCase())),",
+   "para": "const tem = new Set([...kits.map((k) => k.sku), ...outros].map((s) => s.toUpperCase())),"
+  },
+  {
+   "nome": "s14 fica em outros mesmo servindo",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (e) larga(k.sku);",
+   "para": ""
   }
  ]
 }
