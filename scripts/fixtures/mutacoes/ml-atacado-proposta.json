@@ -29,10 +29,10 @@
    "para": "false ? '' : botaoP"
   },
   {
-   "nome": "a tela: recusou um e insiste nos outros",
+   "nome": "a tela: três iguais seguidos e insiste nos outros",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "|| (q === 'recusado' && /^atacado/.test(v.fim))",
-   "para": "|| false"
+   "de": "if (igual >= 3 && eu.faltam.length) {",
+   "para": "if (false) {"
   },
   {
    "nome": "a tela: o atacado pede preço na sugestão",
@@ -141,6 +141,18 @@
    "arquivo": "lib/ml-atacado-envio.js",
    "de": "(l[0] && l[0].resultado !== 'confirmado' ? l[0] : null)",
    "para": "(l[0] || null)"
+  },
+  {
+   "nome": "a tela: a fila não diz quantos ficaram com erro",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (eu.total === 1 || (!eu.parou && !eu.erros)) filaP = null;",
+   "para": "if (eu.total === 1 || !eu.parou) filaP = null;"
+  },
+  {
+   "nome": "a tela: o botão Com erro mostra todos",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "['erro', 'Com erro', (p) => !!erroP(p)]",
+   "para": "['erro', 'Com erro', () => true]"
   }
  ]
 }

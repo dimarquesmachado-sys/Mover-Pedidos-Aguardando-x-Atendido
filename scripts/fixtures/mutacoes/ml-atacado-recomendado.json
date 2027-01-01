@@ -208,6 +208,30 @@
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "[401, 403, 429].includes(e.status) || !segue",
    "para": "!segue"
+  },
+  {
+   "nome": "b11 204 nas nossas quantidades vale como não recomenda",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "if (r.status !== 204) return r;",
+   "para": "return r;"
+  },
+  {
+   "nome": "b12 a segunda pergunta repete as nossas quantidades",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "return umaPergunta(o, token, id, cheio, null);",
+   "para": "return umaPergunta(o, token, id, cheio, QUANTIDADES);"
+  },
+  {
+   "nome": "b13 a segunda pergunta vai sem ritmo e sem conta",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "if (o.antesDaSegunda) await o.antesDaSegunda(); ",
+   "para": ""
+  },
+  {
+   "nome": "b14 passa das 5 faixas que o ML aceita",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "return l.slice(0, 5);",
+   "para": "return l;"
   }
  ]
 }
