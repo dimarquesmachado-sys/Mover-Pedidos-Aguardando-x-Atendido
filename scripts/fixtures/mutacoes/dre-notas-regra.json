@@ -74,19 +74,19 @@
   {
    "nome": "c3 DIFAL que falta não é dito",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "e.interna > certo && !(df.valor > 0)",
+   "de": "mais > 0 && !veio(df.valor, venda * mais / 100)",
    "para": "false"
   },
   {
    "nome": "c4 alíquota do destino errada passa",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "df.valor > 0 && !igual(df.pct_destino, e.interna)",
+   "de": "(mais > 0 || df.valor > 0) && !igual(df.pct_destino, e.interna)",
    "para": "false"
   },
   {
    "nome": "c5 FCP que falta não é dito",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "e.fcp > 0 && !(df.fcp > 0)",
+   "de": "e.fcp > 0 && !veio(df.fcp, venda * e.fcp / 100)",
    "para": "false"
   },
   {
@@ -110,8 +110,8 @@
   {
    "nome": "d3 percentual do PIS não conta",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "!igual(x.pct, t[id].campos.percentual) || !(x.valor > 0)",
-   "para": "!(x.valor > 0)"
+   "de": "!igual(x.pct, p) || !veio(",
+   "para": "!veio("
   },
   {
    "nome": "d4 ICMS na base passa",
@@ -128,13 +128,13 @@
   {
    "nome": "d6 PIS cobrado depois que acabou",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "if (!conta(id)) continue;",
+   "de": "if (!conta(t, id)) continue;",
    "para": ""
   },
   {
    "nome": "e1 CBS cobrada no mês de teste",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "if (conta('cbs'))",
+   "de": "if (conta(t, 'cbs'))",
    "para": "if (t.cbs)"
   },
   {
@@ -142,6 +142,60 @@
    "arquivo": "lib/dre-notas-regra.js",
    "de": "else if (!igual(x.cbs_pct, t.cbs.campos.percentual))",
    "para": "else if (false)"
+  },
+  {
+   "nome": "k1 zero por arredondamento é acusado",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "valor > 0 || (valor === 0 && esperado < 1)",
+   "para": "valor > 0"
+  },
+  {
+   "nome": "k2 zero sempre serve",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "(valor === 0 && esperado < 1)",
+   "para": "valor === 0"
+  },
+  {
+   "nome": "k3 o que não veio serve se for de centavos",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "(valor === 0 && esperado < 1)",
+   "para": "(!valor && esperado < 1)"
+  },
+  {
+   "nome": "k4 DIFAL desligado é cobrado",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "if (conta(t, 'difal')) {",
+   "para": "{"
+  },
+  {
+   "nome": "k5 FCP desligado é cobrado",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "conta(t, 'fcp') && ",
+   "para": ""
+  },
+  {
+   "nome": "k6 ICMS desligado é cobrado",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "if (conta(t, 'icms')) {",
+   "para": "{"
+  },
+  {
+   "nome": "k7 o imposto sem percentual não é dito",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "t[id] && t[id].modo === 'falta'",
+   "para": "false"
+  },
+  {
+   "nome": "k8 o item que saiu por zero é conferido",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "  if (!(venda > 0)) return r;\n",
+   "para": ""
+  },
+  {
+   "nome": "k9 a base zerada esconde o PIS",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "(x.base || venda) * p / 100",
+   "para": "(x.base || 0) * p / 100"
   },
   {
    "nome": "f1 a nota conta uma vez por item",
@@ -230,14 +284,20 @@
   {
    "nome": "j2 o Simples certo vira aviso",
    "arquivo": "lib/checkout/painel/dre-notas.html",
-   "de": "return g.regime === 'simples' ? '' : '<p class=\"msg bom\">",
-   "para": "return '<p class=\"msg bom\">"
+   "de": "return g.regime === 'simples' ? '' : faltam + '<p class=\"msg bom\">",
+   "para": "return faltam + '<p class=\"msg bom\">"
   },
   {
    "nome": "j3 o lembrete abre outra tela",
    "arquivo": "lib/checkout/painel/dre.html",
    "de": "x.tipo === 'nota' ? '/dre-notas?mes=' : ",
    "para": ""
+  },
+  {
+   "nome": "j4 a tela cala o imposto sem percentual",
+   "arquivo": "lib/checkout/painel/dre-notas.html",
+   "de": "return g.regime === 'simples' ? '' : faltam + ",
+   "para": "return g.regime === 'simples' ? '' : "
   }
  ]
 }
