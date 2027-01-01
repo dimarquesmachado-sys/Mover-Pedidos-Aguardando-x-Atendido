@@ -212,19 +212,19 @@
   {
    "nome": "b11 204 nas nossas quantidades vale como não recomenda",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "if (r.status !== 204) return r;",
+   "de": "if (!vazia(r)) return r;",
    "para": "return r;"
   },
   {
    "nome": "b12 a segunda pergunta repete as nossas quantidades",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "return umaPergunta(o, token, id, cheio, null);",
-   "para": "return umaPergunta(o, token, id, cheio, QUANTIDADES);"
+   "de": "of [QUANTIDADES, DA_TELA, null])",
+   "para": "of [QUANTIDADES, QUANTIDADES, null])"
   },
   {
-   "nome": "b13 a segunda pergunta vai sem ritmo e sem conta",
+   "nome": "b13 as repetidas vão sem ritmo e sem conta",
    "arquivo": "lib/ml-atacado-recomendado.js",
-   "de": "if (o.antesDaSegunda) await o.antesDaSegunda(); ",
+   "de": "if (q !== QUANTIDADES && o.antesDeRepetir) await o.antesDeRepetir();",
    "para": ""
   },
   {
@@ -232,6 +232,24 @@
    "arquivo": "lib/ml-atacado-recomendado.js",
    "de": "return l.slice(0, 5);",
    "para": "return l;"
+  },
+  {
+   "nome": "b15 não pergunta sem quantidade",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "DA_TELA, null])",
+   "para": "DA_TELA])"
+  },
+  {
+   "nome": "b16 a lista vazia vale como não recomenda",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "r.status === 204 || (r.status === 200 &&",
+   "para": "r.status === 204 || (false &&"
+  },
+  {
+   "nome": "b17 nada nas três não é dito",
+   "arquivo": "lib/ml-atacado-recomendado.js",
+   "de": "return { status: 204, corpo: null };",
+   "para": "return { status: 200, corpo: null };"
   }
  ]
 }
