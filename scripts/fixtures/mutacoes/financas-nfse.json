@@ -1,0 +1,374 @@
+{
+ "origem": "Financeiro (01/01/2027): a nota de serviço (XML e PDF) diz sozinha de quem é, o que é e o mês",
+ "testes": [
+  "scripts/teste-financas-nfse.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "x1 a emissão manda na competência",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "quando = primeiro(inf, ['dCompet', 'dhEmi']);",
+   "para": "quando = primeiro(inf, ['dhEmi', 'dCompet']);"
+  },
+  {
+   "nome": "x2 o valor do serviço manda no líquido",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "valor = primeiro(bloco(inf, 'valores') || '', ['vLiq']) || valorDe(inf, 'vServ');",
+   "para": "valor = valorDe(inf, 'vServ');"
+  },
+  {
+   "nome": "x3 sem líquido fica sem valor",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "valor = primeiro(bloco(inf, 'valores') || '', ['vLiq']) || valorDe(inf, 'vServ');",
+   "para": "valor = primeiro(bloco(inf, 'valores') || '', ['vLiq']);"
+  },
+  {
+   "nome": "x7 a emissão manda na competência do ABRASF",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "quando = primeiro(x, ['Competencia', 'DataEmissao']);",
+   "para": "quando = primeiro(x, ['DataEmissao', 'Competencia']);"
+  },
+  {
+   "nome": "x8 sem quem emitiu e mesmo assim é nota",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "'CNPJ ' + cnpj : null; if (!emitente) return null;",
+   "para": "'CNPJ ' + cnpj : null; if (!emitente) return { emitente: '?', cnpj, numero: null, mes: null, valor: null, tomador: null, cancelada };"
+  },
+  {
+   "nome": "x9 o CPF vira CNPJ no nome",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "cnpj && cnpj.length === 14 ? 'CNPJ ' + cnpj : null;",
+   "para": "cnpj ? 'CNPJ ' + cnpj : null;"
+  },
+  {
+   "nome": "x10 qualquer XML com prestador é nota",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "} else if (prestador !== null && /<(?:[A-Za-z0-9_]+:)?Nfse[\\s>]/.test(x)) {",
+   "para": "} else if (prestador !== null) {"
+  },
+  {
+   "nome": "x11 qualquer XML com infNFSe é nota",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "if (inf !== null && /<(?:[A-Za-z0-9_]+:)?NFSe[\\s>]/.test(x)) {",
+   "para": "if (inf !== null) {"
+  },
+  {
+   "nome": "x12 mês impossível vira mês",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const mes = m ? m[1] + '-' + m[2] : b ? b[2] + '-' + b[1] : ''; return ehMes(mes) ? mes : null;",
+   "para": "const mes = m ? m[1] + '-' + m[2] : b ? b[2] + '-' + b[1] : ''; return mes || null;"
+  },
+  {
+   "nome": "x13 valor com vírgula lido errado",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "s.includes(',') ? s.replace(/\\./g, '').replace(',', '.') : s",
+   "para": "s.replace(',', '.')"
+  },
+  {
+   "nome": "x14 o que não é número vira valor",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "if (!/^\\d{1,12}(\\.\\d{1,2})?$/.test(n)) return null;",
+   "para": "if (!/\\d/.test(n)) return null;"
+  },
+  {
+   "nome": "x16 o latin1 lido como utf8",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "? b.toString('latin1') : b.toString('utf8'))",
+   "para": "? b.toString('utf8') : b.toString('utf8'))"
+  },
+  {
+   "nome": "p1 qualquer papel com nota fiscal de serviço é nota",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const danfse = /danfse|documento auxiliar da nfs-?e/.test(t), prefeitura = /nota fiscal (eletronica )?de servicos?/.test(t) && /(prestador|tomador) d[eo]s? servicos?/.test(t);",
+   "para": "const danfse = /danfse|documento auxiliar da nfs-?e/.test(t), prefeitura = /nota fiscal (eletronica )?de servicos?/.test(t);"
+  },
+  {
+   "nome": "p2 a emissão manda na competência do papel",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return { mes: mesDe(c ? c[1] : e ? e[1] : ''), raizes, emitiu",
+   "para": "return { mes: mesDe(e ? e[1] : c ? c[1] : ''), raizes, emitiu"
+  },
+  {
+   "nome": "p3 o papel sem marca de nota é nota",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "if (!danfse && !prefeitura) return null;",
+   "para": "if (!danfse && !prefeitura && !t) return null;"
+  },
+  {
+   "nome": "o1 o texto do nome parecido vira marketplace",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "['shopee', /\\bshopee\\b|\\bshps\\b/]",
+   "para": "['shopee', /shopee|\\bshps\\b/]"
+  },
+  {
+   "nome": "o2 o CNPJ não manda no nome",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "if (r && POR_RAIZ[r]) return POR_RAIZ[r];",
+   "para": ""
+  },
+  {
+   "nome": "o3 dois marketplaces no papel e escolhe um",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return l.length === 1 ? l[0] : 'fornecedor'; }",
+   "para": "return l.length ? l[0] : 'fornecedor'; }"
+  },
+  {
+   "nome": "o4 amazonas vira amazon",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "['amazon', /\\bamazon\\b/]",
+   "para": "['amazon', /amazon/]"
+  },
+  {
+   "nome": "n1 o nome passa de 80 e perde o valor",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const cabe = Math.max(8, MAX_NOME - 'Nota de serviço - '.length - resto.reduce((s, x) => s + x.length + 3, 0));",
+   "para": "const cabe = 80;"
+  },
+  {
+   "nome": "n2 a cancelada não vai pro nome",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "n.cancelada ? 'cancelada' : null].filter(Boolean);",
+   "para": "null].filter(Boolean);"
+  },
+  {
+   "nome": "a1 o XML da nota não é lido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const nfse = ext === 'xml' && !semLer ? NFSE.doXml(conteudo) : null,",
+   "para": "const nfse = null,"
+  },
+  {
+   "nome": "a2 lê por dentro com o servidor cheio",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const nfse = ext === 'xml' && !semLer ? NFSE.doXml(conteudo) : null,",
+   "para": "const nfse = ext === 'xml' ? NFSE.doXml(conteudo) : null,"
+  },
+  {
+   "nome": "a3 a nota da própria empresa vira despesa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (nfse && !propria) { const mes",
+   "para": "if (nfse) { const mes"
+  },
+  {
+   "nome": "a4 o mês do nome não vale quando a nota cala",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "{ const mes = nfse.mes || doNome[0] || null; const origem",
+   "para": "{ const mes = nfse.mes || null; const origem"
+  },
+  {
+   "nome": "a5 o marketplace sem razão social sai com o CNPJ",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "origem !== 'fornecedor' ? ORIGENS[origem] : nfse.emitente;",
+   "para": "false ? ORIGENS[origem] : nfse.emitente;"
+  },
+  {
+   "nome": "a6 a cancelada não avisa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "avisos: nfse.cancelada ? ['esta nota de serviço está cancelada'] : [],",
+   "para": "avisos: [],"
+  },
+  {
+   "nome": "a7 o tomador não diz de que empresa é",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "outra: deOutra({ nome, raiz: nfse.tomador, eu, empresas }) }; }",
+   "para": "outra: null }; }"
+  },
+  {
+   "nome": "a8 o PDF da nota não é lido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const papel = ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto) : null;",
+   "para": "const papel = null;"
+  },
+  {
+   "nome": "a9 o papel desmente o comprovante e o boleto",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto)",
+   "para": "ext === 'pdf' && !semLer ? NFSE.doPdf(texto)"
+  },
+  {
+   "nome": "a10 o PDF não diz de quem é",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (c.origem === 'outro') c.origem = NFSE.origemDoPdf(danfse.raizes); }",
+   "para": "}"
+  },
+  {
+   "nome": "a11 a competência do papel não vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const vale = danfse && danfse.mes ? [danfse.mes] : pago",
+   "para": "const vale = pago"
+  },
+  {
+   "nome": "a12 o que já estava guardado não é relido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const LEITURA = 10, MAX_TENTATIVAS = 8;",
+   "para": "const LEITURA = 9, MAX_TENTATIVAS = 8;"
+  },
+  {
+   "nome": "a13 a nota guardada só como nota não vira a de serviço",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "  if (x.tipo === 'nf' && p.tipo === 'nfs' && (x.origem === 'outro' || x.origem === p.origem)) return faltas(x) >= faltas(p);\n",
+   "para": ""
+  },
+  {
+   "nome": "a14 a nota de outro dono vira a de serviço",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "if (x.tipo === 'nf' && p.tipo === 'nfs' && (x.origem === 'outro' || x.origem === p.origem)) return",
+   "para": "if (x.tipo === 'nf' && p.tipo === 'nfs') return"
+  },
+  {
+   "nome": "x4 o número do endereço vira o da nota",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "numero = direto(f, 'Numero');",
+   "para": "numero = valorDe(dto, 'Numero');"
+  },
+  {
+   "nome": "x5 a cancelada não é dita",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "cancelada = direto(f, 'DataCancelamento') !== null;",
+   "para": "cancelada = false;"
+  },
+  {
+   "nome": "x6 a data de cancelamento vazia cancela",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const direto = (l, nome) => { const a = l.find(([n]) => n === nome); if (!a || a[1].includes('<')) return null;",
+   "para": "const direto = (l, nome) => { const a = l.find(([n]) => n === nome); if (!a) return ''; if (a[1].includes('<')) return null;"
+  },
+  {
+   "nome": "x17 a etiqueta vazia abre bloco",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "'(?:\\\\s[^>]*)?(?<!/)>([\\\\s\\\\S]*?)</(?:[A-Za-z0-9_]+:)?'",
+   "para": "'(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</(?:[A-Za-z0-9_]+:)?'"
+  },
+  {
+   "nome": "x18 o filho direto com prefixo não é achado",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "l.push([m[2], x.slice(abre.lastIndex, f.index)]);",
+   "para": "l.push([m[1], x.slice(abre.lastIndex, f.index)]);"
+  },
+  {
+   "nome": "x19 o neto conta como filho",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "abre.lastIndex = igual.lastIndex;\n  }",
+   "para": "\n  }"
+  },
+  {
+   "nome": "x20 o bloco que não fecha segue lendo",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "    if (fundo) break;\n",
+   "para": "    if (fundo) continue;\n"
+  },
+  {
+   "nome": "a15 a releitura não sabe de que empresa é",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "(p) => preparar(eu ? Object.assign({}, p, { eu, empresas: paraReconhecer() }) : p)",
+   "para": "(p) => preparar(p)"
+  },
+  {
+   "nome": "x15 o tomador com CPF vira raiz",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const raizDe = (t) => { const c = cnpjDe(t); return c ? c.slice(0, 8) : null; };",
+   "para": "const raizDe = (t) => { const c = String(t || '').replace(/[^0-9A-Za-z]/g, ''); return c.length >= 11 ? c.slice(0, 8) : null; };"
+  },
+  {
+   "nome": "x22 o texto em CDATA se perde",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const x = cru.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, (s, t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));",
+   "para": "const x = cru;"
+  },
+  {
+   "nome": "x23 o < de dentro do CDATA vira etiqueta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "(s, t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));",
+   "para": "(s, t) => t);"
+  },
+  {
+   "nome": "x24 a letra do CNPJ se perde",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const c = String(t || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); return /^[0-9A-Z]{12}\\d{2}$/.test(c) ? c : null; };",
+   "para": "const c = String(t || '').replace(/\\D/g, ''); return /^\\d{14}$/.test(c) ? c : null; };"
+  },
+  {
+   "nome": "x25 o CNPJ que não fecha vale",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return /^[0-9A-Z]{12}\\d{2}$/.test(c) ? c : null; };",
+   "para": "return c.length === 14 ? c : null; };"
+  },
+  {
+   "nome": "x26 o CPF com letra vale",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "(/^\\d{11}$/.test(soNumeros(t)) && !/[A-Za-z]/.test(String(t)) ? soNumeros(t) : null);",
+   "para": "(/^\\d{11}$/.test(soNumeros(t)) ? soNumeros(t) : null);"
+  },
+  {
+   "nome": "p4 o CNPJ sem pontuação do papel não é lido",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "|cnpj[^0-9a-z]{0,12}([0-9a-z]{8})[0-9a-z]{4}\\d{2}(?![0-9a-z])|",
+   "para": "|cnpjx([0-9a-z]{8})|"
+  },
+  {
+   "nome": "p5 a raiz com letra do papel se perde",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "(m[4] || m[1] + m[2] + m[3]).toUpperCase()",
+   "para": "(m[4] || m[1] + m[2] + m[3])"
+  },
+  {
+   "nome": "a16 o PDF da nota que a própria empresa emitiu vira despesa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const danfse = papel && papel.emitiu && (empresas || []).some((e) => e && e.id === eu && e.raiz && e.raiz === papel.emitiu) ? null : papel;",
+   "para": "const danfse = papel;"
+  },
+  {
+   "nome": "a17 o CNPJ da empresa em qualquer lugar do papel já conta como emitido por ela",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "e.raiz === papel.emitiu) ? null : papel;",
+   "para": "papel.raizes.includes(e.raiz)) ? null : papel;"
+  },
+  {
+   "nome": "a18 a nota de outra empresa da casa conta como a própria",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(empresas || []).some((e) => e && e.id === eu && e.raiz && e.raiz === papel.emitiu)",
+   "para": "(empresas || []).some((e) => e && e.raiz && e.raiz === papel.emitiu)"
+  },
+  {
+   "nome": "x27 a entidade de número não é lida",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "if (nome) return ENT[nome.toLowerCase()] || s; const c = dec ? Number(dec) : parseInt(hex, 16); return c >= 32",
+   "para": "if (nome) return ENT[nome.toLowerCase()] || s; return s; const c = dec ? Number(dec) : parseInt(hex, 16); return c >= 32"
+  },
+  {
+   "nome": "x28 a entidade hexa é lida como decimal",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const c = dec ? Number(dec) : parseInt(hex, 16);",
+   "para": "const c = dec ? Number(dec) : parseInt(hex, 10);"
+  },
+  {
+   "nome": "x29 a entidade impossível quebra a leitura",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return c >= 32 && c <= 0x10ffff && !(c >= 0xd800 && c <= 0xdfff) ? String.fromCodePoint(c) : s;",
+   "para": "return String.fromCodePoint(c);"
+  },
+  {
+   "nome": "x30 o caractere de controle entra no nome",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return c >= 32 && c <= 0x10ffff",
+   "para": "return c >= 0 && c <= 0x10ffff"
+  },
+  {
+   "nome": "x31 o filho direto não lê entidade",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return solto(a[1]) || null; };",
+   "para": "return a[1].trim() || null; };"
+  },
+  {
+   "nome": "p6 o CPF de quem emitiu não conta e o CNPJ do tomador vira o de quem emitiu",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "emitiu: achados.length && !achados[0][5] ? raizes[0] : null };",
+   "para": "emitiu: raizes[0] || null };"
+  },
+  {
+   "nome": "p7 o CPF entra nas raízes",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "achados.filter((m) => !m[5]).map(",
+   "para": "achados.map("
+  }
+ ]
+}

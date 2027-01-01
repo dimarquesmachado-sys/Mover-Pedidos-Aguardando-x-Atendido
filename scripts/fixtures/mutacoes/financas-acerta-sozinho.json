@@ -15,7 +15,7 @@
   {
    "nome": "m2 as marcadas pela leitura antiga nao voltam",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const LEITURA = 9,",
+   "de": "const LEITURA = 10,",
    "para": "const LEITURA = 1,"
   },
   {
