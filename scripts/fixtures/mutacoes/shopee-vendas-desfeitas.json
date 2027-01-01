@@ -257,8 +257,8 @@
   {
    "nome": "n14 quem manda é o arquivo, não o banco",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "const f = rotuloDe(o.empresa, x.empresa); if (f) {",
-   "para": "const f = rotuloDe(o.empresa, x.empresa); if (false) {"
+   "de": "const f = rotuloDe(o.empresa, x.empresa), a = m.get(sn) || { valor: 0, produto: 0 }; if (f) m",
+   "para": "const f = null, a = m.get(sn) || { valor: 0, produto: 0 }; if (f) m"
   },
   {
    "nome": "n15 as que saíram não são mais lidas",
@@ -649,6 +649,12 @@
    "arquivo": "lib/shopee-vendas-desfeitas.js",
    "de": "|| antes.compensou || 0; if (compensou > 0)",
    "para": "|| 0; if (compensou > 0)"
+  },
+  {
+   "nome": "t12 o custo corrigido não chega na antiga",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "for (const v of antigas) Object.assign(v, q.get(v.sn)); }",
+   "para": "}"
   }
  ]
 }
