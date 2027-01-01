@@ -151,7 +151,7 @@ const IT = (sku, boas, defeito, indefinido, sem) => ({ sku, boas: boas || 0, def
     r = await gd({ qtd: 3 });
     assert.ok(r.st === 409 && r.o.ok === false && r.o.triagem === true && /aprovou 2 de DEV-A/.test(r.o.erro), '⚠️ ' + id + ': as 3 em posição boa → 409 (a triagem aprovou 2): ' + r.st + ' ' + (r.o && r.o.erro));
     assert.deepStrictEqual([onde('DEV-A'), await guardado(21, 0)], ['', 0], '⚠️ ' + id + ': a recusa NÃO guardou nada (nem na posição, nem na nota)');
-    assert.deepStrictEqual(perguntas[0], { empresa: id, nota: '21' }, id + ': pergunta pela EMPRESA desta montagem e pelo id da nota');
+    assert.deepStrictEqual(perguntas[0], { empresa: id, nota: '21', fresca: true }, id + ': pergunta pela EMPRESA desta montagem e pelo id da nota — e NA HORA (01/01/2027, GPT GW03: quem grava não decide pela resposta guardada)');
     r = await gd({ qtd: 2 });
     assert.deepStrictEqual([r.st, r.o.ok, r.o.guardado, r.o.falta, 'triagem_aviso' in r.o], [200, true, 2, 1, false], id + ': as 2 boas em posição boa: guardou');
     r = await gd({ qtd: 1 });
