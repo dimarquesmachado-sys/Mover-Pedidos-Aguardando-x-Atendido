@@ -60,6 +60,9 @@
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
   .chip{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;
         padding:7px 15px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s}
+  /* 01/01/2027: com o botão do ano passado são 9 períodos — um tico mais juntos, cabem numa linha só já no notebook de 1366 (antes o "Período…" caía pra 2ª). Só os do topo. */
+  .hleft .chips{gap:5px}
+  .hleft .chip{padding:7px 11px}
   .chip:hover{border-color:var(--line2);color:var(--tx)}
   .chip.on{border-color:var(--ac);color:#fff;background:linear-gradient(135deg,#1e2650,#232d5e);box-shadow:0 0 0 1px var(--ac) inset}
   .custom{display:none;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}

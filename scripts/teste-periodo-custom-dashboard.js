@@ -75,6 +75,24 @@ for (const arq of ['girassol-backup-offline/dashboard.html', 'lib/checkout/paine
   /* e os períodos de sempre não podem ter mudado */
   assert.strictEqual(montar('ontem', '', '', 'mes')().de, '2026-09-30', quem + ': "Ontem" mudou');
   assert.strictEqual(montar('ano', '', '', 'mes')().de, '2026-01-01', quem + ': "Ano" mudou');
+
+  /* 01/01/2027 — o botão do ANO PASSADO INTEIRO. O dono: "um botao atalho rápido no dashboard 2026. Q mostra o ano passado todo" (na virada, "Ano" passou a ser só 1º de janeiro).
+     As funções de produção da página, com o "hoje" do teste: a conta, o nome do botão, o seletor do celular e a Análise de Vendas, que segue o topo. */
+  {
+    const acha = (ini, fim2) => { const x = js.indexOf(ini), y = js.indexOf(fim2, x); assert.ok(x >= 0 && y > x, quem + ': não achei ' + ini); return js.slice(x, y); };
+    const fonte = corpo + '\n' + acha('function espelharPeriodoNaAnalise(){', '\n}') + '\n}\n' + acha('function anIntervalo(){', 'function renderAnalise(){') + '\nfunction botoes(){\n' + acha("  const defs = [['dia','Hoje']", "  $('custom').style.display") + '}';
+    const pagina = (hoje, periodo, ant) => { const el = { chips: {}, selPeriodo: {} };
+      const r = new Function('hojeSP', 'spDate', '$', "let periodo=" + JSON.stringify(periodo) + ", pDe='', pAte='', _perAnterior=" + JSON.stringify(ant || 'mes') + ", anPer='dia', anPDe='', anPAte='', anPage=3;\n" + fonte + '\nespelharPeriodoNaAnalise(); botoes(); return { topo: intervalo(), analise: anIntervalo(), anPage };')(() => hoje, () => hoje, (id) => el[id]);
+      return Object.assign(r, { chips: [...el.chips.innerHTML.matchAll(/<button class="chip( on)?" onclick="setPeriodo\('(\w+)'\)">([^<]+)</g)].map((m) => [m[2], m[3], !!m[1]]), celular: [...el.selPeriodo.innerHTML.matchAll(/<option value="(\w+)"( selected)?>([^<]+)</g)].map((m) => [m[1], m[3], !!m[2]]) }); };
+    const v = pagina('2027-01-01', 'anoant'), todo = { de: '2026-01-01', ate: '2026-12-31' };
+    assert.deepStrictEqual([v.topo, v.analise, v.anPage], [todo, todo, 0], quem + ': o ano passado inteiro, no topo e na Análise');
+    assert.deepStrictEqual(v.chips.slice(-3), [['ano', 'Ano', false], ['anoant', '2026', true], ['custom', 'Período…', false]], quem + ': o botão diz o ano, ao lado do Ano');
+    assert.deepStrictEqual(v.celular, v.chips, quem + ': no celular, a mesma lista');
+    assert.deepStrictEqual(pagina('2027-01-01', 'ano').topo, { de: '2027-01-01', ate: '2027-01-01' }, quem + ': "Ano" continua sendo o ano corrente');
+    const dez = pagina('2027-12-31', 'anoant'), vira = pagina('2028-01-01', 'anoant');
+    assert.deepStrictEqual([dez.topo, dez.chips[7][1], vira.topo, vira.chips[7][1]], [todo, '2026', { de: '2027-01-01', ate: '2027-12-31' }, '2027'], quem + ': vira sozinho em 1º de janeiro');
+    const clicou = pagina('2027-01-01', 'custom', 'anoant'); assert.deepStrictEqual([clicou.topo, clicou.analise], [todo, todo], quem + ': clicar em "Período…" sem digitar mantém o ano passado');
+  }
 }
 
 console.log('OK: "Periodo..." nao varre o banco sozinho, guarda na FONTE, periodos antigos intactos');
