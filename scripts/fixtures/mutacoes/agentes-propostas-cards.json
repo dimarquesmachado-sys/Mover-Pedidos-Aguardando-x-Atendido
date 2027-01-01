@@ -111,6 +111,18 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "'<span class=\"bom\">$&</span>')).replace",
    "para": "'$&')).replace"
+  },
+  {
+   "nome": "o preço proposto vira o de agora",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(entrou(c) ? 'Agora' : 'Proposta')",
+   "para": "'Agora'"
+  },
+  {
+   "nome": "o que o ML deixou no atacado não é dito",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "+ tabela + outro + texto",
+   "para": "+ tabela + texto"
   }
  ]
 }
