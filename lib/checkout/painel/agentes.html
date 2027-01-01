@@ -513,8 +513,8 @@ const soTextoP = (p) => /_ads$|^atacado$/.test(p.tipo);   /* no Ads e no atacado
 const ORDENS_PROPOSTA = [['urg+', 'Mais urgente'], ['nome+', 'Título de A a Z'], ['nome-', 'Título de Z a A'], ['sku+', 'SKU de A a Z'], ['sku-', 'SKU de Z a A'], ['est-', 'Mais estoque'], ['est+', 'Menos estoque'], ['preco-', 'Maior preço'], ['preco+', 'Menor preço']];
 const fProposta = { busca: '', ordem: 'urg+', tipo: '', ver: '' }; let avisoSim = '', simulando = false, geralVelha = false;
 const VER_P = [['', 'Todas', () => true], ['espera', 'Esperando', (p) => !p.resposta], ['sim', 'Concordei', (p) => p.resposta === 'sim'], ['outro', 'Sugeri', (p) => p.resposta === 'outro'], ['nao', 'Não quis', (p) => p.resposta === 'nao'], ['erro', 'Com erro', (p) => !!erroP(p)]];
-/* o que ele mandou mudar e não mudou (ou ficou sem confirmação): o motivo está na linha */
-const ERRO_P = ['recusado', 'nao_enviado', 'nao_confirmado'], erroP = (p) => { const q = fimP.get(chaveP(p)) || p.mudanca; return !!q && ERRO_P.includes(q.resultado); };
+/* o que ele mandou mudar e não mudou, ficou sem confirmação ou pela metade (o preço foi, o frete grátis não desligou: falta outro clique; Codex #2734): o motivo está na linha */
+const ERRO_P = ['recusado', 'nao_enviado', 'nao_confirmado', 'falta_frete'], erroP = (p) => { const q = fimP.get(chaveP(p)) || p.mudanca; return !!q && ERRO_P.includes(q.resultado); };
 /* 27/12, o dono: "E se eu quiser desfazer o valor no MLivre?" — os preços que ele mudou por aqui ficam nesta lista mesmo depois que a proposta some, com o botão que volta */
 const naBuscaM = () => (r.simulacao.mudados || []).filter((x) => acha(fProposta.busca, [x.titulo || '', x.anuncio, x.sku || '']));
 const naBuscaP = () => r.simulacao.propostas.filter((p) => (!fProposta.tipo || p.tipo === fProposta.tipo) && acha(fProposta.busca, [p.titulo || '', p.anuncio, p.sku || '']));

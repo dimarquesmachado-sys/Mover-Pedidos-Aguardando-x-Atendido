@@ -628,6 +628,12 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "m.filter(soOpina).length",
    "para": "m.filter((p) => !p.resposta).length"
+  },
+  {
+   "nome": "q43 a tela: o que ficou pela metade conta como mudou",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "'nao_confirmado', 'falta_frete'],",
+   "para": "'nao_confirmado'],"
   }
  ]
 }
