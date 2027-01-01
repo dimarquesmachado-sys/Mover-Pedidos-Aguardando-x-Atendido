@@ -272,8 +272,8 @@
   {
    "nome": "b3 na dúvida vai pelo caminho antigo",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "const antigo = recusou(r) && !ja.length",
-   "para": "const antigo = !(r.status >= 200 && r.status < 300) && !ja.length"
+   "de": "const antigo = recusou(r) && r.status !== 409 && !ja.length",
+   "para": "const antigo = !(r.status >= 200 && r.status < 300) && r.status !== 409 && !ja.length"
   },
   {
    "nome": "b4 não tenta o caminho antigo",
@@ -388,6 +388,12 @@
    "arquivo": "lib/ml-atacado-envio.js",
    "de": "recusou(r) && r.status !== 409 && !ja.length",
    "para": "recusou(r) && !ja.length"
+  },
+  {
+   "nome": "b23 o 409 que tinha entrado vira preço que mudou",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (n && igual(n, ja) && w",
+   "para": "if (false && w"
   }
  ]
 }
