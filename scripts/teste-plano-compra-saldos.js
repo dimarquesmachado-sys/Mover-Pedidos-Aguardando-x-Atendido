@@ -145,6 +145,20 @@ const MIN = 60000, H = 3600000;
     for (const velho of [{}, { cod: 'OUTRO' }]) { const c = { AB1: Object.assign({ id: 77, img: 'x', nome: 'x', ts_cad: t, saldo: 42, ts: t }, velho) }; i = await rodar(c); assert.deepStrictEqual([idas[0], i.saldo, c.AB1.id], ['/produtos?codigo=AB1&criterio=5&limite=10', 5, 5], JSON.stringify(velho)); }
   }
 
+  /* ═══ A3. 01/01/2027 (auditoria do GPT, GD10) — o cadastro guardado de OUTRO código, com o Bling recusando a releitura: o saldo do outro não entra ═══ */
+  { const T = 1e12, idas = []; let cai = true;
+    const bg = async (c) => { idas.push(c);
+      if (c.startsWith('/produtos?')) return cai || c.includes('BOM') ? { ok: false, status: 429 } : { ok: true, status: 200, data: { data: [{ id: 5, codigo: 'NOVO', nome: 'O certo', img: 'n.jpg' }] } };
+      const ids = [...c.matchAll(/idsProdutos\[\]=(\d+)/g)].map((m) => m[1]); return { ok: true, data: { data: ids.map((i) => ({ produto: { id: Number(i) }, saldoVirtualTotal: { 5: 8, 7: 3, 900: 21 }[i] })) } }; };
+    const rodar = async (cache) => { idas.length = 0; const alvo = ['NOVO', 'BOM'].map((sku) => ({ sku, desc: 'desc ' + sku })); const r = await S.saldosDoPlano({ alvo, cache, blingGet: bg, primeiraImagem: (p) => p.img || null, agora: () => T, dormir: async () => {} }); return { r, alvo }; };
+    const BOM = () => ({ id: 7, cod: 'bom', nome: 'Bom', img: 'b.jpg', ts_cad: T - 60 * 24 * H, ts: T - H, saldo: 1 });   /* (vencido há 30 dias, mas conferido pelo código dele) */
+    for (const [nome, outro] of [['de outro código', { id: 900, cod: 'OUTRO', nome: 'O outro', img: 'o.jpg', ts_cad: T, ts: T - H, saldo: 17 }], ['de código nenhum', { id: 900, nome: 'O outro', img: 'o.jpg', ts_cad: T, ts: T - H, saldo: 17 }]]) {
+      cai = true; const cache = { NOVO: outro, BOM: BOM() }, x = await rodar(cache);
+      assert.deepStrictEqual(x.alvo, [{ sku: 'NOVO', desc: 'desc NOVO', saldo: null, img: null, nome: 'desc NOVO', cad_motivo: 'não consegui confirmar no Bling qual é o produto deste SKU — calcule de novo daqui a pouco' }, x.alvo[1]], '⚠️ GD10 — ' + nome + ': nem o saldo, nem o nome, nem a foto do outro');
+      assert.ok(idas.every((c) => !c.includes('900')) && x.r.falhas >= 1, 'nem pergunta o saldo do outro; e a falha é dita');
+      assert.deepStrictEqual([x.alvo[1].saldo, x.alvo[1].nome, x.alvo[1].cad_motivo], [3, 'Bom', undefined], 'os demais seguem — o vencido com o mesmo código vale');
+      cai = false; const y = await rodar(cache); assert.deepStrictEqual([y.alvo[0].saldo, y.alvo[0].nome, 'cad_motivo' in y.alvo[0]], [8, 'O certo', false], 'o Bling respondeu: o produto certo, sem o aviso'); } }
+
   /* ═══ B. a rota ═══ */
   process.env.ADMIN_KEY = 'k';
   const fetchDeVerdade = global.fetch, agoraDeVerdade = Date.now;
