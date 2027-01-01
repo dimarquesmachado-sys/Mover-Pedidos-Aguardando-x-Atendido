@@ -630,10 +630,10 @@ function fatAnoPrecisaBuscar(){
 
 let HIST = null;          // agregado do período, vindo do servidor
 let _histCarregando = false;
-const HIST_JANELA_DIAS = 6;   // o cache local guarda ~6 dias; antes disso, o histórico manda
+const HIST_JANELA_DIAS = 6;   // o cache local guarda ~6 dias (lib/checkout/vendas-dia poda com a mesma conta); antes disso, o histórico manda
 function precisaHistorico(de){
-  const lim = new Date(Date.now() - HIST_JANELA_DIAS*86400000).toISOString().slice(0,10);
-  return String(de) < lim;
+  /* 01/01/2027 (GPT GD07): no dia de SÃO PAULO, como o filtro. Era o dia em UTC: às 21h o mesmo "Semana" trocava de fonte, e os números mudavam sem ninguém mexer */
+  return String(de) < spDate(Date.now() - HIST_JANELA_DIAS*86400000);
 }
 let _histFresh = false;   // custo lançado: a próxima busca do agregado fura o cache de 10 min do servidor
 let _histFalhou = null;   // {de, ate, msg} quando a última tentativa do período falhou
