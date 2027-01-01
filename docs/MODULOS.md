@@ -389,7 +389,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/chat-olhos.js` — o que o chat de análise enxerga além das vendas (estoque, Ads, reputação, expedição) — só leitura.
 - `lib/checkout/ciclo-empresa.js` — o ciclo do checkout: traz os pedidos do Bling, etiquetas e notas, e mantém a fila do galpão. (25/12, Codex A019) resposta malformada do Bling não é fim da lista, e em todas as empresas o pedido que sumiu da lista só sai do cache com o Bling confirmando, um a um
 - `lib/checkout/com-prazo.js` — prazo pro pedido inteiro: uma ida à rede que não volta não prende a rotina.
-- `lib/checkout/compras-a-caminho.js` — o que está a caminho: os Pedidos de Compra em aberto no Bling, somados por SKU.
+- `lib/checkout/compras-a-caminho.js` — o que está a caminho: os Pedidos de Compra em aberto no Bling, somados por SKU. (01/01/2027, GPT GD06) `doProduto`: de qual produto é o que está vindo — pelo ID do Bling, não pelo texto do código; o mesmo SKU em outro cadastro que não se conhece pede pra conferir, sem sugestão de compra.
 - `lib/checkout/compras-bling-sonda.js` — sonda se o app da empresa no Bling tem permissão de Pedido de Compra.
 - `lib/checkout/compras-fornecedores-sonda.js` — sonda como achar o fornecedor no cadastro de contatos do Bling.
 - `lib/checkout/compras-lancar.js` — lança o Pedido de Compra no Bling a partir dos itens marcados no Plano de Compra: só o que foi conferido (com o mesmo preço), e o reinício não esquece o que já foi criado.

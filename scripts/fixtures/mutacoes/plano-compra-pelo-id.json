@@ -1,0 +1,104 @@
+{
+ "origem": "Auditoria do GPT de 01/01/2027, GD06 — o Plano de Compra casava o a caminho pelo texto do código: o SKU trocado não descontava (22 em vez de 10) e o reaproveitado descontava de outro (10 em vez de 22)",
+ "testes": [
+  "scripts/teste-plano-compra-pelo-id.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 casa pelo código (o defeito da GD06)",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "if (id == null ? peloCodigo : x.id == null ? peloCodigo : x.id === id) meus.push(x);",
+   "para": "if (peloCodigo) meus.push(x);"
+  },
+  {
+   "nome": "p2 o item sem id não vale pelo código",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "x.id == null ? peloCodigo : x.id === id) meus",
+   "para": "x.id === id) meus"
+  },
+  {
+   "nome": "p3 o outro cadastro com o mesmo SKU passa calado",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "!(typeof o.donoDe === 'function' && o.donoDe(x.id))) duvida.push(x);",
+   "para": "false) duvida.push(x);"
+  },
+  {
+   "nome": "p4 o outro que se sabe quem é vira dúvida",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": " && !(typeof o.donoDe === 'function' && o.donoDe(x.id))) duvida",
+   "para": ") duvida"
+  },
+  {
+   "nome": "p5 conta o que já chegou",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "      const qtd = pendenteDoItem(it);\n      if (qtd > 0) r.push({ id",
+   "para": "      const qtd = Number(it && it.quantidade);\n      if (qtd > 0) r.push({ id"
+  },
+  {
+   "nome": "p6 o pedido atendido entra nos itens",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "    if (!p || !aCaminho(p.situacao)) continue;\n    for (const it of (Array.isArray(p.itens) ? p.itens : [])) {\n      const qtd = pendenteDoItem(it);\n      if (qtd > 0) r",
+   "para": "    if (!p) continue;\n    for (const it of (Array.isArray(p.itens) ? p.itens : [])) {\n      const qtd = pendenteDoItem(it);\n      if (qtd > 0) r"
+  },
+  {
+   "nome": "r1 na dúvida, sugere assim mesmo",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "        if (conferir) comprar = null;",
+   "para": "        if (false) comprar = null;"
+  },
+  {
+   "nome": "r2 o código antigo, sem id no pedido, não é do produto",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "codigosDe(x).concat(idX == null ? [] : MP.codigosDoProduto(x.sku, cacheP))",
+   "para": "[x.sku]"
+  },
+  {
+   "nome": "r3 não sabe de quem é o outro id",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "donoDe: (id) => donos.get(id)",
+   "para": "donoDe: () => null"
+  },
+  {
+   "nome": "r4 a resposta não diz quantos conferir",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "              skus_a_conferir: itens.filter((i) => i.a_caminho_conferir).length || undefined,\n",
+   "para": ""
+  },
+  {
+   "nome": "r5 o item sem código que é dele segue contado como perdido",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "caminho.itens.filter((u) => !u.codigo && !vindoUsados.has(u)).length",
+   "para": "caminho.itens.filter((u) => !u.codigo).length"
+  },
+  {
+   "nome": "t1 a célula não diz o que conferir",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": ": conferirHtml(i) + (",
+   "para": ": ("
+  },
+  {
+   "nome": "t2 o texto de fora entra cru",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "esc((i.a_caminho_conferir.pedidos || []).join(', ') || 'sem número')",
+   "para": "((i.a_caminho_conferir.pedidos || []).join(', ') || 'sem número')"
+  },
+  {
+   "nome": "t3 a dúvida conta como sem custo",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": " && !i.sem_saldo && !i.a_caminho_conferir; }).length;",
+   "para": " && !i.sem_saldo; }).length;"
+  },
+  {
+   "nome": "t4 o resumo não avisa",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "(c.skus_a_conferir ? ' · ⚠️ '",
+   "para": "(false ? ' · ⚠️ '"
+  },
+  {
+   "nome": "t5 o traço do comprar diz sem saldo",
+   "arquivo": "lib/checkout/painel-plano-compra.js",
+   "de": "(i.a_caminho_conferir && !i.sem_saldo ? esc(conferirTxt(i)) :",
+   "para": "(false ? esc(conferirTxt(i)) :"
+  }
+ ]
+}

@@ -90,24 +90,6 @@
    "para": "vistos.add(p.id); abertos.push(p);"
   },
   {
-   "nome": "A124 o a caminho não soma os códigos",
-   "arquivo": "lib/checkout/compras-a-caminho.js",
-   "de": "qtd: partes.reduce((a, e) => a + e.qtd, 0)",
-   "para": "qtd: partes[0].qtd"
-  },
-  {
-   "nome": "A124 a chegada é a do último código",
-   "arquivo": "lib/checkout/compras-a-caminho.js",
-   "de": "chega = datas[0] || null",
-   "para": "chega = datas[datas.length - 1] || null"
-  },
-  {
-   "nome": "A124 código igual conta duas vezes no a caminho",
-   "arquivo": "lib/checkout/compras-a-caminho.js",
-   "de": "Array.from(new Set((skus || []).map((s) => String(s == null ? '' : s).trim())))",
-   "para": "(skus || []).map((s) => String(s == null ? '' : s).trim())"
-  },
-  {
    "nome": "A124 o código que sumiu não guarda de quem era",
    "arquivo": "lib/checkout/plano-compra-saldos.js",
    "de": "{ e.foi = era;",
@@ -228,22 +210,10 @@
    "para": "const custoUn = custos[x.sku] && custos[x.sku].custo != null ? Number(custos[x.sku].custo) : null;"
   },
   {
-   "nome": "A124 o a caminho do código antigo não desconta",
-   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "AC.juntarACaminho(caminho.porSku, codigosDe(x))",
-   "para": "AC.juntarACaminho(caminho.porSku, [x.sku])"
-  },
-  {
    "nome": "A124 a última venda só do código de hoje",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
    "de": "codigosDe(x).map(k => ultimas[k])",
    "para": "[ultimas[x.sku]]"
-  },
-  {
-   "nome": "A124 o código antigo aparece fora do plano",
-   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "[i.sku].concat(i.junta || []).some(",
-   "para": "[i.sku].some("
   },
   {
    "nome": "A124 a linha não diz o que juntou",
