@@ -8,20 +8,20 @@
   {
    "nome": "a1 autorizado e segue no do Estoque",
    "arquivo": "lib/drive-imagens-app-bling.js",
-   "de": "enquanto && !autorizado() ?",
+   "de": "enquanto && !T.jaAutorizou() ?",
    "para": "enquanto ?"
   },
   {
    "nome": "a2 sem autorizar, a tela para",
    "arquivo": "lib/drive-imagens-app-bling.js",
-   "de": "enquanto && !autorizado() ?",
+   "de": "enquanto && !T.jaAutorizou() ?",
    "para": "false ?"
   },
   {
-   "nome": "a3 só o refresh no disco volta pro do Estoque",
-   "arquivo": "lib/drive-imagens-app-bling.js",
-   "de": "return !!(t.access_token || t.refresh_token); }, vale",
-   "para": "return !!t.access_token; }, vale"
+   "nome": "a3 arquivo estragado volta pro do Estoque",
+   "arquivo": "lib/drive-imagens-token-bling.js",
+   "de": "const jaAutorizou = () => fs.existsSync(arquivo);",
+   "para": "const jaAutorizou = () => !!lerTokens().refresh_token;"
   },
   {
    "nome": "a4 a renovação do app vai pelo do Estoque",
