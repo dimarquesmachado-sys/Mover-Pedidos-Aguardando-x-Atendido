@@ -172,6 +172,12 @@
    "arquivo": "lib/checkout/painel/dre-venda.html",
    "de": "$('aviso-ipi').textContent = !ip.length ? '' :",
    "para": "$('aviso-ipi').textContent = true ? '' :"
+  },
+  {
+   "nome": "g4 os pontos do 1º período valem pra todos",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "igual = fr.every((f) => f === fr[0])",
+   "para": "igual = true"
   }
  ]
 }
