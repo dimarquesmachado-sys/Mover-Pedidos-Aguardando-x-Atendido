@@ -60,8 +60,7 @@ const BOA = [IT('PECA', 1, 0)], DEFEITO = [IT('PECA', 0, 1)];
     const c = TD.criar({ url: 'https://dev.exemplo.com', chave: CHAVE, guardaMs: 20000, agora: () => agora, prazoMs: 5000,
       buscar: () => new Promise((ok) => soltar.push((itens) => ok({ status: 200, json: async () => ({ ok: true, triagens: { 77: { itens } } }) }))) });
     const velha = c.triagemDe({ empresa: 'good', nota: '77', fresca: true });
-    agora += 500;
-    const nova = c.triagemDe({ empresa: 'good', nota: '77', fresca: true });
+    const nova = c.triagemDe({ empresa: 'good', nota: '77', fresca: true });   /* (Codex #2701: no MESMO milissegundo — quem manda é a ordem, não o relógio) */
     await new Promise((s) => setImmediate(s));
     assert.strictEqual(soltar.length, 2, 'as duas perguntas saíram');
     soltar[1](DEFEITO); assert.deepStrictEqual((await nova).itens, DEFEITO);
@@ -69,6 +68,25 @@ const BOA = [IT('PECA', 1, 0)], DEFEITO = [IT('PECA', 0, 1)];
     soltar[0](BOA); assert.deepStrictEqual((await velha).itens, BOA, '(quem perguntou recebe a resposta dele)');
     agora += 100;
     assert.deepStrictEqual([(await c.triagemDe({ empresa: 'good', nota: '77' })).itens, soltar.length], [DEFEITO, 2], '⚠️ a guardada é a da pergunta mais NOVA, não a que chegou por último'); }
+
+  /* ⚠️ Codex #2701 — o LOTE que saiu antes e chega depois da fresca, no mesmo milissegundo, não devolve o "boa" pra guardada */
+  { const agora = 1000, soltar = [];
+    const c = TD.criar({ url: 'https://dev.exemplo.com', chave: CHAVE, guardaMs: 20000, agora: () => agora, prazoMs: 5000,
+      buscar: () => new Promise((ok) => soltar.push((itens) => ok({ status: 200, json: async () => ({ ok: true, triagens: { 77: { itens } } }) }))) });
+    const lote = c.triagensDe({ empresa: 'good', notas: ['77'] });
+    const fresca = c.triagemDe({ empresa: 'good', nota: '77', fresca: true });
+    await new Promise((s) => setImmediate(s));
+    assert.strictEqual(soltar.length, 2, 'o lote e a fresca saíram');
+    soltar[1](DEFEITO); assert.deepStrictEqual((await fresca).itens, DEFEITO);
+    soltar[0](BOA); assert.deepStrictEqual((await lote).triagens['77'].itens, BOA, '(o lote devolve o que ele leu)');
+    assert.deepStrictEqual([(await c.triagemDe({ empresa: 'good', nota: '77' })).itens, soltar.length], [DEFEITO, 2], '⚠️ a guardada segue sendo a da fresca, que foi perguntada depois');
+    /* e o contrário: a fresca mais velha não passa por cima do lote mais novo */
+    const fresca2 = c.triagemDe({ empresa: 'good', nota: '77', fresca: true });
+    const lote2 = c.triagensDe({ empresa: 'good', notas: ['77'] });
+    await new Promise((s) => setImmediate(s));
+    soltar[3](BOA); await lote2;
+    soltar[2](DEFEITO); await fresca2;
+    assert.deepStrictEqual([(await c.triagemDe({ empresa: 'good', nota: '77' })).itens, soltar.length], [BOA, 4], 'a guardada é a do lote, perguntado por último'); }
 
   /* ═══ B — a rota, nas duas empresas do galpão, com o leitor de produção ═══ */
   G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 1, aptos: 2 }).enderecos, 'x');

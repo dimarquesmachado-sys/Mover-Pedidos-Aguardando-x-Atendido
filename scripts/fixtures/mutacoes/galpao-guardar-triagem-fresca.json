@@ -59,6 +59,24 @@
    "para": "guardar(empresa + '|' + id, pedi, c);"
   },
   {
+   "nome": "m11 a ordem da pergunta individual volta a ser o relógio (empata no mesmo milissegundo)",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    const pedi = ++vez;",
+   "para": "    const pedi = agora();"
+  },
+  {
+   "nome": "m12 a ordem do lote volta a ser o relógio",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": ", pedi = ++vez, p = await perguntar(empresa, lote);",
+   "para": ", pedi = agora(), p = await perguntar(empresa, lote);"
+  },
+  {
+   "nome": "m13 o lote não entra na ordem (vale sempre como o mais velho)",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": ", pedi = ++vez, p = await perguntar(empresa, lote);",
+   "para": ", pedi = 0, p = await perguntar(empresa, lote);"
+  },
+  {
    "nome": "m7 o não sei da fresca apaga a guardada",
    "arquivo": "lib/galpao-triagem-devolucao.js",
    "de": "    if (p.erro) return naoSei(p.erro);",
