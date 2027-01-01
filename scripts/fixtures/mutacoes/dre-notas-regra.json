@@ -50,8 +50,8 @@
   {
    "nome": "b4 CST de regra própria é acusado",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "if (ic.cst && ic.cst !== '00') propria();",
-   "para": "if (false) propria();"
+   "de": "if (ic.cst && ic.cst !== '00') {",
+   "para": "if (false) {"
   },
   {
    "nome": "b5 regra própria não é contada",
@@ -62,14 +62,14 @@
   {
    "nome": "c1 DIFAL de quem tem inscrição",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "d.consumidor_final && d.destinatario.contribuinte === '9'",
-   "para": "d.consumidor_final"
+   "de": "d.consumidor_final && d.destinatario.contribuinte === '9' && ",
+   "para": "d.consumidor_final && "
   },
   {
    "nome": "c2 DIFAL na revenda",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "!sp && d.consumidor_final && ",
-   "para": "!sp && "
+   "de": "praFora = !sp && d.consumidor_final && ",
+   "para": "praFora = !sp && "
   },
   {
    "nome": "c3 DIFAL que falta não é dito",
@@ -86,7 +86,7 @@
   {
    "nome": "c5 FCP que falta não é dito",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "e.fcp > 0 && !veio(df.fcp, venda * e.fcp / 100)",
+   "de": "comFcp && e.fcp > 0 && !veio(df.fcp, venda * e.fcp / 100)",
    "para": "false"
   },
   {
@@ -164,20 +164,20 @@
   {
    "nome": "k4 DIFAL desligado é cobrado",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "if (conta(t, 'difal')) {",
+   "de": "if (comDifal) {",
    "para": "{"
   },
   {
    "nome": "k5 FCP desligado é cobrado",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "conta(t, 'fcp') && ",
-   "para": ""
+   "de": "comFcp && e.fcp > 0",
+   "para": "e.fcp > 0"
   },
   {
    "nome": "k6 ICMS desligado é cobrado",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "if (conta(t, 'icms')) {",
-   "para": "{"
+   "de": "if (comIcms && !igual(ic.pct, certo))",
+   "para": "if (!igual(ic.pct, certo))"
   },
   {
    "nome": "k7 o imposto sem percentual não é dito",
@@ -196,6 +196,30 @@
    "arquivo": "lib/dre-notas-regra.js",
    "de": "(x.base || venda) * p / 100",
    "para": "(x.base || 0) * p / 100"
+  },
+  {
+   "nome": "k10 o ICMS desligado leva o DIFAL e o FCP junto",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "    if (praFora) {",
+   "para": "    if (comIcms && praFora) {"
+  },
+  {
+   "nome": "k11 a saída desligada vira conta sem número",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "(comIcms ? certo : ic.pct || df.pct_inter || 12)",
+   "para": "certo"
+  },
+  {
+   "nome": "k12 nota sem nenhuma alíquota passa",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "ic.pct || df.pct_inter || 12)",
+   "para": "ic.pct || df.pct_inter)"
+  },
+  {
+   "nome": "k13 regra própria contada sem nada a conferir",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "if (comIcms || praFora) propria();",
+   "para": "propria();"
   },
   {
    "nome": "f1 a nota conta uma vez por item",
