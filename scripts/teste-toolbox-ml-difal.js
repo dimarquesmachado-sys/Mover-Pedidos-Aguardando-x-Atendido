@@ -112,7 +112,7 @@ const PK = Buffer.from('PK\u0003\u0004zipzip'), resp = (st, corpo, bin) => ({ st
     } finally { console.log = log; if (antes === undefined) delete process.env.ADMIN_KEY; else process.env.ADMIN_KEY = antes; fs.rmSync(dir, { recursive: true, force: true }); } }
   /* ═══ F ═══ */
   { const m = JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8')), raizSW = fs.readFileSync(path.join(T, 'bg-toolbox.js'), 'latin1');
-    assert.deepStrictEqual([m.version, m.permissions.includes('notifications'), m.permissions.includes('webRequest'), m.permissions.includes('alarms'), m.host_permissions.includes('https://*.s3.amazonaws.com/*'), m.background.scripts.includes('bg-ml-difal.js'), /'bg-ml-difal\.js'/.test(raizSW)], ['2.1.72', true, true, true, true, true, true]);
+    assert.deepStrictEqual([m.version, m.permissions.includes('notifications'), m.permissions.includes('webRequest'), m.permissions.includes('alarms'), m.host_permissions.includes('https://*.s3.amazonaws.com/*'), m.background.scripts.includes('bg-ml-difal.js'), /'bg-ml-difal\.js'/.test(raizSW)], ['2.1.73', true, true, true, true, true, true]);
     /* a Central pede o site novo (no Firefox a permissão não vem sozinha) e sabe dizer que ele falta */
     { const acoes = fs.readFileSync(path.join(T, 'tb-acoes.js'), 'utf8'), lista = /const ORIGENS = [^;]+;/.exec(acoes)[0]; assert.ok(lista.includes("'https://*.s3.amazonaws.com/*'") && /\[\/amazonaws\/, 'o download do DIFAL do Mercado Livre \(Amazon\)'\]/.test(acoes)); }
     assert.ok(m.background.scripts.indexOf('tb-empresas.js') < m.background.scripts.indexOf('bg-ml-difal.js'), 'a ficha das empresas sobe antes');

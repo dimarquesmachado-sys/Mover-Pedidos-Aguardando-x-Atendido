@@ -302,7 +302,7 @@ try { if (window.tbSinalDeVida) window.tbSinalDeVida('nf', 'carregou'); } catch 
       }
 
       if (horas !== null && horas > HORAS_LIMITE) {
-        const quando = referencia.toLocaleString('pt-BR');
+        const quando = referencia.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
         msg('⚠ ' + quem + ': o servidor não verifica a Magalu desde ' + quando +
             ' (' + Math.floor(horas) + 'h atrás).\n\n' +
             'O robô deveria rodar às 6h, 12h, 18h e 23h. Alguma coisa travou —\n' +

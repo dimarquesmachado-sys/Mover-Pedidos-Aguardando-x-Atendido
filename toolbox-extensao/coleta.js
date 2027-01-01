@@ -9,7 +9,7 @@ function mostrar() {
     const linhas = [];
     linhas.push('Empresa desta instalação: ' + (c.tb_empresa || '— escolha no menu'));
     linhas.push('Último dia com o código entregue: ' + (okEmp ? okEmp.dia.split('-').reverse().join('/') : 'nenhum ainda'));
-    if (s) linhas.push((s.ok ? '✅ ' : '⚠️ ') + new Date(s.quando).toLocaleString('pt-BR') + ' — ' + (s.msg || s.via) + (s.para ? ' (' + s.para + ')' : ''));
+    if (s) linhas.push((s.ok ? '✅ ' : '⚠️ ') + new Date(s.quando).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' — ' + (s.msg || s.via) + (s.para ? ' (' + s.para + ')' : ''));
     $('status').textContent = linhas.join('\n');
   });
 }
