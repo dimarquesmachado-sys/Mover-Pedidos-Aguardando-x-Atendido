@@ -85,8 +85,8 @@
   {
    "nome": "g15 o resumo sem quantas entraram",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "|| s.tipo === 'entrada' || s.tipo === 'etiquetar') r.qtd",
-   "para": "|| s.tipo === 'etiquetar') r.qtd"
+   "de": "|| s.tipo === 'entrada' || s.tipo === 'etiquetar' || s.tipo === 'acertar') r.qtd",
+   "para": "|| s.tipo === 'etiquetar' || s.tipo === 'acertar') r.qtd"
   },
   {
    "nome": "g16 sem o guardado",

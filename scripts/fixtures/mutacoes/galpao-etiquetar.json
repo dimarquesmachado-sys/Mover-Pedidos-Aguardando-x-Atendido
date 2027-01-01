@@ -324,14 +324,14 @@
   {
    "nome": "(#1233) o etiquetou sem o título",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "etiquetar: '🏷️ Etiquetou', sku:",
-   "para": "etiquetar: undefined, sku:"
+   "de": "etiquetar: '🏷️ Etiquetou', acertar:",
+   "para": "etiquetar: undefined, acertar:"
   },
   {
    "nome": "(#1233) o desfazer do etiquetar dito contagem",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "t === 'etiquetar' ? 'Etiquetagem' : 'Contagem Total');",
-   "para": "'Contagem Total');"
+   "de": "t === 'etiquetar' ? 'Etiquetagem' : t === 'acertar' ? 'Nº de Caixas' : 'Contagem Total');",
+   "para": "t === 'acertar' ? 'Nº de Caixas' : 'Contagem Total');"
   },
   {
    "nome": "(12/12) 🏷️ o Etiquetar grande de novo",
