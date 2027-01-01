@@ -50,6 +50,9 @@ const DOIS = [{ vezes: 2, sku: '10x115x22-FIBRA-PAI' }, { vezes: 4, sku: 'DISCO-
   /* a variação INATIVA com composição antiga não faz da origem um kit; tudo inativo: vale a composição que há */
   b = fibra(); b[999] = { id: 999, codigo: 'ANTIGO', nome: 'Antigo', formato: 'S', situacao: 'A', preco: 1, estrutura: { componentes: [] } }; b[1001].situacao = 'I'; b[1001].estrutura.componentes = [{ produto: { id: 999 }, quantidade: 5 }]; r = await ligar(G, b).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.base, r.kits], ['5x115x22-FIBRA-PAI', DOIS]);
   b = fibra(); for (const id of [2001, 2002, 2003, 2009]) b[id].situacao = 'I'; assert.strictEqual((await ligar(G, b).achar('60x115x22-FIBRA-PAI')).base, '5x115x22-FIBRA-PAI');
+  /* o Bling não devolveu as variações do pai; o kit inativo com variação ainda ativa */
+  for (const vs of [undefined, []]) { b = fibra(); b[1000].variacoes = vs; assert.match((await ligar(G, b).achar('5x115x22-FIBRA-PAI')).erro, /não devolveu nenhuma/); }
+  b = fibra(); b[4000].situacao = 'I'; r = await ligar(G, b).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.kits, r.outros, r.faltou], [[DOIS[0], DOIS[2]], [], 0]);
   /* o teto de leitura no meio de uma família que até ali não servia: pode faltar, e diz */
   b = { 50: { id: 50, codigo: 'K5G', nome: 'Kit 5 Ganchos', formato: 'S', situacao: 'A', preco: 10, estrutura: { componentes: [] } }, 5000: { id: 5000, codigo: 'MUITAS', nome: 'x', formato: 'V', variacoes: [], estrutura: {} } }; for (let i = 1; i <= 61; i++) b[5000 + i] = { id: 5000 + i, codigo: 'M' + i, nome: 'x', formato: 'E', situacao: 'A', variacao: { produtoPai: { id: 5000 } }, estrutura: { componentes: [{ produto: { id: 50 }, quantidade: i === 61 ? 2 : 1 }] } };
   r = await ligar(G, b).achar('K5G'); assert.deepStrictEqual([r.kits, r.outros, r.cortou], [[], ['MUITAS'], true]);

@@ -172,6 +172,18 @@
    "arquivo": "lib/drive-imagens-kit-achar.js",
    "de": "if (++alheias >= 5 && !daqui) return SEM_FILTRO;",
    "para": "++alheias;"
+  },
+  {
+   "nome": "h23 sem as variações do pai vira nenhum kit",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!conhecidos.size) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "h24 o kit inativo entra",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (kit.situacao && kit.situacao !== 'A')",
+   "para": "if (false)"
   }
  ]
 }
