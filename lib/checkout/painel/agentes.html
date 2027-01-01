@@ -477,9 +477,9 @@ const botaoCond = (id, lugar) => ' <button type="button" class="verml" data-cond
 const numC = (v) => corP(reais(v).replace('R$\u00a0', '')), faixaC = (de, ate) => numC(de) + (ate == null || ate === de ? '' : ' a ' + numC(ate)), semP = (v) => reais(v).replace('R$\u00a0', '');
 function pintarCond(){ const e = document.activeElement; if (e && e.id === 'condValor') { const c = $('condQuadro'); if (c) c.innerHTML = corpoCond(); return; } if (aba === 'propostas') filtrarP(); else if (aba === 'margem') filtrarMargem(); }
 async function lerCond(eu, v){
-  eu.lendo = true; eu.erro = ''; pintarCond(); let j = null, er = '';
+  const n = eu.vez = (eu.vez || 0) + 1; eu.lendo = true; eu.erro = ''; pintarCond(); let j = null, er = '';
   try { j = await pedir('/agentes-condicoes?anuncio=' + encodeURIComponent(eu.anuncio) + (v ? '&valor=' + encodeURIComponent(v) : ''), 'POST'); } catch (e) { er = e.message; }
-  if (cond !== eu) return; eu.lendo = false; if (j) eu.d = j; else eu.erro = er || 'não consegui ler agora'; pintarCond();
+  if (cond !== eu || eu.vez !== n) return; eu.lendo = false; if (j) eu.d = j; else eu.erro = er || 'não consegui ler agora'; pintarCond();
 }
 function abrirCond(b){ if (cond && cond.lugar === b.dataset.lugar) { cond = null; return pintarCond(); } cond = { anuncio: b.dataset.cond, lugar: b.dataset.lugar, d: null, erro: '', lendo: false, valor: '' }; return lerCond(cond); }
 function calcularCond(){ const eu = cond; if (!eu || eu.lendo) return; const t = eu.valor.trim().replace(/^R\$\s*/i, ''), v = /,/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t; if (!/^\d{1,6}(\.\d{1,2})?$/.test(v) || !(Number(v) > 0)) { eu.erro = 'escreva um preço, por exemplo 279,90'; return pintarCond(); } return lerCond(eu, v); }
@@ -507,8 +507,9 @@ function acaoCond(eu, d){
   return ficou + (bt ? '<div class="acoesCond">' + bt + '</div>' : '') + (d.nao_muda ? '<div class="atencao">' + esc(d.nao_muda.charAt(0).toUpperCase() + d.nao_muda.slice(1)) + '.</div>' : '');
 }
 async function mandarCond(rota, preco, certo){
-  const eu = cond; if (mudandoP) return; const vai = acompanharP(chaveCond(eu), rota, preco, certo); pintarCond(); const q = await vai; if (cond !== eu) return;
-  if (!['confirmado', 'voltou', 'falta_frete'].includes(q)) return pintarCond(); eu.valor = ''; await lerCond(eu);   /* relê: o preço de hoje já é outro */
+  const de = cond.anuncio; if (mudandoP) return; const q = await acompanharP(chaveCond(cond), rota, preco, certo); pintarCond();
+  /* relê: o preço de hoje já é outro. Ele pode ter fechado e aberto de novo no meio (Codex #2786) */
+  if (!cond || cond.anuncio !== de || !['confirmado', 'voltou', 'falta_frete'].includes(q)) return; cond.valor = ''; await lerCond(cond);
 }
 const rotaCond = (de, preco, sobra) => '/agentes-condicoes-mudar?anuncio=' + encodeURIComponent(cond.anuncio) + '&de=' + de + '&preco=' + preco + '&sobra=' + sobra;
 function mudarCond(b){ const d = cond && cond.d, x = d && d.precos.find((y) => y.mudar && String(y.preco) === b.dataset.condMudar); if (x) return mandarCond(rotaCond(d.precos[0].preco, x.preco, x.sobra), x.preco); }
@@ -611,7 +612,7 @@ function noML(p){
     (p.promo_desfazer ? '<button type="button" class="mudar" data-sair-promo="' + esc(p.chave) + '"' + (mudandoP ? ' disabled' : '') + '>Sair da promoção</button>' : '') + (p.promo_abrir ? '<button type="button" class="mudar" data-promo="' + esc(p.promo) + '">Abrir a promoção</button><small>Esta se ativa na aba Promoções' + (/^LGH/.test(p.promo) ? ': na relâmpago você diz quantas unidades reservar' : '') + '.</small>' : '') + (p.voltar ? botaoVoltar(p.voltar, p.de, p.falta_na_volta) : '') + (p.desliga_rapido && !q && !vai && !espera ? '<small>O botão também desliga o frete grátis rápido.</small>' : '') + diz;
 }
 /* quem está escrevendo a sugestão não perde o campo: a lista se refaz quando ele fecha */
-function mostrarP(){ if (aba !== 'propostas') return; const e = document.activeElement; if (((sug && e && /^sug/.test(e.id || '')) || (cond && e && e.id === 'condValor'))) return pintarBarraP(); filtrarP(); }
+function mostrarP(){ if (aba !== 'propostas') { if (cond && aba === 'margem') pintarCond(); return; } const e = document.activeElement; if (sug && e && /^sug/.test(e.id || '')) return pintarBarraP(); if (cond && e && e.id === 'condValor') { pintarBarraP(); return pintarCond(); } filtrarP(); }
 /* manda e acompanha até o fim. → o resultado */
 async function acompanharP(k, rota, preco, certo){
   const tela = r; mudandoP = k; fimP.delete(k); mostrarP();

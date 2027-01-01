@@ -229,14 +229,14 @@
   {
    "nome": "m15 não relê depois de mudar",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "eu.valor = ''; await lerCond(eu);",
-   "para": "pintarCond();"
+   "de": "cond.valor = ''; await lerCond(cond);",
+   "para": ""
   },
   {
    "nome": "m16 dois cliques mandam duas vezes",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "const eu = cond; if (mudandoP) return; const vai",
-   "para": "const eu = cond; const vai"
+   "de": "const de = cond.anuncio; if (mudandoP) return;",
+   "para": "const de = cond.anuncio;"
   },
   {
    "nome": "m17 desfaz outra mudança",
@@ -261,6 +261,36 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "trava = mudandoP || eu.lendo ? ' disabled' : ''",
    "para": "trava = ''"
+  },
+  {
+   "nome": "m21 o frete já desligado segue como condição",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "desceu && !ja_desligado",
+   "para": "desceu"
+  },
+  {
+   "nome": "m22 só o preço entrou e o frete conta como desligado",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "mudou.resultado === 'confirmado' && mudou.para",
+   "para": "mudou.para"
+  },
+  {
+   "nome": "m23 a conta volta ao frete cheio depois da mudança",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "{ sem_rapido: desceu }",
+   "para": "{ sem_rapido: desliga }"
+  },
+  {
+   "nome": "m24 o quadro reaberto fica travado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "{ if (cond && aba === 'margem') pintarCond(); return; }",
+   "para": "return;"
+  },
+  {
+   "nome": "m25 relê o quadro de outro anúncio",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "cond.anuncio !== de ||",
+   "para": ""
   }
  ]
 }

@@ -554,8 +554,8 @@
   {
    "nome": "q30 a volta pra baixo dos R$ 79 deixa o frete grátis",
    "arquivo": "lib/ml-preco-envio.js",
-   "de": "desceDosRapidos(p.de, preco) && !(volta && p.rapido_era === true)",
-   "para": "desceDosRapidos(p.de, preco) && !volta"
+   "de": "desceu && !(volta && p.rapido_era === true)",
+   "para": "desceu && !volta"
   },
   {
    "nome": "q31 a volta desliga o que era escolha dele",
@@ -688,6 +688,18 @@
    "arquivo": "lib/ml-preco-envio.js",
    "de": "(p.quadro ? 'aqui aparecia ' : 'a proposta era de ')",
    "para": "'a proposta era de '"
+  },
+  {
+   "nome": "q40 o segundo passo abaixo dos R$ 79 cobra o frete cheio",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "(p.quadro || p.rapido_era === false) && desceDosRapidos(a.preco, preco)",
+   "para": "false"
+  },
+  {
+   "nome": "q41 a volta do segundo passo conta o frete cheio",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "(p.quadro || p.rapido_era === false) &&",
+   "para": "p.quadro &&"
   }
  ]
 }
