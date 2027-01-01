@@ -20,7 +20,7 @@
   {
    "nome": "h3 o filtro ignorado passa calado",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (alheias && !daqui) return SEM_FILTRO;",
+   "de": "if (!kits.length) return SEM_FILTRO; cortou = true;",
    "para": ""
   },
   {
@@ -110,8 +110,8 @@
   {
    "nome": "h14 a lista cortada passa calada",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "return { l, cortou: true };",
-   "para": "return { l, cortou: false };"
+   "de": "return { l, cortou: true };\n  }\n\n  /** Os kits achados",
+   "para": "return { l, cortou: false };\n  }\n\n  /** Os kits achados"
   },
   {
    "nome": "h15 a A COMBINAR não leva à família",
@@ -170,8 +170,8 @@
   {
    "nome": "h22 o filtro ignorado varre tudo",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (++alheias >= 5 && !daqui) return SEM_FILTRO;",
-   "para": "++alheias;"
+   "de": "if (alheias >= 5 && !daqui) break;   /*",
+   "para": "/*"
   },
   {
    "nome": "h23 sem as variações do pai vira nenhum kit",
@@ -184,6 +184,42 @@
    "arquivo": "lib/drive-imagens-kit-achar.js",
    "de": "if (kit.situacao && kit.situacao !== 'A')",
    "para": "if (false)"
+  },
+  {
+   "nome": "s1 só pela composição",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "for (const k of s2.l) {",
+   "para": "for (const k of []) {"
+  },
+  {
+   "nome": "s2 não confere se o Bling atendeu",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!veio.some((p) => igual(p.codigo) === igual(base.codigo))) return umPorUm(base);",
+   "para": ""
+  },
+  {
+   "nome": "s3 um por um passa por completo",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "return { l, cortou: true };\n  }\n\n  /** → { base",
+   "para": "return { l, cortou: false };\n  }\n\n  /** → { base"
+  },
+  {
+   "nome": "s4 só o SKU de hoje",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "for (const s of K.skusDoKit(base, v)) if",
+   "para": "for (const s of K.skusDoKit(base, v).slice(0, 1)) if"
+  },
+  {
+   "nome": "s5 o achado pelos dois caminhos conta como de fora",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "prontas.add(String(k.id)); if",
+   "para": "if"
+  },
+  {
+   "nome": "s6 o kit repetido pelos dois caminhos",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!tem.has(k.sku.toUpperCase())) {",
+   "para": "if (true) {"
   }
  ]
 }
