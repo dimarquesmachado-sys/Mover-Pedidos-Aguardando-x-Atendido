@@ -136,7 +136,7 @@ function provar(emp) {
     const plSrc = recorte(js, 'function calcPL(h){', '\n/* de onde veio a tarifa do pedido', 'o cálculo do pedido (calcPL)');
     const fonte = new Function(recorte(js, 'function fonteDaTarifa(P){', '\nlet _bqTimer', 'a fonte da tarifa') + '\nreturn fonteDaTarifa;')();
     const rodar = (h, taxas) => new Function('TODOS', 'SKUINFO', 'CFG', 'aliqDe', 'diaVenda', 'tarifaEstimadaTikTok', 'nomeCanal', '_plMLFee', 'h',
-      pecas + '\n' + mcSrc + '\n' + plSrc + '\nconst p = calcPL(h); return { MC, p };')([h], {}, { taxas: taxas || {}, aliquotas: {}, flex: {} }, () => 10, () => '2026-12-01', () => null, (k) => k, {}, h);
+      require('./_imposto-da-tela') + pecas + '\n' + mcSrc + '\n' + plSrc + '\nconst p = calcPL(h); return { MC, p };')([h], {}, { taxas: taxas || {}, aliquotas: {}, flex: {} }, () => 10, () => '2026-12-01', () => null, (k) => k, {}, h);
     /* venda 100, imposto 10 (10%), custo 40 → margem = 50 − comissão − R$ 5 */
     const ped = (nome, extra) => Object.assign({ numero: 1, marketplace: 'madeira', valor: 100, vprod_nf: 100, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100, descricao: nome }] }, extra || {});
     const bate = (oQue, h, taxas, margem, tarifa) => {

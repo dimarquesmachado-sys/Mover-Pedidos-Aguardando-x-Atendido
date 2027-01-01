@@ -52,6 +52,8 @@ assert.ok(chamadas.length > 0, 'não achei nenhuma chamada ao backend na tela');
 for (const rota of chamadas) {
   /* 23/12: o 📑 DRE só aparece na empresa que o tem na ficha (`dre`); a GOOD tem desde 28/12. A tela mora na peça única (lib/checkout/rotas-dre), que monta as rotas numa lista */
   if (rota === 'dre') { assert.ok(require('../lib/checkout/config-empresa').configCheckout('good').dre === true && require('../lib/checkout/rotas-dre') && deLibs.includes("new Map(['/dre', "), 'a GOOD chama o DRE e não o tem'); assert.ok(/if\(c\.dre === true\) l\.push\([^\n]*MOD\+'\/dre'/.test(js[1]) && js[1].split("MOD+'/dre'").length === 2, 'o atalho do DRE saiu de trás da ficha da empresa'); continue; }
+  /* 01/01/2027: a Configuração do DRE vem com a mesma peça, e a tela só a cita no quadro do Lucro Presumido */
+  if (rota === 'dre-configuracao') { assert.ok(deLibs.includes("'/dre-configuracao', ") && js[1].split("MOD+'/dre-configuracao").length === 2 && /function quadroPresumido\(\)\{[\s\S]{0,900}MOD\+'\/dre-configuracao/.test(js[1]), 'a Configuração do DRE só é citada no quadro do Presumido'); continue; }
   const existe = modulo.includes("'/good-checkout-offline/" + rota + "'") ||
                  deLibs.includes("prefixo + '/" + rota + "'") ||
                  deLibs.includes("PREFIXO + '/" + rota + "'") ||   /* a fábrica do painel (montada na GOOD) escreve PREFIXO */
