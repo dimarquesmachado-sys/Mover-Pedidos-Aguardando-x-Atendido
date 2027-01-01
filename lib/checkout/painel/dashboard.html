@@ -45,7 +45,7 @@ let SINT = [];     // as ainda NÃO bipadas viram linhas sintéticas na Análise
 let periodo = 'dia', pDe = '', pAte = '';   // abre no DIA (pedido do Diego)
 let SKUINFO = {}, skuInfoCarregado = false, _skuLoading = false;
 let _skuRefazer = false;   /* 21/10 (tela única): custo lançado com a projeção carregando -- refaz ao terminar */
-let CFG = { aliquotas:{}, taxas:{}, ciencia_aliq:{}, apuradas:[] };   // alíquota Simples por mês (YYYY-MM: %) + tarifa % por canal + ciência das herdadas + meses marcados como apurados
+let CFG = { aliquotas:{}, taxas:{}, ciencia_aliq:{}, apuradas:[], presumido:null };   // alíquota Simples por mês (YYYY-MM: %) + tarifa % por canal + ciência das herdadas + meses marcados como apurados
 let MAG_NIVEL = '50';   // nível de desconto do frete Magalu (coparticipação): 'sem'|'25'|'50' (default 50%)
 // Alíquotas 2026 da AMBTOTAL vindas de fábrica — dos DAS pagos (editáveis no ⚙️; o que você salvar SOBREPÕE estas):
 // 10/08 (Codex, PR#8): os MESMOS valores do DEFAULT_ALIQ_BK do backend — dos DAS pagos
@@ -161,7 +161,7 @@ function rotuloFora(h){ const s = String((h && (h.situacao_mkt || h._sit)) || ''
 function prepararVendas(){
   const _sit = {}; (VENDAS||[]).forEach(v=>{ if(v&&v.numero!=null) _sit[String(v.numero)]=v; });
   (DADOS||[]).forEach(h=>{ if(h.cancelado) h._cancelado=true;   // marca vinda do SERVIDOR — vale mesmo se o pedido não estiver na lista de vendas
-    const v=_sit[String(h.numero)]; if(v){ h._sit=v.situacao||null; h._cancelado=(!!h.cancelado || /cancel/i.test(String(v.situacao||'')) || !!v.cancelado_mkt); if(v.data && !h.venda_dia) h.venda_dia=v.data; if(v.venda_em && !h.venda_em) h.venda_em=v.venda_em; if(v.tarifa_ml!=null && h.tarifa_ml==null) h.tarifa_ml=Number(v.tarifa_ml); if(v.frete_recebido!=null && h.frete_recebido==null) h.frete_recebido=Number(v.frete_recebido); if(!h.ml_costs_v3 && v.credito_ml!=null && h.credito_ml==null) h.credito_ml=Number(v.credito_ml); /* Codex: leitura autoritativa do ML manda — nao restaura valor que ela limpou */ if(!h.ml_costs_v3 && v.frete_ml!=null && Number(v.frete_ml)>0 && h.frete_ml==null) h.frete_ml=Number(v.frete_ml); if(h.frete_ml!=null && !(Number(h.frete_ml)>0)) h.frete_ml=null; /* Codex P1: zero JA GRAVADO no destino tambem some — senao o agregado pulava o motoboy */ /* Codex PR#48: zero nao e frete real — deixa cair no fallback do motoboy Flex */ if(v.logistica_ml && !h.logistica_ml) h.logistica_ml=v.logistica_ml; if(String(h.logistica_ml||'')==='self_service') h.flex=1; /* Codex: o Bling nao sabia que era Flex; o ML sabe — sem isto o pedido ganhava o bonus e nao pagava o motoboy */ if(v.renda_canal!=null && h.renda_canal==null) h.renda_canal=Number(v.renda_canal); /* Codex #389: a venda BIPADA (h em DADOS) nunca herdava escrow_final/escrow_sobra/frete_vendedor_shopee — só a SINTÉTICA pegava por spread. Sem isso o ramo de frete Shopee fechado (calcPL) era inalcançável pra venda já escaneada, e o ⏳ AGUARDANDO nunca saía mesmo com o escrow fechado. */ if(v.escrow_final && !h.escrow_final) h.escrow_final=1; if(v.escrow_sobra!=null && h.escrow_sobra==null) h.escrow_sobra=Number(v.escrow_sobra); if(v.frete_vendedor_shopee!=null && h.frete_vendedor_shopee==null) h.frete_vendedor_shopee=Number(v.frete_vendedor_shopee); if(v.devolucao){ h.devolucao=1; if(v.dev_frete_retorno!=null)h.dev_frete_retorno=Number(v.dev_frete_retorno); h.dev_destino=v.dev_destino; h.dev_status=v.dev_status; h.dev_aberta=v.dev_aberta; } } });   // d45: bipada herda dia/hora · d50: tarifa REAL · d51: frete recebido · d53: renda oficial · b39: devolução
+    const v=_sit[String(h.numero)]; if(v){ h._sit=v.situacao||null; h._cancelado=(!!h.cancelado || /cancel/i.test(String(v.situacao||'')) || !!v.cancelado_mkt); if(v.data && !h.venda_dia) h.venda_dia=v.data; if(v.venda_em && !h.venda_em) h.venda_em=v.venda_em; if(v.tarifa_ml!=null && h.tarifa_ml==null) h.tarifa_ml=Number(v.tarifa_ml); if(v.frete_recebido!=null && h.frete_recebido==null) h.frete_recebido=Number(v.frete_recebido); if(!h.ml_costs_v3 && v.credito_ml!=null && h.credito_ml==null) h.credito_ml=Number(v.credito_ml); /* Codex: leitura autoritativa do ML manda — nao restaura valor que ela limpou */ if(!h.ml_costs_v3 && v.frete_ml!=null && Number(v.frete_ml)>0 && h.frete_ml==null) h.frete_ml=Number(v.frete_ml); if(h.frete_ml!=null && !(Number(h.frete_ml)>0)) h.frete_ml=null; /* Codex P1: zero JA GRAVADO no destino tambem some — senao o agregado pulava o motoboy */ /* Codex PR#48: zero nao e frete real — deixa cair no fallback do motoboy Flex */ if(v.uf && !h.uf) h.uf=v.uf; /* 01/01/2027 (Codex #2699): bipada antes da etiqueta, a foto do pedido não tem o estado; a coleta do dia tem */ if(v.logistica_ml && !h.logistica_ml) h.logistica_ml=v.logistica_ml; if(String(h.logistica_ml||'')==='self_service') h.flex=1; /* Codex: o Bling nao sabia que era Flex; o ML sabe — sem isto o pedido ganhava o bonus e nao pagava o motoboy */ if(v.renda_canal!=null && h.renda_canal==null) h.renda_canal=Number(v.renda_canal); /* Codex #389: a venda BIPADA (h em DADOS) nunca herdava escrow_final/escrow_sobra/frete_vendedor_shopee — só a SINTÉTICA pegava por spread. Sem isso o ramo de frete Shopee fechado (calcPL) era inalcançável pra venda já escaneada, e o ⏳ AGUARDANDO nunca saía mesmo com o escrow fechado. */ if(v.escrow_final && !h.escrow_final) h.escrow_final=1; if(v.escrow_sobra!=null && h.escrow_sobra==null) h.escrow_sobra=Number(v.escrow_sobra); if(v.frete_vendedor_shopee!=null && h.frete_vendedor_shopee==null) h.frete_vendedor_shopee=Number(v.frete_vendedor_shopee); if(v.devolucao){ h.devolucao=1; if(v.dev_frete_retorno!=null)h.dev_frete_retorno=Number(v.dev_frete_retorno); h.dev_destino=v.dev_destino; h.dev_status=v.dev_status; h.dev_aberta=v.dev_aberta; } } });   // d45: bipada herda dia/hora · d50: tarifa REAL · d51: frete recebido · d53: renda oficial · b39: devolução
   const _nums = new Set((DADOS||[]).map(h=>String(h.numero)));
   // a5 (Codex PR#11): o histórico também conhece vendas pelo nº do marketplace — as
   // provisórias DIRETO DO ML (numero null, sem_bling) entram na tela por AQUI, e só
@@ -891,7 +891,7 @@ async function boot(){
     DADOS = d.itens;
     VENDAS = Array.isArray(d.vendas_bling) ? d.vendas_bling : [];
     prepararVendas();
-    try{ const rc = await fetch(MOD+'/config-fiscal',{credentials:'same-origin'}); const dc = await rc.json(); if(dc&&dc.config) CFG = { aliquotas: dc.config.aliquotas||{}, taxas: dc.config.taxas||{}, flex: dc.config.flex||{}, ciencia_aliq: dc.config.ciencia_aliq||{}, apuradas: dc.config.apuradas||[], apuradosFabrica: dc.apurados_meses||[] }; }catch(e){}
+    try{ const rc = await fetch(MOD+'/config-fiscal',{credentials:'same-origin'}); const dc = await rc.json(); if(dc&&dc.config) CFG = { aliquotas: dc.config.aliquotas||{}, taxas: dc.config.taxas||{}, flex: dc.config.flex||{}, ciencia_aliq: dc.config.ciencia_aliq||{}, apuradas: dc.config.apuradas||[], apuradosFabrica: dc.apurados_meses||[], presumido: dc.presumido||null }; }catch(e){}
     try{ const rm = await fetch(MOD+'/config-frete-magalu',{credentials:'same-origin'}); const dm = await rm.json(); if(dm&&dm.config&&dm.config.nivel_desconto) MAG_NIVEL = dm.config.nivel_desconto; }catch(e){}
     montar(); if (window.navPaineisNoTitulo) window.navPaineisNoTitulo();
   }catch(e){
@@ -911,7 +911,8 @@ function semLogin(){
    padrão — os outros estão certos e não pedem ação. */
 function origemAliquota(orig){
   if(!orig || typeof orig !== 'object') return '';
-  const meses = Object.keys(orig).sort();
+  /* 01/01/2027: o mês do Lucro Presumido não tem alíquota — o subtítulo do card e o balão dizem como é */
+  const meses = Object.keys(orig).filter(function(m){ return !(orig[m] && orig[m].fonte === 'presumido'); }).sort();
   if(!meses.length) return '';
   const fonte = function(m){ return orig[m] && orig[m].fonte; };
   const fontes = Array.from(new Set(meses.map(fonte)));
@@ -1341,13 +1342,13 @@ function montar(){
       '<div class="sec" id="secManut"><div id="manutencaoAqui"></div></div>'+
       '<div class="sec" id="secMlFin"><div id="mlFinanceiroAqui"></div></div>'+
       '<div class="sec" id="secNfLocal"><div id="nfLocalAqui"></div></div>'+
-    '<div class="sec" id="secProg"><h2>📈 Progressão do Período <span class="hint">diário · sacada do Bling, com o NOSSO imposto mensal correto</span></h2>'+
+    '<div class="sec" id="secProg"><h2>📈 Progressão do Período <span class="hint">diário · sacada do Bling, com o nosso imposto</span></h2>'+
       '<div id="grafTot" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>'+
       '<div id="grafProg" style="overflow-x:auto"></div>'+
       '<div class="nota" id="grafLeg"></div></div>'+
     '<div class="sec" id="secUF"><h2>🗺️ Vendas por Estado</h2><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;justify-content:center"><div style="flex:0 1 340px;min-width:260px"><div class="tw" id="twUF"><table id="tUF"></table></div><div id="ufAviso"></div></div><div id="ufMapa" style="flex:1 1 420px;min-width:300px;max-width:620px"></div></div></div>'+
       '<div class="sec" id="secCustoHist"><div id="ferramentasCustoAqui"></div></div>'+
-    '<div class="sec" id="secCfg"><h2>⚙️ Impostos e Taxas <span class="hint">alíquota do Simples varia mês a mês · taxas de marketplace em % (estimativa; ML tem a REAL por pedido na busca)</span></h2>'+
+    '<div class="sec" id="secCfg"><h2>⚙️ Impostos e Taxas <span class="hint">o imposto segue o regime do mês · taxas de marketplace em % (estimativa; ML tem a REAL por pedido na busca)</span></h2>'+
       '<div id="cfgBox"></div>'+
       '<div style="font-size:12px;color:var(--mut);margin:14px 0 6px">🚛 Motoboy do FLEX pago pela loja (R$) — de fábrica: <b>ML R$ 12</b> · <b>Shopee R$ 9</b> · <b>Magalu R$ 12</b> · <b>demais R$ 9</b>. Entra como custo quando o pedido é FLEX.</div>'+
     '<div style="display:flex;gap:14px;flex-wrap:wrap">'+
@@ -1373,7 +1374,7 @@ function montar(){
     '<div class="nota"><b>Regras deste painel</b> · datas no horário de São Paulo · kits contam pelo SKU do kit · '+
       'faturamento por produto = soma de (preço do item × qtd) em CADA pedido do período · '+
       'produtos/frete usam a NOTA FISCAL do pedido quando disponível (fonte fiscal exata) · '+
-      '<b>margem de contribuição</b> = produtos(NF) − imposto(alíquota do mês × total) − tarifa do canal (ML: real por pedido; demais: % configurada) − custo (Bling); o frete recebido aproxima o frete pago e não entra na conta · '+
+      '<b>margem de contribuição</b> = produtos(NF) − imposto (a alíquota do mês ou, no Lucro Presumido, a do estado do cliente) − tarifa do canal (ML: real por pedido; demais: % configurada) − custo (Bling); o frete recebido aproxima o frete pago e não entra na conta · '+
       'margem bruta = venda − custo, sem frete/taxas · só entram pedidos finalizados no checkout offline. '+
       '<b>datas pelo DIA DA VENDA (igual ao Jodda) — o pedido aparece após a bipagem no checkout, mas cai no dia em que foi vendido.</b></div>'+
   '</div>';
@@ -1541,6 +1542,7 @@ function render(){
     // de cada venda do período, então é só somar quanto cada um deixou de fora.
     const semCustoDet = new Map();   // sku -> { un, valor, pedidos:Set, nome }
     const semAliqSet = new Set();    // meses sem alíquota configurada
+    let semEstado = 0; const impMotivo = new Set();   /* 01/01/2027: no Lucro Presumido, as vendas contadas com o % de SP e por que a conta não saiu */
     const semTaxaPed = [];           // pedidos sem taxa do canal
     const semDetPed  = [];           // pedidos sem detalhe (itens) ainda
     // valor dos PRODUTOS: da nota quando existe; senão a soma dos itens; senão o total do pedido
@@ -1559,11 +1561,12 @@ function render(){
     TODOS.forEach(h=>{
       const rp   = vProd(h);
       const tot  = (h.valor!=null&&isFinite(Number(h.valor))) ? Number(h.valor) : rp;
-      const aliq = aliqDe(diaVenda(h).slice(0,7));
+      const _imp = impostoDe(diaVenda(h), h.uf), aliq = _imp.pct;   /* 01/01/2027: a alíquota do mês ou, no Lucro Presumido, o % do estado do cliente */
+      if(_imp.pres){ if(!_imp.uf) semEstado++; if(aliq==null) impMotivo.add(_imp.motivo); }
       // IMPOSTO incide sobre TODA venda aprovada — não depende de ter tarifa ou custo
       let impPed = 0;
       if(aliq!=null && tot!=null){ impPed = tot*aliq/100; imp += impPed; pedImp++; }
-      else if(aliq==null) semAliqSet.add(diaVenda(h).slice(0,7));
+      else if(aliq==null && !_imp.pres) semAliqSet.add(diaVenda(h).slice(0,7));
       // CUSTO por item — um pedido só é COMPLETO se tem itens E todos com custo conhecido
       let cusPed = 0, custoCompleto = ((h.itens||[]).length > 0);
       if(!((h.itens||[]).length)){ semItens++; if(semDetPed.length<40) semDetPed.push(h.numero||h.id); }
@@ -1621,7 +1624,7 @@ function render(){
     });
     return { rec, imp, impMC, tar, cus, cusMC, pedOk, semCfg, cusUn, unTot, tReais, frV, fRecP, frEmb, foraFat, foraImp, foraPed, credML, pedImp, semItens, semDados, semCustoSkus: Array.from(semCustoSet),
       semCustoDet: Array.from(semCustoDet.values()).map(function(x){ return { sku:x.sku, nome:x.nome, un:x.un, valor:x.valor, pedidos:x.pedidos.size }; }).sort(function(a2,b2){ return b2.valor - a2.valor; }),
-             semAliqMeses: Array.from(semAliqSet), semTaxaPed, semDetPed,
+             semAliqMeses: Array.from(semAliqSet), semEstado, impMotivo: Array.from(impMotivo), semTaxaPed, semDetPed,
              mc: rec-impMC-tar-cusMC-frV+fRecP+credML, temCfg: !!Object.keys(CFG.taxas).length };
   })();
   // d193: guarda o último MC (o botão de copiar lê daqui) e desenha a lista dos
@@ -1701,18 +1704,19 @@ function render(){
       av.style.display = 'flex';
     } else if(av){ av.style.display = 'none'; }
   })();
+  const _pres = avisoPresumido(de, ate, usaHist, MC);   /* 01/01/2027: o que o imposto tem dentro, no Lucro Presumido */
   const _avMg = avisosDaMargem(usaHist, HIST);   /* 18/11: os avisos da margem (28/12: no balão do Lucro Bruto) */
   const _tH = (usaHist && HIST.totais) || {};
   const _recImp = Number(_tH.impostos_recalculados) > 0 ? N(_tH.impostos_recalculados)+' imposto(s) recalculado(s) com a al\u00edquota atual.' : '';
   const _recMg = Number(_tH.margens_reconstruidas) > 0 ? N(_tH.margens_reconstruidas)+' linha(s) tiveram a <b>margem recalculada</b> agora que o custo foi cadastrado. O Lucro Bruto pode ter subido por isso.' : '';
   $('kpis').innerHTML =
     kpi('#34d399','💰','Faturamento Total', BRL(usaHist?HIST.totais.faturamento:fat), (usaHist?'📚 histórico · ':'')+'vendas aprovadas no período · '+N(totPed)+' pedidos') +
-    kpi('#f59e0b','🧾','Impostos', BRL(usaHist?HIST.totais.imposto:MC.imp), (MC.imp>0&&fat>0?('Simples · '+(Math.round(MC.imp/fat*10000)/100).toString().replace('.',',')+'% do faturamento'):'Simples nacional')+((function(){
+    kpi('#f59e0b','🧾','Impostos', BRL(usaHist?HIST.totais.imposto:MC.imp), subtituloImposto(de, ate, usaHist, MC, fat)+((function(){
       // 31/07: no período LONGO o total de pedidos vem do histórico e a contagem de quem tem
       // alíquota vinha dos dados LOCAIS (só ~6 dias) — a subtração dava um número absurdo
       // (17.351 de 21.018 no filtro Ano). Agora cada caminho usa a SUA própria contagem.
       const semAliq = usaHist ? (HIST.totais.pedidos_sem_imposto || 0) : (totPed - MC.pedImp);
-      if (!(semAliq > 0)) return balao('imposto', false, 'Impostos', [_recImp]);
+      if (!(semAliq > 0)) return balao('imposto', false, 'Impostos', [_pres, _recImp]);
       const meses = usaHist ? '' : (MC.semAliqMeses||[]).map(esc).join(', ');
       // 01/08: quando é histórico, mostra QUAIS pedidos (com a data) — antes só dizia quantos,
       // e o Diego não tinha como achar no Bling.
@@ -1723,8 +1727,8 @@ function render(){
            '</b>'+(semAliq>lista.length?(' <span style="opacity:.7">+'+N(semAliq-lista.length)+' outros</span>'):'')+'</div>')
         : '';
       return balao('imposto', true, 'Impostos', ['<span class="warn">\u26a0 '+N(semAliq)+' pedido(s) sem al\u00edquota</span>'+
-             (meses ? (' \u2014 falta cadastrar o m\u00eas <b style="color:#fbbf24">'+meses+'</b> na se\u00e7\u00e3o Impostos, l\u00e1 embaixo') :
-                      ' \u2014 entraram no hist\u00f3rico sem imposto calculado') + quais, _recImp]);
+             (meses ? (' \u2014 falta cadastrar o m\u00eas <b style="color:#fbbf24">'+meses+'</b> na se\u00e7\u00e3o Impostos, l\u00e1 embaixo') : (!usaHist && (MC.impMotivo||[]).length) ? '' :
+                      ' \u2014 entraram no hist\u00f3rico sem imposto calculado') + quais, _pres, _recImp]);
     })()) + (usaHist ? origemAliquota(HIST.aliquotas_usadas) : '')) +
     kpi('#a78bfa','📦','Custo de Produtos', BRL(usaHist?HIST.totais.custo:MC.cus),
       (!(usaHist?HIST.totais.unidades:MC.unTot) ? 'sem itens no período' : (N(usaHist?HIST.totais.unidades:MC.unTot)+' unidades vendidas')) +

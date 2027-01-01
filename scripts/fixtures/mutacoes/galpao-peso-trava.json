@@ -135,7 +135,7 @@
   {
    "nome": "w22 a repetição dentro da fila é conferida de novo",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "envio: body.envio, forma: body.forma });\n          if (rj) return rj;\n",
+   "de": "envio: body.envio, forma: body.forma });\n          if (rj) return rj.ok ? ondeAsSoltas(rj, rj.para.endereco, alcancaDaqui()) : rj;\n",
    "para": "envio: body.envio, forma: body.forma });\n"
   },
   {

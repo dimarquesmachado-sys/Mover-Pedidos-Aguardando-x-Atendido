@@ -18,7 +18,7 @@ async function busca(empresa, q) {
 const dinheiro = (v) => 'R$ ' + Number(v).toFixed(2);
 function conta(empresa, pedido) {
   const html = T.telaDaEmpresa(empresa === 'amb' ? 'ambtotal' : empresa), i = html.indexOf('function abrirPLHist(num){'), f = html.indexOf('async function abrirPL(id){', i); assert.ok(i > 0 && f > i, 'a conta aberta existe na tela da ' + empresa);
-  const card = {}; new Function('window', '$', 'setaAberta', 'BRL', 'esc', html.slice(i, f) + '\nabrirPLHist("1");')({ _bhHist: { 1: pedido } }, () => card, () => {}, dinheiro, (x) => String(x == null ? '' : x).replace(/</g, '&lt;'));
+  const card = {}; new Function('window', '$', 'setaAberta', 'BRL', 'esc', 'const CFG = {}, aliqDe = () => 10;' + require('./_imposto-da-tela') + html.slice(i, f) + '\nabrirPLHist("1");')({ _bhHist: { 1: pedido } }, () => card, () => {}, dinheiro, (x) => String(x == null ? '' : x).replace(/</g, '&lt;'));
   return (card.innerHTML.match(/<tr>[\s\S]*?<\/tr>/g) || []).map((l) => l.replace(/<\/td><td[^>]*>/, ' = ').replace(/<[^>]+>/g, ''));
 }
 /* quem a busca mostra saindo da conta da tela (calcPL) e quem sai do histórico — a _bqRender de produção, com o resto da tela de mentira */

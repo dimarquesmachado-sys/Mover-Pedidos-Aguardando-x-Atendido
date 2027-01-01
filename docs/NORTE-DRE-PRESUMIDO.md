@@ -61,7 +61,7 @@ lança esse crédito sozinho. O crédito de ICMS da saída do Simples é outra c
   três meses somam sempre a conta do trimestre, e o mês que já passou não muda quando alguém edita um percentual depois.
 - **A receita** é a do histórico do dashboard (valor da nota, pelo dia da venda, todos os canais). É estimativa e a tela diz.
 - **A margem do pedido já desconta a alíquota do Simples** (o dashboard sempre aplica uma): no Presumido ela é devolvida antes de entrarem os
-  impostos da venda. O dashboard continua como está, e um aviso no DRE lembra a diferença.
+  impostos da venda. (01/01/2027: o dashboard passou a descontar o imposto de cada venda — ver "O dashboard no Presumido", no fim.)
 - **Sem o ICMS das notas** não há PIS/Cofins (a base é a venda sem ele) nem margem final. Aparecem a margem antes dos impostos, o IRPJ, a CSLL e
   o nome do que falta. O P4 (lançar o apurado pela contabilidade) já fecha o mês sem esperar o P5.
 
@@ -97,3 +97,15 @@ Ela não substitui o inventário formal que a contabilidade pedir; o crédito em
 cobra no resgate e, nos fundos, em maio e novembro (IN RFB 1.700/2017, art. 215; Solução de Consulta Cosit 335/2018), então a guia do trimestre pode vir diferente, e o apurado pela contabilidade manda. O IR que o
 banco reteve não é despesa: desconta do IRPJ a pagar, menos quando a contabilidade informou o "a recolher". O mês de perda não abate a base das vendas. **A conferir com a contabilidade:** se ela prefere ver o
 rendimento só no trimestre do resgate, e se o cashback entra como outra receita.
+
+## O dashboard no Presumido (01/01/2027)
+
+O dono, no primeiro dia da Girassol fora do Simples: "o dashboard da girassol não é um a alíquota única agora, é lucro presumido. veja o DRE". `lib/checkout/imposto-da-venda.js`: no mês do Presumido, cada venda desconta o
+imposto do estado do cliente, com a conta da tela Imposto da venda e os percentuais da Configuração do DRE. Nada é cadastrado no dashboard: mudou no DRE, muda lá, sem recarga do histórico (a conta é refeita na leitura).
+
+- **Só o estado importa**: ICMS + DIFAL dão a alíquota interna do destino, seja o produto importado ou nacional. Sem o estado, vale o de SP e a tela diz quantas são.
+- **A venda de hoje, ainda não bipada**: guarda só a sigla do estado — a do pedido do Bling ou, antes da etiqueta, a do envio do Mercado Livre —, nas consultas que já eram feitas.
+- **Fora da conta, e a tela diz**: IRPJ e CSLL (do trimestre, no DRE), IPI e ST (só a nota diz) e o crédito do ICMS da importação — que abate o imposto a pagar, não o da venda.
+- **Percentual que falta ou arquivo que não se lê**: sem número e com o motivo; no histórico fica o que estava gravado. Nunca a alíquota do Simples no lugar.
+- **O DRE não muda**: ele devolve o que o dashboard descontou e põe o que a contabilidade apurou.
+- **A fazer**: as calculadoras de preço (Esteira, agentes, promoções, margem por anúncio) ainda usam uma alíquota só; e trocar a regra pelo imposto da nota, venda a venda, quando o P5 estiver conferido.

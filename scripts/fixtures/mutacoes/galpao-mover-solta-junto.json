@@ -1,0 +1,136 @@
+{
+ "origem": "Auditoria do GPT de 01/01/2027, GW07 — o ➡️ Mover de peça solta pra posição das 📦 caixas fechadas apagava a marca, as peças por caixa e a 📏 (o dono: \"é não dá pra deixar esse defeito não\")",
+ "testes": [
+  "scripts/teste-galpao-mover-solta-junto.js",
+  "scripts/teste-galpao-soltas-mover.js",
+  "scripts/teste-galpao-soltas-guardar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "j1 a marca cai de novo (o defeito do relatório)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    const juntaNova = junto !== undefined && ",
+   "para": "    const juntaNova = false && junto !== undefined && "
+  },
+  {
+   "nome": "j2 a mistura que chega não fica de caixa master",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const mistoFica = (sD > 0 || juntaNova) && !master;",
+   "para": "const mistoFica = sD > 0 && !master;"
+  },
+  {
+   "nome": "j3 as soltas que juntam não são contadas como soltas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const soltasD = sD || juntaNova ? sD + chegamSoltas :",
+   "para": "const soltasD = sD ? sD + chegamSoltas :"
+  },
+  {
+   "nome": "j4 a origem sem resposta junta no escuro",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (origem.master === undefined) return { erro: 'em ' + de + ' ainda",
+   "para": "      if (false) return { erro: 'em ' + de + ' ainda"
+  },
+  {
+   "nome": "j5 a posição de caixas que não fecha recebe a solta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "      if (!porCaixaValida(dk.por_caixa) || dk.qtd % dk.por_caixa) return {",
+   "para": "      if (false) return {"
+  },
+  {
+   "nome": "j6 a caixa inteira no alto é recusada como solta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "!!(vai ? vai.soltas : !caixasInteiras || solta);",
+   "para": "true;"
+  },
+  {
+   "nome": "j7 a recusa não diz onde as soltas estão",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "lv.no_alto ? { no_alto: true, soltas_em: soltasEm(d, k, [de, para]) } : {}",
+   "para": "lv.no_alto ? { no_alto: true } : {}"
+  },
+  {
+   "nome": "j8 as de caixas + soltas antes das de peça solta",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(b.so - a.so) || porEndereco(a, b)",
+   "para": "(a.so - b.so) || porEndereco(a, b)"
+  },
+  {
+   "nome": "j9 a resposta não diz que juntou",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "lv.juntou ? { juntou: { soltas: lv.juntou } } : {});",
+   "para": "{});"
+  },
+  {
+   "nome": "j10 a chapa apaga a marca das caixas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "quando, quem, undefined, undefined, undefined, true);",
+   "para": "quando, quem);"
+  },
+  {
+   "nome": "a1 o 02 alto do porta-palete conta como alcançável",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "? p.altura <= OURO_ATE : false;",
+   "para": "? true : false;"
+  },
+  {
+   "nome": "a2 o 02 baixo conta como alto",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "return Number.isFinite(p.altura) ? p.altura <= OURO_ATE : false;",
+   "para": "return false;"
+  },
+  {
+   "nome": "a3 a longarina sem medida conta como embaixo",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "? p.altura <= OURO_ATE : false;",
+   "para": "? p.altura <= OURO_ATE : true;"
+  },
+  {
+   "nome": "l1 a rota não olha a altura",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "junto: alcanca(para.endereco.codigo) !== false })",
+   "para": "junto: true })"
+  },
+  {
+   "nome": "l2 a área de defeito tem altura que decide",
+   "arquivo": "lib/galpao-esforco.js",
+   "de": "  if (!p || p.defeito) return null;",
+   "para": "  if (!p) return null;"
+  },
+  {
+   "nome": "l3 dentro da área de defeito, sugere o estoque bom",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "alvo.soltas_em = ehDefeito(para) ? [] : (",
+   "para": "alvo.soltas_em = false ? [] : ("
+  },
+  {
+   "nome": "l4 sugere solta que está no alto",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": " && alcanca(c) === true).slice(0, 2)",
+   "para": ").slice(0, 2)"
+  },
+  {
+   "nome": "l5 o mapa quebrado para o mover",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return (c) => { try { return ctx.embaixoDe(c); } catch (e) { return null; } };",
+   "para": "return (c) => ctx.embaixoDe(c);"
+  },
+  {
+   "nome": "t1 a tela não diz onde as outras soltas estão",
+   "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
+   "de": "(em.length ? ' — já tem",
+   "para": "(false ? ' — já tem"
+  },
+  {
+   "nome": "j11 a repetição não diz onde há soltas (Codex #2718)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (r.juntou) r.juntou.soltas_em =",
+   "para": "    if (false) r.juntou.soltas_em ="
+  },
+  {
+   "nome": "l6 a repetição sugere posição no alto (Codex #2718)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "Object.assign(ondeAsSoltas(rj, rj.para.endereco, alcancaDaqui()), { bling:",
+   "para": "Object.assign(rj, { bling:"
+  }
+ ]
+}
