@@ -88,6 +88,17 @@ process.on('exit', (c) => { if (!_chegouAoFim && c === 0) { console.error('FALHO
       assert.deepStrictEqual([await m.c.consultar(['11']), m.idas.length], [{ 11: quer }, 3], porque + ': a pergunta seguinte vai de novo (a guarda de antes saiu) — era ' + guardado);
     }
   }
+  /* 01/01/2027 (auditoria do GPT, GW04) — O RETIDO QUE APARECIA COMO EXPEDIDO: o lote chegou na Expedição e o pacote ainda não (pendente, lote
+     fechado): "expedido" — e ficava guardado 2 min, com o pacote já lá como problema. O expedido do pacote não coletado não entra na guarda;
+     o do coletado entra; o "não saiu" guardado antes sai */
+  { let estado = N({ bipado: true, lote_fechado: true }); m = mundo(() => ok({ 11: estado }));
+    assert.deepStrictEqual(await m.c.consultar(['11']), { 11: 'expedido' });
+    estado = N({ status: 'problema', bipado: true, lote_fechado: true });
+    assert.deepStrictEqual([await m.c.consultar(['11']), m.idas.length], [{ 11: 'retido' }, 2], '⚠️ GW04 — a lista seguinte já vê o retido, sem esperar 2 min');
+    estado = N({ status: 'coletado', coletado: true, bipado: true, lote_fechado: true }); await m.c.consultar(['11']);
+    assert.deepStrictEqual([await m.c.consultar(['11']), m.idas.length], [{ 11: 'expedido' }, 3], 'o coletado decide: fica na guarda');
+    estado = N({}); m = mundo(() => ok({ 11: estado })); await m.c.consultar(['11']); estado = N({ bipado: true, lote_fechado: true });
+    assert.deepStrictEqual([await m.c.consultar(['11'], { fresco: true }), await m.c.consultar(['11']), m.idas.length], [{ 11: 'expedido' }, { 11: 'expedido' }, 3], 'o "não saiu" de antes não volta a responder'); }
   /* a pergunta SEM resposta (rede fora, resposta torta, o id que não veio): não é notícia nova — a guarda de antes continua valendo */
   { let resp = ok({ 11: P() }); m = mundo(() => resp); await m.c.consultar(['11']);
     for (const semResposta of ['ESTOURA', { status: 500, json: async () => ({}) }, ok({ 12: P({ bipado: true }) })]) {
