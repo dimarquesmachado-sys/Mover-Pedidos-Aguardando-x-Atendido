@@ -32,6 +32,13 @@ const abrasfB = (o) => { o = Object.assign({ nome: 'Estúdio &amp; Cia Ltda', cn
   /* o da prefeitura: o número é o da NOTA (o do endereço do prestador e o do tomador não), a data é a que está escrita, e a cancelada é dita */
   assert.deepStrictEqual(N.doXml(dto()), esp({ emitente: 'MERCADO LIVRE BRASIL LTDA', cnpj: ML, numero: '70000001', valor: 31025 }));
   assert.deepStrictEqual([N.doXml(dto({ canc: '2026-11-20T10:00:00' })).cancelada, N.doXml(dto({ emi: '2026-10-09T10:00:00.1234567-07:00' })).mes, N.doXml(dto({ v: '18250.75' })).valor], [true, '2026-10', 1825075]);
+  /* (Codex #2713) as etiquetas com prefixo, a etiqueta vazia antes, e um endereço solto com número: o número é sempre o filho DIRETO da nota */
+  { const ns = dto().replace(/<(\/?)(NotaFiscalRelatorioDTO|Prestador|Tomador|Numero|Nome|CNPJ|DataEmissao|Valor|Endereco|Logradouro|Id|Serie)([ >\/])/g, '<$1n2:$2$3');
+    assert.ok(ns.includes('<n2:Prestador>') && ns.includes('</n2:Tomador>')); assert.deepStrictEqual(N.doXml(ns), N.doXml(dto()), 'com prefixo dá o mesmo');
+    const solto = dto().replace('<DataEmissao>', '<Numero /><LocalPrestacao><Numero>999</Numero><Valor>1.00</Valor></LocalPrestacao><DataEmissao>'); assert.deepStrictEqual([N.doXml(solto).numero, N.doXml(solto).valor], ['70000001', 31025]);
+    /* o bloco que não fecha para a leitura ali: o que não se leu é null, nunca o número de outro lugar */
+    const torto = dto().replace('</Tomador>', ''); assert.deepStrictEqual([N.doXml(torto).numero, N.doXml(torto).emitente, N.doXml(torto).tomador], [null, 'MERCADO LIVRE BRASIL LTDA', null]);
+    assert.strictEqual(N.doXml(nacional().replace('<xNome>Divulga Mais Ltda</xNome>', '<xNome />') ).emitente, 'CNPJ ' + FORN, 'a etiqueta vazia não abre bloco'); assert.strictEqual(N.doXml(nacional().replace('<nNFSe>', '<nNFSe /><nNFSe>')).numero, '321'); }
   /* o ABRASF, nos dois jeitos: competência "11/2026" ou "2026-10-01", valor com vírgula ou com ponto, razão social vazia ou com & */
   assert.deepStrictEqual(N.doXml(abrasfA()), esp({ emitente: 'CNPJ ' + ML, cnpj: ML, numero: '6000002', valor: 412 }));
   assert.deepStrictEqual(N.doXml(abrasfB()), esp({ emitente: 'Estúdio & Cia Ltda', numero: '7001', mes: '2026-10', valor: 91 }));
@@ -101,5 +108,13 @@ const abrasfB = (o) => { o = Object.assign({ nome: 'Estúdio &amp; Cia Ltda', cn
     assert.deepStrictEqual([k(a), k(b), k(c), k(m), k(t), k(g)], [['Nota de serviço - Divulga Mais Ltda - nº 321 - 11-2026 - R$ 3,80.xml', 'fornecedor', 'nfs', '2026-11', '1212.xml'], ['Nota de serviço - MERCADO LIVRE BRASIL LTDA - nº 70000001 - 11-2026 - R$ 310,25.xml', 'mercado-livre', 'nfs', '2026-11', 'NotaFiscal_70000001.xml'], ['NFSe-4455.pdf', 'fornecedor', 'nfs', '2026-11', 'NFSe-4455.pdf'],
       ['minha.xml', 'contabilidade', 'contabil', '2026-11', null], ['outra.xml', 'fornecedor', 'boleto', null, null], ['do-governo.xml', 'governo', 'nf', null, null]], 'o que se sabia não é desdito: o que alguém classificou de outro jeito fica');
     assert.deepStrictEqual([F.quantosPorLer(d), await F.reler(d, T0)], [0, 0], 'uma vez só'); fs.rmSync(d, { recursive: true, force: true }); }
+  /* ═══ F (Codex #2713) — a releitura de verdade (a rota do Financeiro) sabe de que empresa é: a nota que a PRÓPRIA empresa emitiu não vira despesa dela ═══ */
+  { const { criar } = require('../lib/checkout/rotas-financas'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'fin-nfse-rota-')), marcas = [];
+    const poe = (b, x) => F.guardar(d, Object.assign({ ok: true, ext: 'xml', sha: crypto.createHash('sha256').update(b).digest('hex'), de: null, ate: null, geral: false, origem: 'outro', tipo: 'nf', avisos: [] }, x), b, 'chefe', T0).doc.id;
+    const minha = poe(Buffer.from(nacional({ cnpj: EU, toma: FORN, n: '77' })), { nome: 'NFSe-77.xml' }), tomada = poe(Buffer.from(nacional({ n: '78' })), { nome: 'NFSe-78.xml' });
+    { const log = console.log; console.log = () => {}; try { criarRota(); } finally { console.log = log; } }
+    function criarRota() { criar({ prefixo: '/lj', json() {}, readBody() {}, CACHE_DIR: d, agora: () => T0, mesDeAgora: () => '2027-01', empresa: 'loja', agendar: (f, ms) => { marcas.push([f, ms]); return {}; }, casa: { id: 'loja', nome: 'Loja Exemplo', cnpj: () => EU, razao: () => null } }); }
+    { const log = console.log; console.log = () => {}; try { await marcas[0][0](); } finally { console.log = log; } } const k = (id) => { const x = F.lista(d).docs.find((y) => y.id === id); return [x.nome, x.origem, x.tipo, x.de]; };
+    assert.deepStrictEqual([k(minha), k(tomada)], [['NFSe-77.xml', 'outro', 'nf', null], ['Nota de serviço - Divulga Mais Ltda - nº 78 - 11-2026 - R$ 3,80.xml', 'fornecedor', 'nfs', '2026-11']]); fs.rmSync(d, { recursive: true, force: true }); }
   console.log('✓ teste-financas-nfse: a nota de serviço (XML nos quatro jeitos e o PDF) diz de quem é, o que é e o mês, e o que já estava guardado se acerta sozinho');
 })().catch((e) => { console.error(e); process.exit(1); });

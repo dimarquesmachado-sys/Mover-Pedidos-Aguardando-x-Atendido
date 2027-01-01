@@ -23,24 +23,6 @@
    "para": "valor = primeiro(bloco(inf, 'valores') || '', ['vLiq']);"
   },
   {
-   "nome": "x4 o número do endereço vira o da nota",
-   "arquivo": "lib/financas-nfse.js",
-   "de": "numero = valorDe(fora, 'Numero');",
-   "para": "numero = valorDe(dto, 'Numero');"
-  },
-  {
-   "nome": "x5 a cancelada não é dita",
-   "arquivo": "lib/financas-nfse.js",
-   "de": "cancelada = valorDe(fora, 'DataCancelamento') !== null;",
-   "para": "cancelada = false;"
-  },
-  {
-   "nome": "x6 toda nota da prefeitura sai cancelada",
-   "arquivo": "lib/financas-nfse.js",
-   "de": "cancelada = valorDe(fora, 'DataCancelamento') !== null;",
-   "para": "cancelada = bloco(fora, 'DataCancelamento') !== undefined;"
-  },
-  {
    "nome": "x7 a emissão manda na competência do ABRASF",
    "arquivo": "lib/financas-nfse.js",
    "de": "quando = primeiro(x, ['Competencia', 'DataEmissao']);",
@@ -237,6 +219,54 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "if (x.tipo === 'nf' && p.tipo === 'nfs' && (x.origem === 'outro' || x.origem === p.origem)) return",
    "para": "if (x.tipo === 'nf' && p.tipo === 'nfs') return"
+  },
+  {
+   "nome": "x4 o número do endereço vira o da nota",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "numero = direto(f, 'Numero');",
+   "para": "numero = valorDe(dto, 'Numero');"
+  },
+  {
+   "nome": "x5 a cancelada não é dita",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "cancelada = direto(f, 'DataCancelamento') !== null;",
+   "para": "cancelada = false;"
+  },
+  {
+   "nome": "x6 a data de cancelamento vazia cancela",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const direto = (l, nome) => { const a = l.find(([n]) => n === nome); if (!a || a[1].includes('<')) return null;",
+   "para": "const direto = (l, nome) => { const a = l.find(([n]) => n === nome); if (!a) return ''; if (a[1].includes('<')) return null;"
+  },
+  {
+   "nome": "x17 a etiqueta vazia abre bloco",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "'(?:\\\\s[^>]*)?(?<!/)>([\\\\s\\\\S]*?)</(?:[A-Za-z0-9_]+:)?'",
+   "para": "'(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</(?:[A-Za-z0-9_]+:)?'"
+  },
+  {
+   "nome": "x18 o filho direto com prefixo não é achado",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "l.push([m[2], x.slice(abre.lastIndex, f.index)]);",
+   "para": "l.push([m[1], x.slice(abre.lastIndex, f.index)]);"
+  },
+  {
+   "nome": "x19 o neto conta como filho",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "abre.lastIndex = igual.lastIndex;\n  }",
+   "para": "\n  }"
+  },
+  {
+   "nome": "x20 o bloco que não fecha segue lendo",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "    if (fundo) break;\n",
+   "para": "    if (fundo) continue;\n"
+  },
+  {
+   "nome": "a15 a releitura não sabe de que empresa é",
+   "arquivo": "lib/checkout/rotas-financas.js",
+   "de": "(p) => preparar(eu ? Object.assign({}, p, { eu, empresas: paraReconhecer() }) : p)",
+   "para": "(p) => preparar(p)"
   }
  ]
 }
