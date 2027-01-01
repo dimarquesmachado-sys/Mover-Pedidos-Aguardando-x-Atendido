@@ -274,6 +274,54 @@
    "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
    "de": "    soltas_sem_medida: 'com",
    "para": "    soltas_sem: 'com"
+  },
+  {
+   "nome": "E1 a peça impossível volta a encher a posição",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (c.impossivel) return nao('medida_da_embalagem');\n",
+   "para": ""
+  },
+  {
+   "nome": "E2 a caixa master também vira impossível",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (solta && passaDoLugar(",
+   "para": "  if (passaDoLugar("
+  },
+  {
+   "nome": "E3 qualquer uma que passe da conta vira impossível",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (solta && passaDoLugar(tem, caixa, c.lugar))",
+   "para": "  if (solta && tem > c.caixas)"
+  },
+  {
+   "nome": "E4 o volume exato já é impossível",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "> cheio + 1e-6",
+   "para": "> cheio - 1e-6"
+  },
+  {
+   "nome": "E5 as soltas junto das caixas passam calado",
+   "arquivo": "lib/galpao-palete.js",
+   "de": " && !passaDoLugar(s, peca, cp.lugar) ?",
+   "para": " ?"
+  },
+  {
+   "nome": "E6 o impossível primeiro na lista",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "(a.impossivel ? 1 : 0) - (b.impossivel ? 1 : 0) || ",
+   "para": ""
+  },
+  {
+   "nome": "E7 a lista não diz por quê",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "(l.impossivel ? ' — a medida",
+   "para": "(false ? ' — a medida"
+  },
+  {
+   "nome": "E8 a nota com o motivo cru",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "    medida_da_embalagem: 'com",
+   "para": "    medida_da: 'com"
   }
  ]
 }

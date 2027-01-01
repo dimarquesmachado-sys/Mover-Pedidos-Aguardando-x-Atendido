@@ -902,7 +902,7 @@ const CAP_PORQUE = { largura: 'o palete não entra no vão', area: 'a caixa é m
    com "cabem 4250" cada: "essa informação boiando la qdo tem mais várias outras caixas na posicao, nao vale de nada"): `varios` →
    só o "não cabe aqui" (a caixa que não entra de jeito nenhum continua dita); o quanto a posição está cheia vai no alto (ocupacaoTag) */
 const capTag = (c, varios) => {
-  if (!c || c.caixas == null) return '';
+  if (!c || c.caixas == null || c.impossivel) return '';   /* (01/01: `impossivel` — a medida do Bling é a da embalagem de envio: o "cabem N" seria falso) */
   if (varios && c.caixas > 0) return '';
   /* (16/12) a peça solta na caixa dela (`fonte: 'unidade'` — martelete, plantadeira: sem caixa mãe): conta em unidades, pela medida
      do Bling */

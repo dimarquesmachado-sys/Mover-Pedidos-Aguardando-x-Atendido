@@ -164,6 +164,7 @@ const AG = Date.parse('2026-12-15T12:00:00Z');
     const cx = { MedidaCaixa: require('../lib/checkout/painel/caixa-medida-galpao.js'), esc: (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;') };
     vm.createContext(cx); vm.runInContext(html.slice(ini, fim) + ';this.capTag = capTag; this.ocupacaoTag = ocupacaoTag;', cx);
     const T = (c, varios) => cx.capTag(c, varios);
+    assert.strictEqual(T({ caixas: 222, tem: 4801, fonte: 'unidade', camadas: 1, por_camada: 222, impossivel: true }), '', '01/01: a medida da embalagem não diz quanto cabe da peça — nada de "cabem 222 · tem 4801"');
     /* (16/12) com mais de um produto na posição, o "cabem" de cada um some (só o "não cabe aqui" fica); o quanto a posição está
        cheia vai no alto (o dono: "essa informação boiando la qdo tem mais várias outras caixas na posicao, nao vale de nada") */
     assert.strictEqual(T({ caixas: 4250, camadas: 50, por_camada: 85, limitado_por: null, caixa: CX, fonte: 'unidade', tem: 88 }, true), '');

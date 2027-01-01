@@ -113,6 +113,23 @@ const cap = (caixas, tem, extra) => Object.assign({ caixas, camadas: 1, por_cama
     assert.deepStrictEqual(PL.capacidadeDoItem(medE, 'A-01-01-01', it, null, undefined, null).soltas, { tem: 8, cabem: null });
     assert.ok(!('soltas' in PL.capacidadeDoItem(medE, 'A-01-01-01', Object.assign({}, it, { qtd: 8, soltas: undefined }), null, undefined, { l: 10, a: 10, p: 10 })), 'só caixa fechada: como sempre'); }
 
+  /* ═══ 01/01/2027 — A PEÇA SOLTA QUE PASSA DO VOLUME DA POSIÇÃO (4.801 folhas onde cabiam 222): a medida do Bling é a da embalagem, a ocupação não se sabe ═══ */
+  { const medL = { 'A-13': { tipo: 'estante', prof: 40, niveis_med: [{ nivel: 1, largura: 80, livre: 20 + PL.FOLGA_BANDEJA }] } }, folha = { l: 10, a: 10, p: 10 };   /* (80 × 40 × 20 cm: 64 peças, no volume exato) */
+    const c = (qtd, pc) => PL.capacidadeDoItem(medL, 'A-13-01-01', { sku: 'F', qtd, master: false }, null, undefined, pc || folha), oc = (x) => { const r = PL.ocupacaoDaPosicao([{ sku: 'F', capacidade: x }]); return [r.ocupacao, r.motivo]; };
+    assert.deepStrictEqual([c(65).impossivel, oc(c(65))], [true, [null, 'medida_da_embalagem']], '⚠️ não sai "100% cheia": não se sabe');
+    assert.deepStrictEqual(['impossivel' in c(64), oc(c(64))], [false, [1, null]], 'no volume exato ainda é possível');
+    { const x = c(15, { l: 15, a: 15, p: 15 }); assert.ok(x.tem > x.caixas && !x.impossivel && oc(x)[0] > 1, 'passou da conta, mas não do volume (a equipe arruma melhor): a conta fica, como antes'); }
+    /* a caixa master, medida pela equipe: a conta fica (o "não fecha" pede pra conferir) */
+    const cx = PL.capacidadeDoItem(medL, 'A-13-01-01', { sku: 'M', qtd: 20, master: true, por_caixa: 2, medida: { l: 20, a: 20, p: 20 } });
+    assert.deepStrictEqual([cx.tem, cx.caixas, 'impossivel' in cx, oc(cx)[0]], [10, 8, false, 1.25]);
+    /* as soltas junto das caixas que passam do volume: a medida da peça também não serve */
+    const mx = (soltas) => PL.capacidadeDoItem(medL, 'A-13-01-01', { sku: 'M', qtd: 2 + soltas, master: true, por_caixa: 2, medida: { l: 20, a: 20, p: 20 }, soltas }, null, undefined, folha).soltas;
+    assert.deepStrictEqual([mx(64), mx(65)], [{ tem: 64, cabem: 64 }, { tem: 65, cabem: null }]);
+    const E2 = require('../lib/checkout/painel/relatorio-espaco-galpao'), rt = PL.retratoDoEspaco([{ endereco: 'A-13-01-01', sku: 'F', capacidade: c(4801) }, { endereco: 'B-01-01-01', sku: 'M', capacidade: cx }, { endereco: 'B-01-01-02', sku: 'M', capacidade: Object.assign({}, cx, { tem: 4 }) }]);
+    assert.deepStrictEqual([rt.ocupacao, rt.com_conta, rt.sem_conta, rt.nao_fecham.map((l) => [l.sku, l.tem, l.cabem, l.impossivel])], [0.75, 2, { medida_da_embalagem: 1 }, [['M', 10, 8, undefined], ['F', 4801, 64, true]]], 'fora da média; segue no "não fecha", depois do que dá pra conferir');
+    const nf = E2.naoFechamHtml(rt, '');
+    assert.ok(nf.split('a medida do Bling parece ser a da embalagem de envio, não a da peça').length === 2 && E2.notasHtml(rt).includes('1 com mais peças soltas do que o espaço comporta pela medida do Bling'), nf); }
+
   /* ═══ porPosicao ═══ */
   const cache = path.join(tmp, 'girassol'), est = GE.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
   assert.ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: 120 }] }, 'teste', AG).ok);
