@@ -146,8 +146,8 @@
   {
    "nome": "k24 a conta sem número aparece",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "  if (!c || c.caixas == null) return '';",
-   "para": "  if (!c) return '';"
+   "de": "  if (!c || c.caixas == null || c.impossivel) return '';",
+   "para": "  if (!c || c.impossivel) return '';"
   },
   {
    "nome": "k25 o da última medida do produto some",
@@ -226,6 +226,12 @@
    "arquivo": "lib/checkout/painel/localizacao.html",
    "de": "    atual = { endereco: j.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.defeito === true, ocupacao: j.ocupacao || null }; escolhido = null;\n    desenharLocal();\n    atualizou = true;",
    "para": "    atual = { endereco: j.endereco, itens: j.itens || [], vizinha: j.vizinha || null, defeito: j.defeito === true }; escolhido = null;\n    desenharLocal();\n    atualizou = true;"
+  },
+  {
+   "nome": "k24b o \"cabem\" falso da peça impossível aparece",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "c.caixas == null || c.impossivel) return '';",
+   "para": "c.caixas == null) return '';"
   }
  ]
 }
