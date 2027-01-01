@@ -1,0 +1,12 @@
+{
+  parcial: false,
+  consultas: 3,
+  resultado: [ 'A', 'Y' ],
+  pendencia: undefined
+}
+{
+  parcial: true,
+  consultas: 0,
+  resultado: [ 'A', 'B' ],
+  pendencia: undefined
+}

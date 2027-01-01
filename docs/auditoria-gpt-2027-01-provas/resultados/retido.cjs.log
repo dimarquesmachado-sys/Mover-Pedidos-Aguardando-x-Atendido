@@ -1,0 +1,24 @@
+{
+  status: 'problema',
+  retidos: [ '51' ],
+  retido: true,
+  loteFechado: true,
+  lido: 'retido',
+  esperado: 'retido'
+}
+{
+  status: 'pendente',
+  retidos: [ '51' ],
+  retido: false,
+  loteFechado: true,
+  lido: 'expedido',
+  esperado: 'retido'
+}
+{
+  status: 'coletado',
+  retidos: [],
+  retido: false,
+  loteFechado: true,
+  lido: 'expedido',
+  esperado: 'expedido'
+}

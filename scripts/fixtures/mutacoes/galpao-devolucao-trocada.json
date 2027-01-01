@@ -79,7 +79,7 @@
   {
    "nome": "l3 fora do combinado vira sem triagem",
    "arquivo": "lib/galpao-triagem-devolucao.js",
-   "de": "if (c) triagens[id] = c; }",
+   "de": "if (c) { triagens[id] = c; guardar(empresa + '|' + id, pedi, Object.assign({ ok: true }, c)); } }",
    "para": "triagens[id] = c || { triada: false, itens: [] }; }"
   },
   {

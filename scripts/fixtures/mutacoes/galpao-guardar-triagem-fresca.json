@@ -1,0 +1,86 @@
+{
+ "origem": "01/01/2027 — auditoria do GPT, GW03: quem grava a guarda da devolução pergunta a triagem na hora (a resposta guardada 20 s deixava a peça que virou defeito entrar em posição de venda)",
+ "testes": [
+  "scripts/teste-galpao-guardar-triagem-fresca.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a rota volta a decidir pela resposta guardada",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "triagem().triagemDe({ empresa: EU, nota: String(body.nota), fresca: true });",
+   "para": "triagem().triagemDe({ empresa: EU, nota: String(body.nota) });"
+  },
+  {
+   "nome": "m2 o leitor ignora o `fresca`",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    if (!(o && o.fresca === true) && g && agora() - g.em < guardaMs && agora() >= g.em) return g.r;",
+   "para": "    if (g && agora() - g.em < guardaMs && agora() >= g.em) return g.r;"
+  },
+  {
+   "nome": "m3 qualquer valor liga o `fresca`",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    if (!(o && o.fresca === true) && g && agora() - g.em < guardaMs && agora() >= g.em) return g.r;",
+   "para": "    if (!(o && o.fresca) && g && agora() - g.em < guardaMs && agora() >= g.em) return g.r;"
+  },
+  {
+   "nome": "m4 a fresca que não veio responde com a guardada",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    if (p.erro) return naoSei(p.erro);",
+   "para": "    if (p.erro) return g ? g.r : naoSei(p.erro);"
+  },
+  {
+   "nome": "m5 a resposta da pergunta mais velha passa por cima da mais nova",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    if (!ja || !(ja.pedi > pedi)) guardadas.set(k, { em: agora(), pedi, r: resp });",
+   "para": "    guardadas.set(k, { em: agora(), pedi, r: resp });"
+  },
+  {
+   "nome": "m6 a resposta nova não toma o lugar da guardada",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    if (!ja || !(ja.pedi > pedi)) guardadas.set(k, { em: agora(), pedi, r: resp });",
+   "para": "    if (!ja) guardadas.set(k, { em: agora(), pedi, r: resp });"
+  },
+  {
+   "nome": "m8 a resposta do lote não toma o lugar da guardada",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "if (c) { triagens[id] = c; guardar(empresa + '|' + id, pedi, Object.assign({ ok: true }, c)); }",
+   "para": "if (c) { triagens[id] = c; }"
+  },
+  {
+   "nome": "m9 o lote guarda pra qualquer empresa",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "guardar(empresa + '|' + id, pedi, Object.assign({ ok: true }, c));",
+   "para": "guardar('ambtotal|' + id, pedi, Object.assign({ ok: true }, c)); guardar(empresa + '|' + id, pedi, Object.assign({ ok: true }, c));"
+  },
+  {
+   "nome": "m10 o lote guarda sem o ok (outro formato)",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "guardar(empresa + '|' + id, pedi, Object.assign({ ok: true }, c));",
+   "para": "guardar(empresa + '|' + id, pedi, c);"
+  },
+  {
+   "nome": "m11 a ordem da pergunta individual volta a ser o relógio (empata no mesmo milissegundo)",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    const pedi = ++vez;",
+   "para": "    const pedi = agora();"
+  },
+  {
+   "nome": "m12 a ordem do lote volta a ser o relógio",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": ", pedi = ++vez, p = await perguntar(empresa, lote);",
+   "para": ", pedi = agora(), p = await perguntar(empresa, lote);"
+  },
+  {
+   "nome": "m13 o lote não entra na ordem (vale sempre como o mais velho)",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": ", pedi = ++vez, p = await perguntar(empresa, lote);",
+   "para": ", pedi = 0, p = await perguntar(empresa, lote);"
+  },
+  {
+   "nome": "m7 o não sei da fresca apaga a guardada",
+   "arquivo": "lib/galpao-triagem-devolucao.js",
+   "de": "    if (p.erro) return naoSei(p.erro);",
+   "para": "    if (p.erro) { guardadas.delete(k); return naoSei(p.erro); }"
+  }
+ ]
+}
