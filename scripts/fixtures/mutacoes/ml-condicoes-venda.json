@@ -129,6 +129,18 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "if (j) eu.d = j; else eu.erro",
    "para": "eu.d = j; if (!j) eu.erro"
+  },
+  {
+   "nome": "c22 não diz que o frete grátis rápido tem que ser desligado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.desliga_rapido ? '<br>",
+   "para": "(false ? '<br>"
+  },
+  {
+   "nome": "c23 só Flex com um valor só",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "c.so_flex ? c.so_flex.ate : null",
+   "para": "null"
   }
  ]
 }
