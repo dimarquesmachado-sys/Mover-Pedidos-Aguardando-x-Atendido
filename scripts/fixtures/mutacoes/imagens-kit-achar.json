@@ -20,13 +20,13 @@
   {
    "nome": "h3 o filtro ignorado passa calado",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (lidos >= 5 && !daqui) return",
+   "de": "if (olhadas.size >= 5 && !daqui) return",
    "para": "if (false) return"
   },
   {
    "nome": "h4 repete o kit quando a lista vem sem o pai",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (doPai !== dono && vistos.has(doPai)) continue;",
+   "de": "if (prontas.has(doPai)) continue;",
    "para": ""
   },
   {
@@ -38,8 +38,8 @@
   {
    "nome": "h6 1 só vira kit",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (K.vezesServe(v)) kits.push",
-   "para": "if (v) kits.push"
+   "de": "serve = K.vezesServe(v);",
+   "para": "serve = !!v;"
   },
   {
    "nome": "h7 lista que não veio vira nenhum",
@@ -56,8 +56,8 @@
   {
    "nome": "h9 sem teto de leitura",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "vistos.add(dono); faltou++; continue;",
-   "para": "vistos.add(dono); continue;"
+   "de": "if (!naoServe.has(dono)) deFora.add(dono); continue;",
+   "para": "continue;"
   },
   {
    "nome": "h10 o feito de dois escolhe o 1º",
@@ -124,6 +124,24 @@
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
    "de": "comComposicao.push(qual);",
    "para": ""
+  },
+  {
+   "nome": "h16 só olha as 3 primeiras do kit",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "for (const f of filhas(p)) {",
+   "para": "for (const f of filhas(p).slice(0, 3)) {"
+  },
+  {
+   "nome": "h17 a variação que não serve fecha a família",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "else naoServe.set(doPai, nome);",
+   "para": "else { naoServe.set(doPai, nome); prontas.add(dono); }"
+  },
+  {
+   "nome": "h18 o kit que serve também sai em outros",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": ".filter(([f]) => !prontas.has(f)).map",
+   "para": ".map"
   }
  ]
 }

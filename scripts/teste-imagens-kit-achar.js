@@ -41,6 +41,12 @@ const DOIS = [{ vezes: 2, sku: '10x115x22-FIBRA-PAI' }, { vezes: 4, sku: 'DISCO-
   assert.deepStrictEqual((await ligar(G, fibra()).achar('5x115x22-FIBRA-G24')).kits, DOIS);
   b = fibra(); for (const x of ['60', '80']) { const id = 1000 + Number(x); b[id] = Object.assign({}, clona(b[1003]), { id, codigo: '5x115x22-FIBRA-G' + x }); b[1000].variacoes.push({ id, codigo: b[id].codigo, variacao: { nome: 'GRÃO:' + x } }); } for (const id of [3001, 3002]) b[id].estrutura.componentes = [{ produto: { id: 1080 }, quantidade: 2 }];
   assert.deepStrictEqual((await ligar(G, b).achar('5x115x22-FIBRA-PAI')).kits, DOIS, T('só o último grão'));
+  /* as primeiras variações do kit todas sem composição: olha até achar (pelo pai e por uma delas) */
+  b = fibra(); for (const n of [1, 2, 3]) { b[2009 + n] = Object.assign({}, clona(b[2009]), { id: 2009 + n, codigo: '60x115x22-FIBRA-X' + n }); b[2000].variacoes.unshift({ id: 2009 + n, codigo: '60x115x22-FIBRA-X' + n, variacao: { nome: 'GRÃO:X' + n } }); }
+  for (const sku of ['60x115x22-FIBRA-PAI', '60x115x22-FIBRA-X2']) { r = await ligar(G, b).achar(sku); assert.deepStrictEqual([r.base, r.kits], ['5x115x22-FIBRA-PAI', DOIS], T(sku + ' ' + JSON.stringify(r))); }
+  /* a 1ª variação do kit leva outro produto junto, e a 2ª serve: o kit aparece, e não em `outros`, em qualquer ordem; nenhuma serve: uma vez só em `outros` */
+  for (const errada of [2001, 2003]) { b = fibra(); b[errada].estrutura.componentes.push({ produto: { id: 77 }, quantidade: 1 }); r = await ligar(G, b).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.kits, r.outros], [DOIS, []], T('mistura na ' + errada)); }
+  b = fibra(); for (const id of [2001, 2002, 2003]) b[id].estrutura.componentes.push({ produto: { id: 77 }, quantidade: 1 }); r = await ligar(G, b).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.kits, r.outros], [DOIS.slice(0, 2), ['60x115x22-FIBRA-PAI']]);
   /* mais de uma página; e páginas demais: diz que pode faltar */
   r = await ligar(G, fibra(), { cheia: 2 }).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.kits, r.cortou], [DOIS, false], T('a 3ª página')); r = await ligar(G, fibra(), { cheia: 9 }).achar('5x115x22-FIBRA-PAI'); assert.strictEqual(r.cortou, true);
   /* produto simples; 1 só e junto com outro não são kit; o que é feito de dois não tem origem */
