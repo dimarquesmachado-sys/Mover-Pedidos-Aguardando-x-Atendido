@@ -275,7 +275,7 @@ sempre baixar e armazenar".
 4. ✅ O histórico (o backfill) lê o cofre em vez da taxa e do frete do Bling (`lib/checkout/magalu-cobrado.js`, 25/12/2026), e os leitores aceitam
    o frete zero confirmado (`frete_fonte` real).
 5. ✅ O ACERTO das linhas já gravadas, direto pelo cofre (`lib/checkout/magalu-historico-acerto.js`): `<prefixo>/magalu-caca?de=&ate=&acertar=ver`
-   mostra o antes e o depois sem gravar; `acertar=gravar` grava; de madrugada roda sozinho nos últimos 60 dias. Não mexe em pedido fora do cofre,
+   mostra o antes e o depois sem gravar; `acertar=gravar` grava; de madrugada roda sozinho, desde 1º de janeiro do ano passado. Não mexe em pedido fora do cofre,
    cancelado ou com devolução. O antes de cada linha fica em `_magalu-acerto-antes.jsonl`, na pasta do checkout da empresa.
    Tira também o **pedido contado duas vezes**: a caça gravava a venda da noite no dia UTC (`MG-<código>`) e o Bling no dia de Brasília.
    Pra não voltar (25/12): a caça pergunta ao histórico 60 dias pra cada lado, a troca do período tira a cópia que ficou fora dele, e o vigia da
