@@ -1,0 +1,32 @@
+{
+ "origem": "01/01/2027 — auditoria do GPT, pergunta de campo 4: o limite de linhas por resposta de cada Supabase",
+ "testes": [
+  "scripts/teste-supabase-teto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o teto baixo passa como certo",
+   "arquivo": "lib/checkout/supabase-teto.js",
+   "de": "if (l.length < PRECISA) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "a tabela pequena vira teto",
+   "arquivo": "lib/checkout/supabase-teto.js",
+   "de": "if (total <= l.length) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "o erro do banco vira zero linhas",
+   "arquivo": "lib/checkout/supabase-teto.js",
+   "de": "if (!Array.isArray(l)) throw new Error('não li",
+   "para": "if (!Array.isArray(l)) l = []; if (false) throw new Error('não li"
+  },
+  {
+   "nome": "a contagem que falhou passa",
+   "arquivo": "lib/checkout/supabase-teto.js",
+   "de": "if (!Number.isFinite(total) || total < 0) throw",
+   "para": "if (false) throw"
+  }
+ ]
+}

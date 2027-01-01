@@ -1,0 +1,200 @@
+{
+ "origem": "01/01/2027 — GPT GD01, GD03 e GD12: a margem de um produto tinha três contas (o lucro do pedido dividido pelo valor, a venda sem margem como zero, a venda sem frete sem dizer)",
+ "testes": [
+  "scripts/teste-margem-por-produto.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "divide o lucro do pedido, e não o que sobrou antes do custo",
+   "arquivo": "lib/checkout/painel/dashboard-margem-produto.js",
+   "de": "antes = P.mc + P.custo;",
+   "para": "antes = P.mc;"
+  },
+  {
+   "nome": "o custo de uma unidade só",
+   "arquivo": "lib/checkout/painel/dashboard-margem-produto.js",
+   "de": "Number(SKUINFO[it.sku].custo))*q",
+   "para": "Number(SKUINFO[it.sku].custo))"
+  },
+  {
+   "nome": "falta o valor de um produto e divide mesmo assim",
+   "arquivo": "lib/checkout/painel/dashboard-margem-produto.js",
+   "de": "if(!um && ls.some(l=>l.valor==null || l.valor<0)) return [];",
+   "para": ""
+  },
+  {
+   "nome": "a taxa pelo faturamento de tudo",
+   "arquivo": "lib/checkout/painel/dashboard-margem-produto.js",
+   "de": "p.mc!=null && p.fatM>0 ? p.mc/p.fatM",
+   "para": "p.mc!=null && p.fat>0 ? p.mc/p.fat"
+  },
+  {
+   "nome": "o retorno pelo custo de tudo",
+   "arquivo": "lib/checkout/painel/dashboard-margem-produto.js",
+   "de": "p.mc!=null && p.custoM>0 ? p.mc/p.custoM",
+   "para": "p.mc!=null && p.custo>0 ? p.mc/p.custo"
+  },
+  {
+   "nome": "a venda sem o frete não é dita",
+   "arquivo": "lib/checkout/painel/dashboard-margem-produto.js",
+   "de": "if(semFrete){",
+   "para": "if(false){"
+  },
+  {
+   "nome": "produto sem custo com custo zero",
+   "arquivo": "lib/checkout/painel/dashboard-margem-produto.js",
+   "de": "custo:(x.un_c>0 ? x.cus : null)",
+   "para": "custo:x.cus"
+  },
+  {
+   "nome": "o total esquece as que estão sem o frete",
+   "arquivo": "lib/checkout/painel/dashboard-margem-produto.js",
+   "de": "'custoM','qtdF','mcF'",
+   "para": "'custoM','mcF'"
+  },
+  {
+   "nome": "a planilha com a taxa do faturamento inteiro",
+   "arquivo": "lib/checkout/painel/dashboard-margem-produto.js",
+   "de": "val(x.mc), pc(taxaDoProduto(x))",
+   "para": "val(x.mc), pc(x.mc!=null && x.fat>0 ? x.mc/x.fat : null)"
+  },
+  {
+   "nome": "a planilha não diz de quantas unidades fala",
+   "arquivo": "lib/checkout/painel/dashboard-margem-produto.js",
+   "de": "pc(retornoDoProduto(x)), x.qtdM||0",
+   "para": "pc(retornoDoProduto(x)), x.qtd"
+  },
+  {
+   "nome": "o ML respondeu o frete da bipada e continua pendente",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
+   "de": "Number(h.ml_costs_v3)>0 || ",
+   "para": ""
+  },
+  {
+   "nome": "leitura pela metade do ML vale como resposta",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
+   "de": "Number(h.ml_real)>=2",
+   "para": "Number(h.ml_real)>=1"
+  },
+  {
+   "nome": "frete pendente pra sempre",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
+   "de": "Date.now()-d < 10*86400000",
+   "para": "Date.now() > 0"
+  },
+  {
+   "nome": "a venda não bipada sem a resposta do ML",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": " ml_real:v.ml_real,",
+   "para": ""
+  },
+  {
+   "nome": "a ordem da M.C. % pelo faturamento inteiro",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "cmpNull(taxaDoProduto(a),taxaDoProduto(b),sortProd.dir)",
+   "para": "cmpNull(a.fat>0?a.mc/a.fat:null,b.fat>0?b.mc/b.fat:null,sortProd.dir)"
+  },
+  {
+   "nome": "sem custo entra como custo zero",
+   "arquivo": "lib/checkout/margem-por-sku.js",
+   "de": "if (l.cu == null) return false;",
+   "para": "if (l.cu == null) l = Object.assign({}, l, { cu: 0 });"
+  },
+  {
+   "nome": "sem margem entra como zero",
+   "arquivo": "lib/checkout/margem-por-sku.js",
+   "de": "return l.mg == null ? false : comMargem(p, l);",
+   "para": "return comMargem(p, Object.assign({}, l, { mg: l.mg || 0 }));"
+  },
+  {
+   "nome": "responde zero no lugar de não sei",
+   "arquivo": "lib/checkout/margem-por-sku.js",
+   "de": "mar: p.mar == null ? null : cent(p.mar)",
+   "para": "mar: cent(p.mar || 0)"
+  },
+  {
+   "nome": "quem não tem margem disputa a ordem dela",
+   "arquivo": "lib/checkout/margem-por-sku.js",
+   "de": ".filter((x) => x.v != null && Number.isFinite(x.v))",
+   "para": ""
+  },
+  {
+   "nome": "o frete previsto sai de produto sem margem",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (c.ps && c.noSku) c.ps.mar -= quinhao;",
+   "para": "if (c.ps && c.temMg) c.ps.mar -= quinhao;"
+  },
+  {
+   "nome": "a tarifa do TikTok sai de produto sem margem",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "_tkL.ps = _noSku ? porSku[sk] : null;",
+   "para": "_tkL.ps = porSku[sk];"
+  },
+  {
+   "nome": "a margem que chegou no fim entra sem a cobertura",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (c.ps) _mgSku.comMargem(c.ps, { q: c.q, vp: c.vp, cu: c.cu, mg: mgR });",
+   "para": "if (c.ps) c.ps.mar = (c.ps.mar || 0) + mgR;"
+  },
+  {
+   "nome": "o canal da margem que chegou no fim sem a cobertura",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "c.pc.unM += c.q; c.pc.fatM += c.vn;",
+   "para": ""
+  },
+  {
+   "nome": "a margem antiga sem custo não é contada",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (cu == null) T.mgSemCusto += q;",
+   "para": ""
+  },
+  {
+   "nome": "o canal conta como coberta a venda sem margem",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (mg != null) { porCanal[cn].mar += mg; porCanal[cn].unM += q; porCanal[cn].fatM += vn; }",
+   "para": "porCanal[cn].mar += (mg || 0); porCanal[cn].unM += q; porCanal[cn].fatM += vn;"
+  },
+  {
+   "nome": "o chat responde zero no lugar de não sei",
+   "arquivo": "lib/checkout/chat-analise.js",
+   "de": "return { margem: null, margem_pct_sobre_faturamento: null, margem_cobre:",
+   "para": "return { margem: 0, margem_pct_sobre_faturamento: 0, margem_cobre:"
+  },
+  {
+   "nome": "o chat dá a taxa pelo faturamento inteiro",
+   "arquivo": "lib/checkout/chat-analise.js",
+   "de": "margem_pct_sobre_faturamento: pct(num(x.mar), fatM),",
+   "para": "margem_pct_sobre_faturamento: pct(num(x.mar), num(x.fat)),"
+  },
+  {
+   "nome": "o chat não diz de quantas unidades fala",
+   "arquivo": "lib/checkout/chat-analise.js",
+   "de": "margem_cobre: unM < un ?",
+   "para": "margem_cobre: false ?"
+  },
+  {
+   "nome": "a diferença contra o que não se sabe",
+   "arquivo": "lib/checkout/chat-analise.js",
+   "de": "if (A.margem == null || B.margem == null) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "o mesmo SKU escrito de dois jeitos perde a cobertura",
+   "arquivo": "lib/checkout/chat-analise.js",
+   "de": "'cus', 'un_c', 'un_m', 'fat_m']",
+   "para": "'cus', 'un_c']"
+  },
+  {
+   "nome": "o ranking do chat põe quem não tem margem na frente",
+   "arquivo": "lib/checkout/chat-analise.js",
+   "de": "(a[c] == null ? 1 : 0) - (b[c] == null ? 1 : 0) || ",
+   "para": ""
+  },
+  {
+   "nome": "o aviso do chat diz que a margem está inflada",
+   "arquivo": "lib/checkout/chat-analise.js",
+   "de": "num(t.un_sem_custo_na_margem) > 0\n",
+   "para": "true\n"
+  }
+ ]
+}

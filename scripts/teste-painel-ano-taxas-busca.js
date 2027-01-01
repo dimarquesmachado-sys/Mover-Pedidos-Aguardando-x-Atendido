@@ -269,7 +269,7 @@ const espera = () => new Promise((r) => setImmediate(r));
     }
   }
   /* o período longo: a lista vem do servidor, que já procura o termo no SKU e na DESCRIÇÃO (o título) */
-  assert.ok(fs.readFileSync(path.join(raiz, 'lib/checkout/historico.js'), 'utf8').includes("junta(await puxaAlvos('&or=(sku.ilike.' + likeR + ',descricao.ilike.' + likeR + ')'));"), 'a busca do período longo deixou de procurar no título');
+  assert.ok(fs.readFileSync(path.join(raiz, 'lib/checkout/historico.js'), 'utf8').includes("['numero_pedido', 'numero_loja', 'sku', 'descricao'].map(c => c + '.ilike.' + likeR)"), 'a busca do período longo deixou de procurar no título');   /* rodando: teste-historico-paginas.js */
 
   /* ═══ C. no servidor, `&so_leitura=1` não dispara a busca de custo no Bling — e não CALA a abertura do período ═══ */
   {

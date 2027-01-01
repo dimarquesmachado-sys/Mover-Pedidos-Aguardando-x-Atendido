@@ -1,0 +1,45 @@
+{
+ "origem": "Auditoria do GPT de 01/01/2027, GW06 — fechar a caixa aberta devolvia à posição a medida da última caixa contada do produto (a de outra posição): 84 litros viravam 3",
+ "testes": [
+  "scripts/teste-galpao-caixa-medida.js",
+  "scripts/teste-galpao-separacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "m1 a medida da última conhecida (o defeito da GW06)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "daqui ? { medida: daqui } : {});   /* (só caixa fechada",
+   "para": "d.caixas[k] && d.caixas[k].medida ? { medida: copia(d.caixas[k].medida) } : {});   /* (só caixa fechada"
+  },
+  {
+   "nome": "m2 a caixa daqui não é lembrada no 2º bipe",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "it.master === false && it.caixa_aberta_de ? copia(it.caixa_aberta_de) : null",
+   "para": "null"
+  },
+  {
+   "nome": "m3 a marca da caixa aberta fica na posição fechada",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (d.itens[endereco] && d.itens[endereco][k]) delete d.itens[endereco][k].caixa_aberta_de;\n",
+   "para": ""
+  },
+  {
+   "nome": "m4 a posição não guarda de que caixa saiu",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (abriu && !FormaItem.soltasDe(it)) c[SEP].aberta = abriu;",
+   "para": ""
+  },
+  {
+   "nome": "m5 a última conhecida mistura as peças de uma caixa com a medida de outra",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "daqui ? { medida: copia(daqui) } : d.caixas[k] && d.caixas[k].medida ?",
+   "para": "d.caixas[k] && d.caixas[k].medida ?"
+  },
+  {
+   "nome": "m6 sem a medida daqui, usa a do produto",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "daqui ? { medida: daqui } : {});   /* (só caixa fechada",
+   "para": "daqui ? { medida: daqui } : d.caixas[k] && d.caixas[k].medida ? { medida: copia(d.caixas[k].medida) } : {});   /* (só caixa fechada"
+  }
+ ]
+}

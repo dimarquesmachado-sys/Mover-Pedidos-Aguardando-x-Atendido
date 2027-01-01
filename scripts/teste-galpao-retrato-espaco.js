@@ -96,6 +96,23 @@ const cap = (caixas, tem, extra) => Object.assign({ caixas, camadas: 1, por_cama
   assert.strictEqual(PL.cabemDe({ caixas: 9, sentido: 'deitada', outro: { sentido: 'em_pe', caixas: 7 } }), 9);
   assert.strictEqual(PL.cabemDe({ caixas: 0, limitado_por: 'altura' }), 0, 'não cabe de jeito nenhum: 0');
 
+  /* ═══ 01/01/2027 (GPT GW08) — as PEÇAS SOLTAS junto das caixas do mesmo produto também ocupam ═══ */
+  { const mista = (soltas, o) => Object.assign(cap(8, 1, { fonte: 'posicao' }), { soltas }, o), oc = (c) => { const r = PL.ocupacaoDaPosicao([{ sku: 'X', capacidade: c }]); return [r.ocupacao, r.motivo]; };
+    assert.deepStrictEqual(oc(mista({ tem: 8, cabem: 64 })), [0.25, null], '⚠️ 1 caixa de 8 + 8 soltas: 12,5% + 12,5%, não só a caixa');
+    assert.deepStrictEqual(oc(mista({ tem: 8, cabem: null })), [null, 'soltas_sem_medida'], 'sem a medida da peça não se sabe — nunca a metade como se fosse tudo');
+    assert.deepStrictEqual(oc(mista({ tem: 8, cabem: 0 })), [null, 'nao_cabe']);
+    assert.deepStrictEqual(PL.fracaoDoItem(null), { fracao: null, motivo: 'sem_medida' });
+    const rt = PL.retratoDoEspaco([{ endereco: 'A-01-01-01', sku: 'X', capacidade: mista({ tem: 8, cabem: 64 }) }, { endereco: 'A-01-01-02', sku: 'X', capacidade: mista({ tem: 1, cabem: null }) }, { endereco: 'A-01-01-03', sku: 'X', capacidade: mista({ tem: 1, cabem: 64 }) }]);
+    assert.deepStrictEqual([rt.mal_usadas.map((p) => [p.endereco, p.ocupacao, p.itens[0].soltas]), rt.sem_conta], [[['A-01-01-03', 0.141, 1]], { soltas_sem_medida: 1 }], 'a de 25% saiu das mal usadas; a sem medida fica sem conta, dita');
+    const ESPm = require('../lib/checkout/painel/relatorio-espaco-galpao');
+    assert.ok(ESPm.malUsadasHtml(rt, '').includes('<b>1</b> de 8 caixas + 1 solta</div>') && ESPm.notasHtml(rt).includes('1 com peças soltas junto das caixas, sem a medida da peça')); }
+  { /* a conta de verdade: 80 × 40 × 20 cm úteis — 8 caixas de 20 cm, ou 64 peças de 10 cm */
+    const medE = { 'A-01': { tipo: 'estante', prof: 40, niveis_med: [{ nivel: 1, largura: 80, livre: 20 + PL.FOLGA_BANDEJA }] } }, it = { sku: 'X', qtd: 16, master: true, por_caixa: 8, medida: { l: 20, a: 20, p: 20 }, soltas: 8 };
+    const c = PL.capacidadeDoItem(medE, 'A-01-01-01', it, null, undefined, { l: 10, a: 10, p: 10 });
+    assert.deepStrictEqual([c.caixas, c.tem, c.soltas], [8, 1, { tem: 8, cabem: 64 }]);
+    assert.deepStrictEqual(PL.capacidadeDoItem(medE, 'A-01-01-01', it, null, undefined, null).soltas, { tem: 8, cabem: null });
+    assert.ok(!('soltas' in PL.capacidadeDoItem(medE, 'A-01-01-01', Object.assign({}, it, { qtd: 8, soltas: undefined }), null, undefined, { l: 10, a: 10, p: 10 })), 'só caixa fechada: como sempre'); }
+
   /* ═══ porPosicao ═══ */
   const cache = path.join(tmp, 'girassol'), est = GE.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
   assert.ok(GM.salvar({ codigo: 'A-02', mudancas: [{ campo: 'folga', valor: 120 }] }, 'teste', AG).ok);
@@ -143,6 +160,12 @@ const cap = (caixas, tem, extra) => Object.assign({ caixas, camadas: 1, por_cama
     assert.deepStrictEqual(rt.mal_usadas[0].itens.map((l) => [l.sku, l.tem, l.cabem, l.fonte]).sort(), [['DISCO', 1, 30, 'posicao'], ['LIXA', 2, 40, 'unidade']]);
     assert.ok(rt.mal_usadas[0].contado_em, 'a data da contagem vem');
     assert.deepStrictEqual(rt.nao_fecham, []); }
+  /* (01/01/2027, GW08) pela ROTA: a LIXA em 1 caixa de 2 com 3 soltas junto — a medida da peça (a do Bling) entra, e sem ela a posição fica sem conta */
+  { const arqE = path.join(cache, 'galpao-estoque.json'), antes = fs.readFileSync(arqE, 'utf8');
+    assert.ok(est.definir({ endereco: P1, sku: 'LIXA', qtd: 5, master: true, por_caixa: 2, medida: CX, soltas: 3, quem: 'lucas', agora: AG + 1 }).ok);
+    const x = (await pedir()).o, l = x.itens.find((i) => i.endereco === P1 && i.sku === 'LIXA');
+    assert.deepStrictEqual([l.capacidade.tem, l.capacidade.soltas, x.retrato.mal_usadas.map((p) => [p.endereco, p.ocupacao])], [1, { tem: 3, cabem: 40 }, [[P1, 0.142]]], '1/30 (DISCO) + 1/30 (a caixa) + 3/40 (as soltas)');
+    fs.writeFileSync(arqE, antes); }
   /* a data é a da CONTAGEM de verdade (o ➡️ Mover e a separação mudam o `contado_em` e guardam a de antes em `contagem_em`) */
   { const arqE = path.join(cache, 'galpao-estoque.json'), d1 = JSON.parse(fs.readFileSync(arqE, 'utf8'));
     d1.itens[P1].DISCO.contagem_em = '2026-12-01T10:00:00.000Z'; fs.writeFileSync(arqE, JSON.stringify(d1));
