@@ -50,7 +50,7 @@ const linha = (i) => ({ numero_pedido: String(1000 + i), numero_loja: 'X' + i, c
     roteiro = [503];
     r = await chama('/historico-linhas', 'de=2026-10-01&ate=2026-10-13&pagina=1');
     assert.strictEqual(r.obj.ok, false, pasta + ' linhas: índice 503 virou ok'); assert.ok(semCache(), pasta + ' linhas: índice parcial cacheado');
-    roteiro = [[linha(1)], 503];
+    roteiro = [503];   /* 01/01/2027 (GPT GD05): a busca é uma consulta só */
     r = await chama('/historico-linhas', 'de=2026-10-01&ate=2026-10-13&pagina=1&q=SKU1');
     assert.strictEqual(r.obj.ok, false, pasta + ' linhas: busca com classe falhando virou ok'); assert.ok(semCache(), pasta + ' linhas: busca parcial cacheada');
     roteiro = [[linha(1)], 'lixo'];   // índice ok (1 pedido), página da lista ilegível
