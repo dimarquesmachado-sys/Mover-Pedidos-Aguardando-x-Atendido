@@ -19,8 +19,8 @@
   {
    "nome": "no completar, a venda velha também espera",
    "arquivo": "lib/tiktok-completar.js",
-   "de": " || !esperaExtrato(l.data_venda)) continue;",
-   "para": ") continue;"
+   "de": "!noExtrato && esperaExtrato(l.data_venda);",
+   "para": "!noExtrato;"
   },
   {
    "nome": "frete previsto em qualquer canal",
@@ -43,14 +43,14 @@
   {
    "nome": "o extrato trouxe sem tarifa e o completar prevê",
    "arquivo": "lib/tiktok-completar.js",
-   "de": "if (!reg) { const p",
-   "para": "if (true) { const p"
+   "de": "!noExtrato && esperaExtrato(l.data_venda);",
+   "para": "esperaExtrato(l.data_venda);"
   },
   {
    "nome": "o frete que já se sabe vira zero",
    "arquivo": "lib/tiktok-completar.js",
-   "de": "if (l.frete_fonte !== 'ausente' || _tem(l.frete_vendedor) || ",
-   "para": "if (l.frete_fonte === 'real' || "
+   "de": "(l.frete_fonte !== 'ausente' || _tem(l.frete_vendedor))",
+   "para": "(l.frete_fonte === 'real')"
   },
   {
    "nome": "diz que é real",
@@ -79,13 +79,13 @@
   {
    "nome": "a simulação grava",
    "arquivo": "lib/tiktok-completar.js",
-   "de": "    if (!seco) {\n      const up = await ctx.supaReq(ctx.empresa, 'PATCH', 'vendas_historico?id=eq.' + encodeURIComponent(String(l.id)) + '&frete_fonte",
-   "para": "    if (true) {\n      const up = await ctx.supaReq(ctx.empresa, 'PATCH', 'vendas_historico?id=eq.' + encodeURIComponent(String(l.id)) + '&frete_fonte"
+   "de": "    if (!seco) {\n      const up = await ctx.supaReq(ctx.empresa, 'PATCH', 'vendas_historico?id=eq.' + encodeURIComponent(String(l.id)) + '&frete_fonte=eq.' + l.frete_font",
+   "para": "    if (true) {\n      const up = await ctx.supaReq(ctx.empresa, 'PATCH', 'vendas_historico?id=eq.' + encodeURIComponent(String(l.id)) + '&frete_fonte=eq.' + l.frete_font"
   },
   {
    "nome": "passa por cima do que outro gravou",
    "arquivo": "lib/tiktok-completar.js",
-   "de": "+ '&frete_fonte=eq.ausente&select=id'",
+   "de": "+ '&frete_fonte=eq.' + l.frete_fonte + '&select=id'",
    "para": "+ '&select=id'"
   },
   {
@@ -97,7 +97,7 @@
   {
    "nome": "o painel não sabe que mudou",
    "arquivo": "lib/tiktok-completar.js",
-   "de": "linhasTocadas += p.mexidas; ",
+   "de": "linhasTocadas += p.entraram + p.sairam; ",
    "para": ""
   },
   {
@@ -111,6 +111,30 @@
    "arquivo": "lib/checkout/noturna-empresa.js",
    "de": "(r.com_o_frete_previsto ? ' ('",
    "para": "(false ? ' ('"
+  },
+  {
+   "nome": "o previsto não vence",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": ": l.frete_fonte !== 'estimado') continue;",
+   "para": ": true) continue;"
+  },
+  {
+   "nome": "o que é real também vence",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": ": l.frete_fonte !== 'estimado') continue;",
+   "para": ": l.frete_fonte === 'ausente') continue;"
+  },
+  {
+   "nome": "vence e o lucro fica",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "{ frete_vendedor: null, frete_fonte: 'ausente', margem: null }",
+   "para": "{ frete_vendedor: null, frete_fonte: 'ausente' }"
+  },
+  {
+   "nome": "a madrugada não diz quantas saíram",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "(r.sairam_da_espera ? ' · '",
+   "para": "(false ? ' · '"
   }
  ]
 }
