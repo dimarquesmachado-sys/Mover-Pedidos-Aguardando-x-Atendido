@@ -1,5 +1,5 @@
 {
- "origem": "31/12/2026 — a sonda das fotos no kit, 2ª versão: mede PELO CAMINHO DO PAINEL, tipo por tipo (o dono: 'acho q por ser variação, o caminho é diferente' … 'composição'), em produto de teste recém-criado e numa família antiga, e apaga o que sobrou (o DELETE e, recusado, a lixeira antes)",
+ "origem": "31/12/2026 — a sonda das fotos no kit: mede PELO CAMINHO DO PAINEL, tipo por tipo (o dono: 'acho q por ser variação, o caminho é diferente' … 'composição'), em produto de teste recém-criado (inativo, ou ATIVO quando pedido) e numa família antiga, cria um já com a foto, e apaga o que sobrou (o DELETE e, recusado, a lixeira antes)",
  "testes": [
   "scripts/teste-imagens-kit-sonda.js"
  ],
@@ -75,24 +75,6 @@
    "arquivo": "lib/drive-imagens-kit-sonda.js",
    "de": "&& String(p.nome || '').startsWith(MARCA) &&",
    "para": "&&"
-  },
-  {
-   "nome": "d2 de teste sem conferir a situação (o ativado passa)",
-   "arquivo": "lib/drive-imagens-kit-sonda.js",
-   "de": "(p.situacao === 'I' || (!!comLixeira && p.situacao === 'E'));",
-   "para": "true;"
-  },
-  {
-   "nome": "d3 o que está na lixeira serve de família antiga",
-   "arquivo": "lib/drive-imagens-kit-sonda.js",
-   "de": "(!!comLixeira && p.situacao === 'E')",
-   "para": "p.situacao === 'E'"
-  },
-  {
-   "nome": "d4 o que está na lixeira não é apagado de vez no limpar",
-   "arquivo": "lib/drive-imagens-kit-sonda.js",
-   "de": "(!!comLixeira && p.situacao === 'E')",
-   "para": "false"
   },
   {
    "nome": "d5 o SKU de teste sem âncora (a variação passa por pai)",
@@ -231,12 +213,6 @@
    "arquivo": "lib/drive-imagens-kit-sonda.js",
    "de": "produtoPai: { cloneInfo: false } } })) }) : pai; };",
    "para": "produtoPai: { cloneInfo: true } } })) }) : pai; };"
-  },
-  {
-   "nome": "c2 o produto de teste nasce ativo",
-   "arquivo": "lib/drive-imagens-kit-sonda.js",
-   "de": "c.situacao = 'I'; c.formato = formato;",
-   "para": "c.situacao = 'A'; c.formato = formato;"
   },
   {
    "nome": "c3 o nome sem a marca de teste",
@@ -519,6 +495,90 @@
    "arquivo": "lib/drive-imagens-kit-sonda.js",
    "de": "if (!await identificar(f, pai)) throw new Error('alguma variação dela não se deixou ler');",
    "para": "await identificar(f, pai);"
+  },
+  {
+   "nome": "d2 de teste sem conferir o SKU (basta o nome)",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "!!p && SKU_PAI.test(String(p.codigo || '')) &&",
+   "para": "!!p &&"
+  },
+  {
+   "nome": "d3 o que está na lixeira serve de família antiga",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "(!!comLixeira || p.situacao !== 'E');",
+   "para": "true;"
+  },
+  {
+   "nome": "d4 o que está na lixeira não é apagado de vez no limpar",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "(!!comLixeira || p.situacao !== 'E');",
+   "para": "p.situacao !== 'E';"
+  },
+  {
+   "nome": "d8 o de teste ATIVO não serve (a rodada com ativos interrompida ficaria sem limpeza)",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "(!!comLixeira || p.situacao !== 'E');",
+   "para": "(!!comLixeira || p.situacao === 'I');"
+  },
+  {
+   "nome": "c2 o produto de teste nasce ativo sem ninguém pedir",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "c.situacao = o.ativo ? 'A' : 'I';",
+   "para": "c.situacao = 'A';"
+  },
+  {
+   "nome": "c14 o `ativos` pedido é ignorado",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "c.situacao = o.ativo ? 'A' : 'I';",
+   "para": "c.situacao = 'I';"
+  },
+  {
+   "nome": "c15 qualquer coisa em `ativos` liga",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "ativo = c.ativos === true;",
+   "para": "ativo = !!c.ativos;"
+  },
+  {
+   "nome": "c16 as variações não nascem ativas junto",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "eans && eans[a], o), { variacao:",
+   "para": "eans && eans[a], {}), { variacao:"
+  },
+  {
+   "nome": "c17 o produto 'já com a foto' nasce sem ela",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "{ ativo, foto: comFoto ? foto : null }",
+   "para": "{ ativo, foto: null }"
+  },
+  {
+   "nome": "c18 todo produto nasce com a foto",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "{ ativo, foto: comFoto ? foto : null }",
+   "para": "{ ativo, foto }"
+  },
+  {
+   "nome": "c19 a foto na criação vai pelo campo errado",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (o.foto) c.midia = { imagens: { externa: [{ link: o.foto }] } };",
+   "para": "if (o.foto) c.midia = { imagens: { imagensURL: [{ link: o.foto }] } };"
+  },
+  {
+   "nome": "c20 nasceu com a foto pela contagem (outra foto passa)",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (comFoto) p.nasceuComFoto = linksDe(f.agora.PAI).includes(foto);",
+   "para": "if (comFoto) p.nasceuComFoto = fotosDe(f.agora.PAI) > 0;"
+  },
+  {
+   "nome": "c21 o produto já com a foto não é criado",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "await nasce(pre + 'E', 'S', {}, 'um produto SIMPLES solto JÁ COM A FOTO (o campo do painel, na criação)', true);",
+   "para": ""
+  },
+  {
+   "nome": "c22 o estado não diz que foi com ativos",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "componente: base.codigo, ativos: ativo, passos: []",
+   "para": "componente: base.codigo, ativos: false, passos: []"
   }
  ]
 }

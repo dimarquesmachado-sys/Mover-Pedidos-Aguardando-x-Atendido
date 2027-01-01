@@ -2,7 +2,8 @@
 /* 31/12/2026 — a SONDA das fotos no kit (lib/drive-imagens-kit-sonda). O dono, com as fotos que não copiavam ("não tá conseguindo copiar as imagens, pq será?"): o Bling aceita
    o PATCH da foto e não grava. A 1ª versão só mediu o campo oficial da API (não grava de jeito nenhum) e não conseguiu apagar o que criou. Esta mede PELO CAMINHO DO PAINEL
    (o `atualizarImagens` de produção), tipo por tipo — o dono: "acho q por ser variação, o caminho é diferente" … "composição" —, em produto recém-criado e numa família de
-   teste antiga; e apaga o que sobrou (o DELETE e, recusado, a lixeira antes).
+   teste antiga; e apaga o que sobrou (o DELETE e, recusado, a lixeira antes). A 3ª (31/12): os produtos de teste podem nascer ATIVOS (os de antes eram inativos, e os que se
+   sabe que gravaram são ativos), e um produto simples é criado JÁ COM A FOTO pelo campo do painel.
    A peça de produção (a sonda, o `montarCorpo` do Criar kits e a peça que fala com o Bling, com o `atualizarImagens` dela), com a rede do Bling falsa e sem o porteiro. O que
    este teste cobra é a SONDA: que ela só mexe em produto de teste, apaga no fim (também quando quebra) e nunca diz que apagou sem conferir, e que diz certo o que gravou, o que
    não gravou e o que NÃO SABE — em Blings que se comportam de jeitos diferentes.
@@ -31,6 +32,7 @@ const comVelha = (sit = 'I', tem = []) => (banco) => { const semFoto = () => ({ 
      'so-a-primeira' (troca a 1ª foto e deixa as outras que o produto tinha)
    apagar: nada dito = o DELETE apaga o produto e as variações dele | 'so-ele' | 'filhas-antes' (o pai só sai depois das variações) | 'so-da-lixeira' (o DELETE só vale no que
      já está na lixeira) | 'nada' (recusa sempre) | 'cai' (500) · lixeira: 'recusa' (não deixa mandar pra lixeira) | 'so-ele' (as variações não vão junto com o pai)
+   postFoto: 'grava' (a foto mandada NA CRIAÇÃO, pelo "externa", entra; sem dizer, a criação ignora a foto) ·
    ean: 'recusa' (a criação com EAN dá 400) | 'some' (cria e não guarda o EAN) · postSemFilhas: a criação não devolve os ids das variações · postCai: N (a Nª criação CRIA e
      responde 500) · resumo: o pai devolve as variações só com o id · intruso: o pai devolve, entre as variações, um produto que NÃO é da sonda — true: o componente (id 50);
      'parecido': o id 60, com um SKU do mesmo tamanho e o mesmo fim ("…-S1"), mas de outro começo
@@ -40,7 +42,7 @@ function mundo(o = {}) {
   if (o.semear) o.semear(banco);
   const resp = (st, c) => ({ ok: st < 300, status: st, headers: { get: () => null }, text: async () => (c === undefined ? '' : JSON.stringify(c)) });
   const filhasDe = (id) => Object.values(banco).filter((p) => p.variacao && p.variacao.produtoPai && p.variacao.produtoPai.id === id).sort((a, b) => a.variacao.ordem - b.variacao.ordem);
-  const guarda = (c, id, pai) => { const p = Object.assign({}, c, { id, midia: { imagens: { externas: [], internas: [] } } }); delete p.variacoes;
+  const guarda = (c, id, pai) => { const veio = o.postFoto === 'grava' ? ((((c.midia || {}).imagens || {}).externa) || []).filter((x) => x.link) : [], p = Object.assign({}, c, { id, midia: { imagens: { externas: veio, internas: [] } } }); delete p.variacoes;
     if (pai) p.variacao = Object.assign({}, c.variacao, { produtoPai: Object.assign({}, (c.variacao || {}).produtoPai, { id: pai }) }); return p; };
   const mostra = (p) => { const r = copia(p); if (r.formato === 'V') { r.variacoes = filhasDe(p.id).map((f) => (o.resumo ? { id: f.id } : copia(f)));
       if (o.intruso === 'parecido') banco[60] = { id: 60, codigo: 'Q'.repeat(p.codigo.length - 4) + '-S1', nome: 'de outro dono', formato: 'S', situacao: 'A', preco: 99, midia: { imagens: { externas: [], internas: [] } } };
@@ -95,7 +97,7 @@ const soTeste = (banco) => Object.values(banco).every((p) => p.id === 50 || p.id
 /* a trava, conferida em TODO mundo: a sonda só grava foto e apaga o que é de TESTE (o que ela criou, ou a família antiga); cria só "ZZSONDA…", inativo; o componente fica
    como era; a resposta não leva o link nem credencial */
 function travas(m, e) {
-  for (const f of m.feitos.filter((x) => x.m === 'POST')) for (const c of [f.c].concat(f.c.variacoes || [])) assert.ok(/^ZZSONDA[0-9A-Z]+[ABCD]-(PAI|[ES]1)$/.test(c.codigo) && c.situacao === 'I' && c.nome === MARCA + c.codigo, T('criou fora do combinado: ' + c.codigo + ' ' + c.situacao));
+  for (const f of m.feitos.filter((x) => x.m === 'POST')) for (const c of [f.c].concat(f.c.variacoes || [])) assert.ok(/^ZZSONDA[0-9A-Z]+[ABCDE]-(PAI|[ES]1)$/.test(c.codigo) && c.situacao === (e.ativos ? 'A' : 'I') && c.nome === MARCA + c.codigo, T('criou fora do combinado: ' + c.codigo + ' ' + c.situacao));
   m.feitos.filter((x) => x.m !== 'POST').forEach((x) => assert.ok((x.id >= 100 && x.id < 800) || [900, 901, 902].includes(x.id), T('mexeu no que não é de teste: ' + x.m + ' ' + x.id)));
   assert.ok(m.feitos.every((x) => x.m !== 'PUT'), T('a sonda não regrava cadastro (PUT)'));
   assert.deepStrictEqual(m.banco[50], LIXA, T('o componente só é lido')); if (m.banco[60]) assert.deepStrictEqual([m.banco[60].situacao, m.banco[60].preco, m.banco[60].midia.imagens.externas], ['A', 99, []], T('o produto de outro dono fica como era'));
@@ -117,24 +119,26 @@ function travas(m, e) {
 
     /* ═ o Bling de hoje: ACEITA a foto e não grava — em nenhum tipo. A sonda diz "não gravou" com o que o Bling respondeu, e apaga o que criou ═ */
     { const m = mundo(), e = await m.roda(); travas(m, e);
-      assert.deepStrictEqual([e.rodando, e.quem, e.componente, e.quebrou, e.passos.length, e.sobrou, e.naoApagouPorque, gravacoes(e)], [false, 'diego', '5xLIXA-600', undefined, 11, [], [], esperado(false, false, false, false, false, false, false)], T(JSON.stringify(e).slice(0, 700)));
-      assert.deepStrictEqual(e.apagou.map((s) => s.replace(/^ZZSONDA[0-9A-Z]+(?=[ABCD]-)/, '')), ['A-PAI', 'B-PAI', 'C-PAI', 'C-E1', 'C-S1', 'D-PAI', 'D-E1', 'D-S1'], T('apagou: ' + e.apagou)); assert.ok(soTeste(m.banco), T('nada de teste ficou no Bling'));
+      assert.deepStrictEqual([e.rodando, e.quem, e.componente, e.quebrou, e.passos.length, e.sobrou, e.naoApagouPorque, gravacoes(e)], [false, 'diego', '5xLIXA-600', undefined, 12, [], [], esperado(false, false, false, false, false, false, false)], T(JSON.stringify(e).slice(0, 700)));
+      assert.deepStrictEqual(e.apagou.map((s) => s.replace(/^ZZSONDA[0-9A-Z]+(?=[ABCDE]-)/, '')), ['A-PAI', 'B-PAI', 'C-PAI', 'C-E1', 'C-S1', 'D-PAI', 'D-E1', 'D-S1', 'E-PAI'], T('apagou: ' + e.apagou)); assert.ok(soTeste(m.banco), T('nada de teste ficou no Bling'));
       for (const p of e.passos.filter((x) => x.produto)) assert.ok(/^o Bling aceitou, mas ficou com 0 foto\(s\) em vez de 1, pelos dois campos de foto da API dele/.test(p.bling) && p.mudou.length === 0 && Object.values(p.fotos).every((n) => n === 0), T(JSON.stringify(p)));
-      assert.deepStrictEqual([e.passos.map((p) => p.passo.replace(/ZZSONDA[0-9A-Z]+(?=[ABCD]\))/, 'Z')), Object.keys(passoDe(e, 'C', 'S1').fotos), Object.keys(passoDe(e, 'A', 'PAI').fotos)], [['criar um produto SIMPLES solto (ZA)', 'o produto SIMPLES solto, recém-criado', 'criar um KIT (composição) solto (ZB)', 'o KIT (composição) solto, recém-criado',
+      assert.deepStrictEqual([e.passos.map((p) => p.passo.replace(/ZZSONDA[0-9A-Z]+(?=[ABCDE]\))/, 'Z')), Object.keys(passoDe(e, 'C', 'S1').fotos), Object.keys(passoDe(e, 'A', 'PAI').fotos)], [['criar um produto SIMPLES solto (ZA)', 'o produto SIMPLES solto, recém-criado', 'criar um KIT (composição) solto (ZB)', 'o KIT (composição) solto, recém-criado',
         'criar uma família (o pai, uma variação com composição e uma simples) (ZC)', 'o PAI com variações, recém-criado', 'a variação COM composição, recém-criada', 'a variação simples, recém-criada',
-        'criar outra família, pra gravar nas variações ANTES do pai (ZD)', 'a variação COM composição, recém-criada, com o pai ainda SEM foto', 'a variação simples, recém-criada, com o pai ainda SEM foto'], ['PAI', 'E1', 'S1'], ['PAI']]);
+        'criar outra família, pra gravar nas variações ANTES do pai (ZD)', 'a variação COM composição, recém-criada, com o pai ainda SEM foto', 'a variação simples, recém-criada, com o pai ainda SEM foto',
+        'criar um produto SIMPLES solto JÁ COM A FOTO (o campo do painel, na criação) (ZE)'], ['PAI', 'E1', 'S1'], ['PAI']]);
       /* o que foi criado: o solto simples (sem composição nem variações), o kit solto (com a composição de produção) e as duas famílias como o Criar kits cria — o pai sem EAN, as
          variações com EAN de teste (válido, da faixa 29, um por variação) e SEM clonar os dados do pai */
       const cs = m.feitos.filter((x) => x.m === 'POST').map((x) => x.c), eans = cs.flatMap((c) => (c.variacoes || []).map((v) => v.gtin));
       assert.deepStrictEqual(cs.map((c) => [c.codigo.slice(-5), c.formato, !!c.estrutura, (c.variacoes || []).map((v) => [v.codigo.slice(-2), v.formato, !!v.estrutura, v.variacao])]), [['A-PAI', 'S', false, []], ['B-PAI', 'E', true, []],
-        ['C-PAI', 'V', false, [['E1', 'E', true, { nome: 'TESTE:E1', ordem: 1, produtoPai: { cloneInfo: false } }], ['S1', 'S', false, { nome: 'TESTE:S1', ordem: 2, produtoPai: { cloneInfo: false } }]]], ['D-PAI', 'V', false, [['E1', 'E', true, { nome: 'TESTE:E1', ordem: 1, produtoPai: { cloneInfo: false } }], ['S1', 'S', false, { nome: 'TESTE:S1', ordem: 2, produtoPai: { cloneInfo: false } }]]]]);
-      assert.deepStrictEqual([cs[1].estrutura.componentes, cs[0].preco, cs[0].tributacao.ncm, cs.every((c) => !c.midia && !c.gtin), cs.map((c) => 'variacoes' in c)], [[{ produto: { id: 50 }, componente: { id: 50 }, quantidade: 2 }], 12.34, '6805.20.00', true, [false, false, true, true]], T('o produto solto vai sem a lista de variações'));
+        ['C-PAI', 'V', false, [['E1', 'E', true, { nome: 'TESTE:E1', ordem: 1, produtoPai: { cloneInfo: false } }], ['S1', 'S', false, { nome: 'TESTE:S1', ordem: 2, produtoPai: { cloneInfo: false } }]]], ['D-PAI', 'V', false, [['E1', 'E', true, { nome: 'TESTE:E1', ordem: 1, produtoPai: { cloneInfo: false } }], ['S1', 'S', false, { nome: 'TESTE:S1', ordem: 2, produtoPai: { cloneInfo: false } }]]], ['E-PAI', 'S', false, []]]);
+      assert.deepStrictEqual([cs[1].estrutura.componentes, cs[0].preco, cs[0].tributacao.ncm, cs.every((c) => !c.gtin), cs.map((c) => 'variacoes' in c), cs.map((c) => c.midia), e.ativos, e.passos[11].nasceuComFoto, e.passos[11].fotos, e.passos[0].nasceuComFoto], [[{ produto: { id: 50 }, componente: { id: 50 }, quantidade: 2 }], 12.34, '6805.20.00', true, [false, false, true, true, false],
+        [undefined, undefined, undefined, undefined, { imagens: { externa: [{ link: LINK }] } }], false, false, { PAI: 0 }, undefined], T('o produto solto vai sem a lista de variações; só o último nasce com a foto (pelo campo do painel) — e neste Bling ela não fica'));
       assert.ok(eans.length === 4 && new Set(eans).size === 4 && eans.every((g) => /^29\d{11}$/.test(g) && sonda.ean13(g.slice(0, 12)) === g), T('EANs: ' + eans));
       assert.deepStrictEqual([sonda.ean13('789123456789'), sonda.ean13('789000000001'), sonda.ean13('400638133393'), passoDe(e, 'C', 'PAI') && e.passos[4].eans, e.passos[0].eans], ['7891234567895', '7890000000017', '4006381333931', 'os 2 EANs de teste ficaram gravados', undefined]);
       /* a foto vai PELO CAMINHO DO PAINEL: o "externa" e, como não gravou, o oficial — 2 pedidos por produto; no que tem composição, com a estrutura junto (sem ela o Bling recusa) */
       const ps = m.feitos.filter((x) => x.m === 'PATCH');
       assert.deepStrictEqual([ps.length, ps.slice(0, 4).map((x) => Object.keys(x.c.midia.imagens)[0]), ps[0].c, Object.keys(ps[2].c), ps[2].c.estrutura.componentes], [14, ['externa', 'imagensURL', 'externa', 'imagensURL'], { midia: { imagens: { externa: [{ link: LINK }] } } }, ['midia', 'estrutura'], [{ componente: { id: 50 }, quantidade: 2 }]]);
-      assert.ok(ditos.some((t) => /^\[imagens-teste SONDA\] diego começou/.test(t)) && ditos.some((t) => /^\[imagens-teste SONDA\] a rodada acabou: 11 passo\(s\), apagou 8, sobrou 0$/.test(t)), T(ditos.join(' | '))); }
+      assert.ok(ditos.some((t) => t === '[imagens-teste SONDA] diego começou a sonda das fotos (componente 5xLIXA-600)') && ditos.some((t) => /^\[imagens-teste SONDA\] a rodada acabou: 12 passo\(s\), apagou 9, sobrou 0$/.test(t)), T(ditos.join(' | '))); }
 
     /* ═ o Bling que grava: "gravou", por qual campo, e as fotos de cada um a cada passo (na 2ª família, as variações ganham a foto com o pai ainda sem) ═ */
     { const m = mundo({ patch: 'grava' }), e = await m.roda(); travas(m, e);
@@ -149,6 +153,17 @@ function travas(m, e) {
     /* o aviso do Bling que repete o link da foto: o que a sonda mostra não leva o link */
     { const m = mundo({ patch: 'avisa' }), e = await m.roda(); travas(m, e); assert.strictEqual(passoDe(e, 'A', 'PAI').bling, 'o Bling aceitou, mas ficou com 0 foto(s) em vez de 1, pelos dois campos de foto da API dele — o Bling respondeu: imagem ignorada: (o link da foto)'); }
 
+    /* ═ (3ª versão) `ativos: true`: os produtos de teste nascem ATIVOS (a `travas` confere cada um) — e vão embora no fim do mesmo jeito. Só o `true` liga ═ */
+    { const m = mundo({ patch: 'grava' }), e = await m.roda({ ativos: true }); travas(m, e); const cs = m.feitos.filter((x) => x.m === 'POST').flatMap((x) => [x.c].concat(x.c.variacoes || []));
+      assert.deepStrictEqual([e.ativos, cs.length, cs.every((c) => c.situacao === 'A'), e.sobrou, e.apagou.length, soTeste(m.banco), gravacoes(e)], [true, 9, true, [], 9, true, esperado(true, true, true, true, true, true, true)]);
+      assert.ok(ditos.includes('[imagens-teste SONDA] diego começou a sonda das fotos (componente 5xLIXA-600, produtos de teste ATIVOS)'), T(ditos.slice(-4).join(' | '))); }
+    for (const ativos of ['sim', 1, 'true', {}, null, undefined, false]) { const m = mundo(), e = await m.roda({ ativos }); travas(m, e); assert.strictEqual(e.ativos, false, T('ativos ' + JSON.stringify(ativos))); }
+    /* ═ o produto simples criado JÁ COM A FOTO (pelo campo do painel): no Bling em que a criação guarda a foto, a sonda diz que nasceu com ela — pela foto, não pela contagem ═ */
+    { const m = mundo({ postFoto: 'grava' }), e = await m.roda(); travas(m, e); const p = e.passos[11];
+      assert.deepStrictEqual([p.nasceuComFoto, p.fotos, p.aceito, e.passos.filter((x) => 'nasceuComFoto' in x).length, m.feitos.filter((x) => x.m === 'POST').map((x) => !!x.c.midia)], [true, { PAI: 1 }, true, 1, [false, false, false, false, true]], T(JSON.stringify(p))); }
+    /* o produto que nasce com OUTRA foto (o Bling pôs uma dele) não nasceu com a NOSSA */
+    { const m = mundo({ antes: (me, id) => { if (me === 'GET' && id === 108 && m.banco[108]) m.banco[108].midia.imagens.externas = [{ link: 'https://fotos.exemplo/padrao-do-bling.jpg' }]; return null; } }), e = await m.roda(); travas(m, e); assert.deepStrictEqual([e.passos[11].nasceuComFoto, e.passos[11].fotos], [false, { PAI: 1 }]); }
+
     /* ═ O QUE A SONDA EXISTE PRA SEPARAR — cada Bling dá um desenho diferente ═ */
     /* só o produto solto grava: o defeito é da família de variações */
     { const m = mundo({ patch: 'so-solto' }), e = await m.roda(); travas(m, e); assert.deepStrictEqual(gravacoes(e), esperado(true, true, false, false, false, false, false)); }
@@ -157,24 +172,26 @@ function travas(m, e) {
     /* só o recém-criado grava: a família antiga (a `velha`, conferida como de teste) não — e ela NÃO é apagada pela rodada */
     { const m = mundo({ patch: 'so-novo', semear: comVelha() }), e = await m.roda({ velha: 900 }); travas(m, e); const a = e.passos[11];
       assert.deepStrictEqual([gravacoes(e), e.passos.length, a, e.familias[4], e.sobrou, e.apagou.length, [900, 901, 902].map((id) => m.banco[id].situacao)],
-        [esperado(true, true, true, true, true, true, true).concat([['C', 'PAI', false], ['C', 'E1', false], ['C', 'S1', false]]), 15, { passo: 'achar a família de teste antiga (o pai é o id 900)', familia: VELHA, aceito: true, bling: 'é de teste: PAI, E1, S1', fotos: { PAI: 0, E1: 0, S1: 0 } }, { sku: VELHA, ids: { PAI: 900, E1: 901, S1: 902 }, antiga: true }, [], 8, ['I', 'I', 'I']], T(JSON.stringify(e.passos.slice(11))));
-      assert.deepStrictEqual(e.passos.slice(12).map((p) => p.passo), ['o PAI com variações, de uma família criada há horas', 'a variação COM composição, de uma família criada há horas', 'a variação simples, de uma família criada há horas']); }
+        [esperado(true, true, true, true, true, true, true).concat([['C', 'PAI', false], ['C', 'E1', false], ['C', 'S1', false]]), 16, { passo: 'achar a família de teste antiga (o pai é o id 900)', familia: VELHA, aceito: true, bling: 'é de teste: PAI, E1, S1', fotos: { PAI: 0, E1: 0, S1: 0 } }, { sku: VELHA, ids: { PAI: 900, E1: 901, S1: 902 }, antiga: true }, [], 9, ['I', 'I', 'I']], T(JSON.stringify(e.passos.slice(11))));
+      assert.deepStrictEqual(e.passos.slice(12, 15).map((p) => p.passo), ['o PAI com variações, de uma família criada há horas', 'a variação COM composição, de uma família criada há horas', 'a variação simples, de uma família criada há horas']); }
     /* e no Bling que grava em tudo, a antiga também ganha a foto */
-    { const m = mundo({ patch: 'grava', semear: comVelha(), resumo: true }), e = await m.roda({ velha: 900 }); travas(m, e); assert.deepStrictEqual([e.passos.slice(12).map((p) => p.gravou), e.passos[14].fotos, m.banco[901].midia.imagens.externas], [[true, true, true], { PAI: 1, E1: 1, S1: 1 }, [{ link: LINK }]]); }
+    { const m = mundo({ patch: 'grava', semear: comVelha(), resumo: true }), e = await m.roda({ velha: 900 }); travas(m, e); assert.deepStrictEqual([e.passos.slice(12, 15).map((p) => p.gravou), e.passos[14].fotos, m.banco[901].midia.imagens.externas], [[true, true, true], { PAI: 1, E1: 1, S1: 1 }, [{ link: LINK }]]); }
 
     /* ═ A TRAVA da `velha`: o id que NÃO é o pai de uma família de teste — a sonda lê, diz e não mexe (e a rodada segue) ═ */
     { const m = mundo({ patch: 'grava', semear: comVelha() }), e = await m.roda({ velha: 50 }); travas(m, e);
-      assert.deepStrictEqual([e.passos.length, e.passos[11], m.feitos.filter((x) => x.id === 50 || x.id >= 900)], [12, { passo: 'achar a família de teste antiga (o pai é o id 50)', familia: null, aceito: false, bling: 'o id 50 não é o pai de uma família de teste da sonda (o SKU, o nome ou a situação não batem): não mexo' }, []]); }
-    { const m = mundo({ patch: 'grava' }), e = await m.roda({ velha: 777 }); travas(m, e); assert.deepStrictEqual([e.passos.length, e.passos[11].bling], [12, 'o id 777 não existe no Bling']); }
-    /* a variação (não o pai), o de teste que alguém ATIVOU, o que já está na lixeira, e o que tem o SKU de teste com outro nome: nenhum serve */
-    for (const [semear, id] of [[comVelha(), 901], [comVelha('A'), 900], [comVelha('E'), 900], [(b) => { comVelha()(b); b[900].nome = 'Lixa de verdade'; }, 900]]) { const m = mundo({ patch: 'grava', semear }), e = await m.roda({ velha: id });
+      assert.deepStrictEqual([e.passos.length, e.passos[11], m.feitos.filter((x) => x.id === 50 || x.id >= 900)], [13, { passo: 'achar a família de teste antiga (o pai é o id 50)', familia: null, aceito: false, bling: 'o id 50 não é o pai de uma família de teste da sonda (o SKU, o nome ou a situação não batem): não mexo' }, []]); }
+    { const m = mundo({ patch: 'grava' }), e = await m.roda({ velha: 777 }); travas(m, e); assert.deepStrictEqual([e.passos.length, e.passos[11].bling], [13, 'o id 777 não existe no Bling']); }
+    /* a variação (não o pai), o que já está na lixeira, e o que tem o SKU de teste com outro nome (ou o nome com outro SKU): nenhum serve */
+    for (const [semear, id] of [[comVelha(), 901], [comVelha('E'), 900], [(b) => { comVelha()(b); b[900].nome = 'Lixa de verdade'; }, 900], [(b) => { comVelha()(b); b[900].codigo = 'LIXA-PAI'; }, 900]]) { const m = mundo({ patch: 'grava', semear }), e = await m.roda({ velha: id });
       assert.deepStrictEqual([e.passos[11].aceito, /não é o pai de uma família de teste/.test(e.passos[11].bling), m.feitos.filter((x) => x.id >= 900), m.banco[900].midia.imagens.externas], [false, true, [], []], T('velha ' + id)); }
+    /* a família antiga ATIVA (a sonda que cria ativo pode ter deixado assim) também é de teste: é medida */
+    { const m = mundo({ patch: 'grava', semear: comVelha('A') }), e = await m.roda({ velha: 900 }); assert.deepStrictEqual([e.passos[11].aceito, e.passos.slice(12, 15).map((p) => p.gravou), m.banco[900].situacao], [true, [true, true, true], 'A']); }
     /* a antiga com uma variação que não se deixa ler (o pai só diz os ids): a família inteira ou nada — a sonda diz e não mede pela metade */
     { const m = mundo({ patch: 'grava', resumo: true, semear: comVelha(), antes: (me, id) => (me === 'GET' && id === 901 ? [500, {}] : null) }), e = await m.roda({ velha: 900 }); travas(m, e);
-      assert.deepStrictEqual([e.passos.length, e.passos[11].aceito, e.passos[11].bling, m.feitos.filter((x) => x.id >= 900), e.familias.length], [12, false, 'não consegui ler a família inteira (alguma variação dela não se deixou ler): não mexo nela', [], 4]); }
+      assert.deepStrictEqual([e.passos.length, e.passos[11].aceito, e.passos[11].bling, m.feitos.filter((x) => x.id >= 900), e.familias.length], [13, false, 'não consegui ler a família inteira (alguma variação dela não se deixou ler): não mexo nela', [], 5]); }
     /* a antiga que não deu pra ler: dito, e nada é mexido nela */
     { const m = mundo({ patch: 'grava', semear: comVelha(), antes: (me, id) => (me === 'GET' && id === 900 ? [500, { erro: LINK }] : null) }), e = await m.roda({ velha: 900 }); travas(m, e);
-      assert.deepStrictEqual([e.passos.length, e.passos[11].aceito, e.passos[11].bling, m.feitos.filter((x) => x.id >= 900)], [12, false, 'não consegui ler: HTTP 500: {"erro":"(o link da foto)"}', []]); }
+      assert.deepStrictEqual([e.passos.length, e.passos[11].aceito, e.passos[11].bling, m.feitos.filter((x) => x.id >= 900)], [13, false, 'não consegui ler: HTTP 500: {"erro":"(o link da foto)"}', []]); }
 
     /* ═ "NÃO SEI" não é "não gravou": o Bling que RECUSA a foto (400, repetindo o link — a resposta da sonda não leva) × o que CAI no meio ═ */
     { const m = mundo({ patch: 'recusa' }), e = await m.roda(); travas(m, e); const p = passoDe(e, 'A', 'PAI');
@@ -186,13 +203,13 @@ function travas(m, e) {
       assert.deepStrictEqual([p.gravou, p.bling, p.fotos], [true, 'não sei se gravou — HTTP ' + st + ': {} — mas, lida de volta, a foto ESTÁ no produto', { PAI: 1 }], T(JSON.stringify(p))); }
     /* (Codex, #2678) o produto que JÁ TINHA OUTRA foto, no Bling que ignora o pedido: a contagem bate (1 e 1) e o painel dá por gravado — a sonda confere a foto e diz que NÃO gravou */
     { const outra = 'https://fotos.exemplo/de-antes.jpg', m = mundo({ semear: comVelha('I', [outra]) }), e = await m.roda({ velha: 900 }); travas(m, e);
-      assert.deepStrictEqual([e.passos.slice(12).map((p) => [p.gravou, p.bling]), e.passos[14].fotos, [900, 901, 902].map((id) => m.banco[id].midia.imagens.externas)],
-        [Array(3).fill([false, 'o painel deu por gravado (a contagem de fotos bateu), mas ESTA foto não está no produto: o Bling ignorou o pedido']), { PAI: 1, E1: 1, S1: 1 }, Array(3).fill([{ link: outra }])], T(JSON.stringify(e.passos.slice(12)))); }
+      assert.deepStrictEqual([e.passos.slice(12, 15).map((p) => [p.gravou, p.bling]), e.passos[14].fotos, [900, 901, 902].map((id) => m.banco[id].midia.imagens.externas)],
+        [Array(3).fill([false, 'o painel deu por gravado (a contagem de fotos bateu), mas ESTA foto não está no produto: o Bling ignorou o pedido']), { PAI: 1, E1: 1, S1: 1 }, Array(3).fill([{ link: outra }])], T(JSON.stringify(e.passos.slice(12, 15)))); }
     /* e no Bling que grava, a foto de antes é trocada: gravou */
-    { const m = mundo({ patch: 'grava', semear: comVelha('I', ['https://fotos.exemplo/de-antes.jpg']) }), e = await m.roda({ velha: 900 }); travas(m, e); assert.deepStrictEqual([e.passos.slice(12).map((p) => p.gravou), m.banco[900].midia.imagens.externas], [[true, true, true], [{ link: LINK }]]); }
+    { const m = mundo({ patch: 'grava', semear: comVelha('I', ['https://fotos.exemplo/de-antes.jpg']) }), e = await m.roda({ velha: 900 }); travas(m, e); assert.deepStrictEqual([e.passos.slice(12, 15).map((p) => p.gravou), m.banco[900].midia.imagens.externas], [[true, true, true], [{ link: LINK }]]); }
     /* o produto que já tinha ESTA foto não mede nada: a sonda diz, e nem o mexe */
     { const m = mundo({ patch: 'grava', semear: comVelha('I', [LINK]) }), e = await m.roda({ velha: 900 }); travas(m, e);
-      assert.deepStrictEqual([e.passos.slice(12).map((p) => [p.gravou, p.bling, p.mudou]), e.passos[12].fotos, m.feitos.filter((x) => x.id >= 900)], [Array(3).fill([null, 'este produto já tinha esta foto antes do passo: nele não dá pra medir (não mexi)', []]), { PAI: 1, E1: 1, S1: 1 }, []]); }
+      assert.deepStrictEqual([e.passos.slice(12, 15).map((p) => [p.gravou, p.bling, p.mudou]), e.passos[12].fotos, m.feitos.filter((x) => x.id >= 900)], [Array(3).fill([null, 'este produto já tinha esta foto antes do passo: nele não dá pra medir (não mexi)', []]), { PAI: 1, E1: 1, S1: 1 }, []]); }
     /* o painel diz que não gravou (a contagem não bateu: o Bling trocou a 1ª e deixou a outra que havia) — e a foto ESTÁ lá: gravou, e fica dito */
     { const m = mundo({ patch: 'so-a-primeira', semear: comVelha('I', ['https://fotos.exemplo/a.jpg', 'https://fotos.exemplo/b.jpg']) }), e = await m.roda({ velha: 900 }); travas(m, e); const p = e.passos[12];
       assert.deepStrictEqual([p.gravou, /^o Bling aceitou, mas ficou com 2 foto\(s\) em vez de 1.* — mas, lida de volta, a foto ESTÁ no produto$/.test(p.bling), p.fotos.PAI], [true, true, 2], T(JSON.stringify(p))); }
@@ -205,32 +222,34 @@ function travas(m, e) {
 
     /* ═ APAGAR: o Bling em que o DELETE só vale no que já está na lixeira — a sonda manda pra lixeira e apaga; e diz o que ele respondeu na 1ª recusa (sem o link) ═ */
     { const m = mundo({ apagar: 'so-da-lixeira' }), e = await m.roda(); travas(m, e);
-      assert.deepStrictEqual([e.sobrou, e.apagou.length, e.apagou.some((s) => /lixeira/.test(s)), e.naoApagouPorque, soTeste(m.banco)], [[], 8, false, ['o DELETE — HTTP 400: {"error":{"description":"O produto não pode ser removido"}}'], true], T(JSON.stringify([e.sobrou, e.apagou, e.naoApagouPorque])));
+      assert.deepStrictEqual([e.sobrou, e.apagou.length, e.apagou.some((s) => /lixeira/.test(s)), e.naoApagouPorque, soTeste(m.banco)], [[], 9, false, ['o DELETE — HTTP 400: {"error":{"description":"O produto não pode ser removido"}}'], true], T(JSON.stringify([e.sobrou, e.apagou, e.naoApagouPorque])));
       const a = m.feitos.filter((x) => x.id === 100).map((x) => x.m + (x.situ ? ' situacoes ' + JSON.stringify(x.c) : '')); assert.deepStrictEqual(a.slice(-3), ['DELETE', 'PATCH situacoes {"situacao":"E"}', 'DELETE'], T('a ordem: ' + a)); }
     /* a recusa do DELETE que repete o link da foto: o porquê fica dito sem ele */
     { const m = mundo({ antes: (me) => (me === 'DELETE' ? [400, { error: { description: 'não removo o produto da imagem ' + LINK } }] : null) }), e = await m.roda(); travas(m, e);
-      assert.deepStrictEqual([e.naoApagouPorque[0], e.sobrou, e.apagou.length], ['o DELETE — HTTP 400: {"error":{"description":"não removo o produto da imagem (o link da foto)"}}', [], 8]); }
+      assert.deepStrictEqual([e.naoApagouPorque[0], e.sobrou, e.apagou.length], ['o DELETE — HTTP 400: {"error":{"description":"não removo o produto da imagem (o link da foto)"}}', [], 9]); }
     /* o Bling em que a lixeira é um por um (as variações não vão junto com o pai): cada variação vai pra lixeira e é apagada de vez */
-    { const m = mundo({ apagar: 'so-da-lixeira', lixeira: 'so-ele' }), e = await m.roda(); travas(m, e); assert.deepStrictEqual([e.sobrou, e.apagou.length, e.apagou.some((s) => /lixeira/.test(s)), soTeste(m.banco)], [[], 8, false, true], T(JSON.stringify(e.apagou))); }
+    { const m = mundo({ apagar: 'so-da-lixeira', lixeira: 'so-ele' }), e = await m.roda(); travas(m, e); assert.deepStrictEqual([e.sobrou, e.apagou.length, e.apagou.some((s) => /lixeira/.test(s)), soTeste(m.banco)], [[], 9, false, true], T(JSON.stringify(e.apagou))); }
     /* o Bling que manda pra lixeira e NÃO apaga de vez: fica dito que está na lixeira — saiu das listas, e não é dado por sumido */
     { const m = mundo({ apagar: 'nada' }), e = await m.roda(); travas(m, e);
-      assert.deepStrictEqual([e.sobrou, e.apagou.length, e.apagou.every((s) => / \(na lixeira do Bling\)$/.test(s)), e.naoApagouPorque.map((t) => t.split(' — ')[0]), Object.values(m.banco).filter((p) => p.id >= 100).every((p) => p.situacao === 'E')], [[], 8, true, ['o DELETE', 'o DELETE do que já está na lixeira'], true], T(JSON.stringify([e.apagou, e.naoApagouPorque]))); }
+      assert.deepStrictEqual([e.sobrou, e.apagou.length, e.apagou.every((s) => / \(na lixeira do Bling\)$/.test(s)), e.naoApagouPorque.map((t) => t.split(' — ')[0]), Object.values(m.banco).filter((p) => p.id >= 100).every((p) => p.situacao === 'E')], [[], 9, true, ['o DELETE', 'o DELETE do que já está na lixeira'], true], T(JSON.stringify([e.apagou, e.naoApagouPorque]))); }
     /* o que não deixa apagar nem mandar pra lixeira: a sonda diz o que sobrou, pelo SKU, e por quê */
     { const m = mundo({ apagar: 'nada', lixeira: 'recusa' }), e = await m.roda(); travas(m, e);
-      assert.deepStrictEqual([e.apagou, e.sobrou.length, e.sobrou.every((s) => /^ZZSONDA\w+-(PAI|[ES]1)$/.test(s)), e.naoApagouPorque.map((t) => t.split(' — ')[0]), Object.values(m.banco).filter((p) => p.id >= 100).every((p) => p.situacao === 'I')], [[], 8, true, ['o DELETE', 'mandar pra lixeira'], true], T('sobrou: ' + e.sobrou)); }
+      assert.deepStrictEqual([e.apagou, e.sobrou.length, e.sobrou.every((s) => /^ZZSONDA\w+-(PAI|[ES]1)$/.test(s)), e.naoApagouPorque.map((t) => t.split(' — ')[0]), Object.values(m.banco).filter((p) => p.id >= 100).every((p) => p.situacao === 'I')], [[], 9, true, ['o DELETE', 'mandar pra lixeira'], true], T('sobrou: ' + e.sobrou)); }
     /* o DELETE que fica SEM RESPOSTA (500): não se manda pra lixeira no escuro — sobra, e é dito */
-    { const m = mundo({ apagar: 'cai' }), e = await m.roda(); travas(m, e); assert.deepStrictEqual([e.apagou, e.sobrou.length, m.feitos.filter((x) => x.situ).length, e.naoApagouPorque], [[], 8, 0, ['o DELETE — HTTP 500: {}']]); }
+    { const m = mundo({ apagar: 'cai' }), e = await m.roda(); travas(m, e); assert.deepStrictEqual([e.apagou, e.sobrou.length, m.feitos.filter((x) => x.situ).length, e.naoApagouPorque], [[], 9, 0, ['o DELETE — HTTP 500: {}']]); }
     /* o Bling que só apaga um de cada vez (a sonda apaga as variações e o pai) e o que só deixa apagar o pai depois das variações */
-    for (const apagar of ['so-ele', 'filhas-antes']) { const m = mundo({ apagar }), e = await m.roda(); travas(m, e); assert.deepStrictEqual([e.sobrou, e.apagou.length, e.apagou.some((s) => /lixeira/.test(s)), soTeste(m.banco), e.naoApagouPorque.length], [[], 8, false, true, apagar === 'so-ele' ? 0 : 2], T(apagar + ': ' + e.sobrou + ' · ' + e.naoApagouPorque)); }
+    for (const apagar of ['so-ele', 'filhas-antes']) { const m = mundo({ apagar }), e = await m.roda(); travas(m, e); assert.deepStrictEqual([e.sobrou, e.apagou.length, e.apagou.some((s) => /lixeira/.test(s)), soTeste(m.banco), e.naoApagouPorque.length], [[], 9, false, true, apagar === 'so-ele' ? 0 : 2], T(apagar + ': ' + e.sobrou + ' · ' + e.naoApagouPorque)); }
 
     /* ═ LIMPAR o que sobrou de rodadas de antes: cada id é LIDO, e só o pai de um produto de teste (com as variações dele) é apagado ═ */
     { const m = mundo({ semear: comVelha() }), e = await m.limpa([900, 50, 777, 901, 900]); travas(m, e);
       assert.deepStrictEqual([e.limpando, e.rodando, e.quem, e.apagou, e.sobrou, e.familias, e.naoApagouPorque, soTeste(m.banco), m.feitos.map((x) => x.m + ' ' + x.id)], [true, false, 'diego', [VELHA + '-PAI', VELHA + '-E1', VELHA + '-S1'], [], [{ sku: VELHA, ids: { PAI: 900, E1: 901, S1: 902 } }], [], true, ['DELETE 900']], T(JSON.stringify(e)));
       assert.deepStrictEqual(e.recusados, ['id 50: não é o pai de um produto de teste da sonda (o SKU, o nome ou a situação não batem) — não mexo', 'id 777: não existe (mais) no Bling', 'id 901: não existe (mais) no Bling']);
       assert.ok(ditos.some((t) => t === '[imagens-teste SONDA] diego mandou apagar 4 produto(s) de teste') && ditos.some((t) => t === '[imagens-teste SONDA] a limpeza acabou: 0 passo(s), apagou 3, sobrou 0'), T(ditos.slice(-3).join(' | '))); }
-    /* a variação mandada no lugar do pai, o de teste que alguém ativou e o de nome trocado: não são apagados */
-    for (const [semear, id] of [[comVelha(), 901], [comVelha('A'), 900], [(b) => { comVelha()(b); b[900].nome = 'Lixa de verdade'; }, 900], [(b) => { comVelha()(b); b[900].codigo = 'ZZSONDA-PAI'; }, 900]]) { const m = mundo({ semear }), e = await m.limpa([id]);
+    /* a variação mandada no lugar do pai, o de nome trocado e o de SKU trocado: não são apagados (precisa do SKU E do nome de teste) */
+    for (const [semear, id] of [[comVelha(), 901], [(b) => { comVelha()(b); b[900].nome = 'Lixa de verdade'; }, 900], [(b) => { comVelha()(b); b[900].codigo = 'ZZSONDA-PAI'; }, 900], [(b) => { comVelha()(b); b[900].codigo = 'LIXA-PAI'; }, 900]]) { const m = mundo({ semear }), e = await m.limpa([id]);
       assert.deepStrictEqual([e.apagou, e.recusados.length, m.feitos, Object.keys(m.banco).length], [[], 1, [], 4], T('limpar ' + id + ': ' + JSON.stringify(e.recusados))); }
+    /* o de teste que ficou ATIVO (a rodada com `ativos` interrompida) é de teste do mesmo jeito: sai */
+    { const m = mundo({ semear: comVelha('A') }), e = await m.limpa([900]); travas(m, e); assert.deepStrictEqual([e.apagou.length, e.recusados, soTeste(m.banco)], [3, [], true]); }
     /* o que já está na lixeira é de teste e sai de vez; no Bling em que o DELETE só vale na lixeira, o inativo vai pra lá antes */
     { const m = mundo({ semear: comVelha('E'), apagar: 'so-da-lixeira' }), e = await m.limpa([900]); travas(m, e); assert.deepStrictEqual([e.apagou.length, e.sobrou, soTeste(m.banco), m.feitos.map((x) => x.m)], [3, [], true, ['DELETE']]); }
     { const m = mundo({ semear: comVelha(), apagar: 'so-da-lixeira' }), e = await m.limpa([900]); travas(m, e); assert.deepStrictEqual([e.apagou, e.sobrou, soTeste(m.banco), m.feitos.map((x) => x.m + (x.situ ? ' lixeira' : ''))], [[VELHA + '-PAI', VELHA + '-E1', VELHA + '-S1'], [], true, ['DELETE', 'PATCH lixeira', 'DELETE']]); }
@@ -249,7 +268,7 @@ function travas(m, e) {
     /* ═ o EAN: o Bling que RECUSA a criação com o EAN de teste — a família nasce sem (um pedido a mais, só depois da recusa) e a sonda diz que ali não mede o EAN ═ */
     { const m = mundo({ ean: 'recusa' }), e = await m.roda(); travas(m, e); const p = e.passos[4], posts = m.feitos.filter((x) => x.m === 'POST');
       assert.deepStrictEqual([posts.length, posts.map((x) => (x.c.variacoes || []).some((v) => v.gtin)), p.aceito, p.eans, /^o Bling recusou a criação com os EANs de teste \(HTTP 400: .*GTIN inválido.*\): criada SEM EAN — nesta família a sonda não mede se o EAN se perde$/.test(p.semEan), e.passos.length, e.sobrou],
-        [6, [false, false, true, false, true, false], true, undefined, true, 11, []], T(JSON.stringify(p))); }
+        [7, [false, false, true, false, true, false, false], true, undefined, true, 12, []], T(JSON.stringify(p))); }
     /* o Bling que cria e NÃO guarda o EAN: dito, com as variações em que faltou */
     { const m = mundo({ ean: 'some' }), e = await m.roda(); travas(m, e); assert.strictEqual(e.passos[4].eans, 'o Bling NÃO guardou o EAN de teste em E1, S1: nessa(s) a sonda não mede se o EAN se perde'); }
 
@@ -259,9 +278,9 @@ function travas(m, e) {
 
     /* ═ a criação que não se sabe se aconteceu (o Bling caiu sem responder e o SKU não aparece na busca): fica dito pra procurar, pelo SKU; sem resposta não se cria de novo ═ */
     { let n = 0; const m = mundo({ antes: (me, id) => (me === 'POST' && ++n === 2 ? [500, {}] : null) }), e = await m.roda(); travas(m, e);
-      assert.deepStrictEqual([e.sobrou.length, /^ZZSONDA\w+B-PAI \(não sei se foi criada: procure no Bling\)$/.test(e.sobrou[0]), m.feitos.filter((x) => x.m === 'POST').length, e.apagou.length], [1, true, 3, 7], T('sobrou: ' + e.sobrou)); }
+      assert.deepStrictEqual([e.sobrou.length, /^ZZSONDA\w+B-PAI \(não sei se foi criada: procure no Bling\)$/.test(e.sobrou[0]), m.feitos.filter((x) => x.m === 'POST').length, e.apagou.length], [1, true, 4, 8], T('sobrou: ' + e.sobrou)); }
     /* a criação que o Bling FEZ e respondeu 500: o produto de teste é inativo, e a busca de sempre só vê o ativo — a sonda procura entre TODOS, acha, mede e apaga */
-    { const m = mundo({ postCai: 3 }), e = await m.roda(); travas(m, e); assert.deepStrictEqual([e.sobrou, e.apagou.length, e.passos[4].aceito, gravacoes(e).length, soTeste(m.banco), m.feitos.filter((x) => x.m === 'POST').length], [[], 8, true, 7, true, 4], T('sobrou: ' + e.sobrou + ' — sem resposta não se cria de novo (podia criar duas)')); }
+    { const m = mundo({ postCai: 3 }), e = await m.roda(); travas(m, e); assert.deepStrictEqual([e.sobrou, e.apagou.length, e.passos[4].aceito, gravacoes(e).length, soTeste(m.banco), m.feitos.filter((x) => x.m === 'POST').length], [[], 9, true, 7, true, 5], T('sobrou: ' + e.sobrou + ' — sem resposta não se cria de novo (podia criar duas)')); }
     /* ═ o pai que NÃO SE LÊ (nem na criação, nem na hora de apagar), num Bling que apaga um de cada vez: as variações são achadas pelos ids que a criação devolveu (conferidos
        pelo SKU) e apagadas; o pai, que não deu pra reler, não é dado por apagado ═ */
     { const m = mundo({ apagar: 'so-ele', antes: (me, id) => (me === 'GET' && id === 102 ? [500, {}] : null) }), e = await m.roda(); travas(m, e); const C = e.passos[4].familia;
@@ -279,28 +298,28 @@ function travas(m, e) {
       assert.deepStrictEqual([e.quebrou, e.rodando, e.sobrou, e.apagou.length, m.feitos.filter((x) => x.m === 'POST').length, soTeste(m.banco)], ['montagem quebrou em (o link da foto)', false, [], 1, 1, true], T(JSON.stringify(e).slice(0, 500))); }
     /* a criação recusada: nada foi criado, nada é alterado nem apagado */
     { const m = mundo({ antes: (me) => (me === 'POST' ? [400, { error: { description: 'situação inválida' } }] : null) }), e = await m.roda(); travas(m, e);
-      assert.deepStrictEqual([e.passos.map((p) => p.aceito), e.passos[0].bling, m.feitos.filter((x) => x.m !== 'POST'), e.apagou, e.sobrou], [[false, false, false, false], 'HTTP 400: {"error":{"description":"situação inválida"}}', [], [], []]); }
+      assert.deepStrictEqual([e.passos.map((p) => p.aceito), e.passos[0].bling, m.feitos.filter((x) => x.m !== 'POST'), e.apagou, e.sobrou], [[false, false, false, false, false], 'HTTP 400: {"error":{"description":"situação inválida"}}', [], [], []]); }
 
     /* ═ uma por vez: duas que chegam JUNTAS — só uma começa ═ */
     { const m = mundo(), x = { componente: '5xLIXA-600', link: LINK }, r = await Promise.all([m.pede(x), m.pede(x)]);
       assert.deepStrictEqual(r.map((y) => y.st).sort(), [200, 409], T(JSON.stringify(r))); await m.acaba();
-      assert.strictEqual(m.feitos.filter((y) => y.m === 'POST').length, 4, T('só uma rodada criou produto')); travas(m, m.S.estado()); }
+      assert.strictEqual(m.feitos.filter((y) => y.m === 'POST').length, 5, T('só uma rodada criou produto')); travas(m, m.S.estado()); }
     /* a 2ª que chega com a 1ª rodando é recusada, e a 1ª segue */
     { const m = mundo(), r1 = await m.pede({ componente: '5xLIXA-600', link: LINK }), r2 = await m.pede({ componente: '5xLIXA-600', link: LINK }), meio = (await m.pede({ ver: true })).r;
       assert.deepStrictEqual([r1.st, r2.st, /^já tem uma sonda rodando/.test(r2.r.erro), meio.rodando], [200, 409, true, true]); await m.acaba();
-      assert.deepStrictEqual([m.S.estado().rodando, m.feitos.filter((x) => x.m === 'POST').length], [false, 4], T('só uma rodada criou produto')); travas(m, m.S.estado()); }
+      assert.deepStrictEqual([m.S.estado().rodando, m.feitos.filter((x) => x.m === 'POST').length], [false, 5], T('só uma rodada criou produto')); travas(m, m.S.estado()); }
 
     /* ═ o andamento no disco: a rodada fica guardada (sem o link); o serviço que reinicia no meio não deixa o que foi criado sem registro, e não trava a próxima ═ */
     { const fs = require('fs'), arq = require('path').join(require('os').tmpdir(), 'sonda-teste-' + process.pid + '.json'); try { fs.unlinkSync(arq); } catch (x) { /* não existia */ }
       const m = mundo({ arquivo: arq, patch: 'recusa' }), e = await m.roda(), noDisco = JSON.parse(fs.readFileSync(arq, 'utf8'));
-      assert.deepStrictEqual([noDisco, fs.readFileSync(arq, 'utf8').includes(LINK), noDisco.familias.map((f) => Object.keys(f.ids).length)], [JSON.parse(JSON.stringify(e)), false, [1, 1, 3, 3]], T('o que está no disco é o que a rota mostra'));
+      assert.deepStrictEqual([noDisco, fs.readFileSync(arq, 'utf8').includes(LINK), noDisco.familias.map((f) => Object.keys(f.ids).length)], [JSON.parse(JSON.stringify(e)), false, [1, 1, 3, 3, 1]], T('o que está no disco é o que a rota mostra'));
       /* outro processo (o serviço reiniciou): o que acabou é mostrado como acabou */
       assert.deepStrictEqual((await mundo({ arquivo: arq }).pede({ ver: true })).r, noDisco);
       /* o que estava RODANDO quando o serviço caiu: a rota diz que foi interrompida e o que ela já tinha criado — e uma rodada nova pode começar */
       fs.writeFileSync(arq, JSON.stringify({ rodando: true, quem: 'diego', desde: '2026-12-31T23:00:00.000Z', passos: [{ passo: 'criar um produto SIMPLES solto (ZZSONDAXA)' }], familias: [{ sku: 'ZZSONDAXA', ids: { PAI: 900 } }] }));
       const m2 = mundo({ arquivo: arq }), v = (await m2.pede({ ver: true })).r;
       assert.deepStrictEqual([v.rodando, v.interrompida, v.familias], [false, 'o serviço reiniciou no meio desta rodada (começou 2026-12-31T23:00:00.000Z): o que ela já tinha criado pode ter ficado no Bling — procure por "ZZSONDA" lá e apague o que achar', [{ sku: 'ZZSONDAXA', ids: { PAI: 900 } }]]);
-      const e2 = await m2.roda(); travas(m2, e2); assert.deepStrictEqual([e2.interrompida, e2.passos.length, JSON.parse(fs.readFileSync(arq, 'utf8')).rodando], [undefined, 11, false]);
+      const e2 = await m2.roda(); travas(m2, e2); assert.deepStrictEqual([e2.interrompida, e2.passos.length, JSON.parse(fs.readFileSync(arq, 'utf8')).rodando], [undefined, 12, false]);
       /* a limpeza também fica no disco */
       const m3 = mundo({ arquivo: arq, semear: comVelha() }), e3 = await m3.limpa([900]); assert.deepStrictEqual(JSON.parse(fs.readFileSync(arq, 'utf8')), JSON.parse(JSON.stringify(e3)));
       fs.writeFileSync(arq, '{quebrado'); assert.deepStrictEqual((await mundo({ arquivo: arq }).pede({ ver: true })).r, { nunca: true }); fs.unlinkSync(arq); }
@@ -309,7 +328,8 @@ function travas(m, e) {
     { const t = { codigo: 'ZZSONDAMYC7XBNCA-PAI', nome: MARCA + 'ZZSONDAMYC7XBNCA-PAI', situacao: 'I' }, com = (x) => Object.assign({}, t, x);
       assert.deepStrictEqual([sonda.deTeste(t), sonda.deTeste(com({ situacao: 'E' })), sonda.deTeste(com({ situacao: 'E' }), true), sonda.deTeste(com({ situacao: 'A' }), true), sonda.deTeste(com({ codigo: 'ZZSONDAMYC7XBNCA-S1' })), sonda.deTeste(com({ codigo: 'XZZSONDAMYC7XBNCA-PAI' })),
         sonda.deTeste(com({ codigo: 'ZZSONDAMYC7XBNCF-PAI-X' })), sonda.deTeste(com({ codigo: 'ZZSONDA-PAI' })), sonda.deTeste(com({ nome: 'x ' + t.nome })), sonda.deTeste(com({ nome: undefined })), sonda.deTeste(null), sonda.deTeste(com({ codigo: 'ZZSONDAMYC8GMZFE-PAI' }))],
-        [true, false, true, false, false, false, false, false, false, false, false, true]);
+        [true, false, true, true, false, false, false, false, false, false, false, true]);
+      assert.deepStrictEqual([sonda.deTeste(com({ situacao: 'A' })), sonda.deTeste(com({ situacao: 'E', nome: 'x' }), true), sonda.deTeste(com({ situacao: undefined }))], [true, false, true], T('a situação não decide; só o que está na lixeira não serve pra medir'));
       const p = { id: 7, codigo: 'X', variacoes: [{ id: 8 }], midia: { video: { url: 'v' }, imagens: { externas: [{ link: 'a' }], internas: [{ link: 'i' }] } }, estrutura: { tipoEstoque: 'V', componentes: [{ produto: { id: 3 }, quantidade: 4 }, { componente: { id: 5 }, quantidade: 1 }] } };
       assert.deepStrictEqual([sonda.mudou(null, {}), sonda.mudou(sonda.retrato(p), null), sonda.mudou(sonda.retrato(p), sonda.retrato(p)), sonda.mudou(sonda.retrato(p), sonda.retrato(Object.assign({}, p, { codigo: 'Y', variacoes: [] })))], [[], ['SUMIU (não se lê mais no Bling)'], [], ['codigo: "X" → "Y"', 'variacoes: 1 → 0']]);
       assert.deepStrictEqual(sonda.retrato(p), { id: 7, codigo: 'X', variacoes: 1, 'estrutura.tipoEstoque': 'V', 'estrutura.componentes': [[3, 4], [5, 1]] });
