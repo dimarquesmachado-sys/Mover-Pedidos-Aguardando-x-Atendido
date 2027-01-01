@@ -62,8 +62,14 @@
   {
    "nome": "b3 o adicional do IRPJ some",
    "arquivo": "lib/dre-simulador.js",
-   "de": "cent(ir + cs + mais)",
-   "para": "cent(ir + cs)"
+   "de": "A.percentual + A.adicional",
+   "para": "A.percentual"
+  },
+  {
+   "nome": "b3b a presunção maior some",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "* (1 + acrescimo / 100) *",
+   "para": "* (1 + 0 * acrescimo) *"
   },
   {
    "nome": "b4 o erro da conta vira tela vazia",
