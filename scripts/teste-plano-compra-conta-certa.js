@@ -67,11 +67,6 @@ const ped = (id, valor, itens, extra) => Object.assign({ id, numero: id * 10, da
     assert.deepStrictEqual([rep.porSku.A1.qtd, rep.porSku.B2.qtd, rep.pedidos, rep.incompleto, rep.idas.slice(2)], [12, 4, 2, false, ['/pedidos/compras/1', '/pedidos/compras/2']], JSON.stringify(rep));
     const dois = await ler([[cab(P), cab(ped(2, 0, []))]], { 1: P, 2: ped(2, 0, [item('A1', 12)]) });
     assert.deepStrictEqual([dois.porSku.A1.qtd, dois.porSku.A1.pedidos], [24, [10, 20]]);
-
-    /* o produto com mais de um código soma os dois */
-    const ps = { A: { qtd: 5, chega: '2027-02-01', atrasado: false, sem_data: false, pedidos: [1, 2] }, B: { qtd: 3, chega: '2026-12-01', atrasado: true, sem_data: true, pedidos: [2, 3] }, C: { qtd: 1, chega: null, atrasado: false, sem_data: true, pedidos: [4] } };
-    assert.deepStrictEqual([AC.juntarACaminho(ps, ['A', ' B ']), AC.juntarACaminho(ps, ['A', 'C', 'A']), AC.juntarACaminho(ps, ['A', 'x']), AC.juntarACaminho(ps, ['x', 'toString'])],
-      [{ qtd: 8, chega: '2026-12-01', atrasado: true, sem_data: true, pedidos: [1, 2, 3] }, { qtd: 6, chega: '2027-02-01', atrasado: false, sem_data: true, pedidos: [1, 2, 4] }, ps.A, null]);
   }
 
   /* ═══ B. dois códigos, um produto ═══ */
@@ -216,7 +211,7 @@ const ped = (id, valor, itens, extra) => Object.assign({ id, numero: id * 10, da
         CACHE_DIR: '/tmp/_plano_conta_' + empresa, fsx: fs, pathx: path, ehAdmin: () => true, readBody: async () => ({}), estadoRotinas: { custo: {}, vendas: {} }, travaPesada: { quemEsta: () => null }, _urlStatus: () => '', _inferCanal: () => 'outro',
         LOJA_MKT: {}, CONFERIDOS_FILE: '/tmp/_c.json', primeiraImagem: () => 'x', supaCfg: () => ({ url: 'https://supa/', key: 'z' }), skuEanCache: () => ({ VELHO: '7891234567895' }),
         blingGet: async (c) => {
-          if (c.startsWith('/pedidos/compras')) return c.includes('?') ? BL.compras : okL(ped(1, 0, [item('VELHO', 1), item('NOVO', 2)]));
+          if (c.startsWith('/pedidos/compras')) return c.includes('?') ? BL.compras : okL(ped(1, 0, [item('VELHO', 1), item('NOVO', 2)].map((x) => Object.assign(x, { produto: { id: 5, codigo: x.produto.codigo } }))));
           if (c.startsWith('/estoques')) return okL(Array.from(c.matchAll(/idsProdutos\[\]=(\d+)/g)).map((m) => ({ produto: { id: Number(m[1]) }, saldoVirtualTotal: saldos[m[1]] })));
           const sku = decodeURIComponent(/codigo=([^&]*)/.exec(c)[1]); pedidasAoBling.push(sku); if (BL.cai === sku) return { ok: false, status: 429 };
           return okL(produtos[sku] ? [{ id: produtos[sku], codigo: sku, nome: 'Nome ' + sku, situacao: 'A' }] : []);

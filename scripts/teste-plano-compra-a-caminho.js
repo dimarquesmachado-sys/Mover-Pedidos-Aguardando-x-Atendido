@@ -28,6 +28,8 @@ const DIA = 86400000;
 const hojeSP = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 const mais = (n) => new Date(Date.parse(hojeSP() + 'T00:00:00Z') + n * DIA).toISOString().slice(0, 10);
 const item = (codigo, quantidade, nf) => ({ descricao: 'x', quantidade, valor: 1, notaFiscal: { id: 0, quantidade: nf || 0 }, produto: codigo === undefined ? { id: 1 } : { id: 1, codigo } });
+/* (01/01/2027, GD06) a leitura traz também `itens`, um a um: conferidos em scripts/teste-plano-compra-pelo-id.js */
+const semItensLidos = (v) => { assert.ok(Array.isArray(v.itens), 'a leitura traz os itens'); const r = Object.assign({}, v); delete r.itens; return r; };
 const ped = (id, numero, valor, dataPrevista, itens) => ({ id, numero, data: '2026-11-01', dataPrevista, total: 1, fornecedor: { id: 9 }, situacao: { id: 28, valor }, itens });
 
 (async () => {
@@ -59,18 +61,18 @@ const ped = (id, numero, valor, dataPrevista, itens) => ({ id, numero, data: '20
     const P1 = ped(1, 11, 0, '2027-01-20', [item('A1', 200, 50)]), P2 = ped(2, 12, 3, '2026-12-04', [item('A1', 30)]), P3 = ped(3, 13, 1, '2026-12-01', [item('A1', 999)]);
     const semItens = (p) => { const c = Object.assign({}, p); delete c.itens; return c; };
     let c1 = cena(okL([P1, P3, P2].map(semItens)), { 1: okD(P1), 2: okD(P2) });
-    assert.deepStrictEqual([await AC.lerACaminho(c1.bg, { hoje: '2026-11-24' }), c1.idas], [{ ok: true, porSku: { A1: { qtd: 180, chega: '2026-12-04', atrasado: false, sem_data: false, pedidos: [11, 12] } }, pedidos: 2, incompleto: false, itens_sem_codigo: 0 },
+    assert.deepStrictEqual([semItensLidos(await AC.lerACaminho(c1.bg, { hoje: '2026-11-24' })), c1.idas], [{ ok: true, porSku: { A1: { qtd: 180, chega: '2026-12-04', atrasado: false, sem_data: false, pedidos: [11, 12] } }, pedidos: 2, incompleto: false, itens_sem_codigo: 0 },
       ['/pedidos/compras?pagina=1&limite=100', '/pedidos/compras/1', '/pedidos/compras/2']], 'só os abertos têm o detalhe lido (o atendido não custa chamada)');
     /* nenhum pedido aberto: certeza de ZERO a caminho (não é "não sei") */
-    assert.deepStrictEqual(await AC.lerACaminho(cena(okL([semItens(P3)]), {}).bg, { hoje: '2026-11-24' }), { ok: true, porSku: {}, pedidos: 0, incompleto: false, itens_sem_codigo: 0 });
-    assert.deepStrictEqual(await AC.lerACaminho(cena(okL([]), {}).bg, {}), { ok: true, porSku: {}, pedidos: 0, incompleto: false, itens_sem_codigo: 0 });
+    assert.deepStrictEqual(semItensLidos(await AC.lerACaminho(cena(okL([semItens(P3)]), {}).bg, { hoje: '2026-11-24' })), { ok: true, porSku: {}, pedidos: 0, incompleto: false, itens_sem_codigo: 0 });
+    assert.deepStrictEqual(semItensLidos(await AC.lerACaminho(cena(okL([]), {}).bg, {})), { ok: true, porSku: {}, pedidos: 0, incompleto: false, itens_sem_codigo: 0 });
     /* Codex #978: Bling que aceita a conexão e não responde → prazo estoura, aborta o fetch e vira "não sei" */
     { let sinal = null; const t0 = Date.now();
       const v = await AC.lerACaminho((c, n, sig) => { sinal = sig; return new Promise(() => {}); }, { prazoMs: 30 });
       assert.strictEqual(v.ok, false); assert.ok(/não respondeu em/.test(v.motivo), v.motivo);
       assert.ok(sinal && sinal.aborted, 'o fetch em andamento é abortado'); assert.ok(Date.now() - t0 < 2000); }
     /* o pedido foi atendido entre a lista e o detalhe: vale o detalhe */
-    assert.deepStrictEqual(await AC.lerACaminho(cena(okL([semItens(P1)]), { 1: okD(Object.assign({}, P1, { situacao: { valor: 1 } })) }).bg, { hoje: '2026-11-24' }), { ok: true, porSku: {}, pedidos: 0, incompleto: false, itens_sem_codigo: 0 });
+    assert.deepStrictEqual(semItensLidos(await AC.lerACaminho(cena(okL([semItens(P1)]), { 1: okD(Object.assign({}, P1, { situacao: { valor: 1 } })) }).bg, { hoje: '2026-11-24' })), { ok: true, porSku: {}, pedidos: 0, incompleto: false, itens_sem_codigo: 0 });
     /* a LISTA falhou: não sei, com o motivo */
     for (const [r, re] of [[{ ok: false, status: 403 }, /permissão de Pedidos de Compra/], [{ ok: false, status: 429 }, /limite do Bling ao ler a lista/], [{ ok: false, status: 401 }, /token do Bling recusado/], [{ ok: false, status: 500 }, /não respondeu a lista de pedidos de compra \(500\)/],
       [null, /não respondeu a lista de pedidos de compra$/], [{ ok: true, status: 200, data: { data: {} } }, /não respondeu a lista/], [{ ok: true, status: 200, data: null }, /não respondeu/], [{ ok: true, status: 204, data: { data: [] } }, /\(204\)/], [new Error('x'), /não respondeu a lista de pedidos de compra$/]]) {
