@@ -106,12 +106,14 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
     }
     resp = { ok: false, sem_config: true, triagens: {} }; r = await rodada();
     assert.deepStrictEqual([r.trocas_sem_resposta, 'trocas_sem_resposta' in ge.lista().ultima], [undefined, false], 'sem as variáveis: nada a perguntar de novo');
-    /* guardou a 1ª peça: a nota não muda mais (o guardado aponta pra linha) — nem quando alguém guarda ENQUANTO se espera a resposta */
+    /* guardou a 1ª peça: a LINHA dela não muda mais (o guardado aponta pra ela) — nem quando alguém guarda ENQUANTO se espera a resposta. A nota com o que guardar
+       segue sendo perguntada (01/01/2027, GW10: antes, a 1ª peça congelava a nota inteira) */
     assert.deepStrictEqual(ge.registrarGuarda({ nota: '33', item: 0, endereco: 'A-01', qtd: 1, envio: 'envio-0001' }), { ok: true, guardado: 1, falta: 1 }, 'guarda o W (2 vieram)');
     resp = () => { assert.ok(ge.registrarGuarda({ nota: '31', item: 0, endereco: 'A-01', qtd: 1, envio: 'envio-0002' }).ok); return { ok: true, triagens: { 31: T(TR('X', 2)), 34: T(TR('Y', 1, 1)) } }; };
     pedidos.length = 0; r = await rodada();
-    assert.deepStrictEqual([pedidos, resumo(nota(31).itens), resumo(nota(33).itens), resumo(nota(34).itens)], [[['31', '34']], ['Y:2:no lugar de 2xX'], ['W:2:no lugar de 1xA+1xB', 'B:1:nao_veio'], ['Y:1:no lugar de 1xQ']],
-      '⚠️ a nota com peça guardada não é mais perguntada, nem trocada com a resposta que chegou depois; a 34, triada agora, trocou');
+    assert.deepStrictEqual([pedidos, resumo(nota(31).itens), resumo(nota(33).itens), resumo(nota(34).itens)], [[['31', '33', '34']], ['Y:2:no lugar de 2xX'], ['W:2:no lugar de 1xA+1xB', 'B:1:nao_veio'], ['Y:1:no lugar de 1xQ']],
+      '⚠️ a linha com peça guardada não é trocada com a resposta que chegou depois; a 34, triada agora, trocou');
+    assert.deepStrictEqual([nota(31).rever, nota(33).rever, nota(34).rever, r.rever], [{ guardado: [{ codigo: 'Y', qtd: 1 }], veio: [{ codigo: 'X', qtd: 2 }] }, undefined, undefined, 1], '⚠️ e a 31 pede pra conferir: guardaram Y, e a triagem diz X');
     assert.ok(ge.registrarGuarda({ nota: '33', item: 0, endereco: 'A-01', qtd: 1, envio: 'envio-0003' }).ok);
     assert.strictEqual(nota(33).completa, true, 'guardou os 2 W: a nota está completa (a linha que não veio não segura)');
     assert.strictEqual(ge.jaGuardado({ nota: '33', item: 0, envio: 'envio-0003' }).repetido, true);
@@ -134,9 +136,44 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
     assert.deepStrictEqual(resumo(nota(34).itens), ['Q:1'], 'a triagem corrigida desfaz a troca (nada tinha sido guardado)');
     /* a nota que "não vem pro galpão" não é perguntada; sem a função, tudo como antes */
     assert.ok(ge.foraDoGalpao({ nota: '34' }).ok);
-    pedidos.length = 0; await rodada(); assert.deepStrictEqual(pedidos, [], 'nenhuma nota a perguntar: não pergunta');
+    pedidos.length = 0; await rodada(); assert.deepStrictEqual(pedidos, [['31']], 'a que não vem pro galpão (34) e a toda guardada (33) não são perguntadas; a 31, com peça a guardar, sim');
+    pedidos.length = 0;
     fs.writeFileSync(path.join(dir, 'c-g.json'), 'lixo');
     r = await rodada(); assert.deepStrictEqual([r.ok, pedidos], [true, []], 'o arquivo dos guardados que não lê: não troca nada (não se sabe o que já foi guardado)'); }
+
+  /* ═══ C2 — 01/01/2027 (auditoria do GPT, GW10): A TROCA DESCOBERTA DEPOIS DE GUARDAR PARTE DA NOTA. A nota diz A e B; chegaram A e Y. A 1ª pergunta à triagem falhou,
+     guardaram o A, e o B (que não chegou) ficava na lista pra sempre, sem aviso ═══ */
+  { let vez = 0;
+    const caso = async (itens, guarda, tri, mais) => { const nome = 'gw10-' + (++vez), det = { 61: NOTA(61, itens) };
+      const g = GE.criar({ arquivo: path.join(dir, nome + '.json'), guardados: path.join(dir, nome + '-g.json'), agora: () => AGORA }), idas = [], n = () => g.lista().notas.find((x) => x.id === '61');
+      let t = null;
+      const roda = (presas) => g.atualizar(Object.assign({ ler: bling(det), leituras: 40, trocas: async (ids) => { idas.push(ids.slice()); return t ? { ok: true, triagens: { 61: t } } : { ok: false, triagens: {} }; } }, presas ? { presas } : {}));
+      const guardar = (item, qtd) => assert.ok(g.registrarGuarda({ nota: '61', item, endereco: 'A-01', qtd, envio: nome + '-' + item + '-' + (++vez) }).ok, nome + ' item ' + item);
+      await roda(); for (const [i, q] of guarda) guardar(i, q);
+      t = tri; idas.length = 0; const r = await roda(mais && mais.presas);
+      return { r, idas, n, roda, guardar, tri: (x) => { t = x; } }; };
+    let c = await caso([L('A', 1), L('B', 1)], [[0, 1]], T(TR('A', 1), TR('Y', 1, 1)));
+    assert.deepStrictEqual([c.idas, resumo(c.n().itens), c.n().itens[0].guardado, c.n().rever, c.n().completa, c.r.trocadas], [[['61']], ['A:1', 'Y:1:no lugar de 1xB'], 1, undefined, false, 1], '⚠️ GW10 — o A guardado fica na linha dele, e o que falta vira o Y que chegou');
+    c.guardar(1, 1); assert.strictEqual(c.n().completa, true);
+    c.idas.length = 0; await c.roda(); assert.deepStrictEqual(c.idas, [], 'guardada inteira: não é mais perguntada');
+    /* a mesma linha: guardou 1 X de 2, e chegaram 1 X e 1 Y */
+    c = await caso([L('X', 2)], [[0, 1]], T(TR('X', 1), TR('Y', 1, 1)));
+    assert.deepStrictEqual([resumo(c.n().itens), c.n().itens[0].guardado, c.n().rever, c.n().completa], [['X:1', 'Y:1:no lugar de 1xX'], 1, undefined, false], 'a linha com 1 guardada fica em 1, e o Y entra embaixo');
+    /* o guardado não combina: outro produto, mais do que chegou, a linha que não chegou — nada muda, e a nota pede pra conferir */
+    for (const [itens, guarda, tri, quer, rever] of [
+      [[L('A', 2), L('B', 1)], [[0, 1]], T(TR('B', 1), TR('Y', 2, 2)), ['A:2', 'B:1'], { guardado: [{ codigo: 'A', qtd: 1 }], veio: [{ codigo: 'Y', qtd: 2 }, { codigo: 'B', qtd: 1 }] }],
+      [[L('A', 3)], [[0, 2]], T(TR('A', 1), TR('Y', 2, 2)), ['A:3'], { guardado: [{ codigo: 'A', qtd: 2 }], veio: [{ codigo: 'A', qtd: 1 }, { codigo: 'Y', qtd: 2 }] }],
+      [[L('A', 2), L('B', 1), L('C', 1)], [[1, 1]], T(TR('A', 2), TR('Y', 1, 1)), ['A:2', 'B:1', 'C:1'], { guardado: [{ codigo: 'B', qtd: 1 }], veio: [{ codigo: 'A', qtd: 2 }, { codigo: 'Y', qtd: 1 }] }],
+      [[L('A', 2), L('B', 1), L('C', 1)], [[2, 1]], T(TR('A', 2), TR('Y', 1, 1)), ['A:2', 'B:1', 'C:1'], { guardado: [{ codigo: 'C', qtd: 1 }], veio: [{ codigo: 'A', qtd: 2 }, { codigo: 'Y', qtd: 1 }] }]]) {
+      c = await caso(itens, guarda, tri);
+      assert.deepStrictEqual([resumo(c.n().itens), c.n().rever, c.r.rever], [quer, rever, 1], '⚠️ GW10 — não combina: a nota fica como está e pede pra conferir');
+      /* terminaram de guardar assim mesmo: o aviso continua, e a nota segue sendo perguntada até combinar */
+      itens.forEach((it, i) => { const f = it.quantidade - c.n().itens[i].guardado; if (f) c.guardar(i, f); });
+      c.idas.length = 0; await c.roda(); assert.deepStrictEqual([c.n().completa, !!c.n().rever, c.idas], [true, true, [['61']]], 'completa, com o aviso');
+      c.tri(T(...itens.map((it) => TR(it.codigo, it.quantidade)))); await c.roda(); assert.strictEqual(c.n().rever, undefined, 'a triagem corrigida: o aviso sai'); }
+    /* sem resposta, ou com peça na posição ainda sem registro: nada muda e nada se afirma */
+    c = await caso([L('A', 1), L('B', 1)], [[0, 1]], null); assert.deepStrictEqual([resumo(c.n().itens), c.n().rever, c.r.trocas_sem_resposta], [['A:1', 'B:1'], undefined, 1]);
+    c = await caso([L('A', 1), L('B', 1)], [[0, 1]], T(TR('A', 1), TR('Y', 1, 1)), { presas: () => ['61'] }); assert.deepStrictEqual([resumo(c.n().itens), c.n().rever], [['A:1', 'B:1'], undefined]); }
 
   /* ═══ D — a rota, nas empresas do galpão ═══ */
   G.registrar(G.gerarFaixa({ tipo: 'palete', rua: 'A', predioDe: 1, nivelDe: 1, nivelAte: 2, aptos: 2 }).enderecos, 'x');
@@ -191,6 +228,13 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
     l = (await pedir('GET', '/guardar-notas')).o;
     assert.strictEqual(l.notas.find((x) => x.id === '41').completa, true, id + ': a nota ficou guardada');
     listaDoServidor = l;
+    /* (GW10) a triagem corrigida depois: o Y guardado já não combina — a lista leva o `rever`, e volta quando ela se acerta */
+    const t42 = tri[42]; tri[42] = T(TR('A', 1), TR('B', 1)); relogio += 11 * 60 * 1000;
+    await pedir('GET', '/guardar-notas'); await rota.rodada();
+    n = (await pedir('GET', '/guardar-notas')).o.notas.find((x) => x.id === '42');
+    assert.deepStrictEqual([n.rever, n.itens[0].codigo, n.itens[0].guardado], [{ guardado: [{ codigo: 'G12-B-G9', qtd: 1 }], veio: [{ codigo: 'A', qtd: 1 }, { codigo: 'B', qtd: 1 }] }, 'G12-B-G9', 1], '⚠️ ' + id + ': a rota diz que a nota pede pra conferir');
+    tri[42] = t42; relogio += 11 * 60 * 1000; await pedir('GET', '/guardar-notas'); await rota.rodada();
+    assert.strictEqual((await pedir('GET', '/guardar-notas')).o.notas.find((x) => x.id === '42').rever, undefined, id + ': combinou de novo, o aviso sai');
   }
 
   { const { eanDe, fotoDe } = require('../lib/checkout/galpao-foto-indice').criar({ lerIndice: () => ({ 7891: { sku: 'CURTO' }, 78911111: { sku: 'oito' }, 7891000000001: { sku: 'CAIXA-E-PECA' }, 17891000000008: { sku: 'caixa-e-peca' }, 'sku:SO-SKU': { sku: 'SO-SKU' } }) });
@@ -245,6 +289,14 @@ const resumo = (l) => l && l.map((x) => x.codigo + ':' + x.quantidade + (x.nao_v
   assert.deepStrictEqual([acha('GLOBO12-BRANCO'), acha('g12-b').sort(), acha('042')], [['041:G12-B-G9'], ['041:G12-B-G9', '042:G12-B-G9'], ['042:G12-B-G9']], 'a pesquisa acha pelo que a nota diz e pelo que voltou; a linha que não veio não aparece');
   el('busca').value = 'GLOBO12-BRANCO'; vm.runInContext('mostrarHist()', caixa);
   assert.ok(/no lugar de GLOBO12-BRANCO/.test(el('hist').innerHTML), 'o histórico diz no lugar de quê');
+  /* (GW10) a nota que pede pra conferir: dito nela e na pesquisa, com o texto de fora escapado; sem `rever`, nada */
+  { const rv = (x) => vm.runInContext('reverHtml(' + JSON.stringify(x) + ')', caixa);
+    assert.ok(!/Confira esta nota/.test(h) && rv({}) === '' && rv({ fora: { quem: 'x' }, rever: { guardado: [], veio: [] } }) === '', 'sem divergência, nada');
+    assert.strictEqual(rv({ rever: { guardado: [{ codigo: 'A<b>', qtd: 1 }], veio: [{ codigo: 'Y', qtd: 2 }, { codigo: 'B', qtd: 1 }] } }), '<div class="rever">⚠️ Confira esta nota: a triagem diz que chegou <b>2× Y + 1× B</b>, mas já foi guardado <b>1× A&lt;b&gt;</b>. Veja a peça na prateleira e avise o admin.</div>');
+    const guardaL = JSON.stringify(listaDoServidor); listaDoServidor.notas.find((x) => x.id === '42').rever = { guardado: [{ codigo: 'G12-B-G9', qtd: 1 }], veio: [{ codigo: 'A', qtd: 1 }] };
+    await vm.runInContext('carregar()', caixa); await folga(); vm.runInContext('mostrarHist()', caixa); el('busca').value = '042'; vm.runInContext('mostrarHist()', caixa);
+    assert.ok(/Confira esta nota: a triagem diz que chegou <b>1× A<\/b>, mas já foi guardado <b>1× G12-B-G9<\/b>/.test(el('notas').innerHTML) && /Confira esta nota/.test(el('hist').innerHTML), 'na nota e na pesquisa');
+    listaDoServidor = JSON.parse(guardaL); await vm.runInContext('carregar()', caixa); await folga(); }
   /* o quadro aberto: o pedido leva o produto que a tela mostra; se a linha já é outro, o quadro fecha, diz, e a lista vem de novo */
   vm.runInContext("abrirGuardar('42', 0); gu.pos = 'A-01-01-01'; gu.passo = 'qtd'; mostrarGuardar();", caixa);
   el('fGuQtd').value = '1'; const antes = listas;
