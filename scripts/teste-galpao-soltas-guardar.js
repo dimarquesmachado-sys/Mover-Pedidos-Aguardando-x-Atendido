@@ -115,13 +115,13 @@ const CX = { l: 40, a: 30, p: 30 };
     /* a caixa inteira no alto entra, sem soltas na resposta */
     r = await g('A-03-03-01', 4);
     assert.deepStrictEqual([r.st, 'soltas' in r.o, it('A-03-03-01')], [200, false, [44, true, 4, undefined]]);
-    /* a zona que o servidor não sabe dizer (o mapa quebrado): como sempre — guarda, e a posição passa a valer como peça solta */
+    /* a altura que o servidor não sabe dizer (o mapa quebrado): guarda, dito como é — as caixas e a solta (01/01/2027, GW07: antes a marca da caixa caía) */
     const rota2 = RE.criar({ prefixo: '/gira', json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async (req) => req.corpo, validarSessao: () => ({ nome: 'lucas' }), CACHE_DIR: cache, blingGet,
       empresaId: 'gira', agora, souAdmin: () => false, marca: { NOME: 'Gira' }, depoisDaEntrada: async () => null, ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }),
       conferirPeso: async () => ({ passa: true }), embaixoDe: () => { throw new Error('mapa'); } });
     { const res = {}; await rota2({ headers: { cookie: 'u=lucas' } }, res, new URL('http://x/gira/guardar-notas'), 'GET'); ok(await rota2.rodada());
       const res2 = {}; await rota2({ headers: { cookie: 'u=lucas' }, corpo: { nota: '31', item: 0, codigo: 'A-03-03-01', qtd: 1, envio: 'gub-9000001' } }, res2, new URL('http://x/gira/guardar-posicao'), 'POST');
-      assert.deepStrictEqual([res2.st, it('A-03-03-01')[0], it('A-03-03-01')[1] === true, it('A-03-03-01')[3]], [200, 45, false, undefined], JSON.stringify(res2.o)); }
+      assert.deepStrictEqual([res2.st, it('A-03-03-01')[0], it('A-03-03-01')[1] === true, it('A-03-03-01')[3]], [200, 45, true, 1], JSON.stringify(res2.o)); }
   }
 
   /* ═══ C — a sugestão: o caso do dono (o produto em caixa fechada embaixo, chega 1 peça de devolução) ═══ */

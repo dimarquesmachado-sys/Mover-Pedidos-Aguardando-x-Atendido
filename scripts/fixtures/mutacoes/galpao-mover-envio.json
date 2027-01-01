@@ -59,8 +59,8 @@
   {
    "nome": "v9 a rota não passa o envio pro mover",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "quem, conta, agora: agora(), envio: body.envio, forma: body.forma });",
-   "para": "quem, conta, agora: agora(), forma: body.forma });"
+   "de": "quem, conta, agora: agora(), envio: body.envio, forma: body.forma, junto:",
+   "para": "quem, conta, agora: agora(), forma: body.forma, junto:"
   },
   {
    "nome": "v10 a tela manda um envio novo a cada tentativa",
