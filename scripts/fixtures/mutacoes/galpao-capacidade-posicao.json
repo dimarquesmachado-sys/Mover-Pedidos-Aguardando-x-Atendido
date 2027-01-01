@@ -152,8 +152,8 @@
   {
    "nome": "k25 o da última medida do produto some",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(c.fonte === 'produto' ? ' (a última medida do produto)' : un ? ' (medida do Bling)' : '')",
-   "para": "(un ? ' (medida do Bling)' : '')"
+   "de": "(c.fonte === 'produto' ? ' (a última medida do produto)' : c.monte ? ' (o monte de ' + c.monte + ' peças, medido pela equipe)' : c.equipe ? ' (medida pela equipe)' : un ? ' (medida do Bling)' : '')",
+   "para": "(c.monte ? ' (o monte de ' + c.monte + ' peças, medido pela equipe)' : c.equipe ? ' (medida pela equipe)' : un ? ' (medida do Bling)' : '')"
   },
   {
    "nome": "k26 o singular de caixa",
