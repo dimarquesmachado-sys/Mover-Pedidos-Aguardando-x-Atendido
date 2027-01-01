@@ -158,7 +158,7 @@
   {
    "nome": "a29 já estava e escreve",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (igual(t, ja)) return fim('confirmado', ja.length ? 'já estava assim' : 'já estava sem atacado');",
+   "de": "if (pronto(t)) return fim('confirmado', ja.length ? 'já estava assim' : 'já estava sem atacado');",
    "para": ""
   },
   {
@@ -182,7 +182,7 @@
   {
    "nome": "a33 aceito é feito, sem conferir",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (igual(d, ja)) return fim",
+   "de": "if (pronto(d)) return fim",
    "para": "if (true) return fim"
   },
   {
@@ -392,8 +392,14 @@
   {
    "nome": "b23 o 409 que tinha entrado vira preço que mudou",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (n && igual(n, ja) && w",
-   "para": "if (false && w"
+   "de": "if (n && pronto(n) && w &&",
+   "para": "if (false && w &&"
+  },
+  {
+   "nome": "b24 a faixa agendada vale como feita",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "igual(x, ja) && valendo(x, a.preco, o) === ja.length;",
+   "para": "igual(x, ja);"
   }
  ]
 }
