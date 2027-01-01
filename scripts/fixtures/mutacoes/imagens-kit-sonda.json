@@ -143,24 +143,6 @@
    "para": "!f.ids[a] && f.esperadas.includes(a)"
   },
   {
-   "nome": "m1 não gravou vira gravou",
-   "arquivo": "lib/drive-imagens-kit-sonda.js",
-   "de": "(e.noPatch && recusou(e)) ? false : null;",
-   "para": "(e.noPatch && recusou(e)) ? true : null;"
-  },
-  {
-   "nome": "m2 'não sei' vira 'não gravou'",
-   "arquivo": "lib/drive-imagens-kit-sonda.js",
-   "de": "(e.noPatch && recusou(e)) ? false : null;",
-   "para": "(e.noPatch && recusou(e)) ? false : false;"
-  },
-  {
-   "nome": "m3 a leitura recusada vira 'recusou a foto'",
-   "arquivo": "lib/drive-imagens-kit-sonda.js",
-   "de": "e.naoGravou || (e.noPatch && recusou(e))",
-   "para": "e.naoGravou || recusou(e)"
-  },
-  {
    "nome": "m4 a foto vai sempre no pai",
    "arquivo": "lib/drive-imagens-kit-sonda.js",
    "de": "bling.atualizarImagens(f.ids[a], [foto]);",
@@ -459,6 +441,84 @@
    "arquivo": "lib/drive-imagens-kit-sonda.js",
    "de": "E.rodando = false; E.fim = new Date().toISOString(); guarda(E);",
    "para": "E.fim = new Date().toISOString(); guarda(E);"
+  },
+  {
+   "nome": "m1 não gravou vira gravou",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "esta ? true : pedido === 'sem' ? null : false;",
+   "para": "esta ? true : pedido === 'sem' ? null : true;"
+  },
+  {
+   "nome": "m2 'não sei' vira 'não gravou'",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "pedido === 'sem' ? null : false;",
+   "para": "pedido === 'sem' ? false : false;"
+  },
+  {
+   "nome": "m3 a leitura recusada vira 'recusou a foto'",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "e.naoGravou || (e.noPatch && recusou(e))",
+   "para": "e.naoGravou || recusou(e)"
+  },
+  {
+   "nome": "m18 o gravou confia na contagem do painel (o que já tinha outra foto passa por gravado)",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "p.gravou = esta === null ? null : esta ? true",
+   "para": "p.gravou = pedido === 'ok' ? true : esta === null ? null : esta ? true"
+  },
+  {
+   "nome": "m19 sem ler de volta, dá por gravado",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "p.gravou = esta === null ? null :",
+   "para": "p.gravou = esta === null ? pedido === 'ok' :"
+  },
+  {
+   "nome": "m20 o produto que já tinha a foto é mexido (e dá gravou)",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (linksDe(f.agora[a]).includes(foto)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "m21 a foto que está lá apesar do painel não é dita",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (pedido !== 'ok' && esta) p.bling +=",
+   "para": "if (false) p.bling +="
+  },
+  {
+   "nome": "m22 o painel enganado pela contagem não é dito",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (pedido === 'ok' && esta === false) p.bling =",
+   "para": "if (false) p.bling ="
+  },
+  {
+   "nome": "m23 qualquer foto serve de prova",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "esta = linksDe(depois[a]).includes(foto); f.agora = depois;",
+   "para": "esta = linksDe(depois[a]).length > 0; f.agora = depois;"
+  },
+  {
+   "nome": "i1 a variação que não se deixou ler passa por lida",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "catch (e) { completo = false; continue; }",
+   "para": "catch (e) { continue; }"
+  },
+  {
+   "nome": "i2 o limpar apaga sem ter a família inteira",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (!await identificar(f, pai)) { E.sobrou.push(",
+   "para": "if (!await identificar(f, pai) && false) { E.sobrou.push("
+  },
+  {
+   "nome": "i3 o limpar relê o pai em vez de usar a leitura já feita",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (!await identificar(f, pai)) { E.sobrou.push(",
+   "para": "if (!await identificar(f)) { E.sobrou.push("
+  },
+  {
+   "nome": "i4 a família antiga é medida pela metade",
+   "arquivo": "lib/drive-imagens-kit-sonda.js",
+   "de": "if (!await identificar(f, pai)) throw new Error('alguma variação dela não se deixou ler');",
+   "para": "await identificar(f, pai);"
   }
  ]
 }
