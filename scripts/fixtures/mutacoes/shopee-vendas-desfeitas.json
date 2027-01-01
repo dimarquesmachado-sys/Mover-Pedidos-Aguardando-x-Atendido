@@ -95,8 +95,8 @@
   {
    "nome": "m15 a que voltou ao normal fica na lista",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "else delete G.vendas[v.sn]; };",
-   "para": "};"
+   "de": "voltou: true }; else delete G.vendas[v.sn]; };",
+   "para": "voltou: true }; };"
   },
   {
    "nome": "m18 lista que não veio = nenhuma",
@@ -467,14 +467,14 @@
   {
    "nome": "p5 a devolvida depois de paga não aparece",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "const estorno = r && !(r.devolvido > 0) ? disco.estorno.get(v.sn) || 0 : 0;",
-   "para": "const estorno = 0;"
+   "de": "? (disco.estorno.has(v.sn) ? disco.estorno.get(v.sn) : antes.estorno) || 0 : 0;",
+   "para": "? 0 : 0;"
   },
   {
    "nome": "p6 o débito da já refeita soma de novo",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "const estorno = r && !(r.devolvido > 0) ? disco",
-   "para": "const estorno = r ? disco"
+   "de": "const estorno = r && !(r.devolvido > 0) ? (disco",
+   "para": "const estorno = r ? (disco"
   },
   {
    "nome": "p7 devolução de uma parte vira inteira",
@@ -523,6 +523,48 @@
    "arquivo": "lib/imposto-cancelados.js",
    "de": "'?empresa=' + require('./shopee-vendas-desfeitas').comDevolvidas(empresa)",
    "para": "'?empresa=eq.' + empresa"
+  },
+  {
+   "nome": "r1 a marca que não gravou passa calada",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "&& D().writeJson(arq, at) === false) throw",
+   "para": "&& D().writeJson(arq, at) === 'x') throw"
+  },
+  {
+   "nome": "r2 a marca grava por cima do arquivo que não leu",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "if (require('fs').existsSync(arq)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "r3 a volta que parou no meio deixa a marca",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "const fora = v.fora || (G.vendas[v.sn] || {}).fora;",
+   "para": "const fora = v.fora;"
+  },
+  {
+   "nome": "r4 o repasse que não veio zera o custo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "(oi && lerRepasse(oi)) || antes.repasse || null",
+   "para": "(oi && lerRepasse(oi)) || null"
+  },
+  {
+   "nome": "r5 o motoboy muda de preço depois",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "const m = antes.motoboy || num(",
+   "para": "const m = num("
+  },
+  {
+   "nome": "r6 a carteira que não se lê = nenhum débito",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!objeto(v) && fs.existsSync(arq)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "r7 o débito que sumiu do arquivo some da conta",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "disco.estorno.get(v.sn) : antes.estorno)",
+   "para": "disco.estorno.get(v.sn) : 0)"
   }
  ]
 }

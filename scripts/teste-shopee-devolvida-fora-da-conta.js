@@ -33,7 +33,10 @@ for (const emp of ['amb', 'girassol', 'good']) {
   D.desmarcar(['SN1', 'SN3', 'SN9']); const d2 = readJson(DIA), f2 = readJson(F); assert.deepStrictEqual([Object.keys(readJson(TOMBO)), d2[1].cancelado_mkt, f2[1].cancelado, f2[1].situacao_mkt, f2[3].cancelado], [['OUTRA'], 0, 0, undefined, 0]);
   escreveu = 0; D.desmarcar(['SN1']); assert.strictEqual(escreveu, 0);
   const t0 = Date.now(); D.limparCache(); assert.deepStrictEqual([Object.keys(cache), cache.__custoMexeuEm >= t0], [[], true], 'o agregado guardado sai, e o que está sendo montado agora não é guardado');
-  const caido = require('../lib/checkout/cancelados-empresa').criarCanceladosDaEmpresa(emp, { deps: () => ({ CACHE_DIR: pasta, CONFERIDOS_FILE: F, readJson, writeJson: () => { throw new Error('disco cheio'); }, path, fetch: fetchFalso, supaCfg: () => ({}) }) }); assert.throws(() => caido.desfeitas.marcar(['SN7'], 'x'), /disco cheio/, 'sem a marca, a venda não pode sair do histórico');
+  /* o writeJson de produção não lança: devolve false. Sem a marca, a venda não pode sair do histórico, nem voltar com ela (Codex #2676) */
+  const com = (w, r) => require('../lib/checkout/cancelados-empresa').criarCanceladosDaEmpresa(emp, { deps: () => ({ CACHE_DIR: pasta, CONFERIDOS_FILE: F, readJson: r || readJson, writeJson: w, path, fetch: fetchFalso, supaCfg: () => ({}) }) }).desfeitas;
+  for (const w of [() => false, () => { throw new Error('não gravei'); }]) { assert.throws(() => com(w).marcar(['SN7'], 'x'), /não gravei/); assert.throws(() => com(w).desmarcar(['OUTRA']), /não gravei/); assert.throws(() => com((f, v) => (/conf/.test(f) ? w() : writeJson(f, v))).marcar(['SN3'], 'x' + Math.random()), /não gravei/); }
+  fs.writeFileSync(TOMBO, '{'); assert.throws(() => com(writeJson).marcar(['SN7'], 'x'), /não li _cancelados_shopee/, 'arquivo que não se lê não é arquivo vazio: gravar por cima perderia as outras marcas'); assert.strictEqual(fs.readFileSync(TOMBO, 'utf8'), '{');
 }
 
 /* ═══ B ═══ o resumo: uma venda de dezembro já paga e devolvida em janeiro, uma devolvida antes de pagar (Entrega Direta), uma cancelada de novembro, e um estorno de venda que continua na conta */
