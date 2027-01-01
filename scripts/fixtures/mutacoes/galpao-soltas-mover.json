@@ -44,10 +44,10 @@
    "para": "    if (false) return {"
   },
   {
-   "nome": "x7 a solta cria a mistura na posição só de caixas",
+   "nome": "x7 no alto, a solta cria a mistura na posição só de caixas (01/01: GW07)",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "    if (vai && vai.soltas && dk0 && dk0.master === true && !sD && !comCodigo(dk0)) return {",
-   "para": "    if (false) return {"
+   "de": "      if (junto === false) return { no_alto: true,",
+   "para": "      if (false) return { no_alto: true,"
   },
   {
    "nome": "x8 a recusa vai sem o que a posição tem",
@@ -58,8 +58,8 @@
   {
    "nome": "x9 a solta que chega no destino misto não soma",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "const soltasD = sD ? sD + chegamSoltas :",
-   "para": "const soltasD = sD ? sD :"
+   "de": "const soltasD = sD || juntaNova ? sD + chegamSoltas :",
+   "para": "const soltasD = sD || juntaNova ? sD || chegamSoltas :"
   },
   {
    "nome": "x10 o destino perde as soltas",
@@ -118,8 +118,8 @@
   {
    "nome": "x19 a rota não passa a forma pro mover",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "quem, conta, agora: agora(), envio: body.envio, forma: body.forma });",
-   "para": "quem, conta, agora: agora(), envio: body.envio });"
+   "de": "envio: body.envio, forma: body.forma, junto:",
+   "para": "envio: body.envio, junto:"
   },
   {
    "nome": "x20 a rota pergunta a repetição sem a forma",
