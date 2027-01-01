@@ -101,6 +101,11 @@ const diario = (d) => fs.readFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), 'u
     c = await caso({ escreve: velha() }, 2); assert.deepStrictEqual([c.y.resultado, c.f.escritas.map((q) => q[2])], ['confirmado', ['7', '8']]);
     c = await caso({ escreve: velha('sempre') }, 2); assert.deepStrictEqual([c.y.resultado, c.f.escritas.length], ['recusado', 2]);
     c = await caso({ escreve: velha((est) => { est.price_per_quantity = [faixa(3, 30)]; }) }); assert.ok(c.y.resultado === 'nao_enviado' && /mudaram no Mercado Livre agora mesmo/.test(c.y.motivo) && c.f.escritas.length === 1, JSON.stringify(c.y));
+    /* só o começo da faixa mudou: também não passa por cima. Só o id mudou: passa (Codex #2755) */
+    { const roda = async (mexe) => { const g = ml({ pct: [faixa(2, 40)], escreve: velha(mexe) }), e = pasta({ custo: 45, atacado: [at(2, 60)] }), y = await manda(e, g); return [y.resultado, g.escritas.length]; };
+      assert.deepStrictEqual(await roda((est) => { est.price_per_quantity = [faixa(2, 40)]; est.price_per_quantity[0].conditions.start_time = '2099-01-01T00:00:00Z'; }), ['nao_enviado', 1]); assert.deepStrictEqual(await roda((est) => { est.price_per_quantity = [Object.assign(faixa(2, 40), { id: 'z', last_updated: 'x' })]; }), ['confirmado', 2]); }
+    /* tirar o atacado antigo: dois 409 seguidos não viram a terceira escrita, pelo cadastro antigo, que vai sem a versão (Codex #2755) */
+    { const { g, y } = await tira({ fixas: FIXAS, escreve: velha('sempre') }); assert.deepStrictEqual([y.resultado, g.escritas.length], ['recusado', 2]); }
     c = await caso({ escreve: velha((est) => { est.caiu = 90; }) }); assert.deepStrictEqual([c.y.resultado, c.f.escritas.length], ['nao_enviado', 1], 'o preço de 1 unidade mudou');
     c = await caso({ escreve: velha(), get: (p, n) => (n ? 500 : null) }); assert.deepStrictEqual([c.y.resultado, c.f.escritas.length], ['recusado', 1], 'sem ler de novo, não manda');
     c = await caso({ escreve: () => ({ status: 409, corpo: { message: 'item is under review' } }) }); assert.deepStrictEqual([c.y.resultado, c.f.escritas.length], ['recusado', 1], 'outro 409 não repete'); }

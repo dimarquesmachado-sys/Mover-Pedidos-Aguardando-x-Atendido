@@ -376,6 +376,18 @@
    "arquivo": "lib/ml-atacado-envio.js",
    "de": "t = n; r = await escreve",
    "para": "r = await escreve"
+  },
+  {
+   "nome": "b21 a faixa que mudou só de data vale como a mesma",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": ", Object.entries(p.conditions || {}).sort()]",
+   "para": "]"
+  },
+  {
+   "nome": "b22 dois 409 viram o cadastro antigo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "recusou(r) && r.status !== 409 && !ja.length",
+   "para": "recusou(r) && !ja.length"
   }
  ]
 }
