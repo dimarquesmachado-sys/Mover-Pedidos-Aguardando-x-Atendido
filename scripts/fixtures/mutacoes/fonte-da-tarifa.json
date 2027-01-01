@@ -1,0 +1,38 @@
+{
+ "origem": "01/01/2027 — GPT GD08: a tarifa estimada do TikTok saía com o rótulo Bling no Excel da Análise",
+ "testes": [
+  "scripts/teste-fonte-da-tarifa.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a regra do TikTok sai como Bling",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
+   "de": "  if(P.feeEstTk!=null) return 'estimada pela regra do TikTok';\n",
+   "para": ""
+  },
+  {
+   "nome": "o real diz ML em todo canal",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
+   "de": "return 'REAL ('+nomeCanal(P.ck)+')';",
+   "para": "return 'REAL (ML)';"
+  },
+  {
+   "nome": "o repasse da Shopee sem rótulo",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
+   "de": "escrow:'repasse da Shopee', ",
+   "para": ""
+  },
+  {
+   "nome": "o previsto do Magalu sai como real",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
+   "de": "P.magFreteFonte==='prov'?'previsto':'real'",
+   "para": "false?'previsto':'real'"
+  },
+  {
+   "nome": "a regra passa na frente do extrato",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
+   "de": "  if(P.feeReal!=null) return 'REAL (",
+   "para": "  if(P.feeReal!=null && P.feeEstTk==null && P.ck!=='tiktok') return 'REAL ("
+  }
+ ]
+}

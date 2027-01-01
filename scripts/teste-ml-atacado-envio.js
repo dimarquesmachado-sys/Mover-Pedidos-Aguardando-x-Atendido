@@ -23,13 +23,14 @@ function ml(o) {
     if (op.method === 'GET') { const y = x.get && x.get(p, escritas.length); if (y) return r(y, {}); if (/listing_prices/.test(p)) return x.semTarifa ? r(500, {}) : r(200, tar(+u.searchParams.get('price'))); if (/\/sale_price$/.test(p) && /user_type_business/.test(u.search)) { if (x.semQtd) return r(404, {}); const n = +u.searchParams.get('quantity'), c = est.price_per_quantity.filter((y) => y.conditions.min_purchase_unit <= n).map((y) => x.preco * (1 - y.percentage / 100)).concat(est.prices.filter((y) => y.conditions.min_purchase_unit <= n).map((y) => y.amount)); return r(200, { amount: c.length ? Math.min(...c) : x.preco, currency_id: 'BRL' }); } if (/\/sale_price$/.test(p)) { assert.strictEqual(u.search, '?context=channel_marketplace'); return r(200, { amount: x.preco }); } if (/\/prices$/.test(p)) { assert.strictEqual(op.headers['show-all-prices'], 'true'); return r(200, est); } return r(200, { id: x.id || ID, status: x.status }); }
     if (/recommendations$/.test(p)) { perguntas.push(JSON.parse(op.body)); return x.recSt ? r(x.recSt, {}) : r(200, { recommendations: x.rec }); }
     const corpo = JSON.parse(op.body); escritas.push([op.method, p + u.search, op.headers['x-version'], corpo]); const y = x.escreve && x.escreve(est, corpo); if (y === 'cai') throw new Error('ECONNRESET'); if (y) return r(y.status, y.corpo || {});
+    if ((corpo.price_per_quantity || []).some((q) => q.conditions.eligible !== true)) return r(400, { error: 'Condition eligible must be true', status: 400, code: 'bad.request' });   /* como o ML de verdade (01/01/2027) */
     est.price_per_quantity = corpo.price_per_quantity; if (/remove-absolute-pxq=true/.test(u.search)) est.prices = [comum]; est.version++; return r(200, est); };
   return Object.assign(f, { escritas, perguntas, est });
 }
 const base = (d, f, o) => Object.assign({ empresa: 'ambtotal', CACHE_DIR: d, garantirTokenML: async () => 'tk-secreto', fetch: f, dorme: async () => {}, pausaMs: 0, agora, anuncio: ID, faixas: FX, quem: 'diego' }, o);
 const linha = (d, o) => M.montar(Object.assign({ empresa: 'ambtotal', CACHE_DIR: d, readJson, agora, piso_pct: 20 }, o)).linhas[0];
 const manda = async (d, f, o) => { const c = E.comecar(base(d, f, o)); if (!c.ok) return c; await E._fim(c.envio); return E.andamento(c.envio); };
-const diario = (d) => fs.readFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), 'utf8').trim().split('\n').map(JSON.parse), CORPO = { price_per_quantity: [2, 5].map((min, i) => ({ type: 'discount_percentage', percentage: [5, 8][i], conditions: { context_restrictions: B2B, min_purchase_unit: min } })) };
+const diario = (d) => fs.readFileSync(path.join(d, E.PASTA, '2026-12.jsonl'), 'utf8').trim().split('\n').map(JSON.parse), CORPO = { price_per_quantity: [2, 5].map((min, i) => ({ type: 'discount_percentage', percentage: [5, 8][i], conditions: { context_restrictions: B2B, min_purchase_unit: min, eligible: true } })) };
 
 (async () => {
   /* ═══ A ═══ sem atacado, ou com um abaixo da mínima; o que paga fica como está; o recomendado que não paga não vai */

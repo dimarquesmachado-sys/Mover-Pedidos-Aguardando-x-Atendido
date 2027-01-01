@@ -1,0 +1,38 @@
+{
+ "origem": "01/01/2027 — GPT GD09: a coluna % M.C. do Top Produtos mostrava 3.000% e −3.000% com a margem total zero",
+ "testes": [
+  "scripts/teste-parte-da-margem.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o total zero volta a ser 1",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "_todosProds.reduce((s,p)=>s+(p.mc!=null?p.mc:0),0);   // pra a coluna",
+   "para": "(_todosProds.reduce((s,p)=>s+(p.mc!=null?p.mc:0),0)||1);   // pra a coluna"
+  },
+  {
+   "nome": "o zero do histórico cai na soma da lista",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const mcTot = (usaHist && HIST.totais && HIST.totais.margem != null) ?",
+   "para": "const mcTot = (usaHist && HIST.totais && HIST.totais.margem) ?"
+  },
+  {
+   "nome": "o período no prejuízo mostra parte",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const p = total>0 ?",
+   "para": "const p = total ?"
+  },
+  {
+   "nome": "o total quase zero mostra milhares de %",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "return Math.abs(p)<1000 ?",
+   "para": "return isFinite(p) ?"
+  },
+  {
+   "nome": "o SKU sem margem vira 0%",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(mc==null) return '—';\n  const p = total>0",
+   "para": "  const p = total>0"
+  }
+ ]
+}
