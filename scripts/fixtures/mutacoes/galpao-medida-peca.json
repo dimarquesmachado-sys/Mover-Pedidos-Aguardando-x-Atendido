@@ -262,6 +262,12 @@
    "arquivo": "lib/galpao-sku-trocado.js",
    "de": "  ['galpao-medida-peca.json', 'skus'],\n",
    "para": ""
+  },
+  {
+   "nome": "v2 sem conta a medida guardada some",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "m = temSolta ? GMP.paraTela",
+   "para": "m = temSolta && cap ? GMP.paraTela"
   }
  ]
 }

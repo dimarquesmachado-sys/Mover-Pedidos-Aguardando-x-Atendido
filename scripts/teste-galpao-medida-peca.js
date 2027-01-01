@@ -113,6 +113,10 @@ const dir = (n) => { const d = path.join(tmp, n); fs.mkdirSync(d, { recursive: t
   assert.strictEqual((await manda({ sku: 'PINO', id: 2, n: 1, medida: { l: 11, a: 11, p: 11 }, contra: { tem: 70, lugar: x.capacidade.lugar }, confirmo: true }))[0], 200);
   f = await doMedir(); assert.deepStrictEqual(f.t, [], 'ninguém é cobrado duas vezes pela mesma medida');
   x = await item(P2, 'PINO'); assert.deepStrictEqual([x.medir_peca, x.medida_peca.n, x.capacidade.impossivel, x.capacidade.equipe], [undefined, 1, true, true]);
+  /* (Codex #2777) o monte mais alto que o vão: a conta não sai, mas a medida guardada continua à vista pra corrigir */
+  assert.strictEqual((await manda({ sku: 'PINO', id: 2, n: 500, medida: { l: 20, a: 300, p: 300 } }))[0], 200);
+  x = await item(P2, 'PINO'); assert.deepStrictEqual([!!(x.capacidade && x.capacidade.caixas), x.medida_peca && x.medida_peca.n, 'medir_peca' in x], [false, 500, false], 'sem conta, a linha com o "Medir de novo" fica');
+  assert.ok(require('../lib/checkout/painel/medida-peca-galpao') && !('medida_peca' in await item(P1, 'CAIXA')), 'a caixa fechada não mostra a da peça');
   /* o que não lê vira aviso, nunca "nada pra medir" calado */
   quebra = true; assert.deepStrictEqual(local.medirPecasParaTarefas(), { ok: false, erro: 'as medidas das posições não leram' }); f = await doMedir(); quebra = false;
   assert.deepStrictEqual([f.t, f.avisos], [[], ['as peças pra 📏 medir não carregaram: as medidas das posições não leram']]);
