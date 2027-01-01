@@ -379,14 +379,14 @@
   {
    "nome": "t23 o que não é data vira data",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "return iso && !isNaN(q.getTime()) ?",
-   "para": "return iso ?"
+   "de": "if (!iso || isNaN(q.getTime())) return '';",
+   "para": "if (!iso) return ''; if (isNaN(q.getTime())) return 'x';"
   },
   {
    "nome": "t24 o mês sai errado",
    "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
-   "de": "z(q.getMonth() + 1)",
-   "para": "z(q.getMonth())"
+   "de": "return v.day + '/' + v.month",
+   "para": "return v.day + '/' + (v.month - 1)"
   },
   {
    "nome": "t25 o item que não foi lido é salvo",

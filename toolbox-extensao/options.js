@@ -37,7 +37,7 @@ function atualizarResumo(dados, ultimaSync, servidorUrl) {
   /* 2.1.68: o endereço digitado e a mensagem que vem do servidor entram escapados (texto, não HTML) */
   const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   linhas.push(`<b>Servidor configurado:</b> ${servidorUrl ? esc(servidorUrl) : "<i>nenhum</i>"}`);
-  linhas.push(`<b>Última sincronização:</b> ${ultimaSync ? new Date(ultimaSync).toLocaleString("pt-BR") : "<i>nunca</i>"}`);
+  linhas.push(`<b>Última sincronização:</b> ${ultimaSync ? new Date(ultimaSync).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "<i>nunca</i>"}`);
   linhas.push(`<b>SKUs em cache:</b> ${skus.length}`);
   if (cfg.tempoMinimoSegundos != null) {
     linhas.push(`<b>Tempo mínimo do botão OK:</b> ${esc(cfg.tempoMinimoSegundos)}s`);

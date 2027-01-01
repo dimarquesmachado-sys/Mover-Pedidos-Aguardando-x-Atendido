@@ -89,6 +89,9 @@ a linha do frete é refeita: o que a pessoa abriu ou está digitando fica como e
 Mercado Livre se o frete ficou como pedido (se o Bling não repassar, a tela diz "o frete grátis ficou desligado no Mercado Livre, e era pra ficar ligado: a escolha não chegou lá — ligue no próprio anúncio, pelo ↗ Ver"). Marcada num preço que
 depois subiu pra R$ 79, não muda nada. No lucro da grade, cada tipo passa a usar o frete do anúncio DAQUELE tipo (antes, o de um anúncio de referência valia pros dois).
 
+**A hora é a de São Paulo (2.1.73, 01/01/2027)**: a última sincronização, o envio do código da coleta, as etiquetas do Madeira Madeira, o aviso da NF da Magalu e o
+"salvo em" do Anunciar no Mercado Livre mostravam a hora do fuso do computador. Agora é sempre a hora de São Paulo, onde quer que o computador esteja.
+
 **Um botão pra publicar, excluir o publicado, e a tela que confere o que existe (2.1.70, 29/12/2026)**: na tela "Anunciar no Mercado Livre", o botão verde de cada
 tipo cria o anúncio no Bling, confere e publica no Mercado Livre de uma vez, sem pergunta (só para no meio se o Bling guardou diferente do que está na tela). Toda vez
 que abre, e depois de cada ação, a tela pergunta ao servidor o que existe AGORA deste produto no Bling e no Mercado Livre: mostra cada anúncio com a situação de

@@ -175,7 +175,7 @@ const fmt = (n) => n.toFixed(2).replace('.', ',');
     ver(/como = esteiraFretePergunta\(it, q, chave, Date\.now\(\)\); if \(!como\) return;\s+it\.freteChave = chave; clearTimeout\(it\.freteRel\); it\.freteEm = Date\.now\(\);\s+if \(como === 'nova'\) it\.frete = !q \? null : q\.muitos \? \{ erro: 's\\u00e3o muitos pre\\u00e7os diferentes abaixo de R\$ 79' \} : \{ lendo: true \}; if \(!q \|\| q\.muitos\) return;/, 'pergunta uma vez por mudança ("calculando" enquanto não chega); tentando de novo, o erro fica na tela e a hora da tentativa é guardada');
     ver(/naTelaFrete = freteLinha; naTela = redesenha; naTelaSalvo = estado;/, 'a janela aberta é quem refaz a linha'); ver(/a === 'fechar'\) \{ saindo\(\); naTela = null; naTelaSalvo = null; tela\.remove\(\); naTelaFrete = null; \}/, 'fechada, ninguém refaz');
     ver(/if \(!itens\[l\.idp\]\.rapido\) itens\[l\.idp\]\.rapido = \{ c: false, p: false \}; itens\[l\.idp\]\.linha = l;/, 'o item que já estava na memória da página ganha o campo');
-    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8')).version, '2.1.72');
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(T, 'manifest.json'), 'utf8')).version, '2.1.73');
   }
 
   /* ═══ 5. O LUCRO DA GRADE: em cada tipo, o frete do anúncio DAQUELE tipo ═══ */
