@@ -1,0 +1,11 @@
+BOOT OK -- a raiz respondeu HTTP 200
+  OK / -> HTTP 200
+  OK /amb-checkout-offline/custo-sync (com a chave) -> HTTP 200
+  OK /girassol-backup-offline/custo-sync (com a chave) -> HTTP 200
+  OK /good-checkout-offline/custo-sync (com a chave) -> HTTP 200
+  OK /ml-full/varrer-serie (com a chave) -> HTTP 200
+  OK /amb-checkout-offline/custo-sync (sem credencial) -> HTTP 401
+  OK /ml-full/varrer-serie (sem credencial) -> HTTP 404
+  OK /nao-existe-ci-xyz (sem credencial) -> HTTP 404
+  OK /girassol-backup-offline/pedido/debugging/1 (sem credencial) -> HTTP 401
+rotas de status e controles negativos conferidos

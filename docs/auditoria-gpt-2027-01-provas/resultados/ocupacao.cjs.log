@@ -1,0 +1,30 @@
+PASSOU só master {
+  ocupacao: 0.125,
+  esperado: 0.125,
+  malUsada: 1,
+  volume: [ { m3: 0.008, falta: false } ]
+}
+PASSOU só soltas {
+  ocupacao: 0.125,
+  esperado: 0.125,
+  malUsada: 1,
+  volume: [ { m3: 0.008, falta: false } ]
+}
+PASSOU duas linhas {
+  ocupacao: 0.25,
+  esperado: 0.25,
+  malUsada: 0,
+  volume: [ { m3: 0.008, falta: false }, { m3: 0.008, falta: false } ]
+}
+FALHOU mesma geometria, SKU único {
+  ocupacao: 0.125,
+  esperado: 0.25,
+  malUsada: 1,
+  volume: [ { m3: 0.016, falta: false } ]
+}
+FALHOU sem a medida da peça {
+  ocupacao: 0.125,
+  esperado: null,
+  malUsada: 1,
+  volume: [ { m3: 0.008, falta: true } ]
+}

@@ -1,0 +1,147 @@
+good 30 [
+  { sku: 'A', desc: '', un: 2, fat: 200, cus: 40, mar: 30, curva: 'A' },
+  { sku: 'B', desc: '', un: 1, fat: 100, cus: 0, mar: 0, curva: 'A' }
+]
+top-produtos [
+  [
+    1,   'A', '', 'A', 2,
+    200, 40,  30, 15,  75
+  ],
+  [
+    2,   'B', '', 'A', 1,
+    100, 0,   0,  0,   ''
+  ]
+]
+DIVERGÊNCIA D03 good
+render #FotoProdutoCurvaUnid.FaturamentoCusto💎 Lucro BrutoM.C. %Retorno/custo% M.C.% fat.
+1 📦 A A 2 R$200 R$40 R$30 15% 75% 100% 67%  
+2 📦 B A 1 R$100 — R$0 0% — 0% 33%  
+  TOTAL (2 SKUs)  3 R$300 R$40 R$30 10% —    
+
+good 0 [
+  { sku: 'A', desc: '', un: 1, fat: 100, cus: 40, mar: 30, curva: 'A' },
+  {
+    sku: 'B',
+    desc: '',
+    un: 1,
+    fat: 100,
+    cus: 100,
+    mar: -30,
+    curva: 'A'
+  }
+]
+top-produtos [
+  [
+    1,   'A', '', 'A', 1,
+    100, 40,  30, 30,  75
+  ],
+  [
+    2,   'B', '',  'A',
+    1,   100, 100, -30,
+    -30, -30
+  ]
+]
+DIVERGÊNCIA D09 good
+render #FotoProdutoCurvaUnid.FaturamentoCusto💎 Lucro BrutoM.C. %Retorno/custo% M.C.% fat.
+1 📦 A A 1 R$100 R$40 R$30 30% 75% 3000% 50%  
+2 📦 B A 1 R$100 R$100 R$-30 -30% -30% -3000% 50%  
+  TOTAL (2 SKUs)  2 R$200 R$140 R$0 0% 0%    
+
+amb 30 [
+  { sku: 'A', desc: '', un: 2, fat: 200, cus: 40, mar: 30, curva: 'A' },
+  { sku: 'B', desc: '', un: 1, fat: 100, cus: 0, mar: 0, curva: 'A' }
+]
+top-produtos [
+  [
+    1,   'A', '', 'A', 2,
+    200, 40,  30, 15,  75
+  ],
+  [
+    2,   'B', '', 'A', 1,
+    100, 0,   0,  0,   ''
+  ]
+]
+DIVERGÊNCIA D03 amb
+render #FotoProdutoCurvaUnid.FaturamentoCusto💎 Lucro BrutoM.C. %Retorno/custo% M.C.% fat.
+1 📦 A A 2 R$200 R$40 R$30 15% 75% 100% 67%  
+2 📦 B A 1 R$100 — R$0 0% — 0% 33%  
+  TOTAL (2 SKUs)  3 R$300 R$40 R$30 10% —    
+
+amb 0 [
+  { sku: 'A', desc: '', un: 1, fat: 100, cus: 40, mar: 30, curva: 'A' },
+  {
+    sku: 'B',
+    desc: '',
+    un: 1,
+    fat: 100,
+    cus: 100,
+    mar: -30,
+    curva: 'A'
+  }
+]
+top-produtos [
+  [
+    1,   'A', '', 'A', 1,
+    100, 40,  30, 30,  75
+  ],
+  [
+    2,   'B', '',  'A',
+    1,   100, 100, -30,
+    -30, -30
+  ]
+]
+DIVERGÊNCIA D09 amb
+render #FotoProdutoCurvaUnid.FaturamentoCusto💎 Lucro BrutoM.C. %Retorno/custo% M.C.% fat.
+1 📦 A A 1 R$100 R$40 R$30 30% 75% 3000% 50%  
+2 📦 B A 1 R$100 R$100 R$-30 -30% -30% -3000% 50%  
+  TOTAL (2 SKUs)  2 R$200 R$140 R$0 0% 0%    
+
+girassol 30 [
+  { sku: 'A', desc: '', un: 2, fat: 200, cus: 40, mar: 30, curva: 'A' },
+  { sku: 'B', desc: '', un: 1, fat: 100, cus: 0, mar: 0, curva: 'A' }
+]
+top-produtos [
+  [
+    1,   'A', '', 'A', 2,
+    200, 40,  30, 15,  75
+  ],
+  [
+    2,   'B', '', 'A', 1,
+    100, 0,   0,  0,   ''
+  ]
+]
+DIVERGÊNCIA D03 girassol
+render #FotoProdutoCurvaUnid.FaturamentoCusto💎 Lucro BrutoM.C. %Retorno/custo% M.C.% fat.
+1 📦 A A 2 R$200 R$40 R$30 15% 75% 100% 67%  
+2 📦 B A 1 R$100 — R$0 0% — 0% 33%  
+  TOTAL (2 SKUs)  3 R$300 R$40 R$30 10% —    
+
+girassol 0 [
+  { sku: 'A', desc: '', un: 1, fat: 100, cus: 40, mar: 30, curva: 'A' },
+  {
+    sku: 'B',
+    desc: '',
+    un: 1,
+    fat: 100,
+    cus: 100,
+    mar: -30,
+    curva: 'A'
+  }
+]
+top-produtos [
+  [
+    1,   'A', '', 'A', 1,
+    100, 40,  30, 30,  75
+  ],
+  [
+    2,   'B', '',  'A',
+    1,   100, 100, -30,
+    -30, -30
+  ]
+]
+DIVERGÊNCIA D09 girassol
+render #FotoProdutoCurvaUnid.FaturamentoCusto💎 Lucro BrutoM.C. %Retorno/custo% M.C.% fat.
+1 📦 A A 1 R$100 R$40 R$30 30% 75% 3000% 50%  
+2 📦 B A 1 R$100 R$100 R$-30 -30% -30% -3000% 50%  
+  TOTAL (2 SKUs)  2 R$200 R$140 R$0 0% 0%    
+

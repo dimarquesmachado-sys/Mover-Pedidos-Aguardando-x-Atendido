@@ -1,0 +1,108 @@
+good {
+  pedidos: 201,
+  linhasPorPedido: 1,
+  informados: 201,
+  p1: 200,
+  itensUltimo: 1,
+  truncado: undefined,
+  ok: true
+}
+DIVERGÊNCIA D05 good 80001x1
+good {
+  pedidos: 80001,
+  linhasPorPedido: 1,
+  informados: 80000,
+  p1: 200,
+  itensUltimo: 1,
+  truncado: undefined,
+  ok: true
+}
+DIVERGÊNCIA D05 good 200x6
+good {
+  pedidos: 200,
+  linhasPorPedido: 6,
+  informados: 200,
+  p1: 167,
+  itensUltimo: 4,
+  truncado: undefined,
+  ok: true
+}
+DIVERGÊNCIA D05 good páginas
+good novo pedido entre as duas páginas {
+  ultimoPg1: '999800',
+  primeiroPg2: '999800',
+  itensDistintos: 200,
+  totalAnunciado: 201
+}
+amb {
+  pedidos: 201,
+  linhasPorPedido: 1,
+  informados: 201,
+  p1: 200,
+  itensUltimo: 1,
+  truncado: undefined,
+  ok: true
+}
+DIVERGÊNCIA D05 amb 80001x1
+amb {
+  pedidos: 80001,
+  linhasPorPedido: 1,
+  informados: 80000,
+  p1: 200,
+  itensUltimo: 1,
+  truncado: undefined,
+  ok: true
+}
+DIVERGÊNCIA D05 amb 200x6
+amb {
+  pedidos: 200,
+  linhasPorPedido: 6,
+  informados: 200,
+  p1: 167,
+  itensUltimo: 4,
+  truncado: undefined,
+  ok: true
+}
+DIVERGÊNCIA D05 amb páginas
+amb novo pedido entre as duas páginas {
+  ultimoPg1: '999800',
+  primeiroPg2: '999800',
+  itensDistintos: 200,
+  totalAnunciado: 201
+}
+girassol {
+  pedidos: 201,
+  linhasPorPedido: 1,
+  informados: 201,
+  p1: 200,
+  itensUltimo: 1,
+  truncado: undefined,
+  ok: true
+}
+DIVERGÊNCIA D05 girassol 80001x1
+girassol {
+  pedidos: 80001,
+  linhasPorPedido: 1,
+  informados: 80000,
+  p1: 200,
+  itensUltimo: 1,
+  truncado: undefined,
+  ok: true
+}
+DIVERGÊNCIA D05 girassol 200x6
+girassol {
+  pedidos: 200,
+  linhasPorPedido: 6,
+  informados: 200,
+  p1: 167,
+  itensUltimo: 4,
+  truncado: undefined,
+  ok: true
+}
+DIVERGÊNCIA D05 girassol páginas
+girassol novo pedido entre as duas páginas {
+  ultimoPg1: '999800',
+  primeiroPg2: '999800',
+  itensDistintos: 200,
+  totalAnunciado: 201
+}
