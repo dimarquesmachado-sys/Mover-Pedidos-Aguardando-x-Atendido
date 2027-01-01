@@ -1,0 +1,321 @@
+{
+ "origem": "01/01/2027 — o dono: \"manda medir novamente. Coloca na rotina de tarefas dos funcionários\" (as caixas fechadas que não caberiam na posição)",
+ "_nota": "lib/galpao-caixas-conferir.js · lib/galpao-estoque.js › acertarCaixas · a tarefa 📦 · o quadro do 📍 Mapeamento",
+ "testes": [
+  "scripts/teste-galpao-caixas-conferir.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 limite de 1,0 (o fardo que cede vira tarefa)",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "LIMITE = 1.25",
+   "para": "LIMITE = 1.2"
+  },
+  {
+   "nome": "c2 a medida pra conferir vale",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "if (!n || p.situacao === 'conferir' || n.conferir) return null;",
+   "para": "if (!n) return null;"
+  },
+  {
+   "nome": "c3 só o nível pra conferir vale",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": " || n.conferir) return null;",
+   "para": ") return null;"
+  },
+  {
+   "nome": "c4 a caixa sem medida conta zero",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "if (!f || !(f.caixas > 0) || !(v > 0)) return null;",
+   "para": "if (!f || !(f.caixas > 0)) return null;"
+  },
+  {
+   "nome": "c5 faltou o conteúdo de uma caixa e conta",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "if (cs.length !== it.lpn.length || !(v > 0)) return null;",
+   "para": "if (!(v > 0)) return null;"
+  },
+  {
+   "nome": "c6 a de 1 caixa só entra",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "return x.c.caixas > 1 && ",
+   "para": "return "
+  },
+  {
+   "nome": "c7 conferido vale pra sempre",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "g.ass === x.c.ass",
+   "para": "true"
+  },
+  {
+   "nome": "c8 a assinatura sem as caixas",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "ass: [it.qtd, f.caixas, it.por_caixa + ':' + txt(it.medida)].join('/')",
+   "para": "ass: String(it.por_caixa)"
+  },
+  {
+   "nome": "c9 a ordem ao contrário",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "b.vezes - a.vezes",
+   "para": "a.vezes - b.vezes"
+  },
+  {
+   "nome": "c10 grava por cima do ilegível",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "  if (!l.ok) return nao(500, l.erro);",
+   "para": "  if (!l.ok) l.itens = {};"
+  },
+  {
+   "nome": "c11 as peças com as soltas",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "pecas: f.caixas * Number(it.por_caixa)",
+   "para": "pecas: Number(it.qtd)"
+  },
+  {
+   "nome": "e1 caixas que não fecham",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!Number.isInteger(pc)) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "e2 caixa de 1 peça",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (!porCaixaValida(pc)) return { ok: false, erro: n + ' caixas",
+   "para": "if (false) return { ok: false, erro: n + ' caixas"
+  },
+  {
+   "nome": "e3 mais caixas que etiquetas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (cod && n > it.lpn.length) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "e4 a tela velha grava",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": " || eram !== Number(o.tinha)) return",
+   "para": ") return"
+  },
+  {
+   "nome": "e5 travado pela aprovação grava",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (_travas.has(travaDe(k))) return TRAVADO;\n    const d = ler(); if (!d) return ERRO_LER;\n    const it = d.itens[endereco] && d.itens[endereco][k], cod = comCodigo(it);",
+   "para": "    const d = ler(); if (!d) return ERRO_LER;\n    const it = d.itens[endereco] && d.itens[endereco][k], cod = comCodigo(it);"
+  },
+  {
+   "nome": "e6 as etiquetas que saem seguem valendo",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "for (const c of sairam) d.lpn[c] = Object.assign({}, d.lpn[c], { apagada: { em: quando, quem, acerto: true } });",
+   "para": ""
+  },
+  {
+   "nome": "e7 as que ficam com as peças velhas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "{ pecas: pc, medida: copia(med) });\n    for (const c of sairam)",
+   "para": "{ medida: copia(med) });\n    for (const c of sairam)"
+  },
+  {
+   "nome": "e8 a posição segue com todas as etiquetas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (cod) it.lpn = ficaram; else {",
+   "para": "if (!cod) {"
+  },
+  {
+   "nome": "e9 conta como contagem nova",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (cod) it.lpn = ficaram; else {",
+   "para": "it.contado_em = quando; if (cod) it.lpn = ficaram; else {"
+  },
+  {
+   "nome": "e10 as soltas viram caixa",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "const soltas = cod ? 0 : FormaItem.soltasDe(it), pecas = it.qtd - soltas,",
+   "para": "const soltas = 0, pecas = it.qtd - soltas,"
+  },
+  {
+   "nome": "e11 a última conhecida fica a velha",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    d.caixas[k] = Object.assign({}, d.caixas[k], { n: pc, medida: copia(med), em: quando, quem });\n    const id",
+   "para": "    const id"
+  },
+  {
+   "nome": "e12 o desfazer não volta a conhecida",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (s.tipo === 'acertar') { if (s.caixa)",
+   "para": "if (false) { if (s.caixa)"
+  },
+  {
+   "nome": "e13 o desfazer não volta as etiquetas",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "antes, depois: it.qtd }], lpn: lpnAntes, caixa: caixaAntes });",
+   "para": "antes, depois: it.qtd }], caixa: caixaAntes });"
+  },
+  {
+   "nome": "e14 a solta entra",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "(it.master !== true && !cod)",
+   "para": "false"
+  },
+  {
+   "nome": "e15 o resumo sem quantas eram",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "if (s.tipo === 'acertar') r.eram = s.eram;",
+   "para": ""
+  },
+  {
+   "nome": "e16 o motivo errado na etiqueta velha",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "reg.apagada.acerto ? 'saiu no acerto do nº de caixas' : ",
+   "para": ""
+  },
+  {
+   "nome": "r1 o certo sem conferir o que a pessoa viu",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!x || x.ass !== String(body.ass || ''))",
+   "para": "if (!x)"
+  },
+  {
+   "nome": "r2 as etiquetas que saíram seguem na fila",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (r.sairam.length) LPN.tirarDaFila({ codigos: r.sairam });",
+   "para": ""
+  },
+  {
+   "nome": "r3 a que fica não é reimpressa",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "for (const c of r.ficaram) { const f = LPN.porNaFilaDeNovo(",
+   "para": "for (const c of []) { const f = LPN.porNaFilaDeNovo("
+  },
+  {
+   "nome": "r4 o ilegível cobra todo mundo",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "p = l.ok ? GCC.daPosicao(med, codigo, itens, l.itens) : null",
+   "para": "p = GCC.daPosicao(med, codigo, itens, l.itens)"
+  },
+  {
+   "nome": "r5 a área de defeito entra",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "conferidos: l.itens }).filter((x) => !ehDefeito(x.endereco))",
+   "para": "conferidos: l.itens })"
+  },
+  {
+   "nome": "r6 a tela não recebe",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "confVer[chaveSku(it.sku)] ? { conferir_caixas: confVer[chaveSku(it.sku)] } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "r7 a fila não sabe das conferidas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "posicoes: r.posicoes, conferidos: l.itens }",
+   "para": "posicoes: r.posicoes }"
+  },
+  {
+   "nome": "t1 sem limite",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "slice(0, MAX_CONFERIR)",
+   "para": "slice(0)"
+  },
+  {
+   "nome": "t2 a falha calada",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "avisos.push('as 📦 caixas pra conferir não carregaram: '",
+   "para": "String('as 📦 caixas pra conferir não carregaram: '"
+  },
+  {
+   "nome": "t3 a área de defeito na lista",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "cv.itens.filter((y) => y && y.endereco && !defeito(y.endereco))",
+   "para": "cv.itens.filter((y) => y && y.endereco)"
+  },
+  {
+   "nome": "p1 o quadro na área de defeito",
+   "arquivo": "lib/checkout/painel/acertar-caixas-galpao.js",
+   "de": "if (defeito || !c ||",
+   "para": "if (!c ||"
+  },
+  {
+   "nome": "p2 manda sem fechar",
+   "arquivo": "lib/checkout/painel/acertar-caixas-galpao.js",
+   "de": "if (q.charAt(0) !== '=')",
+   "para": "if (!q)"
+  },
+  {
+   "nome": "p3 a empresa dela não vai",
+   "arquivo": "lib/checkout/painel/acertar-caixas-galpao.js",
+   "de": "Object.assign(corpo, dono(x))",
+   "para": "corpo"
+  },
+  {
+   "nome": "p4 não conta que as outras não valem",
+   "arquivo": "lib/checkout/painel/acertar-caixas-galpao.js",
+   "de": "if (r.sairam && r.sairam.length) s +=",
+   "para": "if (false) s +="
+  },
+  {
+   "nome": "p5 saiu da tela e não avisa",
+   "arquivo": "lib/checkout/painel/acertar-caixas-galpao.js",
+   "de": "if (vez !== vezTela) { msg(",
+   "para": "if (false) { msg("
+  },
+  {
+   "nome": "l1 a caixa da lista aberta muda",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return em.caixa ? { st: 409,",
+   "para": "return false ? { st: 409,"
+  },
+  {
+   "nome": "l2 as listas ilegíveis deixam mudar",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!em.ok) return { st: 500, corpo: { ok: false, erro: em.erro",
+   "para": "if (false) return { st: 500, corpo: { ok: false, erro: em.erro"
+  },
+  {
+   "nome": "q1 a da fila fica com o nº velho",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ const f = LPN.porNaFilaDeNovo({ codigo: c, sku: r.item.sku",
+   "para": "{ const f = LPN.porNaFila({ codigo: c, sku: r.item.sku"
+  },
+  {
+   "nome": "q2 a que já estava na mão não volta",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (x.pego || x.envio) x.de_novo = true;",
+   "para": ""
+  },
+  {
+   "nome": "q3 a baixa some com ela",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "d.fila.push(x); } }",
+   "para": "} }"
+  },
+  {
+   "nome": "q4 volta presa na remessa velha",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "for (const x of voltam) { delete x.pego; delete x.envio;",
+   "para": "for (const x of voltam) {"
+  },
+  {
+   "nome": "q5 quem pegou de novo imprime duas vezes",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (!pegaVale(x, agora)) delete x.de_novo; ",
+   "para": ""
+  },
+  {
+   "nome": "q6 o desfeito não reimprime",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (r.etiquetas) { let fe;",
+   "para": "if (false) { let fe;"
+  },
+  {
+   "nome": "q7 o desfeito põe na fila a que nunca esteve",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (et && et.estado !== 'fila') continue;",
+   "para": ""
+  },
+  {
+   "nome": "q8 desfaz com a caixa na lista aberta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "alvo && alvo.tipo === 'acertar' ? caixasEmLista(",
+   "para": "false ? caixasEmLista("
+  }
+ ]
+}

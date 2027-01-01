@@ -202,7 +202,7 @@ function desenhar(){
   } else {
     h += prodHtml(cx) + '<div class="conteudo"><span>📦 ' + esc(pecasTxt(cx.pecas)) + '</span><span>📏 ' + esc(MedidaCaixa.texto(cx.medida)) + '</span></div>' +
       /* (v146) a caixa que saiu na separação (inteira, ou aberta): a etiqueta não vale mais — nada a guardar nem corrigir */
-      (cx.apagada ? '<div class="junto">🗑️ Apagada pelo admin' + (cx.apagada.quem ? ' (' + esc(cx.apagada.quem) + ')' : '') + ' — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +   /* (v148) */
+      (cx.apagada ? '<div class="junto">🗑️ ' + (cx.apagada.acerto ? 'Saiu no acerto do nº de caixas' : 'Apagada pelo admin') + (cx.apagada.quem ? ' (' + esc(cx.apagada.quem) + ')' : '') + ' — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +   /* (v148) */
       /* (17/12, 8b1c) a caixa aberta na casa (⬇️ reposição — lib/galpao-estoque › abrirCaixa): as peças dela viraram soltas lá */
       (cx.saiu && cx.saiu.reposicao ? '<div class="junto">🚫 Aberta na casa ' + esc(cx.saiu.reposicao.casa) + ' (⬇️ reposição) — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +
       (cx.saiu && !cx.saiu.reposicao ? '<div class="junto">🚫 Saiu na separação' + (cx.saiu.aberta ? ' (aberta: ' + esc(pecasTxt(cx.saiu.aberta.tirou)) + ' separadas, ' + esc(pecasTxt(cx.saiu.aberta.sobra)) + ' pra ' + esc(cx.saiu.aberta.para) + ')' : ' (inteira)') + ' — esta etiqueta não vale mais: cole uma etiqueta nova na caixa.</div>' : '') +
