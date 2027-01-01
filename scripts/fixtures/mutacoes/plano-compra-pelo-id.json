@@ -19,14 +19,14 @@
   {
    "nome": "p3 o outro cadastro com o mesmo SKU passa calado",
    "arquivo": "lib/checkout/compras-a-caminho.js",
-   "de": "!(typeof o.donoDe === 'function' && o.donoDe(x.id))) duvida.push(x);",
+   "de": "!(x.id != null && typeof o.donoDe === 'function' && o.donoDe(x.id))) duvida.push(x);",
    "para": "false) duvida.push(x);"
   },
   {
    "nome": "p4 o outro que se sabe quem é vira dúvida",
    "arquivo": "lib/checkout/compras-a-caminho.js",
-   "de": " && !(typeof o.donoDe === 'function' && o.donoDe(x.id))) duvida",
-   "para": ") duvida"
+   "de": " && !(x.id != null && typeof o.donoDe === 'function' && o.donoDe(x.id))) duvida.push(x);",
+   "para": ") duvida.push(x);"
   },
   {
    "nome": "p5 conta o que já chegou",
@@ -49,7 +49,7 @@
   {
    "nome": "r2 o código antigo, sem id no pedido, não é do produto",
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
-   "de": "codigosDe(x).concat(idX == null ? [] : MP.codigosDoProduto(x.sku, cacheP))",
+   "de": "codigosDe(x).concat(outrosCod ? outrosCod.certos : [])",
    "para": "[x.sku]"
   },
   {
@@ -99,6 +99,42 @@
    "arquivo": "lib/checkout/painel-plano-compra.js",
    "de": "(i.a_caminho_conferir && !i.sem_saldo ? esc(conferirTxt(i)) :",
    "para": "(false ? esc(conferirTxt(i)) :"
+  },
+  {
+   "nome": "d1 o código velho vale como certo",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "(vale && !c.a_conferir ? r.certos : r.duvida).push(k);",
+   "para": "r.certos.push(k);"
+  },
+  {
+   "nome": "d2 o código velho some calado",
+   "arquivo": "lib/checkout/fabrica-rotas-painel.js",
+   "de": "duvida: outrosCod ? outrosCod.duvida : []",
+   "para": "duvida: []"
+  },
+  {
+   "nome": "d3 a dúvida do conferir se perde",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "vale && !c.a_conferir ?",
+   "para": "vale ?"
+  },
+  {
+   "nome": "d4 o foi vale um dia",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "< S.SALDO_MAXIMO_MS : t - Math",
+   "para": "< CONFERIDO_MS : t - Math"
+  },
+  {
+   "nome": "d5 o conferido não conta",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "Math.max(Number(c.conferido) || 0, Number(c.ts_cad) || 0)",
+   "para": "(Number(c.ts_cad) || 0)"
+  },
+  {
+   "nome": "d6 o velho com o id do outro conhecido vira dúvida",
+   "arquivo": "lib/checkout/compras-a-caminho.js",
+   "de": "!(x.id != null && typeof o.donoDe",
+   "para": "!(x.id == null && typeof o.donoDe"
   }
  ]
 }

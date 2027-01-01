@@ -493,7 +493,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/pescaria-empresa.js` — pescaria retroativa das tarifas do ML no histórico (comissão zerada vira a real).
 - `lib/checkout/pedido-sem-nf.js` — (24/12) pedido sem nota fiscal não entra na fila, na separação nem finaliza, nas três; a liberação do admin com o motivo.
 - `lib/checkout/pick-pedido.js` — o que o estoquista pega, com a quantidade (kit vira os componentes).
-- `lib/checkout/plano-compra-mesmo-produto.js` — no Plano de Compra, dois códigos do mesmo produto do Bling (SKU trocado) viram uma linha só.
+- `lib/checkout/plano-compra-mesmo-produto.js` — no Plano de Compra, dois códigos do mesmo produto do Bling (SKU trocado) viram uma linha só. (01/01/2027) `codigosPraCompra`: dos códigos antigos, quais ainda valem pro pedido de compra sem id e quais pedem conferência.
 - `lib/checkout/plano-compra-periodo.js` — o período em que o Plano de Compra mede o ritmo, e a última venda.
 - `lib/checkout/plano-compra-saldos.js` — o saldo de cada produto do Plano de Compra, lido em lote no Bling, com o produto conferido pelo código.
 - `lib/checkout/passe-rotas.js` — (27/12) o login único no checkout, dashboard, DRE e WMS das três: `<empresa>/entrar-em` (dá o passe a quem é admin) e `<empresa>/passe` (recebe e abre a sessão).
