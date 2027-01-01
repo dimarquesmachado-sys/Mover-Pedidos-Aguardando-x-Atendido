@@ -634,6 +634,60 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "'nao_confirmado', 'falta_frete'],",
    "para": "'nao_confirmado'],"
+  },
+  {
+   "nome": "q1 o quadro fora da empresa liberada",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "function comecarDoQuadro(o) {\n  const nao = (status, erro) => ({ ok: false, status, erro }), pasta = path.resolve(o.CACHE_DIR); if (!autorizada(o.empresa))",
+   "para": "function comecarDoQuadro(o) {\n  const nao = (status, erro) => ({ ok: false, status, erro }), pasta = path.resolve(o.CACHE_DIR); if (false)"
+  },
+  {
+   "nome": "q2 sem o lucro visto",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": " || typeof o.sobra !== 'number' || !Number.isFinite(o.sobra)",
+   "para": ""
+  },
+  {
+   "nome": "q3 o mesmo preço",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": " || o.de === o.preco",
+   "para": ""
+  },
+  {
+   "nome": "q4 não compara com o lucro visto",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "sugestao: { preco: o.preco, sobra: o.sobra }",
+   "para": "sugestao: null"
+  },
+  {
+   "nome": "q5 anúncio fora da leitura",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (!a) return nao(404, 'este anúncio não está na leitura da aba Margem: clique em Ler agora');\n  return dispara",
+   "para": "if (!a) return nao(409, 'x');\n  return dispara"
+  },
+  {
+   "nome": "q6 duas mudanças ao mesmo tempo pelo quadro",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "'o quadro mudou: abra as condições de venda de novo');\n  if (_mudando.has(pasta))",
+   "para": "'o quadro mudou: abra as condições de venda de novo');\n  if (false)"
+  },
+  {
+   "nome": "q7 diário ilegível derruba o quadro",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "try { return ultimaDe(valendo(CACHE_DIR), anuncio); } catch (e) { return null; }",
+   "para": "return ultimaDe(valendo(CACHE_DIR), anuncio);"
+  },
+  {
+   "nome": "q8 a rota do quadro não existe",
+   "arquivo": "lib/checkout/rotas-preco-envio.js",
+   "de": "[MUDAR, VOLTAR, QUADRO, PROMO, ATACADO]",
+   "para": "[MUDAR, VOLTAR, PROMO, ATACADO]"
+  },
+  {
+   "nome": "q9 a frase da proposta no quadro",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "(p.quadro ? 'aqui aparecia ' : 'a proposta era de ')",
+   "para": "'a proposta era de '"
   }
  ]
 }
