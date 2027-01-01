@@ -125,7 +125,7 @@
     <div id="listaMed" class="msg"></div>
   </details>
 </div>
-<script>/*{{CAIXA_MEDIDA_JS}}*/</script>
+<script>/*{{CAIXA_MEDIDA_JS}}*/</script><script>/*{{CAIXA_CABE_JS}}*/</script>
 <script>
 'use strict';
 const MOD = '{{PREFIXO}}';
@@ -221,6 +221,17 @@ function htmlDoProduto(x){
       '<button type="button" class="principal" data-acao="confirmar" data-k="' + esc(k) + '">Confirmar</button><button type="button" data-acao="fechar">voltar</button></div>' : '');
 }
 
+/* 01/01/2027 — 📦 as caixas que não caberiam na posição (caixa-cabe-galpao.js): avisa e espera o 2º toque; o mesmo número de novo é "são essas mesmo" → true: grava */
+let cabeVisto = null;
+async function cabeOuAvisa(x, pc, md, botao, diz){
+  const k = [chaveDe(x), x.qtd, pc, md.l, md.a, md.p].join('|');
+  if (cabeVisto === k) return true;
+  const d = await CaixaCabe.ver(api, { codigo: x.endereco, sku: x.sku, caixas: x.qtd / pc, medida: md }, x.empresa ? '&empresa=' + encodeURIComponent(x.empresa) : '');
+  if (!d) return true;
+  cabeVisto = k;
+  diz('⚠️ ' + x.sku + ': ' + CaixaCabe.frase(d, pc, x.endereco) + ' Se são mesmo ' + d.caixas + ' caixas, toque em ' + botao + ' de novo.', 'erro');
+  return false;
+}
 /* a resposta de um produto: Não, ou Sim com as peças por caixa (o total fecha em caixas inteiras — o servidor confere de novo) */
 async function responder(x, master){
   let pc = null, md = null;
@@ -234,6 +245,7 @@ async function responder(x, master){
   }
   ocupado = true;
   try {
+    if (master && !(await cabeOuAvisa(x, pc, md, 'Confirmar', dizer))) return;
     /* (a versão que a lista mostrou: contado de novo, mexido ou já respondido depois, o servidor diz que mudou) */
     await api('/localizacao-caixa-responder', Object.assign({ codigo: x.endereco, sku: x.sku, qtd: x.qtd, contado_em: x.contado_em, master }, master ? { por_caixa: pc, medida: md } : {}, dono(x)));
     itens = itens.filter((y) => chaveDe(y) !== chaveDe(x)); fecharSim();
@@ -317,6 +329,7 @@ async function salvarMed(x){
   if (!md) return;
   medOcupado = true;
   try {
+    if (!(await cabeOuAvisa(x, pc, md, 'Salvar', dizerMed))) return;
     await api('/localizacao-caixa-medir', Object.assign({ codigo: x.endereco, sku: x.sku, qtd: x.qtd, contado_em: x.contado_em, por_caixa: pc, medida: md }, dono(x)));
     medItens = medItens.filter((y) => chaveDe(y) !== chaveDe(x)); medAberto = null;
     dizerMed('✅ ' + x.sku + ' em ' + x.endereco + ': caixa master de ' + pc + ' · ' + MedidaCaixa.texto(md), 'ok');
