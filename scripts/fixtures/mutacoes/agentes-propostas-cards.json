@@ -63,6 +63,66 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(/^Hoje/.test(p.motivo) ? '\\n' : ' ')",
    "para": "' '"
+  },
+  {
+   "nome": "o prejuízo fica verde",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(/^-/.test(v) ? 'ruim' : 'bom') + '\">' + v",
+   "para": "('bom') + '\">' + v"
+  },
+  {
+   "nome": "recusado diz Agora",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "return q && Object.hasOwn(FEITO_P, q.resultado) ? FEITO_P[q.resultado] : ''; };",
+   "para": "return q ? FEITO_P.atacado : ''; };"
+  },
+  {
+   "nome": "o feito segue mandando fazer",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "esc(feitoP(p) || p.fazer)",
+   "para": "esc(p.fazer)"
+  },
+  {
+   "nome": "a linha fora do modelo some",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (sobra && !/^ Levando \\d+, /.test(sobra)) return null;",
+   "para": ""
+  },
+  {
+   "nome": "já entrou e diz que está sem atacado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "!(feito && /^Ele está sem preço de atacado/.test(x[0]))",
+   "para": "true"
+  },
+  {
+   "nome": "sem o botão Editar no ML",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": ">Editar no ML ↗</a>",
+   "para": "></a>"
+  },
+  {
+   "nome": "o Flex que não se sabe some da tabela",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "depois.startsWith(semF) ? 'nao_sei' : null, mais",
+   "para": "null, mais"
+  },
+  {
+   "nome": "o lucro em texto fica sem cor",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "'<span class=\"bom\">$&</span>')).replace",
+   "para": "'$&')).replace"
+  },
+  {
+   "nome": "o preço proposto vira o de agora",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(entrou(c) ? 'Agora' : 'Proposta')",
+   "para": "'Agora'"
+  },
+  {
+   "nome": "o que o ML deixou no atacado não é dito",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "+ tabela + outro + texto",
+   "para": "+ tabela + texto"
   }
  ]
 }

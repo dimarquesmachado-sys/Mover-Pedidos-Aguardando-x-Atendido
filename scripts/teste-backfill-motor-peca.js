@@ -29,6 +29,7 @@ const TROCAS = [   /* [na peça, como era no arquivo da Girassol, quantas vezes]
   ["require('./backfill-deps')", "require('../lib/checkout/backfill-deps')", 1],
   ["require('./troca-periodo-historico')", "require('../lib/checkout/troca-periodo-historico')", 2],
   ["require('./config-empresa')", "require('../lib/checkout/config-empresa')", 2],
+  ["require('../tiktok-completar')", "require('../lib/tiktok-completar')", 1],   /* 01/01/2027: a venda que espera o extrato do TikTok */
   ["require('./magalu-cobrado')", "require('../lib/checkout/magalu-cobrado')", 3],   /* 25/12: o que o Magalu cobrou (o previsto do pacote mora nele) */
   ["require('./repasse-pendente')", "require('../lib/checkout/repasse-pendente')", 1],
   ["require('./dia-venda-ml')", "require('../lib/checkout/dia-venda-ml')", 1],   /* 14/11: vizinho novo (o dia da venda do ML) */

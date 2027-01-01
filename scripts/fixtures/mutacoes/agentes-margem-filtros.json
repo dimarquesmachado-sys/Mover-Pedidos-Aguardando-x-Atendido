@@ -74,7 +74,7 @@
   {
    "nome": "f12 o Flex todo em vermelho",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "'<b' + (q < 0 ? ' class=\"ruim\"' : '') + '>'",
+   "de": "'<b' + (q < 0 ? ' class=\"ruim\"' : q > 0 ? ' class=\"bom\"' : '') + '>'",
    "para": "'<b class=\"ruim\">'"
   },
   {

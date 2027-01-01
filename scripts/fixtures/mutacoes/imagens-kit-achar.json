@@ -20,7 +20,7 @@
   {
    "nome": "h3 o filtro ignorado passa calado",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (alheias && !daqui) return SEM_FILTRO;",
+   "de": "if (!kits.length) return SEM_FILTRO; cortou = true;",
    "para": ""
   },
   {
@@ -32,8 +32,8 @@
   {
    "nome": "h5 junto com outro produto vira kit",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "v = cs.length === 1 ? K.num",
-   "para": "v = cs.length ? K.num"
+   "de": "const v = cs.length === 1 ? K.num(cs[0].quantidade) : null, serve",
+   "para": "const v = cs.length ? K.num(cs[0].quantidade) : null, serve"
   },
   {
    "nome": "h6 1 só vira kit",
@@ -110,8 +110,8 @@
   {
    "nome": "h14 a lista cortada passa calada",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "return { l, cortou: true };",
-   "para": "return { l, cortou: false };"
+   "de": "return { l, cortou: true };\n  }\n\n  /** Os kits achados",
+   "para": "return { l, cortou: false };\n  }\n\n  /** Os kits achados"
   },
   {
    "nome": "h15 a A COMBINAR não leva à família",
@@ -128,8 +128,8 @@
   {
    "nome": "h16 só olha as 3 primeiras do kit",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "for (const f of filhas(p)) {",
-   "para": "for (const f of filhas(p).slice(0, 3)) {"
+   "de": "if (!kit) for (const f of filhas(p)) {",
+   "para": "if (!kit) for (const f of filhas(p).slice(0, 3)) {"
   },
   {
    "nome": "h17 a variação que não serve fecha a família",
@@ -170,8 +170,8 @@
   {
    "nome": "h22 o filtro ignorado varre tudo",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (++alheias >= 5 && !daqui) return SEM_FILTRO;",
-   "para": "++alheias;"
+   "de": "if (alheias >= 5 && !daqui) break;   /*",
+   "para": "/*"
   },
   {
    "nome": "h23 sem as variações do pai vira nenhum kit",
@@ -184,6 +184,90 @@
    "arquivo": "lib/drive-imagens-kit-achar.js",
    "de": "if (kit.situacao && kit.situacao !== 'A')",
    "para": "if (false)"
+  },
+  {
+   "nome": "s1 só pela composição",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "for (const k of s2.l) {",
+   "para": "for (const k of []) {"
+  },
+  {
+   "nome": "s2 não confere se o Bling atendeu",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!veio.some((p) => igual(p.codigo) === igual(base.codigo))) return umPorUm(base, l);",
+   "para": ""
+  },
+  {
+   "nome": "s3 um por um passa por completo",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "return { l, cortou: true };\n  }\n\n  /** O que é, pela",
+   "para": "return { l, cortou: false };\n  }\n\n  /** O que é, pela"
+  },
+  {
+   "nome": "s4 só o SKU de hoje",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "for (const s of K.skusDoKit(base, v)) if",
+   "para": "for (const s of K.skusDoKit(base, v).slice(0, 1)) if"
+  },
+  {
+   "nome": "s5 o de fora dos dois caminhos conta duas vezes",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!deFora.has(String(k.id))) semAbrir++;",
+   "para": "semAbrir++;"
+  },
+  {
+   "nome": "s6 o kit repetido pelos dois caminhos",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (tem.has(k.sku.toUpperCase())) continue; tem",
+   "para": "tem"
+  },
+  {
+   "nome": "s7 confia no SKU",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (e && e.vezes) kits.push({ vezes: e.vezes,",
+   "para": "if (true) kits.push({ vezes: k.vezes,"
+  },
+  {
+   "nome": "s8 a quantidade do SKU",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "kits.push({ vezes: e.vezes, sku",
+   "para": "kits.push({ vezes: k.vezes, sku"
+  },
+  {
+   "nome": "s9 perde o que já veio",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "return umPorUm(base, l);",
+   "para": "return umPorUm(base, []);"
+  },
+  {
+   "nome": "s10 o que não abriu some calado",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "semAbrir++; continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "s11 a inativa decide",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (x.situacao && x.situacao !== 'A') continue; const d",
+   "para": "const d"
+  },
+  {
+   "nome": "s12 para na 1ª que é de outro produto",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "r = r || d; }",
+   "para": "r = r || d; if (composto(x) && !d) return r; }"
+  },
+  {
+   "nome": "s13 o provisório em outros não é aberto",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "const tem = new Set(kits.map((k) => k.sku.toUpperCase())),",
+   "para": "const tem = new Set([...kits.map((k) => k.sku), ...outros].map((s) => s.toUpperCase())),"
+  },
+  {
+   "nome": "s14 fica em outros mesmo servindo",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (e) larga(k.sku);",
+   "para": ""
   }
  ]
 }
