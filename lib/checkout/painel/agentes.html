@@ -640,11 +640,13 @@ const tituloP = (p) => '<b class="' + (feitoP(p) ? 'bom' : p.nivel) + '">' + esc
 function motivoP(p){
   const linhas = String(p.motivo).split('\n').map((t) => [t, linhaDePreco(t)]), tem = linhas.filter((x) => x[1]); if (!tem.length) return comPrejuizo(p.motivo);
   const feito = feitoP(p), atacado = tem.some((x) => x[1].atacado), flex = tem.some((x) => x[1].flex), nova = (n) => /^(No mínimo do ML|Fica|Novo preço)$/.test(n);
-  const nome = (c) => (feito && /^Hoje/.test(c.nome) ? 'Antes' + c.nome.slice(4) : nova(c.nome) ? (feito ? 'Agora' : atacado ? 'Novo' : c.nome) : c.nome);
+  /* "Agora" é só o preço que entrou de verdade: ele pode ter mudado pro preço que sugeriu, e o ML pode ter pedido um desconto menor no atacado. Aí a linha é a "Proposta", e embaixo vai o que ficou (Codex #2764) */
+  const q = feito ? fimP.get(chaveP(p)) || p.mudanca : null, no = new Map(q && q.resultado === 'atacado' ? [...String(q.motivo || '').matchAll(/(\d+) un\. a R\$.([\d.]+,\d\d)/g)].map((m) => [+m[1], m[2]]) : []), entrou = (c) => (c.atacado ? !no.size || no.get(c.un) === c.preco : q.preco != null && reais(q.preco) === 'R$\u00a0' + c.preco);
+  const nome = (c) => (feito && /^Hoje/.test(c.nome) ? 'Antes' + c.nome.slice(4) : nova(c.nome) ? (feito ? (entrou(c) ? 'Agora' : 'Proposta') : atacado ? 'Novo' : c.nome) : c.nome), outro = feito && no.size && tem.some((x) => nova(x[1].nome) && !entrou(x[1])) ? '<div class="bom">No Mercado Livre ficou ' + esc(q.motivo) + '.</div>' : '';
   const tabela = '<table class="precos"><tr><th></th><th>Preço' + (atacado ? ' de cada' : '') + '</th><th>Lucro' + (atacado ? ' do pedido' : '') + '</th>' + (flex ? '<th>Lucro no Flex</th>' : '') + '</tr>' + tem.map(([, c]) => '<tr><td>' + esc(nome(c)) + (c.atacado ? ' <b class="junto">' + c.un + ' un.</b>' : '') + '</td><td><b>' + c.preco + '</b>' + (c.frete ? '<br><span class="nd">frete ' + c.frete + '</span>' : '') + '</td><td>' +
     (c.lucro ? faixaP(c.lucro) + (c.lucro.pct ? ' <span class="nd">' + c.lucro.pct + '</span>' : '') + (c.lucro.diz ? '<br><span class="atencao">' + esc(c.lucro.diz) + '</span>' : '') : '<span class="nd">não sei ainda</span>') + (c.mais ? '<br><span class="atencao">' + esc(c.mais) + '</span>' : '') + '</td>' + (flex ? '<td>' + (c.flex === 'nao_sei' ? '<span class="nd">não sei ainda</span>' : c.flex ? faixaP(c.flex) : '') + '</td>' : '') + '</tr>').join('') + '</table>';
   /* a tabela entra no lugar da primeira linha de preço; os textos ficam antes e depois, na ordem em que vieram. O "está sem atacado" deixa de ser verdade quando entrou */
-  const i = linhas.findIndex((x) => x[1]), texto = (l) => l.filter((x) => !x[1] && !(feito && /^Ele está sem preço de atacado/.test(x[0]))).map((x) => comPrejuizo(x[0])).join('\n'); return texto(linhas.slice(0, i)) + tabela + texto(linhas.slice(i));
+  const i = linhas.findIndex((x) => x[1]), texto = (l) => l.filter((x) => !x[1] && !(feito && /^Ele está sem preço de atacado/.test(x[0]))).map((x) => comPrejuizo(x[0])).join('\n'); return texto(linhas.slice(0, i)) + tabela + outro + texto(linhas.slice(i));
 }
 /* os preços que ele mudou por aqui */
 function vMudados(){
