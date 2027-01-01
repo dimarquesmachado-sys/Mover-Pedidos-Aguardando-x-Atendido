@@ -21,10 +21,11 @@ referência dele pra saber se deu lucro ou não? … ou vem tudo do dashboard, e
 3. **Margem nunca por média**: tipo do anúncio, categoria, preço e peso daquele produto.
 4. **"Não sei" não vira zero.** Falta uma parcela, não há margem.
 
-### Onde o realizado ainda não é confiável (25/12/2026)
-- **Magalu**: o histórico da Girassol tem a tarifa e o frete errados na maioria dos pedidos do ano (`docs/MAGALU-COBRANCAS.md`, seção 3). O certo, pedido a
-  pedido, está no **cofre** (`lib/magalu-financeiro-cofre.js`, rota `/magalu/financeiro-cofre`). Até o histórico ler o cofre (a fila está
-  no fim daquele documento), não use o histórico do Magalu pra decidir preço nem pra fechar DRE.
+### Onde o realizado pede cuidado (revisto em 01/01/2027)
+- **Magalu**: o histórico **já lê o cofre** (`lib/magalu-financeiro-cofre.js`): a comissão e o frete de cada pedido são os que o Magalu cobrou, e a rotina da
+  madrugada acerta as linhas antigas (`docs/MAGALU-COBRANCAS.md`, seção 5). Pode ser usado, com a regra nº 2 acima: o pedido que o Magalu ainda não
+  fechou fica `estimado` até fechar. Ficam fora do acerto o pedido que não está no cofre, o cancelado e o com devolução.
+  (O aviso de 25/12/2026, "não use o histórico do Magalu", era de antes dessa leitura.)
 
 ## 2. O que cada um cobra
 
