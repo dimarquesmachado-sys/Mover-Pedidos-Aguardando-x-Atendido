@@ -85,8 +85,8 @@
   {
    "nome": "p2 a emissão manda na competência do papel",
    "arquivo": "lib/financas-nfse.js",
-   "de": "return { mes: mesDe(c ? c[1] : e ? e[1] : ''), raizes };",
-   "para": "return { mes: mesDe(e ? e[1] : c ? c[1] : ''), raizes };"
+   "de": "return { mes: mesDe(c ? c[1] : e ? e[1] : ''), raizes, emitiu",
+   "para": "return { mes: mesDe(e ? e[1] : c ? c[1] : ''), raizes, emitiu"
   },
   {
    "nome": "p3 o papel sem marca de nota é nota",
@@ -301,8 +301,8 @@
   {
    "nome": "p4 o CNPJ sem pontuação do papel não é lido",
    "arquivo": "lib/financas-nfse.js",
-   "de": "|cnpj[^0-9a-z]{0,12}([0-9a-z]{8})[0-9a-z]{4}\\d{2}(?![0-9a-z])/g)]",
-   "para": "/g)]"
+   "de": "|cnpj[^0-9a-z]{0,12}([0-9a-z]{8})[0-9a-z]{4}\\d{2}(?![0-9a-z])|",
+   "para": "|cnpjx([0-9a-z]{8})|"
   },
   {
    "nome": "p5 a raiz com letra do papel se perde",
@@ -313,20 +313,20 @@
   {
    "nome": "a16 o PDF da nota que a própria empresa emitiu vira despesa",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const danfse = papel && papel.raizes.length && (empresas || []).some((e) => e && e.id === eu && e.raiz && e.raiz === papel.raizes[0]) ? null : papel;",
+   "de": "const danfse = papel && papel.emitiu && (empresas || []).some((e) => e && e.id === eu && e.raiz && e.raiz === papel.emitiu) ? null : papel;",
    "para": "const danfse = papel;"
   },
   {
    "nome": "a17 o CNPJ da empresa em qualquer lugar do papel já conta como emitido por ela",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "e.raiz === papel.raizes[0]) ? null : papel;",
+   "de": "e.raiz === papel.emitiu) ? null : papel;",
    "para": "papel.raizes.includes(e.raiz)) ? null : papel;"
   },
   {
    "nome": "a18 a nota de outra empresa da casa conta como a própria",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "(empresas || []).some((e) => e && e.id === eu && e.raiz && e.raiz === papel.raizes[0])",
-   "para": "(empresas || []).some((e) => e && e.raiz && e.raiz === papel.raizes[0])"
+   "de": "(empresas || []).some((e) => e && e.id === eu && e.raiz && e.raiz === papel.emitiu)",
+   "para": "(empresas || []).some((e) => e && e.raiz && e.raiz === papel.emitiu)"
   },
   {
    "nome": "x27 a entidade de número não é lida",
@@ -357,6 +357,18 @@
    "arquivo": "lib/financas-nfse.js",
    "de": "return solto(a[1]) || null; };",
    "para": "return a[1].trim() || null; };"
+  },
+  {
+   "nome": "p6 o CPF de quem emitiu não conta e o CNPJ do tomador vira o de quem emitiu",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "emitiu: achados.length && !achados[0][5] ? raizes[0] : null };",
+   "para": "emitiu: raizes[0] || null };"
+  },
+  {
+   "nome": "p7 o CPF entra nas raízes",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "achados.filter((m) => !m[5]).map(",
+   "para": "achados.map("
   }
  ]
 }
