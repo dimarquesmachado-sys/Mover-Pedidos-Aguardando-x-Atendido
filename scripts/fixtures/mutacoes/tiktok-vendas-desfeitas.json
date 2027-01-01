@@ -391,6 +391,18 @@
    "arquivo": "lib/checkout/historico.js",
    "de": " if (x.dev) _dev.margem -= mud[i];",
    "para": ""
+  },
+  {
+   "nome": "j7 o frete corrigido pra zero não sai",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "(tem ? m.get(sn) || 0 : antes || 0)",
+   "para": "(m.has(sn) ? m.get(sn) : antes || 0)"
+  },
+  {
+   "nome": "j8 o arquivo que sumiu apaga o que se sabia",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "(tem ? m.get(sn) || 0 : antes || 0)",
+   "para": "(m.get(sn) || 0)"
   }
  ]
 }
