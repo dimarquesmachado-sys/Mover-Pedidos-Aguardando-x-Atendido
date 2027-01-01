@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 
 let roteiro = [];
-const fakeFetch = async () => { const r = roteiro.length ? roteiro.shift() : []; return { ok: true, status: 200, json: async () => r, text: async () => JSON.stringify(r) }; };
+const fakeFetch = async (url) => { if (String(url).includes('/vendas_historico_trocas?')) return { ok: false, status: 404, json: async () => ({}) }; const r = roteiro.length ? roteiro.shift() : []; return { ok: true, status: 200, json: async () => r, text: async () => JSON.stringify(r) }; };
 require.cache[require.resolve('node-fetch')] = { id: 'node-fetch', filename: 'node-fetch', loaded: true, exports: fakeFetch };
 process.env.ADMIN_KEY = 'chave-teste';
 
