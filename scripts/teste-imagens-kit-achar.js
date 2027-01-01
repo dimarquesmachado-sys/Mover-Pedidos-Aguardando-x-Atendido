@@ -66,6 +66,8 @@ const DOIS = [{ vezes: 2, sku: '10x115x22-FIBRA-PAI' }, { vezes: 4, sku: 'DISCO-
   /* o Bling ignorou o filtro, não devolveu a lista, ou caiu: diz, e não vira "nenhum" */
   b = fibra(); for (let i = 0; i < 9; i++) b[9000 + i] = { id: 9000 + i, codigo: 'ALHEIO' + i, nome: 'x', formato: 'E', situacao: 'A', estrutura: { componentes: [{ produto: { id: 77 }, quantidade: 2 }] } }; for (const id of Object.keys(b)) if (/^[234]00/.test(id)) delete b[id];
   assert.match((await ligar(G, b, { ignora: true }).achar('5x115x22-FIBRA-PAI')).erro, /não soube filtrar/);
+  for (const n of [1, 4]) assert.match((await ligar(G, b, { resposta: [200, { data: Array.from({ length: n }, (_, i) => ({ id: 9000 + i })) }] }).achar('5x115x22-FIBRA-PAI')).erro, /não soube filtrar/, T('veio só ' + n));
+  m = ligar(G, b, { ignora: true }); await m.achar('5x115x22-FIBRA-PAI'); assert.strictEqual(m.buscas.length, 1, T('ignorou o filtro: para logo, sem varrer as outras variações'));
   for (const [x, st] of [[[200, {}], 502], [[500, {}], 502]]) { r = await ligar(G, fibra(), { resposta: x }).achar('5x115x22-FIBRA-PAI'); assert.ok(r.st === st && /não respondeu direito/.test(r.erro), T(JSON.stringify(r))); }
   assert.deepStrictEqual((await ligar(G, fibra(), { resposta: [200, { data: [] }] }).achar('5x115x22-FIBRA-PAI')).kits, []);
   assert.match((await ligar(G, fibra()).achar('NADA')).erro, /não existe no Bling/); assert.match((await ligar(G, fibra()).achar(' ')).erro, /digite o SKU/);

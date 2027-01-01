@@ -20,8 +20,8 @@
   {
    "nome": "h3 o filtro ignorado passa calado",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (olhadas.size >= 5 && !daqui) return",
-   "para": "if (false) return"
+   "de": "if (alheias && !daqui) return SEM_FILTRO;",
+   "para": ""
   },
   {
    "nome": "h4 repete o kit quando a lista vem sem o pai",
@@ -166,6 +166,12 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": "return o.length?[k,",
    "para": "return false?[k,"
+  },
+  {
+   "nome": "h22 o filtro ignorado varre tudo",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (++alheias >= 5 && !daqui) return SEM_FILTRO;",
+   "para": "++alheias;"
   }
  ]
 }
