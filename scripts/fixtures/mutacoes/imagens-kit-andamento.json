@@ -367,8 +367,8 @@
   {
    "nome": "g3 \"Ver os kits\" deixa o quadro da criação de antes aberto",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "trava(1);semFila();fechaAnda();",
-   "para": "trava(1);semFila();"
+   "de": "limpa=()=>{semFila();fechaAnda();",
+   "para": "limpa=()=>{semFila();"
   },
   {
    "nome": "g4 acabou e o quadro não diz o resumo",
@@ -391,7 +391,7 @@
   {
    "nome": "g7 \"Ver os kits\" volta a ler tudo num pedido",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "const r=await lerEmPartes(api,$('base').value.trim(),q,(t)=>msg(t));",
+   "de": "const r=await lerEmPartes(api,$('base').value.trim(),q,(t)=>msg((achados?dizAchados(achados)+'. ':'')+t));",
    "para": "const r=await api('kit-previa',{skuBase:$('base').value.trim(),vezes:q});"
   },
   {

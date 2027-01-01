@@ -529,8 +529,8 @@
   {
    "nome": "k4 a rota do robô não existe",
    "arquivo": "lib/drive-imagens-kit.js",
-   "de": "['kit-previa', 'kit-criar', 'kit-corrigir', 'kit-fotos', 'kit-robo']",
-   "para": "['kit-previa', 'kit-criar', 'kit-corrigir', 'kit-fotos']"
+   "de": "['kit-previa', 'kit-achar', 'kit-criar', 'kit-corrigir', 'kit-fotos', 'kit-robo']",
+   "para": "['kit-previa', 'kit-achar', 'kit-criar', 'kit-corrigir', 'kit-fotos']"
   },
   {
    "nome": "k5 a rota do robô trata todos como admin",

@@ -19,10 +19,10 @@ button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10
 </style></head><body>
 <div class="topo"><h1>Criar kits no Bling — {{EMPRESA}}</h1><a href="/{{PASTA}}/">← Imagens</a></div>
 <div class="card"><div class="linha">
-<label class="c1">Produto pai (SKU)<input id="base" placeholder="K5G" autocapitalize="characters"></label>
+<label class="c6">Produto pai (SKU)<input id="base" autocapitalize="characters"></label>
 <label class="c3">Quantos dele em cada kit?<input id="qtds" placeholder="2, 3, 5"></label>
-<button id="ver">Ver os kits</button></div>
-<div class="nota">Exemplo: <b>2</b> cria um kit com 2 do produto pai. Pra criar vários de uma vez, separe por vírgula (até 20). Se o pai tem variações, o kit sai com as mesmas, e em cada kit dá pra pedir mais uma, sem composição.</div>
+<button id="ver">Ver os kits</button><button class="sec" id="achar">Trazer os que já existem</button></div>
+<div class="nota">Exemplo: <b>2</b> cria um kit com 2 do produto pai. Pra criar vários de uma vez, separe por vírgula (até 20). Se o pai tem variações, o kit sai com as mesmas, e em cada kit dá pra pedir mais uma, sem composição.<br><b>Trazer os que já existem</b>: digite só o SKU (o do produto pai ou o de um kit dele) e a tela busca no Bling todos os kits ativos, sem precisar da quantidade.</div>
 <details class="padrao"><summary>📏 Padrão ouro do SKU: <b>TOTAL x código do item</b> — ex.: <span>40xAE-8f-225mm-G100</span></summary>
 <div class="nota">• O número na frente do <b>x</b> é o <b>total</b> que o cliente recebe, o mesmo do título: "40 x Lixas…" → <span><b>40x</b>AE-8f-225mm-G100</span>. Um número só: nada de 4x10-… nem de 2x5x…<br>
 • Quantos pacotes saem do estoque quem diz é a composição no Bling (4 do pacote de 10), não o SKU.<br>
@@ -45,7 +45,7 @@ button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10
 <script>
 const API='/{{PASTA}}/api/',$=(i)=>document.getElementById(i);let atual=null,fila=[],ocupado=0;
 /* enquanto grava, nenhum outro botão de lote responde; a fila é sempre a dos kits que estão na tela */
-const trava=(d)=>{ocupado+=d;for(const b of ['ver','criar','corrigirTodos','plBaixar','plSubir'])$(b).disabled=ocupado>0};
+const trava=(d)=>{ocupado+=d;for(const b of ['ver','achar','criar','corrigirTodos','plBaixar','plSubir'])$(b).disabled=ocupado>0};
 const semFila=()=>{fila=[];$('todos').hidden=true};
 const CAMPOS=[['nome','Título','c5'],['sku','SKU','c1'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['altura','Alt. cm','c4'],['largura','Larg. cm','c4'],['profundidade','Fundo cm','c4'],['ean','Código de barras (EAN), opcional','c3']];
 /* (31/12) o SKU de cada variação tem que aparecer INTEIRO no celular: o fim dele é o grão ("100-AE-8F-180mm-G150"), e com 412 px de tela o campo ficava com 150 px e cortava
@@ -263,11 +263,21 @@ async function lerEmPartes(api,base,q,diz){const vs=[...new Set(q)];if(vs.length
  for(let i=0;i<vs.length;i+=PARTE){if(vs.length>PARTE)diz('Lendo no Bling… kits '+(i+1)+' a '+Math.min(i+PARTE,vs.length)+' de '+vs.length);const p=await api('kit-previa',{skuBase:base,vezes:vs.slice(i,i+PARTE)});
   if(!p||p.erro||!p.base||!Array.isArray(p.kits))return{erro:(p&&p.erro)||'o servidor respondeu sem os kits'};if(r)r.kits.push(...p.kits);else r=p}
  return r}
-$('ver').onclick=async()=>{const q=$('qtds').value.split(/[^0-9]+/).filter(Boolean).map(Number);
+$('ver').onclick=()=>verKits(null);
+/* (01/01/2027) o kit que o Bling tem e a prévia não reconheceu (o SKU dele é outro que não o do padrão): a tela não pode oferecer criar mais um igual */
+function semRepetir(kits,achados){return kits.map(k=>{const t=k.erro||k.jaExiste?[]:achados.filter(a=>a.vezes===k.vezes);return t.length?{vezes:k.vezes,erro:'o kit de '+k.vezes+' já existe no Bling com outro SKU ('+t.map(a=>a.sku).join(', ')+'): não crio outro igual; mexa nele no Bling'}:k})}
+/* o que a busca achou, em uma frase */
+function dizAchados(a){const n=a.kits.length;return (n?(n===1?'1 kit':n+' kits')+' no Bling, feito'+(n===1?'':'s')+' do '+a.base:'Nenhum kit ativo feito do '+a.base+' no Bling')+(a.faltou?'. Ficaram de fora '+a.faltou+' (a tela mostra até '+MAX_KITS+'): digite a quantidade deles':'')+(a.outros.length?'. Usam ele de outro jeito (junto com outro produto, ou 1 só): '+a.outros.join(', '):'')}
+const limpa=()=>{semFila();fechaAnda();$('praTodos').hidden=true;$('fim').hidden=$('plan').hidden=true;$('lista').textContent=''};
+$('achar').onclick=async()=>{const sku=$('base').value.trim();if(!sku)return msg('Digite o SKU: o do produto pai ou o de um kit dele.','err');
+ trava(1);limpa();msg('Procurando os kits no Bling…');let a=null;
+ try{a=await api('kit-achar',{sku});if(!a||a.erro||!Array.isArray(a.kits)){msg((a&&a.erro)||'o servidor respondeu sem os kits','err');a=null}else if(!a.kits.length){msg(dizAchados(a)+'.','av');a=null}}catch(e){msg('Não deu: '+e.message,'err')}finally{trava(-1)}
+ if(!a)return;$('base').value=a.base;$('qtds').value=[...new Set(a.kits.map(k=>k.vezes))].join(', ');await verKits(a)};
+async function verKits(achados){const q=$('qtds').value.split(/[^0-9]+/).filter(Boolean).map(Number);
  if(!$('base').value.trim()||!q.length)return msg('Preencha o SKU do produto pai e quantos dele vão no kit.','err');
- trava(1);semFila();fechaAnda();$('praTodos').hidden=true;$('fim').hidden=$('plan').hidden=true;$('lista').textContent='';msg('Lendo no Bling…');
- try{const r=await lerEmPartes(api,$('base').value.trim(),q,(t)=>msg(t));
-  if(r.erro)return msg(r.erro,'err');atual=r;msg(r.base.nome+' — R$ '+br((r.base.preco||0).toFixed(2))+(r.base.variacoes?' · '+r.base.variacoes+' variações':'')+(r.base.fornecedor?' · custo R$ '+br(r.base.fornecedor.custo.toFixed(2))+(r.base.fornecedor.nome?' · fornecedor '+r.base.fornecedor.nome:''):'')+(r.base.semFornecedor?(r.base.variacoes?'. Vai ter variação sem fornecedor: ':'. O kit vai ficar sem fornecedor: ')+r.base.semFornecedor:''),r.base.semFornecedor?'av':'');desenhar()}catch(e){msg('Não deu: '+e.message,'err')}finally{trava(-1)}};
+ trava(1);limpa();msg('Lendo no Bling…');
+ try{const r=await lerEmPartes(api,$('base').value.trim(),q,(t)=>msg((achados?dizAchados(achados)+'. ':'')+t));
+  if(r.erro)return msg(r.erro,'err');if(achados)r.kits=semRepetir(r.kits,achados.kits);atual=r;msg((achados?dizAchados(achados)+'. ':'')+r.base.nome+' — R$ '+br((r.base.preco||0).toFixed(2))+(r.base.variacoes?' · '+r.base.variacoes+' variações':'')+(r.base.fornecedor?' · custo R$ '+br(r.base.fornecedor.custo.toFixed(2))+(r.base.fornecedor.nome?' · fornecedor '+r.base.fornecedor.nome:''):'')+(r.base.semFornecedor?(r.base.variacoes?'. Vai ter variação sem fornecedor: ':'. O kit vai ficar sem fornecedor: ')+r.base.semFornecedor:''),r.base.semFornecedor?'av':'');desenhar()}catch(e){msg('Não deu: '+e.message,'err')}finally{trava(-1)}}
 $('criar').onclick=async()=>{const cs=[...document.querySelectorAll('#lista .card')].filter(c=>{const m=c.querySelector('[data-marca]');return m&&m.checked&&!m.disabled});
  if(!cs.length)return msg('Marque pelo menos um kit.','err');
  const kits=cs.map(c=>{const o={vezes:atual.kits[c.dataset.i].vezes};c.querySelectorAll('[data-c]').forEach(x=>o[x.dataset.c]=x.value.trim());const vs=[...c.querySelectorAll('[data-var]')];if(vs.length)o.variacoes=vs.map(d=>{const v={id:d.dataset.var};d.querySelectorAll('[data-v]').forEach(x=>v[x.dataset.v]=x.value.trim());return v});

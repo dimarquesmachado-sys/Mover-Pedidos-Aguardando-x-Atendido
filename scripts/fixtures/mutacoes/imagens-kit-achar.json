@@ -1,0 +1,105 @@
+{
+ "origem": "01/01/2027 — Criar kits: trazer os kits que já existem de um SKU",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas).",
+ "testes": [
+  "scripts/teste-imagens-kit-achar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "h1 pergunta só pela 1ª variação",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "PERGUNTAS = 3",
+   "para": "PERGUNTAS = 1"
+  },
+  {
+   "nome": "h2 não confere se é deste produto",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!cs.some((y) => conhecidos.has(idComp(y))))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "h3 o filtro ignorado passa calado",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (lidos >= 5 && !daqui) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "h4 repete o kit quando a lista vem sem o pai",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (doPai !== dono && vistos.has(doPai)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "h5 junto com outro produto vira kit",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "v = cs.length === 1 ? K.num",
+   "para": "v = cs.length ? K.num"
+  },
+  {
+   "nome": "h6 1 só vira kit",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (K.vezesServe(v)) kits.push",
+   "para": "if (v) kits.push"
+  },
+  {
+   "nome": "h7 lista que não veio vira nenhum",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!d || !Array.isArray(d.data)) throw new Error('não devolveu a lista das composições');",
+   "para": "if (!d || !Array.isArray(d.data)) return [];"
+  },
+  {
+   "nome": "h8 o que passou do teto some calado",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "faltou: faltou + kits.filter((k) => !ficam.has(k.vezes)).length",
+   "para": "faltou: 0"
+  },
+  {
+   "nome": "h9 sem teto de leitura",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "vistos.add(dono); faltou++; continue;",
+   "para": "vistos.add(dono); continue;"
+  },
+  {
+   "nome": "h10 o feito de dois escolhe o 1º",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (cs.length !== 1) return { erro: 'o '",
+   "para": "if (false) return { erro: 'o '"
+  },
+  {
+   "nome": "h11 origem que não serve passa",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (nao) return { erro: nao };",
+   "para": ""
+  },
+  {
+   "nome": "h12 o digitado só vale se for o pai",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (composto(x)) { kit = x; break; }",
+   "para": "if (composto(x)) { break; }"
+  },
+  {
+   "nome": "t1 oferece criar repetido",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(achados)r.kits=semRepetir(r.kits,achados.kits);",
+   "para": ""
+  },
+  {
+   "nome": "t2 o campo do SKU não troca pra origem",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$('base').value=a.base;",
+   "para": ""
+  },
+  {
+   "nome": "t3 o botão não trava",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "['ver','achar','criar',",
+   "para": "['ver','criar',"
+  },
+  {
+   "nome": "t4 o K5G de volta",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "<input id=\"base\" autocapitalize",
+   "para": "<input id=\"base\" placeholder=\"K5G\" autocapitalize"
+  }
+ ]
+}
