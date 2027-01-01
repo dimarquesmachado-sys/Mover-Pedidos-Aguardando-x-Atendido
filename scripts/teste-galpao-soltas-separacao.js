@@ -28,9 +28,12 @@ let t = Date.UTC(2026, 11, 23, 13, 0, 0), n = 0;
 const agora = () => (t += 1000);
 const envio = () => 'bip-sol-' + String(++n).padStart(6, '0');
 const M = { l: 40, a: 30, p: 20 };
+/* (01/01/2027, GPT GW05) a lista agora acerta a caixa da posição toda vez que é lida (acertarCaixas); quando a contagem não lê nessa hora, quem acerta é
+   o próprio bipe (aposTirar, o de antes). Este teste roda DUAS vezes: como é hoje, e só com o bipe — a mesma resposta nas duas */
+const SO_O_BIPE = process.env.SOLTAS_SO_O_BIPE === '1';
 const ok = (r, msg) => { assert.ok(r && r.ok, (msg || '') + ' ' + JSON.stringify(r).slice(0, 400)); return r; };
 const novo = (nome) => {
-  const e = GE.criar({ arquivo: path.join(dir, nome + '-estoque.json') }), s = GS.criar({ arquivo: path.join(dir, nome + '-separacao.json'), estoque: e, ehDefeito: () => false });
+  const e = GE.criar({ arquivo: path.join(dir, nome + '-estoque.json') }), s = GS.criar({ arquivo: path.join(dir, nome + '-separacao.json'), estoque: SO_O_BIPE ? Object.assign({}, e, { ondeEstao: undefined }) : e, ehDefeito: () => false });
   const conta = (end, qtd, extra) => ok(e.definir(Object.assign({ endereco: end, sku: 'P1', qtd, quem: 'ana', agora: agora() }, extra || {})));
   const mista = (end, caixas, soltas) => conta(end, caixas * 10 + soltas, { master: true, por_caixa: 10, medida: M, soltas });
   const item = (end) => { const d = JSON.parse(fs.readFileSync(path.join(dir, nome + '-estoque.json'), 'utf8')), it = d.itens[end] && d.itens[end][GE.chaveSku('P1')]; return it ? [it.qtd, it.master, it.por_caixa, it.soltas] : null; };   /* (o item como está no arquivo) */
@@ -317,5 +320,6 @@ const plano = (L) => L.linhas[0].pegar.map((p) => [p.endereco, p.qtd, p.por_caix
     ['🧩 2 soltas + 📦 abrir 1 caixa de 10 e separar 1', '🧩 2 soltas + 📦 1 caixa fechada de 10', '🧩 2 soltas + 📦 1 fechada de 10 + abrir 1 e separar 1', '🧩 2 soltas (não abra caixa)', '🧩 1 solta (não abra caixa)'], 'H — a solta primeiro');
   assert.deepStrictEqual([caixaTxt({ resta: 3, por_caixa: 10 }), caixaTxt({ resta: 20, por_caixa: 10 }), caixaTxt({ resta: 2 }), caixaTxt({ resta: 0, por_caixa: 10, soltas_resta: 2 })], ['📦 abrir 1 caixa de 10 e separar 3', '📦 2 caixas fechadas de 10', '', ''], 'sem soltas: o texto de sempre'); }
 
+if (!SO_O_BIPE) { const r = require('child_process').spawnSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { SOLTAS_SO_O_BIPE: '1' }), encoding: 'utf8' }); assert.strictEqual(r.status, 0, 'só com o bipe: ' + String(r.stderr).slice(0, 1500)); }
 _fim = true;
 console.log('ok — 🧩+📦 a lista de separação na posição com caixas fechadas e soltas: a solta primeiro, as caixas inteiras que cabem, nenhuma caixa aberta falsa; sem soltas, nada muda');

@@ -1,0 +1,63 @@
+{
+ "origem": "Auditoria do GPT de 01/01/2027, GW05 — a lista de separação seguia com a caixa de antes depois da recontagem (3 de 10 → 2 de 15): tarefa de caixa aberta que não existe, ou a que existe sem tarefa",
+ "testes": [
+  "scripts/teste-galpao-recontou-caixa.js",
+  "scripts/teste-galpao-separacao.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "r1 a lista não acompanha a recontagem (o defeito da GW05)",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    acertarCaixas(d);   /*",
+   "para": "    /*"
+  },
+  {
+   "nome": "r2 o que já saiu entra na conta da caixa nova",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "p.por_caixa = pc; p.caixa = Object.assign({}, p.caixa, { pegou: p.pegou });",
+   "para": "p.por_caixa = pc;"
+  },
+  {
+   "nome": "r3 mexe na caixa aberta que ninguém fechou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "restaDe(p) && !abriuCaixa(p) && !Array.isArray(p.caixas)) alvo.push",
+   "para": "restaDe(p) && !Array.isArray(p.caixas)) alvo.push"
+  },
+  {
+   "nome": "r4 virou peça solta e a lista continua de caixa",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (!pc) { delete p.por_caixa; semPlanoDe(p); continue; }",
+   "para": "      if (!pc) continue;"
+  },
+  {
+   "nome": "r5 recontada com soltas, a lista não manda a solta primeiro",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      refazerSoltas(d, ln, p, it, pc);\n    }\n  }",
+   "para": "    }\n  }"
+  },
+  {
+   "nome": "r6 a contagem que não leu derruba a lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "    if (!oe.ok) return;\n    for (const { ln, p } of alvo)",
+   "para": "    for (const { ln, p } of alvo)"
+  },
+  {
+   "nome": "r7 a posição sem o produto perde a caixa da lista",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "      if (!it || Array.isArray(it.caixas)) continue;",
+   "para": "      if (!it) { delete p.por_caixa; continue; }"
+  },
+  {
+   "nome": "r8 o bipe segue contando pela caixa de antes",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": " && r.por_caixa_antes >= 2 && p.por_caixa !== r.por_caixa_antes) {",
+   "para": " && r.por_caixa_antes >= 2 && !(p.por_caixa >= 2)) {"
+  },
+  {
+   "nome": "r9 as soltas são prometidas a duas listas",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const s = Math.max(0, sIt - outrasS),",
+   "para": "const s = sIt,"
+  }
+ ]
+}
