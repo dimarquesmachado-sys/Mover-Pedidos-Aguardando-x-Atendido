@@ -44,7 +44,7 @@
   {
    "nome": "a1 janela vazia vira cobertura",
    "arquivo": "lib/shopee-devolucoes.js",
-   "de": "if (trouxe && Q.campo",
+   "de": "if ((trouxe || arq.ano.completo) && Q.campo",
    "para": "if (Q.campo"
   },
   {
@@ -74,8 +74,8 @@
   {
    "nome": "a6 pergunta de novo o ano já lido",
    "arquivo": "lib/shopee-devolucoes.js",
-   "de": "if (ano && ano.completo) return",
-   "para": "if (false) return"
+   "de": "  if (ano && ano.completo) {\n",
+   "para": "  if (false) {\n"
   },
   {
    "nome": "a7 buraco de um segundo entre as janelas",
@@ -100,6 +100,36 @@
    "arquivo": "lib/shopee-devolucoes.js",
    "de": "if (!arq[Q.campo][k]) novas++; arq[Q.campo][k] = Q.monta(x); }",
    "para": "if (!arq[Q.campo][k]) { novas++; arq[Q.campo][k] = Q.monta(x); } }"
+  },
+  {
+   "nome": "b1 lida inteira, a vazia do começo não conta",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "(trouxe || arq.ano.completo) && Q.campo",
+   "para": "trouxe && Q.campo"
+  },
+  {
+   "nome": "b2 a que terminou antes da regra fica como estava",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if (Q.campo === 'transacoes' && ano.desde < a0.ok_desde)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "b3 a cobertura encolhe",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "Q.campo === 'transacoes' && ano.desde < a0.ok_desde",
+   "para": "Q.campo === 'transacoes'"
+  },
+  {
+   "nome": "b4 a marca vai pras devoluções",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if ((trouxe || arq.ano.completo) && Q.campo === 'transacoes' &&",
+   "para": "if ((trouxe || arq.ano.completo) &&"
+  },
+  {
+   "nome": "b5 disco cheio passa por acertado",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if (ctx.writeJson(ARQ(), a0) === false) return { novas: 0, parou: 'não gravei' };",
+   "para": "ctx.writeJson(ARQ(), a0);"
   }
  ]
 }
