@@ -56,8 +56,8 @@
   {
    "nome": "h9 sem teto de leitura",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (!naoServe.has(dono)) deFora.add(dono); continue;",
-   "para": "continue;"
+   "de": "if (naoServe.has(dono)) cortou = true; else deFora.add(dono); continue;",
+   "para": "if (naoServe.has(dono)) cortou = true; continue;"
   },
   {
    "nome": "h10 o feito de dois escolhe o 1º",
@@ -74,8 +74,8 @@
   {
    "nome": "h12 o digitado só vale se for o pai",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (composto(x)) { kit = x; break; }",
-   "para": "if (composto(x)) { break; }"
+   "de": "if (ativa) { kit = x; break; }",
+   "para": "if (ativa) { break; }"
   },
   {
    "nome": "t1 oferece criar repetido",
@@ -142,6 +142,30 @@
    "arquivo": "lib/drive-imagens-kit-achar.js",
    "de": ".filter(([f]) => !prontas.has(f)).map",
    "para": ".map"
+  },
+  {
+   "nome": "h19 o teto no meio da família passa calado",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (naoServe.has(dono)) cortou = true; else deFora",
+   "para": "if (!naoServe.has(dono)) deFora"
+  },
+  {
+   "nome": "h20 a inativa decide a origem",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "ativa = !x.situacao || x.situacao === 'A';",
+   "para": "ativa = true;"
+  },
+  {
+   "nome": "h21 o kit todo inativo vira origem",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!kit && !ativas) kit = velha;",
+   "para": ""
+  },
+  {
+   "nome": "t6 o segundo kit da mesma quantidade some",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return o.length?[k,",
+   "para": "return false?[k,"
   }
  ]
 }
