@@ -55,8 +55,8 @@
   {
    "nome": "a fonte do frete da desfeita fica",
    "arquivo": "lib/checkout/painel/dashboard-analise.js",
-   "de": "txt(fora?'':P.frFonte==='ml'",
-   "para": "txt(P.frFonte==='ml'"
+   "de": "txt(fora?'':fonteDoFrete(P))",
+   "para": "txt(fonteDoFrete(P))"
   }
  ]
 }
