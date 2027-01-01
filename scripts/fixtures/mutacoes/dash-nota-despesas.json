@@ -7,32 +7,38 @@
   {
    "nome": "n1 a nota chama o ML + Shopee de 'ML' (o defeito)",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "const quais = (dMl && dShp) ?",
+   "de": "const quais = de.length > 1 ?",
    "para": "const quais = (false) ?"
   },
   {
    "nome": "n2 só Shopee é chamada de ML",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "(dShp ? 'da Shopee' : 'do ML')",
+   "de": "(de.length ? de[0][2] : 'do ML')",
    "para": "('do ML')"
   },
   {
    "nome": "n3 o total perde a Shopee",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "const d = Math.round((dMl + dShp)*100)/100;",
-   "para": "const d = Math.round((dMl)*100)/100;"
+   "de": "const d = Math.round((dMl + dShp + dTk)*100)/100,",
+   "para": "const d = Math.round((dMl + dTk)*100)/100,"
   },
   {
    "nome": "n4 as partes trocadas",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "'</b> (ML '+BRL(dMl)+' + Shopee '+BRL(dShp)+')'",
-   "para": "'</b> (ML '+BRL(dShp)+' + Shopee '+BRL(dMl)+')'"
+   "de": "[['ML', dMl, 'do ML'], ['Shopee', dShp, 'da Shopee'],",
+   "para": "[['ML', dShp, 'do ML'], ['Shopee', dMl, 'da Shopee'],"
   },
   {
    "nome": "n5 a explicação não cita a carteira da Shopee",
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "impostos e os d\\u00e9bitos na carteira da Shopee s\\u00e3o",
    "para": "e impostos s\\u00e3o"
+  },
+  {
+   "nome": "n9 o TikTok some do total",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const d = Math.round((dMl + dShp + dTk)*100)/100,",
+   "para": "const d = Math.round((dMl + dShp)*100)/100,"
   }
  ]
 }

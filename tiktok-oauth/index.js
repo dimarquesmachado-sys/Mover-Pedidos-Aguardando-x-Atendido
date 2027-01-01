@@ -345,7 +345,8 @@ async function tratar(req, res, urlObj, json) {
       const dev = leiaArq(path.join(CACHE, '_tiktok_devolucoes_' + loja + '.json'));
       const fin = leiaArq(path.join(CACHE, '_tiktok_financeiro_' + loja + '.json'));
       if (!dev || !fin) { saida[loja] = { erro: 'faltam caches — rode devolucoes-coletar e financeiro-coletar desta loja' }; continue; }
-      const r = custoLib.custoNoPeriodo(dev, fin, iniTs, fimTs);
+      const diaDe = (t) => new Date(t * 1000).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+      const r = custoLib.custoNoPeriodo(dev, fin, iniTs, fimTs, require('../lib/tiktok-vendas-desfeitas').naConta(loja, diaDe(iniTs), diaDe(fimTs)));
       custoTotal = Math.round((custoTotal + r.custo_total) * 100) / 100;
       saida[loja] = r;
     }

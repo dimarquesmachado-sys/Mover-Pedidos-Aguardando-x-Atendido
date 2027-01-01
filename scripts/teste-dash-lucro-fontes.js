@@ -34,7 +34,8 @@ const espera = () => new Promise((r) => setImmediate(r));
 
     /* ═══ 1. A092 — os carregadores de produção, com a rede simulada ═══ */
     {
-      const VARS = [linha(js, /^let _mlbCache = [^\n]+$/m, 'o cache do ML'), linha(js, /^let _shpCache = [^\n]+$/m, 'o cache da Shopee')].join('\n');
+      const VARS = [linha(js, /^let _mlbCache = [^\n]+$/m, 'o cache do ML'), linha(js, /^let _shpCache = [^\n]+$/m, 'o cache da Shopee'),
+        'const _tkFalha = {}, _tkCache = new Proxy({}, { get: () => ({ ok: true, custo_total: 0 }) });'].join('\n');   /* o TikTok lido e zerado: o carregador dele é o 1b */
       const ML = recorte(js, 'async function carregarDespesasML(){', '// ── 06/08 (d191)', 'o carregador do ML');
       const SHP = recorte(js, 'async function carregarDespesasShopee(){', '/* ── DESPESAS DA SHOPEE: vêm da peça', 'o carregador da Shopee');
       const DESP = recorte(js, 'function _despCk(){', '// d193 — a tabela dos SKUs', 'as despesas do período');
@@ -132,6 +133,22 @@ const espera = () => new Promise((r) => setImmediate(r));
       assert.deepStrictEqual(ler(), [4, 4, false], emp + ': E recuperado na nova tentativa');
     }
 
+    /* ═══ 1b. 01/01/2027 — o carregador do TikTok, igual: o que as devoluções dele custaram sai do lucro ═══ */
+    {
+      const codigo = [linha(js, /^let _tkCache = [^\n]+$/m, 'o cache do TikTok'), 'const P0 = new Proxy({}, { get: () => ({ ok: true, categorias: {}, carteira: { sai_do_bolso: 0 }, atualizado: { carteira: 1 } }) }), _mlbCache = P0, _shpCache = P0, _mlbFalha = {}, _shpFalha = {};',
+        recorte(js, 'async function carregarDespesasTikTok(){', 'function desenharDespesasTikTok(d){', 'o carregador do TikTok'), recorte(js, 'function _despCk(){', '// d193 — a tabela dos SKUs', 'as despesas do período')].join('\n');
+      let periodo = 'A', renders = 0; const pend = [], el = { innerHTML: '' }, timers = [], desenhos = [], ctx = { intervalo: () => ({ de: periodo, ate: periodo }), MOD: '/x', render: () => { renders++; }, document: { getElementById: (id) => (id === 'tkCards' ? el : null) }, desenharDespesasTikTok: (d) => { desenhos.push(d.de); el.innerHTML = 'tk:' + d.de; }, window: {},
+        fetch: (url) => new Promise((res) => pend.push({ url, res })), setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimeout: () => {} };
+      const f = new Function(...Object.keys(ctx), codigo + '\nreturn { carregar: carregarDespesasTikTok, ler(){ const d = despesasDoPeriodo(); return [d.tk.estado, d.tk.valor, d.parcial]; }, envelhecer(){ for (const k in _tkFalha) _tkFalha[k] -= 60001; } };')(...Object.values(ctx));
+      const responde = async (corpo, st) => { const p = pend.shift(); p.res({ status: st || 200, json: async () => (corpo === undefined ? Promise.reject(new Error('x')) : Object.assign({ de: /de=(\w)/.exec(p.url)[1] }, corpo)) }); await espera(); };
+      f.carregar(); assert.ok(pend[0].url.startsWith('/x/tiktok-custo-devolucoes?de=A&ate=A')); assert.deepStrictEqual(f.ler(), ['carregando', null, true], emp + ': antes da resposta não é zero'); f.carregar(); assert.strictEqual(pend.length, 1, 'não pede duas vezes');
+      await responde({ ok: true, custo_total: 12.5 }); assert.deepStrictEqual([f.ler(), renders, el.innerHTML], [['ok', 12.5, false], 1, 'tk:A'], emp + ': lido, e o topo é refeito');
+      periodo = 'B'; f.carregar(); periodo = 'A'; f.carregar(); await responde({ ok: true, custo_total: -3 }); assert.deepStrictEqual([f.ler(), renders, el.innerHTML], [['ok', 12.5, false], 1, 'tk:A'], emp + ': a resposta de B que chega depois não pinta a tela de A'); periodo = 'B'; f.carregar(); assert.deepStrictEqual([f.ler(), pend.length], [['ok', -3, false], 0], emp + ': e fica guardada; custo negativo soma no lucro');
+      periodo = 'C'; f.carregar(); await responde({ ok: false, indisponivel: 'cache ausente', custo_total: null }); assert.deepStrictEqual(f.ler(), ['sem_cobertura', null, true], emp + ': sem coleta não é zero'); periodo = 'H'; f.carregar(); await responde({ ok: true, custo_total: 0, nunca_coletou: ['financeiro'] }); assert.deepStrictEqual(f.ler(), ['sem_cobertura', null, true], emp + ': a coleta que nunca terminou bem também não (Codex #2687)'); periodo = 'D'; f.carregar(); await responde({ ok: false, sem_canal: true, indisponivel: 'x', custo_total: null }); assert.deepStrictEqual(f.ler(), ['nao_aplica', 0, false], emp + ': quem não vende no TikTok não tem despesa faltando');
+      for (const [per, corpo] of [['E', undefined], ['F', { ok: false, erro: 'caiu', custo_total: null }], ['G', { error: 'not found' }]]) { periodo = per; f.carregar(); await responde(corpo, 500); assert.deepStrictEqual(f.ler(), ['falha', null, true], emp + ': ' + per); assert.ok(el.innerHTML.includes('tento de novo em 1 minuto')); f.carregar(); assert.strictEqual(pend.length, 0, 'não insiste na hora'); }
+      f.envelhecer(); timers[timers.length - 1].fn(); assert.strictEqual(pend.length, 1, emp + ': e tenta de novo sozinho'); await responde({ ok: true, custo_total: 1 }); assert.deepStrictEqual(f.ler(), ['ok', 1, false]);
+    }
+
     /* ═══ 2. A093 — os cards de cima em cada estado ═══ */
     {
       const DPm = despesasDaTela(js);
@@ -150,6 +167,9 @@ const espera = () => new Promise((r) => setImmediate(r));
         [{ ml: 'carregando', shp: 0 }, 'despesas do ML carregando\u2026', 'R$ 40,00'],
         [{ ml: 'falha', shp: 0 }, 'despesas do ML não consegui ler', 'R$ 40,00'],
         [{ ml: {}, shp: 'falha' }, 'despesas da Shopee não consegui ler', 'R$ 40,00'],
+        /* 01/01/2027: o custo das devoluções do TikTok */
+        [{ ml: { ads: 15 }, shp: 10, tk: 5 }, null, 'R$ 10,00'], [{ ml: {}, shp: 0, tk: -5 }, null, 'R$ 45,00'], [{ ml: {}, shp: 0, tk: 'nao_aplica' }, null, 'R$ 40,00'],
+        [{ ml: {}, shp: 0, tk: 'falha' }, 'devoluções do TikTok não consegui ler', 'R$ 40,00'], [{ ml: {}, shp: 0, tk: 'sem_cobertura' }, 'devoluções do TikTok ainda não coletadas', 'R$ 40,00'],
         [{ ml: 'sem_cobertura', shp: 'sem_cobertura' }, 'despesas do ML ainda não coletadas · despesas da Shopee ainda não coletadas', 'R$ 40,00'],
       ];
       for (const [est, aviso, lucro] of casos) {
@@ -162,6 +182,9 @@ const espera = () => new Promise((r) => setImmediate(r));
           assert.ok(!tf.includes('PARCIAL') && !lb.includes('PARCIAL'), emp + ': sem fonte faltando não há aviso (' + JSON.stringify(est) + '): ' + lb);
           assert.ok(lbH.includes('histórico completo'), emp + ': com tudo lido o período longo segue dizendo "histórico completo"');
         }
+        { const quais = [est.ml && Object.keys(est.ml).length && typeof est.ml === 'object' ? 'ML' : '', est.shp > 0 ? 'Shopee' : '', typeof est.tk === 'number' && est.tk ? 'TikTok' : ''].filter(Boolean), diz = quais.length ? ' − despesas ' + quais.join(', ').replace(/, ([^,]*)$/, ' e $1') : ''; assert.ok(lb.includes('<div class="s">venda − imposto − comissão − frete − custo' + diz + '</div>'), emp + ': o card diz de quem são as despesas que descontou (' + diz + '): ' + lb); }
+        if (typeof est.tk === 'number') assert.ok(tf.includes('<span class="nq">' + util.BRL(10 + (est.ml.ads || 0) + est.shp + est.tk) + '</span>'), emp + ': as taxas levam o que o lucro descontou: ' + tf);
+        if (typeof est.tk === 'number') assert.ok(tf.includes('<span>devoluções do TikTok</span><b>' + util.BRL(est.tk) + '</b>'), emp + ': e o balão das taxas mostra a parte do TikTok: ' + tf);
         assert.ok(lb.includes('>' + lucro + '<'), emp + ': o lucro do caso ' + JSON.stringify(est) + ' tinha que ser ' + lucro + ': ' + lb);
       }
     }

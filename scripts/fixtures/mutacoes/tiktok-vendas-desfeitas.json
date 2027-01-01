@@ -1,0 +1,408 @@
+{
+ "origem": "As vendas desfeitas do TikTok (01/01/2027) — o dono: \"Dashboard faz sair no dia então\" e \"Tem.q ser no centavo, real, com prova e conferência\"",
+ "_nota": "lib/tiktok-vendas-desfeitas (a prova e a conta), lib/vendas-fora-da-conta (o que mexe no histórico), o custo no card e no lucro, e quem lê",
+ "testes": [
+  "scripts/teste-tiktok-vendas-desfeitas.js",
+  "scripts/teste-shopee-devolvida-fora-da-conta.js",
+  "scripts/teste-dash-lucro-fontes.js",
+  "scripts/teste-tiktok-sem-pagamento.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 a estornada não sai da receita",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "ficou: cent(vendida - estornada)",
+   "para": "ficou: vendida"
+  },
+  {
+   "nome": "a2 o estorno que não diz o reembolso não conta",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "Math.max(soma((x) => n(x, 'rc')), estornada)",
+   "para": "soma((x) => n(x, 'rc'))"
+  },
+  {
+   "nome": "a3 a guardada pela regra antiga vale como inteira",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " && !p.formato_antigo }, volta =",
+   "para": " }, volta ="
+  },
+  {
+   "nome": "a4 sem arredondar, o resto da conta vira receita",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "soma = (f) => cent(l.reduce((s, x) => s + f(x), 0));",
+   "para": "soma = (f) => l.reduce((s, x) => s + f(x), 0);"
+  },
+  {
+   "nome": "a5 o estorno sem a venda prova que voltou",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "(!c.inteiro || c.ficou < 0)",
+   "para": "!c.inteiro"
+  },
+  {
+   "nome": "a6 a parcial sai da conta",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "cancelou ? 'nao_fecha' : voltou(c) ? 'parcial' : 'normal'",
+   "para": "cancelou ? 'nao_fecha' : voltou(c) ? 'desfeita' : 'normal'"
+  },
+  {
+   "nome": "a7 a cancelada com receita sai",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "return cancelou ? 'nao_fecha' :",
+   "para": "return cancelou ? 'cancelada' :"
+  },
+  {
+   "nome": "a8 sem situação, sai",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "  if (!f.situacao) return 'sem_resposta';\n",
+   "para": ""
+  },
+  {
+   "nome": "a9 a que está a caminho vira sem resposta",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "if (!c) return f && f.situacao ? 'normal' : 'sem_resposta';",
+   "para": "if (!c) return 'sem_resposta';"
+  },
+  {
+   "nome": "a10 sem receita e sem reembolso sai",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "return !voltou(c) ? 'sem_receita' : paga(f)",
+   "para": "return paga(f)"
+  },
+  {
+   "nome": "a11 qualquer ajuste a favor é indenização",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " && f.compensou >= ((f.extrato && f.extrato.devolvido) || 0) / 2;",
+   "para": ";"
+  },
+  {
+   "nome": "a12 a indenizada conta como cancelada",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "if (cancelou) return paga(f) ? 'indenizada' : 'cancelada';",
+   "para": "if (cancelou) return 'cancelada';"
+  },
+  {
+   "nome": "c1 o produto perdido não entra",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " + (classificar(f) === 'indenizada' ? f.produto || 0 : 0));",
+   "para": ");"
+  },
+  {
+   "nome": "c2 o produto entra em toda devolvida",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "(classificar(f) === 'indenizada' ? f.produto || 0 : 0)",
+   "para": "(f.produto || 0)"
+  },
+  {
+   "nome": "c3 o que ele pagou à loja não abate",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " - (f.compensou || 0) +",
+   "para": " +"
+  },
+  {
+   "nome": "c4 o ajuste avulso some",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " - (f.avulso || 0)",
+   "para": ""
+  },
+  {
+   "nome": "c5 o acerto de saldo devedor vira ajuste da venda",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " || CONTA_DO_TIKTOK.test(String(x.tipo || ''))",
+   "para": ""
+  },
+  {
+   "nome": "c6 o ajuste vem em centavos e vira reais",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "+ v / 100));",
+   "para": "+ v));"
+  },
+  {
+   "nome": "d1 arquivo que não se lê = não existe",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "if (e && e.code === 'ENOENT') return null; throw new Error('não li ' + nome); }",
+   "para": "return null; }"
+  },
+  {
+   "nome": "d2 o extrato da regra antiga serve",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "    if (!(Number(disco.fin.formato) >= 3)) return { pulado: 'o extrato do TikTok guardado ainda é o da regra antiga' };\n",
+   "para": ""
+  },
+  {
+   "nome": "d3 o extrato que sumiu apaga a prova",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "p ? contasDe(p) : antes.extrato || null",
+   "para": "p ? contasDe(p) : null"
+  },
+  {
+   "nome": "d4 quem já terminou é perguntado toda noite",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " && !TERMINOU.test(String(antes.situacao || ''))",
+   "para": ""
+  },
+  {
+   "nome": "d5 pergunta a situação de todo mundo",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "(!c || c.ficou <= 0 || antes.fora) &&",
+   "para": "true &&"
+  },
+  {
+   "nome": "d6 não perguntou = terminou",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "if (!res.parou) { G.inteira = true;",
+   "para": "{ G.inteira = true;"
+  },
+  {
+   "nome": "d7 nem o extrato nem o pedido falaram, e a ficha é refeita",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "if (!c && !situacao) continue;",
+   "para": ""
+  },
+  {
+   "nome": "d8 a nunca vista no dashboard não entra",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "vendas.push({ sn, dia: diaSP(q * 1000), fora: null, sem_linha: true });",
+   "para": ";"
+  },
+  {
+   "nome": "d9 a velha demais entra",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " || diaSP(q * 1000) < de) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "d10 a que voltou a valer fica na lista das nunca vistas",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " else if (g && !g.fora && !g.marcada) delete G.vendas[sn];",
+   "para": ""
+  },
+  {
+   "nome": "d11 a nunca vista mexe no histórico",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "(f.voltou || f.sem_linha ? null",
+   "para": "(f.voltou ? null"
+  },
+  {
+   "nome": "d12 a linha do banco não manda",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "if (v.fora || antes.fora) { f.fora = v.fora || antes.fora;",
+   "para": "if (antes.fora) { f.fora = antes.fora;"
+  },
+  {
+   "nome": "d13 a boa que o banco diz fora não volta",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " && !antes.dia && !v.fora) continue;",
+   "para": " && !antes.dia) continue;"
+  },
+  {
+   "nome": "d14 o custo corrigido não chega",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "f.produto = v.produto != null ? v.produto : antes.produto;",
+   "para": "f.produto = antes.produto != null ? antes.produto : v.produto;"
+  },
+  {
+   "nome": "d15 duas ao mesmo tempo",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "if (_rodando.has(nome)) return 'PULADO: já está rodando nesta empresa'; ",
+   "para": ""
+  },
+  {
+   "nome": "d16 sem as marcas, sai assim mesmo",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "    if (!o.marcas) return { sairam: 0, voltaram: 0 };\n",
+   "para": "    const nada = () => {}; o.marcas = o.marcas || { marcar: nada, desmarcar: nada, limparCache: nada };\n"
+  },
+  {
+   "nome": "d17 a que virou parcial não volta",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "['parcial', 'nao_fecha', 'sem_receita'].includes",
+   "para": "['nao_fecha', 'sem_receita'].includes"
+  },
+  {
+   "nome": "d18 sem resposta volta pra conta",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "['parcial', 'nao_fecha', 'sem_receita'].includes",
+   "para": "['parcial', 'nao_fecha', 'sem_receita', 'sem_resposta', 'incompleta'].includes"
+  },
+  {
+   "nome": "e1 a que não saiu já tem custo",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "!(f.fora || (f.sem_linha &&",
+   "para": "!(f.fora || f.marcada || (f.sem_linha &&"
+  },
+  {
+   "nome": "e2 a indenizada nunca vista entra",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "['desfeita', 'cancelada'].includes(tipo)",
+   "para": "true"
+  },
+  {
+   "nome": "e3 a nunca vista diz que saiu do faturamento",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "valor: f.sem_linha ? 0 :",
+   "para": "valor:"
+  },
+  {
+   "nome": "e4 não olha o período",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "if ((de && f.dia < de) || (ate && f.dia > ate)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "f1 o débito da que saiu conta de novo",
+   "arquivo": "lib/tiktok-custo-devolucoes.js",
+   "de": " || jaFora.has(String(d.order_id))) continue;",
+   "para": ") continue;"
+  },
+  {
+   "nome": "f2 o que custaram não entra no total",
+   "arquivo": "lib/tiktok-custo-devolucoes.js",
+   "de": " - credito + soma('custo'));",
+   "para": " - credito);"
+  },
+  {
+   "nome": "f3 quem não vende no TikTok aparece como faltando",
+   "arquivo": "lib/tiktok-custo-devolucoes.js",
+   "de": "sem_canal: sem || undefined,",
+   "para": ""
+  },
+  {
+   "nome": "f4 a conectada sem coleta vira quem não vende",
+   "arquivo": "lib/tiktok-custo-devolucoes.js",
+   "de": "sem = !dev && !fin && !conectada(loja);",
+   "para": "sem = !dev && !fin;"
+  },
+  {
+   "nome": "g1 o lucro não desconta o TikTok",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const desp=Math.round((despML+despSHP+despTK)*100)/100;",
+   "para": "const desp=Math.round((despML+despSHP)*100)/100;"
+  },
+  {
+   "nome": "g2 as taxas não levam o TikTok",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "Math.round((despML3+despSHP3+despTK3)*100)/100",
+   "para": "Math.round((despML3+despSHP3)*100)/100"
+  },
+  {
+   "nome": "g3 sem o TikTok o total não é parcial",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
+   "de": "const pendentes = [ml, shp, tk].filter",
+   "para": "const pendentes = [ml, shp].filter"
+  },
+  {
+   "nome": "g4 quem não vende no TikTok fica parcial",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
+   "de": "!!(_tkCache[ck] && _tkCache[ck].sem_canal)",
+   "para": "false"
+  },
+  {
+   "nome": "g5 a resposta atrasada pinta a tela",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
+   "de": "  if(!_despAinda(ck)) return;\n  if(veio) desenharDespesasTikTok(d);",
+   "para": "  if(veio) desenharDespesasTikTok(d);"
+  },
+  {
+   "nome": "g6 o erro do servidor fica guardado como resposta",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
+   "de": "const veio = !!(d && (d.ok || d.indisponivel));",
+   "para": "const veio = !!d;"
+  },
+  {
+   "nome": "g7 a indenizada é chamada de cancelada",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "/indenizad/i.test(s) ? 'INDENIZADA' : ",
+   "para": ""
+  },
+  {
+   "nome": "h1 o canal não muda o nome",
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": "ONDE[String(canal || '').toLowerCase()]",
+   "para": "ONDE.shopee"
+  },
+  {
+   "nome": "h2 a indenizada sai do DRE",
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": "NO_DRE = [ROTULO.desfeita, ROTULO.indenizada]",
+   "para": "NO_DRE = [ROTULO.desfeita]"
+  },
+  {
+   "nome": "h3 a que saiu some do sem pagamento",
+   "arquivo": "lib/tiktok-sem-pagamento.js",
+   "de": "CONTA.filtroDe(CONTA.empresasDe(empresa))",
+   "para": "'eq.' + empresa"
+  },
+  {
+   "nome": "h4 não espera o limite de chamadas",
+   "arquivo": "lib/tiktok-sem-pagamento.js",
+   "de": "if (!limitado(r) || t >= ESPERAS.length) return r;",
+   "para": "return r;"
+  },
+  {
+   "nome": "i1 o DRE não sabe do custo do TikTok",
+   "arquivo": "lib/dre-mes.js",
+   "de": "null : -tk - doDash +",
+   "para": "null : -doDash +"
+  },
+  {
+   "nome": "i2 o TikTok que não veio vira zero",
+   "arquivo": "lib/dre-mes.js",
+   "de": "margem === null || tk === null ? null",
+   "para": "margem === null ? null"
+  },
+  {
+   "nome": "i3 a rota sem a chave responde",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "sD = validarSessao(req.headers['cookie']);\n      if (!((process.env.ADMIN_KEY && kD === process.env.ADMIN_KEY) || (sD && ehAdmin(sD)))) { json(res, 404, { error: 'not found' }); return true; }\n      json(res, 200, require('../tiktok-vendas-desfeitas')",
+   "para": "sD = null;\n      json(res, 200, require('../tiktok-vendas-desfeitas')"
+  },
+  {
+   "nome": "j1 o frete da volta que o extrato não tem some",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "cent(freteFora(f) - ((",
+   "para": "cent(0 - (("
+  },
+  {
+   "nome": "j2 o frete da volta conta duas vezes",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "(f.extrato && f.extrato.frete_volta > 0 ? 0 : f.frete_volta || 0)",
+   "para": "(f.frete_volta || 0)"
+  },
+  {
+   "nome": "j3 a devolução cancelada paga frete",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": " && !/CANCEL/i.test(String(x.status || ''))",
+   "para": ""
+  },
+  {
+   "nome": "j4 só o frete da última devolução do pedido",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "soma(volta, String(x.order_id), Number(x.frete_devolucao_vendedor) * 100);",
+   "para": "volta.set(String(x.order_id), Number(x.frete_devolucao_vendedor));"
+  },
+  {
+   "nome": "j5 a coleta que nunca terminou vale como zero",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
+   "de": " && !d.nunca_coletou;",
+   "para": ";"
+  },
+  {
+   "nome": "j6 o acerto da tarifa não chega na parte das que saíram",
+   "arquivo": "lib/checkout/historico.js",
+   "de": " if (x.dev) _dev.margem -= mud[i];",
+   "para": ""
+  },
+  {
+   "nome": "j7 o frete corrigido pra zero não sai",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "(tem ? m.get(sn) || 0 : antes || 0)",
+   "para": "(m.has(sn) ? m.get(sn) : antes || 0)"
+  },
+  {
+   "nome": "j8 o arquivo que sumiu apaga o que se sabia",
+   "arquivo": "lib/tiktok-vendas-desfeitas.js",
+   "de": "(tem ? m.get(sn) || 0 : antes || 0)",
+   "para": "(m.get(sn) || 0)"
+  }
+ ]
+}

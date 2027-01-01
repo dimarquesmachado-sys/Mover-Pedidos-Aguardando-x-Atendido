@@ -143,7 +143,7 @@ Presumido em 01/01/2027 (o dono, 12/12). O mês de dezembro continua Simples no 
 | Ads da Shopee | a carteira (recarga paga do saldo) e o Ads no repasse — `lib/shopee-ads.js`, `lib/shopee-devolucoes.js` |
 | TikTok | `lib/tiktok-financeiro.js`, `lib/tiktok-custo-devolucoes.js` |
 | Devoluções do ML | `lib/ml-devolucoes.js` |
-| "Despesas do período" no dashboard | o bloco de despesas por canal (ML + Shopee) |
+| "Despesas do período" no dashboard | o bloco de despesas por canal (ML + Shopee + devoluções do TikTok) |
 | Menu e sessão de admin × estoquista | as rotas comuns do checkout e o teste de acesso |
 
 **Não existe ainda:** lançamento manual de despesa/receita, categoria, recorrência, anexo, guia de imposto paga, a cascata
@@ -187,9 +187,10 @@ lançamentos da AMBTotal no Jodda. A trava é `lib/dre-ja-contado.js`: para, diz
 | estorno de devolução, ajuste e FBS da Shopee | a carteira (`sai_do_bolso`) | uma linha (D4); sem a recarga de Ads junto |
 | frete e coleta do Full da Magalu, MelhorEnvio avulso, Ads do TikTok | **não são contados hoje** | lançam-se à mão |
 
-**A venda devolvida na Shopee (31/12/2026):** no dashboard ela sai no dia da venda (o dono: "Dashboard faz sair no dia então") e fica só o que custou;
+**A venda devolvida na Shopee (31/12/2026) e no TikTok (01/01/2027):** no dashboard ela sai no dia da venda (o dono: "Dashboard faz sair no dia então") e fica só o que custou;
 aqui ela segue na receita, e os débitos da carteira também (`devolvidas=dentro`), porque o desconto é no mês da NF de devolução — passo que falta fazer, e
 espera a resposta da contabilidade sobre a venda de 2026 devolvida em 2027. O DRE mostra quanto é (`informativo` › `shopee_devolvidas`).
+Do TikTok, o que as devoluções custaram já sai do lucro do dashboard, e no DRE ainda não tem linha: é dito em `informativo` › `tiktok_devolucoes`.
 
 **A conferir no D4:** o reembolso parcial pago ao cliente no ML (erro de expedição) — se a devolução do ML já o traz, também não se
 lança. **Pergunta pro dono/contabilidade:** o ICMS pago na compra de outro estado (DARE) já está no custo cadastrado do produto?

@@ -184,7 +184,8 @@ const espera = () => new Promise((r) => setImmediate(r));
       assert.deepStrictEqual(lin(t.deOndeVemTaxa(300, null, 300, { SVS_PAYMENT_DEDUCT: 300 })), [' despesas da Shopee R$ 300,00', '-recarga de Ads R$ 300,00', '=taxas R$ 300,00'], emp);
       assert.deepStrictEqual(lin(t.deOndeVemTaxa(351.5, null, 351.5, { SVS_PAYMENT_DEDUCT: 200, SPM_DEDUCT: 100, ADJUSTMENT_FOR_RR_AFTER_ESCROW_VERIFIED: 30, FBS_FEE: 20, ESCROW_VERIFIED_MINUS: 1.5, OUTRO: 0 })), [' despesas da Shopee R$ 351,50', '-recarga de Ads R$ 300,00', '-devoluções R$ 30,00', '-armazenagem Full R$ 20,00', '-ajustes R$ 1,50', '=taxas R$ 351,50'], emp);
       assert.deepStrictEqual(lin(t.deOndeVemTaxa(300, null, 300, { SVS_PAYMENT_DEDUCT: 100 })), [' despesas da Shopee R$ 300,00', '=taxas R$ 300,00'], emp + ': detalhe que não fecha com o total');
-      assert.ok(js.includes('deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo)'), emp + ': o card passa os tipos da carteira');
+      assert.ok(js.includes('deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo, despTK3)'), emp + ': o card passa os tipos da carteira, e o custo do TikTok');
+      assert.deepStrictEqual(lin(t.deOndeVemTaxa(20, null, 0, null, 12.5)), [' comissão e tarifas das vendas R$ 7,50', ' devoluções do TikTok R$ 12,50', '=taxas R$ 20,00']);
       assert.strictEqual(t.deOndeVemTaxa(500, { credito: 40 }, 0), '', emp + ': tarifa devolvida não é despesa (fica fora da soma, como no bloco do ML)');
       assert.strictEqual(t.deOndeVemTaxa(500, {}, 0), '');
       for (let i = 0; i < 200; i++) {

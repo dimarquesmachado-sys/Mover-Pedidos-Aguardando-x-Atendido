@@ -156,7 +156,8 @@ function estiloLinha(h){
 }
 
 /* 31/12: a venda devolvida na Shopee que saiu da conta não é "cancelada": a etiqueta diz qual das duas */
-function rotuloFora(h){ return /devolvid/i.test(String((h && (h.situacao_mkt || h._sit)) || '')) ? 'DEVOLVIDA' : 'CANCELADA'; }
+/* 01/01/2027: e a que não valeu, mas o TikTok pagou à loja por ela (pacote perdido) */
+function rotuloFora(h){ const s = String((h && (h.situacao_mkt || h._sit)) || ''); return /indenizad/i.test(s) ? 'INDENIZADA' : /devolvid/i.test(s) ? 'DEVOLVIDA' : 'CANCELADA'; }
 function prepararVendas(){
   const _sit = {}; (VENDAS||[]).forEach(v=>{ if(v&&v.numero!=null) _sit[String(v.numero)]=v; });
   (DADOS||[]).forEach(h=>{ if(h.cancelado) h._cancelado=true;   // marca vinda do SERVIDOR — vale mesmo se o pedido não estiver na lista de vendas
@@ -596,19 +597,19 @@ function partesSHP(tipos, total){
   Object.keys(tipos || {}).forEach(function(k){ const v = Number(tipos[k]) || 0, r = ROT_DESP_SHP.filter(function(x){ return x[1].test(k); })[0]; if(!v || !r) return; soma[r[0]] = (soma[r[0]] || 0) + v; t += v; });
   return Math.abs(t - total) < 0.015 ? ROT_DESP_SHP.map(function(x){ return [x[0], Math.round((soma[x[0]] || 0) * 100) / 100]; }).filter(function(p){ return p[1] !== 0; }) : [];
 }
-function deOndeVemTaxa(taxa, cats, despSHP, tiposSHP){
+function deOndeVemTaxa(taxa, cats, despSHP, tiposSHP, despTK){
   const r2 = function(v){ return Math.round((Number(v) || 0) * 100) / 100; };
   const c = cats || {};
   const ml = ROT_DESP_ML.map(function(r){ return [r[1], r2(c[r[0]])]; }).filter(function(p){ return p[1] !== 0; });
   const totML = r2(ml.reduce(function(a, p){ return a + p[1]; }, 0));
-  const shp = r2(despSHP);
-  if(!totML && !shp) return '';
-  const vendas = r2(r2(taxa) - totML - shp);
+  const shp = r2(despSHP), tk = r2(despTK);
+  if(!totML && !shp && !tk) return '';
+  const vendas = r2(r2(taxa) - totML - shp - tk);
   /* 28/12: em linhas, uma embaixo da outra — era uma frase só de sete linhas dentro do card; agora é o que o balão mostra */
   const linha = function(cl, nome, v){ return '<div class="blL'+cl+'"><span>'+nome+'</span><'+(cl === ' sub' ? 'span' : 'b')+'>'+BRL(v)+'</'+(cl === ' sub' ? 'span' : 'b')+'></div>'; };
   const parte = function(nome, tot, l){ return linha('', nome, tot) + l.map(function(p){ return linha(' sub', p[0], p[1]); }).join(''); };
   return (vendas ? linha('', 'comiss\u00e3o e tarifas das vendas', vendas) : '') + (totML ? parte('despesas do Mercado Livre', totML, ml) : '') +
-         (shp ? parte('despesas da Shopee', shp, partesSHP(tiposSHP, shp)) : '') + linha(' tot', 'taxas', taxa);
+         (shp ? parte('despesas da Shopee', shp, partesSHP(tiposSHP, shp)) : '') + (tk ? linha('', 'devolu\u00e7\u00f5es do TikTok', tk) : '') + linha(' tot', 'taxas', taxa);
 }
 /* 28/12 — O BALÃO DOS CARDS (o pedido do dono está no estilo, .blB). O botão leva o texto escondido logo depois dele: o
    que se lê é sempre o do período que está na tela. `alerta` = há o que conferir; senão é só detalhe. Sem texto, sem botão. */
@@ -1087,10 +1088,10 @@ function notaBateCard(mcPed, filtrado){
   /* 22/12 (o dono: "da onde tão vindo os outros descontos pra deixar o lucro bruto tão baixo") — a nota dizia "despesas do ML"
      com o ML e a Shopee SOMADOS (R$ 475,44 = R$ 147,04 do ML + R$ 328,40 da Shopee), e quem lia procurava tudo no ML.
      Agora cada uma aparece com o seu valor. */
-  const dMl = Math.round(despesasMLper()*100)/100, dShp = Math.round(despesasSHPper()*100)/100;
-  const d = Math.round((dMl + dShp)*100)/100;
-  const quais = (dMl && dShp) ? ('despesas do per\u00edodo <b>'+BRL(d)+'</b> (ML '+BRL(dMl)+' + Shopee '+BRL(dShp)+')')
-              : ('despesas '+(dShp ? 'da Shopee' : 'do ML')+' no per\u00edodo <b>'+BRL(d)+'</b>');
+  const dMl = Math.round(despesasMLper()*100)/100, dShp = Math.round(despesasSHPper()*100)/100, dTk = Math.round(despesasTKper()*100)/100;   /* 01/01/2027: + o TikTok */
+  const d = Math.round((dMl + dShp + dTk)*100)/100, de = [['ML', dMl, 'do ML'], ['Shopee', dShp, 'da Shopee'], ['TikTok', dTk, 'do TikTok']].filter(function(x){ return x[1]; });
+  const quais = de.length > 1 ? ('despesas do per\u00edodo <b>'+BRL(d)+'</b> ('+de.map(function(x){ return x[0]+' '+BRL(x[1]); }).join(' + ')+')')
+              : ('despesas '+(de.length ? de[0][2] : 'do ML')+' no per\u00edodo <b>'+BRL(d)+'</b>');
   // com filtro de canal ou busca por texto a conta N\u00c3O fecha (o card de cima \u00e9 sempre do per\u00edodo
   // inteiro), ent\u00e3o a nota some em vez de mostrar uma igualdade que n\u00e3o bate.
   if(!d || filtrado || mcPed == null) return '';
@@ -1744,7 +1745,8 @@ function render(){
       const despML3=dp3.ml.valor||0;
       const despSHP3=dp3.shp.valor||0;
       const mBase3=(usaHist?HIST.totais.margem:MC.mc);
-      const mFin3=mBase3-Math.round((despML3+despSHP3)*100)/100;
+      const despTK3=dp3.tk.valor||0;
+      const mFin3=mBase3-Math.round((despML3+despSHP3+despTK3)*100)/100;
       const fat3=(usaHist?HIST.totais.faturamento:fat);
       const imp3=(usaHist?HIST.totais.imposto:MC.imp);
       const cus3=(usaHist?HIST.totais.custo:MC.cus);
@@ -1764,7 +1766,8 @@ function render(){
                  (!usaHist&&MC.fRecP?('\u2212 frete cobrado do comprador '+BRL(MC.fRecP)):''),
                  (!usaHist&&MC.credML?('\u2212 tarifas estornadas '+BRL(MC.credML)):''),
                  (despML3?('despesas ML do per\u00edodo '+BRL(despML3)):''),
-                 (despSHP3?('despesas Shopee do per\u00edodo '+BRL(despSHP3)):'')].filter(Boolean).join(' \u00b7 ');
+                 (despSHP3?('despesas Shopee do per\u00edodo '+BRL(despSHP3)):''),
+                 (despTK3?('devolu\u00e7\u00f5es do TikTok no per\u00edodo '+BRL(despTK3)):'')].filter(Boolean).join(' \u00b7 ');
       /* 17/11 (pedido do dono: "separa no cardzinho tamb\u00e9m o que \u00e9 taxa e o que \u00e9 frete. Lado a lado"): o total continua o
          mesmo (por diferen\u00e7a, fecha a conta do Lucro Bruto); embaixo, as duas partes lado a lado \u2014 o FRETE \u00e9 o frete do
          vendedor do per\u00edodo (menos o que o comprador pagou, quando a tela tem esse dado) e a TAXA \u00e9 o resto: comiss\u00e3o,
@@ -1777,7 +1780,7 @@ function render(){
                '<div title="frete que o vendedor pagou no per\u00edodo'+(usaHist?'':' (menos o frete que o comprador pagou; inclui o que j\u00e1 vem descontado no repasse da Shopee e da Magalu)')+'"><i>fretes</i><b>'+brlMeio(tf.frete)+'</b><span>'+pctF(tf.frete)+'</span></div>'+
              '</div>'+linhaParcial(dp3)+
              balao('taxas', !!(foraN3 || dp3.parcial), 'O que tem dentro das taxas', [
-               avisoDespParcial(dp3), deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo),
+               avisoDespParcial(dp3), deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo, despTK3),
                foraN3?('<span class="warn">\u26a0 '+N(foraN3)+' pedido(s) fora da conta</span> (sem custo ou taxa fechados) \u2014 a venda deles n\u00e3o entra aqui'):''])+'</div>';
     })() +
     (MC.temCfg
@@ -1791,13 +1794,14 @@ function render(){
         const dp=despesasDoPeriodo();   /* 15/12 (Codex A092/A093): a mesma leitura do detalhe; fonte que falta = PARCIAL, não zero */
         const despML=dp.ml.valor||0;     // SEM o crédito, de propósito
         const despSHP=dp.shp.valor||0;   // d192: estorno de devolução + ajustes da Shopee
-        const desp=Math.round((despML+despSHP)*100)/100;
+        const despTK=dp.tk.valor||0;     // 01/01/2027: o que as devoluções do TikTok custaram
+        const desp=Math.round((despML+despSHP+despTK)*100)/100;
         const mFin=mBase-desp;
         const fat2=(usaHist?HIST.totais.faturamento:fat);
         return '<div class="kpi" style="--kc:#14b8a6"><span class="ic">\ud83d\udc8e</span><div class="l">Lucro Bruto (M.C.)</div><div class="v '+(mFin>=0?'ok':'bad')+'" '+
-               'title="venda \u2212 imposto \u2212 comiss\u00e3o \u2212 frete \u2212 custo'+(desp?(' \u2212 despesas do per\u00edodo: ML '+BRL(despML)+' (Ads, armazenagem Full e devolu\u00e7\u00f5es, assinatura e impostos \u2014 as tarifas estornadas ficam de fora: s\u00e3o de venda cancelada, que j\u00e1 n\u00e3o conta no faturamento) + Shopee '+BRL(despSHP)+' (estorno de devolu\u00e7\u00e3o e ajustes tirados da carteira)'):'')+'">'+
+               'title="venda \u2212 imposto \u2212 comiss\u00e3o \u2212 frete \u2212 custo'+(desp?(' \u2212 despesas do per\u00edodo: ML '+BRL(despML)+' (Ads, armazenagem Full e devolu\u00e7\u00f5es, assinatura e impostos \u2014 as tarifas estornadas ficam de fora: s\u00e3o de venda cancelada, que j\u00e1 n\u00e3o conta no faturamento) + Shopee '+BRL(despSHP)+' (estorno de devolu\u00e7\u00e3o e ajustes tirados da carteira)'+(despTK?' + TikTok '+BRL(despTK)+' (o que as devolu\u00e7\u00f5es dele custaram)':'')):'')+'">'+
                '<span class="nq">'+BRL(mFin)+'</span>'+(fat2>0?' <span class="nq" style="font-size:13px;opacity:.8;font-weight:600">\u00b7 '+(Math.round(mFin/fat2*1000)/10).toLocaleString('pt-BR')+'%</span>':'')+'</div>'+
-               '<div class="s">venda \u2212 imposto \u2212 comiss\u00e3o \u2212 frete \u2212 custo'+(desp?(' \u2212 despesas ML'+(despSHP?' e Shopee':'')):'')+((usaHist&&!dp.parcial)?' \u00b7 \ud83d\udcda hist\u00f3rico completo':'')+
+               '<div class="s">venda \u2212 imposto \u2212 comiss\u00e3o \u2212 frete \u2212 custo'+((despML||despSHP||despTK)?(' \u2212 despesas '+[despML?'ML':'',despSHP?'Shopee':'',despTK?'TikTok':''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' e $1')):'')+((usaHist&&!dp.parcial)?' \u00b7 \ud83d\udcda hist\u00f3rico completo':'')+
                '</div>'+linhaParcial(dp)+balao('lucro', !!(_avMg.length || dp.parcial), 'Lucro Bruto', [avisoDespParcial(dp)].concat(_avMg, [_recMg]))+'</div>';
       })()
       : '<div class="kpi" style="--kc:#64748b;cursor:pointer" onclick="document.getElementById(\'cfgBox\').scrollIntoView({behavior:\'smooth\'})"><span class="ic">💎</span><div class="l">Lucro Bruto (M.C.)</div><div class="v dim">—</div><div class="s warn">⚙️ configure as taxas por canal abaixo</div></div>') +

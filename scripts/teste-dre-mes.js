@@ -99,17 +99,17 @@ const linha = (r, id) => { const l = r.linhas.find((y) => y.id === id); return l
   /* ═══ D ═══ */
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dremes-')), pedidos = [];
   const rota = require('../lib/checkout/rotas-dre').criar({ prefixo: '/g', json: (res, st, corpo) => { res.st = st; res.corpo = corpo; }, readBody: async () => ({}), validarSessao: (k) => k, lerChaveAdmin: () => null, marca: { LOGO: '/l', PREFIXO: '/g', NOME: 'X' }, souAdmin: (n) => n === 'chefe', CACHE_DIR: dir, ligado: true,
-    agora: () => Date.parse('2027-01-01T01:00:00Z'), chamar: async (m, u) => { pedidos.push(m + ' ' + u); return u.includes('historico') ? vendas() : u.includes('ml-billing') ? ml() : shopee(); } });
+    agora: () => Date.parse('2027-01-01T01:00:00Z'), chamar: async (m, u) => { pedidos.push(m + ' ' + u); return u.includes('historico') ? vendas() : u.includes('ml-billing') ? ml() : u.includes('tiktok') ? { status: 200, corpo: { ok: true, custo_total: 12.34 } } : shopee(); } });
   const pede = async (q, quem) => { const res = {}; await rota({ headers: { cookie: quem } }, res, new URL('http://x/g/dre-mes-ler' + q), 'GET'); return res; };
   assert.strictEqual((await pede('?mes=2026-11', 'zé')).st, 404); assert.strictEqual(pedidos.length, 0, 'quem não é admin nem dispara a leitura');
   { const y = await pede('?mes=2026-11', 'chefe'); assert.ok(y.st === 200 && y.corpo.margem_contribuicao === null && /configure o regime/.test(y.corpo.avisos[0]), 'empresa sem a 1ª configuração: diz configure'); pedidos.length = 0; }
   { const DC = require('../lib/dre-config'), arqC = DC.arquivo(dir), k = DC.ler(arqC); k.config.regimes = [{ regime: 'simples', de: '2026-01' }]; assert.ok(DC.salvar(arqC, { revisao: 0, config: k.config }, 'chefe').ok); }
-  let x = await pede('', 'chefe'); assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.em_andamento, x.corpo.margem_contribuicao], [200, '2026-12', true, noDashboard], 'ainda é dezembro em São Paulo');
+  let x = await pede('', 'chefe'); assert.deepStrictEqual([x.st, x.corpo.mes, x.corpo.em_andamento, x.corpo.margem_contribuicao, x.corpo.margem_dashboard], [200, '2026-12', true, noDashboard, noDashboard - 1234], 'ainda é dezembro em São Paulo; e o dashboard também desconta o que as devoluções do TikTok custaram');
   { const DL = require('../lib/dre-lancamentos'), DC = require('../lib/dre-config'), r2 = DL.agir(DL.arquivo(dir), DC.ler(DC.arquivo(dir)).config, { acao: 'criar', pedido: 'guia-da-rota', dados: { categoria: 'simples-nacional-das', descricao: 'DAS', centavos: 12000, mes: '2026-11', vencimento: '2026-12-20', status: 'confirmado' } }, 'chefe', Date.parse('2027-01-01T01:00:00Z')); assert.ok(r2.ok, r2.erro);
-    const y = await pede('?mes=2026-11', 'chefe'); assert.deepStrictEqual([y.corpo.imposto.apurado, y.corpo.margem_contribuicao], [12000, noDashboard - 2199], 'a rota leva a guia lançada'); pedidos.splice(3); }
-  assert.deepStrictEqual(pedidos, ['GET /g/historico-longo?de=2026-12-01&ate=2026-12-31&so_leitura=1&devolvidas=dentro', 'GET /g/ml-billing-resumo?de=2026-12-01&ate=2026-12-31', 'GET /g/shopee/resumo?de=2026-12-01&ate=2026-12-31&devolvidas=dentro']);
+    const y = await pede('?mes=2026-11', 'chefe'); assert.deepStrictEqual([y.corpo.imposto.apurado, y.corpo.margem_contribuicao], [12000, noDashboard - 2199], 'a rota leva a guia lançada'); pedidos.splice(4); }
+  assert.deepStrictEqual(pedidos, ['GET /g/historico-longo?de=2026-12-01&ate=2026-12-31&so_leitura=1&devolvidas=dentro', 'GET /g/ml-billing-resumo?de=2026-12-01&ate=2026-12-31', 'GET /g/shopee/resumo?de=2026-12-01&ate=2026-12-31&devolvidas=dentro', 'GET /g/tiktok-custo-devolucoes?de=2026-12-01&ate=2026-12-31']);
   for (const m of ['2027-01', '2026-13', 'x', '']) { x = await pede('?mes=' + m, 'chefe'); assert.strictEqual(x.st, 400, m); }
-  assert.strictEqual(pedidos.length, 3);
+  assert.strictEqual(pedidos.length, 4);
   fs.rmSync(dir, { recursive: true, force: true });
 
   /* ═══ E ═══ */

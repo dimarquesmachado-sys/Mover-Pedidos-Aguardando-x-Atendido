@@ -5,7 +5,8 @@
    da tela da empresa e as monta com o cache de um período só (o 'a|b'), no estado pedido:
      ml:  objeto de categorias (resposta lida, com a coleta feita) | 'carregando' | 'falha' | 'sem_cobertura'
      shp: número (o que saiu da carteira, coleta feita) | 'carregando' | 'falha' | 'sem_cobertura' | 'nao_aplica'
-   Sem nada: as duas lidas e zeradas (zero CONFIRMADO). */
+     tk:  número (o que as devoluções do TikTok custaram; 01/01/2027) | 'carregando' | 'falha' | 'sem_cobertura' | 'nao_aplica'
+   Sem nada: as três lidas e zeradas (zero CONFIRMADO). */
 const assert = require('assert');
 
 function despesasDaTela(js) {
@@ -14,9 +15,11 @@ function despesasDaTela(js) {
   const bloco = js.slice(a, b);
   return function montar(est) {
     const e = est || {};
-    const ml = e.ml === undefined ? {} : e.ml, shp = e.shp === undefined ? 0 : e.shp;
+    const ml = e.ml === undefined ? {} : e.ml, shp = e.shp === undefined ? 0 : e.shp, tk = e.tk === undefined ? 0 : e.tk;
     const CK = 'a|b';
-    const mlbCache = {}, mlbFalha = {}, shpCache = {}, shpFalha = {};
+    const mlbCache = {}, mlbFalha = {}, shpCache = {}, shpFalha = {}, tkCache = {}, tkFalha = {};
+    if (typeof tk === 'number') tkCache[CK] = { ok: true, custo_total: tk }; else if (tk === 'falha') tkFalha[CK] = Date.now();
+    else if (tk === 'sem_cobertura' || tk === 'nao_aplica') tkCache[CK] = { ok: false, indisponivel: 'x', custo_total: null, sem_canal: tk === 'nao_aplica' || undefined };
     if (ml && typeof ml === 'object') mlbCache[CK] = { ok: true, categorias: ml, atualizado: '2026-12-15T03:00:00Z' };
     else if (ml === 'falha') mlbFalha[CK] = Date.now();
     else if (ml === 'sem_cobertura') mlbCache[CK] = { ok: true, categorias: {}, atualizado: null };
@@ -24,8 +27,8 @@ function despesasDaTela(js) {
     else if (shp === 'falha') shpFalha[CK] = Date.now();
     else if (shp === 'sem_cobertura') shpCache[CK] = { ok: true, carteira: {}, atualizado: { carteira: null } };
     const janela = { __CAPAC: shp === 'nao_aplica' ? { shopeeResumo: false } : {} };
-    return new Function('intervalo', '_mlbCache', '_mlbFalha', '_shpCache', '_shpFalha', 'window',
-      bloco + '\nreturn { despesasDoPeriodo, avisoDespParcial, linhaParcial };')(() => ({ de: 'a', ate: 'b' }), mlbCache, mlbFalha, shpCache, shpFalha, janela);
+    return new Function('intervalo', '_mlbCache', '_mlbFalha', '_shpCache', '_shpFalha', '_tkCache', '_tkFalha', 'window',
+      bloco + '\nreturn { despesasDoPeriodo, avisoDespParcial, linhaParcial };')(() => ({ de: 'a', ate: 'b' }), mlbCache, mlbFalha, shpCache, shpFalha, tkCache, tkFalha, janela);
   };
 }
 
