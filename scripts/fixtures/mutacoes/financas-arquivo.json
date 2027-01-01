@@ -464,7 +464,7 @@
   {
    "nome": "o que já estava guardado não é relido",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const LEITURA = 9,",
+   "de": "const LEITURA = 10,",
    "para": "const LEITURA = 5,"
   },
   {
