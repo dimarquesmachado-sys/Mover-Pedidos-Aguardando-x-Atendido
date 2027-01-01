@@ -1,0 +1,87 @@
+{
+ "origem": "01/01/2027 — as fotos da Girassol pelo app do Bling só das imagens",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas).",
+ "testes": [
+  "scripts/teste-imagens-app-girassol.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 autorizado e segue no do Estoque",
+   "arquivo": "lib/drive-imagens-app-bling.js",
+   "de": "enquanto && !T.jaAutorizou() ?",
+   "para": "enquanto ?"
+  },
+  {
+   "nome": "a2 sem autorizar, a tela para",
+   "arquivo": "lib/drive-imagens-app-bling.js",
+   "de": "enquanto && !T.jaAutorizou() ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "a3 arquivo estragado volta pro do Estoque",
+   "arquivo": "lib/drive-imagens-token-bling.js",
+   "de": "const jaAutorizou = () => fs.existsSync(arquivo);",
+   "para": "const jaAutorizou = () => !!lerTokens().refresh_token;"
+  },
+  {
+   "nome": "a4 a renovação do app vai pelo do Estoque",
+   "arquivo": "lib/drive-imagens-app-bling.js",
+   "de": "renovarToken: () => vale().renovarToken()",
+   "para": "renovarToken: () => enquanto.renovarToken()"
+  },
+  {
+   "nome": "k1 aceita resposta de erro com token",
+   "arquivo": "lib/drive-imagens-token-bling.js",
+   "de": "if (!r.ok || !d || !d.access_token)",
+   "para": "if (!d || !d.access_token)"
+  },
+  {
+   "nome": "k2 mostra credencial no erro",
+   "arquivo": "lib/drive-imagens-token-bling.js",
+   "de": "require('./http/sem-segredos').semSegredos(txt)",
+   "para": "txt"
+  },
+  {
+   "nome": "k3 perde o refresh antigo",
+   "arquivo": "lib/drive-imagens-token-bling.js",
+   "de": "d.refresh_token || antigo",
+   "para": "d.refresh_token"
+  },
+  {
+   "nome": "k4 sem prazo",
+   "arquivo": "lib/drive-imagens-token-bling.js",
+   "de": "ac.abort(), prazoMs)",
+   "para": "null, prazoMs)"
+  },
+  {
+   "nome": "k5 arquivo estragado derruba",
+   "arquivo": "lib/drive-imagens-token-bling.js",
+   "de": "ser lido: ' + e.message); return {}; }",
+   "para": "ser lido: ' + e.message); throw e; }"
+  },
+  {
+   "nome": "k6 metade das chaves passa",
+   "arquivo": "lib/drive-imagens-token-bling.js",
+   "de": "if (!id || !seg) throw",
+   "para": "if (!id) throw"
+  },
+  {
+   "nome": "k7 configurado com metade",
+   "arquivo": "lib/drive-imagens-token-bling.js",
+   "de": "!!(env('BLING_CLIENT_ID') && env('BLING_CLIENT_SECRET'))",
+   "para": "!!env('BLING_CLIENT_ID')"
+  },
+  {
+   "nome": "k8 a volta sem o endereço",
+   "arquivo": "lib/drive-imagens-token-bling.js",
+   "de": ", code, redirect_uri: getRedirectUri() }",
+   "para": ", code }"
+  },
+  {
+   "nome": "g1 a Girassol de volta no do Estoque",
+   "arquivo": "girassol-drive-imagens/index.js",
+   "de": "  app: require('../lib/drive-imagens-app-bling')",
+   "para": "  tokens: require('../estoque-girassol/tokenManager'), religar: 'x', outro: require('../lib/drive-imagens-app-bling')"
+  }
+ ]
+}
