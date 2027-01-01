@@ -1,0 +1,92 @@
+{
+ "origem": "01/01/2027 — GPT GD04 e GD11: o Excel do período longo saía incompleto sem avisar, misturava canais e travava o botão ao desistir",
+ "testes": [
+  "scripts/teste-excel-historico-inteiro.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "desistir trava o botão (GD11)",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "finally{ btns.forEach(b=>{ b.disabled=false; b.innerHTML=b.dataset.antes; }); }",
+   "para": "if(false) btns.forEach(b=>{ b.disabled=false; b.innerHTML=b.dataset.antes; });"
+  },
+  {
+   "nome": "o canal relido a cada página",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "(f.canal?('&canal='+encodeURIComponent(f.canal)):'')",
+   "para": "(anCanal?('&canal='+encodeURIComponent(anCanal)):'')"
+  },
+  {
+   "nome": "o nome do arquivo com o canal de agora",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "(f.canal?(canalArquivo(f.canal)+'-'):'')",
+   "para": "(anCanal?(canalArquivo(anCanal)+'-'):'')"
+  },
+  {
+   "nome": "não tenta de novo",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "for(let n=1; n<=3; n++){",
+   "para": "for(let n=1; n<=1; n++){"
+  },
+  {
+   "nome": "insiste sem acesso",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "entre de novo'; break; }",
+   "para": "entre de novo'; }"
+  },
+  {
+   "nome": "a página que não veio vira o fim",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "  throw new Error('a página '+pg+' não veio: '+motivo);",
+   "para": "  return { ok: true, pedidos: [], pagina: pg, total_pedidos: NaN, total_paginas: 1 };"
+  },
+  {
+   "nome": "o total mudou e ninguém viu",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "if(Number(d.total_pedidos)!==total || Number(d.pagina)!==pg || d.versao!==versao) mudou = true;",
+   "para": ""
+  },
+  {
+   "nome": "a venda repetida passa",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "if(vistos.has(o.numero)) mudou = true; ",
+   "para": ""
+  },
+  {
+   "nome": "a venda a menos passa",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "if(!mudou && pedidos.length===total) return pedidos;",
+   "para": "if(!mudou) return pedidos;"
+  },
+  {
+   "nome": "não lê de novo quando muda",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "if(volta>=3) throw",
+   "para": "if(volta>=1) throw"
+  },
+  {
+   "nome": "resposta sem a lista passa",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "if(d && d.ok && Array.isArray(d.pedidos) && ",
+   "para": "if(d && d.ok && "
+  },
+  {
+   "nome": "planilha vazia",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "if(!pedidos.length){ alert('sem vendas no filtro atual'); return; }",
+   "para": ""
+  },
+  {
+   "nome": "margem incompleta vira número",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": "(o.margem_incompleta?'':o.margem), pcm",
+   "para": "o.margem, pcm"
+  },
+  {
+   "nome": "a lista refeita no servidor passa",
+   "arquivo": "lib/checkout/painel/dashboard-excel-historico.js",
+   "de": " || d.versao!==versao) mudou = true;",
+   "para": ") mudou = true;"
+  }
+ ]
+}

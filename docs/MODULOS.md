@@ -599,6 +599,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/dashboard-configuracoes.js` — peça do dashboard: alíquotas, taxas, frete do Magalu e motoboy do Flex, com os avisos delas, e os gráficos do topo.
 - `lib/checkout/painel/dashboard-conta-do-pedido.js` — peça do dashboard: a conta de um pedido (tarifa, frete, imposto, lucro).
 - `lib/checkout/painel/dashboard-buscar-pedido.js` — peça do dashboard: o Buscar Pedido e Lucro e o quadro do lucro de um pedido.
+- `lib/checkout/painel/dashboard-excel-historico.js` — (01/01/2027, GPT GD04) peça do dashboard: o Excel do período longo, lido página por página do histórico; página que não vem, venda repetida ou conta que não bate com o total = não há arquivo.
 - `lib/checkout/painel/dashboard-analise.js` — peça do dashboard: a Análise de vendas, com a busca, os filtros e a planilha.
 - `lib/checkout/painel/dashboard-projecao-e-mapa.js` — peça do dashboard: a Projeção e o mapa do Brasil.
 - `lib/checkout/painel/empresas.js` — o que muda de uma empresa pra outra no dashboard (nome, logo, capacidades e os atalhos do alto: o WMS, se o galpão está ligado na ficha, e as Devoluções dela); a empresa nova (só no contrato) tem painel com a base mínima tirada do registro (Codex A332).
