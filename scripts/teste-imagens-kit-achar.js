@@ -15,13 +15,16 @@ function fibra() {
   b[2009] = Object.assign({}, clona(base), { id: 2009, codigo: '60x115x22-FIBRA-COMBINAR', nome: '60 x Discos Lixa Fibra GRÃO:A COMBINAR', formato: 'S', variacao: { nome: 'GRÃO:A COMBINAR', produtoPai: { id: 2000 } }, estrutura: { componentes: [] } }); b[2000].variacoes.unshift({ id: 2009, codigo: '60x115x22-FIBRA-COMBINAR', variacao: { nome: 'GRÃO:A COMBINAR' } });
   return b;
 }
+const pgDe = (u) => Number(u.searchParams.get('pagina'));
 /* o filtro do Bling: as composições que usam o produto */
 function ligar(pasta, banco, o = {}) {
-  const buscas = [], m = montar(pasta, { forn: [], banco, antes: (me, u) => { if (!u.searchParams.has('idComponente')) return null; const id = u.searchParams.get('idComponente'); buscas.push(id);
+  const buscas = [], m0 = { codigos: [] }, m = montar(pasta, { forn: [], banco, antes: (me, u) => { if (u.searchParams.has('codigos[]')) { const cs = u.searchParams.getAll('codigos[]'); m0.codigos.push(cs); assert.ok(cs.length <= 61 && u.searchParams.get('criterio') === '2' && u.searchParams.get('limite') === '100' && u.search.length < 6000); return o.codigos ? o.codigos(cs) : [200, { data: Object.values(banco).filter((p) => cs.includes(p.codigo) && (!p.situacao || p.situacao === 'A')).map((p) => ({ id: p.id, codigo: p.codigo })) }]; }
+    if (!u.searchParams.has('idComponente')) return null; const id = u.searchParams.get('idComponente'); buscas.push(id);
     assert.deepStrictEqual([me, u.searchParams.get('tipo'), u.searchParams.get('criterio'), u.searchParams.get('limite')], ['GET', 'E', '2', '100']); if (o.resposta) return o.resposta;
-    const pg = Number(u.searchParams.get('pagina')), tudo = Object.values(banco).filter((p) => o.ignora ? p.id !== 1000 : (p.estrutura && p.estrutura.componentes || []).some((c) => String(c.produto.id) === id)).map((p) => ({ id: p.id, codigo: p.codigo, idProdutoPai: p.variacao && p.variacao.produtoPai && !o.semPai ? p.variacao.produtoPai.id : undefined })); if (o.cheia) return [200, { data: pg > o.cheia ? tudo : Array.from({ length: 100 }, () => ({ id: 1001 + 0 * pg, idProdutoPai: 2000 })).map((x, i) => (i ? { id: 2001, idProdutoPai: 2000 } : x)) }];
+    if (o.soO) return [200, { data: pgDe(u) === 1 && Number(id) === o.soO[0] ? [{ id: o.soO[1] }] : [] }];
+    const pg = pgDe(u), tudo = Object.values(banco).filter((p) => o.ignora ? p.id !== 1000 : (p.estrutura && p.estrutura.componentes || []).some((c) => String(c.produto.id) === id)).map((p) => ({ id: p.id, codigo: p.codigo, idProdutoPai: p.variacao && p.variacao.produtoPai && !o.semPai ? p.variacao.produtoPai.id : undefined })); if (o.cheia) return [200, { data: pg > o.cheia ? tudo : Array.from({ length: 100 }, () => ({ id: 1001 + 0 * pg, idProdutoPai: 2000 })).map((x, i) => (i ? { id: 2001, idProdutoPai: 2000 } : x)) }];
     return [200, { data: pg === 1 ? tudo : [] }]; } });
-  return Object.assign(m, { buscas, achar: async (sku, tk) => { const r = await m.pedir('/api/kit-achar', { sku }, tk); return Object.assign({ st: r.st }, r.j); } });
+  return Object.assign(m, { buscas, codigos: m0.codigos, achar: async (sku, tk) => { const r = await m.pedir('/api/kit-achar', { sku }, tk); return Object.assign({ st: r.st }, r.j); } });
 }
 const DOIS = [{ vezes: 2, sku: '10x115x22-FIBRA-PAI' }, { vezes: 4, sku: 'DISCO-VINTE' }, { vezes: 12, sku: '60x115x22-FIBRA-PAI' }];
 (async () => {
@@ -39,7 +42,7 @@ const DOIS = [{ vezes: 2, sku: '10x115x22-FIBRA-PAI' }, { vezes: 4, sku: 'DISCO-
   b = fibra(); b[2001].estrutura.componentes = []; b[2001].formato = 'S'; r = await ligar(G, b).achar('60x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.base, r.kits], ['5x115x22-FIBRA-PAI', DOIS]);
   /* a variação da própria origem também leva à família; o kit que só tem o ÚLTIMO grão aparece */
   assert.deepStrictEqual((await ligar(G, fibra()).achar('5x115x22-FIBRA-G24')).kits, DOIS);
-  b = fibra(); for (const x of ['60', '80']) { const id = 1000 + Number(x); b[id] = Object.assign({}, clona(b[1003]), { id, codigo: '5x115x22-FIBRA-G' + x }); b[1000].variacoes.push({ id, codigo: b[id].codigo, variacao: { nome: 'GRÃO:' + x } }); } for (const id of [3001, 3002]) b[id].estrutura.componentes = [{ produto: { id: 1080 }, quantidade: 2 }];
+  b = fibra(); for (const x of ['60', '80']) { const id = 1000 + Number(x); b[id] = Object.assign({}, clona(b[1003]), { id, codigo: '5x115x22-FIBRA-G' + x }); b[1000].variacoes.push({ id, codigo: b[id].codigo, variacao: { nome: 'GRÃO:' + x } }); } for (const id of [4001, 4002, 4003]) b[id].estrutura.componentes = [{ produto: { id: 1080 }, quantidade: 4 }];
   assert.deepStrictEqual((await ligar(G, b).achar('5x115x22-FIBRA-PAI')).kits, DOIS, T('só o último grão'));
   /* as primeiras variações do kit todas sem composição: olha até achar (pelo pai e por uma delas) */
   b = fibra(); for (const n of [1, 2, 3]) { b[2009 + n] = Object.assign({}, clona(b[2009]), { id: 2009 + n, codigo: '60x115x22-FIBRA-X' + n }); b[2000].variacoes.unshift({ id: 2009 + n, codigo: '60x115x22-FIBRA-X' + n, variacao: { nome: 'GRÃO:X' + n } }); }
@@ -66,13 +69,37 @@ const DOIS = [{ vezes: 2, sku: '10x115x22-FIBRA-PAI' }, { vezes: 4, sku: 'DISCO-
   /* mais do que a tela mostra */
   for (let i = 3; i <= 24; i++) comp(100 + i, 'K' + i * 5 + 'G', [[50, i]]); r = await ligar(G, b).achar('K5G'); assert.deepStrictEqual([new Set(r.kits.map((k) => k.vezes)).size, Math.max(...r.kits.map((k) => k.vezes)), r.faltou], [20, 21, 3]);
   for (let i = 25; i <= 90; i++) comp(100 + i, 'K' + i * 5 + 'G', [[50, i]]); r = await ligar(G, b).achar('K5G'); assert.strictEqual(r.kits.length + r.outros.length + r.faltou, 92, T('nenhum some calado'));
+  { const c = { 50: b[50] }; for (let i = 2; i <= 71; i++) c[300 + i] = { id: 300 + i, codigo: 'ZZ' + i, nome: 'x', formato: 'E', situacao: 'A', estrutura: { componentes: [{ produto: { id: 50 }, quantidade: i }] } }; r = await ligar(G, c).achar('K5G'); assert.deepStrictEqual([r.kits.length, r.faltou], [20, 50], T('fora do padrão e além do teto de leitura: contados')); }
   /* o Bling ignorou o filtro, não devolveu a lista, ou caiu: diz, e não vira "nenhum" */
   b = fibra(); for (let i = 0; i < 9; i++) b[9000 + i] = { id: 9000 + i, codigo: 'ALHEIO' + i, nome: 'x', formato: 'E', situacao: 'A', estrutura: { componentes: [{ produto: { id: 77 }, quantidade: 2 }] } }; for (const id of Object.keys(b)) if (/^[234]00/.test(id)) delete b[id];
   assert.match((await ligar(G, b, { ignora: true }).achar('5x115x22-FIBRA-PAI')).erro, /não soube filtrar/);
   for (const n of [1, 4]) assert.match((await ligar(G, b, { resposta: [200, { data: Array.from({ length: n }, (_, i) => ({ id: 9000 + i })) }] }).achar('5x115x22-FIBRA-PAI')).erro, /não soube filtrar/, T('veio só ' + n));
   m = ligar(G, b, { ignora: true }); await m.achar('5x115x22-FIBRA-PAI'); assert.strictEqual(m.buscas.length, 1, T('ignorou o filtro: para logo, sem varrer as outras variações'));
   for (const [x, st] of [[[200, {}], 502], [[500, {}], 502]]) { r = await ligar(G, fibra(), { resposta: x }).achar('5x115x22-FIBRA-PAI'); assert.ok(r.st === st && /não respondeu direito/.test(r.erro), T(JSON.stringify(r))); }
-  assert.deepStrictEqual((await ligar(G, fibra(), { resposta: [200, { data: [] }] }).achar('5x115x22-FIBRA-PAI')).kits, []);
+  /* ═ o Bling de verdade (01/01/2027): pela composição só veio o de 10. Os do padrão vêm pelo SKU; o fora do padrão, não ═ */
+  const PADRAO = [DOIS[0], DOIS[2]], SO10 = { soO: [1002, 3001] };
+  m = ligar(G, fibra(), SO10); r = await m.achar('60x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.kits, r.cortou, r.faltou], [PADRAO, false, 0], T('o de 60 não some ' + JSON.stringify(r)));
+  assert.ok(m.codigos.every((c) => c[0] === '5x115x22-FIBRA-PAI') && ['10x115x22-FIBRA-PAI', '500x115x22-FIBRA-PAI', '2x5x115x22-FIBRA-PAI'].every((s) => m.codigos.flat().includes(s)), T('de 2 a 100 vezes, no padrão de hoje e nos de antes'));
+  b = fibra(); b[2000].codigo = '60X115x22-fibra-pai'; r = await ligar(G, b, Object.assign({ codigos: () => [200, { data: [{ id: 1000, codigo: '5x115x22-FIBRA-PAI' }, { id: 2000, codigo: '60X115x22-fibra-pai' }, { id: 7, codigo: 'ALHEIO' }] }] }, SO10)).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual(r.kits.map((k) => k.vezes), [2, 12], T('a caixa não importa, e o alheio não entra'));
+  /* o Bling não atendeu a lista de SKUs: um por um nas quantidades comuns, e diz que pode faltar */
+  for (const x of [[200, { data: [] }], [200, {}], [200, { data: [{ id: 7, codigo: 'ALHEIO' }] }]]) { r = await ligar(G, fibra(), Object.assign({ codigos: () => x }, SO10)).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.kits, r.cortou], [PADRAO, true], T(JSON.stringify([x, r]))); }
+  r = await ligar(G, fibra(), Object.assign({ codigos: () => [500, {}] }, SO10)).achar('5x115x22-FIBRA-PAI'); assert.strictEqual(r.st, 502);
+  /* a composição não filtrou, mas pelo SKU achou: mostra, dizendo que pode faltar */
+  r = await ligar(G, fibra(), { resposta: [200, { data: [{ id: 1002 }] }] }).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.kits, r.cortou], [PADRAO, true]);
+  /* o SKU só diz onde olhar: quem diz se é kit dele, e de quantos, é a composição */
+  const pelaComp = async (mexe) => { b = fibra(); mexe(b); r = await ligar(G, b, SO10).achar('5x115x22-FIBRA-PAI'); return [r.kits.map((k) => k.vezes), r.outros]; }, seis = (x, cs) => { for (const id of [2001, 2002, 2003]) x[id].estrutura.componentes = clona(cs); };
+  assert.deepStrictEqual(await pelaComp((x) => seis(x, [{ produto: { id: 77 }, quantidade: 12 }])), [[2], []], T('o mesmo SKU, de outro produto')); assert.deepStrictEqual(await pelaComp((x) => seis(x, [{ produto: { id: 1001 }, quantidade: 6 }])), [[2, 6], []], T('a quantidade é a da composição'));
+  assert.deepStrictEqual(await pelaComp((x) => seis(x, [{ produto: { id: 1001 }, quantidade: 12 }, { produto: { id: 77 }, quantidade: 1 }])), [[2], ['60x115x22-FIBRA-PAI']]); assert.deepStrictEqual(await pelaComp((x) => { x[2001].estrutura.componentes.push({ produto: { id: 77 }, quantidade: 1 }); }), [[2, 12], []], T('a 2ª variação serve'));
+  assert.deepStrictEqual(await pelaComp((x) => { x[2001].situacao = 'I'; x[2001].estrutura.componentes = [{ produto: { id: 77 }, quantidade: 1 }]; }), [[2, 12], []], T('a inativa não decide')); assert.deepStrictEqual(await pelaComp((x) => { x[2000].formato = 'S'; x[2000].variacoes = []; }), [[2], []], T('sem composição nenhuma'));
+  /* a 1ª variação é de outro produto e a última serve; e a composição só trouxe a que não serve */
+  assert.deepStrictEqual(await pelaComp((x) => { x[2001].estrutura.componentes = [{ produto: { id: 77 }, quantidade: 3 }]; x[2002].estrutura.componentes = [{ produto: { id: 77 }, quantidade: 3 }]; }), [[2, 12], []]);
+  for (const [vs, quer] of [[[2001], [[12], []]], [[2001, 2002, 2003], [[], ['60x115x22-FIBRA-PAI']]]]) { b = fibra(); for (const id of Object.keys(b)) if (/^3/.test(id)) delete b[id]; for (const id of vs) b[id].estrutura.componentes[0].quantidade = 1; r = await ligar(G, b, { soO: [1001, 2001] }).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.kits.map((k) => k.vezes), r.outros], quer, T('provisório em outros ' + JSON.stringify(r))); }
+  /* o 2º lote não foi atendido: o que o 1º achou fica (60 não está nas quantidades comuns) */
+  b = { 50: { id: 50, codigo: 'K5G', nome: 'Ganchos', formato: 'S', situacao: 'A', preco: 10, estrutura: { componentes: [] } } }; comp(60, '60xK5G', [[50, 60]]); comp(61, '2xK5G', [[50, 2]]); let vez = 0;
+  r = await ligar(G, b, { resposta: [200, { data: [] }], codigos: (cs) => [200, { data: ++vez === 1 ? [b[50], b[60]].filter((p) => cs.includes(p.codigo)) : [] }] }).achar('K5G'); assert.deepStrictEqual([vez, r.kits.map((k) => k.vezes), r.cortou], [2, [2, 60], true], T(JSON.stringify(r)));
+  /* mais do que dá pra abrir: contado */
+  b = { 50: b[50] }; for (let i = 2; i <= 41; i++) comp(200 + i, i + 'xK5G', [[50, i]]); r = await ligar(G, b, { resposta: [200, { data: [] }] }).achar('K5G'); assert.deepStrictEqual([r.kits.length, r.faltou], [20, 20], T(JSON.stringify(r)));
+  const SEM = () => { const x = fibra(); for (const id of Object.keys(x)) if (/^[234]0/.test(id)) delete x[id]; return x; }; r = await ligar(G, SEM()).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.kits, r.cortou], [[], false]);
   assert.match((await ligar(G, fibra()).achar('NADA')).erro, /não existe no Bling/); assert.match((await ligar(G, fibra()).achar(' ')).erro, /digite o SKU/);
   b = fibra(); b[1000].formato = 'X'; b[1000].preco = 0; m = ligar(G, b); r = await m.achar('60x115x22-FIBRA-PAI'); const p = await m.pedir('/api/kit-previa', { skuBase: '5x115x22-FIBRA-PAI', vezes: [2] }); assert.strictEqual(r.erro, p.j.erro, T('a origem que não serve: o mesmo motivo do "Ver os kits"'));
 
@@ -92,6 +119,6 @@ const DOIS = [{ vezes: 2, sku: '10x115x22-FIBRA-PAI' }, { vezes: 4, sku: 'DISCO-
   b = { 50: b[50], }; comp(70, 'K10G', [[50, 2]]); comp(71, 'K10G-B', [[50, 2]]); const Q = await abrir(ligar(G, b)); Q.ids.base.value = 'K5G'; await Q.ids.achar.onclick(); assert.ok(Q.ids.lista.filhos.length === 2 && /K10G = 2 x K5G/.test(Q.ids.lista.filhos[0].textContent) && /tem outro kit de 2 no Bling: K10G-B\./.test(Q.ids.lista.filhos[1].textContent), T(Q.ids.lista.textContent + Q.ids.msg.textContent));
   /* sem SKU, sem kit, com erro e sem rede: diz, limpa a lista e não lê os kits */
   for (const [sku, frase, antes] of [['', /^Digite o SKU/], ['NADA', /não existe no Bling/], ['1001', /não existe/], ['60x115x22-FIBRA-PAI', /^Não deu: sem rede/, () => { t.est.fora = true; }]]) { t.pedidos.length = 0; if (antes) antes(); t.ids.base.value = sku; await t.ids.achar.onclick(); assert.ok(frase.test(t.ids.msg.textContent) && !t.pedidos.includes('/api/kit-previa') && !t.ids.achar.disabled, T(sku + ': ' + t.ids.msg.textContent)); }
-  m = ligar(G, fibra(), { resposta: [200, { data: [] }] }); t = await abrir(m); t.ids.base.value = '5x115x22-FIBRA-PAI'; await t.ids.achar.onclick(); assert.strictEqual(t.ids.msg.textContent, 'Nenhum kit ativo feito do 5x115x22-FIBRA-PAI no Bling.'); assert.ok(!t.pedidos.includes('/api/kit-previa'));
+  m = ligar(G, SEM()); t = await abrir(m); t.ids.base.value = '5x115x22-FIBRA-PAI'; await t.ids.achar.onclick(); assert.strictEqual(t.ids.msg.textContent, 'Nenhum kit ativo feito do 5x115x22-FIBRA-PAI no Bling.'); assert.ok(!t.pedidos.includes('/api/kit-previa'));
   console.log = calado; console.log('[KIT-ACHAR] ok — do produto pai ou de um kit dele, todos os que existem no Bling, sem digitar a quantidade e sem oferecer criar repetido'); process.exit(0);
 })().catch((e) => { console.log = calado; console.error('FALHOU', e.stack); process.exit(1); });
