@@ -1,0 +1,18 @@
+{
+  comPosicao: true,
+  ignoradas: 0,
+  completo: true,
+  parados: 0,
+  nunca: 0,
+  dias: undefined,
+  csv: null
+}
+{
+  comPosicao: false,
+  ignoradas: 1,
+  completo: true,
+  parados: 1,
+  nunca: 1,
+  dias: 27,
+  csv: 'TESTE;TESTE;Girassol;8;1;16;27;sim;;08/12/26 09:00;A-01-01-01 (8)'
+}

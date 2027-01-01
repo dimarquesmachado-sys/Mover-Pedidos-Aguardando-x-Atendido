@@ -1,0 +1,15 @@
+Chromium 151.0.7922.173
+{"empresa": "good", "caso": "controle", "intervalo": {"de": "2026-01-01", "ate": "2026-12-31"}, "paginas": [1, 2], "excel": [201], "avisos": [], "desabilitado": false, "erros": []}
+{"empresa": "good", "caso": "erro", "intervalo": {"de": "2026-01-01", "ate": "2026-12-31"}, "paginas": [1, 2], "excel": [200], "avisos": [], "desabilitado": false, "erros": []}
+{"empresa": "good", "caso": "cancelar", "intervalo": {"de": "2026-01-01", "ate": "2026-12-31"}, "paginas": [], "excel": [], "avisos": ["confirm"], "desabilitado": true, "erros": []}
+{"empresa": "girassol", "caso": "controle", "intervalo": {"de": "2026-01-01", "ate": "2026-12-31"}, "paginas": [1, 2], "excel": [201], "avisos": [], "desabilitado": false, "erros": []}
+{"empresa": "girassol", "caso": "erro", "intervalo": {"de": "2026-01-01", "ate": "2026-12-31"}, "paginas": [1, 2], "excel": [200], "avisos": [], "desabilitado": false, "erros": []}
+{"empresa": "girassol", "caso": "cancelar", "intervalo": {"de": "2026-01-01", "ate": "2026-12-31"}, "paginas": [], "excel": [], "avisos": ["confirm"], "desabilitado": true, "erros": []}
+{"empresa": "ambtotal", "caso": "controle", "intervalo": {"de": "2026-01-01", "ate": "2026-12-31"}, "paginas": [1, 2], "excel": [201], "avisos": [], "desabilitado": false, "erros": []}
+{"empresa": "ambtotal", "caso": "erro", "intervalo": {"de": "2026-01-01", "ate": "2026-12-31"}, "paginas": [1, 2], "excel": [200], "avisos": [], "desabilitado": false, "erros": []}
+{"empresa": "ambtotal", "caso": "cancelar", "intervalo": {"de": "2026-01-01", "ate": "2026-12-31"}, "paginas": [], "excel": [], "avisos": ["confirm"], "desabilitado": true, "erros": []}
+Traceback (most recent call last):
+  File "provas/navegador-historico.py", line 61, in <module>
+    assert all(situacoes),situacoes
+           ^^^^^^^^^^^^^^
+AssertionError: [True, False, False, True, False, False, True, False, False]

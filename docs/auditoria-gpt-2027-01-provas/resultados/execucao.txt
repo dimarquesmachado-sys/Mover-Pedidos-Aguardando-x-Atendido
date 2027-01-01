@@ -1,0 +1,15 @@
+compra.cjs 1
+dashboard-abc.cjs 1
+dashboard-export.cjs 1
+dashboard-paginas.cjs 1
+dashboard-periodos.cjs 1
+guarda.cjs 1
+ocupacao.cjs 1
+parado.cjs 1
+provas.cjs 1
+retido.cjs 1
+troca.cjs 1
+navegador.py 0
+guarda-postgres.cjs 1
+retido-servidor.cjs 1
+navegador-historico.py 1

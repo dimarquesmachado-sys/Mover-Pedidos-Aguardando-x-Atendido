@@ -1,0 +1,67 @@
+Histórico controle {
+  total: 201,
+  chamadas: 2,
+  linhasBaixadas: 201,
+  alertas: [],
+  botaoDesabilitado: false,
+  canais: [ 'ml' ]
+}
+DIVERGÊNCIA D04 erro
+Histórico erro {
+  total: 201,
+  chamadas: 2,
+  linhasBaixadas: 200,
+  alertas: [],
+  botaoDesabilitado: false,
+  canais: [ 'ml' ]
+}
+DIVERGÊNCIA D04 limite
+Histórico limite {
+  total: 40001,
+  chamadas: 200,
+  linhasBaixadas: 40000,
+  alertas: [],
+  botaoDesabilitado: false,
+  canais: [ 'ml' ]
+}
+DIVERGÊNCIA D11
+Histórico cancelar {
+  total: 201,
+  chamadas: 0,
+  linhasBaixadas: undefined,
+  alertas: [],
+  botaoDesabilitado: true,
+  canais: []
+}
+DIVERGÊNCIA D04 canal
+Histórico troca {
+  total: 201,
+  chamadas: 2,
+  linhasBaixadas: 201,
+  alertas: [],
+  botaoDesabilitado: false,
+  canais: [ 'ml', 'shopee' ]
+}
+DIVERGÊNCIA D02
+DIVERGÊNCIA D08
+Curto {
+  filtro: 'Lucro (1)',
+  linhas: [
+    {
+      pedido: 'A',
+      sit: 'Devolvida',
+      NF: 100,
+      tarifa: 18,
+      fonte: 'Bling',
+      mc: 31
+    },
+    {
+      pedido: 'B',
+      sit: 'bipada',
+      NF: 100,
+      tarifa: 18,
+      fonte: 'Bling',
+      mc: 31
+    }
+  ]
+}
