@@ -215,8 +215,8 @@
   {
    "nome": "m10d o ritmo de cada produto com a janela lida em parte",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "r.porDia = !r.semRitmo && r.saiu > 0 ?",
-   "para": "r.porDia = r.saiu > 0 ?",
+   "de": "r.porDia = !r.semRitmo && !r.semQtd && !r.semDia && r.saiu > 0 ?",
+   "para": "r.porDia = !r.semQtd && !r.semDia && r.saiu > 0 ?",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -341,8 +341,8 @@
   {
    "nome": "m21 o que nunca saiu está parado há 0 dia",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "r.parado = r.semProva ? null : r.nunca ? alcance :",
-   "para": "r.parado = r.semProva ? null : r.nunca ? 0 :",
+   "de": ": !r.ultima ? alcance :",
+   "para": ": !r.ultima ? 0 :",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -359,8 +359,8 @@
   {
    "nome": "m23 o que não saiu tem ritmo zero (e cobertura infinita)",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "r.porDia = !r.semRitmo && r.saiu > 0 ?",
-   "para": "r.porDia = !r.semRitmo ?",
+   "de": "r.porDia = !r.semRitmo && !r.semQtd && !r.semDia && r.saiu > 0 ?",
+   "para": "r.porDia = !r.semRitmo && !r.semQtd && !r.semDia ?",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -935,8 +935,8 @@
   {
    "nome": "s22 as ilegíveis só da janela",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "var ign = Math.max(Number(tudo && tudo.ignoradas) || 0, Number(janela && janela.ignoradas) || 0);",
-   "para": "var ign = Number(janela && janela.ignoradas) || 0;",
+   "de": "if (m.semProduto) nota(",
+   "para": "if (false) nota(",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]
@@ -1223,7 +1223,7 @@
   {
    "nome": "s41 o que nunca saiu sem o \"+\"",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "return l.nunca ? milhar(l.parado) + '+ dias' : diasTexto(l.parado);",
+   "de": "return !l.ultima ? milhar(l.parado) + '+ dias' : diasTexto(l.parado);",
    "para": "return diasTexto(l.parado);",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
@@ -1232,8 +1232,8 @@
   {
    "nome": "s42 a planilha diz \"não\" no que já saiu",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "return l.nunca ? 'sim' : ''; }],",
-   "para": "return l.nunca ? 'sim' : 'não'; }],",
+   "de": "no histórico)' : ''; }],",
+   "para": "no histórico)' : 'não'; }],",
    "testes": [
     "scripts/teste-galpao-relatorio-parado.js"
    ]

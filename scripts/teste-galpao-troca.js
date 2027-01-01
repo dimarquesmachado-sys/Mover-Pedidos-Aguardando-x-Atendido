@@ -147,6 +147,11 @@ for (const tab of [{ 'A-02-01-01|LUM': 40 }, { 'B-05-03-01|FITA': 20 }, { 'A-02-
   assert.strictEqual(r.propostas.length, 1, 'cabe certinho');
   const r2 = T.propor(base({ capacidade: () => { throw new Error('x'); } }));
   assert.deepStrictEqual(r2.propostas, [], 'a conta que falha: não entra'); }
+/* 01/01/2027 (GPT GW08) — quem sobe são 2 caixas E 5 soltas junto delas: as soltas também têm que caber; sem a medida da peça não se sabe */
+for (const [soltas, n, porque] of [[{ tem: 5, cabem: 50 }, 1, '2/4 + 5/50: cabe'], [{ tem: 25, cabem: 50 }, 1, '2/4 + 25/50: certinho'], [{ tem: 26, cabem: 50 }, 0, '2/4 + 26/50: não cabe'], [{ tem: 5, cabem: null }, 0, 'sem a medida da peça']]) {
+  const cd = capDe({ 'A-02-01-01|LUM': 40, 'B-05-03-01|FITA': 4 });
+  assert.strictEqual(T.propor(base({ capacidade: (c, it) => { const r = cd(c, it); return r && it.sku === 'FITA' ? Object.assign(r, { soltas }) : r; } })).propostas.length, n, porque);
+}
 /* a caixa master com peças que não fecham caixas inteiras: sem a conta, não entra */
 { const o = base(); o.itens['A-02-01-01'] = [master('FITA', 2, 10, { qtd: 15 })]; o.livres = tudoLivre(o.itens);
   assert.deepStrictEqual(T.propor(o).propostas, []); }

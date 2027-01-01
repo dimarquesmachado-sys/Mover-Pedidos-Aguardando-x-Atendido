@@ -152,11 +152,11 @@ const scriptDe = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].m
   {
     const j0 = js.indexOf('  const _todosProds = usaHist'), j1 = js.indexOf('  _topProds = prods;', j0);
     assert.ok(j0 > 0 && j1 > j0 && js.slice(j0 - 400, j0).includes('const _buscaTop = buscaNoPeriodoInteiro(usaHist ? HIST : null, _qT ? _qT.value : \'\');'), 'o render não pergunta pela lista inteira do período antes de filtrar');
-    const roda = new Function('usaHist', 'HIST', 'porProd', '_qT', 'casaBusca', 'sortProd', 'cmpNull', '_buscaTop', js.slice(j0, j1) + '\nreturn { prods, fatTot, mcTot };');
+    const roda = new Function('usaHist', 'HIST', 'porProd', '_qT', 'casaBusca', 'sortProd', 'cmpNull', '_buscaTop', require('fs').readFileSync(require('path').join(__dirname, '..', 'lib/checkout/painel/dashboard-margem-produto.js'), 'utf8') + js.slice(j0, j1) + '\nreturn { prods, fatTot, mcTot };');
     const casaBusca = new Function('_norm', js.slice(js.indexOf('function casaBusca('), js.indexOf('}', js.indexOf('return t.split', js.indexOf('function casaBusca('))) + 1) + '\nreturn casaBusca;')((s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase());
     const cmpNull = (x, y, d) => ((x == null ? -Infinity : x) - (y == null ? -Infinity : y)) * (d === -1 ? -1 : 1);
-    const HIST = { skus: [{ sku: 'KP18', desc: 'Kit polimento', un: 82, fat: 3567.8, cus: 1141.44, mar: 1160.73, curva: 'A' }], totais: { produtos: 90000, margem: 20000 }, skus_total: 900 };
-    const INTEIRA = HIST.skus.concat([{ sku: 'PL-7', desc: 'Plantadeira manual de milho', un: 3, fat: 420, cus: 200, mar: 90, curva: 'C' }]);
+    const HIST = { skus: [{ sku: 'KP18', desc: 'Kit polimento', un: 82, fat: 3567.8, cus: 1141.44, mar: 1160.73, un_c: 82, un_m: 82, fat_m: 3567.8, cus_m: 1141.44, curva: 'A' }], totais: { produtos: 90000, margem: 20000 }, skus_total: 900 };
+    const INTEIRA = HIST.skus.concat([{ sku: 'PL-7', desc: 'Plantadeira manual de milho', un: 3, fat: 420, cus: 200, mar: 90, un_c: 3, un_m: 3, fat_m: 420, cus_m: 200, curva: 'C' }]);
     const campo = { value: 'plantadeira' };
     /* sem a lista inteira (ainda procurando): só o pedaço — nada casa */
     assert.deepStrictEqual(roda(true, HIST, {}, campo, casaBusca, { col: 'qtd', dir: -1 }, cmpNull, { hist: HIST, carregando: true }).prods, []);

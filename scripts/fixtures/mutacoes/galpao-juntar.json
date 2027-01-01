@@ -234,9 +234,9 @@
   },
   {
    "nome": "e7 sem quantas tem conta zero",
-   "arquivo": "lib/galpao-juntar.js",
-   "de": "if (!c || c.caixas == null || tem == null || !(cabem > 0)) return null;",
-   "para": "if (!c || c.caixas == null || !(cabem > 0)) return null;"
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (c.tem == null) return nao('sem_quantas');",
+   "para": "  if (c.tem == null) return { fracao: 0, motivo: null };"
   },
   {
    "nome": "e8 a casa de outro recebe caixa",
@@ -273,6 +273,12 @@
    "arquivo": "lib/galpao-juntar.js",
    "de": "return v.every((n) => n > 0 && n === v[0]);",
    "para": "return v.every((n) => n > 0 && Math.abs(n - v[0]) <= 0.5);"
+  },
+  {
+   "nome": "GW08 o juntar ignora a conta",
+   "arquivo": "lib/galpao-juntar.js",
+   "de": "    soma += f.fracao;",
+   "para": "    soma += it.capacidade.tem / it.capacidade.caixas;"
   }
  ],
  "_nota": "Sem mutação (equivalentes): o `EPS` do arredondamento (as contas dos testes fecham em inteiros) e o desempate pelo código da posição (os testes não empatam no resto). O `a.f.forma === b.f.forma` do `igual` (r8 de antes) ficou equivalente: a caixa master não tem `medidas` e a com código não tem `medida`, então a comparação cruzada já dá falso — ele fica pela clareza."
