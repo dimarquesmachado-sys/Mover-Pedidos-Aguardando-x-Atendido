@@ -108,7 +108,7 @@
   {"nome": "w9 a rota não olha a carteira", "arquivo": "lib/checkout/rotas-dre.js", "de": "carteira: CS.parado(w, diaDe(agora())),", "para": ""},
   {"nome": "w10 carteira estragada vira em dia", "arquivo": "lib/checkout/rotas-dre.js", "de": "[c, t, a, w].find", "para": "[c, t, a].find"},
   {"nome": "w11 vai pros lançamentos", "arquivo": "lib/checkout/painel/dre.html", "de": "x.tipo === 'carteira' ? '/financas?ano=' + x.mes.slice(0, 4) : ", "para": ""},
-  {"nome": "w12 o aviso vai pro fim", "arquivo": "lib/dre-lembretes.js", "de": "carteira: 2, guia: 3, apurado: 4, parado: 5", "para": "guia: 3, apurado: 4, parado: 5, carteira: 6"},
+  {"nome": "w12 o aviso vai pro fim", "arquivo": "lib/dre-lembretes.js", "de": "nota: 2, carteira: 3, guia: 4, apurado: 5, parado: 6", "para": "guia: 3, apurado: 4, parado: 5, carteira: 6"},
   {"nome": "w13 o que saiu depois do saque não abate", "arquivo": "lib/financas-carteira-shopee.js", "de": "!ehSaque(x) ? x.valor : 0), 0);\n  return tem", "para": "!ehSaque(x) && x.valor > 0 ? x.valor : 0), 0);\n  return tem"}
  ]
 }
