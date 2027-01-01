@@ -56,14 +56,14 @@
   {
    "nome": "o9 o primeiro lugar em que cabe (não o menor)",
    "arquivo": "lib/galpao-onda.js",
-   "de": "      if (x.t.sem_medida ? (a > b) : (a < b)) melhor = i;",
-   "para": "      if (x.t.sem_medida ? (a > b) : false) melhor = i;"
+   "de": "(x.t.sem_medida ? volL(b) > volL(a) : volL(a) > volL(b)) ? 1 : -1))",
+   "para": "(x.t.sem_medida ? volL(b) > volL(a) : a > b) ? 1 : -1))"
   },
   {
    "nome": "o10 o sem medida no menor lugar",
    "arquivo": "lib/galpao-onda.js",
-   "de": "      if (x.t.sem_medida ? (a > b) : (a < b)) melhor = i;",
-   "para": "      if (x.t.sem_medida ? (a < b) : (a < b)) melhor = i;"
+   "de": "(x.t.sem_medida ? volL(b) > volL(a) : volL(a) > volL(b)) ? 1 : -1))",
+   "para": "volL(a) > volL(b) ? 1 : -1))"
   },
   {
    "nome": "o11 o sem medida primeiro (tira o lugar do grande)",
@@ -226,6 +226,30 @@
    "arquivo": "lib/galpao-onda.js",
    "de": "t: p.tamanho || tamanhoDoPedido(p.itens),",
    "para": "t: tamanhoDoPedido(p.itens),"
+  },
+  {
+   "nome": "e1 ninguém cede o lugar (o defeito da GO1)",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "      if (por(dono[i], vistos)) { dono[i] = x; return true; }",
+   "para": "      if (false) { dono[i] = x; return true; }"
+  },
+  {
+   "nome": "e2 cede sem ter pra onde ir (o pedido some do carrinho)",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "      if (por(dono[i], vistos)) { dono[i] = x; return true; }",
+   "para": "      { dono[i] = x; return true; }"
+  },
+  {
+   "nome": "e3 o empate não fica com o de número menor",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "volL(a) === volL(b) ? a - b :",
+   "para": "volL(a) === volL(b) ? b - a :"
+  },
+  {
+   "nome": "e4 tira alguém do lugar com outro livre",
+   "arquivo": "lib/galpao-onda.js",
+   "de": "    if (livre !== undefined) { dono[livre] = x; return true; }",
+   "para": "    if (livre !== undefined && l[0] === livre) { dono[livre] = x; return true; }"
   }
  ]
 }

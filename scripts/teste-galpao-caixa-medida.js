@@ -193,7 +193,8 @@ assert.strictEqual(GE.MAX_MEDIDA_CM, 500);
   def('J-07-01-01', 'J7', 20, { master: true, por_caixa: 10 });
   def('J-07-01-02', 'J7', 10, { master: true, por_caixa: 10, medida: M2 });
   ok(e.mover({ de: 'J-07-01-01', para: 'J-07-01-02', sku: 'J7', qtd: 5, quem: 'lucas', agora: agora() }));
-  assert.deepStrictEqual([item('J-07-01-02', 'J7').master, item('J-07-01-02', 'J7').qtd], [false, 15], 'peças soltas chegando: a posição deixa de ser de caixas fechadas (como já era)'); }
+  assert.deepStrictEqual([item('J-07-01-02', 'J7').master, item('J-07-01-02', 'J7').qtd], [true, 15], 'peças soltas chegando na de caixas fechadas: a marca e a medida ficam, e elas entram como soltas (01/01/2027, GW07 — antes a marca caía)');
+  assert.deepStrictEqual([item('J-07-01-02', 'J7').soltas, item('J-07-01-02', 'J7').por_caixa, item('J-07-01-02', 'J7').medida], [5, 10, M2]); }
 
 /* ═══ C3 — 01/01/2027 (auditoria do GPT, GW06) A MEDIDA DA CAIXA QUE FICA É A DA CAIXA QUE ESTAVA ALI. O mesmo produto em A (caixas de 10, 60×40×40) e em B (de 5, 20×10×15),
    a B contada por último. Abriram uma caixa em A, levaram as soltas pra C: a caixa que ficou em A passava a medir como a de B (96 litros viravam 3) ═══ */

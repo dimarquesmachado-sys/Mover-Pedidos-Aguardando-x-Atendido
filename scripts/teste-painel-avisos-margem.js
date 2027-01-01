@@ -75,10 +75,13 @@ for (const emp of ['girassol', 'good', 'ambtotal']) {
   }
   {
     const card = recorte(js, "((function(){\n      // 31/07: no período LONGO o total de pedidos vem do histórico", "    })()) + (usaHist ?", 'o card dos Impostos') + '    })())';
-    const rodar = (usaHist, tot, MC) => new Function('usaHist', 'HIST', 'totPed', 'MC', 'N', 'esc', 'dBR', 'balao', '_recImp', 'return ' + card + ';')(usaHist, { totais: tot }, 9, MC || {}, N, esc, (d) => d, balao, recados(usaHist, { totais: tot }, N)._recImp);
+    const rodar = (usaHist, tot, MC, pres) => new Function('usaHist', 'HIST', 'totPed', 'MC', 'N', 'esc', 'dBR', 'balao', '_recImp', '_pres', 'return ' + card + ';')(usaHist, { totais: tot }, 9, MC || {}, N, esc, (d) => d, balao, recados(usaHist, { totais: tot }, N)._recImp, pres || '');
     let b = lido(rodar(true, { pedidos_sem_imposto: 3, pedidos_sem_imposto_lista: [{ pedido: '125', data: '2026-11-02' }, { pedido: '<i>' }], impostos_recalculados: 320 }));
     assert.ok(b && b[0] === 'imposto' && b[1] && b[3].length === 2 && /3 pedido\(s\) sem alíquota<\/span> — entraram no histórico sem imposto calculado/.test(b[3][0]) && /125 <span[^>]*>\(2026-11-02\)<\/span> · &lt;i&gt;<\/b> <span[^>]*>\+1 outros/.test(b[3][0]) && b[3][1] === '320 imposto(s) recalculado(s) com a alíquota atual.', emp + ': o balão dos impostos: ' + JSON.stringify(b));
     assert.deepStrictEqual(lido(rodar(true, { impostos_recalculados: 320 })), ['imposto', false, 'Impostos', ['320 imposto(s) recalculado(s) com a alíquota atual.']]); assert.strictEqual(rodar(true, {}), ''); assert.strictEqual(rodar(false, null, { pedImp: 9 }), '');
+    /* 01/01/2027: o Lucro Presumido no mesmo balão */
+    assert.deepStrictEqual(lido(rodar(true, { impostos_recalculados: 1 }, null, 'PRES')), ['imposto', false, 'Impostos', ['PRES', '1 imposto(s) recalculado(s) com a alíquota atual.']]);
+    b = lido(rodar(false, null, { pedImp: 7, impMotivo: ['x'] }, 'PRES')); assert.ok(b[1] && /2 pedido\(s\) sem alíquota<\/span>$/.test(b[3][0]) && b[3][1] === 'PRES', JSON.stringify(b));
     b = lido(rodar(false, null, { pedImp: 7, semAliqMeses: ['2026-12'] })); assert.ok(b[1] && /2 pedido\(s\) sem alíquota.*falta cadastrar o mês <b[^>]*>2026-12<\/b>/.test(b[3][0]), JSON.stringify(b));
   }
   {

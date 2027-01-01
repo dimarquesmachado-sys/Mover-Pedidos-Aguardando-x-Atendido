@@ -97,20 +97,20 @@
   {
    "nome": "e1 pergunta também pela nota de importação",
    "arquivo": "lib/galpao-entradas.js",
-   "de": " && n.itens.some((it) => ehDevolucao(it.cfop)) && semGuarda(g, id); });",
-   "para": " && semGuarda(g, id); });"
+   "de": " && n.itens.some((it) => ehDevolucao(it.cfop)) && aberta(g, id); });",
+   "para": " && aberta(g, id); });"
   },
   {
-   "nome": "e2 pergunta pela nota que já tem peça guardada",
+   "nome": "e2 pergunta pela nota que já está toda guardada",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "ehDevolucao(it.cfop)) && semGuarda(g, id); });",
-   "para": "ehDevolucao(it.cfop)); });"
+   "de": "ehDevolucao(it.cfop)) && aberta(g, id); });",
+   "para": "ehDevolucao(it.cfop)) && !(g.notas[id] && g.notas[id].fora); });"
   },
   {
-   "nome": "e3 troca a nota guardada enquanto se esperava",
+   "nome": "e3 troca a linha guardada enquanto se esperava (ou que não combina)",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "      if (!semGuarda(g, id) || presas.has(id)) continue;\n",
-   "para": "      if (presas.has(id)) continue;\n"
+   "de": "        if (guardado.length) { nota.rever",
+   "para": "        if (false) { nota.rever"
   },
   {
    "nome": "e4 o Devoluções que não respondeu apaga a troca",
@@ -127,7 +127,7 @@
   {
    "nome": "e6 a triagem corrigida não desfaz a troca",
    "arquivo": "lib/galpao-entradas.js",
-   "de": " else delete idx.notas[id].veio;",
+   "de": " else delete nota.veio;",
    "para": ""
   },
   {
@@ -151,8 +151,8 @@
   {
    "nome": "e10 a linha que não veio segura a nota",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "itens.every((it) => (it.nao_veio ? true : it.pendencia",
-   "para": "itens.every((it) => (it.pendencia"
+   "de": "(it && it.nao_veio === true ? true : pendenciaDe(it) ?",
+   "para": "(pendenciaDe(it) ?"
   },
   {
    "nome": "e11 sem as variáveis fica perguntando",
@@ -169,8 +169,8 @@
   {
    "nome": "e13 a que não vem pro galpão é perguntada",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "return !(x && (x.fora || (x.itens",
-   "para": "return !(x && ((x.itens"
+   "de": "    const aberta = (g, id) => !(g.notas[id] && g.notas[id].fora) && (",
+   "para": "    const aberta = (g, id) => ("
   },
   {
    "nome": "r1 a rota não pergunta",
@@ -265,8 +265,8 @@
   {
    "nome": "e14 a nota com peça pendente na posição troca",
    "arquivo": "lib/galpao-entradas.js",
-   "de": " || presas.has(id)) continue;",
-   "para": ") continue;"
+   "de": "        if (!aberta(g, id) || presas.has(id)) continue;",
+   "para": "        if (!aberta(g, id)) continue;"
   },
   {
    "nome": "e15 sem saber das pendentes, troca",
@@ -297,6 +297,66 @@
    "arquivo": "lib/galpao-entradas.js",
    "de": "    if (aplicarTrocas) aplicarTrocas();\n",
    "para": "    if (aplicarTrocas) aplicarTrocas();\n    await null;\n"
+  },
+  {
+   "nome": "w1 a 1ª peça guardada congela a nota (o defeito da GW10)",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "const aberta = (g, id) => !(g.notas[id] && g.notas[id].fora) &&",
+   "para": "const aberta = (g, id) => !(g.notas[id] && (g.notas[id].fora || g.notas[id].itens)) &&"
+  },
+  {
+   "nome": "w2 o guardado de outro produto combina",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": " && chaveSku(x.novo.codigo) === chaveSku(x.it.codigo)",
+   "para": ""
+  },
+  {
+   "nome": "w3 guardou mais do que chegou, e combina",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": " && x.novo.quantidade >= x.qtd))",
+   "para": "))"
+  },
+  {
+   "nome": "w4 a linha que não chegou combina com o guardado",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "!(x.novo && x.novo.nao_veio !== true &&",
+   "para": "!(x.novo &&"
+  },
+  {
+   "nome": "w5 o aviso de conferir não sai quando combina",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "        delete nota.rever;\n",
+   "para": ""
+  },
+  {
+   "nome": "w6 a completa com o aviso não é mais perguntada",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "(!!idx.notas[id].rever || ",
+   "para": "("
+  },
+  {
+   "nome": "w7 a rota não leva o aviso",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": " ...(n.rever ? { rever: n.rever } : {}),",
+   "para": ""
+  },
+  {
+   "nome": "w8 a nota não mostra o aviso",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "progNota(n) + reverHtml(n) +",
+   "para": "progNota(n) +"
+  },
+  {
+   "nome": "w9 a pesquisa não mostra o aviso",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "</small></div>' + reverHtml(n) +",
+   "para": "</small></div>' +"
+  },
+  {
+   "nome": "w10 o SKU de fora entra cru na tela",
+   "arquivo": "lib/checkout/painel/guardar.html",
+   "de": "num(x.qtd) + '× ' + esc(x.codigo)).join(' + ');\nconst reverHtml",
+   "para": "num(x.qtd) + '× ' + x.codigo).join(' + ');\nconst reverHtml"
   }
  ]
 }
