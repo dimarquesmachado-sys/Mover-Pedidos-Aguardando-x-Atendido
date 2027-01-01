@@ -1,0 +1,7 @@
+{"modo":"normal","http":200,"ok":true,"salvo":true,"campos":"500||500:DEFEITOS","itens":[{"sku":"SKU-QA","boas":0,"defeito":1,"indefinido":0,"sem_chegada":0}],"permiteBoa":false,"permiteDefeito":true}
+{"nota":"500","modo":"normal","sugestao":{"boa":0,"defeito":1,"sobra":0},"httpGuardar":409,"triagem":true,"saldoPosicaoDeVenda":0,"guardado":0}
+{"modo":"manual-FULL","http":200,"ok":true,"salvo":true,"campos":"501|DEFEITOS|","itens":[{"sku":"SKU-QA","boas":1,"defeito":0,"indefinido":0,"sem_chegada":0}],"permiteBoa":true,"permiteDefeito":false}
+{"nota":"501","modo":"manual-FULL","sugestao":{"boa":1,"defeito":0,"sobra":0},"httpGuardar":200,"reenvio":true,"saldoPosicaoDeVenda":1,"guardado":1}
+{"modo":"interrupcao","http":200,"ok":true,"salvo":false,"campos":"502||","itens":[{"sku":"SKU-QA","boas":1,"defeito":0,"indefinido":0,"sem_chegada":0}],"permiteBoa":true,"permiteDefeito":false}
+{"nota":"502","modo":"interrupcao","sugestao":{"boa":1,"defeito":0,"sobra":0},"httpGuardar":200,"reenvio":true,"saldoPosicaoDeVenda":1,"guardado":1}
+{"nota":"503","modo":"cache","sugestao":{"boa":0,"defeito":1,"sobra":0},"httpGuardar":200,"reenvio":true,"saldoPosicaoDeVenda":1,"guardado":1}

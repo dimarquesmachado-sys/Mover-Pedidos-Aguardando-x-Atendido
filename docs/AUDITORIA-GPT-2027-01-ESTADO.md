@@ -1,0 +1,135 @@
+# Auditoria do GPT de 01/01/2027 — QUEM trata cada ficha e o ESTADO dela
+
+> **Pra que serve.** O dono pediu ao GPT "uma auditoria completa" do WMS e do dashboard e, em 01/01/2027, mandou dividir:
+> "Me manda o q eu teria q encaminhar em cada uma conversa, pra cada uma tratar os assuntos apontados pelo GPT … se for o caso, suba
+> alguns PRs pra cada conversa poder pegar e ler tudo também."
+> Este arquivo é o que cada conversa lê antes de começar: **de quem é cada ficha, em que ordem, e o que já entrou.**
+>
+> - O relatório inteiro, como veio: [`AUDITORIA-GPT-2027-01.md`](AUDITORIA-GPT-2027-01.md).
+> - Os 15 roteiros de prova do GPT (dados fictícios): [`auditoria-gpt-2027-01-provas/`](auditoria-gpt-2027-01-provas/) — o `LEIA-ME.txt` diz como rodar.
+> - São **11 fichas P1, 11 P2 e 1 melhoria**, em três repositórios (Mover, Devoluções e Expedição da Girassol).
+
+## O nome das fichas
+
+No relatório elas são `W01`–`W10`, `O1` e `D01`–`D12`. **Aqui, no quadro e no título dos PRs elas levam um G na frente**: `GW01`…`GW10`,
+`GO1`, `GD01`…`GD12`. Sem o G, `D01`–`D12` se confundem com a fila do DRE (D0–D10) e com as decisões do estoque (D16).
+
+## O que foi conferido em 01/01/2027 (conversa do WMS)
+
+- A main do Mover só andou um PR depois da versão auditada (`eb49b53c` → `83b64e85c`, o #2693 do Magalu): **nenhum arquivo citado nas fichas mudou.**
+  Devoluções (`7acb0fda`) e Expedição (`6ebd2218`) estão na mesma versão que o GPT leu.
+- **12 dos 15 roteiros foram rodados de novo na main de 01/01 e deram o mesmo resultado que o GPT registrou**, linha por linha: `guarda`, `provas`,
+  `ocupacao`, `parado`, `troca`, `compra`, `dashboard-abc`, `dashboard-export`, `dashboard-paginas`, `dashboard-periodos`, `retido` e `retido-servidor`.
+  Não rodados aqui: `guarda-postgres` (pede PostgREST) e os dois de navegador.
+- Ou seja: **as 23 fichas se reproduzem** (GW01–GW03 pelo roteiro sem banco). Reproduzir não é concordar com o conserto proposto: ver as regras abaixo.
+- **Volume real de 2026** (conector de leitura, 01/01/2027), pra quem for tratar GD04 e GD05: Girassol **28.715 pedidos / 36.236 unidades**,
+  GOOD **19.313 / 25.547**, AMBTotal **10.951 / 12.597**. Nenhuma empresa chega hoje aos tetos de 40 mil pedidos (Excel) nem de 80 mil linhas
+  (índice) num ano. Os outros casos das duas fichas (página que falha, página que repete, resposta do banco cortada) não dependem de volume.
+
+## Regras pra tratar uma ficha (valem pra todas as conversas)
+
+1. **Quadro primeiro**: `node scripts/quadro.js ver` e `pegar … GW03 <arquivos>` (com `--repo devolucoes` ou `--repo expedicao` quando for lá).
+2. **Uma ficha por PR**, com a ficha no título: `PR #NNN — GPT GW03: …`. Ficha irmã só entra junto quando é a MESMA causa no mesmo trecho.
+3. **Analisar, não obedecer.** O "aceite proposto" do GPT é proposta. Leia a função inteira e os chamadores; se o conserto certo for outro, faça o certo
+   e explique no PR. Se a ficha não proceder, escreva o porquê na linha dela aqui.
+4. **A prova vira teste do repositório**: o roteiro da pasta de provas é o ponto de partida do teste de regressão (falha antes, passa depois,
+   mutação provada). Os roteiros que leem trecho de arquivo por texto precisam ser refeitos pra exercitar o código de produção.
+5. **Multiempresa**: o conserto vale pras três empresas e pras futuras.
+6. **Nada de recalcular período fechado** por causa de uma ficha do dashboard sem antes medir, só lendo, quanto muda.
+7. **Fechou**: atualize a linha da ficha na tabela abaixo (no mesmo PR quando é do Mover; num PR de documentação em seguida quando é de outro repositório).
+
+## A divisão
+
+| Conversa | Fichas | Repositório |
+|---|---|---|
+| **Devoluções** | GW01, GW02 | Devoluções |
+| **WMS do galpão** | GW03, GW10, GW04, GW05, GW06, GW07, GW08, GW09, GO1, GD06, GD10 | Mover (e Expedição, no GW04) |
+| **Motor do dashboard** | GD02, GD11, GD04, GD05, GD09, GD08, GD07, GD01, GD03, GD12 | Mover |
+| **Agentes vendedores** | nenhuma pra consertar — uma conferência (abaixo) | Mover |
+| **DRE** | nenhuma — um aviso (abaixo) | Mover |
+| **Imagens e kits** | nenhuma | — |
+
+**Por que assim.** As fichas do dashboard ficam todas com a conversa do motor porque ela já está com `dashboard.html`, `historico.js` e
+`backfill-motor.js` reservados no quadro (#2694, Lucro Presumido): outra conversa mexendo ali colidiria. As do galpão ficam com o WMS. As duas do
+Devoluções são no repositório dele. O Plano de Compra (GD06, GD10) é de arquivos que ninguém tem reservado e fica com o WMS pra não pesar no motor.
+
+## As fichas, uma por uma
+
+Estado: ⬜ ninguém pegou · 🚧 em andamento (ver o quadro) · ✅ entrou (com o PR) · ➖ não procede (com o porquê).
+
+### Devoluções
+
+| Ficha | P | O problema, em uma frase | Onde | Estado |
+|---|---|---|---|---|
+| GW01 | P1 | No lançamento **manual do estoque FULL em DEFEITOS**, o depósito fica gravado num campo (`estoque_deposito`) e a triagem lê outro (`nf_devolucao_deposito`): o WMS deixa guardar a peça com defeito em posição de venda. | Devoluções: `lib/nf-devolucao-deposito.js`, `amb-devolucoes/lib-AMB/rotas-admin-AMB.js`, `lib/triagem-da-devolucao.js` | ⬜ |
+| GW02 | P1 | Quando a NF é vinculada mas a **gravação do depósito falha**, a resposta volta "ok" e o painel aceita: a nota nova fica igual a uma nota antiga sem depósito, e o WMS deixa guardar como boa. | Devoluções: `rotas-admin-AMB.js`, `app-AMB.js`, `painel-gerar-nf.js`, `lib/triagem-da-devolucao.js` | ⬜ |
+
+Ordem: GW01 e depois GW02. São a frente nº 1 do relatório (destino físico da peça). O GW03, do lado do Mover, é independente e anda em paralelo.
+Pergunta de campo nº 1 do relatório é desta conversa: o SQL `sql/2026-12-31-nf-devolucao-deposito.sql` foi aplicado em todas as tabelas?
+Quantas notas novas têm FULL em DEFEITOS sem a decisão na NF? (medir só lendo; corrigir em lote só depois de conferir com o dono).
+
+### WMS do galpão
+
+| Ficha | P | O problema, em uma frase | Onde | Estado |
+|---|---|---|---|---|
+| GW03 | P1 | A tela já sabe que a peça é defeito, mas a **conferência na hora de guardar usa uma resposta guardada por 20 segundos** e ainda aceita posição de venda. | `lib/galpao-triagem-devolucao.js`, `lib/checkout/rotas-galpao-entradas.js` | 🚧 PR #2701, aberto em 01/01/2027 (vira ✅ quando ele entrar): quem grava pergunta a triagem na hora, e a resposta da lista toma o lugar da guardada |
+| GW10 | P2 | Devolução com **produto trocado descoberta depois de guardar parte da nota**: o item que falta continua na lista com o produto errado, sem aviso. | `lib/galpao-entradas.js` | ⬜ |
+| GW04 | P1 | Pacote **retido no galpão aparece como "expedido"** entre o envio do lote e o envio do pacote (e por até 2 minutos no Mover): o aviso de cancelado some. | Expedição: `public/09-…finalizar.js`, `public/12-sync-init.js`, `server.js` · Mover: `lib/checkout/expedicao-consulta.js`, `rota-cancelados-bling.js` | ⬜ |
+| GW05 | P1 | **Recontagem que muda a caixa** (3 de 10 → 2 de 15) depois que a lista de separação foi aberta: a lista segue com a embalagem antiga e cria tarefa de caixa aberta que não existe, ou deixa de criar a que existe. | `lib/galpao-separacao.js`, `lib/checkout/rotas-galpao-separacao.js` | ⬜ |
+| GW06 | P2 | Ao abrir uma caixa e mover as soltas, a **medida da caixa que ficou** passa a ser a de outra posição do mesmo produto (84 litros viram 3). | `lib/galpao-estoque.js`, `lib/galpao-catalogo.js` | ⬜ |
+| GW07 | P2 | **Mover soltas pra uma posição de caixas fechadas** responde "ok" e a posição perde a marca de caixa, a quantidade por caixa e a medida. | `lib/galpao-estoque.js`, `lib/checkout/rotas-galpao-local.js` | ⬜ |
+| GW08 | P2 | O **% de ocupação** da posição não conta parte das peças soltas quando há caixa e soltas do mesmo produto (mostra 12,5% onde é 25%) e dá número mesmo sem a medida da peça. | `lib/galpao-palete.js`, `lib/checkout/rotas-galpao-local.js` | ⬜ |
+| GW09 | P2 | Saída registrada **sem a posição** é ignorada, e o relatório de parados carimba "nunca saiu" num produto que saiu. | `lib/galpao-saidas.js`, `painel/relatorio-parado-galpao.js`, `painel/relatorio-saidas-galpao.js` | ⬜ |
+| GO1 | melhoria | Com duas caixas no carrinho, um pedido que cabe nas duas pega a única em que o outro caberia, e o outro espera. | `lib/galpao-onda.js` | ⬜ espera o dono dizer se quer o teste |
+| GD06 | P1 | **Plano de Compra**: produto que trocou de SKU (ou SKU reaproveitado) tem o "a caminho" casado pelo TEXTO do código — sugere 22 onde é 10, ou 10 onde é 22. | `lib/checkout/compras-a-caminho.js`, `lib/checkout/fabrica-rotas-painel.js` | ⬜ |
+| GD10 | P2 | Plano de Compra: com o cadastro em conflito no cache e o Bling negando a releitura, o saldo de OUTRO produto entra na sugestão. | `lib/checkout/plano-compra-saldos.js` | ⬜ |
+
+Ordem: GW03 → GW10 → GW04 → GW05 → GW06 → GW07 → GD06 → GD10 → GW08 → GW09. O GW07 tem uma decisão do dono dentro (recusar, como o Mover
+já faz na origem mista, ou aceitar e guardar "3 caixas de 10 + 2 soltas"): a regra de hoje é recusar, e é o que vale até ele dizer outra coisa.
+Perguntas de campo nº 2, 3 e 5 do relatório são desta conversa (ligação Mover ↔ Devoluções por empresa; retidos em conflito; compras abertas com
+código antigo, saídas sem posição e caixas do mesmo produto com tamanhos diferentes) — medir só lendo, dentro da ficha correspondente.
+
+### Motor do dashboard
+
+| Ficha | P | O problema, em uma frase | Onde | Estado |
+|---|---|---|---|---|
+| GD02 | P1 | O filtro "Lucro (1)" mostra uma venda e o **Excel baixa duas**, com a devolvida levando margem: somar a coluna dobra o lucro. | `painel/dashboard-analise.js` | ⬜ |
+| GD11 | P2 | **Cancelar o aviso** do Excel do período longo deixa o botão travado até recarregar a página. | `painel/dashboard.html` (≈2185–2214) | ⬜ |
+| GD04 | P1 | O **Excel do histórico sai incompleto sem avisar** quando uma página falha (201 → 200), para em 40 mil pedidos calado, e mistura canais se o filtro muda no meio. | `painel/dashboard.html` (≈2185–2214) | ⬜ |
+| GD05 | P1 | O servidor do histórico pode **repetir ou perder pedido entre páginas** (venda nova no meio, teto de 80 mil linhas calado, resposta do banco cortada em 1.000 linhas com pedido pela metade). | `lib/checkout/historico.js` | ⬜ |
+| GD09 | P2 | A coluna "% M.C." mostra **3.000% e −3.000%** quando o total da margem é zero. | `painel/dashboard.html` (≈1908, 1944) | ⬜ |
+| GD08 | P2 | No Excel, a **tarifa estimada do TikTok sai com o rótulo "Bling"**. | `painel/dashboard-conta-do-pedido.js`, `painel/dashboard-analise.js` | ⬜ |
+| GD07 | P2 | O mesmo filtro de 7 dias **troca de fonte às 21h** de São Paulo (a conta usa o dia em UTC). | `painel/dashboard.html` (≈103, 633, 937, 1677) | ⬜ |
+| GD01 | P1 | A **margem de um SKU muda de sinal conforme a tela**: o Top Produtos do período curto rateia o lucro do pedido pela receita (A +15, B +15); o histórico abate o custo de cada um (A +50, B −20). | `painel/dashboard.html` (≈1445), `lib/checkout/backfill-motor.js` (≈657) | ⬜ |
+| GD03 | P1 | No histórico, **SKU sem custo aparece com lucro R$ 0 e 0%**, e o com custo em parte das vendas aparece com a taxa como se fosse de todas. | `lib/checkout/historico.js` (≈996, 1133), `painel/dashboard.html` | ⬜ |
+| GD12 | P2 | Com o **frete ausente**, o período curto mostra margem provisória por SKU e o histórico deixa em branco: as duas visões não se comparam. | `painel/dashboard-conta-do-pedido.js`, `lib/checkout/backfill-motor.js` | ⬜ |
+
+Ordem sugerida: primeiro as pequenas de tela e arquivo (GD02, GD11, GD09, GD08), depois o par do Excel (GD04 no cliente e GD05 no servidor — até o
+GD05 entrar, dois arquivos do mesmo tamanho ainda podem trazer pedidos diferentes), depois GD07, e por último a regra da margem por SKU (GD01,
+GD03, GD12), que é UMA definição a ser usada no ranking, no histórico e no Excel.
+Sobre GD01: o critério do histórico (custo próprio de cada SKU) é o que combina com a regra do dono de 23/12/2026 ("margem/lucro de anúncio nunca
+por média"). O rateio pela receita do período curto é o que tem de mudar — ou, se ficar por algum motivo, sair escrito na tela e fora de decisão de preço.
+Perguntas de campo nº 4 e 6 do relatório são desta conversa (limite de linhas por resposta de cada Supabase; períodos conciliados por canal).
+O aviso antigo do `docs/TARIFAS-MARKETPLACES.md` (≈24–27) ainda diz que a leitura do cofre do Magalu está pendente, e ela já existe: corrigir o texto.
+
+### Agentes vendedores — uma conferência, sem ficha
+
+Enquanto GD01 e GD03 não entram, **a margem por SKU tem dois defeitos que atingem decisão de preço**:
+(a) no período curto o Top Produtos rateia o lucro do pedido pela receita, então produto que dá prejuízo dentro de um pedido com outro item aparece com lucro;
+(b) no histórico, SKU sem custo aparece com lucro zero e SKU com custo em parte das vendas aparece com a taxa cheia.
+O que conferir: **de onde cada agente lê a margem por produto.** Quem lê de `margem_por_anuncio` (a conta de 1 unidade no preço do dia) não é atingido.
+Quem lê do ranking do dashboard (`ranking_itens`, `historico-longo`, Top Produtos) precisa, até lá, não decidir preço em SKU com custo faltando
+nem pelo período curto. Se algum agente lê dali, registre aqui qual, e combine com a conversa do motor pelo quadro.
+
+### DRE — um aviso, sem ficha
+
+Nenhuma ficha muda o total de um mês: GD01, GD03 e GD12 mudam a margem **por produto**, e o total do pedido fecha igual nas duas contas; GD02, GD04 e
+GD05 são do Excel e da lista do dashboard. Então **não há o que recalcular no DRE** por causa desta auditoria. Dois cuidados: não usar o Excel do
+histórico pra fechar mês enquanto GD04 e GD05 não entram (pode vir com pedido a menos ou repetido, sem aviso); e `lib/dre-mes.js` está reservado no
+quadro pela conversa do motor (#2694) — combinar por lá antes de mexer.
+
+## O que o GPT disse que funciona e é pra preservar
+
+Bipe repetido reconhecido como repetição (o saldo não duplica); a reserva de caixa do carrinho entre as duas empresas do galpão; a recusa (409) de
+posição boa pra devolução com depósito de defeito confirmado; o atalho do ano passado; o filtro de empresa no histórico. Nenhum conserto pode
+desfazer isso — os controles estão nos roteiros `provas.cjs` e `guarda.cjs`.

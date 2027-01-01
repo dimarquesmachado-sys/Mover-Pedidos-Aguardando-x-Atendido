@@ -1,0 +1,53 @@
+medida {"antes":{"qtd":20,"master":true,"por_caixa":10,"medida":{"l":60,"a":40,"p":35}},"depois":{"qtd":10,"master":true,"por_caixa":10,"medida":{"l":20,"a":10,"p":15}},"B":{"qtd":30,"master":true,"por_caixa":5,"medida":{"l":20,"a":10,"p":15}},"C":{"qtd":9},"volumeMapa":{"m3":0.003,"falta":false},"volumeCorreto":{"m3":0.084,"falta":false}}
+mover {"antes":{"qtd":30,"master":true,"por_caixa":10,"medida":{"l":60,"a":40,"p":35}},"ok":true,"depois":{"qtd":32},"B":null}
+recontagem {"qtd":10,"antes":{"qtd":30,"master":true,"por_caixa":15,"medida":{"l":20,"a":10,"p":15}},"ok":true,"depois":{"qtd":20},"estado":"concluida","abertas":0,"pegar":[{"endereco":"A-01-01-01","qtd":10,"por_caixa":10,"pegou":10,"falta":0,"quem_pegou":["E2"],"pegou_em":"2026-12-23T12:00:12.000Z","resta":0}]}
+recontagem {"qtd":15,"antes":{"qtd":30,"master":true,"por_caixa":15,"medida":{"l":20,"a":10,"p":15}},"ok":true,"depois":{"qtd":15,"master":true,"por_caixa":15,"medida":{"l":20,"a":10,"p":15}},"estado":"aberta","abertas":1,"pegar":[{"endereco":"A-01-01-01","qtd":15,"por_caixa":10,"pegou":15,"falta":0,"quem_pegou":["E2"],"pegou_em":"2026-12-23T12:00:16.000Z","resta":0,"caixa_aberta":{"tirado":5,"por_caixa":10,"soltas":[]}}]}
+onda {"compatibilidade":[[true,true],[true,false]],"esperam":1,"alocacao":[[["101","CAR-1-01"]]]}
+controle {"reenvio":true,"terceiro":false,"saldo":17}
+controle multiempresa {"sem_prova":true,"caixasReservadas":{"1":["CAR-1-01"]},"outraEmpresa":"CAR-1-02","saldos":[14,20]}
+Cenários a melhorar: [
+  'volume da master intacta',
+  'master ao movimentar as soltas',
+  'recontagem antes de bipar 10',
+  'recontagem antes de bipar 15',
+  'aproveitamento da onda (melhoria)'
+]
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'volume da master intacta',
++   'master ao movimentar as soltas',
++   'recontagem antes de bipar 10',
++   'recontagem antes de bipar 15',
++   'aproveitamento da onda (melhoria)'
++ ]
+- []
+
+    at Object.<anonymous> (provas/provas.cjs:84:48)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'volume da master intacta',
+    'master ao movimentar as soltas',
+    'recontagem antes de bipar 10',
+    'recontagem antes de bipar 15',
+    'aproveitamento da onda (melhoria)'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.24.0

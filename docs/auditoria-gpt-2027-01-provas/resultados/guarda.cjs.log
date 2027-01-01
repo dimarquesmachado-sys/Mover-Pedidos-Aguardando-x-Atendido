@@ -1,0 +1,5 @@
+[FULL-ESTOQUE] 1: estoque lancado (NF dev 321, deposito 2)
+FALHOU FULL deve restringir a guarda ao depósito de defeito {"ret":{"status":200,"ok":true,"nf_devolucao_numero":"321","deposito":"2","deposito_nome":"DEFEITOS","persistiu":true,"aviso":null},"deposito":"DEFEITOS","triagem":{"ok":true,"triada":true,"registros":1,"itens":[{"sku":"PROVA","boas":1,"defeito":0,"indefinido":0,"sem_chegada":0}]},"permiteBoa":true,"permiteDefeito":false}
+PASSOU registro da NF, erro simulado de depósito=false {"ret":{"status":200,"ok":true,"deposito":{"gravado":true,"deposito":"DEFEITOS"}},"confirma":true,"permiteBoa":false}
+FALHOU registro da NF, erro simulado de depósito=true {"ret":{"status":200,"ok":true,"deposito":{"gravado":false,"motivo":"erro","erro":"falha simulada"}},"confirma":true,"permiteBoa":true}
+FALHOU cache não pode contrariar lote mais novo {"lote":{"triada":true,"itens":[{"sku":"PROVA","boas":0,"defeito":1,"indefinido":0,"sem_chegada":0}]},"permiteBoa1500ms":true,"permiteBoa21000ms":false}
