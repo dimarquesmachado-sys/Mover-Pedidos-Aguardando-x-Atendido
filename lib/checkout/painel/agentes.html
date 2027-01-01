@@ -393,7 +393,7 @@ function vMargem(){
   let h = '<div class="barra"><span class="nd">' + (M.rodando ? 'lendo os anúncios… leva uns minutos' : M.lido_em ? 'lido em ' + hora(M.lido_em) : 'ainda não foi lido') + '</span>' + (M.autorizada ? '<button type="button" id="lerMargem"' + (M.rodando ? ' disabled' : '') + '>Ler agora</button>' : '') + minimaCampos + '</div>';
   h += avisoDe;
   if (!M.rodando && M.tentativa && M.tentativa.erro) h += '<p class="nota alerta">A última leitura (' + hora(M.tentativa.inicio) + ') falhou: ' + porque(M.tentativa.erro) + '.</p>';
-  else if (M.cortada) h += '<p class="nota alerta">A última leitura (' + hora(M.tentativa.inicio) + ') foi interrompida: o sistema reiniciou no meio dela. Clique em Ler agora.</p>';
+  else if (M.cortada) h += '<p class="nota alerta">A última leitura (' + hora(M.tentativa.inicio) + ') foi interrompida: o sistema reiniciou no meio dela. ' + (M.retoma ? 'Ela recomeça sozinha em alguns minutos.' : 'Clique em Ler agora.') + '</p>';
   if (!R) return h;
   if (M.frete_erro && !M.rodando) h += '<p class="nota alerta">O Mercado Livre parou de informar o frete no meio da leitura (' + porque(M.frete_erro) + '): alguns anúncios podem ter ficado sem conta.</p>';
   if (M.aliquota.presumido) h += '<p class="nota' + (M.aliquota.valor == null ? ' alerta' : '') + '">' + esc(M.aliquota.presumido) + '.</p>'; else if (M.aliquota.valor == null) h += '<p class="nota alerta">Sem a alíquota do imposto lançada no dashboard, não há margem.</p>'; else if (M.aliquota.de_outro_mes) h += '<p class="nota alerta">O imposto deste mês ainda não foi lançado: a conta usa o de ' + M.aliquota.mes.slice(5) + '/' + M.aliquota.mes.slice(0, 4) + ' (' + pct(M.aliquota.valor) + ').</p>';
