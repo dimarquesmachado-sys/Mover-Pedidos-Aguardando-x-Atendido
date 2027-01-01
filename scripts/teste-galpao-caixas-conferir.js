@@ -73,7 +73,7 @@ const M = { l: 20, a: 20, p: 20 };   /* (8 litros) */
     const v1 = e.verCaixa('CXM-000001').caixa, v2 = e.verCaixa('CXM-000002').caixa;
     assert.deepStrictEqual([v1.pecas, v1.medida, v1.endereco, v1.na_posicao, 'apagada' in v1, v2.endereco, v2.apagada.acerto, v2.apagada.quem], [40, { l: 46, a: 24, p: 64 }, P1, 40, false, null, true, 'bia']);
     assert.ok(/CXM-000002 saiu no acerto do nº de caixas/.test(e.guardarCaixa({ caixa: 'CXM-000002', endereco: P2, quem: 'x', agora: AG }).erro), 'a etiqueta velha não conta as peças de novo');
-    const u = (e.desfaziveisDe('bia').lista || e.desfaziveisDe('bia')).find((x) => x.sku === 'COD'); assert.ok(e.desfazer({ quem: 'bia', id: u.id, agora: AG }).ok);
+    const u = (e.desfaziveisDe('bia').lista || e.desfaziveisDe('bia')).find((x) => x.sku === 'COD'); assert.deepStrictEqual(e.desfazer({ quem: 'bia', id: u.id, agora: AG }).etiquetas, { mudaram: ['CXM-000001'], voltaram: ['CXM-000002', 'CXM-000003', 'CXM-000004'] });
     assert.deepStrictEqual([ver('COD').lpn.length, e.verCaixa('CXM-000001').caixa.pecas, 'apagada' in e.verCaixa('CXM-000003').caixa], [4, 10, false]);
     por('SOLTA', 5, { master: false }); assert.strictEqual(e.acertarCaixas({ endereco: P1, sku: 'SOLTA', qtd: 5, contado_em: ver('SOLTA').contado_em, tinha: 1, caixas: 1, medida: M, quem: 'x', agora: AG }).erro, 'esse produto não está mais em caixa fechada em ' + P1 + ' — atualize a tela'); }
 
@@ -118,8 +118,24 @@ const M = { l: 20, a: 20, p: 20 };   /* (8 litros) */
     const bom = fs.readFileSync(path.join(cache, 'galpao-separacao.json'), 'utf8'); fs.writeFileSync(path.join(cache, 'galpao-separacao.json'), 'x');
     assert.strictEqual((await vai(local, 'POST', '/localizacao-caixa-acertar', ca)).st, 500, 'as listas que não leem: não se sabe, não muda'); fs.writeFileSync(path.join(cache, 'galpao-separacao.json'), bom);
     assert.ok(S.encerrar({ id: L.lista.id, quem: 'ygor', agora: AG }).ok); }
+  /* a 1ª já estava na mão do notebook (com 10 peças) quando o nº mudou: a baixa dela não a tira da fila — sai outra vez, com 60 */
+  LPN.porNaFila({ codigo: ng.codigos[0], sku: 'COD', pecas: 10, medida: M, endereco: P2, empresa: 'girassol', agora: AG });
+  assert.strictEqual(LPN.pegarDaFila({ aba: 'aba-teste-1', quem: 'n', agora: AG }).itens.length, 4); assert.deepStrictEqual(LPN.enviarDaFila({ codigos: [ng.codigos[0]], aba: 'aba-teste-1', envio: 'remessa-1', agora: AG }).codigos, [ng.codigos[0]]);
   const rc = await vai(local, 'POST', '/localizacao-caixa-acertar', { codigo: P2, sku: 'COD', qtd: 120, contado_em: x.contado_em, tinha: 12, caixas: 2, medida: M });
   assert.deepStrictEqual([rc.st, rc.o.ficaram, rc.o.sairam.length, LPN.fila().itens.map((i) => i.codigo).sort()], [200, ng.codigos.slice(0, 2), 10, ng.codigos.slice(0, 2)]);
+  { const naFila = (c) => LPN.fila().itens.find((i) => i.codigo === c), A0 = ng.codigos[0], A1 = ng.codigos[1];
+    assert.deepStrictEqual([naFila(A0).pecas, naFila(A0).de_novo, naFila(A1).pecas, naFila(A1).de_novo], [60, true, 60, true]);
+    assert.deepStrictEqual(LPN.resolverEnvio({ codigos: [A0], saiu: true, envio: 'remessa-1', agora: AG }), { ok: true, tiradas: 1 });
+    assert.deepStrictEqual([!!naFila(A0), 'pego' in naFila(A0), 'envio' in naFila(A0), 'de_novo' in naFila(A0), LPN.etiqueta(A0).estado], [true, false, false, false, 'fila'], 'saiu com o nº velho: volta pra fila, livre');
+    assert.ok(LPN.tirarDaFila({ codigos: [A0], impressas: true, agora: AG }).ok); assert.deepStrictEqual([naFila(A0), LPN.etiqueta(A0).estado], [undefined, 'impressa'], 'a de agora sai uma vez só');
+    LPN.pegarDaFila({ aba: 'aba-teste-2', quem: 'n', agora: AG + 3600000 }); assert.ok(!('de_novo' in naFila(A1)), 'pegou de novo depois do prazo: já leva o de agora');
+    /* desfeito: a que ficou sai de novo com 10; a que saiu da fila sem imprimir volta pra ela; a que nunca esteve na fila, não. Com uma delas em lista aberta, não desfaz */
+    const ult = (await vai(local, 'GET', '/localizacao-desfazer')).o.lista.find((y) => y.tipo === 'acertar' && y.sku === 'COD'), S = require('../lib/galpao-separacao').criar({ arquivo: path.join(cache, 'galpao-separacao.json'), estoque: est, ehDefeito });
+    const L = S.criarLista({ pedidos: [{ id: 10, numero: 'N10', marketplace: 'ml', itens: [{ sku: 'COD', descricao: 'x', qtd: 60 }] }], quem: 'ygor', agora: AG }); assert.ok(L.ok, L.erro);
+    assert.strictEqual((await vai(local, 'POST', '/localizacao-desfazer', { id: ult.id })).st, 409); assert.ok(S.encerrar({ id: L.lista.id, quem: 'ygor', agora: AG }).ok);
+    const rd = await vai(local, 'POST', '/localizacao-desfazer', { id: ult.id }); assert.deepStrictEqual([rd.st, rd.o.etiquetas.mudaram, 'fila_erro' in rd.o], [200, [A0, A1], false], JSON.stringify(rd.o));
+    assert.deepStrictEqual(LPN.fila().itens.map((i) => [i.codigo, i.pecas]).sort(), ng.codigos.slice(0, 4).map((c) => [c, 10]));
+    const y = await item(P2, 'COD'); assert.strictEqual((await vai(local, 'POST', '/localizacao-caixa-acertar', { codigo: P2, sku: 'COD', qtd: 120, contado_em: y.contado_em, tinha: 12, caixas: 2, medida: M })).st, 200); }
   assert.strictEqual(est.verCaixas(ng.codigos.slice(0, 1)).caixas[ng.codigos[0]].pecas, 60, 'a etiqueta da fila sai com o conteúdo de agora');
   f = await t(); assert.deepStrictEqual(f, { t: [], avisos: [] });
   /* o que não lê vira aviso, e ninguém é cobrado */

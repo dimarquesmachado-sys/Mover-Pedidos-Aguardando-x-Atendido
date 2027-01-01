@@ -197,8 +197,8 @@
   {
    "nome": "a fila sem o produto",
    "arquivo": "lib/galpao-lpn.js",
-   "de": "sku: txt(o.sku, 120)",
-   "para": "sku: null"
+   "de": "por: txt(o.quem, 60), sku: txt(o.sku, 120)",
+   "para": "por: txt(o.quem, 60), sku: null"
   },
   {
    "nome": "a mesma etiqueta entra duas vezes na fila",

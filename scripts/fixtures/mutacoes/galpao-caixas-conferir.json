@@ -182,8 +182,8 @@
   {
    "nome": "r3 a que fica não é reimpressa",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "for (const c of r.ficaram) { const f = LPN.porNaFila(",
-   "para": "for (const c of []) { const f = LPN.porNaFila("
+   "de": "for (const c of r.ficaram) { const f = LPN.porNaFilaDeNovo(",
+   "para": "for (const c of []) { const f = LPN.porNaFilaDeNovo("
   },
   {
    "nome": "r4 o ilegível cobra todo mundo",
@@ -260,14 +260,62 @@
   {
    "nome": "l1 a caixa da lista aberta muda",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "if (em.caixa) { json(res, 409,",
-   "para": "if (false) { json(res, 409,"
+   "de": "return em.caixa ? { st: 409,",
+   "para": "return false ? { st: 409,"
   },
   {
    "nome": "l2 as listas ilegíveis deixam mudar",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "if (!em.ok) { json(res, 500, { ok: false, erro: em.erro",
-   "para": "if (false) { json(res, 500, { ok: false, erro: em.erro"
+   "de": "if (!em.ok) return { st: 500, corpo: { ok: false, erro: em.erro",
+   "para": "if (false) return { st: 500, corpo: { ok: false, erro: em.erro"
+  },
+  {
+   "nome": "q1 a da fila fica com o nº velho",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "{ const f = LPN.porNaFilaDeNovo({ codigo: c, sku: r.item.sku",
+   "para": "{ const f = LPN.porNaFila({ codigo: c, sku: r.item.sku"
+  },
+  {
+   "nome": "q2 a que já estava na mão não volta",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (x.pego || x.envio) x.de_novo = true;",
+   "para": ""
+  },
+  {
+   "nome": "q3 a baixa some com ela",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "d.fila.push(x); } }",
+   "para": "} }"
+  },
+  {
+   "nome": "q4 volta presa na remessa velha",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "for (const x of voltam) { delete x.pego; delete x.envio;",
+   "para": "for (const x of voltam) {"
+  },
+  {
+   "nome": "q5 quem pegou de novo imprime duas vezes",
+   "arquivo": "lib/galpao-lpn.js",
+   "de": "if (!pegaVale(x, agora)) delete x.de_novo; ",
+   "para": ""
+  },
+  {
+   "nome": "q6 o desfeito não reimprime",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (r.etiquetas) { let fe;",
+   "para": "if (false) { let fe;"
+  },
+  {
+   "nome": "q7 o desfeito põe na fila a que nunca esteve",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (et && et.estado !== 'fila') continue;",
+   "para": ""
+  },
+  {
+   "nome": "q8 desfaz com a caixa na lista aberta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "alvo && alvo.tipo === 'acertar' ? caixasEmLista(",
+   "para": "false ? caixasEmLista("
   }
  ]
 }
