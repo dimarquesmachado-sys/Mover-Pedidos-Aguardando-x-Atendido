@@ -182,8 +182,8 @@
   {
    "nome": "m32 a planilha: a tabela do MM na frente da tarifa real",
    "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
-   "de": "  if(P.feeReal!=null) return 'REAL (ML)';\n",
-   "para": "  if(P.mmTaxa) return 'tabela MM por grupo';\n  if(P.feeReal!=null) return 'REAL (ML)';\n"
+   "de": "  if(P.feeReal!=null) return 'REAL ('+nomeCanal(P.ck)+')';\n",
+   "para": "  if(P.mmTaxa) return 'tabela MM por grupo';\n  if(P.feeReal!=null) return 'REAL ('+nomeCanal(P.ck)+')';\n"
   },
   {
    "nome": "m33 a ⚙️: o produto de outro canal entra na lista",

@@ -721,6 +721,9 @@ server.listen(PORT, () => {
   /* 27/12: o valor da etiqueta nas vendas em que a loja contrata o frete (Leroy) — uma vez por regra (lib/checkout/etiqueta-frete-bling); poucas consultas ao Bling */
   agendas.depoisDe('depois-do-deploy.frete-da-etiqueta', 6 * 60000, () => require('./lib/checkout/etiqueta-frete-bling').depoisDoDeploy(), { unref: true });
 
+  /* 01/01/2027: pra que estados vende a empresa do Lucro Presumido (lib/checkout/imposto-medio), pra média do imposto das calculadoras — na 1ª subida; depois, toda madrugada */
+  agendas.depoisDe('depois-do-deploy.imposto-medio', 3 * 60000, () => require('./lib/checkout/imposto-medio').depoisDoDeploy(), { unref: true });
+
   /* 29/12: os pagamentos que o TikTok diz que fez (lib/tiktok-pagamentos), pra conferir com o banco no Financeiro — na 1ª subida; depois, toda madrugada */
   agendas.depoisDe('depois-do-deploy.pagamentos-do-tiktok', 5 * 60000, () => require('./lib/tiktok-pagamentos').depoisDoDeploy(), { unref: true });
 

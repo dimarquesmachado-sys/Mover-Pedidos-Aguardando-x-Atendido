@@ -630,10 +630,10 @@ function fatAnoPrecisaBuscar(){
 
 let HIST = null;          // agregado do período, vindo do servidor
 let _histCarregando = false;
-const HIST_JANELA_DIAS = 6;   // o cache local guarda ~6 dias; antes disso, o histórico manda
+const HIST_JANELA_DIAS = 6;   // o cache local guarda ~6 dias (lib/checkout/vendas-dia poda com a mesma conta); antes disso, o histórico manda
 function precisaHistorico(de){
-  const lim = new Date(Date.now() - HIST_JANELA_DIAS*86400000).toISOString().slice(0,10);
-  return String(de) < lim;
+  /* 01/01/2027 (GPT GD07): no dia de SÃO PAULO, como o filtro. Era o dia em UTC: às 21h o mesmo "Semana" trocava de fonte, e os números mudavam sem ninguém mexer */
+  return String(de) < spDate(Date.now() - HIST_JANELA_DIAS*86400000);
 }
 let _histFresh = false;   // custo lançado: a próxima busca do agregado fura o cache de 10 min do servidor
 let _histFalhou = null;   // {de, ate, msg} quando a última tentativa do período falhou
@@ -664,6 +664,13 @@ function buscaNoPeriodoInteiro(hist, termo){
       try{ render(); }catch(e){}
     });
   return meu;
+}
+/* 01/01/2027 (GPT GD09) — a parte de um SKU na M.C. do período. Ela só quer dizer alguma coisa quando o período deu lucro: com um SKU em +R$ 30 e outro em −R$ 30 o total é zero, e a conta dividia por 1
+   (3.000% e −3.000%); com o total negativo o sinal se inverte; e com um total quase zero a parte passa de 1.000%. Nesses casos não há número (a M.C. e a M.C. % do próprio SKU continuam ao lado). */
+function parteDaMargem(mc, total){
+  if(mc==null) return '—';
+  const p = total>0 ? Math.round(mc/total*100) : NaN;
+  return Math.abs(p)<1000 ? (p||0)+'%' : '<span title="o lucro do período é zero, negativo ou pequeno demais pra dividir entre os produtos">—</span>';
 }
 /* o que a tabela diz sobre a busca: `b` é o estado da busca no período inteiro (ou null), `casam` quantos produtos casam */
 function notaDaBuscaTop(b, termo, casam, hist){
@@ -1909,7 +1916,7 @@ function render(){
   /* 29/10: as bases dos "%" são o PERÍODO INTEIRO — no longo, os totais do servidor (a lista é só uma parte dos SKUs);
      no curto, todos os produtos do período, antes da busca (buscar não muda a participação de ninguém) */
   const fatTot = (usaHist && HIST.totais && Number(HIST.totais.produtos) > 0) ? Number(HIST.totais.produtos) : (_todosProds.reduce((s,p)=>s+(p.fat||0),0)||1);
-  const mcTot = (usaHist && HIST.totais && HIST.totais.margem != null && Number(HIST.totais.margem) !== 0) ? Number(HIST.totais.margem) : (_todosProds.reduce((s,p)=>s+(p.mc!=null?p.mc:0),0)||1);   // pra a coluna "% da M.C. total"
+  const mcTot = (usaHist && HIST.totais && HIST.totais.margem != null) ? Number(HIST.totais.margem) : _todosProds.reduce((s,p)=>s+(p.mc!=null?p.mc:0),0);   // pra a coluna "% da M.C. total"
   _topProds = prods;   // guardado pro Excel
   /* 29/10: o período longo com mais SKUs do que a lista leva — diz que a tabela é o topo de cada ordem, e quantos há */
   const _notaTop = (usaHist && Number(HIST.skus_total) > (HIST.skus||[]).length)
@@ -1927,7 +1934,7 @@ function render(){
     '<th class="num sort" onclick="setSortProd(\'mc\')" title="Lucro Bruto = margem de contribuição rateada dos pedidos deste SKU no período (o que sobra depois de imposto, comissão e custo)">💎 Lucro Bruto'+seta(sortProd,'mc')+'</th>'+
     '<th class="num sort" onclick="setSortProd(\'mcpct\')" title="margem de contribuição ÷ faturamento do SKU (quanto sobra por real vendido)">M.C. %'+seta(sortProd,'mcpct')+'</th>'+
     '<th class="num sort" onclick="setSortProd(\'mcusto\')" title="Retorno sobre o custo: quanto de lucro cada R$1 gasto no produto devolve. Ex.: 200% = pra cada R$1 de custo, o produto gera R$2 de lucro. Quanto maior, mais eficiente é o dinheiro parado nesse SKU">Retorno/custo'+seta(sortProd,'mcusto')+'</th>'+
-    '<th class="num" title="quanto este SKU representa da M.C. total do período">% M.C.</th>'+
+    '<th class="num" title="quanto este SKU representa da M.C. total do período (sem número quando o total do período é zero ou prejuízo)">% M.C.</th>'+
     '<th class="num" title="quanto esse produto representa do faturamento do período">% fat.</th><th style="width:12%"></th></tr>'+
     ord.slice(0,50).map((p,i)=>{
       const pf=Math.round(p.fat/fatTot*100);
@@ -1945,7 +1952,7 @@ function render(){
       '<td class="num" style="font-weight:700">'+(p.mc!=null?('<span class="'+(p.mc>=0?'ok':'bad')+'">'+BRL(p.mc)+'</span>'+((p.qtdM||0)<p.qtd?'<span class="cvg">'+N(p.qtdM||0)+'/'+N(p.qtd)+' un. c/ margem</span>':'')):'<span class="dim" title="pedidos deste SKU ainda sem margem fechada (custo/tarifa)">—</span>')+'</td>'+
       '<td class="num">'+((p.mc!=null&&p.fat>0)?('<span class="'+(p.mc>=0?'ok':'bad')+'">'+Math.round(p.mc/p.fat*100)+'%</span>'):'<span class="dim">—</span>')+'</td>'+
       '<td class="num">'+((p.mc!=null&&p.custo>0)?('<span class="'+(p.mc>=0?'ok':'bad')+'">'+Math.round(p.mc/p.custo*100)+'%</span>'):'<span class="dim">—</span>')+'</td>'+
-      '<td class="num dim">'+(p.mc!=null?Math.round((p.mc||0)/mcTot*100)+'%':'—')+'</td>'+
+      '<td class="num dim">'+parteDaMargem(p.mc, mcTot)+'</td>'+
       '<td class="num dim">'+(p.fat?pf+'%':'—')+'</td>'+
       '<td><div class="bar"><i class="g" style="width:'+pf+'%"></i></div></td></tr>';
     }).join('')
@@ -2183,40 +2190,7 @@ function desenhaGrafico(dias, el, iv, doHistorico){
   el.innerHTML=svg;
   $('grafLeg').innerHTML = series.map(sr=>'<span style="color:'+sr[1]+'">\u25CF</span> '+sr[2]).join(' &nbsp; ')+' \u00b7 somas di\u00e1rias \u00b7 M.C. s\u00f3 dos pedidos completos \u00b7 passa o mouse nos pontos';
 }
-// 01/08: nome de arquivo seguro a partir do canal (o Diego baixou dois e vieram iguais)
-function canalArquivo(k){ return String(nomeCanal(k)||k).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'').toLowerCase(); }
-// baixa TODAS as vendas de um período longo, página por página, direto do histórico
-async function baixarHistoricoCompleto(iv){
-  const btns = document.querySelectorAll('[onclick*="baixarCSV"]');
-  btns.forEach(b=>{ b.disabled=true; b.dataset.txt=b.textContent; b.textContent='⏳ montando…'; });
-  if(anSku && String(anSku).trim() && !confirm('A busca por texto n\u00e3o filtra o Excel no per\u00edodo longo \u2014 ele vai sair com '+(anCanal?('o canal '+nomeCanal(anCanal)):'todos os canais')+' inteiro.\n\nBaixar assim mesmo?')) return;
-  const linhas = [];
-  try{
-    for(let pg=1; pg<=200; pg++){
-      // 01/08: o Excel baixava TODOS os canais mesmo com o filtro ligado — agora leva o canal
-      const r = await fetch(MOD+'/historico-linhas?de='+iv.de+'&ate='+iv.ate+'&pagina='+pg+'&lim=200'+(anCanal?('&canal='+encodeURIComponent(anCanal)):''), {credentials:'same-origin'});
-      const d = await r.json().catch(()=>null);
-      if(!d || !d.ok || !d.pedidos || !d.pedidos.length) break;
-      for(const o of d.pedidos){
-        const pcm = o.vnota>0 && !o.margem_incompleta ? Math.round(o.margem/o.vnota*1000)/10 : '';
-        linhas.push([
-          String(o.data||'').split('-').reverse().join('/'),
-          o.numero, o.numero_loja||'', nomeCanal(canalKey(o.canal)),
-          (o.itens||[]).map(i=>(Number(i.qtd)||1)+'x '+(i.sku||'')).join(' | '),
-          o.un, o.vnota, o.vprod, o.custo, o.imposto, o.comissao, o.frete, (o.margem_incompleta?'':o.margem), pcm,
-          (o.financeiro||'')   /* 16/11 (P1-4): a fonte da comissão/frete do pedido (real | estimado | ausente) */
-        ]);
-        if(btns.length) btns[0].textContent = '⏳ '+N(linhas.length)+' vendas…';
-      }
-      if(!d.tem_mais && pg>=(d.total_paginas||pg)) break;
-      if(d.total_paginas && pg>=d.total_paginas) break;
-    }
-    baixarPlanilha('analise-vendas-'+(anCanal?(canalArquivo(anCanal)+'-'):'')+iv.de+'_a_'+iv.ate,
-      ['Data','Pedido','Venda no marketplace','Canal','Produtos','Unidades','Venda (NF)','Produtos (R$)','Custo','Imposto','Comissao','Frete vendedor','Margem (M.C.)','Margem %','Fonte comissao/frete'],
-      linhas);
-  }catch(e){ alert('não consegui montar a planilha: '+(e.message||e)); }
-  btns.forEach(b=>{ b.disabled=false; b.textContent=b.dataset.txt||'⬇︎ Excel'; });
-}
+/*{{PECA dashboard-excel-historico.js}}*/
 // ⬆⬇ NAVEGADOR ENTRE CARDS: dois botõezinhos flutuantes no canto. Pulam pro começo do card
 // anterior / seguinte, descontando o cabeçalho fixo (senão o título fica escondido atrás dele).
 function _secoes(){
