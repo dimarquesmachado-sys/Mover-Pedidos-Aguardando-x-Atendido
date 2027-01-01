@@ -676,6 +676,18 @@ guardar diz o porquê — #1556):
   - O destino que JÁ é misto soma: caixa inteira não mexe nas soltas, peça solta soma a elas (de qualquer origem).
   - O mover **não cria** posição mista: a solta (ou a posição inteira) que iria pra uma posição SÓ de caixas fechadas é recusada com o
     porquê — juntar a solta às caixas é o 📥 Guardar embaixo e com espaço (6g4d).
+- **Feito (01/01/2027, auditoria do GPT, GW07) — o ➡️ Mover também junta a solta às caixas fechadas, sem apagar a marca.** O defeito: 2 soltas
+  movidas pra uma posição de 3 caixas de 10 davam 32 certo e a posição esquecia que eram caixas (sem a marca, as peças por caixa e a 📏). O
+  dono: "a preferência é guardar as soltas embaixo, fácil de pegar. Se essas caixas mãe estiverem embaixo no piso ou 1 nível acima é tranquilo"
+  … "Se já tem solta, junta com as soltas dela" … "Sendo embaixo ou onde o funcionário alcança fácil, tanto faz" … "não dá pra deixar esse
+  defeito não".
+  - **Onde a mão alcança** (`lib/galpao-esforco` › `pegaSemSubir`, a mesma conta no 📥 Guardar e no ➡️ Mover): junta — "3 caixas de 10 + 2
+    soltas" — e a mensagem diz onde há outras soltas do produto. No porta-palete vale a altura da longarina (até 160 cm), não o número do
+    nível: em 01/01, metade dos 02 do galpão estava entre 63 e 110 cm (alcança) e a outra metade a 2 m ou mais (não alcança).
+  - **No alto:** recusa antes de gravar, e diz em que posição as soltas dele estão.
+  - **O que não se sabe** (a origem sem a resposta de caixa; a posição de caixas sem as peças por caixa, ou que não fecha): pergunta antes. A
+    altura que não leu não recusa: entra dito como é.
+  - **Ficou como estava:** a 📦 caixa fechada movida pra uma posição de peça solta vira solta (ao pôr a caixa na casa, ela costuma ser aberta).
   - A `forma` numa origem que não é mista (a tela atrasada) é recusada; a posição mista que não fecha (arquivo torto) não move até
     contarem de novo. O `envio` leva a `forma` (caixas e soltas não são o mesmo movimento). `scripts/teste-galpao-soltas-mover.js`.
   - **Feito (23/12) — a tela do ➡️ Mover pergunta o que vai** (`lib/checkout/painel/soltas-mover-galpao`, injetada no 📍 Mapeamento): no
