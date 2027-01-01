@@ -1,0 +1,53 @@
+AMBIENTE E REPRODUÇÃO | WMS E DASHBOARD
+
+Copiar somente para uma área de teste privada. Os 15 roteiros foram escritos para esta revisão e usam dados fictícios. Nenhum requer credenciais reais. Não usar em diretório de implantação, com variáveis de produção ou com dados reais. Os casos que precisam gravar usam pastas de teste. Os cenários de banco e servidor rodam em computador que aceite conexões locais.
+
+Preparação
+1. Usar cópias descartáveis dos três repositórios nos SHAs indicados no parecer. Para os comandos abaixo, nomear as pastas irmãs src (Mover), dev (Devoluções), exp (Expedição) e provas (este pacote). Se usar outro nome, ajustar os caminhos. Entrar em src para rodar os roteiros. Manter a árvore de teste separada dos dados da empresa.
+2. Node 22.24.0 e dependências instaladas pelo arquivo de lock em cada pasta com npm ci --ignore-scripts --no-audit --no-fund. Usar um ambiente limpo, sem arquivos locais de configuração, com diretórios temporários próprios e a saída de rede do processo de teste limitada ao computador local. O auxiliar scripts/fixtures/sem-rede.js do Mover foi carregado por NODE_OPTIONS=--require=/caminho/absoluto/src/scripts/fixtures/sem-rede.js nos testes Node. Terminar a preparação de dependências antes disso.
+3. Para guarda-postgres.cjs, ter PostgreSQL 16 com pg_config, initdb, pg_ctl e psql, executado por usuário sem privilégios de root, e o PostgREST 14.5 que o auxiliar test/_postgrest-real.js confere. Deixar o binário oficial validado em postgrest-cache-v14.5/postgrest dentro da pasta apontada por VERIFICA_TMP_COMUM antes do teste offline. Banco, decisões de teste e permissões são temporários.
+4. Para os dois roteiros Python, instalar Playwright para Python e o Chromium. A variável CHROMIUM aceita o caminho do executável. Valor padrão /usr/bin/chromium. Todas as solicitações da página passam pelo interceptador local. O código do painel é produzido pelo Node do PATH. Execute sem desativar os asserts do Python.
+
+Comandos na raiz do Mover
+
+node ../provas/guarda.cjs . ../dev
+node ../provas/guarda-postgres.cjs . ../dev
+node ../provas/retido.cjs . ../exp
+node ../provas/retido-servidor.cjs . ../exp
+node ../provas/provas.cjs --regressao
+node ../provas/ocupacao.cjs
+node ../provas/parado.cjs
+node ../provas/troca.cjs
+node ../provas/compra.cjs --regressao
+node ../provas/dashboard-abc.cjs --regressao
+node ../provas/dashboard-export.cjs --regressao
+node ../provas/dashboard-paginas.cjs --regressao
+node ../provas/dashboard-periodos.cjs --regressao
+python ../provas/navegador.py
+python ../provas/navegador-historico.py
+
+Leitura dos resultados
+
+Os 14 roteiros que acusaram divergências saem com código 1 na versão auditada. Esse código sozinho não comprova o achado. Conferir se o cenário chegou ao estado descrito, confrontando a saída com resultados/. O roteiro navegador.py é de observação, retorna 0, imprime o ranking, o filtro, o resumo e as linhas do Excel baixado. navegador-historico.py compara os casos na ordem controle, falha de página e cancelamento, para GOOD, Girassol e AMBTotal. A lista final repete [True, False, False] três vezes na versão auditada.
+
+Com --regressao, o roteiro provas.cjs inclui também a oportunidade opcional O1. Tratar essa expectativa separadamente se for mantida a heurística atual de carrinhos. Alguns testes usam trechos lidos na hora nos arquivos de produção com delimitadores de texto e estruturas de coluna da versão fixada. Após refatoração, ajustar a captura e verificar que o novo teste atinge o mesmo fluxo. Em uma solução diferente da sugerida, reavaliar o critério de cada assert, em particular em D03, D05, D08, D12 e W10. Esses roteiros são provas para transformar em regressões nos PRs de conserto.
+
+Mapa de reprodução
+
+W01 W02 W03   guarda.cjs e guarda-postgres.cjs
+W04           retido.cjs e retido-servidor.cjs
+W05 W06 W07   provas.cjs, incluindo O1 e os controles de repetição e reserva
+W08           ocupacao.cjs
+W09           parado.cjs
+W10           troca.cjs
+D01 D07 D12   dashboard-periodos.cjs
+D02 D04 D08 D11   dashboard-export.cjs
+D03 D09       dashboard-abc.cjs
+D05           dashboard-paginas.cjs
+D06 D10       compra.cjs
+D01 D02 D08   navegador.py
+D04 D11       navegador-historico.py
+
+Os testes existentes nos projetos são listados em resultados/. Para as mutações, mutacoes.txt informa os 51 arquivos originais selecionados. Rodar node scripts/prova-mutacoes.js NOME --paralelo=4, uma vez por nome de arquivo sem diretório e sem extensão .json. O executor já cria suas próprias cópias de trabalho. A cobertura se refere apenas a essa seleção.
+
+O relatório inclui limitações e os links permanentes para as versões. O pacote contém apenas material de revisão e resultados sintéticos, sem cópia dos aplicativos, dos bancos reais ou de relatórios financeiros da empresa.

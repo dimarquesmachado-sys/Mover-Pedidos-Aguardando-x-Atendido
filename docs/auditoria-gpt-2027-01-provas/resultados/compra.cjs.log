@@ -1,0 +1,147 @@
+{"empresa":"good","codigoCompra":"NOVO","idCompra":5,"duasVendas":false,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":12,"comprar":10,"deve":10,"fora":0}
+{"empresa":"good","codigoCompra":"ANTIGO","idCompra":5,"duasVendas":true,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":12,"comprar":10,"deve":10,"fora":0}
+{"empresa":"good","codigoCompra":"ANTIGO","idCompra":5,"duasVendas":false,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":0,"comprar":22,"deve":10,"fora":1}
+{"empresa":"good","codigoCompra":"NOVO","idCompra":900,"duasVendas":false,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":12,"comprar":10,"deve":22,"fora":0}
+{"empresa":"good","sku":"NOVO","cache":"OUTRO","precisa":30,"saldo":21,"comprar":9,"sem_saldo":false,"saldos_com_falha":1}
+{"empresa":"girassol","codigoCompra":"NOVO","idCompra":5,"duasVendas":false,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":12,"comprar":10,"deve":10,"fora":0}
+{"empresa":"girassol","codigoCompra":"ANTIGO","idCompra":5,"duasVendas":true,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":12,"comprar":10,"deve":10,"fora":0}
+{"empresa":"girassol","codigoCompra":"ANTIGO","idCompra":5,"duasVendas":false,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":0,"comprar":22,"deve":10,"fora":1}
+{"empresa":"girassol","codigoCompra":"NOVO","idCompra":900,"duasVendas":false,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":12,"comprar":10,"deve":22,"fora":0}
+{"empresa":"girassol","sku":"NOVO","cache":"OUTRO","precisa":30,"saldo":21,"comprar":9,"sem_saldo":false,"saldos_com_falha":1}
+{"empresa":"amb","codigoCompra":"NOVO","idCompra":5,"duasVendas":false,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":12,"comprar":10,"deve":10,"fora":0}
+{"empresa":"amb","codigoCompra":"ANTIGO","idCompra":5,"duasVendas":true,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":12,"comprar":10,"deve":10,"fora":0}
+{"empresa":"amb","codigoCompra":"ANTIGO","idCompra":5,"duasVendas":false,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":0,"comprar":22,"deve":10,"fora":1}
+{"empresa":"amb","codigoCompra":"NOVO","idCompra":900,"duasVendas":false,"aliases":["NOVO","ANTIGO"],"sku":"NOVO","un":180,"precisa":30,"saldo":8,"a_caminho":12,"comprar":10,"deve":22,"fora":0}
+{"empresa":"amb","sku":"NOVO","cache":"OUTRO","precisa":30,"saldo":21,"comprar":9,"sem_saldo":false,"saldos_com_falha":1}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     codigoCompra: 'ANTIGO',
++     comprar: 22,
++     deve: 10,
++     empresa: 'good',
++     idCompra: 5
++   },
++   {
++     codigoCompra: 'NOVO',
++     comprar: 10,
++     deve: 22,
++     empresa: 'good',
++     idCompra: 900
++   },
++   {
++     cadastroFalhou: true,
++     comprar: 9,
++     empresa: 'good',
++     saldo: 21
++   },
++   {
++     codigoCompra: 'ANTIGO',
++     comprar: 22,
++     deve: 10,
++     empresa: 'girassol',
++     idCompra: 5
++   },
++   {
++     codigoCompra: 'NOVO',
++     comprar: 10,
++     deve: 22,
++     empresa: 'girassol',
++     idCompra: 900
++   },
++   {
++     cadastroFalhou: true,
++     comprar: 9,
++     empresa: 'girassol',
++     saldo: 21
++   },
++   {
++     codigoCompra: 'ANTIGO',
++     comprar: 22,
++     deve: 10,
++     empresa: 'amb',
++     idCompra: 5
++   },
++   {
++     codigoCompra: 'NOVO',
++     comprar: 10,
++     deve: 22,
++     empresa: 'amb',
++     idCompra: 900
++   },
++   {
++     cadastroFalhou: true,
++     comprar: 9,
++     empresa: 'amb',
++     saldo: 21
++   }
++ ]
+- []
+
+    at provas/compra.cjs:46:48 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      empresa: 'good',
+      codigoCompra: 'ANTIGO',
+      idCompra: 5,
+      comprar: 22,
+      deve: 10
+    },
+    {
+      empresa: 'good',
+      codigoCompra: 'NOVO',
+      idCompra: 900,
+      comprar: 10,
+      deve: 22
+    },
+    { empresa: 'good', cadastroFalhou: true, saldo: 21, comprar: 9 },
+    {
+      empresa: 'girassol',
+      codigoCompra: 'ANTIGO',
+      idCompra: 5,
+      comprar: 22,
+      deve: 10
+    },
+    {
+      empresa: 'girassol',
+      codigoCompra: 'NOVO',
+      idCompra: 900,
+      comprar: 10,
+      deve: 22
+    },
+    {
+      empresa: 'girassol',
+      cadastroFalhou: true,
+      saldo: 21,
+      comprar: 9
+    },
+    {
+      empresa: 'amb',
+      codigoCompra: 'ANTIGO',
+      idCompra: 5,
+      comprar: 22,
+      deve: 10
+    },
+    {
+      empresa: 'amb',
+      codigoCompra: 'NOVO',
+      idCompra: 900,
+      comprar: 10,
+      deve: 22
+    },
+    { empresa: 'amb', cadastroFalhou: true, saldo: 21, comprar: 9 }
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.24.0
