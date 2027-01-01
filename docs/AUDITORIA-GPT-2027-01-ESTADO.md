@@ -103,15 +103,15 @@ código antigo, saídas sem posição e caixas do mesmo produto com tamanhos dif
 | Ficha | P | O problema, em uma frase | Onde | Estado |
 |---|---|---|---|---|
 | GD02 | P1 | O filtro "Lucro (1)" mostra uma venda e o **Excel baixa duas**, com a devolvida levando margem: somar a coluna dobra o lucro. | `painel/dashboard-analise.js` | ✅ #2715: a venda desfeita não tem número em lugar nenhum da Análise (contador, filtro, resumo, tabela, cartões e Excel leem a mesma conta) |
-| GD11 | P2 | **Cancelar o aviso** do Excel do período longo deixa o botão travado até recarregar a página. | `painel/dashboard.html` (≈2185–2214) | ⬜ |
-| GD04 | P1 | O **Excel do histórico sai incompleto sem avisar** quando uma página falha (201 → 200), para em 40 mil pedidos calado, e mistura canais se o filtro muda no meio. | `painel/dashboard.html` (≈2185–2214) | ⬜ |
-| GD05 | P1 | O servidor do histórico pode **repetir ou perder pedido entre páginas** (venda nova no meio, teto de 80 mil linhas calado, resposta do banco cortada em 1.000 linhas com pedido pela metade). | `lib/checkout/historico.js` | ⬜ |
-| GD09 | P2 | A coluna "% M.C." mostra **3.000% e −3.000%** quando o total da margem é zero. | `painel/dashboard.html` (≈1908, 1944) | ⬜ |
-| GD08 | P2 | No Excel, a **tarifa estimada do TikTok sai com o rótulo "Bling"**. | `painel/dashboard-conta-do-pedido.js`, `painel/dashboard-analise.js` | ⬜ |
-| GD07 | P2 | O mesmo filtro de 7 dias **troca de fonte às 21h** de São Paulo (a conta usa o dia em UTC). | `painel/dashboard.html` (≈103, 633, 937, 1677) | ⬜ |
-| GD01 | P1 | A **margem de um SKU muda de sinal conforme a tela**: o Top Produtos do período curto rateia o lucro do pedido pela receita (A +15, B +15); o histórico abate o custo de cada um (A +50, B −20). | `painel/dashboard.html` (≈1445), `lib/checkout/backfill-motor.js` (≈657) | ⬜ |
-| GD03 | P1 | No histórico, **SKU sem custo aparece com lucro R$ 0 e 0%**, e o com custo em parte das vendas aparece com a taxa como se fosse de todas. | `lib/checkout/historico.js` (≈996, 1133), `painel/dashboard.html` | ⬜ |
-| GD12 | P2 | Com o **frete ausente**, o período curto mostra margem provisória por SKU e o histórico deixa em branco: as duas visões não se comparam. | `painel/dashboard-conta-do-pedido.js`, `lib/checkout/backfill-motor.js` | ⬜ |
+| GD11 | P2 | **Cancelar o aviso** do Excel do período longo deixa o botão travado até recarregar a página. | `painel/dashboard.html` (≈2185–2214) | ✅ #2741: a pergunta vem antes de travar o botão, e ele volta em qualquer saída |
+| GD04 | P1 | O **Excel do histórico sai incompleto sem avisar** quando uma página falha (201 → 200), para em 40 mil pedidos calado, e mistura canais se o filtro muda no meio. | `painel/dashboard.html` (≈2185–2214) | ✅ #2741: o filtro é o do clique; página que não vem, pedido repetido ou conta que não bate = não há arquivo, com o motivo. Sem o teto de 40 mil |
+| GD05 | P1 | O servidor do histórico pode **repetir ou perder pedido entre páginas** (venda nova no meio, teto de 80 mil linhas calado, resposta do banco cortada em 1.000 linhas com pedido pela metade). | `lib/checkout/historico.js` | ✅ #2742: a página é uma lista de pedidos, lida pelo número e pela chave da linha, com o total conferido; o período trocado no meio refaz a lista. Mede também quantas linhas cada Supabase dá por resposta |
+| GD09 | P2 | A coluna "% M.C." mostra **3.000% e −3.000%** quando o total da margem é zero. | `painel/dashboard.html` (≈1908, 1944) | ✅ #2738: a participação só aparece quando o período deu lucro |
+| GD08 | P2 | No Excel, a **tarifa estimada do TikTok sai com o rótulo "Bling"**. | `painel/dashboard-conta-do-pedido.js`, `painel/dashboard-analise.js` | ✅ #2739: o rótulo sai da mesma decisão do valor (a tarifa e o frete) |
+| GD07 | P2 | O mesmo filtro de 7 dias **troca de fonte às 21h** de São Paulo (a conta usa o dia em UTC). | `painel/dashboard.html` (≈103, 633, 937, 1677) | ✅ #2740: a tela e o servidor contam o dia de São Paulo (o servidor também descartava pelo UTC: a prova do laudo não via) |
+| GD01 | P1 | A **margem de um SKU muda de sinal conforme a tela**: o Top Produtos do período curto rateia o lucro do pedido pela receita (A +15, B +15); o histórico abate o custo de cada um (A +50, B −20). | `painel/dashboard.html` (≈1445), `lib/checkout/backfill-motor.js` (≈657) | ✅ #2751: o custo de cada produto em qualquer período (`painel/dashboard-margem-produto.js`) |
+| GD03 | P1 | No histórico, **SKU sem custo aparece com lucro R$ 0 e 0%**, e o com custo em parte das vendas aparece com a taxa como se fosse de todas. | `lib/checkout/historico.js` (≈996, 1133), `painel/dashboard.html` | ✅ #2751: a margem diz de quantas unidades fala (`lib/checkout/margem-por-sku.js`); sem nenhuma, não há número. Vale no chat e no conector |
+| GD12 | P2 | Com o **frete ausente**, o período curto mostra margem provisória por SKU e o histórico deixa em branco: as duas visões não se comparam. | `painel/dashboard-conta-do-pedido.js`, `lib/checkout/backfill-motor.js` | ✅ #2751: a venda sem o frete entra no produto com o ⏳ e o valor do lucro que está sem ele; no histórico segue sem margem |
 
 Ordem sugerida: primeiro as pequenas de tela e arquivo (GD02, GD11, GD09, GD08), depois o par do Excel (GD04 no cliente e GD05 no servidor — até o
 GD05 entrar, dois arquivos do mesmo tamanho ainda podem trazer pedidos diferentes), depois GD07, e por último a regra da margem por SKU (GD01,
@@ -119,9 +119,15 @@ GD03, GD12), que é UMA definição a ser usada no ranking, no histórico e no E
 Sobre GD01: o critério do histórico (custo próprio de cada SKU) é o que combina com a regra do dono de 23/12/2026 ("margem/lucro de anúncio nunca
 por média"). O rateio pela receita do período curto é o que tem de mudar — ou, se ficar por algum motivo, sair escrito na tela e fora de decisão de preço.
 Perguntas de campo nº 4 e 6 do relatório são desta conversa (limite de linhas por resposta de cada Supabase; períodos conciliados por canal).
-O aviso antigo do `docs/TARIFAS-MARKETPLACES.md` (≈24–27) ainda diz que a leitura do cofre do Magalu está pendente, e ela já existe: corrigir o texto.
+O aviso antigo do `docs/TARIFAS-MARKETPLACES.md` sobre o cofre do Magalu foi corrigido junto com esta tabela.
+**Medido em 01/01/2027** (pergunta nº 4): o Supabase das três empresas devolve **no máximo 1.000 linhas por resposta**. É o que as leituras do histórico contam, e confirma
+o terceiro furo da GD05 (200 pedidos de seis itens não cabiam numa resposta). A medida se refaz depois de cada deploy e aparece na saúde do conector,
+"linhas por resposta do banco" (`lib/checkout/supabase-teto.js`); menos de 1.000 sai como erro.
 
 ### Agentes vendedores — uma conferência, sem ficha
+
+**Resolvido pelo #2751** (o texto abaixo é o de antes dele). O chat e o conector agora respondem margem `null` quando não se sabe, e `margem_cobre` diz de
+quantas unidades ela fala. Quem decide preço continua lendo `margem_por_anuncio`; do ranking, só com a margem cobrindo todas as unidades.
 
 Enquanto GD01 e GD03 não entram, **a margem por SKU tem dois defeitos que atingem decisão de preço**:
 (a) no período curto o Top Produtos rateia o lucro do pedido pela receita, então produto que dá prejuízo dentro de um pedido com outro item aparece com lucro;
@@ -154,7 +160,7 @@ Pra conversa do motor, na GD03:
 
 Nenhuma ficha muda o total de um mês: GD01, GD03 e GD12 mudam a margem **por produto**, e o total do pedido fecha igual nas duas contas; GD02, GD04 e
 GD05 são do Excel e da lista do dashboard. Então **não há o que recalcular no DRE** por causa desta auditoria. Dois cuidados: não usar o Excel do
-histórico pra fechar mês enquanto GD04 e GD05 não entram (pode vir com pedido a menos ou repetido, sem aviso); e `lib/dre-mes.js` está reservado no
+histórico pra fechar mês enquanto GD04 e GD05 não entram (pode vir com pedido a menos ou repetido, sem aviso; são o #2741 e o #2742); e `lib/dre-mes.js` está reservado no
 quadro pela conversa do motor (#2694) — combinar por lá antes de mexer.
 
 ## O que o GPT disse que funciona e é pra preservar
