@@ -118,8 +118,8 @@
   {
    "nome": "u21 o selo da peça sem o medida do Bling",
    "arquivo": "lib/checkout/painel/localizacao.html",
-   "de": "(c.fonte === 'produto' ? ' (a última medida do produto)' : un ? ' (medida do Bling)' : '')",
-   "para": "(c.fonte === 'produto' ? ' (a última medida do produto)' : '')"
+   "de": "' (medida pela equipe)' : un ? ' (medida do Bling)' : '')",
+   "para": "' (medida pela equipe)' : '')"
   },
   {
    "nome": "u22 a peça sem o un.",
