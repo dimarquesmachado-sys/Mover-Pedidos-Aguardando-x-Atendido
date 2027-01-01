@@ -556,6 +556,54 @@
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": "!MLM.LOGISTICAS_DA_TABELA[logistica] || ",
    "para": ""
+  },
+  {
+   "nome": "r1 a foto nova prova que a leitura acabou",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "(t.aberta === true || !(e.foto",
+   "para": "(false || !(e.foto"
+  },
+  {
+   "nome": "r2 a pronta fica aberta",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "    marcar(null);\n    return f.dia",
+   "para": "    return f.dia"
+  },
+  {
+   "nome": "r3 recomeça pra sempre",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "(t.retomadas || 0) < MAX_RETOMADAS",
+   "para": "true"
+  },
+  {
+   "nome": "r4 recomeça a de ontem",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "idade < RETOMAR_ATE_MS",
+   "para": "true"
+  },
+  {
+   "nome": "r5 a idade conta da retomada",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "Date.parse((t || {}).pedida_em || (t || {}).inicio)",
+   "para": "Date.parse((t || {}).inicio)"
+  },
+  {
+   "nome": "r6 não conta as retomadas",
+   "arquivo": "lib/ml-anuncios-leitura.js",
+   "de": "retomadas: (t.retomadas || 0) + 1",
+   "para": "retomadas: t.retomadas || 0"
+  },
+  {
+   "nome": "r7 depois do reinício ninguém chama",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "if (!o) return _retomarAnuncios(agora);",
+   "para": "if (!o) return null;"
+  },
+  {
+   "nome": "r8 a tela manda clicar na que recomeça",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(M.retoma ? 'Ela recomeça sozinha em alguns minutos.' : 'Clique em Ler agora.')",
+   "para": "'Clique em Ler agora.'"
   }
  ]
 }
