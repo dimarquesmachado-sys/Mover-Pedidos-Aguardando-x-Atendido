@@ -32,8 +32,8 @@
   {
    "nome": "h5 junto com outro produto vira kit",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "v = cs.length === 1 ? K.num",
-   "para": "v = cs.length ? K.num"
+   "de": "const v = cs.length === 1 ? K.num(cs[0].quantidade) : null, serve",
+   "para": "const v = cs.length ? K.num(cs[0].quantidade) : null, serve"
   },
   {
    "nome": "h6 1 só vira kit",
@@ -128,8 +128,8 @@
   {
    "nome": "h16 só olha as 3 primeiras do kit",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "for (const f of filhas(p)) {",
-   "para": "for (const f of filhas(p).slice(0, 3)) {"
+   "de": "if (!kit) for (const f of filhas(p)) {",
+   "para": "if (!kit) for (const f of filhas(p).slice(0, 3)) {"
   },
   {
    "nome": "h17 a variação que não serve fecha a família",
@@ -194,14 +194,14 @@
   {
    "nome": "s2 não confere se o Bling atendeu",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (!veio.some((p) => igual(p.codigo) === igual(base.codigo))) return umPorUm(base);",
+   "de": "if (!veio.some((p) => igual(p.codigo) === igual(base.codigo))) return umPorUm(base, l);",
    "para": ""
   },
   {
    "nome": "s3 um por um passa por completo",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "return { l, cortou: true };\n  }\n\n  /** → { base",
-   "para": "return { l, cortou: false };\n  }\n\n  /** → { base"
+   "de": "return { l, cortou: true };\n  }\n\n  /** O que é, pela",
+   "para": "return { l, cortou: false };\n  }\n\n  /** O que é, pela"
   },
   {
    "nome": "s4 só o SKU de hoje",
@@ -210,16 +210,46 @@
    "para": "for (const s of K.skusDoKit(base, v).slice(0, 1)) if"
   },
   {
-   "nome": "s5 o achado pelos dois caminhos conta como de fora",
+   "nome": "s5 o de fora dos dois caminhos conta duas vezes",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "prontas.add(String(k.id)); if",
-   "para": "if"
+   "de": "if (!deFora.has(String(k.id))) semAbrir++;",
+   "para": "semAbrir++;"
   },
   {
    "nome": "s6 o kit repetido pelos dois caminhos",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "if (!tem.has(k.sku.toUpperCase())) {",
-   "para": "if (true) {"
+   "de": "if (tem.has(k.sku.toUpperCase())) continue; tem",
+   "para": "tem"
+  },
+  {
+   "nome": "s7 confia no SKU",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (e && e.vezes) kits.push({ vezes: e.vezes,",
+   "para": "if (true) kits.push({ vezes: k.vezes,"
+  },
+  {
+   "nome": "s8 a quantidade do SKU",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "kits.push({ vezes: e.vezes, sku",
+   "para": "kits.push({ vezes: k.vezes, sku"
+  },
+  {
+   "nome": "s9 perde o que já veio",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "return umPorUm(base, l);",
+   "para": "return umPorUm(base, []);"
+  },
+  {
+   "nome": "s10 o que não abriu some calado",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "semAbrir++; continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "s11 a inativa decide",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (x.situacao && x.situacao !== 'A') continue; const d",
+   "para": "const d"
   }
  ]
 }
