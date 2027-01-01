@@ -56,7 +56,7 @@ const linha = (js, re, oQue) => { const m = re.exec(js); assert.ok(m, 'não ache
       linha(js, /^const CANAIS_CFG = [^\n]+$/m, 'os canais'), linha(js, /^const canalKey = [^\n]+$/m, 'o canalKey'),
       recorte(js, 'function freteDoPedido(h){', '/* 14/12 (o Diego:', 'a decisão do frete (freteDoPedido)')].join('\n');
     const rodaMC = (pedidos, taxas) => new Function('TODOS', 'SKUINFO', 'CFG', 'aliqDe', 'diaVenda', 'tarifaEstimadaTikTok', 'nomeCanal',
-      pecasMC + '\n' + mcSrc + '\nreturn MC;')(pedidos, {}, { taxas: taxas || { ml: 14 }, aliquotas: {}, flex: {} }, () => 10, () => '2026-11-10', () => null, (k) => k);
+      require('./_imposto-da-tela') + pecasMC + '\n' + mcSrc + '\nreturn MC;')(pedidos, {}, { taxas: taxas || { ml: 14 }, aliquotas: {}, flex: {} }, () => 10, () => '2026-11-10', () => null, (k) => k);
     const fechado = { numero: 1, marketplace: 'mercadolivre', valor: 100, vprod_nf: 100, tarifa_ml: 10, frete_ml: 5, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100 }] };
     const semCusto = { numero: 2, marketplace: 'mercadolivre', valor: 200, vprod_nf: 200, tarifa_ml: 22, frete_ml: 9, itens: [{ sku: 'B', qtd: 1, valor_total: 200 }] };
     const semTaxa = { numero: 3, marketplace: 'canalnovo', valor: 50, vprod_nf: 50, itens: [{ sku: 'C', qtd: 1, custo: 10, valor_total: 50 }] };

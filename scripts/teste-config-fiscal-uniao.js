@@ -17,14 +17,14 @@ function rotaDe(arq, pfx) {
   assert.ok(m, arq + ': não achei a rota /config-fiscal');
   return s.slice(s.lastIndexOf('\n', m.index) + 1, bloco(s, m.index));
 }
-const LIVRES = ['PREFIXO', 'ALIQ_PADRAO', 'lerHistCache', 'validarSessao', 'lerChaveAdmin', 'ehAdmin', 'json', 'path', 'CACHE_DIR', 'ALIQ_APURADOS', 'readJson', 'readBody', 'writeJson', 'DEFAULT_ALIQ_BK', 'DEFAULT_ALIQ_BK_GOOD', '_histCache', '_histCacheGood', 'reaplicarImposto', 'console'];
+const LIVRES = ['PREFIXO', 'ALIQ_PADRAO', 'lerHistCache', 'validarSessao', 'lerChaveAdmin', 'ehAdmin', 'json', 'path', 'CACHE_DIR', 'ALIQ_APURADOS', 'readJson', 'readBody', 'writeJson', 'DEFAULT_ALIQ_BK', 'DEFAULT_ALIQ_BK_GOOD', '_histCache', '_histCacheGood', 'reaplicarImposto', 'console', 'require'];
 async function rodar(rota, pfx, metodo, corpo, disco) {
   let resp = null; const reaplicados = []; const hist = { a: 1, b: 2 };
   const PADRAO = { '2026-01': 9.9 };
   const fab = new Function(...LIVRES, 'return async function (req, res, p, method, urlObj) {\n' + rota + '\nreturn false; };');
   const h = fab(pfx, PADRAO, () => hist, () => ({ usuario: 'diego' }), () => null, () => true, (res, code, body) => { resp = { code, body }; }, path, '/c', ['2026-01'],
     (f, d) => (disco.cfg ? JSON.parse(JSON.stringify(disco.cfg)) : d), async () => corpo, (f, v) => { disco.cfg = JSON.parse(JSON.stringify(v)); },
-    PADRAO, PADRAO, hist, hist, async (m) => { reaplicados.push(...m); }, { log: () => {} });
+    PADRAO, PADRAO, hist, hist, async (m) => { reaplicados.push(...m); }, { log: () => {} }, (m) => require(path.join(raiz, 'lib/checkout', m)));
   await h({ method: metodo, headers: {} }, {}, pfx + '/config-fiscal', metodo, new URL('http://h' + pfx + '/config-fiscal'));
   await new Promise((s) => setImmediate(s));
   return { resp, reaplicados, hist, PADRAO };

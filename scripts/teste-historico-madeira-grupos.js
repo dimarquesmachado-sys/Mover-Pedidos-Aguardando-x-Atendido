@@ -130,7 +130,7 @@ function contaDaTela(emp) {
     const fr = linhasDoPedido.reduce((a, l) => a + (Number(l.frete_vendedor) || 0), 0);
     const h = { numero: 1, marketplace: 'madeira', valor: vp, vprod_nf: vp, frete_mkt: fr > 0 ? fr : null, taxa_mkt: doBling || null,
       itens: linhasDoPedido.map((l) => ({ sku: l.sku, qtd: l.quantidade, custo: l.custo == null ? null : l.custo / l.quantidade, valor_total: l.valor_produto, descricao: l.descricao })) };
-    const p = new Function('SKUINFO', '_pedidosDaTela', 'CFG', 'aliqDe', 'diaVenda', 'tarifaEstimadaTikTok', '_plMLFee', 'h', pecas + '\nreturn calcPL(h);')(
+    const p = new Function('SKUINFO', '_pedidosDaTela', 'CFG', 'aliqDe', 'diaVenda', 'tarifaEstimadaTikTok', '_plMLFee', 'h', require('./_imposto-da-tela') + pecas + '\nreturn calcPL(h);')(
       {}, [], { taxas: taxas || {}, aliquotas: {}, flex: {} }, () => 10, () => '2026-12-01', () => null, {}, h);
     return { margem: p.mc == null ? null : r2(p.mc), comissao: r2(p.tarifa) };
   };

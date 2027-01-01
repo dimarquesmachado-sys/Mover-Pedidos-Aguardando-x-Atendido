@@ -197,7 +197,7 @@ const espera = () => new Promise((r) => setImmediate(r));
       const mcSrc = recorte(js, '  const MC = (function(){', '\n  })();', 'o cálculo dos cards (MC)') + '\n  })();';
       const plSrc = recorte(js, 'function calcPL(h){', '\nlet _bqTimer', 'o cálculo do pedido (calcPL)');
       const rodar = (h, taxas) => new Function('TODOS', 'SKUINFO', 'CFG', 'aliqDe', 'diaVenda', 'tarifaEstimadaTikTok', 'nomeCanal', '_plMLFee', 'h',
-        pecas + '\n' + mcSrc + '\n' + plSrc + '\nconst p = calcPL(h); return { MC, p };')([h], {}, { taxas: taxas || { outro: 1 }, aliquotas: {}, flex: {} }, () => 10, () => '2026-12-01', () => null, (k) => k, {}, h);
+        require('./_imposto-da-tela') + pecas + '\n' + mcSrc + '\n' + plSrc + '\nconst p = calcPL(h); return { MC, p };')([h], {}, { taxas: taxas || { outro: 1 }, aliquotas: {}, flex: {} }, () => 10, () => '2026-12-01', () => null, (k) => k, {}, h);
       const item = { valor: 100, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100 }] };
       const r2 = (v) => Math.round(v * 100) / 100;
       const bate = (nome, h, esperado, frete, taxas) => {
