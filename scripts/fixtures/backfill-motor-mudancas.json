@@ -118,7 +118,7 @@
    "porque": "25/12/2026 (Codex #1862): a marca do Magalu só cancela venda do canal dele"
   },
   {
-   "nova": "  const _impV = require('./imposto-da-venda').criar(_CACHE_DIR), pctDaVenda = (dia, uf, doMes) => { const i = _impV.da(dia, uf); return i && i.pct != null ? i.pct : doMes((dia || '').slice(0, 7)); };   /* 01/01/2027: no Lucro Presumido, o % do estado do cliente; senão (ou se a conta não sai) a alíquota do mês. Quem lê refaz a conta */\n",
+   "nova": "  const pctDaVenda = require('./imposto-da-venda').praGravar(_CACHE_DIR, ate, (m) => { _spoolFalhou = m; }); if (_spoolFalhou) throw new Error('ABORTADO: ' + _spoolFalhou + ' — nada foi apagado');   /* 01/01/2027: no Lucro Presumido, o % do estado do cliente; nos outros meses, a alíquota do mês. Sem a conta, a rodada não troca o período (a trava do temporário, lá embaixo; Codex #2699) */\n",
    "velha": "",
    "porque": "01/01/2027: no Lucro Presumido, o imposto da venda é o do estado do cliente (lib/checkout/imposto-da-venda)"
   },

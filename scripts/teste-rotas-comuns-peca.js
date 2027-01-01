@@ -217,7 +217,7 @@ for (const [emp, pasta, tag, arq] of EMP) {
     if (k === 'GET /config-fiscal') r = _trocar(r, [
       [["if (method === 'GET') { json(res, 200, { ok: true, apuradas: ALIQ_PADRAO, apurados_meses: ALIQ_APURADOS, config: readJson(CFG_FILE, { aliquotas: {}, taxas: {} }),", "presumido: require('./imposto-da-venda').criar(CACHE_DIR).paraTela(require('./dia-venda-ml').diaSP(new Date().toISOString())) }); return true; }"],
         ["if (method === 'GET') { json(res, 200, { ok: true, apuradas: ALIQ_PADRAO, apurados_meses: ALIQ_APURADOS, config: readJson(CFG_FILE, { aliquotas: {}, taxas: {} }) }); return true; }"]],
-      [['const apuradasAntigas = Array.isArray(atual.apuradas) ? atual.apuradas : [];', 'atual.apuradas = chavesAno.length ? apuradasAntigas.filter(m => !chavesAno.includes(m) && !novasApuradas.includes(m)).concat(novasApuradas) : novasApuradas;'],
+      [['const apuradasAntigas = Array.isArray(atual.apuradas) ? atual.apuradas : [];', 'atual.apuradas = apuradasAntigas.filter(m => !chavesAno.includes(m) && !novasApuradas.includes(m)).concat(novasApuradas);'],
         ['const anoForm = chavesAno.length ? chavesAno[0].slice(0, 4) : null;', 'const apuradasAntigas = Array.isArray(atual.apuradas) ? atual.apuradas : [];', 'atual.apuradas = anoForm ? apuradasAntigas.filter(m => m.slice(0, 4) !== anoForm).concat(novasApuradas) : novasApuradas;']]]);
     if (k === 'GET /config-fiscal') r = _trocar(r, JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rotas-comuns-config-fiscal-trocas.json'), 'utf8'))[emp]);
     if (k === 'POST /sku-info') r = _trocar(r, [[['let _skuInfoCache = lerSkuInfoCache();', 'if (!_skuInfoCache) { _skuInfoCache = readJson(CACHE_SKUINFO, {}); gravarSkuInfoCache(_skuInfoCache); }'],

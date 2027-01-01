@@ -261,6 +261,60 @@
    "arquivo": "lib/checkout/imposto-da-venda.js",
    "de": "e.receiver_address || (e.destination && e.destination.shipping_address) || {}",
    "para": "e.receiver_address || {}"
+  },
+  {
+   "nome": "sem mês pra mostrar, apaga as marcas",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "atual.apuradas = apuradasAntigas.filter(",
+   "para": "atual.apuradas = !chavesAno.length ? novasApuradas : apuradasAntigas.filter("
+  },
+  {
+   "nome": "a bipada sem o estado da coleta",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(v.uf && !h.uf) h.uf=v.uf;",
+   "para": ""
+  },
+  {
+   "nome": "a coleta passa por cima da foto do pedido",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "if(v.uf && !h.uf) h.uf=v.uf;",
+   "para": "if(v.uf) h.uf=v.uf;"
+  },
+  {
+   "nome": "a caça grava com a alíquota do Simples",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "return i ? { aliq: i.pct, reserva: false, motivo: i.motivo } : aliqDe2(",
+   "para": "return i && i.pct != null ? { aliq: i.pct, reserva: false } : aliqDe2("
+  },
+  {
+   "nome": "a caça grava sem imposto",
+   "arquivo": "lib/checkout/magalu-caca.js",
+   "de": "      if (semImposto) { out.erro = 'o imposto do Lucro Presumido não saiu: ' + semImposto; return out; }\n",
+   "para": ""
+  },
+  {
+   "nome": "o backfill não fica sabendo que a conta não saiu",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "if (i && i.pct === null) falhou(",
+   "para": "if (false) falhou("
+  },
+  {
+   "nome": "o backfill gasta o Bling antes de ver que não há conta",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "  pct(ate, null, () => null); return pct;",
+   "para": "  return pct;"
+  },
+  {
+   "nome": "o backfill segue sem a conta do mês",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "(m) => { _spoolFalhou = m; }); if (_spoolFalhou) throw",
+   "para": "(m) => { _spoolFalhou = m; }); if (false) throw"
+  },
+  {
+   "nome": "o backfill troca com um estado sem percentual",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "(m) => { _spoolFalhou = m; }); if (_spoolFalhou)",
+   "para": "(m) => { _spoolFalhou = _spoolFalhou === undefined ? m : null; }); if (_spoolFalhou)"
   }
  ]
 }
