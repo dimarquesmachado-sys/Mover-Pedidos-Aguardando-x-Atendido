@@ -187,6 +187,10 @@ lançamentos da AMBTotal no Jodda. A trava é `lib/dre-ja-contado.js`: para, diz
 | estorno de devolução, ajuste e FBS da Shopee | a carteira (`sai_do_bolso`) | uma linha (D4); sem a recarga de Ads junto |
 | frete e coleta do Full da Magalu, MelhorEnvio avulso, Ads do TikTok | **não são contados hoje** | lançam-se à mão |
 
+**A venda devolvida na Shopee (31/12/2026):** no dashboard ela sai no dia da venda (o dono: "Dashboard faz sair no dia então") e fica só o que custou;
+aqui ela segue na receita, e os débitos da carteira também (`devolvidas=dentro`), porque o desconto é no mês da NF de devolução — passo que falta fazer, e
+espera a resposta da contabilidade sobre a venda de 2026 devolvida em 2027. O DRE mostra quanto é (`informativo` › `shopee_devolvidas`).
+
 **A conferir no D4:** o reembolso parcial pago ao cliente no ML (erro de expedição) — se a devolução do ML já o traz, também não se
 lança. **Pergunta pro dono/contabilidade:** o ICMS pago na compra de outro estado (DARE) já está no custo cadastrado do produto?
 O Jodda não tem essa trava: num dos meses, o frete do Full aparece igual ao centavo na linha do Full e nas despesas.

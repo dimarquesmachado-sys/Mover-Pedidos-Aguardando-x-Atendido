@@ -1,15 +1,18 @@
 {
  "origem": "As vendas desfeitas da Shopee (31/12/2026) — o dono: \"Tem.q ser no centavo, real, com prova e conferência\"",
- "_nota": "lib/shopee-vendas-desfeitas e a rota",
+ "_nota": "lib/shopee-vendas-desfeitas (a prova e a conta), quem lê (histórico, resumo da Shopee, DRE, tela) e as marcas",
  "testes": [
-  "scripts/teste-shopee-vendas-desfeitas.js"
+  "scripts/teste-shopee-vendas-desfeitas.js",
+  "scripts/teste-shopee-devolvida-fora-da-conta.js",
+  "scripts/teste-dre-mes.js",
+  "scripts/teste-dash-busca-soma.js"
  ],
  "mutacoes": [
   {
-   "nome": "m1 a devolução não entra na conta",
+   "nome": "m1 o frete da volta não entra na conta",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "sobra: cent(c.sobra - devolvido)",
-   "para": "sobra: cent(c.sobra)"
+   "de": "[cent(c.sobra - volta), cent(c.sobra - volta - c.final_shipping_fee)]",
+   "para": "[cent(c.sobra), cent(c.sobra - c.final_shipping_fee)]"
   },
   {
    "nome": "m2 a devolvida some da suspeita",
@@ -32,20 +35,20 @@
   {
    "nome": "m5 pedido de cancelamento vira cancelada",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "/^cancelled$/i",
-   "para": "/cancel/i"
+   "de": "CANCELADA = /^cancelled$/i",
+   "para": "CANCELADA = /cancel/i"
   },
   {
    "nome": "m6 a parte vira inteira",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "r.devolvido >= r.produtos - 0.02 ?",
-   "para": "r.devolvido > 0 ?"
+   "de": "return r.produtos > 0 ? 'parcial' :",
+   "para": "return r.produtos > 200 ? 'parcial' :"
   },
   {
-   "nome": "m7 sem o valor dos produtos vira inteira",
+   "nome": "m7 sem produto e com dinheiro pra loja vira devolvida inteira",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "r.produtos > 0 && r.devolvido",
-   "para": "r.devolvido"
+   "de": ": r.recebido <= 0 ? 'desfeita' : 'nao_fecha';",
+   "para": ": 'desfeita';"
   },
   {
    "nome": "m8 texto só de dígitos vai pro disco",
@@ -92,26 +95,14 @@
   {
    "nome": "m15 a que voltou ao normal fica na lista",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "else delete G.vendas[v.sn]; }",
-   "para": "}"
-  },
-  {
-   "nome": "m16 a que o lote calou e está normal fica",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (!mexeu(r) && !CANCELADA.test(String(x.situacao || '')))",
-   "para": "if (false)"
-  },
-  {
-   "nome": "m17 a cancelada de repasse normal some",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (!mexeu(r) && !CANCELADA.test(String(x.situacao || '')))",
-   "para": "if (!mexeu(r))"
+   "de": "{ marcada: a.marcada }); else delete G.vendas[v.sn]; };",
+   "para": "{ marcada: a.marcada }); };"
   },
   {
    "nome": "m18 lista que não veio = nenhuma",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (!Array.isArray(l)) throw new Error('a Shopee não respondeu os repasses",
-   "para": "if (false) throw new Error('a Shopee não respondeu os repasses"
+   "de": "if (!Array.isArray(l)) throw new Error('a Shopee não respondeu os repasses (",
+   "para": "if (false) throw new Error('a Shopee não respondeu os repasses ("
   },
   {
    "nome": "m19 histórico que não veio = vazio",
@@ -128,8 +119,8 @@
   {
    "nome": "m21 duas rodadas ao mesmo tempo",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (_rodando.has(o.empresa)) return { ocupado: true };",
-   "para": ""
+   "de": "if (_rodando.has(o.empresa)) return { ocupado: true };\n    _rodando.add(o.empresa);\n    try { return await _conferir",
+   "para": "_rodando.add(o.empresa);\n    try { return await _conferir"
   },
   {
    "nome": "m22 só a primeira página do histórico",
@@ -140,8 +131,8 @@
   {
    "nome": "m23 a regra velha vale",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "v.regra === REGRA &&",
-   "para": ""
+   "de": "if (objeto(v) && v.regra === REGRA && objeto(v.vendas)) return v;",
+   "para": "if (objeto(v) && objeto(v.vendas)) return v;"
   },
   {
    "nome": "m24 a tela não avisa que falta",
@@ -164,26 +155,434 @@
   {
    "nome": "m27 a antiga em aberto não é perguntada de novo",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "const vendas = abertas.concat(await",
+   "de": "const vendas = antigas.concat(await",
    "para": "const vendas = [].concat(await"
   },
   {
-   "nome": "m28 a terminada é perguntada toda noite",
+   "nome": "m28 a de mais de 400 dias é perguntada pra sempre",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "&& !TERMINOU.test(String(f.situacao || '')) && (f.tentativas",
-   "para": "&& (f.tentativas"
+   "de": "filter(([, f]) => f.dia < de && f.dia >= limite &&",
+   "para": "filter(([, f]) => f.dia < de &&"
   },
   {
    "nome": "m29 pergunta pra sempre",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "&& (f.tentativas || 0) < TENTATIVAS)",
-   "para": ")"
+   "de": "f.dia >= limite && (f.tentativas || 0) < TENTATIVAS)",
+   "para": "f.dia >= limite)"
   },
   {
    "nome": "m30 a em aberto puxa a marca pra trás",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
    "de": " && l[l.length - 1].dia >= de) G.proximo",
    "para": ") G.proximo"
+  },
+  {
+   "nome": "n1 o da ida não cobrado deixa a conta aberta",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": ".sort((a, b) => Math.abs(a) - Math.abs(b))[0]",
+   "para": "[1]"
+  },
+  {
+   "nome": "n2 o motoboy não entra no custo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "cent((f.motoboy || 0) - ficou(f))",
+   "para": "cent(0 - ficou(f))"
+  },
+  {
+   "nome": "n3 todo mundo paga motoboy",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "classificar(f) === 'desfeita' && ENTREGA_DA_LOJA.test(f.entrega || '')",
+   "para": "classificar(f) === 'desfeita'"
+  },
+  {
+   "nome": "n4 a cancelada paga motoboy",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "classificar(f) === 'desfeita' && ENTREGA_DA_LOJA",
+   "para": "ENTREGA_DA_LOJA"
+  },
+  {
+   "nome": "n5 sai antes de o pedido terminar",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "(f.voltou || !TERMINOU.test(String(f.situacao || '')) ? null :",
+   "para": "(f.voltou ? null :"
+  },
+  {
+   "nome": "n6 a marca vem depois",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "o.marcas.marcar(sns, TEXTO[tipo]); const foi = await mudar(sns, o.empresa, o.empresa + rot),",
+   "para": "const foi = await mudar(sns, o.empresa, o.empresa + rot); o.marcas.marcar(sns, TEXTO[tipo]); const"
+  },
+  {
+   "nome": "n7 a cópia fica duas vezes",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "    await supa('DELETE', linhas([para]) + lista(tem));\n",
+   "para": ""
+  },
+  {
+   "nome": "n8 apaga a única cópia",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "await supa('DELETE', linhas([para]) + lista(tem));",
+   "para": "await supa('DELETE', linhas([para]) + lista(tem)); await supa('DELETE', linhas([para]) + lista(sns)); await supa('DELETE', linhas([de]) + lista(tem));"
+  },
+  {
+   "nome": "n9 a que não respondeu volta",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "(rotulo(f) !== onde(f) && (!!rotulo(f) || ['parcial', 'recebida', 'nao_fecha'].includes(classificar(f))))",
+   "para": "rotulo(f) !== onde(f)"
+  },
+  {
+   "nome": "n10 a que virou parcial não volta",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "(!!rotulo(f) || ['parcial', 'recebida', 'nao_fecha'].includes(classificar(f)))",
+   "para": "!!rotulo(f)"
+  },
+  {
+   "nome": "n11 volta sem tirar a marca",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": " o.marcas.desmarcar(sns);",
+   "para": ""
+  },
+  {
+   "nome": "n12 o cache continua com o número velho",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "finally { _rodando.delete(o.empresa); if (r.sairam || r.voltaram) o.marcas.limparCache(); }",
+   "para": "finally { _rodando.delete(o.empresa); }"
+  },
+  {
+   "nome": "n13 o cache é limpo toda noite",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (r.sairam || r.voltaram) o.marcas.limparCache(); }",
+   "para": "if (o.marcas) o.marcas.limparCache(); }"
+  },
+  {
+   "nome": "n14 quem manda é o arquivo, não o banco",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "const f = rotuloDe(o.empresa, x.empresa); if (f) {",
+   "para": "const f = rotuloDe(o.empresa, x.empresa); if (false) {"
+  },
+  {
+   "nome": "n15 as que saíram não são mais lidas",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "base = linhas(empresasDe(o.empresa))",
+   "para": "base = linhas([o.empresa])"
+  },
+  {
+   "nome": "n16 banco que recusou passa calado",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!r || !r.ok) { let c = null;",
+   "para": "if (false) { let c = null;"
+  },
+  {
+   "nome": "n17 sem as marcas, sai assim mesmo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!o.marcas) return r;",
+   "para": ""
+  },
+  {
+   "nome": "n18 o período da que saiu é ignorado",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if ((de && f.dia < de) || (ate && f.dia > ate)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "n19 a que está voltando ainda conta",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!f.fora || f.voltou) continue;",
+   "para": "if (!f.fora) continue;"
+  },
+  {
+   "nome": "n20 a parcial conta como fora",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!f.fora || f.voltou) continue;",
+   "para": "if (f.voltou) continue;"
+  },
+  {
+   "nome": "n21 a cancelada entra no DRE",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "filtroDe([String(empresa), empresa + ROTULO.desfeita])",
+   "para": "filtroDe(empresasDe(empresa))"
+  },
+  {
+   "nome": "n22 o DRE perde a devolvida",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "SUPA_EMP_L = _comDev ? '?empresa=' + _desf.comDevolvidas(EMPRESA) : SUPA_EMP;",
+   "para": "SUPA_EMP_L = SUPA_EMP;"
+  },
+  {
+   "nome": "n23 o dashboard conta a devolvida",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "SUPA_EMP_L = _comDev ? '?empresa=' + _desf.comDevolvidas(EMPRESA) : SUPA_EMP;",
+   "para": "SUPA_EMP_L = '?empresa=' + _desf.comDevolvidas(EMPRESA);"
+  },
+  {
+   "nome": "n24 o DRE e o dashboard dividem o cache",
+   "arquivo": "lib/checkout/historico.js",
+   "de": " + (_comDev ? '|com-devolvidas' : '')",
+   "para": ""
+  },
+  {
+   "nome": "n25 a busca não diz que foi devolvida",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (_s) { g.cancelado = 1; g.situacao_mkt = _s; }",
+   "para": ""
+  },
+  {
+   "nome": "n26 a busca não acha a que saiu",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "'/rest/v1/vendas_historico?empresa=' + _desfB.filtroDe(_desfB.empresasDe(EMPRESA));",
+   "para": "'/rest/v1/vendas_historico?empresa=' + _desfB.filtroDe([EMPRESA]);"
+  },
+  {
+   "nome": "n27 o débito da que saiu conta de novo",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "if (doQueSaiu(x)) { dasQueSairam++; continue; }",
+   "para": ""
+  },
+  {
+   "nome": "n28 o que ela custou some",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "if (custoFora) { custoPorTipo.VENDA_DEVOLVIDA = custoFora;",
+   "para": "if (false) { custoPorTipo.VENDA_DEVOLVIDA = custoFora;"
+  },
+  {
+   "nome": "n29 o débito que só diz a devolução não acha a venda",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "String(x.order_sn || pedidoDe.get(String(x.refund_sn || '')) || '')",
+   "para": "String(x.order_sn || '')"
+  },
+  {
+   "nome": "n30 duas devoluções da mesma venda dobram o custo",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "(jaDita.has(saiu) ? 0 : fora.pedidos.get(saiu))",
+   "para": "fora.pedidos.get(saiu)"
+  },
+  {
+   "nome": "n31 o débito da que saiu vira de ninguém",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "x.quando <= fim && !doQueSaiu(x));",
+   "para": "x.quando <= fim);"
+  },
+  {
+   "nome": "n32 o DRE lê a carteira sem os débitos",
+   "arquivo": "lib/checkout/shopee-empresa.js",
+   "de": "fora = op && op.comDevolvidas ? { vendas: [], pedidos: new Map() } : require(",
+   "para": "fora = false ? { vendas: [], pedidos: new Map() } : require("
+  },
+  {
+   "nome": "n33 a marca do backfill não é gravada",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "if (!at[sn]) { at[sn] = new Date().toISOString(); n++; } return n; });",
+   "para": "return n; });"
+  },
+  {
+   "nome": "n34 o Hoje segue contando",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "v.cancelado_mkt = 1; v.situacao = texto; return true; }));",
+   "para": "return false; }));"
+  },
+  {
+   "nome": "n35 o finalizado segue contando",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "c2.cancelado = 1; c2.situacao_mkt = texto; return true; }));",
+   "para": "return false; }));"
+  },
+  {
+   "nome": "n36 a que voltou segue marcada pro backfill",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "if (at[sn]) { delete at[sn]; n++; } return n; });",
+   "para": "return n; });"
+  },
+  {
+   "nome": "n37 o que está sendo montado é guardado",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": " require('../vendas-ops').marcarHistoricoMexeu({ histCache: h }); },",
+   "para": " },"
+  },
+  {
+   "nome": "n38 a margem do dashboard no DRE ignora a devolvida",
+   "arquivo": "lib/dre-mes.js",
+   "de": "const doDash = (dd ? cent(dd.margem) || 0 : 0) - (shpOk && saiNoDash !== null ? sai - saiNoDash : 0);",
+   "para": "const doDash = 0;"
+  },
+  {
+   "nome": "n39 o DRE não pede as devolvidas",
+   "arquivo": "lib/dre-mes.js",
+   "de": "&so_leitura=1&devolvidas=dentro'",
+   "para": "&so_leitura=1'"
+  },
+  {
+   "nome": "n40 a etiqueta diz cancelada",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "? 'DEVOLVIDA' : 'CANCELADA'",
+   "para": "? 'CANCELADA' : 'CANCELADA'"
+  },
+  {
+   "nome": "n41 a soma da busca conta a devolvida",
+   "arquivo": "lib/checkout/painel/dashboard-buscar-pedido.js",
+   "de": "for(const h of extra){ if(h.cancelado) continue;",
+   "para": "for(const h of extra){"
+  },
+  {
+   "nome": "n42 o aviso das despesas some",
+   "arquivo": "lib/checkout/render-despesas-shopee.js",
+   "de": "if(vd.quantidade) h +=",
+   "para": "if(false) h +="
+  },
+  {
+   "nome": "n43 duas mudanças no banco ao mesmo tempo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (_rodando.has(o.empresa)) return { ocupado: true };\n    _rodando.add(o.empresa); const r =",
+   "para": "_rodando.add(o.empresa); const r ="
+  },
+  {
+   "nome": "n44 o repasse que faltou e não veio = nenhum",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!Array.isArray(l)) throw new Error('a Shopee não respondeu os repasses que faltavam",
+   "para": "if (!Array.isArray(l)) return new Map(); if (false) throw new Error('a Shopee não respondeu os repasses que faltavam"
+  },
+  {
+   "nome": "p1 a cancelada com repasse de mentira passa por normal",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "&& !CANCELADA.test(situacao) && !ANDANDO.test(situacao)) { normal(v);",
+   "para": "&& !ANDANDO.test(situacao)) { normal(v);"
+  },
+  {
+   "nome": "p2 a em andamento passa por normal",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "&& !CANCELADA.test(situacao) && !ANDANDO.test(situacao)) { normal(v);",
+   "para": "&& !CANCELADA.test(situacao)) { normal(v);"
+  },
+  {
+   "nome": "p3 o repasse de mentira da cancelada vira ganho",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "Math.min(0, r)) :",
+   "para": "r) :"
+  },
+  {
+   "nome": "p4 o que passou pela carteira não vale",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "cent(f.carteira != null ? f.carteira : Math.min(0, r))",
+   "para": "cent(Math.min(0, r))"
+  },
+  {
+   "nome": "p5 a devolvida depois de paga não aparece",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "? (disco.estorno.has(v.sn) ? disco.estorno.get(v.sn) : antes.estorno) || 0 : 0;",
+   "para": "? 0 : 0;"
+  },
+  {
+   "nome": "p6 o débito da já refeita soma de novo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "const estorno = r && !(r.devolvido > 0) ? (disco",
+   "para": "const estorno = r ? (disco"
+  },
+  {
+   "nome": "p7 devolução de uma parte vira inteira",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "return ficou(f) <= 0 ? 'desfeita' : 'parcial';",
+   "para": "return 'desfeita';"
+  },
+  {
+   "nome": "p8 o débito só com o número da devolução não acha o pedido",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "pedidoDe = (x) => txt(x.order_sn) || doNumero.get(txt(x.refund_sn)) || ''",
+   "para": "pedidoDe = (x) => txt(x.order_sn) || ''"
+  },
+  {
+   "nome": "p9 qualquer débito é devolução",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (TIPO_DEVOLUCAO.test(String(x.tipo || '').toUpperCase())) soma(estorno, p, -v);",
+   "para": "soma(estorno, p, -v);"
+  },
+  {
+   "nome": "p10 devolução cancelada conta",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "devs.filter((d) => !/^cancelled$/i.test(txt(d.status)))",
+   "para": "devs.filter(() => true)"
+  },
+  {
+   "nome": "p11 a que saiu da conta não é mais conferida",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "f.dia >= limite && (f.tentativas || 0) < TENTATIVAS)",
+   "para": "f.dia >= limite && !TERMINOU.test(String(f.situacao || '')) && (f.tentativas || 0) < TENTATIVAS)"
+  },
+  {
+   "nome": "p12 sem situação vira normal",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "!pediu && situacao && !CANCELADA",
+   "para": "!pediu && !CANCELADA"
+  },
+  {
+   "nome": "q1 o custo corrigido não alcança a devolvida",
+   "arquivo": "lib/vendas-ops.js",
+   "de": "'?empresa=' + require('./shopee-vendas-desfeitas').comDevolvidas(empresa)",
+   "para": "'?empresa=eq.' + empresa"
+  },
+  {
+   "nome": "q2 o imposto corrigido não alcança a devolvida",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "'?empresa=' + require('./shopee-vendas-desfeitas').comDevolvidas(empresa)",
+   "para": "'?empresa=eq.' + empresa"
+  },
+  {
+   "nome": "r1 a marca que não gravou passa calada",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "&& D().writeJson(arq, at) === false) throw",
+   "para": "&& D().writeJson(arq, at) === 'x') throw"
+  },
+  {
+   "nome": "r2 a marca grava por cima do arquivo que não leu",
+   "arquivo": "lib/checkout/cancelados-empresa.js",
+   "de": "if (require('fs').existsSync(arq)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "r3 a volta que parou no meio deixa a marca",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "fora = v.fora || a.fora;",
+   "para": "fora = v.fora;"
+  },
+  {
+   "nome": "r4 o repasse que não veio zera o custo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "(oi && lerRepasse(oi)) || antes.repasse || null",
+   "para": "(oi && lerRepasse(oi)) || null"
+  },
+  {
+   "nome": "r5 o motoboy muda de preço depois",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "const m = antes.motoboy || num(",
+   "para": "const m = num("
+  },
+  {
+   "nome": "r6 a carteira que não se lê = nenhum débito",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!objeto(v) && fs.existsSync(arq)) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "r7 o débito que sumiu do arquivo some da conta",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "disco.estorno.get(v.sn) : antes.estorno)",
+   "para": "disco.estorno.get(v.sn) : 0)"
+  },
+  {
+   "nome": "s1 a marca pendente não fica escrita",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "{ for (const sn of semSair) G.vendas[sn].marcada = rot; guardar(); }",
+   "para": "{ }"
+  },
+  {
+   "nome": "s2 a pendente que voltou ao normal fica marcada",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (fora || a.marcada) G",
+   "para": "if (fora) G"
+  },
+  {
+   "nome": "s3 a pendente que virou parcial fica marcada",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": " else if (antes.marcada) f.marcada = antes.marcada;",
+   "para": ""
   }
  ]
 }

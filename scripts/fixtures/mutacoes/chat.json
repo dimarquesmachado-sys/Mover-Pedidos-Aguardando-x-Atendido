@@ -127,8 +127,8 @@
   {
    "nome": "C16 cache da lista inteira misturado com o padrão",
    "arquivo": "lib/checkout/historico.js",
-   "de": "const cacheKey = deL + '|' + ateL + (_skusTodos ? '|skus-todos' : '');",
-   "para": "const cacheKey = deL + '|' + ateL;",
+   "de": "const cacheKey = deL + '|' + ateL + (_skusTodos ? '|skus-todos' : '') +",
+   "para": "const cacheKey = deL + '|' + ateL +",
    "testes": [
     "scripts/teste-chat-analise.js"
    ]

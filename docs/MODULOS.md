@@ -276,7 +276,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/shopee-ads-repasse.js` — o Ads que a Shopee desconta do repasse, guardado por pedido, e desde quando se sabe.
 - `lib/shopee-conciliar.js` — concilia a carteira da Shopee com o escrow, pedido a pedido.
 - `lib/shopee-devolucoes.js` — devoluções e carteira da Shopee, e de qual devolução é cada débito.
-- `lib/shopee-vendas-desfeitas.js` — (31/12) as vendas da Shopee que foram devolvidas ou canceladas, pelo repasse que ela responde de cada uma: a prova, venda por venda, antes de tirar qualquer uma do dashboard. O ano na 1ª subida, os últimos 75 dias toda madrugada; nada vai ao Bling e nenhum número muda.
+- `lib/shopee-vendas-desfeitas.js` — (31/12) as vendas da Shopee que foram devolvidas ou canceladas, pelo repasse e pela situação que ela responde de cada uma (e pelo que saiu da carteira, na devolvida depois de paga): a prova, venda por venda, e a conta — a devolvida inteira e a cancelada saem do histórico no dia da venda (o rótulo da linha, que dá pra desfazer) e o que custaram entra nas despesas uma vez só; o DRE continua com a devolvida até o desconto pela NF de devolução. O ano na 1ª subida, os últimos 75 dias toda madrugada; nada vai ao Bling.
 - `lib/shopee-escrow.js` — a fórmula do escrow (repasse) da Shopee.
 - `lib/supabase.js` — acesso ao histórico de vendas no Supabase, com as envs de cada empresa.
 - `lib/tarifa-canal-regra.js` — (24/12) a tarifa do canal pela REGRA OFICIAL num preço — Shopee (faixas por preço do item + fixo por item; o seguro de envio do vendedor, R$ 0,49 por pedido, só na loja que tem) e TikTok Shop (10% + R$ 4 / 6% + R$ 6 + 6% do programa de envio), com vigência, fonte e a conferência contra vendas reais; conta pura em centavos, `ok:false` quando não há número (ML e Magalu ficam fora de propósito). É a parcela "tarifa" da calculadora de margem da Esteira.
@@ -371,7 +371,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/devolvidos-tiktok-shopee.js` — (30/12) as vendas do TikTok (reembolso ao comprador no extrato) e da Shopee (devolução paga ou debitada na carteira) com dinheiro devolvido, lidas do que as coletas já guardam, sem rede; alimenta a conferência das notas.
 - `lib/checkout/cancelados-bling-vigia.js` — vigia dos pedidos que o Bling já cancelou com a nota ainda autorizada.
 - `lib/checkout/cancelamentos-aviso.js` — (26/12) o aviso de cancelamentos do dashboard: separa o dia sem venda da leitura do Bling que falhou, e escreve a frase da tela.
-- `lib/checkout/cancelados-empresa.js` — monta, por empresa, a varredura de cancelados (a regra é a de `lib/imposto-cancelados`): Bling, Shopee e Magalu (a coleta diária e o cofre do financeiro).
+- `lib/checkout/cancelados-empresa.js` — monta, por empresa, a varredura de cancelados (a regra é a de `lib/imposto-cancelados`): Bling, Shopee e Magalu (a coleta diária e o cofre do financeiro). E as marcas da venda devolvida que sai da conta (`desfeitas`), que dá pra desfazer.
 - `lib/checkout/chat-analise.js` — o chat de análise do dashboard: consulta os números da empresa e conversa com o modelo. (23/12) A consulta direta (`{ consulta, entrada }`, só admin): uma consulta respondida sem o modelo e sem contar pergunta — é por ela que o conector de leitura lê os números.
 - `lib/checkout/chat-calendario.js` — calendário comercial do chat de análise (datas promocionais e feriados).
 - `lib/checkout/chat-conversas.js` — as conversas guardadas do chat de análise, por empresa.

@@ -82,7 +82,7 @@ const muda = (tributo, de, campos, liga) => ({ tributo, de, campos: campos || {}
   let d = await pede('2026-12');
   assert.ok(d.presumido === undefined && d.margem_antes_impostos === undefined && !('sobre_o_lucro' in d.resultado) && d.imposto.estado === 'estimado' && d.margem_contribuicao === R(400 - 100) && pedidos.length === 3, 'dezembro continua no Simples, sem leitura a mais');
   d = await pede('2027-02');
-  assert.deepStrictEqual(pedidos.filter((u) => u.includes('historico')).map((u) => u.split('?')[1]).sort(), ['de=2027-01-01&ate=2027-01-31&so_leitura=1', 'de=2027-02-01&ate=2027-02-28&so_leitura=1'], 'uma leitura por mês, e a deste mês é a mesma da receita bruta');
+  assert.deepStrictEqual(pedidos.filter((u) => u.includes('historico')).map((u) => u.split('?')[1]).sort(), ['de=2027-01-01&ate=2027-01-31&so_leitura=1&devolvidas=dentro', 'de=2027-02-01&ate=2027-02-28&so_leitura=1&devolvidas=dentro'], 'uma leitura por mês, e a deste mês é a mesma da receita bruta');
   assert.deepStrictEqual([d.margem_contribuicao, d.margem_pedidos, d.margem_dashboard, d.imposto, d.margem_antes_impostos], [null, null, null, null, R(180000 * 0.5 - 100)], 'sem o ICMS a margem não tem número; a parte de antes dos impostos, sim');
   assert.ok(/falta o imposto \(PIS, Cofins, ICMS/.test(d.avisos.join()) && d.avisos.some((t) => /dashboard ainda desconta/.test(t)));
   assert.deepStrictEqual([d.presumido.lucro.irpj.mes + d.presumido.lucro.csll.mes, d.resultado.sobre_o_lucro, d.resultado.confirmado.lucro_liquido], [R(4104), { irpj: R(2160), csll: R(1944) }, null]);

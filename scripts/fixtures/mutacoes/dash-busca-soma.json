@@ -50,7 +50,7 @@
   {
    "nome": "m8 o do histórico fora do Σ",
    "arquivo": "lib/checkout/painel/dashboard-buscar-pedido.js",
-   "de": "for(const h of extra){ T.n++;",
+   "de": "for(const h of extra){ if(h.cancelado) continue; T.n++;",
    "para": "for(const h of []){ T.n++;"
   },
   {

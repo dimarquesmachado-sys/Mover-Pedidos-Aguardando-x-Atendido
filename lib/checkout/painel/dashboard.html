@@ -155,6 +155,8 @@ function estiloLinha(h){
   return 'border-left:3px solid rgba(52,211,153,.45)';   // ativa saudavel
 }
 
+/* 31/12: a venda devolvida na Shopee que saiu da conta não é "cancelada": a etiqueta diz qual das duas */
+function rotuloFora(h){ return /devolvid/i.test(String((h && (h.situacao_mkt || h._sit)) || '')) ? 'DEVOLVIDA' : 'CANCELADA'; }
 function prepararVendas(){
   const _sit = {}; (VENDAS||[]).forEach(v=>{ if(v&&v.numero!=null) _sit[String(v.numero)]=v; });
   (DADOS||[]).forEach(h=>{ if(h.cancelado) h._cancelado=true;   // marca vinda do SERVIDOR — vale mesmo se o pedido não estiver na lista de vendas
@@ -588,7 +590,7 @@ const ROT_DESP_ML = [['ads', 'Ads'], ['full', 'armazenagem Full'], ['devolucao',
 /* 27/12: e as da Shopee também dizem o que são. O dono, com "despesas da Shopee R$ 300,00" no Ontem: "Por exemplo esses 300 reais Shopee, donde vieram?" — era a
    recarga de Ads, que sai da carteira de uma vez e é contada no dia em que sai (escolha dele, 22/12). Os tipos são os da carteira (os mesmos de lib/dre-mes);
    o detalhe só aparece se fecha com o total. */
-const ROT_DESP_SHP = [['recarga de Ads', /^(ADS_TOPUP|SPM_DEDUCT|SVS_PAYMENT_DEDUCT)$/], ['devoluções', /^ADJUSTMENT_FOR_RR/], ['armazenagem Full', /^FBS_FEE$/], ['ajustes', /./]];
+const ROT_DESP_SHP = [['recarga de Ads', /^(ADS_TOPUP|SPM_DEDUCT|SVS_PAYMENT_DEDUCT)$/], ['devoluções', /^(ADJUSTMENT_FOR_RR|VENDA_DEVOLVIDA)/], ['armazenagem Full', /^FBS_FEE$/], ['ajustes', /./]];
 function partesSHP(tipos, total){
   const soma = {}; let t = 0;
   Object.keys(tipos || {}).forEach(function(k){ const v = Number(tipos[k]) || 0, r = ROT_DESP_SHP.filter(function(x){ return x[1].test(k); })[0]; if(!v || !r) return; soma[r[0]] = (soma[r[0]] || 0) + v; t += v; });
