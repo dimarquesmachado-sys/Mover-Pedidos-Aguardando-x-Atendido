@@ -1,0 +1,62 @@
+{
+ "origem": "01/01/2027 — GPT GD02: o filtro \"Lucro (1)\" da Análise baixava duas vendas, a devolvida com a margem dela",
+ "testes": [
+  "scripts/teste-analise-linha-desfeita.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a desfeita bipada volta com número",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
+   "de": "let LP = L.map(h=>({h:h, P:contaDaLinha(h)}));",
+   "para": "let LP = L.map(h=>({h:h, P:calcPL(h)}));"
+  },
+  {
+   "nome": "a desfeita não bipada volta com número",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
+   "de": "LP.concat(LS.map(h=>({h:h,P:contaDaLinha(h)})))",
+   "para": "LP.concat(LS.map(h=>({h:h,P:calcPL(h)})))"
+  },
+  {
+   "nome": "a devolução em andamento perde o número",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
+   "de": "return h._cancelado ? Object.assign({}, P, SEM_NUMERO) : P;",
+   "para": "return h._cancelado || h.devolucao ? Object.assign({}, P, SEM_NUMERO) : P;"
+  },
+  {
+   "nome": "o imposto da desfeita fica",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
+   "de": "custoOk: false, imposto: null, tarifa: null, frV: null, credito: null, mc: null, freteRec",
+   "para": "custoOk: false, tarifa: null, frV: null, credito: null, mc: null, freteRec"
+  },
+  {
+   "nome": "o frete recebido da desfeita fica",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
+   "de": "mc: null, freteRec: null, desconto: null }",
+   "para": "mc: null, desconto: null }"
+  },
+  {
+   "nome": "a unidade da desfeita soma no Excel",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
+   "de": "fora?'':unid",
+   "para": "unid"
+  },
+  {
+   "nome": "a situação da desfeita some do Excel",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
+   "de": "fora?rotuloFora(h):(h._sit",
+   "para": "false?rotuloFora(h):(h._sit"
+  },
+  {
+   "nome": "a fonte da tarifa da desfeita fica",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
+   "de": "txt(fora?'':fonteDaTarifa(P))",
+   "para": "txt(fonteDaTarifa(P))"
+  },
+  {
+   "nome": "a fonte do frete da desfeita fica",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
+   "de": "txt(fora?'':P.frFonte==='ml'",
+   "para": "txt(P.frFonte==='ml'"
+  }
+ ]
+}

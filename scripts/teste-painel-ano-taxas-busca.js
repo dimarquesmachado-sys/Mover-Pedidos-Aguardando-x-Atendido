@@ -207,7 +207,7 @@ const espera = () => new Promise((r) => setImmediate(r));
         linha(js, /^const CANAIS_CFG = [^\n]+$/m, 'os canais'), linha(js, /^const canalKey = [^\n]+$/m, 'o canalKey'),
         recorte(js, 'function freteDoPedido(h){', '/* 14/12 (o Diego:', 'a decisão do frete (freteDoPedido)')].join('\n');
       const rodaMC = (pedidos) => new Function('TODOS', 'SKUINFO', 'CFG', 'aliqDe', 'diaVenda', 'tarifaEstimadaTikTok', 'nomeCanal',
-        pecasMC + '\n' + mcSrc + '\nreturn MC;')(pedidos, {}, { taxas: { shopee: 20, magalu: 16, ml: 14 }, aliquotas: {}, flex: {} }, () => 10, () => '2026-11-10', () => null, (k) => k);
+        require('./_imposto-da-tela') + pecasMC + '\n' + mcSrc + '\nreturn MC;')(pedidos, {}, { taxas: { shopee: 20, magalu: 16, ml: 14 }, aliquotas: {}, flex: {} }, () => 10, () => '2026-11-10', () => null, (k) => k);
       const shopee = { marketplace: 'shopee', valor: 100, vprod_nf: 100, renda_canal: 80, escrow_final: true, frete_vendedor_shopee: 10, itens: [{ sku: 'A', qtd: 1, custo: 40, valor_total: 100 }] };
       let MC = rodaMC([shopee]);
       let total = Math.round((100 - MC.imp - MC.cus - MC.mc) * 100) / 100;

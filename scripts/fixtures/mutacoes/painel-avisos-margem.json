@@ -165,13 +165,13 @@
   {
    "nome": "b5 o imposto recalculado some com alerta",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "+ quais, _recImp]);",
+   "de": "+ quais, _pres, _recImp]);",
    "para": "+ quais]);"
   },
   {
    "nome": "b6 o imposto recalculado some sem alerta",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "return balao('imposto', false, 'Impostos', [_recImp]);",
+   "de": "return balao('imposto', false, 'Impostos', [_pres, _recImp]);",
    "para": "return '';"
   },
   {

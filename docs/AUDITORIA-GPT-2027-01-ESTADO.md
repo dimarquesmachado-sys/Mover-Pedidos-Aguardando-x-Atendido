@@ -93,7 +93,7 @@ código antigo, saídas sem posição e caixas do mesmo produto com tamanhos dif
 
 | Ficha | P | O problema, em uma frase | Onde | Estado |
 |---|---|---|---|---|
-| GD02 | P1 | O filtro "Lucro (1)" mostra uma venda e o **Excel baixa duas**, com a devolvida levando margem: somar a coluna dobra o lucro. | `painel/dashboard-analise.js` | ⬜ |
+| GD02 | P1 | O filtro "Lucro (1)" mostra uma venda e o **Excel baixa duas**, com a devolvida levando margem: somar a coluna dobra o lucro. | `painel/dashboard-analise.js` | ✅ #2715: a venda desfeita não tem número em lugar nenhum da Análise (contador, filtro, resumo, tabela, cartões e Excel leem a mesma conta) |
 | GD11 | P2 | **Cancelar o aviso** do Excel do período longo deixa o botão travado até recarregar a página. | `painel/dashboard.html` (≈2185–2214) | ⬜ |
 | GD04 | P1 | O **Excel do histórico sai incompleto sem avisar** quando uma página falha (201 → 200), para em 40 mil pedidos calado, e mistura canais se o filtro muda no meio. | `painel/dashboard.html` (≈2185–2214) | ⬜ |
 | GD05 | P1 | O servidor do histórico pode **repetir ou perder pedido entre páginas** (venda nova no meio, teto de 80 mil linhas calado, resposta do banco cortada em 1.000 linhas com pedido pela metade). | `lib/checkout/historico.js` | ⬜ |
