@@ -158,7 +158,7 @@
   {
    "nome": "a29 já estava e escreve",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (igual(t, ja)) return fim('confirmado', ja.length ? 'já estava assim' : 'já estava sem atacado');",
+   "de": "if (pronto(t)) return fim('confirmado', ja.length ? 'já estava assim' : 'já estava sem atacado');",
    "para": ""
   },
   {
@@ -182,7 +182,7 @@
   {
    "nome": "a33 aceito é feito, sem conferir",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (igual(d, ja)) return fim",
+   "de": "if (pronto(d)) return fim",
    "para": "if (true) return fim"
   },
   {
@@ -266,14 +266,14 @@
   {
    "nome": "b2 recusou de verdade e tenta de novo",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "const antigo = recusou(r) && !ja.length && t.fixas.length && !t.pct.length &&",
-   "para": "const antigo = recusou(r) && !ja.length &&"
+   "de": "const antigo = recusou(r) && r.status !== 409 && !ja.length && t.fixas.length && !t.pct.length &&",
+   "para": "const antigo = recusou(r) && r.status !== 409 && !ja.length &&"
   },
   {
    "nome": "b3 na dúvida vai pelo caminho antigo",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "const antigo = recusou(r) && !ja.length",
-   "para": "const antigo = !(r.status >= 200 && r.status < 300) && !ja.length"
+   "de": "const antigo = recusou(r) && r.status !== 409 && !ja.length",
+   "para": "const antigo = !(r.status >= 200 && r.status < 300) && r.status !== 409 && !ja.length"
   },
   {
    "nome": "b4 não tenta o caminho antigo",
@@ -346,6 +346,60 @@
    "arquivo": "lib/ml-atacado-envio.js",
    "de": "min_purchase_unit: f.min, eligible: true }",
    "para": "min_purchase_unit: f.min }"
+  },
+  {
+   "nome": "b16 a versão que mudou no meio vira recusa",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (r.status === 409 && /version/i.test(PE.recusaDoML(r))) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "b17 qualquer 409 manda de novo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "r.status === 409 && /version/i.test(PE.recusaDoML(r))",
+   "para": "r.status === 409"
+  },
+  {
+   "nome": "b18 manda de novo sem olhar o preço",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (w.amount !== a.preco || que(n) !== que(t))",
+   "para": "if (que(n) !== que(t))"
+  },
+  {
+   "nome": "b19 manda de novo por cima do atacado que mudou",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (w.amount !== a.preco || que(n) !== que(t))",
+   "para": "if (w.amount !== a.preco)"
+  },
+  {
+   "nome": "b20 manda de novo com a versão velha",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "t = n; r = await escreve",
+   "para": "r = await escreve"
+  },
+  {
+   "nome": "b21 a faixa que mudou só de data vale como a mesma",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": ", Object.entries(p.conditions || {}).sort()]",
+   "para": "]"
+  },
+  {
+   "nome": "b22 dois 409 viram o cadastro antigo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "recusou(r) && r.status !== 409 && !ja.length",
+   "para": "recusou(r) && !ja.length"
+  },
+  {
+   "nome": "b23 o 409 que tinha entrado vira preço que mudou",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (n && pronto(n) && w &&",
+   "para": "if (false && w &&"
+  },
+  {
+   "nome": "b24 a faixa agendada vale como feita",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "igual(x, ja) && valendo(x, a.preco, o) === ja.length;",
+   "para": "igual(x, ja);"
   }
  ]
 }
