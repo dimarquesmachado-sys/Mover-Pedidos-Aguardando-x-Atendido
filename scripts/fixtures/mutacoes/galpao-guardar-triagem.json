@@ -13,7 +13,7 @@
   {
    "nome": "m2 a rota não pergunta pela triagem (a peça fica sem resposta)",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "      if (itDev) { try { tri = await triagem().triagemDe({ empresa: EU, nota: String(body.nota) }); }",
+   "de": "      if (itDev) { try { tri = await triagem().triagemDe({ empresa: EU, nota: String(body.nota), fresca: true }); }",
    "para": "      if (itDev) { try { tri = { ok: false, sem_config: true, erro: 'x' }; }"
   },
   {
@@ -103,7 +103,7 @@
   {
    "nome": "m15 a resposta boa nunca é guardada",
    "arquivo": "lib/galpao-triagem-devolucao.js",
-   "de": "    guardadas.set(k, { em: agora(), r: resp });",
+   "de": "    if (!ja || !(ja.pedi > pedi)) guardadas.set(k, { em: agora(), pedi, r: resp });",
    "para": ""
   },
   {
