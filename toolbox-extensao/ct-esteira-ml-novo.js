@@ -141,8 +141,8 @@
          tela \u00e9 salvo de novo, em vez de se dizer "salvo" de uma coisa que pode n\u00e3o estar mais no servidor */
       retoma: function (id) { var s = o.de(id); if (s) { s.parado = false; s.ultimo = null; tocou(id); } } };
   }
-  /* "29/12 14:05", no rel\u00f3gio de quem est\u00e1 olhando; o que n\u00e3o \u00e9 data n\u00e3o vira data */
-  function quandoFoi(iso) { var q = new Date(iso), z = function (n) { return (n < 10 ? '0' : '') + n; }; return iso && !isNaN(q.getTime()) ? z(q.getDate()) + '/' + z(q.getMonth() + 1) + ' ' + z(q.getHours()) + ':' + z(q.getMinutes()) : ''; }
+  /* "29/12 14:05", na hora de S\u00e3o Paulo, a da opera\u00e7\u00e3o, e n\u00e3o a do computador (01/01/2027); o que n\u00e3o \u00e9 data n\u00e3o vira data */
+  function quandoFoi(iso) { var q = new Date(iso); if (!iso || isNaN(q.getTime())) return ''; var v = {}; new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(q).forEach(function (x) { v[x.type] = x.value; }); return v.day + '/' + v.month + ' ' + v.hour + ':' + v.minute; }
   /* trocou a categoria: a ficha t\u00e9cnica \u00e9 outra, e o que a pessoa j\u00e1 preencheu nos campos que continuam fica */
   function esteiraPorCategoria(it, cat) {
     it.cat = cat; if (!cat || !cat.folha) return it; var v = it.valores, novo = {};

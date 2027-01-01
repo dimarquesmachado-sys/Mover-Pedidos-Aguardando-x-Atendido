@@ -13,7 +13,7 @@ async function carregar() {
 
 function mostrarStatus(s) {
   if (!s) { $('status').textContent = 'Ainda sem sincronização.'; return; }
-  const q = s.quando ? new Date(s.quando).toLocaleString('pt-BR') : '';
+  const q = s.quando ? new Date(s.quando).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
   let linha;
   if (s.etapa === 'sync' && s.ok) {
     const noMapa = (s.resposta && s.resposta.total_no_mapa != null) ? (', no mapa ' + s.resposta.total_no_mapa) : '';

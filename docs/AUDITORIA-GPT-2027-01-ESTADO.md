@@ -61,12 +61,14 @@ Estado: ⬜ ninguém pegou · 🚧 em andamento (ver o quadro) · ✅ entrou (co
 
 | Ficha | P | O problema, em uma frase | Onde | Estado |
 |---|---|---|---|---|
-| GW01 | P1 | No lançamento **manual do estoque FULL em DEFEITOS**, o depósito fica gravado num campo (`estoque_deposito`) e a triagem lê outro (`nf_devolucao_deposito`): o WMS deixa guardar a peça com defeito em posição de venda. | Devoluções: `lib/nf-devolucao-deposito.js`, `amb-devolucoes/lib-AMB/rotas-admin-AMB.js`, `lib/triagem-da-devolucao.js` | ⬜ |
-| GW02 | P1 | Quando a NF é vinculada mas a **gravação do depósito falha**, a resposta volta "ok" e o painel aceita: a nota nova fica igual a uma nota antiga sem depósito, e o WMS deixa guardar como boa. | Devoluções: `rotas-admin-AMB.js`, `app-AMB.js`, `painel-gerar-nf.js`, `lib/triagem-da-devolucao.js` | ⬜ |
+| GW01 | P1 | No lançamento **manual do estoque FULL em DEFEITOS**, o depósito fica gravado num campo (`estoque_deposito`) e a triagem lê outro (`nf_devolucao_deposito`): o WMS deixa guardar a peça com defeito em posição de venda. | Devoluções: `lib/nf-devolucao-deposito.js`, `amb-devolucoes/lib-AMB/rotas-admin-AMB.js`, `lib/triagem-da-devolucao.js` | ✅ Devoluções #764 (01/01/2027): a decisão é gravada na NF **antes** de lançar o estoque (em DEFEITOS, sem ela gravada não lança), e a rota antiga cai na mesma porta |
+| GW02 | P1 | Quando a NF é vinculada mas a **gravação do depósito falha**, a resposta volta "ok" e o painel aceita: a nota nova fica igual a uma nota antiga sem depósito, e o WMS deixa guardar como boa. | Devoluções: `rotas-admin-AMB.js`, `app-AMB.js`, `painel-gerar-nf.js`, `lib/triagem-da-devolucao.js` | ✅ Devoluções #765 (01/01/2027): a escolha fica no card antes de gerar a NF e entra na mesma gravação do vínculo, também quando é a extensão que registra; depósito que não grava volta "pendente", nunca "ok" |
 
 Ordem: GW01 e depois GW02. São a frente nº 1 do relatório (destino físico da peça). O GW03, do lado do Mover, é independente e anda em paralelo.
 Pergunta de campo nº 1 do relatório é desta conversa: o SQL `sql/2026-12-31-nf-devolucao-deposito.sql` foi aplicado em todas as tabelas?
 Quantas notas novas têm FULL em DEFEITOS sem a decisão na NF? (medir só lendo; corrigir em lote só depois de conferir com o dono).
+**Resposta (01/01/2027, consultas só de leitura que o dono rodou no Supabase):** o SQL está aplicado nas três tabelas (`devolucoes`, `devolucoes_amb`,
+`devolucoes_girassol`), e há **zero** notas FULL em DEFEITOS nas três empresas: o furo do GW01 existia e não chegou a acontecer. Nada a corrigir em lote.
 
 ### WMS do galpão
 

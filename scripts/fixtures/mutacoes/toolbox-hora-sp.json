@@ -1,0 +1,51 @@
+{
+ "origem": "01/01/2027 — a hora que a Toolbox mostra é a de São Paulo",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas).",
+ "testes": [
+  "scripts/teste-toolbox-hora-sp.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 coleta",
+   "arquivo": "toolbox-extensao/coleta.js",
+   "de": "toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })",
+   "para": "toLocaleString('pt-BR')"
+  },
+  {
+   "nome": "c2 mm",
+   "arquivo": "toolbox-extensao/mm.js",
+   "de": "toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })",
+   "para": "toLocaleString('pt-BR')"
+  },
+  {
+   "nome": "c3 nf",
+   "arquivo": "toolbox-extensao/ct-nf.js",
+   "de": "referencia.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })",
+   "para": "referencia.toLocaleString('pt-BR')"
+  },
+  {
+   "nome": "c4 frágil",
+   "arquivo": "toolbox-extensao/options.js",
+   "de": "toLocaleString(\"pt-BR\", { timeZone: \"America/Sao_Paulo\" })",
+   "para": "toLocaleString(\"pt-BR\")"
+  },
+  {
+   "nome": "c5 anunciar no ML",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour",
+   "para": "day: '2-digit', month: '2-digit', hour"
+  },
+  {
+   "nome": "c6 meia-noite vira 24",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "hourCycle: 'h23'",
+   "para": "hourCycle: 'h24'"
+  },
+  {
+   "nome": "c7 o que não é data",
+   "arquivo": "toolbox-extensao/ct-esteira-ml-novo.js",
+   "de": "if (!iso || isNaN(q.getTime())) return '';",
+   "para": "if (isNaN(q.getTime())) return '';"
+  }
+ ]
+}
