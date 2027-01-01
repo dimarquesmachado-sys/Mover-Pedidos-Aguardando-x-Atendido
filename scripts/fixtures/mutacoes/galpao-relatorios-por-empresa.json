@@ -7,8 +7,8 @@
   {
    "nome": "m1 A035 a rejeitada some",
    "arquivo": "lib/galpao-historico.js",
-   "de": "return { ok: true, linhas, inteiro: f.inteiro, antiga, descartadas };",
-   "para": "return { ok: true, linhas, inteiro: f.inteiro, antiga, descartadas: 0 };"
+   "de": "antiga, descartadas }, incompletas",
+   "para": "antiga, descartadas: 0 }, incompletas"
   },
   {
    "nome": "m2 A035 o resto do corte conta como estragada",

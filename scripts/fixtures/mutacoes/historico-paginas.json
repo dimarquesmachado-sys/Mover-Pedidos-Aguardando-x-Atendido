@@ -1,0 +1,152 @@
+{
+ "origem": "01/01/2027 — GPT GD05: a lista do período longo repetia ou perdia pedido entre páginas, parava em 80 mil linhas calada e entregava pedido pela metade",
+ "testes": [
+  "scripts/teste-historico-paginas.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "para na primeira resposta do banco",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "(total === null ? l.length < POR_VEZ : linhas.length >= total)) break;",
+   "para": "true) break;"
+  },
+  {
+   "nome": "sem o total do banco, confia no tamanho da resposta",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "total = m ? Number(m[1]) : null;",
+   "para": "total = null;"
+  },
+  {
+   "nome": "não pede o total ao banco",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "Object.assign({}, o.headers, { Prefer: 'count=exact' })",
+   "para": "o.headers"
+  },
+  {
+   "nome": "as linhas que faltaram passam",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "if (total !== null && linhas.length < total) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "o teto passa calado",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "if (Math.max(linhas.length, total || 0) > TETO_LINHAS) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "o pedido em dois dias vira dois",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "const n = numeroDe(l), d = String(l.data_venda || ''), a = achados.get(n);",
+   "para": "const n = numeroDe(l), d = String(l.data_venda || ''), a = achados.get(n + d);"
+  },
+  {
+   "nome": "o pedido fica no dia mais velho",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "if (d > a.d) a.d = d;",
+   "para": "if (d < a.d) a.d = d;"
+  },
+  {
+   "nome": "o pedido pela metade passa",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "if (torto >= 0) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "na busca, o pedido que sumiu passa",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "a.c === null ? conta[i] === 0 : conta[i] !== a.c",
+   "para": "conta[i] !== a.c"
+  },
+  {
+   "nome": "as vendas sem número somem",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "  if (semNum) linhas.push(",
+   "para": "  if (false) linhas.push("
+  },
+  {
+   "nome": "o número com vírgula quebra a lista",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "/^[\\w-]+$/.test(n) ? n : ",
+   "para": "true ? n : "
+  },
+  {
+   "nome": "não refaz o índice velho",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "volta >= 2) throw e;",
+   "para": "volta >= 1) throw e;"
+  },
+  {
+   "nome": "refaz com o mesmo índice",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "      delete o.cache[o.chave];",
+   "para": "      void 0;"
+  },
+  {
+   "nome": "o índice não é guardado",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "o.cache[o.chave] = { ts: o.agora(), dados: idx };",
+   "para": ""
+  },
+  {
+   "nome": "a ordem dentro da página é a do banco",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "onde.get(numeroDe(a)) - onde.get(numeroDe(b)) || ",
+   "para": ""
+  },
+  {
+   "nome": "a lista não diz a versão",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "versao: _pgH.versao, ",
+   "para": ""
+  },
+  {
+   "nome": "a lista ignora o canal",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "filtro: qCanal, lim,",
+   "para": "filtro: '', lim,"
+  },
+  {
+   "nome": "a busca não olha a descrição",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "['numero_pedido', 'numero_loja', 'sku', 'descricao'].map(c => c + '.ilike.'",
+   "para": "['numero_pedido', 'numero_loja', 'sku'].map(c => c + '.ilike.'"
+  },
+  {
+   "nome": "a linha velha do pedido na frente",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "String(b.data_venda || '').localeCompare(String(a.data_venda || '')) || ",
+   "para": ""
+  },
+  {
+   "nome": "o número vazio fora da leitura",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "semNum.vazio ? '&or=(numero_pedido.is.null,numero_pedido.eq.%22%22)' : '&numero_pedido=is.null'",
+   "para": "'&numero_pedido=is.null'"
+  },
+  {
+   "nome": "a troca do período no meio não é vista",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "if (trocas !== null && trocas !== idx.trocas) throw",
+   "para": "if (false) throw"
+  },
+  {
+   "nome": "troca que não deu pra ler vira troca",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "if (trocas !== null && trocas !== idx.trocas) throw",
+   "para": "if (trocas !== idx.trocas) throw"
+  },
+  {
+   "nome": "as trocas lidas depois do índice",
+   "arquivo": "lib/checkout/historico-paginas.js",
+   "de": "return { trocas, versao:",
+   "para": "return { trocas: o.assinar ? await o.assinar() : null, versao:"
+  },
+  {
+   "nome": "a rota sem o registro das trocas",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "          assinar: () => require('./historico-troca-no-meio').assinatura({ fetch, url: uR,",
+   "para": "          assinatura: () => require('./historico-troca-no-meio').assinatura({ fetch, url: uR,"
+  }
+ ]
+}

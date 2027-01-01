@@ -197,7 +197,7 @@ SINT = (VENDAS||[]).filter(v=>v&&((v.numero!=null&&!_nums.has(String(v.numero)))
        `mag_frete_fonte`. Sem ele, o frete do Bling era descontado DE NOVO e a margem do pedido
        Magalu não bipado saía menor. Os dois campos andam junto com a renda, nunca separados. */
     mag_frete_copart:(v.mag_frete_copart!=null?v.mag_frete_copart:null), mag_frete_fonte:(v.mag_frete_fonte||null),
-    tarifa_ml:(v.tarifa_ml!=null?v.tarifa_ml:null), frete_ml:((v.frete_ml!=null && Number(v.frete_ml)>0)?Number(v.frete_ml):null),   /* Codex: zero na sintetica fazia o agregado pular o motoboy do Flex */ credito_ml:(v.credito_ml!=null?v.credito_ml:null),   // b31: comissão/frete/estorno REAIS do ML (fase ml_real) — o calcPL prioriza estes sobre o Bling
+    tarifa_ml:(v.tarifa_ml!=null?v.tarifa_ml:null), frete_ml:((v.frete_ml!=null && Number(v.frete_ml)>0)?Number(v.frete_ml):null), ml_real:v.ml_real,   /* Codex: zero na sintetica fazia o agregado pular o motoboy do Flex */ credito_ml:(v.credito_ml!=null?v.credito_ml:null),   // b31: comissão/frete/estorno REAIS do ML (fase ml_real) — o calcPL prioriza estes sobre o Bling
     logistica_ml:(v.logistica_ml||null), flex:((v.logistica_ml==='self_service')?1:0),   /* 13/08 (regra do Diego): venda existe = venda com TODOS os custos, bipada ou nao. Sem isto a nao-bipada somava o bonus do Flex e NAO descontava o motoboy — margem inflada */
     devolucao:(v.devolucao?1:0), dev_frete_retorno:(v.dev_frete_retorno!=null?Number(v.dev_frete_retorno):null), dev_destino:v.dev_destino||null, dev_status:v.dev_status||null, dev_aberta:(v.dev_aberta?1:0),   // b39: devolução do ML
     _sit:v.situacao||null, _cancelado:(!!v.cancelado || /cancel/i.test(String(v.situacao||'')) || !!v.cancelado_mkt), cancelado_mkt:(v.cancelado_mkt?1:0)
@@ -1282,7 +1282,7 @@ function montar(){
         '<div style="margin-top:5px"><b>Estorno:</b> \u00e9 o valor da linha \"Estorno\" da venda no ML \u2014 no Flex ele j\u00e1 chega l\u00edquido (bonifica\u00e7\u00e3o menos o frete cobrado) e SOMA na margem. No <b>Flex</b>, o custo do frete \u00e9 o valor do motoboy que voc\u00ea configurou no \u2699\ufe0f.</div>'+
         '<div style="margin-top:5px">Pra <b>confrontar com o Jodda</b>: baixe o \u2b07\ufe0e <b>Excel</b> e case pelo n\u00famero da venda no marketplace \u2014 \u00e9 o \u00fanico campo que existe igual nos dois lados.</div>'+
       '</div></div>'+
-    '<div class="sec" id="secTop"><h2>🏆 TOP Produtos <span class="hint">clique nos títulos p/ ordenar ↑↓ · faturamento = SOMA de todos os pedidos do SKU no período · 💎 M.C. = margem dos pedidos rateada por item — o rank do que dá LUCRO de verdade · Curva ABC recalculada pro período pesquisado (A = 80% do faturamento)</span></h2>'+
+    '<div class="sec" id="secTop"><h2>🏆 TOP Produtos <span class="hint">clique nos títulos p/ ordenar ↑↓ · faturamento = SOMA de todos os pedidos do SKU no período · 💎 Lucro Bruto = o que ele vendeu, menos o custo dele e a parte dele no imposto, na tarifa e no frete · Curva ABC do período (A = 80% do faturamento)</span></h2>'+
       '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px">'+
         '<div class="grpBusca">'+
         '<input id="qTop" class="campoBusca" placeholder="\ud83d\udd0e filtrar por SKU ou nome" oninput="filtrarTop()" style="background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:6px 10px;font-size:12.5px">'+
@@ -1450,17 +1450,7 @@ function render(){
       else _todos=false;
     });
     fatProd += _iv;
-    // d55: 💎 M.C. RATEADA por SKU (rank de lucro no TOP Produtos) — a M.C. do pedido é dividida
-    // entre os itens proporcional ao valor de cada um (fallback: proporcional à quantidade)
-    const _Pp = calcPL(h);
-    if(_Pp && _Pp.mc!=null && (h.itens||[]).length){
-      const _base = (h.itens||[]).map(it=>{ const q=Number(it.qtd||1); const vt=(it.valor_total!=null&&isFinite(Number(it.valor_total)))?Number(it.valor_total):null; return {sku:it.sku||'(sem SKU)',q,peso:(vt!=null&&vt>0)?vt:null}; });
-      const _totP = _base.reduce((s2,b2)=>s2+(b2.peso!=null?b2.peso:0),0);
-      const _qtotP = _base.reduce((s2,b2)=>s2+b2.q,0)||1;
-      _base.forEach(b2=>{ const share = _totP>0 ? ((b2.peso!=null?b2.peso:0)/_totP) : (b2.q/_qtotP);
-        const pp=porProd[b2.sku]; if(!pp) return;
-        pp.mc=(pp.mc||0)+_Pp.mc*share; pp.qtdM=(pp.qtdM||0)+b2.q; });
-    }
+    somarMargemDosProdutos(porProd, h);   // 💎 o lucro de cada produto, com o custo dele: dashboard-margem-produto.js
     if(h.valor!=null && _nIt && _todos){ const fr=Number(h.valor)-_iv; if(isFinite(fr)){ freteEmb+=fr; fretePed++; } }
     const vNF = (h.vprod_nf!=null && isFinite(Number(h.vprod_nf))) ? Number(h.vprod_nf) : null;
     if(vNF!=null){ fatNF+=vNF; pedNF++; if(h.valor!=null){ const frN=Number(h.valor)-vNF; if(isFinite(frN)){ freteNF+=frN; fretePedNF++; } } }
@@ -1887,7 +1877,7 @@ function render(){
   /* 15/11: com busca digitada num período longo de lista parcial, procura na lista INTEIRA do período (ver `buscaNoPeriodoInteiro`) */
   const _buscaTop = buscaNoPeriodoInteiro(usaHist ? HIST : null, _qT ? _qT.value : '');
   const _todosProds = usaHist
-    ? ((_buscaTop && _buscaTop.skus) || HIST.skus).map(x=>({ sku:x.sku, desc:x.desc, qtd:x.un, qtdV:x.un, fat:x.fat, custo:x.cus, qtdC:x.un, mc:x.mar, qtdM:x.un, curva:x.curva }))   // 27/07: era 'mcQtd' (nome errado) e a tela mostrava "0/241 un. c/ margem"
+    ? ((_buscaTop && _buscaTop.skus) || HIST.skus).map(produtoDoHistorico)
     : Object.values(porProd);
   /* d56: curva ABC do PERÍODO pesquisado — ordena por faturamento e acumula: A = os que somam 80% do faturamento · B = até 95% ·
      C = o resto (sem faturamento = C). 29/10: (1) no período longo a curva vem PRONTA do servidor, calculada sobre TODOS
@@ -1906,9 +1896,9 @@ function render(){
   const _cvR = {A:1,B:2,C:3};
   const ord = prods.slice().sort((a,b)=>{
     if(sortProd.col==='fat') return cmpNull(a.fat||0,b.fat||0,sortProd.dir);
-    if(sortProd.col==='custo') return cmpNull(a.custo||0,b.custo||0,sortProd.dir);
-    if(sortProd.col==='mcusto') return cmpNull((a.custo>0&&a.mc!=null?a.mc/a.custo:null),(b.custo>0&&b.mc!=null?b.mc/b.custo:null),sortProd.dir);   // margem sobre custo %
-    if(sortProd.col==='mcpct') return cmpNull((a.fat>0&&a.mc!=null?a.mc/a.fat:null),(b.fat>0&&b.mc!=null?b.mc/b.fat:null),sortProd.dir);   // margem de contribuição %
+    if(sortProd.col==='custo') return cmpNull(a.custo!=null?a.custo:null,b.custo!=null?b.custo:null,sortProd.dir);
+    if(sortProd.col==='mcusto') return cmpNull(retornoDoProduto(a),retornoDoProduto(b),sortProd.dir);   // margem sobre custo %
+    if(sortProd.col==='mcpct') return cmpNull(taxaDoProduto(a),taxaDoProduto(b),sortProd.dir);   // margem de contribuição %
     if(sortProd.col==='mc') return cmpNull((a.mc!=null?a.mc:null),(b.mc!=null?b.mc:null),sortProd.dir);   // d55: rank por 💎
     if(sortProd.col==='curva'){ const dv=(_cvR[a.curva]||9)-(_cvR[b.curva]||9); return dv!==0 ? dv*(sortProd.dir===-1?1:-1) : (b.fat||0)-(a.fat||0); }   // d56: A↔C, empate decide o faturamento
     return cmpNull(a.qtd,b.qtd,sortProd.dir);
@@ -1931,7 +1921,7 @@ function render(){
     '<th class="num sort" title="unidades vendidas do SKU no período (soma as quantidades de todos os pedidos)" onclick="setSortProd(\'qtd\')">Unid.'+seta(sortProd,'qtd')+'</th>'+
     '<th class="num sort" onclick="setSortProd(\'fat\')" title="soma do valor das notas no período">Faturamento'+seta(sortProd,'fat')+'</th>'+
     '<th class="num sort" onclick="setSortProd(\'custo\')" title="custo total do SKU no período (custo unitário × unidades vendidas)">Custo'+seta(sortProd,'custo')+'</th>'+
-    '<th class="num sort" onclick="setSortProd(\'mc\')" title="Lucro Bruto = margem de contribuição rateada dos pedidos deste SKU no período (o que sobra depois de imposto, comissão e custo)">💎 Lucro Bruto'+seta(sortProd,'mc')+'</th>'+
+    '<th class="num sort" onclick="setSortProd(\'mc\')" title="Lucro Bruto = o que este produto vendeu, menos o custo dele e a parte dele no imposto, na tarifa e no frete de cada pedido">💎 Lucro Bruto'+seta(sortProd,'mc')+'</th>'+
     '<th class="num sort" onclick="setSortProd(\'mcpct\')" title="margem de contribuição ÷ faturamento do SKU (quanto sobra por real vendido)">M.C. %'+seta(sortProd,'mcpct')+'</th>'+
     '<th class="num sort" onclick="setSortProd(\'mcusto\')" title="Retorno sobre o custo: quanto de lucro cada R$1 gasto no produto devolve. Ex.: 200% = pra cada R$1 de custo, o produto gera R$2 de lucro. Quanto maior, mais eficiente é o dinheiro parado nesse SKU">Retorno/custo'+seta(sortProd,'mcusto')+'</th>'+
     '<th class="num" title="quanto este SKU representa da M.C. total do período (sem número quando o total do período é zero ou prejuízo)">% M.C.</th>'+
@@ -1948,10 +1938,7 @@ function render(){
       '<td class="num"><span style="font-weight:800;padding:1px 8px;border-radius:6px;font-size:11px;'+(p.curva==='A'?'background:#065f4633;color:#34d399;border:1px solid #34d39955':(p.curva==='B'?'background:#78350f33;color:#fbbf24;border:1px solid #fbbf2455':'background:#33415555;color:#94a3b8;border:1px solid #47556955'))+'" title="'+(p.curva==='A'?'curva A — está nos SKUs que somam 80% do faturamento do período':(p.curva==='B'?'curva B — faixa de 80% a 95% do faturamento acumulado':'curva C — cauda: últimos 5% do faturamento'))+'">'+p.curva+'</span></td>'+
       '<td class="num">'+N(p.qtd)+'</td>'+
       '<td class="num ok">'+(p.fat?BRL(p.fat):'<span class="dim">—</span>')+(parcial&&p.fat?'<span class="cvg">'+N(p.qtdV)+'/'+N(p.qtd)+' un. c/ valor</span>':'')+'</td>'+
-      '<td class="num">'+(p.custo?BRL(p.custo):'<span class="dim">—</span>')+(((p.qtdC||0)<p.qtd&&p.custo)?'<span class="cvg">'+N(p.qtdC||0)+'/'+N(p.qtd)+' un. c/ custo</span>':'')+'</td>'+
-      '<td class="num" style="font-weight:700">'+(p.mc!=null?('<span class="'+(p.mc>=0?'ok':'bad')+'">'+BRL(p.mc)+'</span>'+((p.qtdM||0)<p.qtd?'<span class="cvg">'+N(p.qtdM||0)+'/'+N(p.qtd)+' un. c/ margem</span>':'')):'<span class="dim" title="pedidos deste SKU ainda sem margem fechada (custo/tarifa)">—</span>')+'</td>'+
-      '<td class="num">'+((p.mc!=null&&p.fat>0)?('<span class="'+(p.mc>=0?'ok':'bad')+'">'+Math.round(p.mc/p.fat*100)+'%</span>'):'<span class="dim">—</span>')+'</td>'+
-      '<td class="num">'+((p.mc!=null&&p.custo>0)?('<span class="'+(p.mc>=0?'ok':'bad')+'">'+Math.round(p.mc/p.custo*100)+'%</span>'):'<span class="dim">—</span>')+'</td>'+
+      celulasDaMargem(p)+
       '<td class="num dim">'+parteDaMargem(p.mc, mcTot)+'</td>'+
       '<td class="num dim">'+(p.fat?pf+'%':'—')+'</td>'+
       '<td><div class="bar"><i class="g" style="width:'+pf+'%"></i></div></td></tr>';
@@ -1963,18 +1950,7 @@ function render(){
     + (function(){
         const vis = ord.slice(0,50);
         if(!vis.length) return '';
-        const s = vis.reduce((a,p)=>({
-          qtd:a.qtd+(Number(p.qtd)||0), fat:a.fat+(Number(p.fat)||0),
-          custo:a.custo+(Number(p.custo)||0), mc:a.mc+(p.mc!=null?Number(p.mc):0),
-          temMC:a.temMC||p.mc!=null,
-          // (Codex PR#22) cobertura: unidades que REALMENTE têm margem calculada. Sem isto,
-          // SKU sem margem entrava somando zero e o total saía menor do que é, com % derivada
-          // de lucro incompleto — e sem o aviso que as linhas individuais mostram.
-          unM:a.unM+(p.mc!=null?(Number(p.qtdM||p.qtd)||0):0),
-          unC:a.unC+((p.custo>0)?(Number(p.qtdC||p.qtd)||0):0)
-        }), {qtd:0,fat:0,custo:0,mc:0,temMC:false,unM:0,unC:0});
-        const mcCompleto = s.temMC && s.unM >= s.qtd;
-        const cvgMC = mcCompleto ? '' : '<span class="cvg">'+N(s.unM)+'/'+N(s.qtd)+' un. c/ margem</span>';
+        const s = totalDosProdutos(vis);
         const rot = 'TOTAL ' + (prods.length>vis.length ? '<span class="dim">(os '+vis.length+' da tela, de '+N(prods.length)+' SKUs)</span>' : '<span class="dim">('+vis.length+' SKUs)</span>');
         return '<tr style="border-top:2px solid #334155;font-weight:800;background:#0b122080">'+
           '<td></td><td></td>'+
@@ -1982,11 +1958,7 @@ function render(){
           '<td class="num"></td>'+
           '<td class="num">'+N(s.qtd)+'</td>'+
           '<td class="num ok">'+BRL(s.fat)+'</td>'+
-          '<td class="num">'+(s.custo?BRL(s.custo):'<span class="dim">—</span>')+'</td>'+
-          '<td class="num">'+(s.temMC?('<span class="'+(s.mc>=0?'ok':'bad')+'">'+BRL(s.mc)+'</span>'+cvgMC):'<span class="dim">—</span>')+'</td>'+
-          // % só quando a margem cobre TODAS as unidades: percentual tirado de lucro parcial engana.
-          '<td class="num">'+((mcCompleto&&s.fat>0)?('<span class="'+(s.mc>=0?'ok':'bad')+'">'+Math.round(s.mc/s.fat*100)+'%</span>'):'<span class="dim" title="parcial: nem todas as unidades têm margem calculada">—</span>')+'</td>'+
-          '<td class="num">'+((mcCompleto&&s.custo>0&&s.unC>=s.qtd)?('<span class="'+(s.mc>=0?'ok':'bad')+'">'+Math.round(s.mc/s.custo*100)+'%</span>'):'<span class="dim" title="parcial: margem ou custo incompletos">—</span>')+'</td>'+
+          celulasDaMargem(s)+
           '<td class="num dim"></td><td class="num dim"></td><td></td></tr>';
       })();
   // 📸 busca as fotos que faltam pros SKUs da tela (a rota lê do cache e só vai ao Bling
@@ -2316,15 +2288,7 @@ function baixarProjecao(){
       return [x.sku, i.nome||x.desc||'', x.qtd14, x.md, (i.saldo!=null?i.saldo:''), (x.diasR!=null&&isFinite(x.diasR)?x.diasR:''), (i.custo!=null?i.custo:''), (i.preco!=null?i.preco:''), (x.mgPct!=null?x.mgPct:'')];
     }));
 }
-function baixarTopProdutos(){
-  baixarPlanilha('top-produtos',
-    ['#','SKU','Produto','Curva ABC','Unidades','Faturamento','Custo','Margem (M.C.)','Margem %','Retorno sobre custo %'],
-    (_topProds||[]).map(function(x,i){
-      const mgp = (x.fat>0 && x.mc!=null) ? Math.round(x.mc/x.fat*100) : '';
-      const ret = (x.custo>0 && x.mc!=null) ? Math.round(x.mc/x.custo*100) : '';
-      return [i+1, x.sku, x.desc||'', x.curva||'', x.qtd, x.fat, (x.custo||0), (x.mc!=null?x.mc:''), mgp, ret];
-    }));
-}
+/*{{PECA dashboard-margem-produto.js}}*/
 function baixarPlanilha(nomeArq, cabecalho, linhas){
   if(!linhas || !linhas.length){ alert('não há linhas para baixar com o filtro atual'); return; }
   // 28/07: passou de CSV para XLS DE VERDADE (formato XML do Excel). Vantagem: número vai como

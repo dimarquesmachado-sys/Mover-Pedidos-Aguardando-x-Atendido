@@ -73,21 +73,30 @@ Quantas notas novas têm FULL em DEFEITOS sem a decisão na NF? (medir só lendo
 | Ficha | P | O problema, em uma frase | Onde | Estado |
 |---|---|---|---|---|
 | GW03 | P1 | A tela já sabe que a peça é defeito, mas a **conferência na hora de guardar usa uma resposta guardada por 20 segundos** e ainda aceita posição de venda. | `lib/galpao-triagem-devolucao.js`, `lib/checkout/rotas-galpao-entradas.js` | ✅ #2701 (01/01/2027): quem grava pergunta a triagem na hora, e a resposta da lista toma o lugar da guardada |
-| GW10 | P2 | Devolução com **produto trocado descoberta depois de guardar parte da nota**: o item que falta continua na lista com o produto errado, sem aviso. | `lib/galpao-entradas.js` | ⬜ |
-| GW04 | P1 | Pacote **retido no galpão aparece como "expedido"** entre o envio do lote e o envio do pacote (e por até 2 minutos no Mover): o aviso de cancelado some. | Expedição: `public/09-…finalizar.js`, `public/12-sync-init.js`, `server.js` · Mover: `lib/checkout/expedicao-consulta.js`, `rota-cancelados-bling.js` | ⬜ |
-| GW05 | P1 | **Recontagem que muda a caixa** (3 de 10 → 2 de 15) depois que a lista de separação foi aberta: a lista segue com a embalagem antiga e cria tarefa de caixa aberta que não existe, ou deixa de criar a que existe. | `lib/galpao-separacao.js`, `lib/checkout/rotas-galpao-separacao.js` | ⬜ |
-| GW06 | P2 | Ao abrir uma caixa e mover as soltas, a **medida da caixa que ficou** passa a ser a de outra posição do mesmo produto (84 litros viram 3). | `lib/galpao-estoque.js`, `lib/galpao-catalogo.js` | ⬜ |
-| GW07 | P2 | **Mover soltas pra uma posição de caixas fechadas** responde "ok" e a posição perde a marca de caixa, a quantidade por caixa e a medida. | `lib/galpao-estoque.js`, `lib/checkout/rotas-galpao-local.js` | 🚧 PR #2718: onde a mão alcança junta ("3 caixas de 10 + 2 soltas"), no alto recusa e diz onde as soltas estão |
-| GW08 | P2 | O **% de ocupação** da posição não conta parte das peças soltas quando há caixa e soltas do mesmo produto (mostra 12,5% onde é 25%) e dá número mesmo sem a medida da peça. | `lib/galpao-palete.js`, `lib/checkout/rotas-galpao-local.js` | ⬜ |
-| GW09 | P2 | Saída registrada **sem a posição** é ignorada, e o relatório de parados carimba "nunca saiu" num produto que saiu. | `lib/galpao-saidas.js`, `painel/relatorio-parado-galpao.js`, `painel/relatorio-saidas-galpao.js` | ⬜ |
-| GO1 | melhoria | Com duas caixas no carrinho, um pedido que cabe nas duas pega a única em que o outro caberia, e o outro espera. | `lib/galpao-onda.js` | ⬜ o dono aprovou em 01/01 ("faça isso então, sempre opte pela melhoria!") |
-| GD06 | P1 | **Plano de Compra**: produto que trocou de SKU (ou SKU reaproveitado) tem o "a caminho" casado pelo TEXTO do código — sugere 22 onde é 10, ou 10 onde é 22. | `lib/checkout/compras-a-caminho.js`, `lib/checkout/fabrica-rotas-painel.js` | ⬜ |
-| GD10 | P2 | Plano de Compra: com o cadastro em conflito no cache e o Bling negando a releitura, o saldo de OUTRO produto entra na sugestão. | `lib/checkout/plano-compra-saldos.js` | ⬜ |
+| GW10 | P2 | Devolução com **produto trocado descoberta depois de guardar parte da nota**: o item que falta continua na lista com o produto errado, sem aviso. | `lib/galpao-entradas.js` | ✅ #2725 (01/01/2027) |
+| GW04 | P1 | Pacote **retido no galpão aparece como "expedido"** entre o envio do lote e o envio do pacote (e por até 2 minutos no Mover): o aviso de cancelado some. | Expedição: `public/09-…finalizar.js`, `public/12-sync-init.js`, `server.js` · Mover: `lib/checkout/expedicao-consulta.js`, `rota-cancelados-bling.js` | ✅ Expedição #93 · Mover #2728 |
+| GW05 | P1 | **Recontagem que muda a caixa** (3 de 10 → 2 de 15) depois que a lista de separação foi aberta: a lista segue com a embalagem antiga e cria tarefa de caixa aberta que não existe, ou deixa de criar a que existe. | `lib/galpao-separacao.js`, `lib/checkout/rotas-galpao-separacao.js` | ✅ #2743 |
+| GW06 | P2 | Ao abrir uma caixa e mover as soltas, a **medida da caixa que ficou** passa a ser a de outra posição do mesmo produto (84 litros viram 3). | `lib/galpao-estoque.js`, `lib/galpao-catalogo.js` | ✅ #2749 |
+| GW07 | P2 | **Mover soltas pra uma posição de caixas fechadas** responde "ok" e a posição perde a marca de caixa, a quantidade por caixa e a medida. | `lib/galpao-estoque.js`, `lib/checkout/rotas-galpao-local.js` | ✅ #2718: onde a mão alcança junta ("3 caixas de 10 + 2 soltas"), no alto recusa e diz onde as soltas estão |
+| GW08 | P2 | O **% de ocupação** da posição não conta parte das peças soltas quando há caixa e soltas do mesmo produto (mostra 12,5% onde é 25%) e dá número mesmo sem a medida da peça. | `lib/galpao-palete.js`, `lib/checkout/rotas-galpao-local.js` | ✅ #2750: caixas + soltas; sem a medida da peça, a posição fica sem a conta |
+| GW09 | P2 | Saída registrada **sem a posição** é ignorada, e o relatório de parados carimba "nunca saiu" num produto que saiu. | `lib/galpao-saidas.js`, `painel/relatorio-parado-galpao.js`, `painel/relatorio-saidas-galpao.js` | ✅ no PR desta linha: a saída incompleta que diz o produto prova que ele saiu |
+| GO1 | melhoria | Com duas caixas no carrinho, um pedido que cabe nas duas pega a única em que o outro caberia, e o outro espera. | `lib/galpao-onda.js` | ✅ #2721 (o dono: "sempre opte pela melhoria!") |
+| GD06 | P1 | **Plano de Compra**: produto que trocou de SKU (ou SKU reaproveitado) tem o "a caminho" casado pelo TEXTO do código — sugere 22 onde é 10, ou 10 onde é 22. | `lib/checkout/compras-a-caminho.js`, `lib/checkout/fabrica-rotas-painel.js` | ✅ #2745 |
+| GD10 | P2 | Plano de Compra: com o cadastro em conflito no cache e o Bling negando a releitura, o saldo de OUTRO produto entra na sugestão. | `lib/checkout/plano-compra-saldos.js` | ✅ #2748 |
 
 Ordem: GW03 → GW07 → GO1 → GW10 → GW04 → GW05 → GW06 → GD06 → GD10 → GW08 → GW09. O Plano de Compra (GD06, GD10) fica aqui mesmo (o dono, 01/01).
 O GW07, decidido pelo dono em 01/01: a solta junta das caixas fechadas no piso ou onde se alcança fácil, e de preferência com as soltas que já existem.
 Perguntas de campo nº 2, 3 e 5 do relatório são desta conversa (ligação Mover ↔ Devoluções por empresa; retidos em conflito; compras abertas com
 código antigo, saídas sem posição e caixas do mesmo produto com tamanhos diferentes) — medir só lendo, dentro da ficha correspondente.
+
+**Medido em 01/01/2027, só lendo** (conector de leitura, Girassol + GOOD, que dividem o galpão):
+- **Saídas sem posição: nenhuma.** 41 saídas desde 05/12, 0 linhas incompletas nas duas empresas, histórico lido inteiro. A GW09 é prevenção.
+- **Caixas do mesmo produto com tamanhos diferentes** (mais de 2 cm): 3 de 240 produtos com caixa medida — GOOD `PT-06-VERMELHO` (30,5×39×74,5 e 35×55×58) e
+  `KJBD-459-GOLD` (uma com 26,5 de altura, as outras 12,5); Girassol `10-PLY-7P-180mm-LISA-100` (7×8×8 e 9×9×22). São estes os que a GW06 e a GW05 atingiam. E a
+  GOOD `PT-06-ROSA` está com 40 e com 5 peças por caixa, em posições diferentes.
+- **Posição com caixas e soltas do mesmo produto: 1** (GOOD `CUP-801s-PRATA` em D-05-01-01: 2 caixas de 36 + 23 soltas), a única que a GW08 muda hoje.
+- **Não dá pra medir pelo conector** (ele não tem essas consultas): a ligação Mover ↔ Devoluções de cada empresa (nº 2), os retidos com estado divergente (nº 3) e
+  os pedidos de compra abertos com código antigo (nº 5). O terceiro aparece sozinho depois do #2745: o Plano de Compra diz "⚠️ confira" no produto.
 
 ### Motor do dashboard
 

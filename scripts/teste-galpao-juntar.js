@@ -62,6 +62,11 @@ const tudoLivre = (itens) => {   /* (nenhuma lista aberta: tudo o que está cont
   /* o outro sem saber quantas caixas tem (a conta sem `tem`): nada */
   r = J.propor(Object.assign({}, base, { itens: Object.assign({}, itens, { 'A-01-01-01': [solta('LIXA', 5, 20), { empresa: 'good', sku: 'BROCA', qtd: 5, master: true, capacidade: { caixas: 10, tem: null, fonte: 'produto' } }] }) }));
   assert.deepStrictEqual(r.propostas, [], 'sem quantas caixas o outro tem');
+  /* 01/01/2027 (GPT GW08) o outro em caixas COM soltas junto: as soltas também ocupam; sem a medida da peça dele, nada */
+  for (const [soltas, n] of [[{ tem: 10, cabem: 100 }, 3], [{ tem: 1, cabem: null }, 0]]) {
+    r = J.propor(Object.assign({}, base, { itens: Object.assign({}, itens, { 'A-01-01-01': [solta('LIXA', 5, 20), { empresa: 'good', sku: 'BROCA', qtd: 60, master: true, capacidade: { caixas: 10, tem: 5, fonte: 'posicao', soltas } }] }) }));
+    assert.strictEqual(r.propostas.reduce((t, p) => t + p.qtd, 0), n, '20 × (1 − 0,25 − 0,5 − 0,1) = 3; sem a medida, nenhuma');
+  }
   /* a casa sem a conta da peça solta: nada */
   r = J.propor(Object.assign({}, base, { itens: Object.assign({}, itens, { 'A-01-01-01': [solta('LIXA', 5, null)] }) }));
   assert.deepStrictEqual(r.propostas, []);

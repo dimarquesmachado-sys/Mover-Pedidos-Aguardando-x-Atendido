@@ -11,6 +11,7 @@ const path = require('path');
 let roteiro = [];   // respostas em ordem: número = HTTP, 'lixo' = corpo ilegível, array = linhas
 const chamadas = [];
 const fakeFetch = async (url) => {
+  if (String(url).includes('/vendas_historico_trocas?')) return { ok: false, status: 404, json: async () => ({}) };   /* 01/01/2027: o registro das trocas do período é perguntado antes das linhas */
   chamadas.push(url);
   const r = roteiro.length ? roteiro.shift() : [];
   if (typeof r === 'number') return { ok: r < 400, status: r, json: async () => ({ message: 'erro' }), text: async () => 'erro' };
@@ -50,7 +51,7 @@ const linha = (i) => ({ numero_pedido: String(1000 + i), numero_loja: 'X' + i, c
     roteiro = [503];
     r = await chama('/historico-linhas', 'de=2026-10-01&ate=2026-10-13&pagina=1');
     assert.strictEqual(r.obj.ok, false, pasta + ' linhas: índice 503 virou ok'); assert.ok(semCache(), pasta + ' linhas: índice parcial cacheado');
-    roteiro = [[linha(1)], 503];
+    roteiro = [503];   /* 01/01/2027 (GPT GD05): a busca é uma consulta só */
     r = await chama('/historico-linhas', 'de=2026-10-01&ate=2026-10-13&pagina=1&q=SKU1');
     assert.strictEqual(r.obj.ok, false, pasta + ' linhas: busca com classe falhando virou ok'); assert.ok(semCache(), pasta + ' linhas: busca parcial cacheada');
     roteiro = [[linha(1)], 'lixo'];   // índice ok (1 pedido), página da lista ilegível
