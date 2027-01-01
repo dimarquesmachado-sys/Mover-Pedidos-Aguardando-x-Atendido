@@ -59,6 +59,23 @@ const falha = async (id, urls) => { try { await BL.atualizarImagens(id, urls); }
     surdo(37, { comOficial: (l) => l.concat(l) }); assert.deepStrictEqual(await falha(37, ['a']), [true, 'o Bling aceitou, mas ficou com 2 foto(s) em vez de 1, pelos dois campos de foto da API dele (e não disse por quê)'], T('o oficial que dobra a foto não passa por certo'));
     assert.deepStrictEqual(ditos, [], T('só diz que entrou quando entrou'));
 
+    /* ═ (01/01/2027) A CONTAGEM NÃO BASTA: o produto que JÁ TINHA a mesma quantidade de fotos, no Bling que aceita e ignora (a Girassol, na noite de 31/12) — as fotos que
+       ficaram são exatamente as de antes e não as mandadas: NÃO gravou, num pedido só (quem tinha foto não vai pro oficial) ═ */
+    const com = (...ls) => ({ midia: { imagens: { externas: ls.map((link) => ({ link })), internas: [] } } });
+    p = surdo(70, com('velha')); assert.deepStrictEqual([await falha(70, ['a']), p.patches, p.midia.imagens.externas], [[true, 'o Bling aceitou, mas NÃO trocou as fotos: o produto continua com a(s) mesma(s) 1 de antes (e não disse por quê)'], ['externa'], [{ link: 'velha' }]], T('1 de antes, 1 mandada, nada trocado'));
+    surdo(71, Object.assign(com('x', 'y'), { diz: { data: { id: 71, warnings: ['imagem ignorada'] } } })); assert.deepStrictEqual(await falha(71, ['a', 'b']), [true, 'o Bling aceitou, mas NÃO trocou as fotos: o produto continua com a(s) mesma(s) 2 de antes — o Bling respondeu: imagem ignorada']);
+    /* a ORDEM também é foto trocada (as 9 do TikTok reordenam): as mesmas duas, na ordem de antes, não são o que foi pedido */
+    surdo(72, com('x', 'y')); assert.deepStrictEqual((await falha(72, ['y', 'x']))[0], true, T('a ordem não mudou'));
+    /* mandar de novo AS MESMAS fotos, na mesma ordem: não há o que trocar — vale, grave o Bling ou não */
+    p = surdo(73, com('x', 'y')); r = await BL.atualizarImagens(73, ['x', 'y']); assert.deepStrictEqual([r.ok, r.via, r.qtdExternasConfirmadas, p.patches], [true, 'externa', 2, ['externa']], T('as mesmas de antes'));
+    /* e o que funciona segue funcionando: a foto de antes trocada pela nova; a ordem trocada; a lista que encolhe */
+    p = prod(74, com('velha')); r = await BL.atualizarImagens(74, ['a']); assert.deepStrictEqual([r.ok, p.midia.imagens.externas], [true, [{ link: 'a' }]]);
+    p = prod(75, com('x', 'y')); r = await BL.atualizarImagens(75, ['y', 'x']); assert.deepStrictEqual([r.ok, p.midia.imagens.externas], [true, [{ link: 'y' }, { link: 'x' }]]);
+    /* o Bling que trocou UMA das duas (a contagem bate, e não ficou como antes): segue valendo como antes desta conferência — ela só pega o "nada mudou" */
+    p = prod(76, Object.assign(com('x', 'y'), { comExterna: (l) => l.slice(0, 1) })); r = await BL.atualizarImagens(76, ['a', 'b']); assert.deepStrictEqual([r.ok, p.midia.imagens.externas], [true, [{ link: 'a' }, { link: 'y' }]]);
+    /* o produto sem foto que segue sem foto depois de pedir "nenhuma": nada de antes pra comparar, vale */
+    p = surdo(77); r = await BL.atualizarImagens(77, []); assert.strictEqual(r.ok, true);
+
     /* ═ o Bling RECUSOU o oficial (4xx): a foto não entrou, com o que ele disse. Sem resposta (queda, 408, 429 até a última tentativa, 5xx, a leitura de volta que cai): não se
        sabe — o erro sobe como veio, e quem chama diz "não consegui conferir" ═ */
     const noOficial = (st, c) => { B.antes = (op) => (op.method === 'PATCH' && JSON.parse(op.body).midia.imagens.imagensURL ? resp(st, c) : null); };
@@ -73,5 +90,5 @@ const falha = async (id, urls) => { try { await BL.atualizarImagens(id, urls); }
     p = surdo(62); B.antes = (op) => (op.method === 'PATCH' ? resp(400, { error: 'x' }) : null); { const f = await falha(62, ['a']); assert.ok(f[0] === false && /PATCH \/produtos\/62 400/.test(f[1]) && !p.patches, T('o 1º recusado: ' + f)); } B.antes = null;
     assert.deepStrictEqual(await falha(999, ['a']), [false, 'Bling GET /produtos/999 404: {}'], T('o produto que não existe'));
   } finally { console.log = fala; }
-  console.log('[FOTOS-CAMPO-OFICIAL] ok — aceito e sem foto pelo campo de sempre, a 2ª tentativa vai pelo campo oficial da API; recusado é "não entrou", sem resposta é "não sei"; o que já funciona não muda');
+  console.log('[FOTOS-CAMPO-OFICIAL] ok — aceito e sem foto pelo campo de sempre, a 2ª tentativa vai pelo campo oficial da API; recusado é "não entrou", sem resposta é "não sei"; a contagem que bate com as fotos de antes intactas é "não trocou"; o que já funciona não muda');
 })().catch((e) => { console.error('FALHOU', e.stack); process.exit(1); });

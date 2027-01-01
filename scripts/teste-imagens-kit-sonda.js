@@ -29,7 +29,7 @@ const comVelha = (sit = 'I', tem = []) => (banco) => { const semFoto = () => ({ 
    patch (a foto): nada dito = aceita e NÃO grava (o que se vê no de verdade) | 'grava' (o "externa" entra) | 'so-oficial' (só o "imagensURL" entra) | 'so-solto' (entra no produto
      solto; no pai com variações e na variação, não) | 'so-pai-antes' (a variação só guarda a foto que o pai já tem) | 'so-novo' (entra no que foi criado agora; no antigo, não) |
      'recusa' (400, repetindo o link) | 'cai' (500) | 'interna' (entra, mas o Bling a guarda como foto DELE, por upload) | 'avisa' (não grava, e o aviso dele repete o link) |
-     'so-a-primeira' (troca a 1ª foto e deixa as outras que o produto tinha)
+     'so-a-primeira' (troca a 1ª foto e deixa as outras que o produto tinha) | 'outra' (aceita e põe OUTRA foto no lugar da mandada)
    apagar: nada dito = o DELETE apaga o produto e as variações dele | 'so-ele' | 'filhas-antes' (o pai só sai depois das variações) | 'so-da-lixeira' (o DELETE só vale no que
      já está na lixeira) | 'nada' (recusa sempre) | 'cai' (500) · lixeira: 'recusa' (não deixa mandar pra lixeira) | 'so-ele' (as variações não vão junto com o pai)
    postFoto: 'grava' (a foto mandada NA CRIAÇÃO, pelo "externa", entra; sem dizer, a criação ignora a foto) ·
@@ -71,6 +71,7 @@ function mundo(o = {}) {
       const entra = { grava: campo === 'externa', 'so-oficial': campo === 'imagensURL', 'so-solto': campo === 'externa' && !emFamilia, 'so-pai-antes': campo === 'externa' && (!doPai || links.every((l) => doPai.includes(l))), 'so-novo': campo === 'externa' && id >= 100 && id < 900 }[o.patch];
       if (entra) p.midia.imagens.externas = links.map((link) => ({ link }));
       if (o.patch === 'so-a-primeira' && campo === 'externa') p.midia.imagens.externas = [{ link: links[0] }].concat(p.midia.imagens.externas.slice(1));
+      if (o.patch === 'outra' && campo === 'externa') p.midia.imagens.externas = [{ link: 'https://fotos.exemplo/a-que-o-bling-pos.jpg' }];
       if (o.patch === 'interna' && campo === 'externa') p.midia.imagens.internas = links.map(() => ({ link: 'https://bling.s3/vence' }));
       return resp(200, { data: { id, variations: null, warnings: o.patch === 'avisa' ? ['imagem ignorada: ' + links[0]] : [] } }); }
     if (m === 'DELETE') {
@@ -201,10 +202,14 @@ function travas(m, e) {
     /* o Bling gravou e a leitura do painel caiu (ou foi recusada — um 4xx que não é do pedido da foto): o painel não sabe; a sonda lê de novo, vê a foto e diz que gravou */
     for (const st of [500, 403]) { let n = 0; const m = mundo({ patch: 'grava', antes: (me, id) => (me === 'GET' && id === 100 && ++n === 4 ? [st, {}] : null) }), e = await m.roda(); travas(m, e); const p = passoDe(e, 'A', 'PAI');
       assert.deepStrictEqual([p.gravou, p.bling, p.fotos], [true, 'não sei se gravou — HTTP ' + st + ': {} — mas, lida de volta, a foto ESTÁ no produto', { PAI: 1 }], T(JSON.stringify(p))); }
-    /* (Codex, #2678) o produto que JÁ TINHA OUTRA foto, no Bling que ignora o pedido: a contagem bate (1 e 1) e o painel dá por gravado — a sonda confere a foto e diz que NÃO gravou */
+    /* (Codex, #2678) o produto que JÁ TINHA OUTRA foto, no Bling que ignora o pedido: a contagem bate (1 e 1). Desde 01/01/2027 o próprio painel vê que as fotos ficaram as
+       de antes e diz que não trocou; a sonda, que confere a foto, diz que NÃO gravou */
     { const outra = 'https://fotos.exemplo/de-antes.jpg', m = mundo({ semear: comVelha('I', [outra]) }), e = await m.roda({ velha: 900 }); travas(m, e);
-      assert.deepStrictEqual([e.passos.slice(12, 15).map((p) => [p.gravou, p.bling]), e.passos[14].fotos, [900, 901, 902].map((id) => m.banco[id].midia.imagens.externas)],
-        [Array(3).fill([false, 'o painel deu por gravado (a contagem de fotos bateu), mas ESTA foto não está no produto: o Bling ignorou o pedido']), { PAI: 1, E1: 1, S1: 1 }, Array(3).fill([{ link: outra }])], T(JSON.stringify(e.passos.slice(12, 15)))); }
+      assert.deepStrictEqual([e.passos.slice(12, 15).map((p) => [p.gravou, /^o Bling aceitou, mas NÃO trocou as fotos: o produto continua com a\(s\) mesma\(s\) 1 de antes/.test(p.bling)]), e.passos[14].fotos, [900, 901, 902].map((id) => m.banco[id].midia.imagens.externas)],
+        [Array(3).fill([false, true]), { PAI: 1, E1: 1, S1: 1 }, Array(3).fill([{ link: outra }])], T(JSON.stringify(e.passos.slice(12, 15)))); }
+    /* o Bling que aceita e põe OUTRA foto no lugar: pro painel a contagem bate (e algo mudou) — ele dá por gravado; a sonda confere ESTA foto e diz que não gravou */
+    { const m = mundo({ patch: 'outra' }), e = await m.roda(); travas(m, e); const p = passoDe(e, 'A', 'PAI');
+      assert.deepStrictEqual([gravacoes(e), p.bling, p.fotos], [esperado(false, false, false, false, false, false, false), 'o painel deu por gravado (a contagem de fotos bateu), mas ESTA foto não está no produto: o Bling ignorou o pedido', { PAI: 1 }], T(JSON.stringify(p))); }
     /* e no Bling que grava, a foto de antes é trocada: gravou */
     { const m = mundo({ patch: 'grava', semear: comVelha('I', ['https://fotos.exemplo/de-antes.jpg']) }), e = await m.roda({ velha: 900 }); travas(m, e); assert.deepStrictEqual([e.passos.slice(12, 15).map((p) => p.gravou), m.banco[900].midia.imagens.externas], [[true, true, true], [{ link: LINK }]]); }
     /* o produto que já tinha ESTA foto não mede nada: a sonda diz, e nem o mexe */

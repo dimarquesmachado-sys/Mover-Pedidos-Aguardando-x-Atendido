@@ -146,8 +146,8 @@
   {
    "nome": "o25 a 2ª tentativa não é conferida lendo de volta (aceito vira gravado)",
    "arquivo": "lib/drive-imagens-bling.js",
-   "de": "depois: imagens(await buscarProdutoPorId(id), 'externas').length }; };",
-   "para": "depois: campo === 'imagensURL' ? lista.length : imagens(await buscarProdutoPorId(id), 'externas').length }; };"
+   "de": "const lido = await buscarProdutoPorId(id); return { resposta, depois: imagens(lido, 'externas').length, ficaram: links(lido) }; };",
+   "para": "const lido = await buscarProdutoPorId(id); return { resposta, depois: campo === 'imagensURL' ? lista.length : imagens(lido, 'externas').length, ficaram: links(lido) }; };"
   },
   {
    "nome": "o26 a leitura de volta negada (4xx) depois do PATCH aceito vira 'o Bling recusou'",
@@ -160,6 +160,54 @@
    "arquivo": "lib/drive-imagens-bling.js",
    "de": ".catch((err) => { throw Object.assign(err, { noPatch: true }); });",
    "para": ";"
+  },
+  {
+   "nome": "n1 as fotos de antes intactas passam por gravadas (a contagem basta)",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (mesmas(r.ficaram, eram) && !mesmas(eram, urls)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "n2 mandar de novo as mesmas fotos vira erro",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (mesmas(r.ficaram, eram) && !mesmas(eram, urls)) {",
+   "para": "if (mesmas(r.ficaram, eram)) {"
+  },
+  {
+   "nome": "n3 a ordem das fotos não conta",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "a.length === b.length && a.every((x, i) => x === b[i])",
+   "para": "a.length === b.length && a.every((x) => b.includes(x))"
+  },
+  {
+   "nome": "n4 compara só a quantidade",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "a.length === b.length && a.every((x, i) => x === b[i])",
+   "para": "a.length === b.length"
+  },
+  {
+   "nome": "n5 compara com o que foi mandado em vez de com o de antes (o que mudou em parte vira erro)",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "if (mesmas(r.ficaram, eram) && !mesmas(eram, urls)) {",
+   "para": "if (!mesmas(r.ficaram, urls) && !mesmas(eram, urls)) {"
+  },
+  {
+   "nome": "n6 o 'não trocou' sem o que o Bling respondeu",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "de antes` + (aviso ? ' — o Bling respondeu: ' + aviso",
+   "para": "de antes` + (false ? ' — o Bling respondeu: ' + aviso"
+  },
+  {
+   "nome": "n7 o 'não trocou' não é dado por conferido (vira 'não sei')",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "intacto.naoGravou = true; throw intacto;",
+   "para": "intacto.naoGravou = false; throw intacto;"
+  },
+  {
+   "nome": "n8 as fotos que ficaram são lidas do produto de ANTES",
+   "arquivo": "lib/drive-imagens-bling.js",
+   "de": "return { resposta, depois: imagens(lido, 'externas').length, ficaram: links(lido) }; };",
+   "para": "return { resposta, depois: imagens(lido, 'externas').length, ficaram: links(antes) }; };"
   }
  ]
 }
