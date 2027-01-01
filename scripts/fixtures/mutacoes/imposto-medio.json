@@ -1,0 +1,164 @@
+{
+ "origem": "01/01/2027 — o dono: \"o dashboard da girassol não é um a alíquota única agora, é lucro presumido. veja o DRE\"",
+ "testes": [
+  "scripts/teste-imposto-medio.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a empresa do Simples sem a do mês",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "for (let n = 0; n <= 12; n++)",
+   "para": "for (let n = 0; n <= 0; n++)"
+  },
+  {
+   "nome": "a média sem o peso de cada estado",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "s + x.peso * x.i.pct, 0) / total",
+   "para": "s + total / pesos.length * x.i.pct, 0) / total"
+  },
+  {
+   "nome": "sem a medida, sem número",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "const m = medida(dir), de = { [SP]: 1 }",
+   "para": "const m = medida(dir), de = { RJ: 1 }"
+  },
+  {
+   "nome": "a falta de um estado passa despercebida",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "if (falta) return ruim(falta.i.motivo);",
+   "para": ""
+  },
+  {
+   "nome": "a configuração ilegível vira alíquota do Simples",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "  if (!sp) {",
+   "para": "  if (!sp || sp.pct === null) {"
+  },
+  {
+   "nome": "medida de poucos pedidos vale",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "j.pedidos >= MINIMO_PEDIDOS &&",
+   "para": ""
+  },
+  {
+   "nome": "medida negativa vale",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": ".every((v) => v > 0)",
+   "para": ".every((v) => v != null)"
+  },
+  {
+   "nome": "o Flex entra na média",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "if (x.canal === 'ml' && flex.has(",
+   "para": "if (false && flex.has("
+  },
+  {
+   "nome": "o carrinho do Flex entra na média",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "(x.loja ? [venda, String(x.loja)] : [venda])",
+   "para": "[venda]"
+  },
+  {
+   "nome": "o número com espaço escapa",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "String(x.numero_loja || '').trim())) { doFlex",
+   "para": "String(x.numero_loja || ''))) { doFlex"
+  },
+  {
+   "nome": "para na primeira página",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "if (l.length < 1000) break;",
+   "para": "break;"
+  },
+  {
+   "nome": "grava a medida de quase nada",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "if (pedidos.size < MINIMO_PEDIDOS) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "o histórico que não respondeu vira zero venda",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "if (!Array.isArray(l)) throw new Error(",
+   "para": "if (!Array.isArray(l)) l = []; if (false) throw new Error("
+  },
+  {
+   "nome": "mede empresa que não precisa",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "if (!precisa()) return 'PULADO",
+   "para": "if (false) return 'PULADO"
+  },
+  {
+   "nome": "não mede antes de entrar no Presumido",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "|| I.da(menos(d, -31))",
+   "para": ""
+  },
+  {
+   "nome": "roda de novo a cada deploy",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "jaRodou: () => !precisa() || medida(o.CACHE_DIR) !== null",
+   "para": "jaRodou: () => !precisa()"
+  },
+  {
+   "nome": "hoje entra na medida",
+   "arquivo": "lib/checkout/imposto-medio.js",
+   "de": "const ate = menos(hojeSP(agora()), 1)",
+   "para": "const ate = hojeSP(agora())"
+  },
+  {
+   "nome": "o Flex com a média",
+   "arquivo": "lib/agente-preco-margem.js",
+   "de": "al && al.no_flex != null ? Object.assign({}, al, { valor: al.no_flex }) : al",
+   "para": "al"
+  },
+  {
+   "nome": "o Presumido não é fonte que vale",
+   "arquivo": "lib/agente-preco-margem.js",
+   "de": "['painel', 'apurada', 'presumido']",
+   "para": "['painel', 'apurada']"
+  },
+  {
+   "nome": "o Flex da Shopee e do Magalu com a média",
+   "arquivo": "lib/margem-no-flex.js",
+   "de": "aliquota: doFlex(e.aliquota)",
+   "para": "aliquota: e.aliquota"
+  },
+  {
+   "nome": "o Flex do Mercado Livre com a média",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "aliquota = MARGEM.doFlex(x.aliquota)",
+   "para": "aliquota = x.aliquota"
+  },
+  {
+   "nome": "o frete do comprador no Flex com a média",
+   "arquivo": "lib/ml-margem-no-preco.js",
+   "de": "Math.round(rep * aliquota.valor)",
+   "para": "Math.round(rep * x.aliquota.valor)"
+  },
+  {
+   "nome": "o atacado no Flex com a média",
+   "arquivo": "lib/ml-margem-atacado.js",
+   "de": "{ aliquota: doFlex((e || {}).aliquota) }",
+   "para": "{}"
+  },
+  {
+   "nome": "a Esteira não diz de onde saiu",
+   "arquivo": "lib/checkout/rotas-margem-produto.js",
+   "de": "presumido ? { aviso: presumido, no_flex: al.no_flex } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "a aba Margem não diz de onde saiu",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (M.aliquota.presumido) h +=",
+   "para": "if (false) h +="
+  },
+  {
+   "nome": "a aba Margem sem escapar o texto",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "esc(M.aliquota.presumido)",
+   "para": "M.aliquota.presumido"
+  }
+ ]
+}
