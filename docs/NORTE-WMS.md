@@ -151,7 +151,7 @@ Legenda: ⬜ a fazer · 🔄 em curso · ✅ feito (PR)
     outra unidade se decide quando aparecer num produto de verdade. O pedido guardado antes da medida fica sem ela.
   - (3, 1ª parte, v135) **cada pedido num lugar em que cabe**: a lista com o carrinho que tem a medida dos lugares põe cada
     pedido num lugar em que ele cabe (lib/galpao-onda) — virado como for preciso, e pelo volume das peças; do maior pedido pro
-    menor, cada um no menor lugar em que cabe (o lugar grande fica pro pedido grande); a fila na ordem dela; o que não coube fica
+    menor, cada um no menor lugar em que cabe (o lugar grande fica pro pedido grande — e, desde 01/01/2027, quem cabe em dois lugares cede o único do outro: os dois na mesma volta); a fila na ordem dela; o que não coube fica
     pra próxima lista (a tela diz quantos); o pedido com produto sem medida vai por último, pro maior lugar que sobrou, e a tela
     marca "sem medida: confira se cabe"; o lugar sem medida aceita qualquer um; o carrinho sem medida nenhuma, como antes.
   - (3, 2ª parte, v136) **as ruas do carrinho**: a lista com o carrinho que tem ruas no cadastro só manda pegar nelas — na

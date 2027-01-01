@@ -51,8 +51,11 @@ assert.deepStrictEqual(marcas('M1'), ['A-01-01-01:10 📦', 'B-01-01-02:20 📦'
 def('C-01-01-01', 'M1', 3);
 mov('A-01-01-01', 'C-01-01-01', 'M1', 10);
 assert.deepStrictEqual(marcas('M1'), ['B-01-01-02:20 📦', 'C-01-01-01:13'], 'master com solta: não é mais fechada');
-mov('C-01-01-01', 'B-01-01-02', 'M1', 3);
-assert.deepStrictEqual(marcas('M1'), ['B-01-01-02:23', 'C-01-01-01:10'], 'solta numa master: também não');
+/* (01/01/2027, GW07) a solta que chega numa master nunca derruba a marca calada: sem a resposta da origem, ou sem as peças por caixa do destino, pergunta antes */
+{ const naoVai = (re) => { const x = e.mover({ de: 'C-01-01-01', para: 'B-01-01-02', sku: 'M1', qtd: 3, quem: 'adriano', agora: agora() }); assert.ok(x.ok === false && re.test(x.erro), JSON.stringify(x)); assert.deepStrictEqual(marcas('M1'), ['B-01-01-02:20 📦', 'C-01-01-01:13']); };
+  naoVai(/^em C-01-01-01 ainda não foi dito se este produto está em caixa fechada ou solto, e B-01-01-02 é de 📦 caixa fechada dele — responda em C-01-01-01 \(✏️ Contagem Total\) e mova de novo$/);
+  def('C-01-01-01', 'M1', 13, false);
+  naoVai(/^B-01-01-02 é de 📦 caixa fechada deste produto, mas não está dito quantas peças tem cada caixa — conte B-01-01-02 de novo \(✏️\) antes de mover pra lá$/); }
 
 /* o ↩️ Desfazer devolve a marca como estava */
 def('D-01-01-01', 'M3', 5, true);
