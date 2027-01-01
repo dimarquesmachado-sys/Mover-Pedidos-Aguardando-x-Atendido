@@ -119,6 +119,7 @@
   .item .qq{grid-area:q;min-width:64px;padding:6px 8px;border-radius:9px;background:#b45309;color:#fff;font-size:22px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
   .item .qq small{display:block;font-size:11px;font-weight:600;opacity:.85}
   .item .trocado{grid-area:t;font-size:13px;margin-top:3px;padding:4px 8px;border-radius:7px;border:1px solid var(--pedido);color:var(--texto);overflow-wrap:anywhere}
+  .rever{font-size:13px;margin-top:4px;padding:4px 8px;border-radius:7px;border:1px solid var(--pedido);color:var(--texto);overflow-wrap:anywhere}
   .item .onde{grid-area:o;font-size:13px;color:var(--calmo);margin-top:2px}
   /* 31/12 — O ITEM QUE VOLTOU COM DEFEITO EM OUTRA COR (o dono: "tem q fazer uma cor diferente pro card quando for defeito, pro visual tb
      ficar fácil de bater o olho e saber"): a faixa vermelha do lado, o fundo avermelhado e o aviso dizendo pra onde vai */
@@ -404,6 +405,10 @@ function itemHtml(n, it, i){
     '<div class="qq" title="peças que entraram">' + (it.quantidade == null ? '?' : num(it.quantidade)) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + triH + trocadoHtml(it) + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
 }
 /* (v119) a nota: o que já foi guardado dela; a "não vem pro galpão" (quem, quando) */
+/* 01/01/2027 (GW10) — a triagem descobriu a troca DEPOIS de guardarem parte da nota, e o que foi guardado não combina com o que chegou: dito
+   na nota, pra alguém conferir a peça (o servidor não mexe no que já está na prateleira) */
+const listaRever = (l) => (Array.isArray(l) ? l : []).map((x) => num(x.qtd) + '× ' + esc(x.codigo)).join(' + ');
+const reverHtml = (n) => (n.rever && !n.fora ? '<div class="rever">⚠️ Confira esta nota: a triagem diz que chegou <b>' + (listaRever(n.rever.veio) || 'nada') + '</b>, mas já foi guardado <b>' + listaRever(n.rever.guardado) + '</b>. Veja a peça na prateleira e avise o admin.</div>' : '');
 function progNota(n){
   if (n.fora) return '<div class="prog">🚫 Removida do A guardar · ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) + '</div>';
   if (n.completa) return '<div class="prog ok">✅ Tudo guardado</div>';
@@ -441,7 +446,7 @@ function notaHtml(n){
   /* (o CFOP da outra entrada fora do selo: dentro, no celular de 320 ele passava por baixo do ▾ Ver) */
   const tipo = '<span class="tipo ' + esc(n.tipo) + '">' + (TIPO[n.tipo] || TIPO.outra) + '</span>' + (n.tipo === 'outra' && (n.cfops || []).length ? ' · CFOP ' + esc(n.cfops.join(', ')) : '');
   return '<section class="nf' + (aberta ? ' aberta' : '') + '"><div class="nota"><div class="dados"><div class="tit">NF ' + esc(n.numero || '—') + ' · <span class="nw">' + esc(dataNota(n.data_emissao)) + '</span></div>' +
-    '<div class="sub">' + tipo + ' · ' + vivos.length + (vivos.length === 1 ? ' produto' : ' produtos') + ' · ' + num(pecas) + (pecas === 1 ? ' peça' : ' peças') + '</div>' + progNota(n) + '</div>' +
+    '<div class="sub">' + tipo + ' · ' + vivos.length + (vivos.length === 1 ? ' produto' : ' produtos') + ' · ' + num(pecas) + (pecas === 1 ? ' peça' : ' peças') + '</div>' + progNota(n) + reverHtml(n) + '</div>' +
     '<button type="button" data-acao="ver" data-id="' + esc(n.id) + '" aria-expanded="' + aberta + '">' + (aberta ? '▴ Fechar' : '▾ Ver') + '</button></div>' +
     (aberta ? '<div class="itens">' + (n.itens.length ? n.itens.map((it, i) => (it.nao_veio === true ? '' : itemHtml(n, it, i))).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' + acoesNota(n) + planoHtml(n) + origemHtml(n) : '') + '</section>';   /* (22/12: a nota inteira num quadro só — .nf) */
 }
@@ -773,7 +778,7 @@ function histHtml(){
   if (!achados.length) return '<div class="h-vazio">Nenhuma nota de entrada com isso desde 01/12.</div>';
   return achados.slice(0, HIST_MAX).map(({ n, itens }) => {
     const st = n.fora ? '🚫 removida do A guardar por ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) : n.completa ? '✅ tudo guardado' : '📥 falta guardar';
-    return '<div class="h-nf"><div class="h-tit">NF ' + esc(n.numero || '—') + ' <small>· ' + esc(dataNota(n.data_emissao).replace(/^Data /, '')) + ' · ' + (TIPO[n.tipo] || TIPO.outra) + ' · ' + st + '</small></div>' +
+    return '<div class="h-nf"><div class="h-tit">NF ' + esc(n.numero || '—') + ' <small>· ' + esc(dataNota(n.data_emissao).replace(/^Data /, '')) + ' · ' + (TIPO[n.tipo] || TIPO.outra) + ' · ' + st + '</small></div>' + reverHtml(n) +
       itens.map((it) => '<div class="h-it"><b>' + esc(it.codigo || 'sem SKU') + '</b> · ' + esc(it.descricao || '') + (Array.isArray(it.trocado) && it.trocado.length ? ' · 🔄 no lugar de ' + it.trocado.map((x) => esc(x.codigo)).join(', ') : '') + ' · ' + (Number.isFinite(Number(it.quantidade)) && it.quantidade !== null ? num(it.quantidade) : '?') +
         ((it.guardas || []).length ? it.guardas.map((g) => '<div class="h-gu">📍 ' + num(g.qtd) + ' em <b>' + esc(g.endereco) + '</b>' + (g.defeito === true ? ' (defeito)' : '') + ' · ' + esc(g.quem || '—') + ' · ' + esc(horaDe(g.em)) + '</div>').join('')
           : '<div class="h-gu">' + (it.dispensa ? '✋ não vai pro estoque · ' + esc(it.dispensa.quem || '—') : 'ainda não guardado') + '</div>') + '</div>').join('') + '</div>';
