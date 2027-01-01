@@ -199,7 +199,7 @@
   {
    "nome": "a12 o que já estava guardado não é relido",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const LEITURA = 10, MAX_TENTATIVAS = 8;",
+   "de": "const LEITURA = 11, MAX_TENTATIVAS = 8;",
    "para": "const LEITURA = 9, MAX_TENTATIVAS = 8;"
   },
   {
