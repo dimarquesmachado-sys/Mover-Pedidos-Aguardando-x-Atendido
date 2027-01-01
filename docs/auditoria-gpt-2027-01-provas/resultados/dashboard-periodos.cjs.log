@@ -1,0 +1,17 @@
+DIVERGÊNCIA D01
+{
+  frete: 10,
+  margemPedidoCurto: 30,
+  curto: [ [ 'A', 15 ], [ 'B', 15 ] ],
+  longo: [ [ 'A', 50 ], [ 'B', -20 ] ]
+}
+DIVERGÊNCIA D12 - critério de margem fechada
+{
+  frete: null,
+  margemPedidoCurto: 40,
+  curto: [ [ 'A', 20 ], [ 'B', 20 ] ],
+  longo: [ [ 'A', null ], [ 'B', null ] ]
+}
+20:59:59 { p: { de: '2026-11-25', ate: '2026-12-01' }, historico: false }
+DIVERGÊNCIA D07
+21:00:00 { p: { de: '2026-11-25', ate: '2026-12-01' }, historico: true }

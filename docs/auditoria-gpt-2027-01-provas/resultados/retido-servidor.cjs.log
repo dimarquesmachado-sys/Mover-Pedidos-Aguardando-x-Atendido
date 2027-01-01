@@ -1,0 +1,4 @@
+{"etapa":"antes","status":"pendente","retido":false,"fechado":null,"coletado":false,"estado":"nao_expedido"}
+{"etapa":"lote com retido recebido, pacote ainda pendente","status":"pendente","retido":false,"fechado":true,"coletado":false,"estado":"expedido"}
+{"etapa":"pacote recebido","status":"problema","retido":true,"fechado":true,"coletado":false,"estado":"retido"}
+{"inicio":"expedido","lista119s":"expedido","fresca119s":"retido","apos":"retido"}

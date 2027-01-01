@@ -1,0 +1,13 @@
+test/estoque-da-nf-uma-vez.test.js 0
+test/full-estoque-card.test.js 0
+test/modal-gerar-deposito-navegador.test.js 0
+test/nf-devolucao-deposito.test.js 0
+test/nf-devolucao-manual.test.js 0
+test/postgrest-real-triagem.test.js 0
+test/registro-nf-devolucao-condicional.test.js 0
+test/relatorio-sem-defeito-estoque.test.js 0
+test/triagem-da-devolucao.test.js 0
+test/triagem-dividida-lib.test.js 0
+test/triagem-dividida-navegador.test.js 0
+test/triagem-dividida.test.js 0
+test/triagem-do-pedido.test.js 0
