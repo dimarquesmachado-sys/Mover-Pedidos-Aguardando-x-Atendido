@@ -1,0 +1,189 @@
+{
+ "origem": "01/01/2027 — Criar kits: trazer os kits que já existem de um SKU",
+ "_nota": "roteiro de mutação do PR, provado pelo executor (todas pegas).",
+ "testes": [
+  "scripts/teste-imagens-kit-achar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "h1 pergunta só pelas 3 primeiras variações",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "for (const id of conhecidos) {",
+   "para": "for (const id of [...conhecidos].slice(0, 3)) {"
+  },
+  {
+   "nome": "h2 não confere se é deste produto",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!cs.some((y) => conhecidos.has(idComp(y))))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "h3 o filtro ignorado passa calado",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (alheias && !daqui) return SEM_FILTRO;",
+   "para": ""
+  },
+  {
+   "nome": "h4 repete o kit quando a lista vem sem o pai",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (prontas.has(doPai)) continue;",
+   "para": ""
+  },
+  {
+   "nome": "h5 junto com outro produto vira kit",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "v = cs.length === 1 ? K.num",
+   "para": "v = cs.length ? K.num"
+  },
+  {
+   "nome": "h6 1 só vira kit",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "serve = K.vezesServe(v);",
+   "para": "serve = !!v;"
+  },
+  {
+   "nome": "h7 lista que não veio vira nenhum",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!d || !Array.isArray(d.data)) throw new Error('não devolveu a lista das composições');",
+   "para": "if (!d || !Array.isArray(d.data)) return { l, cortou: false };"
+  },
+  {
+   "nome": "h8 o que passou do teto some calado",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "faltou: faltou + kits.filter((k) => !ficam.has(k.vezes)).length",
+   "para": "faltou: 0"
+  },
+  {
+   "nome": "h9 sem teto de leitura",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (naoServe.has(dono)) cortou = true; else deFora.add(dono); continue;",
+   "para": "if (naoServe.has(dono)) cortou = true; continue;"
+  },
+  {
+   "nome": "h10 o feito de dois escolhe o 1º",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (cs.length !== 1) return { erro: 'o '",
+   "para": "if (false) return { erro: 'o '"
+  },
+  {
+   "nome": "h11 origem que não serve passa",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (nao) return { erro: nao };",
+   "para": ""
+  },
+  {
+   "nome": "h12 o digitado só vale se for o pai",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (ativa) { kit = x; break; }",
+   "para": "if (ativa) { break; }"
+  },
+  {
+   "nome": "t1 oferece criar repetido",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(achados)r.kits=semRepetir(r.kits,achados.kits);",
+   "para": ""
+  },
+  {
+   "nome": "t2 o campo do SKU não troca pra origem",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "$('base').value=a.base;",
+   "para": ""
+  },
+  {
+   "nome": "t3 o botão não trava",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "['ver','achar','criar',",
+   "para": "['ver','criar',"
+  },
+  {
+   "nome": "t4 o K5G de volta",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "<input id=\"base\" autocapitalize",
+   "para": "<input id=\"base\" placeholder=\"K5G\" autocapitalize"
+  },
+  {
+   "nome": "h13 só a 1ª página",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (d.data.length < PAGINA) return",
+   "para": "if (d.data.length) return"
+  },
+  {
+   "nome": "h14 a lista cortada passa calada",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "return { l, cortou: true };",
+   "para": "return { l, cortou: false };"
+  },
+  {
+   "nome": "h15 a A COMBINAR não leva à família",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "!kit && paiDe(dito) ? await ler(paiDe(dito)) : dito",
+   "para": "dito"
+  },
+  {
+   "nome": "t5 o kit não diz as variações com composição",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "comComposicao.push(qual);",
+   "para": ""
+  },
+  {
+   "nome": "h16 só olha as 3 primeiras do kit",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "for (const f of filhas(p)) {",
+   "para": "for (const f of filhas(p).slice(0, 3)) {"
+  },
+  {
+   "nome": "h17 a variação que não serve fecha a família",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "else naoServe.set(doPai, nome);",
+   "para": "else { naoServe.set(doPai, nome); prontas.add(dono); }"
+  },
+  {
+   "nome": "h18 o kit que serve também sai em outros",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": ".filter(([f]) => !prontas.has(f)).map",
+   "para": ".map"
+  },
+  {
+   "nome": "h19 o teto no meio da família passa calado",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (naoServe.has(dono)) cortou = true; else deFora",
+   "para": "if (!naoServe.has(dono)) deFora"
+  },
+  {
+   "nome": "h20 a inativa decide a origem",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "ativa = !x.situacao || x.situacao === 'A';",
+   "para": "ativa = true;"
+  },
+  {
+   "nome": "h21 o kit todo inativo vira origem",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!kit && !ativas) kit = velha;",
+   "para": ""
+  },
+  {
+   "nome": "t6 o segundo kit da mesma quantidade some",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "return o.length?[k,",
+   "para": "return false?[k,"
+  },
+  {
+   "nome": "h22 o filtro ignorado varre tudo",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (++alheias >= 5 && !daqui) return SEM_FILTRO;",
+   "para": "++alheias;"
+  },
+  {
+   "nome": "h23 sem as variações do pai vira nenhum kit",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (!conhecidos.size) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "h24 o kit inativo entra",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (kit.situacao && kit.situacao !== 'A')",
+   "para": "if (false)"
+  }
+ ]
+}
