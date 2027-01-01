@@ -1,0 +1,146 @@
+{
+ "origem": "As condições de venda de um anúncio do Mercado Livre, com o lucro em cada preço (01/01/2027)",
+ "testes": [
+  "scripts/teste-ml-condicoes-venda.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "c1 o anúncio da própria loja vira outro vendedor",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "{ meu: !!meu,",
+   "para": "{ meu: false,"
+  },
+  {
+   "nome": "c2 ele mesmo vira concorrente",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "quem: w && w.item_id !== id ?",
+   "para": "quem: w ?"
+  },
+  {
+   "nome": "c3 situação desconhecida vira disputa",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "!tem(SITUACAO, String(c.status)) ||",
+   "para": "false ||"
+  },
+  {
+   "nome": "c4 resposta de outro anúncio vale",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "(c.item_id != null && c.item_id !== id)",
+   "para": "false"
+  },
+  {
+   "nome": "c5 o que ele já tem vira o que falta",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "b.status === 'opportunity'",
+   "para": "true"
+  },
+  {
+   "nome": "c6 a queda vale como fora do catálogo",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "[400, 404].includes(r.status)",
+   "para": "r.status !== 200"
+  },
+  {
+   "nome": "c7 pergunta a disputa a cada teste de preço",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "if (g && agora - g.em < VALE_MS) return g.r;",
+   "para": ""
+  },
+  {
+   "nome": "c8 a disputa guardada vale pra sempre",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "agora - g.em < VALE_MS",
+   "para": "true"
+  },
+  {
+   "nome": "c9 quem ganha mostra preço pra ganhar",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "D.situacao !== 'ganhando' ? D.preco_pra_ganhar",
+   "para": "true ? D.preco_pra_ganhar"
+  },
+  {
+   "nome": "c10 o mesmo preço se repete",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "p > 0 && !l.slice(0, i).some((q) => q[1] === p)",
+   "para": "p > 0"
+  },
+  {
+   "nome": "c11 a conta sem a tarifa daquele preço",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "vivas[k] = foto.tarifas[k];",
+   "para": "void k;"
+  },
+  {
+   "nome": "c12 o preço de hoje é o da leitura",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "(D.lida && D.preco_hoje) || a.preco",
+   "para": "a.preco"
+  },
+  {
+   "nome": "c13 o atacado de outro preço aparece",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "x.length === 1 && hoje === a.preco ?",
+   "para": "x.length === 1 ?"
+  },
+  {
+   "nome": "c14 empresa não liberada lê",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "if (!LEITURA.autorizada(o.empresa))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "c15 a tarifa aproximada não é dita",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "calculada: !c.tarifa_lida",
+   "para": "calculada: false"
+  },
+  {
+   "nome": "c16 a rota sem admin",
+   "arquivo": "lib/checkout/rotas-condicoes-venda.js",
+   "de": "if (!adm) return nao(404, 'não encontrado');",
+   "para": ""
+  },
+  {
+   "nome": "c17 a rota sem a origem",
+   "arquivo": "lib/checkout/rotas-condicoes-venda.js",
+   "de": "if (csrf) return nao(403, csrf);",
+   "para": ""
+  },
+  {
+   "nome": "c18 a tela não avisa que é briga com o próprio anúncio",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "<b class=\"atencao\">Baixar o preço deste é brigar com o seu próprio anúncio.</b>",
+   "para": ""
+  },
+  {
+   "nome": "c19 abre em todas as linhas",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "const quadroCond = (lugar) => (cond && cond.lugar === lugar ?",
+   "para": "const quadroCond = (lugar) => (cond ?"
+  },
+  {
+   "nome": "c20 o motivo do ML vai sem escapar",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "q.motivos.map(esc).join('; ')",
+   "para": "q.motivos.join('; ')"
+  },
+  {
+   "nome": "c21 o erro apaga o que estava na tela",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "if (j) eu.d = j; else eu.erro",
+   "para": "eu.d = j; if (!j) eu.erro"
+  },
+  {
+   "nome": "c22 não diz que o frete grátis rápido tem que ser desligado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.desliga_rapido ? '<br>",
+   "para": "(false ? '<br>"
+  },
+  {
+   "nome": "c23 só Flex com um valor só",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "c.so_flex ? c.so_flex.ate : null",
+   "para": "null"
+  }
+ ]
+}
