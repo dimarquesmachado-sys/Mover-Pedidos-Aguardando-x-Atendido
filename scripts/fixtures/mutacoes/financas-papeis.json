@@ -285,6 +285,78 @@
    "arquivo": "lib/checkout/painel/financas.html",
    "de": "((J.esperados || []).find((y) => y.id === d.id) || acha(d.id))",
    "para": "acha(d.id)"
+  },
+  {
+   "nome": "ad1 o extrato do adiantamento não é folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "  || (/competencia:/.test(t) && /calculo:/.test(t) && /(?<![a-z])adm:/.test(t) && /(vinculo|cargo|situacao):/.test(t))\n",
+   "para": ""
+  },
+  {
+   "nome": "ad2 o recibo do adiantamento não é folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "  || (/nome do funcionario/.test(t) && /(?<![a-z])cbo(?![a-z])/.test(t) && /descontos/.test(t)));",
+   "para": ");"
+  },
+  {
+   "nome": "ad3 sem a admissão já é folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "/calculo:/.test(t) && /(?<![a-z])adm:/.test(t) && /(vinculo|cargo|situacao):/.test(t))",
+   "para": "/calculo:/.test(t) && /(vinculo|cargo|situacao):/.test(t))"
+  },
+  {
+   "nome": "ad4 sem a competência já é folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(/competencia:/.test(t) && /calculo:/.test(t) && /(?<![a-z])adm:/",
+   "para": "(/calculo:/.test(t) && /(?<![a-z])adm:/"
+  },
+  {
+   "nome": "ad5 sem o cálculo já é folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(/competencia:/.test(t) && /calculo:/.test(t) && /(?<![a-z])adm:/",
+   "para": "(/competencia:/.test(t) && /(?<![a-z])adm:/"
+  },
+  {
+   "nome": "ad6 sem cargo, vínculo nem situação já é folha",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "/(?<![a-z])adm:/.test(t) && /(vinculo|cargo|situacao):/.test(t))",
+   "para": "/(?<![a-z])adm:/.test(t))"
+  },
+  {
+   "nome": "ad7 qualquer palavra terminada em adm vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "/(?<![a-z])adm:/.test(t)",
+   "para": "/adm:/.test(t)"
+  },
+  {
+   "nome": "ad8 sem o CBO já é recibo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(/nome do funcionario/.test(t) && /(?<![a-z])cbo(?![a-z])/.test(t) && /descontos/.test(t))",
+   "para": "(/nome do funcionario/.test(t) && /descontos/.test(t))"
+  },
+  {
+   "nome": "ad9 cbo dentro de outra palavra vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "/(?<![a-z])cbo(?![a-z])/.test(t)",
+   "para": "/cbo/.test(t)"
+  },
+  {
+   "nome": "ad10 sem o nome do funcionário já é recibo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(/nome do funcionario/.test(t) && /(?<![a-z])cbo(?![a-z])/.test(t) && /descontos/.test(t))",
+   "para": "(/(?<![a-z])cbo(?![a-z])/.test(t) && /descontos/.test(t))"
+  },
+  {
+   "nome": "ad11 sem os descontos já é recibo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "/(?<![a-z])cbo(?![a-z])/.test(t) && /descontos/.test(t)));",
+   "para": "/(?<![a-z])cbo(?![a-z])/.test(t)));"
+  },
+  {
+   "nome": "ad12 o mês do adiantamento não é lido",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "|13o? salario|adiantamento|competencia:?|",
+   "para": "|13o? salario|competencia:?|"
   }
  ]
 }
