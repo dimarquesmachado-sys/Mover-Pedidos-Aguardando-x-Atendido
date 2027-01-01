@@ -103,7 +103,7 @@
   {
    "nome": "d1 o código velho vale como certo",
    "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
-   "de": "(vale && !c.a_conferir ? r.certos : r.duvida).push(k);",
+   "de": "(vale ? r.certos : r.duvida).push(k);",
    "para": "r.certos.push(k);"
   },
   {
@@ -115,14 +115,14 @@
   {
    "nome": "d3 a dúvida do conferir se perde",
    "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
-   "de": "vale && !c.a_conferir ?",
-   "para": "vale ?"
+   "de": "c.a_conferir ? false : c.id != null",
+   "para": "c.id != null"
   },
   {
    "nome": "d4 o foi vale um dia",
    "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
-   "de": "< S.SALDO_MAXIMO_MS : t - Math",
-   "para": "< CONFERIDO_MS : t - Math"
+   "de": ": c.foi != null && t - (Number(c.ts) || 0) < S.SALDO_MAXIMO_MS",
+   "para": ": c.foi != null && t - (Number(c.ts) || 0) < CONFERIDO_MS"
   },
   {
    "nome": "d5 o conferido não conta",
@@ -135,6 +135,30 @@
    "arquivo": "lib/checkout/compras-a-caminho.js",
    "de": "!(x.id != null && typeof o.donoDe",
    "para": "!(x.id == null && typeof o.donoDe"
+  },
+  {
+   "nome": "d8 o vencido de 30 dias some",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "    const vale = c.a_conferir ?",
+   "para": "    if (c.id != null && !S.cadastroVale(c, k, t)) continue;\n    const vale = c.a_conferir ?"
+  },
+  {
+   "nome": "d9 o vencido conferido há pouco vale",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "S.cadastroVale(c, k, t) && t - Math",
+   "para": "t - Math"
+  },
+  {
+   "nome": "d10 o que era dele some",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": "c.foi != null ? c.foi : c.era",
+   "para": "c.foi"
+  },
+  {
+   "nome": "d11 o era sem dúvida anotada vale",
+   "arquivo": "lib/checkout/plano-compra-mesmo-produto.js",
+   "de": ": c.foi != null && t -",
+   "para": ": t -"
   }
  ]
 }

@@ -32,8 +32,9 @@ const PD = (numero, itens, valor, prev) => ({ id: numero, numero, dataPrevista: 
   assert.deepStrictEqual([de({ id: 5, codigos: ['ANTIGO'], duvida: ['NOVO', 'ANTIGO'] }), de({ id: 5, codigos: ['ANTIGO'], duvida: ['NOVO'], donoDe: (id) => (id === '900' ? 'OUTRO' : undefined) }), de({ id: null, codigos: ['Z'], duvida: ['NOVO'] })],
     [[11, { qtd: 12, pedidos: [1, 2] }, 4], [11, { qtd: 3, pedidos: [1] }, 3], [null, null, 0]]);
   { const t = 1e12, H = 3600000, cache = { NOVO: { id: 5, cod: 'NOVO', ts_cad: t - 20 * 24 * H }, F1: { id: null, foi: 5, ts: t - 11 * H }, F2: { id: null, foi: 5, ts: t - 13 * H }, S1: { id: 5, cod: 'S1', ts_cad: t - 2 * H }, S2: { id: 5, cod: 'S2', ts_cad: t - 48 * H },
-      S3: { id: 5, cod: 'S3', ts_cad: t - 48 * H, conferido: t - H }, S4: { id: 5, cod: 'S4', ts_cad: t, a_conferir: true }, W: { id: 6, cod: 'W', ts_cad: t } };
-    assert.deepStrictEqual([MP.codigosPraCompra('NOVO', cache, t), MP.codigosPraCompra('SEM', cache, t)], [{ certos: ['F1', 'S1', 'S3'], duvida: ['F2', 'S2', 'S4'] }, { certos: [], duvida: [] }]); }
+      S3: { id: 5, cod: 'S3', ts_cad: t - 48 * H, conferido: t - H }, S4: { id: 5, cod: 'S4', ts_cad: t, a_conferir: true }, W: { id: 6, cod: 'W', ts_cad: t },
+      V: { id: 5, cod: 'V', ts_cad: t - 31 * 24 * H }, V2: { id: 5, cod: 'V2', ts_cad: t - 31 * 24 * H, conferido: t - H }, E: { id: null, era: 5, ts: t, a_conferir: true }, E2: { id: null, era: 5, ts: t }, C: { id: 5, cod: 'OUTRO', ts_cad: t }, N: { id: null, ts: t }, Z: null };
+    assert.deepStrictEqual([MP.codigosPraCompra('NOVO', cache, t), MP.codigosPraCompra('SEM', cache, t)], [{ certos: ['F1', 'S1', 'S3'], duvida: ['F2', 'S2', 'S4', 'V', 'V2', 'E', 'E2', 'C'] }, { certos: [], duvida: [] }]); }
   assert.deepStrictEqual([AC.doProduto({}, { id: 5, codigos: [] }).ac, AC.doProduto(null, { id: 5 }).ac, AC.itensACaminho(null)], [null, null, []]);
   { const r = AC.doProduto({ itens: AC.itensACaminho([PD(4, [I(5, 'A', 1)], 0, '2026-12-01'), PD(5, [I(5, 'B', 2)], 0, '')]) }, { id: '5', codigos: ['A'], hoje: '2027-01-01' });
     assert.deepStrictEqual(r.ac, { qtd: 3, chega: '2026-12-01', atrasado: true, sem_data: true, pedidos: [4, 5] }, 'a data, o atraso e os pedidos, pela mesma soma de sempre'); }
@@ -63,6 +64,8 @@ const PD = (numero, itens, valor, prev) => ({ id: numero, numero, dataPrevista: 
       /* (Codex #2745) o código antigo lido há 48 h (sem venda no período, ninguém o relê): a compra SEM o id pode já ser de outro produto */
       const velho = { ANTIGO: { id: null, foi: 5, ts_cad: Date.now() - 48 * 3600000, ts: Date.now() - 48 * 3600000, saldo: null } };
       assert.deepStrictEqual(ver(await cena([PD(10, [I(0, 'ANTIGO', 12)])], { cache: velho })), [30, 8, 0, null, { qtd: 12, pedidos: [10] }], '⚠️ ' + empresa + ': não desconta (daria 10) nem ignora (daria 22): confira');
+      const vencido = { ANTIGO: { id: 5, cod: 'ANTIGO', nome: 'A', img: 'x', ts_cad: Date.now() - 31 * 86400000, ts: 0, saldo: 8 } };
+      assert.deepStrictEqual(ver(await cena([PD(10, [I(0, 'ANTIGO', 12)])], { cache: vencido })), [30, 8, 0, null, { qtd: 12, pedidos: [10] }], '⚠️ ' + empresa + ': o guardado vencido há 31 dias também não some');
       assert.deepStrictEqual(ver(await cena([PD(10, [I(5, 'ANTIGO', 12)])], { cache: velho })), [30, 8, 12, 10, undefined], empresa + ': com o id, é dele, por mais velho que seja o código');
       /* o SKU reaproveitado: o pedido é de outro cadastro */
       r = await cena([PD(10, [I(900, 'NOVO', 12)])]);
