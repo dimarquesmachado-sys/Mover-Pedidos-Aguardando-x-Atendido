@@ -327,6 +327,36 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "(empresas || []).some((e) => e && e.id === eu && e.raiz && e.raiz === papel.raizes[0])",
    "para": "(empresas || []).some((e) => e && e.raiz && e.raiz === papel.raizes[0])"
+  },
+  {
+   "nome": "x27 a entidade de número não é lida",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "if (nome) return ENT[nome.toLowerCase()] || s; const c = dec ? Number(dec) : parseInt(hex, 16); return c >= 32",
+   "para": "if (nome) return ENT[nome.toLowerCase()] || s; return s; const c = dec ? Number(dec) : parseInt(hex, 16); return c >= 32"
+  },
+  {
+   "nome": "x28 a entidade hexa é lida como decimal",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const c = dec ? Number(dec) : parseInt(hex, 16);",
+   "para": "const c = dec ? Number(dec) : parseInt(hex, 10);"
+  },
+  {
+   "nome": "x29 a entidade impossível quebra a leitura",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return c >= 32 && c <= 0x10ffff && !(c >= 0xd800 && c <= 0xdfff) ? String.fromCodePoint(c) : s;",
+   "para": "return String.fromCodePoint(c);"
+  },
+  {
+   "nome": "x30 o caractere de controle entra no nome",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return c >= 32 && c <= 0x10ffff",
+   "para": "return c >= 0 && c <= 0x10ffff"
+  },
+  {
+   "nome": "x31 o filho direto não lê entidade",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return solto(a[1]) || null; };",
+   "para": "return a[1].trim() || null; };"
   }
  ]
 }
