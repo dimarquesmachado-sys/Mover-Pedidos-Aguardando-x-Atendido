@@ -80,8 +80,8 @@
   {
    "nome": "m13 em dezembro mostra o ano velho",
    "arquivo": "lib/checkout/rotas-dre.js",
-   "de": "um ? +um.de.slice(0, 4) : 0), periodos",
-   "para": "0), periodos"
+   "de": "um ? +um.de.slice(0, 4) : 0); return { ano, periodos",
+   "para": "0); return { ano, periodos"
   },
   {
    "nome": "m14 o que não existe vira zero",

@@ -174,6 +174,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/dre-exportar.js` — (24/12, D8) o mês do DRE pra contabilidade num .zip: a planilha (DRE, lançamentos, impostos, avisos), o PDF e os anexos.
 - `lib/dre-pdf.js` — (25/12, D8) o mês do DRE em PDF, desenhado das mesmas tabelas da planilha.
 - `lib/dre-fechamento.js` — (24/12, D8b) fechar o mês do DRE: a foto dos números mandados pra contabilidade, o que mudou depois, e reabrir com motivo e versão; a diferença entra no 1º mês aberto como "Ajuste de MM/AAAA".
+- `lib/dre-simulador.js` — (01/01/2027, P8) as vendas dos últimos 90 dias com o imposto do Lucro Presumido de cada período do ano: guarda, linha a linha do histórico, o imposto que teve × o que teria, e dá a margem por produto, canal e estado. Só simula.
 - `lib/dre-venda-imposto.js` — (25/12, P6b) quanto de imposto tem numa venda de SP pra cada estado, em cada período do Lucro Presumido. Simulação: não entra no DRE. É a conta que o dashboard desconta de cada venda (lib/checkout/imposto-da-venda).
 - `lib/dre-uf.js` — (25/12, P6) a alíquota interna do ICMS e o FCP geral de cada estado, com a lei, a vigência por dia e o que a empresa mudou.
 - `lib/dre-ie.js` — (24/12) em que estados a empresa tem inscrição estadual e desde que dia, com o número (marcado na Configuração do DRE); separa o DIFAL das notas em GNRE por venda × guia do mês. Não muda o imposto.
@@ -681,7 +682,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/estoque-foto.js` — monta a tela 📸 Estoque do dia com a marca da empresa.
 - `lib/checkout/painel/financas.html` — modelo da tela do Financeiro: o quadro do ano (o que chega todo mês e o que falta), a lista de arquivos e o envio.
 - `lib/checkout/painel/financas.js` — monta a tela do Financeiro com a marca da empresa.
-- `lib/checkout/painel/dre-venda.html` — modelo da tela do imposto de uma venda por estado, jan–fev × mar–dez (simulação).
+- `lib/checkout/painel/dre-venda.html` — modelo da tela do imposto de uma venda por estado, jan–fev × mar–dez (simulação); e (01/01/2027, P8) das vendas de 90 dias com o imposto de cada período, por produto, canal e estado.
 - `lib/checkout/painel/dre-venda.js` — monta a tela do imposto da venda com a marca da empresa.
 - `lib/checkout/painel/dre-notas.html` — modelo da tela das notas do DRE (subir XML ou zip, o mês por imposto).
 - `lib/checkout/painel/dre-notas.js` — monta a tela das notas do DRE com a marca da empresa.
