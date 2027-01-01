@@ -128,7 +128,7 @@ const cap = (caixas, tem, extra) => Object.assign({ caixas, camadas: 1, por_cama
     const E2 = require('../lib/checkout/painel/relatorio-espaco-galpao'), rt = PL.retratoDoEspaco([{ endereco: 'A-13-01-01', sku: 'F', capacidade: c(4801) }, { endereco: 'B-01-01-01', sku: 'M', capacidade: cx }, { endereco: 'B-01-01-02', sku: 'M', capacidade: Object.assign({}, cx, { tem: 4 }) }]);
     assert.deepStrictEqual([rt.ocupacao, rt.com_conta, rt.sem_conta, rt.nao_fecham.map((l) => [l.sku, l.tem, l.cabem, l.impossivel])], [0.75, 2, { medida_da_embalagem: 1 }, [['M', 10, 8, undefined], ['F', 4801, 64, true]]], 'fora da média; segue no "não fecha", depois do que dá pra conferir');
     const nf = E2.naoFechamHtml(rt, '');
-    assert.ok(nf.split('a medida do Bling parece ser a da embalagem de envio, não a da peça').length === 2 && E2.notasHtml(rt).includes('1 com mais peças soltas do que o espaço comporta pela medida do Bling'), nf); }
+    assert.ok(nf.split('a medida do Bling parece ser a da embalagem de envio, não a da peça').length === 2 && E2.notasHtml(rt).includes('não mude lá pra acertar aqui') && E2.notasHtml(rt).includes('1 com mais peças soltas do que o espaço comporta pela medida do Bling'), nf); }
 
   /* ═══ porPosicao ═══ */
   const cache = path.join(tmp, 'girassol'), est = GE.criar({ arquivo: path.join(cache, 'galpao-estoque.json') });
