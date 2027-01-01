@@ -1,0 +1,38 @@
+{
+ "origem": "01/01/2027 — o dono: \"Criacum botao atalho rápido no dashboard 2026. Q mostra o ano passado todo\"",
+ "testes": [
+  "scripts/teste-periodo-custom-dashboard.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "o ano passado vai até hoje",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "de=a+'-01-01'; ate=a+'-12-31'; }",
+   "para": "de=a+'-01-01'; }"
+  },
+  {
+   "nome": "o ano escrito à mão",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "const a=Number(hoje.slice(0,4))-1;",
+   "para": "const a=2026;"
+  },
+  {
+   "nome": "o nome do botão escrito à mão",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "['anoant',intervaloDe('anoant').de.slice(0,4)]",
+   "para": "['anoant','2026']"
+  },
+  {
+   "nome": "o botão some",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "['anoant',intervaloDe('anoant').de.slice(0,4)],",
+   "para": ""
+  },
+  {
+   "nome": "a Análise não conhece o ano passado",
+   "arquivo": "lib/checkout/painel/dashboard-analise.js",
+   "de": "  else if(anPer==='anoant'){ const ant = intervaloDe('anoant'); de = ant.de; ate = ant.ate; }",
+   "para": ""
+  }
+ ]
+}

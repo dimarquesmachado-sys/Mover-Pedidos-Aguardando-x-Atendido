@@ -937,6 +937,7 @@ function intervaloDe(periodo){
   else if(periodo==='30') de = spDate(Date.now()-29*86400000);
   else if(periodo==='mes') de = hoje.slice(0,8)+'01';
   else if(periodo==='ano') de = hoje.slice(0,4)+'-01-01';   // ano corrente inteiro (01/jan até hoje)
+  else if(periodo==='anoant'){ const a=Number(hoje.slice(0,4))-1; de=a+'-01-01'; ate=a+'-12-31'; }   // 01/01/2027, o dono: "um botao atalho rápido no dashboard 2026. Q mostra o ano passado todo"
   else if(periodo==='mesant'){ const [Y,M]=hoje.split('-').map(Number); const pm=new Date(Y,M-2,1);
     const y2=pm.getFullYear(), m2=String(pm.getMonth()+1).padStart(2,'0');
     de=y2+'-'+m2+'-01'; ate=y2+'-'+m2+'-'+String(new Date(Y,M-1,0).getDate()).padStart(2,'0'); }
@@ -1138,7 +1139,7 @@ function setPeriodo(p){
 function espelharPeriodoNaAnalise(){
   if(periodo==='custom'){ anPer='custom'; anPDe=pDe; anPAte=pAte; }
   else if(periodo==='30'){ const iv=intervalo(); anPer='custom'; anPDe=iv.de; anPAte=iv.ate; }   // a Análise não tem chip "30 dias" — vira Período… com as datas
-  else anPer=periodo;   // dia/ontem/7/mes/mesant existem nos dois
+  else anPer=periodo;   // dia/ontem/7/mes/mesant/ano/anoant existem nos dois
   anPage=0;
 }
 
@@ -1385,9 +1386,9 @@ function montar(){
 }
 
 function render(){
-  const defs = [['dia','Hoje'],['ontem','Ontem'],['7','7 dias'],['30','30 dias'],['mes','Mês'],['mesant','Mês anterior'],['ano','Ano'],['custom','Período…']];
+  const defs = [['dia','Hoje'],['ontem','Ontem'],['7','7 dias'],['30','30 dias'],['mes','Mês'],['mesant','Mês anterior'],['ano','Ano'],['anoant',intervaloDe('anoant').de.slice(0,4)],['custom','Período…']];   // o ano passado leva o número dele no botão, e vira sozinho todo 1º de janeiro
   $('chips').innerHTML = defs.map(([k,l])=>'<button class="chip'+(periodo===k?' on':'')+'" onclick="setPeriodo(\''+k+'\')">'+l+'</button>').join('');
-  // no celular os 8 botões viram um seletor (economiza 2 linhas de tela)
+  // no celular os botões viram um seletor (economiza 2 linhas de tela)
   const sp=$('selPeriodo'); if(sp) sp.innerHTML = defs.map(([k,l])=>'<option value="'+k+'"'+(periodo===k?' selected':'')+'>'+l+'</option>').join('');
   $('custom').style.display = periodo==='custom' ? 'flex' : 'none';
 
