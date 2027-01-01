@@ -71,12 +71,6 @@
    "para": "if (!/\\d/.test(n)) return null;"
   },
   {
-   "nome": "x15 o tomador com CPF vira raiz",
-   "arquivo": "lib/financas-nfse.js",
-   "de": "const raizDe = (t) => { const n = soNumeros(t); return n.length === 14 ? n.slice(0, 8) : null; };",
-   "para": "const raizDe = (t) => { const n = soNumeros(t); return n.length >= 11 ? n.slice(0, 8) : null; };"
-  },
-  {
    "nome": "x16 o latin1 lido como utf8",
    "arquivo": "lib/financas-nfse.js",
    "de": "? b.toString('latin1') : b.toString('utf8'))",
@@ -181,8 +175,8 @@
   {
    "nome": "a8 o PDF da nota não é lido",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const danfse = ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto) : null;",
-   "para": "const danfse = null;"
+   "de": "const papel = ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto) : null;",
+   "para": "const papel = null;"
   },
   {
    "nome": "a9 o papel desmente o comprovante e o boleto",
@@ -267,6 +261,72 @@
    "arquivo": "lib/checkout/rotas-financas.js",
    "de": "(p) => preparar(eu ? Object.assign({}, p, { eu, empresas: paraReconhecer() }) : p)",
    "para": "(p) => preparar(p)"
+  },
+  {
+   "nome": "x15 o tomador com CPF vira raiz",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const raizDe = (t) => { const c = cnpjDe(t); return c ? c.slice(0, 8) : null; };",
+   "para": "const raizDe = (t) => { const c = String(t || '').replace(/[^0-9A-Za-z]/g, ''); return c.length >= 11 ? c.slice(0, 8) : null; };"
+  },
+  {
+   "nome": "x22 o texto em CDATA se perde",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const x = cru.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, (s, t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));",
+   "para": "const x = cru;"
+  },
+  {
+   "nome": "x23 o < de dentro do CDATA vira etiqueta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "(s, t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));",
+   "para": "(s, t) => t);"
+  },
+  {
+   "nome": "x24 a letra do CNPJ se perde",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const c = String(t || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); return /^[0-9A-Z]{12}\\d{2}$/.test(c) ? c : null; };",
+   "para": "const c = String(t || '').replace(/\\D/g, ''); return /^\\d{14}$/.test(c) ? c : null; };"
+  },
+  {
+   "nome": "x25 o CNPJ que não fecha vale",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return /^[0-9A-Z]{12}\\d{2}$/.test(c) ? c : null; };",
+   "para": "return c.length === 14 ? c : null; };"
+  },
+  {
+   "nome": "x26 o CPF com letra vale",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "(/^\\d{11}$/.test(soNumeros(t)) && !/[A-Za-z]/.test(String(t)) ? soNumeros(t) : null);",
+   "para": "(/^\\d{11}$/.test(soNumeros(t)) ? soNumeros(t) : null);"
+  },
+  {
+   "nome": "p4 o CNPJ sem pontuação do papel não é lido",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "|cnpj[^0-9a-z]{0,12}([0-9a-z]{8})[0-9a-z]{4}\\d{2}(?![0-9a-z])/g)]",
+   "para": "/g)]"
+  },
+  {
+   "nome": "p5 a raiz com letra do papel se perde",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "(m[4] || m[1] + m[2] + m[3]).toUpperCase()",
+   "para": "(m[4] || m[1] + m[2] + m[3])"
+  },
+  {
+   "nome": "a16 o PDF da nota que a própria empresa emitiu vira despesa",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const danfse = papel && papel.raizes.length && (empresas || []).some((e) => e && e.id === eu && e.raiz && e.raiz === papel.raizes[0]) ? null : papel;",
+   "para": "const danfse = papel;"
+  },
+  {
+   "nome": "a17 o CNPJ da empresa em qualquer lugar do papel já conta como emitido por ela",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "e.raiz === papel.raizes[0]) ? null : papel;",
+   "para": "papel.raizes.includes(e.raiz)) ? null : papel;"
+  },
+  {
+   "nome": "a18 a nota de outra empresa da casa conta como a própria",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(empresas || []).some((e) => e && e.id === eu && e.raiz && e.raiz === papel.raizes[0])",
+   "para": "(empresas || []).some((e) => e && e.raiz && e.raiz === papel.raizes[0])"
   }
  ]
 }
