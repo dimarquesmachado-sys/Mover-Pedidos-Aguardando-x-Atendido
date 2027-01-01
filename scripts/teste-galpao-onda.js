@@ -88,6 +88,33 @@ const M = (l, a, p) => ({ l, a, p });
   /* quem volta sem levar nada nesta lista (o tamanho NADA) não ocupa espaço — e não é "sem medida" */
   r = O.distribuir({ voltam: [{ id: 'v', tamanho: O.NADA }], fila: [P('a', 20, 20, 20)], medidas: [M(20, 20, 20), M(1, 1, 1)] });
   assert.deepStrictEqual([r.lugar.get('v'), r.lugar.get('a'), r.sem_medida], [1, 0, []]);
+  /* 01/01/2027 (auditoria do GPT, GO1) — os dois na mesma volta: o 101 (24×24×9) cabe nas duas caixas, o 102 (48×8×6) só na 1ª. Antes o 101
+     pegava a 1ª e o 102 ficava pra próxima lista, com a 2ª vazia */
+  { const lugs = (x) => [...x.lugar].map(([id, i]) => id + ':' + (i + 1)).sort(), DUAS = [M(50, 25, 10), M(30, 30, 20)];
+    for (const fila of [[P('101', 24, 24, 9), P('102', 48, 8, 6)], [P('102', 48, 8, 6), P('101', 24, 24, 9)]]) {
+      r = O.distribuir({ voltam: [], fila, medidas: DUAS });
+      assert.deepStrictEqual([r.entram, r.nao_couberam, lugs(r)], [fila.map((p) => p.id), [], ['101:2', '102:1']], 'GO1 — os dois, em qualquer ordem da fila'); }
+    assert.deepStrictEqual(lugs(O.distribuir({ voltam: [], fila: [P('101', 24, 24, 9)], medidas: DUAS })), ['101:1'], 'sozinho, a escolha de sempre (o menor em que cabe)');
+    /* quem volta também muda de lugar pra caber o da fila (ninguém bipou nada: a lista está nascendo) — e nunca sai dela */
+    r = O.distribuir({ voltam: [P('101', 24, 24, 9)], fila: [P('102', 48, 8, 6)], medidas: DUAS });
+    assert.deepStrictEqual([r.ok, r.entram, lugs(r)], [true, ['102'], ['101:2', '102:1']]);
+    /* em cadeia: c só cabe na 1ª, que é do b, que cabe na 2ª, que é do a, que cabe na 3ª */
+    r = O.distribuir({ voltam: [], fila: [P('a', 30, 20, 12), P('b', 40, 18, 9), P('c', 60, 5, 5)], medidas: [M(60, 20, 10), M(42, 22, 15), M(32, 32, 32)] });
+    assert.deepStrictEqual([r.entram, r.nao_couberam, lugs(r)], [['a', 'b', 'c'], [], ['a:3', 'b:2', 'c:1']], 'GO1 — em cadeia');
+    /* contra a força bruta, em 400 carrinhos sorteados (o sorteio é fixo): entra quem dá pra pôr junto, na ordem da fila, e ninguém em lugar em que não cabe */
+    let sem = 7; const rnd = (x) => { sem = (sem * 1103515245 + 12345) % 2147483648; return 1 + Math.floor((sem / 2147483648) * x); };
+    let mudou = 0;
+    for (let v = 0; v < 400; v++) {
+      const lg = Array.from({ length: 2 + (v % 3) }, () => M(rnd(60), rnd(40), rnd(30))), fl = Array.from({ length: 5 }, (_, i) => P('p' + i, rnd(50), rnd(30), rnd(20)));
+      const ser = (p, i) => O.cabe(O.tamanhoDoPedido(p.itens), O.tamanhoDoLugar(lg[i]));
+      const da = (ps, usados) => !ps.length || lg.some((_, i) => !usados.has(i) && ser(ps[0], i) && da(ps.slice(1), new Set([...usados, i])));
+      const entram = [], nao = [];
+      for (const p of fl) { if (entram.length >= lg.length) break; if (da(entram.concat([p]), new Set())) entram.push(p); else nao.push(p); }
+      const x = O.distribuir({ voltam: [], fila: fl, medidas: lg });
+      assert.deepStrictEqual([x.entram, x.nao_couberam], [entram.map((p) => p.id), nao.map((p) => p.id)], 'sorteio ' + v);
+      assert.ok(entram.every((p) => ser(p, x.lugar.get(p.id))) && new Set(x.lugar.values()).size === entram.length, 'sorteio ' + v + ': cada um no seu, e cabe');
+      if (entram.length > 1) mudou++; }
+    assert.ok(mudou > 100, 'o sorteio tem casos de mais de um pedido (' + mudou + ')'); }
   /* empate: o lugar de número menor */
   r = O.distribuir({ voltam: [], fila: [P('a', 5, 5, 5)], medidas: [M(30, 30, 30), M(20, 20, 20), M(20, 20, 20)] });
   assert.deepStrictEqual(r.lugar.get('a'), 1);

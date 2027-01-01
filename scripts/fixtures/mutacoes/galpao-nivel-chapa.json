@@ -190,8 +190,8 @@
   {
    "nome": "k32 juntar leva uma parte",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "const lv = levar(d, end, para, k, origem.qtd, quando, quem);",
-   "para": "const lv = levar(d, end, para, k, origem.qtd - 1 || 1, quando, quem);"
+   "de": "const lv = levar(d, end, para, k, origem.qtd, quando, quem, undefined,",
+   "para": "const lv = levar(d, end, para, k, origem.qtd - 1 || 1, quando, quem, undefined,"
   },
   {
    "nome": "k33 a linha do destino sem o que já tinha",
