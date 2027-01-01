@@ -1,0 +1,273 @@
+{
+ "origem": "01/01/2027 — o dono: \"manda medir novamente. Coloca na rotina de tarefas dos funcionários\" (a peça solta com a medida da embalagem de envio)",
+ "_nota": "lib/galpao-medida-peca.js · a tarefa 📏 medir · o quadro do 📍 Mapeamento",
+ "testes": [
+  "scripts/teste-galpao-medida-peca.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o produto reaproveitado herda a medida",
+   "arquivo": "lib/galpao-medida-peca.js",
+   "de": "if (x.id && o.id != null && String(o.id) !== '' && x.id !== String(o.id)) return null;",
+   "para": ""
+  },
+  {
+   "nome": "a2 o produto em volumes mede o inteiro",
+   "arquivo": "lib/galpao-medida-peca.js",
+   "de": "  if (emVolumes(dir, k)) return nao(409,",
+   "para": "  if (false) return nao(409,"
+  },
+  {
+   "nome": "a3 o produto em volumes é cobrado",
+   "arquivo": "lib/galpao-medida-peca.js",
+   "de": "ler(dir).ok && !emVolumes(dir, k));",
+   "para": "ler(dir).ok);"
+  },
+  {
+   "nome": "a4 grava por cima do que não leu",
+   "arquivo": "lib/galpao-medida-peca.js",
+   "de": "  if (!l.ok) return nao(500, l.erro);",
+   "para": "  if (!l.ok) l.skus = {}, l.historico = [];"
+  },
+  {
+   "nome": "a5 o estranho grava calado",
+   "arquivo": "lib/galpao-medida-peca.js",
+   "de": "if (estranho.length && o.confirmo !== true) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "a6 o medi de novo não vale",
+   "arquivo": "lib/galpao-medida-peca.js",
+   "de": "estranho.length && o.confirmo !== true",
+   "para": "estranho.length"
+  },
+  {
+   "nome": "a7 cobra de novo quem já mediu",
+   "arquivo": "lib/galpao-medida-peca.js",
+   "de": "cap.impossivel === true && cap.equipe !== true",
+   "para": "cap.impossivel === true"
+  },
+  {
+   "nome": "a9 não leu e cobra a equipe",
+   "arquivo": "lib/galpao-medida-peca.js",
+   "de": "&& ler(dir).ok && !emVolumes",
+   "para": "&& !emVolumes"
+  },
+  {
+   "nome": "a10 a conferência esquece que é um monte",
+   "arquivo": "lib/galpao-medida-peca.js",
+   "de": "{ l: m.l, a: m.a, p: m.p, n }, c.lugar",
+   "para": "{ l: m.l, a: m.a, p: m.p }, c.lugar"
+  },
+  {
+   "nome": "b1 o volume ignora o monte",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "v(n, m.l, m.a, m.p) / doMonte(m)",
+   "para": "v(n, m.l, m.a, m.p)"
+  },
+  {
+   "nome": "b2 a conta ignora o monte",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "c.caixas *= monte; if (c.outro)",
+   "para": "if (c.outro)"
+  },
+  {
+   "nome": "b3 o outro jeito em montes",
+   "arquivo": "lib/galpao-palete.js",
+   "de": " if (c.outro) c.outro.caixas *= monte;",
+   "para": ""
+  },
+  {
+   "nome": "b4 o monte que não entra vira não cabe",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "{ if (!(c.caixas > 0)) return null; c.caixas",
+   "para": "{ c.caixas"
+  },
+  {
+   "nome": "b5 não diz que foi a equipe",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "  if (solta && peca.equipe === true) c.equipe = true;\n",
+   "para": ""
+  },
+  {
+   "nome": "b6 as soltas junto das caixas sem o monte",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "cp.caixas * doMonte(peca) : null",
+   "para": "cp.caixas : null"
+  },
+  {
+   "nome": "b7 o monte que não entra nas soltas vira zero",
+   "arquivo": "lib/galpao-palete.js",
+   "de": " && (cp.caixas > 0 || doMonte(peca) === 1) ?",
+   "para": " ?"
+  },
+  {
+   "nome": "b8 o motivo culpa o Bling depois de medido",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "nao(c.equipe ? 'contagem_ou_posicao' : 'medida_da_embalagem')",
+   "para": "nao('medida_da_embalagem')"
+  },
+  {
+   "nome": "b9 a já medida fica no fim da lista",
+   "arquivo": "lib/galpao-palete.js",
+   "de": "(l.impossivel && !l.equipe ? 1 : 0)",
+   "para": "(l.impossivel ? 1 : 0)"
+  },
+  {
+   "nome": "e1 o relatório não manda conferir a contagem",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "l.equipe ? ' — a equipe já mediu",
+   "para": "false ? ' — a equipe já mediu"
+  },
+  {
+   "nome": "e2 a nota com o motivo cru",
+   "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
+   "de": "    contagem_ou_posicao: 'com",
+   "para": "    contagem_ou: 'com"
+  },
+  {
+   "nome": "c1 a do Bling passa na frente da equipe",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "(it) => GMP.daPeca(CACHE_DIR, it) || GCAT",
+   "para": "(it) => GCAT"
+  },
+  {
+   "nome": "c2 a caixa master entra na lista",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "        if (it.master === true || (Array.isArray(it.lpn) && it.lpn.length)) continue;\n        const cap = GPAL.capacidadeDoItem(med, e, it, null, undefined, pecaDe(it));",
+   "para": "        const cap = GPAL.capacidadeDoItem(med, e, Object.assign({}, it, { master: false }), null, undefined, pecaDe(Object.assign({}, it, { master: false })));"
+  },
+  {
+   "nome": "c3 a 1ª posição, não a pior",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "if (!a || erra > a.erra || (erra === a.erra && e < a.endereco))",
+   "para": "if (!a)"
+  },
+  {
+   "nome": "c4 as piores no fim",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "b.erra - a.erra || (a.sku",
+   "para": "a.erra - b.erra || (a.sku"
+  },
+  {
+   "nome": "c5 as medidas que não leem viram nada pra medir",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "    if (!med) return { ok: false, erro: 'as medidas das posições não leram' };\n    const r = estoque().porPosicao();",
+   "para": "    if (!med) return { ok: true, itens: [] };\n    const r = estoque().porPosicao();"
+  },
+  {
+   "nome": "c6 o card não pede",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return { medir_peca: true };",
+   "para": "return {};"
+  },
+  {
+   "nome": "c7 o card não mostra a medida",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "return m ? { medida_peca: m } : {};",
+   "para": "return {};"
+  },
+  {
+   "nome": "t1 sem limite na fila",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": ".slice(0, MAX_MEDIR)) {",
+   "para": ") {"
+  },
+  {
+   "nome": "t2 a área de defeito entra",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "y && y.sku && y.endereco && !defeito(y.endereco)",
+   "para": "y && y.sku && y.endereco"
+  },
+  {
+   "nome": "t3 a que não leu fica calada",
+   "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
+   "de": "avisos.push('as peças pra 📏 medir não carregaram: '",
+   "para": "void ('as peças pra 📏 medir não carregaram: '"
+  },
+  {
+   "nome": "r1 sem login mede",
+   "arquivo": "lib/checkout/rotas-galpao-medida-peca.js",
+   "de": "    if (!sess) return nao(401,",
+   "para": "    if (false) return nao(401,"
+  },
+  {
+   "nome": "r2 sem CSRF",
+   "arquivo": "lib/checkout/rotas-galpao-medida-peca.js",
+   "de": "    if (csrf) return nao(403, csrf);",
+   "para": ""
+  },
+  {
+   "nome": "r3 a da vizinha grava aqui",
+   "arquivo": "lib/checkout/rotas-galpao-medida-peca.js",
+   "de": "if (dona && dona !== EU)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "r4 outra empresa qualquer",
+   "arquivo": "lib/checkout/rotas-galpao-medida-peca.js",
+   "de": "viz.id !== dona || ",
+   "para": ""
+  },
+  {
+   "nome": "u1 o quadro no produto que não falta",
+   "arquivo": "lib/checkout/painel/medida-peca-galpao.js",
+   "de": "if (!x.medir_peca && !(m && m.medida)) return '';",
+   "para": "if (false) return '';"
+  },
+  {
+   "nome": "u2 pede na área de defeito",
+   "arquivo": "lib/checkout/painel/medida-peca-galpao.js",
+   "de": "if (defeito || !x ||",
+   "para": "if (!x ||"
+  },
+  {
+   "nome": "u3 o nome vira código",
+   "arquivo": "lib/checkout/painel/medida-peca-galpao.js",
+   "de": "' · ' + esc(m.por)",
+   "para": "' · ' + m.por"
+  },
+  {
+   "nome": "u4 não manda a posição pra conferir",
+   "arquivo": "lib/checkout/painel/medida-peca-galpao.js",
+   "de": "c.lugar && c.tem != null ? { contra",
+   "para": "false ? { contra"
+  },
+  {
+   "nome": "u5 grava na empresa errada",
+   "arquivo": "lib/checkout/painel/medida-peca-galpao.js",
+   "de": ", dono(x), a === 'mp-confirmo'",
+   "para": ", a === 'mp-confirmo'"
+  },
+  {
+   "nome": "u6 o medi de novo escondido",
+   "arquivo": "lib/checkout/painel/medida-peca-galpao.js",
+   "de": "if (bt && e.resposta && Array.isArray(e.resposta.confirmar)) bt.hidden = false;",
+   "para": ""
+  },
+  {
+   "nome": "u7 saiu da tela e não avisa",
+   "arquivo": "lib/checkout/painel/medida-peca-galpao.js",
+   "de": "if (vez !== vezTela) { msg(",
+   "para": "if (vez !== vezTela) { void ("
+  },
+  {
+   "nome": "h1 o selo diz medida do Bling",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "c.monte ? ' (o monte de ' + c.monte + ' peças, medido pela equipe)' : c.equipe ? ' (medida pela equipe)' : ",
+   "para": ""
+  },
+  {
+   "nome": "v1 o SKU trocado perde a medida",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": "  ['galpao-medida-peca.json', 'skus'],\n",
+   "para": ""
+  },
+  {
+   "nome": "v2 sem conta a medida guardada some",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "m = temSolta ? GMP.paraTela",
+   "para": "m = temSolta && cap ? GMP.paraTela"
+  }
+ ]
+}

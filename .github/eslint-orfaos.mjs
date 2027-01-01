@@ -136,6 +136,8 @@ const OCUPACAO_MAPA = "lib/checkout/painel/ocupacao-mapa-galpao.js";
 const SOLTAS_MOVER = "lib/checkout/painel/soltas-mover-galpao.js";
 // 24/12: ⚖️📏 o produto sem peso ou sem medida no Bling — localizacao.js põe no lugar do PESO_MEDIDA_JS (e os testes, no Node)
 const PESO_MEDIDA = "lib/checkout/painel/peso-medida-galpao.js";
+// 01/01/2027: 📏 medir a peça solta como ela está guardada — localizacao.js põe no lugar do MEDIDA_PECA_JS (e os testes, no Node)
+const MEDIDA_PECA = "lib/checkout/painel/medida-peca-galpao.js";
 // 03/12: a câmera do celular como leitor — localizacao.js põe no lugar do CAMERA_JS, num <script> da tela
 const CAMERA_GALPAO = "lib/checkout/painel/camera-galpao.js";
 // 06/12: o som do bipe — separar.js, localizacao.js e contagem.js põem no lugar do SOM_JS, num <script> da tela
@@ -173,14 +175,14 @@ export default [
      ignores, um process/require/Buffer em public/*.js passa batido. */
   {
     files: ["**/*.js"],
-    ignores: ["public/**/*.js", DASH_PASTA + "dashboard-*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
+    ignores: ["public/**/*.js", DASH_PASTA + "dashboard-*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, MEDIDA_PECA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: SERVIDOR },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
 
   // arquivos de tela servidos direto
   {
-    files: ["public/**/*.js", DASH_PASTA + "dashboard-*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, CAMERA_GALPAO, SOM_BIPE],
+    files: ["public/**/*.js", DASH_PASTA + "dashboard-*.js", QZ_PAINEL, ETIQUETA_PRODUTO, PAINEL_ATUALIZA, PAINEL_SEPARACAO_WMS, PAINEL_TRAVA_SEPARACAO, PAINEL_EAN_BLING, PAINEL_CARRINHO_CAIXA, PAINEL_MEDIR_PRODUTO, PAINEL_CANCELAR_NF, PAINEL_TAREFAS, PAINEL_PEDIDO_DA_TELA, PAINEL_SEM_NF, PAINEL_CODIGO_COLETA, PAINEL_VOLUMES, PAINEL_CONECTOR_CLAUDE, PAINEL_SAIDA_EXPEDICAO, PAINEL_SHOPEE_ENVIO, ETIQUETAR_GALPAO, SEM_EAN_GALPAO, PENDENTE_GALPAO, OCUPACAO_MAPA, SOLTAS_MOVER, PESO_MEDIDA, MEDIDA_PECA, CAMERA_GALPAO, SOM_BIPE],
     languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: TELA },
     rules: { "no-undef": ["error", { typeof: true }] }
   },
@@ -281,9 +283,13 @@ export default [
     files: [PESO_MEDIDA],
     languageOptions: { globals: { api: "readonly", dono: "readonly", donoUrl: "readonly", INV: "readonly", module: "readonly" } }
   },
+  { // 01/01/2027: o 📏 medir a peça usa o que o 📍 Mapeamento declara; `module` só no Node (os testes)
+    files: [MEDIDA_PECA],
+    languageOptions: { globals: { api: "readonly", atual: "readonly", dono: "readonly", esc: "readonly", msg: "readonly", quando: "readonly", recarregar: "readonly", umEnvio: "readonly", vezTela: "readonly", $: "readonly", module: "readonly" } }
+  },
   { // e a tela que injeta eles chama o Etiquetar (a linha do produto e o clique "etq-…") e, v155, o SemEan (o check, a linha e o "ean-…"); e o Pendente
     files: ["lib/checkout/painel/localizacao.html"],
-    languageOptions: { globals: { Etiquetar: "readonly", SemEan: "readonly", Pendente: "readonly", OcupacaoMapa: "readonly", OQueVai: "readonly", PesoMedida: "readonly" } }
+    languageOptions: { globals: { Etiquetar: "readonly", SemEan: "readonly", Pendente: "readonly", OcupacaoMapa: "readonly", OQueVai: "readonly", PesoMedida: "readonly", MedidaPeca: "readonly" } }
   },
   { // 11/12 (passo 8 do WMS): as 📋 tarefas do estoquista usam o que o painel declara (o WMS ligado, o operador, as chamadas, o aviso)
     files: [PAINEL_TAREFAS],

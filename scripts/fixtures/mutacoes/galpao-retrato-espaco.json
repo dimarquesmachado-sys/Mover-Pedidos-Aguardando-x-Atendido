@@ -278,7 +278,7 @@
   {
    "nome": "E1 a peça impossível volta a encher a posição",
    "arquivo": "lib/galpao-palete.js",
-   "de": "  if (c.impossivel) return nao('medida_da_embalagem');\n",
+   "de": "  if (c.impossivel) return nao(c.equipe ? 'contagem_ou_posicao' : 'medida_da_embalagem');\n",
    "para": ""
   },
   {
@@ -302,20 +302,20 @@
   {
    "nome": "E5 as soltas junto das caixas passam calado",
    "arquivo": "lib/galpao-palete.js",
-   "de": " && !passaDoLugar(s, peca, cp.lugar) ?",
-   "para": " ?"
+   "de": " && !passaDoLugar(s, peca, cp.lugar) &&",
+   "para": " &&"
   },
   {
    "nome": "E6 o impossível primeiro na lista",
    "arquivo": "lib/galpao-palete.js",
-   "de": "(a.impossivel ? 1 : 0) - (b.impossivel ? 1 : 0) || ",
+   "de": "doFrete(a) - doFrete(b) || ",
    "para": ""
   },
   {
    "nome": "E7 a lista não diz por quê",
    "arquivo": "lib/checkout/painel/relatorio-espaco-galpao.js",
-   "de": "(l.impossivel ? ' — a medida",
-   "para": "(false ? ' — a medida"
+   "de": "(l.impossivel ? (l.equipe",
+   "para": "(false ? (l.equipe"
   },
   {
    "nome": "E8 a nota com o motivo cru",
