@@ -19,7 +19,7 @@ function tela(emp, vendas, o) {
   /* as duas peças inteiras (como a tela as recebe) e o nome da situação */
   const ler = (n) => require('fs').readFileSync(require('path').join(__dirname, '..', 'lib/checkout/painel', n), 'utf8');
   for (const n of ['dashboard-analise.js', 'dashboard-conta-do-pedido.js']) assert.ok(html.includes(ler(n).slice(0, 400)), emp + ': a tela gerada não traz a peça ' + n);
-  vm.runInContext(trecho(html, 'const _aliqHerdadas', 'const NOME_CANAL') + trecho(html, 'const flexDe = ', '\n};') + '\n};\n' + trecho(html, 'function rotuloFora(h){', '\nfunction prepararVendas(') + '\n' + ler('dashboard-conta-do-pedido.js') + '\n' + ler('dashboard-analise.js'), amb);
+  vm.runInContext(trecho(html, 'const _aliqHerdadas', 'const NOME_CANAL') + trecho(html, 'const flexDe = ', '\n};') + '\n};\n' + trecho(html, 'function rotuloFora(h){', '\nfunction prepararVendas(') + '\n' + require('./_imposto-da-tela') + ler('dashboard-conta-do-pedido.js') + '\n' + ler('dashboard-analise.js'), amb);
   return { amb, els, sai, pintar: () => vm.runInContext('renderAnalise()', amb), baixar: () => vm.runInContext('baixarCSV()', amb) };
 }
 const venda = (numero, o) => Object.assign({ id: numero, numero, marketplace: 'shopee', valor: 100, conferido_em: DIA, venda_dia: DIA, itens: [{ sku: 'SK-' + numero, qtd: 2, valor_total: 100, custo: 20 }], taxa_mkt: 12, frete_mkt: 1 }, o);
