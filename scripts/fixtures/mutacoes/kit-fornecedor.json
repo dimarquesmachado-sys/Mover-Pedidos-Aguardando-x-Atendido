@@ -176,8 +176,8 @@
   {
    "nome": "a fila velha fica depois de uma leitura que falhou",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "trava(1);semFila();",
-   "para": "trava(1);"
+   "de": "limpa=()=>{semFila();",
+   "para": "limpa=()=>{"
   },
   {
    "nome": "o botao de todos fica na tela sem os kits",

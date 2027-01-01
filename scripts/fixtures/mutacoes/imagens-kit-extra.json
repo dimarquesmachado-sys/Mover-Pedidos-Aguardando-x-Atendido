@@ -337,8 +337,8 @@
   {
    "nome": "v7 a prévia do kit que já existe não devolve as extras",
    "arquivo": "lib/drive-imagens-kit-variacoes.js",
-   "de": "aviso: a.aviso || null, extras: a.extras || [] }",
-   "para": "aviso: a.aviso || null }"
+   "de": "aviso: a.aviso || null, extras: a.extras || [],",
+   "para": "aviso: a.aviso || null,"
   },
   {
    "nome": "v8 o kit novo que não pode nascer (SKU usado) ganha a extra mesmo assim",
