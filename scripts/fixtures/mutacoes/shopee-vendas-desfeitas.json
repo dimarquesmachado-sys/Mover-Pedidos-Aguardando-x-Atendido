@@ -95,8 +95,8 @@
   {
    "nome": "m15 a que voltou ao normal fica na lista",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "voltou: true }; else delete G.vendas[v.sn]; };",
-   "para": "voltou: true }; };"
+   "de": "{ marcada: a.marcada }); else delete G.vendas[v.sn]; };",
+   "para": "{ marcada: a.marcada }); };"
   },
   {
    "nome": "m18 lista que não veio = nenhuma",
@@ -155,20 +155,20 @@
   {
    "nome": "m27 a antiga em aberto não é perguntada de novo",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "const vendas = abertas.concat(await",
+   "de": "const vendas = antigas.concat(await",
    "para": "const vendas = [].concat(await"
   },
   {
-   "nome": "m28 a terminada é perguntada toda noite",
+   "nome": "m28 a de mais de 400 dias é perguntada pra sempre",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "((!TERMINOU.test(String(f.situacao || '')) && (f.tentativas || 0) < TENTATIVAS) ||",
-   "para": "((f.tentativas || 0) < TENTATIVAS ||"
+   "de": "filter(([, f]) => f.dia < de && f.dia >= limite &&",
+   "para": "filter(([, f]) => f.dia < de &&"
   },
   {
    "nome": "m29 pergunta pra sempre",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "&& (f.tentativas || 0) < TENTATIVAS)",
-   "para": ")"
+   "de": "f.dia >= limite && (f.tentativas || 0) < TENTATIVAS)",
+   "para": "f.dia >= limite)"
   },
   {
    "nome": "m30 a em aberto puxa a marca pra trás",
@@ -227,8 +227,8 @@
   {
    "nome": "n9 a que não respondeu volta",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "(rotulo(f) !== f.fora && (!!rotulo(f) || ['parcial', 'recebida', 'nao_fecha'].includes(classificar(f))))",
-   "para": "rotulo(f) !== f.fora"
+   "de": "(rotulo(f) !== onde(f) && (!!rotulo(f) || ['parcial', 'recebida', 'nao_fecha'].includes(classificar(f))))",
+   "para": "rotulo(f) !== onde(f)"
   },
   {
    "nome": "n10 a que virou parcial não volta",
@@ -245,14 +245,14 @@
   {
    "nome": "n12 o cache continua com o número velho",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (r.sairam || r.voltaram) o.marcas.limparCache();",
-   "para": ""
+   "de": "finally { _rodando.delete(o.empresa); if (r.sairam || r.voltaram) o.marcas.limparCache(); }",
+   "para": "finally { _rodando.delete(o.empresa); }"
   },
   {
    "nome": "n13 o cache é limpo toda noite",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (r.sairam || r.voltaram) o.marcas.limparCache();",
-   "para": "o.marcas.limparCache();"
+   "de": "if (r.sairam || r.voltaram) o.marcas.limparCache(); }",
+   "para": "if (o.marcas) o.marcas.limparCache(); }"
   },
   {
    "nome": "n14 quem manda é o arquivo, não o banco",
@@ -431,8 +431,8 @@
   {
    "nome": "n43 duas mudanças no banco ao mesmo tempo",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (_rodando.has(o.empresa)) return { ocupado: true };\n    _rodando.add(o.empresa);\n    try {\n      const G = guardado(o), r",
-   "para": "_rodando.add(o.empresa);\n    try {\n      const G = guardado(o), r"
+   "de": "if (_rodando.has(o.empresa)) return { ocupado: true };\n    _rodando.add(o.empresa); const r =",
+   "para": "_rodando.add(o.empresa); const r ="
   },
   {
    "nome": "n44 o repasse que faltou e não veio = nenhum",
@@ -501,10 +501,10 @@
    "para": "devs.filter(() => true)"
   },
   {
-   "nome": "p11 a carteira que mexeu depois não é vista",
+   "nome": "p11 a que saiu da conta não é mais conferida",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "|| debitou(sn, f)))",
-   "para": "))"
+   "de": "f.dia >= limite && (f.tentativas || 0) < TENTATIVAS)",
+   "para": "f.dia >= limite && !TERMINOU.test(String(f.situacao || '')) && (f.tentativas || 0) < TENTATIVAS)"
   },
   {
    "nome": "p12 sem situação vira normal",
@@ -539,8 +539,8 @@
   {
    "nome": "r3 a volta que parou no meio deixa a marca",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "const fora = v.fora || (G.vendas[v.sn] || {}).fora;",
-   "para": "const fora = v.fora;"
+   "de": "fora = v.fora || a.fora;",
+   "para": "fora = v.fora;"
   },
   {
    "nome": "r4 o repasse que não veio zera o custo",
@@ -565,6 +565,24 @@
    "arquivo": "lib/shopee-vendas-desfeitas.js",
    "de": "disco.estorno.get(v.sn) : antes.estorno)",
    "para": "disco.estorno.get(v.sn) : 0)"
+  },
+  {
+   "nome": "s1 a marca pendente não fica escrita",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "{ for (const sn of semSair) G.vendas[sn].marcada = rot; guardar(); }",
+   "para": "{ }"
+  },
+  {
+   "nome": "s2 a pendente que voltou ao normal fica marcada",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (fora || a.marcada) G",
+   "para": "if (fora) G"
+  },
+  {
+   "nome": "s3 a pendente que virou parcial fica marcada",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": " else if (antes.marcada) f.marcada = antes.marcada;",
+   "para": ""
   }
  ]
 }
