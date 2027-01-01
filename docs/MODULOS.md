@@ -275,7 +275,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/dividir-centavos.js` — divide um valor pelos pesos, em centavos: a soma fecha e nenhuma parte fica negativa.
 - `lib/shopee-ads-repasse.js` — o Ads que a Shopee desconta do repasse, guardado por pedido, e desde quando se sabe.
 - `lib/shopee-conciliar.js` — concilia a carteira da Shopee com o escrow, pedido a pedido.
-- `lib/shopee-devolucoes.js` — devoluções e carteira da Shopee, e de qual devolução é cada débito.
+- `lib/shopee-devolucoes.js` — devoluções e carteira da Shopee, e de qual devolução é cada débito. E, uma vez, as duas do ano inteiro (`coletarAno`, 31/12): do que está guardado pra trás, parando onde a Shopee recusar.
 - `lib/shopee-vendas-desfeitas.js` — (31/12) as vendas da Shopee que foram devolvidas ou canceladas, pelo repasse e pela situação que ela responde de cada uma (e pelo que saiu da carteira, na devolvida depois de paga): a prova, venda por venda, e a conta — a devolvida inteira e a cancelada saem do histórico no dia da venda (o rótulo da linha, que dá pra desfazer) e o que custaram entra nas despesas uma vez só; o DRE continua com a devolvida até o desconto pela NF de devolução. O ano na 1ª subida, os últimos 75 dias toda madrugada; nada vai ao Bling.
 - `lib/shopee-escrow.js` — a fórmula do escrow (repasse) da Shopee.
 - `lib/supabase.js` — acesso ao histórico de vendas no Supabase, com as envs de cada empresa.

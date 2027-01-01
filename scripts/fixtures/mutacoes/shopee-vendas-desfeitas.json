@@ -185,8 +185,8 @@
   {
    "nome": "n2 o motoboy não entra no custo",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "cent((f.motoboy || 0) - ficou(f))",
-   "para": "cent(0 - ficou(f))"
+   "de": "cent((f.motoboy || 0) - ficou(f) -",
+   "para": "cent(0 - ficou(f) -"
   },
   {
    "nome": "n3 todo mundo paga motoboy",
@@ -227,13 +227,13 @@
   {
    "nome": "n9 a que não respondeu volta",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "(rotulo(f) !== onde(f) && (!!rotulo(f) || ['parcial', 'recebida', 'nao_fecha'].includes(classificar(f))))",
+   "de": "(rotulo(f) !== onde(f) && (!!rotulo(f) || ['parcial', 'recebida', 'sem_carteira', 'nao_fecha'].includes(classificar(f))))",
    "para": "rotulo(f) !== onde(f)"
   },
   {
    "nome": "n10 a que virou parcial não volta",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "(!!rotulo(f) || ['parcial', 'recebida', 'nao_fecha'].includes(classificar(f)))",
+   "de": "(!!rotulo(f) || ['parcial', 'recebida', 'sem_carteira', 'nao_fecha'].includes(classificar(f)))",
    "para": "!!rotulo(f)"
   },
   {
@@ -257,8 +257,8 @@
   {
    "nome": "n14 quem manda é o arquivo, não o banco",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "const f = rotuloDe(o.empresa, x.empresa); if (f) {",
-   "para": "const f = rotuloDe(o.empresa, x.empresa); if (false) {"
+   "de": "const f = rotuloDe(o.empresa, x.empresa), a = m.get(sn) || { valor: 0, produto: 0 }; if (f) m",
+   "para": "const f = null, a = m.get(sn) || { valor: 0, produto: 0 }; if (f) m"
   },
   {
    "nome": "n15 as que saíram não são mais lidas",
@@ -491,14 +491,14 @@
   {
    "nome": "p9 qualquer débito é devolução",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (TIPO_DEVOLUCAO.test(String(x.tipo || '').toUpperCase())) soma(estorno, p, -v);",
+   "de": "if (dev) soma(estorno, p, -v);",
    "para": "soma(estorno, p, -v);"
   },
   {
    "nome": "p10 devolução cancelada conta",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "devs.filter((d) => !/^cancelled$/i.test(txt(d.status)))",
-   "para": "devs.filter(() => true)"
+   "de": "if (p && !/^cancelled$/i.test(txt(d.status))) pediu.set",
+   "para": "if (p) pediu.set"
   },
   {
    "nome": "p11 a que saiu da conta não é mais conferida",
@@ -583,6 +583,78 @@
    "arquivo": "lib/shopee-vendas-desfeitas.js",
    "de": " else if (antes.marcada) f.marcada = antes.marcada;",
    "para": ""
+  },
+  {
+   "nome": "t1 sem a carteira da época, diz que a loja recebeu",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (!(disco.desde && disco.pediu.get(v.sn) >= disco.desde)) f.sem_carteira = true;",
+   "para": ""
+  },
+  {
+   "nome": "t2 a carteira que chegou depois não relê o ano",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "{ G.inteira = false; G.proximo = null; }",
+   "para": "{ }"
+  },
+  {
+   "nome": "t3 relê o ano toda noite",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "disco.desde >= G.carteira_desde - 86400",
+   "para": "false"
+  },
+  {
+   "nome": "t4 a compensação não entra",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "- (f.compensou || 0) + perdido(f)",
+   "para": "+ perdido(f)"
+  },
+  {
+   "nome": "t5 o produto que se perdeu não entra",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "- (f.compensou || 0) + perdido(f)",
+   "para": "- (f.compensou || 0)"
+  },
+  {
+   "nome": "t6 a compensação pequena traz o custo do produto",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "f.compensou >= ((f.repasse && f.repasse.devolvido) || f.estorno || 0) / 2",
+   "para": "f.compensou > 0"
+  },
+  {
+   "nome": "t7 o repasse conta como compensação",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "if (v > 0 && !RENDA.test(String(x.tipo || '')))",
+   "para": "if (v > 0)"
+  },
+  {
+   "nome": "t8 a cancelada conta a compensação duas vezes",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "const compensou = CANCELADA.test(String(situacao || '')) ? 0 : cent(",
+   "para": "const compensou = cent("
+  },
+  {
+   "nome": "t9 a da devolução já abatida no estorno conta de novo",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "(r && r.devolvido > 0 ? disco.creditoDev.get(v.sn) || 0 : 0)",
+   "para": "(disco.creditoDev.get(v.sn) || 0)"
+  },
+  {
+   "nome": "t10 a regra 2 joga fora o que já saiu",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "v.regra === 2 &&",
+   "para": "v.regra === -1 &&"
+  },
+  {
+   "nome": "t11 a compensação que sumiu do arquivo some da conta",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "|| antes.compensou || 0; if (compensou > 0)",
+   "para": "|| 0; if (compensou > 0)"
+  },
+  {
+   "nome": "t12 o custo corrigido não chega na antiga",
+   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "de": "for (const v of antigas) Object.assign(v, q.get(v.sn)); }",
+   "para": "}"
   }
  ]
 }

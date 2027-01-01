@@ -40,6 +40,66 @@
    "arquivo": "lib/shopee-devolucoes.js",
    "de": "if (pag === 40 && resp.more !== false && lista.length >= 100) {",
    "para": "if (pag === 40 || resp.more !== false) {"
+  },
+  {
+   "nome": "a1 janela vazia vira cobertura",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if (trouxe && Q.campo",
+   "para": "if (Q.campo"
+  },
+  {
+   "nome": "a2 recusa com lista vazia = acabou",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "&& !(cru && cru.error) ?",
+   "para": "?"
+  },
+  {
+   "nome": "a3 grava por cima do que a noite gravou",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "const arq = ler(); if (!arq) return { novas, parou",
+   "para": "const arq = a0; if (!arq) return { novas, parou"
+  },
+  {
+   "nome": "a4 insiste toda noite onde a Shopee recusou",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "< TENTA_DE_NOVO_MS)",
+   "para": "< 0)"
+  },
+  {
+   "nome": "a5 recomeça do zero",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "let fim = ano && Date.parse(ano.desde) ?",
+   "para": "let fim = false ?"
+  },
+  {
+   "nome": "a6 pergunta de novo o ano já lido",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if (ano && ano.completo) return",
+   "para": "if (false) return"
+  },
+  {
+   "nome": "a7 buraco de um segundo entre as janelas",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "const ate = fim - 1,",
+   "para": "const ate = fim - 2,"
+  },
+  {
+   "nome": "a8 disco cheio passa por lido",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if (ctx.writeJson(ARQ(), arq) === false)",
+   "para": "if (ctx.writeJson(ARQ(), arq) === 'x')"
+  },
+  {
+   "nome": "a9 a recusa anda a marca",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "{ desde: new Date(fim * 1000).toISOString(), parou: erro, em }",
+   "para": "{ desde, parou: erro, em }"
+  },
+  {
+   "nome": "a10 a devolução antiga fica com a situação velha",
+   "arquivo": "lib/shopee-devolucoes.js",
+   "de": "if (!arq[Q.campo][k]) novas++; arq[Q.campo][k] = Q.monta(x); }",
+   "para": "if (!arq[Q.campo][k]) { novas++; arq[Q.campo][k] = Q.monta(x); } }"
   }
  ]
 }

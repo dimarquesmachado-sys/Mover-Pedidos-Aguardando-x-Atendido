@@ -6,7 +6,8 @@ require('./_relogio-que-adianta');   /* a espera sem ficar parado (etapa 8 do do
    (1) A101: a coleta pede o formato cru e LÊ as devoluções (antes: "sem resposta" toda noite);
    (2) A104: as janelas de 15 dias se encostam — nenhum segundo fica sem consulta, nenhum se repete;
    (3) A105: parar no teto de páginas com a Shopee dizendo que há mais é ERRO (devoluções e carteira), e a carteira não
-       avança o ok_em (a prova de cobertura da conciliação); terminando de verdade, avança. */
+       avança o ok_em (a prova de cobertura da conciliação); terminando de verdade, avança;
+   (4) 31/12: o ano inteiro, uma vez: do que está guardado pra trás, sem dizer que cobre o que veio vazio, e parando onde a Shopee recusa. */
 const assert = require('assert');
 const { coletarDevolucoes, coletarCarteira } = require('../lib/shopee-devolucoes');
 
@@ -91,5 +92,32 @@ function servico(o) {
     const r = await silencio(() => coletarCarteira(c, 15, sv.pedir));
     assert.ok(r.erro === null && r.vistas === 150 && JSON.parse(c.disco['car.json']).ok_em, 'carteira sem `more`, terminando: sem erro ' + JSON.stringify(r));
   }
-  console.log('ok — devoluções e carteira da Shopee: formato cru (A101), janelas encostadas (A104) e teto de páginas acusado (A105)');
+  /* (4) 31/12: O ANO INTEIRO, uma vez, do que já está guardado pra trás */
+  { const { coletarAno } = require('../lib/shopee-devolucoes'), DIA = 86400, AGORA = Date.parse('2026-12-31T23:00:00Z'), S = AGORA / 1000, iso = (n) => new Date((S - n * DIA) * 1000).toISOString();
+    const ano = (c, sv, em, dias) => coletarAno(c, sv.pedir, { agora: () => em || AGORA, pausa: 0, dias }), car = (c) => JSON.parse(c.disco['car.json']), dev = (c) => JSON.parse(c.disco['dev.json']);
+    const janelas = (sv, oQue) => [...new Map(sv.chamadas.filter((x) => x.oQue === oQue).map((x) => [x.de + '-' + x.ate, [Number(x.de), Number(x.ate)]])).values()];
+    const pronto = (mais) => { const c = ctxDe(); c.writeJson('dev.json', { devolucoes: { V1: { return_sn: 'V1', order_sn: 'O1', status: 'PROCESSING' } } }); c.writeJson('car.json', Object.assign({ ok_desde: iso(180), ok_em: iso(0), transacoes: { 1: { id: '1', tipo: 'A', valor: 1 } } }, mais)); return c; };
+    /* sem a coleta de cada noite, ou com ela ainda incompleta: não inventa de onde começar */
+    { const c = ctxDe(), sv = servico({ transacoes: () => [] }), r = await ano(c, sv); assert.ok(/ainda não há/.test(r.carteira.pulou) && /ainda não há/.test(r.devolucoes.pulou) && !sv.chamadas.length); const d = pronto({ ok_desde: undefined }); assert.ok(/não terminou inteira/.test((await ano(d, sv)).carteira.pulou)); }
+    /* tudo: as janelas se encostam até 400 dias; o lançamento entra; a cobertura só anda até a janela mais antiga que trouxe lançamento */
+    { const c = pronto(), tem = S - 300 * DIA, sv = servico({ devolucoes: (p) => (p.page === '0' && Number(p.de) <= S - 40 * DIA && S - 40 * DIA <= Number(p.ate) ? [{ return_sn: 'V1', order_sn: 'O1', status: 'ACCEPTED', item: [] }] : []), transacoes: (p) => (p.page === '1' && Number(p.de) <= tem && tem <= Number(p.ate) ? [{ transaction_id: 77, transaction_type: 'ADJUSTMENT_FOR_RR', amount: -9, order_sn: 'O9', create_time: tem }] : []) });
+      const r = await ano(c, sv), j = janelas(sv, 'carteira'), d = janelas(sv, 'devolucoes'); assert.deepStrictEqual([r.carteira.novas, r.carteira.completo, r.devolucoes.novas, r.devolucoes.completo], [1, true, 0, true]);
+      assert.strictEqual(j[0][1], S - 180 * DIA - 1, 'começa no segundo antes do que já está guardado'); for (const l of [j, d]) { for (let i = 1; i < l.length; i++) assert.strictEqual(l[i][1], l[i - 1][0] - 1); assert.ok(l.every(([de, ate]) => de < ate && ate - de < 15 * DIA)); assert.strictEqual(l[l.length - 1][0], S - 400 * DIA); } assert.strictEqual(d[0][1], S - 30 * DIA - 1);
+      const k = car(c); assert.deepStrictEqual([k.transacoes['77'].valor, k.transacoes['77'].order_sn, k.transacoes['1'].valor, k.ok_em], [-9, 'O9', 1, iso(0)]); assert.ok(Date.parse(k.ok_desde) / 1000 <= tem && Date.parse(k.ok_desde) / 1000 > tem - 15 * DIA, 'janela vazia antes dele não é prova de mês sem movimento'); assert.strictEqual(dev(c).devolucoes.V1.status, 'ACCEPTED', 'a devolução antiga fica com a situação de hoje');
+      const n = sv.chamadas.length, r2 = await ano(c, sv); assert.ok(r2.carteira.pulou && r2.devolucoes.pulou && sv.chamadas.length === n, 'lido, não pergunta mais'); }
+    /* a Shopee recusa daqui pra trás: guarda o que veio e o motivo, e só tenta de novo depois de uma semana, da mesma janela */
+    { const c = pronto(), muro = S - 220 * DIA; let aberto = false; const base = servico({ devolucoes: () => [], transacoes: (p) => (p.page === '1' ? [{ transaction_id: 't' + p.de, amount: 1 }] : []) }), sv = { chamadas: base.chamadas, pedir: async (q, p) => { const r = await base.pedir(q, p); return q === 'carteira' && !aberto && Number(p.de) < muro ? { ok: false, dados: { ok: false, resposta: { error: 'error_param', message: 'time range too old', response: { transaction_list: [] } } } } : r; } };
+      const r = await ano(c, sv); assert.deepStrictEqual([r.carteira.novas, r.carteira.parou, r.devolucoes.completo], [2, 'time range too old', true]); const k = car(c); assert.deepStrictEqual([k.ok_desde, k.ano.desde, k.ano.completo], [iso(210), iso(210), false], 'a cobertura para na última janela boa');
+      let n = base.chamadas.length; assert.ok(/recusou há pouco/.test((await ano(c, sv, AGORA + 6 * DIA * 1000)).carteira.pulou)); assert.strictEqual(base.chamadas.length, n); aberto = true; const r3 = await ano(c, sv, AGORA + 8 * DIA * 1000); assert.strictEqual(r3.carteira.completo, true); assert.strictEqual(Number(base.chamadas[n].ate), S - 210 * DIA - 1, 'continua da mesma janela'); assert.strictEqual(car(c).ano.parou, null); }
+    /* parou depois de janelas vazias: continua de onde PERGUNTOU, não de onde tinha lançamento */
+    { const c = pronto(), sv = servico({ devolucoes: () => [], transacoes: () => [] }); let muro = S - 250 * DIA; const com = { pedir: async (q, p) => (q === 'carteira' && Number(p.de) < muro ? { ok: false, status: 400 } : sv.pedir(q, p)) }; await ano(c, com); assert.deepStrictEqual([car(c).ok_desde, car(c).ano.desde], [iso(180), iso(240)]); muro = 0; const n = sv.chamadas.length; await ano(c, com, AGORA + 8 * DIA * 1000); assert.strictEqual(Number(sv.chamadas[n].ate), S - 240 * DIA - 1); }
+    /* sem resposta, e página demais: também para, e diz */
+    for (const [ruim, re] of [[async () => { throw new Error('rede caiu'); }, /rede caiu/], [async () => ({ ok: false, status: 502 }), /502/], [async () => ({ ok: true, dados: { resposta: { response: { transaction_list: [{ transaction_id: Math.random() }] } } } }), /páginas em 15 dias/]]) { const c = pronto(), r = await ano(c, { pedir: async (q, p) => (q === 'carteira' ? ruim(p) : { ok: true, dados: { resposta: { response: { return: [] } } } }) }); assert.ok(re.test(r.carteira.parou), JSON.stringify(r)); assert.deepStrictEqual([car(c).ok_desde, Object.keys(car(c).transacoes)], [iso(180), ['1']]); }
+    /* a coleta da noite gravou no meio da janela: o dela fica */
+    { const c = pronto(); let pos = false; const sv = servico({ devolucoes: () => [], transacoes: () => { if (!pos) { pos = true; const a = car(c); a.transacoes.noite = { id: 'noite' }; c.writeJson('car.json', a); } return []; } }); await ano(c, sv); assert.ok(car(c).transacoes.noite); }
+    /* disco cheio (o writeJson de produção devolve false): não finge que leu */
+    { const c = pronto(), sv = servico({ devolucoes: () => [], transacoes: () => [] }); const r = await ano(Object.assign({}, c, { writeJson: () => false }), sv); assert.deepStrictEqual([r.carteira.parou, r.devolucoes.parou], ['não gravei', 'não gravei']); }
+  }
+
+  console.log('ok — devoluções e carteira da Shopee: formato cru (A101), janelas encostadas (A104), teto de páginas acusado (A105) e o ano inteiro uma vez');
 })().catch((e) => { console.error('FALHOU:', e && e.message); process.exit(1); });
