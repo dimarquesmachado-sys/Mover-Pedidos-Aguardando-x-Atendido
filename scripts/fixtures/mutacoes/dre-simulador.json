@@ -72,6 +72,12 @@
    "para": "_simula.entrou(_lS, _noSku); if"
   },
   {
+   "nome": "c1b a da Magalu à espera do frete não entra",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "            if (c.sim) _simula.entrou(c.sim, !!c.ps);\n",
+   "para": ""
+  },
+  {
    "nome": "c2 a simulação sai do guardado do dashboard",
    "arquivo": "lib/checkout/historico.js",
    "de": "(_diasSim && '|simula:' + _diasSim) + ",
