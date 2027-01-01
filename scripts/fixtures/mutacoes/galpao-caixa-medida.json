@@ -77,13 +77,13 @@
   {
    "nome": "m12 a caixa fechada na hora volta sem a medida",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "{ master: true, por_caixa: pcNovo }, d.caixas[k] && d.caixas[k].medida ? { medida: copia(d.caixas[k].medida) } : {});",
+   "de": "{ master: true, por_caixa: pcNovo }, daqui ? { medida: daqui } : {});",
    "para": "{ master: true, por_caixa: pcNovo });"
   },
   {
    "nome": "m13 o todas apaga a medida conhecida",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "d.caixas[k] = Object.assign({}, d.caixas[k] && d.caixas[k].medida ? { medida: d.caixas[k].medida } : {}, { n: pcNovo, em: quando, quem });",
+   "de": "d.caixas[k] = Object.assign({}, daqui ? { medida: copia(daqui) } : d.caixas[k] && d.caixas[k].medida ? { medida: d.caixas[k].medida } : {}, { n: pcNovo, em: quando, quem });",
    "para": "d.caixas[k] = { n: pcNovo, em: quando, quem };"
   },
   {
