@@ -1,0 +1,140 @@
+{
+ "origem": "01/01/2027 — a venda do TikTok que o extrato ainda não trouxe ficava fora do lucro no período longo",
+ "testes": [
+  "scripts/teste-tiktok-espera-extrato.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "espera pra sempre",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "String(dia).slice(0, 10) >= new Date(",
+   "para": "'9999' >= new Date("
+  },
+  {
+   "nome": "no backfill, a venda velha também espera",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": " && require('../tiktok-completar').esperaExtrato(dataV) ?",
+   "para": " ?"
+  },
+  {
+   "nome": "no completar, a venda velha também espera",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "!noExtrato && esperaExtrato(l.data_venda);",
+   "para": "!noExtrato;"
+  },
+  {
+   "nome": "frete previsto em qualquer canal",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "(canal === 'tiktok' && nl &&",
+   "para": "(nl &&"
+  },
+  {
+   "nome": "sem o arquivo do extrato, diz que está esperando",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "_backfill.tiktok.pedidos_no_arquivo && ",
+   "para": ""
+  },
+  {
+   "nome": "o extrato trouxe sem tarifa e o backfill prevê",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "!_tkPedidos[String(nl).trim()] && ",
+   "para": ""
+  },
+  {
+   "nome": "o extrato trouxe sem tarifa e o completar prevê",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "!noExtrato && esperaExtrato(l.data_venda);",
+   "para": "esperaExtrato(l.data_venda);"
+  },
+  {
+   "nome": "o frete que já se sabe vira zero",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "(l.frete_fonte !== 'ausente' || _tem(l.frete_vendedor))",
+   "para": "(l.frete_fonte === 'real')"
+  },
+  {
+   "nome": "diz que é real",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "{ frete_vendedor: 0, frete_fonte: 'estimado',",
+   "para": "{ frete_vendedor: 0, frete_fonte: 'real',"
+  },
+  {
+   "nome": "o nome novo não é estimado",
+   "arquivo": "lib/checkout/fonte-financeira.js",
+   "de": "tiktok_previsto: ESTIMADO,",
+   "para": ""
+  },
+  {
+   "nome": "comissão que não se sabe vira zero",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "_tem(l.comissao) && l.comissao_fonte !== 'ausente' ? _margem",
+   "para": "true ? _margem"
+  },
+  {
+   "nome": "comissão sem fonte vale",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "_tem(l.comissao) && l.comissao_fonte !== 'ausente' ? _margem",
+   "para": "_tem(l.comissao) ? _margem"
+  },
+  {
+   "nome": "a simulação grava",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "    if (!seco) {\n      const up = await ctx.supaReq(ctx.empresa, 'PATCH', 'vendas_historico?id=eq.' + encodeURIComponent(String(l.id)) + '&frete_fonte=eq.' + l.frete_font",
+   "para": "    if (true) {\n      const up = await ctx.supaReq(ctx.empresa, 'PATCH', 'vendas_historico?id=eq.' + encodeURIComponent(String(l.id)) + '&frete_fonte=eq.' + l.frete_font"
+  },
+  {
+   "nome": "passa por cima do que outro gravou",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "+ '&frete_fonte=eq.' + l.frete_fonte + '&select=id'",
+   "para": "+ '&select=id'"
+  },
+  {
+   "nome": "a falha não é dita",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "falhas += p.ruins; ",
+   "para": ""
+  },
+  {
+   "nome": "o painel não sabe que mudou",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "linhasTocadas += p.entraram + p.sairam; ",
+   "para": ""
+  },
+  {
+   "nome": "a linha que não gravou conta",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "      if (!volta.length) continue;   /*",
+   "para": "      /*"
+  },
+  {
+   "nome": "a madrugada não diz quantas entraram",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "(r.com_o_frete_previsto ? ' ('",
+   "para": "(false ? ' ('"
+  },
+  {
+   "nome": "o previsto não vence",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": ": l.frete_fonte !== 'estimado') continue;",
+   "para": ": true) continue;"
+  },
+  {
+   "nome": "o que é real também vence",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": ": l.frete_fonte !== 'estimado') continue;",
+   "para": ": l.frete_fonte === 'ausente') continue;"
+  },
+  {
+   "nome": "vence e o lucro fica",
+   "arquivo": "lib/tiktok-completar.js",
+   "de": "{ frete_vendedor: null, frete_fonte: 'ausente', margem: null }",
+   "para": "{ frete_vendedor: null, frete_fonte: 'ausente' }"
+  },
+  {
+   "nome": "a madrugada não diz quantas saíram",
+   "arquivo": "lib/checkout/noturna-empresa.js",
+   "de": "(r.sairam_da_espera ? ' · '",
+   "para": "(false ? ' · '"
+  }
+ ]
+}
