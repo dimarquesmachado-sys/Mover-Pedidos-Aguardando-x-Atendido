@@ -121,6 +121,26 @@ O que conferir: **de onde cada agente lê a margem por produto.** Quem lê de `m
 Quem lê do ranking do dashboard (`ranking_itens`, `historico-longo`, Top Produtos) precisa, até lá, não decidir preço em SKU com custo faltando
 nem pelo período curto. Se algum agente lê dali, registre aqui qual, e combine com a conversa do motor pelo quadro.
 
+**Conferido em 01/01/2027** (conversa Girassol Ads / indicadores ML), no código da main `83b64e85c` e pelo conector de leitura:
+
+| Quem | De onde vem a margem | Atingido? |
+|---|---|---|
+| Vendedor Piloto (aba Propostas) e os botões de preço, promoção e atacado | a conta de 1 unidade do anúncio no preço, a mesma de `margem_por_anuncio` (`lib/ml-anuncios-margem.js`, `lib/ml-promocoes-margem.js`) | Não. Sem custo não há conta nem proposta: em 01/01 a tela dizia "2 anúncios estão sem conta … não olhei o preço nem as promoções deles" |
+| Lucro por anúncio na aba Vendas, no relatório do dia e no veredito da mudança de preço (`lib/ml-diario.js`) | a margem de cada LINHA do histórico (`vendas_historico`), já com o custo próprio do SKU; não passa pelo agregado por SKU | Não. Linha sem custo, tarifa ou frete vem nula, e o lucro daquele período fica "sem dado" |
+| Agentes de preço, `vendedor-piloto`, `ads-otimizador` e `vendedor-ia` | a margem que quem chama mede no preço proposto | Não: nenhuma rota ou rotina os roda hoje (a página dos agentes só lê a configuração e o diário). Quem ligar tem que entregar a conta do anúncio, nunca o ranking |
+| Aba Ads, por anúncio (`lib/ads-por-anuncio.js`) | as unidades vendidas do anúncio × o que sobra de 1 unidade, da mesma conta de `margem_por_anuncio`, menos o gasto | Não. Sem a conta do anúncio, diz o que falta |
+| **Chat de análise do dashboard e o conector de leitura** (`lib/checkout/chat-analise.js`: `ranking_itens`, `buscar_item`, `evolucao_item`, `comparar_periodos`) | o agregado por SKU do `historico-longo` | **Sim, pela GD03.** Não pela GD01: ele usa o histórico também no período curto |
+
+O chat e o conector não mudam preço, mas respondem a quem pergunta. Até a GD03 entrar, a margem por SKU que vier deles **não serve pra decidir preço** em
+item com custo faltando: a decisão sai de `margem_por_anuncio`. O alcance medido pelo `resumo_periodo` de 2026 inteiro: GOOD com 16 unidades sem custo;
+Girassol e AMBTotal sem aviso de custo faltando.
+
+Pra conversa do motor, na GD03:
+- a causa é `mar += (mg || 0)` no agregado por SKU (`lib/checkout/historico.js`): o mesmo zero entra quando falta a **comissão ou o frete**, não só o custo;
+- a resposta precisa dizer, por SKU, quantas unidades e quanto faturamento ficaram sem margem; hoje só o total do período diz (`un_sem_custo`, `margens_sem_parcela`);
+- o chat (`itemDe` e a comparação de itens de `comparar_periodos`) tem que passar isso adiante: margem nula quando nenhuma unidade tem conta, e a taxa só sobre o que tem;
+- o aviso do chat diz que custo faltando deixa a margem "SUPERESTIMADA"; a linha sem custo, gravada sem margem, entra como zero. Conferir o texto no mesmo PR.
+
 ### DRE — um aviso, sem ficha
 
 Nenhuma ficha muda o total de um mês: GD01, GD03 e GD12 mudam a margem **por produto**, e o total do pedido fecha igual nas duas contas; GD02, GD04 e
