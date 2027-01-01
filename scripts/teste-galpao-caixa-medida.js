@@ -195,7 +195,32 @@ assert.strictEqual(GE.MAX_MEDIDA_CM, 500);
   ok(e.mover({ de: 'J-07-01-01', para: 'J-07-01-02', sku: 'J7', qtd: 5, quem: 'lucas', agora: agora() }));
   assert.deepStrictEqual([item('J-07-01-02', 'J7').master, item('J-07-01-02', 'J7').qtd], [false, 15], 'peças soltas chegando: a posição deixa de ser de caixas fechadas (como já era)'); }
 
-/* a caixa aberta pela lista, fechada na hora: a posição volta a ser master com a medida da última conhecida */
+/* ═══ C3 — 01/01/2027 (auditoria do GPT, GW06) A MEDIDA DA CAIXA QUE FICA É A DA CAIXA QUE ESTAVA ALI. O mesmo produto em A (caixas de 10, 60×40×40) e em B (de 5, 20×10×15),
+   a B contada por último. Abriram uma caixa em A, levaram as soltas pra C: a caixa que ficou em A passava a medir como a de B (96 litros viravam 3) ═══ */
+for (const ordem of ['A antes', 'B antes', 'A sem medida', 'recontou no meio', 'em dois bipes', 'todas mudaram', 'deu duas caixas']) {
+  const e = novo(), s = GS.criar({ arquivo: path.join(dir, 's3-' + n + '.json'), estoque: e, ehDefeito: () => false }), MA = { l: 60, a: 40, p: 40 }, MB = { l: 20, a: 10, p: 15 };
+  const def = (end, qtd, pc, medida) => ok(e.definir({ endereco: end, sku: 'AB', qtd, master: true, por_caixa: pc, medida, quem: 'lucas', agora: agora() }));
+  const item = (end) => (e.doEndereco(end).itens || []).find((x) => x.sku === 'AB'), fica = () => { const x = item('A-01-01-01'); return [x.qtd, x.master, x.por_caixa, x.medida, 'caixa_aberta_de' in x]; };
+  if (ordem === 'B antes') def('B-01-01-01', 30, 5, MB);
+  def('A-01-01-01', 30, 10, ordem === 'A sem medida' ? undefined : MA);
+  if (ordem !== 'B antes') def('B-01-01-01', 30, 5, MB);
+  const q = ordem === 'em dois bipes' ? 3 : ordem === 'deu duas caixas' ? 13 : 1, L = ok(s.criarLista({ pedidos: [{ id: 9000 + n, numero: 'N', marketplace: 'ml', itens: [{ sku: 'AB', qtd: q }] }], quem: 'lucas', agora: agora() })).lista;
+  const end = L.linhas[0].pegar[0].endereco; assert.strictEqual(L.linhas[0].pegar.length, 1, ordem);
+  if (end !== 'A-01-01-01') { /* (a lista escolheu a B — o mesmo tamanho: aqui interessa a A) */ throw new Error('o cenário ' + ordem + ' saiu de ' + end); }
+  const bip = (x) => ok(s.bipar({ id: L.id, endereco: end, sku: 'AB', qtd: x, envio: 'gw06-' + n + '-' + x + '-' + t, quem: 'lucas', agora: agora() }));
+  if (ordem === 'em dois bipes') { bip(1); bip(2); } else bip(q);
+  assert.deepStrictEqual([item(end).master, 'medida' in item(end)], [false, false], ordem + ': com a caixa aberta, a posição não diz medida nenhuma');
+  if (ordem === 'recontou no meio') { def('A-01-01-01', 20, 10, M1); assert.deepStrictEqual(fica(), [20, true, 10, M1, false], 'quem contou depois manda'); continue; }
+  const f = ok(s.fecharCaixa({ id: L.id, endereco: end, sku: 'AB', tinha: ordem === 'todas mudaram' ? 12 : 10, todas: ordem === 'todas mudaram', para: 'C-01-01-01', envio: 'gw06-fim-' + n, quem: 'lucas', agora: agora() }));
+  assert.strictEqual(f.lista.estado, 'concluida', ordem);
+  assert.deepStrictEqual(fica(), ordem === 'A sem medida' ? [20, true, 10, undefined, false] : ordem === 'todas mudaram' ? [24, true, 12, MA, false] : ordem === 'deu duas caixas' ? [10, true, 10, MA, false] : [20, true, 10, MA, false], '⚠️ GW06 — ' + ordem + ': a caixa que ficou é a dela');
+  const C = item('C-01-01-01'); assert.deepStrictEqual([C.master, C.medida, 'caixa_aberta_de' in C], [false, undefined, false], ordem + ': as soltas vão sem marca');
+  assert.deepStrictEqual(item('B-01-01-01').medida, MB, ordem + ': a B não muda');
+  if (ordem === 'A sem medida') assert.ok(ok(e.caixasSemMedida()).itens.some((x) => x.endereco === 'A-01-01-01' && x.falta.includes('medida')), 'sem medida: pede pra medir, não chuta a da B');
+  if (ordem === 'todas mudaram') assert.deepStrictEqual([e.caixaDe('AB').por_caixa, e.caixaDe('AB').medida], [12, MA], 'a última conhecida do produto: as peças e a medida da MESMA caixa');
+}
+
+/* a caixa aberta pela lista, fechada na hora: a posição volta a ser master com a medida dela (antes de 01/01/2027: a da última conhecida) */
 { const ehDefeito = () => false;
   const e = novo(), s = GS.criar({ arquivo: path.join(dir, 's' + n + '.json'), estoque: e, ehDefeito });
   ok(e.definir({ endereco: 'X-01-01-01', sku: 'CXA', qtd: 4, master: false, quem: 'joao', agora: agora() }));
