@@ -106,9 +106,9 @@
   },
   {
    "nome": "m19 histórico que não veio = vazio",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (!Array.isArray(l)) throw new Error('não li o histórico",
-   "para": "if (!Array.isArray(l)) l = []; if (false) throw new Error('não li o histórico"
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": "if (!Array.isArray(l)) throw new Error('o histórico respondeu sem a lista');",
+   "para": "if (!Array.isArray(l)) l = [];"
   },
   {
    "nome": "m20 sem limite de tempo",
@@ -124,7 +124,7 @@
   },
   {
    "nome": "m22 só a primeira página do histórico",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "arquivo": "lib/vendas-fora-da-conta.js",
    "de": "if (l.length < 1000) break;",
    "para": "break;"
   },
@@ -208,75 +208,75 @@
   },
   {
    "nome": "n6 a marca vem depois",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "o.marcas.marcar(sns, TEXTO[tipo]); const foi = await mudar(sns, o.empresa, o.empresa + rot),",
-   "para": "const foi = await mudar(sns, o.empresa, o.empresa + rot); o.marcas.marcar(sns, TEXTO[tipo]); const"
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": "marcas.marcar(sns, situacaoDaLinha(o.empresa, o.empresa + rot, o.canal)); const foi = await mudar(sns, o.empresa, o.empresa + rot),",
+   "para": "const foi = await mudar(sns, o.empresa, o.empresa + rot); marcas.marcar(sns, situacaoDaLinha(o.empresa, o.empresa + rot, o.canal)); const"
   },
   {
    "nome": "n7 a cópia fica duas vezes",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "arquivo": "lib/vendas-fora-da-conta.js",
    "de": "    await supa('DELETE', linhas([para]) + lista(tem));\n",
    "para": ""
   },
   {
    "nome": "n8 apaga a única cópia",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "arquivo": "lib/vendas-fora-da-conta.js",
    "de": "await supa('DELETE', linhas([para]) + lista(tem));",
    "para": "await supa('DELETE', linhas([para]) + lista(tem)); await supa('DELETE', linhas([para]) + lista(sns)); await supa('DELETE', linhas([de]) + lista(tem));"
   },
   {
    "nome": "n9 a que não respondeu volta",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "(rotulo(f) !== onde(f) && (!!rotulo(f) || ['parcial', 'recebida', 'sem_carteira', 'nao_fecha'].includes(classificar(f))))",
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": "(rotulo(f) !== onde(f) && (!!rotulo(f) || !!p.naConta(f)))",
    "para": "rotulo(f) !== onde(f)"
   },
   {
    "nome": "n10 a que virou parcial não volta",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "(!!rotulo(f) || ['parcial', 'recebida', 'sem_carteira', 'nao_fecha'].includes(classificar(f)))",
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": "(!!rotulo(f) || !!p.naConta(f))",
    "para": "!!rotulo(f)"
   },
   {
    "nome": "n11 volta sem tirar a marca",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": " o.marcas.desmarcar(sns);",
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": " marcas.desmarcar(sns);",
    "para": ""
   },
   {
    "nome": "n12 o cache continua com o número velho",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "finally { _rodando.delete(o.empresa); if (r.sairam || r.voltaram) o.marcas.limparCache(); }",
-   "para": "finally { _rodando.delete(o.empresa); }"
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": "finally { if (r.sairam || r.voltaram) marcas.limparCache(); }",
+   "para": "finally { }"
   },
   {
    "nome": "n13 o cache é limpo toda noite",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (r.sairam || r.voltaram) o.marcas.limparCache(); }",
-   "para": "if (o.marcas) o.marcas.limparCache(); }"
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": "if (r.sairam || r.voltaram) marcas.limparCache(); }",
+   "para": "marcas.limparCache(); }"
   },
   {
    "nome": "n14 quem manda é o arquivo, não o banco",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "arquivo": "lib/vendas-fora-da-conta.js",
    "de": "const f = rotuloDe(o.empresa, x.empresa), a = m.get(sn) || { valor: 0, produto: 0 }; if (f) m",
    "para": "const f = null, a = m.get(sn) || { valor: 0, produto: 0 }; if (f) m"
   },
   {
    "nome": "n15 as que saíram não são mais lidas",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "arquivo": "lib/vendas-fora-da-conta.js",
    "de": "base = linhas(empresasDe(o.empresa))",
    "para": "base = linhas([o.empresa])"
   },
   {
    "nome": "n16 banco que recusou passa calado",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
+   "arquivo": "lib/vendas-fora-da-conta.js",
    "de": "if (!r || !r.ok) { let c = null;",
    "para": "if (false) { let c = null;"
   },
   {
    "nome": "n17 sem as marcas, sai assim mesmo",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (!o.marcas) return r;",
-   "para": ""
+   "de": "if (!o.marcas) return { sairam: 0, voltaram: 0 };",
+   "para": "if (!o.marcas) o.marcas = { marcar() {}, desmarcar() {}, limparCache() {} };"
   },
   {
    "nome": "n18 o período da que saiu é ignorado",
@@ -298,8 +298,8 @@
   },
   {
    "nome": "n21 a cancelada entra no DRE",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "filtroDe([String(empresa), empresa + ROTULO.desfeita])",
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": "filtroDe([String(empresa)].concat(NO_DRE.map((r) => empresa + r)))",
    "para": "filtroDe(empresasDe(empresa))"
   },
   {
@@ -431,8 +431,8 @@
   {
    "nome": "n43 duas mudanças no banco ao mesmo tempo",
    "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "if (_rodando.has(o.empresa)) return { ocupado: true };\n    _rodando.add(o.empresa); const r =",
-   "para": "_rodando.add(o.empresa); const r ="
+   "de": "  async function aplicar() {\n    if (_rodando.has(o.empresa)) return { ocupado: true };\n",
+   "para": "  async function aplicar() {\n"
   },
   {
    "nome": "n44 o repasse que faltou e não veio = nenhum",
@@ -515,13 +515,13 @@
   {
    "nome": "q1 o custo corrigido não alcança a devolvida",
    "arquivo": "lib/vendas-ops.js",
-   "de": "'?empresa=' + require('./shopee-vendas-desfeitas').comDevolvidas(empresa)",
+   "de": "'?empresa=' + require('./vendas-fora-da-conta').comDevolvidas(empresa)",
    "para": "'?empresa=eq.' + empresa"
   },
   {
    "nome": "q2 o imposto corrigido não alcança a devolvida",
    "arquivo": "lib/imposto-cancelados.js",
-   "de": "'?empresa=' + require('./shopee-vendas-desfeitas').comDevolvidas(empresa)",
+   "de": "'?empresa=' + require('./vendas-fora-da-conta').comDevolvidas(empresa)",
    "para": "'?empresa=eq.' + empresa"
   },
   {
@@ -568,8 +568,8 @@
   },
   {
    "nome": "s1 a marca pendente não fica escrita",
-   "arquivo": "lib/shopee-vendas-desfeitas.js",
-   "de": "{ for (const sn of semSair) G.vendas[sn].marcada = rot; guardar(); }",
+   "arquivo": "lib/vendas-fora-da-conta.js",
+   "de": "{ for (const sn of semSair) vendas[sn].marcada = rot; guardar(); }",
    "para": "{ }"
   },
   {

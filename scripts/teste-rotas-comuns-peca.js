@@ -37,8 +37,8 @@ for (const [emp, pasta, tag, arq] of EMP) {
      que estar na peça e em NENHUM "antes". As outras 47 seguem rota por rota. */
   /* 17/11 (Codex #936): + /sku-nomes — o nome dos SKUs pra busca da Análise, só do que está guardado (nasceu na peça) */
   /* 04/12: + POST /logout — o 🚪 Sair do Mapeamento apaga o cookie da sessão (nasceu na peça, junto do /login) */
-  const NASCERAM = Object.keys(P).filter((k) => /\/ml-codigo-coleta$|\/sku-nomes$|^POST \/logout$/.test(k));
-  assert.strictEqual(NASCERAM.length, 3, 'as rotas que nasceram na peça (/ml-codigo-coleta em 09/11, /sku-nomes em 17/11, /logout em 04/12) sumiram ou duplicaram: ' + NASCERAM.join(', '));
+  const NASCERAM = Object.keys(P).filter((k) => /\/ml-codigo-coleta$|\/sku-nomes$|\/tiktok-vendas-desfeitas$|^POST \/logout$/.test(k));
+  assert.strictEqual(NASCERAM.length, 4, 'as rotas que nasceram na peça (/ml-codigo-coleta em 09/11, /sku-nomes em 17/11, /logout em 04/12, /tiktok-vendas-desfeitas em 01/01/2027) sumiram ou duplicaram: ' + NASCERAM.join(', '));
   for (const k of NASCERAM) assert.ok(!antes[k], emp + ': ' + k + ' está no "antes" — então não nasceu na peça');
   assert.strictEqual(Object.keys(P).length, 47 + NASCERAM.length, 'a peça não tem as 47 rotas (+ as que nasceram nela)');   /* 08/11: + /config-fiscal (passo 10b) */
 //   /* 07/11: + /status (passo 6), + /dashboard (passo 7), + /custo-sync (passo 8); 08/11: + /sku-info (passo 9b) */

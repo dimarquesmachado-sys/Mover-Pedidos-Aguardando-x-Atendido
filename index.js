@@ -735,6 +735,8 @@ server.listen(PORT, () => {
 
   /* 31/12: as vendas que a Shopee desfez, o ano inteiro na 1ª subida (lib/shopee-vendas-desfeitas; só leitura, nada vai ao Bling) — depois, toda madrugada */
   agendas.depoisDe('depois-do-deploy.vendas-desfeitas-da-shopee', 2 * 60000, () => require('./lib/shopee-vendas-desfeitas').depoisDoDeploy(), { unref: true });
+  /* 01/01/2027: e as do TikTok (lib/tiktok-vendas-desfeitas), pelo extrato já guardado */
+  agendas.depoisDe('depois-do-deploy.vendas-desfeitas-do-tiktok', 3 * 60000, () => require('./lib/tiktok-vendas-desfeitas').depoisDoDeploy(), { unref: true });
 
   /* 27/12: a madrugada que o reinício cortou (ou que o serviço perdeu a hora de começar) continua — só de madrugada, uma empresa de cada vez (lib/checkout/noturna-fila) */
   const _retomarNoturnas = () => { try { const r = require('./lib/checkout/noturna-fila').depoisDoBoot(); if (Object.values(r).some(Boolean)) console.log('[NOTURNA] depois do reinício:', JSON.stringify(r)); } catch (e) { console.error('[NOTURNA] retomada:', e && e.message); } };

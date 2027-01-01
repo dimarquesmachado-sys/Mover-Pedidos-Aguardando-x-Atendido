@@ -16,7 +16,7 @@
   {
    "nome": "t2 o card não escreve de onde vêm as taxas",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo),",
+   "de": "deOndeVemTaxa(tf.taxa, c3, despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo, despTK3),",
    "para": "'',"
   },
   {
@@ -46,26 +46,26 @@
   {
    "nome": "t7 as vendas não descontam a Shopee",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "const vendas = r2(r2(taxa) - totML - shp);",
-   "para": "const vendas = r2(r2(taxa) - totML);"
+   "de": "const vendas = r2(r2(taxa) - totML - shp - tk);",
+   "para": "const vendas = r2(r2(taxa) - totML - tk);"
   },
   {
    "nome": "t8 as vendas não descontam o ML",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "const vendas = r2(r2(taxa) - totML - shp);",
-   "para": "const vendas = r2(r2(taxa) - shp);"
+   "de": "const vendas = r2(r2(taxa) - totML - shp - tk);",
+   "para": "const vendas = r2(r2(taxa) - shp - tk);"
   },
   {
    "nome": "t9 sem despesa a linha aparece mesmo assim",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "  if(!totML && !shp) return '';",
+   "de": "  if(!totML && !shp && !tk) return '';",
    "para": ""
   },
   {
    "nome": "t10 só a Shopee não conta como despesa",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "  if(!totML && !shp) return '';",
-   "para": "  if(!totML) return '';"
+   "de": "  if(!totML && !shp && !tk) return '';",
+   "para": "  if(!totML && !tk) return '';"
   },
   {
    "nome": "t11 uma categoria só perde o nome",
@@ -106,8 +106,8 @@
   {
    "nome": "t15 o card não passa os tipos",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo)",
-   "para": "despSHP3)"
+   "de": "despSHP3, dp3.shp.dados && dp3.shp.dados.carteira && dp3.shp.dados.carteira.custo_por_tipo, despTK3)",
+   "para": "despSHP3, null, despTK3)"
   },
   {
    "nome": "t16 o total das taxas some do balão",
@@ -120,6 +120,12 @@
    "arquivo": "lib/checkout/painel/dashboard.html",
    "de": "balao('taxas', !!(foraN3 || dp3.parcial),",
    "para": "balao('taxas', true,"
+  },
+  {
+   "nome": "t30 só o TikTok não conta como despesa",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "  if(!totML && !shp && !tk) return '';",
+   "para": "  if(!totML && !shp) return '';"
   }
  ]
 }

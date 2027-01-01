@@ -282,14 +282,16 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/tarifa-canal-regra.js` — (24/12) a tarifa do canal pela REGRA OFICIAL num preço — Shopee (faixas por preço do item + fixo por item; o seguro de envio do vendedor, R$ 0,49 por pedido, só na loja que tem) e TikTok Shop (10% + R$ 4 / 6% + R$ 6 + 6% do programa de envio), com vigência, fonte e a conferência contra vendas reais; conta pura em centavos, `ok:false` quando não há número (ML e Magalu ficam fora de propósito). É a parcela "tarifa" da calculadora de margem da Esteira.
 - `lib/tiktok-completar.js` — completa as tarifas do TikTok Shop no histórico (e grava a fonte do número): sem imposto ou custo a margem fica nula, e só conta a linha que o banco confirmou.
 - `lib/tiktok-conciliar.js` — junta devoluções e financeiro do TikTok por pedido (sem contar duas vezes).
-- `lib/tiktok-custo-devolucoes.js` — o custo das devoluções do TikTok num período (o que o dashboard soma).
+- `lib/tiktok-custo-devolucoes.js` — o custo das devoluções do TikTok num período, que o dashboard desconta do lucro: o que o extrato debitou das vendas que ficaram, e (01/01/2027) o que custaram as que saíram da conta, no dia da venda (`lib/tiktok-vendas-desfeitas`), uma vez só.
 - `lib/tiktok-desfecho.js` — o que aconteceu com cada venda do TikTok (reembolso parcial, débito, ajuste).
 - `lib/tiktok-devolucoes-rotina.js` — a rotina diária de devoluções do TikTok, das três empresas.
 - `lib/tiktok-eventos.js` — a linha do tempo de uma devolução do TikTok.
 - `lib/tiktok-financeiro.js` — financeiro do TikTok Shop (extratos, tarifa, devoluções), multiempresa.
 - `lib/tiktok-pagamentos.js` — (29/12) a lista dos pagamentos que o TikTok diz que fez (API oficial, só leitura): coleta de madrugada e uma vez depois do deploy, com o começo e o fim garantidos.
 - `lib/tiktok-sem-pagamento.js` — (30/12) a venda do TikTok com mais de 45 dias que não está em extrato nenhum: pergunta ao TikTok o que houve (perdida, entregue, cancelada) e lê os ajustes do extrato, que vêm sem o `order_id` (a compensação do pacote perdido é um deles). Só leitura; de madrugada e na 1ª subida.
+- `lib/tiktok-vendas-desfeitas.js` — (01/01/2027) as vendas do TikTok devolvidas, canceladas ou que ele indenizou (pacote perdido), pela soma das linhas do extrato que a madrugada já guarda; só a situação das que faltam é perguntada a ele. Saem do dashboard no dia da venda e o que custaram entra no card das devoluções do TikTok; a devolvida em parte e a que não dá pra provar ficam, ditas assim. Nada vai ao Bling.
 - `lib/token-satelite-salvar.js` — grava o token dos módulos satélites sem apagar o que funcionava (resposta sem token não sobrescreve).
+- `lib/vendas-fora-da-conta.js` — (01/01/2027) como a venda desfeita sai do histórico e volta, a mesma peça pra qualquer marketplace: o rótulo no fim da empresa (`~devolvida`, `~cancelada`, `~indenizada`), o filtro com o que o DRE ainda lê, e a mudança das linhas com a marca antes, sem perder venda no meio. Quem decide e prova é a peça de cada marketplace (`lib/shopee-vendas-desfeitas`, `lib/tiktok-vendas-desfeitas`).
 - `lib/vendas-ops.js` — operações de venda: devoluções do ML, varredura de fornecedores e reaplicar custo, com estado por empresa.
 
 ## `lib/empresas/`
