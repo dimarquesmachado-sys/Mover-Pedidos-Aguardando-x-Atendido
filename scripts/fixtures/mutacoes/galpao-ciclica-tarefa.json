@@ -133,8 +133,8 @@
   {
    "nome": "t11 a cc com data própria (nasce sem data)",
    "arquivo": "lib/galpao-tarefas.js",
-   "de": "const NASCE_NA_LISTA = ['rp', 'jt', 'cc', 'pm', 'mm'];",
-   "para": "const NASCE_NA_LISTA = ['rp', 'jt', 'pm', 'mm'];"
+   "de": "const NASCE_NA_LISTA = ['rp', 'jt', 'cc', 'pm', 'mm', 'cv'];",
+   "para": "const NASCE_NA_LISTA = ['rp', 'jt', 'pm', 'mm', 'cv'];"
   },
   {
    "nome": "t8 a tarefa sem o porquê",

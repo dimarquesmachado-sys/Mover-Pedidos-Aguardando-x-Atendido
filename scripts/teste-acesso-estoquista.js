@@ -210,6 +210,7 @@ function pedir(porta, metodo, caminho, cookie, corpo) {
           ['POST', '/enderecos-lpn-apagar', { numero: 1 }], ['POST', '/localizacao-caixa-apagar', { c: 'CXM-000001' }],   /* (v148: o admin apaga) */
           ['GET', '/enderecos-lpn-fila'], ['POST', '/enderecos-lpn-impressas', { codigos: ['CXM-000001'] }], ['POST', '/enderecos-lpn-pegar', { aba: 'aba-teste-1' }], ['POST', '/enderecos-lpn-soltar', { codigos: ['CXM-000001'], aba: 'aba-teste-1' }], ['POST', '/localizacao-caixa-nova', { codigo: 'A-02-01-01', conteudo: { sku: 'X', pecas: 2 } }],   /* (v149: a caixa nova do Mapeamento e a fila) */
           ['GET', '/localizacao-caixa-semmedida'], ['POST', '/localizacao-caixa-medir', { codigo: 'A-02-01-01', sku: 'X', por_caixa: 2 }],   /* (v145: a caixa master sem medida) */
+          ['POST', '/localizacao-caixa-acertar', { codigo: 'A-02-01-01', sku: 'X', caixas: 2 }], ['POST', '/localizacao-caixa-certa', { codigo: 'A-02-01-01', sku: 'X', ass: 'a' }],   /* (01/01/2027: quantas caixas são de verdade) */
           ['GET', '/localizacao-caixa?c=CXM-000001'], ['POST', '/localizacao-caixa-guardar', { c: 'CXM-000001', codigo: 'A-02-01-01' }], ['POST', '/localizacao-caixa-tirar', { c: 'CXM-000001', de: 'A-02-01-01' }],   /* (v144: a caixa com código) */
           ['GET', '/separar-carrinhos'], ['POST', '/separar-criar', { carrinho: 1 }], ['GET', '/separar-caixas-do-pedido?id=1']]) {   /* (08/12: os 🛒 carrinhos) */
           const x = await pedir(porta, met, pref + r, lg.cookie, corpo);

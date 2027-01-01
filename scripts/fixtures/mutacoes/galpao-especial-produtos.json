@@ -98,8 +98,8 @@
   {
    "nome": "p17 a dona não marca a caixa dela (a vizinha conta a mais)",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "cxv ? { do_volume: cxv.base } : {}, medidaPecaDe(it, cap)));",
-   "para": "medidaPecaDe(it, cap)));"
+   "de": "cxv ? { do_volume: cxv.base } : {}, medidaPecaDe(it, cap), confVer",
+   "para": "medidaPecaDe(it, cap), confVer"
   },
   {
    "nome": "p18 (Codex #1476) 'já está lá' só pela linha exata (a caixa 2 dele vira produto novo)",
