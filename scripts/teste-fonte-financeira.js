@@ -328,7 +328,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
     /* ───── 4) os três leitores ───── */
     {
       let roteiro = [];
-      const fakeFetch = async () => { const r = roteiro.length ? roteiro.shift() : []; return { ok: true, status: 200, json: async () => r, text: async () => JSON.stringify(r) }; };
+      const fakeFetch = async (url) => { if (String(url).includes('/vendas_historico_trocas?')) return { ok: false, status: 404, json: async () => ({}) }; const r = roteiro.length ? roteiro.shift() : []; return { ok: true, status: 200, json: async () => r, text: async () => JSON.stringify(r) }; };
       require.cache[require.resolve('node-fetch')].exports = fakeFetch;
       process.env.ADMIN_KEY = 'chave-teste';
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-'));
@@ -373,7 +373,7 @@ assert.strictEqual(F.doConjunto([{ comissao_fonte: 'real', frete_fonte: 'real' }
       const src = fs.readFileSync(path.join(raiz, 'lib', 'checkout', 'historico.js'), 'utf8');
       assert.strictEqual((src.match(/,margem,uf,comissao_fonte,frete_fonte'/g) || []).length, 3, 'as três leituras (lista, longo, busca) têm que pedir as duas colunas');
       /* lista: a pior fonte do pedido */
-      roteiro = [[{ numero_pedido: '1001' }, { numero_pedido: '1002' }, { numero_pedido: '1003' }, { numero_pedido: '1004' }], L]; const b = await chama('/historico-linhas', 'de=2026-10-01&ate=2026-10-13&pagina=1');
+      roteiro = [L.map((l) => ({ numero_pedido: l.numero_pedido })), L]; const b = await chama('/historico-linhas', 'de=2026-10-01&ate=2026-10-13&pagina=1');
       const pd = Object.fromEntries(b.pedidos.map((p) => [p.numero, p]));
       assert.strictEqual(pd['1001'].financeiro, 'real'); assert.strictEqual(pd['1002'].financeiro, 'estimado', 'uma linha estimada marca o pedido'); assert.strictEqual(pd['1003'].financeiro, 'ausente'); assert.strictEqual(pd['1004'].financeiro, 'ausente', 'sem a coluna = ausente');
       assert.strictEqual(pd['1003'].margem_incompleta, true, 'comissão nula continua tirando a margem do total (como já era)');

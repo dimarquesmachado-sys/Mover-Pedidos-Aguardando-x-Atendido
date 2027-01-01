@@ -1,0 +1,159 @@
+{
+ "origem": "01/01/2027 — auditoria do GPT, GW09: o \"nunca saiu\" de produto que saiu (a separação gravada sem a posição)",
+ "_nota": "lib/galpao-historico.js › varrer · lib/galpao-saidas.js › somar · relatorio-parado-galpao.js › montar",
+ "testes": [
+  "scripts/teste-galpao-parado-saida-incompleta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "leitor não entrega",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "      if (abre) incompletas.push(deHoje(x.linha, dela.get(x)));",
+   "para": ""
+  },
+  {
+   "nome": "incompleta com o código velho",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "incompletas.push(deHoje(x.linha, dela.get(x)))",
+   "para": "incompletas.push(x.linha)"
+  },
+  {
+   "nome": "incompletas no fim da fila",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "f.fora[j].depois <= i; j++)",
+   "para": "i === f.linhas.length; j++)"
+  },
+  {
+   "nome": "a linha boa com o dono da vizinha",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "deHoje(l, lugar[i])",
+   "para": "deHoje(l, i)"
+  },
+  {
+   "nome": "a sem tipo entra",
+   "arquivo": "lib/galpao-historico.js",
+   "de": "const abre = !!(x.linha && x.linha.tipo);",
+   "para": "const abre = !!x.linha;"
+  },
+  {
+   "nome": "a soma não guarda",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "      if (!chave) continue;",
+   "para": "      continue;"
+  },
+  {
+   "nome": "a soma usa a 1ª data",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "if (!m.ultima || String(l.quando) > m.ultima)",
+   "para": "if (!m.ultima)"
+  },
+  {
+   "nome": "a sem dia calada",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "if (!dia) m.sem_dia++;",
+   "para": "if (!dia) ;"
+  },
+  {
+   "nome": "a sem quantidade calada",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "      if (!q) m.sem_qtd++;",
+   "para": ""
+  },
+  {
+   "nome": "a quantidade da célula se perde",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "q = qtd || qtdDa(l, {})",
+   "para": "q = qtdDa(l, {})"
+  },
+  {
+   "nome": "juntar perde",
+   "arquivo": "lib/galpao-saidas.js",
+   "de": "for (const m of p.incompletas || []) meias.push(m);",
+   "para": ""
+  },
+  {
+   "nome": "a rota não soma as do leitor",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "p.linhas.concat(p.incompletas)",
+   "para": "p.linhas"
+  },
+  {
+   "nome": "conta duas vezes",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "x.ignoradas - s.partes[i].incompletas.length",
+   "para": "x.ignoradas"
+  },
+  {
+   "nome": "a vizinha sem as dela",
+   "arquivo": "lib/checkout/rotas-galpao-relatorios.js",
+   "de": "incompletas: dela.incompletas || []",
+   "para": "incompletas: []"
+  },
+  {
+   "nome": "a data não vale",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "(!ultima[k] || String(x.ultima) > ultima[k])) ultima[k] = String(x.ultima);\n      if",
+   "para": "(!ultima[k] || String(x.ultima) > ultima[k])) ;\n      if"
+  },
+  {
+   "nome": "sem o dia fica parado",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "r.parado = r.semProva || r.semDia ? null",
+   "para": "r.parado = r.semProva ? null"
+  },
+  {
+   "nome": "sem o dia nunca saiu",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "r.ultima || r.semDia ? false",
+   "para": "r.ultima ? false"
+  },
+  {
+   "nome": "a ilegível não avisa",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "semProduto(r.empresa) ? null : true",
+   "para": "true"
+  },
+  {
+   "nome": "a ilegível da outra empresa vale aqui",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "lida(id).tudo.ignoradas - (comProduto[id] || 0)",
+   "para": "(Number(tudo.ignoradas) || 0) - (comProduto[id] || 0)"
+  },
+  {
+   "nome": "a com produto vira ilegível",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "lida(id).tudo.ignoradas - (comProduto[id] || 0)",
+   "para": "lida(id).tudo.ignoradas"
+  },
+  {
+   "nome": "as peças da incompleta fora do ritmo",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "(saiu[r.chave] || 0) + meiaDele.saiu",
+   "para": "(saiu[r.chave] || 0)"
+  },
+  {
+   "nome": "ritmo sem a quantidade",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "!r.semRitmo && !r.semQtd && !r.semDia && r.saiu > 0",
+   "para": "!r.semRitmo && !r.semDia && r.saiu > 0"
+  },
+  {
+   "nome": "csv em branco",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "l.nunca === null ? 'não se sabe (há saída sem o produto no histórico)' : ''",
+   "para": "''"
+  },
+  {
+   "nome": "a tela diz 27 dias certos",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "return !l.ultima ? milhar(l.parado) + '+ dias'",
+   "para": "return l.nunca ? milhar(l.parado) + '+ dias'"
+  },
+  {
+   "nome": "ritmo sem o dia",
+   "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
+   "de": "!r.semRitmo && !r.semQtd && !r.semDia && r.saiu > 0",
+   "para": "!r.semRitmo && !r.semQtd && r.saiu > 0"
+  }
+ ]
+}

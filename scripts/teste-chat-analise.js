@@ -211,7 +211,7 @@ const usoHoje = () => { try { return JSON.parse(fs.readFileSync(ARQ_USO, 'utf8')
     /* item em que as UNIDADES e o PREÇO mudam juntos: 2 un a R$ 100 → 5 un a R$ 80. Diferença +200 = volume (+3 un ao preço de
        antes = +300) + preço (−R$ 20 nas 5 un de depois = −100) */
     {
-      const dados = (un, fat) => ({ ok: true, totais: { faturamento: fat, pedidos: un, unidades: un, margem: 0 }, canais: {}, dias: {}, skus: [{ sku: 'KIT-01', desc: 'Kit', un, fat, cus: 0, mar: 0 }], skus_total: 1 });
+      const dados = (un, fat) => ({ ok: true, totais: { faturamento: fat, pedidos: un, unidades: un, margem: 0 }, canais: {}, dias: {}, skus: [{ sku: 'KIT-01', desc: 'Kit', un, fat, cus: 0, mar: 0, un_c: un, un_m: un, fat_m: fat }], skus_total: 1 });
       const { F } = C.criarFerramentas({ hoje: '2026-11-14', consultarHistorico: async (de) => (de === ANTES.de ? dados(2, 200) : dados(5, 400)) });
       const x = (await F.comparar_periodos({ antes_de: ANTES.de, antes_ate: ANTES.ate, depois_de: DEPOIS.de, depois_ate: DEPOIS.ate })).itens_que_mais_subiram[0];
       assert.deepStrictEqual([x.faturamento.diferenca, x.preco_medio_antes, x.preco_medio_depois, x.efeito_volume, x.efeito_preco], [200, 100, 80, 300, -100]);
@@ -221,7 +221,7 @@ const usoHoje = () => { try { return JSON.parse(fs.readFileSync(ARQ_USO, 'utf8')
        é UM item, com as vendas SOMADAS. Antes: R$ 100 + R$ 200; depois: R$ 300 → nada mudou (não é alta de R$ 100, nem
        "parou de vender" a outra grafia) */
     {
-      const linha = (sku, un, fat) => ({ sku, desc: 'Perna Mecânica', un, fat, cus: fat * 0.4, mar: fat * 0.3, curva: 'A' });
+      const linha = (sku, un, fat) => ({ sku, desc: 'Perna Mecânica', un, fat, cus: fat * 0.4, mar: fat * 0.3, un_c: un, un_m: un, fat_m: fat, curva: 'A' });
       const dados = (skus) => ({ ok: true, totais: { faturamento: skus.reduce((s, x) => s + x.fat, 0), pedidos: 3, unidades: skus.reduce((s, x) => s + x.un, 0), margem: 0 }, canais: {}, dias: {}, skus, skus_total: skus.length });
       const { F } = C.criarFerramentas({ hoje: '2026-11-14', consultarHistorico: async (de) => (de === ANTES.de ? dados([linha('PM1', 1, 100), linha(' pm1 ', 2, 200)]) : dados([linha('PM1', 3, 300)])) });
       const c = await F.comparar_periodos({ antes_de: ANTES.de, antes_ate: ANTES.ate, depois_de: DEPOIS.de, depois_ate: DEPOIS.ate });
@@ -279,7 +279,7 @@ const usoHoje = () => { try { return JSON.parse(fs.readFileSync(ARQ_USO, 'utf8')
       const comProblema = async (de, ate) => { const d = JSON.parse(JSON.stringify(await porDentro(de, ate))); d.truncado = true; d.totais.un_sem_custo = 7; return d; };
       const { F } = C.criarFerramentas({ hoje: '2026-11-08', consultarHistorico: comProblema });
       const r = await F.resumo_periodo({ de: DEPOIS.de, ate: DEPOIS.ate });
-      assert.ok(r.avisos.some((a) => /INCOMPLETOS/.test(a)) && r.avisos.some((a) => /7 unidade\(s\).*SUPERESTIMADA/.test(a)) && r.avisos.some((a) => /inclui hoje \(2026-11-08\)/.test(a)), JSON.stringify(r.avisos));
+      assert.ok(r.avisos.some((a) => /INCOMPLETOS/.test(a)) && r.avisos.some((a) => /7 unidade\(s\).*FORA do total de margem, que é PARCIAL/.test(a)) && r.avisos.some((a) => /inclui hoje \(2026-11-08\)/.test(a)), JSON.stringify(r.avisos));
       await assert.rejects(() => C.criarFerramentas({ hoje: '2026-11-14', consultarHistorico: async () => ({ ok: false, erro: 'Supabase não configurado' }) }).F.resumo_periodo(ANTES), /não respondeu.*Supabase não configurado/);
     }
     /* períodos recusados */

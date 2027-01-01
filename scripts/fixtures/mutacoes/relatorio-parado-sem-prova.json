@@ -21,14 +21,14 @@
   {
    "nome": "s3 o sem prova ganha dias de parado",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "r.parado = r.semProva ? null : r.nunca ? alcance :",
-   "para": "r.parado = r.nunca ? alcance :"
+   "de": "r.parado = r.semProva || r.semDia ? null",
+   "para": "r.parado = r.semDia ? null"
   },
   {
    "nome": "s4 o sem prova vira \"nunca saiu\"",
    "arquivo": "lib/checkout/painel/relatorio-parado-galpao.js",
-   "de": "r.nunca = r.semProva ? null : !r.ultima;",
-   "para": "r.nunca = !r.ultima;"
+   "de": "r.nunca = r.semProva ? null : r.ultima",
+   "para": "r.nunca = r.ultima"
   },
   {
    "nome": "s5 as somas do parado ficam com número",

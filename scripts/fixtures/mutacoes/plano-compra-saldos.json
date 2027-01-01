@@ -322,6 +322,30 @@
    "arquivo": "lib/checkout/fabrica-rotas-painel.js",
    "de": "sem_saldo_porque: (!saldoSabido && x.cad_motivo) || undefined,",
    "para": ""
+  },
+  {
+   "nome": "GD10 o saldo do outro produto entra na conta",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "    const c = deOutro(cache[x.sku], x.sku) ? null : cache[x.sku];",
+   "para": "    const c = cache[x.sku];"
+  },
+  {
+   "nome": "GD10 pergunta o saldo do outro produto",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "alvo.filter((x) => !deOutro(cache[x.sku], x.sku)).map(",
+   "para": "alvo.map("
+  },
+  {
+   "nome": "GD10 o sem código passa por conferido",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "!!(c && c.id != null && !mesmoCodigo(c.cod, sku))",
+   "para": "!!(c && c.id != null && c.cod != null && !mesmoCodigo(c.cod, sku))"
+  },
+  {
+   "nome": "GD10 não diz por quê",
+   "arquivo": "lib/checkout/plano-compra-saldos.js",
+   "de": "    if (!c && cache[x.sku]) x.cad_motivo = ",
+   "para": "    if (false) x.cad_motivo = "
   }
  ]
 }
