@@ -136,6 +136,10 @@
    "nova": "const aq = pctDaVenda(dv, null, aliqDe);",
    "velha": "const aq = aliqDe(dv.slice(0, 7));",
    "porque": "01/01/2027: no Lucro Presumido, o imposto da venda é o do estado do cliente (lib/checkout/imposto-da-venda); a venda direta do ML ainda não tem o estado: quando o Bling a traz, acerta"
+  },
+  {
+   "nova": "((frete > 0) ? 'bling' : (canal === 'tiktok' && nl && _backfill.tiktok.pedidos_no_arquivo && !_tkPedidos[String(nl).trim()] && require('../lib/tiktok-completar').esperaExtrato(dataV) ? 'tiktok_previsto' : 'zero')));   /* 01/01/2027: esperando o extrato — frete previsto em zero, estimado (lib/tiktok-completar) */",
+   "velha": "((frete > 0) ? 'bling' : 'zero'));"
   }
  ]
 }

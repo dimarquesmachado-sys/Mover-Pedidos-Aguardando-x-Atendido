@@ -23,6 +23,7 @@ const TROCAS = [
   ["require('./backfill-deps')", "require('../lib/checkout/backfill-deps')"],
   ["require('./troca-periodo-historico')", "require('../lib/checkout/troca-periodo-historico')"],
   ["require('./config-empresa')", "require('../lib/checkout/config-empresa')"],
+  ["require('../tiktok-completar')", "require('../lib/tiktok-completar')"],   /* 01/01/2027: a venda que espera o extrato do TikTok */
   ["require('./magalu-cobrado')", "require('../lib/checkout/magalu-cobrado')"],   /* 25/12: o frete previsto do pacote mora nele */
   ["require('./repasse-pendente')", "require('../lib/checkout/repasse-pendente')"],
   ["require('./dia-venda-ml')", "require('../lib/checkout/dia-venda-ml')"],
