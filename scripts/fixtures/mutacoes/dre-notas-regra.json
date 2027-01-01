@@ -74,20 +74,20 @@
   {
    "nome": "c3 DIFAL que falta não é dito",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "mais > 0 && !veio(df.valor, venda * mais / 100)",
-   "para": "false"
+   "de": "if (comDifal && (mais > 0 || df.valor > 0))",
+   "para": "if (comDifal && df.valor > 0)"
   },
   {
    "nome": "c4 alíquota do destino errada passa",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "(mais > 0 || df.valor > 0) && !igual(df.pct_destino, e.interna)",
-   "para": "false"
+   "de": "olha(df.pct_destino, df.valor, e.interna,",
+   "para": "olha(e.interna, df.valor, e.interna,"
   },
   {
    "nome": "c5 FCP que falta não é dito",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "comFcp && e.fcp > 0 && !veio(df.fcp, venda * e.fcp / 100)",
-   "para": "false"
+   "de": "if (comFcp && e.fcp > 0)",
+   "para": "if (false)"
   },
   {
    "nome": "c6 a alíquota do estado é sempre a de hoje",
@@ -110,8 +110,8 @@
   {
    "nome": "d3 percentual do PIS não conta",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "!igual(x.pct, p) || !veio(",
-   "para": "!veio("
+   "de": "olha(x.pct, x.valor, p,",
+   "para": "olha(p, x.valor, p,"
   },
   {
    "nome": "d4 ICMS na base passa",
@@ -122,8 +122,8 @@
   {
    "nome": "d5 o desconto não sai da venda",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "it.valor - (it.desconto || 0)",
-   "para": "it.valor"
+   "de": "produto = it.valor - (it.desconto || 0)",
+   "para": "produto = it.valor"
   },
   {
    "nome": "d6 PIS cobrado depois que acabou",
@@ -140,44 +140,44 @@
   {
    "nome": "e2 CBS errada passa",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "else if (!igual(x.cbs_pct, t.cbs.campos.percentual))",
-   "para": "else if (false)"
+   "de": "olha(x.cbs_pct, x.cbs, p,",
+   "para": "olha(p, x.cbs, p,"
   },
   {
    "nome": "k1 zero por arredondamento é acusado",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "valor > 0 || (valor === 0 && esperado < 1)",
-   "para": "valor > 0"
+   "de": "(!(valor > 0) && esperado >= 1)",
+   "para": "!(valor > 0)"
   },
   {
    "nome": "k2 zero sempre serve",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "(valor === 0 && esperado < 1)",
-   "para": "valor === 0"
+   "de": " || (!(valor > 0) && esperado >= 1)",
+   "para": ""
   },
   {
    "nome": "k3 o que não veio serve se for de centavos",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "(valor === 0 && esperado < 1)",
-   "para": "(!valor && esperado < 1)"
+   "de": "valor == null || (!(valor > 0) && esperado >= 1)",
+   "para": "!(valor > 0) && esperado >= 1"
   },
   {
    "nome": "k4 DIFAL desligado é cobrado",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "if (comDifal) {",
-   "para": "{"
+   "de": "if (comDifal && (mais",
+   "para": "if ((mais"
   },
   {
    "nome": "k5 FCP desligado é cobrado",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "comFcp && e.fcp > 0",
-   "para": "e.fcp > 0"
+   "de": "if (comFcp && e.fcp > 0)",
+   "para": "if (e.fcp > 0)"
   },
   {
    "nome": "k6 ICMS desligado é cobrado",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "if (comIcms && !igual(ic.pct, certo))",
-   "para": "if (!igual(ic.pct, certo))"
+   "de": "if (comIcms) poe('icms'",
+   "para": "poe('icms'"
   },
   {
    "nome": "k7 o imposto sem percentual não é dito",
@@ -194,8 +194,8 @@
   {
    "nome": "k9 a base zerada esconde o PIS",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "(x.base || venda) * p / 100",
-   "para": "(x.base || 0) * p / 100"
+   "de": "olha(x.pct, x.valor, p, (x.base || venda)",
+   "para": "olha(x.pct, x.valor, p, (x.base || 0)"
   },
   {
    "nome": "k10 o ICMS desligado leva o DIFAL e o FCP junto",
@@ -206,20 +206,56 @@
   {
    "nome": "k11 a saída desligada vira conta sem número",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "(comIcms ? certo : ic.pct || df.pct_inter || 12)",
+   "de": "(ic.pct || df.pct_inter || (comIcms ? certo : 12))",
    "para": "certo"
   },
   {
    "nome": "k12 nota sem nenhuma alíquota passa",
    "arquivo": "lib/dre-notas-regra.js",
-   "de": "ic.pct || df.pct_inter || 12)",
-   "para": "ic.pct || df.pct_inter)"
+   "de": "(comIcms ? certo : 12))",
+   "para": "certo)"
   },
   {
    "nome": "k13 regra própria contada sem nada a conferir",
    "arquivo": "lib/dre-notas-regra.js",
    "de": "if (comIcms || praFora) propria();",
    "para": "propria();"
+  },
+  {
+   "nome": "n1 o valor do imposto não importa",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "(minimo ? valor >= esperado - 1 : Math.abs(valor - esperado) <= 1) ? null",
+   "para": "true ? null"
+  },
+  {
+   "nome": "n2 a base menor que o produto passa",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "Math.max(ic.base || 0, produto) * certo",
+   "para": "(ic.base || produto) * certo"
+  },
+  {
+   "nome": "n3 o valor ignora a base da nota",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "Math.max(ic.base || 0, produto) * certo",
+   "para": "produto * certo"
+  },
+  {
+   "nome": "n4 a base dupla é acusada",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "minimo ? valor >= esperado - 1 : ",
+   "para": ""
+  },
+  {
+   "nome": "n5 a CBS sem base passa",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "poe('cbs', olha(x.cbs_pct, x.cbs, p, (x.base || venda)",
+   "para": "poe('cbs', olha(x.cbs_pct, x.cbs, p, (x.base || 0)"
+  },
+  {
+   "nome": "n6 o DIFAL do importado a 12% é acusado duas vezes",
+   "arquivo": "lib/dre-notas-regra.js",
+   "de": "e.interna - (ic.pct || df.pct_inter",
+   "para": "e.interna - (df.pct_x || df.pct_x"
   },
   {
    "nome": "f1 a nota conta uma vez por item",
