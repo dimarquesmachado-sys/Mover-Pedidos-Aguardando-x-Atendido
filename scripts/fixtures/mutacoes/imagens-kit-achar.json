@@ -6,10 +6,10 @@
  ],
  "mutacoes": [
   {
-   "nome": "h1 pergunta só pela 1ª variação",
+   "nome": "h1 pergunta só pelas 3 primeiras variações",
    "arquivo": "lib/drive-imagens-kit-achar.js",
-   "de": "PERGUNTAS = 3",
-   "para": "PERGUNTAS = 1"
+   "de": "for (const id of conhecidos) {",
+   "para": "for (const id of [...conhecidos].slice(0, 3)) {"
   },
   {
    "nome": "h2 não confere se é deste produto",
@@ -45,7 +45,7 @@
    "nome": "h7 lista que não veio vira nenhum",
    "arquivo": "lib/drive-imagens-kit-achar.js",
    "de": "if (!d || !Array.isArray(d.data)) throw new Error('não devolveu a lista das composições');",
-   "para": "if (!d || !Array.isArray(d.data)) return [];"
+   "para": "if (!d || !Array.isArray(d.data)) return { l, cortou: false };"
   },
   {
    "nome": "h8 o que passou do teto some calado",
@@ -100,6 +100,30 @@
    "arquivo": "lib/drive-imagens-kit-tela.html",
    "de": "<input id=\"base\" autocapitalize",
    "para": "<input id=\"base\" placeholder=\"K5G\" autocapitalize"
+  },
+  {
+   "nome": "h13 só a 1ª página",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "if (d.data.length < PAGINA) return",
+   "para": "if (d.data.length) return"
+  },
+  {
+   "nome": "h14 a lista cortada passa calada",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "return { l, cortou: true };",
+   "para": "return { l, cortou: false };"
+  },
+  {
+   "nome": "h15 a A COMBINAR não leva à família",
+   "arquivo": "lib/drive-imagens-kit-achar.js",
+   "de": "!kit && paiDe(dito) ? await ler(paiDe(dito)) : dito",
+   "para": "dito"
+  },
+  {
+   "nome": "t5 o kit não diz as variações com composição",
+   "arquivo": "lib/drive-imagens-kit-variacoes.js",
+   "de": "comComposicao.push(qual);",
+   "para": ""
   }
  ]
 }

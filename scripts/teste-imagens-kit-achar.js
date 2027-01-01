@@ -11,22 +11,25 @@ function fibra() {
     b[id] = Object.assign({}, clona(base), { id, codigo: sku, nome, formato: 'V', variacoes: vs.map((v) => ({ id: v.id, codigo: v.codigo, variacao: { nome: v.variacao.nome } })) }); for (const v of vs) b[v.id] = Object.assign({}, clona(base), v); };
   familia(1000, '5x115x22-FIBRA-PAI', '5 x Discos Lixa Fibra', '5x115x22-FIBRA', 0, g);
   familia(2000, '60x115x22-FIBRA-PAI', '60 x Discos Lixa Fibra', '60x115x22-FIBRA', 12, g); familia(3000, '10x115x22-FIBRA-PAI', '10 x Discos Lixa Fibra', '10x115x22-FIBRA', 2, ['24', '40']); familia(4000, 'DISCO-VINTE', '20 x Discos Lixa Fibra', 'DISCO-VINTE', 4, g);
+  /* a extra do kit de 12, sem composição */
+  b[2009] = Object.assign({}, clona(base), { id: 2009, codigo: '60x115x22-FIBRA-COMBINAR', nome: '60 x Discos Lixa Fibra GRÃO:A COMBINAR', formato: 'S', variacao: { nome: 'GRÃO:A COMBINAR', produtoPai: { id: 2000 } }, estrutura: { componentes: [] } }); b[2000].variacoes.unshift({ id: 2009, codigo: '60x115x22-FIBRA-COMBINAR', variacao: { nome: 'GRÃO:A COMBINAR' } });
   return b;
 }
 /* o filtro do Bling: as composições que usam o produto */
 function ligar(pasta, banco, o = {}) {
   const buscas = [], m = montar(pasta, { forn: [], banco, antes: (me, u) => { if (!u.searchParams.has('idComponente')) return null; const id = u.searchParams.get('idComponente'); buscas.push(id);
     assert.deepStrictEqual([me, u.searchParams.get('tipo'), u.searchParams.get('criterio'), u.searchParams.get('limite')], ['GET', 'E', '2', '100']); if (o.resposta) return o.resposta;
-    return [200, { data: Object.values(banco).filter((p) => o.ignora ? p.id !== 1000 : (p.estrutura && p.estrutura.componentes || []).some((c) => String(c.produto.id) === id)).map((p) => ({ id: p.id, codigo: p.codigo, idProdutoPai: p.variacao && p.variacao.produtoPai && !o.semPai ? p.variacao.produtoPai.id : undefined })) }]; } });
+    const pg = Number(u.searchParams.get('pagina')), tudo = Object.values(banco).filter((p) => o.ignora ? p.id !== 1000 : (p.estrutura && p.estrutura.componentes || []).some((c) => String(c.produto.id) === id)).map((p) => ({ id: p.id, codigo: p.codigo, idProdutoPai: p.variacao && p.variacao.produtoPai && !o.semPai ? p.variacao.produtoPai.id : undefined })); if (o.cheia) return [200, { data: pg > o.cheia ? tudo : Array.from({ length: 100 }, () => ({ id: 1001 + 0 * pg, idProdutoPai: 2000 })).map((x, i) => (i ? { id: 2001, idProdutoPai: 2000 } : x)) }];
+    return [200, { data: pg === 1 ? tudo : [] }]; } });
   return Object.assign(m, { buscas, achar: async (sku, tk) => { const r = await m.pedir('/api/kit-achar', { sku }, tk); return Object.assign({ st: r.st }, r.j); } });
 }
 const DOIS = [{ vezes: 2, sku: '10x115x22-FIBRA-PAI' }, { vezes: 4, sku: 'DISCO-VINTE' }, { vezes: 12, sku: '60x115x22-FIBRA-PAI' }];
 (async () => {
   for (const pasta of ['girassol-drive-imagens', 'good-drive-imagens', 'amb-drive-imagens']) {
     let m = ligar(pasta, fibra());
-    assert.deepStrictEqual(await m.achar(' 5x115x22-FIBRA-PAI '), { st: 200, base: '5x115x22-FIBRA-PAI', deKit: null, kits: DOIS, outros: [], faltou: 0 }, T('pela origem; o kit de 2 não tem o grão 16 e veio pelo 24'));
+    assert.deepStrictEqual(await m.achar(' 5x115x22-FIBRA-PAI '), { st: 200, base: '5x115x22-FIBRA-PAI', deKit: null, kits: DOIS, outros: [], faltou: 0, cortou: false }, T('pela origem; o kit de 2 não tem o grão 16 e veio pelo 24'));
     assert.deepStrictEqual(m.buscas, ['1001', '1002', '1003']);
-    for (const sku of ['60x115x22-FIBRA-PAI', '60x115x22-FIBRA-G40']) assert.deepStrictEqual(await m.achar(sku), { st: 200, base: '5x115x22-FIBRA-PAI', deKit: sku, kits: DOIS, outros: [], faltou: 0 }, T('por um kit: ' + sku));
+    for (const sku of ['60x115x22-FIBRA-PAI', '60x115x22-FIBRA-G40', '60x115x22-FIBRA-COMBINAR']) assert.deepStrictEqual(await m.achar(sku), { st: 200, base: '5x115x22-FIBRA-PAI', deKit: sku, kits: DOIS, outros: [], faltou: 0, cortou: false }, T('por um kit: ' + sku));
     assert.deepStrictEqual([m.posts, m.gravou], [[], []], T('só leitura')); assert.strictEqual((await m.achar('5x115x22-FIBRA-PAI', '')).st, 401, T('sem login'));
   }
   const G = 'girassol-drive-imagens'; let b, r, m;
@@ -34,6 +37,12 @@ const DOIS = [{ vezes: 2, sku: '10x115x22-FIBRA-PAI' }, { vezes: 4, sku: 'DISCO-
   r = await ligar(G, fibra(), { semPai: true }).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual(r.kits, DOIS, T('sem idProdutoPai na lista ' + JSON.stringify(r)));
   /* a 1ª variação do kit sem composição (a A COMBINAR) */
   b = fibra(); b[2001].estrutura.componentes = []; b[2001].formato = 'S'; r = await ligar(G, b).achar('60x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.base, r.kits], ['5x115x22-FIBRA-PAI', DOIS]);
+  /* a variação da própria origem também leva à família; o kit que só tem o ÚLTIMO grão aparece */
+  assert.deepStrictEqual((await ligar(G, fibra()).achar('5x115x22-FIBRA-G24')).kits, DOIS);
+  b = fibra(); for (const x of ['60', '80']) { const id = 1000 + Number(x); b[id] = Object.assign({}, clona(b[1003]), { id, codigo: '5x115x22-FIBRA-G' + x }); b[1000].variacoes.push({ id, codigo: b[id].codigo, variacao: { nome: 'GRÃO:' + x } }); } for (const id of [3001, 3002]) b[id].estrutura.componentes = [{ produto: { id: 1080 }, quantidade: 2 }];
+  assert.deepStrictEqual((await ligar(G, b).achar('5x115x22-FIBRA-PAI')).kits, DOIS, T('só o último grão'));
+  /* mais de uma página; e páginas demais: diz que pode faltar */
+  r = await ligar(G, fibra(), { cheia: 2 }).achar('5x115x22-FIBRA-PAI'); assert.deepStrictEqual([r.kits, r.cortou], [DOIS, false], T('a 3ª página')); r = await ligar(G, fibra(), { cheia: 9 }).achar('5x115x22-FIBRA-PAI'); assert.strictEqual(r.cortou, true);
   /* produto simples; 1 só e junto com outro não são kit; o que é feito de dois não tem origem */
   b = { 50: { id: 50, codigo: 'K5G', nome: 'Kit 5 Ganchos', formato: 'S', situacao: 'A', preco: 10, estrutura: { componentes: [] } } }; const comp = (id, sku, cs) => { b[id] = { id, codigo: sku, nome: sku, formato: 'E', situacao: 'A', preco: 1, estrutura: { componentes: cs.map(([x, q]) => ({ produto: { id: x }, quantidade: q })) } }; };
   comp(60, 'K10G', [[50, 2]]); comp(61, 'K10G-B', [[50, 2]]); comp(62, 'UM', [[50, 1]]); comp(63, 'MISTO', [[50, 2], [99, 1]]);
@@ -58,7 +67,7 @@ const DOIS = [{ vezes: 2, sku: '10x115x22-FIBRA-PAI' }, { vezes: 4, sku: 'DISCO-
   m = ligar(G, fibra()); let t = await abrir(m); assert.ok(!/placeholder="K5G"/.test(t.tela) && /<input id="base" autocapitalize/.test(t.tela), T('o campo do SKU vazio'));
   t.ids.base.value = '60x115x22-FIBRA-PAI'; await t.ids.achar.onclick(); assert.deepStrictEqual([t.ids.base.value, t.ids.qtds.value, t.pedidos], ['5x115x22-FIBRA-PAI', '2, 4, 12', ['/api/kit-achar', '/api/kit-previa']]);
   assert.match(t.ids.msg.textContent, /^3 kits no Bling, feitos do 5x115x22-FIBRA-PAI\. 5 x Discos/); const cartoes = t.ids.lista.filhos.map((c) => c.textContent);
-  assert.ok(/já existe no Bling/.test(cartoes[0]) && /o kit de 4 já existe no Bling com outro SKU \(DISCO-VINTE\): não crio outro igual/.test(cartoes[1]) && /60x115x22-FIBRA-PAI = 12 x/.test(cartoes[2]), T(JSON.stringify(cartoes))); assert.deepStrictEqual([t.ids.fim.hidden, t.ids.achar.disabled, t.ids.ver.disabled], [true, false, false], T('nada pra criar'));
+  assert.ok(/já existe no Bling/.test(cartoes[0]) && /o kit de 4 já existe no Bling com outro SKU \(DISCO-VINTE\): não crio outro igual/.test(cartoes[1]) && /60x115x22-FIBRA-PAI = 12 x[\s\S]*Variações com composição \(3\): GRÃO:16, GRÃO:24, GRÃO:40\.[\s\S]*Variação extra, sem composição: GRÃO:A COMBINAR/.test(cartoes[2]), T(JSON.stringify(cartoes))); assert.deepStrictEqual([t.ids.fim.hidden, t.ids.achar.disabled, t.ids.ver.disabled], [true, false, false], T('nada pra criar'));
   /* digitando a quantidade continua igual: o de 4 com outro SKU não é conhecido por ali */
   b = { 50: { id: 50, codigo: 'K5G', nome: 'Kit 5 Ganchos', formato: 'S', situacao: 'A', preco: 10, estrutura: { componentes: [] } } }; comp(60, 'TRES', [[50, 3]]); const S = await abrir(ligar(G, b)); S.ids.base.value = 'K5G'; S.ids.qtds.value = '3'; await S.ids.ver.onclick(); assert.ok(S.ids.lista.filhos.length === 1 && !/outro SKU/.test(S.ids.lista.filhos[0].textContent) && !/no Bling, feito/.test(S.ids.msg.textContent), T(S.ids.msg.textContent));
   await S.ids.achar.onclick(); assert.ok(/outro SKU \(TRES\)/.test(S.ids.lista.filhos[0].textContent) && /^1 kit no Bling, feito do K5G\. /.test(S.ids.msg.textContent) && S.ids.fim.hidden, T(S.ids.msg.textContent));
