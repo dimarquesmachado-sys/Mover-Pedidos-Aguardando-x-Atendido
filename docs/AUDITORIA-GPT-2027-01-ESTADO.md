@@ -72,7 +72,7 @@ Quantas notas novas têm FULL em DEFEITOS sem a decisão na NF? (medir só lendo
 
 | Ficha | P | O problema, em uma frase | Onde | Estado |
 |---|---|---|---|---|
-| GW03 | P1 | A tela já sabe que a peça é defeito, mas a **conferência na hora de guardar usa uma resposta guardada por 20 segundos** e ainda aceita posição de venda. | `lib/galpao-triagem-devolucao.js`, `lib/checkout/rotas-galpao-entradas.js` | ⬜ |
+| GW03 | P1 | A tela já sabe que a peça é defeito, mas a **conferência na hora de guardar usa uma resposta guardada por 20 segundos** e ainda aceita posição de venda. | `lib/galpao-triagem-devolucao.js`, `lib/checkout/rotas-galpao-entradas.js` | 🚧 PR #2701, aberto em 01/01/2027 (vira ✅ quando ele entrar): quem grava pergunta a triagem na hora, e a resposta da lista toma o lugar da guardada |
 | GW10 | P2 | Devolução com **produto trocado descoberta depois de guardar parte da nota**: o item que falta continua na lista com o produto errado, sem aviso. | `lib/galpao-entradas.js` | ⬜ |
 | GW04 | P1 | Pacote **retido no galpão aparece como "expedido"** entre o envio do lote e o envio do pacote (e por até 2 minutos no Mover): o aviso de cancelado some. | Expedição: `public/09-…finalizar.js`, `public/12-sync-init.js`, `server.js` · Mover: `lib/checkout/expedicao-consulta.js`, `rota-cancelados-bling.js` | ⬜ |
 | GW05 | P1 | **Recontagem que muda a caixa** (3 de 10 → 2 de 15) depois que a lista de separação foi aberta: a lista segue com a embalagem antiga e cria tarefa de caixa aberta que não existe, ou deixa de criar a que existe. | `lib/galpao-separacao.js`, `lib/checkout/rotas-galpao-separacao.js` | ⬜ |
