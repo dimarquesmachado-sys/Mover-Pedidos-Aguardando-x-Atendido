@@ -53,7 +53,7 @@
   {
    "nome": "v8 a rota não pergunta antes de conferir a planta",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "        if (rj) { json(res, 200, Object.assign(rj, { bling: await blingDaResposta(body.sku, quem) })); return true; }\n",
+   "de": "        if (rj) { json(res, 200, Object.assign(ondeAsSoltas(rj, rj.para.endereco, alcancaDaqui()), { bling: await blingDaResposta(body.sku, quem) })); return true; }\n",
    "para": ""
   },
   {

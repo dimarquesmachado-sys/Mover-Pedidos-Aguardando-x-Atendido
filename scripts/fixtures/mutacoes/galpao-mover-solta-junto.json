@@ -57,8 +57,8 @@
   {
    "nome": "j9 a resposta não diz que juntou",
    "arquivo": "lib/galpao-estoque.js",
-   "de": "lv.juntou ? { juntou:",
-   "para": "false ? { juntou:"
+   "de": "lv.juntou ? { juntou: { soltas: lv.juntou } } : {});",
+   "para": "{});"
   },
   {
    "nome": "j10 a chapa apaga a marca das caixas",
@@ -87,8 +87,8 @@
   {
    "nome": "l1 a rota não olha a altura",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "junto: alcanca(para.endereco.codigo) !== false });",
-   "para": "junto: true });"
+   "de": "junto: alcanca(para.endereco.codigo) !== false })",
+   "para": "junto: true })"
   },
   {
    "nome": "l2 a área de defeito tem altura que decide",
@@ -99,8 +99,8 @@
   {
    "nome": "l3 dentro da área de defeito, sugere o estoque bom",
    "arquivo": "lib/checkout/rotas-galpao-local.js",
-   "de": "const em = (l) => (defPara ? [] : (l || [])",
-   "para": "const em = (l) => (false ? [] : (l || [])"
+   "de": "alvo.soltas_em = ehDefeito(para) ? [] : (",
+   "para": "alvo.soltas_em = false ? [] : ("
   },
   {
    "nome": "l4 sugere solta que está no alto",
@@ -119,6 +119,18 @@
    "arquivo": "lib/checkout/painel/soltas-mover-galpao.js",
    "de": "(em.length ? ' — já tem",
    "para": "(false ? ' — já tem"
+  },
+  {
+   "nome": "j11 a repetição não diz onde há soltas (Codex #2718)",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "    if (r.juntou) r.juntou.soltas_em =",
+   "para": "    if (false) r.juntou.soltas_em ="
+  },
+  {
+   "nome": "l6 a repetição sugere posição no alto (Codex #2718)",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "Object.assign(ondeAsSoltas(rj, rj.para.endereco, alcancaDaqui()), { bling:",
+   "para": "Object.assign(rj, { bling:"
   }
  ]
 }

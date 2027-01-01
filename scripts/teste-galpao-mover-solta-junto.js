@@ -41,7 +41,8 @@ const agora = () => (t += 60000);
     let r = ok(mv('A-01-01-02', 'A-01-01-01', 2, { envio: 'junto-000001' }));
     assert.deepStrictEqual([it('A-01-01-01'), it('A-01-01-02'), r.juntou], [[32, true, 10, 2, true], [3, false, undefined, undefined, false], { soltas: 2, soltas_em: [] }], 'A — a marca, as peças por caixa e a 📏 ficam; entram 2 soltas');
     /* de novo, com a mesma resposta perdida: não move outra vez; outra solta: soma (a posição já é mista) */
-    assert.strictEqual(ok(mv('A-01-01-02', 'A-01-01-01', 2, { envio: 'junto-000001' })).repetido, true);
+    r = ok(mv('A-01-01-02', 'A-01-01-01', 2, { envio: 'junto-000001' }));
+    assert.deepStrictEqual([r.repetido, r.juntou], [true, { soltas: 2, soltas_em: [] }], 'a repetição (a resposta se perdeu) também diz que juntou — Codex #2718');
     r = ok(mv('A-01-01-02', 'A-01-01-01', 1));
     assert.deepStrictEqual([it('A-01-01-01'), 'juntou' in r], [[33, true, 10, 3, true], false], 'na que já era mista, soma às soltas');
     /* o ↩️ Desfazer do que criou a mistura volta pra só caixas */
@@ -97,13 +98,13 @@ const agora = () => (t += 60000);
       readBody: async (req) => req.corpo, validarSessao: (c) => (c === 'est' ? { nome: 'lucas' } : null), souAdmin: () => false, json: (res, st, o) => { res.st = st; res.o = o; },
       agora, sleep: async () => {}, PAUSA_MS: 0, blingGet: async () => ({ ok: false, status: 404 }), ehKitNoBling: async () => ({ kit: false, sabido: true }), ehDefeito: (c) => /^K-/.test(c), vizinha: () => null };
     const rota = R.criar(base), est = GE.criar({ arquivo: path.join(dir, 'galpao-estoque.json') });
-    const mover = async (de, para, qtd, h) => { const res = {}; await (h || rota)({ headers: { cookie: 'est' }, corpo: { de, para, sku: 'KJDD', qtd } }, res, new URL('http://x/gira/localizacao-mover'), 'POST'); return res; };
+    const mover = async (de, para, qtd, h, envio) => { const res = {}; await (h || rota)({ headers: { cookie: 'est' }, corpo: { de, para, sku: 'KJDD', qtd, envio } }, res, new URL('http://x/gira/localizacao-mover'), 'POST'); return res; };
     const it = (end) => { const x = est.ondeEsta('KJDD').locais.find((l) => l.endereco === end); return x ? [x.qtd, x.master === true, x.por_caixa, x.soltas] : null; };
     const conta = (end, qtd, caixa) => ok(est.definir(Object.assign({ endereco: end, sku: 'KJDD', qtd, quem: 'lucas', agora: agora() }, caixa ? { master: true, por_caixa: 4, medida: MED } : { master: false })));
     conta('A-01-01-02', 9); conta('A-01-01-01', 8, true); conta('A-01-02-01', 8, true); conta('A-03-02-01', 8, true); conta('A-03-02-02', 3); conta('K-01-01-01', 4, true); conta('K-02-01-01', 2);
     let r = await mover('A-01-01-02', 'A-01-01-01', 1);
     assert.deepStrictEqual([r.st, it('A-01-01-01'), r.o.juntou], [200, [9, true, 4, 1], { soltas: 1, soltas_em: [] }], 'C — no chão, junta (a origem não conta como "onde tem soltas"; nem o alto, nem o defeito): ' + JSON.stringify(r.o));
-    r = await mover('A-01-01-02', 'A-01-02-01', 2);
+    for (const vez of [1, 2]) { r = await mover('A-01-01-02', 'A-01-02-01', 2, null, 'rota-junto-01'); assert.deepStrictEqual([r.o.repetido === true, r.o.juntou], [vez === 2, { soltas: 2, soltas_em: ['A-01-01-01'] }], 'a resposta repetida traz o mesmo aviso, com as mesmas posições (a do alto e a do defeito, não): ' + JSON.stringify(r.o)); }
     assert.deepStrictEqual([r.st, it('A-01-02-01'), r.o.juntou], [200, [10, true, 4, 2], { soltas: 2, soltas_em: ['A-01-01-01'] }], 'o 02 com a longarina a 90 cm: a mão alcança, junta — e diz onde há outras soltas');
     r = await mover('A-01-01-02', 'A-03-02-01', 1);
     assert.deepStrictEqual([r.st, r.o.no_alto, r.o.soltas_em, r.o.erro, it('A-03-02-01')], [400, true, ['A-01-01-01', 'A-01-02-01'],
