@@ -843,7 +843,7 @@ A regra: **a peça sai da contagem uma vez (no bipe da separação) e volta uma 
 | Cancelada depois de separada, antes do checkout | entra no 🚚 A guardar como 🚫 Venda cancelada, só com as peças que foram pegas pra ela |
 | Cancelada depois de conferida (o pacote aqui, ou o Flex que saiu) | fica em "📦 Canceladas depois de conferidas": guarda-se quando o pacote estiver aqui; não entra no roteiro |
 | A mesma venda com NF de devolução | só uma das duas fica a guardar: a nota (é ela que a triagem conhece), descontado o que já entrou pela venda; ou a venda, quando o pacote não saiu do galpão ou já foi tudo guardado por ela. A outra sai sozinha (o admin pode trazer de volta) |
-| NF de devolução de parte das peças da venda | vale o que a nota diz que voltou |
+| NF de devolução de parte das peças da venda | a parte da nota fica a guardar pela nota; o resto, pela venda (em "📦 Canceladas depois de conferidas": só se o pacote chegar) |
 | Uma NF de devolução de mais de uma venda | cada peça conta uma vez; a nota que também é de venda que não está no WMS fica com o resto |
 | A NF de devolução é cancelada ou removida com peça já guardada | a venda volta pro A guardar sem as peças que já entraram |
 | A cancelada volta a valer, e ninguém guardou nada | as peças separadas são dela: sai do A guardar |
