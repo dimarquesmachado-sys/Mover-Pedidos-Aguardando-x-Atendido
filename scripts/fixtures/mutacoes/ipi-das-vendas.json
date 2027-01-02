@@ -1,7 +1,8 @@
 {
  "origem": "02/01/2027 — o IPI de cada venda no dashboard, pela nota dela (o dono: 'comunicar o motor do dashboard pra essas regras e calcular direito')",
  "testes": [
-  "scripts/teste-imposto-da-venda.js"
+  "scripts/teste-imposto-da-venda.js",
+  "scripts/teste-dre-notas-bling.js"
  ],
  "mutacoes": [
   {
@@ -128,7 +129,7 @@
    "nome": "i21 a tela não usa a venda pronta",
    "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
    "de": "if(x) return { pct: x.pct,",
-   "para": "if(false) return { pct: x.pct,"
+   "para": "if(pronto) return { pct: x.pct,"
   },
   {
    "nome": "i22 o pedido não mostra o IPI",
@@ -171,6 +172,72 @@
    "arquivo": "lib/checkout/backfill-motor.js",
    "de": "aliqBk, det.numero!=null?det.numero:p.numero)/100",
    "para": "aliqBk)/100"
+  },
+  {
+   "nome": "i29 a tela usa a regra do dia da nota",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "|| (trechos[n + 1] && trechos[n + 1].de <= ini)) return;",
+   "para": "|| (trechos[n + 1] && trechos[n + 1].de <= x.dia)) return;"
+  },
+  {
+   "nome": "i30 o trecho de antes calculado no começo da janela de outro",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "da(t.de > ini ? t.de : ini, x.uf, x.pedido)",
+   "para": "da(x.dia, x.uf, x.pedido)"
+  },
+  {
+   "nome": "i31 a nota sem IPI não diz o estado",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "if (u) l[x.pedido] = u; continue;",
+   "para": "continue;"
+  },
+  {
+   "nome": "i32 a tela não escolhe pelo dia da venda",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": "if(y.de <= dia) x = y;",
+   "para": "x = y;"
+  },
+  {
+   "nome": "i33 a tela não usa o estado da nota",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": "typeof nota === 'string' ? nota : doEstado",
+   "para": "doEstado"
+  },
+  {
+   "nome": "i34 o estado da nota passa na frente do da venda",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": "u = p.estados && p.estados[doEstado] ? doEstado : typeof nota",
+   "para": "u = typeof nota"
+  },
+  {
+   "nome": "i35 a nota antiga enviada de novo é repetida",
+   "arquivo": "lib/dre-notas.js",
+   "de": "(f === fa && !faltaLer(g.json.get(d.chave)))",
+   "para": "f === fa"
+  },
+  {
+   "nome": "i36 a mesma nota é trocada toda vez",
+   "arquivo": "lib/dre-notas.js",
+   "de": "(f === fa && !faltaLer(g.json.get(d.chave)))",
+   "para": "false"
+  },
+  {
+   "nome": "i37 a nota antiga conta como guardada",
+   "arquivo": "lib/dre-notas.js",
+   "de": "s === 'autorizada' && !faltaLer(j)",
+   "para": "s === 'autorizada'"
+  },
+  {
+   "nome": "i38 a que já entrou não é baixada de novo",
+   "arquivo": "lib/dre-notas-bling.js",
+   "de": "&& !guardada(x.k)) delete e.ids[id];",
+   "para": "&& false) delete e.ids[id];"
+  },
+  {
+   "nome": "i39 a nota sem pedido parece que nunca foi lida",
+   "arquivo": "lib/dre-xml.js",
+   "de": "|| '') || [])[1] || null,",
+   "para": "|| '') || [])[1],"
   }
  ]
 }
