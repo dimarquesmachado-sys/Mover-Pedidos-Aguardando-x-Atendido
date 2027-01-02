@@ -395,34 +395,76 @@
    "para": "l[0][1] >= 2 ? l[0][0] : null;"
   },
   {
-   "nome": "i5 a data com barra não conta",
-   "arquivo": "lib/financas-nfse.js",
-   "de": "  for (const m of t.matchAll(/(?<![\\d\\/])[0-3]\\d\\/([01]\\d)\\/(20\\d\\d)(?!\\d)/g)) soma(m[2] + '-' + m[1]);\n",
-   "para": ""
-  },
-  {
-   "nome": "i6 a data com traço não conta",
-   "arquivo": "lib/financas-nfse.js",
-   "de": "  for (const m of t.matchAll(/(?<![\\d-])(20\\d\\d)-([01]\\d)-[0-3]\\d(?!\\d)/g)) soma(m[1] + '-' + m[2]);\n",
-   "para": ""
-  },
-  {
-   "nome": "i7 o mês por extenso não conta",
-   "arquivo": "lib/financas-nfse.js",
-   "de": "soma(m[2] + '-' + String(MESES_POR_NOME.indexOf(m[1]) + 1).padStart(2, '0'));",
-   "para": "void m;"
-  },
-  {
    "nome": "i8 o mês que não existe conta",
    "arquivo": "lib/financas-nfse.js",
    "de": "soma = (k) => { if (ehMes(k)) q.set(k, (q.get(k) || 0) + 1); };",
    "para": "soma = (k) => { q.set(k, (q.get(k) || 0) + 1); };"
   },
   {
-   "nome": "i9 o número colado na data conta",
+   "nome": "i5 a data inteira com barra, ponto ou traço não conta",
    "arquivo": "lib/financas-nfse.js",
-   "de": "(?<![\\d-])(20\\d\\d)-([01]\\d)-[0-3]\\d(?!\\d)/g)) soma(m[1]",
-   "para": "(20\\d\\d)-([01]\\d)-[0-3]\\d/g)) soma(m[1]"
+   "de": "  tira(/(?<![\\d\\/.-])[0-3]\\d([\\/.-])([01]\\d)\\1(20\\d\\d)(?![\\d\\/.-])/g, (m) => m[3] + '-' + m[2]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i6 a data inteira ao contrário não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "  tira(/(?<![\\d\\/.-])(20\\d\\d)-([01]\\d)-[0-3]\\d(?![\\d\\/.-])/g, (m) => m[1] + '-' + m[2]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i7 o mês por extenso não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "(m) => m[2] + '-' + String(MESES_POR_NOME.findIndex((n) => n.startsWith(m[1])) + 1).padStart(2, '0'));",
+   "para": "() => '');"
+  },
+  {
+   "nome": "i9 a competência mês/ano não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "  tira(/(?<![\\d\\/.-])([01]\\d)\\/(20\\d\\d)(?![\\d\\/.-])/g, (m) => m[2] + '-' + m[1]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i10 a competência ano-mês não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "  tira(/(?<![\\d\\/.-])(20\\d\\d)-([01]\\d)(?![\\d\\/.-])/g, (m) => m[1] + '-' + m[2]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i12 o separador misturado vale como data",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "[0-3]\\d([\\/.-])([01]\\d)\\1(20\\d\\d)",
+   "para": "[0-3]\\d([\\/.-])([01]\\d)[\\/.-](20\\d\\d)"
+  },
+  {
+   "nome": "i13 as três letras do mês não valem",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "MESES_POR_NOME.map((n) => n + '|' + n.slice(0, 3)).join('|')",
+   "para": "MESES_POR_NOME.join('|')"
+  },
+  {
+   "nome": "i14 o pedaço de outra palavra vale como mês",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "new RegExp('(?<![a-z])(' + MESES_POR_NOME",
+   "para": "new RegExp('(' + MESES_POR_NOME"
+  },
+  {
+   "nome": "i15 o número de protocolo vale como mês/ano",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "tira(/(?<![\\d\\/.-])([01]\\d)\\/(20\\d\\d)",
+   "para": "tira(/([01]\\d)\\/(20\\d\\d)"
+  },
+  {
+   "nome": "i16 o número de processo vale como ano-mês",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "-([01]\\d)(?![\\d\\/.-])/g, (m) => m[1] + '-' + m[2]);\n  tira(new RegExp",
+   "para": "-([01]\\d)/g, (m) => m[1] + '-' + m[2]);\n  tira(new RegExp"
+  },
+  {
+   "nome": "i11 o mês de dentro da data inteira conta duas vezes",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "tira(/(?<![\\d\\/.-])([01]\\d)\\/(20\\d\\d)(?![\\d\\/.-])/g",
+   "para": "tira(/(?<!\\d)([01]\\d)\\/(20\\d\\d)(?![\\d\\/.-])/g"
   }
  ]
 }
