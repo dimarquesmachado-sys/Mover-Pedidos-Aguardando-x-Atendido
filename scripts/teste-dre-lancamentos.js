@@ -297,6 +297,48 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     assert.deepStrictEqual([doFornecedor(N, ' MARIA '), doFornecedor(N, 'Mari'), doFornecedor(N, ''), doFornecedor(undefined, 'Maria')], ['Maria', null, null, null], 'o vazio não casa com o lançamento sem fornecedor');
     assert.deepStrictEqual([livre({ categoria: 'aluguel' }, 'categoria', 'aluguel'), livre({ categoria: 'aluguel' }, 'categoria', 'seguros'), livre({}, 'categoria', 'aluguel'), livre(undefined, 'categoria', 'aluguel'), livre({ categoria: '' }, 'categoria', ''), livre({ categoria: 'aluguel' }, 'fornecedor', 'aluguel')],
       ['', 'seguros', 'aluguel', 'aluguel', '', 'aluguel'], 'o que a tela preencheu e ninguém mexeu conta como vazio; o que a pessoa trocou, não');
+    /* 02/01/2027 — a categoria pelo que se escreveu, e o campo de digitar pra achar. O dono: "to procurando internet. não sei onde marcar" */
+    { const { pelaPalavra, acharNaLista, porNome: pn } = new Function('document', 'window', 'location', 'history', 'fetch', js(html) + '\nreturn { pelaPalavra, acharNaLista, porNome };')(doc, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, () => new Promise(() => {}));
+      const C = require('../lib/dre-config').padrao().categorias.filter((c) => c.tipo === 'despesa' || c.tipo === 'receita'), id = (nome) => C.find((c) => c.nome === nome).id, pp = (t) => pelaPalavra(C, t);
+      assert.deepStrictEqual(['Internet', 'internet da vivo', 'INTERNET fibra', 'Telefone fixo', 'conta de telefones'].map(pp), Array(5).fill(id('Telefone e Internet')), 'a palavra do nome da categoria, sem diferença de maiúscula nem de plural');
+      assert.deepStrictEqual(['Faxina', 'Aluguel do galpão', 'conta de agua', 'Energia', 'Seguro do galpão', 'Contador: honorários contábeis'].map(pp), ['Limpeza e Faxina', 'Aluguel', 'Água e Saneamento', 'Energia Elétrica', 'Seguros', 'Honorários Contábeis'].map(id), 'sem acento também');
+      assert.deepStrictEqual(['Honorários', 'Vale', 'internet e aluguel', 'Outras despesas', 'Taxa do banco', 'Serviço de limpeza do ar', 'net', 'xyz', '', '   '].map(pp).map((x, i) => (i === 5 ? x === id('Limpeza e Faxina') : x)), [null, null, null, null, null, true, null, null, null, null],
+        'palavra de duas categorias não escolhe nenhuma; palavra que não diz nada, curta ou que não existe, também não');
+      assert.deepStrictEqual([pelaPalavra(undefined, 'Internet'), pelaPalavra([], 'Internet')], [null, null]);
+      /* no formulário: vale só sem nome de antes e com a categoria vazia (ou posta pela tela); a que a pessoa escolheu fica */
+      const N2 = [{ descricao: 'Internet', fornecedor: 'Operadora', categoria: 'aluguel', socio: null }], ti = id('Telefone e Internet'), tem2 = (o) => Object.assign({ categoria: '', fornecedor: '', socio: '', categorias: C.map((c) => c.id), socios: [], cats: C }, o);
+      assert.deepStrictEqual(pn([], 'Internet', tem2(), {}), { grafia: null, por: { categoria: ti } });
+      assert.deepStrictEqual(pn(N2, 'Internet', tem2(), {}), { grafia: 'Internet', por: { categoria: 'aluguel', fornecedor: 'Operadora' } }, 'o nome já usado manda: a pessoa já disse onde ele vai');
+      assert.deepStrictEqual(pn([], 'Internet', tem2({ categoria: 'aluguel' }), {}), { grafia: null, por: {} }, 'a categoria que a pessoa escolheu não é trocada');
+      assert.deepStrictEqual(pn([], 'Faxina', tem2({ categoria: ti }), { categoria: ti }), { grafia: null, por: { categoria: id('Limpeza e Faxina') } }, 'a que a tela pôs acompanha o que se escreve');
+      assert.deepStrictEqual(pn([], 'Coisa nova', tem2({ categoria: ti }), { categoria: ti }), { grafia: null, por: { categoria: '' } }, 'e sai quando o nome deixa de dizer');
+      assert.deepStrictEqual(pn([], 'Internet', tem2({ cats: C.filter((c) => c.id !== ti) }), {}), { grafia: null, por: {} }, 'a categoria que o formulário não oferece não entra');
+      /* digitar pra achar: o que fica à vista, e a única que sobra */
+      const O = C.map((c) => ({ valor: c.id, texto: c.nome })), ach = (t) => { const r = acharNaLista(O, t); return [[...r.ficam].length, r.unica, r.nada]; };
+      assert.deepStrictEqual([ach(''), ach('   '), ach('inter'), ach('INTERNET'), ach('agua'), ach('honor'), ach('hon jur'), ach('zzz')],
+        [[O.length, null, false], [O.length, null, false], [1, ti, false], [1, ti, false], [1, id('Água e Saneamento'), false], [2, null, false], [1, id('Honorários Jurídicos'), false], [O.length, null, true]], 'um pedaço do nome, sem acento; nada achado devolve a lista inteira e diz');
+      assert.deepStrictEqual([...acharNaLista(O, 'vale').ficam].sort(), [id('Vale Refeição / Alimentação'), id('Vale Transporte')].sort());
+      /* no formulário de verdade (a lista e os campos de mentira): a única que sobra é escolha da PESSOA — inclusive quando é a que a tela já tinha posto (Codex, PR #2838) */
+      const els2 = {}, el2 = (i) => els2[i] || (els2[i] = { id: i, hidden: false, textContent: '', value: '', title: '', classes: new Set(), classList: { toggle(c, liga) { if (liga) els2[i].classes.add(c); else els2[i].classes.delete(c); } } });
+      const ops = [{ value: '', textContent: 'escolha…', hidden: false }].concat(C.map((c) => ({ value: c.id, textContent: c.nome, hidden: false }))), grupo = { hidden: false, children: ops.slice(1) }, sel = { options: ops, value: '', querySelectorAll: () => [grupo] };
+      const campos = { descricao: { value: '' }, categoria: sel, fornecedor: { value: '' }, socio: { value: '', options: [] }, repete: null, proximos: null };
+      el2('form').elements = campos; const busca = el2('acha-categoria');
+      const T = new Function('document', 'window', 'location', 'history', 'fetch', js(html) + '\nreturn { acharCategoria, usarNome, poe: (d) => { D = d; aberto = { arquivos: [] }; mexeu = false; }, ver: () => ({ auto: aberto.auto, mexeu }) };')({ getElementById: el2, addEventListener() {}, querySelectorAll: () => [] }, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, () => new Promise(() => {}));
+      T.poe({ categorias: C, socios: [], nomes: [] }); const escreve = (t) => { campos.descricao.value = t; T.usarNome(false); }, acha = (t) => { busca.value = t; T.acharCategoria(busca); }, avista = () => ops.filter((o) => o.value && !o.hidden).map((o) => o.value);
+      escreve('Internet'); assert.deepStrictEqual([sel.value, T.ver().auto.categoria, T.ver().mexeu], [ti, ti, false], 'o nome sugere, e a sugestão é da tela');
+      acha('internet'); assert.deepStrictEqual([sel.value, 'categoria' in T.ver().auto, T.ver().mexeu, avista()], [ti, false, true, [ti]], 'a busca confirma a mesma: passa a ser da pessoa');
+      escreve('Aluguel do galpão'); assert.strictEqual(sel.value, ti, 'e o nome novo não a troca');
+      /* a busca que troca; a que deixa duas não escolhe; a que não acha devolve a lista e avisa */
+      acha('agua'); assert.deepStrictEqual([sel.value, avista()], [id('Água e Saneamento'), [id('Água e Saneamento')]]);
+      acha('honor'); assert.deepStrictEqual([sel.value, avista().sort(), grupo.hidden], [id('Água e Saneamento'), [id('Água e Saneamento'), id('Honorários Contábeis'), id('Honorários Jurídicos')].sort(), false], 'a escolhida nunca some da lista');
+      acha('zzz'); assert.deepStrictEqual([sel.value, avista().length, busca.classes.has('nada'), !!busca.title], [id('Água e Saneamento'), C.length, true, true]);
+      acha(''); assert.deepStrictEqual([avista().length, busca.classes.has('nada'), busca.title], [C.length, false, '']);
+      /* com a lista filtrada, a categoria que o NOME põe fica à vista */
+      T.poe({ categorias: C, socios: [], nomes: [] }); sel.value = ''; campos.descricao.value = ''; acha('honor'); assert.deepStrictEqual([sel.value, avista().length], ['', 2]);
+      escreve('Internet'); assert.deepStrictEqual([sel.value, avista().includes(ti), avista().length, T.ver().auto.categoria], [ti, true, 3, ti], 'a do nome aparece na lista filtrada, e continua sendo da tela');
+      /* e o filtro que sobrou no campo não escolhe por cima do nome: a pessoa achou "agua", voltou a lista pra "escolha…" e escreveu o nome */
+      T.poe({ categorias: C, socios: [], nomes: [] }); campos.descricao.value = ''; sel.value = ''; acha('agua'); sel.value = ''; escreve('Internet'); assert.deepStrictEqual([sel.value, avista().sort()], [ti, [id('Água e Saneamento'), ti].sort()]);
+      grupo.children = []; acha('honor'); assert.strictEqual(grupo.hidden, true, 'o grupo sem nada à vista some'); }
     /* o formulário inteiro, passo a passo: o que a tela pôs acompanha o nome; o que a pessoa pôs fica */
     { const F = 'Faxina do galpão', fax = { categoria: 'limpeza-e-faxina', fornecedor: 'Maria', socio: '' };
       assert.deepStrictEqual(porNome(N, F, tem(), {}), { grafia: F, por: { categoria: 'limpeza-e-faxina', fornecedor: 'Maria' } }, 'tudo vazio: entra o do nome; o sócio que já está vazio não é mexido');
@@ -311,7 +353,7 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
       assert.deepStrictEqual(porNome(N, F, tem({ categoria: 'aluguel', fornecedor: '', socio: '', categorias: ['aluguel'] }), { categoria: 'aluguel' }), { grafia: F, por: { categoria: '', fornecedor: 'Maria' } }, 'o nome de antes numa categoria que o formulário não oferece: a da tela sai, não fica a do nome anterior');
       assert.deepStrictEqual(porNome(N, 'saque', tem({ categoria: 'aluguel' }), {}), { grafia: 'Saque', por: {} }, 'com a categoria da pessoa, o sócio não entra e o fornecedor vazio não muda');
       assert.deepStrictEqual(porNome(undefined, F, tem(fax), undefined), { grafia: null, por: {} }, 'sem lista e sem nada da tela: nada'); }
-    for (const t of ['for (const c of Object.keys(r.por)) f[c].value = a[c] = r.por[c];', 'if (grafia && r.grafia) f.descricao.value = r.grafia;', "fornecedor: f.fornecedor.value.trim(), socio: f.socio.value, categorias: valores(f.categoria), socios: valores(f.socio) }, a);", 'list="nomes-descricao"', 'list="nomes-fornecedor"', '<datalist id="nomes-descricao">', '<datalist id="nomes-fornecedor">', "ev.target.name === 'descricao') usarNome(true)", "ev.target.name === 'descricao') usarNome(false)"]) assert.ok(html.includes(t), 'a tela perdeu: ' + t);
+    for (const t of ['for (const c of Object.keys(r.por)) f[c].value = a[c] = r.por[c];', 'if (grafia && r.grafia) f.descricao.value = r.grafia;', "fornecedor: f.fornecedor.value.trim(), socio: f.socio.value, categorias: valores(f.categoria), socios: valores(f.socio), cats: D.categorias.filter((c) => ['despesa', 'receita'].includes(c.tipo) && valores(f.categoria).includes(c.id)) }, a);", "if (ev.target.id === 'acha-categoria') { acharCategoria(ev.target); return; }", '<input type="search" id="acha-categoria" placeholder="digite pra achar…"', 'list="nomes-descricao"', 'list="nomes-fornecedor"', '<datalist id="nomes-descricao">', '<datalist id="nomes-fornecedor">', "ev.target.name === 'descricao') usarNome(true)", "ev.target.name === 'descricao') usarNome(false)"]) assert.ok(html.includes(t), 'a tela perdeu: ' + t);
   }
   /* (01/01/2027) a marca do que se repete fica ao lado do NOME, não perdida na linha de baixo */
   { const T2 = new Function('document', 'window', 'location', 'history', 'fetch', js(html) + '\nreturn { linha, por: (d) => { D = d; } };')(doc, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, () => new Promise(() => {}));
