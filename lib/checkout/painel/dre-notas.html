@@ -26,7 +26,7 @@
   .rolo{overflow-x:auto} table{border-collapse:collapse;width:100%} th,td{padding:6px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-top:1px solid var(--linha)} th{border-top:0;color:var(--calmo);font-weight:400;font-size:12px}
   th:first-child,td:first-child{text-align:left;white-space:normal;padding-left:0} td small{color:var(--calmo);margin-left:6px;white-space:nowrap} td i{display:none} .nd{color:var(--calmo)}
   .datas{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-2px 0 10px;font-size:13px} .datas input{font:inherit;color:var(--texto);background:var(--carta2);border:1px solid var(--linha);border-radius:7px;padding:4px 6px;min-height:34px;color-scheme:dark}
-  #ml{margin:-2px 0 10px} #ml b{color:var(--pedido);font-weight:400} .so-cel{display:none} td.bom{color:var(--confere)} td.ruim{color:var(--difere)} td small.alerta{color:var(--pedido);white-space:normal}
+  #ml,#bl{margin:-2px 0 10px} #ml:not([hidden])+#bl{margin-top:-6px} #ml b,#bl b{color:var(--pedido);font-weight:400} .so-cel{display:none} td.bom{color:var(--confere)} td.ruim{color:var(--difere)} td small.alerta{color:var(--pedido);white-space:normal}
   .guias{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 24px} .guias small,.guias p{color:var(--calmo)} .guias strong{margin-left:4px;font-variant-numeric:tabular-nums} .guias p{margin:2px 0 0;font-size:13px} .guias span,.guias small{white-space:nowrap}
   td.sit{color:var(--calmo)}
   .msg{color:var(--calmo);margin:0 0 8px;overflow-wrap:anywhere} .msg:empty{display:none} .msg.erro{color:var(--difere)} .msg.bom{color:var(--confere)}
@@ -56,7 +56,7 @@
   <!-- 30/12/2026 — o dono: "deixa tb um botao pra puxar download qdo quiser e conforme data que quiser". Só abre quando a pessoa pede; vem com o mês da tela -->
   <div class="datas" id="datas" hidden><label>de <input type="date" id="pde"></label><label>a <input type="date" id="pate"></label><button type="button" class="principal" id="pvai">Puxar</button><span class="nd">notas e CT-e do Mercado Livre</span></div>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
-  <p class="nota" id="ml" hidden></p>
+  <p class="nota" id="ml" hidden></p><p class="nota" id="bl" hidden></p>
   <details class="carta" id="recusados" hidden></details>
   <div id="vista"></div>
 </div>
@@ -101,7 +101,7 @@ function pintar(j){
     '<p class="nota">DIFAL e FCP das vendas, sem descontar devolução. O que o Mercado Livre já recolheu está na fatura dele e não pede outra guia. <a href="' + MOD + '/dre-configuracao' + (CHAVE ? '?k=' + encodeURIComponent(CHAVE) : '') + '">Marcar a IE dos estados</a></p></section>';
   if (r.diferencas_total) h += '<details class="carta"><summary>' + n(r.diferencas_total) + (r.diferencas_total === 1 ? ' nota em que os itens não somam o total' : ' notas em que os itens não somam o total') + '</summary><ul>' + r.diferencas.map((d) => '<li>Nota ' + n(d.numero) + ' série ' + d.serie + ' (' + d.dia.split('-').reverse().join('/') + ', ' + d.papel + '): ' + d.o_que.map((x) => esc(NOMES[x.o_que] || x.o_que) + ' ' + reais(x.itens) + ' nos itens, ' + reais(x.nota) + ' no total').join('; ') + '</li>').join('') + '</ul></details>';
   const nl = Object.entries(r.nao_lidos); if (nl.length) h += '<p class="nota alerta">Há imposto nestas notas que ainda não sei somar: ' + nl.map(([k, q]) => esc(k) + ' (' + n(q) + ')').join(', ') + '</p>';
-  $('vista').innerHTML = h + canceladas(j.canceladas); pintarML(j.ml);
+  $('vista').innerHTML = h + canceladas(j.canceladas); pintarML(j.ml); pintarBling(j.bling);
 }
 /* as notas de venda contra a regra do mês (lib/dre-notas-regra): só aponta, com o número da nota */
 function juntas(p){   /* o mesmo achado em várias notas é uma linha só */
@@ -140,6 +140,15 @@ function pintarML(m){
   if (m.sozinho) t.push(m.feito_ate ? 'todo dia sozinho, já veio até ' + dia(m.feito_ate) : 'todo dia sozinho, a partir das 5h'); else if (!t.length) t.push('ainda não puxei nenhuma nota');
   $('ml').innerHTML = 'Mercado Livre: ' + t.join(' · ');
   if (m.rodando) espia = setTimeout(() => { if (!enviando) abrir(mes).catch(() => {}); }, 20000);
+}
+/* 02/01/2027 — as que o Bling emite, de todos os canais (lib/dre-notas-bling) */
+function pintarBling(b){
+  $('bl').hidden = !b; if (!b) return;
+  const u = b.ultima, f = b.faltam.filter((x) => x.mes === mes), t = [], hora = (x) => new Date(x).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+  if (b.rodando) t.push('lendo as notas agora…'); else if (b.erro) t.push('<b>parou: ' + esc(b.erro) + '</b> · tenta de novo ' + (b.espera_ate > Date.now() ? 'às ' + hora(b.espera_ate) : 'à noite'));
+  if (u) t.push('de ' + dia(u.de) + ' a ' + dia(u.ate) + ', ' + n(u.novas) + (u.novas === 1 ? ' nota nova' : ' notas novas') + (u.canceladas ? ' e ' + n(u.canceladas) + (u.canceladas === 1 ? ' cancelada' : ' canceladas') : ''));
+  if (f.length) t.push('<b>não entraram: ' + f.slice(0, 6).map((x) => esc(x.numero)).join(', ') + (f.length > 6 ? ' e mais ' + n(f.length - 6) : '') + ' (' + esc(f[0].porque) + ')</b>');
+  t.push('toda noite sozinho, a partir das 19h'); $('bl').innerHTML = 'Bling, todos os canais: ' + t.join(' · ');
 }
 /* o botão abre as datas, com o mês da tela; "Puxar" manda o que estiver escrito nelas */
 function datas(){
