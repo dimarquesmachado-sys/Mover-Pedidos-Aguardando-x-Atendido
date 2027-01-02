@@ -418,7 +418,7 @@ function itemHtml(n, it, i){
   const triH = tf.length ? '<div class="tris">' + tf.map((x) => '<div class="tri ' + (x.def ? 'def' : 'av') + '">' + esc(x.txt) + '</div>').join('') + '</div>' : '';
   return '<div class="item' + (comDef ? ' com-def' : '') + '">' + foto + '<div class="nome">' + esc(it.descricao || it.codigo || '(sem descrição)') + '</div>' +
     '<div class="sku">SKU ' + esc(it.codigo || '—') + '</div><div class="ean">' + (it.gtin && it.gtin !== 'SEM GTIN' ? 'EAN ' + esc(it.gtin) : '') + '</div>' +
-    '<div class="qq" title="peças que entraram">' + (it.quantidade == null ? '?' : num(it.quantidade)) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + triH + trocadoHtml(it) + saiuDeHtml(it) + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
+    '<div class="qq" title="peças que entraram">' + (it.quantidade == null ? '?' : num(it.quantidade)) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + triH + (Number(it.ja_voltou) > 0 ? '<div class="tris"><div class="tri av">A nota diz ' + num(Number(it.quantidade) + Number(it.ja_voltou)) + ': ' + num(it.ja_voltou) + ' já ' + (Number(it.ja_voltou) === 1 ? 'entrou' : 'entraram') + ' pela venda cancelada</div></div>' : '') + trocadoHtml(it) + saiuDeHtml(it) + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
 }
 /* (v119) a nota: o que já foi guardado dela; a "não vem pro galpão" (quem, quando) */
 /* 01/01/2027 (GW10) — a triagem descobriu a troca DEPOIS de guardarem parte da nota, e o que foi guardado não combina com o que chegou: dito

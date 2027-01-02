@@ -79,20 +79,20 @@
   {
    "nome": "v13 as duas da mesma venda ficam a guardar",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "      r[sai] = {",
-   "para": "      if (false) r[sai] = {"
+   "de": "r.sai[sai] = { quem",
+   "para": "if (false) r.sai[sai] = { quem"
   },
   {
    "nome": "v14 a que já recebeu peça não fica",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "const fica = entrouPeca(g, v) ? v : entrouPeca(g, id) ? id : ",
-   "para": "const fica = "
+   "de": "if (v.inteira && (comPecas.length || ",
+   "para": "if (v.inteira && ("
   },
   {
    "nome": "v15 a venda que não saiu perde pra nota",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "y.venda.como === 'sem_conferir' || y.venda.nao_saiu ? v : id",
-   "para": "id"
+   "de": "(aqui.length && !entrouPeca(g, id))",
+   "para": "false"
   },
   {
    "nome": "v16 o admin não consegue trazer de volta",
@@ -141,6 +141,66 @@
    "arquivo": "lib/galpao-no-caminho.js",
    "de": " || (n.venda && n.venda.como === 'conferida' && !n.venda.nao_saiu)",
    "para": ""
+  },
+  {
+   "nome": "v24 a nota que é de outra venda também sai inteira",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (v.inteira && (",
+   "para": "if (("
+  },
+  {
+   "nome": "v25 a nota não desconta o que já entrou pela venda",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "resta[s] -= q; return Object.assign({}, it,",
+   "para": "return it; return Object.assign({}, it,"
+  },
+  {
+   "nome": "v26 a linha que zerou segura a nota",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "{ nao_veio: true }, { ja_voltou: q }",
+   "para": "{ quantidade: 0 }, { ja_voltou: q }"
+  },
+  {
+   "nome": "v27 só a primeira venda da nota casa",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "return pids.length ? { vendas: pids.map(idNaLista)",
+   "para": "return pids.length ? { vendas: pids.slice(0, 1).map(idNaLista)"
+  },
+  {
+   "nome": "v28 o apagado sem peça é perguntado toda rodada",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (ids.includes(p) && !sep[p]) d.perguntei[p] = t;",
+   "para": "if (false) d.perguntei[p] = t;"
+  },
+  {
+   "nome": "v29 o que não respondeu tira a vez",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "{ d.perguntei[p] = t - PERGUNTA_DE_NOVO_MS + SEM_RESPOSTA_MS; continue; }",
+   "para": "continue;"
+  },
+  {
+   "nome": "v30 as vendas não passam pro código de hoje",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "VC.passarCodigos(path.join(path.dirname(arquivo), VC.ARQ), skuDeHoje);",
+   "para": ""
+  },
+  {
+   "nome": "v31 as peças saem com o código velho",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "push({ codigo: deHoje(ln.sku),",
+   "para": "push({ codigo: ln.sku,"
+  },
+  {
+   "nome": "v32 a nota já perguntada passa na frente",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": ".sort((a, b) => perg(a) - perg(b))",
+   "para": ".sort((a, b) => perg(b) - perg(a))"
+  },
+  {
+   "nome": "v33 a segunda venda marcada com a nota apaga a primeira",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (!n.pedidos.includes(p)) n.pedidos.push(p);",
+   "para": "n.pedidos = [p];"
   }
  ]
 }
