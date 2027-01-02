@@ -40,10 +40,8 @@ assert.deepStrictEqual([esc({ atacado: [f(2, 60), f(3, 60), f(9, 1)], conta: por
   assert.strictEqual(plano({ atacado: [f(2, 80), f(5, 95)], conta: real((x) => ({ envio: { sobra: { 80: 5, 97: 10, 95: 8, 94: 9 }[x.preco] } })) }), null, 'não baixa o preço de nenhuma quantidade, nem rendendo mais');
   /* dois SKUs: em todos */
   const c = (b) => (l) => [real(so)(l)[0], real(b)(l)[0]]; assert.deepStrictEqual([plano({ conta: c(so) }) && 1, plano({ conta: c((x) => ({ envio: { sobra: -x.preco } })) })], [1, null]);
-  /* vale pra toda quantidade: a que hoje não tem desconto não pode ganhar um; a que perde o dela (levando 2 e 3, sem recomendado) volta ao preço normal */
-  assert.deepStrictEqual([plano({ atacado: [f(5, 80)] }), plano({ atacado: [f(2, 80)], recomendado: [f(4, 94, 6)] }).porque, plano({ atacado: [f(2, 80)], recomendado: [f(4, 94, 6)], conta: real((x) => ({ envio: { sobra: x.min === 3 ? 1 : x.preco } })) })], [null, 'barato', null]);
-  /* antes da 1ª quantidade recomendada, a diferença é pro preço normal, e não pro recomendado: não conta como barato demais */
-  assert.strictEqual(plano({ atacado: [f(2, 90), f(4, 93)], recomendado: [f(4, 94, 6)] }), null);
+  /* começam na mesma quantidade: a que hoje não tem desconto não ganha um, e a que tem não perde (voltaria a pagar frete por unidade, Codex #2799) */
+  assert.deepStrictEqual([plano({ atacado: [f(5, 80)] }), plano({ atacado: [f(2, 80)], recomendado: [f(4, 94, 6)] }), plano({ atacado: [f(2, 80), f(4, 79)], recomendado: [f(2, 97, 3)] }).porque], [null, null, 'barato']);
   /* as duas pontas da entrega */
   assert.deepStrictEqual([plano({ conta: real((x) => ({ envio: { sobra: x.preco, sobra_ate: -x.preco } })) }), plano({ conta: real((x) => ({ envio: { sobra: -x.preco, sobra_ate: x.preco } })) }), plano({ conta: real((x) => ({ envio: { sobra: x.preco, sobra_ate: 2 * x.preco } })) }).porque], [null, null, 'barato']);
   /* o de hoje que não se sabe se paga: não se troca às cegas */

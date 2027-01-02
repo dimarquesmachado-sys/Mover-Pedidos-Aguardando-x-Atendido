@@ -197,10 +197,10 @@
    "para": ""
   },
   {
-   "nome": "barato: conta a quantidade que o recomendado não tem",
+   "nome": "barato: troca mesmo começando em outra quantidade",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": "x.n >= recomendado[0].min && ",
-   "para": ""
+   "de": " || recomendado[0].min !== atacado[0].min",
+   "para": " || recomendado[0].min > atacado[0].min + 99"
   },
   {
    "nome": "barato: só olha a quantidade mínima de cada faixa",
