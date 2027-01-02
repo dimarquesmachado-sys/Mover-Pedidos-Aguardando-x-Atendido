@@ -230,14 +230,14 @@
   {
    "nome": "a41 sem a tarifa do preço novo",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "linha.tarifas = await tarifasNovas(o, a, ja);",
+   "de": "linha.tarifas = await tarifasNovas(o, a, ja, linha.modo === 'volta');",
    "para": ""
   },
   {
    "nome": "a42 a tarifa que não veio trava",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "catch (e) { /* fica sem */ }",
-   "para": "catch (e) { throw e; }"
+   "de": "if (naHora) throw e; /* fica sem */",
+   "para": "throw e;"
   },
   {
    "nome": "a46 dois cliques, dois envios",
