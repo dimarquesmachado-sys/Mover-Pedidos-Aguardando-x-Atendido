@@ -159,7 +159,9 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
       return dentro[id];
     };
     const el = (id) => (id === 'medPc' || id === 'medMed' ? doCard(id) : els[id] || (els[id] = new El(id)));
+    const cabes = []; pedidos.cabes = cabes;
     const fetch = async (u, op) => {
+      if (String(u).includes('/localizacao-caixa-cabe?')) { cabes.push(String(u).slice(marca.PREFIXO.length)); return { ok: true, status: 200, json: async () => ({ ok: true, demais: rotas.cabe || null }) }; }   /* (01/01/2027) */
       const caminho = String(u).slice(marca.PREFIXO.length), p = { caminho, corpo: op && op.body ? JSON.parse(op.body) : null };
       pedidos.push(p);
       const f = rotas[caminho];
@@ -182,8 +184,8 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     { endereco: 'A-01-01-01', sku: 'D1', qtd: 12, contado_em: '2026-12-10T10:00:02.000Z', nome: 'Banqueta rosa', ean: null, img: null, id: 2, por_caixa: null, falta: ['medida', 'por_caixa'], empresa: 'good', empresa_nome: 'GOOD' },
   ];
   { let lista = ITENS(), medir = null;
-    const t = montar({ '/localizacao-caixa-pendentes': () => ({ ok: true, itens: [] }), '/localizacao-caixa-semmedida': () => ({ ok: true, itens: lista }),
-      '/localizacao-caixa-medir': (p) => (medir ? medir(p) : { ok: true, item: {} }) });
+    const rotasT = { '/localizacao-caixa-pendentes': () => ({ ok: true, itens: [] }), '/localizacao-caixa-semmedida': () => ({ ok: true, itens: lista }),
+      '/localizacao-caixa-medir': (p) => (medir ? medir(p) : { ok: true, item: {} }) }, t = montar(rotasT);
     await folga();
     assert.deepStrictEqual(t.pedidos.map((p) => p.caminho), ['/localizacao-caixa-pendentes'], 'fechada: a lista dela não é pedida');
     t.abrir(); await folga();
@@ -198,6 +200,11 @@ const M1 = { l: 40, a: 30, p: 20 }, M2 = { l: 50, a: 35, p: 25 };
     t.clicar({ acao: 'med-salvar', k: 'A-01-01-01||G1' }); await folga();
     assert.ok(/profundidade/.test(t.msg()) && t.pedidos.length === 2, 'a medida inteira');
     t.el('medMed').campos['.cx-p'].value = '20,5';
+    /* 01/01/2027 — 📦 as caixas que não caberiam: diz, e grava no 2º toque */
+    rotasT.cabe = { vezes: 1.4, caixas: 2 };
+    t.clicar({ acao: 'med-salvar', k: 'A-01-01-01||G1' }); await folga();
+    assert.ok(t.pedidos.length === 2 && /1,4 vezes o espaço.*toque em Salvar de novo\.$/.test(t.msg()) && t.pedidos.cabes.length === 1, t.msg());
+    rotasT.cabe = null;
     t.clicar({ acao: 'med-salvar', k: 'A-01-01-01||G1' }); await folga();
     assert.deepStrictEqual(t.pedidos[2], { caminho: '/localizacao-caixa-medir', corpo: { codigo: 'A-01-01-01', sku: 'G1', qtd: 20, contado_em: '2026-12-10T10:00:01.000Z', por_caixa: 10, medida: { l: 40, a: 30, p: 20.5 } } });
     assert.ok(/^✅ G1 em A-01-01-01: caixa master de 10 · 40 × 30 × 20,5 cm$/.test(t.msg()) && !t.lista().includes('Banqueta azul') && t.el('nSemMedida').textContent === '(1)', t.msg());

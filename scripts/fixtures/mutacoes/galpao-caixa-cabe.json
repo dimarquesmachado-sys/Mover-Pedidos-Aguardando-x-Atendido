@@ -1,0 +1,119 @@
+{
+ "origem": "01/01/2027 — o 10 do pacote entrou como 10 peças por caixa: a pergunta antes de gravar",
+ "_nota": "lib/galpao-caixas-conferir.js › aoLancar · GET /localizacao-caixa-cabe · caixaPode (📍 Mapeamento) · cabeOuAvisa (🗃️ Caixa master pendente)",
+ "testes": [
+  "scripts/teste-galpao-caixa-cabe.js",
+  "scripts/teste-galpao-caixa-pendente.js",
+  "scripts/teste-galpao-caixa-sem-medida.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "a1 o erro do outro cai em quem lança",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "(la <= teto && la + seu > teto)",
+   "para": "(la + seu > teto)"
+  },
+  {
+   "nome": "a2 só olha o produto sozinho",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "seu > teto || (la <= teto && la + seu > teto)",
+   "para": "seu > teto"
+  },
+  {
+   "nome": "a3 o que sozinho não cabe passa",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "seu > teto || (la <= teto",
+   "para": "(la <= teto"
+  },
+  {
+   "nome": "a4 o total soma com o que vai ser trocado",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "x.somar === true || chave(it.sku) !== chave(x.sku)",
+   "para": "true"
+  },
+  {
+   "nome": "a5 a caixa que chega troca as de lá",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "(x.somar === true || chave(it.sku) !== chave(x.sku))",
+   "para": "(chave(it.sku) !== chave(x.sku))"
+  },
+  {
+   "nome": "a6 uma caixa só pergunta",
+   "arquivo": "lib/galpao-caixas-conferir.js",
+   "de": "Number.isInteger(n) && n > 1 ? espacoDe(x.medidas, x.endereco)",
+   "para": "Number.isInteger(n) ? espacoDe(x.medidas, x.endereco)"
+  },
+  {
+   "nome": "b1 a área de defeito pergunta",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "const med = cod && !ehDefeito(cod) ? medidasDoGalpao() : null, v = med",
+   "para": "const med = cod ? medidasDoGalpao() : null, v = med"
+  },
+  {
+   "nome": "b2 a soma não chega",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": ", somar: q.get('somar') === '1' })",
+   "para": " })"
+  },
+  {
+   "nome": "c1 grava sem esperar a resposta",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!d) return true;\n  return new Promise(",
+   "para": "  return true;\n  return new Promise("
+  },
+  {
+   "nome": "c2 o Enter repetido lança duas vezes",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (!foi) return false;\n",
+   "para": ""
+  },
+  {
+   "nome": "c3 a tela mudou e lança",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "  if (vez !== vezTela) { naoFoi(p.sku, cod); return false; }\n  if (!d) return true;",
+   "para": "  if (!d) return true;"
+  },
+  {
+   "nome": "c4 o cancelar lança",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ok(vez === vezTela); }, nao: () => ok(false)",
+   "para": "ok(vez === vezTela); }, nao: () => ok(true)"
+  },
+  {
+   "nome": "c5 a tela mudou com a pergunta aberta e lança",
+   "arquivo": "lib/checkout/painel/localizacao.html",
+   "de": "ok(vez === vezTela); }, nao:",
+   "para": "ok(true); }, nao:"
+  },
+  {
+   "nome": "c6 a falha da rede trava o lançar",
+   "arquivo": "lib/checkout/painel/caixa-cabe-galpao.js",
+   "de": "catch (e) { return null; }",
+   "para": "catch (e) { return { vezes: 9, caixas: 9 }; }"
+  },
+  {
+   "nome": "p1 a pendente grava no 1º toque",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  cabeVisto = k;\n  diz(",
+   "para": "  cabeVisto = k; return true;\n  diz("
+  },
+  {
+   "nome": "p2 a pendente nunca grava",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "  if (cabeVisto === k) return true;\n",
+   "para": ""
+  },
+  {
+   "nome": "p3 mudou o número e passa direto",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "const k = [chaveDe(x), x.qtd, pc, md.l, md.a, md.p].join('|');",
+   "para": "const k = chaveDe(x);"
+  },
+  {
+   "nome": "p4 o 📏 Medir não pergunta",
+   "arquivo": "lib/checkout/painel/caixa-pendente.html",
+   "de": "    if (!(await cabeOuAvisa(x, pc, md, 'Salvar', dizerMed))) return;",
+   "para": ""
+  }
+ ]
+}

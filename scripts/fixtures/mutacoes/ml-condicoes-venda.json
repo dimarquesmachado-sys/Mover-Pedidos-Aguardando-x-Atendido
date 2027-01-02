@@ -43,7 +43,7 @@
   {
    "nome": "c7 pergunta a disputa a cada teste de preço",
    "arquivo": "lib/ml-condicoes-venda.js",
-   "de": "if (g && agora - g.em < VALE_MS) return g.r;",
+   "de": "if (g && agora - g.em < VALE_MS && !(mudouEm >= g.em)) return g.r;",
    "para": ""
   },
   {
@@ -73,7 +73,7 @@
   {
    "nome": "c12 o preço de hoje é o da leitura",
    "arquivo": "lib/ml-condicoes-venda.js",
-   "de": "(D.lida && D.preco_hoje) || a.preco",
+   "de": "(D.lida && D.preco_hoje) || (mudou && mudou.para) || a.preco",
    "para": "a.preco"
   },
   {
@@ -141,6 +141,156 @@
    "arquivo": "lib/ml-condicoes-venda.js",
    "de": "c.so_flex ? c.so_flex.ate : null",
    "para": "null"
+  },
+  {
+   "nome": "m1 a disputa de antes da mudança segue valendo",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": " && !(mudouEm >= g.em)",
+   "para": ""
+  },
+  {
+   "nome": "m2 o preço recém-mudado não vale mais que o do ML",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "(recente && mudou.para) || ",
+   "para": ""
+  },
+  {
+   "nome": "m3 o mudado vale pra sempre",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "< FRESCA_MS",
+   "para": "< Infinity"
+  },
+  {
+   "nome": "m4 fora do catálogo esquece o mudado",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "(mudou && mudou.para) || a.preco",
+   "para": "a.preco"
+  },
+  {
+   "nome": "m5 botão em promoção",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "a.preco_cheio > a.preco ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "m6 botão sem a mínima",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "B.piso_pct == null ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "m7 botão no preço de hoje",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "x.qual !== 'hoje' && x.ok",
+   "para": "x.ok"
+  },
+  {
+   "nome": "m8 botão abaixo da mínima",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": " && x.sobra > h.sobra));",
+   "para": "));"
+  },
+  {
+   "nome": "m9 abaixo da mínima nunca",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "(x.situacao === 'abaixo' && h.ok",
+   "para": "(false && h.ok"
+  },
+  {
+   "nome": "m10 mudança grande demais com botão",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "Math.abs(x.preco - hoje) <= hoje * ENVIO.MUDANCA_MAX && ",
+   "para": ""
+  },
+  {
+   "nome": "m11 botão com o envio desligado",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "pode = ENVIO.autorizada(o.empresa)",
+   "para": "pode = true"
+  },
+  {
+   "nome": "m12 manda preço que não está à vista",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "y.mudar && String(y.preco) === b.dataset.condMudar",
+   "para": "y.mudar"
+  },
+  {
+   "nome": "m13 não diz que está mudando",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "mudandoP === chaveCond(eu) ?",
+   "para": "false ?"
+  },
+  {
+   "nome": "m14 o erro não aparece",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "q && FICOU_P[q.resultado] ? '<div>'",
+   "para": "false ? '<div>'"
+  },
+  {
+   "nome": "m15 não relê depois de mudar",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "cond.valor = ''; await lerCond(cond);",
+   "para": ""
+  },
+  {
+   "nome": "m16 dois cliques mandam duas vezes",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "const de = cond.anuncio; if (mudandoP) return;",
+   "para": "const de = cond.anuncio;"
+  },
+  {
+   "nome": "m17 desfaz outra mudança",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "m.envio === b.dataset.condVoltar",
+   "para": "true"
+  },
+  {
+   "nome": "m18 falta o frete sem botão",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "m.resultado === 'falta_frete' && !m.volta && d.precos[0].ok",
+   "para": "false"
+  },
+  {
+   "nome": "m19 o porquê de não ter botão some",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(d.nao_muda ? '<div",
+   "para": "(false ? '<div"
+  },
+  {
+   "nome": "m20 botões soltos durante a mudança",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "trava = mudandoP || eu.lendo ? ' disabled' : ''",
+   "para": "trava = ''"
+  },
+  {
+   "nome": "m21 o frete já desligado segue como condição",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "desceu && !ja_desligado",
+   "para": "desceu"
+  },
+  {
+   "nome": "m22 só o preço entrou e o frete conta como desligado",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "mudou.resultado === 'confirmado' && mudou.para",
+   "para": "mudou.para"
+  },
+  {
+   "nome": "m23 a conta volta ao frete cheio depois da mudança",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "{ sem_rapido: desceu }",
+   "para": "{ sem_rapido: desliga }"
+  },
+  {
+   "nome": "m24 o quadro reaberto fica travado",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "{ if (cond && aba === 'margem') pintarCond(); return; }",
+   "para": "return;"
+  },
+  {
+   "nome": "m25 relê o quadro de outro anúncio",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "cond.anuncio !== de ||",
+   "para": ""
   }
  ]
 }
