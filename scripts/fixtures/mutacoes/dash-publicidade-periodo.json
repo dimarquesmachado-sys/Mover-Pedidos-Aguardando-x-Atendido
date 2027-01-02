@@ -1,0 +1,26 @@
+{
+ "origem": "A publicidade do período e a da fatura do cartão, no dashboard (01/01/2027)",
+ "testes": [
+  "scripts/teste-dash-publicidade-periodo.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "p1 a fatura não diz que é do mês inteiro",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
+   "de": "então não é igual aos valores de cima.",
+   "para": ""
+  },
+  {
+   "nome": "p2 a publicidade não diz que é a do período",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
+   "de": "Publicidade do período escolhido, no dia",
+   "para": "Publicidade, no dia"
+  },
+  {
+   "nome": "p3 explica a publicidade que não teve",
+   "arquivo": "lib/checkout/painel/dashboard-despesas.js",
+   "de": "(c.ads ? ' ",
+   "para": "(true ? ' "
+  }
+ ]
+}
