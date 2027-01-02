@@ -169,8 +169,8 @@
   {
    "nome": "salvar a ⚙️ perde os estados",
    "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
-   "de": ",presumido:CFG.presumido,ipi_das_vendas",
-   "para": ",ipi_das_vendas"
+   "de": ",presumido:CFG.presumido",
+   "para": ""
   },
   {
    "nome": "o pedido sem o estado do cliente",
@@ -229,7 +229,7 @@
   {
    "nome": "o pedido do histórico sem dizer a conta",
    "arquivo": "lib/checkout/painel/dashboard-buscar-pedido.js",
-   "de": "textoPresumido(impostoDe(String(h.data||''), h.uf, h.numero, h.imposto_com_ipi))",
+   "de": "textoPresumido(impostoDe(String(h.data||''), h.uf, h.imposto_com_ipi))",
    "para": "''"
   },
   {
