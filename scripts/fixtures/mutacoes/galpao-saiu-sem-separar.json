@@ -44,8 +44,8 @@
   {
    "nome": "s7 o produto só em caixa fechada fica sem recontar",
    "arquivo": "lib/galpao-ciclica.js",
-   "de": "it.fechada !== true || saidas[it.sku].caixa === true",
-   "para": "it.fechada !== true"
+   "de": "(it.fechada === true ? saidas[it.sku] && saidas[it.sku].caixa : saidas[it.sku])",
+   "para": "(it.fechada === true ? null : saidas[it.sku])"
   },
   {
    "nome": "s8 com peça solta, a caixa fechada também",
@@ -88,6 +88,12 @@
    "arquivo": "lib/checkout/rotas-galpao-local.js",
    "de": "saidas: tr.ok ? tr.saidas : {},",
    "para": ""
+  },
+  {
+   "nome": "s15 a saída seguinte apaga a da caixa",
+   "arquivo": "lib/galpao-trocados.js",
+   "de": "x.caixa ? esta : ja && ja.caixa",
+   "para": "x.caixa ? esta : null"
   }
  ]
 }
