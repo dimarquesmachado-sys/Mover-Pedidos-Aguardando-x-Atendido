@@ -105,7 +105,8 @@ imposto do estado do cliente, com a conta da tela Imposto da venda e os percentu
 
 - **Só o estado importa**: ICMS + DIFAL dão a alíquota interna do destino, seja o produto importado ou nacional. Sem o estado, vale o de SP e a tela diz quantas são.
 - **A venda de hoje, ainda não bipada**: guarda só a sigla do estado — a do pedido do Bling ou, antes da etiqueta, a do envio do Mercado Livre —, nas consultas que já eram feitas.
-- **Fora da conta, e a tela diz**: IRPJ e CSLL (do trimestre, no DRE), IPI e ST (só a nota diz) e o crédito do ICMS da importação — que abate o imposto a pagar, não o da venda.
+- **Fora da conta, e a tela diz**: IRPJ e CSLL (do trimestre, no DRE), ST (só a nota diz) e o crédito do ICMS da importação — que abate o imposto a pagar, não o da venda. O IPI entrou em 02/01/2027, pela nota de cada venda
+  (`lib/dre-ipi-das-vendas.js`); as calculadoras de preço ainda não o contam.
 - **Percentual que falta ou arquivo que não se lê**: sem número e com o motivo; no histórico fica o que estava gravado. Nunca a alíquota do Simples no lugar.
 - **O DRE não muda**: ele devolve o que o dashboard descontou e põe o que a contabilidade apurou.
 - **As calculadoras de preço** (Esteira, margem por anúncio, promoções, atacado, agentes) não sabem o estado do cliente: usam a média dos estados pra onde a loja vendeu nos últimos 90 dias, cada um com o peso do que

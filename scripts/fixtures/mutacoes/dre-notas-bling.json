@@ -43,7 +43,7 @@
   {"nome": "m30 a tela recebe a empresa que não usa", "arquivo": "lib/checkout/rotas-dre-notas.js", "de": "bling: bl && bl.sozinho() ? bl.estado() : null", "para": "bling: bl ? bl.estado() : null"},
   {"nome": "m31 a que falta de outro mês aparece", "arquivo": "lib/checkout/painel/dre-notas.html", "de": "f = b.faltam.filter((x) => x.mes === mes)", "para": "f = b.faltam"},
   {"nome": "m32 o texto entra cru", "arquivo": "lib/checkout/painel/dre-notas.html", "de": "f.slice(0, 6).map((x) => esc(x.numero))", "para": "f.slice(0, 6).map((x) => x.numero)"},
-  {"nome": "m34 a sem protocolo conta como guardada", "arquivo": "lib/dre-notas.js", "de": "filter(([, s]) => s === 'autorizada')", "para": "filter(() => true)"},
+  {"nome": "m34 a sem protocolo conta como guardada", "arquivo": "lib/dre-notas.js", "de": "s === 'autorizada' && !faltaLer(j)", "para": "!faltaLer(j)"},
   {"nome": "m35 cancela no meio de outro envio", "arquivo": "lib/dre-notas.js", "de": "async function cancelar(dir, chaves) {\n  if (_lendo.has(dir))", "para": "async function cancelar(dir, chaves) {\n  if (false)"},
   {"nome": "m36 a trava do cancelar fica presa", "arquivo": "lib/dre-notas.js", "de": "  finally { _lendo.delete(dir); }\n}\n\n/* ── a soma", "para": "  finally {  }\n}\n\n/* ── a soma"},
   {"nome": "m37 a que veio sem a autorização conta como entrada (Codex #2840)", "arquivo": "lib/dre-notas-bling.js", "de": "else if (!x.chave || !guardada(x.chave)) naoDeu(x.id, x.n, 'o XML veio sem a autorização da SEFAZ'); ", "para": ""},

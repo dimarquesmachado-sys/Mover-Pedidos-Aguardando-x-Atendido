@@ -1558,7 +1558,7 @@ function render(){
     TODOS.forEach(h=>{
       const rp   = vProd(h);
       const tot  = (h.valor!=null&&isFinite(Number(h.valor))) ? Number(h.valor) : rp;
-      const _imp = impostoDe(diaVenda(h), h.uf), aliq = _imp.pct;   /* 01/01/2027: a alíquota do mês ou, no Lucro Presumido, o % do estado do cliente */
+      const _imp = impostoDe(diaVenda(h), h.uf, h.imposto_nota), aliq = _imp.pct;   /* 01/01/2027: a alíquota do mês ou, no Lucro Presumido, o % do estado do cliente */
       if(_imp.pres){ if(!_imp.uf) semEstado++; if(aliq==null) impMotivo.add(_imp.motivo); }
       // IMPOSTO incide sobre TODA venda aprovada — não depende de ter tarifa ou custo
       let impPed = 0;

@@ -67,19 +67,19 @@
   {
    "nome": "a lista segue com a alíquota do mês",
    "arquivo": "lib/checkout/historico.js",
-   "de": "i = _impR.da(d, l.uf); return i ? i.pct : _aliqR(d.slice(0, 7));",
+   "de": "i = _impR.da(d, l.uf, l.numero_pedido); return i ? i.pct : _aliqR(d.slice(0, 7));",
    "para": "i = null; return i ? i.pct : _aliqR(d.slice(0, 7));"
   },
   {
    "nome": "o agregado segue com a alíquota do mês",
    "arquivo": "lib/checkout/historico.js",
-   "de": "i = _impL.da(d, l.uf); if (!i)",
+   "de": "i = _impL.da(d, l.uf, l.numero_pedido); if (!i)",
    "para": "i = null; if (!i)"
   },
   {
    "nome": "a busca segue com a alíquota do mês",
    "arquivo": "lib/checkout/historico.js",
-   "de": "i = _impB.da(d, l.uf); return i",
+   "de": "i = _impB.da(d, l.uf, l.numero_pedido); return i",
    "para": "i = null; return i"
   },
   {
@@ -115,8 +115,8 @@
   {
    "nome": "o backfill sem o estado",
    "arquivo": "lib/checkout/backfill-motor.js",
-   "de": "pctDaVenda(dataV, ufPed, aliqBk)",
-   "para": "pctDaVenda(dataV, null, aliqBk)"
+   "de": "pctDaVenda(dataV, ufPed, aliqBk,",
+   "para": "pctDaVenda(dataV, null, aliqBk,"
   },
   {
    "nome": "a venda direta do ML com a reserva do Simples",
@@ -145,14 +145,14 @@
   {
    "nome": "a reaplicação sem pedir o estado",
    "arquivo": "lib/imposto-cancelados.js",
-   "de": "select=id,data_venda,uf,valor_nota",
-   "para": "select=id,data_venda,valor_nota"
+   "de": "select=id,numero_pedido,data_venda,uf,valor_nota",
+   "para": "select=id,numero_pedido,data_venda,valor_nota"
   },
   {
    "nome": "a tela não recebe os estados",
    "arquivo": "lib/checkout/rotas-comuns.js",
-   "de": "\n  presumido: require('./imposto-da-venda').criar(CACHE_DIR).paraTela(",
-   "para": "\n  nada: require('./imposto-da-venda').criar(CACHE_DIR).paraTela("
+   "de": "presumido: _impT.paraTela(",
+   "para": "nada: _impT.paraTela("
   },
   {
    "nome": "marcar dezembro apaga o resto do ano",
@@ -169,20 +169,20 @@
   {
    "nome": "salvar a ⚙️ perde os estados",
    "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
-   "de": ",presumido:CFG.presumido};",
-   "para": "};"
+   "de": ",presumido:CFG.presumido",
+   "para": ""
   },
   {
    "nome": "o pedido sem o estado do cliente",
    "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
-   "de": "impostoDe(diaVenda(h), h.uf)",
-   "para": "impostoDe(diaVenda(h), '')"
+   "de": "impostoDe(diaVenda(h), h.uf,",
+   "para": "impostoDe(diaVenda(h), '',"
   },
   {
    "nome": "os cards sem o estado do cliente",
    "arquivo": "lib/checkout/painel/dashboard.html",
-   "de": "_imp = impostoDe(diaVenda(h), h.uf)",
-   "para": "_imp = impostoDe(diaVenda(h), '')"
+   "de": "_imp = impostoDe(diaVenda(h), h.uf,",
+   "para": "_imp = impostoDe(diaVenda(h), '',"
   },
   {
    "nome": "os cards não contam as vendas sem o estado",
@@ -229,7 +229,7 @@
   {
    "nome": "o pedido do histórico sem dizer a conta",
    "arquivo": "lib/checkout/painel/dashboard-buscar-pedido.js",
-   "de": "textoPresumido(impostoDe(String(h.data||''), h.uf))",
+   "de": "textoPresumido(impostoDe(String(h.data||''), h.uf, h.imposto_com_ipi))",
    "para": "''"
   },
   {

@@ -44,13 +44,13 @@
   {
    "nome": "m7 repetida soma",
    "arquivo": "lib/dre-notas.js",
-   "de": "if (antes !== undefined && (FORCA[d.situacao] || 0) <= (FORCA[antes] || 0))",
+   "de": "if (antes !== undefined && (f < fa || (f === fa && !faltaLer(g.json.get(d.chave)))))",
    "para": "if (false)"
   },
   {
    "nome": "m8 autorizada não troca",
    "arquivo": "lib/dre-notas.js",
-   "de": "(FORCA[d.situacao] || 0) <= (FORCA[antes] || 0)",
+   "de": "(f < fa || (f === fa && !faltaLer(g.json.get(d.chave))))",
    "para": "true"
   },
   {
