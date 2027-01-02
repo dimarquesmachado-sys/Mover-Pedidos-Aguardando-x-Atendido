@@ -19,9 +19,9 @@
   },
   {
    "nome": "s3 o já pego conta como saído sem separar",
-   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "qtd: x.precisa - x.pego - (x.mao || 0) }",
-   "para": "qtd: x.precisa - (x.mao || 0) }"
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "const qtd = Math.max(0, levaram + x.qtd - bipadas) -",
+   "para": "const qtd = Math.max(0, levaram + x.qtd) -"
   },
   {
    "nome": "s4 o Full do ML entra",
@@ -32,14 +32,8 @@
   {
    "nome": "s5 a 2ª caixa do produto fica de fora",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "GVOL.itensComCaixas(CACHE_DIR, itensDoPedido(o.snap)).itens, r =",
-   "para": "itensDoPedido(o.snap), r ="
-  },
-  {
-   "nome": "s6 o sem SKU entra",
-   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "x.sku && x.sku !== '(sem SKU)' && x.qtd > 0",
-   "para": "x.sku && x.qtd > 0"
+   "de": "GVOL.itensComCaixas(CACHE_DIR, itensDoPedido(o.snap)).itens, (s)",
+   "para": "itensDoPedido(o.snap), (s)"
   },
   {
    "nome": "s7 o produto só em caixa fechada fica sem recontar",
@@ -96,16 +90,10 @@
    "para": "x.caixa ? esta : null"
   },
   {
-   "nome": "s16 a peça na mão conta como saída sem separar",
-   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "qtd: x.precisa - x.pego - (x.mao || 0) }",
-   "para": "qtd: x.precisa - x.pego }"
-  },
-  {
-   "nome": "s17 a peça na mão serve a dois pedidos",
+   "nome": "s17 a peça bipada serve a dois pedidos",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (pid !== alvo && sairam.has(pid)) mao -=",
-   "para": "if (false) mao -="
+   "de": "if (p !== alvo && sairam.has(p)) levaram += precisa[p];",
+   "para": ";"
   },
   {
    "nome": "s18 as linhas do mesmo produto não somam",
@@ -130,6 +118,12 @@
    "arquivo": "lib/galpao-trocados.js",
    "de": "Date.parse(y.em) - Date.parse(x.em)",
    "para": "Date.parse(x.em) - Date.parse(y.em)"
+  },
+  {
+   "nome": "s22 o que os outros já levaram sem baixar é dito de novo",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": " - Math.max(0, levaram - bipadas);",
+   "para": ";"
   }
  ]
 }
