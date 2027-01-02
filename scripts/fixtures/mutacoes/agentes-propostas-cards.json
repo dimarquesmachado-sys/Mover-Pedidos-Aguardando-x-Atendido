@@ -163,14 +163,44 @@
   {
    "nome": "o título não ocupa a tabela toda",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "colspan=\"' + (flex ? 4 : 3)",
-   "para": "colspan=\"' + (flex ? 3 : 3)"
+   "de": "colspan=\"' + (flex ? 5 : 4)",
+   "para": "colspan=\"' + (flex ? 4 : 4)"
   },
   {
    "nome": "o que fica diz Trocar para",
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "tem[i1][1].nome === 'Fica' ? 'O que fica'",
    "para": "false ? 'O que fica'"
+  },
+  {
+   "nome": "o lucro por unidade é o do pedido todo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "Math.round(Math.round(v * 100) / un) / 100; return",
+   "para": "Math.round(Math.round(v * 100) / 1) / 100; return"
+  },
+  {
+   "nome": "o lucro por unidade perde o ao menos",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "porUn = (de, ate, un, min) =>",
+   "para": "porUn = (de, ate, un, min0, min) =>"
+  },
+  {
+   "nome": "o milhar quebra o lucro por unidade",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "String(t).replace(/\\./g, '')",
+   "para": "String(t)"
+  },
+  {
+   "nome": "a faixa igual no centavo se repete",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "ate: b === a ? null : b",
+   "para": "ate: b"
+  },
+  {
+   "nome": "o quadro divide pela quantidade errada",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "deUn(f.envio, f.min)",
+   "para": "deUn(f.envio, 1)"
   }
  ]
 }

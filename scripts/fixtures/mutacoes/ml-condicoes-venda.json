@@ -357,6 +357,48 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "return n.nao_sei ? '<div class=\"nd\">A '",
    "para": "return false ? '<div class=\"nd\">A '"
+  },
+  {
+   "nome": "o1 o motivo de fora do catálogo é ignorado",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "c.reason.includes(FORA)) return",
+   "para": "false) return"
+  },
+  {
+   "nome": "o2 não pergunta ao anúncio",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "x && x.id === id && x.catalog_listing === false",
+   "para": "false"
+  },
+  {
+   "nome": "o3 sem o campo vira fora do catálogo",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "x.catalog_listing === false",
+   "para": "!x.catalog_listing"
+  },
+  {
+   "nome": "o4 a resposta de outro anúncio vale",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "x && x.id === id &&",
+   "para": "x &&"
+  },
+  {
+   "nome": "o5 a queda vale como resposta",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "r.status === 200 && r.body",
+   "para": "r.body"
+  },
+  {
+   "nome": "o6 não diz o que veio",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "(veio.length ?",
+   "para": "(false ?"
+  },
+  {
+   "nome": "o7 o motivo sai em inglês",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "tem(MOTIVO, String(x)) ?",
+   "para": "false ?"
   }
  ]
 }
