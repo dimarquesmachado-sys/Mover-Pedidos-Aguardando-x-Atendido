@@ -449,7 +449,7 @@ let preenchendo = null;
 function preencher(x){
   const eu = preenchendo && preenchendo.anuncio === x.anuncio ? preenchendo : null, q = eu ? eu.fim : x.preenchido, p = x.plano_atacado;
   if (eu && !q) return ' <small class="atencao">… conferindo e mudando no Mercado Livre</small>';
-  return (x.preencher ? ' <button type="button" class="verml" data-preencher="' + esc(x.anuncio) + '"' + (preenchendo && !preenchendo.fim ? ' disabled' : '') + '>' + ({ minimo: x.atacado.length ? 'Trocar pelo que compensa' : 'Preencher o que compensa', fica: 'Deixar só o que compensa', tira: 'Tirar o atacado' }[p.modo]) + '</button> <small class="nd">' + (p.faixas.length ? 'fica ' + p.faixas.map((f) => f.min + ' a ' + reais(f.preco)).join(', ') : 'nenhuma quantidade dá ' + pct(margem.atacado_min)) + '</small>' : '') +
+  return (x.preencher ? ' <button type="button" class="verml" data-preencher="' + esc(x.anuncio) + '"' + (preenchendo && !preenchendo.fim ? ' disabled' : '') + '>' + ({ minimo: p.porque === 'barato' ? 'Trocar pelo recomendado (o de hoje está barato demais)' : x.atacado.length ? 'Trocar pelo que compensa' : 'Preencher o que compensa', fica: 'Deixar só o que compensa', tira: 'Tirar o atacado' }[p.modo]) + '</button> <small class="nd">' + (p.faixas.length ? 'fica ' + p.faixas.map((f) => f.min + ' a ' + reais(f.preco)).join(', ') : 'nenhuma quantidade dá ' + pct(margem.atacado_min)) + '</small>' : '') +
     (q ? ' <small class="' + ({ confirmado: 'bom', nao_confirmado: 'atencao' }[q.resultado] || 'ruim') + '">' + ({ confirmado: '✓ Atacado ajustado no Mercado Livre', nao_confirmado: 'Sem confirmação' }[q.resultado] || 'Não mudou') + (q.motivo ? ': ' + esc(q.motivo) : '') + '.</small>' : '');
 }
 async function preencherNoML(id){
