@@ -7,13 +7,13 @@
  "mutacoes": [
   {"nome": "m1 o regime normal vira certo no Simples", "arquivo": "lib/nf-regime-vigia.js", "de": "simples: ['1', '2'],", "para": "simples: ['1', '2', '3'],"},
   {"nome": "m2 o Simples vira certo no Presumido", "arquivo": "lib/nf-regime-vigia.js", "de": "presumido: ['3'] }", "para": "presumido: ['1', '3'] }"},
-  {"nome": "m3 a já avisada é julgada de novo", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!s || s.regime_avisado) continue;", "para": "if (!s) continue;"},
+  {"nome": "m3 a já avisada é julgada de novo", "arquivo": "lib/nf-regime-vigia.js", "de": "if (s.regime_avisado) continue;", "para": ""},
   {"nome": "m4 a nota anexada à mão é julgada", "arquivo": "lib/nf-regime-vigia.js", "de": "snap && !snap.nf_anexada && snap.nf", "para": "snap && snap.nf"},
   {"nome": "m5 sem teto de leituras", "arquivo": "lib/nf-regime-vigia.js", "de": "r.lidas >= MAX_LER || ", "para": ""},
-  {"nome": "m6 relê nota de empresa (ou mês) sem mudança", "arquivo": "lib/nf-regime-vigia.js", "de": "!c.config.regimes.some((x) => x.de < g.de) || ", "para": ""},
+  {"nome": "m6 relê nota de empresa (ou mês) sem mudança", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!c.config.regimes.some((x) => x.de < g.de)) { e.de_antes++; continue; }", "para": ""},
   {"nome": "m7 a sem resposta é perguntada a todo ciclo", "arquivo": "lib/nf-regime-vigia.js", "de": " || cedo('|le|' + id, SEM_RESPOSTA_MS)) continue;", "para": ") continue;"},
-  {"nome": "m8 a relida sem o regime troca a que havia", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!novo || !novo.crt) continue;", "para": "if (!novo) continue;"},
-  {"nome": "m9 marca avisada sem ter gravado o aviso", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!x.gravou) continue;", "para": ""},
+  {"nome": "m8 a relida sem o regime troca a que havia", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!novo || !novo.crt) {", "para": "if (!novo) {"},
+  {"nome": "m9 marca avisada sem ter gravado o aviso", "arquivo": "lib/nf-regime-vigia.js", "de": "'Saiu como ' + veio + ', e a empresa está no ' + DC.REGIMES[g.regime], COMO)) continue;", "para": "'Saiu como ' + veio + ', e a empresa está no ' + DC.REGIMES[g.regime], COMO) && false) continue;"},
   {"nome": "m10 pergunta ao Bling a todo ciclo", "arquivo": "lib/nf-regime-vigia.js", "de": "if (cedo('|sit|' + t.nfe_id, DE_NOVO_MS)) continue;", "para": ""},
   {"nome": "m11 tira o aviso sem a nota estar cancelada", "arquivo": "lib/nf-regime-vigia.js", "de": "if (sit === CANCELADA && ", "para": "if (sit !== null && "},
   {"nome": "m12 não confere se o ciclo ainda é o dono", "arquivo": "lib/nf-regime-vigia.js", "de": " o.exigir('conferir o regime da nota');", "para": ""},
@@ -24,6 +24,19 @@
   {"nome": "m17 o texto entra cru", "arquivo": "lib/checkout/painel/painel-regime-nf.js", "de": "(t.detalhe ? ' · ' + _e(t.detalhe) : '') + '<br><span style=\"opacity:.85\">' + _e(t.motivo) + '.</span>'", "para": "(t.detalhe ? ' · ' + t.detalhe : '') + '<br><span style=\"opacity:.85\">' + _e(t.motivo) + '.</span>'"},
   {"nome": "m18 o aviso não aparece na tela", "arquivo": "lib/checkout/painel/painel-galpao.html", "de": "    h += avisoRegimeNF(d.travadas, _e);", "para": "    void avisoRegimeNF;"},
   {"nome": "m19 a pergunta ao Bling não respeita a falha", "arquivo": "lib/nf-regime-vigia.js", "de": "q && q.ok !== false && q.data", "para": "q.data"},
-  {"nome": "m20 o regime do mês seguinte vale pra nota de dezembro", "arquivo": "lib/nf-regime-vigia.js", "de": "DC.regimeDoMes(c.config, mes)", "para": "DC.regimeDoMes(c.config, '2027-06')"}
+  {"nome": "m20 o regime do mês seguinte vale pra nota de dezembro", "arquivo": "lib/nf-regime-vigia.js", "de": "DC.regimeDoMes(c.config, mes)", "para": "DC.regimeDoMes(c.config, '2027-06')"},
+  {"nome": "m21 a sem leitura conta como certa", "arquivo": "lib/nf-regime-vigia.js", "de": "{ e.sem_leitura++; continue; } if (s.regime_avisado)", "para": "{ e.certas++; continue; } if (s.regime_avisado)"},
+  {"nome": "m22 a que não se leu não é contada", "arquivo": "lib/nf-regime-vigia.js", "de": "      e.sem_leitura++; if (r.lidas", "para": "      if (r.lidas"},
+  {"nome": "m23 avisa na 1ª falha", "arquivo": "lib/nf-regime-vigia.js", "de": "vezes === VEZES && avisar(", "para": "vezes === 1 && avisar("},
+  {"nome": "m24 avisa de novo a cada falha", "arquivo": "lib/nf-regime-vigia.js", "de": "avisa = vezes === VEZES &&", "para": "avisa = vezes >= VEZES &&"},
+  {"nome": "m25 o aviso que não gravou se perde", "arquivo": "lib/nf-regime-vigia.js", "de": "vezes === VEZES && !avisa ? VEZES - 1 : vezes", "para": "vezes"},
+  {"nome": "m26 leu e o aviso fica", "arquivo": "lib/nf-regime-vigia.js", "de": "if (s.regime_vezes >= VEZES) T.resolverAviso(o.CACHE_DIR, NAO_LI, id);", "para": ""},
+  {"nome": "m27 o pedido saiu e a não lida fica", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!daqui.has(String(t.nfe_id))) T.resolverAviso(o.CACHE_DIR, NAO_LI, t.nfe_id);", "para": ";"},
+  {"nome": "m28 lista vazia tira os avisos", "arquivo": "lib/nf-regime-vigia.js", "de": "if (o.atendidos.length) for", "para": "for"},
+  {"nome": "m29 conta sem ter lido a lista", "arquivo": "lib/nf-regime-vigia.js", "de": "} catch (x) { return r; }   /* (a tela já diz", "para": "} catch (x) { avisos = []; }   /* (a tela já diz"},
+  {"nome": "m30 a rota não diz o que foi conferido", "arquivo": "lib/checkout/rotas-comuns.js", "de": "travadas: l, regime: require('../nf-regime-vigia').estado(CACHE_DIR),", "para": "travadas: l,"},
+  {"nome": "m31 a nota sem leitura some da tela", "arquivo": "lib/checkout/painel/painel-regime-nf.js", "de": "['regime_nao_li', ' nota sem", "para": "['regime_nada', ' nota sem"},
+  {"nome": "m32 a de antes da mudança vira sem leitura", "arquivo": "lib/nf-regime-vigia.js", "de": "{ e.de_antes++; continue; }", "para": "{ e.sem_leitura++; continue; }"},
+  {"nome": "m33 a sem data não é contada", "arquivo": "lib/nf-regime-vigia.js", "de": "{ e.sem_leitura++; continue; } const g", "para": "{ continue; } const g"}
  ]
 }

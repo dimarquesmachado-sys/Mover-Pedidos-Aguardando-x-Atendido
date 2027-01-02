@@ -18,7 +18,7 @@ function empresa(regimes) {
   e.roda = () => V.noCiclo({ CACHE_DIR: d, atendidos: e.atendidos, readJson, writeJson, agora: () => e.agora, pausa: async () => { e.pausas++; }, exigir: (o) => { e.confere.push(o); },
     dadosNFSimp: async (nf, num) => { e.lidas.push([nf, num]); const c = e.crt[nf]; if (c === 'caiu') throw new Error('rede'); return c === undefined ? null : Object.assign({}, e.nota(nf - 9000), { crt: c || undefined, relida: true }); },
     blingGet: async (u) => { e.perguntas.push(u); const s = e.sit[u.split('/').pop()]; if (s === 'caiu') throw new Error('rede'); if (s === 'recusou') return { ok: false, status: 500, data: { data: { situacao: 2 } } }; return s === undefined ? { ok: false, status: 429, data: null } : { ok: true, data: { data: { situacao: s } } }; } });
-  e.avisos = () => T.lista(d).filter((t) => t.tipo === 'regime').map((t) => t.nfe_id).sort();
+  e.avisos = (tipo) => T.lista(d).filter((t) => t.tipo === (tipo || 'regime')).map((t) => t.nfe_id).sort(); e.conta = () => { const x = V.estado(d); return x && [x.certas, x.erradas, x.sem_leitura, x.de_antes]; };
   return e;
 }
 
@@ -46,6 +46,8 @@ function empresa(regimes) {
   /* de novo: o mesmo aviso, sem repetir */
   g.sit = { 9001: 5, 9004: 5 }; r = await g.roda(); assert.deepStrictEqual([r.erradas, g.avisos().length, g.nota(1).regime_avisado, g.nota(2).regime_avisado], [0, 2, true, undefined]);
 
+  assert.deepStrictEqual([g.conta(), V.estado(g.d).conferido_em], [[2, 2, 2, 0], '2027-01-02T12:00:00.000Z'], 'certas: a 02 e a de dezembro no Simples; sem leitura: a que não tem os dados e a sem data; a anexada não conta');
+
   /* ═══ 3. as guardadas antes de a peça existir ═══ */
   const v = empresa(MUDOU);
   v.pedido(1, {}); v.pedido(2, {}); v.pedido(3, { dataEmissao: '2026-12-31 10:00:00' }); v.pedido(4, {}); v.pedido(5, {}); v.pedido(6, {}, { nf_anexada: true }); v.crt = { 9001: '1', 9002: '3', 9004: 'caiu', 9005: '' };
@@ -56,8 +58,17 @@ function empresa(regimes) {
   await v.roda(); assert.strictEqual(v.lidas.length, 4, 'as que não responderam esperam');
   v.agora += 59 * 60000; await v.roda(); assert.strictEqual(v.lidas.length, 4); v.agora += 2 * 60000; v.crt[9004] = '1'; r = await v.roda();
   assert.deepStrictEqual([v.lidas.slice(4).map((x) => x[0]), v.avisos()], [[9004, 9005], ['9001', '9004']], 'depois de 1 h, tenta de novo — e só elas');
+  /* a que não se lê em 2 tentativas vira aviso próprio; "não li" nunca conta como certa */
+  assert.deepStrictEqual([v.conta(), v.avisos('regime_nao_li'), v.nota(5).regime_vezes], [[1, 2, 1, 1], ['9005'], 2]);
+  const nl = T.lista(v.d).find((t) => t.tipo === 'regime_nao_li'); assert.ok(nl.numero === '0705' && nl.motivo === 'Não consegui ler se saiu no regime certo' && nl.detalhe === 'pedido 125005 · emitida em 01/01/2027 às 22:12' && /^Abra a nota no Bling e veja o regime antes de despachar/.test(nl.como_resolver), JSON.stringify(nl));
+  v.agora += 61 * 60000; await v.roda(); assert.deepStrictEqual([v.avisos('regime_nao_li').length, v.nota(5).regime_vezes], [1, 3]);
+  T.resolver(v.d, 'regime_nao_li:9005'); v.agora += 61 * 60000; await v.roda(); assert.deepStrictEqual(v.avisos('regime_nao_li'), [], 'a que o admin já conferiu não volta');
+  const w = empresa(MUDOU); w.pedido(1, {}); w.pedido(2, {}); w.pedido(3, {}); w.crt = { 9001: 'caiu', 9002: '', 9003: '' }; await w.roda(); assert.deepStrictEqual([w.avisos('regime_nao_li'), w.conta()], [[], [0, 0, 3, 0]], 'uma falha só não avisa'); w.agora += 61 * 60000; await w.roda(); assert.deepStrictEqual(w.avisos('regime_nao_li'), ['9001', '9002', '9003']);
+  w.crt = { 9001: '3', 9002: '1' }; w.agora += 61 * 60000; r = await w.roda(); assert.deepStrictEqual([w.avisos('regime_nao_li'), w.avisos(), w.conta()], [['9003'], ['9002'], [1, 1, 1, 0]], 'leu: o aviso sai, e a errada vira a errada');
+  w.atendidos = []; await w.roda(); assert.deepStrictEqual(w.avisos('regime_nao_li'), ['9003'], 'lista vazia não prova que saiu'); w.pedido(1, { crt: '3' }); await w.roda(); assert.deepStrictEqual([w.avisos('regime_nao_li'), w.avisos()], [[], ['9002']], 'o pedido deixou o checkout: a não lida sai, a errada fica');
+  const k = empresa(MUDOU); k.pedido(1, { regime_vezes: 1 }); k.crt[9001] = ''; fs.writeFileSync(path.join(k.d, '_nf_travadas.json'), '{cortado'); await k.roda(); assert.strictEqual(k.nota(1).regime_vezes, 1, 'o aviso que não se gravou é tentado de novo'); assert.strictEqual(k.conta(), null, 'sem a lista, não se conta');
   const m = empresa(MUDOU); for (let i = 1; i <= 45; i++) { m.pedido(i, {}); m.crt[9000 + i] = '3'; }
-  r = await m.roda(); assert.strictEqual(r.lidas, 30, 'no máximo 30 por ciclo'); r = await m.roda(); assert.strictEqual(r.lidas, 15); r = await m.roda(); assert.strictEqual(r.lidas, 0);
+  r = await m.roda(); assert.deepStrictEqual([r.lidas, m.conta()], [30, [30, 0, 15, 0]], 'no máximo 30 por ciclo, e as que faltam não são certas'); r = await m.roda(); assert.strictEqual(r.lidas, 15); r = await m.roda(); assert.strictEqual(r.lidas, 0);
 
   /* ═══ 4. o aviso sai ═══ */
   const s = empresa(MUDOU); for (const i of [1, 2, 3, 4]) s.pedido(i, { crt: '1' }); s.sit = { 9001: 2, 9002: { id: 2 }, 9003: 5, 9004: 'caiu' };
@@ -79,7 +90,9 @@ function empresa(regimes) {
   /* ═══ 5. a empresa que não mudou, e a que não tem o regime configurado ═══ */
   const b = empresa([{ regime: 'simples', de: '2026-01' }]); b.pedido(1, { crt: '1' }); b.pedido(2, {}); b.pedido(3, { crt: '3' }); r = await b.roda();
   assert.deepStrictEqual([r, b.lidas, b.avisos()], [{ lidas: 0, erradas: 1, sairam: 0 }, [], ['9003']], 'no Simples: nenhuma leitura a mais, e a que saiu fora do Simples é acusada'); assert.ok(/Saiu como regime normal \(fora do Simples\), e a empresa está no Simples Nacional/.test(T.lista(b.d)[0].motivo));
-  const c = empresa(null); c.pedido(1, { crt: '1' }); c.pedido(2, {}); assert.deepStrictEqual([await c.roda(), c.lidas, c.avisos()], [{ lidas: 0, erradas: 0, sairam: 0 }, [], []]);
+  assert.deepStrictEqual(b.conta(), [1, 1, 0, 1], 'a guardada sem o regime, na empresa que não mudou, não se relê');
+  const c = empresa(null); c.pedido(1, { crt: '1' }); c.pedido(2, {}); assert.deepStrictEqual([await c.roda(), c.lidas, c.avisos()], [{ lidas: 0, erradas: 0, sairam: 0 }, [], []]); assert.strictEqual(c.conta(), null);
+  { const rc = fs.readFileSync(path.join(raiz, 'lib/checkout/rotas-comuns.js'), 'utf8'); assert.ok(rc.includes("travadas: l, regime: require('../nf-regime-vigia').estado(CACHE_DIR),"), 'a /nf-travadas diz o que foi conferido'); }
 
   /* o ciclo das três chama a vigia depois de guardar os dados das notas */
   const ciclo = fs.readFileSync(path.join(raiz, 'lib/checkout/ciclo-empresa.js'), 'utf8'), iC = ciclo.indexOf("require('../nf-regime-vigia').noCiclo({ CACHE_DIR, atendidos, readJson, writeJson, dadosNFSimp, blingGet,");
@@ -97,6 +110,9 @@ function empresa(regimes) {
   h = await tela(false, [nota(701)]); assert.ok(/regime errado/.test(h.innerHTML) && !/<button/.test(h.innerHTML), 'quem separa vê que não é pra despachar, sem o botão');
   h = await tela(true, [1, 2, 3, 4, 5, 6, 7, 8].map((i) => nota(700 + i))); assert.ok(/8 notas saíram no regime errado/.test(h.innerHTML) && /… e mais 2/.test(h.innerHTML) && (h.innerHTML.match(/Já resolvi/g) || []).length === 6 && (h.innerHTML.match(/Mude o regime/g) || []).length === 1);
   h = await tela(true, [Object.assign(nota(1), { nfe_id: "7');x('", numero: '<i>9', detalhe: '<img src=x>', motivo: 'a & <b>', como_resolver: '<u>' })]); assert.ok(!/<img|<i>|<u>|onclick/.test(h.innerHTML) && /&lt;img src=x&gt;/.test(h.innerHTML), h.innerHTML);
+  const nli = (i) => Object.assign({}, nl, { nfe_id: String(i), numero: '0' + i }); h = await tela(true, [nli(801), nota(701), ml]);
+  assert.ok(h.innerHTML.indexOf('1 nota saiu no regime errado') < h.innerHTML.indexOf('1 nota sem o regime conferido.') && h.innerHTML.indexOf('sem o regime conferido') < h.innerHTML.indexOf('NF 130031') && h.innerHTML.includes("tirarNFTravada('regime_nao_li:801','0801')\">Já conferi<") && (h.innerHTML.match(/margin-top:10px/g) || []).length === 2, h.innerHTML);
+  h = await tela(true, [nli(1), nli(2)]); assert.ok(/2 notas sem o regime conferido\./.test(h.innerHTML) && !/regime errado/.test(h.innerHTML) && !/margin-top:10px/.test(h.innerHTML));
   h = await tela(true, [ml]); assert.ok(!/regime/.test(h.innerHTML));
   console.log('ok — a nota que sai no regime errado vira aviso vermelho no checkout, de qualquer canal; relê as guardadas antes, sem gastar cota à toa; e sai quando é cancelada');
   process.exit(0);

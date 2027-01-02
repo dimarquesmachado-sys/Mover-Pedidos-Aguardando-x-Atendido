@@ -364,6 +364,9 @@ const rpc = (method, params, id) => ({ jsonrpc: '2.0', id: id === undefined ? 1 
       assert.deepStrictEqual(nt.travadas, [{ numero: '4512', motivo: 'CEP do destinatário', como_resolver: 'corrija e reemita', desde: '2026-12-20T10:00:00Z', tentativas: 3, ultima: '2026-12-22T10:00:00Z' }]);
       assert.ok(!JSON.stringify(nt).includes('João') && !JSON.stringify(nt).includes('123.456') && !JSON.stringify(nt).includes('2000001'), 'dado de cliente ou número de pedido saiu na nota travada');
       assert.strictEqual(nt.total, 1);
+      assert.strictEqual(nt.regime_das_notas, null);
+      responde = () => ({ status: 200, corpo: { ok: true, total: 0, travadas: [], regime: { conferido_em: 'x', certas: 5, erradas: 0, sem_leitura: 2, de_antes: 1 } } });
+      assert.deepStrictEqual((await K.executar('notas_travadas', { empresa: 'girassol' })).regime_das_notas, { conferido_em: 'x', certas: 5, erradas: 0, sem_leitura: 2, de_antes: 1 }, 'lista vazia não é "tudo certo": quantas notas foram conferidas vem junto');
       /* lista ilegível NÃO é "nenhuma travada" (A079) */
       responde = () => ({ status: 500, corpo: { ok: false, ilegivel: true, erro: 'x' } });
       const il = await K.executar('notas_travadas', { empresa: 'girassol' });
