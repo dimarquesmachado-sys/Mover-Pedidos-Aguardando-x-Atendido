@@ -56,7 +56,8 @@ const NUM_CHAVES = { 'rotas-contagem': 20, 'rotas-separacao': 16, 'rotas-backfil
     { const conf = agora.recebe['rotas-conferido'];
       const galpao = !!require('../lib/checkout/config-empresa').configCheckout(E.id).galpao;
       assert.strictEqual(conf && conf.travaDaFinalizacao, galpao ? '«função sem nome»' : null, emp + ': o conferido recebe a trava do WMS só com o galpão ligado na ficha');
-      if (conf) delete conf.travaDaFinalizacao; }
+      assert.strictEqual(conf && conf.aposFinalizar, galpao ? '«função sem nome»' : null, emp + ': e a recontagem do que saiu sem separar, também');   /* 02/01/2027 */
+      if (conf) { delete conf.travaDaFinalizacao; delete conf.aposFinalizar; } }
     for (const n of L.PECAS) {
       assert.ok(agora.recebe[n], emp + ': a ligação de hoje não cria a peça ' + n);
       assert.deepStrictEqual(agora.recebe[n], antes.recebe[n], emp + ': a peça ' + n + ' NÃO recebe o que recebia do bloco escrito à mão');

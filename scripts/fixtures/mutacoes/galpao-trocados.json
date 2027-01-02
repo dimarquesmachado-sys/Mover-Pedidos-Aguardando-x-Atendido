@@ -51,8 +51,8 @@
     {
       "nome": "b2 a caixa fechada entra",
       "arquivo": "lib/galpao-ciclica.js",
-      "de": "it.fechada !== true && trocados[it.sku]",
-      "para": "trocados[it.sku]"
+      "de": "(it.fechada !== true || (trocados[it.sku].saiu > 0",
+      "para": "(true || (trocados[it.sku].saiu > 0"
     },
     {
       "nome": "b3 a troca vai pro fim da fila",
@@ -93,8 +93,8 @@
     {
       "nome": "c4 a tarefa sai verde",
       "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-      "de": "x.motivo === 'divergencia' || x.motivo === 'trocado' ?",
-      "para": "x.motivo === 'divergencia' ?"
+      "de": "x.motivo === 'divergencia' || x.motivo === 'trocado' || x.motivo === 'saiu' ?",
+      "para": "x.motivo === 'divergencia' || x.motivo === 'saiu' ?"
     },
     {
       "nome": "d1 guardar não anota a troca",

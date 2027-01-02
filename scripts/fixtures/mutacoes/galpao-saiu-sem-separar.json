@@ -1,0 +1,68 @@
+{
+ "origem": "02/01/2027 — o dono: \"se vai ser abatido certinho … sem contar dobrado\": o pedido que o admin libera vai embora sem o bipe que baixa a contagem",
+ "testes": [
+  "scripts/teste-galpao-saiu-sem-separar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "s1 a finalização não avisa",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "if (aposFinalizar) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "s2 o aviso que estoura derruba a finalização",
+   "arquivo": "lib/checkout/rotas-conferido.js",
+   "de": "catch (e) { af = { ok: false, erro: String((e && e.message) || e).slice(0, 160) }; }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "s3 o já pego conta como saído sem separar",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "qtd: x.precisa - x.pego }",
+   "para": "qtd: x.precisa }"
+  },
+  {
+   "nome": "s4 o Full do ML entra",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (!o.snap || o.snap.full_ml) return { ok: true, saiu: [] };",
+   "para": ""
+  },
+  {
+   "nome": "s5 a 2ª caixa do produto fica de fora",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "GVOL.itensComCaixas(CACHE_DIR, itensDoPedido(o.snap)).itens",
+   "para": "itensDoPedido(o.snap)"
+  },
+  {
+   "nome": "s6 o sem SKU entra",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "x.sku && x.sku !== '(sem SKU)' && x.qtd > 0",
+   "para": "x.sku && x.qtd > 0"
+  },
+  {
+   "nome": "s7 o produto só em caixa fechada fica sem recontar",
+   "arquivo": "lib/galpao-ciclica.js",
+   "de": "(it.fechada !== true || (trocados[it.sku].saiu > 0 && !comSolta.has(it.sku)))",
+   "para": "it.fechada !== true"
+  },
+  {
+   "nome": "s8 com peça solta, a caixa fechada também",
+   "arquivo": "lib/galpao-ciclica.js",
+   "de": "trocados[it.sku].saiu > 0 && !comSolta.has(it.sku)",
+   "para": "trocados[it.sku].saiu > 0"
+  },
+  {
+   "nome": "s9 a anotação apaga a troca de antes",
+   "arquivo": "lib/galpao-trocados.js",
+   "de": "...(ja && ja.veio ? { nota: ja.nota, veio: ja.veio, dizia: ja.dizia } : {})",
+   "para": ""
+  },
+  {
+   "nome": "s10 o texto é o da troca",
+   "arquivo": "lib/galpao-ciclica.js",
+   "de": "if (tr && tr.t.saiu > 0)",
+   "para": "if (false)"
+  }
+ ]
+}

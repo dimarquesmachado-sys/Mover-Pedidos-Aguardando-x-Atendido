@@ -121,8 +121,8 @@
   {
    "nome": "t6 a divergência verde",
    "arquivo": "lib/checkout/rotas-galpao-tarefas.js",
-   "de": "prioridade: x.motivo === 'divergencia' || x.motivo === 'trocado' ? 'amarela' : 'verde',",
-   "para": "prioridade: x.motivo === 'trocado' ? 'amarela' : 'verde',"
+   "de": "prioridade: x.motivo === 'divergencia' || x.motivo === 'trocado' || x.motivo === 'saiu' ? 'amarela' : 'verde',",
+   "para": "prioridade: x.motivo === 'trocado' || x.motivo === 'saiu' ? 'amarela' : 'verde',"
   },
   {
    "nome": "t10 o link sem a posição",
