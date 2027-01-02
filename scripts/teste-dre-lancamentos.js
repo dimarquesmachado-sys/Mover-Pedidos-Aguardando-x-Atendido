@@ -371,7 +371,7 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     t.acao('vista');
     assert.ok(/<b>1,00<\/b>/.test(els.lista.innerHTML) && /desde mar\/2027/.test(els.lista.innerHTML) && els.status.hidden, 'o que só começa depois aparece e não soma');
     t.acao('abrir', 'R1@2027-01'); assert.ok(/mes=2027-01$/.test(espera[1].u)); espera[1].ok(resp('2027-01', [item])); await volta();
-    assert.ok(t.ver().aberto.id === 'R1@2027-01' && t.ver().aberto.daqui && /name="proximos" checked>De jan\/2027 em diante/.test(els.lado.innerHTML) && !/data-acao="apagar"/.test(els.lado.innerHTML));
+    assert.ok(t.ver().aberto.id === 'R1@2027-01' && t.ver().aberto.daqui && /title="Marcado: o que você mudar agora vale de jan\/2027 em diante\. Desmarcado: muda só este mês\. Ele continua repetindo dos dois jeitos"><input type="checkbox" name="proximos" checked>Mudar também os próximos meses<\/label>/.test(els.lado.innerHTML) && !/>De jan\/2027 em diante</.test(els.lado.innerHTML) && !/data-acao="apagar"/.test(els.lado.innerHTML));
     t.mexe(); t.salvar();
     { const p = JSON.parse(espera[2].o.body); assert.deepStrictEqual([p.acao, p.id, p.proximos, p.ate, p.ate_lido, p.dados.centavos], ['mudar', 'R1@2027-01', true, '2027-06', null, 200]); }
     espera[2].nao(new Error('caiu')); await volta(); await volta();
