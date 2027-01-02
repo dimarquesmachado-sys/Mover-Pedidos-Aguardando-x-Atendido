@@ -173,13 +173,21 @@ function doNome(nomes, texto, tem){
 const doFornecedor = (nomes, texto) => { const k = chaveNome(texto), x = k ? (nomes || []).find((n) => chaveNome(n.fornecedor) === k) : null; return x ? x.fornecedor : null; };
 /* o que a TELA preencheu (e a pessoa não mexeu) conta como vazio: quem escolhe a sugestão errada e depois a certa fica com a categoria da certa */
 const livre = (auto, campo, v) => (auto && auto[campo] && auto[campo] === v ? '' : v);
+/* o que pôr em cada campo por causa do nome escrito: { grafia, por: { campo: valor } } — `por` só traz o que MUDA. O campo da pessoa (escolhido ou escrito por ela) nunca entra.
+   O campo vazio, ou que a própria tela preencheu: com um nome de antes, fica com o dele (a categoria que o formulário não oferece, o fornecedor e o sócio que ele não tem: vazio);
+   sem nome de antes, o que a tela tinha posto SAI (Codex, PR #2801: trocar "Faxina" por "Aluguel novo" não pode salvar a categoria e a Maria da faxina) */
+function porNome(nomes, texto, tem, auto){
+  const v = { categoria: livre(auto, 'categoria', tem.categoria), fornecedor: livre(auto, 'fornecedor', tem.fornecedor), socio: livre(auto, 'socio', tem.socio) }, por = {};
+  const r = doNome(nomes, texto, Object.assign({}, tem, v)), quer = r ? { categoria: r.categoria || '', fornecedor: r.fornecedor || '', socio: r.socio || '' } : { categoria: '', fornecedor: '', socio: '' };
+  for (const c of ['categoria', 'fornecedor', 'socio']) if (v[c] === '' && quer[c] !== tem[c]) por[c] = quer[c];
+  return { grafia: r ? r.descricao : null, por };
+}
 function usarNome(grafia){
   const f = $('form').elements, valores = (s) => [...s.options].map((o) => o.value).filter(Boolean), a = aberto.auto || (aberto.auto = {});
-  const r = doNome(D.nomes, f.descricao.value, { categoria: livre(a, 'categoria', f.categoria.value), fornecedor: livre(a, 'fornecedor', f.fornecedor.value.trim()), socio: livre(a, 'socio', f.socio.value), categorias: valores(f.categoria), socios: valores(f.socio) });
-  if (!r) return;
-  if (grafia) f.descricao.value = r.descricao;
-  if (r.fornecedor !== null) f.fornecedor.value = a.fornecedor = r.fornecedor;
-  if (r.categoria) { f.categoria.value = a.categoria = r.categoria; if (livre(a, 'socio', f.socio.value) === '') { f.socio.value = r.socio || ''; a.socio = r.socio || ''; } socioAparece(); ateAparece(); }
+  const r = porNome(D.nomes, f.descricao.value, { categoria: f.categoria.value, fornecedor: f.fornecedor.value.trim(), socio: f.socio.value, categorias: valores(f.categoria), socios: valores(f.socio) }, a);
+  if (grafia && r.grafia) f.descricao.value = r.grafia;
+  for (const c of Object.keys(r.por)) f[c].value = a[c] = r.por[c];
+  if ('categoria' in r.por || 'socio' in r.por) { socioAparece(); ateAparece(); }
 }
 const simples = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const tamanho = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');

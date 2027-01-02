@@ -372,12 +372,6 @@
    "para": "const livre = (auto, campo, v) => v;"
   },
   {
-   "nome": "t15 a categoria preenchida pela tela não é trocada pela sugestão seguinte",
-   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
-   "de": "categoria: livre(a, 'categoria', f.categoria.value)",
-   "para": "categoria: f.categoria.value"
-  },
-  {
    "nome": "n13 o modelo apagado desde o 1º mês continua sugerido",
    "arquivo": "lib/dre-lancamentos.js",
    "de": "if ((r.ate === null || r.ate >= r.de) && !visto.has(",
@@ -396,12 +390,6 @@
    "para": "const k = l.recorrente ? l.recorrente : null,"
   },
   {
-   "nome": "t16 o fornecedor que a tela pôs fica quando o nome seguinte não tem",
-   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
-   "de": "if (r.fornecedor !== null) f.fornecedor.value = a.fornecedor = r.fornecedor;",
-   "para": "if (r.fornecedor) f.fornecedor.value = a.fornecedor = r.fornecedor;"
-  },
-  {
    "nome": "t17 o nome sem fornecedor não manda tirar o da tela",
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "fornecedor: !tem.fornecedor ? x.fornecedor : null,",
@@ -418,6 +406,72 @@
    "arquivo": "lib/dre-lancamentos.js",
    "de": "    ver(l, l.mes, repetido);",
    "para": "    if (!repetido) ver(l, l.mes, repetido);"
+  },
+  {
+   "nome": "t15 a categoria que a tela pôs não acompanha o nome seguinte",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const v = { categoria: livre(auto, 'categoria', tem.categoria),",
+   "para": "const v = { categoria: tem.categoria,"
+  },
+  {
+   "nome": "t16 o fornecedor que a tela pôs não acompanha o nome seguinte",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "fornecedor: livre(auto, 'fornecedor', tem.fornecedor), socio: livre(auto, 'socio', tem.socio) }, por = {};",
+   "para": "fornecedor: tem.fornecedor, socio: livre(auto, 'socio', tem.socio) }, por = {};"
+  },
+  {
+   "nome": "t18 o sócio que a tela pôs não acompanha o nome seguinte",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "socio: livre(auto, 'socio', tem.socio) }, por = {};",
+   "para": "socio: tem.socio }, por = {};"
+  },
+  {
+   "nome": "t19 sem nome de antes, o que a tela pôs fica",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "for (const c of ['categoria', 'fornecedor', 'socio']) if (v[c] === '' && quer[c] !== tem[c]) por[c] = quer[c];",
+   "para": "if (r) for (const c of ['categoria', 'fornecedor', 'socio']) if (v[c] === '' && quer[c] !== tem[c]) por[c] = quer[c];"
+  },
+  {
+   "nome": "t20 o campo da pessoa é trocado",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (v[c] === '' && quer[c] !== tem[c]) por[c] = quer[c];",
+   "para": "if (quer[c] !== tem[c]) por[c] = quer[c];"
+  },
+  {
+   "nome": "t21 o que não muda também é escrito",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (v[c] === '' && quer[c] !== tem[c]) por[c] = quer[c];",
+   "para": "if (v[c] === '') por[c] = quer[c];"
+  },
+  {
+   "nome": "t22 a categoria que o formulário não oferece deixa a anterior",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "quer = r ? { categoria: r.categoria || '',",
+   "para": "quer = r ? { categoria: r.categoria || tem.categoria,"
+  },
+  {
+   "nome": "t23 o nome sem fornecedor deixa o anterior",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "fornecedor: r.fornecedor || '', socio: r.socio || '' } :",
+   "para": "fornecedor: r.fornecedor || tem.fornecedor, socio: r.socio || '' } :"
+  },
+  {
+   "nome": "t24 o nome sem sócio deixa o anterior",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "socio: r.socio || '' } :",
+   "para": "socio: r.socio || tem.socio } :"
+  },
+  {
+   "nome": "t25 a grafia vem mesmo sem nome de antes",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "return { grafia: r ? r.descricao : null, por };",
+   "para": "return { grafia: texto, por };"
+  },
+  {
+   "nome": "t26 a tela não escreve o que a conta mandou",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "  for (const c of Object.keys(r.por)) f[c].value = a[c] = r.por[c];\n",
+   "para": ""
   }
  ]
 }
