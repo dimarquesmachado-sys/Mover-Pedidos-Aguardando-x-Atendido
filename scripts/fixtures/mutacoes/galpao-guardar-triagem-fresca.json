@@ -7,8 +7,8 @@
   {
    "nome": "m1 a rota volta a decidir pela resposta guardada",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "triagem().triagemDe({ empresa: EU, nota: String(body.nota), fresca: true });",
-   "para": "triagem().triagemDe({ empresa: EU, nota: String(body.nota) });"
+   "de": "triagemDaNota(itDev.nota, true)",
+   "para": "triagemDaNota(itDev.nota)"
   },
   {
    "nome": "m2 o leitor ignora o `fresca`",
