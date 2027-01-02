@@ -7,8 +7,8 @@
   {
    "nome": "a variação leva as do pai",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "return por(alvo, fonte, base);",
-   "para": "return por(alvo, base, base);"
+   "de": "return por(alvo, fonte, base, trocar);",
+   "para": "return por(alvo, base, base, trocar);"
   },
   {
    "nome": "a variação sem foto própria fica sem",
@@ -25,13 +25,13 @@
   {
    "nome": "mexe em quem já tem foto",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "const tem = quantas(alvo); if (tem) return { jaTinha: tem };",
+   "de": "if (tem && !trocar) return { jaTinha: tem };",
    "para": ""
   },
   {
    "nome": "a variação que já tem foto lê a origem à toa e é trocada",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "    if (quantas(alvo)) return { jaTinha: quantas(alvo) };\n    const fonte",
+   "de": "    if (quantas(alvo) && !trocar) return { jaTinha: quantas(alvo) };\n    const fonte",
    "para": "    alvo.midia = null;\n    const fonte"
   },
   {
@@ -85,7 +85,7 @@
   {
    "nome": "para no primeiro pedaço",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "proximo: i0 + LOTE < alvos.length ? i0 + LOTE : null",
+   "de": "proximo: !parou && i0 + LOTE < alvos.length ? i0 + LOTE : null",
    "para": "proximo: null"
   },
   {
@@ -109,8 +109,8 @@
   {
    "nome": "uma que cai derruba todas",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "        try { itens.push(Object.assign({ qual }, f ? await daVariacao(f, t.lidas.get(f.id), base, vezes, ehExtra) : (!quantas(kit) && t.pai) || await por(kit, base, base))); }\n        catch (e) {",
-   "para": "        itens.push(Object.assign({ qual }, f ? await daVariacao(f, t.lidas.get(f.id), base, vezes, ehExtra) : (!quantas(kit) && t.pai) || await por(kit, base, base)));\n        if (0) { const e = {};"
+   "de": "        try { itens.push(Object.assign({ qual }, f ? await daVariacao(f, t.lidas.get(f.id), base, vezes, ehExtra, trocar) : ((trocar || !quantas(kit)) && t.pai) || await por(kit, base, base, trocar))); }\n        catch (e) {",
+   "para": "        itens.push(Object.assign({ qual }, f ? await daVariacao(f, t.lidas.get(f.id), base, vezes, ehExtra, trocar) : ((trocar || !quantas(kit)) && t.pai) || await por(kit, base, base, trocar)));\n        if (0) { const e = {};"
   },
   {
    "nome": "a capa é a do pai mesmo sem foto",
@@ -205,7 +205,7 @@
   {
    "nome": "o pai que já tem foto vira falta",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "(!quantas(kit) && t.pai) || await",
+   "de": "((trocar || !quantas(kit)) && t.pai) || await",
    "para": "t.pai || await"
   },
   {
