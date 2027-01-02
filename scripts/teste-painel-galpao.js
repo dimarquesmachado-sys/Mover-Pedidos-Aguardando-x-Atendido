@@ -33,6 +33,7 @@ function _tamanhoQueVale(css, sel) { let v = null; for (const m of _semMedia(css
   const iCel = css.lastIndexOf('@media(max-width:720px){ .idesc .d{font-size:20px}'), iBase = css.lastIndexOf('.idesc .estoque{margin-top:6px');
   assert.ok(iCel > iBase && iBase > 0, 'o ajuste do celular tem que vir DEPOIS das regras de base (senão não vale)'); }
 const LETRA = [
+  ["    h += avisoRegimeNF(d.travadas, _e);   /* 01/01/2027: o primeiro de todos (painel-regime-nf.js) */\n", ''],   /* (a tela dele: teste-nf-regime-vigia) */
   ['font-size:26px;border-bottom:1px solid var(--line)}', 'font-size:14px;border-bottom:1px solid var(--line)}'],
   ['  .ktag{display:inline-block;font-size:16px;', '  .ktag{display:inline-block;font-size:10px;'],
   ['  .icount{font-size:34px;font-weight:800;min-width:96px;', '  .icount{font-size:19px;font-weight:800;min-width:60px;'],

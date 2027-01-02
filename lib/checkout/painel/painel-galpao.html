@@ -1009,6 +1009,7 @@ async function checarNFTravadas(){
     const _e = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const doML = d.travadas.filter((t) => !t.tipo), daSit = d.travadas.filter((t) => t.tipo === 'consultar_situacao');
     let h = '';
+    h += avisoRegimeNF(d.travadas, _e);   /* 01/01/2027: o primeiro de todos (painel-regime-nf.js) */
     if(doML.length){
       h += '<b>\u26a0\ufe0f ' + doML.length + ' nota' + (doML.length>1?'s':'') + ' fiscal' + (doML.length>1?'is':'') + ' travada' + (doML.length>1?'s':'') + ' \u2014 o Mercado Livre recusou e a rotina parou de tentar.</b><br>';
       for(const t of doML.slice(0,6)){

@@ -278,6 +278,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/ml-fatura-auditoria.js` — explica por que a fatura do ML no cartão não bate com o débito real (ciclos da fatura).
 - `lib/ml-fatura-cartao.js` — a fatura mensal do ML que vai pro cartão, por categoria (Ads, Full, Minha Página, impostos).
 - `lib/ml-pesca.js` — "pesca" os dados de uma venda do ML (tarifa, frete, envio) pelo número da venda.
+- `lib/nf-regime-vigia.js` — (01/01/2027) a nota que saiu no regime errado (o CRT do XML contra o regime do mês na Configuração do DRE) vira aviso vermelho no checkout, na hora, de qualquer canal; sai sozinha quando é cancelada.
 - `lib/nf-travadas.js` — NFs que o marketplace recusa e só mão humana resolve: classificar, registrar, avisar e dar baixa. (28/12, A061) O aviso só sai com o aceite da nota nova gravado; a recusada com conserto aberto fica.
 - `lib/shopee-ads.js` — coleta e resumo do Shopee Ads (o dia que veio sem o gasto não vira zero).
 - `lib/dividir-centavos.js` — divide um valor pelos pesos, em centavos: a soma fecha e nenhuma parte fica negativa.
@@ -624,6 +625,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/checkout/painel/painel-saida-expedicao.js` — (26/12) a linha "a saída foi registrada na Expedição?" (só admin): peça única, entra no script do checkout e no do dashboard.
 - `lib/checkout/painel/painel-atualiza-sozinho.js` — trecho do painel do galpão: percebe pela /lista que saiu versão nova e recarrega a página sozinho quando a tela está livre.
 - `lib/checkout/painel/painel-separacao-wms.js` — trecho do painel do galpão: com o WMS ligado, a 📋 Lista de Separação só consulta, com as posições do WMS de cada produto (sem o Imprimir; separar é pelo 📍 Pela posição). (25/12) e o 📍 de cada peça no pedido aberto do checkout: as posições do WMS com a quantidade (2 e o "+N"), não o texto do Bling, que corta em 50 letras
+- `lib/checkout/painel/painel-regime-nf.js` — (01/01/2027) o aviso da nota que saiu no regime errado, no quadro vermelho do painel do galpão.
 - `lib/checkout/painel/painel-sem-nf.js` — (24/12) a lista "🧾 Sem NF" do painel do galpão: o aviso, os cards, a liberação do admin e a trava antes de imprimir.
 - `lib/checkout/painel/painel-trava-separacao.js` — a trava do WMS no checkout: antes de imprimir a etiqueta, o painel pergunta se o pedido foi separado pelas listas; o quadro diz o que falta, e o admin libera com o motivo.
 - `lib/checkout/painel/painel-ean-bling.js` — trecho do painel do galpão (07/12): o código de barras que não confere com nenhuma peça do pedido pergunta ao Bling o EAN de AGORA de cada produto que falta (só pelo SKU, uma vez por produto no pedido) — o EAN trocado no Bling depois que o pedido foi baixado; entra junto do trecho da separação (painel-galpao.js).
