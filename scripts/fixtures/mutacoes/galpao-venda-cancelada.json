@@ -1,0 +1,404 @@
+{
+ "origem": "01/01/2027 — o dono: \"como fazer se de repente a venda for cancelada antes ou depois de um checkout, como volta pro estoque … sem contar dobrado\"",
+ "testes": [
+  "scripts/teste-galpao-venda-cancelada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 o que os outros pedidos do grupo precisam não é descontado",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "for (const p of pids) if (!alvo.has(p)) livre -= doResto(p);",
+   "para": ""
+  },
+  {
+   "nome": "v2 a mesma peça serve a duas canceladas",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "total = (posto[p] || 0) + q; livre -= q;",
+   "para": "total = (posto[p] || 0) + q;"
+  },
+  {
+   "nome": "v3 com a lista ainda aberta já entra",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "return !!a && !a.aberta && !a.antiga",
+   "para": "return !!a && !a.antiga"
+  },
+  {
+   "nome": "v4 o de antes do inventário entra",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "return !!a && !a.aberta && !a.antiga",
+   "para": "return !!a && !a.aberta"
+  },
+  {
+   "nome": "v5 a situação que o Bling devolveu não é conferida",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (p && p.id != null && p.situacao && sids.has(Number(p.situacao.id)))",
+   "para": "if (p && p.id != null)"
+  },
+  {
+   "nome": "v6 o pedido apagado não entra",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (q && q.status === 404)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v7 a que voltou pra fila continua",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "const rr = reativar(x.fila, x.guardados, x.aGuardar, x.itensDaNota); if (!rr.ok) return rr;",
+   "para": ""
+  },
+  {
+   "nome": "v8 sem saber a fila, segue",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (!Array.isArray(x.fila) || !x.conferidos || typeof x.conferidos !== 'object') { try",
+   "para": "if (!x.conferidos) x.conferidos = {}; if (!Array.isArray(x.fila)) x.fila = []; if (false) { try"
+  },
+  {
+   "nome": "v9 a pista da tela dos cancelados e da vigia é ignorada",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "for (const de of [tratados[p], vigia[p]]) if (de &&",
+   "para": "for (const de of []) if (de &&"
+  },
+  {
+   "nome": "v10 o número da loja não casa",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "v.numero_loja === String(y.pedido).trim() ? 'loja' : null",
+   "para": "null"
+  },
+  {
+   "nome": "v11 a NF de venda não casa",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "return semZeros(v.nf_venda) === semZeros(y.nf_venda) ? 'certa' : null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "v12 com o carrinho, a peça da caixa volta pro monte",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "let livre = pego - Object.values(posto).reduce((s, v) => s + v, 0);",
+   "para": "let livre = pego;"
+  },
+  {
+   "nome": "v13 as duas da mesma venda ficam a guardar",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (!vendaFica.has(k)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v14 a que já recebeu peça não fica",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (x.notas.length && inteira && semPeca && tudo)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v15 a venda que não saiu perde pra nota",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "(aqui || (outro &&",
+   "para": "(false || (outro &&"
+  },
+  {
+   "nome": "v16 o admin não consegue trazer de volta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (op.voltar === true && op.mesmo_assim === true) nota.mesmo_assim = true;",
+   "para": ""
+  },
+  {
+   "nome": "v17 o arquivo que não lê derruba as notas",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "catch (e) { d.vendas_erro = e.message; }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "v18 o estoquista traz de volta a que o sistema tirou",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (auto && !souAdmin(quem))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v19 guardar na que saiu sozinha",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (n.fora && n.fora.auto) return falha(409,",
+   "para": "if (false) return falha(409,"
+  },
+  {
+   "nome": "v20 a venda não pode ir pra área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (def && !dev && !n.venda)",
+   "para": "if (def && !dev)"
+  },
+  {
+   "nome": "v21 a recontagem da posição não é dita",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "Date.parse(rc[x.endereco]) > Date.parse(x.em)",
+   "para": "false"
+  },
+  {
+   "nome": "v22 o finalizado que não lê vira ninguém",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "e.code === 'ENOENT' ? {} : null; } };\n    const l = entradas().lista(); if (!l.ok) return l;",
+   "para": "e.code ? {} : {}; } };\n    const l = entradas().lista(); if (!l.ok) return l;"
+  },
+  {
+   "nome": "v23 a cancelada depois de conferida entra no caminho da separação",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": " || (n.venda && n.venda.como === 'conferida' && !n.venda.nao_saiu)",
+   "para": ""
+  },
+  {
+   "nome": "v24 a nota que é de outra venda também sai inteira",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (x.notas.length && inteira && semPeca && !x.sairam.length &&",
+   "para": "if (x.notas.length && semPeca && !x.sairam.length &&"
+  },
+  {
+   "nome": "v25 a nota não desconta o que já entrou pela venda",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "resta[s] -= q; return Object.assign({}, it,",
+   "para": "return it; return Object.assign({}, it,"
+  },
+  {
+   "nome": "v26 a linha que zerou segura a nota",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "{ nao_veio: true }, { ja_voltou: q }",
+   "para": "{ quantidade: 0 }, { ja_voltou: q }"
+  },
+  {
+   "nome": "v27 só a primeira venda da nota casa",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "vendas: [...vs].map((p) => d.vendas[p].id)",
+   "para": "vendas: [...vs].slice(0, 1).map((p) => d.vendas[p].id)"
+  },
+  {
+   "nome": "v28 o apagado sem peça é perguntado toda rodada",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "respostas.set(p, t); continue; }",
+   "para": "continue; }"
+  },
+  {
+   "nome": "v29 o que não respondeu tira a vez",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "{ respostas.set(p, t - PERGUNTA_DE_NOVO_MS + SEM_RESPOSTA_MS); continue; }",
+   "para": "continue;"
+  },
+  {
+   "nome": "v30 as vendas não passam pro código de hoje",
+   "arquivo": "lib/galpao-estoque.js",
+   "de": "VC.passarCodigos(path.join(path.dirname(arquivo), VC.ARQ), skuDeHoje);",
+   "para": ""
+  },
+  {
+   "nome": "v31 as peças saem com o código velho",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "push({ codigo: deHoje(ln.sku),",
+   "para": "push({ codigo: ln.sku,"
+  },
+  {
+   "nome": "v32 a nota já perguntada passa na frente",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": ".sort((a, b) => perg(a) - perg(b))",
+   "para": ".sort((a, b) => perg(b) - perg(a))"
+  },
+  {
+   "nome": "v33 a segunda venda marcada com a nota apaga a primeira",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (!n.pedidos.includes(p)) n.pedidos.push(p);",
+   "para": "n.pedidos = [p];"
+  },
+  {
+   "nome": "v34 o kit guardado pela venda e a nota contam os dois",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "(outro && Object.keys(pelasVendas).length)",
+   "para": "false"
+  },
+  {
+   "nome": "v35 a nota com peça guardada sai",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (x.notas.length && inteira && semPeca && !x.sairam.length &&",
+   "para": "if (x.notas.length && inteira && !x.sairam.length &&"
+  },
+  {
+   "nome": "v36 a triagem da lista não conta o que voltou pela venda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": ", (n.pela_venda && n.pela_venda[chaveSku(cod)]) || [])",
+   "para": ")"
+  },
+  {
+   "nome": "v37 a triagem do guardar não conta o que voltou pela venda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": ".concat((n.pela_venda && n.pela_venda[chaveSku(it.codigo)]) || [])",
+   "para": ""
+  },
+  {
+   "nome": "v38 grava por cima do código que mudou enquanto esperava o Devoluções",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "try { d = ler(); } catch (e) { return { ok: false, erro: e.message }; }\n        for (const [id, origens]",
+   "para": "for (const [id, origens]"
+  },
+  {
+   "nome": "v39 usa as listas de antes de esperar o Bling",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "      L = dasListas(); if (!L) return { ok: false, erro: 'não consegui ler as listas de separação' };\n    }",
+   "para": "    }"
+  },
+  {
+   "nome": "v40 a trava não solta a separação da que voltou a valer",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const ra = vendasReativadas(); if (!ra.ok) return { ok: false, erro: ra.erro };",
+   "para": ""
+  },
+  {
+   "nome": "v41 a que voltou a valer com peça guardada fica com a separação de antes",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (pelaNota.length || comPeca(v.id)) {",
+   "para": "if (pelaNota.length) {"
+  },
+  {
+   "nome": "v42 a tela aberta guarda a peça da que voltou a valer",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "const ra = reativar();   /*",
+   "para": "const ra = { ok: true };   /*"
+  },
+  {
+   "nome": "v43 parou no meio e não termina",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (d.vendas[k].trocar) {",
+   "para": "if (r.anuladas && d.vendas[k].trocar) {"
+  },
+  {
+   "nome": "v44 a segunda vez reaproveita a entrada da primeira",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "id: idNaLista(p, vezes(d, p)),",
+   "para": "id: idNaLista(p),"
+  },
+  {
+   "nome": "v45 a nota casa com a que voltou a valer",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "livres = todas.filter((p) => !d.vendas[p].anulada && !antes.has(p))",
+   "para": "livres = todas.filter((p) => !antes.has(p))"
+  },
+  {
+   "nome": "v46 as listas não trocam o pedido",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (p && eu(p.id)) p.id = para;",
+   "para": ";"
+  },
+  {
+   "nome": "v47 a quantidade igual ao número do pedido também troca",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "else if (k === 'pid' && eu(v[k])) v[k] = para; else andar(v[k]);",
+   "para": "else if (eu(v[k])) v[k] = para; else andar(v[k]);"
+  },
+  {
+   "nome": "v48 a peça que voltou pela nota não conta ao voltar a valer",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (pelaNota.length || comPeca(v.id))",
+   "para": "if (comPeca(v.id))"
+  },
+  {
+   "nome": "v49 a nota que saiu da lista com peça guardada não desconta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (saiu && !entrouPeca(g, id)) continue;",
+   "para": "if (saiu) continue;"
+  },
+  {
+   "nome": "v50 a nota que saiu, com outro código, devolve a venda inteira",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (outro) { for (const k of vivas) tira(k, x.notas[0] || x.sairam[0]); continue; }",
+   "para": "if (outro && x.notas.length) { for (const k of vivas) tira(k, x.notas[0] || x.sairam[0]); continue; }"
+  },
+  {
+   "nome": "v51 o número do Bling que é de outra não decide",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "return semZeros(v.numero) === semZeros(y.pedido_bling) ? 'certa' : null;",
+   "para": "if (semZeros(v.numero) === semZeros(y.pedido_bling)) return 'certa';"
+  },
+  {
+   "nome": "v52 entre as duas da mesma loja, a primeira",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "|| resta.find((q) => conta(d.vendas[q].itens) === daqui) || resta[0]",
+   "para": "|| resta[0]"
+  },
+  {
+   "nome": "v53 a venda removida com peça guardada some da conta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": " && (!de(k).fora || entrouPeca(g, k)))",
+   "para": " && !de(k).fora)"
+  },
+  {
+   "nome": "v54 a nota da venda de antes vale pra de depois",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "livres = todas.filter((p) => !d.vendas[p].anulada && !antes.has(p))",
+   "para": "livres = todas.filter((p) => !d.vendas[p].anulada)"
+  },
+  {
+   "nome": "v55 a nota no A guardar não conta ao voltar a valer",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "(comPeca(n) || (typeof aGuardar === 'function' && aGuardar(n)))",
+   "para": "comPeca(n)"
+  },
+  {
+   "nome": "v56 a nota que já saiu da lista conta ao voltar a valer",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "return !!(n && Array.isArray(n.itens) && !n.fora_da_lista &&",
+   "para": "return !!(n && Array.isArray(n.itens) &&"
+  },
+  {
+   "nome": "v59 na mesma lista, o código velho e o novo valem o maior",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "nl[p] = (nl[p] || 0) + num(ln.por_pedido[p]);",
+   "para": "nl[p] = num(ln.por_pedido[p]);"
+  },
+  {
+   "nome": "v60 a NF emitida de novo traz a peça outra vez",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "entraram = some(x.vendas.concat(x.sairam).map((k) => G[k]))",
+   "para": "entraram = some(x.vendas.map((k) => G[k]))"
+  },
+  {
+   "nome": "v63 sem saber a fila, guarda a nota da venda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!ra.ok && ligada) return",
+   "para": "if (!ra.ok && n.venda) return"
+  },
+  {
+   "nome": "v64 a NF de parte das peças tira a venda inteira",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "falta = inteira || !nt ? Math.max(0, venderam[s] - en - nt) : 0;",
+   "para": "falta = nt ? 0 : Math.max(0, venderam[s] - en);"
+  },
+  {
+   "nome": "v65 a peça guardada pela venda desconta da nota que não a trazia",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "Math.min(en, en + nt - venderam[s]) : en",
+   "para": "en : en"
+  },
+  {
+   "nome": "v66 a nota de outra venda também não desconta o que entrou",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "Math.min(en, en + nt - venderam[s]) : en",
+   "para": "Math.min(en, en + nt - venderam[s]) : 0"
+  },
+  {
+   "nome": "v67 voltar a valer escolhe a venda da nota sem olhar os produtos",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "typeof itensDaNota === 'function' ? itensDaNota(n) : null",
+   "para": "null"
+  },
+  {
+   "nome": "v68 o desconto cai na peça que a nota já guardou",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "let cabe = Math.min(desc, Math.max(0, livre(k)));",
+   "para": "let cabe = desc;"
+  },
+  {
+   "nome": "v69 a venda velha com NF lembrada é esquecida",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": " && !comNota.has(d.vendas[pid].id)) delete",
+   "para": ") delete"
+  },
+  {
+   "nome": "v70 a venda esquecida é achada de novo pela lista velha",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": " || !(t - Date.parse(l.criada_em) < GUARDA_DIAS * DIA)) a.antiga",
+   "para": ") a.antiga"
+  }
+ ]
+}

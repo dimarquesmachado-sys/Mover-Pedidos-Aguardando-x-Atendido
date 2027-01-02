@@ -68,14 +68,14 @@
   {
    "nome": "r6 o item de devolução não vem marcado",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "          ehDevolucao(it.cfop) ? { devolucao: true } : {})) }));",
-   "para": "          false ? { devolucao: true } : {})) }));"
+   "de": "ehDevolucao(it.cfop) ? { devolucao: true } : {})) }));",
+   "para": "false ? { devolucao: true } : {})) }));"
   },
   {
    "nome": "r7 todo item vem marcado como devolução",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "          ehDevolucao(it.cfop) ? { devolucao: true } : {})) }));",
-   "para": "          true ? { devolucao: true } : {})) }));"
+   "de": "ehDevolucao(it.cfop) ? { devolucao: true } : {})) }));",
+   "para": "true ? { devolucao: true } : {})) }));"
   },
   {
    "nome": "r8 o guardado da área de defeito não vem marcado",
@@ -104,13 +104,13 @@
   {
    "nome": "h2 o quadro não sabe que o produto é de devolução",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "dev: it.devolucao === true, defeito: false,",
+   "de": "dev: it.devolucao === true || !!n.venda, defeito: false,",
    "para": "dev: false, defeito: false,"
   },
   {
    "nome": "h3 todo produto é tratado como devolução",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "dev: it.devolucao === true, defeito: false,",
+   "de": "dev: it.devolucao === true || !!n.venda, defeito: false,",
    "para": "dev: true, defeito: false,"
   },
   {
