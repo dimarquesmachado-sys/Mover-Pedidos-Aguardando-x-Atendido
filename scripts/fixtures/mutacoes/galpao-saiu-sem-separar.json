@@ -142,6 +142,12 @@
    "arquivo": "lib/galpao-trocados.js",
    "de": "lv[k1] = Object.assign({}, lv[k0], lv[k1]); delete lv[k0]; mudou = true;",
    "para": ""
+  },
+  {
+   "nome": "s26 o pedido finalizado de novo fica com o que se anotou antes",
+   "arquivo": "lib/galpao-trocados.js",
+   "de": "ja[k] = levou[k][String(o.id)]; delete levou[k][String(o.id)];",
+   "para": "ja[k] = levou[k][String(o.id)];"
   }
  ]
 }

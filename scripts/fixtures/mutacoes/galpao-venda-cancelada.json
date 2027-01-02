@@ -415,8 +415,8 @@
   {
    "nome": "v73 duas NFs valem cada uma pela sua",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "if (x.notas.length > 1 && Object.keys(entraram)",
-   "para": "if (false && Object.keys(entraram)"
+   "de": "if (x.notas.length > 1 && Object.keys(desc).length)",
+   "para": "if (false)"
   },
   {
    "nome": "v74 a lista não soma a triagem da outra",
@@ -435,6 +435,12 @@
    "arquivo": "lib/galpao-venda-cancelada.js",
    "de": "{ seguir[s] = 1; break; }",
    "para": "break;"
+  },
+  {
+   "nome": "v77 a peça da NF removida gasta a triagem das outras",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "      const desc = {};",
+   "para": "      const desc = Object.assign({}, ...x.vendas.concat(x.sairam).map((y) => G[y]));"
   }
  ]
 }
