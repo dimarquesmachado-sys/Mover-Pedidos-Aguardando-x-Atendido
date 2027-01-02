@@ -9,6 +9,9 @@ const F = (c, hoje) => A.faixasDe(c, hoje || 90, agora), mins = (c, hoje) => F(c
 
 /* A) a porcentagem é sobre o preço de hoje, com a promoção: o exemplo da documentação (90, 5% → 85,50) */
 assert.deepStrictEqual(mins({ prices: [fixo(6, 80), { type: 'standard', amount: 100, conditions: { context_restrictions: [] } }, { type: 'promotion', amount: 90, conditions: cond(3) }], price_per_quantity: [pc(4, 10), pc(2, 5)] }), [[2, 85.5], [4, 81], [6, 80]]);
+/* 01/01/2027: a faixa em reais vem marcada (ela não acompanha o preço do anúncio); entre as duas da mesma quantidade, vale a marca da que ficou */
+assert.deepStrictEqual(F({ prices: [fixo(6, 80), fixo(3, 88), fixo(8, 70)], price_per_quantity: [pc(2, 5), pc(3, 10), pc(8, 5)] }).faixas, [{ min: 2, previsto: 85.5 }, { min: 3, previsto: 81 }, { min: 6, previsto: 80, fixo: true }, { min: 8, previsto: 70, fixo: true }]);
+assert.deepStrictEqual(F({ price_per_quantity: [pc(3, 10)], prices: [fixo(3, 88)] }).faixas, [{ min: 3, previsto: 81 }]);
 /* a faixa vencida, a que ainda não começou, a de outro canal e a quebrada não entram; a de todo comprador (B2C) é contada à parte; o preço líquido e a moeda de fora ficam sem preço */
 assert.deepStrictEqual(mins({ price_per_quantity: [pc(2, 5, { end_time: '2026-12-26T00:00:00Z' }), pc(3, 5, { start_time: '2026-12-28T00:00:00Z' }), pc(4, 5, { context_restrictions: ['channel_mshops', 'user_type_business'] }), pc(0, 5), pc(2.5, 5), pc('5', 5), null, {}] }), []);
 assert.deepStrictEqual(mins({ price_per_quantity: [pc(2, 5, { start_time: '2026-12-01T00:00:00Z', end_time: '2026-12-31T00:00:00Z' })] }), [[2, 85.5]]);
@@ -38,6 +41,8 @@ const ler = async (f, m) => { let gravou = 0; const n = await A.completar({ foto
   assert.deepStrictEqual(Object.keys(f.tarifas).sort(), ['57.51', '60.7'].flatMap((p) => ['cross_docking', 'self_service'].map((l) => p + '|gold_special|MLB1|' + l)).sort());
   m = ml({ MLB101: { price_per_quantity: [pc(2, 5), pc(4, 10)] } }, {}); await ler(foto([an('MLB101', 63.9)], { tarifas: Object.assign({}, f.tarifas) }), m); assert.strictEqual(m.vistos.filter((x) => /listing_prices/.test(x)).length, 2, 'só as do preço que mudou (60,71)');
   /* parou no meio: o que veio fica, o resto não é "sem atacado", e a foto diz. O anúncio que respondeu 404 fica de fora sozinho */
+  /* a faixa em reais fica marcada na foto, e a foto diz que já olhou o formato (01/01/2027) */
+  f = await ler(foto([an('MLB101', 63.9)]), ml({ MLB101: { prices: [fixo(6, 50)], price_per_quantity: [pc(2, 5)] } }, { 'MLB101 2': 60.7, 'MLB101 6': 50 })); assert.deepStrictEqual([f.atacado_formato, f.atacado.MLB101], [true, [{ min: 2, preco: 60.7, conferido: true }, { min: 6, preco: 50, conferido: true, fixo: true }]]);
   for (const st of [401, 403, 429, 500]) { f = await ler(foto([an('MLB101', 63.9), an('MLB102', 50), an('MLB103', 40)]), ml({}, {}, (u) => (/MLB102\/prices/.test(u.pathname) ? [st, {}] : null))); assert.deepStrictEqual([f.atacado, new RegExp(st).test(f.atacado_erro)], [{ MLB101: [] }, true]); }
   f = await ler(foto([an('MLB101', 63.9), an('MLB102', 50), an('MLB103', 40)]), ml({}, {}, (u) => (/MLB102\/prices/.test(u.pathname) ? [404, {}] : null))); assert.deepStrictEqual([f.atacado, f.atacado_erro, f.atacado_nao_lidos], [{ MLB101: [], MLB103: [] }, undefined, 1]);
   f = await ler(foto(Array.from({ length: A.TETO + 5 }, (_, i) => an('MLB' + (1000 + i), 50))), { vistos: { length: A.TETO + 1 }, fetch: ml({}, {}).fetch }); assert.ok(/passou de/.test(f.atacado_erro) && Object.keys(f.atacado).length === A.TETO);

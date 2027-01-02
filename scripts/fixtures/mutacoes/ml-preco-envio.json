@@ -700,6 +700,24 @@
    "arquivo": "lib/ml-preco-envio.js",
    "de": "(p.quadro || p.rapido_era === false) &&",
    "para": "p.quadro &&"
+  },
+  {
+   "nome": "q42 baixa o preço com prejuízo no atacado",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "if (at) impede.push('o atacado",
+   "para": "if (false) impede.push('o atacado"
+  },
+  {
+   "nome": "q43 barra a subida pelo atacado",
+   "arquivo": "lib/ml-preco-envio.js",
+   "de": "p.quadro && !la && preco < p.de ?",
+   "para": "p.quadro && !la ?"
+  },
+  {
+   "nome": "q44 a tarifa da própria faixa não é usada",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "lidas[chave(perto, l)] ? perto : comum",
+   "para": "false ? perto : comum"
   }
  ]
 }

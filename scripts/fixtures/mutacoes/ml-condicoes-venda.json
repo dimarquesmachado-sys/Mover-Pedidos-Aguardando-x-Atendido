@@ -79,8 +79,8 @@
   {
    "nome": "c13 o atacado de outro preço aparece",
    "arquivo": "lib/ml-condicoes-venda.js",
-   "de": "x.length === 1 && hoje === a.preco ?",
-   "para": "x.length === 1 ?"
+   "de": "atacado: hoje !== a.preco ?",
+   "para": "atacado: false ?"
   },
   {
    "nome": "c14 empresa não liberada lê",
@@ -187,8 +187,8 @@
   {
    "nome": "m8 botão abaixo da mínima",
    "arquivo": "lib/ml-condicoes-venda.js",
-   "de": " && x.sobra > h.sobra));",
-   "para": "));"
+   "de": " && x.sobra > h.sobra)) && !(",
+   "para": ")) && !("
   },
   {
    "nome": "m9 abaixo da mínima nunca",
@@ -291,6 +291,72 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "cond.anuncio !== de ||",
    "para": ""
+  },
+  {
+   "nome": "n1 a faixa não acompanha o preço",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "cent(f.preco / a.preco * preco)",
+   "para": "f.preco"
+  },
+  {
+   "nome": "n2 a faixa em reais acompanha",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "f.preco == null || f.fixo ? f.preco",
+   "para": "f.preco == null ? f.preco"
+  },
+  {
+   "nome": "n3 a faixa que deixou de ser desconto fica",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": ".filter((f) => f.preco == null || f.preco < preco)",
+   "para": ""
+  },
+  {
+   "nome": "n4 a leitura sem o formato vale",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": " && !foto.atacado_formato)",
+   "para": " && false)"
+  },
+  {
+   "nome": "n5 o preenchido depois num preço já mudado vale",
+   "arquivo": "lib/ml-promocoes-margem.js",
+   "de": "(at !== foto.atacado[id] && at.length &&",
+   "para": "(false &&"
+  },
+  {
+   "nome": "n6 baixa com prejuízo no atacado",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": " && !(x.preco < hoje && x.atacado_novo && x.atacado_novo.prejuizo)",
+   "para": ""
+  },
+  {
+   "nome": "n7 não deixa subir com prejuízo no atacado",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "!(x.preco < hoje && x.atacado_novo",
+   "para": "!(x.atacado_novo"
+  },
+  {
+   "nome": "n8 não saber vira sem atacado",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "!l ? { nao_sei: true }",
+   "para": "!l ? null"
+  },
+  {
+   "nome": "n9 a melhor faixa no lugar da pior",
+   "arquivo": "lib/ml-condicoes-venda.js",
+   "de": "Math.min(...l.map((f) => f.margem))",
+   "para": "Math.max(...l.map((f) => f.margem))"
+  },
+  {
+   "nome": "n10 o prejuízo do atacado não aparece",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(n.prejuizo ? '<b class=\"ruim\">dá",
+   "para": "(false ? '<b class=\"ruim\">dá"
+  },
+  {
+   "nome": "n11 o não sei some da tela",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "return n.nao_sei ? '<div class=\"nd\">A '",
+   "para": "return false ? '<div class=\"nd\">A '"
   }
  ]
 }

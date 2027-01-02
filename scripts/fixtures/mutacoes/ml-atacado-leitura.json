@@ -213,6 +213,30 @@
    "arquivo": "lib/ml-anuncios-margem.js",
    "de": "(f.exato === true && f.peso_g === g)",
    "para": "f.peso_g === g"
+  },
+  {
+   "nome": "v1 a faixa em reais sem marca",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "fixos.has(min) ? { fixo: true } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "v2 a marca nunca é posta",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "if (fixo) fixos.add(min);",
+   "para": ""
+  },
+  {
+   "nome": "v3 a marca não chega na foto",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "if (f.fixo) x.fixo = true;",
+   "para": ""
+  },
+  {
+   "nome": "v4 a foto não diz que olhou o formato",
+   "arquivo": "lib/ml-atacado-leitura.js",
+   "de": "foto.atacado_formato = true; ",
+   "para": ""
   }
  ]
 }
