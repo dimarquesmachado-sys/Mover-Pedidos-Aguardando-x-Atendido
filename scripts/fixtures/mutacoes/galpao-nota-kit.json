@@ -29,10 +29,10 @@
    "para": "if (false) {"
   },
   {
-   "nome": "k5 a nota com peça guardada abre",
+   "nome": "k5 a linha com peça guardada abre",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "|| entrouPeca(g, id) || Object",
-   "para": "|| Object"
+   "de": "guardasDe(g, id, i).length > 0 || ",
+   "para": ""
   },
   {
    "nome": "k6 a rodada desfaz a nota aberta",
@@ -69,6 +69,24 @@
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
    "de": "        entradas().abrirKitsAgora(presas() || []);\n",
    "para": ""
+  },
+  {
+   "nome": "k12 os outros produtos do kit empurram as linhas de baixo",
+   "arquivo": "lib/galpao-nota-kit.js",
+   "de": "abriu = true; r[i] = um; fim.push(...outros);",
+   "para": "abriu = true; r[i] = um; r.splice(i + 1, 0, ...outros);"
+  },
+  {
+   "nome": "k13 o inativo decide com a busca pela metade",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (id == null || (rp.inconclusivo && !rp.ativo)) return null;",
+   "para": "if (id == null) return null;"
+  },
+  {
+   "nome": "k14 a madrugada apaga o kit aprendido",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "> (objeto(m) ? Date.parse(m.em) || 0 : 0)) d.skus[k] = e;",
+   "para": "> Infinity) d.skus[k] = e;"
   }
  ]
 }

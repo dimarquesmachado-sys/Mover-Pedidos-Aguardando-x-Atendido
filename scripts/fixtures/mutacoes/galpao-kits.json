@@ -194,14 +194,14 @@
   {
    "nome": "k20 sem gravar no fim",
    "arquivo": "lib/galpao-kits.js",
-   "de": "    if (mudou) gravarAtomico(arq, JSON.stringify(d));\n    return r;",
-   "para": "    return r;"
+   "de": "    if (mudou) salvar();\n",
+   "para": "\n"
   },
   {
    "nome": "k21 gravando sem novidade",
    "arquivo": "lib/galpao-kits.js",
-   "de": "    if (mudou) gravarAtomico(arq, JSON.stringify(d));\n    return r;",
-   "para": "    if (true) gravarAtomico(arq, JSON.stringify(d));\n    return r;"
+   "de": "    if (mudou) salvar();\n",
+   "para": "    salvar();\n"
   },
   {
    "nome": "k22 regravando o igual",
