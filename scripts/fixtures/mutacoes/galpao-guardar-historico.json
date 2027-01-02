@@ -50,8 +50,8 @@
   {
    "nome": "h8 a removida não diz quem removeu",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "const st = n.fora ? '🚫 removida do A guardar por ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) :",
-   "para": "const st = n.fora ? '🚫 removida do A guardar' :"
+   "de": "? '✔️ está na outra entrada desta venda (' + esc(n.fora.numero || '—') + ')' : n.fora ? '🚫 removida do A guardar por ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) :",
+   "para": "? '✔️ está na outra entrada desta venda (' + esc(n.fora.numero || '—') + ')' : n.fora ? '🚫 removida do A guardar' :"
   },
   {
    "nome": "h9 a lista nova não atualiza a pesquisa",

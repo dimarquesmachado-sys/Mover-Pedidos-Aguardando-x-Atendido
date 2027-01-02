@@ -829,6 +829,32 @@ posição embaixo dele; o "tirar" virou "separar"; o "não tem aqui" é um ! peq
 não deve ficar na cara"); e só o 📷 do campo da vez fica verde. O voltar do celular desfaz uma etapa (o dono: "não tem como só
 voltar 1 etapa?"): da posição, volta pra lista; da lista, pras listas; das listas, sai da tela.
 
+## A vida da venda no WMS (01/01/2027)
+
+O dono: "como essas vendas no Bling já tão sendo transmitidas pro WMS, questão de contagem, se vai ser abatido certinho, como fazer se de repente a venda for cancelada antes ou
+depois de um checkout, como volta pro estoque. Como fazer se a venda já tiver saído pra entregar via FLEX mas for devolvida … sem contar dobrado".
+
+A regra: **a peça sai da contagem uma vez (no bipe da separação) e volta uma vez (no 📥 Guardar)**.
+
+| Situação | O que acontece com a contagem |
+|---|---|
+| Venda normal | sai no bipe da posição; finalizar no checkout não mexe de novo |
+| Cancelada antes de separar | nada saiu, nada volta (a lista que ainda a tem: cancele, ou o que for pego volta pela linha de baixo) |
+| Cancelada depois de separada, antes do checkout | entra no 🚚 A guardar como 🚫 Venda cancelada, só com as peças que foram pegas pra ela |
+| Cancelada depois de conferida (o pacote aqui, ou o Flex que saiu) | fica em "📦 Canceladas depois de conferidas": guarda-se quando o pacote estiver aqui; não entra no roteiro |
+| A mesma venda com NF de devolução | só uma das duas fica a guardar: a nota (é ela que a triagem conhece), descontado o que já entrou pela venda; ou a venda, quando o pacote não saiu do galpão ou já foi tudo guardado por ela. A outra sai sozinha (o admin pode trazer de volta) |
+| NF de devolução de parte das peças da venda | a parte da nota fica a guardar pela nota; o resto, pela venda (em "📦 Canceladas depois de conferidas": só se o pacote chegar) |
+| Uma NF de devolução de mais de uma venda | cada peça conta uma vez; a nota que também é de venda que não está no WMS fica com o resto |
+| A NF de devolução é cancelada ou removida com peça já guardada | a venda volta pro A guardar sem as peças que já entraram |
+| A cancelada volta a valer, e ninguém guardou nada | as peças separadas são dela: sai do A guardar |
+| A cancelada volta a valer depois de guardarem peça dela | a separação de antes não vale: é separada de novo, e o que ficou fora da prateleira termina de ser guardado |
+| Cancelada mais de 30 dias depois de separada | a lista dela já não existe: volta só pela NF de devolução |
+| Devolução com NF, boa ou com defeito | a triagem do Devoluções manda (boa: posição de venda; defeito: área de defeito) |
+| Voltou com defeito sem NF (a venda cancelada) | quem guarda bipa a área de defeito e confirma |
+| A posição contada de novo depois de a peça sair | a tela avisa: ela pode já ter voltado pra lá |
+
+(`lib/galpao-venda-cancelada`, `lib/galpao-entradas` › lista; `scripts/teste-galpao-venda-cancelada.js` simula as situações e centenas de vendas ao acaso, e confere que a soma fecha.)
+
 ## Anotado (fora dos passos)
 
 - O crachá da sessão (o cookie) não leva a empresa: quem limita é o caminho do cookie no navegador (#1136).

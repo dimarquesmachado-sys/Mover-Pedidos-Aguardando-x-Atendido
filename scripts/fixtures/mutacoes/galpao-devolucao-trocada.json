@@ -211,8 +211,8 @@
   {
    "nome": "h1 a tela não diz que veio trocado",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "+ trocadoHtml(it) + ondeHtml(it)",
-   "para": "+ ondeHtml(it)"
+   "de": "+ trocadoHtml(it) + saiuDeHtml(it) + ondeHtml(it)",
+   "para": "+ saiuDeHtml(it) + ondeHtml(it)"
   },
   {
    "nome": "h2 a linha que não veio aparece",
