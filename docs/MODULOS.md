@@ -278,7 +278,7 @@ falha se um arquivo do `lib/` não estiver aqui, ou se esta lista citar um arqui
 - `lib/ml-fatura-auditoria.js` — explica por que a fatura do ML no cartão não bate com o débito real (ciclos da fatura).
 - `lib/ml-fatura-cartao.js` — a fatura mensal do ML que vai pro cartão, por categoria (Ads, Full, Minha Página, impostos).
 - `lib/ml-pesca.js` — "pesca" os dados de uma venda do ML (tarifa, frete, envio) pelo número da venda.
-- `lib/nf-regime-vigia.js` — (01/01/2027) a nota que saiu no regime errado (o CRT do XML contra o regime do mês na Configuração do DRE) vira aviso vermelho no checkout, na hora, de qualquer canal; sai sozinha quando é cancelada.
+- `lib/nf-regime-vigia.js` — (01/01/2027) a nota que saiu no regime errado (o CRT do XML contra o regime do mês na Configuração do DRE) vira aviso vermelho no checkout, na hora, de qualquer canal; sai sozinha quando é cancelada. A que não deu pra ler também avisa, e `estado` diz quantas foram conferidas.
 - `lib/nf-travadas.js` — NFs que o marketplace recusa e só mão humana resolve: classificar, registrar, avisar e dar baixa. (28/12, A061) O aviso só sai com o aceite da nota nova gravado; a recusada com conserto aberto fica.
 - `lib/shopee-ads.js` — coleta e resumo do Shopee Ads (o dia que veio sem o gasto não vira zero).
 - `lib/dividir-centavos.js` — divide um valor pelos pesos, em centavos: a soma fecha e nenhuma parte fica negativa.
