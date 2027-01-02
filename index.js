@@ -788,14 +788,13 @@ require('./lib/memoria-do-servico').doServico({ encerramento: () => _encerrament
    MORTO (status 134) antes de o V8 achar que precisava limpar. Foi a causa de fundo das
    quedas: o backfill não tinha uma estrutura grande — tinha lixo que nunca era recolhido.
    Agora o limite é declarado no start (340 MB) e este vigia avisa e força a coleta quando
-   passa de 75%, pra o problema aparecer no log ANTES de virar queda. */
+   passa de 75% (ou o processo, de 78% da máquina), pra o problema aparecer no log ANTES de virar queda. */
 setInterval(() => {
   try {
-    const u = process.memoryUsage();
-    const lim = require('v8').getHeapStatistics().heap_size_limit;
-    const pct = u.heapUsed / lim;
-    if (pct > 0.75) {
-      console.warn('[memoria] heap em ' + Math.round(pct * 100) + '% (' + Math.round(u.heapUsed / 1e6) + ' de ' + Math.round(lim / 1e6) + ' MB) — forçando coleta');
+    /* 02/01/2027: olha também o que o processo ocupa da máquina (lib/memoria-do-servico › limpar): em 02/01 caiu com o programa em 186 MB e o processo em 431 */
+    const porque = require('./lib/memoria-do-servico').limpar(process.memoryUsage(), require('v8').getHeapStatistics().heap_size_limit);
+    if (porque) {
+      console.warn('[memoria] ' + porque + ' — forçando coleta');
       if (global.gc) global.gc();
     }
   } catch (e) {}
