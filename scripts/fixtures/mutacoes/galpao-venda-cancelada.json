@@ -61,14 +61,14 @@
   {
    "nome": "v10 o número da loja não casa",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "(v.numero_loja && y.pedido && v.numero_loja === String(y.pedido).trim()) || ",
-   "para": ""
+   "de": "v.numero_loja === String(y.pedido).trim() ? 'loja' : null",
+   "para": "null"
   },
   {
    "nome": "v11 a NF de venda não casa",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": " || (v.nf_venda && y.nf_venda && semZeros(v.nf_venda) === semZeros(y.nf_venda))",
-   "para": ""
+   "de": "return semZeros(v.nf_venda) === semZeros(y.nf_venda) ? 'certa' : null;",
+   "para": "return null;"
   },
   {
    "nome": "v12 com o carrinho, a peça da caixa volta pro monte",
@@ -79,13 +79,13 @@
   {
    "nome": "v13 as duas da mesma venda ficam a guardar",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "for (const k of vs) tira(k, id);",
-   "para": ""
+   "de": "      for (const k of vs) tira(k, id);\n      if (Object.keys(postas)",
+   "para": "      if (Object.keys(postas)"
   },
   {
    "nome": "v14 a que já recebeu peça não fica",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "vs.every((k) => completaDe(g, k, idx.notas[k]))",
+   "de": "dela.every((k) => completaDe(g, k, idx.notas[k]))",
    "para": "false"
   },
   {
@@ -163,8 +163,8 @@
   {
    "nome": "v27 só a primeira venda da nota casa",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "vendas: pids.map((p) => d.vendas[p].id)",
-   "para": "vendas: pids.slice(0, 1).map((p) => d.vendas[p].id)"
+   "de": "vendas: [...vs].map((p) => d.vendas[p].id)",
+   "para": "vendas: [...vs].slice(0, 1).map((p) => d.vendas[p].id)"
   },
   {
    "nome": "v28 o apagado sem peça é perguntado toda rodada",
@@ -247,8 +247,8 @@
   {
    "nome": "v41 a que voltou a valer com peça guardada fica com a separação de antes",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "if (comPeca(v.id)) {",
-   "para": "if (false) {"
+   "de": "if (pelaNota.length || comPeca(v.id)) {",
+   "para": "if (pelaNota.length) {"
   },
   {
    "nome": "v42 a tela aberta guarda a peça da que voltou a valer",
@@ -271,14 +271,62 @@
   {
    "nome": "v45 a nota casa com a que voltou a valer",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": ".filter((p) => !d.vendas[p].anulada)",
-   "para": ""
+   "de": "livres = todas.filter((p) => !d.vendas[p].anulada && !antes.has(p))",
+   "para": "livres = todas.filter((p) => !antes.has(p))"
   },
   {
    "nome": "v46 as listas não trocam o pedido",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "d.listas[id] = troca(d.listas[id]);",
-   "para": "troca(d.listas[id]);"
+   "de": "if (p && eu(p.id)) p.id = para;",
+   "para": ";"
+  },
+  {
+   "nome": "v47 a quantidade igual ao número do pedido também troca",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "else if (k === 'pid' && eu(v[k])) v[k] = para; else andar(v[k]);",
+   "para": "else if (eu(v[k])) v[k] = para; else andar(v[k]);"
+  },
+  {
+   "nome": "v48 a peça que voltou pela nota não conta ao voltar a valer",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (pelaNota.length || comPeca(v.id))",
+   "para": "if (comPeca(v.id))"
+  },
+  {
+   "nome": "v49 a nota que saiu da lista com peça guardada não desconta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (saiu && !entrouPeca(g, id)) continue;",
+   "para": "if (saiu) continue;"
+  },
+  {
+   "nome": "v50 a nota que saiu, com outro código, devolve a venda inteira",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "for (const k of vs) tira(k, id);   /*",
+   "para": ";   /*"
+  },
+  {
+   "nome": "v51 o número do Bling que é de outra não decide",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "return semZeros(v.numero) === semZeros(y.pedido_bling) ? 'certa' : null;",
+   "para": "if (semZeros(v.numero) === semZeros(y.pedido_bling)) return 'certa';"
+  },
+  {
+   "nome": "v52 entre as duas da mesma loja, a primeira",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "|| resta.find((q) => conta(d.vendas[q].itens) === daqui) || resta[0]",
+   "para": "|| resta[0]"
+  },
+  {
+   "nome": "v53 a venda removida com peça guardada some da conta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": " && (!de(k).fora || entrouPeca(g, k)))",
+   "para": " && !de(k).fora)"
+  },
+  {
+   "nome": "v54 a nota da venda de antes vale pra de depois",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "livres = todas.filter((p) => !d.vendas[p].anulada && !antes.has(p))",
+   "para": "livres = todas.filter((p) => !d.vendas[p].anulada)"
   }
  ]
 }
