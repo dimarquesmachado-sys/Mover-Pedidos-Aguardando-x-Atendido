@@ -368,8 +368,8 @@
   {
    "nome": "p61 desfaz a opinião do que já foi feito",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(p.voltar || p.promo_desfazer || (p.mudanca && /^atacado/.test(p.mudanca.resultado)) ? '' : botaoP(p, '', 'Desfazer'))",
-   "para": "(p.promo_desfazer || (p.mudanca && /^atacado/.test(p.mudanca.resultado)) ? '' : botaoP(p, '', 'Desfazer'))"
+   "de": "(p.voltar || p.promo_desfazer || (p.mudanca && ATACADO_FEITO.test(p.mudanca.resultado)) ? '' : botaoP(p, '', 'Desfazer'))",
+   "para": "(p.promo_desfazer || (p.mudanca && ATACADO_FEITO.test(p.mudanca.resultado)) ? '' : botaoP(p, '', 'Desfazer'))"
   },
   {
    "nome": "p62 a conexão que caiu vira 'não mudou'",
@@ -680,8 +680,8 @@
   {
    "nome": "q8 a rota do quadro não existe",
    "arquivo": "lib/checkout/rotas-preco-envio.js",
-   "de": "[MUDAR, VOLTAR, QUADRO, PROMO, ATACADO]",
-   "para": "[MUDAR, VOLTAR, PROMO, ATACADO]"
+   "de": "[MUDAR, VOLTAR, QUADRO, PROMO, ATACADO, ATACADO_VOLTAR]",
+   "para": "[MUDAR, VOLTAR, PROMO, ATACADO, ATACADO_VOLTAR]"
   },
   {
    "nome": "q9 a frase da proposta no quadro",

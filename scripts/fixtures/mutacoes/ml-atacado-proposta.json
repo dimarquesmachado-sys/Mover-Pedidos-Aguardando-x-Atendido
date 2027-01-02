@@ -25,7 +25,7 @@
   {
    "nome": "a tela: já trocou e o botão fica",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(p.mudanca && /^atacado/.test(p.mudanca.resultado)) ? '' : botaoP",
+   "de": "(p.mudanca && ATACADO_FEITO.test(p.mudanca.resultado)) ? '' : botaoP",
    "para": "false ? '' : botaoP"
   },
   {
@@ -73,8 +73,8 @@
   {
    "nome": "a leitura nova não vale",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "const M = margem(o); let h = null; try { h = historico(o.CACHE_DIR).filter((x) => !(Date.parse(x.em) <= Date.parse(M.lido_em)));",
-   "para": "const M = margem(o); let h = null; try { h = historico(o.CACHE_DIR);"
+   "de": "const M = margem(o), feitas = mudados(o, M) || []; let h = null; try { h = historico(o.CACHE_DIR).filter((x) => !(Date.parse(x.em) <= Date.parse(M.lido_em)));",
+   "para": "const M = margem(o), feitas = mudados(o, M) || []; let h = null; try { h = historico(o.CACHE_DIR);"
   },
   {
    "nome": "o clique vale numa proposta que mudou",

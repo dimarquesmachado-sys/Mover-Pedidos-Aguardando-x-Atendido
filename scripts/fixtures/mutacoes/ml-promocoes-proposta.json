@@ -181,8 +181,8 @@
   {
    "nome": "a tela: já entrou e ainda oferece desfazer a opinião",
    "arquivo": "lib/checkout/painel/agentes.html",
-   "de": "(p.voltar || p.promo_desfazer || (p.mudanca && /^atacado/.test(p.mudanca.resultado)) ? '' : botaoP(p, '', 'Desfazer'))",
-   "para": "(p.voltar || (p.mudanca && /^atacado/.test(p.mudanca.resultado)) ? '' : botaoP(p, '', 'Desfazer'))"
+   "de": "(p.voltar || p.promo_desfazer || (p.mudanca && ATACADO_FEITO.test(p.mudanca.resultado)) ? '' : botaoP(p, '', 'Desfazer'))",
+   "para": "(p.voltar || (p.mudanca && ATACADO_FEITO.test(p.mudanca.resultado)) ? '' : botaoP(p, '', 'Desfazer'))"
   },
   {
    "nome": "a tela: não entra no mudar vários",

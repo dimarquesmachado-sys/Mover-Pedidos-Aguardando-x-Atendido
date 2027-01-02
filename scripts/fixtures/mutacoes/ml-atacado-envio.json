@@ -44,14 +44,14 @@
   {
    "nome": "a10 leitura velha",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "<= VELHA_MS)) return",
-   "para": "<= 1e15)) return"
+   "de": "if (!(agoraDe(o) - Date.parse(foto.lido_em) <= VELHA_MS)) return nao(409, 'a leitura dos anúncios é antiga: clique em Ler agora');\n  return dispara(o, pasta, a, rec,",
+   "para": "return dispara(o, pasta, a, rec,"
   },
   {
    "nome": "a11 dois ao mesmo tempo",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (_mudando.has(pasta))",
-   "para": "if (false)"
+   "de": "if (_mudando.has(pasta)) return nao(409, 'já tem um atacado sendo preenchido: espere ele acabar');\n  const foto",
+   "para": "const foto"
   },
   {
    "nome": "a12 trava nunca solta",
@@ -164,14 +164,14 @@
   {
    "nome": "a30 não anota antes",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "PE.anotar(o.CACHE_DIR, agoraDe(o), Object.assign({}, linha, { resultado: 'enviando', motivo: null, era: { pct: t.pct, fixas: t.fixas } }), PASTA); st.resultado",
+   "de": "PE.anotar(o.CACHE_DIR, agoraDe(o), Object.assign({}, linha, { resultado: 'enviando', motivo: null, era }), PASTA); st.resultado",
    "para": "st.resultado"
   },
   {
    "nome": "a31 não guarda como era",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": ", era: { pct: t.pct, fixas: t.fixas } }",
-   "para": " }"
+   "de": "motivo: null, era }), PASTA)",
+   "para": "motivo: null }), PASTA)"
   },
   {
    "nome": "a32 408 e 429 são recusa",
@@ -230,14 +230,14 @@
   {
    "nome": "a41 sem a tarifa do preço novo",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "linha.tarifas = await tarifasNovas(o, a, ja);",
+   "de": "linha.tarifas = await tarifasNovas(o, a, ja, linha.modo === 'volta');",
    "para": ""
   },
   {
    "nome": "a42 a tarifa que não veio trava",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "catch (e) { /* fica sem */ }",
-   "para": "catch (e) { throw e; }"
+   "de": "if (naHora) throw e; /* fica sem */",
+   "para": "throw e;"
   },
   {
    "nome": "a46 dois cliques, dois envios",
@@ -296,7 +296,7 @@
   {
    "nome": "b7 tirar mexe no recomendado",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "if (x.modo !== 'fica' && x.modo !== 'tira') f.recomendado",
+   "de": "if ((x.modo || 'minimo') === 'minimo') f.recomendado",
    "para": "if (true) f.recomendado"
   },
   {
