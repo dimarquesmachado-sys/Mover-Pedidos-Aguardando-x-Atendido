@@ -481,7 +481,7 @@
   {
    "nome": "f2 a extra não leva as fotos do produto pai",
    "arquivo": "lib/drive-imagens-kit-fotos.js",
-   "de": "if (!v && await ehExtra(alvo, f)) return por(alvo, base, base);",
+   "de": "if (!v && await ehExtra(alvo, f)) return por(alvo, base, base, trocar);",
    "para": ""
   },
   {
