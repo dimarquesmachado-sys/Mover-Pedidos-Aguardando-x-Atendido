@@ -843,10 +843,12 @@ A regra: **a peça sai da contagem uma vez (no bipe da separação) e volta uma 
 | Cancelada depois de separada, antes do checkout | entra no 🚚 A guardar como 🚫 Venda cancelada, só com as peças que foram pegas pra ela |
 | Cancelada depois de conferida (o pacote aqui, ou o Flex que saiu) | fica em "📦 Canceladas depois de conferidas": guarda-se quando o pacote estiver aqui; não entra no roteiro |
 | A mesma venda com NF de devolução | só uma das duas fica a guardar: a nota (é ela que a triagem conhece), descontado o que já entrou pela venda; ou a venda, quando o pacote não saiu do galpão ou já foi tudo guardado por ela. A outra sai sozinha (o admin pode trazer de volta) |
+| NF de devolução de parte das peças da venda | vale o que a nota diz que voltou |
 | Uma NF de devolução de mais de uma venda | cada peça conta uma vez; a nota que também é de venda que não está no WMS fica com o resto |
 | A NF de devolução é cancelada ou removida com peça já guardada | a venda volta pro A guardar sem as peças que já entraram |
 | A cancelada volta a valer, e ninguém guardou nada | as peças separadas são dela: sai do A guardar |
 | A cancelada volta a valer depois de guardarem peça dela | a separação de antes não vale: é separada de novo, e o que ficou fora da prateleira termina de ser guardado |
+| Cancelada mais de 30 dias depois de separada | a lista dela já não existe: volta só pela NF de devolução |
 | Devolução com NF, boa ou com defeito | a triagem do Devoluções manda (boa: posição de venda; defeito: área de defeito) |
 | Voltou com defeito sem NF (a venda cancelada) | quem guarda bipa a área de defeito e confirma |
 | A posição contada de novo depois de a peça sair | a tela avisa: ela pode já ter voltado pra lá |

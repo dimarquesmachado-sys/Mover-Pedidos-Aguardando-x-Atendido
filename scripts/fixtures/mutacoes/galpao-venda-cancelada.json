@@ -43,7 +43,7 @@
   {
    "nome": "v7 a que voltou pra fila continua",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "const rr = reativar(x.fila, x.guardados); if (!rr.ok) return rr;",
+   "de": "const rr = reativar(x.fila, x.guardados, x.aGuardar); if (!rr.ok) return rr;",
    "para": ""
   },
   {
@@ -85,8 +85,8 @@
   {
    "nome": "v14 a que já recebeu peça não fica",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "dela.every((k) => completaDe(g, k, idx.notas[k]))",
-   "para": "false"
+   "de": "dela.every((k) => idx.notas[k].itens.every(",
+   "para": "[false].every((k) => k && idx.notas[k].itens.every("
   },
   {
    "nome": "v15 a venda que não saiu perde pra nota",
@@ -205,8 +205,8 @@
   {
    "nome": "v34 o kit guardado pela venda e a nota contam os dois",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "(aqui || semPar ||",
-   "para": "(aqui ||"
+   "de": "(soma(m[s]) > 0 && !nasNotas(k, s)) semPar = true;",
+   "para": "(false) semPar = true;"
   },
   {
    "nome": "v35 a nota com peça guardada sai",
@@ -253,8 +253,8 @@
   {
    "nome": "v42 a tela aberta guarda a peça da que voltou a valer",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "const ra = reativar(); if (!ra.ok &&",
-   "para": "const ra = { ok: true }; if (!ra.ok &&"
+   "de": "const ra = reativar();   /*",
+   "para": "const ra = { ok: true };   /*"
   },
   {
    "nome": "v43 parou no meio e não termina",
@@ -327,6 +327,54 @@
    "arquivo": "lib/galpao-venda-cancelada.js",
    "de": "livres = todas.filter((p) => !d.vendas[p].anulada && !antes.has(p))",
    "para": "livres = todas.filter((p) => !d.vendas[p].anulada)"
+  },
+  {
+   "nome": "v55 a nota no A guardar não conta ao voltar a valer",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "(comPeca(n) || (typeof aGuardar === 'function' && aGuardar(n)))",
+   "para": "comPeca(n)"
+  },
+  {
+   "nome": "v56 a nota que já saiu da lista conta ao voltar a valer",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "return !!(n && Array.isArray(n.itens) && !n.fora_da_lista &&",
+   "para": "return !!(n && Array.isArray(n.itens) &&"
+  },
+  {
+   "nome": "v57 a peça da venda desconta de todas as notas dela",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "const m = potes[k] || (potes[k] = junta(porSku(k, idx.notas[k].itens), r.postas[k]));",
+   "para": "const m = junta(porSku(k, idx.notas[k].itens), r.postas[k]);"
+  },
+  {
+   "nome": "v59 na mesma lista, o código velho e o novo valem o maior",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "nl[p] = (nl[p] || 0) + num(ln.por_pedido[p]);",
+   "para": "nl[p] = num(ln.por_pedido[p]);"
+  },
+  {
+   "nome": "v60 a NF emitida de novo traz a peça outra vez",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "junta(porSku(k, idx.notas[k].itens), r.postas[k])",
+   "para": "porSku(k, idx.notas[k].itens)"
+  },
+  {
+   "nome": "v61 a peça que é da outra NF da venda tira esta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "(soma(m[s]) > 0 && !nasNotas(k, s))",
+   "para": "(soma(m[s]) > 0)"
+  },
+  {
+   "nome": "v62 a NF que saiu é vista depois da nova",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "ids.filter(saiuDaLista).concat(ids.filter((x) => !saiuDaLista(x)))",
+   "para": "ids.filter((x) => !saiuDaLista(x)).concat(ids.filter(saiuDaLista))"
+  },
+  {
+   "nome": "v63 sem saber a fila, guarda a nota da venda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!ra.ok && ligada) return",
+   "para": "if (!ra.ok && n.venda) return"
   }
  ]
 }
