@@ -85,8 +85,8 @@
   {
    "nome": "p2 a emissão manda na competência do papel",
    "arquivo": "lib/financas-nfse.js",
-   "de": "return { mes: mesDe(c ? c[1] : e ? e[1] : ''), raizes, emitiu",
-   "para": "return { mes: mesDe(e ? e[1] : c ? c[1] : ''), raizes, emitiu"
+   "de": ": mesDe(c ? c[1] : e ? e[1] : ''), raizes, emitiu",
+   "para": ": mesDe(e ? e[1] : c ? c[1] : ''), raizes, emitiu"
   },
   {
    "nome": "p3 o papel sem marca de nota é nota",
@@ -175,14 +175,14 @@
   {
    "nome": "a8 o PDF da nota não é lido",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const papel = ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto) : null;",
+   "de": "const papel = ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto, lida) : null;",
    "para": "const papel = null;"
   },
   {
    "nome": "a9 o papel desmente o comprovante e o boleto",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto)",
-   "para": "ext === 'pdf' && !semLer ? NFSE.doPdf(texto)"
+   "de": "ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto, lida)",
+   "para": "ext === 'pdf' && !semLer ? NFSE.doPdf(texto, lida)"
   },
   {
    "nome": "a10 o PDF não diz de quem é",
@@ -193,8 +193,8 @@
   {
    "nome": "a11 a competência do papel não vale",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const vale = danfse && danfse.mes ? [danfse.mes] : pago",
-   "para": "const vale = pago"
+   "de": "const vale = doPapel ? doPapel : danfse && danfse.mes ? [danfse.mes] : pago",
+   "para": "const vale = doPapel ? doPapel : pago"
   },
   {
    "nome": "a12 o que já estava guardado não é relido",
@@ -361,14 +361,134 @@
   {
    "nome": "p6 o CPF de quem emitiu não conta e o CNPJ do tomador vira o de quem emitiu",
    "arquivo": "lib/financas-nfse.js",
-   "de": "emitiu: achados.length && !achados[0][5] ? raizes[0] : null };",
-   "para": "emitiu: raizes[0] || null };"
+   "de": "emitiu: achados.length && !achados[0][5] ? raizes[0] : null }, lida",
+   "para": "emitiu: raizes[0] || null }, lida"
   },
   {
    "nome": "p7 o CPF entra nas raízes",
    "arquivo": "lib/financas-nfse.js",
    "de": "achados.filter((m) => !m[5]).map(",
    "para": "achados.map("
+  },
+  {
+   "nome": "i8 o mês que não existe conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "soma = (k) => { if (ehMes(k)) q.set(k, (q.get(k) || 0) + 1); };",
+   "para": "soma = (k) => { q.set(k, (q.get(k) || 0) + 1); };"
+  },
+  {
+   "nome": "i1 na imagem, a emissão sozinha vale",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "{ mes: lida ? mesDaImagem(datas) : mesDe(",
+   "para": "{ mes: false ? mesDaImagem(datas) : mesDe("
+  },
+  {
+   "nome": "i2 o texto de dentro do PDF passa a ir pela maioria",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const datas = lida ? datasDaImagem(t) : null;\n  return Object.assign({ mes: lida ? mesDaImagem(datas)",
+   "para": "const datas = datasDaImagem(t);\n  return Object.assign({ mes: true ? mesDaImagem(datas)"
+  },
+  {
+   "nome": "i3 uma data só basta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return l.length && l[0][1] >= 2 && (l.length === 1",
+   "para": "return l.length && l[0][1] >= 1 && (l.length === 1"
+  },
+  {
+   "nome": "i4 o empate leva o primeiro",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "l[0][1] >= 2 && (l.length === 1 || l[0][1] > l[1][1]) ? l[0][0] : null; }",
+   "para": "l[0][1] >= 2 ? l[0][0] : null; }"
+  },
+  {
+   "nome": "i5 a data inteira com barra, ponto ou traço não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "  tira('[0-3]\\\\d([\\\\/.-])([01]\\\\d)\\\\1(20\\\\d\\\\d)', (m) => m[3] + '-' + m[2]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i6 a data inteira ao contrário não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "  tira('(20\\\\d\\\\d)-([01]\\\\d)-[0-3]\\\\d', (m) => m[1] + '-' + m[2]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i7 o mês por extenso não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "soma(m[2] + '-' + String(MESES_POR_NOME.findIndex((n) => n.startsWith(m[1])) + 1).padStart(2, '0'));",
+   "para": "void m;"
+  },
+  {
+   "nome": "i9 a competência mês/ano não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "  tira('([01]\\\\d)\\\\/(20\\\\d\\\\d)', (m) => m[2] + '-' + m[1]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i10 a competência ano-mês não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "  tira('(20\\\\d\\\\d)-([01]\\\\d)', (m) => m[1] + '-' + m[2]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i11 o mês de dentro da data inteira conta duas vezes",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const A = '(?<!\\\\d)(?<!\\\\d[\\\\/.-])',",
+   "para": "const A = '(?<!\\\\d)',"
+  },
+  {
+   "nome": "i12 o separador misturado vale como data",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "tira('[0-3]\\\\d([\\\\/.-])([01]\\\\d)\\\\1(20\\\\d\\\\d)'",
+   "para": "tira('[0-3]\\\\d([\\\\/.-])([01]\\\\d)[\\\\/.-](20\\\\d\\\\d)'"
+  },
+  {
+   "nome": "i13 as três letras do mês não valem",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "MESES_POR_NOME.map((n) => n + '|' + n.slice(0, 3)).join('|')",
+   "para": "MESES_POR_NOME.join('|')"
+  },
+  {
+   "nome": "i14 o pedaço de outra palavra vale como mês",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "new RegExp('(?<![a-z])(' + MESES_POR_NOME",
+   "para": "new RegExp('(' + MESES_POR_NOME"
+  },
+  {
+   "nome": "i15 o número colado antes vale como data",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "const A = '(?<!\\\\d)(?<!\\\\d[\\\\/.-])',",
+   "para": "const A = '(?<!\\\\d[\\\\/.-])',"
+  },
+  {
+   "nome": "i16 o número colado depois vale como data",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "Z = '(?!\\\\d)(?![\\\\/.-]\\\\d)',",
+   "para": "Z = '(?![\\\\/.-]\\\\d)',"
+  },
+  {
+   "nome": "i17 o ponto final da frase estraga a data",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "Z = '(?!\\\\d)(?![\\\\/.-]\\\\d)',",
+   "para": "Z = '(?![\\\\d\\\\/.-])',"
+  },
+  {
+   "nome": "i18 o separador seguido de número não continua o número",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "Z = '(?!\\\\d)(?![\\\\/.-]\\\\d)',",
+   "para": "Z = '(?!\\\\d)',"
+  },
+  {
+   "nome": "i19 os meses lidos não vão junto",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "lida ? { vistos: datas.map((x) => x[0]).sort() } : {}",
+   "para": "lida ? { vistos: [] } : {}"
+  },
+  {
+   "nome": "i20 os meses lidos vão também no texto de dentro",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "emitiu: achados.length && !achados[0][5] ? raizes[0] : null }, lida ? { vistos:",
+   "para": "emitiu: achados.length && !achados[0][5] ? raizes[0] : null }, true ? { vistos:"
   }
  ]
 }
