@@ -269,6 +269,7 @@ const nomeNota = (n) => (n && n.venda ? 'venda ' : 'NF ') + ((n && n.numero) || 
 const esperaPacote = (n) => !!(n.venda && n.venda.como === 'conferida' && !n.venda.nao_saiu);
 function vendaHtml(n){
   if (!n.venda || n.fora || n.completa) return '';
+  if (n.venda.anulada) return '<div class="rever">A venda voltou a valer e vai ser separada de novo. Guarde na prateleira o que ainda está fora.</div>';
   return '<div class="rever">' + (n.venda.apagada ? 'O pedido foi apagado no Bling' : 'A venda foi cancelada') + (n.venda.como === 'sem_conferir' ? ' depois de separada: as peças não foram embora. Guarde de volta na prateleira.'
     : n.venda.nao_saiu ? ' depois de conferida, e o pacote não saiu. Tire as peças dele e guarde de volta.' : ' depois de conferida. Guarde só quando o pacote estiver aqui: abra e confira as peças.') + '</div>';
 }

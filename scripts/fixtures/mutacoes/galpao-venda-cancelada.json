@@ -19,14 +19,14 @@
   {
    "nome": "v3 com a lista ainda aberta já entra",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "return !a.aberta && !a.antiga",
-   "para": "return !a.antiga"
+   "de": "return !!a && !a.aberta && !a.antiga",
+   "para": "return !!a && !a.antiga"
   },
   {
    "nome": "v4 o de antes do inventário entra",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "return !a.aberta && !a.antiga",
-   "para": "return !a.aberta"
+   "de": "return !!a && !a.aberta && !a.antiga",
+   "para": "return !!a && !a.aberta"
   },
   {
    "nome": "v5 a situação que o Bling devolveu não é conferida",
@@ -43,14 +43,14 @@
   {
    "nome": "v7 a que voltou pra fila continua",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "(naFila.has(pid) && !x.guardados(idNaLista(pid)))",
-   "para": "false"
+   "de": "const rr = reativar(x.fila, x.guardados); if (!rr.ok) return rr;",
+   "para": ""
   },
   {
    "nome": "v8 sem saber a fila, segue",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "if (!Array.isArray(x.fila) || !x.conferidos || typeof x.conferidos !== 'object') return",
-   "para": "if (!x.conferidos) x.conferidos = {}; if (!Array.isArray(x.fila)) x.fila = []; if (false) return"
+   "de": "if (!Array.isArray(x.fila) || !x.conferidos || typeof x.conferidos !== 'object') { try",
+   "para": "if (!x.conferidos) x.conferidos = {}; if (!Array.isArray(x.fila)) x.fila = []; if (false) { try"
   },
   {
    "nome": "v9 a pista da tela dos cancelados e da vigia é ignorada",
@@ -79,20 +79,20 @@
   {
    "nome": "v13 as duas da mesma venda ficam a guardar",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "r.sai[sai] = { quem",
-   "para": "if (false) r.sai[sai] = { quem"
+   "de": "for (const k of vs) tira(k, id);",
+   "para": ""
   },
   {
    "nome": "v14 a que já recebeu peça não fica",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "if (v.inteira && (comPecas.length || ",
-   "para": "if (v.inteira && ("
+   "de": "vs.every((k) => completaDe(g, k, idx.notas[k]))",
+   "para": "false"
   },
   {
    "nome": "v15 a venda que não saiu perde pra nota",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "(aqui.length && !entrouPeca(g, id))",
-   "para": "false"
+   "de": "(aqui || semPar ||",
+   "para": "(semPar ||"
   },
   {
    "nome": "v16 o admin não consegue trazer de volta",
@@ -145,8 +145,8 @@
   {
    "nome": "v24 a nota que é de outra venda também sai inteira",
    "arquivo": "lib/galpao-entradas.js",
-   "de": "if (v.inteira && (",
-   "para": "if (("
+   "de": "if (v.inteira && !entrouPeca(g, id) &&",
+   "para": "if (!entrouPeca(g, id) &&"
   },
   {
    "nome": "v25 a nota não desconta o que já entrou pela venda",
@@ -163,19 +163,19 @@
   {
    "nome": "v27 só a primeira venda da nota casa",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "return pids.length ? { vendas: pids.map(idNaLista)",
-   "para": "return pids.length ? { vendas: pids.slice(0, 1).map(idNaLista)"
+   "de": "vendas: pids.map((p) => d.vendas[p].id)",
+   "para": "vendas: pids.slice(0, 1).map((p) => d.vendas[p].id)"
   },
   {
    "nome": "v28 o apagado sem peça é perguntado toda rodada",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "if (ids.includes(p) && !sep[p]) d.perguntei[p] = t;",
-   "para": "if (false) d.perguntei[p] = t;"
+   "de": "respostas.set(p, t); continue; }",
+   "para": "continue; }"
   },
   {
    "nome": "v29 o que não respondeu tira a vez",
    "arquivo": "lib/galpao-venda-cancelada.js",
-   "de": "{ d.perguntei[p] = t - PERGUNTA_DE_NOVO_MS + SEM_RESPOSTA_MS; continue; }",
+   "de": "{ respostas.set(p, t - PERGUNTA_DE_NOVO_MS + SEM_RESPOSTA_MS); continue; }",
    "para": "continue;"
   },
   {
@@ -201,6 +201,84 @@
    "arquivo": "lib/galpao-venda-cancelada.js",
    "de": "if (!n.pedidos.includes(p)) n.pedidos.push(p);",
    "para": "n.pedidos = [p];"
+  },
+  {
+   "nome": "v34 o kit guardado pela venda e a nota contam os dois",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "(aqui || semPar ||",
+   "para": "(aqui ||"
+  },
+  {
+   "nome": "v35 a nota com peça guardada sai",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (v.inteira && !entrouPeca(g, id) &&",
+   "para": "if (v.inteira &&"
+  },
+  {
+   "nome": "v36 a triagem da lista não conta o que voltou pela venda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": ", (n.pela_venda && n.pela_venda[chaveSku(cod)]) || [])",
+   "para": ")"
+  },
+  {
+   "nome": "v37 a triagem do guardar não conta o que voltou pela venda",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": ".concat((n.pela_venda && n.pela_venda[chaveSku(it.codigo)]) || [])",
+   "para": ""
+  },
+  {
+   "nome": "v38 grava por cima do código que mudou enquanto esperava o Devoluções",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "try { d = ler(); } catch (e) { return { ok: false, erro: e.message }; }\n        for (const [id, origens]",
+   "para": "for (const [id, origens]"
+  },
+  {
+   "nome": "v39 usa as listas de antes de esperar o Bling",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "      L = dasListas(); if (!L) return { ok: false, erro: 'não consegui ler as listas de separação' };\n    }",
+   "para": "    }"
+  },
+  {
+   "nome": "v40 a trava não solta a separação da que voltou a valer",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "const ra = vendasReativadas(); if (!ra.ok) return { ok: false, erro: ra.erro };",
+   "para": ""
+  },
+  {
+   "nome": "v41 a que voltou a valer com peça guardada fica com a separação de antes",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (comPeca(v.id)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "v42 a tela aberta guarda a peça da que voltou a valer",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "const ra = reativar(); if (!ra.ok &&",
+   "para": "const ra = { ok: true }; if (!ra.ok &&"
+  },
+  {
+   "nome": "v43 parou no meio e não termina",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (d.vendas[k].trocar) {",
+   "para": "if (r.anuladas && d.vendas[k].trocar) {"
+  },
+  {
+   "nome": "v44 a segunda vez reaproveita a entrada da primeira",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "id: idNaLista(p, vezes(d, p)),",
+   "para": "id: idNaLista(p),"
+  },
+  {
+   "nome": "v45 a nota casa com a que voltou a valer",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": ".filter((p) => !d.vendas[p].anulada)",
+   "para": ""
+  },
+  {
+   "nome": "v46 as listas não trocam o pedido",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "d.listas[id] = troca(d.listas[id]);",
+   "para": "troca(d.listas[id]);"
   }
  ]
 }
