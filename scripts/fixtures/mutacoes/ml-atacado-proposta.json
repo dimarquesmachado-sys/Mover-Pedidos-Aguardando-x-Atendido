@@ -153,6 +153,30 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "['erro', 'Com erro', (p) => !!erroP(p)]",
    "para": "['erro', 'Com erro', () => true]"
+  },
+  {
+   "nome": "barato: a proposta não diz que pode ser de propósito",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "barato ? 'Mais caro pode vender menos",
+   "para": "false ? 'Mais caro pode vender menos"
+  },
+  {
+   "nome": "barato: o nome da proposta é o do prejuízo",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "fazer: barato ?",
+   "para": "fazer: false ?"
+  },
+  {
+   "nome": "barato: não mostra o de hoje",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "...(barato ? [",
+   "para": "...(false ? ["
+  },
+  {
+   "nome": "barato: urgente como prejuízo",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "tem && !barato ? 'atencao'",
+   "para": "tem ? 'atencao'"
   }
  ]
 }
