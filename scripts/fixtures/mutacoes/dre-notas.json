@@ -68,14 +68,14 @@
   {
    "nome": "m11 dois envios juntos",
    "arquivo": "lib/dre-notas.js",
-   "de": "if (_lendo.has(dir))",
-   "para": "if (false)"
+   "de": "status: 500 };\n  if (_lendo.has(dir))",
+   "para": "status: 500 };\n  if (false)"
   },
   {
    "nome": "m12 trava presa",
    "arquivo": "lib/dre-notas.js",
-   "de": "finally { _lendo.delete(dir); }",
-   "para": "finally { }"
+   "de": "} finally { _lendo.delete(dir); }",
+   "para": "} finally { }"
   },
   {
    "nome": "m13 não volta atrás",
