@@ -220,6 +220,162 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "(l.repete || daqui ? '<button",
    "para": "(l.repete ? '<button"
+  },
+  {
+   "nome": "n1 o apagado é sugerido",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!k || x.apagado || !TIPOS_COM_NOME",
+   "para": "if (!k || !TIPOS_COM_NOME"
+  },
+  {
+   "nome": "n2 a guia do imposto é sugerida",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!k || x.apagado || !TIPOS_COM_NOME.includes(tipo.get(x.categoria))) return;",
+   "para": "if (!k || x.apagado || !tipo.has(x.categoria)) return;"
+  },
+  {
+   "nome": "n3 vale o uso mais antigo",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "u = !a || quando >= a.quando ? x : a;",
+   "para": "u = !a ? x : a;"
+  },
+  {
+   "nome": "n4 cada mês do que se repete conta",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "for (const l of d.lancamentos) if (!l.recorrente) ver(l, l.mes);",
+   "para": "for (const l of d.lancamentos) ver(l, l.mes);"
+  },
+  {
+   "nome": "n5 o que se repete não é sugerido",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "  for (const r of d.recorrentes) ver(r, r.de);\n",
+   "para": ""
+  },
+  {
+   "nome": "n6 o mais usado não vem primeiro",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "sort((a, b) => b.vezes - a.vezes || (a.quando",
+   "para": "sort((a, b) => (a.quando"
+  },
+  {
+   "nome": "n7 o acento separa os nomes",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "const chaveDoNome = (t) => String(t).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()",
+   "para": "const chaveDoNome = (t) => String(t).toLowerCase()"
+  },
+  {
+   "nome": "n9 sem limite de nomes",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": ".slice(0, MAX_NOMES)\n",
+   "para": "\n"
+  },
+  {
+   "nome": "n10 a leitura do mês não leva os nomes",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": ", nomes: nomesUsados(d, config) };",
+   "para": " };"
+  },
+  {
+   "nome": "n11 a contagem não soma",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "vezes: (a ? a.vezes : 0) + 1 });",
+   "para": "vezes: 1 });"
+  },
+  {
+   "nome": "n12 a ordem entre iguais muda com a data ao contrário",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "(a.quando < b.quando ? 1 : a.quando > b.quando ? -1 : 0)",
+   "para": "(a.quando < b.quando ? -1 : a.quando > b.quando ? 1 : 0)"
+  },
+  {
+   "nome": "t1 a tela troca a categoria já escolhida",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const categoria = !tem.categoria && tem.categorias.includes(x.categoria) ? x.categoria : null;",
+   "para": "const categoria = tem.categorias.includes(x.categoria) ? x.categoria : null;"
+  },
+  {
+   "nome": "t2 a tela põe categoria que o formulário não oferece",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const categoria = !tem.categoria && tem.categorias.includes(x.categoria) ? x.categoria : null;",
+   "para": "const categoria = !tem.categoria ? x.categoria : null;"
+  },
+  {
+   "nome": "t3 a tela troca o fornecedor já escrito",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "fornecedor: !tem.fornecedor && x.fornecedor ? x.fornecedor : null,",
+   "para": "fornecedor: x.fornecedor ? x.fornecedor : null,"
+  },
+  {
+   "nome": "t4 a tela põe o sócio sem pôr a categoria",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "socio: categoria && x.socio && !tem.socio && tem.socios.includes(x.socio)",
+   "para": "socio: x.socio && !tem.socio && tem.socios.includes(x.socio)"
+  },
+  {
+   "nome": "t5 a tela põe sócio desativado",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "x.socio && !tem.socio && tem.socios.includes(x.socio) ? x.socio : null",
+   "para": "x.socio && !tem.socio ? x.socio : null"
+  },
+  {
+   "nome": "t6 a tela troca o sócio já escolhido",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "socio: categoria && x.socio && !tem.socio && tem.socios",
+   "para": "socio: categoria && x.socio && tem.socios"
+  },
+  {
+   "nome": "t7 o nome vazio casa com um de antes",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const k = chaveNome(texto), x = k ? (nomes || []).find((n) => chaveNome(n.descricao) === k) : null;",
+   "para": "const k = chaveNome(texto), x = (nomes || []).find((n) => chaveNome(n.descricao) === k);"
+  },
+  {
+   "nome": "t8 o fornecedor vazio casa com o lançamento sem fornecedor",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "x = k ? (nomes || []).find((n) => chaveNome(n.fornecedor) === k) : null; return x ? x.fornecedor : null; };",
+   "para": "x = (nomes || []).find((n) => chaveNome(n.fornecedor) === k); return x ? x.fornecedor : null; };"
+  },
+  {
+   "nome": "t9 o espaço a mais separa os nomes na tela",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const chaveNome = (t) => simples(t).replace(/\\s+/g, ' ');",
+   "para": "const chaveNome = (t) => simples(t);"
+  },
+  {
+   "nome": "t10 o campo não sugere os nomes",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "maxlength=\"120\" list=\"nomes-descricao\" autocomplete=\"off\"",
+   "para": "maxlength=\"120\""
+  },
+  {
+   "nome": "t11 sair do campo não acerta a grafia",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (aberto && ev.target.form && ev.target.name === 'descricao') usarNome(true);\n",
+   "para": ""
+  },
+  {
+   "nome": "t12 escrever o nome não preenche a categoria",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (ev.target.name === 'descricao') usarNome(false); ",
+   "para": ""
+  },
+  {
+   "nome": "t13 o que a pessoa trocou conta como vazio",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "auto[campo] === v ? '' : v);",
+   "para": "auto[campo] ? '' : v);"
+  },
+  {
+   "nome": "t14 o que a tela preencheu não pode ser trocado",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const livre = (auto, campo, v) => (auto && auto[campo] && auto[campo] === v ? '' : v);",
+   "para": "const livre = (auto, campo, v) => v;"
+  },
+  {
+   "nome": "t15 a categoria preenchida pela tela não é trocada pela sugestão seguinte",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "categoria: livre(a, 'categoria', f.categoria.value)",
+   "para": "categoria: f.categoria.value"
   }
  ]
 }

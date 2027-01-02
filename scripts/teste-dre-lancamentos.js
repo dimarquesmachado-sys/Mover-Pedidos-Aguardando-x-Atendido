@@ -9,7 +9,8 @@
      D2 a lista do que se repete, "repete até", mudar daqui em diante sem mexer no confirmado, e o modelo trocado que não volta por cima;
      E  o arquivo estragado não vira lista vazia; o disco que falha não apaga o que estava; sobrevive a reinício;
      F  as rotas: só admin, empresa sem DRE 404, de outro site não grava, o mês de São Paulo;
-     G  a tela: o valor digitado vira centavos sem chute; a chave no header. */
+     G  a tela: o valor digitado vira centavos sem chute; a chave no header;
+     H  (01/01/2027) os nomes já usados: um por nome, a grafia e a categoria do uso mais recente, os mais usados primeiro; e a tela só preenche o que está vazio. */
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -204,6 +205,31 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
       assert.strictEqual(fs.readFileSync(e, 'utf8'), ruim);
     } }
 
+  /* ═══ H ═══ os nomes já usados */
+  {
+    const h = arq('h'); fs.mkdirSync(path.dirname(h), { recursive: true });
+    const nomes = (m) => mes(h, m || '2026-12').nomes;
+    assert.deepStrictEqual(nomes(), [], 'sem lançamento, sem sugestão');
+    criar(h, { descricao: 'Faxina geral', categoria: 'outras-despesas-operacionais', fornecedor: 'Maria', mes: '2026-10' });
+    for (const m of ['2026-07', '2026-08']) criar(h, { descricao: 'Contador', categoria: 'honorarios-contabeis', mes: m });
+    criar(h, { descricao: '  FAXÍNA   GERAL ', categoria: 'limpeza-e-faxina', fornecedor: 'Maria S', mes: '2026-12' });
+    criar(h, { descricao: 'faxina geral', categoria: 'aluguel', fornecedor: 'Velha', mes: '2026-11' });
+    criar(h, { descricao: 'Aluguel', fornecedor: 'Dono', mes: '2026-09' }, true);
+    assert.ok(agir(h, { acao: 'status', id: 'R1@2026-10', rev: 0, status: 'confirmado' }).ok, 'o mês confirmado do que se repete');
+    criar(h, { descricao: 'Saque', categoria: 'retirada-de-lucro', socio: 'um', mes: '2026-12' });
+    criar(h, { descricao: 'DAS 11/2026', categoria: 'simples-nacional-das', mes: '2026-11' });
+    const some = criar(h, { descricao: 'Errado', mes: '2026-12' });
+    assert.ok(agir(h, { acao: 'apagar', id: some.id, rev: some.rev }).ok);
+    const quer = [{ descricao: 'FAXÍNA GERAL', fornecedor: 'Maria S', categoria: 'limpeza-e-faxina', socio: null, vezes: 3 }, { descricao: 'Contador', fornecedor: '', categoria: 'honorarios-contabeis', socio: null, vezes: 2 },
+      { descricao: 'Saque', fornecedor: '', categoria: 'retirada-de-lucro', socio: 'um', vezes: 1 }, { descricao: 'Aluguel', fornecedor: 'Dono', categoria: 'aluguel', socio: null, vezes: 1 }];
+    assert.deepStrictEqual(nomes(), quer, 'um por nome, com o do uso mais recente; o mais usado primeiro, depois o mais novo; a guia, o apagado e cada mês do que se repete ficam de fora');
+    assert.deepStrictEqual(nomes('2027-06'), quer, 'são os de todos os meses, em qualquer mês que se abra');
+    assert.deepStrictEqual(mes(h, '2027-06', Object.assign({}, cfg, { categorias: cfg.categorias.filter((c) => c.id !== 'retirada-de-lucro' && c.id !== 'limpeza-e-faxina') })).nomes, [{ descricao: 'faxina geral', fornecedor: 'Velha', categoria: 'aluguel', socio: null, vezes: 2 }, quer[1], quer[3]], 'a categoria que saiu da configuração não é sugerida: vale o uso mais recente numa que existe');
+    const muitos = arq('h2'); fs.mkdirSync(path.dirname(muitos), { recursive: true });
+    for (let i = 0; i < 305; i++) criar(muitos, { descricao: 'Conta ' + String(i).padStart(3, '0'), mes: '2026-12' });
+    const l = mes(muitos, '2026-12').nomes; assert.deepStrictEqual([l.length, l[0].descricao, l[299].descricao], [300, 'Conta 000', 'Conta 299'], 'no máximo 300, em ordem que não muda');
+  }
+
   /* ═══ F ═══ */
   const RD = require('../lib/checkout/rotas-dre');
   const marca = { LOGO: 'data:image/png;base64,AA', PREFIXO: '/g', NOME: 'Empresa G' };
@@ -241,6 +267,23 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
   assert.deepStrictEqual(['1.234,56', '1234,5', 'R$ 90', '0,07', '12.500', '1.234.567,89', '19,99'].map(centavos), [123456, 123450, 9000, 7, 1250000, 123456789, 1999]);
   assert.deepStrictEqual(['', '1.5', '1,234.56', '12,345', '-5', 'abc', '1.23,4', '1 234.5'].map(centavos), Array(8).fill(null), 'o que deixa dúvida não vira valor');
   assert.deepStrictEqual(pedidos, [['/g/dre-lancamentos-ler', 'segredo']]);
+  /* H na tela: o nome de antes devolve a grafia e só o que está VAZIO; a categoria e o sócio que o formulário não oferece não entram */
+  { const { doNome, doFornecedor, livre } = new Function('document', 'window', 'location', 'history', 'fetch', js(html) + '\nreturn { doNome, doFornecedor, livre };')(doc, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, () => new Promise(() => {}));
+    const N = [{ descricao: 'Faxina do galpão', fornecedor: 'Maria', categoria: 'limpeza-e-faxina', socio: null }, { descricao: 'Saque', fornecedor: '', categoria: 'retirada-de-lucro', socio: 'um' }];
+    const tem = (o) => Object.assign({ categoria: '', fornecedor: '', socio: '', categorias: ['limpeza-e-faxina', 'retirada-de-lucro', 'aluguel'], socios: ['um'] }, o);
+    assert.deepStrictEqual(doNome(N, '  faxina  DO galpao ', tem()), { descricao: 'Faxina do galpão', categoria: 'limpeza-e-faxina', fornecedor: 'Maria', socio: null });
+    assert.deepStrictEqual(doNome(N, 'Faxina do galpão', tem({ categoria: 'aluguel', fornecedor: 'Outra' })), { descricao: 'Faxina do galpão', categoria: null, fornecedor: null, socio: null }, 'o que a pessoa já escolheu não é trocado');
+    assert.deepStrictEqual(doNome(N, 'saque', tem()), { descricao: 'Saque', categoria: 'retirada-de-lucro', fornecedor: null, socio: 'um' });
+    assert.deepStrictEqual(doNome(N, 'saque', tem({ socios: [] })).socio, null, 'o sócio desativado não entra');
+    assert.deepStrictEqual(doNome(N, 'saque', tem({ categoria: 'retirada-de-lucro' })).socio, null, 'sem pôr a categoria, não põe o sócio');
+    assert.deepStrictEqual(doNome(N, 'saque', tem({ socio: 'dois', socios: ['um', 'dois'] })).socio, null, 'o sócio já escolhido fica');
+    assert.deepStrictEqual(doNome(N, 'Faxina do galpão', tem({ categorias: ['aluguel'] })).categoria, null, 'a categoria que o formulário não oferece não entra');
+    assert.deepStrictEqual([doNome(N, 'Faxina', tem()), doNome(N, '', tem()), doNome(N, '   ', tem()), doNome(undefined, 'Saque', tem()), doNome([{ descricao: '', fornecedor: '', categoria: 'aluguel', socio: null }], '', tem())], [null, null, null, null, null], 'só o nome inteiro igual; o vazio não casa com nada');
+    assert.deepStrictEqual([doFornecedor(N, ' MARIA '), doFornecedor(N, 'Mari'), doFornecedor(N, ''), doFornecedor(undefined, 'Maria')], ['Maria', null, null, null], 'o vazio não casa com o lançamento sem fornecedor');
+    assert.deepStrictEqual([livre({ categoria: 'aluguel' }, 'categoria', 'aluguel'), livre({ categoria: 'aluguel' }, 'categoria', 'seguros'), livre({}, 'categoria', 'aluguel'), livre(undefined, 'categoria', 'aluguel'), livre({ categoria: '' }, 'categoria', ''), livre({ categoria: 'aluguel' }, 'fornecedor', 'aluguel')],
+      ['', 'seguros', 'aluguel', 'aluguel', '', 'aluguel'], 'o que a tela preencheu e ninguém mexeu conta como vazio; o que a pessoa trocou, não');
+    for (const t of ["categoria: livre(a, 'categoria', f.categoria.value)", "fornecedor: livre(a, 'fornecedor', f.fornecedor.value.trim())", 'list="nomes-descricao"', 'list="nomes-fornecedor"', '<datalist id="nomes-descricao">', '<datalist id="nomes-fornecedor">', "ev.target.name === 'descricao') usarNome(true)", "ev.target.name === 'descricao') usarNome(false)"]) assert.ok(html.includes(t), 'a tela perdeu: ' + t);
+  }
   /* trocando de mês na internet lenta: a lista velha não abre nem confirma nada; ‹‹ anda dois meses; a resposta atrasada não entra; a falha volta */
   { const els = {}, espera = [];
     const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', innerHTML: '', hidden: false, inert: false, disabled: false, setAttribute() {}, querySelector: () => null, append() {}, prepend() {} });
