@@ -110,7 +110,7 @@
   {
    "nome": "a resposta vale pra outro preço",
    "arquivo": "lib/vendedor-simulacao.js",
-   "de": "r.para === p.para && ",
+   "de": "(r.resposta === 'nao' ? perto(p.para, r.para) : r.para === p.para) && ",
    "para": ""
   },
   {
@@ -418,6 +418,36 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(p.resposta === 'nao' ? '' : noML(p))",
    "para": "noML(p)"
+  },
+  {
+   "nome": "resposta: o sim vale pra preço parecido",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "(r.resposta === 'nao' ? perto(p.para, r.para) : r.para === p.para)",
+   "para": "perto(p.para, r.para)"
+  },
+  {
+   "nome": "resposta: o não quero volta por centavos",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "Math.abs(a - b) <= b * PERTO / 100",
+   "para": "false"
+  },
+  {
+   "nome": "resposta: o não quero vale pra qualquer preço",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "Math.abs(a - b) <= b * PERTO / 100",
+   "para": "true"
+  },
+  {
+   "nome": "tela: a que ele não quis segue na 1ª lista",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "'Em aberto', (p) => p.resposta !== 'nao'",
+   "para": "'Em aberto', () => true"
+  },
+  {
+   "nome": "tela: não diz onde foi parar o que ele não quis",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "fProposta.ver === '' && naBuscaP().length ?",
+   "para": "false ?"
   }
  ]
 }
