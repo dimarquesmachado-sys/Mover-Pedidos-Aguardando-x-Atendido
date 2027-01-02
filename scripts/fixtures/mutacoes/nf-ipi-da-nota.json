@@ -1,0 +1,56 @@
+{
+ "origem": "02/01/2027 — o IPI da nota de cada venda fica guardado com a nota, em centavos (no Lucro Presumido só a nota sabe o IPI: é de cada produto, e o kit sai aberto)",
+ "testes": [
+  "scripts/teste-nf-ipi-da-nota.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "i1 o IPI não chega nos dados da nota",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "      ipi: x.ipi,",
+   "para": "      ipi: undefined,"
+  },
+  {
+   "nome": "i2 o IPI de um item se passa pelo total",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "ipi: _centavosDoXml(_xmlTag(_xmlBloco(xml, 'ICMSTot'), 'vIPI')),",
+   "para": "ipi: _centavosDoXml(_xmlTag(xml, 'vIPI')),"
+  },
+  {
+   "nome": "i3 o que não se sabe vira zero",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "? Math.round(Number(v) * 100) : undefined; }",
+   "para": "? Math.round(Number(v) * 100) : 0; }"
+  },
+  {
+   "nome": "i4 em reais, não em centavos",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "? Math.round(Number(v) * 100) : undefined; }",
+   "para": "? Number(v) : undefined; }"
+  },
+  {
+   "nome": "i5 centavo quebrado",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "? Math.round(Number(v) * 100) : undefined; }",
+   "para": "? Number(v) * 100 : undefined; }"
+  },
+  {
+   "nome": "i6 aceita o que não é dinheiro",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "return /^\\d{1,11}(\\.\\d{1,2})?$/.test(v) ?",
+   "para": "return v ?"
+  },
+  {
+   "nome": "i7 três casas passam",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "(\\.\\d{1,2})?$/.test(v)",
+   "para": "(\\.\\d{1,3})?$/.test(v)"
+  },
+  {
+   "nome": "i8 lê outro campo do total",
+   "arquivo": "lib/checkout/nf-pedido.js",
+   "de": "'ICMSTot'), 'vIPI')),",
+   "para": "'ICMSTot'), 'vICMS')),"
+  }
+ ]
+}
