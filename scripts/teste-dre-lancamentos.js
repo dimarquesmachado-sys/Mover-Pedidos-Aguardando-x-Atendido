@@ -225,6 +225,20 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     assert.deepStrictEqual(nomes(), quer, 'um por nome, com o do uso mais recente; o mais usado primeiro, depois o mais novo; a guia, o apagado e cada mês do que se repete ficam de fora');
     assert.deepStrictEqual(nomes('2027-06'), quer, 'são os de todos os meses, em qualquer mês que se abra');
     assert.deepStrictEqual(mes(h, '2027-06', Object.assign({}, cfg, { categorias: cfg.categorias.filter((c) => c.id !== 'retirada-de-lucro' && c.id !== 'limpeza-e-faxina') })).nomes, [{ descricao: 'faxina geral', fornecedor: 'Velha', categoria: 'aluguel', socio: null, vezes: 2 }, quer[1], quer[3]], 'a categoria que saiu da configuração não é sugerida: vale o uso mais recente numa que existe');
+    /* o que se repete: criado por engano e apagado desde o 1º mês, some; o nome mudado só num mês aparece; o modelo trocado não dobra o mesmo nome */
+    { const e = arq('h3'); fs.mkdirSync(path.dirname(e), { recursive: true });
+      const errado = criar(e, { descricao: 'Engano', fornecedor: 'Ninguém', mes: '2026-12' }, true);
+      assert.deepStrictEqual(mes(e, '2026-12').nomes.map((x) => x.descricao), ['Engano']);
+      assert.ok(agir(e, { acao: 'apagar', id: errado.id, rev: errado.rev, parar: true }).ok);
+      assert.deepStrictEqual([mes(e, '2026-12').nomes, mes(e, '2027-03').lancamentos], [[], []], 'apagado com "nem este nem os próximos": não sobra sugestão');
+      const so = criar(e, { descricao: 'Seguro', mes: '2026-12' }, true);
+      assert.ok(agir(e, { acao: 'apagar', id: so.id, rev: so.rev }).ok);
+      assert.deepStrictEqual([mes(e, '2026-12').nomes.map((x) => [x.descricao, x.vezes]), mes(e, '2027-01').lancamentos.length], [[['Seguro', 1]], 1], 'apagado só o 1º mês: os próximos continuam, e o nome também');
+      criar(e, { descricao: 'Internet', mes: '2026-10' }, true);
+      const nov = mes(e, '2026-11').lancamentos[0];
+      assert.ok(agir(e, { acao: 'mudar', id: nov.id, rev: nov.rev, dados: d({ descricao: 'Internet com multa', mes: '2026-11' }) }).ok);
+      for (const m of ['2026-12', '2027-01']) assert.ok(agir(e, { acao: 'status', id: mes(e, m).lancamentos[0].id, rev: 0, status: 'confirmado' }).ok);
+      assert.deepStrictEqual(mes(e, '2026-12').nomes.map((x) => [x.descricao, x.vezes]), [['Internet', 1], ['Seguro', 1], ['Internet com multa', 1]], 'três meses guardados com o mesmo nome contam uma vez; o nome de um mês só aparece'); }
     const muitos = arq('h2'); fs.mkdirSync(path.dirname(muitos), { recursive: true });
     for (let i = 0; i < 305; i++) criar(muitos, { descricao: 'Conta ' + String(i).padStart(3, '0'), mes: '2026-12' });
     const l = mes(muitos, '2026-12').nomes; assert.deepStrictEqual([l.length, l[0].descricao, l[299].descricao], [300, 'Conta 000', 'Conta 299'], 'no máximo 300, em ordem que não muda');
@@ -273,7 +287,8 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     const tem = (o) => Object.assign({ categoria: '', fornecedor: '', socio: '', categorias: ['limpeza-e-faxina', 'retirada-de-lucro', 'aluguel'], socios: ['um'] }, o);
     assert.deepStrictEqual(doNome(N, '  faxina  DO galpao ', tem()), { descricao: 'Faxina do galpão', categoria: 'limpeza-e-faxina', fornecedor: 'Maria', socio: null });
     assert.deepStrictEqual(doNome(N, 'Faxina do galpão', tem({ categoria: 'aluguel', fornecedor: 'Outra' })), { descricao: 'Faxina do galpão', categoria: null, fornecedor: null, socio: null }, 'o que a pessoa já escolheu não é trocado');
-    assert.deepStrictEqual(doNome(N, 'saque', tem()), { descricao: 'Saque', categoria: 'retirada-de-lucro', fornecedor: null, socio: 'um' });
+    assert.deepStrictEqual(doNome(N, 'saque', tem()), { descricao: 'Saque', categoria: 'retirada-de-lucro', fornecedor: '', socio: 'um' }, 'o de antes não tinha fornecedor: vem vazio, pra tirar o que a tela tinha posto');
+    assert.strictEqual(doNome(N, 'saque', tem({ fornecedor: 'Escrito à mão' })).fornecedor, null, 'o fornecedor escrito à mão fica');
     assert.deepStrictEqual(doNome(N, 'saque', tem({ socios: [] })).socio, null, 'o sócio desativado não entra');
     assert.deepStrictEqual(doNome(N, 'saque', tem({ categoria: 'retirada-de-lucro' })).socio, null, 'sem pôr a categoria, não põe o sócio');
     assert.deepStrictEqual(doNome(N, 'saque', tem({ socio: 'dois', socios: ['um', 'dois'] })).socio, null, 'o sócio já escolhido fica');
@@ -282,7 +297,7 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
     assert.deepStrictEqual([doFornecedor(N, ' MARIA '), doFornecedor(N, 'Mari'), doFornecedor(N, ''), doFornecedor(undefined, 'Maria')], ['Maria', null, null, null], 'o vazio não casa com o lançamento sem fornecedor');
     assert.deepStrictEqual([livre({ categoria: 'aluguel' }, 'categoria', 'aluguel'), livre({ categoria: 'aluguel' }, 'categoria', 'seguros'), livre({}, 'categoria', 'aluguel'), livre(undefined, 'categoria', 'aluguel'), livre({ categoria: '' }, 'categoria', ''), livre({ categoria: 'aluguel' }, 'fornecedor', 'aluguel')],
       ['', 'seguros', 'aluguel', 'aluguel', '', 'aluguel'], 'o que a tela preencheu e ninguém mexeu conta como vazio; o que a pessoa trocou, não');
-    for (const t of ["categoria: livre(a, 'categoria', f.categoria.value)", "fornecedor: livre(a, 'fornecedor', f.fornecedor.value.trim())", 'list="nomes-descricao"', 'list="nomes-fornecedor"', '<datalist id="nomes-descricao">', '<datalist id="nomes-fornecedor">', "ev.target.name === 'descricao') usarNome(true)", "ev.target.name === 'descricao') usarNome(false)"]) assert.ok(html.includes(t), 'a tela perdeu: ' + t);
+    for (const t of ['if (r.fornecedor !== null) f.fornecedor.value = a.fornecedor = r.fornecedor;', "categoria: livre(a, 'categoria', f.categoria.value)", "fornecedor: livre(a, 'fornecedor', f.fornecedor.value.trim())", 'list="nomes-descricao"', 'list="nomes-fornecedor"', '<datalist id="nomes-descricao">', '<datalist id="nomes-fornecedor">', "ev.target.name === 'descricao') usarNome(true)", "ev.target.name === 'descricao') usarNome(false)"]) assert.ok(html.includes(t), 'a tela perdeu: ' + t);
   }
   /* trocando de mês na internet lenta: a lista velha não abre nem confirma nada; ‹‹ anda dois meses; a resposta atrasada não entra; a falha volta */
   { const els = {}, espera = [];

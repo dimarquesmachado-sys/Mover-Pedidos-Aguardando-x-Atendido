@@ -242,13 +242,13 @@
   {
    "nome": "n4 cada mês do que se repete conta",
    "arquivo": "lib/dre-lancamentos.js",
-   "de": "for (const l of d.lancamentos) if (!l.recorrente) ver(l, l.mes);",
-   "para": "for (const l of d.lancamentos) ver(l, l.mes);"
+   "de": "vezes: (a ? a.vezes : 0) + (repetido ? 0 : 1) });",
+   "para": "vezes: (a ? a.vezes : 0) + 1 });"
   },
   {
    "nome": "n5 o que se repete não é sugerido",
    "arquivo": "lib/dre-lancamentos.js",
-   "de": "  for (const r of d.recorrentes) ver(r, r.de);\n",
+   "de": "  for (const r of d.recorrentes) if ((r.ate === null || r.ate >= r.de) && !visto.has(r.id + '|' + chaveDoNome(r.descricao))) ver(r, r.de);\n",
    "para": ""
   },
   {
@@ -278,7 +278,7 @@
   {
    "nome": "n11 a contagem não soma",
    "arquivo": "lib/dre-lancamentos.js",
-   "de": "vezes: (a ? a.vezes : 0) + 1 });",
+   "de": "vezes: (a ? a.vezes : 0) + (repetido ? 0 : 1) });",
    "para": "vezes: 1 });"
   },
   {
@@ -302,8 +302,8 @@
   {
    "nome": "t3 a tela troca o fornecedor já escrito",
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
-   "de": "fornecedor: !tem.fornecedor && x.fornecedor ? x.fornecedor : null,",
-   "para": "fornecedor: x.fornecedor ? x.fornecedor : null,"
+   "de": "fornecedor: !tem.fornecedor ? x.fornecedor : null,",
+   "para": "fornecedor: x.fornecedor,"
   },
   {
    "nome": "t4 a tela põe o sócio sem pôr a categoria",
@@ -376,6 +376,48 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "categoria: livre(a, 'categoria', f.categoria.value)",
    "para": "categoria: f.categoria.value"
+  },
+  {
+   "nome": "n13 o modelo apagado desde o 1º mês continua sugerido",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if ((r.ate === null || r.ate >= r.de) && !visto.has(",
+   "para": "if (!visto.has("
+  },
+  {
+   "nome": "n14 o modelo dobra o nome que um mês guardado já tem",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "(r.ate === null || r.ate >= r.de) && !visto.has(r.id + '|' + chaveDoNome(r.descricao))) ver(r, r.de);",
+   "para": "(r.ate === null || r.ate >= r.de)) ver(r, r.de);"
+  },
+  {
+   "nome": "n15 o nome mudado num mês só não aparece",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "const k = l.recorrente ? l.recorrente + '|' + chaveDoNome(l.descricao) : null,",
+   "para": "const k = l.recorrente ? l.recorrente : null,"
+  },
+  {
+   "nome": "t16 o fornecedor que a tela pôs fica quando o nome seguinte não tem",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (r.fornecedor !== null) f.fornecedor.value = a.fornecedor = r.fornecedor;",
+   "para": "if (r.fornecedor) f.fornecedor.value = a.fornecedor = r.fornecedor;"
+  },
+  {
+   "nome": "t17 o nome sem fornecedor não manda tirar o da tela",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "fornecedor: !tem.fornecedor ? x.fornecedor : null,",
+   "para": "fornecedor: !tem.fornecedor && x.fornecedor ? x.fornecedor : null,"
+  },
+  {
+   "nome": "n16 o mês apagado do que se repete segura o nome do modelo",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (k && !l.apagado) visto.add(k);",
+   "para": "if (k) visto.add(k);"
+  },
+  {
+   "nome": "n17 o mês seguinte do mesmo nome não vira o uso mais recente",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "    ver(l, l.mes, repetido);",
+   "para": "    if (!repetido) ver(l, l.mes, repetido);"
   }
  ]
 }

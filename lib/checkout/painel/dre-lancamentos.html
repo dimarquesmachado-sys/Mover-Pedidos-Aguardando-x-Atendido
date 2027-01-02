@@ -161,13 +161,14 @@ function centavos(t){
 const FISCAL = (c) => c.tipo === 'guia' || c.tipo === 'credito';   /* as do Lucro Presumido (lib/dre-conta-imposto) */
 const cat = (id) => D.categorias.find((c) => c.id === id) || { nome: id, tipo: 'despesa' };
 const socio = (id) => (D.socios.find((s) => s.id === id) || { nome: '' }).nome;
-/* o nome que já foi usado: a grafia de antes e o que preencher — só o que está VAZIO e que o formulário oferece (a categoria desativada não entra); o que a pessoa escolheu não se troca */
+/* o nome que já foi usado: a grafia de antes e o que preencher — só o que está VAZIO e que o formulário oferece (a categoria desativada não entra); o que a pessoa escolheu não se troca.
+   `null` = não mexer; o fornecedor '' = o de antes não tinha: o que a TELA tinha posto sai (Codex, PR #2801: a Maria da faxina não fica no aluguel) */
 const chaveNome = (t) => simples(t).replace(/\s+/g, ' ');
 function doNome(nomes, texto, tem){
   const k = chaveNome(texto), x = k ? (nomes || []).find((n) => chaveNome(n.descricao) === k) : null;
   if (!x) return null;
   const categoria = !tem.categoria && tem.categorias.includes(x.categoria) ? x.categoria : null;
-  return { descricao: x.descricao, categoria, fornecedor: !tem.fornecedor && x.fornecedor ? x.fornecedor : null, socio: categoria && x.socio && !tem.socio && tem.socios.includes(x.socio) ? x.socio : null };
+  return { descricao: x.descricao, categoria, fornecedor: !tem.fornecedor ? x.fornecedor : null, socio: categoria && x.socio && !tem.socio && tem.socios.includes(x.socio) ? x.socio : null };
 }
 const doFornecedor = (nomes, texto) => { const k = chaveNome(texto), x = k ? (nomes || []).find((n) => chaveNome(n.fornecedor) === k) : null; return x ? x.fornecedor : null; };
 /* o que a TELA preencheu (e a pessoa não mexeu) conta como vazio: quem escolhe a sugestão errada e depois a certa fica com a categoria da certa */
@@ -177,7 +178,7 @@ function usarNome(grafia){
   const r = doNome(D.nomes, f.descricao.value, { categoria: livre(a, 'categoria', f.categoria.value), fornecedor: livre(a, 'fornecedor', f.fornecedor.value.trim()), socio: livre(a, 'socio', f.socio.value), categorias: valores(f.categoria), socios: valores(f.socio) });
   if (!r) return;
   if (grafia) f.descricao.value = r.descricao;
-  if (r.fornecedor) f.fornecedor.value = a.fornecedor = r.fornecedor;
+  if (r.fornecedor !== null) f.fornecedor.value = a.fornecedor = r.fornecedor;
   if (r.categoria) { f.categoria.value = a.categoria = r.categoria; if (livre(a, 'socio', f.socio.value) === '') { f.socio.value = r.socio || ''; a.socio = r.socio || ''; } socioAparece(); ateAparece(); }
 }
 const simples = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
