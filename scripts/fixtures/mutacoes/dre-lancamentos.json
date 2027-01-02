@@ -472,6 +472,30 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "  for (const c of Object.keys(r.por)) f[c].value = a[c] = r.por[c];\n",
    "para": ""
+  },
+  {
+   "nome": "r1 o que se repete não leva a marca no nome",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "+ (repete ? ' <span class=\"rep\" title=\"Repete todo mês\">↻\\u00a0todo\\u00a0mês</span>' : '') + '</div>'",
+   "para": "+ '</div>'"
+  },
+  {
+   "nome": "r2 todo lançamento leva a marca",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "repete = !!(l.repete || (l.serie && l.serie.trocada)),",
+   "para": "repete = true,"
+  },
+  {
+   "nome": "r3 o trocado dali em diante perde a marca",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "repete = !!(l.repete || (l.serie && l.serie.trocada)),",
+   "para": "repete = !!l.repete,"
+  },
+  {
+   "nome": "r4 a marca perde a cor",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "border-radius:999px;color:var(--girassol);font-size:11px",
+   "para": "border-radius:999px;font-size:11px"
   }
  ]
 }

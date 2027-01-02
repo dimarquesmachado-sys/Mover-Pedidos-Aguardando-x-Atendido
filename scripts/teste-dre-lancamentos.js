@@ -313,6 +313,15 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
       assert.deepStrictEqual(porNome(undefined, F, tem(fax), undefined), { grafia: null, por: {} }, 'sem lista e sem nada da tela: nada'); }
     for (const t of ['for (const c of Object.keys(r.por)) f[c].value = a[c] = r.por[c];', 'if (grafia && r.grafia) f.descricao.value = r.grafia;', "fornecedor: f.fornecedor.value.trim(), socio: f.socio.value, categorias: valores(f.categoria), socios: valores(f.socio) }, a);", 'list="nomes-descricao"', 'list="nomes-fornecedor"', '<datalist id="nomes-descricao">', '<datalist id="nomes-fornecedor">', "ev.target.name === 'descricao') usarNome(true)", "ev.target.name === 'descricao') usarNome(false)"]) assert.ok(html.includes(t), 'a tela perdeu: ' + t);
   }
+  /* (01/01/2027) a marca do que se repete fica ao lado do NOME, não perdida na linha de baixo */
+  { const T2 = new Function('document', 'window', 'location', 'history', 'fetch', js(html) + '\nreturn { linha, por: (d) => { D = d; } };')(doc, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, () => new Promise(() => {}));
+    T2.por({ categorias: cfg.categorias, socios: [] });
+    const it = (o) => T2.linha(Object.assign({ id: 'L1', rev: 1, categoria: 'aluguel', socio: null, fornecedor: 'Dono', descricao: 'Aluguel', centavos: 100, mes: '2027-01', vencimento: null, status: 'previsto', obs: '', anexos: [], historico: [], apagado: null }, o));
+    const marca = '<div class="nome">Aluguel <span class="rep" title="Repete todo mês">↻\u00a0todo\u00a0mês</span></div>';
+    assert.ok(it({ repete: true }).includes(marca) && it({ serie: { trocada: true } }).includes(marca), 'o que se repete (e o que foi trocado dali em diante) leva a marca no nome');
+    assert.ok(it({}).includes('<div class="nome">Aluguel</div>') && it({ serie: { trocada: false } }).includes('<div class="nome">Aluguel</div>') && !it({}).includes('class="rep"'), 'o avulso não leva');
+    assert.ok(it({ repete: true }).includes('<div class="sub">Dono</div>') && !/class="sub">[^<]*todo/.test(it({ repete: true })), 'e não se repete na linha de baixo');
+    assert.ok(/\.item \.rep\{[^}]*color:var\(--girassol\)[^}]*white-space:nowrap/.test(html), 'a marca tem a cor da casa e não quebra no meio'); }
   /* trocando de mês na internet lenta: a lista velha não abre nem confirma nada; ‹‹ anda dois meses; a resposta atrasada não entra; a falha volta */
   { const els = {}, espera = [];
     const el = (id) => els[id] || (els[id] = { id, textContent: '', className: '', innerHTML: '', hidden: false, inert: false, disabled: false, setAttribute() {}, querySelector: () => null, append() {}, prepend() {} });
