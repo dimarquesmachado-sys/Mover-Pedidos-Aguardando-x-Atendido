@@ -102,7 +102,9 @@ const REPASSE = '/c/_shopee_ads_repasse.json'; let guardouRepasse = 0;
 const semLida = (r) => { const l = r.disco[LIDA]; if (l) viuLida.add(l.vendas); delete r.disco[LIDA];
   if (r.disco[REPASSE]) { const g = r.log.filter((x) => x[0] === 'grava'), i = g.findIndex((x) => x[1] === REPASSE); assert.ok(i >= 0 && g.slice(i + 1).some((x) => /_vendas_dia\.json$/.test(x[1])), 'o Ads do repasse é guardado antes da poda'); guardouRepasse++; delete r.disco[REPASSE]; }
   r.log = r.log.filter((x) => !(x[0] === 'grava' && (x[1] === LIDA || x[1] === REPASSE))); return r; };
-const semFonte = (d) => JSON.parse(JSON.stringify(d), (k, v) => { if (k === 'canal_fonte') { viuFonte = true; return undefined; } return v; });
+/* 02/01/2027: e a entrega do pedido (`servico` e `flex`: o motoboy da venda ainda não bipada) — provada em teste-venda-dia-motoboy */
+let viuEntrega = false;
+const semFonte = (d) => JSON.parse(JSON.stringify(d), (k, v) => { if (k === 'canal_fonte') { viuFonte = true; return undefined; } if (k === 'servico' || k === 'flex') { viuEntrega = true; return undefined; } return v; });
 
 (async () => {
   for (const [nome, cen] of Object.entries(CENARIOS)) {
@@ -154,6 +156,7 @@ const semFonte = (d) => JSON.parse(JSON.stringify(d), (k, v) => { if (k === 'can
   assert.ok(viuMelhoria, 'o cenário com pedido do ML não mostrou a melhoria do custo real (ml_real 2)');
   assert.ok(guardouRepasse > 0, 'a peça não guardou o Ads do repasse da Shopee');
   assert.deepStrictEqual([...viuLida].sort(), [0, 3], 'a peça não marcou a leitura da lista do Bling (dia vazio e dia com 3 vendas)');
+  assert.ok(viuEntrega, 'a peça não gravou a entrega do pedido (servico, flex)');
   assert.ok(viuFonte, 'a peça não gravou a origem do canal (canal_fonte) — auditoria A043');
   const am = fs.readFileSync(path.join(raiz, 'amb-checkout-offline', 'index.js'), 'utf8');
   /* 16/11 (montarCheckout, passo 8): as três montam a venda do dia pela peça lib/checkout/vendas-dia-empresa (a mesma montagem,
