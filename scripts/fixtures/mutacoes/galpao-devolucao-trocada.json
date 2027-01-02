@@ -199,7 +199,7 @@
   {
    "nome": "r5 sem o EAN do que veio",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "it.trocado && !it.gtin ? { gtin: eanDe(it.codigo) } : {}",
+   "de": "(it.trocado || it.kit) && !it.gtin ? { gtin: eanDe(it.codigo) } : {}",
    "para": "{}"
   },
   {

@@ -38,8 +38,8 @@
   {
    "nome": "nc6 a nota pergunta sempre",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "onde && onde.ok && onde.total === 0 ?",
-   "para": "onde && onde.ok ?"
+   "de": "const sc = onde && onde.ok && onde.total === 0 ?",
+   "para": "const sc = onde && onde.ok ?"
   },
   {
    "nome": "nc7 o bipe abre o excluído",

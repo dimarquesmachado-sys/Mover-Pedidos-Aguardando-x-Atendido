@@ -1,0 +1,74 @@
+{
+ "origem": "02/01/2027 — o dono: \"nunca 1 kit no WMS\": a nota (e a triagem) com o SKU do kit entrava no galpão como kit",
+ "testes": [
+  "scripts/teste-galpao-nota-kit.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 a nota não abre o kit",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (Array.isArray(ps)) abrirKits(idx, ps); }",
+   "para": "}"
+  },
+  {
+   "nome": "k2 a triagem não abre o kit",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "NK.triagem(await t.triagemDe(q), kitsGuardados())",
+   "para": "await t.triagemDe(q)"
+  },
+  {
+   "nome": "k3 a triagem da lista não abre o kit",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "[k, NK.triagem(x, ks)]",
+   "para": "[k, x]"
+  },
+  {
+   "nome": "k4 o kit que ninguém leu entra como kit",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (kit && kit.kit) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k5 a nota com peça guardada abre",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "|| entrouPeca(g, id) || Object",
+   "para": "|| Object"
+  },
+  {
+   "nome": "k6 a rodada desfaz a nota aberta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (n && Array.isArray(a.itens) && a.itens.some((it) => it && it.kit)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k7 a quantidade do kit não multiplica",
+   "arquivo": "lib/galpao-nota-kit.js",
+   "de": "quantidade: it.quantidade * p.qtd",
+   "para": "quantidade: it.quantidade"
+  },
+  {
+   "nome": "k8 o kit de dentro não se abre",
+   "arquivo": "lib/galpao-nota-kit.js",
+   "de": "return cs.every((c) => descer(",
+   "para": "return cs.every((c) => (soma.set(chave(c.sku), q * Number(c.qtd)), true) || descer("
+  },
+  {
+   "nome": "k9 o kit em círculo roda pra sempre ou vale",
+   "arquivo": "lib/galpao-nota-kit.js",
+   "de": "if (nivel >= MAX_NIVEIS) return false;",
+   "para": "if (nivel >= MAX_NIVEIS) return true;"
+  },
+  {
+   "nome": "k10 o que foi aprendido não fica guardado",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "try { gravarAtomico(path.join(dir, ARQUIVO), JSON.stringify(d.dados)); } catch (x) {",
+   "para": "try { } catch (x) {"
+  },
+  {
+   "nome": "k11 a nota não abre na hora",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "        entradas().abrirKitsAgora(presas() || []);\n",
+   "para": ""
+  }
+ ]
+}

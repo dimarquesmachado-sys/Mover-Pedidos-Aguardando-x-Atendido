@@ -176,8 +176,8 @@
   {
    "nome": "k15 o componente sem quantidade",
    "arquivo": "lib/galpao-kits.js",
-   "de": "Number(c.quantidade) > 0 ? Number(c.quantidade) : 1",
-   "para": "Number(c.quantidade)"
+   "de": "comps.push(Object.assign({ sku, qtd: Number(c.quantidade) > 0 ? Number(c.quantidade) : 1 }",
+   "para": "comps.push(Object.assign({ sku, qtd: Number(c.quantidade) }"
   },
   {
    "nome": "k18 sem o teto de chamadas",
@@ -326,8 +326,8 @@
   {
    "nome": "k45 o componente sem o id guardado",
    "arquivo": "lib/galpao-kits.js",
-   "de": "cid != null ? { id: String(cid) } : {}",
-   "para": "{}"
+   "de": "Number(c.quantidade) : 1 }, cid != null ? { id: String(cid) } : {}));\n        }\n        if (falhou",
+   "para": "Number(c.quantidade) : 1 }, {}));\n        }\n        if (falhou"
   },
   {
    "nome": "k46 o componente sem usar o id",
