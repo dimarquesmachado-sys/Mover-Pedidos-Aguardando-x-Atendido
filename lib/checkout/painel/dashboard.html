@@ -45,7 +45,7 @@ let SINT = [];     // as ainda NÃO bipadas viram linhas sintéticas na Análise
 let periodo = 'dia', pDe = '', pAte = '';   // abre no DIA (pedido do Diego)
 let SKUINFO = {}, skuInfoCarregado = false, _skuLoading = false;
 let _skuRefazer = false;   /* 21/10 (tela única): custo lançado com a projeção carregando -- refaz ao terminar */
-let CFG = { aliquotas:{}, taxas:{}, ciencia_aliq:{}, apuradas:[], presumido:null };   // alíquota Simples por mês (YYYY-MM: %) + tarifa % por canal + ciência das herdadas + meses marcados como apurados
+let CFG = { aliquotas:{}, taxas:{}, ciencia_aliq:{}, apuradas:[], presumido:null, ipi_das_vendas:null };   // alíquota Simples por mês (YYYY-MM: %) + tarifa % por canal + ciência das herdadas + meses marcados como apurados
 let MAG_NIVEL = '50';   // nível de desconto do frete Magalu (coparticipação): 'sem'|'25'|'50' (default 50%)
 // Alíquotas 2026 da AMBTOTAL vindas de fábrica — dos DAS pagos (editáveis no ⚙️; o que você salvar SOBREPÕE estas):
 // 10/08 (Codex, PR#8): os MESMOS valores do DEFAULT_ALIQ_BK do backend — dos DAS pagos
@@ -898,7 +898,7 @@ async function boot(){
     DADOS = d.itens;
     VENDAS = Array.isArray(d.vendas_bling) ? d.vendas_bling : [];
     prepararVendas();
-    try{ const rc = await fetch(MOD+'/config-fiscal',{credentials:'same-origin'}); const dc = await rc.json(); if(dc&&dc.config) CFG = { aliquotas: dc.config.aliquotas||{}, taxas: dc.config.taxas||{}, flex: dc.config.flex||{}, ciencia_aliq: dc.config.ciencia_aliq||{}, apuradas: dc.config.apuradas||[], apuradosFabrica: dc.apurados_meses||[], presumido: dc.presumido||null }; }catch(e){}
+    try{ const rc = await fetch(MOD+'/config-fiscal',{credentials:'same-origin'}); const dc = await rc.json(); if(dc&&dc.config) CFG = { aliquotas: dc.config.aliquotas||{}, taxas: dc.config.taxas||{}, flex: dc.config.flex||{}, ciencia_aliq: dc.config.ciencia_aliq||{}, apuradas: dc.config.apuradas||[], apuradosFabrica: dc.apurados_meses||[], presumido: dc.presumido||null, ipi_das_vendas: dc.ipi_das_vendas||null }; }catch(e){}
     try{ const rm = await fetch(MOD+'/config-frete-magalu',{credentials:'same-origin'}); const dm = await rm.json(); if(dm&&dm.config&&dm.config.nivel_desconto) MAG_NIVEL = dm.config.nivel_desconto; }catch(e){}
     montar(); if (window.navPaineisNoTitulo) window.navPaineisNoTitulo();
   }catch(e){
@@ -1558,7 +1558,7 @@ function render(){
     TODOS.forEach(h=>{
       const rp   = vProd(h);
       const tot  = (h.valor!=null&&isFinite(Number(h.valor))) ? Number(h.valor) : rp;
-      const _imp = impostoDe(diaVenda(h), h.uf), aliq = _imp.pct;   /* 01/01/2027: a alíquota do mês ou, no Lucro Presumido, o % do estado do cliente */
+      const _imp = impostoDe(diaVenda(h), h.uf, h.numero), aliq = _imp.pct;   /* 01/01/2027: a alíquota do mês ou, no Lucro Presumido, o % do estado do cliente */
       if(_imp.pres){ if(!_imp.uf) semEstado++; if(aliq==null) impMotivo.add(_imp.motivo); }
       // IMPOSTO incide sobre TODA venda aprovada — não depende de ter tarifa ou custo
       let impPed = 0;

@@ -1,0 +1,176 @@
+{
+ "origem": "02/01/2027 — o IPI de cada venda no dashboard, pela nota dela (o dono: 'comunicar o motor do dashboard pra essas regras e calcular direito')",
+ "testes": [
+  "scripts/teste-imposto-da-venda.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "i1 devolução, remessa e complementar contam",
+   "arquivo": "lib/dre-ipi-das-vendas.js",
+   "de": "d.papel !== 'emitida' || d.sentido !== 'saida' || d.finalidade !== 'normal' ||",
+   "para": "d.papel !== 'emitida' ||"
+  },
+  {
+   "nome": "i2 a remessa conta como venda",
+   "arquivo": "lib/dre-ipi-das-vendas.js",
+   "de": "|| !d.itens.some((i) => N.grupoDoItem(d, i.cfop) === 'vendas')) return;",
+   "para": ") return;"
+  },
+  {
+   "nome": "i3 a nota do mês seguinte não é achada",
+   "arquivo": "lib/dre-ipi-das-vendas.js",
+   "de": "[mes, seguinte(mes)].map(mesDe)",
+   "para": "[mes].map(mesDe)"
+  },
+  {
+   "nome": "i4 duas notas do pedido: vale só uma",
+   "arquivo": "lib/dre-ipi-das-vendas.js",
+   "de": "a.nota += t.nota;",
+   "para": "a.nota = t.nota;"
+  },
+  {
+   "nome": "i5 a nota sem o total do IPI vira zero",
+   "arquivo": "lib/dre-ipi-das-vendas.js",
+   "de": "typeof t.ipi !== 'number' ? null : a.ipi + t.ipi;",
+   "para": "typeof t.ipi !== 'number' ? 0 : a.ipi + t.ipi;"
+  },
+  {
+   "nome": "i6 a cancelada continua valendo",
+   "arquivo": "lib/dre-ipi-das-vendas.js",
+   "de": "if (ja && ja.s === s) return ja.m;",
+   "para": "if (ja) return ja.m;"
+  },
+  {
+   "nome": "i7 o mês ilegível passa por sem IPI",
+   "arquivo": "lib/dre-ipi-das-vendas.js",
+   "de": "const v = r.erro ? null : m;",
+   "para": "const v = m;"
+  },
+  {
+   "nome": "i8 sem a nota, calado",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "n === null ? { sem_nota: true } : {}",
+   "para": "{}"
+  },
+  {
+   "nome": "i9 o IPI por dentro, não por fora",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "n.ipi / (n.nota - n.ipi) * 100",
+   "para": "n.ipi / n.nota * 100"
+  },
+  {
+   "nome": "i10 o IPI não entra na conta",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "ipi: ipi || null, tributos: m.tributos,",
+   "para": "ipi: null, tributos: m.tributos,"
+  },
+  {
+   "nome": "i11 procura o IPI depois de ele acabar",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "const temIpi = (m) => !m.motivo && !PARADO.includes(m.tributos.ipi.modo);",
+   "para": "const temIpi = (m) => !m.motivo;"
+  },
+  {
+   "nome": "i12 a nota que entra não muda o agregado guardado",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "(c.ok ? '/' + seloDoIpi() : '')",
+   "para": "''"
+  },
+  {
+   "nome": "i13 sem o estado na venda, o da nota não serve",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "ufDe(uf) || (n && ufDe(n.uf)) || null;",
+   "para": "ufDe(uf);"
+  },
+  {
+   "nome": "i14 uma venda empresta o IPI pra outra",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "const k = dia + uf + (ipi || '');",
+   "para": "const k = dia + uf;"
+  },
+  {
+   "nome": "i15 o backfill não pergunta pelo pedido",
+   "arquivo": "lib/checkout/imposto-da-venda.js",
+   "de": "const i = I.da(dia, uf, pedido);",
+   "para": "const i = I.da(dia, uf);"
+  },
+  {
+   "nome": "i16 a lista sem o IPI",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "_impR.da(d, l.uf, l.numero_pedido)",
+   "para": "_impR.da(d, l.uf)"
+  },
+  {
+   "nome": "i17 o agregado sem o IPI",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "_impL.da(d, l.uf, l.numero_pedido)",
+   "para": "_impL.da(d, l.uf)"
+  },
+  {
+   "nome": "i18 a busca sem o IPI",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "i = _impB.da(d, l.uf, l.numero_pedido); return i",
+   "para": "i = _impB.da(d, l.uf); return i"
+  },
+  {
+   "nome": "i19 as vendas sem a nota não são contadas",
+   "arquivo": "lib/checkout/historico.js",
+   "de": "if (i.sem_nota) _semNota.add(",
+   "para": "if (false) _semNota.add("
+  },
+  {
+   "nome": "i20 a reaplicação apaga o IPI",
+   "arquivo": "lib/imposto-cancelados.js",
+   "de": "l.uf, l.numero_pedido), pct",
+   "para": "l.uf), pct"
+  },
+  {
+   "nome": "i21 a tela não usa a venda pronta",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": "if(x) return { pct: x.pct,",
+   "para": "if(false) return { pct: x.pct,"
+  },
+  {
+   "nome": "i22 o pedido não mostra o IPI",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": "if(q.ipi) l.push('IPI '+pctBR(q.ipi));",
+   "para": ""
+  },
+  {
+   "nome": "i23 a tela não recebe as vendas com IPI",
+   "arquivo": "lib/checkout/rotas-comuns.js",
+   "de": "ipi_das_vendas: _impT.ipiParaTela(_hojeT)",
+   "para": "ipi_das_vendas: null"
+  },
+  {
+   "nome": "i24 o cliente não vê que falta a nota",
+   "arquivo": "lib/checkout/painel/dashboard-configuracoes.js",
+   "de": "(usaHist && Number(HIST.totais.imposto_sem_a_nota) ?",
+   "para": "(false ?"
+  },
+  {
+   "nome": "i25 os cards não perguntam pelo pedido",
+   "arquivo": "lib/checkout/painel/dashboard.html",
+   "de": "impostoDe(diaVenda(h), h.uf, h.numero), aliq",
+   "para": "impostoDe(diaVenda(h), h.uf), aliq"
+  },
+  {
+   "nome": "i26 o pedido aberto não pergunta pelo número",
+   "arquivo": "lib/checkout/painel/dashboard-conta-do-pedido.js",
+   "de": "impostoDe(diaVenda(h), h.uf, h.numero), aliq",
+   "para": "impostoDe(diaVenda(h), h.uf), aliq"
+  },
+  {
+   "nome": "i27 o pedido da nota não é lido",
+   "arquivo": "lib/dre-xml.js",
+   "de": "/N[uú]mero do Pedido:[\\s.]*(\\d{1,15})(?!\\d)/i",
+   "para": "/Numero do Pedido:(\\d{1,15})(?!\\d)/i"
+  },
+  {
+   "nome": "i28 o motor não diz o pedido",
+   "arquivo": "lib/checkout/backfill-motor.js",
+   "de": "aliqBk, det.numero!=null?det.numero:p.numero)/100",
+   "para": "aliqBk)/100"
+  }
+ ]
+}

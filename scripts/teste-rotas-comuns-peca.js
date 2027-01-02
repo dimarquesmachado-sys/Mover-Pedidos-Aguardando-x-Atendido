@@ -217,7 +217,7 @@ for (const [emp, pasta, tag, arq] of EMP) {
     /* 01/01/2027: no Lucro Presumido a rota entrega o % de cada estado, e as marcas de "apurada" são trocadas mês a mês, não pelo ano da 1ª chave (provado em
        scripts/teste-imposto-da-venda.js). Volta pro que era nas três. */
     if (k === 'GET /config-fiscal') r = _trocar(r, [
-      [["if (method === 'GET') { json(res, 200, { ok: true, apuradas: ALIQ_PADRAO, apurados_meses: ALIQ_APURADOS, config: readJson(CFG_FILE, { aliquotas: {}, taxas: {} }),", "presumido: require('./imposto-da-venda').criar(CACHE_DIR).paraTela(require('./dia-venda-ml').diaSP(new Date().toISOString())) }); return true; }"],
+      [["if (method === 'GET') { const _impT = require('./imposto-da-venda').criar(CACHE_DIR), _hojeT = require('./dia-venda-ml').diaSP(new Date().toISOString());", "json(res, 200, { ok: true, apuradas: ALIQ_PADRAO, apurados_meses: ALIQ_APURADOS, config: readJson(CFG_FILE, { aliquotas: {}, taxas: {} }),", "presumido: _impT.paraTela(_hojeT), ipi_das_vendas: _impT.ipiParaTela(_hojeT) }); return true; }"],
         ["if (method === 'GET') { json(res, 200, { ok: true, apuradas: ALIQ_PADRAO, apurados_meses: ALIQ_APURADOS, config: readJson(CFG_FILE, { aliquotas: {}, taxas: {} }) }); return true; }"]],
       [['const apuradasAntigas = Array.isArray(atual.apuradas) ? atual.apuradas : [];', 'atual.apuradas = apuradasAntigas.filter(m => !chavesAno.includes(m) && !novasApuradas.includes(m)).concat(novasApuradas);'],
         ['const anoForm = chavesAno.length ? chavesAno[0].slice(0, 4) : null;', 'const apuradasAntigas = Array.isArray(atual.apuradas) ? atual.apuradas : [];', 'atual.apuradas = anoForm ? apuradasAntigas.filter(m => m.slice(0, 4) !== anoForm).concat(novasApuradas) : novasApuradas;']]]);

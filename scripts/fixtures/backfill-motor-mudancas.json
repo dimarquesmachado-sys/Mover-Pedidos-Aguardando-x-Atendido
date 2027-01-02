@@ -123,9 +123,9 @@
    "porque": "01/01/2027: no Lucro Presumido, o imposto da venda é o do estado do cliente (lib/checkout/imposto-da-venda)"
   },
   {
-   "nova": "        const imposto = total * pctDaVenda(dataV, ufPed, aliqBk)/100;\n",
+   "nova": "        const imposto = total * pctDaVenda(dataV, ufPed, aliqBk, det.numero!=null?det.numero:p.numero)/100;\n",
    "velha": "",
-   "porque": "01/01/2027: no Lucro Presumido, o imposto da venda é o do estado do cliente (lib/checkout/imposto-da-venda): a conta desceu pra depois de achar o estado"
+   "porque": "01/01/2027: no Lucro Presumido, o imposto da venda é o do estado do cliente (lib/checkout/imposto-da-venda): a conta desceu pra depois de achar o estado. 02/01/2027: com o número do pedido, pro IPI da nota dela"
   },
   {
    "nova": "        const ljId = String((det.loja&&det.loja.id)||",
