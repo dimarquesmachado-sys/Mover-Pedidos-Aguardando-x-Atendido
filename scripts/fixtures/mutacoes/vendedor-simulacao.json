@@ -338,8 +338,8 @@
   {
    "nome": "degrau: o frete rápido fica ligado",
    "arquivo": "lib/ml-promocoes-margem.js",
-   "de": "opc && opc.sem_rapido && preco < PISO ?",
-   "para": "false ?"
+   "de": "opc && opc.sem_rapido && preco < PISO ? { frete_gratis: false } : {}), tarifas = tarifasEm",
+   "para": "false ? { frete_gratis: false } : {}), tarifas = tarifasEm"
   },
   {
    "nome": "degrau: preço maior que sobra menos serve",
@@ -368,7 +368,7 @@
   {
    "nome": "tarifa: a lida não vale",
    "arquivo": "lib/ml-promocoes-margem.js",
-   "de": "else if (k in foto.tarifas) tarifas[k] = foto.tarifas[k]; ",
+   "de": "else if (k in lidas) tarifas[k] = lidas[k]; ",
    "para": ""
   },
   {
