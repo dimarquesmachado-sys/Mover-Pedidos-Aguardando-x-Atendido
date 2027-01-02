@@ -29,6 +29,7 @@
   .d{padding:2px 0} .d h2{font-size:15px;margin:0 0 4px;font-weight:600} .d .l{padding:4px 0;grid-template-columns:minmax(0,1.3fr) repeat(var(--n),minmax(0,1fr))} .d .l>:first-child{font-weight:400} .d .l.fim>*{font-weight:600!important} .d p{margin:6px 0 0;color:var(--calmo);font-size:13px} .dentro{display:none}
   .msg{color:var(--calmo);margin:0 0 8px;overflow-wrap:anywhere} .msg:empty{display:none} .msg.erro{color:var(--difere)} .nota{color:var(--calmo);font-size:13px;margin:6px 0 0}
   /* as vendas de 90 dias (P8) */
+  .msg.ipi{color:var(--pedido)}
   .modos{display:flex;border:1px solid var(--linha);border-radius:7px;overflow:hidden} .modos button{font:inherit;height:32px;padding:0 10px;border:0;background:var(--carta);color:var(--calmo);cursor:pointer} .modos button[aria-pressed=true]{background:var(--girassol);color:#1a1303;font-weight:600}
   #filtros{display:contents} #busca{width:190px} .marca{cursor:pointer} .marca input{height:16px;width:16px;margin:0}
   .v{display:grid;grid-template-columns:minmax(0,1fr) 110px repeat(var(--n),142px);gap:2px 10px;padding:6px 4px;border-top:1px solid var(--linha);text-align:right;font-variant-numeric:tabular-nums;align-items:baseline} .v.t{border-top:0;color:var(--calmo);font-size:12px} .v.fim{font-weight:600;background:var(--carta2);border-radius:7px;border-top:0}
@@ -65,7 +66,7 @@
     <label title="O percentual do produto na tabela do IPI. Vazio: fica fora da conta">IPI % <input type="text" id="ipi" inputmode="decimal" maxlength="6" autocomplete="off"></label>
   </div>
   <div class="msg" id="msg" role="status" aria-live="polite">carregando…</div>
-  <div id="vendas" hidden><section class="carta" id="tabela"></section><p class="nota" id="avisos"></p></div>
+  <div id="vendas" hidden><p class="msg ipi" id="aviso-ipi"></p><section class="carta" id="tabela"></section><p class="nota" id="avisos"></p></div>
   <div id="vista" hidden><div class="lado"><section class="carta" id="lista"></section><section class="carta" id="detalhe"></section></div><p class="nota" id="nota"></p></div>
 </div>
 <script>
@@ -119,6 +120,10 @@ function pintarVendas(){
   $('tabela').innerHTML = '<div class="v t"><span>' + (por === 'skus' ? 'Produto' : por === 'canais' ? 'Canal' : 'Estado') + '</span><span class="un">Vendeu</span><span class="n">Como foi</span>' + sv.periodos.map((p) => '<span class="n">Com ' + nomeDe(p) + '</span>').join('') + '</div>' +
     linhaV(sv.total, 'Todas as vendas', ' fim') + (l.length ? l.slice(0, quantas).map((x) => linhaV(x, esc(nomeDoGrupo(x)) + (x.desc ? '<small>' + esc(x.desc) + '</small>' : ''))).join('') : '<p class="msg" style="margin:8px 0 2px">Nenhum produto assim.</p>') +
     (l.length > quantas ? '<button type="button" class="mais" data-mais="1">Mostrar mais (' + (l.length - quantas).toLocaleString('pt-BR') + ')</button>' : '');
+  /* (os pontos mudam com a configuração de cada período: iguais, uma frase só; diferentes, a de cada um — Codex #2788) */
+  const ip = sv.periodos.filter((p) => p.ipi), tira = (p) => p.ipi.filter((x) => x[1] !== null).map((x, i) => (i ? 'de ' : 'No produto com IPI de ') + pct(x[0]) + (i ? ', ' : ', a margem é ') + pct(x[1]).replace('%', '') + ' pontos menor').join('; ') || 'No produto que paga IPI, a margem é menor';
+  const fr = ip.map(tira), igual = fr.every((f) => f === fr[0]);
+  $('aviso-ipi').textContent = !ip.length ? '' : '⚠ Falta o IPI em ' + ip.map(nomeDe).join(' e ') + '. ' + (igual ? fr[0] : ip.map((p, i) => 'Em ' + nomeDe(p) + ': ' + fr[i][0].toLowerCase() + fr[i].slice(1)).join('. ')) + '.';
   const ls = sv.periodos.map((p) => p.lucro), leva = ls.every(Boolean) ? 'de ' + pct(Math.min(...ls.map((x) => x[0]))) + ' a ' + pct(Math.max(...ls.map((x) => x[1]))) + ' da venda, conforme o trimestre' : '';
   $('avisos').textContent = 'As vendas de ' + diaBR(sv.de) + ' a ' + diaBR(sv.ate) + ' com a margem do dashboard; só o imposto muda. Não muda preço nem anúncio. Ainda sai da margem o IRPJ e a CSLL' + (leva ? ' (' + leva + ')' : '') + ' e o INSS da folha, que no Simples vinham na guia. Não entra o crédito da compra, que diminui o que se paga.' +
     (sv.fora.pedidos ? ' Fora da conta: ' + sv.fora.pedidos.toLocaleString('pt-BR') + (sv.fora.pedidos > 1 ? ' pedidos' : ' pedido') + ' (' + din(sv.fora.faturamento) + ') sem custo ou sem tarifa.' : '') + (sv.sem_estado ? ' ' + sv.sem_estado.toLocaleString('pt-BR') + (sv.sem_estado > 1 ? ' pedidos sem o estado do cliente usam' : ' pedido sem o estado do cliente usa') + ' o imposto de SP.' : '') +
