@@ -1,20 +1,21 @@
 {
  "origem": "O atacado volta como era (02/01/2027)",
  "testes": [
-  "scripts/teste-ml-atacado-volta.js"
+  "scripts/teste-ml-atacado-volta.js",
+  "scripts/teste-ml-condicoes-venda.js"
  ],
  "mutacoes": [
   {
    "nome": "volta mesmo dando prejuízo (na lista)",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "volta ? null : perdeEm(a.id, era);",
+   "de": "volta ? null : perdeEm(a.id, era).porque;",
    "para": "null;"
   },
   {
    "nome": "volta mesmo dando prejuízo (na hora, com a tarifa do ML)",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "linha.modo === 'volta' ? quemPerde(o)(a.id, ja, linha.tarifas) : null;",
-   "para": "null;"
+   "de": "if (q.porque) return fim('nao_enviado', 'o atacado de antes ' + q.porque);",
+   "para": ""
   },
   {
    "nome": "a conta da volta não usa as tarifas lidas na hora",
@@ -43,7 +44,7 @@
   {
    "nome": "aceita faixa de outra hora ou canal",
    "arquivo": "lib/ml-atacado-envio.js",
-   "de": "!e || e.soltas ||",
+   "de": "!e || !e.repoe ||",
    "para": "!e ||"
   },
   {
@@ -135,6 +136,42 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "(x.porque ? '\\n' + esc(x.porque) : '')",
    "para": "''"
+  },
+  {
+   "nome": "vai sem fechar a conta",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (!q.sabe) return fim(",
+   "para": "if (false) return fim("
+  },
+  {
+   "nome": "a tabela de frete em dúvida passa como lucro",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": ".find((y) => y.passa === 'nao');",
+   "para": ".find((y) => y.prejuizo);"
+  },
+  {
+   "nome": "a oferta com data pra acabar volta como permanente",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "!c.end_time && ",
+   "para": ""
+  },
+  {
+   "nome": "a condição de um perfil só se perde",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": " && (c.context_restrictions || []).every((k) => B2B.includes(k))",
+   "para": ""
+  },
+  {
+   "nome": "a agendada volta como de agora",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "return q.length === t.pct.length + t.fixas.length && ",
+   "para": "return "
+  },
+  {
+   "nome": "o quadro Condições de venda toma o atacado por preço",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "x.anuncio === eu.anuncio && !x.atacado)",
+   "para": "x.anuncio === eu.anuncio)"
   }
  ]
 }
