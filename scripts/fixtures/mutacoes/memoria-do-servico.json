@@ -20,14 +20,14 @@
   {
    "nome": "q3 diminui a memória de uma máquina maior",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": "  if (tem >= quer) return 'a máquina já dá ' + tem + ' MB';\n",
-   "para": ""
+   "de": "tem >= quer ? 'a máquina já dá ' + tem + ' MB' : null,",
+   "para": "null,"
   },
   {
    "nome": "q4 passa por cima do teto dito no comando",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": "  if (/max-old-space-size|max_old_space_size/.test(dito)) return 'já veio com o teto dito';\n",
-   "para": ""
+   "de": "/max-old-space-size|max_old_space_size/.test(dito) ? 'já veio com o teto dito' : tem",
+   "para": "tem"
   },
   {
    "nome": "q5 Node que não troca o processo derruba o arranque",
@@ -44,14 +44,14 @@
   {
    "nome": "q7 perde os argumentos do programa",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": "...params, ...P.argv.slice(1)]",
-   "para": "...params, P.argv[1]]"
+   "de": "...mais, ...P.argv.slice(1)]",
+   "para": "...mais, P.argv[1]]"
   },
   {
    "nome": "q8 perde os parâmetros que já vinham",
    "arquivo": "lib/memoria-do-servico.js",
-   "de": "[P.execPath, ...P.execArgv, ...params",
-   "para": "[P.execPath, ...params"
+   "de": "[P.execPath, ...P.execArgv, ...mais,",
+   "para": "[P.execPath, ...mais,"
   },
   {
    "nome": "q9 a marca da troca não vai",
@@ -214,6 +214,66 @@
    "arquivo": "lib/memoria-do-servico.js",
    "de": "st.quedas = duvida.lista;",
    "para": "st.quedas = st.quedas.filter((q) => q !== duvida.queda);"
+  },
+  {
+   "nome": "s1 o recomeço não leva o que faz a memória voltar",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "Object.assign({}, DEVOLVE, P.env,",
+   "para": "Object.assign({}, P.env,"
+  },
+  {
+   "nome": "s2 passa por cima do que o Render diz",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "Object.assign({}, DEVOLVE, P.env,",
+   "para": "Object.assign({}, P.env, DEVOLVE,"
+  },
+  {
+   "nome": "s3 com o teto certo, não recomeça nunca",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "if (porque && devolve) return porque;",
+   "para": "if (porque) return porque;"
+  },
+  {
+   "nome": "s4 repete o teto que já veio",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "const mais = porque ? [] : params;",
+   "para": "const mais = params;"
+  },
+  {
+   "nome": "s5 não olha o processo",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "return u.rss > maquina * 0.78 ?",
+   "para": "return false ?"
+  },
+  {
+   "nome": "s6 limpa por qualquer coisa",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "u.rss > maquina * 0.78",
+   "para": "u.rss > maquina * 0.5"
+  },
+  {
+   "nome": "s7 não olha o programa",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "if (u.heapUsed > teto * 0.75)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "s8 a máquina maior conta como 512",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "return c > 0 && c < 65536 * MB ? c : 512 * MB;",
+   "para": "return 512 * MB;"
+  },
+  {
+   "nome": "s9 o contêiner sem limite vira número absurdo",
+   "arquivo": "lib/memoria-do-servico.js",
+   "de": "c > 0 && c < 65536 * MB ? c",
+   "para": "c > 0 ? c"
+  },
+  {
+   "nome": "s10 o index não limpa",
+   "arquivo": "index.js",
+   "de": "    if (porque) {\n      console.warn('[memoria] '",
+   "para": "    if (false) {\n      console.warn('[memoria] '"
   }
  ]
 }
