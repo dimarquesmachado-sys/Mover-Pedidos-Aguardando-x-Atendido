@@ -26,7 +26,7 @@
   {
    "nome": "r4 a nota guardada/removida entra no roteiro",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "    if (!temPlano(n)) continue;\n    for (const it of n.itens) {\n      const f = guardavel(it) ? boaDe(it) : 0;",
+   "de": "    if (!temPlano(n) || esperaPacote(n)) continue;\n    for (const it of n.itens) {\n      const f = guardavel(it) ? boaDe(it) : 0;",
    "para": "    for (const it of n.itens) {\n      const f = guardavel(it) ? boaDe(it) : 0;"
   },
   {

@@ -1,0 +1,146 @@
+{
+ "origem": "01/01/2027 — o dono: \"como fazer se de repente a venda for cancelada antes ou depois de um checkout, como volta pro estoque … sem contar dobrado\"",
+ "testes": [
+  "scripts/teste-galpao-venda-cancelada.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 o que os outros pedidos do grupo precisam não é descontado",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "for (const p of pids) if (!alvo.has(p)) livre -= doResto(p);",
+   "para": ""
+  },
+  {
+   "nome": "v2 a mesma peça serve a duas canceladas",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "total = (posto[p] || 0) + q; livre -= q;",
+   "para": "total = (posto[p] || 0) + q;"
+  },
+  {
+   "nome": "v3 com a lista ainda aberta já entra",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "return !a.aberta && !a.antiga",
+   "para": "return !a.antiga"
+  },
+  {
+   "nome": "v4 o de antes do inventário entra",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "return !a.aberta && !a.antiga",
+   "para": "return !a.aberta"
+  },
+  {
+   "nome": "v5 a situação que o Bling devolveu não é conferida",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (p && p.id != null && p.situacao && sids.has(Number(p.situacao.id)))",
+   "para": "if (p && p.id != null)"
+  },
+  {
+   "nome": "v6 o pedido apagado não entra",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (q && q.status === 404)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v7 a que voltou pra fila continua",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "(naFila.has(pid) && !x.guardados(idNaLista(pid)))",
+   "para": "false"
+  },
+  {
+   "nome": "v8 sem saber a fila, segue",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "if (!Array.isArray(x.fila) || !x.conferidos || typeof x.conferidos !== 'object') return",
+   "para": "if (!x.conferidos) x.conferidos = {}; if (!Array.isArray(x.fila)) x.fila = []; if (false) return"
+  },
+  {
+   "nome": "v9 a pista da tela dos cancelados e da vigia é ignorada",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "for (const de of [tratados[p], vigia[p]]) if (de &&",
+   "para": "for (const de of []) if (de &&"
+  },
+  {
+   "nome": "v10 o número da loja não casa",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "(v.numero_loja && y.pedido && v.numero_loja === String(y.pedido).trim()) || ",
+   "para": ""
+  },
+  {
+   "nome": "v11 a NF de venda não casa",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": " || (v.nf_venda && y.nf_venda && semZeros(v.nf_venda) === semZeros(y.nf_venda))",
+   "para": ""
+  },
+  {
+   "nome": "v12 com o carrinho, a peça da caixa volta pro monte",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "let livre = pego - Object.values(posto).reduce((s, v) => s + v, 0);",
+   "para": "let livre = pego;"
+  },
+  {
+   "nome": "v13 as duas da mesma venda ficam a guardar",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "      r[sai] = {",
+   "para": "      if (false) r[sai] = {"
+  },
+  {
+   "nome": "v14 a que já recebeu peça não fica",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "const fica = entrouPeca(g, v) ? v : entrouPeca(g, id) ? id : ",
+   "para": "const fica = "
+  },
+  {
+   "nome": "v15 a venda que não saiu perde pra nota",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "y.venda.como === 'sem_conferir' || y.venda.nao_saiu ? v : id",
+   "para": "id"
+  },
+  {
+   "nome": "v16 o admin não consegue trazer de volta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (op.voltar === true && op.mesmo_assim === true) nota.mesmo_assim = true;",
+   "para": ""
+  },
+  {
+   "nome": "v17 o arquivo que não lê derruba as notas",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "catch (e) { d.vendas_erro = e.message; }",
+   "para": "catch (e) { throw e; }"
+  },
+  {
+   "nome": "v18 o estoquista traz de volta a que o sistema tirou",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (auto && !souAdmin(quem))",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v19 guardar na que saiu sozinha",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (n.fora && n.fora.auto) return falha(409,",
+   "para": "if (false) return falha(409,"
+  },
+  {
+   "nome": "v20 a venda não pode ir pra área de defeito",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (def && !dev && !n.venda)",
+   "para": "if (def && !dev)"
+  },
+  {
+   "nome": "v21 a recontagem da posição não é dita",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "Date.parse(rc[x.endereco]) > Date.parse(x.em)",
+   "para": "false"
+  },
+  {
+   "nome": "v22 o finalizado que não lê vira ninguém",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "e.code === 'ENOENT' ? {} : null; } };\n    const l = entradas().lista(); if (!l.ok) return l;",
+   "para": "e.code ? {} : {}; } };\n    const l = entradas().lista(); if (!l.ok) return l;"
+  },
+  {
+   "nome": "v23 a cancelada depois de conferida entra no caminho da separação",
+   "arquivo": "lib/galpao-no-caminho.js",
+   "de": " || (n.venda && n.venda.como === 'conferida' && !n.venda.nao_saiu)",
+   "para": ""
+  }
+ ]
+}

@@ -236,7 +236,7 @@
       <div class="q-sug" id="guSug" role="status" aria-live="polite" hidden></div>
       <label class="campo" for="fGuPos" id="guCampoPos"><span>1 · Bipe a etiqueta da posição onde você guardou</span>
         <div class="linha-campo"><input id="fGuPos" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-01-01-01" enterkeyhint="go"></div>
-        <div class="sub" id="guDica" hidden>↩️ Devolução — voltou com defeito? Bipe uma posição da área de defeito.</div></label>
+        <div class="sub" id="guDica" hidden>↩️ Voltou com defeito? Bipe uma posição da área de defeito.</div></label>
       <div id="guPos" class="q-pos" hidden></div>
       <label class="campo" for="fGuQtd" id="guCampoQtd" hidden><span>2 · Quantas peças dele você pôs aqui?</span>
         <div class="linha-campo"><input id="fGuQtd" inputmode="numeric" autocomplete="off" placeholder="quantas peças" enterkeyhint="go"></div></label>
@@ -257,12 +257,28 @@
 const MOD = '{{PREFIXO}}';
 const $ = (id) => document.getElementById(id);
 const SEM_REDE = 'sem resposta do servidor (a internet caiu?) — tente de novo';
-const TIPO = { importacao: '🌏 Importação', compra: '🛒 Compra', devolucao: '↩️ Devolução', outra: '📄 Outra entrada' };
+const TIPO = { importacao: '🌏 Importação', compra: '🛒 Compra', devolucao: '↩️ Devolução', outra: '📄 Outra entrada', cancelada: '🚫 Venda cancelada' };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const num = (n) => (Number.isFinite(Number(n)) ? Number(n).toLocaleString('pt-BR') : '—');
 /* a data da nota ("2026-12-03 20:26:02" → "03/12"), sem fuso: é a do Bling (o ano não cabia na linha do celular de 320) */
 /* (22/12 — o dono: "Onde aparece a data, coloca Data 17/12 ou 17/12/2026") a data da nota, com o nome e o ano */
 function dataNota(s){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? 'Data ' + m[3] + '/' + m[2] + '/' + m[1] : ''; }
+/* 01/01/2027 — A VENDA CANCELADA DEPOIS DE SEPARADA (lib/galpao-venda-cancelada): as peças já saíram da contagem e voltam por aqui. `nomeNota`: como a entrada se chama na
+   frase; `esperaPacote`: cancelada depois de conferida — o pacote pode ter saído. Ela fica na seção dela: não conta no que falta nem entra no roteiro */
+const nomeNota = (n) => (n && n.venda ? 'venda ' : 'NF ') + ((n && n.numero) || '—');
+const esperaPacote = (n) => !!(n.venda && n.venda.como === 'conferida' && !n.venda.nao_saiu);
+function vendaHtml(n){
+  if (!n.venda || n.fora || n.completa) return '';
+  return '<div class="rever">' + (n.venda.apagada ? 'O pedido foi apagado no Bling' : 'A venda foi cancelada') + (n.venda.como === 'sem_conferir' ? ' depois de separada: as peças não foram embora. Guarde de volta na prateleira.'
+    : n.venda.nao_saiu ? ' depois de conferida, e o pacote não saiu. Tire as peças dele e guarde de volta.' : ' depois de conferida. Guarde só quando o pacote estiver aqui: abra e confira as peças.') + '</div>';
+}
+/* de onde a peça saiu (na linha do 📍); e a posição contada de novo depois: ela pode já ter voltado pra lá */
+const saiuDe = (it) => (Array.isArray(it.de) && it.de.length && Number(it.guardado) < Number(it.quantidade) ? ' · saiu de ' + it.de.map((x) => '<b class="nw">' + esc(x.endereco) + '</b>').join(', ') : '');
+function saiuDeHtml(it){
+  if (!Array.isArray(it.de) || !it.de.length || !(Number(it.guardado) < Number(it.quantidade))) return '';
+  const rc = it.de.filter((x) => x.recontada);
+  return rc.length ? '<div class="trocado">⚠️ ' + rc.map((x) => '<b class="nw">' + esc(x.endereco) + '</b> foi contada de novo em ' + esc(horaDe(x.recontada))).join('; ') + '. Confira se a peça já não voltou pra lá: se voltou, não guarde de novo.</div>' : '';
+}
 function horaDe(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
 
 /* o pedido ao servidor. A sessão cai todo dia à meia-noite: a tela recarrega e abre a de entrar ali mesmo, como as outras do WMS */
@@ -289,8 +305,8 @@ let ultima = null, perguntaFora = null;
 /* onde o produto já está no WMS: as posições (com quantas), "ainda não está" — e, sem a planta, nada (nunca "não está" no escuro) */
 function ondeHtml(it){
   if (!Array.isArray(it.onde)) return '';
-  if (!it.onde.length) return '<div class="onde">📍 Ainda não está no WMS</div>';
-  return '<div class="onde">📍 Já está em ' + it.onde.map((x) => '<b>' + esc(x.endereco) + '</b> (' + num(x.qtd) + ')').join(', ') + '</div>';
+  if (!it.onde.length) return '<div class="onde">📍 Ainda não está no WMS' + saiuDe(it) + '</div>';
+  return '<div class="onde">📍 Já está em ' + it.onde.map((x) => '<b>' + esc(x.endereco) + '</b> (' + num(x.qtd) + ')').join(', ') + saiuDe(it) + '</div>';
 }
 /* 15/12 (passo 6a) — COMO MONTAR O PALETE (o dono: "como o funcionário vai colocar a caixa no pallet … se ele vai colocar de lado,
    se vão ser tipo cada andar com 5 caixas, com meia dúzia"): a caixa master conhecida do produto (a última que a contagem mediu),
@@ -402,7 +418,7 @@ function itemHtml(n, it, i){
   const triH = tf.length ? '<div class="tris">' + tf.map((x) => '<div class="tri ' + (x.def ? 'def' : 'av') + '">' + esc(x.txt) + '</div>').join('') + '</div>' : '';
   return '<div class="item' + (comDef ? ' com-def' : '') + '">' + foto + '<div class="nome">' + esc(it.descricao || it.codigo || '(sem descrição)') + '</div>' +
     '<div class="sku">SKU ' + esc(it.codigo || '—') + '</div><div class="ean">' + (it.gtin && it.gtin !== 'SEM GTIN' ? 'EAN ' + esc(it.gtin) : '') + '</div>' +
-    '<div class="qq" title="peças que entraram">' + (it.quantidade == null ? '?' : num(it.quantidade)) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + triH + trocadoHtml(it) + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
+    '<div class="qq" title="peças que entraram">' + (it.quantidade == null ? '?' : num(it.quantidade)) + (it.unidade ? '<small>' + esc(it.unidade) + '</small>' : '') + '</div>' + triH + trocadoHtml(it) + saiuDeHtml(it) + ondeHtml(it) + paleteHtml(it) + guHtml(n, it, i) + '</div>';
 }
 /* (v119) a nota: o que já foi guardado dela; a "não vem pro galpão" (quem, quando) */
 /* 01/01/2027 (GW10) — a triagem descobriu a troca DEPOIS de guardarem parte da nota, e o que foi guardado não combina com o que chegou: dito
@@ -410,6 +426,7 @@ function itemHtml(n, it, i){
 const listaRever = (l) => (Array.isArray(l) ? l : []).map((x) => num(x.qtd) + '× ' + esc(x.codigo)).join(' + ');
 const reverHtml = (n) => (n.rever && !n.fora ? '<div class="rever">⚠️ Confira esta nota: a triagem diz que chegou <b>' + (listaRever(n.rever.veio) || 'nada') + '</b>, mas já foi guardado <b>' + listaRever(n.rever.guardado) + '</b>. Veja a peça na prateleira e avise o admin.</div>' : '');
 function progNota(n){
+  if (n.fora && n.fora.auto) return '<div class="prog">✔️ Não precisa guardar por aqui: as peças desta venda estão na ' + (n.venda ? 'NF de devolução ' : 'venda cancelada ') + esc(n.fora.numero || '—') + '</div>';
   if (n.fora) return '<div class="prog">🚫 Removida do A guardar · ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) + '</div>';
   if (n.completa) return '<div class="prog ok">✅ Tudo guardado</div>';
   const gs = n.itens.filter(guardavel), q = gs.reduce((s, it) => s + Number(it.quantidade), 0), g = gs.reduce((s, it) => s + (Number(it.guardado) || 0), 0);
@@ -421,6 +438,7 @@ function progNota(n){
 /* (v119) embaixo dos produtos: o "não vem pro galpão" (com a pergunta antes) — ou, na que não vem, o voltar */
 function acoesNota(n){
   const og = origemBotao(n);   /* (21/12) 🧾 De onde veio — só a nota de devolução */
+  if (n.fora && n.fora.auto && !(ultima && ultima.admin === true)) return og ? '<div class="nota-acoes">' + og + '</div>' : '';
   if (n.fora) return '<div class="nota-acoes"><button type="button" data-acao="voltar" data-id="' + esc(n.id) + '">↩ Voltar pra lista</button>' + og + '</div>';
   if (n.completa) return og ? '<div class="nota-acoes">' + og + '</div>' : '';
   /* 21/12 — o dono: "o q é esse Sim, não vem pro galpão. Que esquisito": a pergunta diz o que acontece e o botão diz o que faz.
@@ -431,9 +449,9 @@ function acoesNota(n){
      um e-mail pro admin e a nota continua na lista, com "✉️ pediu pra remover"); o admin vê o pedido e remove — ou deixa na lista */
   const adm = !!(ultima && ultima.admin === true), ped = n.pedido_fora || null;
   const pedTxt = ped ? '<div class="prog">✉️ ' + esc(ped.quem || '—') + ' pediu pra remover · ' + esc(horaDe(ped.em)) + (adm ? '' : ' · esperando o admin') + '</div>' : '';
-  if (perguntaFora === n.id && !adm) return '<div class="nota-acoes"><div class="pergunta">Só o admin remove nota do A guardar — a mercadoria tem que ser guardada. Pedir pro admin remover a NF ' + esc(n.numero || '—') + '? Vai um e-mail pra ele; a nota continua aqui até ele decidir.' +
+  if (perguntaFora === n.id && !adm) return '<div class="nota-acoes"><div class="pergunta">Só o admin remove nota do A guardar — a mercadoria tem que ser guardada. Pedir pro admin remover a ' + esc(nomeNota(n)) + '? Vai um e-mail pra ele; a nota continua aqui até ele decidir.' +
     '<div class="botoes"><button type="button" class="principal" data-acao="fora-pedir" data-id="' + esc(n.id) + '">✉️ Pedir pro admin</button><button type="button" data-acao="fora-nao">Voltar</button></div></div></div>';
-  if (perguntaFora === n.id) return '<div class="nota-acoes"><div class="pergunta">Remover a NF ' + esc(n.numero || '—') + ' do A guardar? Use quando não tem o que guardar desta nota: ela é só fiscal, ou a mercadoria não ficou neste galpão. Ela vai pra 🚫 Removidas do A guardar, e dá pra trazer de volta.' +
+  if (perguntaFora === n.id) return '<div class="nota-acoes"><div class="pergunta">Remover a ' + esc(nomeNota(n)) + ' do A guardar? ' + (n.venda ? 'Use quando as peças não voltaram (o pacote se perdeu) ou já estão na prateleira.' : 'Use quando não tem o que guardar desta nota: ela é só fiscal, ou a mercadoria não ficou neste galpão.') + ' Ela vai pra 🚫 Removidas do A guardar, e dá pra trazer de volta.' +
     '<div class="botoes"><button type="button" class="principal" data-acao="fora-sim" data-id="' + esc(n.id) + '">🚫 Remover do A guardar</button><button type="button" data-acao="fora-nao">Voltar</button></div></div></div>';
   /* 21/12 — o dono: "O que é PLANO DA NOTA? É Dados da Nota Fiscal?": é a sugestão de onde guardar cada produto */
   const pl = temPlano(n) ? '<button type="button" data-acao="plano" data-id="' + esc(n.id) + '" aria-expanded="' + !!planos[n.id] + '">📍 Onde guardar</button>' : '';   /* (17/12, 6g3b) */
@@ -445,10 +463,10 @@ function notaHtml(n){
   const vivos = itensVivos(n), pecas = vivos.reduce((s, it) => s + (Number(it.quantidade) || 0), 0), aberta = !fechadas.has(n.id);
   /* (o CFOP da outra entrada fora do selo: dentro, no celular de 320 ele passava por baixo do ▾ Ver) */
   const tipo = '<span class="tipo ' + esc(n.tipo) + '">' + (TIPO[n.tipo] || TIPO.outra) + '</span>' + (n.tipo === 'outra' && (n.cfops || []).length ? ' · CFOP ' + esc(n.cfops.join(', ')) : '');
-  return '<section class="nf' + (aberta ? ' aberta' : '') + '"><div class="nota"><div class="dados"><div class="tit">NF ' + esc(n.numero || '—') + ' · <span class="nw">' + esc(dataNota(n.data_emissao)) + '</span></div>' +
+  return '<section class="nf' + (aberta ? ' aberta' : '') + '"><div class="nota"><div class="dados"><div class="tit">' + esc(n.venda ? 'Venda ' + (n.numero || '—') : nomeNota(n)) + ' · <span class="nw">' + esc(dataNota(n.data_emissao)) + '</span></div>' +
     '<div class="sub">' + tipo + ' · ' + vivos.length + (vivos.length === 1 ? ' produto' : ' produtos') + ' · ' + num(pecas) + (pecas === 1 ? ' peça' : ' peças') + '</div>' + progNota(n) + reverHtml(n) + '</div>' +
     '<button type="button" data-acao="ver" data-id="' + esc(n.id) + '" aria-expanded="' + aberta + '">' + (aberta ? '▴ Fechar' : '▾ Ver') + '</button></div>' +
-    (aberta ? '<div class="itens">' + (n.itens.length ? n.itens.map((it, i) => (it.nao_veio === true ? '' : itemHtml(n, it, i))).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' + acoesNota(n) + planoHtml(n) + origemHtml(n) : '') + '</section>';   /* (22/12: a nota inteira num quadro só — .nf) */
+    (aberta ? vendaHtml(n) + '<div class="itens">' + (n.itens.length ? n.itens.map((it, i) => (it.nao_veio === true ? '' : itemHtml(n, it, i))).join('') : '<div class="vazio">A nota veio sem produtos.</div>') + '</div>' + acoesNota(n) + planoHtml(n) + origemHtml(n) : '') + '</section>';   /* (22/12: a nota inteira num quadro só — .nf) */
 }
 /* ═══ 21/12 — 🧾 DE ONDE VEIO A DEVOLUÇÃO (o dono: "clicar em cima pra ver algum dado extra … o nome do cliente, alguma informação da
    origem tipo marketplace, se MLivre, Magalu … NF de venda original, número do pedido"). Só na nota de devolução; quem sabe é o
@@ -529,7 +547,7 @@ let roteiro = null;
 function gruposDoRoteiro(notas){
   const grupos = [];
   for (const n of notas) {
-    if (!temPlano(n)) continue;
+    if (!temPlano(n) || esperaPacote(n)) continue;
     for (const it of n.itens) {
       const f = guardavel(it) ? boaDe(it) : 0;   /* (31/12) o roteiro é das peças BOAS: a que voltou com defeito não entra em parada de venda */
       if (!f) continue;
@@ -543,7 +561,7 @@ function gruposDoRoteiro(notas){
 function foraDoRoteiroPelaTriagem(notas){
   const lista = [];
   for (const n of notas) {
-    if (!temPlano(n)) continue;
+    if (!temPlano(n) || esperaPacote(n)) continue;
     for (const it of n.itens) {
       if (!guardavel(it) || !faltaDe(it)) continue;
       const tf = triFrasesDoItem(it);
@@ -631,7 +649,7 @@ const feitoNa = (rt, k, pos, agora) => Math.max(0, (agora[chaveRot(k, pos)] || 0
 /* a linha da nota que ainda tem este produto pra guardar (a 1ª, na ordem da tela) → { id, i, falta } | null; e o total que falta dele */
 function alvoDoRoteiro(k){
   for (const n of (ultima && Array.isArray(ultima.notas) ? ultima.notas : [])) {
-    if (!temPlano(n)) continue;
+    if (!temPlano(n) || esperaPacote(n)) continue;
     for (let i = 0; i < n.itens.length; i++) { const it = n.itens[i]; if (guardavel(it) && chave(it.codigo) === k && boaDe(it) > 0) return { id: n.id, i, falta: boaDe(it) }; }   /* (31/12: a linha que ainda tem peça BOA) */
   }
   return null;
@@ -730,12 +748,12 @@ function mostrar(r){
      "nenhuma nota"; a lista inteira mais antiga, com a leitura de agora que não deu certo, é "nenhuma na lista de tal hora" */
   const faltam = le ? (Number(le.ficaram_pra_proxima) || 0) + (Number(le.a_ler_de_novo) || 0) : 0;
   /* (v119) as que faltam guardar em cima; as guardadas e as que não vêm, cada uma na seção dela */
-  const aGuardar = r.notas.filter((n) => !n.fora && !n.completa), guardadas = r.notas.filter((n) => !n.fora && n.completa), foras = r.notas.filter((n) => n.fora);
+  const esperam = r.notas.filter((n) => !n.fora && !n.completa && esperaPacote(n)), aGuardar = r.notas.filter((n) => !n.fora && !n.completa && !esperaPacote(n)), guardadas = r.notas.filter((n) => !n.fora && n.completa), foras = r.notas.filter((n) => n.fora);
   $('notas').innerHTML = !r.notas.length ? '<div class="vazio">' + (r.atualizando ? 'Lendo as notas de entrada no Bling…'
     : !r.atualizado_em ? 'As notas de entrada ainda não foram lidas no Bling.'
     : faltam ? 'Faltam ler ' + faltam + (faltam === 1 ? ' nota' : ' notas') + ' de entrada no Bling — em seguida.'
     : le && le.problema ? 'Nenhuma nota de entrada na lista de ' + horaDe(r.atualizado_em) + '.' : 'Nenhuma nota de entrada desde 01/12.') + '</div>'
-    : (aGuardar.length ? aGuardar.map(notaHtml).join('') : '<div class="vazio">Nada a guardar agora.</div>') + secaoHtml('g', '✅ Guardadas', guardadas) + secaoHtml('f', '🚫 Removidas do A guardar', foras);
+    : (aGuardar.length ? aGuardar.map(notaHtml).join('') : '<div class="vazio">Nada a guardar agora.</div>') + secaoHtml('v', '📦 Canceladas depois de conferidas', esperam) + secaoHtml('g', '✅ Guardadas', guardadas) + secaoHtml('f', '🚫 Removidas do A guardar', foras);
   $('faltam').innerHTML = faltamHtml(aGuardar, faltam, !!r.atualizado_em);
   $('rotBt').innerHTML = roteiroBotaoHtml(aGuardar); $('roteiro').innerHTML = roteiroHtml();   /* (22/12) */
   mostrarHist();   /* (22/12) a pesquisa aberta acompanha a lista nova */
@@ -747,6 +765,7 @@ function mostrar(r){
   /* (as que o Bling não deixou ler: ditas, nunca somem caladas) */
   const nl = Array.isArray(r.nao_lidas) ? r.nao_lidas : [];
   if (nl.length) avisos.push('⚠️ ' + (nl.length === 1 ? '1 nota de entrada' : nl.length + ' notas de entrada') + ' não deu pra ler no Bling: ' + nl.slice(0, 5).map((x) => 'NF ' + (x.numero || '?')).join(', ') + (nl.length > 5 ? '…' : '') + ' — confira no Bling.');
+  if (r.vendas_erro) avisos.push('⚠️ Não deu pra ver as vendas canceladas (' + r.vendas_erro + '). Tenta de novo sozinho.');
   if (r.planta_erro) avisos.push('⚠️ A planta do galpão não pôde ser lida: sem saber o que é área de defeito, não dá pra dizer onde cada produto já está.');
   dizer(avisos.join(' '), avisos.length ? 'erro' : '');
 }
@@ -777,8 +796,8 @@ function histHtml(){
   if (!achados) return '';
   if (!achados.length) return '<div class="h-vazio">Nenhuma nota de entrada com isso desde 01/12.</div>';
   return achados.slice(0, HIST_MAX).map(({ n, itens }) => {
-    const st = n.fora ? '🚫 removida do A guardar por ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) : n.completa ? '✅ tudo guardado' : '📥 falta guardar';
-    return '<div class="h-nf"><div class="h-tit">NF ' + esc(n.numero || '—') + ' <small>· ' + esc(dataNota(n.data_emissao).replace(/^Data /, '')) + ' · ' + (TIPO[n.tipo] || TIPO.outra) + ' · ' + st + '</small></div>' + reverHtml(n) +
+    const st = n.fora && n.fora.auto ? '✔️ está na outra entrada desta venda (' + esc(n.fora.numero || '—') + ')' : n.fora ? '🚫 removida do A guardar por ' + esc(n.fora.quem || '—') + ' · ' + esc(horaDe(n.fora.em)) : n.completa ? '✅ tudo guardado' : '📥 falta guardar';
+    return '<div class="h-nf"><div class="h-tit">' + esc(n.venda ? 'Venda ' + (n.numero || '—') : nomeNota(n)) + ' <small>· ' + esc(dataNota(n.data_emissao).replace(/^Data /, '')) + ' · ' + (TIPO[n.tipo] || TIPO.outra) + ' · ' + st + '</small></div>' + reverHtml(n) +
       itens.map((it) => '<div class="h-it"><b>' + esc(it.codigo || 'sem SKU') + '</b> · ' + esc(it.descricao || '') + (Array.isArray(it.trocado) && it.trocado.length ? ' · 🔄 no lugar de ' + it.trocado.map((x) => esc(x.codigo)).join(', ') : '') + ' · ' + (Number.isFinite(Number(it.quantidade)) && it.quantidade !== null ? num(it.quantidade) : '?') +
         ((it.guardas || []).length ? it.guardas.map((g) => '<div class="h-gu">📍 ' + num(g.qtd) + ' em <b>' + esc(g.endereco) + '</b>' + (g.defeito === true ? ' (defeito)' : '') + ' · ' + esc(g.quem || '—') + ' · ' + esc(horaDe(g.em)) + '</div>').join('')
           : '<div class="h-gu">' + (it.dispensa ? '✋ não vai pro estoque · ' + esc(it.dispensa.quem || '—') : 'ainda não guardado') + '</div>') + '</div>').join('') + '</div>';
@@ -1015,7 +1034,7 @@ function mudouHtml(p, n){
 function planoHtml(n){
   const p = planos[n.id];
   if (!p || n.fora || n.completa) return '';   /* (a nota que saiu da lista do guardar — não vem, ou toda guardada — não mostra o plano velho) */
-  let h = '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da NF ' + esc(n.numero || '—') + ' <span class="sub">· ' + (p.refeito ? 'às ' + esc(horaDe(p.refeito).slice(-5)) : 'sugestão') + ': nada fica reservado</span></div>' + mudouHtml(p, n) + p.linhas.map(planoItemHtml).join('');
+  let h = '<div class="plano"><div class="pl-tit">📍 Onde guardar os produtos da ' + esc(nomeNota(n)) + ' <span class="sub">· ' + (p.refeito ? 'às ' + esc(horaDe(p.refeito).slice(-5)) : 'sugestão') + ': nada fica reservado</span></div>' + mudouHtml(p, n) + p.linhas.map(planoItemHtml).join('');
   if (p.carregando) h += '<div class="pl-it">montando o plano…</div>';
   if (p.parado) h += '<div class="pl-it pl-av">⚠️ O plano parou aqui: ' + esc(p.parado) + '</div>';
   /* o total (só com o plano inteiro): as casas, as posições de reserva com as caixas, as de soltas */
@@ -1204,7 +1223,7 @@ function abrirGuardar(id, i, rot){
   if (!n || n.fora || !guardavel(it) || !faltaDe(it)) return;
   /* (13/12) `dev`: o produto é de devolução (pode ir pra área de defeito); `defeito`: quem guarda disse que a peça voltou com
      defeito (vai no envio); `perguntaDef`: a posição da área de defeito bipada, esperando a resposta */
-  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), visto: Number(it.guardado) || 0, passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true, defeito: false, perguntaDef: null, sugHtml: null, sug: null, perguntaMot: null, motivo: null, rot: rot || null, pm: { sku: it.codigo } };
+  gu = { nota: id, i, sku: it.codigo, falta: faltaDe(it), visto: Number(it.guardado) || 0, passo: 'pos', pos: null, ja: null, tirar: null, envio: null, mandado: null, dev: it.devolucao === true || !!n.venda, defeito: false, perguntaDef: null, sugHtml: null, sug: null, perguntaMot: null, motivo: null, rot: rot || null, pm: { sku: it.codigo } };
   pesoDoQuadro(gu);
   /* (17/12, 6g2b1) 💡 onde guardar o que falta: pedida agora, entra quando chega (a quantidade que não é um número inteiro de peças — a
      unidade do Bling em kg, metro — não tem sugestão: a conta é de peças) */
@@ -1213,7 +1232,7 @@ function abrirGuardar(id, i, rot){
   if (gu.rot) { gu.sug = gu.rot.r; gu.sugHtml = '<div class="sg-tit">🧭 Do roteiro</div><div class="sg-parte">' + gu.rot.tipo + ' <b>' + num(gu.rot.pecas) + '</b> → <span class="sg-pos">📍 ' + esc(gu.rot.pos) + '</span></div>'; }
   else if (Number.isInteger(gu.falta) && gu.falta >= 1 && gu.falta <= 1000000) { gu.sugHtml = '<div class="sg-tit">💡 Procurando onde guardar…</div>'; carregarSugestao(gu); }
   $('guDica').hidden = !gu.dev;
-  $('guSub').innerHTML = '<b>' + esc(it.descricao || it.codigo) + '</b><br>SKU <b>' + esc(it.codigo) + '</b> · NF ' + esc(n.numero || '—') + ' · faltam guardar <b>' + num(gu.falta) + '</b>' + (Number(it.guardado) > 0 ? ' de ' + num(it.quantidade) : '');
+  $('guSub').innerHTML = '<b>' + esc(it.descricao || it.codigo) + '</b><br>SKU <b>' + esc(it.codigo) + '</b> · ' + esc(nomeNota(n)) + ' · faltam guardar <b>' + num(gu.falta) + '</b>' + (Number(it.guardado) > 0 ? ' de ' + num(it.quantidade) : '');
   $('fGuPos').value = ''; $('fGuQtd').value = '';
   dizer('', '', 'msgGuardar');
   mostrarGuardar();   /* (a tentativa sem resposta dele: o quadro abre nela) */
@@ -1411,7 +1430,7 @@ async function guEnviar(tirarPessoa){
 /* (v119) a nota que não vem pro galpão (ou que volta pra lista) */
 async function marcarFora(id, voltar){
   if (ocupado) return;
-  const n = ultima && ultima.notas.find((x) => x.id === id), nf = 'NF ' + ((n && n.numero) || '—');
+  const n = ultima && ultima.notas.find((x) => x.id === id), nf = nomeNota(n);
   ocupado = true;
   try {
     await api('/guardar-fora', voltar ? { nota: id, voltar: true } : { nota: id });
@@ -1425,7 +1444,7 @@ async function marcarFora(id, voltar){
 /* 22/12 — o estoquista pede a remoção (o e-mail vai pro admin); `desistir`: o admin deixa a nota na lista */
 async function pedirRemocao(id, desistir){
   if (ocupado) return;
-  const n = ultima && ultima.notas.find((x) => x.id === id), nf = 'NF ' + ((n && n.numero) || '—');
+  const n = ultima && ultima.notas.find((x) => x.id === id), nf = nomeNota(n);
   ocupado = true;
   try {
     const r = await api('/guardar-pedir-remocao', desistir ? { nota: id, desistir: true } : { nota: id });
@@ -1443,7 +1462,7 @@ async function pedirRemocao(id, desistir){
 /* (A004) a linha sem SKU ou sem quantidade: "não vai pro estoque" (ou volta a segurar a nota) */
 async function dispensar(id, i, voltar){
   if (ocupado) return;
-  const n = ultima && ultima.notas.find((x) => x.id === id), nf = 'NF ' + ((n && n.numero) || '—');
+  const n = ultima && ultima.notas.find((x) => x.id === id), nf = nomeNota(n);
   ocupado = true;
   try {
     await api('/guardar-dispensar', voltar ? { nota: id, item: i, voltar: true } : { nota: id, item: i });

@@ -223,7 +223,7 @@
   {
    "nome": "q8 a área de defeito recebe",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "    if (def && !dev) return falha(409, { defeito: true,",
+   "de": "    if (def && !dev && !n.venda) return falha(409, { defeito: true,",
    "para": "    if (false) return falha(409, { defeito: true,"
   },
   {
@@ -277,8 +277,8 @@
   {
    "nome": "q17 a nota no histórico pelo id",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": "nota: n.numero || id,",
-   "para": "nota: id,"
+   "de": "'venda cancelada ' + n.numero : n.numero || id,",
+   "para": "'venda cancelada ' + n.numero : id,"
   },
   {
    "nome": "q18 a lista sem o fora",
@@ -325,8 +325,8 @@
   {
    "nome": "h4 as seções misturadas",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "const aGuardar = r.notas.filter((n) => !n.fora && !n.completa)",
-   "para": "const aGuardar = r.notas"
+   "de": "aGuardar = r.notas.filter((n) => !n.fora && !n.completa && !esperaPacote(n))",
+   "para": "aGuardar = r.notas"
   },
   {
    "nome": "h5 as seções sempre abertas",
@@ -457,7 +457,7 @@
   {
    "nome": "i2 sem a NF no histórico",
    "arquivo": "lib/checkout/painel/inventario-galpao.js",
-   "de": "(l.nota ? ' · NF ' + esc(l.nota) : '')",
+   "de": "(l.nota ? ' · ' + (/^\\d/.test(l.nota) ? 'NF ' : '') + esc(l.nota) : '')",
    "para": "''"
   },
   {
