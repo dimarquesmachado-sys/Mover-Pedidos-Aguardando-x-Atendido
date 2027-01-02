@@ -64,6 +64,8 @@
   summary{cursor:pointer;color:var(--calmo);padding:8px 0 2px}
   form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} form h2{font-size:15px;margin:0;grid-column:1/-1;display:flex;align-items:center} form h2 button{margin-left:auto;padding:0;width:34px;color:var(--calmo)}
   form label{color:var(--calmo);font-size:12px;display:block;min-width:0} form .toda{grid-column:1/-1}
+  /* 02/01/2027 — o campo de achar fica na mesma linha da lista de categorias (no celular estreito, em cima dela) */
+  .acha{display:flex;flex-wrap:wrap;gap:6px} .acha input{flex:1 1 120px;width:auto;min-height:34px;border-radius:7px;border:1px solid var(--linha);background:var(--noite);color:var(--texto);padding:4px 8px;min-width:0;font:inherit} .acha select{flex:2 1 190px;width:auto} .acha input.nada{border-color:var(--difere)}
   form label.liga{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--texto);cursor:pointer} .liga input{width:16px;height:16px;flex:none;accent-color:var(--girassol)}
   .par{display:grid;grid-template-columns:1fr 1.15fr;gap:4px} .par select{padding:4px 2px}
   .botoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
@@ -76,7 +78,7 @@
     body{padding:0 10px 40px}
     .top{gap:8px;padding:10px 0 8px;flex-wrap:wrap} .top h1{font-size:15px;white-space:nowrap} .tit{display:block;flex:1 1 0} .top .empresa{display:block;font-size:12px}
     .top nav{gap:12px;font-size:13px}
-    button,select,input[type=text],input[type=date]{min-height:38px} select,input[type=text],input[type=date],textarea{font-size:16px}
+    button,select,input[type=text],input[type=date]{min-height:38px} select,input[type=text],input[type=date],textarea{font-size:16px} .acha input{font-size:16px;min-height:38px}
     .anexo{flex-wrap:wrap;gap:2px 8px} .anexo a,.anexo .arq{flex:1 1 100%} .anexo > span{flex:1} .anexo select{flex:1} form label.liga{font-size:13px}
     .barra{gap:8px} .mes strong{min-width:84px} .totais{order:3;width:100%;gap:2px 14px;font-size:13px} .filtro{order:4;width:100%} .filtro input{width:100%}
     .corpo.aberto{grid-template-columns:minmax(0,1fr)}
@@ -172,6 +174,22 @@ function doNome(nomes, texto, tem){
   const categoria = !tem.categoria && tem.categorias.includes(x.categoria) ? x.categoria : null;
   return { descricao: x.descricao, categoria, fornecedor: !tem.fornecedor ? x.fornecedor : null, socio: categoria && x.socio && !tem.socio && tem.socios.includes(x.socio) ? x.socio : null };
 }
+/* 02/01/2027 — a categoria pelo que se escreveu. O dono, com "Internet" no nome e a lista de 36 categorias aberta: "to procurando internet. não sei onde marcar".
+   Uma palavra do nome que é palavra do nome de UMA categoria só ("Internet" → "Telefone e Internet"). Com a palavra em duas categorias, vale a que tem mais palavras do nome ("honorários contábeis"); empatou, não se escolhe por ninguém. Sem diferença de acento,
+   maiúscula nem plural; palavra curta e palavra que não diz nada ("outras", "despesas") não contam. cats: [{ id, nome }], as que o formulário oferece */
+const SEM_SENTIDO = ['outra', 'outro', 'despesa', 'receita', 'operacionai', 'para', 'com', 'taxa', 'servico', 'prestacao', 'materiai', 'material'];
+const palavras = (t) => [...new Set(simples(t).split(/[^a-z0-9]+/).map((p) => p.replace(/s$/, '')).filter((p) => p.length >= 4 && !SEM_SENTIDO.includes(p)))];
+function pelaPalavra(cats, texto){
+  const ps = palavras(texto), pontos = (cats || []).map((c) => { const dela = palavras(c.nome); return [c.id, ps.filter((p) => dela.includes(p)).length]; }).filter((x) => x[1]), mais = Math.max(0, ...pontos.map((x) => x[1])), achou = pontos.filter((x) => x[1] === mais);
+  return achou.length === 1 ? achou[0][0] : null;
+}
+/* digitar pra achar na lista ("cria tb um meio d digitar e ficar mais fácil achar o q a gente quer"): o que fica à vista e, sobrando uma só, qual é.
+   opcoes: [{ valor, texto }] · → { ficam: Set dos valores, unica: valor | null, nada: não há nenhuma (a lista volta inteira) } — cada pedaço digitado tem que estar no nome */
+function acharNaLista(opcoes, texto){
+  const ps = simples(texto).split(/\s+/).filter(Boolean), tudo = new Set(opcoes.map((o) => o.valor)); if (!ps.length) return { ficam: tudo, unica: null, nada: false };
+  const ficam = opcoes.filter((o) => { const n = simples(o.texto); return ps.every((p) => n.includes(p)); }).map((o) => o.valor);
+  return ficam.length ? { ficam: new Set(ficam), unica: ficam.length === 1 ? ficam[0] : null, nada: false } : { ficam: tudo, unica: null, nada: true };
+}
 const doFornecedor = (nomes, texto) => { const k = chaveNome(texto), x = k ? (nomes || []).find((n) => chaveNome(n.fornecedor) === k) : null; return x ? x.fornecedor : null; };
 /* o que a TELA preencheu (e a pessoa não mexeu) conta como vazio: quem escolhe a sugestão errada e depois a certa fica com a categoria da certa */
 const livre = (auto, campo, v) => (auto && auto[campo] && auto[campo] === v ? '' : v);
@@ -180,13 +198,13 @@ const livre = (auto, campo, v) => (auto && auto[campo] && auto[campo] === v ? ''
    sem nome de antes, o que a tela tinha posto SAI (Codex, PR #2801: trocar "Faxina" por "Aluguel novo" não pode salvar a categoria e a Maria da faxina) */
 function porNome(nomes, texto, tem, auto){
   const v = { categoria: livre(auto, 'categoria', tem.categoria), fornecedor: livre(auto, 'fornecedor', tem.fornecedor), socio: livre(auto, 'socio', tem.socio) }, por = {};
-  const r = doNome(nomes, texto, Object.assign({}, tem, v)), quer = r ? { categoria: r.categoria || '', fornecedor: r.fornecedor || '', socio: r.socio || '' } : { categoria: '', fornecedor: '', socio: '' };
+  const r = doNome(nomes, texto, Object.assign({}, tem, v)), quer = r ? { categoria: r.categoria || '', fornecedor: r.fornecedor || '', socio: r.socio || '' } : { categoria: pelaPalavra(tem.cats, texto) || '', fornecedor: '', socio: '' };   /* (sem nome de antes: a categoria que tem a palavra — pelaPalavra) */
   for (const c of ['categoria', 'fornecedor', 'socio']) if (v[c] === '' && quer[c] !== tem[c]) por[c] = quer[c];
   return { grafia: r ? r.descricao : null, por };
 }
 function usarNome(grafia){
   const f = $('form').elements, valores = (s) => [...s.options].map((o) => o.value).filter(Boolean), a = aberto.auto || (aberto.auto = {});
-  const r = porNome(D.nomes, f.descricao.value, { categoria: f.categoria.value, fornecedor: f.fornecedor.value.trim(), socio: f.socio.value, categorias: valores(f.categoria), socios: valores(f.socio) }, a);
+  const r = porNome(D.nomes, f.descricao.value, { categoria: f.categoria.value, fornecedor: f.fornecedor.value.trim(), socio: f.socio.value, categorias: valores(f.categoria), socios: valores(f.socio), cats: D.categorias.filter((c) => ['despesa', 'receita'].includes(c.tipo) && valores(f.categoria).includes(c.id)) }, a);
   if (grafia && r.grafia) f.descricao.value = r.grafia;
   for (const c of Object.keys(r.por)) f[c].value = a[c] = r.por[c];
   if ('categoria' in r.por || 'socio' in r.por) { socioAparece(); ateAparece(); }
@@ -332,7 +350,7 @@ function abrir(o){
     '<label>Fornecedor<input type="text" name="fornecedor" maxlength="80" list="nomes-fornecedor" autocomplete="off" value="' + esc(l.fornecedor) + '"></label>' +
     '<datalist id="nomes-descricao">' + (D.nomes || []).map((x) => '<option value="' + esc(x.descricao) + '">' + esc([cat(x.categoria).nome, x.fornecedor].filter(Boolean).join(' · ')) + '</option>').join('') + '</datalist>' +
     '<datalist id="nomes-fornecedor">' + [...new Map((D.nomes || []).filter((x) => x.fornecedor).map((x) => [chaveNome(x.fornecedor), x.fornecedor])).values()].map((n) => '<option value="' + esc(n) + '"></option>').join('') + '</datalist>' +
-    '<label class="toda">Categoria' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup><optgroup label="Imposto das vendas (a guia troca o estimado)">' + cats('imposto') + '</optgroup>' + (cats('guia') ? '<optgroup label="Guias de impostos (dão baixa, não somam)">' + cats('guia') + '</optgroup><optgroup label="Créditos de impostos (confirmado = validado)">' + cats('credito') + '</optgroup>' : '') + '<optgroup label="Já contados pelo sistema (não somam)">' + cats('conferencia') + '</optgroup>', l.categoria, 'escolha…') + '</label>' +
+    '<label class="toda">Categoria<span class="acha"><input type="search" id="acha-categoria" placeholder="digite pra achar…" aria-label="Digite um pedaço do nome pra achar a categoria" autocomplete="off">' + selecao('categoria', '<optgroup label="Despesas">' + cats('despesa') + '</optgroup><optgroup label="Receitas">' + cats('receita') + '</optgroup><optgroup label="Sócios">' + cats('retirada') + '</optgroup><optgroup label="Imposto das vendas (a guia troca o estimado)">' + cats('imposto') + '</optgroup>' + (cats('guia') ? '<optgroup label="Guias de impostos (dão baixa, não somam)">' + cats('guia') + '</optgroup><optgroup label="Créditos de impostos (confirmado = validado)">' + cats('credito') + '</optgroup>' : '') + '<optgroup label="Já contados pelo sistema (não somam)">' + cats('conferencia') + '</optgroup>', l.categoria, 'escolha…') + '</span></label>' +
     '<label class="toda" id="campo-socio">Sócio' + selecao('socio', D.socios.filter((s) => s.ativo || s.id === l.socio).map((s) => opcao(s, l.socio)).join(''), l.socio, D.socios.length ? 'escolha…' : 'cadastre na Configuração') + '</label>' +
     '<label><span id="rot-mes">Mês de referência</span><span class="par"><select name="mm" aria-label="Mês">' + MESES.map((n, i) => '<option value="' + String(i + 1).padStart(2, '0') + '"' + (i + 1 === +l.mes.slice(5) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
       '<select name="aa" aria-label="Ano">' + anos.map((a) => '<option' + (a === +l.mes.slice(0, 4) ? ' selected' : '') + '>' + a + '</option>').join('') + '</select></span></label>' +
@@ -363,6 +381,14 @@ function lugar(){
   else $('corpo').append(lado);
 }
 function guardarLado(){ if ($('lado').parentNode !== $('corpo')) $('corpo').append($('lado')); }   /* (antes de redesenhar a lista: senão ele vai embora junto) */
+/* o campo de achar a categoria: esconde da lista o que não tem o que foi digitado; sobrando uma, ela é escolhida (e passa a ser escolha da PESSOA: o nome não a troca mais) */
+function acharCategoria(campo){
+  const sel = $('form').elements.categoria, ops = [...sel.options].filter((o) => o.value), r = acharNaLista(ops.map((o) => ({ valor: o.value, texto: o.textContent })), campo.value);
+  if (r.unica && r.unica !== sel.value) { sel.value = r.unica; if (aberto.auto) delete aberto.auto.categoria; mexeu = true; socioAparece(); ateAparece(); }
+  for (const o of ops) o.hidden = !r.ficam.has(o.value) && o.value !== sel.value;   /* (a que está escolhida nunca some debaixo da pessoa) */
+  for (const g of sel.querySelectorAll('optgroup')) g.hidden = [...g.children].every((o) => o.hidden);
+  campo.classList.toggle('nada', r.nada); campo.title = r.nada ? 'Nenhuma categoria com isso no nome: a lista está inteira' : '';
+}
 function socioAparece(){
   const f = $('form').elements, tipo = f.categoria.value ? cat(f.categoria.value).tipo : '', guia = ['imposto', 'guia', 'credito'].includes(tipo);
   $('campo-socio').hidden = tipo !== 'retirada';
@@ -476,6 +502,7 @@ document.addEventListener('input', (ev) => {
   if (ev.target.id === 'busca' || ev.target.id === 'status') { if (D && !ocupado) { guardarLado(); desenhar(); if (aberto) lugar(); } return; }
   if (ev.target.id === 'arquivo' || !aberto) return;   /* (o arquivo escolhido chega no change) */
   if (ev.target.dataset && ev.target.dataset.arquivo) { aberto.arquivos[+ev.target.dataset.arquivo].tipo = ev.target.value; return; }
+  if (ev.target.id === 'acha-categoria') { acharCategoria(ev.target); return; }
   if (ev.target.form) { mexeu = true; if (ev.target.name === 'descricao') usarNome(false); if (ev.target.name === 'categoria') { socioAparece(); ateAparece(); } if (['repete', 'proximos', 'ate_m', 'mm', 'aa'].includes(ev.target.name)) ateAparece(); } });
 window.addEventListener('beforeunload', (ev) => { if (temNovidade()) { ev.preventDefault(); ev.returnValue = ''; } });
 if (estreito.addEventListener) estreito.addEventListener('change', () => { if (aberto) lugar(); });

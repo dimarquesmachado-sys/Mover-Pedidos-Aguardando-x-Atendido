@@ -502,6 +502,84 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": ">Mudar também os próximos meses</label>",
    "para": ">De ' + mesBR(l.ocorre) + ' em diante</label>"
+  },
+  {
+   "nome": "c1 a palavra de duas categorias escolhe a primeira",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "return achou.length === 1 ? achou[0][0] : null;",
+   "para": "return achou.length ? achou[0][0] : null;"
+  },
+  {
+   "nome": "c2 a categoria com mais palavras não ganha",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "achou = pontos.filter((x) => x[1] === mais);",
+   "para": "achou = pontos;"
+  },
+  {
+   "nome": "c3 palavra curta conta",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "filter((p) => p.length >= 4 && !SEM_SENTIDO.includes(p))",
+   "para": "filter((p) => p.length >= 2 && !SEM_SENTIDO.includes(p))"
+  },
+  {
+   "nome": "c4 palavra que não diz nada conta",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "filter((p) => p.length >= 4 && !SEM_SENTIDO.includes(p))",
+   "para": "filter((p) => p.length >= 4)"
+  },
+  {
+   "nome": "c5 o plural não casa",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "map((p) => p.replace(/s$/, '')).filter",
+   "para": "filter"
+  },
+  {
+   "nome": "c6 o nome de antes perde pra palavra",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "{ categoria: r.categoria || '', fornecedor: r.fornecedor || '', socio: r.socio || '' } : { categoria: pelaPalavra(tem.cats, texto) || '',",
+   "para": "{ categoria: pelaPalavra(tem.cats, texto) || r.categoria || '', fornecedor: r.fornecedor || '', socio: r.socio || '' } : { categoria: pelaPalavra(tem.cats, texto) || '',"
+  },
+  {
+   "nome": "c7 sem nome de antes, a palavra não sugere",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": ": { categoria: pelaPalavra(tem.cats, texto) || '', fornecedor: '', socio: '' };",
+   "para": ": { categoria: '', fornecedor: '', socio: '' };"
+  },
+  {
+   "nome": "c8 achar na lista: basta um pedaço casar",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "return ps.every((p) => n.includes(p)); }).map((o) => o.valor);",
+   "para": "return ps.some((p) => n.includes(p)); }).map((o) => o.valor);"
+  },
+  {
+   "nome": "c9 achar na lista: nada achado esvazia a lista",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": ": { ficam: tudo, unica: null, nada: true };",
+   "para": ": { ficam: new Set(), unica: null, nada: true };"
+  },
+  {
+   "nome": "c10 achar na lista: duas sobrando escolhe uma",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "unica: ficam.length === 1 ? ficam[0] : null, nada: false }",
+   "para": "unica: ficam[0], nada: false }"
+  },
+  {
+   "nome": "c11 achar na lista: o campo vazio esconde tudo",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (!ps.length) return { ficam: tudo, unica: null, nada: false };",
+   "para": "if (!ps.length) return { ficam: new Set(), unica: null, nada: false };"
+  },
+  {
+   "nome": "c12 o campo de achar não está ligado",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (ev.target.id === 'acha-categoria') { acharCategoria(ev.target); return; }",
+   "para": "if (ev.target.id === 'acha-categoria') return;"
+  },
+  {
+   "nome": "c13 a sugestão oferece categoria que não é despesa nem receita",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "cats: D.categorias.filter((c) => ['despesa', 'receita'].includes(c.tipo) && valores(f.categoria).includes(c.id)) }, a);",
+   "para": "cats: D.categorias }, a);"
   }
  ]
 }
