@@ -1,7 +1,8 @@
 {
  "origem": "02/01/2027 — o dono: \"se vai ser abatido certinho … sem contar dobrado\": o pedido que o admin libera vai embora sem o bipe que baixa a contagem",
  "testes": [
-  "scripts/teste-galpao-saiu-sem-separar.js"
+  "scripts/teste-galpao-saiu-sem-separar.js",
+  "scripts/teste-galpao-trocados.js"
  ],
  "mutacoes": [
   {
@@ -31,8 +32,8 @@
   {
    "nome": "s5 a 2ª caixa do produto fica de fora",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "GVOL.itensComCaixas(CACHE_DIR, itensDoPedido(o.snap)).itens",
-   "para": "itensDoPedido(o.snap)"
+   "de": "GVOL.itensComCaixas(CACHE_DIR, itensDoPedido(o.snap)).itens, r =",
+   "para": "itensDoPedido(o.snap), r ="
   },
   {
    "nome": "s6 o sem SKU entra",
@@ -43,26 +44,50 @@
   {
    "nome": "s7 o produto só em caixa fechada fica sem recontar",
    "arquivo": "lib/galpao-ciclica.js",
-   "de": "(it.fechada !== true || (trocados[it.sku].saiu > 0 && !comSolta.has(it.sku)))",
+   "de": "it.fechada !== true || saidas[it.sku].caixa === true",
    "para": "it.fechada !== true"
   },
   {
    "nome": "s8 com peça solta, a caixa fechada também",
-   "arquivo": "lib/galpao-ciclica.js",
-   "de": "trocados[it.sku].saiu > 0 && !comSolta.has(it.sku)",
-   "para": "trocados[it.sku].saiu > 0"
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "l.length > 0 && l.every((y) => y.master === true && !(y.soltas > 0))",
+   "para": "l.some((y) => y.master === true)"
   },
   {
-   "nome": "s9 a anotação apaga a troca de antes",
+   "nome": "s9 a troca apaga a saída",
    "arquivo": "lib/galpao-trocados.js",
-   "de": "...(ja && ja.veio ? { nota: ja.nota, veio: ja.veio, dizia: ja.dizia } : {})",
-   "para": ""
+   "de": "gravar(pasta, { produtos, saidas: l.saidas })",
+   "para": "gravar(pasta, { produtos })"
   },
   {
    "nome": "s10 o texto é o da troca",
    "arquivo": "lib/galpao-ciclica.js",
-   "de": "if (tr && tr.t.saiu > 0)",
+   "de": "if (y.motivo === 'saiu')",
    "para": "if (false)"
+  },
+  {
+   "nome": "s11 a saída apaga a troca",
+   "arquivo": "lib/galpao-trocados.js",
+   "de": "gravar(pasta, { produtos: l.produtos, saidas })",
+   "para": "gravar(pasta, { saidas })"
+  },
+  {
+   "nome": "s12 o pedido finalizado de novo pede outra vez",
+   "arquivo": "lib/galpao-trocados.js",
+   "de": "if (pedidos[pedido] === x.q) continue;",
+   "para": ""
+  },
+  {
+   "nome": "s13 a peça na área de defeito conta como solta",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "return ehDefeito(y.endereco) !== true;",
+   "para": "return true;"
+  },
+  {
+   "nome": "s14 a fila não recebe as saídas",
+   "arquivo": "lib/checkout/rotas-galpao-local.js",
+   "de": "saidas: tr.ok ? tr.saidas : {},",
+   "para": ""
   }
  ]
 }

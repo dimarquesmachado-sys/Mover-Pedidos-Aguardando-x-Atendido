@@ -151,8 +151,8 @@
     {
       "nome": "c25 o limite torto aceito",
       "arquivo": "lib/galpao-ciclica.js",
-      "de": "const limite = Number.isInteger(x.limite) && x.limite > 0 ? x.limite : LIMITE;\n  /* (02/01/2027)",
-      "para": "const limite = Number(x.limite) || LIMITE;\n  /* (02/01/2027)"
+      "de": "const limite = Number.isInteger(x.limite) && x.limite > 0 ? x.limite : LIMITE;\n  const todas",
+      "para": "const limite = Number(x.limite) || LIMITE;\n  const todas"
     },
     {
       "nome": "c26 o resumo depois do limite",

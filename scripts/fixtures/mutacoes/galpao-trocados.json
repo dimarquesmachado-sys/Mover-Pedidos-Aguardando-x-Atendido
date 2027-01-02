@@ -51,8 +51,8 @@
     {
       "nome": "b2 a caixa fechada entra",
       "arquivo": "lib/galpao-ciclica.js",
-      "de": "(it.fechada !== true || (trocados[it.sku].saiu > 0",
-      "para": "(true || (trocados[it.sku].saiu > 0"
+      "de": "semContar(trocados, (it) => it.fechada !== true)",
+      "para": "semContar(trocados, () => true)"
     },
     {
       "nome": "b3 a troca vai pro fim da fila",
