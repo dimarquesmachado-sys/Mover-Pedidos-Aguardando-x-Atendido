@@ -198,7 +198,7 @@ SINT = (VENDAS||[]).filter(v=>v&&((v.numero!=null&&!_nums.has(String(v.numero)))
        Magalu não bipado saía menor. Os dois campos andam junto com a renda, nunca separados. */
     mag_frete_copart:(v.mag_frete_copart!=null?v.mag_frete_copart:null), mag_frete_fonte:(v.mag_frete_fonte||null),
     tarifa_ml:(v.tarifa_ml!=null?v.tarifa_ml:null), frete_ml:((v.frete_ml!=null && Number(v.frete_ml)>0)?Number(v.frete_ml):null), ml_real:v.ml_real,   /* Codex: zero na sintetica fazia o agregado pular o motoboy do Flex */ credito_ml:(v.credito_ml!=null?v.credito_ml:null),   // b31: comissão/frete/estorno REAIS do ML (fase ml_real) — o calcPL prioriza estes sobre o Bling
-    logistica_ml:(v.logistica_ml||null), flex:((v.logistica_ml==='self_service')?1:0),   /* 13/08 (regra do Diego): venda existe = venda com TODOS os custos, bipada ou nao. Sem isto a nao-bipada somava o bonus do Flex e NAO descontava o motoboy — margem inflada */
+    logistica_ml:(v.logistica_ml||null), flex:((v.logistica_ml?v.logistica_ml==='self_service':v.flex)?1:0),   /* 13/08 (regra do Diego): venda existe = venda com TODOS os custos, bipada ou nao. Sem isto a nao-bipada somava o bonus do Flex e NAO descontava o motoboy — margem inflada. 02/01/2027: fora do ML, pela entrega do pedido (lib/checkout/vendas-dia): a Entrega Direta da Shopee caía no mesmo erro */
     devolucao:(v.devolucao?1:0), dev_frete_retorno:(v.dev_frete_retorno!=null?Number(v.dev_frete_retorno):null), dev_destino:v.dev_destino||null, dev_status:v.dev_status||null, dev_aberta:(v.dev_aberta?1:0),   // b39: devolução do ML
     _sit:v.situacao||null, _cancelado:(!!v.cancelado || /cancel/i.test(String(v.situacao||'')) || !!v.cancelado_mkt), cancelado_mkt:(v.cancelado_mkt?1:0)
   }));

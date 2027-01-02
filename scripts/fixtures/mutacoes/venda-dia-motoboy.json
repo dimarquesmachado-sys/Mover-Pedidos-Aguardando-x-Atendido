@@ -1,0 +1,19 @@
+{
+ "origem": "a venda ainda não bipada não descontava o motoboy da Shopee Entrega Direta (02/01/2027)",
+ "_nota": "a entrega guardada pela venda do dia, o classificador e a linha da tela",
+ "testes": [
+  "scripts/teste-venda-dia-motoboy.js"
+ ],
+ "mutacoes": [
+  {"nome": "m1 a linha volta a só conhecer o Flex do ML", "arquivo": "lib/checkout/painel/dashboard.html", "de": "v.logistica_ml==='self_service':v.flex)", "para": "v.logistica_ml==='self_service':false)"},
+  {"nome": "m2 a entrega do pedido passa na frente do que o ML diz", "arquivo": "lib/checkout/painel/dashboard.html", "de": "(v.logistica_ml?v.logistica_ml==='self_service':v.flex)", "para": "(v.flex||v.logistica_ml==='self_service')"},
+  {"nome": "m3 a entrega não é guardada", "arquivo": "lib/checkout/vendas-dia.js", "de": "            if (!v.servico) _entrega(v, servicoDoPedido(det));\n", "para": ""},
+  {"nome": "m4 a guardada antes não é acertada", "arquivo": "lib/checkout/vendas-dia.js", "de": "(!v.det || v.servico === undefined)", "para": "!v.det"},
+  {"nome": "m5 relê a cada rodada a que veio sem serviço", "arquivo": "lib/checkout/vendas-dia.js", "de": "v.servico === undefined)", "para": "!v.servico)"},
+  {"nome": "m6 não usa a foto do checkout", "arquivo": "lib/checkout/vendas-dia.js", "de": "if (s0 && s0.servico) _entrega(v, String(s0.servico));", "para": ";"},
+  {"nome": "m7 a foto troca a entrega já sabida", "arquivo": "lib/checkout/vendas-dia.js", "de": "v.numero != null && !v.servico && !bipN", "para": "v.numero != null && !bipN"},
+  {"nome": "m8 a Logística Shopee vale como motoboy em toda empresa", "arquivo": "lib/checkout/comum.js", "de": ".includes(empresa.toLowerCase());", "para": ".length > 0;"},
+  {"nome": "m9 a Entrega Direta deixa de ser motoboy", "arquivo": "lib/checkout/comum.js", "de": "'vapt', 'entrega direta']", "para": "'vapt']"},
+  {"nome": "m10 o checkout usa outro classificador", "arquivo": "lib/checkout/comum.js", "de": "const ehFlex = flexDaEmpresa(CACHE_DIR);", "para": "const ehFlex = flexDaEmpresa('');"}
+ ]
+}

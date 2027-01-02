@@ -496,6 +496,12 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "border-radius:999px;color:var(--girassol);font-size:11px",
    "para": "border-radius:999px;font-size:11px"
+  },
+  {
+   "nome": "t1 o campo volta a dizer só o mês, sem dizer o que faz",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": ">Mudar também os próximos meses</label>",
+   "para": ">De ' + mesBR(l.ocorre) + ' em diante</label>"
   }
  ]
 }
