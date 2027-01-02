@@ -92,8 +92,8 @@
   {
    "nome": "t8 o card cala a frase do defeito",
    "arquivo": "lib/checkout/painel/guardar.html",
-   "de": "'</div>' + triH + trocadoHtml(it)",
-   "para": "'</div>' + trocadoHtml(it)"
+   "de": "'</div>' + triH + (Number(it.ja_voltou) > 0",
+   "para": "'</div>' + (Number(it.ja_voltou) > 0"
   },
   {
    "nome": "t9 no celular o aviso fica sem lugar no desenho do item",
