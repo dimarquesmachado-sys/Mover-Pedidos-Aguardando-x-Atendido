@@ -28,6 +28,21 @@ assert.deepStrictEqual([esc({ atacado: [f(2, 60), f(3, 60), f(9, 1)], conta: por
 /* o preço que vai é o da porcentagem: a conta é refeita nele, e onde não dá pra saber não mexe */
 { const at = [f(2, 99.99), f(5, 1)], c = (m) => (l) => [l.map((x) => ({ passa: x.preco === 1 ? 'nao' : x.preco === 100 ? m : 'sim' }))]; assert.deepStrictEqual([esc({ hoje: 250, atacado: at, conta: c('sim') }), esc({ hoje: 250, atacado: at, conta: c('nao') }), G.escolher({ hoje: 250, atacado: at, recomendado: [], conta: c('nao_sei') })], [['fica|2:60', [5]], ['tira|', [2, 5]], { modo: 'nao_sei', falta: 'preco' }]); assert.strictEqual(G.escolher({ hoje: 250, atacado: at, recomendado: [], conta: c('sim') }).faixas[0].preco, 100, 'o preço mostrado é o que vai'); }
 
+/* ═══ B2 ═══ o que paga, mas está barato demais (01/01/2027, a luminária: 134,90 levando 2, recomendado 164,17). `rende(min, preco)` = o que o pedido rende em cada entrega */
+{ const real = (rende, passa) => (l) => [l.map((x) => Object.assign({ min: x.min, passa: (passa && passa(x)) || 'sim' }, rende(x)))], so = (x) => ({ envio: { sobra: x.min * (x.preco - 50) } }), RL = [f(2, 97, 3), f(5, 94, 6)], plano = (o) => G.escolher(Object.assign({ hoje: 100, atacado: [f(2, 80), f(3, 78)], recomendado: RL, conta: real(so) }, o));
+  assert.deepStrictEqual(plano(), { modo: 'minimo', porque: 'barato', faixas: RL, fora: [] }); assert.strictEqual(G.codigo(plano()), 'minimo|2:3,5:6');
+  assert.deepStrictEqual([plano({ atacado: [f(2, 92), f(5, 89)] }) && 1, plano({ atacado: [f(2, 92.01), f(5, 89.01)] }), plano({ atacado: [f(2, 97), f(5, 89)] }) && 1], [1, null, 1], 'pelo menos 5% do preço, em alguma quantidade');
+  /* fica como está: uma recomendada não paga, ou fica mais barata que a de hoje; o ML não recomenda, ou não foi lido; o de hoje sem preço */
+  assert.deepStrictEqual([plano({ conta: real(so, (x) => (x.preco === 94 ? 'nao' : 'sim')) }), plano({ conta: real(so, (x) => (x.preco === 94 ? 'nao_sei' : 'sim')) }), plano({ atacado: [f(2, 80), f(5, 95)] }), plano({ recomendado: [] }), plano({ recomendado: undefined }), plano({ atacado: [f(2, 80), f(3, null)] }), plano({ atacado: [f(9, 60)] })], Array(7).fill(null));
+  /* só se o pedido rende mais, em toda entrega: o degrau do frete pode comer a diferença; e o que não se sabe não propõe */
+  const flex = (m) => (x) => ({ envio: { sobra: x.preco }, flex: m(x) }); assert.deepStrictEqual([plano({ conta: real(flex((x) => ({ sobra: x.preco }))) }) && 1, plano({ conta: real(flex((x) => ({ sobra: -x.preco }))) }), plano({ conta: real(flex(() => ({ sobra: 7 }))) }), plano({ conta: real(flex(() => ({ falta: ['x'] }))) }), plano({ conta: real(flex((x) => ({ falta: ['x'], pior: { sobra: x.preco } }))) }) && 1, plano({ conta: real(() => ({})) })], [1, null, null, null, 1, null]);
+  assert.strictEqual(plano({ conta: real(flex((x) => (x.preco === 80 ? { falta: ['x'] } : { sobra: x.preco }))) }), null, 'não se sabe quanto rende hoje');
+  assert.strictEqual(plano({ atacado: [f(2, 80), f(5, 95)], conta: real((x) => ({ envio: { sobra: { 80: 5, 97: 10, 95: 8, 94: 9 }[x.preco] } })) }), null, 'não baixa o preço de nenhuma quantidade, nem rendendo mais');
+  /* dois SKUs: em todos */
+  const c = (b) => (l) => [real(so)(l)[0], real(b)(l)[0]]; assert.deepStrictEqual([plano({ conta: c(so) }) && 1, plano({ conta: c((x) => ({ envio: { sobra: -x.preco } })) })], [1, null]);
+  /* a quantidade recomendada que hoje não tem desconto não é comparada */
+  assert.strictEqual(plano({ atacado: [f(5, 80)] }).porque, 'barato'); }
+
 /* ═══ C ═══ */
 const tar = (p, flex) => { const fixo = flex && p < 79 ? 6.65 : 0; return { listing_type_id: 'gold_special', sale_fee_amount: cent(p * 0.12 + fixo), sale_fee_details: { percentage_fee: 12, fixed_fee: fixo } }; };
 const an = (o) => Object.assign({ id: 'MLB10001', titulo: 'x', categoria: 'MLB1', tipo: 'gold_special', logistica: 'cross_docking', frete_gratis: false, flex: true, foto: null, skus: ['A'], sem_sku: 0, estoque: 60, preco: 45, preco_cheio: null }, o);

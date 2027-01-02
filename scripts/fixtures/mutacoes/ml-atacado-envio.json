@@ -400,6 +400,12 @@
    "arquivo": "lib/ml-atacado-envio.js",
    "de": "igual(x, ja) && valendo(x, a.preco, o) === ja.length;",
    "para": "igual(x, ja);"
+  },
+  {
+   "nome": "o botão do barato demais tem o nome do que não compensa",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "minimo: p.porque === 'barato' ?",
+   "para": "minimo: false ?"
   }
  ]
 }

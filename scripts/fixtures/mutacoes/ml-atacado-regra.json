@@ -31,14 +31,14 @@
   {
    "nome": "mexe no atacado que paga",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": "if (atacado.length && !passa(atacado).includes('nao')) return null;",
-   "para": ""
+   "de": "if (atacado.length && !passa(atacado).includes('nao')) return",
+   "para": "if (false) return"
   },
   {
    "nome": "mexe sem saber",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": "if (atacado.length && !passa(atacado).includes('nao')) return null;",
-   "para": "if (atacado.length && passa(atacado).every((x) => x === 'sim')) return null;"
+   "de": "if (atacado.length && !passa(atacado).includes('nao')) return",
+   "para": "if (atacado.length && !passa(atacado).some((p) => p !== 'sim')) return"
   },
   {
    "nome": "não lido vale como não recomenda",
@@ -165,6 +165,54 @@
    "arquivo": "lib/ml-atacado-regra.js",
    "de": "if (fica.length && passa(fica).includes('nao_sei')) return { modo: 'nao_sei', falta: 'preco' };",
    "para": ""
+  },
+  {
+   "nome": "barato: a diferença pequena também troca",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": ">= hoje * BARATO / 100",
+   "para": "> 0"
+  },
+  {
+   "nome": "barato: uma recomendada que não paga vai junto",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "baratoDemais(o) && passa(recomendado).every((p) => p === 'sim')",
+   "para": "baratoDemais(o)"
+  },
+  {
+   "nome": "barato: troca por uma mais barata que a de hoje",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": " || p.r.preco < p.h.preco)",
+   "para": ")"
+  },
+  {
+   "nome": "barato: não olha se o pedido rende mais",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "(v(x[k]) > v(h[i][k]) || (r.preco === era.preco && v(x[k]) === v(h[i][k])))",
+   "para": "true"
+  },
+  {
+   "nome": "barato: a quantidade de preço igual barra",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": " || (r.preco === era.preco && v(x[k]) === v(h[i][k]))",
+   "para": ""
+  },
+  {
+   "nome": "barato: olha só uma entrega",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "['envio', 'flex'].every",
+   "para": "['envio'].every"
+  },
+  {
+   "nome": "barato: a conta que falta conta como igual",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "v(x[k]) != null && v(h[i][k]) != null && ",
+   "para": ""
+  },
+  {
+   "nome": "barato: não diz o porquê",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "porque: 'barato', faixas",
+   "para": "faixas"
   }
  ]
 }
