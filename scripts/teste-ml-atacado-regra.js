@@ -35,19 +35,31 @@ assert.deepStrictEqual([esc({ atacado: [f(2, 60), f(3, 60), f(9, 1)], conta: por
   /* fica como está: uma recomendada não paga, ou fica mais barata que a de hoje; o ML não recomenda, ou não foi lido; o de hoje sem preço */
   assert.deepStrictEqual([plano({ conta: real(so, (x) => (x.preco === 94 ? 'nao' : 'sim')) }), plano({ conta: real(so, (x) => (x.preco === 94 ? 'nao_sei' : 'sim')) }), plano({ atacado: [f(2, 80), f(5, 95)] }), plano({ recomendado: [] }), plano({ recomendado: undefined }), plano({ atacado: [f(2, 80), f(3, null)] }), plano({ atacado: [f(9, 60)] })], Array(7).fill(null));
   /* só se o pedido rende mais, em toda entrega: o degrau do frete pode comer a diferença; e o que não se sabe não propõe */
-  const flex = (m) => (x) => ({ envio: { sobra: x.preco }, flex: m(x) }); assert.deepStrictEqual([plano({ conta: real(flex((x) => ({ sobra: x.preco }))) }) && 1, plano({ conta: real(flex((x) => ({ sobra: -x.preco }))) }), plano({ conta: real(flex(() => ({ sobra: 7 }))) }), plano({ conta: real(flex(() => ({ falta: ['x'] }))) }), plano({ conta: real(flex((x) => ({ falta: ['x'], pior: { sobra: x.preco } }))) }) && 1, plano({ conta: real(() => ({})) })], [1, null, null, null, 1, null]);
+  const flex = (m) => (x) => ({ envio: { sobra: x.preco }, flex: m(x) }); assert.deepStrictEqual([plano({ conta: real(flex((x) => ({ sobra: x.preco }))) }) && 1, plano({ conta: real(flex((x) => ({ sobra: -x.preco }))) }), plano({ conta: real(flex(() => ({ sobra: 7 }))) }), plano({ conta: real(flex(() => ({ falta: ['x'] }))) }), plano({ conta: real(flex((x) => ({ falta: ['x'], pior: { sobra: x.preco } }))) }) && 1, plano({ conta: real(() => ({})) })], [1, null, null, null, null, null]);
   assert.strictEqual(plano({ conta: real(flex((x) => (x.preco === 80 ? { falta: ['x'] } : { sobra: x.preco }))) }), null, 'não se sabe quanto rende hoje');
   assert.strictEqual(plano({ atacado: [f(2, 80), f(5, 95)], conta: real((x) => ({ envio: { sobra: { 80: 5, 97: 10, 95: 8, 94: 9 }[x.preco] } })) }), null, 'não baixa o preço de nenhuma quantidade, nem rendendo mais');
   /* dois SKUs: em todos */
   const c = (b) => (l) => [real(so)(l)[0], real(b)(l)[0]]; assert.deepStrictEqual([plano({ conta: c(so) }) && 1, plano({ conta: c((x) => ({ envio: { sobra: -x.preco } })) })], [1, null]);
-  /* a quantidade recomendada que hoje não tem desconto não é comparada */
-  assert.strictEqual(plano({ atacado: [f(5, 80)] }).porque, 'barato'); }
+  /* vale pra toda quantidade: a que hoje não tem desconto não pode ganhar um; a que perde o dela (levando 2 e 3, sem recomendado) volta ao preço normal */
+  assert.deepStrictEqual([plano({ atacado: [f(5, 80)] }), plano({ atacado: [f(2, 80)], recomendado: [f(4, 94, 6)] }).porque, plano({ atacado: [f(2, 80)], recomendado: [f(4, 94, 6)], conta: real((x) => ({ envio: { sobra: x.min === 3 ? 1 : x.preco } })) })], [null, 'barato', null]);
+  /* antes da 1ª quantidade recomendada, a diferença é pro preço normal, e não pro recomendado: não conta como barato demais */
+  assert.strictEqual(plano({ atacado: [f(2, 90), f(4, 93)], recomendado: [f(4, 94, 6)] }), null);
+  /* as duas pontas da entrega */
+  assert.deepStrictEqual([plano({ conta: real((x) => ({ envio: { sobra: x.preco, sobra_ate: -x.preco } })) }), plano({ conta: real((x) => ({ envio: { sobra: -x.preco, sobra_ate: x.preco } })) }), plano({ conta: real((x) => ({ envio: { sobra: x.preco, sobra_ate: 2 * x.preco } })) }).porque], [null, null, 'barato']);
+  /* o de hoje que não se sabe se paga: não se troca às cegas */
+  assert.strictEqual(plano({ conta: real(so, (x) => (x.preco === 80 ? 'nao_sei' : 'sim')) }), null);
+  /* compara as quantidades do meio, até o último degrau de preço do frete, e as de cada faixa */
+  const viu = new Set(); plano({ atacado: [f(2, 80), f(40, 78)], conta: (l) => { for (const x of l) viu.add(x.min); return real(so)(l); } }); assert.deepStrictEqual([...viu].sort((a, b) => a - b), [2, 3, 4, 5, 40]); }
 
 /* ═══ C ═══ */
 const tar = (p, flex) => { const fixo = flex && p < 79 ? 6.65 : 0; return { listing_type_id: 'gold_special', sale_fee_amount: cent(p * 0.12 + fixo), sale_fee_details: { percentage_fee: 12, fixed_fee: fixo } }; };
 const an = (o) => Object.assign({ id: 'MLB10001', titulo: 'x', categoria: 'MLB1', tipo: 'gold_special', logistica: 'cross_docking', frete_gratis: false, flex: true, foto: null, skus: ['A'], sem_sku: 0, estoque: 60, preco: 45, preco_cheio: null }, o);
 function linhas(a, at, rec, o) { const x = Object.assign({ custo: { A: 14, B: 14 }, peso: { A: { peso_g: 300, vendas: 3, de_acordo: 3, tabela: 'comum' } }, min: 10 }, o), tarifas = {}; for (const p of [a.preco].concat(at, rec || []).map((q) => (q.preco ? q.preco : q))) for (const g of [undefined, 'self_service']) if (!(x.semFlex && g)) tarifas[L.chaveTarifa(Object.assign({}, a, { preco: p }), g)] = tar(p, g);
   return M.linhas({ foto: { site: 'MLB', nivel: '5_green', anuncios: [a], tarifas, pesos: x.peso, nao_lidos: [], atacado: { [a.id]: at }, ...(rec ? { recomendado: { [a.id]: rec } } : {}) }, custo: (s) => x.custo[s] || null, aliquota: { valor: 10, fonte: 'painel' }, motoboy: 12, atacado_min: x.min }); }
+/* com a conta de verdade (Codex #2799): levando 2 rende mais, levando 4 o frete pula de R$ 10,35 pra R$ 25,95 e rende menos → fica como está; a faixa de hoje sem preço não se troca às cegas. Sem o pulo, troca */
+{ const um = (at, rec, o) => linhas(an(Object.assign({ preco: 25, flex: false }, o)), at, rec, { custo: { A: 1 }, peso: { A: { peso_g: 1300, vendas: 3, de_acordo: 3, tabela: 'comum' } }, semFlex: true })[0], R21 = [{ min: 2, preco: 21, pct: 16 }], x = um([f(2, 19)], R21);
+  assert.ok(x.recomendado[0].envio.sobra > x.atacado[0].envio.sobra, 'na quantidade mínima rende mais'); assert.deepStrictEqual([x.plano_atacado, um([f(2, 19), { min: 5, preco: null }], R21).plano_atacado], [null, null]);
+  const y = linhas(an({ preco: 167.9 }), [f(2, 134.9), f(3, 131.54), f(5, 129.75)], [{ min: 2, preco: 164.17, pct: 2.22 }, { min: 5, preco: 157.41, pct: 6.25 }, { min: 10, preco: 152.34, pct: 9.27 }], { custo: { A: 33.82 }, peso: { A: { peso_g: 2000, vendas: 3, de_acordo: 3, tabela: 'comum' } } })[0].plano_atacado; assert.deepStrictEqual([y.porque, G.codigo(y)], ['barato', 'minimo|2:2.22,5:6.25,10:9.27'], 'a luminária'); }
 let vistos = { sim: 0, nao: 0, depois: 0 };
 for (const flex of [true, false]) for (const custo of flex ? [8, 12, 16, 20, 24] : [20, 21, 22, 23, 24, 25, 26]) for (const preco of [24.7, 33, 38, 41.4]) for (const min of [0, 10, 20]) {
   const x = linhas(an({ flex }), [f(2, preco), f(7, cent(preco - 0.5))], null, { custo: { A: custo }, min })[0]; for (const [i, q] of x.atacado.entries()) {

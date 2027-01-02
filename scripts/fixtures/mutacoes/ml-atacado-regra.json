@@ -31,14 +31,14 @@
   {
    "nome": "mexe no atacado que paga",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": "if (atacado.length && !passa(atacado).includes('nao')) return",
+   "de": "if (atacado.length && !p0.includes('nao')) return",
    "para": "if (false) return"
   },
   {
    "nome": "mexe sem saber",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": "if (atacado.length && !passa(atacado).includes('nao')) return",
-   "para": "if (atacado.length && !passa(atacado).some((p) => p !== 'sim')) return"
+   "de": "if (atacado.length && !p0.includes('nao')) return",
+   "para": "if (atacado.length && p0.every((x) => x === 'sim')) return"
   },
   {
    "nome": "não lido vale como não recomenda",
@@ -169,43 +169,67 @@
   {
    "nome": "barato: a diferença pequena também troca",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": ">= hoje * BARATO / 100",
+   "de": ">= hoje * BARATO / 100 - 1e-9",
    "para": "> 0"
   },
   {
-   "nome": "barato: uma recomendada que não paga vai junto",
+   "nome": "barato: a recomendada que não paga vai junto",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": "baratoDemais(o) && passa(recomendado).every((p) => p === 'sim')",
+   "de": "baratoDemais(o) && sim(recomendado)",
    "para": "baratoDemais(o)"
   },
   {
-   "nome": "barato: troca por uma mais barata que a de hoje",
+   "nome": "barato: o de hoje que não se sabe é trocado às cegas",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": " || p.r.preco < p.h.preco)",
-   "para": ")"
+   "de": "p0.every((p) => p === 'sim') && baratoDemais(o)",
+   "para": "baratoDemais(o)"
+  },
+  {
+   "nome": "barato: a faixa sem preço não barra",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "if (!todos.every((p) => p > 0)) return false;",
+   "para": ""
+  },
+  {
+   "nome": "barato: alguma quantidade fica mais barata que hoje",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "l.some((x) => x.vai < x.era) || ",
+   "para": ""
+  },
+  {
+   "nome": "barato: conta a quantidade que o recomendado não tem",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "x.n >= recomendado[0].min && ",
+   "para": ""
+  },
+  {
+   "nome": "barato: só olha a quantidade mínima de cada faixa",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": "Array.from({ length: Math.max(1, ate - 1) }, (_, k) => k + 2)",
+   "para": "[]"
+  },
+  {
+   "nome": "barato: não olha as faixas maiores",
+   "arquivo": "lib/ml-atacado-regra.js",
+   "de": ".concat(atacado.concat(recomendado).map((f) => f.min)))]",
+   "para": ")]"
   },
   {
    "nome": "barato: não olha se o pedido rende mais",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": "(v(x[k]) > v(h[i][k]) || (r.preco === era.preco && v(x[k]) === v(h[i][k])))",
-   "para": "true"
+   "de": "!!v && !!h && v.sobra > h.sobra && ",
+   "para": "!!v && !!h && "
   },
   {
-   "nome": "barato: a quantidade de preço igual barra",
+   "nome": "barato: a outra ponta da entrega não conta",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": " || (r.preco === era.preco && v(x[k]) === v(h[i][k]))",
+   "de": " && (v.sobra_ate == null ? v.sobra : v.sobra_ate) > (h.sobra_ate == null ? h.sobra : h.sobra_ate)",
    "para": ""
   },
   {
-   "nome": "barato: olha só uma entrega",
+   "nome": "barato: o Flex não conta",
    "arquivo": "lib/ml-atacado-regra.js",
-   "de": "['envio', 'flex'].every",
-   "para": "['envio'].every"
-  },
-  {
-   "nome": "barato: a conta que falta conta como igual",
-   "arquivo": "lib/ml-atacado-regra.js",
-   "de": "v(x[k]) != null && v(h[i][k]) != null && ",
+   "de": " && rendeMais(x.flex, velhas[i][m].flex)",
    "para": ""
   },
   {
