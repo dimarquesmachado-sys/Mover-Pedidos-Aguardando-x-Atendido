@@ -53,6 +53,8 @@
   .corpo.aberto{grid-template-columns:minmax(0,1fr) 370px}
   .item{display:grid;grid-template-columns:48px minmax(0,1.5fr) minmax(0,1fr) 116px 100px;gap:10px;align-items:center;padding:7px 6px;border-top:1px solid var(--linha);cursor:pointer;border-radius:6px}
   .item:first-child{border-top:0} .item:hover{background:var(--carta2)} .item.sel{background:var(--carta2);box-shadow:inset 3px 0 0 var(--girassol)}
+  /* (01/01/2027, o dono: "cria um símbolo de recorrente mais visível na linha do card … hoje quase não dá pra bater o olho") o que se repete leva a marca ao lado do NOME, na cor da casa */
+  .item .rep{display:inline-block;margin-left:4px;padding:0 6px;border:1px solid var(--girassol);border-radius:999px;color:var(--girassol);font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;vertical-align:1px}
   .item .nome{overflow-wrap:anywhere} .item .sub,.item .cat,.item .dia{color:var(--calmo);font-size:13px;overflow-wrap:anywhere}
   .item .valor{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .item .valor.mais{color:var(--confere)}
   .item .est{text-align:right} .item .ok{color:var(--confere);font-size:13px} .item .est button{min-height:30px;padding:3px 9px}
@@ -196,10 +198,10 @@ const achar = (id) => (D.salvo ? [D.salvo] : []).concat(D.lancamentos, D.apagado
 
 function linha(l){
   const c = cat(l.categoria), atrasado = !l.apagado && l.status === 'previsto' && l.vencimento && l.vencimento < hoje();
-  const venc = l.vencimento ? diaBR(l.vencimento) : '', sub = [l.fornecedor, l.repete || (l.serie && l.serie.trocada) ? '↻\u00a0todo\u00a0mês' : '', l.anexos.length ? '📎\u00a0' + l.anexos.length : l.sem_comprovante ? 'sem\u00a0comprovante' : ''].filter(Boolean).join(' · ');
+  const venc = l.vencimento ? diaBR(l.vencimento) : '', repete = !!(l.repete || (l.serie && l.serie.trocada)), sub = [l.fornecedor, l.anexos.length ? '📎\u00a0' + l.anexos.length : l.sem_comprovante ? 'sem\u00a0comprovante' : ''].filter(Boolean).join(' · ');
   return '<div class="item' + (l.apagado ? ' riscado' : '') + (aberto && aberto.id === l.id ? ' sel' : '') + '" data-id="' + esc(l.id) + '" tabindex="0" role="button">' +
     '<div class="dia' + (atrasado ? ' vencido' : '') + '">' + venc + '</div>' +
-    '<div><div class="nome">' + esc(l.descricao) + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' +
+    '<div><div class="nome">' + esc(l.descricao) + (repete ? ' <span class="rep" title="Repete todo mês">↻\u00a0todo\u00a0mês</span>' : '') + '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' +
     '<div class="cat">' + esc(c.nome) + (l.socio ? ' · ' + esc(socio(l.socio)) : '') + (venc ? '<span class="so-cel' + (atrasado ? ' vencido' : '') + '"> · vence ' + venc + '</span>' : '') + '</div>' +
     '<div class="valor' + (c.tipo === 'receita' ? ' mais' : '') + '">' + (c.tipo === 'receita' ? '+ ' : '') + reais(l.centavos) + '</div>' +
     '<div class="est">' + (l.apagado ? '<span class="sub">apagado</span>' : l.status === 'confirmado' ? '<span class="ok">✓ confirmado</span>' : '<button type="button" data-acao="confirmar" data-id="' + esc(l.id) + '"' + (ocupado ? ' disabled' : '') + '>Confirmar</button>') + '</div></div>';
