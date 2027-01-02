@@ -1,0 +1,92 @@
+{
+ "origem": "02/01/2027 — o dono: \"nunca 1 kit no WMS\": a nota (e a triagem) com o SKU do kit entrava no galpão como kit",
+ "testes": [
+  "scripts/teste-galpao-nota-kit.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "k1 a nota não abre o kit",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (Array.isArray(ps)) abrirKits(idx, ps); }",
+   "para": "}"
+  },
+  {
+   "nome": "k2 a triagem não abre o kit",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "NK.triagem(await t.triagemDe(q), kitsGuardados())",
+   "para": "await t.triagemDe(q)"
+  },
+  {
+   "nome": "k3 a triagem da lista não abre o kit",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "[k, NK.triagem(x, ks)]",
+   "para": "[k, x]"
+  },
+  {
+   "nome": "k4 o kit que ninguém leu entra como kit",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (kit && kit.kit) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k5 a linha com peça guardada abre",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "guardasDe(g, id, i).length > 0 || ",
+   "para": ""
+  },
+  {
+   "nome": "k6 a rodada desfaz a nota aberta",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (n && Array.isArray(a.itens) && a.itens.some((it) => it && it.kit)) {",
+   "para": "if (false) {"
+  },
+  {
+   "nome": "k7 a quantidade do kit não multiplica",
+   "arquivo": "lib/galpao-nota-kit.js",
+   "de": "quantidade: it.quantidade * p.qtd",
+   "para": "quantidade: it.quantidade"
+  },
+  {
+   "nome": "k8 o kit de dentro não se abre",
+   "arquivo": "lib/galpao-nota-kit.js",
+   "de": "return cs.every((c) => descer(",
+   "para": "return cs.every((c) => (soma.set(chave(c.sku), q * Number(c.qtd)), true) || descer("
+  },
+  {
+   "nome": "k9 o kit em círculo roda pra sempre ou vale",
+   "arquivo": "lib/galpao-nota-kit.js",
+   "de": "if (nivel >= MAX_NIVEIS) return false;",
+   "para": "if (nivel >= MAX_NIVEIS) return true;"
+  },
+  {
+   "nome": "k10 o que foi aprendido não fica guardado",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "try { gravarAtomico(path.join(dir, ARQUIVO), JSON.stringify(d.dados)); } catch (x) {",
+   "para": "try { } catch (x) {"
+  },
+  {
+   "nome": "k11 a nota não abre na hora",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "        entradas().abrirKitsAgora(presas() || []);\n",
+   "para": ""
+  },
+  {
+   "nome": "k12 os outros produtos do kit empurram as linhas de baixo",
+   "arquivo": "lib/galpao-nota-kit.js",
+   "de": "abriu = true; r[i] = um; fim.push(...outros);",
+   "para": "abriu = true; r[i] = um; r.splice(i + 1, 0, ...outros);"
+  },
+  {
+   "nome": "k13 o inativo decide com a busca pela metade",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "if (id == null || (rp.inconclusivo && !rp.ativo)) return null;",
+   "para": "if (id == null) return null;"
+  },
+  {
+   "nome": "k14 a madrugada apaga o kit aprendido",
+   "arquivo": "lib/galpao-kits.js",
+   "de": "> (objeto(m) ? Date.parse(m.em) || 0 : 0)) d.skus[k] = e;",
+   "para": "> Infinity) d.skus[k] = e;"
+  }
+ ]
+}
