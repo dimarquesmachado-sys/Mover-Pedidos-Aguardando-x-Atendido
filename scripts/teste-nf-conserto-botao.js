@@ -33,7 +33,7 @@ function navegador(op) {
     return { json: async () => r };
   };
   const f = new Function('document', 'fetch', 'setInterval', 'setTimeout', 'souAdmin', 'confirm', 'toast',
-    trecho + '\nreturn { checarNFTravadas, botaoConsertoNF, consertarNF, _nfcMotivo, _nfConserto, nfcAoSaberQuemEAdmin, checarNFAntigas, resolverNFAntiga, _nfaHoras };')(
+    trecho + '\nfunction avisoRegimeNF(){ return ""; }\nreturn { checarNFTravadas, botaoConsertoNF, consertarNF, _nfcMotivo, _nfConserto, nfcAoSaberQuemEAdmin, checarNFAntigas, resolverNFAntiga, _nfaHoras };')(
     { getElementById: (id) => (id === 'nfTravadas' || els[id] || op.criaEl ? el(id) : null) }, fetchF, () => {},
     (fn, ms) => { obs.esperas.push(ms); return setImmediate(fn); }, () => (op.papel ? op.papel.admin : op.admin !== false), (m) => { obs.confirma.push(m); return op.confirma !== false; }, (m, ms) => obs.toasts.push([m, ms]));
   return { f, obs, el };

@@ -1,0 +1,103 @@
+'use strict';
+/* 01/01/2027 — A NOTA QUE SAIU NO REGIME ERRADO VIRA AVISO NO CHECKOUT (lib/nf-regime-vigia). A empresa saiu do Simples em 01/01 e as vendas continuaram caindo antes de o Bling
+   ser mudado; a nota só dá pra cancelar até 24 h depois de emitida. Prova, com o código de produção:
+   1) o regime do XML (CRT) chega nos dados da nota que o checkout já lê; 2) o que é errado e o que não é; 3) a nota guardada antes de a peça existir é relida, sem gastar cota à
+   toa; 4) o aviso sai quando o Bling diz que foi cancelada, e o que o admin resolveu não volta; 5) a empresa que não mudou não é perturbada; 6) a tela. */
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
+const V = require('../lib/nf-regime-vigia'), T = require('../lib/nf-travadas'), DC = require('../lib/dre-config');
+const raiz = path.join(__dirname, '..'), pasta = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nf-regime-'));
+const readJson = (a, d) => { try { return JSON.parse(fs.readFileSync(a, 'utf8')); } catch (e) { return d; } }, writeJson = (a, v) => fs.writeFileSync(a, JSON.stringify(v));
+const MUDOU = [{ regime: 'simples', de: '2026-01' }, { regime: 'presumido', de: '2027-01' }];
+
+/* uma empresa inventada: a configuração do DRE, os pedidos do checkout e um Bling que anota o que foi perguntado */
+function empresa(regimes) {
+  const d = pasta(), e = { d, agora: Date.parse('2027-01-02T12:00:00Z'), lidas: [], perguntas: [], crt: {}, sit: {}, atendidos: [], pausas: 0, confere: [] };
+  if (regimes) { const r = DC.salvar(DC.arquivo(d), { revisao: 0, config: Object.assign(DC.padrao(), { regimes }) }, 'chefe'); assert.ok(r.ok, r.erro); }
+  e.pedido = (id, nota, snap) => { fs.mkdirSync(path.join(d, String(id)), { recursive: true }); writeJson(path.join(d, String(id), 'pedido.json'), Object.assign({ numero: 125000 + id, nf: { id: 9000 + id } }, snap)); if (nota) writeJson(path.join(d, String(id), 'nf-simp.json'), Object.assign({ numero: '0' + (700 + id), dataEmissao: '2027-01-01 22:12:05' }, nota)); if (!e.atendidos.some((x) => x.id === id)) e.atendidos.push({ id }); };
+  e.nota = (id) => readJson(path.join(d, String(id), 'nf-simp.json'), null);
+  e.roda = () => V.noCiclo({ CACHE_DIR: d, atendidos: e.atendidos, readJson, writeJson, agora: () => e.agora, pausa: async () => { e.pausas++; }, exigir: (o) => { e.confere.push(o); },
+    dadosNFSimp: async (nf, num) => { e.lidas.push([nf, num]); const c = e.crt[nf]; if (c === 'caiu') throw new Error('rede'); return c === undefined ? null : Object.assign({}, e.nota(nf - 9000), { crt: c || undefined, relida: true }); },
+    blingGet: async (u) => { e.perguntas.push(u); const s = e.sit[u.split('/').pop()]; if (s === 'caiu') throw new Error('rede'); if (s === 'recusou') return { ok: false, status: 500, data: { data: { situacao: 2 } } }; return s === undefined ? { ok: false, status: 429, data: null } : { ok: true, data: { data: { situacao: s } } }; } });
+  e.avisos = () => T.lista(d).filter((t) => t.tipo === 'regime').map((t) => t.nfe_id).sort();
+  return e;
+}
+
+(async () => {
+  /* ═══ 1. o regime do XML chega nos dados da nota ═══ */
+  {
+    const d = pasta(), XML = (crt) => '<nfeProc><NFe><infNFe><emit><CNPJ>12345678000190</CNPJ><xNome>EMPRESA TESTE</xNome>' + crt + '</emit><dest><CRT>9</CRT></dest></infNFe></NFe></nfeProc>';
+    let xml = ''; const base = Object.assign({}, require('../good-checkout-offline/base'), { CACHE_DIR: d, fetch: async () => ({ ok: true, text: async () => xml }), blingGet: async () => ({ ok: true, data: { data: { numero: '081900', dataEmissao: '2027-01-01 10:00:00', xml: 'https://x/nf.xml', itens: [] } } }) });
+    const N = require('../lib/checkout/nf-pedido').criarNfDaEmpresa(base, { rotulo: 'TESTE', emitenteFallback: {} });
+    for (const [tag, r] of [['<CRT>1</CRT>', '1'], ['<CRT>3</CRT>', '3'], ['', undefined]]) { xml = XML(tag); const x = await N.dadosNFSimp(1, 2); assert.strictEqual(x.crt, r, 'o regime vem do emitente — e sem ele não se inventa: ' + tag); assert.strictEqual(x.emitente.cnpj, '12345678000190'); }
+    xml = ''; assert.strictEqual((await N.dadosNFSimp(1, 2)).crt, undefined, 'sem o XML, não se sabe');
+  }
+
+  /* ═══ 2. o que é errado e o que não é ═══ */
+  for (const [crt, reg, r] of [['1', 'presumido', 'Simples Nacional'], ['2', 'presumido', 'Simples Nacional'], ['3', 'presumido', null], ['4', 'presumido', 'MEI'], ['1', 'simples', null], ['2', 'simples', null], ['3', 'simples', 'regime normal (fora do Simples)'], [3, 'presumido', null], [undefined, 'presumido', null], ['', 'presumido', null], ['7', 'presumido', null], ['1', 'outro', null], ['1', undefined, null]])
+    assert.strictEqual(V.conferir(crt, reg), r, JSON.stringify([crt, reg]));
+  const g = empresa(MUDOU);
+  g.pedido(1, { crt: '1' }); g.pedido(2, { crt: '3' }); g.pedido(3, { crt: '1', dataEmissao: '2026-12-31 23:59:00' }); g.pedido(4, { crt: '3', dataEmissao: '2026-12-30 08:00:00' }); g.pedido(5, { crt: '1' }, { nf_anexada: true }); g.pedido(6, null); g.pedido(7, { crt: '1', dataEmissao: '' }); g.pedido(8, { crt: '1' }, { nf: null });
+  let r = await g.roda();
+  assert.deepStrictEqual([r, g.avisos(), g.lidas], [{ lidas: 0, erradas: 2, sairam: 0 }, ['9001', '9004'], []], 'o Simples depois da virada e o regime normal antes dela; a anexada à mão, a sem data e a sem nota não se julgam');
+  const a = T.lista(g.d).find((t) => t.nfe_id === '9001');
+  assert.deepStrictEqual([a.numero, a.motivo, a.detalhe], ['0701', 'Saiu como Simples Nacional, e a empresa está no Lucro Presumido', 'pedido 125001 · emitida em 01/01/2027 às 22:12']);
+  assert.ok(/^Mude o regime da empresa no Bling, cancele a nota/.test(a.como_resolver) && /até 24 h/.test(a.como_resolver) && a.como_resolver.length < 400, a.como_resolver);
+  assert.strictEqual(T.estaTravada(g.d, '9001'), false, 'o aviso não faz a rotina do Mercado Livre pular a nota');
+  /* de novo: o mesmo aviso, sem repetir */
+  g.sit = { 9001: 5, 9004: 5 }; r = await g.roda(); assert.deepStrictEqual([r.erradas, g.avisos().length, g.nota(1).regime_avisado, g.nota(2).regime_avisado], [0, 2, true, undefined]);
+
+  /* ═══ 3. as guardadas antes de a peça existir ═══ */
+  const v = empresa(MUDOU);
+  v.pedido(1, {}); v.pedido(2, {}); v.pedido(3, { dataEmissao: '2026-12-31 10:00:00' }); v.pedido(4, {}); v.pedido(5, {}); v.pedido(6, {}, { nf_anexada: true }); v.crt = { 9001: '1', 9002: '3', 9004: 'caiu', 9005: '' };
+  r = await v.roda();
+  assert.deepStrictEqual([r, v.lidas, v.avisos()], [{ lidas: 4, erradas: 1, sairam: 0 }, [[9001, 125001], [9002, 125002], [9004, 125004], [9005, 125005]], ['9001']], 'só da virada em diante, e nunca a anexada');
+  assert.ok(v.nota(1).relida && v.nota(2).relida && v.nota(2).crt === '3' && !v.nota(5).relida, 'a relida fica guardada; a que veio sem o regime não troca a que havia');
+  assert.ok(v.pausas >= 4 && v.confere.includes('conferir o regime da nota'), 'cada leitura respeita a pausa do Bling e confere se o ciclo ainda é o dono');
+  await v.roda(); assert.strictEqual(v.lidas.length, 4, 'as que não responderam esperam');
+  v.agora += 59 * 60000; await v.roda(); assert.strictEqual(v.lidas.length, 4); v.agora += 2 * 60000; v.crt[9004] = '1'; r = await v.roda();
+  assert.deepStrictEqual([v.lidas.slice(4).map((x) => x[0]), v.avisos()], [[9004, 9005], ['9001', '9004']], 'depois de 1 h, tenta de novo — e só elas');
+  const m = empresa(MUDOU); for (let i = 1; i <= 45; i++) { m.pedido(i, {}); m.crt[9000 + i] = '3'; }
+  r = await m.roda(); assert.strictEqual(r.lidas, 30, 'no máximo 30 por ciclo'); r = await m.roda(); assert.strictEqual(r.lidas, 15); r = await m.roda(); assert.strictEqual(r.lidas, 0);
+
+  /* ═══ 4. o aviso sai ═══ */
+  const s = empresa(MUDOU); for (const i of [1, 2, 3, 4]) s.pedido(i, { crt: '1' }); s.sit = { 9001: 2, 9002: { id: 2 }, 9003: 5, 9004: 'caiu' };
+  r = await s.roda(); assert.deepStrictEqual([r, s.avisos()], [{ lidas: 0, erradas: 4, sairam: 2 }, ['9003', '9004']], 'cancelada sai (o Bling manda a situação como número ou como objeto); autorizada e sem resposta ficam');
+  s.sit[9003] = 2; s.sit[9004] = undefined; const n = s.perguntas.length; await s.roda(); assert.deepStrictEqual([s.perguntas.length, s.avisos().length], [n, 2], 'no máximo uma pergunta por nota a cada 30 min');
+  s.agora += 31 * 60000; r = await s.roda(); assert.deepStrictEqual([r.sairam, s.avisos(), r.erradas], [1, ['9004'], 0], 'cancelada sai; 429 não tira');
+  s.sit[9004] = 'recusou'; s.agora += 31 * 60000; r = await s.roda(); assert.deepStrictEqual([r.sairam, s.avisos()], [0, ['9004']], 'resposta de erro não vale como cancelada');
+  assert.strictEqual(T.resolver(s.d, 'regime:9004'), true); s.agora += 3600000; await s.roda(); assert.deepStrictEqual(s.avisos(), [], 'o que o admin disse que resolveu não volta');
+  s.pedido(4, { crt: '1', numero: '0999' }, { nf: { id: 9904 } }); await s.roda(); assert.deepStrictEqual(s.avisos(), ['9904'], 'a nota NOVA do mesmo pedido, errada de novo, avisa');
+  /* o pedido saiu do checkout: o aviso continua (a nota errada continua valendo) */
+  s.atendidos = []; s.agora += 31 * 60000; await s.roda(); assert.deepStrictEqual(s.avisos(), ['9904']);
+  /* a lista que não se lê: não grava por cima e tenta de novo */
+  const q = empresa(MUDOU); q.pedido(1, { crt: '1' }); fs.writeFileSync(path.join(q.d, '_nf_travadas.json'), '{cortado'); r = await q.roda();
+  assert.deepStrictEqual([r.erradas, q.nota(1).regime_avisado, fs.readFileSync(path.join(q.d, '_nf_travadas.json'), 'utf8')], [0, undefined, '{cortado']); fs.writeFileSync(path.join(q.d, '_nf_travadas.json'), '{}'); await q.roda(); assert.deepStrictEqual(q.avisos(), ['9001']);
+  /* o ciclo que perdeu a vez para */
+  const z = empresa(MUDOU); z.pedido(1, {}); z.crt[9001] = '1';
+  await assert.rejects(() => V.noCiclo({ CACHE_DIR: z.d, atendidos: z.atendidos, readJson, writeJson, pausa: async () => {}, exigir: () => { throw new Error('perdeu a vez'); }, dadosNFSimp: async () => ({ crt: '1', dataEmissao: '2027-01-01 10:00:00' }), blingGet: async () => null }), /perdeu a vez/); assert.ok(!z.nota(1).crt && !z.avisos().length, 'e não grava nada');
+
+  /* ═══ 5. a empresa que não mudou, e a que não tem o regime configurado ═══ */
+  const b = empresa([{ regime: 'simples', de: '2026-01' }]); b.pedido(1, { crt: '1' }); b.pedido(2, {}); b.pedido(3, { crt: '3' }); r = await b.roda();
+  assert.deepStrictEqual([r, b.lidas, b.avisos()], [{ lidas: 0, erradas: 1, sairam: 0 }, [], ['9003']], 'no Simples: nenhuma leitura a mais, e a que saiu fora do Simples é acusada'); assert.ok(/Saiu como regime normal \(fora do Simples\), e a empresa está no Simples Nacional/.test(T.lista(b.d)[0].motivo));
+  const c = empresa(null); c.pedido(1, { crt: '1' }); c.pedido(2, {}); assert.deepStrictEqual([await c.roda(), c.lidas, c.avisos()], [{ lidas: 0, erradas: 0, sairam: 0 }, [], []]);
+
+  /* o ciclo das três chama a vigia depois de guardar os dados das notas */
+  const ciclo = fs.readFileSync(path.join(raiz, 'lib/checkout/ciclo-empresa.js'), 'utf8'), iC = ciclo.indexOf("require('../nf-regime-vigia').noCiclo({ CACHE_DIR, atendidos, readJson, writeJson, dadosNFSimp, blingGet,");
+  assert.ok(iC > ciclo.indexOf("writeJson(path.join(dir, 'nf-simp.json'), ds); simpNovos++;") && iC < ciclo.indexOf('let etqPdfNovos = 0;'));
+
+  /* ═══ 6. a tela ═══ */
+  const html = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/painel-galpao.html'), 'utf8'), corta = (x, y) => { const i = html.indexOf(x), j = html.indexOf(y, i); assert.ok(i >= 0 && j > i, x); return html.slice(i, j); };
+  const peca = fs.readFileSync(path.join(raiz, 'lib/checkout/painel/painel-regime-nf.js'), 'utf8'); assert.ok(require('../lib/checkout/painel/painel-galpao').renderizar(require('../good-checkout-offline/painel-marca')).split(peca).length === 2, 'a peça entra no painel, uma vez');
+  const tela = async (admin, travadas) => { const el = { style: { display: 'none' }, innerHTML: '' }; await new Function('document', 'fetch', 'souAdmin', 'const botaoConsertoNF = () => "";\n' + corta('async function checarNFTravadas', 'setInterval(checarNFTravadas') + peca + 'return checarNFTravadas;')({ getElementById: () => el }, async () => ({ json: async () => ({ ok: true, total: travadas.length, travadas }) }), () => admin)(); return el; };
+  const nota = (i) => Object.assign({}, T.lista(g.d).find((t) => t.nfe_id === '9001'), { nfe_id: String(i), numero: '0' + i }), ml = { nfe_id: '5', numero: '130031', motivo: 'CEP', como_resolver: 'cancele' };
+  let h = await tela(true, [ml, nota(701)]);
+  assert.ok(h.style.display === '' && /1 nota saiu no regime errado — não despache\./.test(h.innerHTML) && /NF 0701<\/b> · pedido 125001 · emitida em 01\/01\/2027 às 22:12/.test(h.innerHTML) && /Saiu como Simples Nacional, e a empresa está no Lucro Presumido\./.test(h.innerHTML) && /Mude o regime da empresa no Bling/.test(h.innerHTML), h.innerHTML);
+  assert.ok(h.innerHTML.indexOf('regime errado') < h.innerHTML.indexOf('NF 130031') && /1 nota fiscal travada — o Mercado Livre recusou/.test(h.innerHTML), 'vem antes dos outros avisos, e a do Mercado Livre continua a dela');
+  assert.ok(h.innerHTML.includes("onclick=\"tirarNFTravada('regime:701','0701')\""), 'o admin tira');
+  h = await tela(false, [nota(701)]); assert.ok(/regime errado/.test(h.innerHTML) && !/<button/.test(h.innerHTML), 'quem separa vê que não é pra despachar, sem o botão');
+  h = await tela(true, [1, 2, 3, 4, 5, 6, 7, 8].map((i) => nota(700 + i))); assert.ok(/8 notas saíram no regime errado/.test(h.innerHTML) && /… e mais 2/.test(h.innerHTML) && (h.innerHTML.match(/Já resolvi/g) || []).length === 6 && (h.innerHTML.match(/Mude o regime/g) || []).length === 1);
+  h = await tela(true, [Object.assign(nota(1), { nfe_id: "7');x('", numero: '<i>9', detalhe: '<img src=x>', motivo: 'a & <b>', como_resolver: '<u>' })]); assert.ok(!/<img|<i>|<u>|onclick/.test(h.innerHTML) && /&lt;img src=x&gt;/.test(h.innerHTML), h.innerHTML);
+  h = await tela(true, [ml]); assert.ok(!/regime/.test(h.innerHTML));
+  console.log('ok — a nota que sai no regime errado vira aviso vermelho no checkout, de qualquer canal; relê as guardadas antes, sem gastar cota à toa; e sai quando é cancelada');
+  process.exit(0);
+})().catch((e) => { console.error('FALHOU:', (e && e.stack) || e); process.exit(1); });
