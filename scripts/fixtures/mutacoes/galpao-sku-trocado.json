@@ -443,8 +443,8 @@
   {
    "nome": "st73 a tabela fica com o código velho",
    "arquivo": "lib/galpao-sku-trocado.js",
-   "de": ".concat([trocaDeCodigo(dir, x.id, codigos, agora == null ? Date.now() : agora)])",
-   "para": ""
+   "de": ".concat([trocaDeCodigo(dir, x.id, codigos, agora == null ? Date.now() : agora),",
+   "para": ".concat(["
   },
   {
    "nome": "st74 o outro cadastro segue com o código novo",

@@ -20,8 +20,8 @@
   {
    "nome": "s3 o já pego conta como saído sem separar",
    "arquivo": "lib/checkout/rotas-galpao-separacao.js",
-   "de": "qtd: x.precisa - x.pego }",
-   "para": "qtd: x.precisa }"
+   "de": "qtd: x.precisa - x.pego - (x.mao || 0) }",
+   "para": "qtd: x.precisa - (x.mao || 0) }"
   },
   {
    "nome": "s4 o Full do ML entra",
@@ -94,6 +94,36 @@
    "arquivo": "lib/galpao-trocados.js",
    "de": "x.caixa ? esta : ja && ja.caixa",
    "para": "x.caixa ? esta : null"
+  },
+  {
+   "nome": "s16 a peça na mão conta como saída sem separar",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "qtd: x.precisa - x.pego - (x.mao || 0) }",
+   "para": "qtd: x.precisa - x.pego }"
+  },
+  {
+   "nome": "s17 a peça na mão serve a dois pedidos",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "if (pid !== alvo && sairam.has(pid)) mao -=",
+   "para": "if (false) mao -="
+  },
+  {
+   "nome": "s18 as linhas do mesmo produto não somam",
+   "arquivo": "lib/galpao-trocados.js",
+   "de": "y.q += q;",
+   "para": "y.q = q;"
+  },
+  {
+   "nome": "s19 o código novo não leva a anotação",
+   "arquivo": "lib/galpao-sku-trocado.js",
+   "de": ", require('./galpao-trocados').trocaDeCodigo(dir, k0, k1)",
+   "para": ""
+  },
+  {
+   "nome": "s20 a troca de código perde a da caixa",
+   "arquivo": "lib/galpao-trocados.js",
+   "de": "velha && velha.caixa && !nova.caixa ? { caixa: velha.caixa } : {}",
+   "para": "{}"
   }
  ]
 }
