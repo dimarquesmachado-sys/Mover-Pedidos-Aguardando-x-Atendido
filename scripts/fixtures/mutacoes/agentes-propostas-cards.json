@@ -123,6 +123,54 @@
    "arquivo": "lib/checkout/painel/agentes.html",
    "de": "+ tabela + outro + texto",
    "para": "+ tabela + texto"
+  },
+  {
+   "nome": "o atacado sem os títulos dos dois blocos",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "blocos = separa && atacado;",
+   "para": "blocos = false;"
+  },
+  {
+   "nome": "o preço novo sem a linha forte",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "!blocos && k === i1 ? ' class",
+   "para": "false ? ' class"
+  },
+  {
+   "nome": "a linha forte no preço de hoje",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "!blocos && k === i1 ? ' class",
+   "para": "!blocos && k === 0 ? ' class"
+  },
+  {
+   "nome": "recusado diz que já está no ML",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "' novo', !feito ? (",
+   "para": "' novo', false ? ("
+  },
+  {
+   "nome": "diz Agora no Mercado Livre pro que não entrou",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "misto || !entrou(tem[i1][1]) ? 'O que foi proposto'",
+   "para": "false ? 'O que foi proposto'"
+  },
+  {
+   "nome": "o que entrou pela metade não diz qual",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "blocos && !(misto && k >= i1) ?",
+   "para": "blocos ?"
+  },
+  {
+   "nome": "o título não ocupa a tabela toda",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "colspan=\"' + (flex ? 4 : 3)",
+   "para": "colspan=\"' + (flex ? 3 : 3)"
+  },
+  {
+   "nome": "o que fica diz Trocar para",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "tem[i1][1].nome === 'Fica' ? 'O que fica'",
+   "para": "false ? 'O que fica'"
   }
  ]
 }

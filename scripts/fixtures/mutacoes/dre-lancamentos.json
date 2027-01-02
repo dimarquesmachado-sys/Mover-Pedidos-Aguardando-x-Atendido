@@ -220,6 +220,258 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "(l.repete || daqui ? '<button",
    "para": "(l.repete ? '<button"
+  },
+  {
+   "nome": "n1 o apagado é sugerido",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!k || x.apagado || !TIPOS_COM_NOME",
+   "para": "if (!k || !TIPOS_COM_NOME"
+  },
+  {
+   "nome": "n2 a guia do imposto é sugerida",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (!k || x.apagado || !TIPOS_COM_NOME.includes(tipo.get(x.categoria))) return;",
+   "para": "if (!k || x.apagado || !tipo.has(x.categoria)) return;"
+  },
+  {
+   "nome": "n3 vale o uso mais antigo",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "u = !a || quando >= a.quando ? x : a;",
+   "para": "u = !a ? x : a;"
+  },
+  {
+   "nome": "n4 cada mês do que se repete conta",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "vezes: (a ? a.vezes : 0) + (repetido ? 0 : 1) });",
+   "para": "vezes: (a ? a.vezes : 0) + 1 });"
+  },
+  {
+   "nome": "n5 o que se repete não é sugerido",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "  for (const r of d.recorrentes) if ((r.ate === null || r.ate >= r.de) && !visto.has(r.id + '|' + chaveDoNome(r.descricao))) ver(r, r.de);\n",
+   "para": ""
+  },
+  {
+   "nome": "n6 o mais usado não vem primeiro",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "sort((a, b) => b.vezes - a.vezes || (a.quando",
+   "para": "sort((a, b) => (a.quando"
+  },
+  {
+   "nome": "n7 o acento separa os nomes",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "const chaveDoNome = (t) => String(t).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()",
+   "para": "const chaveDoNome = (t) => String(t).toLowerCase()"
+  },
+  {
+   "nome": "n9 sem limite de nomes",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": ".slice(0, MAX_NOMES)\n",
+   "para": "\n"
+  },
+  {
+   "nome": "n10 a leitura do mês não leva os nomes",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": ", nomes: nomesUsados(d, config) };",
+   "para": " };"
+  },
+  {
+   "nome": "n11 a contagem não soma",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "vezes: (a ? a.vezes : 0) + (repetido ? 0 : 1) });",
+   "para": "vezes: 1 });"
+  },
+  {
+   "nome": "n12 a ordem entre iguais muda com a data ao contrário",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "(a.quando < b.quando ? 1 : a.quando > b.quando ? -1 : 0)",
+   "para": "(a.quando < b.quando ? -1 : a.quando > b.quando ? 1 : 0)"
+  },
+  {
+   "nome": "t1 a tela troca a categoria já escolhida",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const categoria = !tem.categoria && tem.categorias.includes(x.categoria) ? x.categoria : null;",
+   "para": "const categoria = tem.categorias.includes(x.categoria) ? x.categoria : null;"
+  },
+  {
+   "nome": "t2 a tela põe categoria que o formulário não oferece",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const categoria = !tem.categoria && tem.categorias.includes(x.categoria) ? x.categoria : null;",
+   "para": "const categoria = !tem.categoria ? x.categoria : null;"
+  },
+  {
+   "nome": "t3 a tela troca o fornecedor já escrito",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "fornecedor: !tem.fornecedor ? x.fornecedor : null,",
+   "para": "fornecedor: x.fornecedor,"
+  },
+  {
+   "nome": "t4 a tela põe o sócio sem pôr a categoria",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "socio: categoria && x.socio && !tem.socio && tem.socios.includes(x.socio)",
+   "para": "socio: x.socio && !tem.socio && tem.socios.includes(x.socio)"
+  },
+  {
+   "nome": "t5 a tela põe sócio desativado",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "x.socio && !tem.socio && tem.socios.includes(x.socio) ? x.socio : null",
+   "para": "x.socio && !tem.socio ? x.socio : null"
+  },
+  {
+   "nome": "t6 a tela troca o sócio já escolhido",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "socio: categoria && x.socio && !tem.socio && tem.socios",
+   "para": "socio: categoria && x.socio && tem.socios"
+  },
+  {
+   "nome": "t7 o nome vazio casa com um de antes",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const k = chaveNome(texto), x = k ? (nomes || []).find((n) => chaveNome(n.descricao) === k) : null;",
+   "para": "const k = chaveNome(texto), x = (nomes || []).find((n) => chaveNome(n.descricao) === k);"
+  },
+  {
+   "nome": "t8 o fornecedor vazio casa com o lançamento sem fornecedor",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "x = k ? (nomes || []).find((n) => chaveNome(n.fornecedor) === k) : null; return x ? x.fornecedor : null; };",
+   "para": "x = (nomes || []).find((n) => chaveNome(n.fornecedor) === k); return x ? x.fornecedor : null; };"
+  },
+  {
+   "nome": "t9 o espaço a mais separa os nomes na tela",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const chaveNome = (t) => simples(t).replace(/\\s+/g, ' ');",
+   "para": "const chaveNome = (t) => simples(t);"
+  },
+  {
+   "nome": "t10 o campo não sugere os nomes",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "maxlength=\"120\" list=\"nomes-descricao\" autocomplete=\"off\"",
+   "para": "maxlength=\"120\""
+  },
+  {
+   "nome": "t11 sair do campo não acerta a grafia",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (aberto && ev.target.form && ev.target.name === 'descricao') usarNome(true);\n",
+   "para": ""
+  },
+  {
+   "nome": "t12 escrever o nome não preenche a categoria",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (ev.target.name === 'descricao') usarNome(false); ",
+   "para": ""
+  },
+  {
+   "nome": "t13 o que a pessoa trocou conta como vazio",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "auto[campo] === v ? '' : v);",
+   "para": "auto[campo] ? '' : v);"
+  },
+  {
+   "nome": "t14 o que a tela preencheu não pode ser trocado",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const livre = (auto, campo, v) => (auto && auto[campo] && auto[campo] === v ? '' : v);",
+   "para": "const livre = (auto, campo, v) => v;"
+  },
+  {
+   "nome": "n13 o modelo apagado desde o 1º mês continua sugerido",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if ((r.ate === null || r.ate >= r.de) && !visto.has(",
+   "para": "if (!visto.has("
+  },
+  {
+   "nome": "n14 o modelo dobra o nome que um mês guardado já tem",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "(r.ate === null || r.ate >= r.de) && !visto.has(r.id + '|' + chaveDoNome(r.descricao))) ver(r, r.de);",
+   "para": "(r.ate === null || r.ate >= r.de)) ver(r, r.de);"
+  },
+  {
+   "nome": "n15 o nome mudado num mês só não aparece",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "const k = l.recorrente ? l.recorrente + '|' + chaveDoNome(l.descricao) : null,",
+   "para": "const k = l.recorrente ? l.recorrente : null,"
+  },
+  {
+   "nome": "t17 o nome sem fornecedor não manda tirar o da tela",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "fornecedor: !tem.fornecedor ? x.fornecedor : null,",
+   "para": "fornecedor: !tem.fornecedor && x.fornecedor ? x.fornecedor : null,"
+  },
+  {
+   "nome": "n16 o mês apagado do que se repete segura o nome do modelo",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "if (k && !l.apagado) visto.add(k);",
+   "para": "if (k) visto.add(k);"
+  },
+  {
+   "nome": "n17 o mês seguinte do mesmo nome não vira o uso mais recente",
+   "arquivo": "lib/dre-lancamentos.js",
+   "de": "    ver(l, l.mes, repetido);",
+   "para": "    if (!repetido) ver(l, l.mes, repetido);"
+  },
+  {
+   "nome": "t15 a categoria que a tela pôs não acompanha o nome seguinte",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "const v = { categoria: livre(auto, 'categoria', tem.categoria),",
+   "para": "const v = { categoria: tem.categoria,"
+  },
+  {
+   "nome": "t16 o fornecedor que a tela pôs não acompanha o nome seguinte",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "fornecedor: livre(auto, 'fornecedor', tem.fornecedor), socio: livre(auto, 'socio', tem.socio) }, por = {};",
+   "para": "fornecedor: tem.fornecedor, socio: livre(auto, 'socio', tem.socio) }, por = {};"
+  },
+  {
+   "nome": "t18 o sócio que a tela pôs não acompanha o nome seguinte",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "socio: livre(auto, 'socio', tem.socio) }, por = {};",
+   "para": "socio: tem.socio }, por = {};"
+  },
+  {
+   "nome": "t19 sem nome de antes, o que a tela pôs fica",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "for (const c of ['categoria', 'fornecedor', 'socio']) if (v[c] === '' && quer[c] !== tem[c]) por[c] = quer[c];",
+   "para": "if (r) for (const c of ['categoria', 'fornecedor', 'socio']) if (v[c] === '' && quer[c] !== tem[c]) por[c] = quer[c];"
+  },
+  {
+   "nome": "t20 o campo da pessoa é trocado",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (v[c] === '' && quer[c] !== tem[c]) por[c] = quer[c];",
+   "para": "if (quer[c] !== tem[c]) por[c] = quer[c];"
+  },
+  {
+   "nome": "t21 o que não muda também é escrito",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (v[c] === '' && quer[c] !== tem[c]) por[c] = quer[c];",
+   "para": "if (v[c] === '') por[c] = quer[c];"
+  },
+  {
+   "nome": "t22 a categoria que o formulário não oferece deixa a anterior",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "quer = r ? { categoria: r.categoria || '',",
+   "para": "quer = r ? { categoria: r.categoria || tem.categoria,"
+  },
+  {
+   "nome": "t23 o nome sem fornecedor deixa o anterior",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "fornecedor: r.fornecedor || '', socio: r.socio || '' } :",
+   "para": "fornecedor: r.fornecedor || tem.fornecedor, socio: r.socio || '' } :"
+  },
+  {
+   "nome": "t24 o nome sem sócio deixa o anterior",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "socio: r.socio || '' } :",
+   "para": "socio: r.socio || tem.socio } :"
+  },
+  {
+   "nome": "t25 a grafia vem mesmo sem nome de antes",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "return { grafia: r ? r.descricao : null, por };",
+   "para": "return { grafia: texto, por };"
+  },
+  {
+   "nome": "t26 a tela não escreve o que a conta mandou",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "  for (const c of Object.keys(r.por)) f[c].value = a[c] = r.por[c];\n",
+   "para": ""
   }
  ]
 }

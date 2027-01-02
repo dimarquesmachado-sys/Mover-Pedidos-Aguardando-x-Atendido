@@ -457,8 +457,8 @@
   {
    "nome": "p58 a planilha sobe e baixa enquanto a tela grava",
    "arquivo": "lib/drive-imagens-kit-tela.html",
-   "de": "for(const b of ['ver','achar','criar','corrigirTodos','plBaixar','plSubir'])",
-   "para": "for(const b of ['ver','achar','criar','corrigirTodos'])"
+   "de": "for(const b of ['ver','achar','criar','corrigirTodos','copiarJa','trocarJa','plBaixar','plSubir'])",
+   "para": "for(const b of ['ver','achar','criar','corrigirTodos','copiarJa','trocarJa'])"
   },
   {
    "nome": "p59 o cartão da planilha aparece só com kit que já existe",
