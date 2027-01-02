@@ -154,6 +154,30 @@
    "arquivo": "lib/checkout/painel/dre-venda.html",
    "de": "if (v === vez) diz('Não calculou: ' + e.message, true); return; }\n  if (!j.periodos.length) { $('filtros')",
    "para": "return; }\n  if (!j.periodos.length) { $('filtros')"
+  },
+  {
+   "nome": "g1 o IPI aparece onde já acabou",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "['fora', 'zero', 'se', 'teste'].includes(t.ipi.modo)",
+   "para": "['fora'].includes(t.ipi.modo)"
+  },
+  {
+   "nome": "g2 os pontos sem tirar o imposto que já tinha",
+   "arquivo": "lib/dre-simulador.js",
+   "de": "(r.total - sem.total) / 1e3",
+   "para": "r.total / 1e3"
+  },
+  {
+   "nome": "g3 a tela não avisa do IPI",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "$('aviso-ipi').textContent = !ip.length ? '' :",
+   "para": "$('aviso-ipi').textContent = true ? '' :"
+  },
+  {
+   "nome": "g4 os pontos do 1º período valem pra todos",
+   "arquivo": "lib/checkout/painel/dre-venda.html",
+   "de": "igual = fr.every((f) => f === fr[0])",
+   "para": "igual = true"
   }
  ]
 }
