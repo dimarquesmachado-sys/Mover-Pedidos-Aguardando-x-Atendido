@@ -1,0 +1,158 @@
+{
+ "origem": "01/01/2027 — trocar as fotos dos kits, e todos os kits que já existem de uma vez (o dono: \"essas fotos fiz só meia boca … depois pra exportar pro mlivre a gente vai melhorar\")",
+ "testes": [
+  "scripts/teste-imagens-kit-trocar.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "t1 troca sem a pessoa pedir",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "trocar === true)",
+   "para": "true)"
+  },
+  {
+   "nome": "t2 qualquer coisa vira troca",
+   "arquivo": "lib/drive-imagens-kit.js",
+   "de": "trocar === true)",
+   "para": "!!trocar)"
+  },
+  {
+   "nome": "t3 não diz que já estava igual: grava de novo",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "if (eram.length === links.length && eram.every((l, i) => l === links[i])) return { jaIgual: tem };",
+   "para": ""
+  },
+  {
+   "nome": "t4 a mesma quantidade já é igual",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "&& eram.every((l, i) => l === links[i])",
+   "para": ""
+  },
+  {
+   "nome": "t5 a ordem não importa",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "l === links[i])",
+   "para": "links.includes(l))"
+  },
+  {
+   "nome": "t6 mexe no kit com foto subida no Bling",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "if (dentroDe(alvo)) return",
+   "para": "if (0) return"
+  },
+  {
+   "nome": "t7 troca por só parte das fotos da origem",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "if (dentro) return { semFoto: 'a origem",
+   "para": "if (0) return { semFoto: 'a origem"
+  },
+  {
+   "nome": "t8 não para no 1º erro",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "if (trocar && itens[itens.length - 1].erro)",
+   "para": "if (0)"
+  },
+  {
+   "nome": "t9 a cópia também para no 1º erro",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "if (trocar && itens[itens.length - 1].erro)",
+   "para": "if (itens[itens.length - 1].erro)"
+  },
+  {
+   "nome": "t10 parou e a tela segue pedindo",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "proximo: !parou && i0",
+   "para": "proximo: i0"
+  },
+  {
+   "nome": "t11 troca o pai do kit que não confere",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "((trocar || !quantas(kit)) && t.pai)",
+   "para": "(!quantas(kit) && t.pai)"
+  },
+  {
+   "nome": "t12 a variação com foto não é trocada",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "if (quantas(alvo) && !trocar) return { jaTinha: quantas(alvo) };",
+   "para": "if (quantas(alvo)) return { jaTinha: quantas(alvo) };"
+  },
+  {
+   "nome": "t13 a extra com foto não é trocada",
+   "arquivo": "lib/drive-imagens-kit-fotos.js",
+   "de": "return por(alvo, base, base, trocar);",
+   "para": "return por(alvo, base, base);"
+  },
+  {
+   "nome": "t14 troca sem perguntar (todos)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(certeza(ks.length===1?",
+   "para": "if(1||certeza(ks.length===1?"
+  },
+  {
+   "nome": "t15 troca sem perguntar (um kit)",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(!certeza('do '+k.sku))return;",
+   "para": ""
+  },
+  {
+   "nome": "t16 não para no kit que deu erro",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "else if(trocar&&d==='erro')parei=true",
+   "para": ""
+  },
+  {
+   "nome": "t17 copiar para no kit que deu erro",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "else if(trocar&&d==='erro')parei=true",
+   "para": "else if(d==='erro')parei=true"
+  },
+  {
+   "nome": "t18 copiar manda trocar",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "fotosEmLote(atual.kits.filter(semFoto),false)",
+   "para": "fotosEmLote(atual.kits.filter(semFoto),true)"
+  },
+  {
+   "nome": "t19 trocar pega também quem não tem foto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "const ks=atual.kits.filter(temFoto);",
+   "para": "const ks=atual.kits.filter(podeFoto);"
+  },
+  {
+   "nome": "t20 trocar não avisa o servidor",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "trocar?{trocar:true}:{}",
+   "para": "{}"
+  },
+  {
+   "nome": "t21 o kit fora do padrão entra",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "&&!k.naoAcerta&&k.produtos>0",
+   "para": "&&k.produtos>0"
+  },
+  {
+   "nome": "t22 oferece com a origem sem foto",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "&&(atual.base.fotos||{n:0}).n>0",
+   "para": ""
+  },
+  {
+   "nome": "t23 a tela fica travada no fim",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": " finally{trava(-1)}}\n$('copiarJa')",
+   "para": " finally{}}\n$('copiarJa')"
+  },
+  {
+   "nome": "t24 o lote aparece com um kit só",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "atual.kits.filter(podeFoto).length<2||",
+   "para": ""
+  },
+  {
+   "nome": "t25 não diz que parou",
+   "arquivo": "lib/drive-imagens-kit-tela.html",
+   "de": "if(r.parou)nao.push(['','parei aqui e não mexi nos que vêm depois']);",
+   "para": ""
+  }
+ ]
+}

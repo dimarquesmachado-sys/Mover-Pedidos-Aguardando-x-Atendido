@@ -35,6 +35,8 @@ button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10
 <div class="card" id="plan" hidden><div class="linha"><button class="sec" id="plBaixar">⬇ Baixar planilha</button><button class="sec" id="plSubir">⬆ Subir planilha</button><input type="file" id="plArq" accept=".xlsx,.xls" hidden></div>
 <div class="nota" id="plNota">Pra muitas variações: baixe a planilha dos kits, troque no Excel o título do kit, o SKU, o preço, o peso, o código de barras e o nome que o robô usa, e suba de volta. A tela é preenchida pra você conferir antes de criar. Fórmula do Excel funciona em todas essas colunas, menos na do SKU (ela é Texto, pra o Excel não trocar "10-12" por data).</div><div class="estado" id="plDiz" aria-live="polite" hidden></div></div>
 <div class="card" id="todos" hidden><button id="corrigirTodos"></button> <span class="estado" id="andaTodos"></span></div>
+<div class="card" id="fotosJa" hidden><div class="linha"><button id="copiarJa"></button><button class="sec" id="trocarJa"></button></div>
+<div class="nota">Copiar só põe foto em quem está sem. Trocar tira as fotos que estão nos kits hoje e põe as do produto pai: use quando as do pai ficaram melhores.</div></div>
 <div class="card" id="praTodos" hidden><div class="linha meio"><span class="nota" style="margin:0">Em todos os kits novos:</span>
 <label class="fotos" id="rExtraTodos"><input type="checkbox" id="extraTodos"><span>＋ variação extra</span></label>
 <label class="fotos" id="rFotosTodos"><input type="checkbox" id="fotosTodos"><span>copiar as fotos do pai</span></label></div></div>
@@ -45,7 +47,7 @@ button.sec{background:#fff;color:#0d47a1;border:1px solid #0d47a1;padding:5px 10
 <script>
 const API='/{{PASTA}}/api/',$=(i)=>document.getElementById(i);let atual=null,fila=[],ocupado=0;
 /* enquanto grava, nenhum outro botão de lote responde; a fila é sempre a dos kits que estão na tela */
-const trava=(d)=>{ocupado+=d;for(const b of ['ver','achar','criar','corrigirTodos','plBaixar','plSubir'])$(b).disabled=ocupado>0};
+const trava=(d)=>{ocupado+=d;for(const b of ['ver','achar','criar','corrigirTodos','copiarJa','trocarJa','plBaixar','plSubir'])$(b).disabled=ocupado>0};
 const semFila=()=>{fila=[];$('todos').hidden=true};
 const CAMPOS=[['nome','Título','c5'],['sku','SKU','c1'],['preco','Preço R$','c2'],['peso','Peso kg','c4'],['altura','Alt. cm','c4'],['largura','Larg. cm','c4'],['profundidade','Fundo cm','c4'],['ean','Código de barras (EAN), opcional','c3']];
 /* (31/12) o SKU de cada variação tem que aparecer INTEIRO no celular: o fim dele é o grão ("100-AE-8F-180mm-G150"), e com 412 px de tela o campo ficava com 150 px e cortava
@@ -115,8 +117,8 @@ function desenhar(){const L=$('lista');L.textContent='';let algum=false;fila=[];
   if(k.erro){t.append(el('span','err','✖ '+k.erro));c.append(t);L.append(c);return}
   const m=el('input');m.type='checkbox';m.checked=!k.jaExiste;m.disabled=!!k.jaExiste;m.dataset.marca=1;t.append(m,el('span','',k.sku+' = '+k.vezes+' x '+atual.base.sku));
   t.append(el('span','estado '+(k.jaExiste?'av':''),k.jaExiste?'já existe no Bling':''));c.append(t);
-  if(!k.jaExiste){algum=true;c.append(marcaFotos(k));if(k.variacoes)variacoes(c,k);else{c.append(campos(el('div','linha'),k,CAMPOS,'c'));c.append(el('div','nota',k.custo==null?'':'Fornecedor: o do '+atual.base.sku+' · custo e compra R$ '+k.custo.toFixed(2).replace('.',',')))}}else{if(k.comComposicao&&k.comComposicao.length)c.append(el('div','nota','Variações com composição ('+k.comComposicao.length+'): '+k.comComposicao.join(', ')+'.'));if(k.extras&&k.extras.length)c.append(el('div','nota','Variação extra, sem composição: '+k.extras.join(', ')+'.'));if(k.robo)roboDoKit(c,k);acertar(c,k);if(k.semFotos&&!k.naoAcerta)botaoFotos(c,k)}
-  L.append(c)});$('fim').hidden=!algum;verTodos();$('todos').hidden=fila.length<2;$('corrigirTodos').textContent='Corrigir os '+fila.length+' no Bling';$('andaTodos').textContent='';$('plan').hidden=!atual.kits.some(k=>!k.erro&&!k.jaExiste&&k.variacoes);plDiz('')}
+  if(!k.jaExiste){algum=true;c.append(marcaFotos(k));if(k.variacoes)variacoes(c,k);else{c.append(campos(el('div','linha'),k,CAMPOS,'c'));c.append(el('div','nota',k.custo==null?'':'Fornecedor: o do '+atual.base.sku+' · custo e compra R$ '+k.custo.toFixed(2).replace('.',',')))}}else{if(k.comComposicao&&k.comComposicao.length)c.append(el('div','nota','Variações com composição ('+k.comComposicao.length+'): '+k.comComposicao.join(', ')+'.'));if(k.extras&&k.extras.length)c.append(el('div','nota','Variação extra, sem composição: '+k.extras.join(', ')+'.'));if(k.robo)roboDoKit(c,k);acertar(c,k);if(k.semFotos&&!k.naoAcerta)botaoFotos(c,k);botaoTrocar(c,k)}
+  L.append(c)});$('fim').hidden=!algum;verTodos();verFotosJa();$('todos').hidden=fila.length<2;$('corrigirTodos').textContent='Corrigir os '+fila.length+' no Bling';$('andaTodos').textContent='';$('plan').hidden=!atual.kits.some(k=>!k.erro&&!k.jaExiste&&k.variacoes);plDiz('')}
 /* (31/12) NO TOPO, PRA TODOS OS KITS NOVOS — o dono: "faz um botão no topo tb, se eu quiser, pra abrir variação pra todos os Kits. E tb se eu quiser copiar fotos pra todos". Marca (ou
    desmarca) a caixinha de cada kit, como se a pessoa tivesse tocado em cada uma, e acompanha: todas marcadas, marcada; só algumas, no meio-termo. Com um kit só, a caixinha dele basta */
 const TODOS=[['extraTodos','rExtraTodos','[data-extra]'],['fotosTodos','rFotosTodos','[data-fotos]']];
@@ -131,17 +133,35 @@ function marcaFotos(k){const F=atual.base.fotos||{n:0,motivo:''};if(!F.n)return 
 /* (31/12) o que faltou sai AGRUPADO pelo motivo: o mesmo motivo nos 7 produtos de um kit (o Bling aceitou e não gravou nenhum) era o texto repetido 7 vezes, uma parede — agora é
    "produto A, produto B (2): motivo", uma vez. `nao`: [[qual | '', motivo]] */
 const juntaFaltas=(nao)=>{const g=new Map();nao.forEach(([q,m])=>{if(!g.has(m))g.set(m,[]);if(q)g.get(m).push(q)});return [...g].map(([m,qs])=>(qs.length>1?qs.join(', ')+' ('+qs.length+'): ':qs.length?qs[0]+': ':'')+m).join('; ')};
-async function copiarFotos(k,s,antes){let i=0,total=0,fez=0,tinha=0,erro=false;const nao=[],a=antes?antes+' · ':'';
- try{while(i!=null){s.className='estado';s.textContent=a+'copiando as fotos'+(total>1?', '+i+' de '+total:'')+'…';
-   const r=await api('kit-fotos',{skuBase:atual.base.sku,sku:k.sku,vezes:k.vezes,desde:i});if(r.erro)throw new Error(r.erro);total=r.total;
-   r.itens.forEach(x=>{if(x.copiadas){fez++;if(x.faltou)nao.push([x.qual,x.faltou+' foto(s) subidas direto no Bling não vão'])}else if(x.jaTinha)tinha++;else{nao.push([x.qual,x.semFoto||x.erro]);if(x.erro)erro=true}});i=r.proximo>i?r.proximo:null}}
- catch(e){erro=true;nao.push(['',i==null?e.message:e.message+' (o que já tem foto fica como está: dá pra tentar de novo)'])}
+async function copiarFotos(k,s,antes,trocar){let i=0,total=0,fez=0,tinha=0,igual=0,erro=false;const feitas=trocar?'fotos trocadas':'fotos copiadas';const nao=[],a=antes?antes+' · ':'';
+ try{while(i!=null){s.className='estado';s.textContent=a+(trocar?'trocando':'copiando')+' as fotos'+(total>1?', '+i+' de '+total:'')+'…';
+   const r=await api('kit-fotos',Object.assign({skuBase:atual.base.sku,sku:k.sku,vezes:k.vezes,desde:i},trocar?{trocar:true}:{}));if(r.erro)throw new Error(r.erro);total=r.total;
+   r.itens.forEach(x=>{if(x.copiadas){fez++;if(x.faltou)nao.push([x.qual,x.faltou+' foto(s) subidas direto no Bling não vão'])}else if(x.jaTinha)tinha++;else if(x.jaIgual)igual++;else{nao.push([x.qual,x.semFoto||x.erro]);if(x.erro)erro=true}});if(r.parou)nao.push(['','parei aqui e não mexi nos que vêm depois']);i=r.proximo>i?r.proximo:null}}
+ catch(e){erro=true;nao.push(['',i==null?e.message:e.message+' '+(trocar?'(o que já foi trocado fica: dá pra tentar de novo)':'(o que já tem foto fica como está: dá pra tentar de novo)')])}
  const de=total>1?' em '+fez+' de '+total+' produtos (o kit e as variações)':'';s.className='estado '+(nao.length?'av':'ok');
- s.textContent=a+(nao.length?'⚠ fotos copiadas em '+fez+(total?' de '+total:'')+'. Faltou: '+juntaFaltas(nao):fez?'✔ fotos copiadas'+de:'✔ já tinha foto, não mexi')+(tinha&&fez?'. '+tinha+' já tinha foto: não mexi':'');return !nao.length?'ok':erro?'erro':'falta'}
+ s.textContent=a+(nao.length?'⚠ '+feitas+' em '+fez+(total?' de '+total:'')+'. Faltou: '+juntaFaltas(nao):fez?'✔ '+feitas+de:igual?'✔ já estava com essas fotos':'✔ já tinha foto, não mexi')+(tinha&&fez?'. '+tinha+' já tinha foto: não mexi':'')+(igual&&(fez||nao.length)?'. '+igual+' já estava com essas':'');return !nao.length?'ok':erro?'erro':'falta'}
 /* o kit que já está no Bling sem foto */
 function botaoFotos(c,k){const F=atual.base.fotos||{n:0};if(!F.n)return;const f=el('div','linha'),b=el('button','',(k.deNovo?'Tentar de novo: copiar':'Copiar')+' as fotos do '+atual.base.sku),s=el('div','estado');f.style.marginTop='8px';f.append(b);
  const n=el('div','nota',k.deNovo?'':k.produtos>1?(k.semFotos===k.produtos?'O kit e as variações estão sem foto.':k.semFotos+' de '+k.produtos+' produtos (o kit e as variações) estão sem foto.'):'O kit está sem foto.');c.append(n,f,s);
- b.onclick=async()=>{trava(1);b.disabled=true;try{const d=await copiarFotos(k,s);b.disabled=d!=='erro';if(d==='ok')n.remove()}finally{trava(-1)}}}
+ b.onclick=async()=>{trava(1);b.disabled=true;try{const d=await copiarFotos(k,s);b.disabled=d!=='erro';if(d==='ok')k.comFoto()}finally{trava(-1)}};
+ k.comFoto=()=>{n.remove();b.disabled=true;k.semFotos=0;verFotosJa()}}
+/* (01/01/2027) TROCAR, E OS KITS QUE JÁ EXISTEM TODOS DE UMA VEZ — o dono pôs fotos provisórias em 36 kits ("essas fotos fiz só meia boca pra aparecer no bling. depois pra exportar pro
+   mlivre a gente vai melhorar"): copiar era kit por kit, e nunca mexia em quem já tem foto. Trocar tira as de hoje (a que mostra a quantidade também): pergunta antes, diz isso, e
+   para no 1º erro, pra um Bling que não está gravando não deixar os outros sem foto */
+const podeFoto=(k)=>!k.erro&&!!k.jaExiste&&!k.naoAcerta&&k.produtos>0&&(atual.base.fotos||{n:0}).n>0,temFoto=(k)=>podeFoto(k)&&k.produtos>(k.semFotos||0),semFoto=(k)=>podeFoto(k)&&k.semFotos>0;
+const certeza=(oque)=>confirm('Trocar as fotos '+oque+' pelas do '+atual.base.sku+'?\n\nAs fotos que estão lá hoje saem, também as que foram feitas uma por uma (como a que mostra a quantidade). Não dá pra desfazer.');
+function botaoTrocar(c,k){if(!temFoto(k))return;const f=el('div','linha'),b=el('button','sec','Trocar as fotos pelas do '+atual.base.sku),s=el('div','estado');f.style.marginTop='8px';f.append(b);c.append(f,s);
+ b.onclick=async()=>{if(!certeza('do '+k.sku))return;trava(1);b.disabled=true;try{await copiarFotos(k,s,'',true)}finally{b.disabled=false;trava(-1)}}}
+function verFotosJa(){const a=atual.kits.filter(semFoto).length,t=atual.kits.filter(temFoto).length;$('copiarJa').hidden=!a;$('trocarJa').hidden=!t;$('fotosJa').hidden=atual.kits.filter(podeFoto).length<2||!(a||t);
+ $('copiarJa').textContent='Copiar as fotos do pai pro'+(a===1?' kit que está sem':'s '+a+' kits que estão sem');$('trocarJa').textContent='Trocar as fotos '+(t===1?'do kit que já tem':'dos '+t+' kits que já têm')}
+async function fotosEmLote(ks,trocar){trava(1);msg('');const A=andamento(ks.map(k=>k.sku),ks.length),oque=trocar?'Trocando':'Copiando';let ok=0,parei=false;
+ try{for(let i=0;i<ks.length;i++){const k=ks[i],s={className:'',textContent:''};if(parei){A.fim(i,'av','não mexi',1);continue}
+   A.tit(oque+' as fotos: kit '+(i+1)+' de '+ks.length);A.indo(i,()=>s.textContent);const d=await copiarFotos(k,s,'',trocar);A.fim(i,s.className.replace('estado','').trim(),s.textContent,1);
+   if(d==='ok'){ok++;if(k.comFoto)k.comFoto()}else if(trocar&&d==='erro')parei=true}
+  A.acabou(ok===ks.length?'✔ '+(trocar?'Fotos trocadas':'Fotos copiadas')+' e conferidas em '+ok+(ok===1?' kit':' kits'):(parei?'Parei no 1º erro, pra não mexer nos outros. ':'')+ok+' de '+ks.length+' kits ficaram certos: veja o motivo na lista',ok===ks.length?'ok':'av')}
+ finally{trava(-1)}}
+$('copiarJa').onclick=()=>fotosEmLote(atual.kits.filter(semFoto),false);
+$('trocarJa').onclick=()=>{const ks=atual.kits.filter(temFoto);if(certeza(ks.length===1?'do '+ks[0].sku:'de '+ks.length+' kits ('+ks.map(k=>k.sku).join(', ')+')'))return fotosEmLote(ks,true)};
 /* o kit que já existe: mostra o que está fora do padrão e acerta só isso */
 function acertar(c,k){const pai=atual.base.sku;if(k.naoAcerta)return c.append(el('div','av',k.naoAcerta));if(!k.acertar.length)c.append(el('div','ok',k.variacoes?(k.aviso?'':'Fornecedor das variações no padrão.'):k.aviso?'Unidade, medida, volumes e quantidade no padrão.':'Unidade, medida, volumes, quantidade e fornecedor no padrão.'));else{c.append(el('div','nota','Dá pra acertar no Bling (o que está hoje → como vai ficar):'));k.acertar.forEach(t=>c.append(el('div','','• '+t)))}
  if(k.aviso)c.append(el('div','av',k.aviso));
@@ -268,7 +288,7 @@ $('ver').onclick=()=>verKits(null);
 function semRepetir(kits,achados){const ig=(x)=>String(x).trim().toUpperCase();return kits.flatMap(k=>{if(k.jaExiste){const o=achados.filter(a=>a.vezes===k.vezes&&ig(a.sku)!==ig(k.sku));return o.length?[k,{vezes:k.vezes,erro:'tem outro kit de '+k.vezes+' no Bling: '+o.map(a=>a.sku).join(', ')+'. Ele não abre aqui, porque o SKU é outro que não o do padrão; mexa nele no Bling'}]:[k]}const t=k.erro?[]:achados.filter(a=>a.vezes===k.vezes);return t.length?{vezes:k.vezes,erro:'o kit de '+k.vezes+' já existe no Bling com outro SKU ('+t.map(a=>a.sku).join(', ')+'): não crio outro igual; mexa nele no Bling'}:k})}
 /* o que a busca achou, em uma frase */
 function dizAchados(a){const n=a.kits.length;return (n?(n===1?'1 kit':n+' kits')+' no Bling, feito'+(n===1?'':'s')+' do '+a.base:'Nenhum kit ativo feito do '+a.base+' no Bling')+(a.faltou?'. Ficaram de fora '+a.faltou+' (a tela mostra até '+MAX_KITS+'): digite a quantidade deles':'')+(a.cortou?'. O Bling não deu a lista inteira: pode faltar algum':'')+(a.outros.length?'. Usam ele de outro jeito (junto com outro produto, ou 1 só): '+a.outros.join(', '):'')}
-const limpa=()=>{semFila();fechaAnda();$('praTodos').hidden=true;$('fim').hidden=$('plan').hidden=true;$('lista').textContent=''};
+const limpa=()=>{semFila();fechaAnda();$('praTodos').hidden=$('fotosJa').hidden=true;$('fim').hidden=$('plan').hidden=true;$('lista').textContent=''};
 $('achar').onclick=async()=>{const sku=$('base').value.trim();if(!sku)return msg('Digite o SKU: o do produto pai ou o de um kit dele.','err');
  trava(1);limpa();msg('Procurando os kits no Bling…');let a=null;
  try{a=await api('kit-achar',{sku});if(!a||a.erro||!Array.isArray(a.kits)){msg((a&&a.erro)||'o servidor respondeu sem os kits','err');a=null}else if(!a.kits.length){msg(dizAchados(a)+'.','av');a=null}}catch(e){msg('Não deu: '+e.message,'err')}finally{trava(-1)}
