@@ -1,0 +1,140 @@
+{
+ "origem": "O atacado volta como era (02/01/2027)",
+ "testes": [
+  "scripts/teste-ml-atacado-volta.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "volta mesmo dando prejuízo (na lista)",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "volta ? null : perdeEm(a.id, era);",
+   "para": "null;"
+  },
+  {
+   "nome": "volta mesmo dando prejuízo (na hora, com a tarifa do ML)",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "linha.modo === 'volta' ? quemPerde(o)(a.id, ja, linha.tarifas) : null;",
+   "para": "null;"
+  },
+  {
+   "nome": "a conta da volta não usa as tarifas lidas na hora",
+   "arquivo": "lib/ml-anuncios-margem.js",
+   "de": "Object.assign({}, foto.tarifas, tarifas) });",
+   "para": "foto.tarifas });"
+  },
+  {
+   "nome": "a volta se desfaz",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "pode_voltar: !volta && ",
+   "para": "pode_voltar: "
+  },
+  {
+   "nome": "volta a mudança que não é mais a que está lá",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "|| !noMinimo(y.atacado, x.faixas.map((f) => ({ min: f.min, preco: a.preco * (1 - f.pct / 100) })))) continue;",
+   "para": "|| false) continue;"
+  },
+  {
+   "nome": "não há prazo",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "!(agoraDe(o) - Date.parse(x.em) < MUDADOS_MS)",
+   "para": "false"
+  },
+  {
+   "nome": "aceita faixa de outra hora ou canal",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "!e || e.soltas ||",
+   "para": "!e ||"
+  },
+  {
+   "nome": "aceita os dois cadastros juntos",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": " || (e.pct.length && e.fixas.length)",
+   "para": ""
+  },
+  {
+   "nome": "desconto que não cresce vai",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": " && f.pct > l[i - 1].pct)",
+   "para": ")"
+  },
+  {
+   "nome": "a empresa não é conferida",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (!autorizada(o.empresa)) return nao(403, 'mudar o atacado",
+   "para": "if (false) return nao(403, 'mudar o atacado"
+  },
+  {
+   "nome": "duas voltas juntas",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (_mudando.has(pasta)) return nao(409, 'já tem um atacado sendo preenchido: espere ele acabar');\n  const M",
+   "para": "const M"
+  },
+  {
+   "nome": "leitura velha serve",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "a = foto.anuncios.find((y) => y.id === m.anuncio); if (!(agoraDe(o) - Date.parse(foto.lido_em) <= VELHA_MS))",
+   "para": "a = foto.anuncios.find((y) => y.id === m.anuncio); if (false)"
+  },
+  {
+   "nome": "registro ilegível derruba em vez de avisar",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if (!l) return nao(500,",
+   "para": "if (false) return nao(500,"
+  },
+  {
+   "nome": "a que achou já feita perde o de antes",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "return l && l.resultado === 'nao_confirmado' && f(l) === f(x) ? l : null;",
+   "para": "return null;"
+  },
+  {
+   "nome": "a volta sem confirmação some",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "(ult.resultado === 'nao_confirmado' || (v &&",
+   "para": "(false || (v &&"
+  },
+  {
+   "nome": "a volta muda o recomendado do ML",
+   "arquivo": "lib/ml-atacado-envio.js",
+   "de": "if ((x.modo || 'minimo') === 'minimo') f.recomendado",
+   "para": "if (x.modo !== 'fica' && x.modo !== 'tira') f.recomendado"
+  },
+  {
+   "nome": "as mudanças do atacado não entram em Mudei no ML",
+   "arquivo": "lib/vendedor-simulacao.js",
+   "de": "(preco || []).concat(at).sort",
+   "para": "(preco || []).sort"
+  },
+  {
+   "nome": "a rota de voltar fica aberta a outro site",
+   "arquivo": "lib/checkout/rotas-preco-envio.js",
+   "de": "PROMO, ATACADO, ATACADO_VOLTAR]",
+   "para": "PROMO, ATACADO]"
+  },
+  {
+   "nome": "a tela: o botão não faz nada",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": " if (b.dataset.voltarAt) return voltarAtacado(b);",
+   "para": ""
+  },
+  {
+   "nome": "a tela: voltou e não dá pra trocar de novo",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "ATACADO_FEITO = /^atacado(_tirado)?$/;",
+   "para": "ATACADO_FEITO = /^atacado/;"
+  },
+  {
+   "nome": "a tela: não diz por que não volta",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": ": p.atacado_nao_volta ? '<small>' + esc(p.atacado_nao_volta) + '</small>' : '')",
+   "para": ": '')"
+  },
+  {
+   "nome": "a tela: a lista não diz por que não volta",
+   "arquivo": "lib/checkout/painel/agentes.html",
+   "de": "(x.porque ? '\\n' + esc(x.porque) : '')",
+   "para": "''"
+  }
+ ]
+}
