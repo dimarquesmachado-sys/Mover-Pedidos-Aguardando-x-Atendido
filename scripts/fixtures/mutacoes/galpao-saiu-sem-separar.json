@@ -20,8 +20,8 @@
   {
    "nome": "s3 o já pego conta como saído sem separar",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "const qtd = Math.max(0, levaram + x.qtd - bipadas) -",
-   "para": "const qtd = Math.max(0, levaram + x.qtd) -"
+   "de": "x.qtd - Math.max(0, bipadas - usadas)",
+   "para": "x.qtd"
   },
   {
    "nome": "s4 o Full do ML entra",
@@ -50,8 +50,8 @@
   {
    "nome": "s9 a troca apaga a saída",
    "arquivo": "lib/galpao-trocados.js",
-   "de": "gravar(pasta, { produtos, saidas: l.saidas })",
-   "para": "gravar(pasta, { produtos })"
+   "de": "gravar(pasta, { produtos, saidas: l.saidas, levou: l.levou })",
+   "para": "gravar(pasta, { produtos, levou: l.levou })"
   },
   {
    "nome": "s10 o texto é o da troca",
@@ -62,8 +62,8 @@
   {
    "nome": "s11 a saída apaga a troca",
    "arquivo": "lib/galpao-trocados.js",
-   "de": "gravar(pasta, { produtos: l.produtos, saidas })",
-   "para": "gravar(pasta, { saidas })"
+   "de": "gravar(pasta, Object.assign({ produtos: l.produtos },",
+   "para": "gravar(pasta, Object.assign({},"
   },
   {
    "nome": "s12 o pedido finalizado de novo pede outra vez",
@@ -92,8 +92,8 @@
   {
    "nome": "s17 a peça bipada serve a dois pedidos",
    "arquivo": "lib/galpao-separacao.js",
-   "de": "if (p !== alvo && sairam.has(p)) levaram += precisa[p];",
-   "para": ";"
+   "de": "if (p !== alvo && sairam.has(p)) usadas +=",
+   "para": "if (false) usadas +="
   },
   {
    "nome": "s18 as linhas do mesmo produto não somam",
@@ -120,10 +120,28 @@
    "para": "Date.parse(x.em) - Date.parse(y.em)"
   },
   {
-   "nome": "s22 o que os outros já levaram sem baixar é dito de novo",
+   "nome": "s22 o que foi sem bipe conta como bipado",
    "arquivo": "lib/galpao-separacao.js",
-   "de": " - Math.max(0, levaram - bipadas);",
-   "para": ";"
+   "de": "jaFoi[p].qtd - jaFoi[p].sem)",
+   "para": "jaFoi[p].qtd)"
+  },
+  {
+   "nome": "s23 quem já foi conta pelo que a lista dizia",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "jaFoi[p] ? Math.max(0, jaFoi[p].qtd - jaFoi[p].sem) : precisa[p]",
+   "para": "precisa[p]"
+  },
+  {
+   "nome": "s24 o produto que saiu do pedido conta como levado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "&& !leva.has(ln.chave)) leva.set(",
+   "para": "&& false) leva.set("
+  },
+  {
+   "nome": "s25 o código novo não leva o que cada pedido levou",
+   "arquivo": "lib/galpao-trocados.js",
+   "de": "lv[k1] = Object.assign({}, lv[k0], lv[k1]); delete lv[k0]; mudou = true;",
+   "para": ""
   }
  ]
 }

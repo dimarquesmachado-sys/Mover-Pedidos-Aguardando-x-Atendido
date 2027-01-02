@@ -217,14 +217,14 @@
   {
    "nome": "v36 a triagem da lista não conta o que voltou pela venda",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": ", (n.pela_venda && n.pela_venda[chaveSku(cod)]) || [])",
-   "para": ")"
+   "de": "const ja = jaGuardadas(n, todas, chaveSku(cod));",
+   "para": "const ja = [].concat(...linhas.map((i) => n.itens[i].guardas || []));"
   },
   {
    "nome": "v37 a triagem do guardar não conta o que voltou pela venda",
    "arquivo": "lib/checkout/rotas-galpao-entradas.js",
-   "de": ".concat((n.pela_venda && n.pela_venda[chaveSku(it.codigo)]) || [])",
-   "para": ""
+   "de": "const ja = jaGuardadas(n, l.notas, chaveSku(it.codigo), rec.ficou);",
+   "para": "const ja = it.guardas || [];"
   },
   {
    "nome": "v38 grava por cima do código que mudou enquanto esperava o Devoluções",
@@ -399,6 +399,42 @@
    "arquivo": "lib/galpao-venda-cancelada.js",
    "de": " || !(t - Date.parse(l.criada_em) < GUARDA_DIAS * DIA)) a.antiga",
    "para": ") a.antiga"
+  },
+  {
+   "nome": "v71 a triagem da outra NF da venda não soma",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (u.triada) itens = itens.concat(u.itens); }",
+   "para": "}"
+  },
+  {
+   "nome": "v72 a outra NF sem resposta passa",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (!u || !u.ok) return u;",
+   "para": "if (!u || !u.ok) continue;"
+  },
+  {
+   "nome": "v73 duas NFs valem cada uma pela sua",
+   "arquivo": "lib/galpao-entradas.js",
+   "de": "if (x.notas.length > 1 && Object.keys(entraram)",
+   "para": "if (false && Object.keys(entraram)"
+  },
+  {
+   "nome": "v74 a lista não soma a triagem da outra",
+   "arquivo": "lib/checkout/rotas-galpao-entradas.js",
+   "de": "if (boa(tn) && tn.triada && n.triagem_com)",
+   "para": "if (false)"
+  },
+  {
+   "nome": "v75 a rodada não continua de onde parou",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "Object.entries(Object.assign({}, d.paginas, seguir))",
+   "para": "Object.entries({})"
+  },
+  {
+   "nome": "v76 a rodada não volta pro começo",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": "{ seguir[s] = 1; break; }",
+   "para": "break;"
   }
  ]
 }
