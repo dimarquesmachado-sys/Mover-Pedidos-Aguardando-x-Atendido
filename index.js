@@ -704,6 +704,10 @@ server.listen(PORT, () => {
   try { require('./lib/dre-notas-ml').iniciarRelogio(); console.log('[DRE] notas do Mercado Livre: agendada (5h)'); }
   catch (e) { console.error('[DRE] notas do Mercado Livre: nao iniciou:', e.message); }
 
+  /* 02/01/2027: e as que o Bling emite, de todos os canais (toda noite, das 19h às 7h; a mesma empresa) — lib/dre-notas-bling */
+  try { require('./lib/dre-notas-bling').iniciarRelogio(); console.log('[DRE] notas do Bling: agendada (19h)'); }
+  catch (e) { console.error('[DRE] notas do Bling: nao iniciou:', e.message); }
+
   /* 01/01/2027: quantas linhas cada banco devolve por resposta (lib/checkout/supabase-teto): uma leitura por empresa, e o resultado na saúde do conector */
   agendas.depoisDe('depois-do-deploy.teto-do-banco', 2 * 60000, () => require('./lib/checkout/supabase-teto').depoisDoDeploy(), { unref: true });
 
