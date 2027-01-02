@@ -45,6 +45,16 @@
   /* 30/12 — o que falta, pelas vendas: fechado é uma linha só; aberto, um mês por bloco */
   #falta summary{color:var(--texto);font-size:14px} #falta summary b.f{color:var(--difere)} #falta summary b.t{color:var(--confere)} #falta h3{font-size:13px;margin:8px 0 2px;color:var(--calmo);font-weight:600} #falta .fi{display:flex;flex-wrap:wrap;gap:0 8px;padding:3px 0;border-top:1px solid var(--linha)} #falta .fi b{font-weight:500} #falta .fi small{color:var(--calmo);overflow-wrap:anywhere;flex:1 1 260px;min-width:0}
   #arqs{max-height:340px;overflow:auto}   /* (a lista do ano passa de 30 arquivos: o movimento das contas ficava lá embaixo) */
+  /* 02/01/2027 — o dono: "da pra fazer o quadro ficar no mm tamanho do card ao lado O que chega todo mês. Veja q o do Tudo de 2026 … fica mto menor, parando quase na metade".
+     Lado a lado, a lista vai até onde o quadro vai (e nunca menos que antes); no celular, um embaixo do outro, fica como era */
+  @media (min-width:861px){ .lados.iguais{align-items:stretch} .iguais #lista{display:flex;flex-direction:column;min-height:0} .iguais #arqs{flex:1 1 0;height:0;min-height:340px;max-height:none} }
+  /* 02/01/2027 — "tem q deixar os calendáriozinhos brancos, tão pretos e não dá pra ver": o desenho do calendário do campo é do navegador, e segue o esquema de cores */
+  form.ed input{color-scheme:dark}
+  /* 02/01/2027 — ver o documento sem baixar ("Não tem nada mais fácil pra eu só clicar e conseguir uma mini visualização?"): no computador abre do lado da lista; no celular, por cima */
+  #ver{position:fixed;z-index:40;top:10px;bottom:10px;left:10px;width:min(640px,calc(50vw - 50px));display:flex;flex-direction:column;background:var(--carta);border:1px solid var(--girassol);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+  #ver .cab{margin:0;padding:6px 8px;border-bottom:1px solid var(--linha)} #ver .cab b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+  #verdentro{flex:1 1 0;min-height:0;overflow:auto;padding:8px} #verdentro canvas,#verdentro img{display:block;max-width:100%;height:auto;margin:0 auto 8px;background:#fff}
+  @media (max-width:860px){ #ver{left:6px;right:6px;top:6px;bottom:6px;width:auto} }
   /* 28/12 — o que é cada gasto: uma linha por quem recebeu, com o que é do lado */
   .sq{display:grid;grid-template-columns:52px 104px minmax(0,1fr);gap:0 10px;padding:4px 6px;border-top:1px solid var(--linha);font-variant-numeric:tabular-nums} .sq>:nth-child(2){text-align:right} #shopee .cab small,#tiktok .cab small,.tv small{color:var(--calmo);font-weight:400} #sqlista,#tklista,#tslista{max-height:360px;overflow:auto}
   .gt{display:grid;grid-template-columns:minmax(0,1fr) 108px minmax(200px,310px) 86px;gap:2px 8px;align-items:center;padding:5px 0;border-top:1px solid var(--linha)} .gt>b{font-weight:500;overflow-wrap:anywhere} .gt small{color:var(--calmo);font-weight:400} .gt>.v{text-align:right;font-variant-numeric:tabular-nums}
@@ -77,13 +87,14 @@
   <p class="nota" id="fotos" role="status" style="margin-bottom:8px" hidden></p>
   <details class="carta" id="resultado" hidden></details>
   <details class="carta" id="falta" hidden></details>
-  <div class="lados"><section class="carta" id="quadro"></section><section class="carta" id="lista"></section></div>
+  <div class="lados iguais"><section class="carta" id="quadro"></section><section class="carta" id="lista"></section></div>
   <section class="carta" id="shopee" hidden style="margin-top:10px"></section>
   <section class="carta" id="tiktok" hidden></section>
   <section class="carta" id="gastos" hidden></section>
   <div class="lados" id="movimento" hidden><section class="carta" id="contas"></section><section class="carta" id="doMes"></section></div>
   <details class="carta" id="tirados" hidden style="margin-top:10px"></details>
 </div>
+<aside id="ver" hidden aria-label="O documento aberto"><div class="cab"><b id="vernome"></b><a class="b" id="verbaixa" title="Baixar" aria-label="Baixar este arquivo" style="min-height:28px;padding:2px 8px">⬇</a><button type="button" id="verfecha" title="Fechar" aria-label="Fechar o documento">✕</button></div><div id="verdentro"></div></aside>
 <div id="aqui">Solte aqui pra guardar no Financeiro da {{NOME}}</div>
 <script src="/comum/leitor-de-foto.js?v={{V:public/comum/leitor-de-foto.js}}"></script>
 <script>
@@ -95,7 +106,7 @@ const COM_CHAVE = CHAVE ? { 'x-admin-key': CHAVE } : {}, K = CHAVE ? '&k=' + enc
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const mesBR = (m) => MESES[+m.slice(5) - 1] + '/' + m.slice(0, 4), quando = (d) => (d.geral ? 'da empresa' : d.de === null ? 'sem mês' : d.de === d.ate ? mesBR(d.de) : mesBR(d.de) + ' a ' + mesBR(d.ate));
 const tam = (b) => (b >= MB ? (b / MB).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)).toLocaleString('pt-BR') + ' KB');
-let J = null, vez = 0, enviando = false, filtro = null, editando = null, emCima = false, ENVIO = [];   /* emCima: o formulário aberto está no resultado do envio, e não na lista */
+let J = null, vez = 0, enviando = false, filtro = null, editando = null, emCima = false, ENVIO = [], rolaDe = null;   /* rolaDe: o título da lista que está na tela */   /* emCima: o formulário aberto está no resultado do envio, e não na lista */
     /* filtro: null (o ano) | { mes, origem, tipo } (a linha pelo que ela É: a posição muda quando a lista muda) | 'soltos' */
 function diz(t, c){ $('msg').textContent = t || ''; $('msg').className = 'msg' + (c ? ' ' + c : ''); }
 async function api(rota, op){
@@ -131,8 +142,12 @@ function pintar(){
   const l = filtro === 'soltos' ? soltos : filtro ? J.docs.filter((d) => cobre(d, filtro.mes) && d.origem === filtro.origem && d.tipo === filtro.tipo) : noAno;
   const ord = l.slice().sort((a, b) => (b.de || '').localeCompare(a.de || '') || Object.keys(J.origens).indexOf(a.origem) - Object.keys(J.origens).indexOf(b.origem) || a.nome.localeCompare(b.nome));
   const tit = filtro === 'soltos' ? 'Sem mês e da empresa' : filtro ? mesBR(filtro.mes) + ' · ' + J.origens[filtro.origem] + ' · ' + J.tipos[filtro.tipo] : 'Tudo de ' + J.ano;
+  /* 02/01/2027 — a lista é refeita a cada toque, e voltava pro começo. O dono: "qdo clico no lapis … a barrinha lateral, ela sobe tudo lá pro início, e como a conta está no meio, eu tenho q
+     descer d novo até a metade". Sendo a MESMA lista (o mesmo título), ela fica onde a pessoa estava; outra lista começa do começo */
+  const velha = $('arqs'), rola = velha && rolaDe === tit ? velha.scrollTop : 0;
   $('lista').innerHTML = '<div class="cab"><b>' + esc(tit) + ' <small style="color:var(--calmo);font-weight:400">' + ord.length + (ord.length === 1 ? ' arquivo' : ' arquivos') + '</small></b>' + (filtro && filtro !== 'soltos' && ord.length ? '<a class="b" href="' + MOD + '/financas-baixar?mes=' + filtro.mes + K + '" title="Tudo deste mês, num zip">⬇ mês</a>' : '') + (filtro ? '<button type="button" id="limpar">ver o ano</button>' : '') + '</div>' +
     (ord.length ? '<div id="arqs">' + ord.map(item).join('') + '</div>' : '<p class="msg" style="margin:0">' + (filtro && filtro !== 'soltos' ? 'Nada guardado neste mês.' : 'Nada aqui ainda.') + '</p>');
+  rolaDe = tit; const nova = ord.length && $('arqs'); if (nova && rola) nova.scrollTop = rola;
   const t = J.tirados; $('tirados').hidden = !t.length;
   $('tirados').innerHTML = '<summary>' + t.length + (t.length === 1 ? ' arquivo tirado' : ' arquivos tirados') + ' (continuam guardados)</summary>' + t.map((d) => '<div class="it"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(quando(d)) + (d.tirado.nome ? ' · mandado pra ' + esc(d.tirado.nome) : d.tirado.igual_a ? ' · repetido: era a mesma nota de outro arquivo' : '') + '</small><button type="button" data-voltar="' + d.id + '">voltar</button></div>').join('');
 }
@@ -149,12 +164,31 @@ function doMagalu(m){
 /* o nome do relatório do Magalu traz o dia em que foi BAIXADO: o aviso guardado antes de 25/12 ("o nome diz 12/2026…") não é problema */
 const avisosDe = (d) => d.avisos.filter((a) => !(d.origem === 'magalu' && d.tipo === 'relatorio' && a.startsWith('o nome diz')));
 function item(d){
-  if (editando === d.id && !emCima) return '<div class="it"><span class="nome">' + esc(d.nome) + '</span>' + formulario(d) + '</div>';
+  if (editando === d.id && !emCima) return '<div class="it" id="naedicao"><span class="nome">' + esc(d.nome) + '</span>' + formulario(d) + '</div>';
   /* os botões ficam sempre juntos, à direita: o que não cabe do lado do nome desce por baixo DELE (o ✕ caía sozinho pra outra linha no relatório de dois meses) */
   return '<div class="it"><span class="tx"><span class="nome">' + esc(d.nome) + '</span><small>' + esc(J.origens[d.origem]) + ' · ' + esc(J.tipos[d.tipo]) + ' · ' + esc(quando(d)) + ' · ' + tam(d.bytes) + '</small></span>' +
-    '<span class="bt"><a class="b" href="' + MOD + '/financas-arquivo?id=' + d.id + K + '" title="Baixar" aria-label="Baixar ' + esc(d.nome) + '">⬇</a><button type="button" data-ed="' + d.id + '" title="Mudar o mês, de quem é, o que é, ou a empresa" aria-label="Mudar ' + esc(d.nome) + '">✏️</button><button type="button" data-tirar="' + d.id + '" title="Tira da lista (o arquivo continua guardado)" aria-label="Tirar ' + esc(d.nome) + '">✕</button></span>' +
+    '<span class="bt">' + (VE[d.ext] ? '<button type="button" data-ver="' + d.id + '" title="Ver aqui, sem baixar" aria-label="Ver ' + esc(d.nome) + '">👁</button>' : '') + '<a class="b" href="' + MOD + '/financas-arquivo?id=' + d.id + K + '" title="Baixar" aria-label="Baixar ' + esc(d.nome) + '">⬇</a><button type="button" data-ed="' + d.id + '" title="Mudar o mês, de quem é, o que é, ou a empresa" aria-label="Mudar ' + esc(d.nome) + '">✏️</button><button type="button" data-tirar="' + d.id + '" title="Tira da lista (o arquivo continua guardado)" aria-label="Tirar ' + esc(d.nome) + '">✕</button></span>' +
     (d.outra ? '<span class="av" style="color:var(--difere)">parece ser da ' + esc(d.outra.nome) + ': não conta aqui</span>' : '') + (d.obs ? '<span class="av" style="color:var(--calmo)">' + esc(d.obs) + '</span>' : '') + avisosDe(d).map((a) => '<span class="av">' + esc(a) + '</span>').join('') + (d.de === null && !d.geral ? '<span class="av"><button type="button" data-ed="' + d.id + '">✏️ Dizer de que mês é</button></span>' : '') + '</div>';
 }
+/* 02/01/2027 — ver sem baixar: o PDF e a foto abrem aqui mesmo. O arquivo vem pela mesma rota de baixar e é DESENHADO nesta tela (o PDF, página por página, pelo PDF.js que o leitor de
+   foto já usa; a foto, numa imagem): nada dele é aberto como página. Planilha, CSV, OFX e zip não têm o que mostrar: esses continuam só no ⬇ */
+const VE = { pdf: 1, jpg: 1, png: 1, webp: 1 }, PAGINAS_VER = 15, NAO_ABRIU = 'Não consegui abrir este arquivo aqui. Ele continua guardado: baixe no ⬇ aqui em cima.'; let vendo = 0, soltaVer = null, PDFJS = null;
+function fecharVer(){ vendo++; if (soltaVer) soltaVer(); soltaVer = null; $('ver').hidden = true; $('verdentro').innerHTML = ''; }
+async function ver(id){
+  const d = acha(id); if (!d || !VE[d.ext]) return; const v = ++vendo, c = $('verdentro'), nota = (t, cor) => { c.innerHTML = '<p class="nota"' + (cor ? ' style="color:var(--' + cor + ')"' : '') + '>' + esc(t) + '</p>'; };
+  if (soltaVer) soltaVer(); soltaVer = null; $('vernome').textContent = d.nome; $('verbaixa').href = MOD + '/financas-arquivo?id=' + d.id + K; nota('abrindo…'); $('ver').hidden = false;
+  try {
+    const r = await fetch(MOD + '/financas-arquivo?id=' + d.id, { credentials: 'same-origin', headers: COM_CHAVE }); if (!r.ok) throw new Error('não abriu'); const b = await r.blob(); if (v !== vendo) return;
+    if (d.ext !== 'pdf') { const u = URL.createObjectURL(b), img = document.createElement('img'); soltaVer = () => URL.revokeObjectURL(u); img.alt = d.nome; img.onerror = () => { if (v === vendo) nota(NAO_ABRIU, 'difere'); }; img.src = u; c.innerHTML = ''; c.appendChild(img); return; }
+    if (!PDFJS) { const pasta = location.origin + '/comum/terceiros/', m = await import(pasta + 'pdf-4.10.38.min.js'); m.GlobalWorkerOptions.workerSrc = pasta + 'pdf-worker-4.10.38.min.js'; PDFJS = m; }
+    const abrindo = PDFJS.getDocument({ data: new Uint8Array(await b.arrayBuffer()), isEvalSupported: false, verbosity: 0 }); if (v !== vendo) { abrindo.destroy(); return; } soltaVer = () => { abrindo.destroy(); };
+    const doc = await abrindo.promise, q = Math.min(doc.numPages, PAGINAS_VER), larg = Math.max(280, (c.clientWidth || 600) - 16) * Math.min(2, globalThis.devicePixelRatio || 1); if (v !== vendo) return; c.innerHTML = '';
+    for (let i = 1; i <= q; i++) { const p = await doc.getPage(i), vp = p.getViewport({ scale: larg / p.getViewport({ scale: 1 }).width }), tela = document.createElement('canvas'); tela.width = Math.round(vp.width); tela.height = Math.round(vp.height);
+      await p.render({ canvasContext: tela.getContext('2d'), viewport: vp }).promise; if (v !== vendo) return; c.appendChild(tela); }
+    if (doc.numPages > q) { const f = document.createElement('p'); f.className = 'nota'; f.textContent = 'Mostrei as ' + q + ' primeiras páginas, de ' + doc.numPages + '. Pra ver todas, baixe no ⬇ aqui em cima.'; c.appendChild(f); }
+  } catch (e) { if (v === vendo) nota(NAO_ABRIU + (d.ext === 'pdf' ? ' Se o PDF tem senha, é por isso.' : ''), 'difere'); }
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ver').hidden) fecharVer(); });
 /* `pergunta`: enquanto está em "Outro", o campo diz o que é pra escolher */
 const opcoes = (o, v, pergunta) => Object.keys(o).map((k) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + (k === 'outro' && v === 'outro' ? pergunta + ' (outro)' : esc(o[k])) + '</option>').join('');
 function formulario(d){
@@ -211,7 +245,9 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.m !== undefined) { const m = mesDe(+b.dataset.m), l = J.quadro[+b.dataset.l]; if (!l) return; filtro = filtro && filtro.mes === m && filtro.origem === l.origem && filtro.tipo === l.tipo ? null : { mes: m, origem: l.origem, tipo: l.tipo }; pintar(); if (matchMedia('(max-width:860px)').matches && filtro) $('lista').scrollIntoView({ block: 'nearest' }); }
   else if (b.dataset.mes) { const c = b.dataset.conta === 'todas' ? { conta: 'todas', numero: '' } : MV.contas[+b.dataset.conta]; if (!c) return; LM = null; F2.busca = F2.tipo = ''; F2.max = 300; const veja = abreMes({ conta: c.conta, numero: c.numero, mes: b.dataset.mes }); pintarMovimento(); if (matchMedia('(max-width:860px)').matches) veja.then(() => $('doMes').scrollIntoView({ block: 'start' })); }
   else if (b.dataset.mais) { F2.max = Infinity; pintarMes(false); }
-  else if (b.dataset.ed) { editando = b.dataset.ed; emCima = !!b.dataset.cima; pintar(); }
+  else if (b.dataset.ed) { editando = b.dataset.ed; emCima = !!b.dataset.cima; pintar(); const f = !emCima && $('naedicao'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); }   /* o formulário é mais alto que a linha: aparece inteiro, ali mesmo */
+  else if (b.dataset.ver) ver(b.dataset.ver);
+  else if (b.id === 'verfecha') fecharVer();
   else if (b.dataset.manda) mandarPra(b.dataset.manda, daCasa(b.dataset.manda));
   else if (b.dataset.daqui) resolve(daCasa(b.dataset.daqui), 'daqui', 'certo: conta aqui');
   else if (b.dataset.tiratodos) resolve(daCasa(b.dataset.tiratodos), 'tirar', 'tirado da lista: continua guardado, e volta por "arquivos tirados"');
