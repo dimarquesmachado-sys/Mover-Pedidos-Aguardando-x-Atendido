@@ -317,7 +317,28 @@ const arq = (x) => DL.arquivo(path.join(dir, x));
       const O = C.map((c) => ({ valor: c.id, texto: c.nome })), ach = (t) => { const r = acharNaLista(O, t); return [[...r.ficam].length, r.unica, r.nada]; };
       assert.deepStrictEqual([ach(''), ach('   '), ach('inter'), ach('INTERNET'), ach('agua'), ach('honor'), ach('hon jur'), ach('zzz')],
         [[O.length, null, false], [O.length, null, false], [1, ti, false], [1, ti, false], [1, id('Água e Saneamento'), false], [2, null, false], [1, id('Honorários Jurídicos'), false], [O.length, null, true]], 'um pedaço do nome, sem acento; nada achado devolve a lista inteira e diz');
-      assert.deepStrictEqual([...acharNaLista(O, 'vale').ficam].sort(), [id('Vale Refeição / Alimentação'), id('Vale Transporte')].sort()); }
+      assert.deepStrictEqual([...acharNaLista(O, 'vale').ficam].sort(), [id('Vale Refeição / Alimentação'), id('Vale Transporte')].sort());
+      /* no formulário de verdade (a lista e os campos de mentira): a única que sobra é escolha da PESSOA — inclusive quando é a que a tela já tinha posto (Codex, PR #2838) */
+      const els2 = {}, el2 = (i) => els2[i] || (els2[i] = { id: i, hidden: false, textContent: '', value: '', title: '', classes: new Set(), classList: { toggle(c, liga) { if (liga) els2[i].classes.add(c); else els2[i].classes.delete(c); } } });
+      const ops = [{ value: '', textContent: 'escolha…', hidden: false }].concat(C.map((c) => ({ value: c.id, textContent: c.nome, hidden: false }))), grupo = { hidden: false, children: ops.slice(1) }, sel = { options: ops, value: '', querySelectorAll: () => [grupo] };
+      const campos = { descricao: { value: '' }, categoria: sel, fornecedor: { value: '' }, socio: { value: '', options: [] }, repete: null, proximos: null };
+      el2('form').elements = campos; const busca = el2('acha-categoria');
+      const T = new Function('document', 'window', 'location', 'history', 'fetch', js(html) + '\nreturn { acharCategoria, usarNome, poe: (d) => { D = d; aberto = { arquivos: [] }; mexeu = false; }, ver: () => ({ auto: aberto.auto, mexeu }) };')({ getElementById: el2, addEventListener() {}, querySelectorAll: () => [] }, { addEventListener() {} }, { search: '', pathname: '/g/dre-lancamentos' }, { replaceState() {} }, () => new Promise(() => {}));
+      T.poe({ categorias: C, socios: [], nomes: [] }); const escreve = (t) => { campos.descricao.value = t; T.usarNome(false); }, acha = (t) => { busca.value = t; T.acharCategoria(busca); }, avista = () => ops.filter((o) => o.value && !o.hidden).map((o) => o.value);
+      escreve('Internet'); assert.deepStrictEqual([sel.value, T.ver().auto.categoria, T.ver().mexeu], [ti, ti, false], 'o nome sugere, e a sugestão é da tela');
+      acha('internet'); assert.deepStrictEqual([sel.value, 'categoria' in T.ver().auto, T.ver().mexeu, avista()], [ti, false, true, [ti]], 'a busca confirma a mesma: passa a ser da pessoa');
+      escreve('Aluguel do galpão'); assert.strictEqual(sel.value, ti, 'e o nome novo não a troca');
+      /* a busca que troca; a que deixa duas não escolhe; a que não acha devolve a lista e avisa */
+      acha('agua'); assert.deepStrictEqual([sel.value, avista()], [id('Água e Saneamento'), [id('Água e Saneamento')]]);
+      acha('honor'); assert.deepStrictEqual([sel.value, avista().sort(), grupo.hidden], [id('Água e Saneamento'), [id('Água e Saneamento'), id('Honorários Contábeis'), id('Honorários Jurídicos')].sort(), false], 'a escolhida nunca some da lista');
+      acha('zzz'); assert.deepStrictEqual([sel.value, avista().length, busca.classes.has('nada'), !!busca.title], [id('Água e Saneamento'), C.length, true, true]);
+      acha(''); assert.deepStrictEqual([avista().length, busca.classes.has('nada'), busca.title], [C.length, false, '']);
+      /* com a lista filtrada, a categoria que o NOME põe fica à vista */
+      T.poe({ categorias: C, socios: [], nomes: [] }); sel.value = ''; campos.descricao.value = ''; acha('honor'); assert.deepStrictEqual([sel.value, avista().length], ['', 2]);
+      escreve('Internet'); assert.deepStrictEqual([sel.value, avista().includes(ti), avista().length, T.ver().auto.categoria], [ti, true, 3, ti], 'a do nome aparece na lista filtrada, e continua sendo da tela');
+      /* e o filtro que sobrou no campo não escolhe por cima do nome: a pessoa achou "agua", voltou a lista pra "escolha…" e escreveu o nome */
+      T.poe({ categorias: C, socios: [], nomes: [] }); campos.descricao.value = ''; sel.value = ''; acha('agua'); sel.value = ''; escreve('Internet'); assert.deepStrictEqual([sel.value, avista().sort()], [ti, [id('Água e Saneamento'), ti].sort()]);
+      grupo.children = []; acha('honor'); assert.strictEqual(grupo.hidden, true, 'o grupo sem nada à vista some'); }
     /* o formulário inteiro, passo a passo: o que a tela pôs acompanha o nome; o que a pessoa pôs fica */
     { const F = 'Faxina do galpão', fax = { categoria: 'limpeza-e-faxina', fornecedor: 'Maria', socio: '' };
       assert.deepStrictEqual(porNome(N, F, tem(), {}), { grafia: F, por: { categoria: 'limpeza-e-faxina', fornecedor: 'Maria' } }, 'tudo vazio: entra o do nome; o sócio que já está vazio não é mexido');

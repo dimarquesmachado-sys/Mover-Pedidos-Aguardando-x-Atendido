@@ -580,6 +580,36 @@
    "arquivo": "lib/checkout/painel/dre-lancamentos.html",
    "de": "cats: D.categorias.filter((c) => ['despesa', 'receita'].includes(c.tipo) && valores(f.categoria).includes(c.id)) }, a);",
    "para": "cats: D.categorias }, a);"
+  },
+  {
+   "nome": "c14 a busca que confirma a sugerida não a torna da pessoa",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if (r.unica) { if (aberto.auto) delete aberto.auto.categoria; mexeu = true; if (r.unica !== sel.value) { sel.value = r.unica; socioAparece(); ateAparece(); } }",
+   "para": "if (r.unica && r.unica !== sel.value) { if (aberto.auto) delete aberto.auto.categoria; mexeu = true; sel.value = r.unica; socioAparece(); ateAparece(); }"
+  },
+  {
+   "nome": "c15 a categoria que o nome pôs some da lista filtrada",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "if ('categoria' in r.por && $('acha-categoria').value) acharCategoria($('acha-categoria'), true);",
+   "para": "if (false) acharCategoria($('acha-categoria'), true);"
+  },
+  {
+   "nome": "c16 esconder de novo escolhe pela pessoa",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "  if (soEsconder) r.unica = null;\n",
+   "para": ""
+  },
+  {
+   "nome": "c17 a escolhida some debaixo da pessoa",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "o.hidden = !r.ficam.has(o.value) && o.value !== sel.value;",
+   "para": "o.hidden = !r.ficam.has(o.value);"
+  },
+  {
+   "nome": "c18 nada achado não avisa",
+   "arquivo": "lib/checkout/painel/dre-lancamentos.html",
+   "de": "campo.classList.toggle('nada', r.nada);",
+   "para": "campo.classList.toggle('nada', false);"
   }
  ]
 }

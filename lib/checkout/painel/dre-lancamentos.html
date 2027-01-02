@@ -208,6 +208,7 @@ function usarNome(grafia){
   if (grafia && r.grafia) f.descricao.value = r.grafia;
   for (const c of Object.keys(r.por)) f[c].value = a[c] = r.por[c];
   if ('categoria' in r.por || 'socio' in r.por) { socioAparece(); ateAparece(); }
+  if ('categoria' in r.por && $('acha-categoria').value) acharCategoria($('acha-categoria'), true);   /* a lista está filtrada: a categoria que o nome pôs tem que estar à vista */
 }
 const simples = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const tamanho = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
@@ -382,10 +383,12 @@ function lugar(){
 }
 function guardarLado(){ if ($('lado').parentNode !== $('corpo')) $('corpo').append($('lado')); }   /* (antes de redesenhar a lista: senão ele vai embora junto) */
 /* o campo de achar a categoria: esconde da lista o que não tem o que foi digitado; sobrando uma, ela é escolhida (e passa a ser escolha da PESSOA: o nome não a troca mais) */
-function acharCategoria(campo){
+function acharCategoria(campo, soEsconder){
   const sel = $('form').elements.categoria, ops = [...sel.options].filter((o) => o.value), r = acharNaLista(ops.map((o) => ({ valor: o.value, texto: o.textContent })), campo.value);
-  if (r.unica && r.unica !== sel.value) { sel.value = r.unica; if (aberto.auto) delete aberto.auto.categoria; mexeu = true; socioAparece(); ateAparece(); }
-  for (const o of ops) o.hidden = !r.ficam.has(o.value) && o.value !== sel.value;   /* (a que está escolhida nunca some debaixo da pessoa) */
+  if (soEsconder) r.unica = null;
+  /* achou uma só: é a escolha da PESSOA, mesmo quando é a que a tela já tinha sugerido (Codex, PR #2838: quem confirma "Internet" pela busca não a perde ao mudar o nome) */
+  if (r.unica) { if (aberto.auto) delete aberto.auto.categoria; mexeu = true; if (r.unica !== sel.value) { sel.value = r.unica; socioAparece(); ateAparece(); } }
+  for (const o of ops) o.hidden = !r.ficam.has(o.value) && o.value !== sel.value;   /* (a que está escolhida nunca some debaixo da pessoa — nem quando quem a troca depois é o nome: usarNome chama de novo) */
   for (const g of sel.querySelectorAll('optgroup')) g.hidden = [...g.children].every((o) => o.hidden);
   campo.classList.toggle('nada', r.nada); campo.title = r.nada ? 'Nenhuma categoria com isso no nome: a lista está inteira' : '';
 }
