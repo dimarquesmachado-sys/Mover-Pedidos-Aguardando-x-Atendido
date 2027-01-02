@@ -1,0 +1,164 @@
+{
+ "origem": "02/01/2027 — a tela do Financeiro: ver o PDF e a foto sem baixar, e o lápis abre ali sem a lista voltar pro começo (o dono: 'só clicar e conseguir uma mini visualização' … 'a barrinha lateral, ela sobe tudo lá pro início')",
+ "testes": [
+  "scripts/teste-financas-ver.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "v1 o 👁 aparece até na planilha",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "(VE[d.ext] ? '<button type=\"button\" data-ver=",
+   "para": "(true ? '<button type=\"button\" data-ver="
+  },
+  {
+   "nome": "v2 o clique forjado abre o que não se mostra",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (!d || !VE[d.ext]) return; const v = ++vendo",
+   "para": "if (!d) return; const v = ++vendo"
+  },
+  {
+   "nome": "v3 a chave não vai no pedido do arquivo",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "const r = await fetch(MOD + '/financas-arquivo?id=' + d.id, { credentials: 'same-origin', headers: COM_CHAVE }); if (!r.ok) throw new Error('não abriu'); const b",
+   "para": "const r = await fetch(MOD + '/financas-arquivo?id=' + d.id, { credentials: 'same-origin' }); if (!r.ok) throw new Error('não abriu'); const b"
+  },
+  {
+   "nome": "v4 a rota recusou e mostra assim mesmo",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (!r.ok) throw new Error('não abriu'); const b = await r.blob();",
+   "para": "const b = await r.blob();"
+  },
+  {
+   "nome": "v5 o endereço da foto de antes não é solto",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (soltaVer) soltaVer(); soltaVer = null; $('vernome').textContent",
+   "para": "soltaVer = null; $('vernome').textContent"
+  },
+  {
+   "nome": "v6 fechar não solta",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "function fecharVer(){ vendo++; if (soltaVer) soltaVer(); soltaVer = null;",
+   "para": "function fecharVer(){ vendo++; soltaVer = null;"
+  },
+  {
+   "nome": "v7 fechar não esvazia",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "$('ver').hidden = true; $('verdentro').innerHTML = ''; }",
+   "para": "$('ver').hidden = true; }"
+  },
+  {
+   "nome": "v8 fechar não para o desenho",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "function fecharVer(){ vendo++; if",
+   "para": "function fecharVer(){ if"
+  },
+  {
+   "nome": "v9 a página atrasada entra no outro documento",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "await p.render({ canvasContext: tela.getContext('2d'), viewport: vp }).promise; if (v !== vendo) return; c.appendChild(tela); }",
+   "para": "await p.render({ canvasContext: tela.getContext('2d'), viewport: vp }).promise; c.appendChild(tela); }"
+  },
+  {
+   "nome": "v10 o PDF comprido é desenhado inteiro",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "q = Math.min(doc.numPages, PAGINAS_VER)",
+   "para": "q = doc.numPages"
+  },
+  {
+   "nome": "v11 o que passou das páginas não é dito",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (doc.numPages > q) { const f",
+   "para": "if (doc.numPages > q + 99) { const f"
+  },
+  {
+   "nome": "v12 o PDF que não abre fica calado",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "} catch (e) { if (v === vendo) nota(NAO_ABRIU +",
+   "para": "} catch (e) { if (v !== vendo) nota(NAO_ABRIU +"
+  },
+  {
+   "nome": "v13 a foto que não abre fica calada",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "img.onerror = () => { if (v === vendo) nota(NAO_ABRIU, 'difere'); };",
+   "para": "img.onerror = () => {};"
+  },
+  {
+   "nome": "v14 o Esc não fecha",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (e.key === 'Escape' && !$('ver').hidden) fecharVer();",
+   "para": "if (e.key === 'Escape' && $('ver').hidden) fecharVer();"
+  },
+  {
+   "nome": "v15 qualquer tecla fecha",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (e.key === 'Escape' && !$('ver').hidden) fecharVer();",
+   "para": "if (!$('ver').hidden) fecharVer();"
+  },
+  {
+   "nome": "v16 o PDF.js com código solto ligado",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "isEvalSupported: false, verbosity: 0 }); if (v !== vendo)",
+   "para": "isEvalSupported: true, verbosity: 0 }); if (v !== vendo)"
+  },
+  {
+   "nome": "v17 a largura do desenho não segue o quadro",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "larg / p.getViewport({ scale: 1 }).width",
+   "para": "1"
+  },
+  {
+   "nome": "v18 o PDF de antes não é parado",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "soltaVer = () => { abrindo.destroy(); };",
+   "para": "soltaVer = () => {};"
+  },
+  {
+   "nome": "r1 a lista volta pro começo",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (nova && rola) nova.scrollTop = rola;",
+   "para": "if (nova && rola) nova.scrollTop = 0;"
+  },
+  {
+   "nome": "r2 outra lista herda o lugar da de antes",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "rola = velha && rolaDe === tit ? velha.scrollTop : 0;",
+   "para": "rola = velha ? velha.scrollTop : 0;"
+  },
+  {
+   "nome": "r4 o formulário não aparece inteiro",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' });",
+   "para": "if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start' });"
+  },
+  {
+   "nome": "r5 o lápis de cima rola a lista",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "const f = !emCima && $('naedicao');",
+   "para": "const f = $('naedicao');"
+  },
+  {
+   "nome": "r6 a linha em edição sem a marca",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "return '<div class=\"it\" id=\"naedicao\"><span class=\"nome\">'",
+   "para": "return '<div class=\"it\"><span class=\"nome\">'"
+  },
+  {
+   "nome": "d1 os quadros de cima sem a mesma altura",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": ".lados.iguais{align-items:stretch}",
+   "para": ".lados.iguais{align-items:start}"
+  },
+  {
+   "nome": "d2 o calendário escuro de novo",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "form.ed input{color-scheme:dark}",
+   "para": "form.ed input{color-scheme:light}"
+  },
+  {
+   "nome": "d3 o quadro de ver nasce aberto",
+   "arquivo": "lib/checkout/painel/financas.html",
+   "de": "<aside id=\"ver\" hidden aria-label",
+   "para": "<aside id=\"ver\" aria-label"
+  }
+ ]
+}
