@@ -387,6 +387,18 @@
    "arquivo": "lib/galpao-entradas.js",
    "de": "let cabe = Math.min(desc, Math.max(0, livre(k)));",
    "para": "let cabe = desc;"
+  },
+  {
+   "nome": "v69 a venda velha com NF lembrada é esquecida",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": " && !comNota.has(d.vendas[pid].id)) delete",
+   "para": ") delete"
+  },
+  {
+   "nome": "v70 a venda esquecida é achada de novo pela lista velha",
+   "arquivo": "lib/galpao-venda-cancelada.js",
+   "de": " || !(t - Date.parse(l.criada_em) < GUARDA_DIAS * DIA)) a.antiga",
+   "para": ") a.antiga"
   }
  ]
 }
