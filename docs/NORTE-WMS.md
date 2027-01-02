@@ -849,6 +849,7 @@ A regra: **a peça sai da contagem uma vez (no bipe da separação) e volta uma 
 | A cancelada volta a valer, e ninguém guardou nada | as peças separadas são dela: sai do A guardar |
 | A cancelada volta a valer depois de guardarem peça dela | a separação de antes não vale: é separada de novo, e o que ficou fora da prateleira termina de ser guardado |
 | Cancelada mais de 30 dias depois de separada | a lista dela já não existe: volta só pela NF de devolução |
+| O admin libera o pedido sem separar | a contagem não baixa sozinha (ninguém disse de onde a peça saiu): o produto entra na 🔢 fila de contar |
 | Devolução com NF, boa ou com defeito | a triagem do Devoluções manda (boa: posição de venda; defeito: área de defeito) |
 | Voltou com defeito sem NF (a venda cancelada) | quem guarda bipa a área de defeito e confirma |
 | A posição contada de novo depois de a peça sair | a tela avisa: ela pode já ter voltado pra lá |

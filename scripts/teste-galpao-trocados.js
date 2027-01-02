@@ -41,6 +41,7 @@ for (const [k, v] of [['GALPAO_ENDERECOS_FILE', 'cad'], ['GALPAO_MEDIDAS_FILE', 
     assert.deepStrictEqual(contar(await fila()).sort(), [['A-02-01-01', 'amarela', true], ['A-02-01-02', 'amarela', true]], 'as soltas dos dois produtos; a caixa fechada e o outro produto não');
     /* contou uma: sai da fila, a outra fica. O arquivo estragado avisa, e a fila segue */
     relogio = AG + 3600000; conta('A-02-01-01', 'G12-B-G9', 18, -1 / 24); assert.deepStrictEqual(contar(await fila()).map((x) => x[0]), ['A-02-01-02']);
+    T.anotarSaida(dir, { skus: [{ sku: 'OUTRO', qtd: 1 }], pedido: '7', em: relogio }); assert.deepStrictEqual(contar(await fila()).sort(), [['A-02-01-02', 'amarela', true], ['A-03-01-02', 'amarela', false]], '(02/01/2027) e o que foi embora sem separar');
     fs.writeFileSync(path.join(dir, T.ARQUIVO), '{x'); const e = await fila(); assert.deepStrictEqual([contar(e), JSON.stringify(e).includes('o arquivo dos produtos trocados está estragado')], [[], true]); }
   fs.rmSync(tmp, { recursive: true, force: true }); fim = true; console.log('ok — a troca na separação: guardou a peça trocada, as posições de peça solta dos dois produtos entram na 🔢 fila de contar, e saem quando alguém conta'); process.exit(0);
 })().catch((e) => { console.error('FALHOU:', e); process.exit(1); });
