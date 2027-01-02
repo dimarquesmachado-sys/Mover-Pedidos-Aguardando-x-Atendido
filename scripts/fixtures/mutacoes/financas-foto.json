@@ -453,6 +453,36 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "&& (x.foto || 0) >= LEITURA_DA_FOTO && (x.foto_datas",
    "para": "&& (x.foto_datas"
+  },
+  {
+   "nome": "d11 o nome do arquivo entra no lugar do mês que o papel desmente",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(!danfse.vistos.length || danfse.vistos.includes(doNome[0])) ? doNome : []) : null;",
+   "para": "true ? doNome : []) : null;"
+  },
+  {
+   "nome": "d12 o nome que bate com uma data lida não vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(!danfse.vistos.length || danfse.vistos.includes(doNome[0]))",
+   "para": "(!danfse.vistos.length)"
+  },
+  {
+   "nome": "d13 sem data nenhuma lida, o nome não vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(!danfse.vistos.length || danfse.vistos.includes(doNome[0]))",
+   "para": "(danfse.vistos.includes(doNome[0]))"
+  },
+  {
+   "nome": "d14 o nome com dois meses vale",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "doNome.length === 1 && (!danfse.vistos.length",
+   "para": "doNome.length >= 1 && (!danfse.vistos.length"
+  },
+  {
+   "nome": "d15 o nome manda no mês que o papel confirmou",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "const semConfirmar = !!danfse && lida && !danfse.mes,",
+   "para": "const semConfirmar = !!danfse && lida,"
   }
  ]
 }
