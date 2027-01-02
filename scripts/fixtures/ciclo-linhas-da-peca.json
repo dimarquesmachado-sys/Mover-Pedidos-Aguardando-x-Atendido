@@ -236,7 +236,7 @@
   "if (!podeApagar(id, confR)) continue;",
   "movF++; _fullDespachadosNoProcesso.add(String(idF)); _marcarFullDespachado(idF); if (podeApagar(idF)) { try { fs.rmSync(path.join(CACHE_DIR, String(idF)), { recursive: true, force: true }); } catch (e) {} delete man[idF]; }",
   "copiasPendentes: copiasPendentes(),",
-  "const _reg = await require('../nf-regime-vigia').noCiclo({ CACHE_DIR, atendidos, readJson, writeJson, dadosNFSimp, blingGet, pausa: () => sleep(PAUSA_MS), exigir: _exigirDona });",
+  "const _reg = await require('../nf-regime-vigia').noCiclo({ CACHE_DIR, atendidos, readJson, writeJson, dadosNFSimp, pausa: () => sleep(PAUSA_MS), exigir: _exigirDona });",
   "if (_reg.lidas || _reg.erradas || _reg.sairam) console.log(`[<ENV>] regime da nota: ${_reg.lidas} relida(s), ${_reg.erradas} errada(s), ${_reg.sairam} resolvida(s)`);"
  ]
 }

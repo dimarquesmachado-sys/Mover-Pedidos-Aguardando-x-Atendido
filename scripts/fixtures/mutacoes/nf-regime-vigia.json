@@ -13,9 +13,9 @@
   {"nome": "m6 relê nota de empresa (ou mês) sem mudança", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!c.config.regimes.some((x) => x.de < g.de)) { e.de_antes++; continue; }", "para": ""},
   {"nome": "m7 a sem resposta é perguntada a todo ciclo", "arquivo": "lib/nf-regime-vigia.js", "de": " || cedo('|le|' + id, SEM_RESPOSTA_MS)) continue;", "para": ") continue;"},
   {"nome": "m8 a relida sem o regime troca a que havia", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!novo || !novo.crt) {", "para": "if (!novo) {"},
-  {"nome": "m9 marca avisada sem ter gravado o aviso", "arquivo": "lib/nf-regime-vigia.js", "de": "'Saiu como ' + veio + ', e a empresa está no ' + DC.REGIMES[g.regime], COMO)) continue;", "para": "'Saiu como ' + veio + ', e a empresa está no ' + DC.REGIMES[g.regime], COMO) && false) continue;"},
+  {"nome": "m9 marca avisada sem ter gravado o aviso", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!avisarErrada(id, s, { snap, ped }, veio, g.regime)) continue;", "para": "avisarErrada(id, s, { snap, ped }, veio, g.regime);"},
   {"nome": "m10 pergunta ao Bling a todo ciclo", "arquivo": "lib/nf-regime-vigia.js", "de": "if (cedo('|sit|' + t.nfe_id, DE_NOVO_MS)) continue;", "para": ""},
-  {"nome": "m11 tira o aviso sem a nota estar cancelada", "arquivo": "lib/nf-regime-vigia.js", "de": "if (sit === CANCELADA && ", "para": "if (sit !== null && "},
+  {"nome": "m11 tira o aviso sem a nota estar cancelada", "arquivo": "lib/nf-regime-vigia.js", "de": "if (n.nf_situacao !== CANCELADA && veio !== null) {", "para": "if (false) {"},
   {"nome": "m12 não confere se o ciclo ainda é o dono", "arquivo": "lib/nf-regime-vigia.js", "de": " o.exigir('conferir o regime da nota');", "para": ""},
   {"nome": "m13 não grava a relida", "arquivo": "lib/nf-regime-vigia.js", "de": "s = novo; o.writeJson(arq, s);", "para": "s = novo;"},
   {"nome": "m14 o regime não chega nos dados da nota", "arquivo": "lib/checkout/nf-pedido.js", "de": "      crt: x.crt,", "para": "      crt: undefined,"},
@@ -23,7 +23,7 @@
   {"nome": "m16 quem separa ganha o botão", "arquivo": "lib/checkout/painel/painel-regime-nf.js", "de": "(souAdmin() && /^\\d{1,20}$/.test(id) ? ' <button class=\"btn sec\" style=\"font-size:12px;padding:4px 8px\"", "para": "(/^\\d{1,20}$/.test(id) ? ' <button class=\"btn sec\" style=\"font-size:12px;padding:4px 8px\""},
   {"nome": "m17 o texto entra cru", "arquivo": "lib/checkout/painel/painel-regime-nf.js", "de": "(t.detalhe ? ' · ' + _e(t.detalhe) : '') + '<br><span style=\"opacity:.85\">' + _e(t.motivo) + '.</span>'", "para": "(t.detalhe ? ' · ' + t.detalhe : '') + '<br><span style=\"opacity:.85\">' + _e(t.motivo) + '.</span>'"},
   {"nome": "m18 o aviso não aparece na tela", "arquivo": "lib/checkout/painel/painel-galpao.html", "de": "    h += avisoRegimeNF(d.travadas, _e);", "para": "    void avisoRegimeNF;"},
-  {"nome": "m19 a pergunta ao Bling não respeita a falha", "arquivo": "lib/nf-regime-vigia.js", "de": "q && q.ok !== false && q.data", "para": "q.data"},
+  {"nome": "m19 a pergunta ao Bling não respeita a falha", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!n) continue;   /* (sem resposta: o aviso fica) */", "para": "if (!n) n = { nf_situacao: CANCELADA };"},
   {"nome": "m20 o regime do mês seguinte vale pra nota de dezembro", "arquivo": "lib/nf-regime-vigia.js", "de": "DC.regimeDoMes(c.config, mes)", "para": "DC.regimeDoMes(c.config, '2027-06')"},
   {"nome": "m21 a sem leitura conta como certa", "arquivo": "lib/nf-regime-vigia.js", "de": "{ e.sem_leitura++; continue; } if (s.regime_avisado)", "para": "{ e.certas++; continue; } if (s.regime_avisado)"},
   {"nome": "m22 a que não se leu não é contada", "arquivo": "lib/nf-regime-vigia.js", "de": "      e.sem_leitura++; if (r.lidas", "para": "      if (r.lidas"},
@@ -37,6 +37,16 @@
   {"nome": "m30 a rota não diz o que foi conferido", "arquivo": "lib/checkout/rotas-comuns.js", "de": "travadas: l, regime: require('../nf-regime-vigia').estado(CACHE_DIR),", "para": "travadas: l,"},
   {"nome": "m31 a nota sem leitura some da tela", "arquivo": "lib/checkout/painel/painel-regime-nf.js", "de": "['regime_nao_li', ' nota sem", "para": "['regime_nada', ' nota sem"},
   {"nome": "m32 a de antes da mudança vira sem leitura", "arquivo": "lib/nf-regime-vigia.js", "de": "{ e.de_antes++; continue; }", "para": "{ e.sem_leitura++; continue; }"},
-  {"nome": "m33 a sem data não é contada", "arquivo": "lib/nf-regime-vigia.js", "de": "{ e.sem_leitura++; continue; } const g", "para": "{ continue; } const g"}
+  {"nome": "m33 a sem data não é contada", "arquivo": "lib/nf-regime-vigia.js", "de": "if (!g) { e.sem_leitura++; continue; } if (!g.ok)", "para": "if (!g) continue; if (!g.ok)"},
+  {"nome": "m34 a rejeitada manda cancelar", "arquivo": "lib/nf-regime-vigia.js", "de": "nv ? REENVIE : COMO", "para": "COMO"},
+  {"nome": "m35 a bloqueada vale como autorizada", "arquivo": "lib/nf-regime-vigia.js", "de": "4: 'rejeitada', 11: 'bloqueada' }", "para": "4: 'rejeitada' }"},
+  {"nome": "m36 reenviada no regime certo, o aviso fica", "arquivo": "lib/nf-regime-vigia.js", "de": "n.nf_situacao !== CANCELADA && veio !== null", "para": "n.nf_situacao !== CANCELADA"},
+  {"nome": "m37 a autorizada errada continua com o texto da rejeitada", "arquivo": "lib/nf-regime-vigia.js", "de": "if (veio && onde) avisarErrada(id, n, onde, veio, g.regime); continue;", "para": "continue;"},
+  {"nome": "m38 os dados guardados ficam os do regime velho", "arquivo": "lib/nf-regime-vigia.js", "de": "if (n.nf_situacao !== CANCELADA && onde) o.writeJson(onde.arq, n);", "para": ""},
+  {"nome": "m39 o pedido com outra nota segura o aviso da que não valeu", "arquivo": "lib/nf-regime-vigia.js", "de": "{ if (T.resolverAviso(o.CACHE_DIR, TIPO, t.nfe_id)) r.sairam++; continue; }", "para": "{ }"},
+  {"nome": "m40 a autorizada errada sai só porque o pedido tem outra nota", "arquivo": "lib/nf-regime-vigia.js", "de": "if (t.como_resolver === REENVIE && !daqui", "para": "if (!daqui"},
+  {"nome": "m41 a situação não chega", "arquivo": "lib/checkout/nf-pedido.js", "de": "      nf_situacao: Number(", "para": "      nf_situacao: undefined && Number("},
+  {"nome": "m42 cada orientação some", "arquivo": "lib/checkout/painel/painel-regime-nf.js", "de": "|| l[i + 1].como_resolver !== t.como_resolver ?", "para": "?"},
+  {"nome": "m43 as orientações se misturam", "arquivo": "lib/checkout/painel/painel-regime-nf.js", "de": ".sort((a, b) => String(a.como_resolver).localeCompare(String(b.como_resolver)))", "para": ""}
  ]
 }
