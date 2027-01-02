@@ -1,0 +1,25 @@
+'use strict';
+/* scripts/teste-galpao-saiu-da-fila.js — O PEDIDO CANCELADO COM A LISTA DE SEPARAÇÃO ABERTA (02/01/2027). O dono: "como fazer se de repente a venda for cancelada antes ou depois de um checkout".
+   A lista seguia pedindo as peças dele. Agora ela diz quem saiu da fila e o que não precisa mais pegar. As peças de produção: a lista, a rota e o texto da tela */
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm');
+let fim = false; const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'saiu-fila-')); process.on('exit', (c) => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* segue */ } if (!fim && c === 0) { console.error('FALHOU: parou no meio'); process.exitCode = 1; } });
+process.env.GALPAO_ENDERECOS_FILE = path.join(dir, 'cad.json');
+const RS = require('../lib/checkout/rotas-galpao-separacao'), GE = require('../lib/galpao-estoque'), GS = require('../lib/galpao-separacao');
+(async () => {
+  let t = Date.parse('2027-01-02T12:00:00Z'), n = 0, fila = []; const agora = () => (t += 1000), arq = path.join(dir, 'galpao-separacao.json'), CONF = path.join(dir, 'conf.json'), est = GE.criar({ arquivo: path.join(dir, 'galpao-estoque.json') }), sep = GS.criar({ arquivo: arq, estoque: est, ehDefeito: () => false });
+  for (const [e, s] of [['A-01-01-01', 'X'], ['A-01-01-02', 'Y']]) assert.ok(est.definir({ endereco: e, sku: s, qtd: 50, quem: 'ana', agora: agora(), master: false }).ok);
+  const P = (id, itens) => ({ id, numero: 'N' + id, itens: itens.map(([sku, qtd]) => ({ sku, qtd })) }), lista = (ps, o) => { const r = sep.criarLista(Object.assign({ pedidos: ps, quem: 'ana', agora: agora() }, o)); assert.ok(r.ok, JSON.stringify(r)); return r.lista.id; }, bipa = (id, e, sku, q) => assert.ok(sep.bipar({ id, endereco: e, sku, qtd: q, envio: 'env-' + String(++n).padStart(8, '0'), quem: 'ana', agora: agora() }).ok);
+  const rota = RS.criar({ prefixo: '/x', json: (res, st, o) => { res.st = st; res.o = o; }, readBody: async () => ({}), validarSessao: () => ({ nome: 'ana' }), CACHE_DIR: dir, empresaId: 'x', montarSeparacaoPorPedido: () => (fila ? { pedidos: fila.map((id) => ({ id })) } : null), depoisDaSeparacao: async () => ({}), contarNaPosicao: async () => ({ st: 500 }), CONFERIDOS_FILE: CONF, souAdmin: () => false, agora, ehDefeito: () => false, erroDaPlanta: () => null, posicaoNaPlanta: () => ({ existe: true }) });
+  const ver = async (id, q) => { const r = {}; await rota({ headers: {} }, r, new URL('http://x/x/separar-lista?id=' + id + (q || '')), 'GET'); assert.strictEqual(r.st, 200, JSON.stringify(r.o)); return r.o.lista.sairam; };
+  const l = lista([P('1', [['X', 2], ['Y', 1]]), P('2', [['X', 3]]), P('3', [['X', 1]])]); fila = ['1', '2', '3']; assert.strictEqual(await ver(l), undefined);
+  fila = ['2']; fs.writeFileSync(CONF, JSON.stringify({ 3: {} })); assert.deepStrictEqual(await ver(l), { pedidos: ['N1'], itens: [{ sku: 'X', qtd: 2 }, { sku: 'Y', qtd: 1 }] }, 'o 3 foi finalizado: não é cancelado');
+  bipa(l, 'A-01-01-01', 'X', 3); assert.deepStrictEqual((await ver(l)).itens, [{ sku: 'X', qtd: 2 }, { sku: 'Y', qtd: 1 }], 'pegou 3: faltam 1 de quem ficou e 2 que sobram'); bipa(l, 'A-01-01-01', 'X', 2); assert.deepStrictEqual((await ver(l)).itens, [{ sku: 'X', qtd: 1 }, { sku: 'Y', qtd: 1 }]);
+  assert.strictEqual(await ver(l, '&leve=1'), undefined); fila = null; assert.strictEqual(await ver(l), undefined, 'não sei quem está na fila'); fila = ['2']; fs.writeFileSync(CONF, '{x'); assert.strictEqual(await ver(l), undefined, 'não sei quem foi finalizado'); fs.writeFileSync(CONF, '{"3":{}}');
+  bipa(l, 'A-01-01-01', 'X', 1); bipa(l, 'A-01-01-02', 'Y', 1); assert.strictEqual(await ver(l), undefined, 'a lista fechou: o resto é com o A guardar');
+  { /* falta peça no galpão: a que tem é de quem ficou primeiro */ assert.ok(est.definir({ endereco: 'A-01-02-01', sku: 'Z', qtd: 5, quem: 'ana', agora: agora(), master: false }).ok); const z = lista([P('11', [['Z', 2]]), P('12', [['Z', 4]])]); fila = ['12']; assert.deepStrictEqual((await ver(z)).itens, [{ sku: 'Z', qtd: 1 }]); }
+  /* o texto */
+  const html = fs.readFileSync(path.join(__dirname, '..', 'lib', 'checkout', 'painel', 'separar.html'), 'utf8'), a = html.indexOf('function textoSairam(x){'), b = html.indexOf('function mostrarLista(', a); assert.ok(a > 0 && b > a);
+  const c = { esc: (s) => String(s).replace(/</g, '&lt;'), juntarE: (v) => v.join(' e ') }; vm.runInNewContext(html.slice(a, b) + ';this.f = textoSairam;', c);
+  assert.strictEqual(c.f({ pedidos: ['1<'], itens: [{ sku: 'X', qtd: 2 }] }), '⚠️ O pedido <b>1&lt;</b> saiu da fila do checkout (cancelado?). Confira com o admin; se foi cancelado, não pegue: <b>2× X</b>. O que já foi pego volta pelo 🚚 A guardar.'); assert.ok(/^⚠️ Os pedidos <b>1 e 2<\/b> saíram da fila do checkout \(cancelado\?\)\. O que já foi pego/.test(c.f({ pedidos: [1, 2], itens: [] })));
+  fim = true; console.log('ok — a lista aberta diz quem saiu da fila e o que não precisa mais pegar'); process.exit(0);
+})().catch((e) => { console.error('FALHOU', e); process.exit(1); });

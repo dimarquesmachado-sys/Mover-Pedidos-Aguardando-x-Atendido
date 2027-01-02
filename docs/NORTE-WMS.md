@@ -839,7 +839,8 @@ A regra: **a peça sai da contagem uma vez (no bipe da separação) e volta uma 
 | Situação | O que acontece com a contagem |
 |---|---|
 | Venda normal | sai no bipe da posição; finalizar no checkout não mexe de novo |
-| Cancelada antes de separar | nada saiu, nada volta (a lista que ainda a tem: cancele, ou o que for pego volta pela linha de baixo) |
+| Cancelada antes de separar | nada saiu, nada volta |
+| Cancelada com a lista de separação aberta | a lista avisa quem saiu da fila e o que não precisa mais pegar; o que for pego assim mesmo volta pela linha de baixo |
 | Cancelada depois de separada, antes do checkout | entra no 🚚 A guardar como 🚫 Venda cancelada, só com as peças que foram pegas pra ela |
 | Cancelada depois de conferida (o pacote aqui, ou o Flex que saiu) | fica em "📦 Canceladas depois de conferidas": guarda-se quando o pacote estiver aqui; não entra no roteiro |
 | A mesma venda com NF de devolução | só uma das duas fica a guardar: a nota (é ela que a triagem conhece), descontado o que já entrou pela venda; ou a venda, quando o pacote não saiu do galpão ou já foi tudo guardado por ela. A outra sai sozinha (o admin pode trazer de volta) |

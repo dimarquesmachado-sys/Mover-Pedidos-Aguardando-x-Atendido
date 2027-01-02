@@ -1,0 +1,38 @@
+{
+ "origem": "02/01/2027 — o dono: \"se de repente a venda for cancelada\": a lista aberta seguia pedindo as peças do pedido cancelado",
+ "testes": [
+  "scripts/teste-galpao-saiu-da-fila.js"
+ ],
+ "mutacoes": [
+  {
+   "nome": "f1 o finalizado conta como cancelado",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "&& !finalizados.has(idDe(p)))",
+   "para": "&& true)"
+  },
+  {
+   "nome": "f2 o que já foi pego conta pros que saíram",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Math.max(0, falta - Math.max(0, ficam - pego))",
+   "para": "Math.max(0, falta - ficam)"
+  },
+  {
+   "nome": "f3 pede de menos pra quem ficou",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Math.min(deles, Math.max(0, falta - Math.max(0, ficam - pego)))",
+   "para": "Math.min(deles, falta)"
+  },
+  {
+   "nome": "f4 a lista não diz",
+   "arquivo": "lib/checkout/rotas-galpao-separacao.js",
+   "de": "if (s) r.lista.sairam = s;",
+   "para": ""
+  },
+  {
+   "nome": "f5 sem saber a fila, todos saíram",
+   "arquivo": "lib/galpao-separacao.js",
+   "de": "Array.isArray(fila) && finalizados ?",
+   "para": "(fila = fila || []) && finalizados ?"
+  }
+ ]
+}

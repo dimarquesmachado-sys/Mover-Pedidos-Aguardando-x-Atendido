@@ -326,6 +326,7 @@ if (window.self !== window.top) document.documentElement.classList.add('embutido
       <button type="button" data-acao="voltar">← Listas</button>
       <div class="dados"><div class="tit" id="listaTit"></div><div class="sub" id="listaSub"></div><div class="sub fechada-info" id="listaFechada" hidden></div><div class="sub" id="listaParte" hidden></div></div>
     </div>
+    <div id="listaSairam" class="msg alerta" style="margin-bottom:10px" hidden></div>
     <!-- (06/12, passo 9) a lista dividida: qual parte é a sua -->
     <div id="partes" class="partes" hidden></div>
     <div class="bipe" id="bipe" data-vez="pos">
@@ -861,8 +862,17 @@ function caminhoSair(ev){
   ev.preventDefault(); dizer('msgBipe', 'termine a posição aberta antes de ir guardar', 'alerta');
 }
 document.addEventListener('click', caminhoSair);
+/* 02/01/2027 — o pedido que saiu da fila com a lista aberta (cancelado): dito em cima, com o que não precisa mais pegar. Vem quando a lista é aberta; o bipe não repete (fica o último) */
+let sairam = { id: null, x: null };
+function textoSairam(x){
+  const ps = x.pedidos, um = ps.length === 1;
+  return '⚠️ ' + (um ? 'O pedido ' : 'Os pedidos ') + '<b>' + esc(juntarE(ps.map(String))) + '</b> ' + (um ? 'saiu' : 'saíram') + ' da fila do checkout (cancelado?). ' +
+    (x.itens.length ? 'Confira com o admin; se foi cancelado, não pegue: <b>' + x.itens.map((i) => i.qtd + '× ' + esc(i.sku)).join(', ') + '</b>. ' : '') + 'O que já foi pego volta pelo 🚚 A guardar.';
+}
 function mostrarLista(l, aviso){
   guardarExtras(l);
+  if (l.sairam || sairam.id !== l.id) sairam = { id: l.id, x: l.sairam || null };
+  $('listaSairam').hidden = !l.aberta || !sairam.x; $('listaSairam').innerHTML = sairam.x ? textoSairam(sairam.x) : '';
   const outra = !listaAtual || listaAtual.id !== l.id;
   listaAtual = l;   /* (antes do limparBipe: o histórico que ele acerta é o desta lista) */
   if (outra) limparBipe();   /* (outra lista: a posição e o produto da de antes não valem nela — Codex #1141) */
