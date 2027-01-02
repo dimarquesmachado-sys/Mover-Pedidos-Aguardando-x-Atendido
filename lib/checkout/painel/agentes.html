@@ -237,7 +237,7 @@ const emOutroPreco = (id) => { const d = (document.activeElement || {}).dataset 
 function reordenar(id){ if (emOutroPreco(id)) { repintarLinha(id); promo.refazer = true; } else filtrar(); }
 async function lerPromo(){ avisoPromo = ''; try { await pedir('/agentes-promo-ler', 'POST'); } catch (e) { avisoPromo = e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'; } relerGeral(); }
 /* 27/12, o dono: "Era legal ter uma forma de clicar num botão: Ver No MLivre" — o código sozinho já abria o anúncio, mas não parecia botão */
-const linkML = (id) => esc(id) + ' <a class="verml" href="https://produto.mercadolivre.com.br/MLB-' + esc(id.slice(3)) + '-_JM" target="_blank" rel="noopener">Ver no ML ↗</a> <a class="verml" href="https://www.mercadolivre.com.br/anuncios/' + esc(id) + '/modificar" target="_blank" rel="noopener">Editar no ML ↗</a>';
+const linkML = (id) => esc(id) + ' <a class="verml" href="https://produto.mercadolivre.com.br/MLB-' + esc(id.slice(3)) + '-_JM" target="_blank" rel="noopener">Ver Anúncio ML ↗</a> <a class="verml" href="https://www.mercadolivre.com.br/anuncios/' + esc(id) + '/modificar" target="_blank" rel="noopener">Editar no ML ↗</a>';
 const emTexto = (v) => (v == null ? '' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }));
 const lerPreco = (t) => { const x = String(t).trim().replace(/^R\$\s*/, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); return /^\d{1,6}(\.\d{1,2})?$/.test(x) && +x > 0 ? +x : null; };
 /* 26/12, o dono, duas vezes sobre "o ML aceita de R$ 33,58 a R$ 162,86": "o q é isso?" — é o limite pro preço que ELE digita; fora dele, em vermelho, já antes da revisão */
@@ -873,7 +873,7 @@ function vListaProblema(){
   return (l.length ? '' : '<div class="item nd">' + (D.itens.length ? 'Nenhum com essa busca.' : 'Nenhum agora: o Mercado Livre não lista mais nenhum assim.') + '</div>') + l.map((x) => '<div class="lin x">' + (x.foto ? '<img class="foto" loading="lazy" alt="" src="' + esc(x.foto) + '">' : '<span class="foto"></span>') +
     '<span class="nome">' + esc(x.titulo || x.anuncio) + '<small>' + [...x.skus, x.tipo, x.anuncio].filter(Boolean).map(esc).join(' · ') + (x.estoque == null ? '' : ' · <span class="junto">estoque ' + inteiro(x.estoque) + '</span>') + '</small></span><span class="n">' + (x.preco == null ? '' : reais(x.preco)) + '</span>' +
     '<span class="diz">' + (x.situacao && problema.qual === 'barrados' ? '<span class="atencao">' + esc(x.situacao.charAt(0).toUpperCase() + x.situacao.slice(1)) + '</span>. ' : '') + (x.motivo ? esc(x.motivo) : '') + (x.corrigir.length ? '<small><b>O que fazer:</b> ' + x.corrigir.map(esc).join(' · ') + '</small>' : x.motivo ? '' : '<small>O Mercado Livre não informou o motivo por aqui: abra o anúncio lá pra ver.</small>') + '</span>' +
-    '<a class="botao" href="' + esc(x.link) + '" target="_blank" rel="noopener">Ver no ML ↗</a></div>').join('');
+    '<a class="botao" href="' + esc(x.link) + '" target="_blank" rel="noopener">Ver Anúncio ML ↗</a></div>').join('');
 }
 function vProblema(){
   const D = problema.dados, t = PROBLEMA[problema.qual]; let h = '<div class="barra"><button type="button" id="fecharProblema">← Geral</button><b>' + t[0] + '</b>' + (D ? '<span class="nd">conferido no Mercado Livre às ' + hora(D.lido_em).split(' ').pop() + '</span>' : '') + '</div>';

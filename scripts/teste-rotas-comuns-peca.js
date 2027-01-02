@@ -99,6 +99,8 @@ for (const [emp, pasta, tag, arq] of EMP) {
     /* 22/12 (auditoria A079): ACRÉSCIMO de propósito nas três — a /nf-travadas diz `ilegivel` quando a lista existe e não deu
        pra ler (a tela avisa em vez de ficar limpa; provado em scripts/teste-nf-travadas-arquivo.js). Volta pro que a empresa tinha. */
     if (k === 'GET /nf-travadas') {
+      /* 01/01/2027: ACRÉSCIMO de propósito nas três — quantas notas a vigia do regime conferiu (lib/nf-regime-vigia; provado em scripts/teste-nf-regime-vigia.js) */
+      const _reg = " regime: require('../nf-regime-vigia').estado(CACHE_DIR),"; assert.strictEqual(_p.split(_reg).length, 2, emp + ': a contagem do regime não está na /nf-travadas como registrado'); _p = _p.replace(_reg, '');
       const _a79 = "json(res, 500, { ok: false, ilegivel: !!(e && e.ilegivel) || undefined, erro: String(e.message || e).slice(0, 160) }); }";
       assert.strictEqual(_p.split(_a79).length, 2, emp + ': o `ilegivel` da /nf-travadas não está na peça como registrado');
       _p = _p.split(_a79).join("json(res, 500, { ok: false, erro: String(e.message || e).slice(0, 160) }); }").replace(/[ \t]*\/\* A079: `ilegivel` = [^\n]*\*\//, '');
