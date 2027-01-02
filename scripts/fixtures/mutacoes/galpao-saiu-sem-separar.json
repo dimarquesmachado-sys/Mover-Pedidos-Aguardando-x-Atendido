@@ -122,8 +122,14 @@
   {
    "nome": "s20 a troca de código perde a da caixa",
    "arquivo": "lib/galpao-trocados.js",
-   "de": "velha && velha.caixa && !nova.caixa ? { caixa: velha.caixa } : {}",
-   "para": "{}"
+   "de": "caixa ? { caixa } : {});\n  }",
+   "para": "{});\n  }"
+  },
+  {
+   "nome": "s21 a da caixa mais velha fica",
+   "arquivo": "lib/galpao-trocados.js",
+   "de": "Date.parse(y.em) - Date.parse(x.em)",
+   "para": "Date.parse(x.em) - Date.parse(y.em)"
   }
  ]
 }
