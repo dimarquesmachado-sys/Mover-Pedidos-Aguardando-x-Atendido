@@ -85,8 +85,8 @@
   {
    "nome": "p2 a emissão manda na competência do papel",
    "arquivo": "lib/financas-nfse.js",
-   "de": "return { mes: mesDe(c ? c[1] : e ? e[1] : ''), raizes, emitiu",
-   "para": "return { mes: mesDe(e ? e[1] : c ? c[1] : ''), raizes, emitiu"
+   "de": ": mesDe(c ? c[1] : e ? e[1] : ''), raizes, emitiu",
+   "para": ": mesDe(e ? e[1] : c ? c[1] : ''), raizes, emitiu"
   },
   {
    "nome": "p3 o papel sem marca de nota é nota",
@@ -175,14 +175,14 @@
   {
    "nome": "a8 o PDF da nota não é lido",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "const papel = ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto) : null;",
+   "de": "const papel = ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto, lida) : null;",
    "para": "const papel = null;"
   },
   {
    "nome": "a9 o papel desmente o comprovante e o boleto",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto)",
-   "para": "ext === 'pdf' && !semLer ? NFSE.doPdf(texto)"
+   "de": "ext === 'pdf' && !semLer && ['outro', 'nf'].includes(c.tipo) ? NFSE.doPdf(texto, lida)",
+   "para": "ext === 'pdf' && !semLer ? NFSE.doPdf(texto, lida)"
   },
   {
    "nome": "a10 o PDF não diz de quem é",
@@ -369,6 +369,60 @@
    "arquivo": "lib/financas-nfse.js",
    "de": "achados.filter((m) => !m[5]).map(",
    "para": "achados.map("
+  },
+  {
+   "nome": "i1 na imagem, a emissão sozinha vale",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return { mes: lida ? mesDaImagem(t) : mesDe(c ? c[1] : e ? e[1] : ''), raizes,",
+   "para": "return { mes: mesDe(c ? c[1] : e ? e[1] : ''), raizes,"
+  },
+  {
+   "nome": "i2 o texto de dentro do PDF passa a ir pela maioria",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return { mes: lida ? mesDaImagem(t) : mesDe(",
+   "para": "return { mes: true ? mesDaImagem(t) : mesDe("
+  },
+  {
+   "nome": "i3 uma data só basta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "return l.length && l[0][1] >= 2 && (l.length === 1",
+   "para": "return l.length && l[0][1] >= 1 && (l.length === 1"
+  },
+  {
+   "nome": "i4 o empate leva o primeiro",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "l[0][1] >= 2 && (l.length === 1 || l[0][1] > l[1][1]) ? l[0][0] : null;",
+   "para": "l[0][1] >= 2 ? l[0][0] : null;"
+  },
+  {
+   "nome": "i5 a data com barra não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "  for (const m of t.matchAll(/(?<![\\d\\/])[0-3]\\d\\/([01]\\d)\\/(20\\d\\d)(?!\\d)/g)) soma(m[2] + '-' + m[1]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i6 a data com traço não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "  for (const m of t.matchAll(/(?<![\\d-])(20\\d\\d)-([01]\\d)-[0-3]\\d(?!\\d)/g)) soma(m[1] + '-' + m[2]);\n",
+   "para": ""
+  },
+  {
+   "nome": "i7 o mês por extenso não conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "soma(m[2] + '-' + String(MESES_POR_NOME.indexOf(m[1]) + 1).padStart(2, '0'));",
+   "para": "void m;"
+  },
+  {
+   "nome": "i8 o mês que não existe conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "soma = (k) => { if (ehMes(k)) q.set(k, (q.get(k) || 0) + 1); };",
+   "para": "soma = (k) => { q.set(k, (q.get(k) || 0) + 1); };"
+  },
+  {
+   "nome": "i9 o número colado na data conta",
+   "arquivo": "lib/financas-nfse.js",
+   "de": "(?<![\\d-])(20\\d\\d)-([01]\\d)-[0-3]\\d(?!\\d)/g)) soma(m[1]",
+   "para": "(20\\d\\d)-([01]\\d)-[0-3]\\d/g)) soma(m[1]"
   }
  ]
 }

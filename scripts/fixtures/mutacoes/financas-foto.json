@@ -91,8 +91,8 @@
   {
    "nome": "f15 lê a foto que a pessoa já disse",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "!x.tirado && !x.mudou && (x.foto || 0)",
-   "para": "!x.tirado && (x.foto || 0)"
+   "de": "!x.tirado && !x.mudou && (((",
+   "para": "!x.tirado && ((("
   },
   {
    "nome": "f16 lê a que já sabe tudo",
@@ -115,8 +115,8 @@
   {
    "nome": "f19 desiste na primeira",
    "arquivo": "lib/financas-arquivo.js",
-   "de": "b.falhou && t < MAX_FOTO",
-   "para": "false"
+   "de": "  else if (b.falhou && t < MAX_FOTO) doc = Object.assign({}, n.x, { foto_tentou: t });",
+   "para": "  else if (false) doc = Object.assign({}, n.x, { foto_tentou: t });"
   },
   {
    "nome": "f20 nunca desiste",
@@ -393,6 +393,66 @@
    "arquivo": "lib/financas-arquivo.js",
    "de": "if (p.desmente && x.de !== null &&",
    "para": "if (false &&"
+  },
+  {
+   "nome": "d1 a nota de antes da regra não volta pra fila",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "(((x.foto || 0) < LEITURA_DA_FOTO && faltas(x) > 0) || notaDeAntes(x));",
+   "para": "(((x.foto || 0) < LEITURA_DA_FOTO && faltas(x) > 0));"
+  },
+  {
+   "nome": "d2 a nota já relida volta pra fila sempre",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "&& (x.foto_datas || 0) < REGRA_DAS_DATAS;",
+   "para": ";"
+  },
+  {
+   "nome": "d3 o papel que não é nota volta pra fila",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "x.escaneado === true && x.tipo === 'nfs' && (x.foto || 0) >= LEITURA_DA_FOTO",
+   "para": "x.escaneado === true && (x.foto || 0) >= LEITURA_DA_FOTO"
+  },
+  {
+   "nome": "d4 a leitura nova sem mês deixa o de antes",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "else doc = deu && p.tipo === 'nfs' ? comLeitura(n.x, p, agora) : avisa(DA_IMAGEM(n.x.ext).SEM_NOME, { de: null, ate: null });",
+   "para": "else doc = deu && p.tipo === 'nfs' && p.de ? comLeitura(n.x, p, agora) : avisa(DA_IMAGEM(n.x.ext).SEM_NOME, {});"
+  },
+  {
+   "nome": "d5 a leitura nova que não é nota troca o tipo",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "else doc = deu && p.tipo === 'nfs' ? comLeitura(n.x, p, agora)",
+   "para": "else doc = deu ? comLeitura(n.x, p, agora)"
+  },
+  {
+   "nome": "d6 o que não se leu de novo fica no mês de antes",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "avisa(DA_IMAGEM(n.x.ext).SEM_NOME, { de: null, ate: null });",
+   "para": "avisa(DA_IMAGEM(n.x.ext).SEM_NOME, {});"
+  },
+  {
+   "nome": "d7 a leitura de agora não leva a marca da regra",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "  if (doc.rev !== n.x.rev) doc.foto_datas = REGRA_DAS_DATAS;\n",
+   "para": ""
+  },
+  {
+   "nome": "d8 o leitor que não abriu já tira o mês",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "  if (notaDeAntes(n.x)) {\n    if (b.falhou && t < MAX_FOTO) doc = Object.assign({}, n.x, { foto_tentou: t });\n    else doc",
+   "para": "  if (notaDeAntes(n.x)) {\n    doc"
+  },
+  {
+   "nome": "d9 a leitura por imagem não é dita ao leitor da nota",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "NFSE.doPdf(texto, lida) : null;",
+   "para": "NFSE.doPdf(texto) : null;"
+  },
+  {
+   "nome": "d10 a nota que ainda não foi lida entra como de antes",
+   "arquivo": "lib/financas-arquivo.js",
+   "de": "&& (x.foto || 0) >= LEITURA_DA_FOTO && (x.foto_datas",
+   "para": "&& (x.foto_datas"
   }
  ]
 }
